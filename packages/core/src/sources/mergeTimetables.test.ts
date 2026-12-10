@@ -167,6 +167,13 @@ describe("mergeTimetables", () => {
     ]);
   });
 
+  it("carries the central course's teaching language onto Alma's series", () => {
+    const english = timetable([{ ...LECTURE, language: "englisch" }], [session("central:vl", "2026-10-19", 615, 705)]);
+    const alma = timetable([series("alma:a", "alma", "lecture")], [session("alma:a", "2026-10-19", 615, 705)]);
+    const merged = mergeTimetables({ alma, central: english });
+    expect(merged.series.find((s) => s.id === "alma:a")?.language).toBe("englisch");
+  });
+
   it("drops a series whose every session was replaced", () => {
     const alma = timetable([series("alma:u", "alma", "exercise")], [session("alma:u", "2026-10-19", 735, 825)]);
     expect(mergeTimetables({ alma, central }).series.map((s) => s.id)).toEqual(["alma:u", "central:vl"]);

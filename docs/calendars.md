@@ -170,5 +170,6 @@ status, except that a cancellation the central data lists (`cancelledBy: "source
 since Alma often learns of it last; and the cohort's unofficial word on the central session (`Session.unofficial`) goes onto
 Alma's as far as it says something else than Alma, so a student with an Alma timetable sees it too (none on a session Alma
 cancelled). Alma's remark on the central session's date (`Session.remark`, central `bemerkung`) goes onto Alma's session too,
-which has none of its own. Alma sessions are never dropped. When Alma lists nominal hours and the dropped session ran
+which has none of its own, and the central course's teaching language (`CourseSeries.language`, central `sprache`) goes onto
+Alma's series. Alma sessions are never dropped. When Alma lists nominal hours and the dropped session ran
 exactly c.t., the Alma session takes the real times. A series whose sessions were all replaced disappears.

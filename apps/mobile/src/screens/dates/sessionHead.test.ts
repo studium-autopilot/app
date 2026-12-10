@@ -60,4 +60,10 @@ describe("the session sheet's head", () => {
     const { moduleCode: _none, ...ring } = series({ kind: "lecture", title: "Ringvorlesung Nachhaltigkeit", source: "alma" });
     expect(sessionHead(catalog, ring)).toEqual({ title: "Ringvorlesung Nachhaltigkeit", kind: "Vorlesung", facts: [], courseTitle: null });
   });
+
+  it("marks English-taught courses on the kind line and stays quiet for German", () => {
+    expect(sessionHead(catalog, series({ kind: "lecture", language: "englisch" })).kind).toBe("Vorlesung (englisch)");
+    expect(sessionHead(catalog, series({ kind: "lecture", language: "deutsch" })).kind).toBe("Vorlesung");
+    expect(sessionHead(catalog, series({ kind: "other", title: "Data Science Lab", language: "englisch" })).kind).toBe("Data Science Lab (englisch)");
+  });
 });

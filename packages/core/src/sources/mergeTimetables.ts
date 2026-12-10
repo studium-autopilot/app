@@ -3,8 +3,8 @@
  * group, `withMyGroups`). A central session is dropped when Alma has the same course in the same slot on the same day
  * (`sameCourse`, `sameSlot`), cancelled or not: Alma knows, and its room and status stay. One exception: a cancellation the
  * central data lists for that day (`cancelledBy: "source"`, from a course mail or the course page) cancels Alma's session
- * too, as Alma often learns of it last (B180, 17.11.2026); the cohort's unofficial word on it and Alma's remark on its date
- * (`remark`) go onto Alma's session as well.
+ * too, as Alma often learns of it last (B180, 17.11.2026); the cohort's unofficial word on it, Alma's remark on its date
+ * (`remark`) and the course's teaching language (`language`) go onto Alma's session or series as well.
  * Alma sessions are never dropped, and sessions of one source never replace each other. Every room in one form (`roomName`):
  * the two sources write it differently.
  */
@@ -41,6 +41,12 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
       const winner = sameDay.find((kept) => kept.layer < index && sameCourse(kept.series, series) && sameSlot(kept.session, original));
       if (winner) {
         winner.session = withRemark(withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original), original);
+        const current = keptSeries.get(winner.series.id) ?? winner.series;
+        const merged = withLanguage(current, series);
+        if (merged !== current) {
+          winner.series = merged;
+          keptSeries.set(merged.id, merged);
+        }
         continue;
       }
       sameDay.push({ session: { ...original }, series, layer: index });
@@ -76,6 +82,11 @@ function withUnofficial(winner: Session, replaced: Session): Session {
 /** Alma's remark on the central session's date ("Übung", "Nachholklausur") goes onto Alma's, which has none of its own. */
 function withRemark(winner: Session, replaced: Session): Session {
   return replaced.remark && !winner.remark ? { ...winner, remark: replaced.remark } : winner;
+}
+
+/** The central course's teaching language goes onto Alma's series, whose ICS feed carries none. */
+function withLanguage(winner: CourseSeries, replaced: CourseSeries): CourseSeries {
+  return replaced.language && !winner.language ? { ...winner, language: replaced.language } : winner;
 }
 
 /**

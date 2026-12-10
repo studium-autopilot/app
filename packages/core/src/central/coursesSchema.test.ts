@@ -152,4 +152,17 @@ describe("veranstaltungen.json", () => {
     expect(list.entries.map((e) => e.bemerkung?.length ?? null)).toEqual([16, 200, null, null, null]);
     expect(list.entries[0]?.bemerkung).toBe("Übung im Hörsaal");
   });
+
+  it("reads `sprache` as one line of at most 40 characters; an unusable one is ignored, never the series", () => {
+    const list = courses(
+      { ...COURSE, sprache: "  englisch  " },
+      { ...COURSE, id: "b", sprache: "x".repeat(60) },
+      { ...COURSE, id: "c", sprache: 7 },
+      { ...COURSE, id: "d", sprache: "   " },
+      { ...COURSE, id: "e" },
+    );
+    expect(list.rejected).toEqual([]);
+    expect(list.entries.map((e) => e.sprache?.length ?? null)).toEqual([8, 40, null, null, null]);
+    expect(list.entries[0]?.sprache).toBe("englisch");
+  });
 });
