@@ -15,7 +15,7 @@ import { AssistantCode } from "./AssistantCode";
 import { AssistantConsent } from "./AssistantConsent";
 import { GUIDES, type AssistantChoice } from "./assistantGuide";
 import { AssistantDone, AssistantPick, AssistantStep } from "./AssistantGuideViews";
-import { guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
+import { createRenewalGate, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
 import { connectionDetail, connectionName, failureText, pairingLine, placesFull, placesFullLine } from "./assistantText";
 import { watchCode } from "./codeWatch";
 import { GuideHead } from "./GuideHead";
@@ -113,20 +113,24 @@ export function AssistantSheet() {
       for (const connection of ended) await actions.confirmConnection(connection.id);
       await codeForLink();
     });
-  // One renewal at a time: the server refuses a second within its cooldown, and that refusal must not replace the code the first
-  // brought.
-  const renewal = useRef(false);
-  const renew = async () => {
-    if (renewal.current) return;
-    renewal.current = true;
-    setRenewing(true);
-    try {
-      await attempt(async () => show(await actions.newPairingCode(), connector.connections));
-    } finally {
-      renewal.current = false;
-      setRenewing(false);
-    }
-  };
+  // One renewal at a time: the server refuses a second within its cooldown, and a second tap before `renewing` renders must neither
+  // start another request nor open the code page with the expired code.
+  const [renewal] = useState(createRenewalGate);
+  const renew = (): Promise<boolean> =>
+    renewal.run(async () => {
+      setRenewing(true);
+      try {
+        let ok = false;
+        await attempt(async () => {
+          const outcome = await actions.newPairingCode();
+          show(outcome, connector.connections);
+          ok = outcome.kind === "code";
+        });
+        return ok;
+      } finally {
+        setRenewing(false);
+      }
+    });
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   if (readOnly) {
@@ -147,8 +151,12 @@ export function AssistantSheet() {
   // The code's page: a code that ran out while the student went through the steps is renewed first, so the page opens with the new
   // one, never struck; "Weiter" waits meanwhile. A failed renewal ends in the sheet's failure as any other.
   const next = () => {
-    if (renewing) return;
-    if (step.kind === "code" && at === steps && step.code.expiresAt <= clock.now()) return void renew().then(() => setAt(steps + 1));
+    if (renewal.busy() || renewing) return;
+    if (step.kind === "code" && at === steps && step.code.expiresAt <= clock.now()) {
+      return void renew().then((ok) => {
+        if (ok) setAt(steps + 1);
+      });
+    }
     setAt(at + 1);
   };
   const titled = page.kind === "pick" || page.kind === "consent" || step.kind === "code";

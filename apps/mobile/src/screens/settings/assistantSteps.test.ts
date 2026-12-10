@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSISTANT_CHOICES, GUIDES, SERVER_NAME, shotFor } from "./assistantGuide";
-import { guidePosition, guideTitle } from "./assistantSteps";
+import { createRenewalGate, guidePosition, guideTitle } from "./assistantSteps";
 
 const URL = "https://mcp.example/mcp";
 
@@ -67,5 +67,38 @@ describe("GUIDES", () => {
     const commands = (choice: "claudeCode" | "codex") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
     expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
+  });
+});
+
+describe("createRenewalGate", () => {
+  it("runs one slow renewal at a time and tells a second call before re-render not to advance", async () => {
+    const gate = createRenewalGate();
+    let calls = 0;
+    let finish!: (ok: boolean) => void;
+    const first = gate.run(() => {
+      calls += 1;
+      return new Promise<boolean>((resolve) => {
+        finish = resolve;
+      });
+    });
+    expect(gate.busy()).toBe(true);
+    const second = await gate.run(async () => {
+      calls += 1;
+      return true;
+    });
+    expect(second).toBe(false);
+    expect(calls).toBe(1);
+    expect(gate.busy()).toBe(true);
+    finish(true);
+    expect(await first).toBe(true);
+    expect(gate.busy()).toBe(false);
+    expect(
+      await gate.run(async () => {
+        calls += 1;
+        return false;
+      }),
+    ).toBe(false);
+    expect(calls).toBe(2);
+    expect(gate.busy()).toBe(false);
   });
 });

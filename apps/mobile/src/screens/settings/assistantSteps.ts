@@ -46,3 +46,24 @@ export function guideTitle(page: GuidePage, choice: AssistantChoice | null): str
       return "Bestätige die Verbindung";
   }
 }
+
+/**
+ * Single-flight gate for renewing an expired pairing code (`AssistantSheet.tsx`): the server rejects a second request inside its
+ * cooldown, and a second tap before React renders the busy state must neither start a second request nor advance to the code page
+ * early. `run` returns true only when this call ran `work` and `work` reported success.
+ */
+export function createRenewalGate() {
+  let active = false;
+  return {
+    busy: () => active,
+    async run(work: () => Promise<boolean>): Promise<boolean> {
+      if (active) return false;
+      active = true;
+      try {
+        return await work();
+      } finally {
+        active = false;
+      }
+    },
+  };
+}
