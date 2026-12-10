@@ -10,9 +10,15 @@
  */
 
 /** The assistants the guide knows; `other` is any MCP client with OAuth (an IDE, …). */
-export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "geminiCli" | "other";
+export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "antigravity" | "geminiCli" | "other";
 
-export const ASSISTANT_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt", "gemini", "claudeCode", "codex", "geminiCli", "other"];
+/** Standard everyday assistants shown first in the picker. */
+export const STANDARD_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt", "gemini"];
+
+/** Optional terminal, IDE and generic MCP clients, folded behind "Weitere Programme (optional)" so students don't mistake them for required setup. */
+export const OPTIONAL_CHOICES: readonly AssistantChoice[] = ["claudeCode", "codex", "antigravity", "geminiCli", "other"];
+
+export const ASSISTANT_CHOICES: readonly AssistantChoice[] = [...STANDARD_CHOICES, ...OPTIONAL_CHOICES];
 
 /** A field of the drawn dialog: its label and what goes in it; `step` is the step (from 1) whose page marks it. */
 export interface ShotField {
@@ -86,7 +92,7 @@ function terminalSteps(
   name: string,
   add: (url: string) => string,
   login: string,
-  options: { loginLead?: string; noBrowser?: boolean } = {},
+  options: { loginLead?: string; noBrowser?: boolean; afterSignIn?: string } = {},
 ): readonly GuideStep[] {
   return [
     {
@@ -107,6 +113,7 @@ function terminalSteps(
       lines: [
         options.loginLead ?? "Füge auch diesen Befehl im Terminal ein und drücke Enter.",
         "Dein Browser öffnet eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
+        ...(options.afterSignIn ? [options.afterSignIn] : []),
       ],
       command: () => login,
       ...(options.noBrowser === false ? {} : { aside: { label: "Ohne Browser", text: NO_BROWSER } }),
@@ -206,13 +213,13 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
   },
   gemini: {
     name: "Gemini",
-    where: "gemini.google.com (danach auch in der App)",
+    where: "gemini.google.com, bisher nur in den USA",
     steps: [
       {
         title: "Öffne Gemini",
         lines: [
           "Öffne gemini.google.com am Computer und melde dich an. Nach dem Einrichten steht die Verbindung auch in der Gemini-App bereit.",
-          "Hinweis: Google schaltet benutzerdefinierte Apps derzeit erst schrittweise frei (privates Konto, ab 18, USA, Sprache Englisch, History an). Falls der Punkt fehlt, nutze Gemini CLI oder einen anderen Assistenten.",
+          "Hinweis: Google bietet das bisher nur in den USA an: auf Englisch, ab 18, mit einem privaten Google-Konto und eingeschaltetem Verlauf („History“). Fehlen bei dir später die „Custom apps“, verbinde stattdessen Claude oder ChatGPT.",
         ],
         open: { label: "gemini.google.com öffnen", url: "https://gemini.google.com" },
       },
@@ -259,6 +266,18 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     shot: null,
     inChat: "Stell einfach deine Frage – Codex nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von OpenAI", url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli" },
+  },
+  antigravity: {
+    name: "Antigravity",
+    where: "Im Terminal am Computer",
+    steps: terminalSteps("Antigravity", (url) => `agy mcp add --type http ${SERVER_NAME} ${url}`, "/mcp", {
+      loginLead: "Starte Antigravity mit „agy“, gib diesen Befehl ein und wähle bei „studium-autopilot“ „Authenticate“.",
+      noBrowser: false,
+      afterSignIn: "Nach der Anmeldung zeigt dir Antigravity im Browser einen Code. Kopiere ihn ins Terminal und drücke Enter.",
+    }),
+    shot: null,
+    inChat: "Stell einfach deine Frage – Antigravity nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
+    help: { label: "Anleitung von Google", url: "https://antigravity.google/docs/mcp" },
   },
   geminiCli: {
     name: "Gemini CLI",

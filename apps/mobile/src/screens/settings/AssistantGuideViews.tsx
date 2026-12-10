@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
@@ -10,19 +10,39 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
-import { ASSISTANT_CHOICES, FIRST_QUESTIONS, GUIDES, shotFor, type AssistantChoice } from "./assistantGuide";
+import { FIRST_QUESTIONS, GUIDES, OPTIONAL_CHOICES, shotFor, STANDARD_CHOICES, type AssistantChoice } from "./assistantGuide";
 import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";
 import { TerminalShot } from "./TerminalShot";
 
-/** The guide's first step: which assistant, so the pictures and steps after it are that one's. A tap picks and goes on. */
+/**
+ * The guide's first step: which assistant, so the pictures and steps after it are that one's. Standard assistants sit in the main
+ * card; developer/terminal tools and generic MCP clients stay folded under "Weitere Programme (optional)" so students don't think
+ * they need a terminal.
+ */
 export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) => void }) {
+  const [moreOpen, setMoreOpen] = useState(false);
   return (
-    <RowGroup>
-      {ASSISTANT_CHOICES.map((choice) => (
-        <Row key={choice} title={GUIDES[choice].name} meta={GUIDES[choice].where} end={{ kind: "chevron" }} onPress={() => onPick(choice)} />
-      ))}
-    </RowGroup>
+    <>
+      <RowGroup>
+        {STANDARD_CHOICES.map((choice) => (
+          <Row key={choice} title={GUIDES[choice].name} meta={GUIDES[choice].where} end={{ kind: "chevron" }} onPress={() => onPick(choice)} />
+        ))}
+      </RowGroup>
+      <RowGroup>
+        <Row
+          title="Weitere Programme (optional)"
+          meta="Für Entwickler-Tools wie Claude Code, Codex, Antigravity oder andere MCP-Apps"
+          expanded={moreOpen}
+          onPress={() => setMoreOpen((open) => !open)}
+        />
+        {moreOpen
+          ? OPTIONAL_CHOICES.map((choice) => (
+              <Row key={choice} title={GUIDES[choice].name} meta={GUIDES[choice].where} end={{ kind: "chevron" }} onPress={() => onPick(choice)} />
+            ))
+          : null}
+      </RowGroup>
+    </>
   );
 }
 
