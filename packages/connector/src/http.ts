@@ -1,0 +1,40 @@
+/**
+ * The HTTP exchange as the connector sees it: plain data, so the package runs anywhere and tests need no server. The Worker
+ * turns `Request` into this (body read as text, capped) and the answer back into a `Response`.
+ */
+import type { PassedBody } from "./store";
+
+export interface HttpRequest {
+  method: string;
+  url: string;
+  /** Header lookup, case-insensitive as HTTP field names are. */
+  header(name: string): string | null;
+  body: string;
+  /** The body as bytes, for the one binary upload (`PUT /v1/snapshot`); `body` is then empty. */
+  bytes?: Uint8Array;
+  /** The text pack's body (`PUT /v1/text`), unread, when it declared a length within the cap; `body` is then empty. */
+  passed?: PassedBody;
+  /** The caller's address as the platform saw it, for the per-address limits; never stored. */
+  address?: string;
+}
+
+export interface HttpResponse {
+  status: number;
+  headers: Readonly<Record<string, string>>;
+  body: string;
+}
+
+/** Requests larger than this are refused before parsing: every real MCP request is a few hundred bytes. */
+export const MAX_REQUEST_BYTES = 65_536;
+
+export function jsonResponse(status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): HttpResponse {
+  return {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
+    body: JSON.stringify(body),
+  };
+}
+
+export function emptyResponse(status: number, headers: Readonly<Record<string, string>> = {}): HttpResponse {
+  return { status, headers: { "cache-control": "no-store", ...headers }, body: "" };
+}

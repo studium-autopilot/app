@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Erfundene Testseite, nachgebaut (keine echte Antwort): Aufbau wie die SAML-POST-Seite des Shibboleth-IdP, Werte sind Platzhalter. -->
+<html>
+    <head>
+        <meta charset="utf-8" />
+    </head>
+    <body onload="document.forms[0].submit()">
+        <noscript>
+            <p>
+                <strong>Note:</strong> Since your browser does not support JavaScript,
+                you must press the Continue button once to proceed.
+            </p>
+        </noscript>
+
+        <form action="https&#x3a;&#x2f;&#x2f;ovidius.uni-tuebingen.de&#x2f;Shibboleth.sso&#x2f;SAML2&#x2f;POST" method="post">
+            <div>
+                <input type="hidden" name="RelayState" value="cookie&#x3a;1700000000_TEST"/>
+
+                <input type="hidden"
+                       name="SAMLResponse"
+                       value="VEVTVC1TQU1MLVBMQVRaSEFMVEVS&#x2b;&#x2f;dGVzdA&#x3d;&#x3d;"/>
+            </div>
+            <noscript>
+                <div>
+                    <input type="submit" value="Continue"/>
+                </div>
+            </noscript>
+        </form>
+    </body>
+</html>

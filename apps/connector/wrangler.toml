@@ -1,0 +1,108 @@
+# Studium Autopilot connector (docs/connector.md). The top level is production: `src/worker.ts`, which contains no demo code,
+# on the custom domain mcp.studium-autopilot.de only. `PEPPER` and `INVITE` are Worker secrets there, never in this file; the D1
+# database is created with `--jurisdiction eu`, and its id replaces the placeholder below. `scripts/deploy-phase3.sh` does all of
+# that. `wrangler dev --env dev` runs `src/dev.ts`: the same Worker with the demo world and the demo token, on a local D1.
+name = "studium-autopilot-connector"
+main = "src/worker.ts"
+compatibility_date = "2026-10-15"
+# One address: the custom domain. The issuer and every token are bound to the host a request came to, so a second one
+# (workers.dev, or a preview URL per uploaded version, which would also keep old code reachable with the same D1 and secrets)
+# would be a second connector.
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "mcp.studium-autopilot.de", custom_domain = true }]
+send_metrics = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studium-autopilot-connector"
+database_id = "1022ea19-8dfc-48e1-9c24-ed3d02ce21af"
+migrations_dir = "migrations"
+
+# The alert mail to Philip (docs/connector.md › Deploying › Alerts): Cloudflare Email Routing on studium-autopilot.de, sent only
+# from this one address. The recipient is the Worker secret ALERT_TO, never this file (the repo will be public). Without Email
+# Sending (Workers Paid, onboarded per domain) the binding mails only destination addresses verified in the account.
+[[send_email]]
+name = "ALERT_MAIL"
+allowed_sender_addresses = ["connector-alerts@studium-autopilot.de"]
+
+# The deployed version's id, so the first check of each version mails that the channel works (the `ready` mail).
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# The text packs (docs/connector.md › Document text): one sealed object per link in R2, bucket made 29.11.2026 with
+# `--jurisdiction eu --storage-class Standard` (the free tier covers Standard only). The Worker counts R2's reads in D1 so they
+# stay inside the free tier (migration 0006); without this binding it keeps no text (`PUT /v1/text` answers 503 `text_off`).
+[[r2_buckets]]
+binding = "TEXT"
+bucket_name = "studium-autopilot-texts"
+jurisdiction = "eu"
+
+# The sync relay (docs/relay.md) has no binding here until it goes live, with Philip's OK: then its D1 database (`RELAY`) and
+# bucket (`SYNC`) are made with `--jurisdiction eu` first, and their blocks come in with the real id (docs/relay.md › Going live).
+# Before that, the next deploy would make wrangler (which provisions by default) create a bucket a block names that doesn't
+# exist, or a D1 database named without an id, outside the EU; with a placeholder id it would bind a database that doesn't
+# exist. Without them, and with the switch `SYNC_RELAY` unset, `/v1/sync/*` answers 404 as any unknown path and the crons leave
+# the relay alone (`relaySwitch.test.ts`). `deploy-phase3.sh` refuses a top level whose deploy would create any resource
+# (`scripts/resourceRules.ts`).
+
+# The janitor (docs/connector.md › Deletion): daily at 03:17 UTC (`DAILY_CRON` in src/app.ts), and expired codes hourly.
+# The relay's janitor and sweep run after it in the same invocations while its switch is on (`relayMount.ts`). The third is
+# Google's attestation status list for `android-key` (`STATUS_CRON`, `src/attestStatus.ts`), alone in its invocation: parsing the
+# list needs that invocation's CPU. The Free plan allows 5 cron triggers per account.
+[triggers]
+crons = ["17 3 * * *", "47 * * * *", "29 */6 * * *"]
+
+# Workers Logs keep the Worker's own lines (endpoint, method, tool, status, the alert lines; never a token, code or argument) for
+# 3 days. Invocation logs would add an entry per request with its URL, which for `/authorize` carries the client's `state`: off.
+[observability.logs]
+enabled = true
+invocation_logs = false
+head_sampling_rate = 1
+
+[env.dev]
+name = "studium-autopilot-connector-dev"
+main = "src/dev.ts"
+# Local only: the dev Worker serves the demo token and has a public pepper, so it is never deployed anywhere.
+workers_dev = false
+preview_urls = false
+routes = []
+
+[env.dev.triggers]
+crons = ["17 3 * * *", "47 * * * *", "29 */6 * * *"]
+
+# Local only: wrangler dev keeps each mail in a file and sends nothing.
+[[env.dev.send_email]]
+name = "ALERT_MAIL"
+allowed_sender_addresses = ["connector-alerts@studium-autopilot.de"]
+
+[env.dev.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# Local only: wrangler dev keeps the bucket on disk.
+[[env.dev.r2_buckets]]
+binding = "TEXT"
+bucket_name = "studium-autopilot-texts-dev"
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "studium-autopilot-connector-dev"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"
+
+# Local only: the relay's database and bucket for `wrangler dev`, which never deploys; its switch stays off unless set here.
+[[env.dev.d1_databases]]
+binding = "RELAY"
+database_name = "studium-autopilot-relay-dev"
+database_id = "00000000-0000-4000-8000-000000000002"
+migrations_dir = "migrations/relay"
+
+[[env.dev.r2_buckets]]
+binding = "SYNC"
+bucket_name = "studium-autopilot-sync-dev"
+
+# Dev only and not secrets: production's pepper, invite and alert recipient are Worker secrets and never in this file.
+[env.dev.vars]
+PEPPER = "ZGV2LW9ubHktcGVwcGVyLW5vdC1hLXNlY3JldC0wMDE"
+INVITE = "ZGV2LW9ubHktaW52aXRlLW5vdC1hLXNlY3JldC0wMDE"
+ALERT_TO = "connector-alerts-dev@example.com"

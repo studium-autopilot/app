@@ -1,0 +1,38 @@
+{
+  "name": "studium-autopilot",
+  "private": true,
+  "description": "Studium Autopilot: course documents, dates, grades and learning for Wirtschaftswissenschaft students at the University of Tübingen",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "pretest": "node scripts/check-deps.mjs",
+    "test": "node scripts/test-queue.mjs",
+    "pretypecheck": "node scripts/check-deps.mjs",
+    "typecheck": "tsc -b && tsc -p apps/mobile --noEmit && tsc -p packages/uni/tools && tsc -p apps/desktop",
+    "prelint": "node scripts/check-feature-map.mjs && node scripts/check-macos-runner.mjs && node scripts/check-line-limit.mjs && node scripts/check-exec-bits.mjs && node scripts/check-doc-status.mjs",
+    "lint": "eslint .",
+    "journeys": "node scripts/web-journeys.mjs",
+    "dist:store": "node apps/desktop/scripts/dist-store.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "esbuild": "0.28.2",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "miniflare": "5.20261103.0-beta",
+    "react-dom": "19.3.0",
+    "react-native-web": "^0.21.4",
+    "sql.js": "^1.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
+  }
+}

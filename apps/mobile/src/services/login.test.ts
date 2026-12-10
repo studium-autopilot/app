@@ -1,0 +1,90 @@
+import { afterEach, describe, expect, it } from "vitest";
+import type { Clock } from "@studium-autopilot/core";
+import { createDemoTransport } from "@studium-autopilot/demo";
+import type { LoginAttempt } from "@studium-autopilot/uni";
+import { openNodeDb } from "../data/testing/nodeDb";
+import { createAppStore, type AppStoreHandle } from "../state/appStore";
+import { outcomeOf } from "./login";
+import { createTestEnvironment } from "./testing/nodeDeps";
+
+const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
+
+const stores: AppStoreHandle[] = [];
+afterEach(async () => {
+  while (stores.length) await stores.pop()?.close();
+});
+
+describe("connecting the uni login", () => {
+  it("leaves the stored login alone when new credentials are rejected", async () => {
+    const env = createTestEnvironment();
+    // An installed app: its database exists, or the store would take the Keychain entries for an earlier install's.
+    await createAppStore({ ...env.deps(MONDAY), autoRefresh: false }).close();
+    await env.secrets.set("uni.username", "zxabc01");
+    await env.secrets.set("uni.password", "still-works");
+    // The fake university's IdP rejects every user name but "demo", as the real one rejects a wrong password.
+    const store = createAppStore({ ...env.deps(MONDAY), transport: createDemoTransport({ clock: MONDAY }) });
+    stores.push(store);
+    expect(await store.actions.saveUniLogin("zxabc02", "typo")).toBe("rejected");
+    expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "verified", userName: "zxabc01" });
+    expect([await env.secrets.get("uni.username"), await env.secrets.get("uni.password")]).toEqual(["zxabc01", "still-works"]);
+  });
+
+  it("shows a pause as over once its time has passed, with nothing else changed", async () => {
+    const env = createTestEnvironment();
+    let now = MONDAY.now();
+    const clock = { now: () => now };
+    await createAppStore({ ...env.deps(clock), autoRefresh: false }).close();
+    await env.secrets.set("uni.username", "zxabc01");
+    await env.secrets.set("uni.password", "still-works");
+    const db = openNodeDb(env.dbPath);
+    const fresh = { pausedUntil: null, interactive: null };
+    const paused = { rejectedAt: null, services: { ilias: { ...fresh, pausedUntil: now + 3_600_000 }, alma: fresh, mail: fresh } };
+    await db.run("INSERT OR REPLACE INTO device_value (key, value) VALUES ('loginState', ?)", [JSON.stringify(paused)]);
+    await db.close();
+    const store = createAppStore({ ...env.deps(clock), autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    expect(store.getSnapshot().connections.uniLogin.state).toBe("paused");
+    now += 2 * 3_600_000;
+    await store.foreground();
+    expect(store.getSnapshot().connections.uniLogin.state).toBe("verified");
+  });
+});
+
+describe("the result of a new Uni-Login", () => {
+  const done = (outcome: Extract<LoginAttempt, { kind: "done" }>["outcome"]): LoginAttempt => ({ kind: "done", outcome });
+  const unavailable = (status: number | null, error: "network" | "timeout" | "vpn-required" | null) =>
+    done({ kind: "unavailable", passwordSent: true, step: "password", status, error, trace: "" });
+
+  it("names each answer of the university", () => {
+    expect(outcomeOf(done({ kind: "ok", passwordSent: true }))).toBe("verified");
+    expect(outcomeOf(done({ kind: "rejected" }))).toBe("rejected");
+    expect(outcomeOf(done({ kind: "unclear", passwordSent: true, step: "saml", trace: "" }))).toBe("unclear");
+    expect(outcomeOf(done({ kind: "interactive", reason: "consent" }))).toBe("consent");
+    expect(outcomeOf(done({ kind: "interactive", reason: "mfa" }))).toBe("mfa");
+  });
+
+  it("says offline only when no answer came; an error status means ILIAS or the IdP is down", () => {
+    expect(outcomeOf(unavailable(null, "network"))).toBe("offline");
+    expect(outcomeOf(unavailable(null, "timeout"))).toBe("offline");
+    expect(outcomeOf(unavailable(503, null))).toBe("down");
+    expect(outcomeOf(unavailable(429, null))).toBe("down");
+  });
+
+  it("says eduVPN when ILIAS never answered while the university's website did", () => {
+    expect(outcomeOf(unavailable(null, "vpn-required"))).toBe("vpn-required");
+  });
+
+  it("doesn't call a login without credentials rejected", async () => {
+    expect(outcomeOf(done({ kind: "missing-credentials" }))).toBe("incomplete");
+    const env = createTestEnvironment();
+    const store = createAppStore({ ...env.deps(MONDAY), transport: createDemoTransport({ clock: MONDAY }), autoRefresh: false });
+    stores.push(store);
+    expect(await store.actions.saveUniLogin("zxabc01", "")).toBe("incomplete");
+    expect(await store.actions.saveUniLogin("  ", "secret")).toBe("incomplete");
+  });
+
+  it("doesn't count a login an existing session let through as checked", () => {
+    expect(outcomeOf(done({ kind: "ok", passwordSent: false }))).toBe("unclear");
+  });
+});

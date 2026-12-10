@@ -1,0 +1,231 @@
+/**
+ * What the Studienreise says (Obsidian's verlauf.js `stEcts`, `reiseDaten`): per station its number, the semester's short name
+ * and one figure ("0 / 30 ECTS" up to today, "30 geplant" or "offen" later), the shares of its ring; the goal with the degree
+ * and the forecast's date; the milestones as diamonds with what they are and when; the line over the path ("Tag 42 von 1096 ·
+ * noch 1054 Tage") and the lines under it (next milestone, forecast). Nothing here repeats what the path shows: the forecast
+ * line only stands where it adds something. Where the study takes longer, the line over the path says so ("Prognose: 8
+ * Semester", the goal moved to its date), so the first screen explains the path's extra stations.
+ */
+import {
+  daysBetween,
+  trackRules,
+  type IsoDate,
+  type Milestone,
+  type MilestoneKind,
+  type StudyData,
+  type StudyProgress,
+} from "@studium-autopilot/core";
+import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
+import { monthsText, ruleBasis } from "../model/rules";
+
+export interface StationView {
+  key: string;
+  start: IsoDate;
+  end: IsoDate;
+  /** In the ring: the study semester, a dash for a leave semester. */
+  number: string;
+  lines: readonly [string, string];
+  /** Of the semester's share of the degree (30 ECTS), the ring's pale and full parts; a past semester shows only what is done. */
+  planned: number;
+  done: number;
+  when: "past" | "current" | "future";
+  /** Past the regular study time: the forecast needs it. */
+  extra: boolean;
+  leave: boolean;
+  accessibilityLabel: string;
+}
+
+/** `option`: a step for those who want it (a semester abroad); `passed`: a step the app can't check whose date is behind us. */
+export type DiamondState = "done" | "open" | "missed" | "option" | "passed";
+
+export interface MilestoneView {
+  kind: MilestoneKind;
+  date: IsoDate;
+  /** Where the path draws it: a done step where it was reached (the Orientierungsprüfung passed a year early), else its date. */
+  at: IsoDate;
+  /** Done or over: on the walked path behind "Du bist hier", never ahead of it. */
+  behind: boolean;
+  /** On the path ("Orientierung"). */
+  label: string;
+  /** In the bubble a tap opens: the name and when ("bis 30.09.2028"). */
+  title: string;
+  detail: string;
+  state: DiamondState;
+  /** The semester it is drawn in (`milestoneSemester`), selected with it. */
+  semester: string | null;
+}
+
+export interface JourneyView {
+  stations: readonly StationView[];
+  goal: { lines: readonly [string, string]; reached: boolean; late: boolean; accessibilityLabel: string };
+  milestones: readonly MilestoneView[];
+  /** Over the path: "Tag 42" and "von 1096 · noch 1054 Tage" or the forecast where it is late, one sentence before the start and after the end. */
+  head: { day: string | null; rest: string; late: boolean };
+  next: string | null;
+  forecast: { text: string; late: boolean } | null;
+}
+
+const SHORT_LABEL: Readonly<Partial<Record<MilestoneKind, string>>> = {
+  chooseTrack: "Variante",
+  orientation: "Orientierung",
+  abroadApplication: "Bewerbung",
+  studyAbroad: "Ausland",
+  thesisAllocation: "Themenwahl",
+  allExams: "Frist",
+};
+
+/** "WS 2026/27" → "WS 26/27", "SS 2027" → "SS 27". */
+export function semesterShort(name: string): string {
+  return name.replace(/^(WS|SS) \d\d(\d\d)/, "$1 $2");
+}
+
+/** "30.09.29", with "ca." where the calendar only estimates it. */
+function goalDate(date: IsoDate, estimated: boolean): string {
+  return `${estimated ? "ca. " : ""}${fullDate(date).slice(0, 6)}${date.slice(2, 4)}`;
+}
+
+/** The degree's short name from the programme's official one ("B.Sc. International Economics" → "B.Sc."). */
+export function degreeShort(programme: string): string {
+  return /^([BM]\.(?:Sc|A|Ed)\.)/.exec(programme)?.[1] ?? "Abschluss";
+}
+
+/** What a milestone is waiting for, or that it's done ("bis 30.09.2028", "gewählt"), and where the regulations set it. */
+export function milestoneMeta(milestone: Milestone): string {
+  const date = `${milestone.estimated ? "voraussichtlich " : ""}${fullDate(milestone.date)}`;
+  const when = (() => {
+    switch (milestone.kind) {
+      case "chooseTrack":
+        return milestone.done ? "gewählt" : `bis ${date}`;
+      case "orientation":
+        return milestone.done ? "bestanden" : `bis ${date}`;
+      case "abroadApplication":
+      case "thesisAllocation":
+        return milestone.done ? "erledigt" : monthsText(milestone.months ?? [], milestone.date);
+      case "studyAbroad":
+        return "empfohlen in diesem Semester";
+      case "thesis":
+        return milestone.done ? "bestanden" : `ab ${date}`;
+      case "degree":
+        return milestone.done ? "alle ECTS erreicht" : date;
+      case "allExams":
+        return milestone.done ? "alle ECTS erreicht" : `bis ${date}`;
+    }
+  })();
+  const basis = milestone.rule ? ruleBasis(milestone.rule) : null;
+  return joinParts(when, basis);
+}
+
+/** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
+const OPTIONAL: ReadonlySet<MilestoneKind> = new Set(["studyAbroad", "abroadApplication"]);
+
+/**
+ * The semester a milestone stands in, one answer for the path, the tapped semester's Meilensteine and the columns, so a
+ * tapped diamond selects a semester that lists it: a done step where it was reached (a passed Orientierungsprüfung the
+ * semester it was passed in, the track chosen early today's), else the semester of its date.
+ */
+export function milestoneSemester(progress: StudyProgress, milestone: Milestone): string | null {
+  const { stations } = progress.journey;
+  const at = milestone.reached ?? milestone.date;
+  const entry = stations.find((s) => s.entry.semester.start <= at && at <= s.entry.semester.end) ?? stations.find((s) => s.entry.studySemester === milestone.studySemester);
+  return entry?.entry.semester.name ?? null;
+}
+
+/**
+ * What a semester the forecast added lists under the path: the milestones its diamonds stand in (it has no modules and no
+ * column; the last study semester for all exams lies there once the forecast runs past it).
+ */
+export function forecastMilestones(progress: StudyProgress, semester: string): Milestone[] {
+  return progress.milestones.filter((m) => milestoneSemester(progress, m) === semester);
+}
+
+function diamondState(milestone: Milestone): DiamondState {
+  if (milestone.done === null) return OPTIONAL.has(milestone.kind) ? "option" : milestone.past ? "passed" : "open";
+  if (milestone.done) return "done";
+  return milestone.past ? "missed" : "open";
+}
+
+export function journeyView(study: StudyData, progress: StudyProgress, today: IsoDate, milestoneName: (kind: MilestoneKind) => string): JourneyView {
+  const { journey, ects, timeline } = progress;
+  const regular = trackRules(study.catalog, study.profile.track).regularStudySemesters;
+  const target = Math.max(1, Math.round(ects.total / regular));
+  const stations = journey.stations.map(({ entry, extra }): StationView => {
+    const { semester, studySemester, leave } = entry;
+    const progressed = progress.semesters.find((s) => s.entry.semester.name === semester.name);
+    const planned = progressed?.plannedEcts ?? 0;
+    const earned = progressed?.earnedEcts ?? 0;
+    const when = semester.end < today ? "past" : semester.start <= today ? "current" : "future";
+    const figure = leave ? "Urlaub" : when !== "future" ? `${decimal(earned)} / ${target} ECTS` : planned ? `${decimal(planned)} geplant` : "offen";
+    const name = semesterShort(semester.name);
+    return {
+      key: semester.name,
+      start: semester.start,
+      end: semester.end,
+      number: studySemester === null ? "–" : String(studySemester),
+      lines: [name, figure],
+      planned: when === "past" ? 0 : Math.min(1, Math.max(planned, earned) / target),
+      done: Math.min(1, earned / target),
+      when,
+      extra,
+      leave,
+      accessibilityLabel: [
+        studySemester ? `${studySemester}. Fachsemester` : leave ? "Urlaubssemester" : null,
+        semester.name,
+        leave ? null : `${decimal(earned)} von ${target} ECTS${planned > earned ? `, ${decimal(planned)} geplant` : ""}`,
+        extra ? "länger als die Regelstudienzeit" : null,
+        when === "current" ? "du bist hier" : null,
+      ]
+        .filter(Boolean)
+        .join(", "),
+    };
+  });
+
+  const forecast = journey.forecast;
+  const late = forecast.kind === "behind";
+  const reached = ects.earned >= ects.total;
+  const degree = degreeShort(study.catalog.programme);
+  // The path shows at most four semesters past the regular ones; beyond them the goal names how many it shows, not a date.
+  const shown = Math.max(0, ...journey.stations.map((s) => s.entry.studySemester ?? 0));
+  const beyond = forecast.kind === "behind" && forecast.semestersNeeded > shown;
+  const goal = {
+    lines: [degree, beyond ? `über ${shown} Sem.` : goalDate(forecast.end, forecast.estimated)] as const,
+    reached,
+    late,
+    accessibilityLabel: `${degree}: ${reached ? "alle ECTS erreicht" : beyond ? `nach mehr als ${count(shown, "Semester", "Semestern")}` : `Abschluss ${forecast.estimated ? "voraussichtlich " : ""}${fullDate(forecast.end)}`}`,
+  };
+
+  // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
+  const pathEnd = journey.stations[journey.stations.length - 1]?.entry.semester.end ?? "";
+  const milestones = progress.milestones
+    .filter((m) => m.kind !== "degree" && m.date <= pathEnd)
+    .map((m): MilestoneView => ({
+      kind: m.kind,
+      date: m.date,
+      at: m.reached ?? m.date,
+      behind: m.done === true || m.past,
+      label: SHORT_LABEL[m.kind] ?? milestoneName(m.kind),
+      title: milestoneName(m.kind),
+      detail: m.kind === "orientation" && ects.orientation && !m.done
+        ? joinParts(milestoneMeta(m), `${decimal(ects.orientation.ects)} / ${ects.orientation.required} ECTS`)
+        : milestoneMeta(m),
+      state: diamondState(m),
+      semester: milestoneSemester(progress, m),
+    }));
+
+  // Short, so it shares the line with the day; the goal on the path carries the date.
+  const lateText = forecast.kind !== "behind" ? null : `Prognose: ${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`;
+  const first = journey.stations[0]?.entry.semester;
+  const day = timeline.beforeStart || progress.afterEnd ? null : `Tag ${journey.day}`;
+  const head = timeline.beforeStart && first
+    ? { day, rest: `Noch ${count(daysBetween(today, first.start), "Tag", "Tage")} bis zum Studienbeginn`, late: false }
+    : lateText
+      ? { day, rest: lateText, late: true }
+      : progress.afterEnd
+        ? { day, rest: "Regelstudienzeit vorbei", late: false }
+        : { day, rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`), late: false };
+
+  const upcoming = progress.milestones.find((m) => m.kind !== "degree" && !OPTIONAL.has(m.kind) && m.done !== true && m.date >= today);
+  const next = upcoming ? `${milestoneName(upcoming.kind)} ${distance(upcoming.date, today)}` : null;
+  const forecastLine = forecast.kind === "onTrack" ? { text: "Prognose: in der Regelstudienzeit", late: false } : null;
+
+  return { stations, goal, milestones, head, next, forecast: forecastLine };
+}

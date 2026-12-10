@@ -1,0 +1,90 @@
+/**
+ * What Prüfungen says from the general part (Obsidian's "Regeln" card): the line a period card carries (what to do when ill
+ * before its exams, when the inspection comes after them) and the folded groups at the end, each line with its paragraphs. Pure;
+ * every number comes from the programme's `ExamProcedure`, every source from its rule.
+ */
+import type { ExamProcedure } from "@studium-autopilot/core";
+import { count, grade } from "../../ui/format";
+import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
+
+/** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */
+const days = (n: number) => count(n, "Werktag", "Werktagen");
+const before = (n: number) => `${count(n, "Werktag", "Werktage")} vorher`;
+/**
+ * Before a period's exams: "Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen" where the Studienfachberatung gives the
+ * days (its basis then; it cites the ordinance's paragraph as well), else the ordinance's "unverzüglich, mit ärztlichem Attest".
+ */
+export function illnessLine(procedure: ExamProcedure): RuleLine {
+  const { illness } = procedure;
+  const { certificate } = illness;
+  return certificate
+    ? line(`Krank: sofort zurücktreten, Attest innerhalb von ${days(certificate.workingDays)}`, certificate, merged(illness, certificate))
+    : line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+}
+
+/** After them: "Einsicht in der Regel innerhalb von 4 Wochen nach dem Ergebnis"; null where the ordinance sets no time. */
+export function inspectionLine(procedure: ExamProcedure): RuleLine | null {
+  const weeks = procedure.inspection.withinWeeks;
+  return weeks === null ? null : line(`Einsicht in der Regel innerhalb von ${count(weeks, "Woche", "Wochen")} nach dem Ergebnis`, procedure.inspection);
+}
+
+/** The retakes as the ordinance counts them: per retake after the exam (Rahmenordnungen), or all from the first failure (Lehramt). */
+function retakeLines(procedure: ExamProcedure): RuleLine[] {
+  const { retake } = procedure;
+  const [first, ...rest] = retake.withinSemesters;
+  const lines: RuleLine[] = [
+    line(`Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`, retake),
+  ];
+  if (first !== undefined && rest.every((within) => within === first)) {
+    lines.push(line(`Wiederholungen spätestens im ${first}. Semester nach dem ersten Fehlversuch, sonst 5,0`, retake));
+  } else if (first !== undefined) {
+    const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");
+    lines.push(line(`1. Wiederholung spätestens im ${first}. Semester nach der Prüfung, ${later}; sonst 5,0`, retake));
+  }
+  if (retake.graceWeeks !== null) {
+    const weeks = count(retake.graceWeeks, "Woche", "Wochen");
+    lines.push(line(`Eine Wiederholung in den ersten ${weeks} des nächsten Semesters zählt für die Fristen der Orientierungsprüfung und des Studiums noch zum Semester davor`, retake));
+  }
+  return lines;
+}
+
+/** The folded "Regeln": registration and withdrawal, retakes, passing, inspection, Nachteilsausgleich. */
+export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
+  const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
+  const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
+  const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
+  const groups: RuleGroup[] = [
+    {
+      title: "Abmelden und Rücktritt",
+      lines: [
+        line(`Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`, withdrawal),
+        illnessLine(procedure),
+        line("Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: 5,0", noShow),
+      ],
+    },
+    { title: "Wiederholen", lines: retakeLines(procedure) },
+    {
+      title: "Bestehen",
+      lines: [
+        line(
+          `Bestanden bis ${grade(passing.passedUpTo)}; Schnitte mit ${count(passing.averageDecimals, "Nachkommastelle", "Nachkommastellen")}, ${passing.averageCut ? "abgeschnitten" : "gerundet"}`,
+          passing,
+        ),
+      ],
+    },
+  ];
+  const inspect = inspectionLine(procedure);
+  if (inspect || reconsideration) {
+    groups.push({
+      title: "Einsicht und Überdenkung",
+      lines: [...(inspect ? [inspect] : []), ...(reconsideration ? [line("Die Überdenkung der Bewertung kann beantragt werden", reconsideration)] : [])],
+    });
+  }
+  if (disadvantage) {
+    groups.push({
+      title: "Nachteilsausgleich",
+      lines: [line(disadvantage.weeksBefore === null ? "Auf Antrag beim Prüfungsausschuss" : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`, disadvantage)],
+    });
+  }
+  return groups;
+}

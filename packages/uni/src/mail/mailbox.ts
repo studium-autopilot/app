@@ -1,0 +1,178 @@
+/**
+ * `Mailbox` over IMAP and SMTP. One IMAP connection, opened on the first call and kept until `close`; calls run one after the
+ * other, and every command goes through the mail throttle. Every login runs through the login policy as service "mail".
+ *
+ * - An IMAP login that failed or was refused sticks until `close` (the next reads return the same `login-failed` without
+ *   connecting), so one mailbox never tries a wrong or locked password twice. An outage doesn't stick. A send's SMTP login
+ *   doesn't stick either: it is a tap each time, and the policy itself refuses a rejected password everywhere.
+ * - At most one new connection per server in `MAIL_LIMITS.connectSpacingMs`. For IMAP a call that would need a second one
+ *   sooner is `unavailable`; a send waits for the rest of the time instead, since a student who sends two mails in a row
+ *   should see neither fail.
+ * - A connection idle for longer than `MAIL_LIMITS.idleCheckMs` is checked with NOOP first, and replaced when it is gone
+ *   (iOS drops sockets in the background), so the first call after a pause doesn't fail on a dead socket.
+ * - A send always counts as a tap (`trigger: "user"`): it is one.
+ */
+import type { Clock } from "@studium-autopilot/core";
+import { MAIL_FOLDERS, MAIL_LIMITS, THROTTLE } from "../config";
+import { createThrottle, type Sleep, type Throttle } from "../http/throttle";
+import { attemptWithPolicy, type LoginAttempt, type LoginStateStore } from "../login/attempt";
+import type { Trigger } from "../login/policy";
+import type { Credentials, LoginOutcome } from "../login/types";
+import { isValidAddress } from "./addresses";
+import { composeMail } from "./compose";
+import { failureOf } from "./failure";
+import { openImap, type ImapConnection } from "./imapConnection";
+import { appendToSent, listPage, readAttachment, readMessage, recentSenders, resolveFolders, type FolderNames } from "./imapOps";
+import { openSmtp, type SmtpSession } from "./smtp";
+import { submitMail } from "./smtpSubmit";
+import type { Mailbox, MailFailure, MailResult, MailServer, MailSockets, OutgoingMail } from "./types";
+
+export interface ImapMailboxDeps {
+  sockets: MailSockets;
+  credentials: Credentials;
+  loginStore: LoginStateStore;
+  clock: Clock;
+  sleep: Sleep;
+  /** How the mailbox's IMAP logins count for the policy ("background" pauses after an unclear result). */
+  trigger: Trigger;
+  /** Uniform in [0, 1), for Message-IDs and boundaries. */
+  random(): number;
+  /** Shared with other mail work; one is made from `THROTTLE.mail` when absent. */
+  throttle?: Throttle;
+}
+
+const SENDER_SAMPLE = 20;
+
+type Ready<T> = { kind: "ok"; value: T } | MailFailure;
+
+export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
+  const throttle = deps.throttle ?? createThrottle(THROTTLE.mail, { clock: deps.clock, sleep: deps.sleep });
+  let connection: ImapConnection | null = null;
+  let folders: FolderNames | null = null;
+  let imapFailed: LoginAttempt | null = null;
+  const lastConnect: Record<MailServer, number | null> = { imap: null, smtp: null };
+  let queue: Promise<unknown> = Promise.resolve();
+
+  const serial = <T>(work: () => Promise<T>): Promise<T> => {
+    const result = queue.then(work, work);
+    queue = result.catch(() => undefined);
+    return result;
+  };
+
+  /** An outage during the login is `unavailable` like any other; everything else is `login-failed`. */
+  const loginFailure = (attempt: LoginAttempt): MailFailure =>
+    attempt.kind === "done" && attempt.outcome.kind === "unavailable"
+      ? { kind: "unavailable", error: attempt.outcome.error }
+      : { kind: "login-failed", attempt };
+
+  async function login<T>(server: MailServer, trigger: Trigger, open: () => Promise<{ value: T | null; outcome: LoginOutcome }>): Promise<Ready<T>> {
+    let value = null as T | null; // set inside the policy's callback
+    const attempt = await attemptWithPolicy({ service: "mail", store: deps.loginStore, clock: deps.clock, trigger }, async () => {
+      lastConnect[server] = deps.clock.now();
+      const opened = await open();
+      value = opened.value;
+      return opened.outcome;
+    });
+    if (attempt.kind === "done" && attempt.outcome.kind === "ok" && value !== null) return { kind: "ok", value };
+    return loginFailure(attempt);
+  }
+
+  async function imap(): Promise<Ready<ImapConnection>> {
+    if (imapFailed) return { kind: "login-failed", attempt: imapFailed };
+    if (connection && !connection.closed && deps.clock.now() - connection.lastUsedAt > MAIL_LIMITS.idleCheckMs) {
+      const alive = await connection.command("NOOP", "NOOP").then((reply) => reply.status === "OK", () => false);
+      if (!alive) await connection.logout();
+    }
+    if (connection && !connection.closed) return { kind: "ok", value: connection };
+    connection = null;
+    const last = lastConnect.imap;
+    if (last !== null && deps.clock.now() - last < MAIL_LIMITS.connectSpacingMs) return { kind: "unavailable", error: null };
+    const ready = await login("imap", deps.trigger, async () => {
+      const opened = await openImap({ sockets: deps.sockets, credentials: deps.credentials, clock: deps.clock, throttle });
+      return { value: opened.connection, outcome: opened.outcome };
+    });
+    if (ready.kind === "ok") connection = ready.value;
+    if (ready.kind === "login-failed") imapFailed = ready.attempt;
+    return ready;
+  }
+
+  /** Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. */
+  function withImap<T>(needFolders: boolean, work: (connection: ImapConnection, names: FolderNames) => Promise<MailResult<T>>): Promise<MailResult<T>> {
+    return serial(async () => {
+      const ready = await imap();
+      if (ready.kind !== "ok") return ready;
+      try {
+        // The inbox needs no LIST; its name is fixed by IMAP.
+        const names = needFolders ? (folders ??= await resolveFolders(ready.value)) : (folders ?? MAIL_FOLDERS);
+        return await work(ready.value, names);
+      } catch (error) {
+        return failureOf(error);
+      } finally {
+        if (connection?.closed) connection = null;
+      }
+    });
+  }
+
+  async function smtp(): Promise<Ready<SmtpSession>> {
+    const last = lastConnect.smtp;
+    const wait = last === null ? 0 : last + MAIL_LIMITS.connectSpacingMs - deps.clock.now();
+    if (wait > 0) await deps.sleep(wait);
+    return login("smtp", "user", async () => {
+      const opened = await openSmtp({ sockets: deps.sockets, credentials: deps.credentials });
+      return { value: opened.session, outcome: opened.outcome };
+    });
+  }
+
+  async function send(mail: OutgoingMail): Promise<MailResult<{ savedToSent: boolean }>> {
+    if (!isValidAddress(mail.from.address)) return { kind: "refused", code: "501 5.1.7" };
+    const recipients = [...mail.to, ...mail.cc, ...mail.bcc].map((recipient) => recipient.address);
+    const invalid = recipients.filter((address) => !isValidAddress(address));
+    if (invalid.length || !recipients.length) return { kind: "recipients-refused", addresses: invalid };
+    const attached = mail.attachments.reduce((sum, attachment) => sum + attachment.bytes.length, 0);
+    if (attached > MAIL_LIMITS.outgoingAttachmentsMaxBytes) return { kind: "too-large", bytes: attached };
+    const bytes = composeMail(mail, { clock: deps.clock, random: () => deps.random() });
+
+    const release = await throttle.acquire();
+    let sent: MailResult<null>;
+    try {
+      const session = await smtp();
+      if (session.kind !== "ok") return session;
+      sent = await submitMail(session.value, { from: mail.from.address, recipients: [...new Set(recipients)] }, bytes);
+    } catch (error) {
+      return failureOf(error);
+    } finally {
+      release();
+    }
+    if (sent.kind !== "ok") return sent;
+
+    const ready = await imap();
+    if (ready.kind !== "ok") return { kind: "ok", value: { savedToSent: false } };
+    try {
+      folders ??= await resolveFolders(ready.value);
+      return { kind: "ok", value: { savedToSent: await appendToSent(ready.value, folders, bytes) } };
+    } catch {
+      return { kind: "ok", value: { savedToSent: false } };
+    } finally {
+      if (connection?.closed) connection = null;
+    }
+  }
+
+  return {
+    list: (folder, options) =>
+      withImap(folder !== "inbox", (open, names) => listPage(open, names, folder, { before: options.before ?? null, count: options.count })),
+    open: (folder, uid) =>
+      withImap(folder !== "inbox", (open, names) => readMessage(open, names, folder, uid, { markSeen: true, bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes })),
+    attachment: (folder, uid, part) =>
+      withImap(folder !== "inbox", (open, names) => readAttachment(open, names, folder, uid, part, MAIL_LIMITS.attachmentMaxBytes)),
+    senderAddresses: () => withImap(true, (open, names) => recentSenders(open, names, SENDER_SAMPLE)),
+    send: (mail) => serial(() => send(mail)),
+    close: () =>
+      serial(async () => {
+        const open = connection;
+        connection = null;
+        folders = null;
+        imapFailed = null;
+        await open?.logout();
+      }),
+  };
+}

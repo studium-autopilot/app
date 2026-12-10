@@ -1,0 +1,281 @@
+/**
+ * The study-plan part of the snapshot (`snapshot.plan`): a plan for each module of this semester with a chapter list, the
+ * student's own or the central one (`planLists`, `plannedModules`, `buildModulePlan`), shaped by the student's plan settings, as
+ * rows per chapter for the screens; and what to
+ * study today (`fillToday`, after the rows checked today), from the chapter lists, the student's ticks and to-dos; and the
+ * semester chart over all plans and over each one (`semesterChart`).
+ */
+import {
+  addDays,
+  buildModulePlan,
+  catalogModule,
+  chooseShare,
+  DEFAULT_PLAN_SETTINGS,
+  doneOn,
+  entriesBetween,
+  fillToday,
+  minutesOn,
+  plannedModules,
+  planLists,
+  semesterDates,
+  semesterChart,
+  semesterOfDate,
+  todayCandidates,
+  type Break,
+  type ChapterFlags,
+  type ChapterKey,
+  type ChapterList,
+  type ChartModule,
+  type IsoDate,
+  type ModuleCode,
+  type OwnList,
+  type PlanDay,
+  type PlanSettings,
+  type PlanStatus,
+  type SemesterChart,
+  type SemesterName,
+  type StudyData,
+  type Timetable,
+  type Todo,
+  type TodayModule,
+  type TodayPick,
+} from "@studium-autopilot/core";
+import type { TickRow } from "../data/userRepo";
+
+export interface PlanChapter {
+  key: ChapterKey;
+  number: string;
+  title: string;
+  /** Understood share: 1 when ticked, else its ticked sub-chapters pro rata. */
+  share: number;
+  /** The chapter itself is ticked (then every sub-chapter counts as done). */
+  ticked: boolean;
+  due: IsoDate;
+  minutes: number;
+  flags: ChapterFlags;
+  url: string | null;
+  lectureDate: IsoDate | null;
+  interimTestDate: IsoDate | null;
+  /** `done`: understood, also through a chapter ticked as a whole; `ticked`: its own stored tick, which an assistant reads. */
+  parts: readonly { key: ChapterKey; number: string; title: string; done: boolean; ticked: boolean }[];
+}
+
+export interface PlanWeek {
+  monday: IsoDate;
+  /** "Zeit in dieser Woche": the share of a normal week the student set, 1 = full. */
+  factor: number;
+  /** Indices of the chapters due on this week's Sunday. */
+  chapters: readonly number[];
+}
+
+export interface PlanModule {
+  moduleCode: ModuleCode;
+  semester: SemesterName;
+  status: PlanStatus;
+  /** Share of the module's weight understood. */
+  understood: number;
+  /** "Alles verstanden" by this day. */
+  target: IsoDate;
+  exam: IsoDate;
+  /** The exam date is estimated (or only the exam period is known). */
+  examEstimated: boolean;
+  /** Where the chapter list comes from ("Folien 00, S. 3"), and whether it is partly estimated. */
+  source: string;
+  provisional: boolean;
+  /** Counted past exams; "Zeit je Kapitel" needs at least `PAST_EXAMS_FOR_TIME`. */
+  pastExams: number | null;
+  timeByPastExams: boolean;
+  weeks: readonly PlanWeek[];
+  currentWeek: number;
+  chapters: readonly PlanChapter[];
+  /** This module alone on the semester chart. */
+  chart: SemesterChart | null;
+  /** The student's own list applies (`ownList.ts`); `since`: its plan start (null: with the lectures). */
+  own: boolean;
+  since: IsoDate | null;
+  /** The central data has a list for the module and semester. */
+  central: boolean;
+  /** An own list is stored while the central one applies ("Zurück zu meiner Liste"). */
+  ownStored: boolean;
+  /** A central list came after the own one: the switch is offered once ("Wechseln" · "Bei meiner bleiben"). */
+  askSwitch: boolean;
+}
+
+export interface PlanSnapshot {
+  modules: readonly PlanModule[];
+  /** Every module's plan on one semester chart. */
+  chart: SemesterChart | null;
+  /** "Heute": open rows filling today's minutes, after the rows checked today. */
+  today: readonly TodayPick[];
+  /** Rows checked today, as they were. */
+  done: readonly TodayPick[];
+  /** Today's study minutes, and those of the rows checked today. */
+  minutes: number;
+  spent: number;
+  settings: PlanSettings;
+  /** "Wo stehst du?" for this semester: not answered yet, nothing of it ticked, and a plan is behind. */
+  askStart: SemesterName | null;
+  /** The central lists and the student's own, of every semester: what "Kapitel bearbeiten" and "Liste aus SS … übernehmen" start from. */
+  lists: { central: readonly ChapterList[]; own: readonly OwnList[] };
+}
+
+/** Fewer counted past exams say nothing about which chapters exams ask for (the plugin's rule). */
+export const PAST_EXAMS_FOR_TIME = 5;
+
+export const EMPTY_PLAN: PlanSnapshot = {
+  modules: [],
+  chart: null,
+  today: [],
+  done: [],
+  minutes: 0,
+  spent: 0,
+  settings: DEFAULT_PLAN_SETTINGS,
+  askStart: null,
+  lists: { central: [], own: [] },
+};
+
+export function buildPlans(
+  study: StudyData,
+  timetable: Timetable,
+  central: readonly ChapterList[],
+  own: readonly OwnList[],
+  ticks: readonly TickRow[],
+  todos: readonly Todo[],
+  stored: PlanSettings | null,
+  day: PlanDay | null,
+  today: IsoDate,
+): PlanSnapshot {
+  const settings = stored ?? DEFAULT_PLAN_SETTINGS;
+  const share = chooseShare(settings.sharePercent, study.profile.targetGrade ?? null).share;
+  const ticked = new Set<ChapterKey>(ticks.filter((t) => t.done).map((t) => t.key));
+  const modules: PlanModule[] = [];
+  const charted: ChartModule[] = [];
+  const breaks: Break[] = [];
+  const forToday: TodayModule[] = [];
+  const lists = planLists(central, own);
+  for (const { list, exam, examEstimated } of plannedModules(study, lists, today, timetable)) {
+    const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) => l.moduleCode === list.moduleCode && l.semester === list.semester;
+    const stored = own.find(same);
+    const hasCentral = central.some(same);
+    const dates = semesterDates(study.calendar, list.semester);
+    const timeByPastExams = settings.timeByPastExams.includes(list.moduleCode);
+    const semesterBreaks = dates.breaks.map((b) => ({ from: b.start, to: b.end }));
+    for (const b of semesterBreaks) if (!breaks.some((x) => x.from === b.from && x.to === b.to)) breaks.push(b);
+    const plan = buildModulePlan({
+      list,
+      done: ticked,
+      lectureStart: dates.lectureStart,
+      lectureEnd: dates.lectureEnd,
+      // An own list plans from its week ("Wo stehst du?" is for the central lists).
+      since: list.own ? (list.since ?? null) : settings.start?.semester === list.semester ? settings.start.from : null,
+      exam,
+      share,
+      preLearn: settings.preLearn,
+      timePerChapter: timeByPastExams,
+      breaks: semesterBreaks,
+      daysOff: dates.daysOff.map((d) => d.date),
+      factors: settings.weekFactors,
+      today,
+    });
+    const chapters = list.chapters.map((c, i): PlanChapter => ({
+      key: c.key,
+      number: c.number,
+      title: c.title,
+      share: plan.shares[i] ?? 0,
+      ticked: ticked.has(c.key),
+      due: plan.due[i] ?? exam,
+      minutes: plan.minutes[i] ?? 45,
+      flags: plan.flags[i]!,
+      url: c.url,
+      lectureDate: c.lectureDate,
+      interimTestDate: c.interimTestDate,
+      parts: c.parts.map((p) => ({ key: p.key, number: p.number, title: p.title, done: ticked.has(c.key) || ticked.has(p.key), ticked: ticked.has(p.key) })),
+    }));
+    const chartModule: ChartModule = {
+      moduleCode: list.moduleCode,
+      ects: catalogModule(study.catalog, list.moduleCode)?.ects ?? null,
+      plan: plan.plan,
+      chapters: list.chapters.map((_, i) => ({
+        weight: plan.weights[i] ?? 1,
+        minutes: plan.minutes[i] ?? 45,
+        share: plan.shares[i] ?? 0,
+        late: (plan.available[i] ?? false) && (plan.reached[i] ?? false),
+      })),
+      target: plan.target,
+      exam,
+      interimTests: list.chapters.flatMap((c) => (c.interimTestDate ? [c.interimTestDate] : [])),
+      behind: plan.status.kind === "behind" || (plan.status.kind === "preparation" && plan.status.count > 0),
+    };
+    charted.push(chartModule);
+    modules.push({
+      moduleCode: list.moduleCode,
+      semester: list.semester,
+      status: plan.status,
+      understood: plan.plan.total > 0 ? plan.plan.done / plan.plan.total : 0,
+      target: plan.target,
+      exam,
+      examEstimated,
+      source: list.source,
+      provisional: list.provisional,
+      pastExams: list.pastExams,
+      timeByPastExams,
+      weeks: plan.plan.weeks.map((week) => {
+        const sunday = addDays(week.monday, 6);
+        return { monday: week.monday, factor: settings.weekFactors[week.monday] ?? 1, chapters: chapters.flatMap((c, i) => (c.due === sunday ? [i] : [])) };
+      }),
+      currentWeek: plan.plan.currentWeek,
+      chapters,
+      chart: semesterChart([chartModule], semesterBreaks, today),
+      own: list.own === true,
+      since: list.own ? (list.since ?? null) : null,
+      central: hasCentral,
+      ownStored: stored !== undefined && !stored.active,
+      askSwitch: stored !== undefined && stored.active && !stored.kept && hasCentral,
+    });
+    const classSoon = entriesBetween(timetable, today, addDays(today, 1)).some(
+      (e) => e.series.moduleCode === list.moduleCode && e.session.status !== "cancelled",
+    );
+    forToday.push({
+      moduleCode: list.moduleCode,
+      chapters: list.chapters.map((c, i) => ({
+        key: c.key,
+        weight: plan.weights[i] ?? 1,
+        share: plan.shares[i] ?? 0,
+        available: plan.available[i] ?? false,
+        reached: plan.reached[i] ?? false,
+        minutes: plan.minutes[i] ?? 45,
+        parts: c.parts.map((p) => ({ key: p.key, done: ticked.has(p.key) })),
+      })),
+      plan: plan.plan,
+      preLearn: settings.preLearn,
+      classSoon,
+    });
+  }
+  const minutes = minutesOn(settings, day, today);
+  const done = doneOn(day, today);
+  return {
+    modules,
+    chart: semesterChart(charted, breaks, today),
+    today: fillToday(todayCandidates(forToday, todos, today), minutes, done),
+    done,
+    minutes,
+    spent: done.reduce((sum, pick) => sum + pick.minutes, 0),
+    settings,
+    askStart: askStart(settings, modules, lists, ticked, today),
+    lists: { central, own },
+  };
+}
+
+/** "Wo stehst du?" once per semester, for a student who starts the app mid-semester without ticks and so looks behind. */
+function askStart(
+  settings: PlanSettings,
+  modules: readonly PlanModule[],
+  lists: readonly ChapterList[],
+  ticked: ReadonlySet<ChapterKey>,
+  today: IsoDate,
+): SemesterName | null {
+  const semester = semesterOfDate(today);
+  if (settings.start?.semester === semester || !modules.some((m) => m.status.kind === "behind" && !m.own)) return null;
+  const anyTicked = lists.some((l) => l.semester === semester && l.chapters.some((c) => ticked.has(c.key) || c.parts.some((p) => ticked.has(p.key))));
+  return anyTicked ? null : semester;
+}

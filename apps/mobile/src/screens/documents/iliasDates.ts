@@ -1,0 +1,20 @@
+import { isIsoDate, type IsoDate } from "@studium-autopilot/core";
+import { shortDate } from "../../ui/format";
+
+const MONTHS = ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"];
+/** "2. Dez 2026", "13. Okt. 2026", also with "Mrz" for March. */
+const ILIAS_DATE = /\b(\d{1,2})\.\s?(Jan|Feb|Mär|Mrz|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)\.?\s(\d{4})\b/gi;
+
+/**
+ * A date as ILIAS writes it in an object's properties ("Abgabetermin: 2. Dez 2026, 12:00") the app's way ("Abgabetermin: Mi
+ * 02.12., 12:00"), the year only outside the current study year (`shortDate`): beside "Mi 02.12." in "Als Nächstes" it read as
+ * another date, and it broke a row's meta line in two (module page declutter, round 2). The time after it stays; anything that
+ * isn't a real date stays as written, and so do ILIAS's "Heute" and "Gestern".
+ */
+export function iliasDates(text: string, today: IsoDate): string {
+  return text.replace(ILIAS_DATE, (whole, day: string, name: string, year: string) => {
+    const month = name.toLowerCase() === "mrz" ? 3 : MONTHS.indexOf(name.toLowerCase()) + 1;
+    const date = `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
+    return isIsoDate(date) ? shortDate(date, today) : whole;
+  });
+}

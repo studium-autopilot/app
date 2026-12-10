@@ -1,0 +1,215 @@
+/**
+ * What is due today, with Anki's daily limits per module plus limits across all modules. Today's counts come from the whole
+ * collection, never only from the cards in scope: a module that has had its 20 new cards today offers none in any of its
+ * sub-decks. Learning steps have no limit. New cards come in deck order (or a random order, the same on every device),
+ * alternating between modules (first of each, then the second …); due cards come by due day, then in a per-day random order that
+ * is the same on every device. Learnt cards are never due here (only a check asks them, `check.ts`), and a review card that isn't
+ * learnt yet is due at most `LEARNING_GAP_DAYS` after its last rating (`reviewDay`, `stage.ts`). With `burySiblings`, at most one
+ * card of a note comes per day. Paused decks, suspended and buried cards stay out. Leeches are only marked, never held back. The plan also says when the learning day ends, how many cards are
+ * done today and the student's daily goal, which the session counts against.
+ */
+import { seededUnit } from "../hash";
+import { isLearningPhase, type CardState } from "./cardState";
+import type { DeckId, NoteId } from "./cards";
+import { learningDay, learningDayStart } from "./day";
+import type { CardId } from "./events";
+import type { DayPlanOptions } from "./options";
+import type { ReviewEntry } from "./replay";
+import { reviewDay } from "./stage";
+
+/** Learning steps due within this time are shown now instead of waiting, as in Anki. */
+export const LEARN_AHEAD_MS = 20 * 60_000;
+
+export interface PlanCard {
+  id: CardId;
+  noteId: NoteId;
+  deckId: DeckId;
+  /** `limitKey(deck)`: the module, or the deck itself. */
+  limitKey: string;
+  /** Order within the collection (deck order, then note order). */
+  position: number;
+  /** The deck is paused. */
+  paused: boolean;
+}
+
+export type StudyScope = { kind: "all" } | { kind: "limitKey"; key: string } | { kind: "deck"; deckId: DeckId };
+
+/** "More new cards today": extra new cards per limit key and in total, for the current learning day. */
+export interface ExtraNew {
+  perKey: Readonly<Record<string, number>>;
+  total: number;
+}
+
+export const NO_EXTRA: ExtraNew = Object.freeze({ perKey: Object.freeze({}), total: 0 });
+
+export interface DayPlanInput {
+  /** Every card of the collection. */
+  cards: readonly PlanCard[];
+  scope: StudyScope;
+  states: ReadonlyMap<CardId, CardState>;
+  /** Ratings of the current learning day across the collection (older entries are ignored). */
+  reviews: readonly ReviewEntry[];
+  options: DayPlanOptions & { dayStartHour: number };
+  now: number;
+  extraNew?: ExtraNew;
+}
+
+export interface DayPlan {
+  day: number;
+  /** The instant this learning day ends: learning steps due later are tomorrow's. */
+  ends: number;
+  /** Cards of the collection rated today and not due again today (`doneToday`). */
+  doneToday: number;
+  /** Cards a day the student aims for (0: no goal). */
+  goal: number;
+  learningNow: CardId[];
+  /** Learning cards due later today or on a later day, by due time. */
+  learningLater: CardId[];
+  due: CardId[];
+  new: CardId[];
+  /** New cards held back only by a limit (siblings count once), in the order they would come. */
+  heldBack: { id: CardId; limitKey: string }[];
+  /** Due cards held back by a review limit. */
+  dueHeldBack: number;
+}
+
+const inScope = (card: PlanCard, scope: StudyScope) =>
+  scope.kind === "all" || (scope.kind === "limitKey" ? card.limitKey === scope.key : card.deckId === scope.deckId);
+
+const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
+
+export function dayPlan(input: DayPlanInput): DayPlan {
+  const { options: o, now, states } = input;
+  const extra = input.extraNew ?? NO_EXTRA;
+  const day = learningDay(now, o.dayStartHour);
+  const ends = learningDayStart(day + 1, o.dayStartHour);
+  const byId = new Map(input.cards.map((c) => [c.id, c]));
+
+  const newToday = new Map<string, number>();
+  const reviewsToday = new Map<string, number>();
+  const seenNotes = new Set<NoteId>();
+  let newAll = 0;
+  let reviewsAll = 0;
+  for (const entry of input.reviews) {
+    if (entry.day !== day) continue;
+    const card = byId.get(entry.cardId);
+    if (entry.phaseBefore === "new") newAll++;
+    if (entry.phaseBefore === "review") reviewsAll++;
+    if (!card) continue;
+    if (entry.phaseBefore === "new") bump(newToday, card.limitKey);
+    if (entry.phaseBefore === "review") bump(reviewsToday, card.limitKey);
+    seenNotes.add(card.noteId);
+  }
+
+  const learning: { id: CardId; dueAt: number }[] = [];
+  const due: { id: CardId; dueDay: number; rank: number }[] = [];
+  const fresh: PlanCard[] = [];
+  for (const card of input.cards) {
+    if (!inScope(card, input.scope) || card.paused) continue;
+    const state = states.get(card.id);
+    if (state && (state.suspended || state.buriedDay === day)) continue;
+    if (!state || state.phase === "new") fresh.push(card);
+    else if (isLearningPhase(state)) learning.push({ id: card.id, dueAt: state.dueAt });
+    else {
+      const at = reviewDay(state);
+      if (at !== null && at <= day) due.push({ id: card.id, dueDay: at, rank: seededUnit(`${card.id}:${day}`) });
+    }
+  }
+  learning.sort((a, b) => a.dueAt - b.dueAt);
+  due.sort((a, b) => a.dueDay - b.dueDay || a.rank - b.rank);
+
+  const taken = new Set<NoteId>();
+  const free = (card: PlanCard) => !o.burySiblings || (!seenNotes.has(card.noteId) && !taken.has(card.noteId));
+  const plan: DayPlan = {
+    day,
+    ends,
+    doneToday: doneToday(input.reviews, states, day, ends),
+    goal: o.dailyGoal,
+    learningNow: learning.filter((c) => c.dueAt <= now + LEARN_AHEAD_MS).map((c) => c.id),
+    learningLater: learning.filter((c) => c.dueAt > now + LEARN_AHEAD_MS).map((c) => c.id),
+    due: [],
+    new: [],
+    heldBack: [],
+    dueHeldBack: 0,
+  };
+
+  let reviewsLeft = Math.max(0, o.reviewsTotal - reviewsAll);
+  const reviewsLeftFor = new Map<string, number>();
+  for (const { id } of due) {
+    const card = byId.get(id) as PlanCard;
+    const left = reviewsLeftFor.get(card.limitKey) ?? Math.max(0, o.reviewsPerModule - (reviewsToday.get(card.limitKey) ?? 0));
+    if (!free(card)) continue;
+    if (left <= 0 || reviewsLeft <= 0) {
+      plan.dueHeldBack++;
+      continue;
+    }
+    reviewsLeftFor.set(card.limitKey, left - 1);
+    reviewsLeft--;
+    taken.add(card.noteId);
+    plan.due.push(id);
+  }
+
+  let newLeft = Math.max(0, o.newTotal + extra.total - newAll);
+  const newLeftFor = new Map<string, number>();
+  for (const card of interleave(fresh, o.newOrder === "random")) {
+    if (!free(card)) continue;
+    const key = card.limitKey;
+    const left = newLeftFor.get(key) ?? Math.max(0, o.newPerModule + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
+    taken.add(card.noteId);
+    if (left <= 0 || newLeft <= 0) {
+      plan.heldBack.push({ id: card.id, limitKey: key });
+      continue;
+    }
+    newLeftFor.set(key, left - 1);
+    newLeft--;
+    plan.new.push(card.id);
+  }
+  return plan;
+}
+
+/** A card that comes back today: in a learning step due before the day ends, not suspended or buried. */
+export function openToday(state: CardState | undefined, day: number, ends: number): boolean {
+  return !!state && isLearningPhase(state) && !state.suspended && state.buriedDay !== day && state.dueAt < ends;
+}
+
+/**
+ * Cards done today: rated on this learning day and not coming back today. A card in its learning steps counts once it leaves
+ * them, so the count only grows as cards are finished, and every device that has the same log counts the same.
+ */
+export function doneToday(reviews: readonly ReviewEntry[], states: ReadonlyMap<CardId, CardState>, day: number, ends: number): number {
+  const rated = new Set<CardId>();
+  for (const entry of reviews) if (entry.day === day) rated.add(entry.cardId);
+  let done = 0;
+  for (const id of rated) if (!openToday(states.get(id), day, ends)) done++;
+  return done;
+}
+
+/** New cards in deck order (or by a rank seeded with the card id), alternating between limit keys. */
+function interleave(cards: readonly PlanCard[], random: boolean): PlanCard[] {
+  const order = random
+    ? (a: PlanCard, b: PlanCard) => seededUnit(`new:${a.id}`) - seededUnit(`new:${b.id}`)
+    : (a: PlanCard, b: PlanCard) => a.position - b.position;
+  const groups = new Map<string, PlanCard[]>();
+  for (const card of [...cards].sort(order)) {
+    const group = groups.get(card.limitKey);
+    if (group) group.push(card);
+    else groups.set(card.limitKey, [card]);
+  }
+  const lists = [...groups.values()];
+  const out: PlanCard[] = [];
+  for (let i = 0; out.length < cards.length; i++) for (const list of lists) if (i < list.length) out.push(list[i] as PlanCard);
+  return out;
+}
+
+export const MORE_NEW_DEFAULT = 10;
+
+/**
+ * "N more new cards today": frees exactly the next `count` held-back cards (Infinity frees all), as many per module as come
+ * from there and as many in total, added to what is already extra today.
+ */
+export function moreNew(plan: DayPlan, extra: ExtraNew = NO_EXTRA, count = MORE_NEW_DEFAULT): { extra: ExtraNew; freed: number } {
+  const next = plan.heldBack.slice(0, count);
+  const perKey: Record<string, number> = { ...extra.perKey };
+  for (const card of next) perKey[card.limitKey] = (perKey[card.limitKey] ?? 0) + 1;
+  return { extra: { perKey, total: extra.total + next.length }, freed: next.length };
+}

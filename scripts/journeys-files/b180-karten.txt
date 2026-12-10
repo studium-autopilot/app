@@ -1,0 +1,2 @@
+Was ist ein Konto? :: Eine Rechnung, die Zu- und Abgänge eines Postens getrennt nach Soll und Haben zeigt
+Was ist ein Buchungssatz? :: Die Anweisung, welches Konto im Soll und welches im Haben gebucht wird

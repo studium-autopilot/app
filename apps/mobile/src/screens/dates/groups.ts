@@ -1,0 +1,84 @@
+/** The student's exercise and tutorial groups on the date pages: names, the courses still asking for one, a series' course. */
+import type { CourseGroups, CourseSeries, GroupOffer, ModuleCode, MyGroup } from "@studium-autopilot/core";
+import type { Tone } from "../../ui/labels";
+
+/** "4" → "Gruppe 4"; a name ("Gruppe 4", "Tutorium A") stays. */
+export function groupLabel(group: string | undefined): string | null {
+  return group ? (/^\d+$/.test(group) ? `Gruppe ${group}` : group) : null;
+}
+
+/**
+ * This semester's courses with groups to pick from whose group neither Alma, ILIAS nor the student named, and that the student
+ * didn't decline; also those whose group Alma cancelled (chosen or named by ILIAS), so the student picks another.
+ */
+export function missingGroups(courses: readonly CourseGroups[], semester: string): CourseGroups[] {
+  return courses.filter((course) => course.semester === semester && course.parallel && !course.declined && (course.mine === null || course.mine.cancelled === true));
+}
+
+/** The student's group comes from Alma, or from ILIAS and still takes place: the picker shows it and can't change it. */
+export function groupFixed(course: CourseGroups): boolean {
+  return course.mine?.via === "alma" || (course.mine?.via === "ilias" && !course.mine.cancelled);
+}
+
+/** Alma cancelled the student's group on ILIAS: the one ILIAS names, or every group its text fits. */
+function iliasGroupCancelled(course: CourseGroups): boolean {
+  if (course.mine?.via === "ilias") return course.mine.cancelled === true;
+  if (course.iliasCancelled) return true;
+  const cancelled = new Set(course.offers.flatMap((offer) => (offer.cancelled ? [offer.seriesId] : [])));
+  return course.candidates.length > 0 && course.candidates.every((id) => cancelled.has(id));
+}
+
+/** What decides the student's group, in one sentence: Alma and ILIAS can't be overruled here, a choice can. */
+export function groupIntro(course: CourseGroups): string {
+  const name = course.mine?.label ?? "einer dieser Gruppen";
+  if (course.mine?.via === "alma") return `Laut Alma bist du in ${name}. Ändern kannst du das in Alma.`;
+  if (course.mine?.cancelled && !course.offers.some((offer) => !offer.cancelled)) return "Laut Alma fallen alle Gruppen aus.";
+  if (iliasGroupCancelled(course)) {
+    if (course.mine?.via === "choice" && !course.mine.cancelled) return "Deine Gruppe laut ILIAS fällt laut Alma aus. Bis ILIAS eine andere nennt, gilt deine Wahl.";
+    if (course.declined) return "Deine Gruppe laut ILIAS fällt laut Alma aus. Du hast angegeben, keine dieser Gruppen zu besuchen.";
+    return "Deine Gruppe laut ILIAS fällt laut Alma aus. Wähle eine andere.";
+  }
+  if (course.mine?.cancelled) return "Deine gewählte Gruppe fällt laut Alma aus. Wähle eine andere.";
+  if (course.mine?.via === "ilias") return `Laut ILIAS bist du in ${name}. Das gilt, solange ILIAS es so zeigt.`;
+  if (course.mine?.via === "choice") return "Du hast diese Gruppe gewählt. Nennt ILIAS später deine Gruppe, gilt die.";
+  if (course.declined) return "Du hast angegeben, keine dieser Gruppen zu besuchen.";
+  if (course.candidates.length) return "Laut ILIAS ist es eine der markierten Gruppen. Wähle deine, dann zeigt deine Woche nur sie.";
+  return "Wähle deine Gruppe, dann zeigt deine Woche nur sie.";
+}
+
+/**
+ * A group's pills in the picker. ILIAS's candidates are marked only where they can be picked; where only cancelled groups fit,
+ * the intro says ILIAS's group is cancelled.
+ */
+export function groupPills(course: CourseGroups, offer: GroupOffer): { label: string; tone: Tone }[] {
+  const pills: { label: string; tone: Tone }[] = [];
+  if (offer.cancelled) pills.push({ label: "fällt aus", tone: "warn" });
+  if (myGroupOf(course, offer.seriesId)?.via === "ilias") pills.push({ label: "laut ILIAS", tone: "good" });
+  if (!offer.cancelled && course.candidates.includes(offer.seriesId)) pills.push({ label: "eine von diesen", tone: "info" });
+  return pills;
+}
+
+/** The student's group a series of the course is: the one that counts, or their ILIAS group Alma cancelled beside it. */
+export function myGroupOf(course: CourseGroups, seriesId: string): MyGroup | undefined {
+  return [course.mine, course.iliasCancelled].find((group) => group?.seriesId === seriesId) ?? undefined;
+}
+
+/** The course a timetable series is a group of: one of its central groups, or the group Alma lists. */
+export function courseOfSeries(courses: readonly CourseGroups[], seriesId: string): CourseGroups | undefined {
+  return courses.find((course) => course.mine?.seriesId === seriesId || course.offers.some((offer) => offer.seriesId === seriesId));
+}
+
+/**
+ * The student's group per module this semester (Alma's, ILIAS's or chosen), for the pill on a registration of that module. Alma
+ * lists only the student's own groups, so any Alma series with a group is theirs. A running group comes before one Alma
+ * cancelled (their ILIAS group beside their pick).
+ */
+export function myGroupLabels(series: readonly CourseSeries[], semester: string): Map<ModuleCode, string> {
+  const labels = new Map<ModuleCode, string>();
+  for (const one of [...series].sort((a, b) => Number(a.cancelled === true) - Number(b.cancelled === true))) {
+    const label = groupLabel(one.group);
+    const mine = one.myGroup !== undefined || one.source === "alma";
+    if (mine && label && one.moduleCode !== undefined && one.semester === semester && !labels.has(one.moduleCode)) labels.set(one.moduleCode, label);
+  }
+  return labels;
+}

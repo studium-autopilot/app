@@ -1,0 +1,85 @@
+/**
+ * Consistency of a programme catalog: track ids, references between modules, areas, blocks, sums, grade groups and the model
+ * plan, and ECTS that add up. The tests run it on every bundled catalog, and the app once per catalog when it first loads it
+ * (`catalog/registry.ts`), so a failure there is a programming error.
+ */
+import type { ProgrammeCatalog, TrackRules } from "./types";
+
+const EPSILON = 1e-9;
+
+function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules): string[] {
+  const issues: string[] = [];
+  const at = (text: string) => issues.push(`${track}: ${text}`);
+  const codes = new Set(catalog.modules.map((m) => m.code));
+  const ids = rules.blocks.map((block) => block.id);
+  if (new Set(ids).size !== ids.length) at("duplicate block id");
+  const known = (id: string, where: string) => ids.includes(id) || at(`${where}: unknown block ${id}`);
+  const module = (code: string, where: string) => codes.has(code) || at(`${where}: unknown module ${code}`);
+  let min = 0;
+  let max = 0;
+  for (const block of rules.blocks) {
+    if (block.ects.min > block.ects.max) at(`${block.id}: min above max`);
+    min += block.ects.min;
+    max += block.ects.max;
+    const pool = block.pool;
+    if (pool.kind === "modules" || pool.kind === "choose") pool.codes.forEach((code) => module(code, block.id));
+    if (pool.kind === "own" && pool.module) module(pool.module, block.id);
+    if (pool.kind === "modules") {
+      const ects = pool.codes.reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
+      if (ects < block.ects.min || ects > block.ects.max) at(`${block.id}: compulsory modules give ${ects} ECTS`);
+    }
+    if (pool.kind === "areas") {
+      const area = (id: string) => catalog.areas.some((a) => a.id === id) || at(`${block.id}: unknown area ${id}`);
+      (pool.required ?? []).forEach(area);
+      for (const [id, range] of Object.entries(pool.ranges ?? {})) {
+        area(id);
+        if (range.min > range.max) at(`${block.id}: ${id} min above max`);
+      }
+    }
+  }
+  if (rules.blocks.filter((block) => block.pool.kind === "areas").length > 1) at("more than one areas block");
+  if (min > rules.totalEcts || max < rules.totalEcts) at(`blocks give ${min}–${max} ECTS, not ${rules.totalEcts}`);
+  for (const sum of rules.sums) sum.blocks.forEach((id) => known(id, "sum"));
+  rules.grade.groups.forEach((group) => group.blocks.forEach((id) => known(id, "grade")));
+  const weights = rules.grade.groups.reduce((total, group) => total + group.weight, 0);
+  if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  rules.orientation?.modules.forEach((code) => module(code, "orientation"));
+  if (rules.thesis) module(rules.thesis, "thesis");
+  const semester = (n: number, where: string) => (Number.isInteger(n) && n >= 1 && n <= rules.maxStudySemesters) || at(`${where}: study semester ${n}`);
+  if (rules.orientation) semester(rules.orientation.deadlineStudySemester, "orientation");
+  (rules.milestones ?? []).forEach((milestone) => semester(milestone.studySemester, milestone.kind));
+  if (catalog.trackChoiceStudySemester !== undefined) semester(catalog.trackChoiceStudySemester, "track choice");
+  let planned = 0;
+  for (const entry of rules.modelPlan) {
+    planned += entry.ects;
+    if (entry.kind === "module") module(entry.code, "model plan");
+    else entry.blocks.forEach((id) => known(id, "model plan"));
+  }
+  if (rules.modelPlan.length > 0 && planned !== rules.totalEcts) at(`model plan gives ${planned} ECTS`);
+  return issues;
+}
+
+export function catalogIssues(catalog: ProgrammeCatalog): string[] {
+  const issues: string[] = [];
+  const trackIds = catalog.tracks.map((t) => t.id);
+  if (trackIds.length === 0) issues.push("no tracks");
+  if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");
+  if (trackIds.includes("open")) issues.push("`open` is not a track id");
+  if (!trackIds.includes(catalog.undecidedTrack)) issues.push(`undecidedTrack ${catalog.undecidedTrack} is not a track`);
+  if (Object.keys(catalog.rules).sort().join() !== [...trackIds].sort().join()) issues.push("rules don't match the tracks");
+  const codes = catalog.modules.map((m) => m.code);
+  if (new Set(codes).size !== codes.length) issues.push("duplicate module code");
+  const areas = new Set(catalog.areas.map((a) => a.id));
+  for (const module of catalog.modules) {
+    for (const area of module.areas) if (!areas.has(area)) issues.push(`${module.code}: unknown area ${area}`);
+  }
+  for (const gap of catalog.gaps) for (const code of gap.modules) if (!codes.includes(code)) issues.push(`gap ${gap.id}: unknown module ${code}`);
+  // "Zählt in" stores a block or an area id in one field, so the two must not collide.
+  const blocks = new Set(Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((block) => block.id)));
+  for (const area of areas) if (blocks.has(area)) issues.push(`area ${area} is also a block id`);
+  for (const track of trackIds) {
+    const rules = catalog.rules[track];
+    if (rules) issues.push(...trackIssues(catalog, track, rules));
+  }
+  return issues;
+}

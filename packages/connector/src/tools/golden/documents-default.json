@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "not_available",
+    "message": "The uploaded data leaves out the student's new ILIAS documents, so it can't tell whether there are any.",
+    "hint": "Don't say there are none: the student sees them in the Studium Autopilot app (Unterlagen)."
+  }
+}

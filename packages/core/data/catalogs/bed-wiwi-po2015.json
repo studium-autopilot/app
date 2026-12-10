@@ -1,0 +1,801 @@
+{
+  "id": "bed-wiwi-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Wirtschaftswissenschaft",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 24 Wirtschaftswissenschaft (AmtlBek 9/2015, S. 252; geändert AmtlBek 5/2018, S. 152)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "bt2020",
+      "title": "Zweite Satzung zur Änderung des Besonderen Teils II 24 Wirtschaftswissenschaft (AmtlBek 19/2020, S. 364)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "bt2023",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 24 Wirtschaftswissenschaft, neue Modultabelle (AmtlBek 25/2023, S. 412)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung 25.08.2020)",
+      "url": "https://uni-tuebingen.de/de/232760"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft (Stand 24.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/studienplaene-und-stundenplaene/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "L100",
+      "title": "Einführung in die Betriebswirtschaftslehre (für Lehramtsstudierende)",
+      "titleEn": "Introduction to Management (Teacher Education)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min. (WS) und Referat (SS)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L101",
+      "title": "Methodisches Propädeutikum",
+      "titleEn": "Methodological Introductory Course",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L102",
+      "title": "Ökonomische Bildung",
+      "titleEn": "Economic Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L200",
+      "title": "Fachdidaktik Wirtschaftswissenschaft I",
+      "titleEn": "Teaching Economics I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E101",
+      "title": "Einführung in die Volkswirtschaftslehre",
+      "titleEn": "Introduction to Economics",
+      "short": "VWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "W300",
+      "title": "Ethische Grundlagen",
+      "titleEn": "Basics in Ethics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "abhängig vom gewählten Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E130",
+      "title": "Makroökonomik I",
+      "titleEn": "Macroeconomics I",
+      "short": "Makro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L300",
+      "title": "Praktische Studien",
+      "titleEn": "Practical studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfungsleistung, Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L203",
+      "title": "Mikroökonomik für Lehramtsstudierende",
+      "titleEn": "Microeconomics (teacher training)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "P200",
+      "title": "Politikwissenschaft",
+      "titleEn": "Political Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B130",
+      "title": "Internes Rechnungswesen",
+      "titleEn": "Cost Accounting",
+      "short": "Rechnungswesen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B180",
+      "title": "Jahresabschluss",
+      "titleEn": "Financial Accounting",
+      "short": "Jahresabschluss",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60-90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B200",
+      "title": "Investition und Finanzierung",
+      "titleEn": "Investment and Finance",
+      "short": "Inv. & Fin.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B220",
+      "title": "Marketing",
+      "titleEn": "Marketing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B240",
+      "title": "Arbeit, Personal, Organisation",
+      "titleEn": "HRM and Organization",
+      "short": "Personal & Org.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B290",
+      "title": "Global Strategy",
+      "titleEn": "Global Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L302",
+      "title": "Bachelorarbeit Wirtschaftswissenschaft",
+      "titleEn": "Bachelor Thesis in Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Arbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SQ888",
+      "title": "Mathematisches Propädeutikum für Wirtschaftswissenschaftler",
+      "titleEn": "Mathematics Preparatory Course",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine",
+      "countsTowardDegree": false
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "ohne Bachelorarbeit im Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "mit Bachelorarbeit im Fach"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "businessElective",
+              "politics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule (Module 1-4, 6-9, 11)",
+          "ects": {
+            "min": 69,
+            "max": 69
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L100",
+              "L101",
+              "L102",
+              "L200",
+              "E101",
+              "W300",
+              "E130",
+              "L300",
+              "L203"
+            ]
+          }
+        },
+        {
+          "id": "businessElective",
+          "name": "Modul 5: Wahlpflichtmodul Betriebswirtschaftslehre",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B200",
+              "B290",
+              "B130",
+              "B220",
+              "B240",
+              "B180"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "politics",
+          "name": "Modul 10: Wahlpflichtmodul Politikwissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "P200"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "L100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "L101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "L100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "L102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "L200"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "businessElective"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "L200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "W300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "E130"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "L300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "P200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "L203"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "L300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "P200"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "businessElective",
+              "politics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule (Module 1-4, 6-9, 11)",
+          "ects": {
+            "min": 69,
+            "max": 69
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L100",
+              "L101",
+              "L102",
+              "L200",
+              "E101",
+              "W300",
+              "E130",
+              "L300",
+              "L203"
+            ]
+          }
+        },
+        {
+          "id": "businessElective",
+          "name": "Modul 5: Wahlpflichtmodul Betriebswirtschaftslehre",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B200",
+              "B290",
+              "B130",
+              "B220",
+              "B240",
+              "B180"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "politics",
+          "name": "Modul 10: Wahlpflichtmodul Politikwissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "P200"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Modul 12: Bachelorarbeit Wirtschaftswissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L302"
+            ]
+          }
+        }
+      ],
+      "thesis": "L302",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "L100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "L101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "L100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "L102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "L200"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "businessElective"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "L200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "W300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "E130"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "L300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "P200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "L203"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "L300"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "P200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "L302"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "thesisInSubjectGrade",
+      "modules": [
+        "L302"
+      ],
+      "note": "BT § 8 averages all graded modules of the subject, and AT § 1 (5) makes the thesis part of the subject it is written in; but AT § 21 (2) gives the thesis its own 5 % in the B.Ed. grade next to the two subject grades. Reading A: the thesis counts only in its 5 % share. Reading B: it also counts in the subject grade. The catalog uses reading A, as the M.Ed. BT § 8 says outright for its thesis."
+    },
+    {
+      "id": "thesisTerm",
+      "modules": [
+        "L302"
+      ],
+      "note": "The study plan (MHB p. 40) offers L302 in winter and summer, the module description (MHB p. 147) in summer. The catalog uses the description."
+    },
+    {
+      "id": "semesters",
+      "modules": [
+        "L203",
+        "L300",
+        "W300"
+      ],
+      "note": "The module descriptions say \"ab Fachsemester\" 3 (L203), 4 (L300) and 6 (W300); the BT table of 2023 and the study plan say 5, 5-6 and 4. The catalog uses the BT."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "An internship of 8-12 weeks at a company or public institution during the lecture-free time, which can be split (part of L300); the Prüfungsausschuss can grant exceptions.",
+      "source": "BT § 3 (3); MHB pp. 38-40"
+    },
+    {
+      "note": "Students also enrolled in B.Ed. Politikwissenschaft replace P200 by 6 CP of business or economics modules from the plans of the Nebenfach BWL and VWL that don't overlap with modules already taken.",
+      "source": "MHB p. 39, footnote 3"
+    },
+    {
+      "note": "Admission to the thesis in this subject needs the CP of all modules the BT table schedules up to the 3rd semester (BT § 6); the module description of L302 asks for modules 1-6 passed. Modul 4 (L200) runs in semesters 3-4, so the two differ for its second part.",
+      "source": "BT § 6; AT § 15; MHB p. 147"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: L401, L402 (6 CP each) and L501 (10 CP) of the M.Ed. may be taken in advance.",
+      "source": "BT § 3 (4) (AmtlBek 19/2020); AT § 3c"
+    },
+    {
+      "note": "Students who started before WS 2023/24 may finish under the previous module table until 31.03.2027 (switch on application by 31.03.2024).",
+      "source": "AmtlBek 25/2023, Art. 2"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

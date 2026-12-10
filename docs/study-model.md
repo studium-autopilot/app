@@ -1,0 +1,181 @@
+# Study model (`packages/core/src/study`)
+
+The rules of a Wirtschaftswissenschaft programme in Tübingen as plain functions over typed rows (`StudyData`). Every number
+comes from the student's programme catalog; nothing is cached or written (the app memoises per refresh). Results are numbers,
+enums and the input rows, never German text.
+
+## Programme catalogs (`data/catalogs/`, `rules/types.ts`)
+Every Wirtschaftswissenschaft programme (Bachelor, Master, Nebenfach, Lehramt) fits one shape, one file per programme and PO.
+- **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
+  without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
+  back to `open`; module states stay, and codes the catalog lacks don't count.
+- **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
+  pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
+  regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
+  the student hasn't chosen a track, the rules are `undecidedTrack`'s, the track that keeps every choice possible. `chosenTrack`
+  is the one place that reads the profile's choice: a track of this catalog, a single-track programme's only track, else open.
+- **Notes**, each with its source, for maintainers only (the app shows neither): `gaps` lists what the sources leave open or
+  contradict, with the reading the catalog uses; `unchecked` the rules the shape can't express, kept so nothing gets lost and
+  never checked.
+- **Where the files come from.** EcoBA's file (`data/catalogs/ecoba-po2023.json`) is generated and never edited by hand:
+  `node packages/core/tools/build-catalog.mjs [<template folder>]` from the repo root writes it. The folder defaults to
+  `Studium Autopilot` in the plugin's checkout (AGENTS.md › Layout); pass it from a worktree, where that default misses. Module facts
+  come from the template's module notes and `Musterplan.md`, rules from `tools/catalog-rules.mjs`, each with its source. The generator fails on any field it doesn't know instead of guessing. The other programmes' files are
+  written from the extracted regulations. Every bundled catalog is checked by the tests (`catalogIssues`: references, block and
+  plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
+- **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
+  each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog). The app's
+  generator writes that file (`apps/mobile/src/screens/model/shortNames.ts`; its test beside it keeps the file current, `-u`
+  rewrites it), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
+  iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
+  reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
+  files keep their sources' names; the extracted handbooks hold no short names.
+
+## Regulations (`regulations/`)
+The rules a student meets by a date, next to the catalogs. Every rule names its sources (document, paragraph, page) and their
+kind, so the app never passes off what only the examinations office's FAQ, a leaflet, the handbook or the model plan says as
+the ordinance's. `unconfirmed` marks a value its source doesn't settle; the app says "geschätzt" there and dates nothing from it.
+What no source says is null, never another programme's value.
+- **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
+  where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
+- **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
+  and Master FAQs, a rule with its own source, none for the Lehramt.
+- **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
+  first retake.
+- **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
+- **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
+  outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
+  (Philip, 05.12.).
+- **Exam form:** written unless the assessment names only an oral exam, since the exam plan the dates come from lists written
+  exams.
+- **Per programme:** EcoBA's track choice by the 3rd study semester is said only by the model plan, and is sourced so. The last
+  study semester for all exams equals the catalog's `maxStudySemesters` and Zusatzleistungen its `additionalMaxEcts` (tested).
+  `cut` is null where the ordinance doesn't say whether the Gesamtnote is cut (see Open).
+
+## Semesters
+- Published semester dates (`data/semesters.json`, the university's table) always win. Any other semester is estimated by rule
+  (lectures from the first Monday from 10.10./10.4., to the Saturday of week 17/15) and every estimate is flagged
+  `estimated: true`, never shown as published: the rule reproduces 2026–2029 but not older years (WS 2022/23 began 17.10.).
+- Leave semesters are no study semesters (ZIO § 14 (4)), so every deadline counted in study semesters moves with them; a leave
+  entry for the first semester is ignored (§ 14 (1)). Without a study start, the semester of today is FS 1 and results say so
+  (`studyStartAssumed`).
+- Lecture-week numbers come from one list (`semesterWeeks`), so no two views disagree about a week that is partly a break. On
+  Saturday and Sunday "this week" is the coming one (`planWeek`).
+- The weeks between two lecture periods are lecture-free (`lectureFreeDays`, Termine's hatched bands), though the central data
+  names them nowhere.
+
+## Study rules (`rules/`)
+- Done = passed or recognised. `inPlan` never takes additional modules or courses outside the regulations; a Zusatzleistung
+  can't replace a compulsory module.
+- **"Zählt in":** a module of a compulsory list and an `own` pool's module are fixed. Any other counts where the student put it
+  (`countsIn`, a block or an area id) if that place takes it, else in the first place in block order. An area it may not count
+  in leaves it in the areas block without an area, as does a module nothing else takes. Module rows stored before `countsIn`
+  carry `focusArea`, whose area ids the app reads as `countsIn`.
+- **Placement:** the student's own semester wins; a module of the areas has no default semester unless the track's model plan
+  names it; placement uses no model plan while the track is open, so the recommended semester applies.
+- **"Dieses Semester"** (`semesterModules`): every module the student takes this semester, from every source: status, the plan,
+  the Alma timetable (registered or only bookmarked, "vorgemerkt": the student chose either) and the ILIAS courses and groups of
+  this semester. An ILIAS membership counts in the semester its title names, else in the one the middle of its
+  "Veranstaltungszeitraum" falls in (12.10.–30.04. is a winter course kept open for the resit); one with neither doesn't count,
+  since students stay members of old courses. Never done modules.
+- **ECTS:** passed own courses count per `own` block up to its maximum, and nothing once the block's module is done (SQ courses
+  up to SQ100's 9 ECTS while SQ100 is open). The Orientierungsprüfung is due at the end of its study semester plus the four
+  weeks of resits that still count to it (BRPO § 26 (6)).
+- **Areas:** every module in the plan counts, whatever its status, so a grade imported as "passed" counts here as it does in
+  ECTS and the grade. The areas section matters from FS 2, or once the student takes on a module the track doesn't require.
+- **Gesamtnote:** ECTS-weighted means per group of blocks, combined with the groups' weights. While only some groups have
+  grades, their weights are scaled up, so the grade is the provisional mean of what is there. The group means stay uncut; the
+  Gesamtnote keeps the scale's decimals and cuts the rest, never rounding (see Open). A pass without grade is valid; graded
+  modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
+  to 4.0.
+- **Zielnote** (`targetOutlook`): the mean the grades still to come need. It ignores the cut of the Gesamtnote, so it errs on
+  the safe side.
+- **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
+  Zielnote, recognised grades and own courses take up to two decimals.
+
+## Events
+- **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an
+  Orientierungsprüfung deadline only for its cohort; events of catalog modules only while the module is in the plan. The
+  central data carry every programme's dates, so a central event of a module the student's catalog lacks comes only when the
+  student's own data show they take it: a status other than `open` kept from a programme change (the app gives a module outside
+  the catalog no status), an Alma enrollment window of their course of it (`courseWindows`), or a course of it in their Alma
+  timetable (`almaSeries`, window or none) or among their ILIAS courses and groups (`memberships`). Masters with Bachelor
+  conditions of admission and M.Ed. electives take such modules mostly through courses without a window. A course counts for
+  dates in its own semester and the ones on either side (a winter module's resit in April), and never one of a semester before
+  the student's study start: a first-semester Master student is still a member of their last Bachelor semester's ILIAS courses,
+  whose modules' dates would otherwise come back. With no study start entered, only the semester rule applies. ILIAS's events
+  always count.
+- **Exams:** one per module, day and kind; the same exam from several sources is the central one, then the student's, then
+  ILIAS's. Only the chosen sitting counts: `resit` counts only resits, `main` main exams plus resits after `failed`. The next
+  exams include every exam of the last day shown, so a second exam that day is never dropped. Once a module is passed or
+  recognised, a later date is no exam of the student's any more (`examOf`: only one that took place).
+- **One submission, one tick:** a central deadline of a module and the student's ILIAS submission of that module due the same
+  day at the same time are one submission (`submissionTwins`), only as a 1:1 pair, only where the central title names a
+  submission, both titles name the same sheet number or neither names one, and the central date is mandatory and no to-do. A
+  looser match would let a tick on "Abmeldung von der Klausur" or another sheet silence a sheet still due. Both stay listed, a
+  tick on either ends both, and the reminders ring it once (`docs/screens.md` › Notifications). A sheet's dates per tutorial
+  weekday while the student's group isn't known (`unsureSiblings`) are one submission too.
+- **Registrations:** closed windows stay for 7 days, so a missed one is still visible. The same window under two titles counts
+  once.
+- **An exam's window** (Prüfungen, `examOverview`), most specific first: a window of the Prüfungsamt's plan is its own exam's
+  alone (the central data links them only by id: the window's is the exam's with `-anmeldung`); then a window of the exam's
+  module and sitting that closes before it and is no other exam's; then its period's general window, or, outside the periods,
+  its sitting's general window when that closes before the exam, within 90 days. Matching by module alone gave B321's
+  International Marketing (01.02.) Brand Management's window (09.12.); date order was rejected because the plan names the exam,
+  and a plan window whose exam the data doesn't hold (a maintained „Klausur“ entry instead) still counts for its module (P022).
+
+## Timetable
+- A session row is the truth for its day; only `status: "cancelled"` cancels.
+- Module colours stay the same all semester. Lectures fill their academic block (10:15–11:45 drawn 10:00–12:00). A cancellation
+  for a break or day off is quiet; one of the course itself is a warning.
+
+## View models
+- **Heute** (`dashboardTiles`) names the next deadline a student can't skip, never an optional offer (Philip, 09.11.).
+- **Studienverlauf** (`studyProgress`): every semester adds up to the model plan (planned, suggested and open ECTS). While the
+  track is open the plan applies only in the study semesters every track plans alike (EcoBA: 1, 2 and 6). Each milestone
+  carries its rule's sources. The forecast takes the most study semesters of: the pace so far, the latest semester a
+  still-needed module is planned in, a failed module's retake and, without all ECTS, today's; past the regular ones it says
+  why (`behind`).
+- **Widget** (`widgetSnapshot`): dates, not "today/tomorrow", so the widgets count days themselves and stay right for days
+  without the app running. A title only where the lock screen may show it (`lockScreenTitle`: central and own), else the module
+  code or the kind (AGENTS.md rule 10).
+
+## Rule sources (checked 09.11.2026)
+| Rule | Source |
+|---|---|
+| 180 ECTS; parts per track (84/84/60, –/12/36, 75/63/63, SQ 9, thesis 12) | BT §§ 2 (2), 4 (1)–(3), 9 (1) |
+| Exactly three focus areas | BT § 4 (5) |
+| 15–30 ECTS per area (Elective Studies included), discipline rules, Data Science both, Elective Studies no side | MHB pp. 20–31 |
+| Profilbildung: BA two of B290, E210, S220; ohne VWL 18 and BWL 18 | FAQ; MHB pp. 25, 27 |
+| Unused profile module counts as Elective Studies | FAQ; MHB p. 31 |
+| Orientierungsprüfung 24 ECTS from B110, S100, S110, E101, S111, B200 by end of FS 4 | BT §§ 8 (1), 11 |
+| All exams by end of FS 9 | BT § 12 |
+| Grade 66 %/34 %, ECTS-weighted block means, not cut; SQ100 excluded | BT § 13 (passes the means on unchanged); BRPO § 35 (2) applies to the Gesamtnote only |
+| Gesamtnote cut after two decimals, as every average the app shows | BRPO § 35 (2) S. 2 with § 19 (3); Philip, 12.11. (see Open) |
+| Additional modules ≤ 30 ECTS, outside the degree's ECTS and the grade | BT § 2 (3); BRPO § 2 (5) |
+| Grade steps, no 0,7/4,3/4,7/5,3; every module ends in a single exam, so own grades are always steps | BRPO § 19 (1); MHB |
+| Module grades cut after two decimals | BRPO § 19 (3) S. 3 |
+| Resits in the first four weeks count to the semester before | BRPO § 26 (6) |
+| Recognised grades: from a comparable system taken over as they are (any value 1.0–4.0, e.g. an averaged 2,4); converted grades from the conversion table land on the steps; from an incomparable system "bestanden", outside the module and overall means | BRPO § 38 (4); Prüfungsamt, Notenumrechnungstabelle and Merkblatt (April 2026) |
+| Leave semesters are no study semesters; none in FS 1 | ZIO § 14 (1), (4) |
+| S312 counts as Elective Studies (any Bachelor module of the Fachbereich) | MHB p. 31 |
+| S312 counts in Data Science | MHB p. 158 only (see Open) |
+| Lecture periods, breaks, days off SS 2016–SS 2029 | uni-tuebingen.de, Semestertermine bis 2029 |
+
+BT = Besonderer Teil EcoBA, AmtlBek 24/2023 (not amended); BRPO = Bachelor-Rahmenprüfungsordnung 2021, AmtlBek 4/2021 (amended by
+AmtlBek 21/2021, which changes only § 28 (6); nothing later); MHB = Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft
+(24.03.2026); ZIO = Zulassungs- und Immatrikulationsordnung (17.12.2025).
+
+## Open
+Two readings the Prüfungsamt hasn't confirmed. They aren't asked: they change at most the second decimal of an unofficial figure,
+or one module almost nobody takes.
+- **Cutting the Gesamtnote.** § 35 (2) S. 2 BRPO refers to "§ 19 Abs. 3 Satz 2", but since the 2021 BRPO inserted a new S. 1 the
+  cut after two decimals is S. 3. The cut is the most likely meaning: the PO 2018 general part had the cut as S. 2 under the same
+  reference, § 19 (4) was updated to the new numbering and § 35 (2) wasn't, and the grade bands of § 19 (2) assume two decimals.
+  No sentence states it outright. Decision (Philip, 12.11.): cut, never round. The app cuts the Gesamtnote after two decimals
+  (the 66/34 block means stay uncut in the sum, and are cut where they are shown), and the rules line says the ordinance
+  doesn't state it outright.
+- **S312 in Data Science.** The module description (MHB p. 158) names Data Science and Elective Studies; the area lists (pp. 29,
+  31) name only S311 with the same title, and BT § 4 (5) defers to the MHB. The entry looks copied from S311, and the offering
+  chair uses the code S312 for a Bachelor thesis in empirical economics (SS 2026, WS 2026/27). The app keeps both areas and
+  flags the gap in the catalog.

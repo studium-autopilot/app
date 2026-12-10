@@ -1,0 +1,975 @@
+{
+  "id": "nf-bwl-po2023",
+  "programme": "Nebenfach Betriebswirtschaftslehre (Bachelor)",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Betriebswirtschaftslehre, Besonderer Teil (AmtlBek 24/2023, S. 335)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft (Stand 24.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/studienplaene-und-stundenplaene/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "B110",
+      "title": "Einführung in die Betriebswirtschaftslehre",
+      "titleEn": "Introduction to Business Administration",
+      "short": "BWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min, mit Unterlagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S100",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "titleEn": "Mathematics for Economics and Business Administration",
+      "short": "Mathe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E101",
+      "title": "Einführung in die Volkswirtschaftslehre",
+      "titleEn": "Introduction to Economics",
+      "short": "VWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B130",
+      "title": "Internes Rechnungswesen",
+      "titleEn": "Cost Accounting",
+      "short": "Rechnungswesen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B250",
+      "title": "Rechnungswesen und Steuern",
+      "titleEn": "Financial Accounting and Taxation",
+      "short": "ReWe & Steuern",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B200",
+      "title": "Investition und Finanzierung",
+      "titleEn": "Investment and Finance",
+      "short": "Inv. & Fin.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S110",
+      "title": "Explorative Datenanalyse",
+      "titleEn": "Explorative Data Analysis",
+      "short": "Datenanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S111",
+      "title": "Wahrscheinlichkeit und Risiko",
+      "titleEn": "Risk and Probability",
+      "short": "Wahrscheinlichkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S220",
+      "title": "Quantitative Methods in Economics and Business Administration",
+      "titleEn": "Quantitative Methods in Economics and Business Administration",
+      "short": "Quant. Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B220",
+      "title": "Marketing",
+      "titleEn": "Marketing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B240",
+      "title": "Arbeit, Personal, Organisation",
+      "titleEn": "HRM and Organization",
+      "short": "Personal & Org.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B290",
+      "title": "Global Strategy",
+      "titleEn": "Global Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B180",
+      "title": "Jahresabschluss",
+      "titleEn": "Financial Accounting",
+      "short": "Jahresabschluss",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60-90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B260",
+      "title": "Unternehmenssimulation General Management",
+      "titleEn": "Simulation General Management",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X1",
+      "title": "Banking and Finance I",
+      "titleEn": "Banking and Finance I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X2",
+      "title": "Banking and Finance II",
+      "titleEn": "Banking and Finance II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X3",
+      "title": "Banking and Finance III",
+      "titleEn": "Banking and Finance III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X4",
+      "title": "Banking and Finance IV",
+      "titleEn": "Banking and Finance IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X5",
+      "title": "Banking and Finance V",
+      "titleEn": "Banking and Finance V",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X6",
+      "title": "Banking and Finance VI",
+      "titleEn": "Banking and Finance VI",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X7",
+      "title": "Banking and Finance VII",
+      "titleEn": "Banking and Finance VII",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B320",
+      "title": "Market Research",
+      "titleEn": "Market Research",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B321",
+      "title": "Aspects of Marketing Management 1",
+      "titleEn": "Aspects of Marketing Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B322",
+      "title": "Aspects of Marketing Management 2",
+      "titleEn": "Aspects of Marketing Management 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B323",
+      "title": "Aspects of Marketing Management 3",
+      "titleEn": "Aspects of Marketing Management 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330A",
+      "title": "Accounting Information and Strategic Cost Management 1",
+      "titleEn": "Accounting Information and Strategic Cost Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330B",
+      "title": "Accounting Information and Strategic Cost Management 2",
+      "titleEn": "Accounting Information and Strategic Cost Management 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B350",
+      "title": "Grundlagen der Besteuerung",
+      "titleEn": "Basics of Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B370",
+      "title": "Corporate Sustainability Strategy",
+      "titleEn": "Corporate Sustainability Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "nicht im Modulhandbuch beschrieben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B380",
+      "title": "Corporate Reporting",
+      "titleEn": "Corporate Reporting",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B394",
+      "title": "Innovative Topics in International Business I",
+      "titleEn": "Innovative Topics in International Business I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E130",
+      "title": "Makroökonomik I",
+      "titleEn": "Macroeconomics I",
+      "short": "Makro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E170",
+      "title": "Mikroökonomik I",
+      "titleEn": "Intermediate Microeconomics",
+      "short": "Mikro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E210",
+      "title": "Microeconomics II",
+      "titleEn": "Microeconomics II",
+      "short": "Mikro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E313",
+      "title": "Topics in Economic Policy I",
+      "titleEn": "Topics in Economic Policy I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "J200",
+      "title": "Privatrecht",
+      "titleEn": "Civil Law",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Betriebswirtschaftslehre"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 15,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B110",
+              "S100",
+              "E101"
+            ]
+          }
+        },
+        {
+          "id": "accountingFinance",
+          "name": "Grundlagenmodul Rechnungswesen und Finanzierung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B130",
+              "B250",
+              "B200"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "statistics",
+          "name": "Grundlagenmodul Statistik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "S110",
+              "S111",
+              "S220"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "communication",
+          "name": "Grundlagenmodul Kommunikation und Information",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B220",
+              "B240",
+              "B290"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlbereich",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B130",
+              "B180",
+              "B200",
+              "B220",
+              "B240",
+              "B250",
+              "B260",
+              "B290",
+              "B3X1",
+              "B3X2",
+              "B3X3",
+              "B3X4",
+              "B3X5",
+              "B3X6",
+              "B3X7",
+              "B320",
+              "B321",
+              "B322",
+              "B323",
+              "B330A",
+              "B330B",
+              "B350",
+              "B370",
+              "B380",
+              "B394",
+              "E130",
+              "E170",
+              "E210",
+              "E313",
+              "J200",
+              "S110",
+              "S111",
+              "S220"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "accountingFinance",
+              "statistics",
+              "communication",
+              "electives"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "B110",
+          "S100",
+          "E101",
+          "B130",
+          "B250",
+          "B200",
+          "S110",
+          "S111",
+          "S220",
+          "B220",
+          "B240",
+          "B290"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S100"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "accountingFinance"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "statistics"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "communication"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "basicsTwice",
+      "modules": [
+        "B130",
+        "B250",
+        "B200",
+        "S110",
+        "S111",
+        "S220",
+        "B220",
+        "B240",
+        "B290"
+      ],
+      "note": "Every option of the three Grundlagenmodule (one module of 6 CP each) is also a Wahlbereich module (BT § 3 (1); MHB pp. 35-36); the handbook's own example plan takes B200 and B240 in the Wahlbereich. The Orientierungsprüfung counts every passed Grundlagenmodul option, though the BT counts only the module that fills each Grundlagenmodul, not one the student puts in the Wahlbereich."
+    },
+    {
+      "id": "s220Option",
+      "modules": [
+        "S220",
+        "S110",
+        "S111"
+      ],
+      "note": "BT § 3 (3) names S220 only as the substitute when the Grundlagenmodul Statistik is waived; the module handbook lists S220 as a third regular option of the Grundlagenmodul. The BT names no modules for it and leaves the details to the handbook (§ 4), so the catalog uses the handbook's list."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "If the main subject teaches the content of S100 (the Prüfungsausschuss decides), S100 is dropped and 6 CP of Grundlagenmodule or Wahlbereich modules replace it. The catalog always counts S100 as compulsory.",
+      "source": "BT § 3 (2)"
+    },
+    {
+      "note": "If the main subject teaches statistics (main subject Soziologie, or statistics in the main subject; the Prüfungsausschuss decides), the Grundlagenmodul Statistik is dropped and 6 more CP of the Wahlbereich, or S220, replace it; then S110 and S111 can no longer be taken. The catalog always requires the Grundlagenmodul.",
+      "source": "BT § 3 (3); MHB p. 35 footnote"
+    },
+    {
+      "note": "With a main subject of 7 or 8 semesters, the Regelstudienzeit and the deadline for all exams (end of the 9th Fachsemester) grow by 1 or 2 semesters.",
+      "source": "BT § 2 (2), § 9"
+    },
+    {
+      "note": "The Bachelorgesamtnote weights the main subject and the minor by CP and keeps one decimal; this catalog's grade is the Fachgesamtnote of the minor only.",
+      "source": "KRPO § 35 (2)"
+    },
+    {
+      "note": "A semester abroad is recommended, typically in the 5th Fachsemester.",
+      "source": "MHB p. 35"
+    },
+    {
+      "note": "Students who started before WS 2023/24 may finish under the old rules until 31.03.2027 (switch on application by 31.03.2024).",
+      "source": "BT § 11"
+    }
+  ]
+}

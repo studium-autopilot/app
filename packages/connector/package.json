@@ -1,0 +1,24 @@
+{
+  "name": "@studium-autopilot/connector",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts",
+    "./web": "./src/webPlatform.ts",
+    "./demo": "./src/demo/index.ts"
+  },
+  "dependencies": {
+    "@studium-autopilot/core": "*",
+    "@studium-autopilot/demo": "*",
+    "@studium-autopilot/uni": "*"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.20.0"
+  }
+}

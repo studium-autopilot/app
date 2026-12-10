@@ -1,0 +1,91 @@
+import { createHash } from "node:crypto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { openSnapshot, webPlatform, type WebGlobals } from "@studium-autopilot/connector";
+import { MAX_SNAPSHOT_BYTES, sealSnapshot } from "@studium-autopilot/connector/client";
+import { parseAgentSnapshot, type Clock } from "@studium-autopilot/core";
+import { createAppStore, type AppStoreHandle } from "../../state/appStore";
+import { createTestEnvironment } from "../testing/nodeDeps";
+import { agentDocuments, agentSnapshotOf } from "./agentInput";
+import { DEMO_REFRESH_TEST_MS, FIRST_REFRESH_MS } from "../../state/testing/connectorStore";
+
+// The demo's first refresh takes minutes when the machine is busy.
+vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
+
+const NOON: Clock = { now: () => Date.UTC(2026, 10, 11, 11, 0) };
+const PASSWORD = "Igel42-geheim";
+const CARD_FRONT = "Was misst die Varianz?";
+const CARD_BACK = "die mittlere quadratische Abweichung";
+
+const stores: AppStoreHandle[] = [];
+afterEach(async () => {
+  while (stores.length) await stores.pop()?.close();
+});
+
+/** The demo student after the first refresh, with a deck of their own and a to-do. */
+async function demo() {
+  const env = createTestEnvironment();
+  const store = createAppStore(env.deps(NOON));
+  stores.push(store);
+  await store.ready;
+  await store.actions.saveUniLogin("demo", PASSWORD);
+  await vi.waitFor(() => expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON.now() }), { timeout: FIRST_REFRESH_MS });
+  const deckId = await store.actions.addDeck({ title: "Statistik", moduleCode: "S110" });
+  await store.actions.addNote(deckId, { kind: "basic", front: CARD_FRONT, back: CARD_BACK });
+  await store.actions.addTodo({ text: "Blatt 3 abgeben", moduleCode: "S110" });
+  return store;
+}
+
+describe("the snapshot the assistant reads", () => {
+  it("is a valid v1 snapshot with the app's parts, and nothing the consent sheet leaves out", async () => {
+    const store = await demo();
+    const agent = agentSnapshotOf(store.getSnapshot(), true);
+    expect(parseAgentSnapshot(JSON.parse(JSON.stringify(agent))).kind).toBe("ok");
+    expect(agent.status).toMatchObject({ lastRefreshAt: NOON.now(), uniLogin: "verified" });
+    expect(agent.todos).toContainEqual({ text: "Blatt 3 abgeben", module: "S110", done: false });
+    expect(agent.cards?.decks).toContainEqual(expect.objectContaining({ name: "Statistik", module: "S110", due: 1 }));
+    expect(agent.cards?.due.new).toBeGreaterThanOrEqual(1);
+    expect(agent.documents?.files.length).toBeGreaterThan(0);
+    expect(agent.omitted).toBeUndefined();
+    const text = JSON.stringify(agent);
+    for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK, "\"demo\""]) expect(text).not.toContain(secret);
+  });
+
+  it("seals well below the server's 64 KB", async () => {
+    const store = await demo();
+    const platform = webPlatform(globalThis as unknown as WebGlobals);
+    const sealed = await sealSnapshot(platform, new Uint8Array(32), "link", agentSnapshotOf(store.getSnapshot(), true));
+    expect(sealed.length).toBeLessThan(MAX_SNAPSHOT_BYTES / 2);
+  });
+
+  it("carries a deck's statistics after learning, and no card's text, as the server opens the sealed snapshot", async () => {
+    const store = await demo();
+    const deckId = store.getSnapshot().learning.decks.find((row) => row.deck.title === "Statistik")?.deck.id as string;
+    const session = await store.actions.startLearning({ deckId });
+    await session.answer(3, 5_000);
+    session.close();
+    const platform = webPlatform(globalThis as unknown as WebGlobals);
+    const key = new Uint8Array(32).fill(7);
+    const sealed = await sealSnapshot(platform, key, "link", agentSnapshotOf(store.getSnapshot(), true));
+    const opened = await openSnapshot(platform, key, "link", sealed);
+    if (opened.kind !== "ok") throw new Error(`not opened: ${opened.kind}`);
+    const deck = opened.snapshot.cards?.decks.find((candidate) => candidate.name === "Statistik");
+    expect(deck?.stats).toMatchObject({ cards: { new: 0, learning: 1 }, ratings: { days7: { total: 1, correct: 1 } }, lastDay: "2026-11-11" });
+    const text = JSON.stringify(opened.snapshot);
+    for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK]) expect(text).not.toContain(secret);
+  });
+
+  it("has no documents without a uni login", () => {
+    const documents = { newFiles: [], changes: [], coursePages: [], modules: [] } as unknown as Parameters<typeof agentDocuments>[0];
+    expect(agentDocuments(documents, false, "2026-11-11")).toBeNull();
+    expect(agentDocuments(documents, true, "2026-11-11")).toEqual({ files: [], items: [], coursePages: [] });
+  });
+
+  it("hashes to the same content when only the build time moves", async () => {
+    const store = await demo();
+    const { hashedContent } = await import("./contactPlan");
+    const first = agentSnapshotOf(store.getSnapshot(), true);
+    const later = { ...first, builtAt: first.builtAt + 60_000 };
+    const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+    expect(hash(hashedContent(later))).toBe(hash(hashedContent(first)));
+  });
+});

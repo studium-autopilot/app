@@ -1,0 +1,30 @@
+// The Android half of the mail-socket module. Its core is plain JVM Kotlin, tested on any JDK in `jvm-test/`; what only a
+// device shows (Android's trust store and TLS, the Expo wrapper off Expo's queue) is tested on an emulator:
+// `./gradlew :mail-socket:connectedAndroidTest` from the prebuilt `apps/mobile/android` (src/androidTest/README.md).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.mailsocket"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+  }
+  // The test APK targets the app's SDK, so Android's default Network Security Config (no user-added CA) applies to it as to the app.
+  testOptions {
+    targetSdk = rootProject.ext.has("targetSdkVersion") ? rootProject.ext.targetSdkVersion : 36
+  }
+}
+
+dependencies {
+  androidTestImplementation "androidx.test:runner:1.6.2"
+  androidTestImplementation "androidx.test.ext:junit:1.2.1"
+  // Certificates made on the device for each run, so no key is committed (as jvm-test's keytool).
+  androidTestImplementation "org.bouncycastle:bcpkix-jdk18on:1.79"
+}

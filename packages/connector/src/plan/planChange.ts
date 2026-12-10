@@ -1,0 +1,62 @@
+/**
+ * A Lernplan change as the plan inbox keeps it and the app applies it: chapter ids of one module ticked or unticked as understood,
+ * and the share. The ids are the snapshot's row ids (`AgentPlanChapter.id`), checked against the snapshot when the assistant
+ * sent them, and module and semester come from the snapshot, so with an id they make the exact chapter key
+ * (`chapterKey(module, semester, id)`). The share is one of the three the app's sheet offers ("Alles verstanden nach" 60, 70 or
+ * 80 %); "from the target grade" is the student's own choice, never an assistant's. The app reads it strictly (`readPlanChange`):
+ * it comes over the network, and the server that sealed it is not the student's.
+ */
+import { isAgentChapterId, isModuleCode, isSemesterName, MAX_CHAPTER_IDS, type AgentShare, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
+
+/** How long a change waits for the app before the server stops serving it; the app's consent names it. */
+export const PLAN_CHANGE_DAYS = 7;
+
+export const AGENT_SHARES: readonly AgentShare[] = [60, 70, 80];
+
+export interface PlanChange {
+  v: 1;
+  /** With `semester`, exactly when ids are there. */
+  module?: ModuleCode;
+  semester?: SemesterName;
+  /** Ids to tick, in the order sent, each once; absent when none. */
+  understood?: string[];
+  /** Ids to untick; never one of `understood`. */
+  notUnderstood?: string[];
+  /** Absent: the share stays. */
+  share?: AgentShare;
+}
+
+const idsOf = (value: unknown): string[] | null => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length === 0 || !value.every(isAgentChapterId)) return null;
+  return new Set(value).size === value.length ? [...(value as string[])] : null;
+};
+
+/**
+ * The change, rebuilt field by field in one order (so two equal changes serialise alike), or null when it isn't one the server
+ * makes: an unknown field, an id outside the grammar or twice, more than `MAX_CHAPTER_IDS` ids, an id both ticked and unticked,
+ * ids without module and semester or those without ids, a share that isn't 60, 70 or 80 (null too), or no change at all.
+ */
+export function readPlanChange(value: unknown): PlanChange | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const known = ["v", "module", "semester", "understood", "notUnderstood", "share"];
+  if (raw.v !== 1 || Object.keys(raw).some((key) => !known.includes(key))) return null;
+  const understood = idsOf(raw.understood);
+  const notUnderstood = idsOf(raw.notUnderstood);
+  if (understood === null || notUnderstood === null || understood.length + notUnderstood.length > MAX_CHAPTER_IDS) return null;
+  if (understood.some((id) => notUnderstood.includes(id))) return null;
+  const ids = understood.length + notUnderstood.length > 0;
+  const placed = typeof raw.module === "string" && isModuleCode(raw.module) && isSemesterName(raw.semester);
+  if (ids ? !placed : raw.module !== undefined || raw.semester !== undefined) return null;
+  const share = raw.share;
+  if (share !== undefined && !AGENT_SHARES.includes(share as AgentShare)) return null;
+  if (!ids && share === undefined) return null;
+  return {
+    v: 1,
+    ...(ids ? { module: raw.module as ModuleCode, semester: raw.semester as SemesterName } : {}),
+    ...(understood.length ? { understood } : {}),
+    ...(notUnderstood.length ? { notUnderstood } : {}),
+    ...(share !== undefined ? { share: share as AgentShare } : {}),
+  };
+}

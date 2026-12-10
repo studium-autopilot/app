@@ -1,0 +1,34 @@
+import type { NativeStackNavigationOptions } from "expo-router";
+import { statusBarStyle } from "./systemAppearance";
+import { DISPLAY_FONT, TYPE, TYPE_COMPACT, type Palette, type Theme } from "./theme";
+
+/** The native large title in the display serif, smaller on a phone (`TYPE_COMPACT`). */
+export function largeTitleStyle(colors: Palette, regular: boolean) {
+  return { fontFamily: DISPLAY_FONT, fontSize: regular ? TYPE.largeTitle : TYPE_COMPACT.largeTitle, color: colors.text };
+}
+
+/**
+ * Every screen of the root stack, its sheets and the full-screen Lernsitzung included. `statusBarStyle` is the status bar
+ * itself: react-native-screens asks the top screen, and one without it reads the device's appearance (`statusBarStyle`).
+ */
+export function rootStackOptions(theme: Theme, regular: boolean): NativeStackNavigationOptions {
+  const { colors } = theme;
+  return {
+    headerShown: false,
+    statusBarStyle: statusBarStyle(theme.scheme),
+    contentStyle: { backgroundColor: colors.bg },
+    headerTintColor: colors.accentText,
+    headerTitleStyle: { color: colors.text },
+    headerLargeTitleStyle: largeTitleStyle(colors, regular),
+    headerShadowVisible: false,
+  };
+}
+
+/**
+ * The pages' stack: no native bar (Philip, 11.11.: "I dont like the back arrow top left it makes the Page space inefficent"; the
+ * bar row above a large title cost 50–100 pt). Each page draws its head in the page (`Screen`'s `head`, `PageHead`); the swipe
+ * from the left edge goes back as before.
+ */
+export function pageStackOptions(colors: Palette) {
+  return { headerShown: false, contentStyle: { backgroundColor: colors.bg } } as const;
+}

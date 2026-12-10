@@ -1,0 +1,2662 @@
+{
+  "id": "bsc-ie-po2023",
+  "programme": "B.Sc. International Economics",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. International Economics, Besonderer Teil (AmtlBek 24/2023, S. 324)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "amtlBek",
+      "title": "Amtliche Bekanntmachungen der Universität Tübingen 2023, Nr. 24 vom 05.10.2023",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelor-Rahmenprüfungsordnung der Wirtschafts- und Sozialwissenschaftlichen Fakultät (BRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft (Stand 24.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/studienplaene-und-stundenplaene/"
+    },
+    {
+      "id": "afmhb",
+      "title": "Modulhandbuch außerfachliche Veranstaltungen (Oktober 2026)",
+      "url": "https://uni-tuebingen.de/de/30991"
+    },
+    {
+      "id": "merkblatt",
+      "title": "Merkblatt Anrechnung ausländischer Studienleistungen und Learning Agreement (Stand April 2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "faq",
+      "title": "FAQ Bachelor, Fachbereich Wirtschaftswissenschaft",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienfachberatung/faqs-bachelor/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "B110",
+      "title": "Einführung in die Betriebswirtschaftslehre",
+      "titleEn": "Introduction to Business Administration",
+      "short": "BWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min, mit Unterlagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B130",
+      "title": "Internes Rechnungswesen",
+      "titleEn": "Cost Accounting",
+      "short": "Rechnungswesen",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B180",
+      "title": "Jahresabschluss",
+      "titleEn": "Financial Accounting",
+      "short": "Jahresabschluss",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60-90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B200",
+      "title": "Investition und Finanzierung",
+      "titleEn": "Investment and Finance",
+      "short": "Inv. & Fin.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B220",
+      "title": "Marketing",
+      "titleEn": "Marketing",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B240",
+      "title": "Arbeit, Personal, Organisation",
+      "titleEn": "HRM and Organization",
+      "short": "Personal & Org.",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B250",
+      "title": "Rechnungswesen und Steuern",
+      "titleEn": "Financial Accounting and Taxation",
+      "short": "ReWe & Steuern",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B260",
+      "title": "Unternehmenssimulation General Management",
+      "titleEn": "Simulation General Management",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B290",
+      "title": "Global Strategy",
+      "titleEn": "Global Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B320",
+      "title": "Market Research",
+      "titleEn": "Market Research",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B321",
+      "title": "Aspects of Marketing Management 1",
+      "titleEn": "Aspects of Marketing Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B322",
+      "title": "Aspects of Marketing Management 2",
+      "titleEn": "Aspects of Marketing Management 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B323",
+      "title": "Aspects of Marketing Management 3",
+      "titleEn": "Aspects of Marketing Management 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330A",
+      "title": "Accounting Information and Strategic Cost Management 1",
+      "titleEn": "Accounting Information and Strategic Cost Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330B",
+      "title": "Accounting Information and Strategic Cost Management 2",
+      "titleEn": "Accounting Information and Strategic Cost Management 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B331",
+      "title": "Specific Topics in Managerial Accounting & Organisation",
+      "titleEn": "Specific Topics in Managerial Accounting & Organisation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B340",
+      "title": "Organisation",
+      "titleEn": "Organization",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B340A",
+      "title": "Organisation - Grundlagen: Entscheidungs-, Informations- und Organisationsprobleme",
+      "titleEn": "Organization - Basics: Decision-making, information and organizational problems",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B350",
+      "title": "Grundlagen der Besteuerung",
+      "titleEn": "Basics of Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B351",
+      "title": "Steuerliches Rechnungswesen",
+      "titleEn": "Tax Accounting",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B353",
+      "title": "International Taxation",
+      "titleEn": "International Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B370",
+      "title": "Corporate Sustainability Strategy",
+      "titleEn": "Corporate Sustainability Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "nicht im Modulhandbuch beschrieben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B380",
+      "title": "Corporate Reporting",
+      "titleEn": "Corporate Reporting",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B381",
+      "title": "Konzernrechnungslegung",
+      "titleEn": "Group Accounting",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B383",
+      "title": "Current Topics in Financial Accounting and Financial Analysis",
+      "titleEn": "Current Topics in Financial Accounting and Financial Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder Präsentation oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B390",
+      "title": "International Business",
+      "titleEn": "International Business",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B391",
+      "title": "Interkulturelles Management und Ethik",
+      "titleEn": "Intercultural Management and Ethics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min oder Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B393",
+      "title": "Die Internationalisierung Mittlerer Marktführer",
+      "titleEn": "Internationalization of Medium Sized Market Leaders",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B394",
+      "title": "Innovative Topics in International Business I",
+      "titleEn": "Innovative Topics in International Business I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B395",
+      "title": "Innovative Topics in International Business II",
+      "titleEn": "Innovative Topics in International Business II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X1",
+      "title": "Banking and Finance I",
+      "titleEn": "Banking and Finance I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X2",
+      "title": "Banking and Finance II",
+      "titleEn": "Banking and Finance II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X3",
+      "title": "Banking and Finance III",
+      "titleEn": "Banking and Finance III",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X4",
+      "title": "Banking and Finance IV",
+      "titleEn": "Banking and Finance IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X5",
+      "title": "Banking and Finance V",
+      "titleEn": "Banking and Finance V",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X6",
+      "title": "Banking and Finance VI",
+      "titleEn": "Banking and Finance VI",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B3X7",
+      "title": "Banking and Finance VII",
+      "titleEn": "Banking and Finance VII",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder Hausarbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BA300",
+      "title": "Bachelorarbeit International Economics",
+      "titleEn": "Bachelor Thesis International Economics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Arbeit + Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS320",
+      "title": "Introduction to Data Science",
+      "titleEn": "Introduction to Data Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS321",
+      "title": "Data Science in der Praxis",
+      "titleEn": "Data Science in Practice",
+      "ects": 6,
+      "graded": false,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E101",
+      "title": "Einführung in die Volkswirtschaftslehre",
+      "titleEn": "Introduction to Economics",
+      "short": "VWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E130",
+      "title": "Makroökonomik I",
+      "titleEn": "Macroeconomics I",
+      "short": "Makro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E170",
+      "title": "Mikroökonomik I",
+      "titleEn": "Intermediate Microeconomics",
+      "short": "Mikro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E210",
+      "title": "Microeconomics II",
+      "titleEn": "Microeconomics II",
+      "short": "Mikro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E230",
+      "title": "Macroeconomics II",
+      "titleEn": "Macroeconomics II",
+      "short": "Makro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E311",
+      "title": "Corporate Tax Policy in an International Setting",
+      "titleEn": "Corporate Tax Policy in an International Setting",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E313",
+      "title": "Topics in Economic Policy I",
+      "titleEn": "Topics in Economic Policy I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E314",
+      "title": "Topics in Economic Policy II",
+      "titleEn": "Topics in Economic Policy II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E315",
+      "title": "Topics in Economic Policy III",
+      "titleEn": "Topics in Economic Policy III",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E320",
+      "title": "Economics in Action",
+      "titleEn": "Economics in Action",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "firmsAndMarkets",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E323",
+      "title": "Firms in the Global Economy",
+      "titleEn": "Firms in the Global Economy",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E324",
+      "title": "Internationale Wirtschaftsorganisationen",
+      "titleEn": "International Economic Organizations",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E325",
+      "title": "Topics in Firms and Markets I",
+      "titleEn": "Topics in Firms and Markets I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E326",
+      "title": "Aspekte in Firms and Markets II",
+      "titleEn": "Topics in Firms and Markets II",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E330",
+      "title": "International Money and Finance",
+      "titleEn": "International Money and Finance",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E331",
+      "title": "Arbeitsmarktökonomik",
+      "titleEn": "Labor Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E333",
+      "title": "Blockchain and Cryptocurrencies",
+      "titleEn": "Blockchain and Cryptocurrencies",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E360",
+      "title": "Regression Analysis with STATA using Economic History Data",
+      "titleEn": "Regression Analysis with STATA using Economic History Data",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E361",
+      "title": "Wirtschaftsgeschichte der Welt: neue Forschungsansätze",
+      "titleEn": "Economic History of the World: New Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E363",
+      "title": "International Development Economics and Economic History",
+      "titleEn": "International Development Economics and Economic History",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E364",
+      "title": "Applied Research in Economic History",
+      "titleEn": "Applied Research in Economic History",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "internationalEconomics",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Assignment, Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E365",
+      "title": "Topics in International Economic History",
+      "titleEn": "Topics in International Economic History",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E366",
+      "title": "Aspekte der Wirtschaftsgeschichte und Entwicklungsökonomie",
+      "titleEn": "Topics in Economic History and Development Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E370",
+      "title": "Topics in International Economics I",
+      "titleEn": "Topics in International Economics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E371A",
+      "title": "Theory and Policy of International Trade A",
+      "titleEn": "Theory and Policy of International Trade A",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E371B",
+      "title": "Theory and Policy of International Trade B",
+      "titleEn": "Theory and Policy of International Trade B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "firmsAndMarkets",
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E374",
+      "title": "Topics in International Economics II",
+      "titleEn": "Topics in International Economics II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E375",
+      "title": "Topics in International Economics III",
+      "titleEn": "Topics in International Economics III",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E376",
+      "title": "A toolkit for writing your bachelor thesis",
+      "titleEn": "A toolkit for writing your bachelor thesis",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalEconomics",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Assignment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E380",
+      "title": "Ausgewählte Aspekte der Wirtschaftswissenschaft",
+      "titleEn": "Current Topics in Economics and Business Administration",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder Seminararbeit oder Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E381",
+      "title": "Praktische Aspekte der Wirtschaftswissenschaft",
+      "titleEn": "Practical aspects of Economics and Business Administration",
+      "ects": 6,
+      "graded": false,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "J200",
+      "title": "Privatrecht",
+      "titleEn": "Civil Law",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S100",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "titleEn": "Mathematics for Economics and Business Administration",
+      "short": "Mathe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S110",
+      "title": "Explorative Datenanalyse",
+      "titleEn": "Explorative Data Analysis",
+      "short": "Datenanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S111",
+      "title": "Wahrscheinlichkeit und Risiko",
+      "titleEn": "Risk and Probability",
+      "short": "Wahrscheinlichkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S220",
+      "title": "Quantitative Methods in Economics and Business Administration",
+      "titleEn": "Quantitative Methods in Economics and Business Administration",
+      "short": "Quant. Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S310",
+      "title": "Econometric Analysis of Financial Data",
+      "titleEn": "Econometric Analysis of Financial Data",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S311",
+      "title": "Topics in Applied Econometrics and Statistics",
+      "titleEn": "Topics in Applied Econometrics and Statistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S312",
+      "title": "Topics in Applied Econometrics and Statistics",
+      "titleEn": "Topics in Applied Econometrics and Statistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S313",
+      "title": "Applied Quantitative Methods in Economics and Finance",
+      "titleEn": "Applied Quantitative Methods in Economics and Finance",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "nicht im Modulhandbuch beschrieben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S316",
+      "title": "Policy Analysis and Evaluation",
+      "titleEn": "Policy Analysis and Evaluation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicPolicy",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S317",
+      "title": "Topics in Data Science",
+      "titleEn": "Topics in Data Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S321",
+      "title": "Applied Econometrics",
+      "titleEn": "Applied Econometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S324",
+      "title": "Computational Econometrics Using Stata",
+      "titleEn": "Computational Econometrics Using Stata",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S326",
+      "title": "Empirical Analysis of Panel Data",
+      "titleEn": "Empirical Analysis of Panel Data",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "economicHistory",
+        "dataScience",
+        "electiveStudies"
+      ],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SQ100",
+      "title": "Schlüsselqualifikation",
+      "titleEn": "Professional Skills",
+      "short": "Schlüsselqual.",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SQ888",
+      "title": "Mathematisches Propädeutikum für Wirtschaftswissenschaftler",
+      "titleEn": "Mathematics Preparatory Course",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine",
+      "countsTowardDegree": false
+    }
+  ],
+  "areas": [
+    {
+      "id": "economicHistory",
+      "name": "Economic History and Development Economics",
+      "tags": [
+        "economics"
+      ]
+    },
+    {
+      "id": "economicPolicy",
+      "name": "Economic Policy",
+      "tags": [
+        "economics"
+      ]
+    },
+    {
+      "id": "firmsAndMarkets",
+      "name": "Firms and Markets",
+      "tags": [
+        "economics"
+      ]
+    },
+    {
+      "id": "internationalEconomics",
+      "name": "International Economics",
+      "tags": [
+        "economics"
+      ]
+    },
+    {
+      "id": "dataScience",
+      "name": "Data Science",
+      "tags": [
+        "economics",
+        "business"
+      ]
+    },
+    {
+      "id": "electiveStudies",
+      "name": "Elective Studies",
+      "tags": [],
+      "anyModule": true
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "International Economics"
+    },
+    {
+      "id": "doubleDegree",
+      "name": "Double-Degree-Variante"
+    },
+    {
+      "id": "tripleDegree",
+      "name": "Triple-Degree-Variante"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B110",
+              "S100",
+              "S110",
+              "E101",
+              "S111",
+              "B200",
+              "E130",
+              "E170",
+              "S220",
+              "E230",
+              "B180",
+              "E210"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Schlüsselqualifikation",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SQ100"
+          }
+        },
+        {
+          "id": "internationalProfile",
+          "name": "International Profile",
+          "ects": {
+            "min": 15,
+            "max": 30
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereiche I - III / Schwerpunktbereich Elective Studies",
+          "ects": {
+            "min": 57,
+            "max": 72
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 3,
+              "max": 3
+            },
+            "perArea": {
+              "min": 15,
+              "max": 30
+            },
+            "minByTag": {
+              "economics": 2
+            }
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BA300"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "internationalProfile",
+            "focus"
+          ],
+          "min": 87,
+          "max": 87
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "focus",
+              "thesis"
+            ],
+            "weight": 0.66
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "internationalProfile"
+            ],
+            "weight": 0.34
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "B110",
+          "S110",
+          "E101",
+          "S100",
+          "S111",
+          "B200"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "BA300",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "S111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E130"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E170"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "S220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E230"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B180"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E210"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SQ100"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SQ100"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 27,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "BA300"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 18,
+          "blocks": [
+            "focus"
+          ]
+        }
+      ]
+    },
+    "doubleDegree": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 66,
+            "max": 66
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B110",
+              "S100",
+              "S110",
+              "E101",
+              "S111",
+              "B200",
+              "E130",
+              "E170",
+              "S220",
+              "E230",
+              "E210"
+            ]
+          }
+        },
+        {
+          "id": "internationalProfile",
+          "name": "International Profile",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Elective Studies",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "E313",
+              "E315",
+              "E320",
+              "E325",
+              "E330",
+              "E364",
+              "E365",
+              "E370",
+              "E374",
+              "E371A",
+              "E371B",
+              "E381"
+            ]
+          }
+        },
+        {
+          "id": "abroad",
+          "name": "Bereich Auslandsaufenthalt",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "internationalProfile",
+              "electives",
+              "abroad"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "B110",
+          "S110",
+          "E101",
+          "S100",
+          "S111",
+          "B200"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "S111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B200"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E130"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E170"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "S220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E230"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E210"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 24,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 30,
+          "blocks": [
+            "abroad"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 30,
+          "blocks": [
+            "abroad"
+          ]
+        }
+      ]
+    },
+    "tripleDegree": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "abroad1",
+          "name": "Bereich Auslandsaufenthalt 1",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "S220",
+              "E230",
+              "E210"
+            ]
+          }
+        },
+        {
+          "id": "internationalProfile",
+          "name": "International Profile",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Elective Studies",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "E313",
+              "E315",
+              "E320",
+              "E325",
+              "E330",
+              "E364",
+              "E365",
+              "E370",
+              "E374",
+              "E371A",
+              "E371B",
+              "E381"
+            ]
+          }
+        },
+        {
+          "id": "abroad2",
+          "name": "Bereich Auslandsaufenthalt 2",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abroad1",
+              "compulsory",
+              "internationalProfile",
+              "electives",
+              "abroad2"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 30,
+          "blocks": [
+            "abroad1"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 30,
+          "blocks": [
+            "abroad1"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "S220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E230"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "E210"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 24,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "internationalProfile"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 30,
+          "blocks": [
+            "abroad2"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 30,
+          "blocks": [
+            "abroad2"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "twoEconomicsAreas",
+      "modules": [],
+      "note": "\"Two of the three Schwerpunktbereiche must be VWL areas\" is in the MHB (p. 7) only; BT § 4 (4) leaves the details to the MHB. Whether Data Science counts as a VWL area is not stated; it is tagged as both, as in EcoBA, so every IE area except Elective Studies counts."
+    },
+    {
+      "id": "s316",
+      "modules": [
+        "S316"
+      ],
+      "note": "S316 is in the Economic Policy list (MHB p. 9), but its module description (MHB p. 159) names only Data Science and Elective Studies for IE. Encoded from the list."
+    },
+    {
+      "id": "s312",
+      "modules": [
+        "S312"
+      ],
+      "note": "S312's module description (MHB p. 158) names Data Science and Elective Studies, but the Data Science list names only S311 with the same title. Encoded from the description, as in EcoBA."
+    },
+    {
+      "id": "electivesE381",
+      "modules": [
+        "E381"
+      ],
+      "note": "Double/Triple Degree: BT § 5 (6) and § 6 (6) put the internship E381 into Elective Studies, but the MHB's Elective Studies list (pp. 11-13) doesn't name it. The BT wins: E381 is in the list."
+    },
+    {
+      "id": "electivesDescriptions",
+      "modules": [
+        "E313",
+        "E315",
+        "E370",
+        "E374"
+      ],
+      "note": "Double/Triple Degree: the module descriptions of E313, E315, E370 and E374 say \"---\" for the Double/Triple Degree although the Elective Studies list (MHB pp. 11-13) names them. Encoded from the list."
+    },
+    {
+      "id": "partnerGrades",
+      "modules": [],
+      "note": "Double/Triple Degree: BT § 15 (2) makes the Gesamtnote the ECTS-weighted mean of all graded modules but doesn't say how grades from the partner universities enter. Encoded as counting, with the grades the student enters for courses abroad."
+    },
+    {
+      "id": "thesisAbroad",
+      "modules": [
+        "BA300"
+      ],
+      "note": "Double/Triple Degree: BT § 11 (2), (3) puts the thesis (or the partner's final work) at the partner university inside the 60 ECTS abroad; the Merkblatt (April 2026) says a Bachelor thesis must be written in Tübingen and caps credits from abroad at 45. The BT wins: no BA300 in those tracks."
+    },
+    {
+      "id": "btReferences",
+      "modules": [],
+      "note": "BT § 2 (3) cites \"§ 2 Abs. 5 MRPO\" for additional ECTS (meant: BRPO, as the IBA BT says); BT § 16 cites \"§ 3 Abs. 4\" for the Schwerpunktbereiche (meant: § 4 (4)). Read as the BRPO and § 4 (4)."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BRPO § 35 (2) S. 2 cites § 19 (3) S. 2 for the final grade, but since 2021 the cut after two decimals is S. 3. Read as cutting the Gesamtnote; the block means stay uncut. Same open point as EcoBA; unconfirmed by the Prüfungsamt."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "International Profile: one or two European languages at exactly 15 ECTS each, or exactly one of Chinese, Japanese, Korean, Arabic, Turkish, Persian, Hindi (Malayalam per the afMHB module list and FAQ) at 30 ECTS; 15 ECTS only with a European language. Courses follow each language's plan and must be graded where it says so.",
+      "source": "BT § 4 (3); MHB pp. 7-8; afMHB p. 3"
+    },
+    {
+      "note": "Internship: students should do 6 ECTS E381 Praktische Aspekte der Wirtschaftswissenschaft in Elective Studies; other Elective Studies modules may replace it (all variants).",
+      "source": "BT § 4 (5), § 5 (6), § 6 (6)"
+    },
+    {
+      "note": "A non-economics subject in Elective Studies needs at least 15 ECTS in that subject.",
+      "source": "afMHB p. 20; FAQ"
+    },
+    {
+      "note": "Admission to the thesis: the ECTS of all modules the BT table schedules up to the 3rd semester, plus the BRPO requirements.",
+      "source": "BT § 12"
+    },
+    {
+      "note": "A semester abroad is recommended (standard variant, 5th semester); at most 45 ECTS from abroad are recognised: 36 economics, 9 language or key skills.",
+      "source": "MHB p. 7; Merkblatt (April 2026)"
+    },
+    {
+      "note": "Double Degree: apply to the Fachbereich by 31 January of the first semester; Triple Degree: apply by 15 May before starting. Both lead to degrees of the partner universities as well.",
+      "source": "BT §§ 18, 21"
+    },
+    {
+      "note": "Triple Degree: the Orientierungsprüfung is 24 ECTS from Auslandsaufenthalt 1 by the end of the 4th semester.",
+      "source": "BT § 10 (3), § 13 (3)"
+    },
+    {
+      "note": "Double/Triple Degree: the thesis or the partner's other final work is done at the (second) partner university under its rules, within the 60 ECTS abroad; a Learning Agreement can be required.",
+      "source": "BT § 5 (2), § 6 (2), § 11 (2), (3)"
+    },
+    {
+      "note": "Double/Triple Degree: on application the Prüfungsausschuss can exempt from the stay abroad and sets replacement modules in Tübingen.",
+      "source": "BT § 5 (2), § 6 (2)"
+    },
+    {
+      "note": "Double/Triple Degree: single Elective Studies modules may be excluded if the partner university has similar courses; students from the partner university take 12 ECTS German as a foreign language in the International Profile.",
+      "source": "MHB pp. 11-13; afMHB p. 3"
+    },
+    {
+      "note": "Students who started before WS 2023/24 may finish under the old rules until 31.03.2027.",
+      "source": "BT § 22"
+    }
+  ]
+}

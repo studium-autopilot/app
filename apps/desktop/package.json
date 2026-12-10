@@ -1,0 +1,28 @@
+{
+  "name": "@studium-autopilot/desktop",
+  "productName": "Studium Autopilot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Windows app: Electron around the app's web export, with the university, the database, secrets and documents in the main process",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "smoke": "node scripts/smoke.mjs",
+    "dist": "node scripts/dist.mjs",
+    "install-check": "node scripts/install-check.mjs",
+    "dist:store": "node scripts/dist-store.mjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "@electron/fuses": "1.8.0",
+    "@studium-autopilot/connector": "*",
+    "@studium-autopilot/core": "*",
+    "@studium-autopilot/relay": "*",
+    "@studium-autopilot/uni": "*",
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0",
+    "pngjs": "3.4.0"
+  }
+}

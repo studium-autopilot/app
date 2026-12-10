@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["MailSocketModule"]
+  },
+  "android": {
+    "modules": ["io.github.pdotwalt.studiumautopilot.mailsocket.MailSocketModule"]
+  }
+}

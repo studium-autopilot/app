@@ -1,0 +1,90 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    # Green runs took up to about 14.4 min, and a slower runner took more than 15.
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The history goes public later: every commit must carry the anonymous GitHub address.
+      - name: Commit identity
+        run: |
+          allowed='^342926485\+pdotwalt@users\.noreply\.github\.com$|^noreply@github\.com$|^49699333\+dependabot\[bot\]@users\.noreply\.github\.com$'
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            range="${{ github.event.before }}..${{ github.sha }}"
+          else
+            range="${{ github.sha }}"
+          fi
+          wrong=$(git log --format='%h %ae %ce' "$range" | while read -r h a c; do
+            for m in "$a" "$c"; do echo "$m" | grep -Eq "$allowed" || echo "$h $m"; done; done)
+          if [ -n "$wrong" ]; then echo "Commits with an address that isn't allowed:"; echo "$wrong"; exit 1; fi
+
+      # Same major as the PC and the Mac; change all three together.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # The runner's clock is UTC, the PC's is Berlin: tests that lean on local time fail here.
+      # The runner has 2 vCPUs, where Vitest's default (one fewer than the CPUs) runs every file on one worker; 3 workers took the
+      # suite from 381 s to 294 s on the same commit (23.11.), as the Miniflare tests wait on workerd. Local runs keep the default.
+      - run: npm test -- --maxWorkers=3
+      - run: npm run typecheck
+      - run: npm run lint
+
+      # The student's MCP server (selfhost/, stdlib only): its PDF tests need poppler, which the runner lacks.
+      - name: Self-hosted MCP server
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils > /dev/null
+          python3 -I -m unittest discover -s selfhost/mcp
+
+      # The Android mail socket's core on a plain JDK against local fake servers (AGENTS.md rule 10), on the runner's own JDK 17
+      # (the image's, so no further action to pin). Gradle's distribution is checked against its SHA-256 (gradle-wrapper.properties).
+      - name: Android mail socket
+        working-directory: apps/mobile/modules/mail-socket/android/jvm-test
+        # The image sets JAVA_HOME_17_X64 in the runner's environment, which the `env` context doesn't see.
+        run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew test --no-daemon
+
+      # The Windows app as its installer builds it: main process and preload as the release, and its page, the web export,
+      # which must hold no debug tools either.
+      - name: Windows app builds
+        run: |
+          npm run build -w apps/desktop -- --release --web
+          node scripts/release-bundle.mjs check apps/desktop/dist/web --platform web
+
+      # The release bundles of both apps, compiled by hermesc: what an over-the-air update or a store build would ship, with the
+      # release env (EXPO_NO_DOTENV, no EXPO_PUBLIC_SA_DEBUG; scripts/release-bundle.mjs).
+      - name: iOS and Android bundles
+        run: node scripts/release-bundle.mjs export "$RUNNER_TEMP/export"
+
+      # Einstellungen › Lizenzen lists what both bundles ship: after a dependency change, run the script and commit its output.
+      # --offline: the texts come from the committed list, so GitHub's rate limits and moving branches can't fail or change this.
+      - name: Licence list is current
+        run: |
+          node scripts/licenses.mjs --export "$RUNNER_TEMP/export" --offline
+          git diff --exit-code apps/mobile/assets/licenses.json
+
+      # Debug tools exist only in simulator screenshot builds (EXPO_PUBLIC_SA_DEBUG=1, see scripts/README.md).
+      - name: No debug tools in the release bundle
+        run: node scripts/release-bundle.mjs check "$RUNNER_TEMP/export"

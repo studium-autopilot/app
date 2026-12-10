@@ -1,0 +1,104 @@
+/**
+ * The text packs' objects in R2 (docs/connector.md › Document text): `text/<link id>`, written as the app's body streams in, read
+ * in ranges. The first read takes the head (header and directory); every later one of the same call asks for that same version
+ * (`onlyIf: etagMatches`), so a pack replaced meanwhile reads as none, never as a mix of two packs. The rows that decide live in
+ * D1 (`d1Text.ts`).
+ */
+import { TEXT_HEAD_BYTES, type PassedBody, type StoredText } from "@studium-autopilot/connector";
+
+/** What the store uses of an R2 object: with a body when it was read, without when a condition failed. */
+export interface R2ObjectLike {
+  size: number;
+  etag: string;
+  uploaded: Date;
+  arrayBuffer?: () => Promise<ArrayBuffer>;
+}
+
+/** The part of Cloudflare's `R2Bucket` the store uses. */
+export interface R2BucketLike {
+  put(key: string, value: unknown): Promise<{ size: number } | null>;
+  get(key: string, options?: { range?: { offset: number; length: number }; onlyIf?: { etagMatches: string } }): Promise<R2ObjectLike | null>;
+  delete(keys: string | string[]): Promise<void>;
+}
+
+/** workerd's stream that refuses a body longer or shorter than its length. */
+type FixedLength = new (length: number) => { readable: unknown; writable: unknown };
+type Pipeable = { pipeTo(target: unknown, options: { signal: AbortSignal }): Promise<void> };
+
+/**
+ * How long a pack's body may take to arrive: a client that stops sending mid-body would otherwise hold the request, and R2's put,
+ * until Cloudflare ends it. 3 MB at a slow phone's upload takes seconds; this leaves room within the request's 30 s.
+ */
+export const TEXT_BODY_MS = 20_000;
+
+/** R2 takes at most this many keys in one delete. */
+const DELETE_BATCH = 1_000;
+
+export const textKey = (linkId: string) => `text/${linkId}`;
+
+async function bodyOf(object: R2ObjectLike | null): Promise<Uint8Array | null> {
+  if (object === null || typeof object.arrayBuffer !== "function") return null;
+  return new Uint8Array(await object.arrayBuffer());
+}
+
+/**
+ * The body R2 is given, and the pipe that feeds it: bytes as they are, a stream through workerd's fixed-length stream where there
+ * is one, piped under `TEXT_BODY_MS`; the put waits for the pipe too, so no pipe outlives it (as `relayBucket.ts`).
+ */
+function valueOf(body: PassedBody): { value: unknown; piped: Promise<void> } {
+  const Fixed = (globalThis as { FixedLengthStream?: FixedLength }).FixedLengthStream;
+  if (body.stream instanceof Uint8Array || !Fixed) return { value: body.stream, piped: Promise.resolve() };
+  const { readable, writable } = new Fixed(body.length);
+  const piped = (body.stream as Pipeable).pipeTo(writable, { signal: AbortSignal.timeout(TEXT_BODY_MS) }).catch(() => undefined);
+  return { value: readable, piped };
+}
+
+export function r2TextObjects(bucket: R2BucketLike) {
+  return {
+    async put(linkId: string, body: PassedBody): Promise<boolean> {
+      try {
+        const { value, piped } = valueOf(body);
+        const stored = await bucket.put(textKey(linkId), value);
+        await piped;
+        if (stored !== null && stored.size === body.length) return true;
+        await bucket.delete(textKey(linkId));
+        return false;
+      } catch {
+        return false;
+      }
+    },
+    async get(linkId: string, bytes: number): Promise<StoredText | null> {
+      const key = textKey(linkId);
+      let first: R2ObjectLike | null;
+      try {
+        first = await bucket.get(key, { range: { offset: 0, length: Math.max(1, Math.min(bytes, TEXT_HEAD_BYTES)) } });
+      } catch {
+        // A range past the end: the object is another than the row names (an upload in flight).
+        return null;
+      }
+      const head = await bodyOf(first);
+      if (first === null || head === null) return null;
+      const { etag, size } = first;
+      return {
+        size,
+        uploaded: first.uploaded.getTime(),
+        head,
+        async read(at, length) {
+          try {
+            return await bodyOf(await bucket.get(key, { range: { offset: at, length }, onlyIf: { etagMatches: etag } }));
+          } catch {
+            return null;
+          }
+        },
+      };
+    },
+    async remove(linkIds: readonly string[]): Promise<boolean> {
+      try {
+        for (let at = 0; at < linkIds.length; at += DELETE_BATCH) await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(textKey));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

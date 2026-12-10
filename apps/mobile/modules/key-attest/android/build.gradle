@@ -1,0 +1,17 @@
+// Android's hardware key attestation for the AI connector's link and the relay's space (`src/native/keyAttest.android.ts`). Android
+// only: an iPhone or iPad proves itself through App Attest (`modules/app-attest`), so this module adds nothing to the iOS build.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.keyattest"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}

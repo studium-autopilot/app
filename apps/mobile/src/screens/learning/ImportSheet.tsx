@@ -1,0 +1,101 @@
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import type { ImportPreview } from "../../state/learning";
+import { useActions } from "../../state/store";
+import { Button } from "../../ui/Button";
+import { Card } from "../../ui/Card";
+import { IMPORT_WARNING_TEXT } from "../../ui/labels";
+import { pickText } from "../../ui/pickText";
+import { SheetScreen } from "../../ui/SheetScreen";
+import { TextField } from "../../ui/TextField";
+import { Txt } from "../../ui/Text";
+import { SPACE } from "../../ui/theme";
+import { useToast } from "../../ui/Toast";
+import { importCounts, moreWarnings } from "./importText";
+import { ObsidianImportSheet } from "./ObsidianImportSheet";
+import { goBack } from "../../ui/navigation";
+import { useAsyncAction } from "../../ui/useAsyncAction";
+
+/** `/import`: into one deck (`deck`), or the decks and learning progress of an Obsidian vault (`obsidian=1`). */
+export function ImportSheet() {
+  const { deck: deckId, obsidian } = useLocalSearchParams<{ deck?: string; obsidian?: string }>();
+  return obsidian === "1" ? <ObsidianImportSheet /> : <DeckImportSheet deckId={deckId} />;
+}
+
+/** Importieren: paste or pick a file (Q :: A, ::: blocks, cloze, Anki/Quizlet TSV); a preview with warnings before saving. */
+function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
+  const actions = useActions();
+  const toast = useToast();
+  const [text, setText] = useState("");
+  const [source, setSource] = useState<string | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const { busy: running, run, alive } = useAsyncAction();
+  const busy = running !== null;
+
+  useEffect(() => {
+    if (!deckId || !text.trim()) {
+      setPreview(null);
+      return;
+    }
+    let live = true;
+    const id = setTimeout(() => {
+      void actions.previewImport(deckId, text).then((p) => live && setPreview(p));
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [actions, deckId, text]);
+
+  const pick = async () => {
+    try {
+      const file = await pickText();
+      if (!file) return;
+      setSource(file.name);
+      setText(file.text);
+    } catch {
+      toast({ text: "Die Datei ließ sich nicht lesen." });
+    }
+  };
+  const apply = async () => {
+    if (!preview) return;
+    // Once: a second tap while it runs would import the cards twice.
+    const done = await run("run", () => preview.apply()).catch(() => null);
+    if (!alive() || (done && !done.ran)) return;
+    if (!done) return toast({ text: "Das ließ sich nicht übernehmen. Versuch es noch einmal." });
+    toast({ text: `${preview.added} neu, ${preview.updated} aktualisiert.` });
+    goBack("/karteikarten");
+  };
+  const nothing = preview && preview.added + preview.updated === 0;
+
+  return (
+    <SheetScreen title="Importieren" closeLabel="Abbrechen" keyboard gap={SPACE.l}>
+      <View style={styles.row}>
+        <Button label="Aus Dateien" icon="folder" onPress={() => void pick()} />
+        {source ? (
+          // The whole file name, wrapping beside the button: never cut.
+          <Txt variant="meta" tone="muted" style={styles.flex}>
+            {source}
+          </Txt>
+        ) : null}
+      </View>
+      <TextField label="Text" value={text} onChangeText={(t) => { setText(t); setSource(null); }} multiline lines={8} placeholder={"Frage :: Antwort\nBegriff ::: Erklärung\nDie {{c1::Lücke}} im Satz."} autoCapitalize="none" autoCorrect={false} />
+      {preview ? (
+        <Card label="Vorschau">
+          <Txt variant="rowTitle" tabular>{importCounts(preview)}</Txt>
+          {preview.warnings.slice(0, 12).map((w, i) => (
+            <Txt key={i} variant="meta" tone="warn">{`Zeile ${w.line}: ${IMPORT_WARNING_TEXT[w.reason] ?? w.reason}`}</Txt>
+          ))}
+          {preview.warnings.length > 12 ? <Txt variant="meta" tone="muted">{moreWarnings(preview.warnings.length - 12)}</Txt> : null}
+        </Card>
+      ) : null}
+      <Button label="Übernehmen" variant="main" wide busy={busy} disabled={!preview || !!nothing} onPress={() => void apply()} />
+    </SheetScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m },
+  flex: { flex: 1 },
+});

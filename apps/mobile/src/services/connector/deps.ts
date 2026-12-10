@@ -1,0 +1,65 @@
+/**
+ * What the AI connector needs from the platform (`AppStoreDeps.connector`): the server's address, HTTP to it, App Attest, sealing,
+ * opening a sent deck and SHA-256. The device passes expo/fetch, the native module and expo-crypto (`native/expoDeps.ts`); the web harness a
+ * connector of its own in memory (`native/webConnector.ts`); tests the real connector in process.
+ */
+import type { AppHttp, OpenPlatform, SealPlatform } from "@studium-autopilot/connector/client";
+import type { CreationProof } from "@studium-autopilot/relay";
+import type { AppAttest } from "../../native/appAttest";
+
+export interface ConnectorDeps {
+  /** `https://mcp.studium-autopilot.de`, without a trailing slash. */
+  origin: string;
+  http: AppHttp;
+  /** App Attest: how an iPhone or iPad proves a new link. */
+  attest: AppAttest;
+  /**
+   * A device that proves a new link through gates in order instead (Android: `android-key`, then `open`; `services/connector/
+   * linkGates.ts`), the same `CreationProof` it starts a relay space with. Unset on iPhone and iPad, which link through `attest`.
+   */
+  proof?: CreationProof;
+  seal: SealPlatform;
+  open: OpenPlatform;
+  sha256(bytes: Uint8Array): Promise<Uint8Array>;
+}
+
+/** Whether this device can make a link: through its gates (Android), else through App Attest (iPhone, iPad). */
+export const canLink = (deps: ConnectorDeps): boolean => (deps.proof ? deps.proof.creation().kind === "gate" : deps.attest.supported());
+
+/** The connector's only address (docs/connector.md › HTTPS only). */
+export const CONNECTOR_ORIGIN = "https://mcp.studium-autopilot.de";
+
+/** How long the server keeps a link that hears nothing from the app (`UNSEEN_DAYS` in packages/connector). */
+export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;
+
+/**
+ * The consent's version (`screens/settings/consentText.ts`): 2 since it says what an assistant can send (decks, 23.11.2026), 3
+ * since it says what an assistant can change in the Lernplan (ticks and the share, 24.11.2026). A link agreed to under an older one
+ * gets a one-time notice of what is new; raise it with a part such a student must be told of. 4 since the app adds a sent deck on
+ * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026).
+ */
+export const CONSENT_VERSION = 5;
+
+/**
+ * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only
+ * then does the server offer the link's assistants `send_flashcards` (docs/connector.md › The app side).
+ */
+export const DECKS_CONSENT_VERSION = 2;
+
+/**
+ * The consent's version since it says what an assistant can change in the Lernplan: from it on the snapshot carries the plan's
+ * chapter rows and settings, and the app announces that it applies plan changes, so the server offers `update_study_plan`.
+ */
+export const PLAN_CONSENT_VERSION = 3;
+
+/**
+ * The consent's version since it says that the app adds a sent deck on its own, from a confirmed connection, with Rückgängig:
+ * below it a deck still waits for Übernehmen (`services/connector/deckArrivals.ts`).
+ */
+export const ARRIVING_DECKS_CONSENT_VERSION = 4;
+
+/**
+ * The consent's version since it names the documents' text (`services/connector/documentText.ts`): from it on the app sends the
+ * text pack, and the server offers `search_documents` and `read_document` once one is stored.
+ */
+export const TEXT_CONSENT_VERSION = 5;

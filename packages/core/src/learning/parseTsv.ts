@@ -1,0 +1,158 @@
+/**
+ * Tab-separated card lists as Anki ("Notes in Plain Text") and Quizlet export them: one note per row, first field front,
+ * second field back. Anki's header lines (`#separator:`, `#html:`, `#guid column:`, `#notetype column:`, `#deck column:`,
+ * `#tags column:`) are honoured; quoted fields may hold tabs, line breaks and doubled quotes. The Anki guid becomes the note's
+ * source key, so importing the same export again updates notes instead of duplicating them.
+ */
+import { cleanText } from "../text";
+import { hasCloze } from "./cloze";
+import type { NoteKind } from "./cards";
+import type { ParsedNote } from "./parseText";
+
+export type TsvWarningCode = "missingBack" | "mediaDropped" | "emptyRow";
+
+export interface TsvResult {
+  notes: (ParsedNote & { sourceKey: string | null })[];
+  warnings: { code: TsvWarningCode; line: number }[];
+}
+
+const SEPARATORS: Readonly<Record<string, string>> = { tab: "\t", comma: ",", semicolon: ";", space: " ", pipe: "|", colon: ":" };
+
+interface Header {
+  separator: string;
+  html: boolean;
+  meta: Map<"guid" | "notetype" | "deck" | "tags", number>;
+  lines: number;
+}
+
+function readHeader(lines: readonly string[]): Header {
+  const header: Header = { separator: "\t", html: false, meta: new Map(), lines: 0 };
+  for (const line of lines) {
+    const match = /^#([a-z ]+):(.*)$/i.exec(line.trim());
+    if (!match) break;
+    header.lines++;
+    const key = (match[1] ?? "").trim().toLowerCase();
+    const value = (match[2] ?? "").trim();
+    if (key === "separator") header.separator = SEPARATORS[value.toLowerCase()] ?? (value.length === 1 ? value : "\t");
+    else if (key === "html") header.html = value.toLowerCase() === "true";
+    else {
+      const column = /^(guid|notetype|deck|tags) column$/.exec(key);
+      if (column && /^\d+$/.test(value)) header.meta.set(column[1] as "guid" | "notetype" | "deck" | "tags", Number(value) - 1);
+    }
+  }
+  return header;
+}
+
+/** A quoted field starting at `start`; null when no closing quote ends the field (then the quote is plain text). */
+function readQuoted(text: string, start: number, separator: string): { value: string; end: number } | null {
+  let value = "";
+  for (let j = start + 1; j < text.length; j++) {
+    if (text[j] !== '"') {
+      value += text[j];
+      continue;
+    }
+    if (text[j + 1] === '"') {
+      value += '"';
+      j++;
+      continue;
+    }
+    const next = text[j + 1];
+    return next === undefined || next === separator || next === "\n" ? { value, end: j + 1 } : null;
+  }
+  return null;
+}
+
+/** Rows of fields with their 1-based start line. */
+function readRows(text: string, separator: string, firstLine: number): { fields: string[]; line: number }[] {
+  const rows: { fields: string[]; line: number }[] = [];
+  let fields: string[] = [];
+  let line = firstLine;
+  let rowLine = firstLine;
+  let i = 0;
+  for (;;) {
+    const quoted = text[i] === '"' ? readQuoted(text, i, separator) : null;
+    if (quoted) {
+      fields.push(quoted.value);
+      line += quoted.value.split("\n").length - 1;
+      i = quoted.end;
+    } else {
+      let j = i;
+      while (j < text.length && text[j] !== separator && text[j] !== "\n") j++;
+      fields.push(text.slice(i, j));
+      i = j;
+    }
+    if (i >= text.length) {
+      rows.push({ fields, line: rowLine });
+      return rows;
+    }
+    if (text[i] === "\n") {
+      rows.push({ fields, line: rowLine });
+      fields = [];
+      line++;
+      rowLine = line;
+    }
+    i++;
+  }
+}
+
+const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+function htmlToText(html: string): { text: string; media: boolean } {
+  const media = /<img\b|\[sound:/i.test(html);
+  const text = html
+    .replace(/\[sound:[^\]]*\]/gi, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:div|p|li|tr|h[1-6])>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+      if (e[0] === "#") {
+        const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+      }
+      return ENTITIES[e.toLowerCase()] ?? m;
+    });
+  return { text, media };
+}
+
+function kindOf(notetype: string | undefined, front: string): NoteKind {
+  if (notetype && /cloze|lückentext/i.test(notetype)) return "cloze";
+  if (notetype && /revers|umgekehrt/i.test(notetype)) return "reversed";
+  return hasCloze(front) ? "cloze" : "basic";
+}
+
+export function parseTsv(input: string): TsvResult {
+  const normalized = input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+  const lines = normalized.split("\n");
+  const header = readHeader(lines);
+  const body = lines.slice(header.lines).join("\n");
+  const out: TsvResult = { notes: [], warnings: [] };
+  if (!body.trim()) return out;
+  const metaColumns = new Set(header.meta.values());
+  for (const row of readRows(body, header.separator, header.lines + 1)) {
+    if (row.fields.every((f) => !f.trim())) {
+      out.warnings.push({ code: "emptyRow", line: row.line });
+      continue;
+    }
+    const content = row.fields.filter((_f, i) => !metaColumns.has(i));
+    let media = false;
+    const clean = (value: string | undefined) => {
+      if (!header.html) return cleanText(value ?? "");
+      const converted = htmlToText(value ?? "");
+      media = media || converted.media;
+      return cleanText(converted.text);
+    };
+    const front = clean(content[0]);
+    const back = clean(content[1]);
+    const notetypeColumn = header.meta.get("notetype");
+    const kind = kindOf(notetypeColumn === undefined ? undefined : row.fields[notetypeColumn], front);
+    if (media) out.warnings.push({ code: "mediaDropped", line: row.line });
+    if (!front || (kind !== "cloze" && !back)) {
+      out.warnings.push({ code: "missingBack", line: row.line });
+      continue;
+    }
+    const guidColumn = header.meta.get("guid");
+    const guid = guidColumn === undefined ? "" : (row.fields[guidColumn] ?? "").trim();
+    out.notes.push({ kind, front, back, id: null, chapter: null, line: row.line, lastLine: row.line, sourceKey: guid ? `anki:${guid}` : null });
+  }
+  return out;
+}

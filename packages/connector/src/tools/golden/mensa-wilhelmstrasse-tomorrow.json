@@ -1,0 +1,51 @@
+{
+  "fetched_at": "2026-11-16T14:02+01:00",
+  "canteen": {
+    "id": "wilhelmstrasse",
+    "name": "Mensa Wilhelmstraße"
+  },
+  "date": "2026-11-17",
+  "weekday": "Tue",
+  "meals": [
+    {
+      "counter": "Tagesmenü vegan",
+      "name": "Gemüse-Paella, Rucolasalat",
+      "price_student": 3.7,
+      "diet": [
+        "vegan"
+      ],
+      "allergens": [
+        "sulphites"
+      ]
+    },
+    {
+      "counter": "Tagesmenü",
+      "name": "Seelachsfilet, Kräutersoße, Petersilienkartoffeln",
+      "price_student": 4.5,
+      "diet": [
+        "fish"
+      ],
+      "allergens": [
+        "gluten",
+        "fish",
+        "milk"
+      ]
+    },
+    {
+      "counter": "Salat-/ Gemüsebuffet 100g",
+      "name": "Salat- und Gemüsebuffet",
+      "price_student": 1.2,
+      "allergens": [
+        "celery",
+        "mustard"
+      ],
+      "side": true
+    },
+    {
+      "counter": "Dessert vorport.",
+      "name": "Obstsalat",
+      "price_student": 1.3,
+      "side": true
+    }
+  ]
+}

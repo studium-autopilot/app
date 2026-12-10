@@ -1,0 +1,461 @@
+{
+ "schema": 1,
+ "stand": "2026-11-10",
+ "gruppen": [
+  {
+   "id": "fachbereich",
+   "name": "Fachbereich Wirtschaftswissenschaft",
+   "art": "fachbereich",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    },
+    {
+     "art": "instagram",
+     "status": "bald"
+    },
+    {
+     "art": "newsletter",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/fb-wiwi/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/aktuelles-zum-studium/",
+     "titel": "Aktuelles zum Studium"
+    }
+   ]
+  },
+  {
+   "id": "wiso-fakultaet",
+   "name": "WiSo-Fakultät",
+   "art": "fachbereich",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "fachschaft",
+   "name": "Freie Fachschaft",
+   "art": "fachschaft",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    },
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.ffwtuebingen.de/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://www.ffwtuebingen.de/blank-3",
+     "titel": "Aktuelles"
+    }
+   ]
+  },
+  {
+   "id": "inone-consult",
+   "name": "InOne Consult",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    },
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://inone-consult.de/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://inone-consult.de/fuer-studierende/",
+     "titel": "Für Studierende"
+    }
+   ]
+  },
+  {
+   "id": "bfs-society",
+   "name": "BFS Society",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.bfs-society.de/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "ibwlopment",
+   "name": "iBWLopment",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.ibwlopment.com/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "exceed",
+   "name": "exceed",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://exceed-ev.org/tuebingen/",
+     "titel": "Standort Tübingen"
+    }
+   ]
+  },
+  {
+   "id": "dialog",
+   "name": "dialog",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.dialog-ev.org/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "rethinking-economics",
+   "name": "Rethinking Economics",
+   "art": "initiative",
+   "kanaele": [
+    {
+     "art": "instagram",
+     "status": "bald"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://rethinkingtue.wordpress.com/",
+     "titel": "Blog"
+    }
+   ]
+  },
+  {
+   "id": "wiwi-netzwerk",
+   "name": "WiWi-Netzwerk",
+   "art": "initiative",
+   "kanaele": [],
+   "webseiten": [
+    {
+     "url": "https://www.wiwi-netzwerk.com/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "universitaet",
+   "name": "Universität Tübingen",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    },
+    {
+     "art": "rundmail",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/studium/studienorganisation/",
+     "titel": "Studienorganisation"
+    },
+    {
+     "url": "https://uni-tuebingen.de/studium/studienorganisation/semester-und-studienplanung/semestertermine/semestertermine-bis-2029/",
+     "titel": "Semestertermine"
+    },
+    {
+     "url": "https://uni-tuebingen.de/studium/studienorganisation/semester-und-studienplanung/rueckmeldung-zum-naechsten-semester/",
+     "titel": "Rückmeldung"
+    }
+   ]
+  },
+  {
+   "id": "pruefungsamt",
+   "name": "Prüfungsamt",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/",
+     "titel": "Wirtschaftswissenschaft"
+    },
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/pruefungstermine-pflicht-und-profilbildungsmodule/",
+     "titel": "Prüfungstermine"
+    },
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/fristen/",
+     "titel": "Fristen"
+    }
+   ]
+  },
+  {
+   "id": "studium-generale",
+   "name": "Studium Generale",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/universitaet/im-dialog/studium-generale/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "hochschulsport",
+   "name": "Hochschulsport",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/hochschulsport/home/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "ub",
+   "name": "Universitätsbibliothek",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/universitaetsbibliothek/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/universitaetsbibliothek/lernen-arbeiten/schulungen-beratungen-fuehrungen/gesamtes-schulungsangebot/",
+     "titel": "Schulungsangebot"
+    }
+   ]
+  },
+  {
+   "id": "fremdsprachen",
+   "name": "Fremdsprachenzentrum",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/international/sprachen-lernen/fremdsprachen-lernen/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://uni-tuebingen.de/international/sprachen-lernen/fremdsprachen-lernen/termine/",
+     "titel": "Termine"
+    }
+   ]
+  },
+  {
+   "id": "tcp",
+   "name": "Transdisciplinary Course Program",
+   "art": "uni",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/studium/studienangebot/ueberfachliche-kompetenzen/transdisciplinary-course-program/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "career-service",
+   "name": "Career Service",
+   "art": "uni",
+   "kanaele": [],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iii-studium-und-lehre/ueberfachliche-bildung-und-berufliche-orientierung/career-service/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "international-office",
+   "name": "International Office",
+   "art": "uni",
+   "kanaele": [],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/v-international-office/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "studienberatung",
+   "name": "Zentrale Studienberatung",
+   "art": "uni",
+   "kanaele": [],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/studium/beratung-und-info/zentrale-studienberatung/",
+     "titel": "Startseite"
+    }
+   ]
+  },
+  {
+   "id": "studienstiftung",
+   "name": "Studienstiftung",
+   "art": "stiftung",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.studienstiftung.de/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://www.studienstiftung.de/infos-fuer-studierende-und-vorschlagende/bewerbung-und-auswahl/selbstbewerbung-um-ein-stipendium-der-studienstiftung",
+     "titel": "Selbstbewerbung"
+    }
+   ]
+  },
+  {
+   "id": "sdw",
+   "name": "Stiftung der Deutschen Wirtschaft",
+   "art": "stiftung",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://www.sdw.org/",
+     "titel": "Startseite"
+    },
+    {
+     "url": "https://www.sdw.org/studierende-und-promovierende/stipendien-studierende/bewerbung/",
+     "titel": "Bewerbung"
+    }
+   ]
+  },
+  {
+   "id": "deutschlandstipendium",
+   "name": "Deutschlandstipendium",
+   "art": "stiftung",
+   "kanaele": [
+    {
+     "art": "web",
+     "status": "geprueft",
+     "zuletzt": "2026-11-10"
+    }
+   ],
+   "webseiten": [
+    {
+     "url": "https://uni-tuebingen.de/studium/rund-ums-studium/studienfinanzierung/deutschlandstipendium/",
+     "titel": "An der Uni Tübingen"
+    },
+    {
+     "url": "https://www.deutschlandstipendium.de/",
+     "titel": "Startseite"
+    }
+   ]
+  }
+ ]
+}

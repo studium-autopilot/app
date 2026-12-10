@@ -1,0 +1,74 @@
+import { catalogModule, semesterOfDate, stateOf, type ExamPeriod, type IsoDate, type ModuleCode, type Registration, type StudyData } from "@studium-autopilot/core";
+import { router } from "expo-router";
+import { DenseRow, type RowState } from "../../ui/DenseRow";
+import { assessment, joinParts } from "../../ui/format";
+import { RowGroup } from "../../ui/RowGroup";
+import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
+import { isRegisteredFor } from "./almaRegistration";
+
+/**
+ * "Termin folgt": the modules whose exam has no date yet, each a row that opens its module, in the list's own row (review o2: 17 pt
+ * chips stood larger than every exam's title; review s1: small tags read as a footnote). The meta says what kind of exam is coming.
+ * One registered for a sitting whose period this semester is over was written: "Ergebnis offen", and the row opens its status for
+ * the grade (audit 05.12.). Registered: the student said so, or Alma's page "Belegungen" lists it (`almaOn`).
+ */
+export function ToFollowGroup({ codes, study, today, almaOn }: { codes: readonly ModuleCode[]; study: StudyData; today: IsoDate; almaOn: (code: ModuleCode) => boolean }) {
+  const colourOf = useModuleColour();
+  if (!codes.length) return null;
+  return (
+    <RowGroup label="Termin folgt">
+      {codes.map((code) => {
+        const module = catalogModule(study.catalog, code);
+        const state = stateOf(study.modules, code);
+        const registered = state?.status === "registered" || almaOn(code);
+        const sitting = state?.examSitting ?? "main";
+        const over = registered && study.calendar.examPeriods.some((p) => p.sitting === sitting && p.semester === semesterOfDate(today) && p.end < today);
+        const form = module?.assessment ? assessment(module.assessment) : undefined;
+        const states: RowState[] = over ? [{ label: "Ergebnis offen", tone: "info" }] : registered ? [{ label: "angemeldet", tone: "good" }] : [];
+        const meta = over ? joinParts("Note eintragen", form) : form;
+        return (
+          <DenseRow
+            key={code}
+            title={moduleShort(study.catalog, code)}
+            block={{ code, color: colourOf(code) }}
+            states={states}
+            meta={meta}
+            end={{ kind: "chevron" }}
+            onPress={() => router.push(over ? { pathname: "/modulstatus", params: { code } } : { pathname: "/studium/[code]", params: { code } })}
+            accessibilityLabel={joinParts(moduleLabel(study.catalog, code), "Termin folgt", ...states.map((s) => s.label), meta)}
+          />
+        );
+      })}
+    </RowGroup>
+  );
+}
+
+/**
+ * A Nachholtermin's modules without a date in it yet (`OverviewPeriod.due`): failed in the Haupttermin, or the student chose it.
+ * Each needs its own registration (BRPO/MRPO § 26 Abs. 1), which the row says until the window has closed (then the card says
+ * the one way left); "noch anmelden" while it is open. Registered: the student said so, or Alma's page lists it (`almaOn`). The
+ * app never says a first attempt may be taken there (unconfirmed, P010).
+ */
+export function DueRows({ codes, period, phase, study, almaOn }: { codes: readonly ModuleCode[]; period: ExamPeriod; phase: Registration["phase"] | undefined; study: StudyData; almaOn: (code: ModuleCode) => boolean }) {
+  const colourOf = useModuleColour();
+  return codes.map((code) => {
+    const state = stateOf(study.modules, code);
+    const on = isRegisteredFor(state, period.sitting) || almaOn(code);
+    const states: RowState[] = on
+      ? [{ label: "angemeldet", tone: "good" }]
+      : [...(state?.status === "failed" ? [{ label: "nicht bestanden", tone: "bad" as const }] : []), ...(phase === "open" ? [{ label: "noch anmelden", tone: "warn" as const }] : [])];
+    const meta = joinParts("Termin folgt", on || phase === "closed" ? null : "eigene Anmeldung nötig");
+    return (
+      <DenseRow
+        key={code}
+        title={moduleShort(study.catalog, code)}
+        block={{ code, color: colourOf(code) }}
+        states={states}
+        meta={meta}
+        end={{ kind: "chevron" }}
+        onPress={() => router.push({ pathname: "/studium/[code]", params: { code } })}
+        accessibilityLabel={joinParts(moduleLabel(study.catalog, code), ...states.map((s) => s.label), meta)}
+      />
+    );
+  });
+}

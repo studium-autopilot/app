@@ -1,0 +1,3 @@
+Probeklausur Buchführung (erfundene Übungsdatei des Web-Harness)
+
+1. Buche den Kauf von Waren auf Ziel.

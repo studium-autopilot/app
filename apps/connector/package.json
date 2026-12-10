@@ -1,0 +1,24 @@
+{
+  "name": "@studium-autopilot/connector-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --env dev --ip 127.0.0.1 --port 8787",
+    "migrate:local": "wrangler d1 migrations apply DB --local --env dev",
+    "e2e": "vitest run --config e2e/vitest.config.ts",
+    "eval": "node evals/run.mjs"
+  },
+  "dependencies": {
+    "@studium-autopilot/connector": "*",
+    "@studium-autopilot/core": "*",
+    "@studium-autopilot/demo": "*",
+    "@studium-autopilot/relay": "*",
+    "toqr": "0.1.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "jsqr": "1.4.0",
+    "wrangler": "4.157.0"
+  }
+}

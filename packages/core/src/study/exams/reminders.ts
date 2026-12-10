@@ -1,0 +1,67 @@
+/**
+ * Which dates remind the student by a notification: only what they must do or attend (Philip, 22.11.: "only relevant
+ * notifications … everything that's mandatory for the user", not "random Frist Ende of a study sign up"). Everything else the
+ * student sees stays on the screens (Termine, Anmeldungen, Heute) and never rings, whichever groups they follow.
+ */
+import type { StudyEvent } from "../../events/types";
+import type { ModuleCode } from "../../moduleCode";
+import type { IsoDate } from "../../time/isoDate";
+import { catalogModule } from "../catalog/lookup";
+import type { StudyData } from "../data";
+import { isDone, stateOf } from "../plan/status";
+import { semesterModules } from "../rules/semesterModules";
+import { inPlan, placement, trackRules } from "../rules/track";
+import { semesterOfDate, type SemesterName } from "../semester/semesterName";
+import { studyTimeline } from "../semester/studySemesters";
+import { examSemester, type Exam } from "./exams";
+
+type ReminderData = Pick<StudyData, "catalog" | "calendar" | "profile" | "modules" | "memberships">;
+
+/**
+ * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), Alma's enrollment
+ * windows of courses they take (`course`), and central dates marked Pflicht (`required`) that aren't voluntary. A central date of
+ * another topic (career, scholarships, courses of the library or the language centre, sport) or a voluntary one is an offer.
+ */
+export function isMandatory(event: StudyEvent): boolean {
+  if (event.source === "own" || event.source === "ilias" || event.course !== undefined) return true;
+  if (event.optional) return false;
+  // An exam whose `thema` is missing (or one the reader doesn't know) still rings: a slip in the data must not silence a Klausur.
+  return event.topic === "required" || (event.topic === undefined && event.category === "exam");
+}
+
+/**
+ * The student takes a module in `semester`, the rule the timetable uses for courses (`takesCourse`): they registered for it, are
+ * taking it or failed it (the retake), the study rules place it in that semester, or, for this semester, it is one of "Dieses
+ * Semester" (`semesterModules`: an ILIAS course of this semester says so without a status, as for a module taken early or
+ * late). A module of the plan placed in another semester is another cohort's: a third-semester student who never entered the
+ * first semester's grades doesn't write its exams or hand in its sheets again. A module the catalog doesn't know counts.
+ */
+function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterName, today: IsoDate): boolean {
+  const module = catalogModule(data.catalog, code);
+  if (!module) return true;
+  const state = stateOf(data.modules, module.code);
+  if (state?.status === "registered" || state?.status === "running" || state?.status === "failed") return true;
+  if (state && isDone(state.status)) return false;
+  const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
+  if (semester === timeline.current.semester.name && semesterModules(data, today).includes(module.code)) return true;
+  if (!inPlan(data.catalog, module, state, data.profile.track)) return false;
+  return placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester;
+}
+
+/**
+ * A mandatory deadline or window that concerns the student now: a central one of a module only while they take that module in
+ * the date's semester (an enrollment's in the semester it enrolls for). Own entries, ILIAS's (the student is in the course) and
+ * Alma's windows of their courses (`courseRegistrationEvents` decided that) always do.
+ */
+export function remindsStudent(event: StudyEvent, data: ReminderData, today: IsoDate): boolean {
+  if (!isMandatory(event)) return false;
+  if (event.source !== "central" || event.course !== undefined || event.moduleCode === undefined) return true;
+  return takesModuleIn(data, event.moduleCode, event.enrollsIn?.semester ?? semesterOfDate(event.start), today);
+}
+
+/** An exam the student writes: mandatory, and of a module they take in the exam's semester (`examSemester`). */
+export function writesExam(exam: Exam, data: ReminderData, today: IsoDate): boolean {
+  if (!isMandatory(exam.event)) return false;
+  if (exam.event.source === "own" || exam.moduleCode === undefined) return true;
+  return takesModuleIn(data, exam.moduleCode, examSemester(exam, data.calendar), today);
+}

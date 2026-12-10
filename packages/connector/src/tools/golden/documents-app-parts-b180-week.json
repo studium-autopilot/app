@@ -1,0 +1,19 @@
+{
+  "as_of": {
+    "uploaded": "2026-11-16T14:02+01:00",
+    "checked": "2026-11-16T14:02+01:00",
+    "app_refreshed": "2026-11-16T14:02+01:00"
+  },
+  "since": "2026-11-10",
+  "files": [
+    {
+      "title": "Testfolien 3",
+      "module": "B180",
+      "folder": "Vorlesung",
+      "kind": "new_version",
+      "changed_pages": "2–3, 7",
+      "date": "2026-11-16",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/file/1"
+    }
+  ]
+}

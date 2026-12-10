@@ -1,0 +1,34 @@
+import { router, type Href } from "expo-router";
+import { Platform } from "react-native";
+
+/**
+ * Opens a page from the ≡ menu. Heute is where the app starts, so it goes back there. On iOS and the web any other page moves to
+ * the top of the history: back leads to where the student came from, and no page sits in the history twice. On Android a page
+ * sits straight on Heute, so back goes to Heute and back there leaves the app, Android's rule for top-level pages; react-native-
+ * screens' Android stack also froze on the second page moved to the top (review A1-1).
+ */
+export function openPage(href: string) {
+  const android = Platform.OS === "android";
+  if ((android || href === "/") && router.canDismiss()) router.dismissAll();
+  if (href === "/") return;
+  router.push(href as Href, android ? undefined : { dangerouslySingular: true });
+}
+
+/**
+ * Opens a ≡ page from a link inside another page (Prüfungen's "Prüfungsamt und Hörsäle" to Kontakte & Orte). On Android a plain
+ * push, as every content link there: back returns to the page the link is on, not to Heute (A120). iOS and the web open it as
+ * from ≡, where back leads there too.
+ */
+export function openPageLink(href: string) {
+  if (Platform.OS === "android") router.push(href as Href);
+  else openPage(href);
+}
+
+/**
+ * Back, or where a screen opened without a history (a link from outside, a restored window, the Windows app's reload) belongs:
+ * `router.back()` with nothing to go back to did nothing, and the student sat on a sheet with no way out.
+ */
+export function goBack(fallback: string = "/") {
+  if (router.canGoBack()) router.back();
+  else router.replace(fallback as Href);
+}

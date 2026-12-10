@@ -1,0 +1,363 @@
+{
+  "id": "med-wirtschaftswissenschaft-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Wirtschaftswissenschaft",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 24 Wirtschaftswissenschaft (AmtlBek 21/2018, S. 950-954)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795-824; geändert AmtlBek 19/2019, S. 537)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Master of Education Lehramt Gymnasium, Wirtschaftswissenschaft (Stand 18.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/downloads-links-studienplaene/downloads-master/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft (Stand 24.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/studienplaene-und-stundenplaene/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "L500",
+      "title": "Fachdidaktik Wirtschaftswissenschaft II",
+      "titleEn": "Economic Education II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L401",
+      "title": "Wirtschaftswissenschaftliches Wahlpflichtmodul I",
+      "titleEn": "Elective subject in the fields of business administration/economics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewähltem Modul",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L402",
+      "title": "Wirtschaftswissenschaftliches Wahlpflichtmodul II",
+      "titleEn": "Elective Subject in the fields of business administration/economics II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewähltem Modul",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L501",
+      "title": "Wirtschaftswissenschaftliche Vertiefung",
+      "titleEn": "Module to Enhance Economic Competences",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "L502",
+      "title": "Masterarbeit Wirtschaftswissenschaft",
+      "titleEn": "Masterthesis in Economics",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit, Kolloquium",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Wirtschaftswissenschaft"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module im Fach Wirtschaftswissenschaft",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L500",
+              "L401",
+              "L402",
+              "L501"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "L500"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "L401"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "L500"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "L402"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "L501"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "L501"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module im Fach Wirtschaftswissenschaft",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L500",
+              "L401",
+              "L402",
+              "L501"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "L502"
+            ]
+          }
+        }
+      ],
+      "thesis": "L502",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "L500"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "L401"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "L500"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "L402"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "L501"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "L501"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "L502"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "electiveContainers",
+      "modules": [
+        "L401",
+        "L402"
+      ],
+      "note": "L401 and L402 are each filled with one Bachelor module from the plans of the Nebenfach BWL and VWL not already taken in the B.Ed. (L401 business focus, L402 economics focus; MHB pp. 8-9). The handbook gives no list: candidates by code prefix (B and J for L401, E and S for L402) are unverified, its L401 text also names economic history, and some candidates have 3 or 9 CP against the fixed 6. The catalog keeps L401 and L402 as 6-CP modules; the student enters the grade of the module chosen."
+    },
+    {
+      "id": "subjectDecimals",
+      "modules": [],
+      "note": "AT § 21 (2) with § 14 (3) S. 2 keeps one decimal, cut, for the M.Ed. grade; BT § 8 says nothing about the subject grade. Reading A: the subject grade is cut after one decimal too. Reading B: it stays unrounded until the M.Ed. grade is formed. The catalog uses reading A."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "BT § 8; AT § 21 (2)"
+    },
+    {
+      "note": "L402: if E130 Makroökonomik I was not taken in the B.Ed., it is the module to choose here. L401 and L402 take no module already chosen in the B.Ed.",
+      "source": "MHB pp. 8-9"
+    },
+    {
+      "note": "Admission to the Masterarbeit in this subject: the CP of the modules the BT table schedules up to the 3rd semester, besides the Schulpraxissemester passed. Reading 1: L500, L401, L402 (18 CP). Reading 2: also L501, scheduled for semesters 3-4 (28 CP).",
+      "source": "BT § 6; AT § 15"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15; BT § 3 (2)"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    },
+    {
+      "note": "The model plan is the one for a start in winter. For a start in summer the handbook has L401 and L501 (4 CP) in semester 1, L501 (6 CP) in 2, L402 and L500 part 2 in 3, L500 part 1 and the Masterarbeit in 4; it puts L402 (winter only) in a summer semester and the Masterarbeit (summer) in a winter semester.",
+      "source": "BT § 3 (2) footnote; MHB"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+import { bundledCatalog, examOverview, examProcedureOf, publishedCalendar, type Exam, type ModuleState, type StudyData, type StudyEvent } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { decisionDeadlines } from "./decisionDeadlines";
+import { withdrawDay } from "./withdrawal";
+
+const calendar = {
+  ...publishedCalendar(),
+  examPeriods: [
+    { semester: "WS 2026/27", sitting: "main", start: "2027-01-29", end: "2027-02-13", estimated: false },
+    { semester: "WS 2026/27", sitting: "resit", start: "2027-03-30", end: "2027-04-10", estimated: true },
+  ],
+};
+const BASE = { source: "central", optional: false, estimated: false, resit: false, interimTest: false, cancelled: false } as const;
+const exam = (code: string, start: string): StudyEvent =>
+  ({ ...BASE, id: `central:${code}`, title: `Klausur ${code}`, category: "exam", start, moduleCode: code }) as StudyEvent;
+const window = (id: string, from: string, until: string, patch: Partial<StudyEvent> = {}): StudyEvent =>
+  ({ ...BASE, id, title: "Prüfungsanmeldung", category: "deadline", start: from, end: until, registration: { kind: "exam", from, until }, ...patch }) as StudyEvent;
+
+const deadlines = (modules: ModuleState[], today: string) => {
+  const data = {
+    catalog: bundledCatalog(),
+    profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
+    calendar,
+    modules,
+    events: [
+      window("central:ht", "2026-12-07", "2027-01-18"),
+      window("central:nt", "2027-03-08", "2027-03-15", { resit: true }),
+      exam("B180", "2027-01-30"),
+      exam("S100", "2027-02-08"),
+    ],
+    eventStates: [],
+  } as unknown as StudyData;
+  const procedure = examProcedureOf(data.catalog.id);
+  const registered = (e: Exam) => e.moduleStatus === "registered";
+  return decisionDeadlines({
+    overview: examOverview(data, today),
+    procedure,
+    today,
+    registered,
+    withdrawBy: (e) => withdrawDay(procedure, data.catalog, e, registered(e), today),
+  }).map((d) => `${d.date} ${d.kind}${"exam" in d && d.exam ? ` ${d.exam.moduleCode}` : ""}`);
+};
+
+describe("decisionDeadlines", () => {
+  it("puts the windows' last days, each registered exam's last day to withdraw and the Nachteilsausgleich in date order", () => {
+    expect(deadlines([{ code: "B180", status: "running" }, { code: "S100", status: "registered" }], "2026-12-10")).toEqual([
+      "2027-01-02 disadvantage B180",
+      "2027-01-18 registration",
+      "2027-02-05 withdrawal S100",
+      "2027-03-15 registration",
+    ]);
+  });
+
+  it("drops what has passed: the Nachteilsausgleich goes to the next exam it is still ahead for", () => {
+    expect(deadlines([{ code: "B180", status: "running" }, { code: "S100", status: "registered" }], "2027-01-05")).toEqual([
+      "2027-01-11 disadvantage S100",
+      "2027-01-18 registration",
+      "2027-02-05 withdrawal S100",
+      "2027-03-15 registration",
+    ]);
+  });
+});

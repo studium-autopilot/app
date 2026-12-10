@@ -1,0 +1,28 @@
+{
+  "uploadCertificateSha256": "74ba2f8bc00942d2c6f85893bd19ab946bfd9c43f1b7a2dbcd15e0d88e52dff0",
+  "permissions": {
+    "android.permission.INTERNET": "The template and expo-file-system: ILIAS, Alma, mail, updates, the AI connector and the sync relay.",
+    "android.permission.ACCESS_NETWORK_STATE": "expo-updates and WorkManager: an update check and the background refresh wait for a network.",
+    "android.permission.POST_NOTIFICATIONS": "expo-notifications: the local reminders of deadlines, exams and study time (Android 13 asks).",
+    "android.permission.RECEIVE_BOOT_COMPLETED": "expo-notifications, expo-task-manager and WorkManager: reminders and the refresh scheduled again after a restart.",
+    "android.permission.WAKE_LOCK": "WorkManager: the background refresh finishes while the screen is off.",
+    "android.permission.VIBRATE": "The template and expo-haptics: the app's haptic feedback and a reminder's vibration.",
+    "io.github.pdotwalt.studiumautopilot.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION": "androidx.core: the app's own signature permission that keeps its runtime receivers private."
+  },
+  "nativeLibraries": {
+    "libappmodules.so": "react-native",
+    "libexpo-modules-core.so": "expo-modules-core",
+    "libexpo-modules-jsi.so": "expo-modules-core",
+    "libexpo-modules-v2.so": "expo-modules-core",
+    "libexpo-modules-worklets.so": "expo-modules-core",
+    "libexpo-updates.so": "expo-updates",
+    "libexpo-widgets.so": "expo-widgets",
+    "libgesturehandler.so": "react-native-gesture-handler",
+    "libreact_codegen_rngesturehandler_codegen.so": "react-native-gesture-handler",
+    "libreact_codegen_rnscreens.so": "react-native-screens",
+    "libreact_codegen_safeareacontext.so": "react-native-safe-area-context",
+    "libreanimated.so": "react-native-reanimated",
+    "librnscreens.so": "react-native-screens",
+    "libworklets.so": "react-native-worklets"
+  }
+}

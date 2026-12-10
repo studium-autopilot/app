@@ -1,0 +1,1883 @@
+{
+  "id": "msc-quantitative-data-science-methods-po2023",
+  "programme": "M.Sc. Quantitative Data Science Methods - Psychometrics, Econometrics and Machine Learning",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Quantitative Data Science Methods, Besonderer Teil (AmtlBek 2/2023, S. 16-23)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/methodenzentrum/studies/msc-qds/downloads/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Master-Rahmenprüfungsordnung der Wirtschafts- und Sozialwissenschaftlichen Fakultät, Allgemeiner Teil (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Quantitative Data Science Methods, Winter Semester 2023/24 (Methodenzentrum)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/methodenzentrum/studies/msc-qds/current-students/"
+    },
+    {
+      "id": "programme",
+      "title": "Programme pages M.Sc. Quantitative Data Science Methods (Methodenzentrum, with the Fachbereich Wirtschaftswissenschaft as partner for Econometrics)",
+      "url": "https://uni-tuebingen.de/de/160267"
+    }
+  ],
+  "modules": [
+    {
+      "code": "QDS-FO1",
+      "title": "Mathematical Introduction",
+      "titleEn": "Mathematical Introduction",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (Block / Seminar, 3 CP, 100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO2",
+      "title": "Advanced Statistics",
+      "titleEn": "Advanced Statistics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (Lecture, 3 CP, 100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO3",
+      "title": "Programming I",
+      "titleEn": "Programming I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course (table: W/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO4",
+      "title": "Programming II",
+      "titleEn": "Programming II",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course (table: W/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO5",
+      "title": "Experimental and Quasi-Experimental Design",
+      "titleEn": "Experimental and Quasi-Experimental Design",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/T)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO6",
+      "title": "Ethics Seminar",
+      "titleEn": "Ethics Seminar",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on lecturer (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO7",
+      "title": "Bayesian Modeling",
+      "titleEn": "Bayesian Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO8",
+      "title": "Research Project",
+      "titleEn": "Research Project",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Essay and/or presentation (table: E)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO9",
+      "title": "Master Seminar on Econometrics",
+      "titleEn": "Master Seminar on Econometrics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Term paper, paper presentation, discussion (table: T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO10",
+      "title": "Connecting the Threads",
+      "titleEn": "Connecting the Threads of Psychometrics, Econometrics and Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO11",
+      "title": "Selected Topics in QDS I",
+      "titleEn": "Selected Topics in QDS I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO12",
+      "title": "Selected Topics in QDS II",
+      "titleEn": "Selected Topics in QDS II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-FO13",
+      "title": "Selected Topics in QDS III",
+      "titleEn": "Selected Topics in QDS III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS1",
+      "title": "Foundations in Psychometrics",
+      "titleEn": "Foundations in Psychometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS2",
+      "title": "Psychometrics",
+      "titleEn": "Psychometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS3",
+      "title": "Item Response Theory",
+      "titleEn": "Item Response Theory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, or oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS4",
+      "title": "Mathematical Models in Psychology",
+      "titleEn": "Mathematical Models in Psychology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS5",
+      "title": "Longitudinal Data Analysis",
+      "titleEn": "Longitudinal Data Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS6",
+      "title": "Multilevel Modeling",
+      "titleEn": "Multilevel Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS7",
+      "title": "Structural Equation Modeling",
+      "titleEn": "Structural Equation Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS8",
+      "title": "Latent Variable Modeling",
+      "titleEn": "Latent Variable Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS9",
+      "title": "Core Topics Psychometrics I",
+      "titleEn": "Core Topics Psychometrics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-PS10",
+      "title": "Core Topics Psychometrics II",
+      "titleEn": "Core Topics Psychometrics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam, oral examination, or assignments (data analysis and written report) (table: W/O/T/P)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC1a",
+      "title": "Foundations in Econometrics I",
+      "titleEn": "Foundations in Econometrics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course; written exams, classroom presentations and essays are typical (table: W/P/E)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC1b",
+      "title": "Foundations in Econometrics II",
+      "titleEn": "Foundations in Econometrics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course; written exams, classroom presentations and essays are typical (table: W/P/E)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC2",
+      "title": "Applied Econometrics",
+      "titleEn": "Applied Econometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 60 min. (Lecture + Tutorial, 100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC3",
+      "title": "Advanced Time Series Analysis",
+      "titleEn": "Advanced Time Series Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC4",
+      "title": "Advanced Microeconometrics",
+      "titleEn": "Advanced Microeconometrics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC5",
+      "title": "Machine Learning in Econometrics",
+      "titleEn": "Machine Learning in Econometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC6",
+      "title": "Statistics of Financial Markets",
+      "titleEn": "Statistics of Financial Markets",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC7",
+      "title": "Empirical Asset Pricing",
+      "titleEn": "Empirical Asset Pricing",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Type of Exam field: Portfolio; requirements table: W 90 (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC8",
+      "title": "Financial Market Microstructure",
+      "titleEn": "Financial Market Microstructure",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC9",
+      "title": "Financial Economics",
+      "titleEn": "Financial Economics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Portfolio (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC10",
+      "title": "Core Topics Econometrics I",
+      "titleEn": "Core Topics Econometrics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-EC11",
+      "title": "Core Topics Econometrics II",
+      "titleEn": "Core Topics Econometrics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML1",
+      "title": "Foundations in Machine Learning",
+      "titleEn": "Foundations in Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course; written exams, classroom presentations and essays are typical (table: W/P/E)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML2",
+      "title": "Machine Learning (1)",
+      "titleEn": "Machine Learning (1)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 120 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML3",
+      "title": "Data Literacy",
+      "titleEn": "Data Literacy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML4",
+      "title": "Deep Learning",
+      "titleEn": "Deep Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML5",
+      "title": "Statistical Machine Learning",
+      "titleEn": "Statistical Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML6",
+      "title": "Probabilistic Machine Learning",
+      "titleEn": "Probabilistic Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam 90 min. (100%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML7",
+      "title": "Core Topics Machine Learning I",
+      "titleEn": "Core Topics Machine Learning I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-ML8",
+      "title": "Core Topics Machine Learning II",
+      "titleEn": "Core Topics Machine Learning II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Depends on chosen course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "QDS-MT",
+      "title": "Master Thesis (Abschlussmodul)",
+      "titleEn": "Master Thesis (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written thesis and oral presentation (100%)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Studienschwerpunkt"
+    },
+    {
+      "id": "psychometrics",
+      "name": "Studienschwerpunkt Psychometrics and Mathematical Psychology"
+    },
+    {
+      "id": "econometrics",
+      "name": "Studienschwerpunkt Econometrics"
+    },
+    {
+      "id": "machineLearning",
+      "name": "Studienschwerpunkt Machine Learning"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "foundationsCompulsory",
+          "name": "Wahlbereich Foundations (QDS-FO): Pflichtmodule",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-FO1",
+              "QDS-FO2",
+              "QDS-FO8"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Wahlbereich Foundations (QDS-FO): Wahlpflichtmodule",
+          "ects": {
+            "min": 3,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-FO3",
+              "QDS-FO4",
+              "QDS-FO5",
+              "QDS-FO6",
+              "QDS-FO7",
+              "QDS-FO9",
+              "QDS-FO10",
+              "QDS-FO11",
+              "QDS-FO12",
+              "QDS-FO13"
+            ]
+          }
+        },
+        {
+          "id": "psychometrics",
+          "name": "Wahlbereich Psychometrics and Mathematical Psychology (QDS-PS)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-PS1",
+              "QDS-PS2",
+              "QDS-PS3",
+              "QDS-PS4",
+              "QDS-PS5",
+              "QDS-PS6",
+              "QDS-PS7",
+              "QDS-PS8",
+              "QDS-PS9",
+              "QDS-PS10"
+            ]
+          }
+        },
+        {
+          "id": "econometrics",
+          "name": "Wahlbereich Econometrics (QDS-EC)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-EC1a",
+              "QDS-EC1b",
+              "QDS-EC2",
+              "QDS-EC3",
+              "QDS-EC4",
+              "QDS-EC5",
+              "QDS-EC6",
+              "QDS-EC7",
+              "QDS-EC8",
+              "QDS-EC9",
+              "QDS-EC10",
+              "QDS-EC11"
+            ]
+          }
+        },
+        {
+          "id": "machineLearning",
+          "name": "Wahlbereich Machine Learning (QDS-ML)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-ML1",
+              "QDS-ML2",
+              "QDS-ML3",
+              "QDS-ML4",
+              "QDS-ML5",
+              "QDS-ML6",
+              "QDS-ML7",
+              "QDS-ML8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul (Masterarbeit)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-MT"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "foundationsCompulsory",
+            "foundations",
+            "psychometrics",
+            "econometrics",
+            "machineLearning"
+          ],
+          "min": 90,
+          "max": 90
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundationsCompulsory",
+              "foundations",
+              "psychometrics",
+              "econometrics",
+              "machineLearning",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "QDS-MT",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "QDS-FO1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "QDS-EC6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-FO10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-PS3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-EC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "QDS-ML5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-FO8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-PS5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-EC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-ML4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "QDS-MT"
+        }
+      ]
+    },
+    "psychometrics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "foundationsCompulsory",
+          "name": "Wahlbereich Foundations (QDS-FO): Pflichtmodule",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-FO1",
+              "QDS-FO2",
+              "QDS-FO8"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Wahlbereich Foundations (QDS-FO): Wahlpflichtmodule",
+          "ects": {
+            "min": 3,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-FO3",
+              "QDS-FO4",
+              "QDS-FO5",
+              "QDS-FO6",
+              "QDS-FO7",
+              "QDS-FO9",
+              "QDS-FO10",
+              "QDS-FO11",
+              "QDS-FO12",
+              "QDS-FO13"
+            ]
+          }
+        },
+        {
+          "id": "psychometrics",
+          "name": "Wahlbereich Psychometrics and Mathematical Psychology (QDS-PS)",
+          "ects": {
+            "min": 27,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-PS1",
+              "QDS-PS2",
+              "QDS-PS3",
+              "QDS-PS4",
+              "QDS-PS5",
+              "QDS-PS6",
+              "QDS-PS7",
+              "QDS-PS8",
+              "QDS-PS9",
+              "QDS-PS10"
+            ]
+          }
+        },
+        {
+          "id": "econometrics",
+          "name": "Wahlbereich Econometrics (QDS-EC)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-EC1a",
+              "QDS-EC1b",
+              "QDS-EC2",
+              "QDS-EC3",
+              "QDS-EC4",
+              "QDS-EC5",
+              "QDS-EC6",
+              "QDS-EC7",
+              "QDS-EC8",
+              "QDS-EC9",
+              "QDS-EC10",
+              "QDS-EC11"
+            ]
+          }
+        },
+        {
+          "id": "machineLearning",
+          "name": "Wahlbereich Machine Learning (QDS-ML)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-ML1",
+              "QDS-ML2",
+              "QDS-ML3",
+              "QDS-ML4",
+              "QDS-ML5",
+              "QDS-ML6",
+              "QDS-ML7",
+              "QDS-ML8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul (Masterarbeit)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-MT"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "foundationsCompulsory",
+            "foundations",
+            "psychometrics",
+            "econometrics",
+            "machineLearning"
+          ],
+          "min": 90,
+          "max": 90
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundationsCompulsory",
+              "foundations",
+              "psychometrics",
+              "econometrics",
+              "machineLearning",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "QDS-MT",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "QDS-FO1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "QDS-FO5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-FO10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-PS3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-PS6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "QDS-EC4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-FO8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-PS4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-EC6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-ML4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "QDS-MT"
+        }
+      ]
+    },
+    "econometrics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "foundationsCompulsory",
+          "name": "Wahlbereich Foundations (QDS-FO): Pflichtmodule",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-FO1",
+              "QDS-FO2",
+              "QDS-FO8"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Wahlbereich Foundations (QDS-FO): Wahlpflichtmodule",
+          "ects": {
+            "min": 3,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-FO3",
+              "QDS-FO4",
+              "QDS-FO5",
+              "QDS-FO6",
+              "QDS-FO7",
+              "QDS-FO9",
+              "QDS-FO10",
+              "QDS-FO11",
+              "QDS-FO12",
+              "QDS-FO13"
+            ]
+          }
+        },
+        {
+          "id": "psychometrics",
+          "name": "Wahlbereich Psychometrics and Mathematical Psychology (QDS-PS)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-PS1",
+              "QDS-PS2",
+              "QDS-PS3",
+              "QDS-PS4",
+              "QDS-PS5",
+              "QDS-PS6",
+              "QDS-PS7",
+              "QDS-PS8",
+              "QDS-PS9",
+              "QDS-PS10"
+            ]
+          }
+        },
+        {
+          "id": "econometrics",
+          "name": "Wahlbereich Econometrics (QDS-EC)",
+          "ects": {
+            "min": 27,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-EC1a",
+              "QDS-EC1b",
+              "QDS-EC2",
+              "QDS-EC3",
+              "QDS-EC4",
+              "QDS-EC5",
+              "QDS-EC6",
+              "QDS-EC7",
+              "QDS-EC8",
+              "QDS-EC9",
+              "QDS-EC10",
+              "QDS-EC11"
+            ]
+          }
+        },
+        {
+          "id": "machineLearning",
+          "name": "Wahlbereich Machine Learning (QDS-ML)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-ML1",
+              "QDS-ML2",
+              "QDS-ML3",
+              "QDS-ML4",
+              "QDS-ML5",
+              "QDS-ML6",
+              "QDS-ML7",
+              "QDS-ML8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul (Masterarbeit)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-MT"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "foundationsCompulsory",
+            "foundations",
+            "psychometrics",
+            "econometrics",
+            "machineLearning"
+          ],
+          "min": 90,
+          "max": 90
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundationsCompulsory",
+              "foundations",
+              "psychometrics",
+              "econometrics",
+              "machineLearning",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "QDS-MT",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "QDS-FO1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "QDS-EC6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-FO7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-PS3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-EC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-EC8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-FO8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-PS5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-EC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-ML4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "QDS-MT"
+        }
+      ]
+    },
+    "machineLearning": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "foundationsCompulsory",
+          "name": "Wahlbereich Foundations (QDS-FO): Pflichtmodule",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-FO1",
+              "QDS-FO2",
+              "QDS-FO8"
+            ]
+          }
+        },
+        {
+          "id": "foundations",
+          "name": "Wahlbereich Foundations (QDS-FO): Wahlpflichtmodule",
+          "ects": {
+            "min": 3,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-FO3",
+              "QDS-FO4",
+              "QDS-FO5",
+              "QDS-FO6",
+              "QDS-FO7",
+              "QDS-FO9",
+              "QDS-FO10",
+              "QDS-FO11",
+              "QDS-FO12",
+              "QDS-FO13"
+            ]
+          }
+        },
+        {
+          "id": "psychometrics",
+          "name": "Wahlbereich Psychometrics and Mathematical Psychology (QDS-PS)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-PS1",
+              "QDS-PS2",
+              "QDS-PS3",
+              "QDS-PS4",
+              "QDS-PS5",
+              "QDS-PS6",
+              "QDS-PS7",
+              "QDS-PS8",
+              "QDS-PS9",
+              "QDS-PS10"
+            ]
+          }
+        },
+        {
+          "id": "econometrics",
+          "name": "Wahlbereich Econometrics (QDS-EC)",
+          "ects": {
+            "min": 18,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-EC1a",
+              "QDS-EC1b",
+              "QDS-EC2",
+              "QDS-EC3",
+              "QDS-EC4",
+              "QDS-EC5",
+              "QDS-EC6",
+              "QDS-EC7",
+              "QDS-EC8",
+              "QDS-EC9",
+              "QDS-EC10",
+              "QDS-EC11"
+            ]
+          }
+        },
+        {
+          "id": "machineLearning",
+          "name": "Wahlbereich Machine Learning (QDS-ML)",
+          "ects": {
+            "min": 27,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "QDS-ML1",
+              "QDS-ML2",
+              "QDS-ML3",
+              "QDS-ML4",
+              "QDS-ML5",
+              "QDS-ML6",
+              "QDS-ML7",
+              "QDS-ML8"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul (Masterarbeit)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "QDS-MT"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "foundationsCompulsory",
+            "foundations",
+            "psychometrics",
+            "econometrics",
+            "machineLearning"
+          ],
+          "min": 90,
+          "max": 90
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundationsCompulsory",
+              "foundations",
+              "psychometrics",
+              "econometrics",
+              "machineLearning",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "QDS-MT",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "QDS-FO1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-PS7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "QDS-EC6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "QDS-ML2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "QDS-FO6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "QDS-PS3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "QDS-ML5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "QDS-ML6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-FO8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-PS5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "QDS-EC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "QDS-ML4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "QDS-MT"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "researchProject",
+      "modules": [
+        "QDS-FO8",
+        "QDS-FO9"
+      ],
+      "note": "The BT makes the Research Project QDS-FO8 compulsory and the Master Seminar QDS-FO9 an elective. MHB p. 10 lets econometrics students take the Master Seminar instead of the Research Project, in the numbering of the 2020 PO. The BT wins: QDS-FO8 is compulsory."
+    },
+    {
+      "id": "foundationsMinimum",
+      "modules": [],
+      "note": "BT § 5 (1) and the MHB: at least 18 CP in Foundations including the Research Project; the thesis admission form lists 12 CP Foundations plus 9 CP Research Project (21 CP), apparently from the 2020 PO. The BT wins."
+    },
+    {
+      "id": "secondArea",
+      "modules": [
+        "QDS-PS5",
+        "QDS-EC3",
+        "QDS-EC5",
+        "QDS-ML3"
+      ],
+      "note": "The MHB overview (pp. 15-16) gives these modules two Wahlbereiche (PS/EC, EC/PS, EC/ML, ML/FO); the BT lists each under one. The catalog uses the BT."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "QDS-PS6",
+        "QDS-PS7"
+      ],
+      "note": "QDS-PS7 is winter in the MHB overview and the BT (FS 1, 3) but summer in its description; QDS-PS6 is summer in the overview but irregular in its description. The catalog uses the descriptions; the example plans put QDS-PS7 in semester 1."
+    },
+    {
+      "id": "modelPlanMisprints",
+      "modules": [
+        "QDS-FO8",
+        "QDS-EC4",
+        "QDS-ML2",
+        "QDS-EC2"
+      ],
+      "note": "The example plans (MHB Tables 2-5) print QDS-FO7 for the Research Project, QDS-EC3 for Advanced Microeconometrics, QDS-ML1 for Machine Learning 1 and 'Applied Economics' for QDS-EC2; corrected by title to QDS-FO8, QDS-EC4, QDS-ML2 and QDS-EC2."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "QDS-MT",
+        "QDS-PS9",
+        "QDS-PS10"
+      ],
+      "note": "The thesis description prints QDS-ML instead of QDS-MT, and MHB p. 9 calls the Core Topics Psychometrics QDS-PS11/12. The catalog uses the BT codes."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "MRPO § 35 (2) applies § 19 (2) and § 19 (3) S. 2 to the Gesamtnote but not § 19 (3) S. 3, which keeps two decimals and cuts the rest. Read as two decimals, cut (as for EcoBA under the same BRPO wording); whether the Gesamtnote is cut or rounded is not regulated. Unconfirmed by the Prüfungsamt."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "QDS-PS1, QDS-EC1a or QDS-EC1b, and QDS-ML1 are compulsory only when the admission decision found missing prior knowledge in that area, and then count in that Wahlbereich; otherwise they cannot be chosen. The catalog lists them in their Wahlbereich but does not know the admission decision.",
+      "source": "BT § 5 (1) S. 4; MHB p. 10"
+    },
+    {
+      "note": "A Studienschwerpunkt is entered on the certificate only on written application, with at least 27 CP in that Wahlbereich (checked in the Schwerpunkt tracks) and the thesis written in that area (at least one reviewer from it). The BT sets no deadline.",
+      "source": "BT § 14"
+    },
+    {
+      "note": "Thesis admission: at least 60 CP of modules plus the MRPO conditions and any admission conditions; processing time 8 months; written in English unless the Prüfungsausschuss allows another language.",
+      "source": "BT §§ 9-10; MRPO § 28"
+    },
+    {
+      "note": "Students with fewer than 90 CP by the end of the 4th semester are invited to study counselling.",
+      "source": "BT § 12"
+    },
+    {
+      "note": "The courses behind Selected Topics (QDS-FO11-13), Core Topics (QDS-PS9/10, QDS-EC10/11, QDS-ML7/8), Programming and the entry modules are announced on the programme website each semester; their term, exam and content depend on the course.",
+      "source": "MHB pp. 9-10"
+    },
+    {
+      "note": "The programme is run by the Methods Center with its own exam office desk; the Fachbereich Wirtschaftswissenschaft supplies the Econometrics area and the Master Seminar.",
+      "source": "MHB; programme pages"
+    }
+  ]
+}

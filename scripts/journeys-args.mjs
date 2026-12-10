@@ -1,0 +1,12 @@
+/**
+ * The journey manifests' argument builders (`journeys.mjs`, `journeys-edge.mjs`, `journeys-done.mjs`): web-shot's options and
+ * steps as an array, as its command line reads them.
+ */
+
+/** Monday of lecture week 6 in the winter semester 2026/27, at a time of day: the demo's reference day. */
+export const monday = (time) => ["--date", "2026-11-16", "--time", time];
+export const IPHONE = ["--viewport", "iphone"];
+export const expect = (...texts) => texts.flatMap((text) => ["--expect", text]);
+export const aria = (...lines) => lines.flatMap((line) => ["--expect-aria", line]);
+export const tap = (...labels) => labels.flatMap((label) => ["--tap", label]);
+export const MENU = ["--tap", "Seiten und Einstellungen"];

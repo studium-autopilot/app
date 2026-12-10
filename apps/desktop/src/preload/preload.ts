@@ -1,0 +1,118 @@
+/**
+ * The sandboxed preload: hands the page `window.studiumDesktop` (`DesktopBridge`), one named function per channel and nothing
+ * else: no `ipcRenderer`, no generic invoke, no Node. Arguments go through unchanged; the main process checks them. The main
+ * process's messages to the page (sync now, the window closes, a uni request's answer arriving: an id at most) reach only the
+ * listeners the page gave, without the event (which names the sender).
+ */
+import { contextBridge, ipcRenderer } from "electron";
+import type { DesktopBridge } from "../../../mobile/src/native/desktopBridge";
+import { CHANNELS, type DesktopInfo } from "../channels";
+
+const call =
+  <A extends unknown[], R>(channel: string) =>
+  (...args: A): Promise<R> =>
+    ipcRenderer.invoke(channel, ...args) as Promise<R>;
+
+const info = ipcRenderer.sendSync(CHANNELS.info) as DesktopInfo | null;
+
+/** Runs `run` on each message of `channel` from the main process; returns the unsubscribe. */
+function listen(channel: string, run: () => void): () => void {
+  const listener = () => run();
+  ipcRenderer.on(channel, listener);
+  return () => void ipcRenderer.removeListener(channel, listener);
+}
+
+const bridge: DesktopBridge = {
+  version: 1,
+  documentsFolder: info?.documentsFolder ?? "",
+  attachmentsFolder: info?.attachmentsFolder ?? "",
+  uni: {
+    text: call(CHANNELS.uniText),
+    download: call(CHANNELS.uniDownload),
+    abort: call(CHANNELS.uniAbort),
+    clearCookies: (hosts) => ipcRenderer.invoke(CHANNELS.uniClearCookies, [...hosts]),
+    onAnswered: (listener) => {
+      const answered = (_event: unknown, id: unknown) => {
+        if (typeof id === "number") listener(id);
+      };
+      ipcRenderer.on(CHANNELS.uniAnswered, answered);
+      return () => void ipcRenderer.removeListener(CHANNELS.uniAnswered, answered);
+    },
+  },
+  central: {
+    get: call(CHANNELS.centralGet),
+  },
+  db: {
+    open: call(CHANNELS.dbOpen),
+    exec: call(CHANNELS.dbExec),
+    run: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbRun, handle, sql, [...params]),
+    all: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbAll, handle, sql, [...params]),
+    get: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbGet, handle, sql, [...params]),
+    close: call(CHANNELS.dbClose),
+  },
+  secrets: {
+    get: call(CHANNELS.secretGet),
+    set: call(CHANNELS.secretSet),
+    delete: call(CHANNELS.secretDelete),
+  },
+  files: {
+    exists: call(CHANNELS.fileExists),
+    list: call(CHANNELS.fileList),
+    mkdir: call(CHANNELS.fileMkdir),
+    move: call(CHANNELS.fileMove),
+    adopt: call(CHANNELS.fileAdopt),
+    remove: call(CHANNELS.fileRemove),
+    size: call(CHANNELS.fileSize),
+    modifiedAt: call(CHANNELS.fileModifiedAt),
+    hashFile: call(CHANNELS.fileHash),
+    removeEmptyDirectory: call(CHANNELS.fileRemoveEmptyDirectory),
+    stat: call(CHANNELS.fileStat),
+    readBytes: call(CHANNELS.fileReadBytes),
+    writeBytes: call(CHANNELS.fileWriteBytes),
+    ensureLocal: call(CHANNELS.fileEnsureLocal),
+    removeTree: call(CHANNELS.fileRemoveTree),
+    openWriter: call(CHANNELS.fileOpenWriter),
+    writeChunk: call(CHANNELS.fileWriteChunk),
+    closeWriter: call(CHANNELS.fileCloseWriter),
+    open: call(CHANNELS.fileOpen),
+    reveal: (uris) => ipcRenderer.invoke(CHANNELS.fileReveal, [...uris]),
+  },
+  mail: {
+    open: call(CHANNELS.mailOpen),
+    write: call(CHANNELS.mailWrite),
+    read: call(CHANNELS.mailRead),
+    startTls: call(CHANNELS.mailStartTls),
+    close: call(CHANNELS.mailClose),
+  },
+  window: {
+    setAppearance: call(CHANNELS.windowAppearance),
+    zoom: call(CHANNELS.windowZoom),
+  },
+  relay: {
+    availability: call(CHANNELS.relayAvailability),
+    list: call(CHANNELS.relayList),
+    read: (file, timeoutMs) => ipcRenderer.invoke(CHANNELS.relayRead, { device: file.device, name: file.name, version: file.version }, timeoutMs),
+    write: call(CHANNELS.relayWrite),
+    full: call(CHANNELS.relayFull),
+    cleanUp: call(CHANNELS.relayCleanUp),
+    join: call(CHANNELS.relayJoin),
+    create: call(CHANNELS.relayCreate),
+    issueCode: call(CHANNELS.relayIssueCode),
+    members: call(CHANNELS.relayMembers),
+    remove: call(CHANNELS.relayRemove),
+    leave: call(CHANNELS.relayLeave),
+    deletionsWaiting: call(CHANNELS.relayDeletionsWaiting),
+    deleteSpace: call(CHANNELS.relayDeleteSpace),
+    onSyncRequest: (listener) => listen(CHANNELS.relaySyncRequest, listener),
+    onQuitting: (flush) =>
+      listen(CHANNELS.relayQuitting, () => {
+        void Promise.resolve()
+          .then(flush)
+          .catch(() => undefined)
+          .then(() => ipcRenderer.invoke(CHANNELS.relayFlushed));
+      }),
+  },
+};
+
+// Only on the app's own page (the main process answers `info` there only).
+if (info) contextBridge.exposeInMainWorld("studiumDesktop", bridge);

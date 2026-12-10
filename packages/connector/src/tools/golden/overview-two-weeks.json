@@ -1,0 +1,543 @@
+{
+  "as_of": {
+    "uploaded": "2026-11-16T14:02+01:00",
+    "checked": "2026-11-16T14:02+01:00",
+    "app_refreshed": "2026-11-16T14:02+01:00"
+  },
+  "today": "2026-11-16",
+  "days": [
+    {
+      "date": "2026-11-16",
+      "weekday": "Mon",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "S100 Mathematische Methoden der Wirtschaftswissenschaft",
+          "room": "Kupferbau, Hörsaal 21"
+        },
+        {
+          "start": "10:15",
+          "end": "12:45",
+          "module": "E210",
+          "kind": "lecture",
+          "title": "Microeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "B290",
+          "kind": "seminar",
+          "title": "B290 Global Strategy",
+          "room": "Brechtbau, Raum 037"
+        },
+        {
+          "start": "16:15",
+          "end": "17:45",
+          "module": "S220",
+          "kind": "lecture",
+          "title": "Quantitative Methods in Economics and Business Administration",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 21"
+        }
+      ],
+      "events": [
+        {
+          "title": "Tübinger Poetik-Dozentur: Abende mit Literatur und Musik",
+          "time": "19:00",
+          "place": "Festsaal bzw. Audimax, Neue Aula (Geschwister-Scholl-Platz)"
+        },
+        {
+          "title": "Fachschaftssitzung",
+          "time": "20:15",
+          "place": "Mohlstraße 36, Raum E02"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "weekday": "Tue",
+      "lessons": [
+        {
+          "start": "08:00",
+          "end": "10:00",
+          "module": "B180",
+          "kind": "lecture",
+          "title": "B180 Jahresabschluss",
+          "room": "Neue Aula, Audimax",
+          "status": "cancelled",
+          "cancelled_by": "source"
+        },
+        {
+          "start": "12:15",
+          "end": "13:45",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "Macroeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "E210",
+          "kind": "lecture",
+          "title": "E210 Microeconomics II",
+          "room": "Kupferbau, Hörsaal 23"
+        },
+        {
+          "start": "14:15",
+          "end": "15:45",
+          "module": "B180",
+          "kind": "lecture",
+          "title": "Jahresabschluss",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25"
+        }
+      ],
+      "events": [
+        {
+          "title": "Erasmus-Infocafé Spanien und Portugal: Online-Info zum Auslandsstudium 2027/28",
+          "time": "17:00",
+          "place": "online (Zoom) · Anmeldung über eveeno"
+        },
+        {
+          "title": "Lerngruppe Jahresabschluss",
+          "time": "18:00",
+          "place": "Universitätsbibliothek, Gruppenraum 3"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "weekday": "Wed",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "E230 Macroeconomics II",
+          "room": "Kupferbau, Hörsaal 25",
+          "status": "changed",
+          "usual": {
+            "room": "Neue Aula, Hörsaal 10",
+            "start": "10:00",
+            "end": "12:00"
+          }
+        },
+        {
+          "start": "12:15",
+          "end": "13:45",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "Macroeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24",
+          "status": "cancelled",
+          "cancelled_by": "source"
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "S100",
+          "kind": "exercise",
+          "title": "S100 Übung zu Mathematische Methoden der Wirtschaftswissenschaft",
+          "room": "Neue Aula, Hörsaal 9"
+        }
+      ],
+      "due": [
+        {
+          "kind": "deadline",
+          "title": "Abgabe Übungsblatt 4",
+          "time": "12:00",
+          "module": "S100"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "weekday": "Thu",
+      "lessons": [
+        {
+          "start": "08:00",
+          "end": "10:00",
+          "module": "S220",
+          "kind": "lecture",
+          "title": "S220 Quantitative Methods",
+          "room": "Kupferbau, Hörsaal 21"
+        },
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "B180",
+          "kind": "exercise",
+          "title": "B180 Übung zum Jahresabschluss",
+          "room": "Kupferbau, Hörsaal 22"
+        },
+        {
+          "start": "10:15",
+          "end": "11:45",
+          "module": "B290",
+          "kind": "lecture",
+          "title": "Global Strategy",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "10:15",
+          "end": "11:45",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25"
+        },
+        {
+          "start": "14:15",
+          "end": "15:45",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25",
+          "unofficial": {
+            "status": "changed",
+            "room": "Kupferbau, Hörsaal 21"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "weekday": "Fri",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "E210",
+          "kind": "exercise",
+          "title": "E210 Exercise Microeconomics II",
+          "room": "Neue Aula, Hörsaal 10"
+        },
+        {
+          "start": "12:15",
+          "end": "13:45",
+          "module": "B290",
+          "kind": "lecture",
+          "title": "Global Strategy",
+          "group": "1",
+          "room": "Seminarraum E 02 (WiWi Sem Mohl)"
+        },
+        {
+          "start": "16:00",
+          "end": "18:00",
+          "kind": "lecture",
+          "title": "Ringvorlesung Nachhaltigkeit",
+          "room": "Kupferbau, Hörsaal 22"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "weekday": "Sat",
+      "due": [
+        {
+          "kind": "deadline",
+          "title": "Hausaufgabe 2: Buchungssätze",
+          "time": "23:55",
+          "module": "B180"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "weekday": "Sun"
+    },
+    {
+      "date": "2026-11-23",
+      "weekday": "Mon",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "S100 Mathematische Methoden der Wirtschaftswissenschaft",
+          "room": "Kupferbau, Hörsaal 21"
+        },
+        {
+          "start": "10:15",
+          "end": "12:45",
+          "module": "E210",
+          "kind": "lecture",
+          "title": "Microeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "B290",
+          "kind": "seminar",
+          "title": "B290 Global Strategy",
+          "room": "Brechtbau, Raum 037"
+        },
+        {
+          "start": "16:15",
+          "end": "17:45",
+          "module": "S220",
+          "kind": "lecture",
+          "title": "Quantitative Methods in Economics and Business Administration",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 21"
+        }
+      ],
+      "due": [
+        {
+          "kind": "registration",
+          "title": "Steuern verstehen – clever fürs Studium sparen mit RWT"
+        }
+      ],
+      "events": [
+        {
+          "title": "Fachschaftssitzung",
+          "time": "20:15",
+          "place": "Mohlstraße 36, Raum E02"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "weekday": "Tue",
+      "lessons": [
+        {
+          "start": "08:00",
+          "end": "10:00",
+          "module": "B180",
+          "kind": "lecture",
+          "title": "B180 Jahresabschluss",
+          "room": "Neue Aula, Audimax"
+        },
+        {
+          "start": "12:15",
+          "end": "13:45",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "Macroeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "E210",
+          "kind": "lecture",
+          "title": "E210 Microeconomics II",
+          "room": "Kupferbau, Hörsaal 23"
+        },
+        {
+          "start": "14:15",
+          "end": "15:45",
+          "module": "B180",
+          "kind": "lecture",
+          "title": "Jahresabschluss",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25",
+          "unofficial": {
+            "status": "changed",
+            "start": "14:30"
+          }
+        }
+      ],
+      "events": [
+        {
+          "title": "Sustainability Lecture: Festvortrag und Verleihung der Nachhaltigkeitspreise",
+          "time": "18:00",
+          "place": "Alte Aula (Münzgasse 30), auch per Zoom"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "weekday": "Wed",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "E230 Macroeconomics II",
+          "room": "Neue Aula, Hörsaal 10"
+        },
+        {
+          "start": "12:15",
+          "end": "13:45",
+          "module": "E230",
+          "kind": "lecture",
+          "title": "Macroeconomics II",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24",
+          "unofficial": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "start": "14:00",
+          "end": "16:00",
+          "module": "S100",
+          "kind": "exercise",
+          "title": "S100 Übung zu Mathematische Methoden der Wirtschaftswissenschaft",
+          "room": "Neue Aula, Hörsaal 9"
+        }
+      ],
+      "due": [
+        {
+          "kind": "deadline",
+          "title": "Feedback: Abgabe Übungsblatt 4",
+          "time": "12:00",
+          "module": "S100"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "weekday": "Thu",
+      "lessons": [
+        {
+          "start": "08:00",
+          "end": "10:00",
+          "module": "S220",
+          "kind": "lecture",
+          "title": "S220 Quantitative Methods",
+          "room": "Kupferbau, Hörsaal 21"
+        },
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "B180",
+          "kind": "exercise",
+          "title": "B180 Übung zum Jahresabschluss",
+          "room": "Kupferbau, Hörsaal 22"
+        },
+        {
+          "start": "10:15",
+          "end": "11:45",
+          "module": "B290",
+          "kind": "lecture",
+          "title": "Global Strategy",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 24"
+        },
+        {
+          "start": "10:15",
+          "end": "11:45",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25"
+        },
+        {
+          "start": "14:15",
+          "end": "15:45",
+          "module": "S100",
+          "kind": "lecture",
+          "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+          "group": "1",
+          "room": "Kupferbau, Hörsaal 25"
+        }
+      ],
+      "events": [
+        {
+          "title": "Meet the Big Players: 8 Unternehmen, 8 Chancen",
+          "time": "15:30",
+          "place": "Ort folgt · Anmeldung bis 15.11."
+        },
+        {
+          "title": "Fragestunde S100 Mathe",
+          "time": "16:15",
+          "place": "Raum folgt",
+          "estimated": true,
+          "unofficial": true
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "weekday": "Fri",
+      "lessons": [
+        {
+          "start": "10:00",
+          "end": "12:00",
+          "module": "E210",
+          "kind": "exercise",
+          "title": "E210 Exercise Microeconomics II",
+          "room": "Neue Aula, Hörsaal 10"
+        },
+        {
+          "start": "16:00",
+          "end": "18:00",
+          "kind": "lecture",
+          "title": "Ringvorlesung Nachhaltigkeit",
+          "room": "Kupferbau, Hörsaal 22"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "weekday": "Sat",
+      "due": [
+        {
+          "kind": "deadline",
+          "title": "Problem Set 3",
+          "time": "24:00",
+          "module": "S220"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "weekday": "Sun"
+    }
+  ],
+  "todos_due": [
+    {
+      "text": "Buchungssätze aus Kapitel II wiederholen",
+      "module": "B180",
+      "due": "2026-11-19"
+    },
+    {
+      "text": "Altklausur WS 2024/25 durchrechnen",
+      "module": "S100",
+      "due": "2026-11-26"
+    }
+  ],
+  "exams_next": [
+    {
+      "title": "Zwischentest 2 S100 Mathe",
+      "date": "2026-12-04",
+      "start": "17:00",
+      "module": "S100",
+      "interim_test": true
+    },
+    {
+      "title": "Klausur Global Strategy",
+      "date": "2026-12-07",
+      "start": "10:00",
+      "module": "B290"
+    },
+    {
+      "title": "Zwischentest 3 S100 Mathe",
+      "date": "2027-01-15",
+      "start": "17:00",
+      "module": "S100",
+      "interim_test": true
+    }
+  ],
+  "note": "The uploaded data leaves out today's study plan, flashcards and new documents; don't say there are none."
+}

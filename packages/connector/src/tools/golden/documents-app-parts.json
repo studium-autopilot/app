@@ -1,0 +1,53 @@
+{
+  "as_of": {
+    "uploaded": "2026-11-16T14:02+01:00",
+    "checked": "2026-11-16T14:02+01:00",
+    "app_refreshed": "2026-11-16T14:02+01:00"
+  },
+  "since": "2026-11-03",
+  "files": [
+    {
+      "title": "Testfolien 3",
+      "module": "B180",
+      "folder": "Vorlesung",
+      "kind": "new_version",
+      "changed_pages": "2–3, 7",
+      "date": "2026-11-16",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/file/1"
+    },
+    {
+      "title": "Testblatt 1",
+      "module": "S100",
+      "folder": "Übung",
+      "kind": "new",
+      "date": "2026-11-12",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/file/2"
+    },
+    {
+      "title": "Testblatt 0",
+      "module": "B180",
+      "folder": "Übung",
+      "kind": "new",
+      "date": "2026-11-05",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/file/3"
+    }
+  ],
+  "items": [
+    {
+      "kind": "webr",
+      "title": "Testlink",
+      "module": "S100",
+      "date": "2026-11-16",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/webr/4"
+    }
+  ],
+  "course_pages": [
+    {
+      "course": "S100 Testkurs",
+      "module": "S100",
+      "excerpt": "Testtext der Kursseite.",
+      "date": "2026-11-15",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/crs/5"
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "as_of": {
+    "uploaded": "2026-11-16T14:02+01:00",
+    "checked": "2026-11-16T14:02+01:00",
+    "app_refreshed": "2026-11-16T14:02+01:00"
+  },
+  "from": "2026-11-01",
+  "to": "2027-04-29",
+  "dates": [
+    {
+      "id": "central:2026-10-27-athene-mentoring-anmeldung-freiwillig",
+      "kind": "registration",
+      "title": "Athene Mentoring: Anmeldung für Studentinnen (freiwillig)",
+      "date": "2026-10-27",
+      "end_date": "2026-11-30",
+      "place": "Anmeldebogen des Team Equity",
+      "source": "central",
+      "registration": {
+        "opens": "2026-10-27",
+        "closes": "2026-11-30",
+        "phase": "open"
+      },
+      "info": "Mentoring-Programm des Team Equity für Frauen vom Bachelorstudium bis zur Professur, betreut von der nächsthöheren Qualifikationsstufe. Anmeldung mit dem Anmeldebogen des Team Equity."
+    },
+    {
+      "id": "central:enrollment/aa182369",
+      "kind": "registration",
+      "title": "Tutorial on Global Strategy",
+      "date": "2026-11-02",
+      "end_date": "2026-12-04",
+      "end": "12:00",
+      "place": "Alma",
+      "module": "B290",
+      "source": "central",
+      "registration": {
+        "opens": "2026-11-02",
+        "closes": "2026-12-04",
+        "closes_at": "12:00",
+        "phase": "open"
+      },
+      "link": "https://alma.uni-tuebingen.de/alma/pages/startFlow.xhtml?_flowId=detailView-flow&unitId=44054&periodId=237"
+    },
+    {
+      "id": "central:2026-11-02-fachschaftssitzung",
+      "kind": "event",
+      "title": "Fachschaftssitzung",
+      "date": "2026-11-02",
+      "start": "20:15",
+      "place": "Mohlstraße 36, Raum E02",
+      "source": "central",
+      "info": "Wöchentliche offene Sitzung der Fachschaft Wirtschaftswissenschaft. Teilnahme ohne Anmeldung.",
+      "link": "https://www.ffwtuebingen.de/"
+    },
+    {
+      "id": "central:2026-11-03-bewerbungsfrist-stipendium-der-dr-rolf-wagner-stiftung",
+      "kind": "deadline",
+      "title": "Bewerbungsfrist Stipendium der Dr. Rolf-Wagner-Stiftung",
+      "date": "2026-11-03",
+      "place": "Unterlagen als PDF per Mail an das Alumni-Referat des Fachbereichs",
+      "source": "central",
+      "info": "Stipendium der Rolf-Wagner-Stiftung für Wiwi-Studierende im Hauptfach, 600 € je Semester für zwei Semester. Bewerbung als PDF per Mail an das Alumni-Referat des Fachbereichs.",
+      "link": "https://uni-tuebingen.de/de/17904#c369921"
+    },
+    {
+      "id": "central:2026-11-04-local-civis-days-lunch-talk-zu-civis-projekten",
+      "kind": "event",
+      "title": "Local CIVIS Days: Lunch Talk zur Europäischen Universitätsallianz",
+      "date": "2026-11-04",
+      "start": "12:00",
+      "end": "12:30",
+      "place": "Foyer, Hörsaalzentrum Morgenstelle (Auf der Morgenstelle 16)",
+      "source": "central",
+      "info": "Gespräch über Projekte der Europäischen Universitätsallianz CIVIS bei der Posterausstellung der Local CIVIS Days. Die Einladung nennt keine Anmeldung."
+    },
+    {
+      "id": "central:2026-11-04-infoveranstaltung-aussereuropaeischer-austausch",
+      "kind": "event",
+      "title": "Infoveranstaltung Außereuropäischer Austausch: Auslandssemester außerhalb Europas",
+      "date": "2026-11-04",
+      "start": "18:00",
+      "end": "19:00",
+      "place": "Mohlstraße 36, Seminarraum E03 · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Infoveranstaltung des Fachbereichs mit dem International Office zu Austauschplätzen außerhalb Europas, Bewerbung und Finanzierung. Anmeldung über das Online-Formular (eveeno)."
+    },
+    {
+      "id": "central:2026-11-05-unternehmensbesichtigung-triqbriq",
+      "kind": "event",
+      "title": "Unternehmensbesichtigung TRIQBRIQ",
+      "date": "2026-11-05",
+      "start": "16:00",
+      "end": "18:00",
+      "place": "TRIQBRIQ-Stammwerk (August-Bebel-Straße 18) · Anmeldung bis 25.10.",
+      "source": "central",
+      "info": "Unternehmensbesichtigung bei TRIQBRIQ zu nachhaltigem Bauen und Geschäftsmodell, mit Fragerunde und Networking. Anmeldung per Online-Formular des Fachbereichs."
+    },
+    {
+      "id": "central:2026-11-05-science-innovation-days-festivaleroeffnung",
+      "kind": "event",
+      "title": "Science & Innovation Days: Eröffnung des Wissenschaftsfestivals",
+      "date": "2026-11-05",
+      "start": "17:00",
+      "end": "19:00",
+      "place": "Alte Aula (Münzgasse 30)",
+      "source": "central",
+      "info": "Eröffnung des Wissenschaftsfestivals der Universität mit Begrüßung, Podiumsgespräch von Alumni und Stehempfang. Kostenfrei, Anmeldung auf der Festivalseite empfohlen."
+    },
+    {
+      "id": "central:2026-11-06-science-innovation-days-wissenschaftsfestival",
+      "kind": "event",
+      "title": "Science & Innovation Days: Wissenschaftsfestival der Uni",
+      "date": "2026-11-06",
+      "end_date": "2026-11-07",
+      "start": "12:00",
+      "place": "Neckawa (Wöhrdstraße 25) und weitere Orte in Tübingen",
+      "source": "central",
+      "info": "Wissenschaftsfestival der Universität mit Science Fair, Lunchtalks, Workshops und Ausstellungen an vielen Orten. Kostenfrei, für einige Formate Anmeldung auf der Festivalseite empfohlen."
+    },
+    {
+      "id": "central:2026-11-07-student-science-slam",
+      "kind": "event",
+      "title": "Student Science Slam: Studierende stellen ihre Forschung vor",
+      "date": "2026-11-07",
+      "start": "19:30",
+      "place": "Neckawa (Wöhrdstraße 25)",
+      "source": "central",
+      "info": "Abschlussabend der Science & Innovation Days, an dem Studierende in Kurzvorträgen eigene Projekte vorstellen und das Publikum abstimmt. Eintritt frei."
+    },
+    {
+      "id": "central:2026-11-08-faktor-14-expose-einreichen-freiwillig",
+      "kind": "deadline",
+      "title": "Studierendenmagazin Faktor 14: Exposé einreichen (freiwillig)",
+      "date": "2026-11-08",
+      "place": "Mail an die Faktor-14-Redaktion (Antwort auf die Rundmail)",
+      "source": "central",
+      "info": "Das studentische Wissenschaftsmagazin Faktor 14 sucht Artikel über eigene Forschung (z. B. Haus- oder Abschlussarbeit); Exposé von höchstens einer A4-Seite per Mail an die Redaktion."
+    },
+    {
+      "id": "central:enrollment/dc3f8ff8",
+      "kind": "registration",
+      "title": "Übung zu Jahresabschluss",
+      "date": "2026-11-09",
+      "end_date": "2026-11-30",
+      "end": "23:59",
+      "place": "Alma",
+      "module": "B180",
+      "source": "central",
+      "registration": {
+        "opens": "2026-11-09",
+        "closes": "2026-11-30",
+        "closes_at": "23:59",
+        "phase": "open"
+      },
+      "link": "https://alma.uni-tuebingen.de/alma/pages/startFlow.xhtml?_flowId=detailView-flow&unitId=78898&periodId=237"
+    },
+    {
+      "id": "central:2026-11-09-fachschaftssitzung",
+      "kind": "event",
+      "title": "Fachschaftssitzung",
+      "date": "2026-11-09",
+      "start": "20:15",
+      "place": "Mohlstraße 36, Raum E02",
+      "source": "central",
+      "info": "Wöchentliche offene Sitzung der Fachschaft Wirtschaftswissenschaft. Teilnahme ohne Anmeldung.",
+      "link": "https://www.ffwtuebingen.de/"
+    },
+    {
+      "id": "central:2026-11-10-vortrag-promovieren-als-first-generation-academic",
+      "kind": "event",
+      "title": "Vortrag „Promovieren als First-Generation-Academic“: Promotion ohne akademisches Elternhaus",
+      "date": "2026-11-10",
+      "start": "12:00",
+      "end": "13:30",
+      "place": "online (Zoom) · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Interaktiver Vortrag der Graduiertenakademie (Reihe Lunch & Learn) über das Promovieren ohne akademisches Elternhaus. Anmeldung online, Zoom-Link per Bestätigungsmail."
+    },
+    {
+      "id": "central:2026-11-10-vortragsabend-ai-and-the-new-humanities-forum-scientiarum",
+      "kind": "event",
+      "title": "Vortragsabend „AI and the New Humanities“: KI und die Zukunft der Geisteswissenschaften",
+      "date": "2026-11-10",
+      "start": "18:00",
+      "place": "Hörsaal im 1. OG, Forum Scientiarum (Doblerstraße 33)",
+      "source": "central",
+      "info": "Zwei Vorträge aus der Philosophie darüber, was künstliche Intelligenz für die Geisteswissenschaften und die Grenze zwischen Mensch und Maschine bedeutet. Die Ankündigung nennt keine Anmeldung.",
+      "link": "https://uni-tuebingen.de/de/303078"
+    },
+    {
+      "id": "central:2026-11-11-bewerbungsschluss-female-mentoring-mit-lenovo",
+      "kind": "deadline",
+      "title": "Bewerbungsschluss Female Mentoring mit Lenovo",
+      "date": "2026-11-11",
+      "place": "Online-Formular",
+      "source": "central",
+      "info": "Sechsmonatiges Mentoring-Programm für Studentinnen mit einer Mentorin oder einem Mentor bei Lenovo, Plätze begrenzt. Bewerbung per Online-Formular."
+    },
+    {
+      "id": "ilias:exc/5310131/submission/186e97c6/2026-11-11",
+      "kind": "deadline",
+      "title": "Abgabe Übungsblatt 3",
+      "date": "2026-11-11",
+      "start": "12:00",
+      "source": "ilias",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/exc/5310131"
+    },
+    {
+      "id": "central:2026-11-11-vortrag-des-college-of-fellows-the-lorelei-s-call-englisch",
+      "kind": "event",
+      "title": "Vortrag des College of Fellows „The Lorelei's Call“: Zugehörigkeit im geteilten Deutschland (englisch)",
+      "date": "2026-11-11",
+      "start": "18:30",
+      "place": "College of Fellows, Villa Köstlin (Rümelinstraße 27)",
+      "source": "central",
+      "info": "Englischsprachiger Vortrag der Reihe CoF Lecture über Verlust, Verwandtschaft und Zugehörigkeit im geteilten Deutschland, mit Fragerunde und Empfang. Die Einladung nennt keine Anmeldung."
+    },
+    {
+      "id": "central:2026-11-12-vortrag-des-college-of-fellows-algorithmen-als-soziale-akteure",
+      "kind": "event",
+      "title": "Vortrag des College of Fellows „Algorithmen als soziale Akteure und juristische Personen?“",
+      "date": "2026-11-12",
+      "start": "18:00",
+      "place": "Alte Aula (Münzgasse 30)",
+      "source": "central",
+      "info": "Abendvortrag auf Deutsch zur Frage, ob autonome Algorithmen als soziale Akteure oder juristische Personen gelten können. Die Einladung nennt keine Anmeldung."
+    },
+    {
+      "id": "central:2026-11-13-zwischentest-1-s100-mathe",
+      "kind": "exam",
+      "title": "Zwischentest 1 S100 Mathe",
+      "date": "2026-11-13",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online in ILIAS (Prüfungsumgebung)",
+      "module": "S100",
+      "source": "central",
+      "exam": {
+        "sitting": "main",
+        "interim_test": true
+      },
+      "info": "Freiwilliger Online-Zwischentest in S100 (30 Min., unbenotet, bis zu 2 Bonuspunkte für die Klausur); Zugang über den ILIAS-Kurs S100 Zwischentests, Aufnahme auf Antrag.",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/crs/5728250"
+    },
+    {
+      "id": "central:2026-11-26-meet-the-big-players-8-unternehmen-8-chancen",
+      "kind": "registration",
+      "title": "Meet the Big Players: 8 Unternehmen, 8 Chancen",
+      "date": "2026-11-15",
+      "place": "Online-Formular mit Lebenslauf und Transcript",
+      "source": "central",
+      "registration": {
+        "closes": "2026-11-15",
+        "phase": "closed"
+      },
+      "info": "Anmeldeschluss für die Karrieremesse „Meet the Big Players“ mit acht Unternehmen. Anmeldung per Online-Formular mit Lebenslauf und Transcript, die an die Unternehmen gehen."
+    },
+    {
+      "id": "central:2026-11-15-ausstellungsabschluss-was-bleibt-unimuseum",
+      "kind": "event",
+      "title": "Ausstellungsabschluss „Was bleibt“: offener Nachmittag im Unimuseum",
+      "date": "2026-11-15",
+      "start": "12:00",
+      "end": "15:00",
+      "place": "Kabinettraum, Schloss Hohentübingen (Burgsteige 11)",
+      "source": "central",
+      "info": "Offener Nachmittag zum Ende der Ausstellung „Was bleibt“ des Universitätsmuseums über Leben, Familie und Wissenschaft, mit zwei Führungen. Teilnahme kostenlos, ohne Anmeldung."
+    },
+    {
+      "id": "central:2026-11-16-tuebinger-poetik-dozentur",
+      "kind": "event",
+      "title": "Tübinger Poetik-Dozentur: Abende mit Literatur und Musik",
+      "date": "2026-11-16",
+      "end_date": "2026-11-19",
+      "start": "19:00",
+      "place": "Festsaal bzw. Audimax, Neue Aula (Geschwister-Scholl-Platz)",
+      "source": "central",
+      "info": "Gastdozentur des Deutschen Seminars mit vier Abenden aus Lesung, Vorlesung und Musik, auch im Livestream. Eintritt frei ohne Reservierung, am Eröffnungsabend Karten im Foyer."
+    },
+    {
+      "id": "central:2026-11-16-fachschaftssitzung",
+      "kind": "event",
+      "title": "Fachschaftssitzung",
+      "date": "2026-11-16",
+      "start": "20:15",
+      "place": "Mohlstraße 36, Raum E02",
+      "source": "central",
+      "info": "Wöchentliche offene Sitzung der Fachschaft Wirtschaftswissenschaft. Teilnahme ohne Anmeldung.",
+      "link": "https://www.ffwtuebingen.de/"
+    },
+    {
+      "id": "central:2026-11-17-erasmus-infocafe-spanien-und-portugal",
+      "kind": "event",
+      "title": "Erasmus-Infocafé Spanien und Portugal: Online-Info zum Auslandsstudium 2027/28",
+      "date": "2026-11-17",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online (Zoom) · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Digitales Erasmus-Infocafé des Fachbereichs zu Austauschplätzen in Spanien und Portugal für 2027/28. Anmeldung über das Online-Formular (eveeno)."
+    },
+    {
+      "id": "own:demo-lerngruppe-b180",
+      "kind": "event",
+      "title": "Lerngruppe Jahresabschluss",
+      "date": "2026-11-17",
+      "start": "18:00",
+      "end": "19:30",
+      "place": "Universitätsbibliothek, Gruppenraum 3",
+      "module": "B180",
+      "source": "own"
+    },
+    {
+      "id": "ilias:exc/5310130/submission/1b6e9c7f/2026-11-18",
+      "kind": "deadline",
+      "title": "Abgabe Übungsblatt 4",
+      "date": "2026-11-18",
+      "start": "12:00",
+      "module": "S100",
+      "source": "ilias",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/exc/5310130"
+    },
+    {
+      "id": "ilias:exc/5310230/submission/b0947fac/2026-11-21",
+      "kind": "deadline",
+      "title": "Hausaufgabe 2: Buchungssätze",
+      "date": "2026-11-21",
+      "start": "23:55",
+      "module": "B180",
+      "source": "ilias",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/exc/5310230"
+    },
+    {
+      "id": "central:2026-12-01-steuern-verstehen-clever-fuers-studium-sparen-mit-rwt",
+      "kind": "registration",
+      "title": "Steuern verstehen – clever fürs Studium sparen mit RWT",
+      "date": "2026-11-23",
+      "place": "Online-Formular",
+      "source": "central",
+      "registration": {
+        "closes": "2026-11-23",
+        "phase": "open"
+      },
+      "info": "Anmeldeschluss für den Vortrag „Steuern verstehen – clever fürs Studium sparen“ der Kanzlei RWT. Anmeldung per Online-Formular."
+    },
+    {
+      "id": "central:2026-11-23-fachschaftssitzung",
+      "kind": "event",
+      "title": "Fachschaftssitzung",
+      "date": "2026-11-23",
+      "start": "20:15",
+      "place": "Mohlstraße 36, Raum E02",
+      "source": "central",
+      "info": "Wöchentliche offene Sitzung der Fachschaft Wirtschaftswissenschaft. Teilnahme ohne Anmeldung.",
+      "link": "https://www.ffwtuebingen.de/"
+    },
+    {
+      "id": "central:2026-11-24-sustainability-lecture-und-nachhaltigkeitspreise",
+      "kind": "event",
+      "title": "Sustainability Lecture: Festvortrag und Verleihung der Nachhaltigkeitspreise",
+      "date": "2026-11-24",
+      "start": "18:00",
+      "place": "Alte Aula (Münzgasse 30), auch per Zoom",
+      "source": "central",
+      "info": "Festvortrag zu Biodiversität, Klimawandel und Gerechtigkeit in Städten, dazu Verleihung der Nachhaltigkeitspreise für Abschlussarbeiten. Teilnahme ohne Anmeldung, auch per Zoom.",
+      "link": "https://uni-tuebingen.de/de/35885"
+    },
+    {
+      "id": "ilias:exc/5310130/feedback/1b6e9c7f/2026-11-25",
+      "kind": "deadline",
+      "title": "Feedback: Abgabe Übungsblatt 4",
+      "date": "2026-11-25",
+      "start": "12:00",
+      "module": "S100",
+      "source": "ilias",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/exc/5310130"
+    },
+    {
+      "id": "central:2026-11-26-meet-the-big-players-8-unternehmen-8-chancen",
+      "kind": "event",
+      "title": "Meet the Big Players: 8 Unternehmen, 8 Chancen",
+      "date": "2026-11-26",
+      "start": "15:30",
+      "end": "19:00",
+      "place": "Ort folgt · Anmeldung bis 15.11.",
+      "source": "central",
+      "info": "Karrieremesse in Kleingruppen mit acht Unternehmen, an jeder Station eine kleine Aufgabe, dazu kostenloser CV-Check. Anmeldung per Online-Formular mit Lebenslauf und Transcript."
+    },
+    {
+      "id": "central:2026-11-26-fragestunde-s100-mathe",
+      "kind": "event",
+      "title": "Fragestunde S100 Mathe",
+      "date": "2026-11-26",
+      "start": "16:15",
+      "end": "17:45",
+      "place": "Raum folgt",
+      "module": "S100",
+      "source": "central",
+      "estimated": true,
+      "unofficial": true
+    },
+    {
+      "id": "ilias:exc/5310530/submission/7f3034a5/2026-11-28",
+      "kind": "deadline",
+      "title": "Problem Set 3",
+      "date": "2026-11-28",
+      "start": "24:00",
+      "module": "S220",
+      "source": "ilias",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/exc/5310530"
+    },
+    {
+      "id": "central:2026-12-01-online-vortrag-versicherungen-anmeldung-freiwillig",
+      "kind": "registration",
+      "title": "Online-Vortrag Versicherungen: Anmeldung (freiwillig)",
+      "date": "2026-12-01",
+      "place": "Online-Formular",
+      "source": "central",
+      "estimated": true,
+      "registration": {
+        "closes": "2026-12-01",
+        "phase": "open"
+      },
+      "info": "Anmeldung zum Online-Vortrag der Verbraucherzentrale über Versicherungen für Studierende. Formular auf der Veranstaltungsseite des Fachbereichs, öffnet laut Fachbereich im Dezember.",
+      "link": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/praxis-und-alumni/studierende/veranstaltungen/"
+    },
+    {
+      "id": "central:2026-12-01-steuern-verstehen-clever-fuers-studium-sparen-mit-rwt",
+      "kind": "event",
+      "title": "Steuern verstehen – clever fürs Studium sparen mit RWT",
+      "date": "2026-12-01",
+      "start": "16:15",
+      "end": "18:00",
+      "place": "Ort folgt · Anmeldung bis 23.11.",
+      "source": "central",
+      "info": "Vortrag der Kanzlei RWT, wie Steuern funktionieren und wie Studierende sparen können, mit Fragerunde. Anmeldung per Online-Formular."
+    },
+    {
+      "id": "central:2026-12-01-erasmus-infocafe-nordeuropa-benelux-uk-und-irland",
+      "kind": "event",
+      "title": "Erasmus-Infocafé Nordeuropa, Benelux, UK und Irland: Online-Info zum Auslandsstudium 2027/28",
+      "date": "2026-12-01",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online (Zoom) · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Digitales Erasmus-Infocafé des Fachbereichs zu Austauschplätzen in Nordeuropa, Benelux, UK und Irland für 2027/28. Anmeldung über das Online-Formular (eveeno)."
+    },
+    {
+      "id": "central:2026-12-04-zwischentest-2-s100-mathe",
+      "kind": "exam",
+      "title": "Zwischentest 2 S100 Mathe",
+      "date": "2026-12-04",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online in ILIAS (Prüfungsumgebung)",
+      "module": "S100",
+      "source": "central",
+      "exam": {
+        "sitting": "main",
+        "interim_test": true
+      },
+      "info": "Freiwilliger Online-Zwischentest in S100 (30 Min., unbenotet, bis zu 2 Bonuspunkte für die Klausur); Zugang über den ILIAS-Kurs S100 Zwischentests, Aufnahme auf Antrag.",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/crs/5728250"
+    },
+    {
+      "id": "central:2026-12-07-pruefungsanmeldung-haupttermin-ws-2026-27",
+      "kind": "registration",
+      "title": "Prüfungsanmeldung Haupttermin WS 2026/27",
+      "date": "2026-12-07",
+      "end_date": "2027-01-18",
+      "place": "Alma",
+      "source": "central",
+      "registration": {
+        "opens": "2026-12-07",
+        "closes": "2027-01-18",
+        "phase": "upcoming"
+      },
+      "info": "Anmeldezeitraum für die Prüfungen des Haupttermins. Anmeldung in Alma unter einer Spezialisierung (BWL, VWL oder ohne, später umbuchbar), Abmeldung bis einen Tag vor der Prüfung.",
+      "link": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/fristen/"
+    },
+    {
+      "id": "own:demo-exam-b290",
+      "kind": "exam",
+      "title": "Klausur Global Strategy",
+      "date": "2026-12-07",
+      "start": "10:00",
+      "end": "12:00",
+      "place": "Kupferbau, Hörsaal 25",
+      "module": "B290",
+      "source": "own",
+      "exam": {
+        "sitting": "main"
+      }
+    },
+    {
+      "id": "central:2026-12-15-erasmus-infocafe-frankreich-schweiz-und-oesterreich",
+      "kind": "event",
+      "title": "Erasmus-Infocafé Frankreich, Schweiz und Österreich: Online-Info zum Auslandsstudium 2027/28",
+      "date": "2026-12-15",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online (Zoom) · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Digitales Erasmus-Infocafé des Fachbereichs zu Austauschplätzen in Frankreich, der Schweiz und Österreich für 2027/28. Anmeldung über das Online-Formular (eveeno)."
+    },
+    {
+      "id": "central:2026-12-23-weihnachtspause",
+      "kind": "event",
+      "title": "Weihnachtspause",
+      "date": "2026-12-23",
+      "end_date": "2027-01-06",
+      "source": "central",
+      "info": "Vorlesungsfreie Zeit über Weihnachten und den Jahreswechsel laut den Semesterterminen der Universität.",
+      "link": "https://uni-tuebingen.de/studium/studienorganisation/semester-und-studienplanung/semestertermine/semestertermine-bis-2029/"
+    },
+    {
+      "id": "central:enrollment/80ac5980",
+      "kind": "registration",
+      "title": "Macroeconomics II",
+      "date": "2027-01-11",
+      "end_date": "2027-01-22",
+      "start": "09:00",
+      "end": "23:59",
+      "place": "Alma",
+      "module": "E230",
+      "source": "central",
+      "registration": {
+        "opens": "2027-01-11",
+        "opens_at": "09:00",
+        "closes": "2027-01-22",
+        "closes_at": "23:59",
+        "phase": "upcoming"
+      },
+      "link": "https://alma.uni-tuebingen.de/alma/pages/startFlow.xhtml?_flowId=detailView-flow&unitId=45468&periodId=237"
+    },
+    {
+      "id": "central:2027-01-15-rueckmeldung-fuer-das-ss-2027",
+      "kind": "deadline",
+      "title": "Rückmeldung für das SS 2027",
+      "date": "2027-01-15",
+      "end_date": "2027-02-15",
+      "place": "Semesterbeitrag überweisen · Ausschlussfrist",
+      "source": "central",
+      "info": "Rückmeldung für das Sommersemester allein durch Zahlung des Semesterbeitrags, Ausschlussfrist. Semesterbeitrag fristgerecht überweisen, bei Verspätung fällt eine Säumnisgebühr an.",
+      "link": "https://uni-tuebingen.de/studium/studienorganisation/semester-und-studienplanung/rueckmeldung-zum-naechsten-semester/"
+    },
+    {
+      "id": "central:2027-01-15-zwischentest-3-s100-mathe",
+      "kind": "exam",
+      "title": "Zwischentest 3 S100 Mathe",
+      "date": "2027-01-15",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online in ILIAS (Prüfungsumgebung)",
+      "module": "S100",
+      "source": "central",
+      "exam": {
+        "sitting": "main",
+        "interim_test": true
+      },
+      "info": "Freiwilliger Online-Zwischentest in S100 (30 Min., unbenotet, bis zu 2 Bonuspunkte für die Klausur); Zugang über den ILIAS-Kurs S100 Zwischentests, Aufnahme auf Antrag.",
+      "link": "https://ovidius.uni-tuebingen.de/goto.php/crs/5728250"
+    },
+    {
+      "id": "central:2027-01-19-welche-versicherungen-brauche-ich-wirklich-online-vortrag",
+      "kind": "event",
+      "title": "Online-Vortrag: Welche Versicherungen brauche ich wirklich?",
+      "date": "2027-01-19",
+      "start": "16:30",
+      "end": "17:30",
+      "place": "online · Anmeldung öffnet im Dezember",
+      "source": "central",
+      "info": "Online-Vortrag der Verbraucherzentrale zu sinnvollen Versicherungen für Studierende und Berufseinsteiger und zu typischen Fallen."
+    },
+    {
+      "id": "central:2027-01-19-erasmus-infocafe-italien-griechenland-und-tuerkei",
+      "kind": "event",
+      "title": "Erasmus-Infocafé Italien, Griechenland und Türkei: Online-Info zum Auslandsstudium 2027/28",
+      "date": "2027-01-19",
+      "start": "17:00",
+      "end": "18:00",
+      "place": "online (Zoom) · Anmeldung über eveeno",
+      "source": "central",
+      "info": "Digitales Erasmus-Infocafé des Fachbereichs zu Austauschplätzen in Italien, Griechenland und der Türkei für 2027/28. Anmeldung über das Online-Formular (eveeno)."
+    },
+    {
+      "id": "central:2027-01-29-klausurphase-haupttermin-ws-2026-27",
+      "kind": "event",
+      "title": "Klausurphase Haupttermin WS 2026/27",
+      "date": "2027-01-29",
+      "end_date": "2027-02-13",
+      "place": "Kupferbau HS 21–25 (Hölderlinstraße 5) und Mohlstraße 36",
+      "source": "central",
+      "info": "Prüfungszeitraum des Haupttermins für die Pflicht- und Profilbildungsmodule des Fachbereichs Wirtschaftswissenschaft. Prüfungen vorher im Anmeldezeitraum in Alma anmelden.",
+      "link": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/pruefungstermine-pflicht-und-profilbildungsmodule/"
+    },
+    {
+      "id": "central:2027-01-30-klausur-b180-jahresabschluss",
+      "kind": "exam",
+      "title": "Klausur B180 Jahresabschluss",
+      "date": "2027-01-30",
+      "start": "10:00",
+      "end": "11:00",
+      "place": "Raum folgt",
+      "module": "B180",
+      "source": "central",
+      "exam": {
+        "sitting": "main"
+      },
+      "info": "Klausur im Haupttermin zum Modul B180 Jahresabschluss, 60 Minuten. Anmeldung im Prüfungsanmeldezeitraum in Alma, keine automatische Anmeldung."
+    },
+    {
+      "id": "central:2027-02-06-vorlesungsende-ws-2026-27",
+      "kind": "event",
+      "title": "Vorlesungsende WS 2026/27",
+      "date": "2027-02-06",
+      "source": "central",
+      "info": "Letzter Vorlesungstag des Wintersemesters laut den Semesterterminen der Universität.",
+      "link": "https://uni-tuebingen.de/studium/studienorganisation/semester-und-studienplanung/semestertermine/semestertermine-bis-2029/"
+    },
+    {
+      "id": "central:2027-02-06-klausur-b110-bwl",
+      "kind": "exam",
+      "title": "Klausur B110 BWL",
+      "date": "2027-02-06",
+      "start": "10:00",
+      "end": "11:30",
+      "module": "B110",
+      "source": "central",
+      "done": true,
+      "exam": {
+        "sitting": "main"
+      },
+      "info": "Klausur im Haupttermin zum Modul B110 Einführung in die BWL, 90 Minuten, open book mit Taschenrechner. Anmeldung im Prüfungsanmeldezeitraum in Alma."
+    },
+    {
+      "id": "central:2027-02-08-klausur-s100-mathe",
+      "kind": "exam",
+      "title": "Klausur S100 Mathe",
+      "date": "2027-02-08",
+      "start": "12:00",
+      "end": "13:30",
+      "place": "Raum folgt",
+      "module": "S100",
+      "source": "central",
+      "exam": {
+        "sitting": "main"
+      },
+      "info": "Klausur im Haupttermin zu S100 Mathematische Methoden, 90 Minuten; nur Taschenrechner ohne Programm-, Grafik-, Gleichungslöser- und Matrixfunktion. Anmeldung im Prüfungsanmeldezeitraum in Alma."
+    },
+    {
+      "id": "central:2027-02-10-klausur-e101-vwl",
+      "kind": "exam",
+      "title": "Klausur E101 VWL",
+      "date": "2027-02-10",
+      "start": "11:00",
+      "end": "12:00",
+      "place": "Raum folgt",
+      "module": "E101",
+      "source": "central",
+      "done": true,
+      "exam": {
+        "sitting": "main"
+      },
+      "info": "Klausur im Haupttermin zum Modul E101 Einführung in die VWL, 60 Minuten Multiple Choice, closed book mit Cheat-Sheet. Anmeldung im Prüfungsanmeldezeitraum in Alma."
+    }
+  ],
+  "note": "The app uploads dates until 2027-03-16; later ones are not known here.",
+  "truncated": true,
+  "next": "Call dates again with the same other arguments and from=2027-02-12 days=77 for the rest."
+}

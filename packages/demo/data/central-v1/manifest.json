@@ -1,0 +1,61 @@
+{
+ "schema": 1,
+ "erstellt": "2026-11-10T06:37:26Z",
+ "dateien": {
+  "termine.json": {
+   "sha256": "1ee5ee5f70b50d7ae8f7309007ec0a2fa934596be4ec18c4c422d242d5a49de3",
+   "groesse": 123644
+  },
+  "semester.json": {
+   "sha256": "bdcb93508d57b713b254ec69b1822548d33e95edfafecfb5c070d8e8e2153d09",
+   "groesse": 9988
+  },
+  "gruppen.json": {
+   "sha256": "75933d39679546706c222d988bf71fe4d6dc6189668ef91779fb347de657fc59",
+   "groesse": 24380
+  },
+  "angebote.json": {
+   "sha256": "ddf35fa91b8e5d39200f048a25dff0cf8e1b74316b1138734fb23164022398ae",
+   "groesse": 23003
+  },
+  "veranstaltungen.json": {
+   "sha256": "689d6bddac08f3f7682574b296114cef38edd6e14e324c5a787544b8bce93aaa",
+   "groesse": 84919
+  },
+  "kapitel.json": {
+   "sha256": "e5f8dbe21eb9448b2185a0d2733f89b5fd39bb4c72789830ce022e2c6d409a5c",
+   "groesse": 25821
+  },
+  "literatur.json": {
+   "sha256": "1883a10dd9e6b9ac0917eb584701e8c728ec612e8a390b8777229e1ed5deabc3",
+   "groesse": 13357
+  },
+  "unterlagen.json": {
+   "sha256": "2ea23698d8e008392e9bd7d1d6d43c5cfe4e20efec91c4ec65685203d9631fce",
+   "groesse": 23590
+  },
+  "quellen.json": {
+   "sha256": "a66bef8909f7bcdc9a2800bab5dc4f591c3f56de51c7f2a2b230a0c3b89754c1",
+   "groesse": 9987
+  }
+ },
+ "plugin_aktuell": "0.8.3",
+ "hinweis": "",
+ "pause": false,
+ "release": {
+  "version": "0.8.3",
+  "url_basis": "https://raw.githubusercontent.com/studium-autopilot/ecoba/v0.8.3/",
+  "sha256": "94fd09b5b0c12c240aaf09e17aa78bdf151196fa089f2655eba3366dd7439509",
+  "notiz": "Was laut ILIAS diese Woche in einem Kurs dran ist, steht jetzt als Kursseite bei den Unterlagen und in der Claude-App, dazu mehrere Fehler behoben."
+ },
+ "abdeckung": {
+  "stand": "2026-11-10",
+  "module": [
+   "B110",
+   "B180",
+   "E101",
+   "S100",
+   "S110"
+  ]
+ }
+}

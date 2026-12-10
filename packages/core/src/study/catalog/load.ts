@@ -1,0 +1,91 @@
+/**
+ * Validates a programme catalog (bundled JSON or a later download) and checks its cross references (`catalogIssues`), so the
+ * rules never meet a module code, area or block that doesn't exist.
+ */
+import * as v from "valibot";
+import { isModuleCode } from "../../moduleCode";
+import { catalogIssues } from "../rules/check";
+import type { ProgrammeCatalog } from "../rules/types";
+
+const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
+const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+const ects = v.pipe(v.number(), v.minValue(0));
+const range = v.object({ min: ects, max: ects });
+// Keyed by the catalog's own ids; `catalogIssues` checks that tracks and areas exist.
+const byId = <T extends v.GenericSchema>(schema: T) => v.record(v.string(), schema);
+
+const ModuleSchema = v.object({
+  code,
+  title: v.string(),
+  titleEn: v.string(),
+  short: v.optional(v.string()),
+  ects,
+  graded: v.boolean(),
+  areas: v.array(v.string()),
+  recommendedSemester: count,
+  offered: v.array(v.picklist(["winter", "summer"])),
+  languages: v.array(v.picklist(["de", "en"])),
+  assessment: v.string(),
+  countsTowardDegree: v.boolean(),
+});
+
+const PoolSchema = v.variant("kind", [
+  v.object({ kind: v.literal("modules"), codes: v.array(code) }),
+  v.object({ kind: v.literal("choose"), codes: v.array(code), count: v.optional(count) }),
+  v.object({
+    kind: v.literal("areas"),
+    count: v.object({ min: count, max: count }),
+    perArea: range,
+    ranges: v.optional(byId(range)),
+    minByTag: v.optional(byId(count)),
+    required: v.optional(v.array(v.string())),
+  }),
+  v.object({ kind: v.literal("own"), module: v.optional(code) }),
+  v.object({ kind: v.literal("any") }),
+]);
+
+const PlanEntrySchema = v.variant("kind", [
+  v.object({ kind: v.literal("module"), studySemester: count, ects, code }),
+  v.object({ kind: v.literal("block"), studySemester: count, ects, blocks: v.array(v.string()) }),
+]);
+
+const TrackRulesSchema = v.object({
+  totalEcts: ects,
+  regularStudySemesters: count,
+  maxStudySemesters: count,
+  additionalMaxEcts: ects,
+  blocks: v.array(v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema })),
+  sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
+  grade: v.object({ groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })) }),
+  orientation: v.optional(v.object({ modules: v.array(code), requiredEcts: ects, deadlineStudySemester: count })),
+  thesis: v.optional(code),
+  modelPlan: v.array(PlanEntrySchema),
+  milestones: v.optional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
+});
+
+const CatalogSchema = v.object({
+  id: v.string(),
+  programme: v.string(),
+  university: v.string(),
+  sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
+  modules: v.array(ModuleSchema),
+  areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.optional(v.boolean()) })),
+  tracks: v.array(v.object({ id: v.string(), name: v.string() })),
+  undecidedTrack: v.string(),
+  trackChoiceStudySemester: v.optional(count),
+  rules: byId(TrackRulesSchema),
+  grades: v.object({ steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
+  gaps: v.array(v.object({ id: v.string(), modules: v.array(code), note: v.string() })),
+  unchecked: v.array(v.object({ note: v.string(), source: v.string() })),
+});
+
+export type CatalogResult = { kind: "ok"; catalog: ProgrammeCatalog } | { kind: "invalid"; issues: readonly string[] };
+
+export function parseCatalog(raw: unknown): CatalogResult {
+  const result = v.safeParse(CatalogSchema, raw);
+  if (!result.success) {
+    return { kind: "invalid", issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "catalog"}: ${issue.message}`) };
+  }
+  const issues = catalogIssues(result.output);
+  return issues.length ? { kind: "invalid", issues } : { kind: "ok", catalog: result.output };
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@studium-autopilot/uni",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "canary:bundle": "rolldown tools/canary.ts --file dist/canary.mjs --platform node --format esm",
+    "mail-probe:bundle": "rolldown tools/mailProbe.ts --file dist/mail-probe.mjs --platform node --format esm"
+  },
+  "dependencies": { "@studium-autopilot/core": "*" },
+  "devDependencies": {}
+}

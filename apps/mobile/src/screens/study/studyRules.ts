@@ -1,0 +1,60 @@
+/**
+ * The folded "Regeln und Fristen" under the Studienreise (Obsidian's Studienverlauf and Noten & ECTS "Regeln"): the steps the
+ * diamonds mark, in the order they come, with the date the path gives them, then the Gesamtnote and Zusatzleistungen. Each
+ * with its source; only what the programme's rules have (`studyRulesOf`), nothing borrowed from another programme. Pure.
+ */
+import { studyRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
+import { count, fullDate, monthName } from "../../ui/format";
+import { ruleLine, type RuleGroup } from "../model/rules";
+
+/** "(2028)" or "(31.03.2031)" from the milestone the path shows, nothing where it has none (a summer start). */
+function when(milestone: Milestone | undefined, asYear: boolean): string {
+  if (!milestone) return "";
+  return ` (${asYear ? milestone.date.slice(0, 4) : fullDate(milestone.date)})`;
+}
+
+export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: (kind: MilestoneKind) => string): RuleGroup[] {
+  const rules = studyRulesOf(study.catalog.id);
+  if (!rules) return [];
+  const milestone = (kind: MilestoneKind) => progress.milestones.find((m) => m.kind === kind);
+  const groups: RuleGroup[] = [];
+  const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
+
+  const track = rules.trackChoice;
+  if (track && study.catalog.tracks.length > 1) {
+    const text = track.wording ?? `Bis zum Beginn des ${track.studySemester}. Fachsemesters`;
+    add(milestoneName("chooseTrack"), `${text}${when(milestone("chooseTrack"), false)}`, track);
+  }
+  const abroad = rules.abroadApplication;
+  if (abroad) {
+    const months = (abroad.months ?? []).map(monthName).join("/");
+    add(milestoneName("abroadApplication"), `Im ${months} des ${abroad.studySemester}. Fachsemesters${when(milestone("abroadApplication"), true)}. ${abroad.wording}`, abroad);
+  }
+  const thesis = rules.thesis;
+  if (thesis?.allocation) {
+    const { allocation } = thesis;
+    const months = (allocation.months ?? []).map(monthName).join("/");
+    add(milestoneName("thesisAllocation"), `Im ${months} ab dem ${allocation.studySemester}. Fachsemester${when(milestone("thesisAllocation"), true)}. ${allocation.wording}`, allocation);
+  }
+  if (thesis?.admission) add(`${milestoneName("thesis")}: Zulassung`, thesis.admission.wording, thesis.admission);
+  const final = rules.allExamsBy;
+  if (final) {
+    const extension = final.wording ? `; ${final.wording}` : "";
+    add(
+      milestoneName("allExams"),
+      `Alle Prüfungen bis zum Ende des ${final.studySemester}. Fachsemesters${when(milestone("allExams"), false)}${extension}, sonst erlischt der Prüfungsanspruch`,
+      final,
+    );
+  }
+  const { grade, additional } = rules;
+  const decimals = grade.decimals === 1 ? "eine Nachkommastelle" : count(grade.decimals, "Nachkommastelle", "Nachkommastellen");
+  // The app cuts every average (Philip, 12.11., as § 19 Abs. 3 Satz 3 BRPO 2021 does for module grades); where the ordinance
+  // doesn't say so for the Gesamtnote (`cut` null: § 35 cites Satz 2), the line says that too.
+  add("Gesamtnote", `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`, grade);
+  add(
+    "Zusatzleistungen",
+    `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus${additional.wording ? ` (${additional.wording})` : ""}; sie zählen nicht in die Note`,
+    additional,
+  );
+  return groups;
+}

@@ -1,0 +1,684 @@
+{
+  "id": "nf-vwl-po2023",
+  "programme": "Nebenfach Volkswirtschaftslehre (Bachelor)",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Volkswirtschaftslehre, Besonderer Teil (AmtlBek 24/2023, S. 340)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengänge Wirtschaftswissenschaft (Stand 24.03.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienorganisation/studienplaene-und-stundenplaene/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "E101",
+      "title": "Einführung in die Volkswirtschaftslehre",
+      "titleEn": "Introduction to Economics",
+      "short": "VWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S100",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "titleEn": "Mathematics for Economics and Business Administration",
+      "short": "Mathe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E130",
+      "title": "Makroökonomik I",
+      "titleEn": "Macroeconomics I",
+      "short": "Makro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E170",
+      "title": "Mikroökonomik I",
+      "titleEn": "Intermediate Microeconomics",
+      "short": "Mikro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S110",
+      "title": "Explorative Datenanalyse",
+      "titleEn": "Explorative Data Analysis",
+      "short": "Datenanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S111",
+      "title": "Wahrscheinlichkeit und Risiko",
+      "titleEn": "Risk and Probability",
+      "short": "Wahrscheinlichkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S220",
+      "title": "Quantitative Methods in Economics and Business Administration",
+      "titleEn": "Quantitative Methods in Economics and Business Administration",
+      "short": "Quant. Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B200",
+      "title": "Investition und Finanzierung",
+      "titleEn": "Investment and Finance",
+      "short": "Inv. & Fin.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B240",
+      "title": "Arbeit, Personal, Organisation",
+      "titleEn": "HRM and Organization",
+      "short": "Personal & Org.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E210",
+      "title": "Microeconomics II",
+      "titleEn": "Microeconomics II",
+      "short": "Mikro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E230",
+      "title": "Macroeconomics II",
+      "titleEn": "Macroeconomics II",
+      "short": "Makro II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E313",
+      "title": "Topics in Economic Policy I",
+      "titleEn": "Topics in Economic Policy I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E320",
+      "title": "Economics in Action",
+      "titleEn": "Economics in Action",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E324",
+      "title": "Internationale Wirtschaftsorganisationen",
+      "titleEn": "International Economic Organizations",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E330",
+      "title": "International Money and Finance",
+      "titleEn": "International Money and Finance",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E361",
+      "title": "Wirtschaftsgeschichte der Welt: neue Forschungsansätze",
+      "titleEn": "Economic History of the World: New Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E363",
+      "title": "International Development Economics and Economic History",
+      "titleEn": "International Development Economics and Economic History",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E365",
+      "title": "Topics in International Economic History",
+      "titleEn": "Topics in International Economic History",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E370",
+      "title": "Topics in International Economics I",
+      "titleEn": "Topics in International Economics I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E371A",
+      "title": "Theory and Policy of International Trade A",
+      "titleEn": "Theory and Policy of International Trade A",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E371B",
+      "title": "Theory and Policy of International Trade B",
+      "titleEn": "Theory and Policy of International Trade B",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S321",
+      "title": "Applied Econometrics",
+      "titleEn": "Applied Econometrics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S324",
+      "title": "Computational Econometrics Using Stata",
+      "titleEn": "Computational Econometrics Using Stata",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S326",
+      "title": "Empirical Analysis of Panel Data",
+      "titleEn": "Empirical Analysis of Panel Data",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Volkswirtschaftslehre"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 15,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "E101",
+              "S100",
+              "E170",
+              "E130"
+            ]
+          }
+        },
+        {
+          "id": "statistics",
+          "name": "Grundlagenmodul Statistik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "S110",
+              "S111",
+              "S220"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B200",
+              "B240",
+              "E210",
+              "E230",
+              "E313",
+              "E320",
+              "E324",
+              "E330",
+              "E361",
+              "E363",
+              "E365",
+              "E370",
+              "E371A",
+              "E371B",
+              "S110",
+              "S111",
+              "S220",
+              "S321",
+              "S324",
+              "S326"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "statistics",
+              "electives"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "E101",
+          "S100",
+          "E170",
+          "E130",
+          "S110",
+          "S111",
+          "S220"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "E101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E170"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E130"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "statistics"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "statisticsTwice",
+      "modules": [
+        "S110",
+        "S111",
+        "S220"
+      ],
+      "note": "S110, S111 and S220 are both the options of the Grundlagenmodul Statistik and Wahlbereich modules (BT § 3 (1); MHB pp. 33-34). The Orientierungsprüfung counts every passed statistics module, though the BT counts only the one that fills the Grundlagenmodul, not one the student puts in the Wahlbereich."
+    },
+    {
+      "id": "s220Option",
+      "modules": [
+        "S220",
+        "S110",
+        "S111"
+      ],
+      "note": "BT § 3 (3) names S220 only as the substitute when the Grundlagenmodul Statistik is waived; the module handbook lists S220 as a third regular option of the Grundlagenmodul. The BT names no modules for it and leaves the details to the handbook (§ 4), so the catalog uses the handbook's list."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "If the main subject teaches the content of S100 (the Prüfungsausschuss decides), S100 is dropped and 6 CP of Grundlagenmodule or Wahlbereich modules replace it. The catalog always counts S100 as compulsory.",
+      "source": "BT § 3 (2)"
+    },
+    {
+      "note": "If the main subject teaches statistics (main subject Soziologie, or statistics in the main subject; the Prüfungsausschuss decides), the Grundlagenmodul Statistik is dropped and 6 more CP of the Wahlbereich, or S220, replace it; then S110 and S111 can no longer be taken. The catalog always requires the Grundlagenmodul.",
+      "source": "BT § 3 (3); MHB p. 33 footnote"
+    },
+    {
+      "note": "With a main subject of 7 or 8 semesters, the Regelstudienzeit and the deadline for all exams (end of the 9th Fachsemester) grow by 1 or 2 semesters.",
+      "source": "BT § 2 (2), § 9"
+    },
+    {
+      "note": "The Bachelorgesamtnote weights the main subject and the minor by CP and keeps one decimal; this catalog's grade is the Fachgesamtnote of the minor only.",
+      "source": "KRPO § 35 (2)"
+    },
+    {
+      "note": "A semester abroad is recommended, typically in the 5th Fachsemester.",
+      "source": "MHB p. 33"
+    },
+    {
+      "note": "Students who started before WS 2023/24 may finish under the old rules until 31.03.2027 (switch on application by 31.03.2024).",
+      "source": "BT § 11"
+    }
+  ]
+}

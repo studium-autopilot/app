@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- The Postfach's opened attachments for another app, through the intent's read grant only (AttachmentProvider.kt). -->
+    <provider
+      android:name="io.github.pdotwalt.studiumautopilot.documentfiles.AttachmentProvider"
+      android:authorities="${applicationId}.documentfiles.attachments"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/document_files_attachments" />
+    </provider>
+  </application>
+</manifest>

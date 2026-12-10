@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/modules/*/android/**/build/
+apps/mobile/modules/*/android/**/.gradle/
+scripts/rotator/*.xcodeproj/
+*.ipa
+*.app
+.DS_Store
+coverage/
+.env
+.env.*
+artifacts/
+# Eval runs: results rows and summaries, kept locally (evals/README.md).
+apps/connector/evals/runs/
+__pycache__/

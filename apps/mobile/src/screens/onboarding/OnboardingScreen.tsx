@@ -1,0 +1,277 @@
+import { isOtherProgramme, OTHER_PROGRAMME, parseDecimalGrade, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
+import { router } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
+import { desktopScreens } from "../../native/desktopPlatform";
+import { useActions, useSnapshot } from "../../state/store";
+import { Button } from "../../ui/Button";
+import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
+import { useReduceMotion } from "../../ui/useReduceMotion";
+import { freeGrade } from "../../ui/format";
+import { requestableProgramme } from "../../services/programmeRequest";
+import { useNow } from "../model/useNow";
+import { deviceWord } from "../settings/deviceWord";
+import { defaultStudyStart } from "../settings/profileChoices";
+import type { StorageRoot } from "../settings/storageText";
+import { useUniLogin } from "../settings/UniLoginForm";
+import { FolderStep, useFolderPick } from "./FolderStep";
+import { folderPath } from "./folderText";
+import { StackedFrame, WideFrame, type Anchor, type FrameParts } from "./OnboardingFrame";
+import { OnboardingProgress } from "./OnboardingProgress";
+import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
+import { furthestOf, neighbour, obsidianLeftOut, obsidianTaken, onboardingSteps, shownStep, stepCount, summarySteps, type OnboardingStep } from "./onboardingSteps";
+import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
+import { AboutStep, InterestsStep, LoginStep, ProgrammeStep, StartStep, StorageStep, TrackStep } from "./OnboardingStepViews";
+import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
+import { stepTitle } from "./stepTitle";
+import { useObsidianLink } from "./useObsidianLink";
+import { WelcomeStep } from "./WelcomeStep";
+
+/** How far a step slides in from the side it comes from, and how long it takes. */
+const SLIDE = 24;
+const SLIDE_MS = 260;
+/** The step's button on an iPad, where it follows the step instead of spanning the phone: a clear target, not a bar. */
+const REGULAR_BUTTON = 240;
+
+/**
+ * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, Studienbeginn, Variante, Über dich (Vorname and
+ * Zielnote, optional), interests, where the documents live, Uni-Login with "Später". The progress bar and the way back at the
+ * top; the answers so far as "Deine Angaben" (`OnboardingSummary`), above the step on a phone and beside it on a wide iPad, each
+ * row a way back to its step. The step's button at the bottom on a phone, under the step on an iPad (`OnboardingFrame`); on the
+ * last step "Verbinden" in that place, "Später" under it on a phone and beside it on an iPad, under it where it doesn't fit.
+ * What is stored when: the programme and each followed group at once, the storage place before the login (so the first
+ * documents land there), Vorname and Zielnote as their step is left, Studienbeginn and Variante when the start completes. The
+ * central data is fetched as the screen opens; without it (offline) the interests step stays away and Einstellungen › Quellen
+ * und Interessen has the groups.
+ * "Mein Studiengang fehlt" (Philip, 05.12.) stores the programme `other` at once like any pick, then holds the student on the
+ * step until they named it; going on asks for it (`askForProgramme`), the Zielnote and the faculty's groups stay away.
+ * Opened from Obsidian's "Angaben übernehmen" (`useObsidianLink`), the answers the link carries fill the steps, the welcome lists
+ * them, and the short path leaves out what they answered and the interests (`obsidianLeftOut`); a row of "Deine Angaben" opens
+ * its step again. The welcome's "Von Obsidian umsteigen" asks Obsidian for that link (`OBSIDIAN_PULL_URL`), so whoever installed
+ * the app from Obsidian's call needn't go back there; without Obsidian on the device the welcome says so. The Windows app's
+ * welcome has no "Von Obsidian umsteigen" (it registers no link Obsidian could answer with) and has "Ich nutze die App schon auf
+ * einem anderen Gerät" where the build has the relay, which opens the code sheet (`/verbinden`, `JoinSheet`); `joinText.ts`.
+ * On Android the storage step asks for the folder the documents go to (`FolderStep`), and its button picks one until a folder
+ * with a grant is there: neither the demo nor a real login has a place for documents without it.
+ */
+export function OnboardingScreen() {
+  const actions = useActions();
+  const { study, interests, ready, onboarded, settings } = useSnapshot();
+  const { today } = useNow();
+  const { regular, wide } = useLayout();
+  const reduce = useReduceMotion();
+  const [wanted, setWanted] = useState<OnboardingStep>("welcome");
+  const [furthest, setFurthest] = useState<OnboardingStep>("welcome");
+  const [studyStart, setStudyStart] = useState<SemesterName>(defaultStudyStart(today));
+  const [track, setTrack] = useState<TrackChoice | null>(null);
+  const [storage, setStorage] = useState<StorageRoot | null>(null);
+  const folder = useFolderPick();
+  const [firstName, setFirstName] = useState("");
+  const [targetGrade, setTargetGrade] = useState("");
+  /** "Mein Studiengang fehlt": its name, which the programme step's button waits for (`MissingProgramme`). */
+  const [missingName, setMissingName] = useState(settings.programmeRequest?.programme ?? "");
+  const [motion] = useState(() => new Animated.Value(1));
+  const [direction, setDirection] = useState<1 | -1>(1);
+  /** The answers from Obsidian, null without a link; the steps of them the student opened again stay in the path. */
+  const [fromObsidian, setFromObsidian] = useState<ObsidianAnswers | null>(null);
+  const [opened, setOpened] = useState<readonly OnboardingStep[]>([]);
+  /** "Von Obsidian umsteigen" found no app for Obsidian's links on this device. */
+  const [noObsidian, setNoObsidian] = useState(false);
+  const tracks = study.catalog.tracks;
+  const other = isOtherProgramme(study.profile);
+  // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
+  const missingUnnamed = other && requestableProgramme(missingName) === null;
+  const taken = fromObsidian ? obsidianTaken(fromObsidian) : [];
+  const steps = onboardingSteps({ tracks: tracks.length, groups: interests.groups.length, leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [], other });
+  const step = shownStep(steps, wanted);
+  const count = stepCount(steps, step);
+  const grade = parseDecimalGrade(targetGrade, study.catalog.grades);
+  // "Später" tapped twice, or after "Verbinden" already finished: the start completes once.
+  const finishing = useRef(false);
+  const finish = () => {
+    if (finishing.current) return;
+    finishing.current = true;
+    // A programme with one Variante has nothing to choose.
+    void actions.completeOnboarding({ studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open") }).finally(() => {
+      finishing.current = false;
+    });
+  };
+  // Held here, not in the step: "Verbinden" is the step's button, pinned where Weiter is.
+  const login = useUniLogin(() => finish());
+  useObsidianLink((answers) => {
+    setFromObsidian(Object.keys(answers).length ? answers : null);
+    setOpened([]);
+    if (answers.studyStart) setStudyStart(answers.studyStart);
+    if (answers.track) setTrack(answers.track);
+    if (answers.firstName) setFirstName(answers.firstName);
+    if (answers.targetGrade !== undefined) setTargetGrade(freeGrade(answers.targetGrade));
+    if (answers.userName) login.prefill(answers.userName);
+    // A link while the screen is open starts over at the welcome, which lists what came.
+    setDirection(-1);
+    setWanted("welcome");
+    setFurthest("welcome");
+  });
+
+  // Only at the first start: while the store loads, every launch shows this screen for a moment (the guard knows no student yet),
+  // and a fetch from there ran at each launch, held back the launch's full refresh and filled the refresh log with "Von dir".
+  useEffect(() => {
+    if (ready && !onboarded) void actions.refresh("central");
+  }, [actions, ready, onboarded]);
+  // Each step slides in a little from the side it comes from; under Reduce Motion it fades in place.
+  useEffect(() => {
+    motion.setValue(0);
+    Animated.timing(motion, { toValue: 1, duration: SLIDE_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [step, motion]);
+
+  /** Vorname and Zielnote, both optional, stored as their step is left either way, as Einstellungen' sheets store them. */
+  const storeAbout = () => {
+    const name = firstName.trim() || undefined;
+    if (name !== study.profile.firstName) void actions.answerFirstStart({ firstName: name });
+    if (!other && grade.kind === "grade" && grade.value !== study.profile.targetGrade) void actions.answerFirstStart({ targetGrade: grade.value });
+  };
+  const goTo = (next: OnboardingStep) => {
+    // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
+    const forward = next !== step && furthestOf(step, next) === next;
+    // Not past the programme step, by Weiter or a row of "Deine Angaben", while "Mein Studiengang fehlt" has no name.
+    if (forward && step === "programme" && missingUnnamed) return;
+    // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
+    if (forward && step === "programme" && other) void actions.askForProgramme(missingName);
+    if (step === "about") storeAbout();
+    // Before the login, so the first documents already land in the chosen place.
+    if (forward && step === "storage" && storage) void actions.setDocumentStorage(storage);
+    setDirection(forward ? 1 : -1);
+    setWanted(next);
+    setFurthest((reached) => furthestOf(reached, next));
+  };
+  /** A row of "Deine Angaben": its step, also one the short path left out, which then stays in it. */
+  const open = (next: OnboardingStep) => {
+    if (!steps.includes(next)) setOpened((before) => [...before, next]);
+    goTo(next);
+  };
+  const pickProgramme = (programme: string) => {
+    setTrack(null);
+    // The Variante from Obsidian belongs to the programme it came with: another one asks its own.
+    setFromObsidian((answers) => (answers ? { ...answers, track: undefined } : null));
+    void actions.answerFirstStart({ programme });
+  };
+  const go = (by: 1 | -1) => {
+    const next = neighbour(steps, step, by);
+    if (next) goTo(next);
+  };
+
+  const body =
+    step === "welcome" ? (
+      <WelcomeStep fromObsidian={fromObsidian !== null} noObsidian={noObsidian} />
+    ) : step === "programme" ? (
+      <ProgrammeStep
+        onPicked={pickProgramme}
+        missing={{ picked: other, onPick: () => pickProgramme(OTHER_PROGRAMME), name: missingName, onName: setMissingName }}
+      />
+    ) : step === "start" ? (
+      <StartStep value={studyStart} onChange={setStudyStart} />
+    ) : step === "track" ? (
+      <TrackStep value={track ?? "open"} onChange={setTrack} />
+    ) : step === "about" ? (
+      <AboutStep name={firstName} onName={setFirstName} grade={targetGrade} onGrade={setTargetGrade} gradeProblem={grade.kind === "invalid"} withGrade={!other} />
+    ) : step === "interests" ? (
+      <InterestsStep />
+    ) : step === "storage" && folder ? (
+      <FolderStep folder={folder} />
+    ) : step === "storage" ? (
+      // Without a pick the files stay on the device, so that is what the step shows; only a pick is stored.
+      <StorageStep value={storage ?? "device"} onChange={setStorage} />
+    ) : (
+      <LoginStep fields={login.fields} remedy={login.remedy} />
+    );
+  const buttonStyle = regular ? styles.regularButton : null;
+  // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
+  const pull = () => {
+    setNoObsidian(false);
+    Linking.openURL(OBSIDIAN_PULL_URL).catch(() => setNoObsidian(true));
+  };
+  const action =
+    step === "login" ? (
+      <View style={regular ? styles.besideButtons : styles.stackedButtons}>
+        <Button label="Verbinden" variant="main" wide={!regular} style={buttonStyle} {...login.connect} />
+        <Button label="Später" variant="quiet" wide={!regular} onPress={finish} />
+      </View>
+    ) : step === "welcome" && fromObsidian === null ? (
+      // A third button takes a line of its own under the row: beside the two it ran out of a wide window.
+      <View style={regular ? styles.welcomeButtons : styles.stackedButtons}>
+        <View style={regular ? styles.besideButtons : styles.stackedButtons}>
+          <Button label="Los geht’s" variant="main" wide={!regular} style={buttonStyle} onPress={() => go(1)} />
+          {welcomeOffersObsidian(desktopScreens()) ? <Button label="Von Obsidian umsteigen" variant="quiet" wide={!regular} onPress={pull} /> : null}
+        </View>
+        {welcomeOffersJoin(desktopScreens(), settings.relay) ? (
+          <Button
+            label="Ich nutze die App schon auf einem anderen Gerät"
+            variant="quiet"
+            wide={!regular}
+            style={regular ? styles.underRow : null}
+            onPress={() => router.push("/verbinden")}
+          />
+        ) : null}
+      </View>
+    ) : step === "storage" && folder && folder.state?.kind !== "ready" ? (
+      <Button label="Ordner wählen" variant="main" wide={!regular} style={buttonStyle} disabled={folder.state === null} onPress={() => void folder.pick()} />
+    ) : (
+      <Button
+        label={step === "welcome" ? "Los geht’s" : "Weiter"}
+        variant="main"
+        wide={!regular}
+        style={buttonStyle}
+        disabled={(step === "about" && grade.kind === "invalid" && !other) || (step === "programme" && missingUnnamed)}
+        onPress={() => go(1)}
+      />
+    );
+  const draft: OnboardingDraft = {
+    studyStart,
+    track: track ?? "open",
+    firstName,
+    targetGrade: grade.kind === "grade" ? grade.value : null,
+    storage: storage ?? "device",
+    ...(folder ? { folder: folder.state?.kind === "ready" ? folderPath(folder.state.uri) : "" } : {}),
+    missingName,
+  };
+  // A wide iPad keeps its two columns from the welcome on, so the step's column stays where the welcome stood.
+  const beside = wide;
+  const parts: FrameParts = {
+    onBack: step === "welcome" ? null : () => go(-1),
+    progress: count ? <OnboardingProgress index={count.index} count={count.count} /> : null,
+    title: stepTitle(step, deviceWord() === "PC"),
+    body,
+    action,
+    summary:
+      step === "welcome" && !taken.length ? null : (
+        <OnboardingSummary steps={summarySteps(steps, step, furthest, beside, taken)} current={beside ? step : null} draft={draft} onOpen={open} />
+      ),
+    motion: {
+      opacity: motion,
+      transform: [{ translateX: reduce ? 0 : motion.interpolate({ inputRange: [0, 1], outputRange: [direction * SLIDE, 0] }) }],
+    },
+  };
+  if (beside) return <WideFrame parts={parts} welcome={step === "welcome"} />;
+  return <StackedFrame parts={parts} anchor={anchorOf(step, regular)} />;
+}
+
+/**
+ * Where a stacked step stands. On a phone at the bottom, over Weiter, except the Studiengang: its degrees switch lists of 2 to
+ * 10 rows, and a list that grew upward would move the switch under the finger (design.md: switching never moves the control).
+ * On an iPad, whose button follows the step, from the top; the welcome in the middle.
+ */
+function anchorOf(step: OnboardingStep, regular: boolean): Anchor {
+  if (regular) return step === "welcome" ? "centre" : "top";
+  return step === "programme" ? "top" : "bottom";
+}
+
+const styles = StyleSheet.create({
+  regularButton: { minWidth: REGULAR_BUTTON },
+  // Side by side while they fit, the next one under where it doesn't (large text on an iPad: "Von Obsidian umsteigen" beside
+  // "Los geht’s"). Across the column, so the wrap and a label's second line measure against its width, not the row's own.
+  besideButtons: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
+  stackedButtons: { alignSelf: "stretch", gap: SPACE.xs },
+  welcomeButtons: { gap: SPACE.xs },
+  // A quiet button's text stands in by its padding: pulled back by it, the line starts where the column and "Los geht’s" do.
+  underRow: { alignSelf: "flex-start", marginLeft: -SPACE.s },
+});

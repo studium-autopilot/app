@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline } from "./examDates";
+import { GENERAL_PARTS } from "./generalParts";
+import type { ExamProcedure } from "./types";
+
+const part = (id: string) => GENERAL_PARTS.find((p) => p.id === id) as ExamProcedure;
+const brpo = part("brpo2021");
+
+describe("exam dates", () => {
+  it("reads an assessment as oral only where it names nothing written", () => {
+    expect(examForm("Lecture: Oral Exam")).toBe("oral");
+    expect(examForm("Klausur 60 min oder mündlich")).toBe("written");
+    expect(examForm("Lecture: written exam, or oral examination, or assignments")).toBe("written");
+    expect(examForm("Vorlesung: Klausur (60 Minuten)")).toBe("written");
+  });
+
+  it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {
+    // Monday 1 February 2027: Friday 29 January, Saturdays not counted.
+    expect(withdrawalDeadline(brpo, "2027-02-01", "written")).toBe("2027-01-29");
+    expect(withdrawalDeadline(brpo, "2027-02-01", "oral")).toBe("2027-01-22");
+    expect(withdrawalDeadline({ ...brpo, withdrawal: { ...brpo.withdrawal, oralWorkingDays: null } }, "2027-02-01", "oral")).toBeNull();
+  });
+
+  it("dates the M.Sc.'s withdrawal as the B.Sc.'s (MRPO § 22 Abs. 1), Saturdays not counted", () => {
+    const mrpo = part("mrpo2021");
+    // Monday 1 February 2027: written until Friday 29 January, oral until the sixth working day before, Friday 22 January.
+    expect(withdrawalDeadline(mrpo, "2027-02-01", "written")).toBe("2027-01-29");
+    expect(withdrawalDeadline(mrpo, "2027-02-01", "oral")).toBe("2027-01-22");
+    // Wednesday 3 February: oral until Tuesday 26 January (six working days back over a weekend, its Saturday not one of them).
+    expect(withdrawalDeadline(mrpo, "2027-02-03", "oral")).toBe("2027-01-26");
+    expect(mrpo.withdrawal.unconfirmed).toBeUndefined();
+    expect(mrpo.withdrawal.sources).toEqual([expect.objectContaining({ doc: "MRPO 2021", ref: "§ 22 Abs. 1", page: "S. 124", kind: "ordinance" })]);
+  });
+
+  it("gives no withdrawal date where the rule isn't confirmed (B.Ed.: twelve working days)", () => {
+    expect(withdrawalDeadline(part("bed2015"), "2027-02-01", "written")).toBeNull();
+    expect(part("bed2015").withdrawal.unconfirmed).toBe(true);
+    expect(withdrawalDeadline(part("med2018"), "2027-02-01", "written")).toBe("2027-01-29");
+  });
+
+  it("gives the certificate three working days only where an FAQ says so, none in the Lehramt", () => {
+    expect(certificateDeadline(brpo, "2027-02-04")).toBe("2027-02-09");
+    expect(certificateDeadline(part("krpo2021"), "2027-02-04")).toBe("2027-02-09");
+    expect(certificateDeadline(part("mrpo2021"), "2027-02-04")).toBe("2027-02-09");
+    expect(certificateDeadline(part("med2018"), "2027-02-04")).toBeNull();
+    expect(brpo.illness.certificate?.sources.every((source) => source.kind === "office")).toBe(true);
+  });
+
+  it("sets the first retake two semesters after the failed exam's semester", () => {
+    expect(retakeDeadline(brpo, "WS 2026/27")).toBe("WS 2027/28");
+    expect(retakeDeadline(part("med2018"), "SS 2027")).toBe("SS 2028");
+    expect(retakeDeadline({ ...brpo, retake: { ...brpo.retake, withinSemesters: [] } }, "WS 2026/27")).toBeNull();
+  });
+});

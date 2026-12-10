@@ -1,0 +1,64 @@
+/**
+ * The relay's caps and times (design §3; R0's measurements, D532). Sizes are decimal: MB = 10^6 bytes, as Cloudflare counts.
+ * Days for the caps a student meets are Berlin days; the relay's own totals count UTC days, as Cloudflare's free limits do.
+ */
+import { BUDGETS } from "./budgets";
+
+export const LIMITS = {
+  /** A sealed file: the largest measured, a heavy `state.json`, is 291 KB. */
+  fileBytes: 4_000_000,
+  /** A space of two or more devices; a heavy two-device space after a year is 1.14 MB. */
+  spaceBytes: 8_000_000,
+  /** A space of one device: its first MB, `state.json` first; the rest waits on the device until a second one joins. */
+  loneBytes: 1_000_000,
+  /** Every space together: the relay's hard share of R2's free 10 GB. */
+  relayBytes: BUDGETS.bytes,
+  files: 400,
+  devices: 8,
+  devicePuts: 40,
+  spacePuts: 100,
+  joinsPerDay: 20,
+  /** A join blob, decoded: S wrapped under the code with the member's slot and sealed label. */
+  joinBlobBytes: 512,
+  /** A request body other than a PUT's. */
+  bodyBytes: 65_536,
+} as const;
+
+/**
+ * Spaces of class `open` (design §3b, R8): made by a proof of work, which anyone with a processor can give, so they come from a
+ * pool of their own and are limited until an attested device joins. The pool's worst case (`atOnce` spaces at `spaceBytes` and
+ * `spacePuts`) fits inside the relay's budgets (`relayBudgets.test.ts`). An `open` space is deleted after `loneMs` with one
+ * device, or `idleDays` without a PUT.
+ */
+export const OPEN = {
+  perDay: 20,
+  atOnce: 200,
+  spaceBytes: 4_000_000,
+  spacePuts: 30,
+  loneMs: 24 * 60 * 60_000,
+  idleDays: 14,
+} as const;
+
+const MINUTE_MS = 60_000;
+
+export const TIMES = {
+  challengeMs: 5 * MINUTE_MS,
+  joinMs: 10 * MINUTE_MS,
+  /** A claim's body must have arrived within this; the bucket aborts it then. */
+  claimMs: 5 * MINUTE_MS,
+  /** A claim whose deadline passed longer ago than this is taken over by the next claim of its pathId. */
+  takeoverMs: MINUTE_MS,
+  /** The janitor releases claims older than this: twice the deadline, so no live PUT can still confirm one. */
+  claimAbandonedMs: 10 * MINUTE_MS,
+  /** The sweep deletes an object without a row only when R2 took it longer ago than this. */
+  sweepGraceMs: 60 * MINUTE_MS,
+} as const;
+
+export const DAYS = {
+  /** A device unseen this long is removed, and with its space's last device the space. */
+  unseen: 90,
+  /** A space with one device this long is deleted (reason `expired`); the device keeps everything. */
+  lone: 7,
+  /** A sweep pass starts at most this often. */
+  sweep: 7,
+} as const;

@@ -1,0 +1,57 @@
+/**
+ * Prüfungen' "Fristen": every dated decision of the season in one place and in date order (Philip, 05.12.: "which at which Date
+ * and until when you have to decide"): the last day of each shown period's registration and of an exam's own window the student
+ * still needs, the last day to withdraw from each registered exam, and the Nachteilsausgleich's application where the general
+ * part dates it (BRPO/KRPO/MRPO § 18 Abs. 3: "soll spätestens vier Wochen vor der betreffenden Prüfung"), for the next exam
+ * it is still ahead for.
+ * Only days from today on.
+ */
+import { addDays, type Exam, type ExamOverview, type ExamProcedure, type IsoDate, type Registration } from "@studium-autopilot/core";
+
+export type DecisionDeadline =
+  | { kind: "registration"; date: IsoDate; window: Registration; sitting: "main" | "resit" | null; exam: Exam | null }
+  | { kind: "withdrawal"; date: IsoDate; exam: Exam }
+  | { kind: "disadvantage"; date: IsoDate; exam: Exam; weeks: number };
+
+export interface DeadlineInput {
+  overview: ExamOverview;
+  procedure: ExamProcedure | null;
+  today: IsoDate;
+  /** Whether the student said they registered for the exam (module "angemeldet"). */
+  registered: (exam: Exam) => boolean;
+  /** The last day to withdraw from the exam, null where there is none (`withdrawDay`). */
+  withdrawBy: (exam: Exam) => IsoDate | null;
+}
+
+const lastDay = (window: Registration): IsoDate | undefined => window.closes ?? window.until;
+
+export function decisionDeadlines({ overview, procedure, today, registered, withdrawBy }: DeadlineInput): DecisionDeadline[] {
+  const out: DecisionDeadline[] = [];
+  const periodWindows = new Set<Registration>();
+  for (const entry of overview.periods) {
+    const window = entry.registration;
+    const day = window && lastDay(window);
+    if (!window || !day || day < today) continue;
+    periodWindows.add(window);
+    out.push({ kind: "registration", date: day, window, sitting: entry.period.sitting, exam: null });
+  }
+  const exams = [...overview.outsidePeriods, ...overview.periods.flatMap((p) => p.exams)].filter((e) => e.open && !e.interimTest && e.moduleCode);
+  const ownWindows = new Set<Registration>();
+  for (const exam of exams) {
+    const window = overview.registrationOf[exam.event.id];
+    const day = window && lastDay(window);
+    if (!window || !day || day < today || periodWindows.has(window) || ownWindows.has(window) || registered(exam)) continue;
+    ownWindows.add(window);
+    out.push({ kind: "registration", date: day, window, sitting: null, exam });
+  }
+  for (const exam of exams) {
+    const day = withdrawBy(exam);
+    if (day) out.push({ kind: "withdrawal", date: day, exam });
+  }
+  const weeks = procedure?.disadvantage?.weeksBefore;
+  // The next exam whose application day is still ahead: for one closer than that, the "soll" has passed.
+  const applyBy = (exam: Exam) => addDays(exam.date, -7 * (weeks ?? 0));
+  const next = weeks ? exams.filter((e) => !e.estimated && applyBy(e) >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0] : undefined;
+  if (weeks && next) out.push({ kind: "disadvantage", date: applyBy(next), exam: next, weeks });
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}

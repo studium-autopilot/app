@@ -1,0 +1,98 @@
+/** The study part of the agent snapshot: programme, the catalog's modules with the student's state, ECTS, grade and milestones. */
+import { chosenTrack } from "../study/catalog/lookup";
+import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
+import type { StudyData } from "../study/data";
+import { stateOf } from "../study/plan/status";
+import { areaCheck } from "../study/rules/areas";
+import { ectsSummary } from "../study/rules/ects";
+import { overallGrade, targetOutlook } from "../study/rules/grade";
+import { assignment, inPlan, trackRules } from "../study/rules/track";
+import type { ProgrammeCatalog } from "../study/rules/types";
+import { semesterOfDate } from "../study/semester/semesterName";
+import { studySemesterNumber } from "../study/semester/studySemesters";
+import { studyProgress } from "../study/view/progress";
+import type { IsoDate } from "../time/isoDate";
+import type { AgentModule, AgentProfile, AgentProgress } from "./types";
+
+export function agentProfile(data: StudyData, today: IsoDate): AgentProfile {
+  const id = programmeOf(data.profile);
+  const track = chosenTrack(data.catalog, data.profile.track);
+  return {
+    programme: { id, name: PROGRAMMES.find((programme) => programme.id === id)?.name ?? data.catalog.programme },
+    studySemester: data.profile.studyStart === null ? null : studySemesterNumber(data.profile, today, semesterOfDate(today)),
+    track: track === null ? null : (data.catalog.tracks.find((t) => t.id === track)?.name ?? null),
+  };
+}
+
+const areaName = (catalog: ProgrammeCatalog, id: string | null | undefined) =>
+  id ? catalog.areas.find((area) => area.id === id)?.name : undefined;
+
+/** Every module that counts toward the degree, so an agent can name any of them, not only the planned ones. */
+export function agentModules(data: StudyData): AgentModule[] {
+  const { catalog, profile } = data;
+  return catalog.modules
+    .filter((module) => module.countsTowardDegree)
+    .map((module): AgentModule => {
+      const state = stateOf(data.modules, module.code);
+      const placed = assignment(catalog, module, state, profile.track);
+      const countsIn = areaName(catalog, placed?.area) ?? placed?.block.name;
+      return {
+        code: module.code,
+        name: module.title,
+        ects: module.ects,
+        status: state?.status ?? "open",
+        inPlan: inPlan(catalog, module, state, profile.track),
+        ...(state?.grade !== undefined ? { grade: state.grade } : {}),
+        ...(state?.attempt !== undefined ? { attempt: state.attempt } : {}),
+        ...(state?.plannedSemester !== undefined ? { semester: state.plannedSemester } : {}),
+        ...(countsIn !== undefined ? { countsIn } : {}),
+      };
+    });
+}
+
+function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "needs"> {
+  const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, data.profile.targetGrade, data.courses);
+  if (outlook.kind === "needs") return { outlook: "needs", needs: outlook.average };
+  if (outlook.kind === "done") return { outlook: outlook.reached ? "reached" : "missed" };
+  return { outlook: outlook.kind };
+}
+
+export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
+  const { catalog, profile } = data;
+  const ects = ectsSummary(data, today);
+  const blocks = trackRules(catalog, profile.track).blocks;
+  const grade = overallGrade(catalog, data.modules, profile.track, data.courses);
+  const areas = areaCheck(catalog, data.modules, profile.track);
+  const orientation = ects.orientation;
+  return {
+    ects: {
+      earned: ects.earned,
+      total: ects.total,
+      blocks: ects.blocks.map((block) => ({
+        name: blocks.find((b) => b.id === block.block)?.name ?? block.block,
+        earned: block.earned,
+        min: block.min,
+        max: block.max,
+      })),
+    },
+    grade: {
+      current: grade.grade,
+      groups: grade.groups.map((group) => ({ weight: group.weight, ects: group.ects, mean: group.mean })),
+      ...(profile.targetGrade !== undefined ? { target: profile.targetGrade } : {}),
+      ...outlookOf(data),
+    },
+    orientation: orientation
+      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline }
+      : null,
+    areas: areas
+      ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))
+      : null,
+    milestones: studyProgress(data, today).milestones.map((milestone) => ({
+      kind: milestone.kind,
+      date: milestone.date,
+      done: milestone.done,
+      past: milestone.past,
+      estimated: milestone.estimated,
+    })),
+  };
+}

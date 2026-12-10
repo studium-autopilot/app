@@ -1,0 +1,15 @@
+{
+  "name": "@studium-autopilot/relay",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server/index.ts",
+    "./testing": "./src/testing/fake/index.ts"
+  },
+  "dependencies": { "@studium-autopilot/connector": "*", "@studium-autopilot/core": "*" },
+  "devDependencies": {}
+}

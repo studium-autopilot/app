@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/test",
+    "tsBuildInfoFile": "dist/test/.tsbuildinfo",
+    "lib": ["ES2022", "WebWorker"],
+    "types": ["node"],
+    "resolveJsonModule": false
+  },
+  "include": ["src", "e2e", "scripts", "evals"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/uni" }, { "path": "../../packages/demo" }, { "path": "../../packages/connector" }, { "path": "../../packages/relay" }]
+}

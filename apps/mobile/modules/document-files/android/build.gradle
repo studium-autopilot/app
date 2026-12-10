@@ -1,0 +1,34 @@
+// The Android half of the document-files module: the student's folder through the Storage Access Framework. Instrumented
+// tests run on an emulator: `./gradlew :document-files:connectedAndroidTest` from the prebuilt `apps/mobile/android`.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.documentfiles"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    consumerProguardFiles "consumer-rules.pro"
+  }
+  // The test APK targets the app's SDK, so the system's picker and grants behave for it as for the app.
+  testOptions {
+    targetSdk = rootProject.ext.has("targetSdkVersion") ? rootProject.ext.targetSdkVersion : 36
+  }
+}
+
+dependencies {
+  // PDF page text below Android's own text API (`PageTexts`). 2.0.1: later versions need Kotlin 2.4's standard library. Only the
+  // core: Guava, which the API part names, serves a page cache the module doesn't use.
+  implementation("io.legere:pdfiumandroid-core:2.0.1") {
+    exclude group: "com.google.guava"
+  }
+  androidTestImplementation "androidx.test:runner:1.6.2"
+  androidTestImplementation "androidx.test.ext:junit:1.2.1"
+  androidTestImplementation "androidx.test.uiautomator:uiautomator:2.3.0"
+}

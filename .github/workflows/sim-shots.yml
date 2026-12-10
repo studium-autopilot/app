@@ -1,0 +1,314 @@
+name: Simulator shots
+
+# The simulator screenshots of scripts/mac-sim-run.sh on a GitHub macOS runner instead of Sara's Mac, with the Mac loop's own
+# scripts: the runner is the Mac (SA_MAC=local, scripts/mac-env.sh), so the build, the UI test driver and the shoot unit are the
+# ones the Mac runs. Started by hand only, never on a push or a pull request: macOS minutes cost about ten times Linux ones and
+# come out of the same free monthly allowance as the Checks CI. Runs need no OK while they stay inside it and leave Checks about
+# 300 Linux-equivalent minutes a month (AGENTS.md › Git). The workflow can only
+# be started once this file is on main; then, for any branch (MSYS_NO_PATHCONV=1 for Git Bash, which rewrites a value starting
+# with / into C:/Program Files/Git/; PowerShell passes / unchanged and needs no prefix):
+#   MSYS_NO_PATHCONV=1 gh workflow run sim-shots.yml --ref <branch> -f routes='heute=/,/termine' -f device='iPhone 18 Pro'
+#   gh run download <run id> -n sim-shots
+# The native part is kept per Expo fingerprint, as on the Mac: a run whose native code was built before (on its branch or on
+# main) skips Xcode's app build. Cost per run and what is unverified: scripts/README.md › macOS runner.
+
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: >-
+          mac-sim-run.sh --routes without quotes: [name=]/path[::tap=A|B][::type=text][::scroll][::drag], comma-separated, no
+          spaces around , = :: |; a name can't hold " : < > | * ? / \
+        type: string
+        default: /
+      device:
+        description: The one simulator this run boots
+        type: choice
+        default: iPhone 18 Pro
+        options:
+          - iPhone 18 Pro
+          - iPad Air 11-inch (M4)
+          - iPhone 18 Pro Max
+          - iPad Pro 13-inch (M5)
+      appearance:
+        type: choice
+        default: light,dark
+        options:
+          - light,dark
+          - light
+          - dark
+      text_size:
+        description: Dynamic Type (simctl's names)
+        type: choice
+        default: large
+        options:
+          - large
+          - extra-small
+          - small
+          - medium
+          - extra-large
+          - extra-extra-large
+          - extra-extra-extra-large
+          - accessibility-medium
+          - accessibility-large
+          - accessibility-extra-large
+          - accessibility-extra-extra-large
+          - accessibility-extra-extra-extra-large
+      landscape:
+        description: Turn the device to landscape (iPads shoot portrait otherwise)
+        type: boolean
+        default: false
+      demo:
+        description: Sign in to the demo university (off only for the first start)
+        type: boolean
+        default: true
+      more:
+        description: >-
+          More mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait with a value; --scroll, --drag, --fresh.
+          Quotes keep spaces, no backslashes: --first-name Alexandra --set 'colourSet="obsidian"'
+        type: string
+        default: ""
+      engine_probe:
+        description: Also shoot the Hermes engine probe (scripts/engine-probe.tsx, in this build only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A second run waits instead of running alongside: both would use up their minutes.
+concurrency:
+  group: sim-shots
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  shots:
+    # Xcode 27.2 and the iOS 27.2 simulators, as on Sara's Mac; macos-26 has neither the iOS 27 SDK nor these devices.
+    runs-on: xcode-27
+    timeout-minutes: 50
+    env:
+      # XCODE and DEVELOPER_DIR change together; SIM_RUNTIME is the runtime that Xcode brings.
+      XCODE: "27.2"
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      SIM_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-27-2
+      DEVICE: ${{ inputs.device }}
+      SA_MAC: local
+      # The run has the machine to itself: no Mac lock, no queue, no turns.
+      SA_LOCK_HELD: "1"
+      EXPO_NO_TELEMETRY: "1"
+      LANG: en_US.UTF-8
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Before any billed minute: a mistake in the routes or in more fails here, in seconds, not after npm ci and the build. The
+      # image's node runs it; it needs nothing installed.
+      - name: Routes and more
+        env:
+          ROUTES: ${{ inputs.routes }}
+          MORE: ${{ inputs.more }}
+          ENGINE_PROBE: ${{ inputs.engine_probe }}
+        run: node scripts/sim-shots-args.mjs "$RUNNER_TEMP/shot-args"
+
+      # Same major as the PC, the Mac and Checks.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      # Before any build, so a wrong image fails in seconds. The shoot unit takes the first simulator with the device's name,
+      # and the image has each one on iOS 27.0 too: only the one on SIM_RUNTIME is kept.
+      - name: Xcode and simulator
+        run: |
+          sw_vers -productVersion
+          xcodebuild -version | tee "$RUNNER_TEMP/xcode.txt"
+          # The image replaces a patch release in place (27.2 → 27.2.1 at the same path).
+          case "$(head -1 "$RUNNER_TEMP/xcode.txt")" in
+            "Xcode $XCODE" | "Xcode $XCODE".*) ;;
+            *) echo "::error::expected Xcode $XCODE"; exit 1 ;;
+          esac
+          df -h / | tail -1
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          # shellcheck disable=SC2016 # JavaScript, for node
+          node -e '
+            const [file, name, runtime] = process.argv.slice(1);
+            const { devices } = JSON.parse(require("fs").readFileSync(file, "utf8"));
+            let kept = "";
+            for (const [on, list] of Object.entries(devices))
+              for (const d of list) if (d.name === name) { if (on === runtime && !kept) kept = d.udid; else console.log(d.udid); }
+            if (!kept) { console.error(`no simulator "${name}" on ${runtime}`); process.exit(1); }
+            console.error(`${name}: ${kept} on ${runtime}`);
+          ' "$RUNNER_TEMP/devices.json" "$DEVICE" "$SIM_RUNTIME" | while read -r udid; do xcrun simctl delete "$udid"; done
+
+      # Sara's Mac, and so its simulators, run on Berlin time; the runner's clock is UTC.
+      - name: Berlin time
+        run: |
+          sudo systemsetup -settimezone Europe/Berlin > /dev/null || echo "::warning::could not set the time zone"
+          date
+
+      - name: Restore the UI test driver
+        id: rotator
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Developer/studium-autopilot-rotator
+          key: sim-rotator-${{ hashFiles('scripts/rotator/**') }}-xcode${{ env.XCODE }}
+
+      # The PC side of the scripts expects Git Bash's userland (bash 5, GNU coreutils and awk); the Mac side keeps macOS's own
+      # (SA_MAC_PATH below), bash 3.2 included, as on Sara's Mac. XcodeGen only builds the UI test driver.
+      - name: Tools
+        run: |
+          tools=(bash coreutils gawk)
+          ls ~/Developer/studium-autopilot-rotator/*/dd/Build/Products/*.xctestrun > /dev/null 2>&1 || tools+=(xcodegen)
+          brew install "${tools[@]}"
+          pc=$RUNNER_TEMP/pc-bin
+          mkdir -p "$pc"
+          ln -sf "$(brew --prefix coreutils)"/libexec/gnubin/* "$pc"/
+          ln -sf "$(brew --prefix)/bin/gawk" "$pc/awk"
+          ln -sf "$(brew --prefix bash)/bin/bash" "$pc/bash"
+          # macOS's own tools have no --version: a link that missed fails here, not halfway through the build.
+          for tool in bash awk mv paste sha256sum; do "$pc/$tool" --version > /dev/null; done
+          # Homebrew's bash out of the runner's PATH again: the shoot unit and the build's Mac part are written for bash 3.2, and a
+          # change that breaks only there must fail here too. The steps' own shell (bash from PATH) is then 3.2, as before this step.
+          brew unlink bash
+          hash -r
+          [ "$(command -v bash)" = /bin/bash ] || { echo "::error::the Mac side would run $(command -v bash), not /bin/bash"; exit 1; }
+          /bin/bash -c 'echo "Mac side: bash $BASH_VERSION"'
+          echo "SA_PC_BIN=$pc" >> "$GITHUB_ENV"
+          echo "SA_PC_CACHE=$RUNNER_TEMP/studium-autopilot" >> "$GITHUB_ENV"
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Engine probe screen
+        if: inputs.engine_probe
+        run: cp scripts/engine-probe.tsx apps/mobile/app/debug-engine.tsx
+
+      - name: Native fingerprint
+        id: fingerprint
+        run: |
+          export SA_MAC_PATH=$PATH PATH=$SA_PC_BIN:$PATH
+          fp=$(scripts/mac-build-sim.sh --fingerprint)
+          [ -n "$fp" ]
+          echo "fp=$fp" >> "$GITHUB_OUTPUT"
+
+      # Per fingerprint as on the Mac, and per build script: the Mac's --clean has no runner, so a change to how the native part
+      # is built (xcodebuild's flags, what is kept) builds it again here.
+      - name: Restore the native part
+        id: native
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Developer/studium-autopilot-native
+          key: sim-native-${{ steps.fingerprint.outputs.fp }}-${{ hashFiles('scripts/mac-build-sim.sh') }}-xcode${{ env.XCODE }}
+
+      # Downloaded pods (React Native's prebuilt frameworks, Hermes) for a native build; a run with the native part skips both.
+      - name: Restore the pod downloads
+        id: pods
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: sim-pods-${{ hashFiles('package-lock.json') }}
+          restore-keys: sim-pods-
+
+      - name: Build
+        id: build
+        timeout-minutes: 30
+        run: |
+          export SA_MAC_PATH=$PATH PATH=$SA_PC_BIN:$PATH
+          scripts/mac-build-sim.sh | tee "$RUNNER_TEMP/build.txt"
+          app=$(sed -n 's/^app //p' "$RUNNER_TEMP/build.txt" | tail -1)
+          [ -n "$app" ]
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+
+      # Saved right after the build, so a failed shot doesn't cost the next run the native build.
+      - name: Keep the native part
+        if: steps.native.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Developer/studium-autopilot-native
+          key: ${{ steps.native.outputs.cache-primary-key }}
+
+      - name: Keep the pod downloads
+        if: steps.pods.outcome == 'success' && steps.pods.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ steps.pods.outputs.cache-primary-key }}
+
+      - name: Shots
+        timeout-minutes: 20
+        env:
+          APP: ${{ steps.build.outputs.app }}
+          APPEARANCE: ${{ inputs.appearance }}
+          TEXT_SIZE: ${{ inputs.text_size }}
+          LANDSCAPE: ${{ inputs.landscape }}
+          DEMO: ${{ inputs.demo }}
+        run: |
+          export SA_MAC_PATH=$PATH PATH=$SA_PC_BIN:$PATH
+          # --routes and more's options as the first step checked them, last: none of them can take one of the workflow's own.
+          checked=()
+          while IFS= read -r -d '' arg; do checked+=("$arg"); done < "$RUNNER_TEMP/shot-args"
+          flags=()
+          [ "$LANDSCAPE" != true ] || flags+=(--landscape)
+          [ "$DEMO" != true ] || flags+=(--demo)
+          scripts/mac-sim-run.sh ${flags[@]+"${flags[@]}"} --app "$APP" --devices "$DEVICE" --appearance "$APPEARANCE" \
+            --text-size "$TEXT_SIZE" --out "$RUNNER_TEMP/shots" --name "run-$GITHUB_RUN_ID" "${checked[@]}"
+
+      - name: UI test driver built?
+        id: driver
+        if: ${{ !cancelled() && steps.rotator.outputs.cache-hit != 'true' }}
+        run: |
+          if ls ~/Developer/studium-autopilot-rotator/*/dd/Build/Products/*.xctestrun > /dev/null 2>&1; then
+            echo "built=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the UI test driver
+        if: ${{ !cancelled() && steps.driver.outputs.built == '1' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Developer/studium-autopilot-rotator
+          key: ${{ steps.rotator.outputs.cache-primary-key }}
+
+      - name: Upload the shots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sim-shots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload the logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sim-logs
+          path: |
+            ~/Library/Logs/agents/studium-autopilot
+            ${{ runner.temp }}/build.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        env:
+          APP: ${{ steps.build.outputs.app }}
+          NATIVE: >-
+            ${{ steps.native.outputs.cache-hit == 'true' && 'from the cache'
+            || steps.build.outcome == 'success' && 'built in this run' || 'not built' }}
+        run: |
+          {
+            echo "### Simulator shots"
+            echo "Xcode $XCODE, $DEVICE on $SIM_RUNTIME; app \`${APP:-none}\`, native part $NATIVE."
+            echo "Disk left: $(df -h / | awk 'NR == 2 { print $4 }')."
+            echo
+            for shot in "$RUNNER_TEMP"/shots/*.png; do [ ! -e "$shot" ] || echo "- ${shot##*/}"; done
+          } >> "$GITHUB_STEP_SUMMARY"

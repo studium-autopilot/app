@@ -1,0 +1,13 @@
+Android key attestation test chains
+
+These files are copied from Google's repositories, under the Apache License, Version 2.0 (LICENSE in this folder), changed only
+in their line endings (LF, as this repository keeps text):
+
+- github.com/android/keyattestation, commit ecf7a1c (02.12.2026), Copyright Google LLC:
+  testdata/<device>/<sdk>/<name>.pem, copied here as <device>_<sdk>_<name>.pem; testdata/invalid/<name>.pem as invalid_<name>.pem;
+  roots.json. chains.json holds, per chain, the challenge, creation time, package and signing digests from the .json file
+  beside each .pem there, which Google's parser wrote.
+- github.com/googlesamples/android-key-attestation, commit f9846cd, Copyright Google LLC:
+  src/test/resources/pem/algorithm_EC_SecurityLevel_StrongBox/cert0.pem to cert3.pem, joined as googlesamples_EC_StrongBox.pem.
+
+They are public certificate chains from test devices; no private key is included.

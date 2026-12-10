@@ -1,0 +1,77 @@
+/**
+ * Loading every table into memory (app start), and the way back to the first start (leaving demo mode): all data tables
+ * emptied, device values except appearance and colour set reset under a new device id, Keychain entries and downloaded files
+ * deleted.
+ */
+import { bundledCatalog, programmeOf } from "@studium-autopilot/core";
+import { INITIAL_LOGIN_STATE } from "@studium-autopilot/uni";
+import { loadDeviceValues, resetDeviceValues } from "../data/deviceRepo";
+import { loadLearning } from "../data/learningRepo";
+import { dataTables } from "../data/migrations";
+import { loadReference } from "../data/referenceRepo";
+import { loadUserState } from "../data/userRepo";
+import { removeDownloads, TEMP_DIR } from "@studium-autopilot/uni";
+import { refreshDocumentsView } from "./documents";
+import { openStorage } from "./documentStorage";
+import { mirrorKeychain } from "./mirror/keychain";
+import { stopMirrorPush } from "./mirror/push";
+import { resetTransport, type Runtime } from "./runtime";
+import { newDeviceId } from "./sync/deviceId";
+
+/** Reads the tables again into the runtime (after a bulk write such as entering or leaving demo mode). */
+export async function reloadAll(rt: Runtime): Promise<void> {
+  rt.device = await loadDeviceValues(rt.db, () => rt.device.deviceId);
+  rt.user = await loadUserState(rt.db);
+  rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
+  rt.reference = await loadReference(rt.db);
+  rt.learning = await loadLearning(rt.db, rt.device.deviceId);
+  // What this run held in memory of the data before: the decks an assistant sent, the done marks, the ILIAS groups.
+  rt.sentDecks = new Map();
+  rt.doneAt = new Map();
+  rt.iliasGroups = [];
+  rt.iliasMemberships = [];
+  // An open learning session plans again from the new cards.
+  for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+  await openStorage(rt);
+  await refreshDocumentsView(rt);
+}
+
+/**
+ * Deletes the downloaded documents and any download in flight; what the student put into the folder or edited stays. With
+ * `keepInICloud` (signing out) files in iCloud Drive stay too: deleting them there would take them off the student's other
+ * devices, and a later sign-in takes them over without a second copy.
+ */
+export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Promise<void> {
+  if (!keepInICloud || rt.device.documentStorage.active !== "icloud") await removeDownloads(rt.documentStore, rt.deps.files);
+  await rt.indexing;
+  await rt.search.clear();
+  await rt.documentStore.clear();
+  await rt.deps.files.removeTree(TEMP_DIR);
+}
+
+export async function wipeAll(rt: Runtime): Promise<void> {
+  // A push reads the rows and files this empties.
+  await stopMirrorPush(rt);
+  // The files first, while the rows still say which are downloads: a kill after the rows went would leave them looking like the
+  // student's own.
+  await removeDocumentFiles(rt);
+  // A new device id: this device's folders hold what the emptied database held, read back as another device's, never written over
+  // by a listing that is behind (docs/sync.md › A database in another container).
+  const id = newDeviceId(rt);
+  await rt.db.transaction(async (tx) => {
+    for (const table of await dataTables(tx)) await tx.run(`DELETE FROM "${table}"`);
+    await resetDeviceValues(tx, id);
+  });
+  rt.stamper.rename(id);
+  await rt.credentials.clear();
+  // The mirror's settings went with the device values; its password goes too.
+  await mirrorKeychain(rt.deps.secrets).forget();
+  resetTransport(rt);
+  rt.login = { userName: null, stored: false, checking: false };
+  rt.downloading = new Set();
+  rt.mensaLoading = new Set();
+  rt.mensaLoads = new Map();
+  rt.refresh = { running: false, step: null, progress: null, connected: false, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null };
+  await reloadAll(rt);
+  rt.device = { ...rt.device, loginState: INITIAL_LOGIN_STATE };
+}

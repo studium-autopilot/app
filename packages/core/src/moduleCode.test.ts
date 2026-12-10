@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { isModuleCode, moduleCodeInText, shortModuleCode } from "./moduleCode";
+
+describe("isModuleCode", () => {
+  it("accepts the catalogue's forms", () => {
+    for (const code of ["B110", "SQ100", "DS320", "BA302", "B3X1", "E371A", "CM5_02", "MA5_10", "WE4_01", "QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"]) {
+      expect(isModuleCode(code), code).toBe(true);
+    }
+  });
+
+  it("rejects anything else", () => {
+    for (const code of ["b110", "B11", "B1100", "WS26", "ABCDE100", " B110", "CM5_2", "MA6_02", "WE5_01", "QDS-F1", "QDS-FO123", "QDS-MX"]) {
+      expect(isModuleCode(code), code).toBe(false);
+    }
+  });
+});
+
+describe("moduleCodeInText", () => {
+  it("finds the first code in free text", () => {
+    expect(moduleCodeInText("Klausur B110")).toBe("B110");
+    expect(moduleCodeInText("SQ100-Kurs")).toBe("SQ100");
+    expect(moduleCodeInText("Übung S110, danach E101")).toBe("S110");
+    expect(moduleCodeInText("Masterkolloquium CM5_02 (WS 2026/27)")).toBe("CM5_02");
+    expect(moduleCodeInText("QDS-EC1a Econometrics I")).toBe("QDS-EC1a");
+  });
+
+  it("ignores codes inside longer tokens and semester names", () => {
+    expect(moduleCodeInText("XB1100")).toBeNull();
+    expect(moduleCodeInText("WS26/27 SS2027")).toBeNull();
+    expect(moduleCodeInText("Raum 101")).toBeNull();
+  });
+});
+
+describe("shortModuleCode", () => {
+  it("drops the prefix a programme's codes share, and keeps every other code whole", () => {
+    expect(shortModuleCode("QDS-EC1a")).toBe("EC1a");
+    expect(shortModuleCode("QDS-FO10")).toBe("FO10");
+    expect(shortModuleCode("QDS-MT")).toBe("MT");
+    for (const code of ["B180", "SQ100", "E371A", "CM5_02", "WE4_01"]) expect(shortModuleCode(code), code).toBe(code);
+  });
+});

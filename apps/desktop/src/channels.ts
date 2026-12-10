@@ -1,0 +1,81 @@
+/**
+ * The IPC channels between the preload and the main process: one per call of the bridge (`DesktopBridge` in
+ * `apps/mobile/src/native/desktopBridge.ts`), none that takes a free URL or disk path, and two the main process sends to the page.
+ * Both sides import this list.
+ */
+export const CHANNELS = {
+  info: "desktop:info",
+  uniText: "uni:text",
+  uniDownload: "uni:download",
+  uniAbort: "uni:abort",
+  uniClearCookies: "uni:clear-cookies",
+  centralGet: "central:get",
+  dbOpen: "db:open",
+  dbExec: "db:exec",
+  dbRun: "db:run",
+  dbAll: "db:all",
+  dbGet: "db:get",
+  dbClose: "db:close",
+  secretGet: "secret:get",
+  secretSet: "secret:set",
+  secretDelete: "secret:delete",
+  fileExists: "file:exists",
+  fileList: "file:list",
+  fileMkdir: "file:mkdir",
+  fileMove: "file:move",
+  fileAdopt: "file:adopt",
+  fileRemove: "file:remove",
+  fileSize: "file:size",
+  fileModifiedAt: "file:modified-at",
+  fileHash: "file:hash",
+  fileRemoveEmptyDirectory: "file:remove-empty-directory",
+  fileStat: "file:stat",
+  fileReadBytes: "file:read-bytes",
+  fileWriteBytes: "file:write-bytes",
+  fileEnsureLocal: "file:ensure-local",
+  fileRemoveTree: "file:remove-tree",
+  fileOpenWriter: "file:open-writer",
+  fileWriteChunk: "file:write-chunk",
+  fileCloseWriter: "file:close-writer",
+  fileOpen: "file:open",
+  fileReveal: "file:reveal",
+  mailOpen: "mail:open",
+  mailWrite: "mail:write",
+  mailRead: "mail:read",
+  mailStartTls: "mail:start-tls",
+  mailClose: "mail:close",
+  windowAppearance: "window:appearance",
+  windowZoom: "window:zoom",
+  /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
+  uniAnswered: "uni:answered",
+  // The sync relay (`DesktopRelay`): S and T never cross, so none of these takes or returns them.
+  relayAvailability: "relay:availability",
+  relayList: "relay:list",
+  relayRead: "relay:read",
+  relayWrite: "relay:write",
+  relayFull: "relay:full",
+  relayCleanUp: "relay:clean-up",
+  // The setup steps (`RelayKeeper`): outcomes, the device list and, to `relayIssueCode` alone, a code.
+  relayJoin: "relay:join",
+  relayCreate: "relay:create",
+  relayIssueCode: "relay:issue-code",
+  relayMembers: "relay:members",
+  relayRemove: "relay:remove",
+  relayLeave: "relay:leave",
+  relayDeletionsWaiting: "relay:deletions-waiting",
+  relayDeleteSpace: "relay:delete-space",
+  /** The renderer's answer to `relayQuitting`: what waited is sent. */
+  relayFlushed: "relay:flushed",
+  /** Main process to renderer, without arguments: sync now (`DesktopRelay.onSyncRequest`). */
+  relaySyncRequest: "relay:sync-request",
+  /** Main process to renderer, without arguments: the window closes, send what waits (`DesktopRelay.onQuitting`). */
+  relayQuitting: "relay:quitting",
+} as const;
+
+export type Channel = (typeof CHANNELS)[keyof typeof CHANNELS];
+
+/** What the preload learns once, synchronously, before the page runs. */
+export interface DesktopInfo {
+  documentsFolder: string;
+  attachmentsFolder: string;
+}

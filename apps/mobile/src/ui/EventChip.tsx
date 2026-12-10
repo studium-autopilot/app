@@ -1,0 +1,90 @@
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { chipColours, type ChipKind, type ChipShape } from "./chipColours";
+import type { DateKind } from "./labels";
+import { Txt } from "./Text";
+import { useTheme } from "./useTheme";
+import { RADIUS } from "./radius";
+
+export type { ChipKind } from "./chipColours";
+
+/**
+ * A kind's colour for its symbol and date block: an exam period the exam's red, as Prüfungen colours its band; a lecture-free
+ * entry the neutral slate, a day on which nothing is due (in the teaching colour it read as a lecture).
+ */
+export function useKindColour(): (kind: DateKind) => string {
+  const { colors, eventKinds, categories } = useTheme();
+  return (kind) => (kind === "deadline" ? colors.warn : kind === "examPeriod" ? eventKinds.exam : kind === "lectureFree" ? categories.neutral : eventKinds[kind]);
+}
+
+/** A frame's and an edge's width. */
+const FRAME = 1.5;
+const EDGE = 3;
+/** The event's diamond in a chip, centred on the label's first line (small text: 16 pt, growing up to 1.6 times). */
+const CHIP_DOT = 6;
+/** A diamond's side: its diagonal fills the box. */
+const side = (box: number) => Math.round((box / Math.SQRT2) * 2) / 2;
+const LINE = 16;
+
+/**
+ * An event in an iPad's month grid and its legend, shaped by its kind (`chipColours`): an exam solid, a deadline framed,
+ * teaching with an edge, an event with a small diamond. The label wraps at whole words and is never cut with "…"; the month
+ * gives it at most two lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
+ * that side: no frame or edge, no rounding.
+ */
+export function EventChip({ kind, label, continuesLeft, continuesRight }: { kind: ChipKind; label?: string; continuesLeft?: boolean; continuesRight?: boolean }) {
+  const { look } = useTheme();
+  const { shape, fill, mark, text } = chipColours(look, kind);
+  const { fontScale } = useWindowDimensions();
+  const dotTop = (Math.round(LINE * Math.min(fontScale, 1.6)) - CHIP_DOT) / 2;
+  const open = [continuesLeft ? styles.openLeft : null, continuesRight ? styles.openRight : null];
+  return (
+    <View style={[styles.chip, { backgroundColor: fill }, SHAPE_STYLE[shape], { borderColor: mark }, open]}>
+      {shape === "diamond" ? (
+        <View style={[styles.dot, { marginTop: dotTop }]}>
+          <View style={[DOT_STYLE.diamond, { width: side(CHIP_DOT), height: side(CHIP_DOT), backgroundColor: mark }]} />
+        </View>
+      ) : null}
+      {label ? (
+        <Txt variant="small" style={[styles.label, { color: text }]}>
+          {label}
+        </Txt>
+      ) : null}
+    </View>
+  );
+}
+
+const SHAPE_STYLE: Readonly<Record<ChipShape, ViewStyle | null>> = {
+  solid: null,
+  frame: { borderWidth: FRAME },
+  edge: { borderLeftWidth: EDGE },
+  diamond: null,
+};
+
+/** A phone's mark for a kind in a box of `KIND_DOT`: exam a filled dot, deadline a ring, teaching a square, event a diamond. */
+export const KIND_DOT = 7;
+
+export function KindDot({ kind }: { kind: ChipKind }) {
+  const { look } = useTheme();
+  const { shape, mark } = chipColours(look, kind);
+  return (
+    <View style={styles.dotBox}>
+      <View style={[DOT_STYLE[shape], shape === "frame" ? { borderColor: mark } : { backgroundColor: mark }]} />
+    </View>
+  );
+}
+
+const DOT_STYLE: Readonly<Record<ChipShape, ViewStyle>> = {
+  solid: { width: KIND_DOT, height: KIND_DOT, borderRadius: KIND_DOT / 2 },
+  frame: { width: KIND_DOT, height: KIND_DOT, borderRadius: KIND_DOT / 2, borderWidth: FRAME },
+  edge: { width: KIND_DOT - 1, height: KIND_DOT - 1, borderRadius: RADIUS.hair },
+  diamond: { width: side(KIND_DOT), height: side(KIND_DOT), transform: [{ rotate: "45deg" }] },
+};
+
+const styles = StyleSheet.create({
+  chip: { flexDirection: "row", alignItems: "flex-start", borderRadius: RADIUS.chip, paddingHorizontal: 4, paddingVertical: 1, minHeight: 18, overflow: "hidden" },
+  label: { flexShrink: 1 },
+  dot: { width: CHIP_DOT, height: CHIP_DOT, marginRight: 4, alignItems: "center", justifyContent: "center" },
+  openLeft: { borderLeftWidth: 0, borderTopLeftRadius: 0, borderBottomLeftRadius: 0, paddingLeft: 6 },
+  openRight: { borderRightWidth: 0, borderTopRightRadius: 0, borderBottomRightRadius: 0 },
+  dotBox: { width: KIND_DOT, height: KIND_DOT, alignItems: "center", justifyContent: "center" },
+});

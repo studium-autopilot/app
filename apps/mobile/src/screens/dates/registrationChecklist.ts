@@ -1,0 +1,85 @@
+/**
+ * Prüfungen' registration checklist (audit 05.12.: "Anmeldung isn't prominent"): while an exam period's registration window is
+ * coming up or open, the student's modules of that sitting, each with whether they said they registered in Alma. The exams the
+ * period lists (and one before it whose window is the period's), and the modules still waiting for a date: the Haupttermin's
+ * "Termin folgt", the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
+ * page's (`almaRegistration`), so the same module is offered and changed the same way there and here. Where Alma's page
+ * "Belegungen" lists the registration (`almaExamState`), the item is on whatever the switch says.
+ */
+import {
+  semesterOfDate,
+  stateOf,
+  type Exam,
+  type ExamOverview,
+  type ExamSitting,
+  type IsoDate,
+  type ModuleCode,
+  type OverviewPeriod,
+  type Registration,
+  type StudyData,
+} from "@studium-autopilot/core";
+import type { EnrollmentCheck } from "../../state/connections";
+import { almaExamState, type AlmaExamState } from "./almaEnrollments";
+import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
+
+export interface ChecklistItem {
+  code: ModuleCode;
+  /** The exam the item registers for; null while its date is still to follow. */
+  exam: Exam | null;
+  sitting: ExamSitting;
+  /** Registered for this sitting: the student said so, or Alma's page lists it. */
+  on: boolean;
+  /** What Alma's page says about it; null where it says nothing. */
+  alma: AlmaExamState | null;
+  /** For `withdrawPatch`: the module's Haupttermin exam is still ahead. */
+  mainExamAhead: boolean;
+  /** The exam's own window where it isn't the period's (a chair's exam, B321B closing 09.12.). */
+  ownWindow: Registration | null;
+}
+
+export interface RegistrationChecklist {
+  entry: OverviewPeriod;
+  window: Registration;
+  items: readonly ChecklistItem[];
+}
+
+export function registrationChecklist(study: StudyData, overview: ExamOverview, today: IsoDate, enrollments: EnrollmentCheck | null): RegistrationChecklist | null {
+  for (const entry of overview.periods) {
+    const window = entry.registration;
+    if (!window || window.phase === "closed") continue;
+    const items = checklistItems(study, overview, entry, window, today).map((item) => withAlma(item, entry, enrollments));
+    if (items.length) return { entry, window, items };
+  }
+  return null;
+}
+
+/** An exam inside the period is matched by its day or the period's days, one before it (its window is the period's) by its day. */
+function withAlma(item: ChecklistItem, entry: OverviewPeriod, enrollments: EnrollmentCheck | null): ChecklistItem {
+  const inside = item.exam === null || entry.exams.includes(item.exam);
+  const target = { code: item.code, semester: entry.period.semester, date: item.exam?.date ?? null, period: inside ? entry.period : null };
+  const alma = almaExamState(target, enrollments);
+  return { ...item, alma, on: item.on || alma?.kind === "registered" };
+}
+
+function checklistItems(study: StudyData, overview: ExamOverview, entry: OverviewPeriod, window: Registration, today: IsoDate): ChecklistItem[] {
+  const items: ChecklistItem[] = [];
+  const seen = new Set<ModuleCode>();
+  const before = overview.outsidePeriods.filter((exam) => overview.registrationOf[exam.event.id] === window);
+  for (const exam of [...before, ...entry.exams]) {
+    const registration = almaRegistration(exam.event, study, today);
+    if (!registration || seen.has(registration.code)) continue;
+    seen.add(registration.code);
+    const own = overview.registrationOf[exam.event.id] ?? null;
+    items.push({ code: registration.code, exam, sitting: registration.sitting, on: registration.on, alma: null, mainExamAhead: registration.mainExamAhead, ownWindow: own !== window ? own : null });
+  }
+  const { sitting, semester } = entry.period;
+  // "Termin folgt" is this semester's modules: its Haupttermin's, never a later semester's.
+  const undated = sitting === "resit" ? entry.due : semester === semesterOfDate(today) ? overview.dateToFollow : [];
+  for (const code of undated) {
+    if (seen.has(code)) continue;
+    seen.add(code);
+    const on = isRegisteredFor(stateOf(study.modules, code), sitting);
+    items.push({ code, exam: null, sitting, on, alma: null, mainExamAhead: mainExamAhead(study, code, today), ownWindow: null });
+  }
+  return items;
+}

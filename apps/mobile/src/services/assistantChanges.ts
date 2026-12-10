@@ -1,0 +1,137 @@
+/**
+ * A Lernplan change a linked assistant sent, applied on this device, and the way back (docs/learning.md › Changes from an AI
+ * assistant). One transaction reads the ticks and the settings as stored, writes what the change makes of them (`planOutcome.ts`),
+ * keeps a record for the line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it
+ * or none and a change is applied once. What it writes counts from when it was sent (`Written`). Heute's record (`planDay`) is
+ * never touched: an assistant's tick is not "learnt today".
+ */
+import { DEFAULT_PLAN_SETTINGS, normalizePlanSettings, planLists, type PlanSettings } from "@studium-autopilot/core";
+import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
+import { byStudent, loadUserState, putTick, putUserSetting, storedPlanSettings, storedTicks, weighed, type TickRow, type TickWrite, type Written } from "../data/userRepo";
+import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
+import { writeRows } from "./rowWrite";
+import type { Runtime } from "./runtime";
+
+export type { ReceivedChange } from "./planOutcome";
+
+const records = (db: Runtime["db"]) => loadDeviceValue(db, "assistantChanges", [] as readonly AssistantChange[]);
+
+/** The settings as stored, or as the app reads them (`loadUserState`: an old row of daily minutes), or the defaults. */
+async function storedState(tx: Runtime["db"]): Promise<StoredPlan> {
+  const plan = await storedPlanSettings(tx);
+  return {
+    ticks: await storedTicks(tx),
+    // Without a settings row, the minutes of the one number stored before 09.11.2026 (`loadUserState`), as `setPlanSettings` reads.
+    settings: plan.settings ?? (await loadUserState(tx)).planSettings ?? DEFAULT_PLAN_SETTINGS,
+    settingsWritten: plan.written,
+  };
+}
+
+/** Puts written ticks into the copy in memory, by key. */
+function mergeTicks(rt: Runtime, rows: readonly TickRow[]): void {
+  if (!rows.length) return;
+  const keys = new Set(rows.map((row) => row.key));
+  rt.user = { ...rt.user, ticks: [...rt.user.ticks.filter((t) => !keys.has(t.key)), ...rows] };
+}
+
+/**
+ * Applies `received` and stores its done mark (`done`, set in memory before by the caller) onto the connector's value as stored,
+ * in one transaction: a write of the value that queued meanwhile isn't undone. `done` as a value gives only its marks (`planDone`,
+ * `appliedAt`, `appliedSent`). Returns whether anything of the student's plan changed.
+ */
+export async function applyPlanChange(
+  rt: Runtime,
+  received: ReceivedChange,
+  done: ConnectorValues | ((stored: ConnectorValues) => ConnectorValues),
+): Promise<boolean> {
+  const mark =
+    typeof done === "function" ? done : (stored: ConnectorValues): ConnectorValues => ({ ...stored, planDone: done.planDone, appliedAt: done.appliedAt, appliedSent: done.appliedSent });
+  // The clock passes the time the change was sent (within the skew cap): a later edit of the student's, here or on a device that
+  // merges these rows, then counts from after it, as `compareRows` weighs them.
+  rt.stamper.observe(received.sent);
+  const now = rt.deps.clock.now();
+  const central = rt.reference.chapterLists;
+  const written = await writeRows(rt, async (tx, at) => {
+    // What the change writes counts from when it was sent, not from now: an older change applied after it doesn't win over it.
+    // Never from after its own stamp: on a clock more than the skew cap behind the server's, the student's next edit is stamped
+    // before the change was sent, and must still win.
+    const assistant: Written = { origin: "assistant", at: Math.min(received.sent, at.at) };
+    const lists = planLists(central, (await loadUserState(tx)).ownLists);
+    const outcome = planOutcome(received, lists, await storedState(tx), now);
+    // What loses to the row held (on a clock behind the student's other devices) stays as held, here as on every device.
+    const ticks: TickWrite[] = [];
+    for (const tick of outcome.ticks) if (await putTick(tx, tick, at, weighed(assistant))) ticks.push(tick);
+    const settings = outcome.settings && (await putUserSetting(tx, "studyPlan", outcome.settings, at, weighed(assistant))) ? outcome.settings : null;
+    const { changed, record } = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
+    const kept = await records(tx);
+    const assistantChanges = record ? shownChanges([record, ...kept], now) : kept;
+    const connector = mark({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
+    await saveDeviceValues(tx, { connector, assistantChanges });
+    return { changed, ticks, settings, assistantChanges, at, assistant };
+  });
+  mergeTicks(rt, written.ticks.map((tick) => ({ ...tick, updatedAt: written.at.at, origin: written.assistant.origin, effectiveAt: written.assistant.at })));
+  if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
+  rt.device = { ...rt.device, assistantChanges: written.assistantChanges };
+  return written.changed;
+}
+
+/**
+ * Rückgängig: every record shown, newest first, sets back what the line showed where it still holds the change's value. What
+ * the student changed since stays and is named; what a newer change wrote stays without a word; a row a change wrote as it was
+ * (before = after) keeps its writer and time. What it writes is the student's, counting from now: a change sent before the undo
+ * that still waits doesn't overrule it. The records go, as with OK.
+ */
+export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
+  const now = rt.deps.clock.now();
+  const done = await writeRows(rt, async (tx, at) => {
+    const all = await records(tx);
+    const shown = shownChanges(all, now);
+    const stored = await storedState(tx);
+    const current = new Map(stored.ticks.map((t) => [t.key, t.done ? 1 : 0]));
+    const byWhom = new Map(stored.ticks.map((t) => [t.key, t.origin]));
+    const writes = new Map<string, TickWrite>();
+    const kept = new Set<string>();
+    let settings: PlanSettings | null = null;
+    let shareKept = false;
+    for (const record of shown) {
+      const moduleCode = record.module;
+      for (const [key, before, after] of moduleCode ? [...record.rows].reverse() : []) {
+        if (before === after) continue;
+        if ((current.get(key) ?? 0) !== after) {
+          if (byWhom.get(key) === "student") kept.add(key);
+          continue;
+        }
+        current.set(key, before);
+        writes.set(key, { key, moduleCode: moduleCode!, done: before === 1 });
+      }
+      const held = settings ?? stored.settings;
+      if (!record.share || record.share[0] === record.share[1]) continue;
+      if (shareOf(held) === record.share[1]) settings = normalizePlanSettings({ ...held, sharePercent: record.share[0] });
+      else if (stored.settingsWritten?.origin === "student") shareKept = true;
+    }
+    for (const write of writes.values()) await putTick(tx, write, at, byStudent(at));
+    if (settings) await putUserSetting(tx, "studyPlan", settings, at, byStudent(at));
+    const ids = new Set(shown.map((record) => record.id));
+    const assistantChanges = all.filter((record) => !ids.has(record.id));
+    await saveDeviceValues(tx, { assistantChanges });
+    return { writes: [...writes.values()], settings, assistantChanges, kept: [...kept].filter((key) => !writes.has(key)).length, shareKept, at };
+  });
+  mergeTicks(rt, done.writes.map((write) => ({ ...write, updatedAt: done.at.at, origin: "student" as const, effectiveAt: done.at.at })));
+  if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
+  rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
+  return { undone: done.writes.length + (done.settings ? 1 : 0), kept: done.kept, shareKept: done.shareKept && !done.settings };
+}
+
+/** OK: the records shown go; what they changed stays. */
+export async function dismissAssistantChanges(rt: Runtime): Promise<void> {
+  const now = rt.deps.clock.now();
+  const assistantChanges = await rt.db.transaction(async (tx) => {
+    const all = await records(tx);
+    const ids = new Set(shownChanges(all, now).map((record) => record.id));
+    const left = all.filter((record) => !ids.has(record.id));
+    await saveDeviceValues(tx, { assistantChanges: left });
+    return left;
+  });
+  rt.device = { ...rt.device, assistantChanges };
+}

@@ -1,0 +1,46 @@
+import { isOtherProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
+import type { DeviceSettings } from "../../state/store";
+
+type Request = DeviceSettings["programmeRequest"];
+
+/** The row "Mein Studiengang fehlt" under the programmes, and the profile's programme on a device that didn't ask. */
+export const OTHER_PROGRAMME_LABEL = "Mein Studiengang fehlt";
+
+/**
+ * The student's programme as Deine Angaben names it: the catalog's name, or for one the app doesn't have the student's own words
+ * where this device asked for it (the request isn't synced), else the row's label.
+ */
+export function programmeName(profile: Pick<StudyProfile, "programme">, request: Request): string | undefined {
+  if (isOtherProgramme(profile)) return request?.programme ?? OTHER_PROGRAMME_LABEL;
+  return PROGRAMMES.find((p) => p.id === programmeOf(profile))?.name;
+}
+
+/**
+ * Under the request's field and in Einstellungen: where the request is. `sends` is false in the Windows app, which has no
+ * "Fehlt etwas?" (`offersSuggestions`) and so never sends it: there it says nothing rather than promise it goes out.
+ */
+export function requestState(request: Request, sends: boolean): string | null {
+  if (!request || !sends) return null;
+  return request.sent ? "Wunsch ist angekommen." : "Wunsch geht raus, sobald du online bist.";
+}
+
+/**
+ * Studium's line for a programme the app doesn't have: what is missing and why, and where the request is. The pages that only
+ * the regulations fill are away (`ui/pages.ts`); the courses below it are all there is.
+ */
+export function otherProgrammeLine(request: Request, sends: boolean): string {
+  const missing = request ? `${request.programme} ist noch nicht in der App.` : "Dein Studiengang ist noch nicht in der App.";
+  const state = requestState(request, sends);
+  return `${missing} Module, Noten, ECTS und Lernplan folgen mit dem Studiengang.${state ? ` ${state}` : ""}`;
+}
+
+/** The Studiengang sheet's button that stores "Mein Studiengang fehlt": it says it sends only where the app does. */
+export function missingProgrammeAction(sends: boolean): string {
+  return sends ? "Senden" : "Übernehmen";
+}
+
+/** Under the field for the programme's name at the first start: where the name goes (`sends` as above) and what the app leaves out. */
+export function missingProgrammeNote(sends: boolean): string {
+  const without = "Bis er in der App ist, hast du Unterlagen, Termine, Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
+  return sends ? `Geht ohne deinen Namen an den Entwickler, sobald du online bist. ${without}` : without;
+}

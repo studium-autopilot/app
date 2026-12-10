@@ -1,0 +1,118 @@
+/**
+ * The rules a student has to meet by a date, as the regulations set them: around each exam (the general part of the
+ * Prüfungsordnung: withdrawal, illness, retakes, inspection) and once in the study (track choice, thesis, a semester abroad,
+ * the last study semester, the grade, Zusatzleistungen). Every rule names where it stands; one that only the examinations
+ * office, a leaflet or the model plan says, or that couldn't be checked against the ordinance, says so, so the app never passes
+ * it off as the ordinance's. Numbers and enums; `wording` is a short German summary in the ordinance's terms where no shape fits
+ * (thesis admission, the Gesamtnote), as a catalog keeps a module's assessment.
+ */
+
+/**
+ * `ordinance`: the Prüfungsordnung (general or special part). `office`: the examinations office's FAQ or a leaflet of the
+ * department. `modelPlan`: the Studienverlaufsplan. `handbook`: the Modulhandbuch. `website`: a page of the department.
+ */
+export type SourceKind = "ordinance" | "office" | "modelPlan" | "handbook" | "website";
+
+export interface RuleSource {
+  /** The document as students cite it ("BRPO 2021", "BT EcoBA 2023", "FAQ Prüfungsamt"). */
+  doc: string;
+  /** Where in it ("§ 22 Abs. 1"). */
+  ref?: string;
+  /** The page of the official publication, or of the document where it has no other ("S. 12"). */
+  page?: string;
+  kind: SourceKind;
+  url?: string;
+}
+
+export interface Sourced {
+  sources: readonly RuleSource[];
+  /** The value couldn't be checked against its source (a scanned page, a contradiction); the app marks it. */
+  unconfirmed?: true;
+}
+
+/** How a general part counts working days and which ones a withdrawal needs. */
+export interface WithdrawalRule extends Sourced {
+  /** Withdrawal without a reason up to this many working days before a written exam (BRPO 2021: 1). */
+  writtenWorkingDays: number;
+  /** The same for an oral exam (BRPO 2021: 6), null where the ordinance has no own rule. */
+  oralWorkingDays: number | null;
+  saturdayCounts: boolean;
+}
+
+/** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */
+export interface IllnessRule extends Sourced {
+  /**
+   * A number of working days after the exam for the certificate, where a source gives one: only the Studienfachberatung's
+   * Bachelor FAQ does (3, for Klausuren), so it has its own source and never reads as the ordinance's.
+   */
+  certificate: (Sourced & { workingDays: number }) | null;
+}
+
+export interface RetakeRule extends Sourced {
+  maxAttempts: number;
+  /**
+   * Per retake (the 2nd attempt first): the latest semester it may fall in, counted in semesters after the failed exam
+   * ("spätestens im zweiten Semester nach der betreffenden Prüfung"). Missing it fails the exam. Whether the second counts from
+   * the first attempt or the first retake no general part says, so the app dates only the first.
+   */
+  withinSemesters: readonly number[];
+  /** A retake in the first weeks of the next semester counts for the one before, for the Orientierungsprüfung and the final deadline (BRPO § 26 Abs. 6: 4). */
+  graceWeeks: number | null;
+  passedRepeatable: boolean;
+}
+
+export interface InspectionRule extends Sourced {
+  /** "In der Regel innerhalb von vier Wochen": the inspection follows the result within this many weeks. */
+  withinWeeks: number | null;
+}
+
+/** The exam rules of one general part (BRPO 2021, MRPO 2021, the Lehramt's). */
+export interface ExamProcedure {
+  id: string;
+  /** As students cite it ("BRPO 2021"). */
+  name: string;
+  withdrawal: WithdrawalRule;
+  illness: IllnessRule;
+  /** No-show without withdrawal, cheating: graded 5.0. */
+  noShow: Sourced;
+  retake: RetakeRule;
+  passing: Sourced & { passedUpTo: number; averageDecimals: number; averageCut: boolean };
+  inspection: InspectionRule;
+  reconsideration: Sourced | null;
+  /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. */
+  disadvantage: (Sourced & { weeksBefore: number | null }) | null;
+}
+
+/** When something happens in a study semester: by its start, in months of it ("Juni/Juli des 4. FS"), or by a day ("31.01."). */
+export interface StudyWhen {
+  studySemester: number;
+  /** Calendar months (1–12) the step falls in; absent: by the semester's start. */
+  months?: readonly number[];
+  /** With one month: the last day of the step in it. */
+  day?: number;
+}
+
+/** The rules of one programme over the whole study, next to its catalog (same id). */
+export interface StudyRules {
+  catalogId: string;
+  /** The general part whose exam rules apply. */
+  procedure: string;
+  /** All exams by the end of this study semester (the catalog's `maxStudySemesters`); `wording` for an extension. */
+  allExamsBy: (Sourced & { studySemester: number; wording?: string }) | null;
+  /**
+   * Choosing the track, where it falls inside the study: EcoBA by the start of the 3rd study semester (only the model plan says
+   * so), International Economics' Double Degree by 31 January of the 1st. Null where it happens before the study starts.
+   */
+  trackChoice: (Sourced & StudyWhen & { wording?: string }) | null;
+  thesis: {
+    admission: (Sourced & { wording: string; ects: number | null }) | null;
+    /** The topic round: when the student states preferences (B.Sc.: June/July of the 4th study semester). */
+    allocation: (Sourced & StudyWhen & { wording: string }) | null;
+  } | null;
+  /** Applying for a semester abroad: when and through what (Erasmus in November of the 3rd study semester). */
+  abroadApplication: (Sourced & StudyWhen & { wording: string }) | null;
+  /** How the Gesamtnote is formed; `cut` null where the ordinance doesn't say whether it is cut or rounded. */
+  grade: Sourced & { wording: string; decimals: number; cut: true | null };
+  /** Zusatzleistungen beyond the degree (the catalog's `additionalMaxEcts`). */
+  additional: Sourced & { maxEcts: number; wording?: string };
+}

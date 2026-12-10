@@ -1,0 +1,123 @@
+/**
+ * The exam rules of the general parts the department's programmes follow: BRPO 2021 (B.Sc.), KRPO 2021 (Nebenfach), MRPO 2021
+ * (M.Sc.), and the Lehramt's B.Ed. (2015) and M.Ed. (2018) general parts. Each with its paragraph and the page of the Amtliche
+ * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
+ * (Bachelor and Master), never the ordinance's. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
+ * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
+ */
+import type { ExamProcedure, RuleSource } from "./types";
+
+const ORDINANCES =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/";
+const FAQS =
+  "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/studienfachberatung/";
+const FAQ: RuleSource = { doc: "FAQ der Studienfachberatung", ref: "Prüfungen", kind: "office", url: `${FAQS}faqs-bachelor/` };
+const FAQ_MASTER: RuleSource = { doc: "FAQ der Studienfachberatung (Master)", ref: "Prüfungen", kind: "office", url: `${FAQS}faqs-master/` };
+
+const at = (doc: string) => (ref: string, page: string): RuleSource => ({ doc, ref, page, kind: "ordinance", url: ORDINANCES });
+
+/**
+ * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `faq` gives the certificate's
+ * working days.
+ */
+function rahmenordnung(id: string, name: string, pages: Record<string, string>, faq: RuleSource): ExamProcedure {
+  const source = at(name);
+  return {
+    id,
+    name,
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 6,
+      saturdayCounts: false,
+      sources: [source("§ 22 Abs. 1", pages.withdrawal as string)],
+    },
+    illness: {
+      sources: [source("§ 22 Abs. 2 und 4", pages.illness as string)],
+      certificate: { workingDays: 3, sources: [faq] },
+    },
+    noShow: { sources: [source("§ 22 Abs. 3, § 23 Abs. 1", pages.noShow as string)] },
+    retake: {
+      maxAttempts: 3,
+      withinSemesters: [2, 4],
+      graceWeeks: 4,
+      passedRepeatable: false,
+      sources: [source("§ 26 Abs. 1, 2, 6 und 7", pages.retake as string)],
+    },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [source("§ 19 Abs. 3, § 21 Abs. 1", pages.passing as string)] },
+    inspection: { withinWeeks: 4, sources: [source("§ 25 Abs. 2 und 3", pages.inspection as string)] },
+    reconsideration: { sources: [source("§ 19 Abs. 5", pages.reconsideration as string)] },
+    disadvantage: { weeksBefore: 4, sources: [source("§ 18 Abs. 3", pages.disadvantage as string)] },
+  };
+}
+
+/** The Lehramt's general parts: their own paragraphs, retakes counted from the first failure, no Überdenkung, no deadline for a Nachteilsausgleich. */
+function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirmed: boolean, pages: Record<string, string>): ExamProcedure {
+  const source = at(name);
+  return {
+    id,
+    name,
+    withdrawal: {
+      writtenWorkingDays,
+      oralWorkingDays: id === "bed2015" ? 4 : 6,
+      saturdayCounts: false,
+      sources: [source("§ 25 Abs. 2", pages.withdrawal as string)],
+      ...(unconfirmed ? { unconfirmed: true as const } : {}),
+    },
+    illness: { sources: [source("§ 25 Abs. 3", pages.illness as string)], certificate: null },
+    noShow: { sources: [source("§ 25 Abs. 1 und 4", pages.noShow as string)] },
+    retake: {
+      maxAttempts: 3,
+      withinSemesters: [2, 2],
+      graceWeeks: null,
+      passedRepeatable: false,
+      sources: [source("§ 19 Abs. 1 und 2", pages.retake as string)],
+    },
+    passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [source("§ 14 Abs. 3, § 18 Abs. 1", pages.passing as string)] },
+    inspection: { withinWeeks: 4, sources: [source("§ 28 Abs. 2 und 3", pages.inspection as string)] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [source("§ 10 Abs. 4", pages.disadvantage as string)] },
+  };
+}
+
+export const GENERAL_PARTS: readonly ExamProcedure[] = [
+  rahmenordnung(
+    "brpo2021",
+    "BRPO 2021",
+    { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" },
+    FAQ,
+  ),
+  rahmenordnung(
+    "krpo2021",
+    "KRPO 2021",
+    { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" },
+    FAQ,
+  ),
+  rahmenordnung(
+    "mrpo2021",
+    "MRPO 2021",
+    // The Master FAQ's "nur während der Anmeldephase abmelden" is outdated (it still gives the old address). § 22 Abs. 1 gives the
+    // working day before a written exam and the sixth before an oral one, Saturdays not counted; the Prüfungsamt's Fristen page for
+    // the whole Fachbereich also ends a written exam's withdrawal the day before, though it says "einen Tag", not "Werktag" (read
+    // 05.12.2026). Shown to students (Philip, 05.12.).
+    { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" },
+    FAQ_MASTER,
+  ),
+  lehramt("bed2015", "AT B.Ed. 2015", 12, true, {
+    withdrawal: "S. 488",
+    illness: "S. 489",
+    noShow: "S. 488 f.",
+    retake: "S. 485 f.",
+    passing: "S. 482, 485",
+    inspection: "S. 491",
+    disadvantage: "S. 479",
+  }),
+  lehramt("med2018", "AT M.Ed. 2018", 1, false, {
+    withdrawal: "S. 820",
+    illness: "S. 820",
+    noShow: "S. 820",
+    retake: "S. 815 f.",
+    passing: "S. 811 f., 815",
+    inspection: "S. 823",
+    disadvantage: "S. 808",
+  }),
+];

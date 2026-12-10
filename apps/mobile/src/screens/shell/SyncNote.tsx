@@ -1,0 +1,199 @@
+import type { SFSymbol } from "expo-symbols";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { desktopScreens } from "../../native/desktopPlatform";
+import { folderChoice } from "../../native/folderChoice";
+import type { ConnectionsSnapshot } from "../../state/connections";
+import { useSnapshot } from "../../state/store";
+import { Icon } from "../../ui/Icon";
+import { refreshProblemText, refreshRunningText } from "../../ui/labels";
+import { NAV_FOOTPRINT } from "../../ui/layout";
+import { RADIUS } from "../../ui/radius";
+import { noteAfter, noteShare, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../ui/syncNote";
+import { Txt, type TextTone } from "../../ui/Text";
+import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
+import { useReduceMotion } from "../../ui/useReduceMotion";
+import { useTheme } from "../../ui/useTheme";
+import { FOLDER_LOST_NOTE } from "../onboarding/folderText";
+import { useNavBar } from "./NavControls";
+import { capsule } from "./capsule";
+import { floatShadow, floatSurface } from "./floatLook";
+import { RefreshButton, useRefreshKeys } from "./RefreshButton";
+
+/** At most this wide on an iPad: a line of status, not a bar across the screen. */
+const NOTE_MAX = 340;
+const BAR = 3;
+/** The open bar's moving part, as a share of the track. */
+const SWEEP = 0.3;
+
+/**
+ * Whether the student's folder (Android, `folderChoice`; never elsewhere) lost its grant: read as a refresh starts and as it
+ * ends, so the ending names the folder (`withFolderLost`) from its first frame.
+ */
+function useFolderLost(running: boolean): boolean {
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void folderChoice?.state().then((state) => live && setLost(state.kind === "lost"), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [running]);
+  return lost;
+}
+
+/**
+ * The note to show now: loading as the refresh goes, an ending for its time (`noteAfter`, `SYNC_NOTE_MS`), the folder's when it
+ * is lost (`withFolderLost`). An ending is said to VoiceOver where `announce`: once, by the pages' note, which stays drawn under
+ * every sheet.
+ */
+function useSyncNote(refresh: ConnectionsSnapshot["refresh"], announce: boolean): SyncNote | null {
+  const folderLost = useFolderLost(refresh.running);
+  const [note, setNote] = useState<SyncNote | null>(null);
+  const was = useRef<ConnectionsSnapshot["refresh"] | null>(null);
+  useEffect(() => {
+    // Read now: the updater runs later, after `was` moved on.
+    const before = was.current;
+    was.current = refresh;
+    setNote((shown) => noteAfter(before, refresh, shown));
+  }, [refresh]);
+  const told = useMemo(() => withFolderLost(note, folderLost), [note, folderLost]);
+  const ending = told && told.kind !== "loading" ? told : null;
+  useEffect(() => {
+    if (!ending) return;
+    // The pull's cross says a failure to VoiceOver already; the rest is said here once.
+    if (announce && !(ending.kind === "problem" && ending.failed)) AccessibilityInfo.announceForAccessibility(noteText(ending, null));
+    const id = setTimeout(() => setNote((shown) => (shown === note ? null : shown)), SYNC_NOTE_MS[ending.kind]);
+    return () => clearTimeout(id);
+  }, [ending, note, announce]);
+  return told;
+}
+
+function noteText(note: SyncNote, interactive: "consent" | "mfa" | null): string {
+  if (note.kind === "loading") return refreshRunningText(note.step, note.progress);
+  if (note.kind === "done") return "Aktualisiert";
+  if (note.folderLost) return FOLDER_LOST_NOTE;
+  return note.problem ? refreshProblemText(note.problem, note.closed, interactive) : "Aktualisieren fehlgeschlagen";
+}
+
+const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; tone: TextTone }>> = {
+  done: { symbol: "checkmark", tone: "good" },
+  partial: { symbol: "exclamationmark.triangle.fill", tone: "warn" },
+  failed: { symbol: "xmark", tone: "bad" },
+};
+
+/**
+ * The sync note (`syncNote.ts`) right beside ≡ on its left, on its line and as tall: a card's surface lifted by ≡'s shadow, the text
+ * in `meta`, and while loading a 3 pt bar under it, filled by the downloads' share or sweeping while there is no count. Fades in
+ * and out (with a short rise, not under Reduce Motion). Pages scroll under it as under ≡, whose room at a page's end covers it.
+ * In the Windows app "Aktualisieren" stands in its place while there is no note, and F5 and Ctrl+R refresh (`RefreshButton`).
+ * There F5 works in a sheet too, which covers the pages: the sheet then shows the note in the same place (`SheetSyncNote`).
+ */
+export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
+  const { connections } = useSnapshot();
+  const note = useSyncNote(connections.refresh, !sheet);
+  const theme = useTheme();
+  const { colors } = theme;
+  const { edge } = useLayout();
+  const insets = useSafeAreaInsets();
+  const bar = useNavBar();
+  const screen = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  const desktop = desktopScreens();
+  // Caught once, by the pages' note, which stays mounted under every sheet.
+  useRefreshKeys(desktop && !sheet);
+  const shown = useRef(new Animated.Value(0)).current;
+  // The last note stays drawn while it fades out.
+  const [drawn, setDrawn] = useState<SyncNote | null>(null);
+  useEffect(() => {
+    if (note) setDrawn(note);
+    Animated.timing(shown, { toValue: note ? 1 : 0, duration: 200, useNativeDriver: true }).start(({ finished }) => {
+      if (finished && !note) setDrawn(null);
+    });
+  }, [note, shown]);
+  // Right beside ≡, reaching left at most to the floating controls' edge.
+  const right = bar.right + NAV_FOOTPRINT + SPACE.s;
+  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, running: connections.refresh.running });
+  if (shows === "button") return <RefreshButton right={right} bottom={bar.bottom} />;
+  if (shows === null || !drawn) return null;
+  const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);
+  const mark = drawn.kind === "done" ? MARK.done : drawn.kind === "problem" ? (drawn.failed ? MARK.failed : MARK.partial) : null;
+  const share = noteShare(drawn);
+  const rise = reduceMotion ? [] : [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [SPACE.s, 0] }) }];
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityRole={drawn.kind === "loading" ? "progressbar" : "text"}
+      accessibilityValue={share !== null ? { min: 0, max: 100, now: Math.round(share * 100) } : undefined}
+      style={[
+        styles.note,
+        { right, bottom: bar.bottom, width, minHeight: NAV_FOOTPRINT, backgroundColor: floatSurface(theme), boxShadow: floatShadow(theme) },
+        { opacity: shown, transform: rise },
+      ]}
+    >
+      {mark ? <Icon name={mark.symbol} size={15} color={colors[mark.tone]} weight="semibold" /> : null}
+      <View style={styles.body}>
+        <Txt variant="meta" tone={mark?.tone === "good" || !mark ? "text" : mark.tone} tabular>
+          {noteText(drawn, connections.uniLogin.interactive)}
+        </Txt>
+        {drawn.kind === "loading" ? <NoteBar share={share} reduceMotion={reduceMotion} /> : null}
+      </View>
+    </Animated.View>
+  );
+}
+
+/**
+ * The Windows app's sync note over a sheet (`SheetFloatProvider`), in the place it has over the pages: F5 in a sheet's field
+ * refreshes, and the pages' note lies under the sheet. It stays where it is as the sheet closes, and the pages' takes over.
+ */
+export function SheetSyncNote() {
+  return <SyncNoteView sheet />;
+}
+
+/** The bar: filled to `share`, or, without a count, a part that sweeps across (still and half-tone under Reduce Motion). */
+function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: boolean }) {
+  const { colors } = useTheme();
+  const sweep = useRef(new Animated.Value(0)).current;
+  const [track, setTrack] = useState(0);
+  const open = share === null;
+  useEffect(() => {
+    if (!open || reduceMotion) return;
+    let live = true;
+    const pass = () => {
+      sweep.setValue(0);
+      Animated.timing(sweep, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start(({ finished }) => {
+        if (live && finished) pass();
+      });
+    };
+    pass();
+    return () => {
+      live = false;
+      sweep.stopAnimation();
+      sweep.setValue(0);
+    };
+  }, [open, reduceMotion, sweep]);
+  const part = track * SWEEP;
+  const move = [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-part, track] }) }];
+  return (
+    <View style={[styles.track, { backgroundColor: colors.track }]} onLayout={(event) => setTrack(event.nativeEvent.layout.width)}>
+      {open ? (
+        <Animated.View style={[styles.fill, { width: part, backgroundColor: colors.progress }, reduceMotion ? styles.still : { transform: move }]} />
+      ) : (
+        <View style={[styles.fill, { width: `${Math.round(share * 100)}%`, backgroundColor: colors.progress }]} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  note: {
+    position: "absolute", flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s,
+    borderRadius: RADIUS.pill,
+  },
+  body: { flex: 1, gap: 5 },
+  track: { height: BAR, borderRadius: RADIUS.pill, overflow: "hidden" },
+  fill: { height: BAR, borderRadius: RADIUS.pill },
+  still: { position: "absolute", opacity: 0.5, left: `${Math.round(((1 - SWEEP) / 2) * 100)}%` },
+});

@@ -1,0 +1,75 @@
+/** ECTS and the Orientierungsprüfung on EcoBA. */
+import { describe, expect, it } from "vitest";
+import type { ModuleState } from "../plan/status";
+import { forTrack } from "../catalog/lookup";
+import { catalog, profile, state, studyData } from "../testFixtures";
+import { ectsSummary, type OwnCourse } from "./ects";
+
+const today = "2026-10-18";
+const summary = (modules: ModuleState[], courses: OwnCourse[] = [], p = profile()) => ectsSummary(studyData({ modules, courses, profile: p }), today);
+const orientation = (modules: ModuleState[], p = profile()) => {
+  const result = summary(modules, [], p).orientation;
+  if (!result) throw new Error("EcoBA has an Orientierungsprüfung");
+  return result;
+};
+
+describe("ECTS", () => {
+  it("counts passed and recognised modules, not running or additional ones", () => {
+    const result = summary([
+      state("B110", { status: "passed" }),
+      state("S110", { status: "recognised" }),
+      state("E101", { status: "running" }),
+      state("B180", { status: "passed", additional: true }),
+      state("SQ888", { status: "passed" }),
+    ]);
+    expect(result).toMatchObject({ earned: 12, total: 180, additional: 6, additionalMax: 30 });
+    expect(result.blocks.find((b) => b.block === "compulsory")).toEqual({ block: "compulsory", earned: 12, min: 84, max: 84 });
+  });
+
+  it("counts key-skills courses up to 9 while SQ100 is open, then only SQ100 itself; older rows count there", () => {
+    const courses = [
+      { id: "a", title: "Spanisch A1", ects: 6, passed: true },
+      { id: "b", title: "Rhetorik", ects: 4, passed: true },
+      { id: "c", title: "Praktikum", ects: 3, passed: false },
+    ];
+    const open = summary([state("B110", { status: "passed" })], courses);
+    expect(open.earned).toBe(15);
+    expect(open.courses).toEqual([{ block: "keySkills", passed: 10, counted: 9, max: 9 }]);
+    const done = summary([state("SQ100", { status: "passed" })], courses);
+    expect(done.earned).toBe(9);
+    expect(done.courses[0]).toMatchObject({ counted: 0 });
+  });
+
+  it("counts toward the total only what a block of the track takes, as the blocks add up", () => {
+    const economics = forTrack(catalog.rules, "economics");
+    const ownOnly = { ...catalog, rules: { ...catalog.rules, economics: { ...economics, blocks: economics.blocks.filter((b) => b.pool.kind === "own") } } };
+    const result = ectsSummary(studyData({ catalog: ownOnly, modules: [state("B110", { status: "passed" })] }), today);
+    expect(result.earned).toBe(result.blocks.reduce((total, block) => total + block.earned, 0));
+    expect(result.earned).toBe(0);
+  });
+
+  it("skips module states the catalog doesn't know", () => {
+    expect(summary([state("X999", { status: "passed" })]).earned).toBe(0);
+  });
+});
+
+describe("Orientierungsprüfung", () => {
+  it("is counted in ECTS (24 from the six modules), capped at the requirement", () => {
+    const two = orientation([state("B110", { status: "passed" }), state("S100", { status: "recognised" }), state("B180", { status: "passed" })]);
+    expect(two).toMatchObject({ ects: 12, required: 24, passed: ["B110", "S100"], met: false });
+    const all = orientation(["B110", "S100", "S110", "E101", "S111", "B200"].map((code) => state(code, { status: "passed" })));
+    expect(all).toMatchObject({ ects: 24, met: true });
+  });
+
+  it("is due at the end of the 4th study semester, with the four-week resit grace (BRPO § 26 (6))", () => {
+    expect(orientation([])).toMatchObject({ deadline: "2028-09-30", resitGraceUntil: "2028-10-28" });
+    expect(orientation([], profile({ studyStart: "SS 2027" })).deadline).toBe("2029-03-31");
+  });
+
+  it("moves with a leave semester, as does the FS-9 limit", () => {
+    const leave = profile({ leaveSemesters: ["SS 2027"] });
+    expect(orientation([], leave).deadline).toBe("2029-03-31");
+    expect(summary([]).finalDeadline).toBe("2031-03-31");
+    expect(summary([], [], leave).finalDeadline).toBe("2031-09-30");
+  });
+});

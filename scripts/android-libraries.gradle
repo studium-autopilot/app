@@ -1,0 +1,55 @@
+// What the Android release ships from Maven, for the licence list (scripts/android-libraries.mjs). An init script, read only by
+// the run that names it (`gradlew --init-script scripts/android-libraries.gradle :app:saLibraries -PsaLibraries=<file>`) and
+// never applied to the app's build: it adds no plugin, dependency or file to the APK.
+//
+// Writes <file>: one entry per module of `:app`'s releaseRuntimeClasspath (which holds every module's runtime dependencies too),
+// with its artifact files and its POM followed by its parents' POMs, where the licences usually are.
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+// The included builds (React Native's and Expo's Gradle plugins) read it too; only the app's has `:app`.
+gradle.rootProject { root ->
+  if (root.findProject(':app') == null) return
+  root.project(':app') { app ->
+    app.tasks.register('saLibraries') { task ->
+      task.notCompatibleWithConfigurationCache('reads the resolved classpath when it runs')
+      task.doLast {
+        def out = app.findProperty('saLibraries') ?: { throw new GradleException('-PsaLibraries=<file> names the output') }()
+        def classpath = app.configurations.getByName('releaseRuntimeClasspath')
+        def modules = classpath.incoming.resolutionResult.allComponents*.id.findAll { it instanceof ModuleComponentIdentifier }
+        def files = [:].withDefault { [] as Set }
+        ['aar', 'jar'].each { type ->
+          def view = classpath.incoming.artifactView { v ->
+            v.lenient(true)
+            v.attributes { it.attribute(Attribute.of('artifactType', String), type) }
+          }
+          view.artifacts.each { artifact ->
+            def id = artifact.id.componentIdentifier
+            if (id instanceof ModuleComponentIdentifier) files[id.displayName] << artifact.file.absolutePath
+          }
+        }
+        def pom = { String group, String name, String version ->
+          def result = app.dependencies.createArtifactResolutionQuery().forModule(group, name, version)
+            .withArtifacts(MavenModule, MavenPomArtifact).execute()
+          def found = result.resolvedComponents.collectMany { it.getArtifacts(MavenPomArtifact).findAll { it instanceof ResolvedArtifactResult } }
+          found ? found[0].file : null
+        }
+        def entries = modules.sort { it.displayName }.collect { id ->
+          def poms = []
+          def file = pom(id.group, id.module, id.version)
+          while (file != null && poms.size() < 8) {
+            poms << file.absolutePath
+            def parent = new groovy.xml.XmlSlurper().parse(file).parent
+            file = parent.artifactId.text() ? pom(parent.groupId.text(), parent.artifactId.text(), parent.version.text()) : null
+          }
+          [group: id.group, name: id.module, version: id.version, files: (files[id.displayName] as List).sort(), poms: poms]
+        }
+        new File(out).text = JsonOutput.prettyPrint(JsonOutput.toJson(entries)) + '\n'
+        println "saLibraries: ${entries.size()} modules into ${out}"
+      }
+    }
+  }
+}

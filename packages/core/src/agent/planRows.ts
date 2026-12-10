@@ -1,0 +1,115 @@
+/**
+ * The plan's chapter rows and share setting for the snapshot (consent 3), so an assistant can name the chapters it ticks. Rows
+ * are capped so the worst snapshot stays far below the 64 KB the server takes: titles at `AGENT_PLAN_TITLE_CHARS`, a module at
+ * `AGENT_PLAN_MODULE_ROWS` (its last chapters lose their sub-chapters, `partsLeftOut`), the snapshot at `AGENT_PLAN_ROWS` (the
+ * modules after carry chapters only while those fit, then none, `chaptersLeftOut`). A module's chapters are all there or none
+ * are, so an id the rows lack is one the list lacks.
+ */
+import { truncate } from "../text";
+import type { ModuleCode } from "../moduleCode";
+import type { SemesterName } from "../study/semester/semesterName";
+import { chapterIdOf, isChapterIdSegment } from "../studyPlan/keys";
+import { chooseShare } from "../studyPlan/target";
+import type { ChapterKey } from "../studyPlan/types";
+import {
+  AGENT_PLAN_MODULE_ROWS,
+  AGENT_PLAN_NUMBER_CHARS,
+  AGENT_PLAN_ROWS,
+  AGENT_PLAN_SEALED_BYTES,
+  AGENT_PLAN_TITLE_CHARS,
+  type AgentPlanChapter,
+  type AgentPlanPart,
+  type AgentPlanSettings,
+  type AgentShare,
+} from "./types";
+
+interface RowSource {
+  key: ChapterKey;
+  /** As the student sees it ("3", "2.1", an own list's place). */
+  number: string;
+  title: string;
+}
+
+/** A planned module's chapter list: `ChapterList` and the app's plan module both fit. */
+export interface PlanRowsModule {
+  moduleCode: ModuleCode;
+  semester: SemesterName;
+  chapters: readonly (RowSource & { parts: readonly RowSource[] })[];
+}
+
+export type AgentChapterRows = { chapterList: AgentPlanChapter[] } | { chaptersLeftOut: true };
+
+const rowCount = (module: PlanRowsModule) => module.chapters.reduce((sum, chapter) => sum + 1 + chapter.parts.length, 0);
+
+/** A row, or null for a key the grammar can't name under `parent` (a chapter's id, or null for a chapter). */
+function row(module: PlanRowsModule, source: RowSource, parent: string | null, ticked: ReadonlySet<ChapterKey>): AgentPlanPart | null {
+  const id = chapterIdOf(module.moduleCode, module.semester, source.key);
+  const own = parent === null ? id : id?.startsWith(`${parent}/`) ? id.slice(parent.length + 1) : null;
+  if (id === null || !isChapterIdSegment(own)) return null;
+  const shown = source.number !== own && source.number !== "" && source.number.length <= AGENT_PLAN_NUMBER_CHARS;
+  return {
+    id,
+    ...(shown ? { number: source.number } : {}),
+    title: truncate(source.title, AGENT_PLAN_TITLE_CHARS),
+    ...(ticked.has(source.key) ? { understood: true as const } : {}),
+  };
+}
+
+/**
+ * Each module's rows in the modules' order, from the stored ticks (`ticked`: a chapter's own tick, never its derived "done"),
+ * within `rows` rows in all: a rung of the size ladder (`AGENT_PLAN_ROWS` above), never more than `AGENT_PLAN_ROWS`.
+ */
+export function agentChapterRows(modules: readonly PlanRowsModule[], ticked: ReadonlySet<ChapterKey>, rows = AGENT_PLAN_ROWS): AgentChapterRows[] {
+  let left = Math.max(0, Math.min(AGENT_PLAN_ROWS, Math.floor(rows)));
+  return modules.map((module): AgentChapterRows => {
+    const cap = Math.min(AGENT_PLAN_MODULE_ROWS, left);
+    if (module.chapters.length > cap) return { chaptersLeftOut: true };
+    let used = rowCount(module);
+    // Chapters from `cut` on lose their sub-chapters, last ones first, until the module fits.
+    let cut = module.chapters.length;
+    while (used > cap) used -= module.chapters[--cut]!.parts.length;
+    const chapterList: AgentPlanChapter[] = [];
+    for (const [index, chapter] of module.chapters.entries()) {
+      const head = row(module, chapter, null, ticked);
+      const parts = head && index < cut ? chapter.parts.map((part) => row(module, part, head.id, ticked)) : [];
+      // A key that can't be named back (another list's): rather no rows than a list with a hole.
+      if (!head || parts.some((part) => part === null)) return { chaptersLeftOut: true };
+      chapterList.push({
+        ...head,
+        ...(parts.length ? { parts: parts as AgentPlanPart[] } : {}),
+        ...(index >= cut && chapter.parts.length ? { partsLeftOut: chapter.parts.length } : {}),
+      });
+    }
+    left -= used;
+    return { chapterList };
+  });
+}
+
+const SHARES: readonly AgentShare[] = [60, 70, 80];
+
+/** The share setting as the plan reads it: the student's choice and, from it or the target grade, the share in effect. */
+export function agentPlanSettings(sharePercent: number | null, targetGrade: number | null): AgentPlanSettings {
+  const share = SHARES.find((value) => value === sharePercent) ?? null;
+  return { share, used: Math.round(chooseShare(sharePercent, targetGrade).share * 100) as AgentShare };
+}
+
+/** The ladder's rungs, most rows first; the last carries none (`AGENT_PLAN_ROWS` in `types.ts`). */
+export const AGENT_PLAN_ROW_LADDER: readonly number[] = [AGENT_PLAN_ROWS, 400, 200, 100, 50, 0];
+
+/**
+ * Climbs down the size ladder: builds with each rung's row budget (`build`, which passes it to `agentChapterRows`) and seals
+ * (`seal`), most rows first, and takes the first rung whose sealed bytes are at most `AGENT_PLAN_SEALED_BYTES`, so the largest
+ * that fits. The last rung, without rows, is taken whatever it seals to: there is nothing more to leave out. No other rung is
+ * promised to fit. Returns what was built and sealed, and the rung's budget.
+ */
+export async function fitChapterRows<T>(
+  build: (rows: number) => T,
+  seal: (built: T) => Promise<Uint8Array>,
+): Promise<{ built: T; sealed: Uint8Array; rows: number }> {
+  for (const [index, rows] of AGENT_PLAN_ROW_LADDER.entries()) {
+    const built = build(rows);
+    const sealed = await seal(built);
+    if (sealed.length <= AGENT_PLAN_SEALED_BYTES || index === AGENT_PLAN_ROW_LADDER.length - 1) return { built, sealed, rows };
+  }
+  throw new Error("The ladder has rungs");
+}

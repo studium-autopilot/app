@@ -1,0 +1,65 @@
+/**
+ * The mirror's files with their bytes as they are on disk (docs/mirror.md › What): a file still as the sync wrote it (same size
+ * and time) has the row's hash without a read; one the student changed is hashed once per change and the hash kept by its size
+ * and time (`MirrorValues.hashes`). Reading the size and time of a file evicted from iCloud Drive doesn't download it; only a
+ * changed one is downloaded to be hashed. An upload reads the file (`readBytes`, which downloads it first) and names the blob by
+ * the hash of the very bytes it sends, and only up to `MIRROR_MAX_BYTES`.
+ */
+import { MIRROR_MAX_BYTES, mirrorEntry, mirrorCandidates, type MirrorEntry } from "@studium-autopilot/uni";
+import type { Runtime } from "../runtime";
+import type { MirrorValues } from "./values";
+
+type Hashes = Record<string, { size: number; modifiedAt: number; sha256: string }>;
+
+export interface DiskEntries {
+  entries: MirrorEntry[];
+  /** The hash cache for the files in `entries`; the rest is dropped. */
+  hashes: Hashes;
+}
+
+export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
+  const { files } = rt.deps;
+  const cache: MirrorValues["hashes"] = rt.device.mirror.hashes;
+  const hashes: Hashes = {};
+  const entries: MirrorEntry[] = [];
+  for (const candidate of await mirrorCandidates(rt.documentStore)) {
+    const info = await files.stat(candidate.path).catch(() => null);
+    if (info === null) continue;
+    const { synced } = candidate;
+    const cached = cache[candidate.id];
+    if (info.size === null || info.modifiedAt === null) {
+      // An old-style iCloud placeholder tells neither: the last hash known stands until iCloud has the file again.
+      if (cached) hashes[candidate.id] = cached;
+      entries.push(mirrorEntry(candidate, cached ?? { sha256: synced.sha256, size: synced.bytes }));
+      continue;
+    }
+    const { size, modifiedAt } = info;
+    if (size === synced.bytes && modifiedAt === synced.modifiedAt) {
+      entries.push(mirrorEntry(candidate, { sha256: synced.sha256, size }));
+      continue;
+    }
+    const known = cached && cached.size === size && cached.modifiedAt === modifiedAt;
+    const sha256 = known ? cached.sha256 : await files.hashFile(candidate.path).catch(() => null);
+    // A file iCloud couldn't hand over in time is left for the next push.
+    if (sha256 === null) continue;
+    if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256 };
+    entries.push(mirrorEntry(candidate, { sha256, size }));
+  }
+  return { entries, hashes };
+}
+
+/**
+ * The bytes to upload for `entry`, and the entry as those bytes are: a file changed since it was hashed goes under its new hash,
+ * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over).
+ */
+export async function blobOf(rt: Runtime, entry: MirrorEntry, hashes: Hashes): Promise<{ bytes: Uint8Array; entry: MirrorEntry } | null> {
+  const bytes = await rt.deps.files.readBytes(entry.path).catch(() => null);
+  // A file that grew past the cap since it was listed (the student's edits) stays off the server, as larger files do.
+  if (bytes === null || bytes.length > MIRROR_MAX_BYTES) return null;
+  const sha256 = await rt.deps.sha256(bytes);
+  if (sha256 === entry.sha256) return { bytes, entry };
+  const info = await rt.deps.files.stat(entry.path).catch(() => null);
+  if (sha256 !== entry.synced.sha256 && info?.modifiedAt != null) hashes[entry.id] = { size: bytes.length, modifiedAt: info.modifiedAt, sha256 };
+  else delete hashes[entry.id];
+  return { bytes, entry: mirrorEntry(entry, { sha256, size: bytes.length }) };
+}

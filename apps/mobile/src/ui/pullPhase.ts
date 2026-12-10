@@ -1,0 +1,66 @@
+/**
+ * Pull to refresh's indicator, as phases (`usePull` drives them, `Screen` draws them). The spinner follows the student's pull, not
+ * every refresh: a refresh that starts on its own (after sign-in, in the background) would otherwise push the page down and leave
+ * it there. It spins until the refresh the pull started or joined has reached ILIAS or Alma (`connected`; the sync note at the
+ * bottom then shows what still loads, `syncNote.ts`), or until it ends, whichever comes first: a catch-up of hundreds of files
+ * no longer holds the page down for minutes (Philip, 24.11.). When nothing came (`RefreshOutcome` "failed": ILIAS and Alma out
+ * of reach, offline, a refused login), it turns into a red cross where it spun, VoiceOver says so once, and after 2 s the page
+ * springs back with what it had; the sync note says why in words.
+ */
+import type { RefreshOutcome } from "../state/connections";
+
+export type PullPhase = "idle" | "spinning" | "failed" | "closing";
+
+export type PullEvent =
+  | { kind: "pulled" }
+  /** The refresh reached ILIAS or Alma: what it still loads is the sync note's to show. */
+  | { kind: "connected" }
+  | { kind: "ended"; outcome: RefreshOutcome | "threw" }
+  | { kind: "elapsed" };
+
+/** How long a phase lasts before `elapsed`: the cross 2 s; after the page sprang back the spinner stays clear a moment longer. */
+export const PULL_PHASE_MS: Readonly<Partial<Record<PullPhase, number>>> = { failed: 2000, closing: 600 };
+
+/** What VoiceOver says when the cross comes; the cross itself is hidden from it. */
+export const PULL_FAILED_TEXT = "Aktualisieren fehlgeschlagen";
+
+/**
+ * The band UIRefreshControl holds open above the page while it refreshes, and draws its spinner in the middle of (60 pt; the
+ * web stand-in draws the same). Not measured on iOS 26.
+ */
+export const PULL_BAND = 60;
+
+/** The cross's size: the system spinner's (20 pt). */
+export const PULL_MARK = 20;
+
+export function nextPullPhase(phase: PullPhase, event: PullEvent): PullPhase {
+  switch (event.kind) {
+    case "pulled":
+      return "spinning";
+    case "connected":
+      return phase === "spinning" ? "idle" : phase;
+    case "ended":
+      if (phase !== "spinning") return phase;
+      // A refresh that threw left the old state too: nothing came.
+      return event.outcome === "failed" || event.outcome === "threw" ? "failed" : "idle";
+    case "elapsed":
+      return phase === "failed" ? "closing" : phase === "closing" ? "idle" : phase;
+  }
+}
+
+/**
+ * The native control in a phase: `refreshing` holds the band open; during the cross and the spring back the spinner is drawn
+ * clear (iOS draws it in the tint), so only the cross is seen in its place and the spinner never flashes as iOS folds it away.
+ * A partial refresh ends as a full one does: the spinner goes, the page's line names what stayed old.
+ */
+export function pullControl(phase: PullPhase): { refreshing: boolean; spinnerClear: boolean; cross: boolean } {
+  return { refreshing: phase === "spinning" || phase === "failed", spinnerClear: phase === "failed" || phase === "closing", cross: phase === "failed" };
+}
+
+/**
+ * Where the cross's centre lies from the top of the page's content container: the middle of the band above the content's start.
+ * `contentTop` is `Screen`'s offset of that container (a negative one is a margin that lifts it, so the band lies lower in it).
+ */
+export function pullMarkCentre(contentTop: number): number {
+  return -PULL_BAND / 2 - Math.min(0, contentTop);
+}

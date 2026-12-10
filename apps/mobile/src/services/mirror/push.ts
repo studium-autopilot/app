@@ -1,0 +1,248 @@
+/**
+ * One push to the student's server (docs/mirror.md › A push), separate from the document sync: after each refresh, in the
+ * foreground and in the background task with the budget left. Nothing goes unless the student switched it on after the consent.
+ * An unchanged tree sends nothing at all. Otherwise: the server's manifest (another device's stops the push; one that isn't the
+ * last this device wrote makes it check every blob again), the folders once, HEAD for each blob it doesn't know and PUT for each
+ * missing one that fits the budget, the manifest naming what is up, then DELETE for the blobs no file names any more. A push that
+ * stops anywhere just runs again; it never fails the refresh. One at a time. Signing out, the switch off, another server or the
+ * demo end a running one (`stopMirrorPush`), which then writes nothing more.
+ */
+import { manifestFor, planMirror, readManifest, type MirrorEntry } from "@studium-autopilot/uni";
+import { mirrorHttp, type MirrorHttp } from "../../native/mirrorHttp";
+import { setDevice, type Runtime } from "../runtime";
+import { blobOf, diskEntries } from "./entries";
+import { mirrorKeychain } from "./keychain";
+import type { MirrorProblem, MirrorValues } from "./values";
+
+/** How long a push in the foreground may take: the rest goes at the next one. */
+export const FOREGROUND_PUSH_MS = 5 * 60_000;
+
+/** How long the manifest's PUT may take once the budget ran out, so the blobs that went up are named. */
+export const MANIFEST_PUT_MS = 20_000;
+
+const encoder = new TextEncoder();
+
+/** HTTP to the server set up, switched on or not; null before setup, or when this build has no way out. */
+export function serverHttp(rt: Runtime): MirrorHttp | null {
+  const m = rt.device.mirror;
+  const send = rt.deps.mirror?.fetch;
+  if (m.consentedAt === null || m.address === null || m.user === null || m.writer === null || !send) return null;
+  const user = m.user;
+  return mirrorHttp(m.address, () => mirrorKeychain(rt.deps.secrets).authorization(user), send);
+}
+
+/** HTTP for a push: only while the student has the mirror switched on. */
+export const storedHttp = (rt: Runtime): MirrorHttp | null => (rt.device.mirror.on ? serverHttp(rt) : null);
+
+export type AnswerProblem = Extract<MirrorProblem, "unreachable" | "login" | "full" | "server">;
+
+/** The problem an answer means, null when it is one of `ok`. */
+export function problemOf(answer: { status: number } | null, ok: readonly number[]): AnswerProblem | null {
+  if (answer === null) return "unreachable";
+  if (ok.includes(answer.status)) return null;
+  if (answer.status === 401 || answer.status === 403) return "login";
+  if (answer.status === 507 || answer.status === 413) return "full";
+  return "server";
+}
+
+const save = (rt: Runtime, values: Partial<MirrorValues>) => setDevice(rt, "mirror", { ...rt.device.mirror, ...values });
+
+/** A push that was ended (switched off, another server, signed out, the demo): it writes nothing more. */
+class Stopped extends Error {}
+
+/** A signal that aborts after `ms`, or when `also` does; `done` clears its timer. */
+function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done(): void } {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, Math.max(0, ms));
+  if (also.aborted) abort();
+  else also.addEventListener("abort", abort);
+  return {
+    signal: controller.signal,
+    done: () => {
+      clearTimeout(timer);
+      also.removeEventListener("abort", abort);
+    },
+  };
+}
+
+/**
+ * Pushes until `deadline` (ms on the app's clock); joins one that runs. Nothing while signed out of ILIAS (the downloads are gone,
+ * and the server's copy stays as it was) or in demo mode, unless to the stand-in server.
+ */
+export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
+  if (rt.mirrorPushing) return rt.mirrorPushing;
+  if (!rt.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn)) return Promise.resolve();
+  const cancel = new AbortController();
+  const run: Promise<void> = push(rt, deadline, cancel.signal)
+    .catch(async (error: unknown) => {
+      if (error instanceof Stopped) return;
+      rt.deps.onError?.(error, "mirror");
+      if (!cancel.signal.aborted) await save(rt, { problem: "app" }).catch(() => undefined);
+    })
+    .finally(() => {
+      if (rt.mirrorPushing === run) {
+        rt.mirrorPushing = null;
+        rt.mirrorAbort = null;
+      }
+      rt.changed();
+    });
+  rt.mirrorPushing = run;
+  rt.mirrorAbort = cancel;
+  // The status line shows it running at once, not at the next change.
+  rt.changed();
+  return run;
+}
+
+/**
+ * Ends a running push and waits for it: signing out, the switch off, another server, the demo, or the files about to move. What
+ * it wrote before stays; it writes nothing after this, and the next push goes on from there.
+ */
+export async function stopMirrorPush(rt: Runtime): Promise<void> {
+  rt.mirrorAbort?.abort();
+  await rt.mirrorPushing;
+}
+
+async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise<void> {
+  const http = storedHttp(rt);
+  // The files move between the device and iCloud Drive: their paths change under the push.
+  if (!http || rt.device.documentStorage.moving || rt.storageSettling) return;
+  const m = rt.device.mirror;
+  const address = m.address;
+  const live = () => {
+    const now = rt.device.mirror;
+    if (cancel.aborted || !now.on || now.address !== address || !rt.login.stored || (rt.device.demo && !rt.deps.mirror?.standIn)) throw new Stopped();
+  };
+  const writer = m.writer ?? "";
+  const { entries, hashes } = await diskEntries(rt);
+  const known = new Set(m.known);
+  const wanted = new Set(entries.map((entry) => entry.sha256));
+  const first = manifestFor(entries, known, writer);
+  const firstSha = await rt.deps.sha256(encoder.encode(first.text));
+  // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
+  const idle = entries.every((e) => known.has(e.sha256)) && [...known].every((sha) => wanted.has(sha));
+  if (idle && firstSha === m.manifestSha && !m.takeOver && m.problem === null) {
+    live();
+    await save(rt, { hashes, files: first.named, total: entries.length });
+    return;
+  }
+  const budget = timedSignal(deadline - rt.deps.clock.now(), cancel);
+  try {
+    await contact(rt, http, { deadline, signal: budget.signal, cancel, live, entries, hashes, known, writer });
+  } finally {
+    budget.done();
+  }
+}
+
+interface Push {
+  deadline: number;
+  /** The budget's: aborted when the deadline passed or the push was ended. */
+  signal: AbortSignal;
+  /** The push was ended (`stopMirrorPush`). */
+  cancel: AbortSignal;
+  /** Throws `Stopped` when the push may write nothing more. */
+  live(): void;
+  entries: MirrorEntry[];
+  hashes: Awaited<ReturnType<typeof diskEntries>>["hashes"];
+  known: Set<string>;
+  writer: string;
+}
+
+async function contact(rt: Runtime, http: MirrorHttp, { deadline, signal, cancel, live, entries, hashes, writer, ...start }: Push): Promise<void> {
+  const m = rt.device.mirror;
+  let known = start.known;
+  const wanted = new Set(entries.map((entry) => entry.sha256));
+  const write = (values: Partial<MirrorValues>) => {
+    live();
+    return save(rt, values);
+  };
+  const stop = (problem: MirrorProblem, values: Partial<MirrorValues> = {}) => write({ ...values, hashes, problem, total: entries.length });
+  // No answer because the budget ran out is no problem of the server's: the push stops there, and the next one goes on.
+  const over = () => {
+    live();
+    return signal.aborted || rt.deps.clock.now() >= deadline;
+  };
+
+  const remote = await http({ method: "GET", path: "manifest.json", signal });
+  if (remote === null && over()) return;
+  const remoteProblem = problemOf(remote, [200, 404]);
+  if (remoteProblem || !remote) return stop(remoteProblem ?? "unreachable");
+  const contactAt = rt.deps.clock.now();
+  // Blobs the server's manifest names that this device doesn't know of (a push killed after writing it, or the device taken over
+  // from): deleted if unwanted.
+  let listed: readonly string[] = [];
+  if (remote.status === 200) {
+    const read = readManifest(remote.body);
+    if (read && read.writer !== writer && !m.takeOver) return stop("other-device", { contactAt });
+    listed = read && (read.writer === writer || m.takeOver) ? read.blobs : [];
+    if ((await rt.deps.sha256(encoder.encode(remote.body))) !== m.manifestSha) known = new Set();
+  } else known = new Set();
+  // No manifest: the folder may be gone too (deleted on the server by hand).
+  if (m.foldersAt !== m.address || remote.status === 404) {
+    for (const path of ["", "blobs/"]) {
+      live();
+      const made = await http({ method: "MKCOL", path, signal });
+      if (made === null && over()) return;
+      const problem = problemOf(made, [201, 405]);
+      if (problem) return stop(problem, { contactAt, known: [...known] });
+    }
+    await write({ foldersAt: m.address });
+  }
+
+  // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
+  for (const sha of wanted) {
+    if (over()) break;
+    if (known.has(sha)) continue;
+    const head = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
+    if (head === null && over()) break;
+    const problem = problemOf(head, [200, 404]);
+    if (problem) return stop(problem, { contactAt, known: [...known] });
+    if (head?.status === 200) known.add(sha);
+  }
+  const current: MirrorEntry[] = [...entries];
+  for (const planned of planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() }).uploads) {
+    if (over()) break;
+    const blob = await blobOf(rt, planned, hashes);
+    if (!blob) continue;
+    current[current.findIndex((entry) => entry.id === planned.id)] = blob.entry;
+    if (known.has(blob.entry.sha256)) continue;
+    live();
+    const put = await http({ method: "PUT", path: `blobs/${blob.entry.sha256}`, body: blob.bytes, contentType: "application/octet-stream", signal });
+    if (put === null && over()) break;
+    const problem = problemOf(put, [200, 201, 204]);
+    if (problem) return stop(problem, { contactAt, known: [...known] });
+    known.add(blob.entry.sha256);
+    // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
+    const up = current.filter((entry) => known.has(entry.sha256)).length;
+    await write({ known: [...known], contactAt: rt.deps.clock.now(), files: up, total: current.length });
+    rt.changed();
+  }
+
+  const manifest = manifestFor(current, known, writer);
+  const sha = await rt.deps.sha256(encoder.encode(manifest.text));
+  if (sha !== m.manifestSha || remote.status !== 200 || m.takeOver) {
+    live();
+    // A time of its own, not the budget's, which may have run out: the blobs that went up get named.
+    const tail = timedSignal(MANIFEST_PUT_MS, cancel);
+    const put = await http({ method: "PUT", path: "manifest.json", body: manifest.text, contentType: "application/json; charset=utf-8", signal: tail.signal }).finally(tail.done);
+    const problem = problemOf(put, [200, 201, 204]);
+    if (problem) return stop(problem, { contactAt, known: [...known] });
+  }
+  await write({ manifestSha: sha, takeOver: false, known: [...known], files: manifest.named, total: current.length, hashes });
+
+  // Only once the new manifest is up: until then the old one names them.
+  const named = new Set(current.map((entry) => entry.sha256));
+  for (const orphan of [...new Set([...known, ...listed])].filter((blob) => !named.has(blob))) {
+    if (over()) break;
+    const gone = await http({ method: "DELETE", path: `blobs/${orphan}`, signal });
+    if (problemOf(gone, [200, 204, 404])) break;
+    known.delete(orphan);
+  }
+  const now = rt.deps.clock.now();
+  await write({
+    known: [...known],
+    contactAt: now,
+    problem: null,
+    completeAt: manifest.named === current.length ? now : rt.device.mirror.completeAt,
+  });
+}

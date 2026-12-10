@@ -1,0 +1,39 @@
+import { isOtherProgramme, OTHER_PROGRAMME } from "@studium-autopilot/core";
+import { useState } from "react";
+import { desktopScreens } from "../../native/desktopPlatform";
+import { requestableProgramme } from "../../services/programmeRequest";
+import { useActions, useSnapshot } from "../../state/store";
+import { SheetScreen } from "../../ui/SheetScreen";
+import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
+import { missingProgrammeAction } from "./programmeText";
+import { offersSuggestions } from "./suggestionText";
+import { goBack } from "../../ui/navigation";
+
+/**
+ * Studiengang, from Einstellungen: the first start's picker; a pick is stored and closes the sheet, as iOS lists of choices do.
+ * "Mein Studiengang fehlt" first asks for the name, so it changes nothing until "Senden" ("Übernehmen" in the Windows app, which sends
+ * no "Fehlt etwas?"), which stores the programme `other` and asks for it (`askForProgramme`), as the first start does.
+ */
+export function ProgrammeSheet() {
+  const actions = useActions();
+  const { study, settings } = useSnapshot();
+  const [missing, setMissing] = useState(isOtherProgramme(study.profile));
+  const [name, setName] = useState(settings.programmeRequest?.programme ?? "");
+  const send = () => {
+    void actions.updateProfile({ programme: OTHER_PROGRAMME });
+    void actions.askForProgramme(name);
+    goBack("/einstellungen");
+  };
+  return (
+    <SheetScreen title="Studiengang" keyboard action={missing ? { label: missingProgrammeAction(offersSuggestions(desktopScreens())), onPress: send, disabled: requestableProgramme(name) === null } : undefined}>
+      <ProgrammeStep
+        onPicked={(programme) => {
+          // The catalog follows the programme; a Variante the new one doesn't have goes back to "noch offen" (`writeProfile`).
+          void actions.updateProfile({ programme });
+          goBack("/einstellungen");
+        }}
+        missing={{ picked: missing, onPick: () => setMissing(true), name, onName: setName }}
+      />
+    </SheetScreen>
+  );
+}

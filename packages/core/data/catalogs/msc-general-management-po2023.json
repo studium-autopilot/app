@@ -1,0 +1,2416 @@
+{
+  "id": "msc-general-management-po2023",
+  "programme": "M.Sc. General Management",
+  "university": "Universität Tübingen",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. General Management, Besonderer Teil (AmtlBek 25/2023, S. 390)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "amtlBek",
+      "title": "Amtliche Bekanntmachungen der Universität Tübingen 2023, Nr. 25 vom 06.10.2023",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch für die Masterstudiengänge ab Studienjahr 2025/26 (Stand 30.06.2025), Studienplan M.Sc. General Management pp. 54-64",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/service-beratung/downloads-links-studienplaene/downloads-master/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Programme page",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft/studium/studiengaenge/master/msc-general-management/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "B400",
+      "title": "Advanced Corporate Finance",
+      "titleEn": "Advanced Corporate Finance",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes) or Assignment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B401",
+      "title": "Continuous-time Derivatives Pricing",
+      "titleEn": "Continuous-time Derivatives Pricing",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Assignment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B402",
+      "title": "Financial Statement Analysis",
+      "titleEn": "Financial Statement Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (120 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B403",
+      "title": "Topics in International Financial Reporting and Risk Management",
+      "titleEn": "Topics in International Financial Reporting and Risk Management",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B404",
+      "title": "Modern Issues in Finance 1",
+      "titleEn": "Modern Issues in Finance 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "finance"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam or oral examination, or assignments or presentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B405",
+      "title": "Modern Issues in Finance 2",
+      "titleEn": "Modern Issues in Finance 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "finance"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam or oral examination, or assignments or presentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B414A",
+      "title": "CFA® Level I-III: Security Valuation - Chartered Financial Analysts® Preparation",
+      "titleEn": "CFA® Level I-III: Security Valuation - Chartered Financial Analysts® Preparation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "financialIntermediation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lecture: Klausur (90 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B414B",
+      "title": "CFA® Level I-III: Security Valuation - Chartered Financial Analysts® Preparation",
+      "titleEn": "CFA® Level I-III: Security Valuation - Chartered Financial Analysts® Preparation",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "financialIntermediation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lecture: Klausur (90 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B416",
+      "title": "Rechnungslegung von Finanzinstrumenten",
+      "titleEn": "Accounting for Financial Instruments",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "marketing",
+        "hrmAndOrganization",
+        "financialIntermediation",
+        "finance",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lecture: Klausur (90 Minuten), Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B417",
+      "title": "Sustainable Finance",
+      "titleEn": "Sustainable Finance",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "marketing",
+        "hrmAndOrganization",
+        "financialIntermediation",
+        "finance",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lecture: Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B420",
+      "title": "Marketing-Mix Management",
+      "titleEn": "Marketing-Mix Management",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B421",
+      "title": "eBusiness",
+      "titleEn": "eBusiness",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "marketing"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B425",
+      "title": "Data Science and Marketing 1",
+      "titleEn": "Data Science and Marketing 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "marketing"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam or oral examination, or assignments or presentation or online assessment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B426",
+      "title": "Data Science and Marketing 2",
+      "titleEn": "Data Science and Marketing 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "marketing"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam or oral examination, or assignments or presentation or online assessment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B430A",
+      "title": "Managerial Accounting and Cost Analysis",
+      "titleEn": "Managerial Accounting and Cost Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "hrmAndOrganization",
+        "internationalAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B430B",
+      "title": "Managerial Accounting and Cost Analysis",
+      "titleEn": "Managerial Accounting and Cost Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "hrmAndOrganization",
+        "internationalAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B432A",
+      "title": "Organizational Economics",
+      "titleEn": "Organizational Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "hrmAndOrganization",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B432B",
+      "title": "Organizational Economics",
+      "titleEn": "Organizational Economics",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "hrmAndOrganization",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B434",
+      "title": "Managerial Accounting: Control Systems, Top Executives, and Ethics",
+      "titleEn": "Managerial Accounting: Control Systems, Top Executives, and Ethics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B440",
+      "title": "Personnel Economics",
+      "titleEn": "Personnel Economics",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B441",
+      "title": "Comparative Employment Relations",
+      "titleEn": "Comparative Employment Relations",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness",
+        "hrmAndOrganization"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B450A",
+      "title": "Taxes and Business Strategy",
+      "titleEn": "Taxes and Business Strategy",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes, 50 %) and Assignments (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B451A",
+      "title": "Unternehmensbesteuerung",
+      "titleEn": "Business Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B451B",
+      "title": "Unternehmensbesteuerung",
+      "titleEn": "Business Taxation",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B452",
+      "title": "Internationale Unternehmensbesteuerung",
+      "titleEn": "International Business Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B455",
+      "title": "Steuerrecht: Abgabenordung, Umsatzsteuer und Gewerbesteuer",
+      "titleEn": "Tax Law: General Tax Code, Value-Added Tax and Local Business Tax",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B457",
+      "title": "M&A Tax",
+      "titleEn": "M&A Tax",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B463",
+      "title": "Strategy & Innovation",
+      "titleEn": "Strategy & Innovation",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "marketing"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: In-class participation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B463B",
+      "title": "Businesspläne für Startups",
+      "titleEn": "Business Plans for Startups",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "marketing"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminar: Referat, Schriftliche Arbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B464",
+      "title": "Financial Institutions in the \"New Normal\"",
+      "titleEn": "Financial Institutions in the \"New Normal\"",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B465",
+      "title": "Specialization in Economic Research",
+      "titleEn": "Specialization in Economic Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "marketing",
+        "financialIntermediation"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B466",
+      "title": "Financial Intermediation – Theory and Empirics",
+      "titleEn": "Financial Intermediation – Theory and Empirics",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "finance"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Assignment, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B470",
+      "title": "Corporate Strategy: M&A and Divestitures",
+      "titleEn": "Corporate Strategy: M&A and Divestitures",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B480A",
+      "title": "Unternehmenspublizität und Märkte A",
+      "titleEn": "Accounting, Disclosures, and Markets A",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B480B",
+      "title": "Unternehmenspublizität und Märkte B",
+      "titleEn": "Accounting, Disclosures, and Markets B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B481A",
+      "title": "Sustainable Governance A",
+      "titleEn": "Sustainable Governance A",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalAccounting",
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B481B",
+      "title": "Sustainable Governance B",
+      "titleEn": "Sustainable Governance B",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalAccounting",
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B482",
+      "title": "Current Topics in Financial Accounting & Financial Analysis",
+      "titleEn": "Current Topics in Financial Accounting & Financial Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalAccounting",
+        "internationalBusinessTaxation"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written examination or presentation or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B483",
+      "title": "Empirical Accounting Research",
+      "titleEn": "Empirical Accounting Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalAccounting",
+        "internationalBusinessTaxation",
+        "managerialAccounting"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B490",
+      "title": "Managing Across Cultures",
+      "titleEn": "Managing Across Cultures",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B493A",
+      "title": "Doing Business in Selected Countries and World Regions",
+      "titleEn": "Doing Business in Selected Countries and World Regions",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (120 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B493B",
+      "title": "Doing Business in Africa",
+      "titleEn": "Doing Business in Africa",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B495",
+      "title": "Current Issues in International Business I",
+      "titleEn": "Current Issues in International Business I",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B496",
+      "title": "Current Issues in International Business II",
+      "titleEn": "Current Issues in International Business II",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B497",
+      "title": "Current Issues in International Business III",
+      "titleEn": "Current Issues in International Business III",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B512",
+      "title": "CFA Colloquium",
+      "titleEn": "CFA Colloquium",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "financialIntermediation"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Colloquium: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B591",
+      "title": "Topics in Advanced Research",
+      "titleEn": "Topics in Advanced Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminar: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CM5_06",
+      "title": "Advanced Topics in General Management",
+      "titleEn": "Advanced Topics in General Management",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminar: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS400",
+      "title": "Data Science Project Management",
+      "titleEn": "Data Science Project Management",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS401",
+      "title": "Data Science Techniques 1",
+      "titleEn": "Data Science Techniques 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS402",
+      "title": "Data Science Techniques 2",
+      "titleEn": "Data Science Techniques 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS403",
+      "title": "Data Science Techniques 3",
+      "titleEn": "Data Science Techniques 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS404",
+      "title": "Data Science Techniques 4",
+      "titleEn": "Data Science Techniques 4",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS405",
+      "title": "Data Science Techniques 5",
+      "titleEn": "Data Science Techniques 5",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS406",
+      "title": "Data Science Techniques 6",
+      "titleEn": "Data Science Techniques 6",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS407",
+      "title": "Data Science Techniques 7",
+      "titleEn": "Data Science Techniques 7",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS408",
+      "title": "Data Science Techniques 8",
+      "titleEn": "Data Science Techniques 8",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DS500",
+      "title": "Data Science Project",
+      "titleEn": "Data Science Project",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation (50%), Term Paper (50%)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E410",
+      "title": "Fiscal Federalism",
+      "titleEn": "Fiscal Federalism",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E411",
+      "title": "Economics of Taxation",
+      "titleEn": "Economics of Taxation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E412",
+      "title": "Topics in Public Policy I",
+      "titleEn": "Topics in Public Policy I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E413",
+      "title": "Topics in Public Policy II",
+      "titleEn": "Topics in Public Policy II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E414",
+      "title": "Topics in Public Policy III",
+      "titleEn": "Topics in Public Policy III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E421",
+      "title": "International Trade I",
+      "titleEn": "International Trade I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E422",
+      "title": "International Trade II",
+      "titleEn": "International Trade II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E424",
+      "title": "Advanced Microeconomics I",
+      "titleEn": "Advanced Microeconomics I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (120 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E425",
+      "title": "Advanced Microeconomics I for Management",
+      "titleEn": "Advanced Microeconomics I for Management",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (120 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E431",
+      "title": "Open Economy Macroeconomics",
+      "titleEn": "Open Economy Macroeconomics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E432",
+      "title": "Advanced Labour Economics",
+      "titleEn": "Advanced Labour Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E433",
+      "title": "Advanced Macroeconomics I",
+      "titleEn": "Advanced Macroeconomics I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E434",
+      "title": "Advanced Macroeconomics II",
+      "titleEn": "Advanced Macroeconomics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E435",
+      "title": "European Economic Integration",
+      "titleEn": "European Economic Integration",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E436",
+      "title": "Quantitative Macroeconomics",
+      "titleEn": "Quantitative Macroeconomics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Assignments or Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E437",
+      "title": "Computational Macroeconomics",
+      "titleEn": "Computational Macroeconomics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Assignments or Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E440",
+      "title": "Multinational Enterprises",
+      "titleEn": "Multinational Enterprises",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E441",
+      "title": "Advanced Microeconomics II",
+      "titleEn": "Advanced Microeconomics II",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E450A",
+      "title": "Game Theory and Industrial Organization",
+      "titleEn": "Game Theory and Industrial Organization",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E450B",
+      "title": "Game Theory and Industrial Organization",
+      "titleEn": "Game Theory and Industrial Organization",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E454",
+      "title": "Innovation and Technological Change",
+      "titleEn": "Innovation and Technological Change",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "strategyAndIndustrialOrganization",
+        "marketing"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E463",
+      "title": "Causal Machine Learning",
+      "titleEn": "Causal Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E464",
+      "title": "Causal Inference",
+      "titleEn": "Causal Inference",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E465",
+      "title": "Language and Culture I",
+      "titleEn": "Language and Culture I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E466",
+      "title": "Language and Culture II",
+      "titleEn": "Language and Culture II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E467",
+      "title": "Language and Culture III",
+      "titleEn": "Language and Culture III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E468",
+      "title": "Language and Culture IV",
+      "titleEn": "Language and Culture IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E471",
+      "title": "Empirical Topics in International Trade",
+      "titleEn": "Empirical Topics in International Trade",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Take-home Exam or written exam (see term details)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E475",
+      "title": "Macro-Finance",
+      "titleEn": "Macro-Finance",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E480",
+      "title": "Empirical Studies on Migration, Trade and Growth in the Long Run",
+      "titleEn": "Empirical Studies on Migration, Trade and Growth in the Long Run",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E481",
+      "title": "Topics in History I",
+      "titleEn": "Topics in History I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E482",
+      "title": "Topics in History II",
+      "titleEn": "Topics in History II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E483",
+      "title": "Topics in History III",
+      "titleEn": "Topics in History III",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E484",
+      "title": "Topics in History IV",
+      "titleEn": "Topics in History IV",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments, or term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E550",
+      "title": "Topics in Applied Economic Theory",
+      "titleEn": "Topics in Applied Economic Theory",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E580",
+      "title": "Topics in International Economic History I",
+      "titleEn": "Topics in International Economic History I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E581",
+      "title": "Topics in International Economic History II",
+      "titleEn": "Topics in International Economic History II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA5_06",
+      "title": "Master Thesis in General Management",
+      "titleEn": "Master Thesis in General Management",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lecture: Written thesis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S411",
+      "title": "Advanced Time Series Analysis",
+      "titleEn": "Advanced Time Series Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "econometrics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S412",
+      "title": "Empirical Asset Pricing",
+      "titleEn": "Empirical Asset Pricing",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S413",
+      "title": "Financial Economics",
+      "titleEn": "Financial Economics",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Oral Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S414",
+      "title": "Advanced Mathematical Methods",
+      "titleEn": "Advanced Mathematical Methods",
+      "ects": 3,
+      "graded": true,
+      "areas": [
+        "econometrics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S416",
+      "title": "Topics in Financial Econom[etr]ics",
+      "titleEn": "Topics in Financial Econom[etr]ics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Assignment, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S420",
+      "title": "Statistics of Financial Markets",
+      "titleEn": "Statistics of Financial Markets",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "financialIntermediation",
+        "finance",
+        "econometrics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S422",
+      "title": "Advanced Microeconometrics",
+      "titleEn": "Advanced Microeconometrics",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "hrmAndOrganization",
+        "internationalAccounting",
+        "econometrics"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S430",
+      "title": "Econometric Essentials for Applied Empirical Research",
+      "titleEn": "Econometric Essentials for Applied Empirical Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "econometrics"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "WE4_01",
+      "title": "Business Ethics",
+      "titleEn": "Business Ethics",
+      "ects": 6,
+      "graded": true,
+      "areas": [
+        "internationalBusiness"
+      ],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "strategyAndIndustrialOrganization",
+      "name": "Strategy and Industrial Organization",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "internationalBusiness",
+      "name": "International Business",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "hrmAndOrganization",
+      "name": "HRM and Organization",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "financialIntermediation",
+      "name": "Financial Intermediation",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "internationalAccounting",
+      "name": "International Accounting, Auditing and Corporate Governance",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "econometrics",
+      "name": "Econometrics",
+      "tags": [
+        "economics",
+        "specialization"
+      ]
+    },
+    {
+      "id": "internationalBusinessTaxation",
+      "name": "International Business Taxation",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    },
+    {
+      "id": "managerialAccounting",
+      "name": "Managerial Accounting",
+      "tags": [
+        "business",
+        "specialization"
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "General Management"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 90,
+      "regularStudySemesters": 3,
+      "maxStudySemesters": 6,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Bereich Grundlagenmodule",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B470",
+              "B490",
+              "B420",
+              "B440",
+              "B466",
+              "B400",
+              "B401",
+              "S412",
+              "B480B",
+              "S411",
+              "S422",
+              "S430",
+              "S414",
+              "B450A",
+              "B451B",
+              "B430B"
+            ]
+          }
+        },
+        {
+          "id": "specializations",
+          "name": "Vertiefungsbereiche",
+          "ects": {
+            "min": 12,
+            "max": 30
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 1,
+              "max": 3
+            },
+            "perArea": {
+              "min": 0,
+              "max": 30
+            }
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlbereich",
+          "ects": {
+            "min": 0,
+            "max": 18
+          },
+          "pool": {
+            "kind": "any"
+          }
+        },
+        {
+          "id": "externalElectives",
+          "name": "Wahlbereich: Module anderer Einrichtungen",
+          "ects": {
+            "min": 0,
+            "max": 18
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "advancedTopics",
+          "name": "Pflichtmodul Advanced Topics in General Management",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CM5_06"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA5_06"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "specializations",
+            "elective",
+            "externalElectives"
+          ],
+          "min": 30,
+          "max": 30
+        },
+        {
+          "blocks": [
+            "elective",
+            "externalElectives"
+          ],
+          "min": 0,
+          "max": 18
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "specializations",
+              "elective",
+              "externalElectives",
+              "advancedTopics",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MA5_06",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "B420"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "B440"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B430A"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "specializations",
+            "elective",
+            "externalElectives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "B401"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "CM5_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B421"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "B425"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "B404"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 24,
+          "code": "MA5_06"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "advancedTopicsCode",
+      "modules": [
+        "CM5_06"
+      ],
+      "note": "BT § 5 (1) prints CM5_03 for Advanced Topics in General Management; in the MHB CM5_03 is Advanced Topics in Economics and Finance, and General Management's module is CM5_06 (MHB p. 64 and its description). A misprint: encoded as CM5_06."
+    },
+    {
+      "id": "coreNine",
+      "modules": [
+        "S430",
+        "S414"
+      ],
+      "note": "Grundlagenmodule: the BT asks for 9 CP per area \"from the modules marked as Grundlagenmodule\", so Econometrics could be S430 (6) + S414 (3); the MHB (p. 57) speaks of one Grundlagenmodul of 9 ECTS. The BT wins: the block counts any Grundlagen modules up to 27 CP, without a module count."
+    },
+    {
+      "id": "areaNames",
+      "modules": [],
+      "note": "BT § 5 (2) names the first area \"Industrial Organization\"; the MHB calls it Strategy and Industrial Organization, and its specialization list heading says \"0/9 ECTS-Punkte\" where the others say 0-30. Encoded with the MHB name; the BT's 12-30 CP govern."
+    },
+    {
+      "id": "moduleDescriptions",
+      "modules": [
+        "B416",
+        "B417",
+        "B451B",
+        "B463",
+        "B463B",
+        "B466",
+        "B482",
+        "B483",
+        "B490",
+        "E440",
+        "E441",
+        "E450B",
+        "S414"
+      ],
+      "note": "The module descriptions' cell for European Management/General Management/International Business names other specializations (or only the free elective) for these modules than the specialization lists of the study plan. Encoded from the lists."
+    },
+    {
+      "id": "e441",
+      "modules": [
+        "E441"
+      ],
+      "note": "E441's module description gives 9 ECTS; the Strategy and Industrial Organization list prints 6. Encoded with 9 from the description."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "MRPO § 35 (2) applies § 19 (2) (grade bands with two decimals) and § 19 (3) S. 2 (ECTS weighting) to the Gesamtnote but doesn't cite § 19 (3) S. 3, which keeps two decimals and cuts the rest. Read as cutting after two decimals, as for module grades and as in EcoBA; rounding would change at most the second decimal. Unconfirmed by the Prüfungsamt."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Bereich Grundlagenmodule: three different Schwerpunkte, in each 9 CP from that area's Grundlagenmodule, and at least one of them Strategy and Industrial Organization, International Business, Marketing or HRM and Organization. The app checks only the 27 CP from the Grundlagen lists.",
+      "source": "BT § 5 (2); MHB pp. 57, 60-64"
+    },
+    {
+      "note": "Vertiefungsbereiche only from the three Schwerpunkte chosen in the Grundlagenmodule. The app checks at most three, not that they match.",
+      "source": "BT § 5 (3), (4); MHB p. 57"
+    },
+    {
+      "note": "Wahlbereich: every Master module of the Fachbereich except the Advanced Topics modules, plus selected modules of other institutions from the Modulhandbuch für außerfachliche Veranstaltungen (entered as own courses).",
+      "source": "BT § 5 (4); MHB p. 64"
+    },
+    {
+      "note": "Schwerpunkt PhD-Orientierung (entry on the certificate): at least 18 CP from modules marked PhD-oriented outside the Grundlagenmodule (the BT says \"Core Studies\", an area this programme doesn't have).",
+      "source": "BT § 5 (5); MHB p. 57"
+    },
+    {
+      "note": "Bachelor with fewer than 210 CP: the missing CP (30 for 180) must be earned before graduation in modules the Prüfungsausschuss sets (MHB: any M.Sc. module, or 3rd-year Bachelor modules not taken before); they don't count in the Gesamtnote, the deadline moves by up to one semester, and the programme then takes four semesters.",
+      "source": "BT § 3 (4), § 11 (2), § 12 (2); MHB pp. 56, 58"
+    },
+    {
+      "note": "Admission to the thesis: at least 30 CP from modules outside the Wahlbereich (the MHB says 30 within the Vertiefungsbereiche); some chairs require a method seminar. Writing time 18 weeks.",
+      "source": "BT § 9 (2), § 10; MHB p. 57"
+    },
+    {
+      "note": "Students should do an internship that serves the programme's goals; no CP.",
+      "source": "BT § 5 (6)"
+    },
+    {
+      "note": "The model plan is one example of many; the elective slot in semester 1 is the Weltethos-Institut's \"Einführung in die Wirtschafts- und Unternehmensethik\", printed without a code.",
+      "source": "MHB p. 59"
+    }
+  ]
+}

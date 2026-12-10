@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AttachmentProvider's only path: the Postfach's attachments folder in the cache (AttachmentProvider.FOLDER). Nothing else. -->
+<paths>
+  <cache-path name="postfach" path="tmp/postfach/" />
+</paths>

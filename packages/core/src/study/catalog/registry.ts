@@ -1,0 +1,116 @@
+/**
+ * The programmes the app knows, each with its bundled catalog. The profile keeps the student's programme id; a profile without
+ * one (every profile from before the choice existed) is EcoBA, the programme the app started with. Ids name the version of the
+ * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
+ */
+import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
+import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
+import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
+import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
+import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
+import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
+import mscEconomicsFinance from "../../../data/catalogs/msc-economics-and-finance-po2023.json";
+import mscEconomics from "../../../data/catalogs/msc-economics-po2023.json";
+import mscEuropeanEconomics from "../../../data/catalogs/msc-european-economics-po2023.json";
+import mscEuropeanManagement from "../../../data/catalogs/msc-european-management-po2023.json";
+import mscGeneralManagement from "../../../data/catalogs/msc-general-management-po2023.json";
+import mscInternationalBusiness from "../../../data/catalogs/msc-international-business-po2023.json";
+import mscManagementEconomics from "../../../data/catalogs/msc-management-and-economics-po2023.json";
+import mscQds from "../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
+import nfBwl from "../../../data/catalogs/nf-bwl-po2023.json";
+import nfVwl from "../../../data/catalogs/nf-vwl-po2023.json";
+import shortNames from "../../../data/short-names.json";
+import type { StudyProfile } from "../profile";
+import type { ProgrammeCatalog } from "../rules/types";
+import { parseCatalog } from "./load";
+import { OTHER_CATALOG_SOURCE, OTHER_PROGRAMME } from "./other";
+
+export type ProgrammeId = string;
+/** How the picker groups programmes: Lehramt (`teaching`) is B.Ed. and M.Ed., `minor` a Nebenfach of a Bachelor. */
+export type Degree = "bachelor" | "master" | "teaching" | "minor";
+
+export interface Programme {
+  id: ProgrammeId;
+  /** The official name, as the catalog has it ("B.Sc. International Economics"). */
+  name: string;
+  degree: Degree;
+}
+
+export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
+
+const programme = (degree: Degree, json: { id: string; programme: string }) => ({ id: json.id, name: json.programme, degree, json });
+
+// In picker order: by degree, then by name.
+const BUNDLED = [
+  programme("bachelor", ecoba),
+  programme("bachelor", bscIba),
+  programme("bachelor", bscIe),
+  programme("master", mscAccounting),
+  programme("master", mscDataScience),
+  programme("master", mscEconomics),
+  programme("master", mscEconomicsFinance),
+  programme("master", mscEuropeanEconomics),
+  programme("master", mscEuropeanManagement),
+  programme("master", mscGeneralManagement),
+  programme("master", mscInternationalBusiness),
+  programme("master", mscManagementEconomics),
+  programme("master", mscQds),
+  programme("teaching", bedWiwi),
+  programme("teaching", medWiwi),
+  programme("minor", nfBwl),
+  programme("minor", nfVwl),
+];
+
+/** Every programme the app has a catalog for, grouped by degree and by name within a group. */
+export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ id, name, degree }) => ({ id, name, degree }));
+
+/**
+ * The student's programme: the profile's, `OTHER_PROGRAMME` for one the app has no catalog for yet, or EcoBA for a profile
+ * without one or with an id this version doesn't have.
+ */
+export function programmeOf(profile: Pick<StudyProfile, "programme">): ProgrammeId {
+  const id = profile.programme;
+  if (id === OTHER_PROGRAMME) return OTHER_PROGRAMME;
+  return id !== undefined && BUNDLED.some((entry) => entry.id === id) ? id : DEFAULT_PROGRAMME;
+}
+
+/** The student's programme isn't in the app yet: the app runs without the pages its regulations make (`other.ts`). */
+export function isOtherProgramme(profile: Pick<StudyProfile, "programme">): boolean {
+  return programmeOf(profile) === OTHER_PROGRAMME;
+}
+
+const parsed = new Map<ProgrammeId, ProgrammeCatalog>();
+
+/**
+ * The bundled catalog of a programme, EcoBA by default; `OTHER_PROGRAMME`'s is empty. Its validity is a build-time fact checked
+ * by the tests, so a failure here is a programming error and throws, as does an unknown id (`programmeOf` resolves profiles).
+ * Parsed once per programme and process: validating costs real time on Hermes.
+ */
+export function bundledCatalog(id: ProgrammeId = DEFAULT_PROGRAMME): ProgrammeCatalog {
+  const cached = parsed.get(id);
+  if (cached) return cached;
+  const json = id === OTHER_PROGRAMME ? OTHER_CATALOG_SOURCE : BUNDLED.find((candidate) => candidate.id === id)?.json;
+  if (!json) throw new Error(`No bundled catalog ${id}`);
+  const result = parseCatalog(json);
+  if (result.kind === "invalid") throw new Error(`Bundled catalog ${id} is invalid: ${result.issues.join("; ")}`);
+  const catalog = withShortNames(result.catalog);
+  parsed.set(id, catalog);
+  return catalog;
+}
+
+const SHORT_NAMES: Readonly<Record<string, string>> = shortNames;
+
+/**
+ * The catalog with the short names that make each module fit a week box (`data/short-names.json`, keyed by module code, which
+ * names one module in every catalog), in place of its own short name or none. The app's generator writes that file
+ * (`apps/mobile/src/screens/model/shortNames.ts`), measuring the names against the narrowest iPhone's box, which only the app
+ * knows; the catalog files stay as their sources give them.
+ */
+function withShortNames(catalog: ProgrammeCatalog): ProgrammeCatalog {
+  const modules = catalog.modules.map((module) => {
+    const short = SHORT_NAMES[module.code];
+    return short === undefined ? module : { ...module, short };
+  });
+  return { ...catalog, modules };
+}

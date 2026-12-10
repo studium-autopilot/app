@@ -1,0 +1,102 @@
+/**
+ * Opening the store's data at launch: the database opened and migrated, every table loaded into memory, and a login an earlier
+ * install left in the Keychain cleared before anything reads it. `createAppStore` takes the runtime from here, then puts right
+ * what the launch finds (the documents' folder, interrupted downloads, cached attachments).
+ */
+import { bundledCatalog, programmeOf, type SemesterCalendar } from "@studium-autopilot/core";
+import { loadDeviceValues } from "../data/deviceRepo";
+import { openDocumentStore } from "../data/documentRepo";
+import { settleOlderFirstStart } from "../data/profileRow";
+import { loadLearning } from "../data/learningRepo";
+import { migrate } from "../data/migrations";
+import { loadReference } from "../data/referenceRepo";
+import { openSearchIndex } from "../data/searchIndex";
+import { createStamper, lastStamp } from "../data/stamp";
+import { loadUserState } from "../data/userRepo";
+import { createCredentials } from "../native/credentials";
+import { connectorKeychain } from "./connector/keychain";
+import { mirrorKeychain } from "./mirror/keychain";
+import { relayKeychain } from "./relay/keychain";
+import { EMPTY_DOCUMENTS } from "./documents";
+import { notificationState } from "./notifications";
+import { randomId } from "./randomId";
+import type { AppStoreDeps, Runtime } from "./runtime";
+
+/**
+ * `changed` rebuilds the snapshot and tells the screens (`Runtime.changed`); `wrote` hears every synced write (a stamp of the
+ * device's clock), after which sync writes this device's files.
+ */
+export async function openRuntime(deps: AppStoreDeps, published: SemesterCalendar, changed: () => void, wrote: () => void = () => undefined): Promise<Runtime> {
+  const db = await deps.openDb();
+  await migrate(db);
+  let newInstall = false;
+  const device = await loadDeviceValues(db, () => {
+    newInstall = true;
+    return `d${randomId(deps.random, 12)}`;
+  });
+  const credentials = createCredentials(deps.secrets);
+  // iOS keeps Keychain entries when the app is deleted; a login left by an earlier install goes with the rest of its data, and
+  // its connector link is deleted on the server at the next chance (`retryDeletion`).
+  const keychain = connectorKeychain(deps.secrets);
+  if (newInstall) {
+    await credentials.clear();
+    const left = await keychain.link();
+    if (left) await keychain.markForDeletion(left);
+    // The mirror's settings went with the database; its password goes too.
+    await mirrorKeychain(deps.secrets).forget();
+    // A relay space is never taken over silently (that would skip its consent): its key goes, and its device is deleted on the
+    // server at the next launch or foreground outside the demo (`SyncBackend.cleanUp`).
+    await relayKeychain(deps.secrets).markForDeletion();
+  }
+  // Only the user name: the password is read right before a login POST and nowhere else.
+  const userName = await credentials.userName();
+  await settleOlderFirstStart(db, device.deviceId);
+  const user = await loadUserState(db);
+  const learning = await loadLearning(db, device.deviceId);
+  // One clock for rows, acknowledgments and learning events: it starts after the latest of them.
+  const stamper = createStamper(deps.clock, device.deviceId, await lastStamp(db, device.deviceId, deps.clock.now()), wrote);
+  return {
+    deps,
+    catalog: bundledCatalog(programmeOf(user.profile)),
+    published,
+    db,
+    stamper,
+    credentials,
+    documentStore: await openDocumentStore(db, stamper),
+    search: await openSearchIndex(await deps.openSearchDb()),
+    indexing: null,
+    storageSettling: null,
+    containerUnchecked: false,
+    device,
+    user,
+    reference: await loadReference(db),
+    learning,
+    documents: EMPTY_DOCUMENTS,
+    documentsBuild: 0,
+    documentPaths: new Map(),
+    iliasGroups: [],
+    iliasMemberships: [],
+    downloading: new Set(),
+    mensaLoading: new Set(),
+    mensaLoads: new Map(),
+    login: { userName, stored: userName !== null, checking: false },
+    refresh: { running: false, step: null, progress: null, connected: false, watched: false, outcome: null, lastSuccessAt: device.lastSuccessAt, problem: device.lastProblem, closed: device.lastClosed },
+    notifications: device.notificationsOn ? notificationState(await deps.notifier.permission()) : "off",
+    demoTransport: null,
+    throttles: null,
+    timeoutProbe: null,
+    hostContact: null,
+    connectorLinked: (await keychain.link()) !== null,
+    sentDecks: new Map(),
+    decksTaking: new Set(),
+    listingsSent: 0,
+    doneAt: new Map(),
+    planApplying: null,
+    learningSessions: new Set(),
+    syncRunning: { sync: false, relay: false },
+    decksArriving: null,
+    mirrorPushing: null,
+    mirrorAbort: null,
+    changed,
+  };
+}

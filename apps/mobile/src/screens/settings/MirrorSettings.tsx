@@ -1,0 +1,77 @@
+import { router } from "expo-router";
+import { Alert } from "react-native";
+import { useActions, useSnapshot } from "../../state/store";
+import { Button } from "../../ui/Button";
+import { RowGroup } from "../../ui/RowGroup";
+import { useToast } from "../../ui/Toast";
+import { useNow } from "../model/useNow";
+import { CHECK_TEXT, mirrorStatus, shownAddress } from "./mirrorText";
+import { SettingRow } from "./SettingRow";
+
+const SHEET = "/eigener-server";
+
+/**
+ * Einstellungen › Unterlagen und Daten › Eigener Server (docs/mirror.md › The app side). Not set up: one row to the sheet. Set up:
+ * the switch with the address, how far the copy is, "Verbindung prüfen", "Server ändern", "Dieses Gerät übernehmen" while another
+ * device's copy is there, and "Auf dem Server löschen". Absent in a build that can't mirror.
+ */
+export function MirrorSettings() {
+  const { mirror } = useSnapshot();
+  const actions = useActions();
+  const toast = useToast();
+  const { today } = useNow();
+  if (!mirror.available) return null;
+  if (!mirror.setUp) {
+    return (
+      <RowGroup label="Eigener Server">
+        <SettingRow symbol="server.rack" title="Auf eigenen Server kopieren" detail="Für deinen KI-Assistenten, etwa auf deinem VPS" tone="accent" active={false} onPress={() => router.push(SHEET)} />
+      </RowGroup>
+    );
+  }
+  const status = mirrorStatus(mirror, today);
+  const remove = () =>
+    Alert.alert("Auf dem Server löschen?", "Das löscht dort den Ordner studium-autopilot mit allen Kopien und schaltet das Kopieren aus.", [
+      { text: "Abbrechen", style: "cancel" },
+      {
+        text: "Löschen",
+        style: "destructive",
+        onPress: () =>
+          void actions.deleteMirrorOnServer().then((outcome) => toast({ text: outcome === "deleted" ? "Auf dem Server gelöscht." : CHECK_TEXT[outcome] })),
+      },
+    ]);
+  return (
+    <>
+      <RowGroup label="Eigener Server">
+        <SettingRow
+          symbol="server.rack"
+          title="Auf eigenen Server kopieren"
+          detail={mirror.address ? shownAddress(mirror.address) : undefined}
+          active={mirror.on}
+          toggle={{ value: mirror.on, onChange: (on) => void actions.setMirrorOn(on) }}
+          disabled={mirror.paused}
+        />
+        <SettingRow symbol={status.warn ? "exclamationmark.triangle" : "arrow.up.circle"} title={status.text} tone={status.warn ? "warn" : "muted"} active={mirror.on} chevron={false} />
+        {mirror.problem === "other-device" ? (
+          <SettingRow
+            symbol="arrow.triangle.swap"
+            title="Dieses Gerät übernehmen"
+            detail="Die Kopie des anderen Geräts macht Platz für die von diesem"
+            tone="accent"
+            chevron={false}
+            onPress={() => void actions.takeOverMirror()}
+          />
+        ) : null}
+        <SettingRow
+          symbol="checkmark.shield"
+          title="Verbindung prüfen"
+          active={false}
+          chevron={false}
+          disabled={mirror.paused}
+          onPress={() => void actions.checkMirror().then((outcome) => toast({ text: CHECK_TEXT[outcome] }))}
+        />
+        <SettingRow symbol="pencil" title="Server ändern" active={false} onPress={() => router.push(SHEET)} />
+      </RowGroup>
+      <Button label="Auf dem Server löschen" variant="quiet" destructive onPress={remove} />
+    </>
+  );
+}

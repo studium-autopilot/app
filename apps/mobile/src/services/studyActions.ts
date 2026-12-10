@@ -1,0 +1,233 @@
+/**
+ * The student's own study rows: profile, module states, own courses, event states, own events, hidden series, followed groups and hidden
+ * topics and to-dos (the study plan's rows: `planActions.ts`). Each write is one transaction stamped inside it (`writeRows`), a value
+ * that builds on the stored one read there, and then replaces the in-memory copy.
+ */
+import {
+  bundledCatalog,
+  programmeOf,
+  type EventState,
+  type EventTopic,
+  type IsoDate,
+  type ModuleCode,
+  type ModuleState,
+  type OwnCourse,
+  type StudyEvent,
+  type Todo,
+} from "@studium-autopilot/core";
+import {
+  deleteGroupChoice,
+  deleteOwnCourse as deleteOwnCourseRow,
+  deleteOwnEvent as deleteOwnEventRow,
+  deleteTodo as deleteTodoRow,
+  putEventState,
+  putFollowedGroup,
+  putGroupChoice,
+  putHiddenSeries,
+  putHiddenTopic,
+  putModuleState,
+  putOwnCourse,
+  putOwnEvent,
+  putTodo,
+  loadUserState,
+} from "../data/userRepo";
+import { profileOf, profileRow, provisionalHeld, writeProfileFields, type ProfilePatch } from "../data/profileRow";
+import type { Stamp } from "../data/stamp";
+import type { SyncedTx } from "../data/syncedTx";
+import type { OwnEventInput } from "../state/store";
+import { randomId } from "./randomId";
+import { syncedWrite, writeRows } from "./rowWrite";
+import type { Runtime } from "./runtime";
+
+/**
+ * Who writes the profile. An answer of the first start is provisional (docs/sync.md › First start): the student may have set up
+ * another device whose profile hasn't come down yet, and that profile wins over it field by field on every device. An edit stands.
+ */
+export type ProfileSource = "firstStart" | "edit";
+
+/**
+ * Writes the fields `patch` names into the stored profile, read and written in one transaction, field by field: a field a merge
+ * brought meanwhile stays unless the patch names it, and a first start's answer gives way to a field another device wrote for
+ * real (`data/profileRow.ts`). Track ids belong to a programme: a track the programme doesn't have goes back to open, so a change
+ * of programme asks for the choice again; the two are written together, so a merge never pairs one device's programme with
+ * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there.
+ */
+export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource): Promise<void> {
+  const { stamper } = rt;
+  const device = rt.device.deviceId;
+  const stored = await syncedWrite(rt, async (tx) => {
+    const held = await profileRow(tx);
+    const fields: ProfilePatch = { ...patch };
+    if ("programme" in patch || "track" in patch) {
+      const { profile } = profileOf(held);
+      const programme = "programme" in patch ? patch.programme : profile.programme;
+      const track = ("track" in patch ? patch.track : profile.track) ?? "open";
+      const catalog = bundledCatalog(programmeOf(programme === undefined ? {} : { programme }));
+      fields.programme = programme;
+      fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
+    }
+    await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
+    return profileOf(await profileRow(tx));
+  });
+  rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
+  rt.catalog = bundledCatalog(programmeOf(stored.profile));
+}
+
+export async function setModuleState(rt: Runtime, code: ModuleCode, patch: Partial<Omit<ModuleState, "code">>): Promise<void> {
+  const next = await writeRows(rt, async (tx, at) => {
+    const current = (await loadUserState(tx)).modules.find((m) => m.code === code) ?? { code, status: "open" as const };
+    const state: ModuleState = { ...current, ...patch, code };
+    // `undefined` in a patch clears the field (a grade removed): drop it so the stored JSON has no such key.
+    for (const key of Object.keys(state) as (keyof ModuleState)[]) if (state[key] === undefined) delete state[key];
+    await putModuleState(tx, state, at);
+    return state;
+  });
+  rt.user = { ...rt.user, modules: [...rt.user.modules.filter((m) => m.code !== code), next].sort((a, b) => (a.code < b.code ? -1 : 1)) };
+}
+
+/** Adds an own course (id null) or replaces one; returns its id. */
+export async function saveOwnCourse(rt: Runtime, id: string | null, input: Omit<OwnCourse, "id">): Promise<string> {
+  const course: OwnCourse = {
+    id: id ?? `course-${randomId(rt.deps.random)}`,
+    title: input.title.trim(),
+    ects: input.ects,
+    passed: input.passed,
+    ...(input.grade !== undefined ? { grade: input.grade } : {}),
+    ...(input.block !== undefined ? { block: input.block } : {}),
+  };
+  await writeRows(rt, (tx, at) => putOwnCourse(tx, course, at));
+  rt.user = { ...rt.user, courses: [...rt.user.courses.filter((c) => c.id !== course.id), course] };
+  return course.id;
+}
+
+export async function deleteOwnCourse(rt: Runtime, id: string): Promise<void> {
+  await writeRows(rt, (tx, at) => deleteOwnCourseRow(tx, id, at));
+  rt.user = { ...rt.user, courses: rt.user.courses.filter((c) => c.id !== id) };
+}
+
+type EventStatePatch = { done?: boolean; hidden?: boolean; note?: string | null };
+
+/** An event's state as stored, changed by `patch`, inside the caller's transaction. */
+async function writeEventState(tx: SyncedTx, at: Stamp, eventId: string, patch: EventStatePatch): Promise<EventState> {
+  const stored = (await loadUserState(tx)).eventStates.find((s) => s.eventId === eventId);
+  const state: EventState = { ...(stored ?? { eventId, done: false, hidden: false }), updatedAt: at.at };
+  if (patch.done !== undefined) state.done = patch.done;
+  if (patch.hidden !== undefined) state.hidden = patch.hidden;
+  if (patch.note === null || patch.note?.trim() === "") delete state.note;
+  else if (patch.note !== undefined) state.note = patch.note;
+  await putEventState(tx, state, at);
+  return state;
+}
+
+const keepEventState = (rt: Runtime, state: EventState) => {
+  rt.user = { ...rt.user, eventStates: [...rt.user.eventStates.filter((s) => s.eventId !== state.eventId), state] };
+};
+
+export async function setEventState(rt: Runtime, eventId: string, patch: EventStatePatch): Promise<void> {
+  keepEventState(rt, await writeRows(rt, (tx, at) => writeEventState(tx, at, eventId, patch)));
+}
+
+function ownEvent(id: string, input: OwnEventInput): StudyEvent {
+  return {
+    id,
+    source: "own",
+    title: input.title.trim(),
+    category: input.category,
+    start: input.start,
+    ...(input.startMinute !== undefined ? { startMinute: input.startMinute } : {}),
+    ...(input.endMinute !== undefined ? { endMinute: input.endMinute } : {}),
+    ...(input.moduleCode ? { moduleCode: input.moduleCode } : {}),
+    ...(input.place?.trim() ? { place: input.place.trim() } : {}),
+    optional: false,
+    estimated: false,
+    resit: false,
+    interimTest: false,
+    cancelled: false,
+  };
+}
+
+export async function saveOwnEvent(rt: Runtime, id: string | null, input: OwnEventInput): Promise<string> {
+  const eventId = id ?? `own:${randomId(rt.deps.random, 16)}`;
+  const event = ownEvent(eventId, input);
+  // The note is event state, like the note on any other event; one transaction with the event, so a kill keeps both or neither.
+  const withNote = input.note !== undefined || id !== null;
+  const state = await writeRows(rt, async (tx, at) => {
+    await putOwnEvent(tx, event, at);
+    return withNote ? writeEventState(tx, at, eventId, { note: input.note ?? null }) : null;
+  });
+  rt.user = { ...rt.user, ownEvents: [...rt.user.ownEvents.filter((e) => e.id !== eventId), event] };
+  if (state) keepEventState(rt, state);
+  return eventId;
+}
+
+export async function deleteOwnEvent(rt: Runtime, id: string): Promise<void> {
+  await writeRows(rt, (tx, at) => deleteOwnEventRow(tx, id, at));
+  rt.user = { ...rt.user, ownEvents: rt.user.ownEvents.filter((e) => e.id !== id) };
+}
+
+export async function setSeriesHidden(rt: Runtime, seriesId: string, hidden: boolean): Promise<void> {
+  await writeRows(rt, (tx, at) => putHiddenSeries(tx, seriesId, hidden, at));
+  const next = new Set(rt.user.hiddenSeries);
+  if (hidden) next.add(seriesId);
+  else next.delete(seriesId);
+  rt.user = { ...rt.user, hiddenSeries: next };
+}
+
+export async function setGroupFollowed(rt: Runtime, groupId: string, follows: boolean): Promise<void> {
+  await writeRows(rt, (tx, at) => putFollowedGroup(tx, groupId, follows, at));
+  rt.user = { ...rt.user, follows: new Map([...rt.user.follows, [groupId, follows]]) };
+}
+
+export async function setTopicHidden(rt: Runtime, topic: EventTopic, hidden: boolean): Promise<void> {
+  await writeRows(rt, (tx, at) => putHiddenTopic(tx, topic, hidden, at));
+  const next = new Set(rt.user.hiddenTopics);
+  if (hidden) next.add(topic);
+  else next.delete(topic);
+  rt.user = { ...rt.user, hiddenTopics: next };
+}
+
+/** The student's group of a course (`CourseGroups.key`); null forgets the choice. Their ILIAS group, if any, still wins. */
+export async function chooseGroup(rt: Runtime, courseKey: string, seriesId: string | null): Promise<void> {
+  await writeRows(rt, (tx, at) => (seriesId === null ? deleteGroupChoice(tx, courseKey, at) : putGroupChoice(tx, courseKey, seriesId, at)));
+  const next = new Map(rt.user.groupChoices);
+  if (seriesId === null) next.delete(courseKey);
+  else next.set(courseKey, seriesId);
+  rt.user = { ...rt.user, groupChoices: next };
+}
+
+export async function addTodo(rt: Runtime, input: { text: string; moduleCode?: ModuleCode; due?: IsoDate }): Promise<void> {
+  const todo: Todo = {
+    id: `todo-${randomId(rt.deps.random)}`,
+    text: input.text.trim(),
+    ...(input.moduleCode ? { moduleCode: input.moduleCode } : {}),
+    ...(input.due ? { due: input.due } : {}),
+    done: false,
+  };
+  // Last in the list as stored: a to-do another device added a moment ago keeps its place.
+  await writeRows(rt, async (tx, at) => putTodo(tx, todo, (await loadUserState(tx)).todos.length, at));
+  rt.user = { ...rt.user, todos: [...rt.user.todos.filter((t) => t.id !== todo.id), todo] };
+}
+
+/** A to-do as stored, done or not, inside the caller's transaction; null when there is none. */
+export async function writeTodoDone(tx: SyncedTx, at: Stamp, id: string, done: boolean): Promise<Todo | null> {
+  const todos = (await loadUserState(tx)).todos;
+  const index = todos.findIndex((t) => t.id === id);
+  const todo = todos[index];
+  if (!todo) return null;
+  const changed = { ...todo, done };
+  await putTodo(tx, changed, index, at);
+  return changed;
+}
+
+export const keepTodo = (rt: Runtime, next: Todo | null) => {
+  if (next) rt.user = { ...rt.user, todos: rt.user.todos.map((t) => (t.id === next.id ? next : t)) };
+};
+
+export async function setTodoDone(rt: Runtime, id: string, done: boolean): Promise<void> {
+  keepTodo(rt, await writeRows(rt, (tx, at) => writeTodoDone(tx, at, id, done)));
+}
+
+export async function deleteTodo(rt: Runtime, id: string): Promise<void> {
+  await writeRows(rt, (tx, at) => deleteTodoRow(tx, id, at));
+  rt.user = { ...rt.user, todos: rt.user.todos.filter((t) => t.id !== id) };
+}

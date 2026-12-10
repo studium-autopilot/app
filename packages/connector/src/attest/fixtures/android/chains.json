@@ -1,0 +1,101 @@
+{
+  "tegu_sdk36_TEE_EC_2026_ROOT.pem": {
+    "source": "testdata/tegu/sdk36/TEE_EC_2026_ROOT.pem",
+    "challenge": "NjQxN2Y5MmMtZGFlZi00Y2MxLTg4MjgtNWJiMzkzMzhmZmQ1",
+    "created": 1771894563060,
+    "package": "com.google.android.attestation",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "tegu_sdk36_SB_EC_2026_ROOT.pem": {
+    "source": "testdata/tegu/sdk36/SB_EC_2026_ROOT.pem",
+    "challenge": "OTA1NzhlMWQtZjViZi00Y2NmLWEyN2YtYTRmNGQ4OWVlMjFm",
+    "created": 1771979841867,
+    "package": "com.google.android.attestation",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "caiman_sdk36_TEE_EC_RKP.pem": {
+    "source": "testdata/caiman/sdk36/TEE_EC_RKP.pem",
+    "challenge": "ZDY4OGQ3NjMtNjExOC00Y2E2LTk0YjItZTZjZDllZDdlNGU0",
+    "created": 1758900680964,
+    "package": "com.google.android.attestation",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "caiman_sdk36_SB_EC_RKP.pem": {
+    "source": "testdata/caiman/sdk36/SB_EC_RKP.pem",
+    "challenge": "N2NjYWMxZWEtNDg0NS00ODJlLTg1OGQtZjZmYTlhYThjMjk1",
+    "created": 1758900646327,
+    "package": "com.google.android.attestation",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "frankel_sdk37_TEE_EC_2026.pem": {
+    "source": "testdata/frankel/sdk37/TEE_EC_2026.pem",
+    "challenge": "MTQ2YWFmMTYtNzgxNC00ZTQ0LWFjZGItZTVkNjUyYTdiNjAy",
+    "created": 1794257081221,
+    "package": "com.google.android.attestation",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "sony-xperia10-iii_sdk33_TEE_EC.pem": {
+    "source": "testdata/sony-xperia10-iii/sdk33/TEE_EC.pem",
+    "challenge": "Pq/k1d0AkN5aQrQytCSBr1zimWNlayWExZpJLeFtAMk=",
+    "created": 1780585145000,
+    "package": "com.android.vending",
+    "digests": [
+      "8P1sW0EPJcslw7UzRsiXL64w+O50Ed+RBICtay1g24M="
+    ]
+  },
+  "marlin_sdk29_TEE_EC_NONE.pem": {
+    "source": "testdata/marlin/sdk29/TEE_EC_NONE.pem",
+    "challenge": "Y2hhbGxlbmdl",
+    "created": 1572308512000,
+    "package": "com.google.wireless.android.security.attestationverifier.collector",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "marlin_sdk29_TEE_RSA_NONE.pem": {
+    "source": "testdata/marlin/sdk29/TEE_RSA_NONE.pem",
+    "challenge": "Y2hhbGxlbmdl",
+    "created": 1572308510000,
+    "package": "com.google.wireless.android.security.attestationverifier.collector",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "blueline_sdk28_TEE_EC_NONE.pem": {
+    "source": "testdata/blueline/sdk28/TEE_EC_NONE.pem",
+    "challenge": "Y2hhbGxlbmdl",
+    "created": 1538178035062,
+    "package": "com.google.wireless.android.security.attestationverifier.collector",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "akita_sdk34_TEE_EC_NONE.pem": {
+    "source": "testdata/akita/sdk34/TEE_EC_NONE.pem",
+    "challenge": "Y2hhbGxlbmdl",
+    "created": 1727389885586,
+    "package": "com.google.wireless.android.security.attestationverifier.collector",
+    "digests": [
+      "EDk47kU35Z6O55L2VFBPuDRvxrNG0LvEQV/DOfz8jsE="
+    ]
+  },
+  "tokay_sdk37_TEE_MLDSA_RKP.pem": {
+    "source": "testdata/tokay/sdk37/TEE_MLDSA_RKP.pem",
+    "challenge": "Y2hhbGxlbmdl",
+    "created": 1777384250243,
+    "package": "android.keystore.cts",
+    "digests": [
+      "bOzFDjSuMb+1Z4mG1tbTc2xXHe0vJFlSd5Ph8FTrDJs="
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+import { DEFAULT_LEARNING_OPTIONS, formatSteps, parseSteps, type EditableOptions, type NewOrder } from "@studium-autopilot/core";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useActions, useSnapshot } from "../../state/store";
+import { Button } from "../../ui/Button";
+import { count, percent } from "../../ui/format";
+import { MenuRow } from "../../ui/MenuRow";
+import { RowGroup } from "../../ui/RowGroup";
+import { Sheet } from "../../ui/Sheet";
+import { SwitchRow } from "../../ui/SwitchRow";
+import { Txt } from "../../ui/Text";
+import { TextField } from "../../ui/TextField";
+import { SPACE } from "../../ui/theme";
+
+const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
+const REVIEW_CHOICES = [50, 100, 150, 200, 300, 500, 1000, 9999];
+const RETENTION_CHOICES = [0.7, 0.75, 0.8, 0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.97, 0.99];
+const INTERVAL_CHOICES: readonly [days: number, label: string][] = [
+  [30, "30 Tage"],
+  [90, "90 Tage"],
+  [180, "180 Tage"],
+  [365, "1 Jahr"],
+  [730, "2 Jahre"],
+  [1825, "5 Jahre"],
+  [3650, "10 Jahre"],
+  [36500, "100 Jahre"],
+];
+const GOAL_CHOICES = [0, 10, 20, 30, 40, 50, 75, 100, 150, 200];
+const LEECH_CHOICES = [0, 4, 5, 6, 8, 10, 12, 15, 20];
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+/** The choices of a menu, plus a stored value between them (an option set on another device or in an older version). */
+function choices(values: readonly number[], value: number, label: (n: number) => string) {
+  const all = values.includes(value) ? values : [...values, value].sort((a, b) => a - b);
+  return all.map((n) => ({ key: String(n), label: label(n) }));
+}
+
+const limit = (n: number) => (n >= 9999 ? "unbegrenzt" : String(n));
+const days = (n: number) => INTERVAL_CHOICES.find(([d]) => d === n)?.[1] ?? count(n, "Tag", "Tage");
+
+/** Steps as text ("1m 10m"); saved when the field is left, or a sentence on what isn't a time. */
+function StepsField({ label, steps, onSave }: { label: string; steps: readonly number[]; onSave: (steps: number[]) => void }) {
+  const [text, setText] = useState(formatSteps(steps));
+  const [problem, setProblem] = useState<string | null>(null);
+  const save = () => {
+    const parsed = parseSteps(text);
+    if (!parsed) return setProblem("Schreib die Schritte so: 1m 10m 1h 1d (höchstens zehn).");
+    setProblem(null);
+    setText(formatSteps(parsed));
+    onSave(parsed);
+  };
+  return (
+    <TextField
+      label={label}
+      value={text}
+      onChangeText={setText}
+      onEndEditing={save}
+      problem={problem}
+      autoCapitalize="none"
+      autoCorrect={false}
+      returnKeyType="done"
+      placeholder="keine"
+    />
+  );
+}
+
+/**
+ * Lernoptionen, as in Anki's deck options, for all decks: daily limits per module and in total, the daily goal (where a session
+ * offers to stop; not in Anki), learning and relearning steps, the order of new cards, sibling burying, desired retention,
+ * maximum interval, when a card counts as difficult and when a day begins. A change applies from now on.
+ */
+export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { learning } = useSnapshot();
+  const actions = useActions();
+  const o = learning.options;
+  const set = (patch: Partial<EditableOptions>) => void actions.setLearningOptions(patch);
+  const { fuzz: _fuzz, weights: _weights, ...defaults } = DEFAULT_LEARNING_OPTIONS;
+  return (
+    <Sheet visible={visible} title="Lernoptionen" onClose={onClose}>
+      <Txt variant="meta" tone="muted">
+        Gilt für alle Stapel und ab jetzt: Karten behalten ihre Termine, die nächsten Bewertungen und der heutige Plan nutzen die
+        neuen Werte.
+      </Txt>
+      <RowGroup label="Pro Tag">
+        <MenuRow title="Neue Karten je Modul" value={String(o.newPerModule)} options={choices(NEW_CHOICES, o.newPerModule, limit)} onChange={(k) => set({ newPerModule: Number(k) })} />
+        <MenuRow title="Neue Karten insgesamt" value={String(o.newTotal)} options={choices(NEW_CHOICES, o.newTotal, limit)} onChange={(k) => set({ newTotal: Number(k) })} />
+        <MenuRow title="Wiederholungen je Modul" value={String(o.reviewsPerModule)} options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)} onChange={(k) => set({ reviewsPerModule: Number(k) })} />
+        <MenuRow title="Wiederholungen insgesamt" value={String(o.reviewsTotal)} options={choices(REVIEW_CHOICES, o.reviewsTotal, limit)} onChange={(k) => set({ reviewsTotal: Number(k) })} />
+        <MenuRow
+          title="Tagesziel"
+          value={String(o.dailyGoal)}
+          options={choices(GOAL_CHOICES, o.dailyGoal, (n) => (n ? count(n, "Karte", "Karten") : "keins"))}
+          onChange={(k) => set({ dailyGoal: Number(k) })}
+        />
+      </RowGroup>
+      {/* Each field is keyed by its own steps, so a stored change (Standard wiederherstellen) refills it, while saving one
+          leaves the other, perhaps being typed in, as it is. */}
+      <View style={styles.steps}>
+        <StepsField
+          key={`learning|${formatSteps(o.learningSteps)}`}
+          label="Lernschritte (neue Karten)"
+          steps={o.learningSteps}
+          onSave={(learningSteps) => set({ learningSteps })}
+        />
+        <StepsField
+          key={`relearning|${formatSteps(o.relearningSteps)}`}
+          label="Schritte nach „Nochmal“"
+          steps={o.relearningSteps}
+          onSave={(relearningSteps) => set({ relearningSteps })}
+        />
+      </View>
+      <RowGroup label="Neue Karten">
+        <MenuRow<NewOrder>
+          title="Reihenfolge"
+          value={o.newOrder}
+          options={[
+            { key: "deck", label: "wie im Stapel" },
+            { key: "random", label: "zufällig" },
+          ]}
+          onChange={(newOrder) => set({ newOrder })}
+        />
+        <SwitchRow
+          title="Geschwister zurückstellen"
+          detail={o.burySiblings ? "Von einer Notiz höchstens eine Karte am Tag" : "Alle Karten einer Notiz am selben Tag"}
+          value={o.burySiblings}
+          onChange={(burySiblings) => set({ burySiblings })}
+        />
+      </RowGroup>
+      <RowGroup label="Gedächtnis (FSRS)">
+        <MenuRow
+          title="Gewünschte Behaltensrate"
+          value={String(o.desiredRetention)}
+          options={choices(RETENTION_CHOICES, o.desiredRetention, percent)}
+          onChange={(k) => set({ desiredRetention: Number(k) })}
+        />
+        <MenuRow title="Höchstes Intervall" value={String(o.maximumInterval)} options={choices(INTERVAL_CHOICES.map(([d]) => d), o.maximumInterval, days)} onChange={(k) => set({ maximumInterval: Number(k) })} />
+        <MenuRow
+          title="Schwierig ab"
+          value={String(o.leechThreshold)}
+          options={choices(LEECH_CHOICES, o.leechThreshold, (n) => (n ? `${n}× vergessen` : "nie"))}
+          onChange={(k) => set({ leechThreshold: Number(k) })}
+        />
+        <MenuRow title="Neuer Tag beginnt um" value={String(o.dayStartHour)} options={choices(HOURS, o.dayStartHour, (h) => `${h} Uhr`)} onChange={(k) => set({ dayStartHour: Number(k) })} />
+      </RowGroup>
+      <Button label="Standard wiederherstellen" variant="quiet" onPress={() => set(defaults)} />
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  steps: { gap: SPACE.m },
+});

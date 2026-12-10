@@ -1,0 +1,213 @@
+import type { Connection, PairingCode } from "@studium-autopilot/connector/client";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState, Linking, View } from "react-native";
+import type { CodeOutcome } from "../../services/connector/link";
+import { useActions, useSnapshot } from "../../state/store";
+import { Button } from "../../ui/Button";
+import { RowGroup } from "../../ui/RowGroup";
+import { SheetScreen } from "../../ui/SheetScreen";
+import { Txt } from "../../ui/Text";
+import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
+import { useNow } from "../model/useNow";
+import { AssistantCode } from "./AssistantCode";
+import { AssistantConsent } from "./AssistantConsent";
+import type { AssistantChoice } from "./assistantGuide";
+import { AssistantAdd, AssistantDone, AssistantPick } from "./AssistantGuideViews";
+import { guidePages, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
+import { connectionDetail, connectionName, failureText, pairingLine, placesFull, placesFullLine } from "./assistantText";
+import { watchCode } from "./codeWatch";
+import { GuideHead } from "./GuideHead";
+import { PRIVACY_POLICY_URL } from "./AboutSettings";
+import { SettingRow } from "./SettingRow";
+
+type Step =
+  | { kind: "consent" }
+  | { kind: "working" }
+  /** Connections that ended before the student saw them: shown and acknowledged before a new code (docs/connector.md › Pairing and code phishing). */
+  | { kind: "ended" }
+  | { kind: "full" }
+  | { kind: "code"; code: PairingCode; url: string; before: ReadonlySet<string> }
+  | { kind: "failed"; text: string };
+
+/**
+ * "KI-Assistent verbinden" (`/ki-assistent`), a guide in steps as the first start is: which assistant; the consent, all of it
+ * before the button; where the connector goes in that assistant, as a picture of its dialog with the address filled in and the
+ * steps under it; then the code, on a picture of the page the assistant opens. Meanwhile the connections are asked for every few
+ * seconds while the code is up and unused and the app in front (`codeWatch.ts`), so the one the code makes ends the guide here
+ * and raises "Warst du das?" (`useConnectionAlerts`). Whatever throws on the way ends in a sentence and "Noch einmal versuchen",
+ * never in a spinner.
+ * A device already linked skips the consent: after the choice its connections that ended unseen come first, then a fresh code;
+ * with every place taken it says so instead. `?lesen=1` shows the consent alone, read-only (Einstellungen › "Was dein Assistent
+ * darf").
+ */
+export function AssistantSheet() {
+  const { lesen } = useLocalSearchParams<{ lesen?: string }>();
+  const { connector, clock } = useSnapshot();
+  const actions = useActions();
+  const { today } = useNow();
+  const { pad } = useLayout();
+  const readOnly = lesen === "1";
+  const [needsConsent] = useState(() => !connector.linked);
+  const [step, setStep] = useState<Step>(() => (readOnly || !connector.linked ? { kind: "consent" } : { kind: "working" }));
+  const [choice, setChoice] = useState<AssistantChoice | null>(null);
+  const [onCode, setOnCode] = useState(false);
+  const [renewing, setRenewing] = useState(false);
+  const [, setTick] = useState(0);
+  const [inFront, setInFront] = useState(AppState.currentState !== "background");
+  const ended = connector.connections.filter((connection) => connection.ended !== null);
+  const { maxConnections } = connector;
+  const started = useRef(false);
+
+  /** A step's work; a throw (the Keychain, the database) ends in a failure the student can retry, not in "Verbinde" for good. */
+  const attempt = useCallback((work: () => Promise<void>) => work().catch(() => setStep({ kind: "failed", text: failureText("broken", null) })), []);
+
+  /** The code, or why none came; `before` holds the connections there were then, so the one the code makes shows as it comes. */
+  const show = useCallback((outcome: CodeOutcome, before: readonly Connection[]) => {
+    if (outcome.kind === "failed") return setStep({ kind: "failed", text: failureText(outcome.reason, outcome.retryAfter) });
+    setStep({ kind: "code", code: outcome.code, url: outcome.connectorUrl, before: new Set(before.map((connection) => connection.id)) });
+  }, []);
+
+  /** A fresh code for this device's link, unless ended connections wait to be seen or every place is taken. */
+  const codeForLink = useCallback(async () => {
+    setStep({ kind: "working" });
+    const connections = await actions.refreshConnections();
+    if (connections.some((connection) => connection.ended !== null)) return setStep({ kind: "ended" });
+    if (placesFull(connections, maxConnections)) return setStep({ kind: "full" });
+    const outcome = await actions.newPairingCode();
+    show(outcome, connections);
+  }, [actions, show, maxConnections]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => setInFront(state !== "background"));
+    return () => subscription.remove();
+  }, []);
+  // While the code is up and unused, with the app in front: the connections every few seconds, and a redraw when it runs out.
+  const line = step.kind === "code" ? pairingLine(connector.connections, step.before) : null;
+  const used = line?.connected ?? false;
+  useEffect(() => {
+    if (step.kind !== "code" || used || !inFront) return;
+    return watchCode({ expiresAt: step.code.expiresAt, before: step.before, now: () => clock.now(), poll: actions.refreshConnections, expired: () => setTick((t) => t + 1) });
+  }, [step, used, inFront, clock, actions]);
+
+  /** The choice made: a linked device asks for its code now, once; the rest of the guide is that assistant's. */
+  const pick = (picked: AssistantChoice) => {
+    setChoice(picked);
+    if (started.current || readOnly || needsConsent) return;
+    started.current = true;
+    void attempt(codeForLink);
+  };
+  const agree = () =>
+    attempt(async () => {
+      setStep({ kind: "working" });
+      const outcome = await actions.connectAssistant();
+      // What the first upload heard: a new link has none, so whatever comes later came with this code.
+      show(outcome, outcome.kind === "code" ? await actions.refreshConnections() : []);
+    });
+  const seen = () =>
+    attempt(async () => {
+      setStep({ kind: "working" });
+      for (const connection of ended) await actions.confirmConnection(connection.id);
+      await codeForLink();
+    });
+  const renew = () =>
+    attempt(async () => {
+      setRenewing(true);
+      try {
+        show(await actions.newPairingCode(), connector.connections);
+      } finally {
+        setRenewing(false);
+      }
+    });
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+  if (readOnly) {
+    return (
+      <SheetScreen title="Was dein Assistent darf">
+        <AssistantConsent />
+        <Privacy />
+      </SheetScreen>
+    );
+  }
+
+  const pages = guidePages(needsConsent);
+  const page: GuidePage = choice === null ? "pick" : step.kind === "consent" ? "consent" : step.kind === "code" && onCode ? "code" : "add";
+  const done = step.kind === "code" && choice !== null && line?.connected === true;
+  const back = page === "code" ? () => setOnCode(false) : page !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
+  const titled = page === "pick" || page === "consent" || step.kind === "code";
+  const { index, count } = guidePosition(pages, page);
+  return (
+    <SheetScreen title="KI-Assistent" closeLabel={step.kind === "code" ? "Fertig" : "Abbrechen"}>
+      {done ? null : <GuideHead index={index} count={count} title={titled ? guideTitle(page, choice) : null} onBack={back} />}
+      {page === "pick" ? <AssistantPick onPick={pick} /> : null}
+      {page === "consent" ? (
+        <>
+          <AssistantConsent />
+          <Privacy />
+          <Button label="Zustimmen und verbinden" variant="main" wide disabled={!connector.available} onPress={() => void agree()} />
+          {connector.available ? null : <Note text={failureText("unsupported", null)} pad={pad} />}
+        </>
+      ) : null}
+      {choice !== null && step.kind === "working" ? <Button label="Verbinde" variant="main" wide busy disabled onPress={() => undefined} /> : null}
+      {choice !== null && step.kind === "ended" ? (
+        <>
+          <RowGroup label="Beendet, bevor du es gesehen hast">
+            {ended.map((connection) => (
+              <SettingRow key={connection.id} symbol="exclamationmark.triangle.fill" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
+            ))}
+          </RowGroup>
+          <Note text="Wenn du das nicht warst, hat jemand deinen Code benutzt. Gib Codes nie weiter." pad={pad} />
+          <Button label="Verstanden, Code anzeigen" variant="main" wide onPress={() => void seen()} />
+        </>
+      ) : null}
+      {choice !== null && step.kind === "full" ? <Note text={`${placesFullLine(maxConnections)}. Trenne erst eine Verbindung in Einstellungen › KI-Assistenten.`} pad={pad} /> : null}
+      {choice !== null && step.kind === "failed" ? (
+        <>
+          <Note text={step.text} pad={pad} warn />
+          <Button label="Noch einmal versuchen" onPress={() => void (connector.linked ? attempt(codeForLink) : agree())} />
+        </>
+      ) : null}
+      {done && choice !== null && line ? <AssistantDone choice={choice} names={line.names} onDone={close} /> : null}
+      {!done && choice !== null && step.kind === "code" && !onCode ? (
+        <>
+          <AssistantAdd choice={choice} url={step.url} code={step.code.code} />
+          <Button label="Weiter zum Code" variant="main" wide onPress={() => setOnCode(true)} />
+        </>
+      ) : null}
+      {!done && choice !== null && step.kind === "code" && onCode ? (
+        <AssistantCode
+          choice={choice}
+          code={step.code}
+          url={step.url}
+          now={clock.now()}
+          today={today}
+          connections={connector.connections}
+          before={step.before}
+          renewing={renewing}
+          onRenew={() => void renew()}
+        />
+      ) : null}
+    </SheetScreen>
+  );
+}
+
+/** The privacy policy's row under the consent (also on the approval sheet, `ApprovalSheet.tsx`). */
+export function Privacy() {
+  return (
+    <RowGroup>
+      <SettingRow symbol="hand.raised" title="Datenschutzerklärung" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} />
+    </RowGroup>
+  );
+}
+
+/** One sentence where the sheet can't go on: why, and what to do. */
+function Note({ text, pad, warn = false }: { text: string; pad: number; warn?: boolean }) {
+  return (
+    <View style={{ paddingHorizontal: pad, gap: SPACE.xs }}>
+      <Txt variant="body" tone={warn ? "warn" : "muted"}>
+        {text}
+      </Txt>
+    </View>
+  );
+}

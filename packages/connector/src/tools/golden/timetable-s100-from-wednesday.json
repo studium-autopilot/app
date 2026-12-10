@@ -1,0 +1,57 @@
+{
+  "as_of": {
+    "uploaded": "2026-11-16T14:02+01:00",
+    "checked": "2026-11-16T14:02+01:00",
+    "app_refreshed": "2026-11-16T14:02+01:00"
+  },
+  "from": "2026-11-18",
+  "to": "2026-11-20",
+  "lessons": [
+    {
+      "date": "2026-11-18",
+      "weekday": "Wed",
+      "start": "14:00",
+      "end": "16:00",
+      "module": "S100",
+      "module_name": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "kind": "exercise",
+      "title": "S100 Übung zu Mathematische Methoden der Wirtschaftswissenschaft",
+      "room": "Neue Aula, Hörsaal 9",
+      "status": "normal",
+      "source": "alma",
+      "link": "https://alma.uni-tuebingen.de/alma/pages/startFlow.xhtml?_flowId=detailView-flow&unitId=900006&periodId=999"
+    },
+    {
+      "date": "2026-11-19",
+      "weekday": "Thu",
+      "start": "10:15",
+      "end": "11:45",
+      "module": "S100",
+      "module_name": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "kind": "lecture",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "group": "1",
+      "room": "Kupferbau, Hörsaal 25",
+      "status": "normal",
+      "source": "central"
+    },
+    {
+      "date": "2026-11-19",
+      "weekday": "Thu",
+      "start": "14:15",
+      "end": "15:45",
+      "module": "S100",
+      "module_name": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "kind": "lecture",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "group": "1",
+      "room": "Kupferbau, Hörsaal 25",
+      "status": "normal",
+      "unofficial": {
+        "status": "changed",
+        "room": "Kupferbau, Hörsaal 21"
+      },
+      "source": "central"
+    }
+  ]
+}

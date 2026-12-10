@@ -1,0 +1,63 @@
+import { Linking, Platform } from "react-native";
+import { desktopScreens } from "../../native/desktopPlatform";
+import { useActions, useSnapshot } from "../../state/store";
+import { RowGroup } from "../../ui/RowGroup";
+import { deniedText, newDocumentsDetail } from "./notificationText";
+import { SettingRow } from "./SettingRow";
+
+/**
+ * Mitteilungen, one group as iOS has it: the switch that allows them, and under it which changes and news ring (feature 27). While
+ * notifications aren't on, the two stay in their place, greyed with their choice kept (Philip, 18.11.: what blocks a setting
+ * stands above it). Heute's line "Änderungen" shows the changes either way.
+ */
+export function NotificationSettings() {
+  const { connections, settings } = useSnapshot();
+  const actions = useActions();
+  const notifications = connections.notifications;
+  const off = notifications !== "on";
+  const desktop = desktopScreens();
+  const system = desktop ? "windows" : Platform.OS === "android" ? "android" : "ios";
+  return (
+    <RowGroup>
+      {notifications === "denied" && desktop ? (
+        // The Windows app sends none yet (docs/desktop.md › Not in the Windows app yet): no setting turns them on.
+        <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" />
+      ) : notifications === "denied" ? (
+        // Switched off for the app in iOS or Android (or refused at Android's prompt): only the system's settings turn them on again.
+        <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" tone="warn" onPress={() => void Linking.openSettings()} />
+      ) : (
+        <SettingRow
+          symbol="bell"
+          title="Mitteilungen erlauben"
+          detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
+          active={notifications === "on"}
+          toggle={{ value: notifications === "on", onChange: (on) => void actions.setNotifications(on) }}
+        />
+      )}
+      <SettingRow
+        symbol="calendar.badge.exclamationmark"
+        title="Ausfälle und Raumänderungen"
+        detail="Auch neue Zeiten, für die nächsten 14 Tage"
+        active={settings.changeNotifications.timetable}
+        toggle={{ value: settings.changeNotifications.timetable, onChange: (on) => void actions.setChangeNotifications("timetable", on) }}
+        disabled={off}
+      />
+      <SettingRow
+        symbol="doc.badge.ellipsis"
+        title="Änderungen in ILIAS"
+        detail="Kursseiten, Texte und neue Einträge"
+        active={settings.changeNotifications.ilias}
+        toggle={{ value: settings.changeNotifications.ilias, onChange: (on) => void actions.setChangeNotifications("ilias", on) }}
+        disabled={off}
+      />
+      <SettingRow
+        symbol="doc.badge.plus"
+        title="Neue Unterlagen"
+        detail={newDocumentsDetail(desktop)}
+        active={settings.changeNotifications.documents}
+        toggle={{ value: settings.changeNotifications.documents, onChange: (on) => void actions.setChangeNotifications("documents", on) }}
+        disabled={off}
+      />
+    </RowGroup>
+  );
+}
