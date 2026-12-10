@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { checkMore, checkRoutes, MORE_OPTIONS, split, WORKFLOW_OPTIONS } from "./sim-shots-args.mjs";
+import { WEB_CONNECTOR_STARTS } from "../apps/mobile/src/native/webConnector";
+import { checkMore, checkRoutes, CONNECTOR_STATES, MORE_OPTIONS, split, WORKFLOW_OPTIONS } from "./sim-shots-args.mjs";
 
 const script = fileURLToPath(new URL("./sim-shots-args.mjs", import.meta.url));
 const args = (text) => checkMore(text).args;
@@ -34,8 +35,8 @@ describe("checkMore", () => {
   it("passes every option it takes, with its value", () => {
     expect(args("")).toEqual([]);
     expect(args(`--first-name Alexandra --set 'colourSet="obsidian"'`)).toEqual(["--first-name", "Alexandra", "--set", 'colourSet="obsidian"']);
-    expect(args("--tap 'Seiten|Studium' --type Elastizität --turn landscape --wait 8 --scroll --drag --fresh")).toEqual([
-      "--tap", "Seiten|Studium", "--type", "Elastizität", "--turn", "landscape", "--wait", "8", "--scroll", "--drag", "--fresh",
+    expect(args("--tap 'Seiten|Studium' --type Elastizität --turn landscape --wait 8 --connector text-off --scroll --drag --fresh")).toEqual([
+      "--tap", "Seiten|Studium", "--type", "Elastizität", "--turn", "landscape", "--wait", "8", "--connector", "text-off", "--scroll", "--drag", "--fresh",
     ]);
     expect(args("--set appearance='\"dark\"' --set notificationsOn=false")).toEqual(["--set", 'appearance="dark"', "--set", "notificationsOn=false"]);
   });
@@ -62,6 +63,7 @@ describe("checkMore", () => {
     expect(error("--turn sideways")).toMatch(/--turn "sideways": the value is portrait or landscape/);
     expect(error("--wait 2.5")).toMatch(/whole number of seconds/);
     expect(error("--wait soon")).toMatch(/whole number of seconds/);
+    expect(error("--connector text-of")).toMatch(/--connector "text-of": the value is a state of the connector's stand-in/);
     expect(error("--set colourSet")).toMatch(/is <device_value key>=<JSON>/);
     expect(error("--set =1")).toMatch(/is <device_value key>=<JSON>/);
     expect(error("--set colourSet=obsidian")).toMatch(/holds no JSON after colourSet=/);
@@ -149,6 +151,10 @@ describe("the allowlist matches mac-sim-run.sh's parser", () => {
     }
     const known = new Set(cases.map(([name]) => name));
     for (const name of [...MORE_OPTIONS.keys(), ...WORKFLOW_OPTIONS]) expect([name, known.has(name)]).toEqual([name, true]);
+  });
+
+  it("knows the exact connector stand-in states of webConnector.ts", () => {
+    expect([...CONNECTOR_STATES].sort()).toEqual([...WEB_CONNECTOR_STARTS].sort());
   });
 });
 

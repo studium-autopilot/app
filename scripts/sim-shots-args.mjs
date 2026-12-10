@@ -29,6 +29,34 @@ export const MORE_OPTIONS = new Map([
 /** mac-sim-run.sh's options that the workflow sets itself: from its inputs, or fixed (--out, --name, --app; --clean has no runner). */
 export const WORKFLOW_OPTIONS = ["--routes", "--devices", "--appearance", "--text-size", "--landscape", "--demo", "--out", "--name", "--app", "--clean"];
 
+/** The states `--connector` may name; the test holds this list to `WEB_CONNECTOR_STARTS` in `apps/mobile/src/native/webConnector.ts`. */
+export const CONNECTOR_STATES = [
+  "connected",
+  "ended",
+  "unsupported",
+  "offline",
+  "end-fails",
+  "seal-fails",
+  "deck",
+  "deck-new",
+  "deck-broken",
+  "plan",
+  "plan-new",
+  "plan-broken",
+  "plan-missing",
+  "text-off",
+  "link-off",
+  "link-refused",
+  "link-expired",
+  "link-used",
+  "link-full",
+  "link-today",
+  "link-open-today",
+  "apple",
+  "key-fails",
+  "work-fails",
+];
+
 // Tabs and line breaks would split the plan mac-sim-run.sh writes as tab-separated lines.
 const CONTROL = { test: (text) => [...text].some((ch) => ch < " " || ch === "\u007f") };
 const SEPARATOR = /[ \t\r\n]/;
@@ -47,7 +75,7 @@ const VALUE_PROBLEM = {
   step: (value) => (value === "" ? "is empty" : value === EMPTY_MARK ? "is -, which the shoot unit reads as none" : null),
   turn: (value) => (value === "portrait" || value === "landscape" ? null : "is portrait or landscape"),
   seconds: (value) => (/^[0-9]+$/.test(value) ? null : "is a whole number of seconds"),
-  state: (value) => (/^[a-z][a-z-]*$/.test(value) ? null : "is a state of the connector's stand-in, as in text-off"),
+  state: (value) => (CONNECTOR_STATES.includes(value) ? null : "is a state of the connector's stand-in, as in text-off"),
   setting: (value) => {
     const key = /^([A-Za-z][\w.-]*)=(.*)$/s.exec(value);
     if (!key) return "is <device_value key>=<JSON>, as in colourSet=\"obsidian\"";
