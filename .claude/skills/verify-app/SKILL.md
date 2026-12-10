@@ -18,8 +18,7 @@ description: Use when you must prove or check a change to the Studium Autopilot 
    `scripts/journeys.mjs` in the same commit, its new lines checked in the run's `artifacts/web/journeys-…/<id>/`; any other
    failure is a regression to fix before landing, or to report with the journey's line and `log.txt` when it isn't yours.
 4. Mac (`scripts/mac-sim-run.sh`) only for what the files mark Mac and the web could not show. When the Mac sleeps, the same runs
-   go to a GitHub macOS runner (`.github/workflows/sim-shots.yml`), without asking while the month's runs stay inside the free
-   Actions allowance (AGENTS.md › Git).
+   go to a GitHub macOS runner (`.github/workflows/sim-shots.yml`), without asking (AGENTS.md › Git).
 5. Report per the README's "Proof and skip reporting": per sub-feature ID the harness, command, artifact and deciding line; what
    no harness reaches as not verified, with the reason; the journey suite's last line.
 

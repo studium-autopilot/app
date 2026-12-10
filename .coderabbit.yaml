@@ -1,0 +1,73 @@
+# CodeRabbit's review of every pull request (AGENTS.md › Git). Schema: https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: "Be brief and concrete: name the file, the line and the input that goes wrong. Skip praise and style nits."
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+  suggested_reviewers: false
+  auto_review:
+    enabled: true
+    drafts: false
+  # Generated or recorded files: reviewed through the scripts and tests that make them.
+  path_filters:
+    - "!package-lock.json"
+    - "!apps/mobile/assets/licenses*.json"
+    - "!scripts/fit-baseline.json"
+    - "!scripts/doc-status-baseline.json"
+    - "!docs/datenschutz.md"
+    - "!apps/desktop/src/main/mail/testing/certs/**"
+  path_instructions:
+    - path: "packages/**"
+      instructions: >-
+        Pure TypeScript that runs on Hermes: no Node APIs, React Native or Expo imports, no German UI text, time only through
+        core/time, and results as discriminated unions, never a silent empty value (AGENTS.md conventions 3, 4, 5, 7).
+    - path: "packages/uni/**"
+      instructions: >-
+        University and mail access (AGENTS.md convention 10): host allowlist on the request and the final URL, the password only
+        in the login POST or AUTH PLAIN after TLS, the throttles, the lock and the 24 h pause. Flag any weakening, and any such
+        change without a test that pins it.
+    - path: "apps/desktop/src/main/**"
+      instructions: >-
+        The Windows app's main process keeps AGENTS.md convention 10 and the page behind its narrow preload bridge
+        (docs/desktop.md). Flag a channel that hands the page a secret, a path outside the student's folder or another host.
+    - path: "packages/relay/**"
+      instructions: >-
+        Sync relay (docs/relay.md): S and T only where AGENTS.md convention 10 allows, never in a log; R2 written only after D1
+        claimed it; a changed format needs a new version byte, a golden fixture and a place in selfCheck.ts.
+    - path: "apps/connector/**"
+      instructions: >-
+        The connector Worker (docs/connector.md): nothing a student sends readable on the server, the relay's routes never
+        refuse or slow the connector's, and a change to what an assistant sees needs the eval numbers in the PR.
+    - path: "apps/mobile/app/**"
+      instructions: >-
+        Screens: UI text in German, identifiers in English; counted nouns and " · " lines through ui/format.ts, corner radii
+        from ui/radius.ts (AGENTS.md conventions 8, 12, 13). A fallback row, never a broken or silent screen, where a platform
+        lacks a native part.
+    - path: "apps/mobile/src/**"
+      instructions: >-
+        Synced writes only inside services/rowWrite.ts's transaction; secrets only through expo-secure-store; UI text in German
+        through ui/format.ts (AGENTS.md conventions 10, 12 and the rules table).
+    - path: "apps/mobile/app.config.ts"
+      instructions: "A native change (plugins, infoPlist, a native dependency) raises runtimeVersion in the same commit."
+    - path: "**/*.test.*"
+      instructions: >-
+        Fixtures are invented or anonymised: flag anything that looks like a real student's name, matriculation number, grade or
+        course password. A bug fix needs a regression test that fails without the fix.
+    - path: "docs/**"
+      instructions: >-
+        AGENTS.md convention 14: docs keep rules, promises, reasons and how to operate. Flag status or history lines and text
+        that restates the code.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "docs/design.md"

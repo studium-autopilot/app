@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The history goes public later: every commit must carry the anonymous GitHub address.
+      # The history is public: every commit must carry the anonymous GitHub address.
       - name: Commit identity
         run: |
           allowed='^342926485\+pdotwalt@users\.noreply\.github\.com$|^noreply@github\.com$|^49699333\+dependabot\[bot\]@users\.noreply\.github\.com$'
@@ -37,6 +37,15 @@ jobs:
           wrong=$(git log --format='%h %ae %ce' "$range" | while read -r h a c; do
             for m in "$a" "$c"; do echo "$m" | grep -Eq "$allowed" || echo "$h $m"; done; done)
           if [ -n "$wrong" ]; then echo "Commits with an address that isn't allowed:"; echo "$wrong"; exit 1; fi
+
+      # The public history has one root, the first public commit; the private archive's history never comes back in
+      # (AGENTS.md › Git). A branch from before the cutover that was merged or rebased onto its old base brings a second root.
+      - name: One history
+        run: |
+          roots=$(git --no-replace-objects rev-list --max-parents=0 HEAD)
+          if [ "$roots" != "3b85b575669126aac408d194bbbcd508c6c5a8bd" ]; then
+            echo "Commits outside the public history; roots:"; echo "$roots"; exit 1
+          fi
 
       # Same major as the PC and the Mac; change all three together.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

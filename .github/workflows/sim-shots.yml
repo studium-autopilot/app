@@ -2,9 +2,8 @@ name: Simulator shots
 
 # The simulator screenshots of scripts/mac-sim-run.sh on a GitHub macOS runner instead of Sara's Mac, with the Mac loop's own
 # scripts: the runner is the Mac (SA_MAC=local, scripts/mac-env.sh), so the build, the UI test driver and the shoot unit are the
-# ones the Mac runs. Started by hand only, never on a push or a pull request: macOS minutes cost about ten times Linux ones and
-# come out of the same free monthly allowance as the Checks CI. Runs need no OK while they stay inside it and leave Checks about
-# 300 Linux-equivalent minutes a month (AGENTS.md › Git). The workflow can only
+# ones the Mac runs. Started by hand only, never on a push or a pull request: a run takes a macOS runner for up to 50 minutes,
+# which a pull request's Checks shouldn't wait behind. Runs need no OK (AGENTS.md › Git). The workflow can only
 # be started once this file is on main; then, for any branch (MSYS_NO_PATHCONV=1 for Git Bash, which rewrites a value starting
 # with / into C:/Program Files/Git/; PowerShell passes / unchanged and needs no prefix):
 #   MSYS_NO_PATHCONV=1 gh workflow run sim-shots.yml --ref <branch> -f routes='heute=/,/termine' -f device='iPhone 18 Pro'

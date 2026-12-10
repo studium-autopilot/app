@@ -14,7 +14,7 @@ The maintained source for proving the app's user-facing behaviour. Read this ind
   one-at-a-time queue: `scripts/README.md` › Export).
 - **Mac:** `scripts/mac-sim-run.sh`, the simulator screenshot build on the shared Mac, only for what the web can't show: device
   sizes and safe areas, SF Pro and SF Symbols, text shrinking to fit, Dynamic Type, native sheets, menus and pickers, widgets.
-  The same script on a GitHub macOS runner, `.github/workflows/sim-shots.yml`, when the Mac sleeps, within the free Actions allowance:
+  The same script on a GitHub macOS runner, `.github/workflows/sim-shots.yml`, when the Mac sleeps:
   one device per run, a `RUN` line's options as its inputs, without their shell quotes (`scripts/README.md`, "macOS runner").
 - **Unit:** `npx vitest run <path>` for logic no screen shows; the feature files name the paths.
 - **Journey suite:** `npm run journeys` (`scripts/web-journeys.mjs`, manifest `scripts/journeys.mjs`), the main journeys of every

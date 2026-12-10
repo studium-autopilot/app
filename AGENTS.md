@@ -2,8 +2,8 @@
 
 An Expo (React Native) app for iPhone and iPad for students of the Wirtschaftswissenschaft programmes (Bachelor, Master,
 Lehramt, Nebenfach) at the University of Tübingen. It replaces the Obsidian template `studium-autopilot/ecoba`, which served
-B.Sc. Economics and Business Administration only. The repo is private for now and will go public under `studium-autopilot`
-later; write everything as if recruiters read it.
+B.Sc. Economics and Business Administration only. The repo is public (`studium-autopilot/app`); write everything as if
+recruiters read it.
 
 ## What the app does (v1)
 1. **Documents:** sign in with the university login, find the student's ILIAS courses, download files into the Files app in
@@ -183,8 +183,10 @@ rule whose message names the fix, a test) and update this table; docs alone are 
 | The shipped Windows app takes no launch argument but a file path: no `--sa-*`, no Chromium or Node switch, no harness query in its page's address (docs/desktop.md › Launch arguments) | `apps/desktop/src/main/launch.test.ts` (in `npm test`): the release and any packaged build but the check's refuse every switch in each spelling Chromium reads on Windows, also one only Chromium's reading finds, also with the exe renamed to Electron's; a build from source and the check's copy take `--sa-profile` and `--sa-query`; `protocol.test.ts` (no navigation to an app address with a query without switches); `refusedFolder.test.ts` (the folder Chromium made for `--user-data-dir` goes, nothing else); `scripts/checkCopy.test.mjs` (the install check's copy differs from the release in `SA_BUILD` only, its switch list is refused by the app's rule, the exit code is the app's). The installed exe: `npm run install-check -w apps/desktop` starts it with each switch (exit 64, no port, no folder), by hand, not in CI. Review only: that `main.ts` decides before anything else and a refused start reaches no `whenReady`, that `build.mjs` defaults to `source` and `dist.mjs` passes `--release` to the installer's build |
 | The Windows installer is built from one clean commit, with no updater and the release env | `apps/desktop/scripts/installer.test.mjs` (in `npm test`): `prepareRelease` refuses a changed, staged or untracked path and a tracked file `git status` hides (assume-unchanged, skip-worktree), and gives the commit and the release env (`EXPO_NO_DOTENV`, no `EXPO_PUBLIC_SA_DEBUG`) only with a yes; `builderConfig` has no update source and packs only the build's files; the fuses. The installed app: `npm run install-check -w apps/desktop`, by hand, not in CI. Review only: that `dist.mjs` stops on a refusal and passes that env to the web export |
 | Commit address; licence list; no debug tools in a release, iOS or Android | CI steps "Commit identity", "Licence list is current" (over both platforms' release bundles; the Android release's Maven modules and native libraries, which CI can't resolve without Gradle: `release.sh build --platform android` through `scripts/android-release.mjs`, tests beside it), "No debug tools in the release bundle" (both, `scripts/release-bundle.mjs`, tests beside it); the engine probe in no committed app file: `scripts/check-macos-runner.mjs` before `npm run lint`; SSH signing: this repo's git config |
-| Only the private `origin`; public, App Store, TestFlight need Philip's OK; the website's privacy policy only from `assemble.py`'s approved output, never `docs/datenschutz.md` | review only |
-| A macOS runner run starts by hand and stays inside the free Actions allowance | `scripts/check-macos-runner.mjs` before `npm run lint`, so in CI too: a workflow whose `runs-on` names a macOS runner or is an expression has `workflow_dispatch` as its only trigger (tests beside it); that the month's runs leave Checks its ~300 minutes: review only |
+| `main` changes only by a squash-merged PR with green Checks, merged by Philip or his full-send run | the ruleset on `main` (PR required, check `checks`, no force-push or deletion) and the repo's merge settings (squash only); who merges: review only |
+| The public history has one root, the first public commit; nothing of the private archive reaches `origin` | Checks' step "One history" (every root of the pushed or PR commit is `3b85b575`); the pre-push hook in Philip's checkout, before anything leaves (`.git/hooks/pre-push`, not in the repo: a clone elsewhere has only the CI step, which runs after the push) |
+| App Store, TestFlight and releases need Philip's OK; the website's privacy policy only from `assemble.py`'s approved output, never `docs/datenschutz.md` | review only |
+| A macOS runner run starts by hand | `scripts/check-macos-runner.mjs` before `npm run lint`, so in CI too: a workflow whose `runs-on` names a macOS runner or is an expression has `workflow_dispatch` as its only trigger (tests beside it) |
 | Scripts run by path are committed executable (this PC's git ignores the bit) | `scripts/check-exec-bits.mjs` before `npm run lint`, so in CI too: every committed `*.sh` and every path a workflow step runs as a command has mode `100755` in `git ls-files -s`; the message names `git update-index --chmod=+x` (tests beside it). A script called by path only from another script and not ending in `.sh`: review only |
 | 14 Docs hold no status or history line and restate no code | `scripts/check-doc-status.mjs` before `npm run lint`, so in CI too, on the docs of convention 14 but `docs/datenschutz.md`: a line saying "live since", "went live", "not (yet) live", "since" or "until" a date, "phase <n>", a "Not yet" section and a checklist box fail, outside code spans and fences (tests beside it); the lines written before the rule are counted per doc and phrase in `scripts/doc-status-baseline.json`, which a trim lowers with `--shrink-baseline` and nothing raises. Review only: other status wording, restated code, and that a rule's dated attribution stays |
 
@@ -222,11 +224,24 @@ patch, and that changes the fingerprint. Check with the fingerprint command of `
 ## Git
 - Commits as `Philip Walter <342926485+pdotwalt@users.noreply.github.com>`, SSH-signed (configured in this repo). One topic per
   commit; the subject says what changes for users or in the code.
-- Push only to the private `origin`; making the repo public, App Store Connect and TestFlight need Philip's OK.
-- Runs of `.github/workflows/sim-shots.yml` need no OK (Philip, 22.11.) while they stay inside the account's free monthly Actions
-  allowance: reaching it costs nothing but stops Checks too, so leave about 300 Linux-equivalent minutes a month for Checks (a
-  macOS minute counts as 10). The token can't read billing: estimate from the month's job durations (`scripts/README.md` ›
-  macOS runner).
+- **Every change reaches `main` through a pull request** (Philip, 10.12.). `origin` is the public `studium-autopilot/app`.
+  1. A branch per topic from `origin/main`, pushed to `origin`. Open the PR when the change is proven: its title says what
+     changes for users or in the code (it becomes the commit's subject on `main`), its body how it was proven (the commands and
+     their last lines, as a commit message would). A draft PR is fine for CI on work in progress.
+  2. CodeRabbit reviews every PR by itself (`.coderabbit.yaml`; it reads this file). Answer each of its comments: fix it in the
+     branch, or reply why not. A finding is checked like any review's, against the code, before it is fixed or declined.
+  3. Merge only by squash (the repo allows nothing else; GitHub signs the commit). Philip merges, or an agent in a full-send run
+     he started (skill `orchestrator`); no other agent merges. The ruleset on `main` refuses a direct push, a force-push and a
+     PR whose Checks failed.
+- **The public history starts at the first public commit `3b85b575`** (Philip, 10.12.). Everything before it is the private,
+  read-only `pdotwalt/studium-autopilot-app`, the remote `archive` in Philip's checkout. Read old history there
+  (`git log archive/main -- <path>`, `git blame archive/main -- <path>`); never merge, rebase onto or push a commit of it. A branch
+  from before the cutover moves over by replaying its own commits:
+  `git rebase --onto origin/main $(git merge-base <branch> archive/main) <branch>`. A pre-push hook in Philip's checkout refuses a
+  push to `origin` that carries a commit outside the public history, and Checks' step "One history" fails such a PR.
+- App Store Connect, TestFlight and every release need Philip's OK.
+- Runs of `.github/workflows/sim-shots.yml` need no OK (Philip, 22.11.). The repo is public, so standard GitHub-hosted runners,
+  macOS too, cost no Actions minutes.
 - Other threads may work in this checkout at the same time and leave changes staged. Commit only your own paths and hunks
   through a temporary index (`GIT_INDEX_FILE=$(mktemp)`, `git read-tree HEAD`, `git add`/`git apply --cached` your own),
   never stage in the shared index, and build a shared file's patch from `git show HEAD:<file>` plus your own edit, not from

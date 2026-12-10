@@ -30,13 +30,8 @@ apps in `~/Developer/studium-autopilot-apps`, shots in `~/Developer/studium-auto
 ## macOS runner
 
 `.github/workflows/sim-shots.yml` runs `mac-build-sim.sh` and `mac-sim-run.sh` on a GitHub macOS runner, for when Sara's Mac
-sleeps. It starts only by hand. Agents start it without asking (Philip, 22.11.) while the month's runs stay inside the account's
-free Actions allowance and leave about 300 Linux-equivalent minutes for Checks: reaching the limit costs nothing, but then Checks
-stops too. A macOS minute counts as 10 Linux ones, and each job is rounded up to whole minutes. The token can't read billing, so
-estimate the month's use from job durations: for each run since the 1st (`gh api
-"repos/{owner}/{repo}/actions/runs?created=>=YYYY-MM-01"`), its jobs (`…/actions/runs/<id>/jobs`), `completed_at − started_at`
-rounded up per job, in every private repo of the account. GitHub starts the workflow only once the file is on main; then for any
-branch:
+sleeps. It starts only by hand. Agents start it without asking (Philip, 22.11.); the repo is public, so its standard runners cost
+no Actions minutes. GitHub starts the workflow only once the file is on main; then for any branch:
 ```
 MSYS_NO_PATHCONV=1 gh workflow run sim-shots.yml --ref <branch> -f routes='heute=/,/termine::tap=Seiten' \
   -f device='iPad Air 11-inch (M4)' -f appearance=light -f landscape=true \
