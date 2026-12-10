@@ -94,13 +94,14 @@ const TOPIC_PLACES: Readonly<Record<DeviceWord, string>> = {
 
 /**
  * What hiding a topic or a group changes, and what it never hides: under the topics' switches. A student outside the department
- * gets its Pflicht dates only from the groups they follow (core `isFollowed`).
+ * gets its Pflicht dates about no module only from the groups they follow; those of a module they take come anyway (core
+ * `isFollowed`, `isRelevantEvent`).
  */
 export const topicNote = (device: DeviceWord, inDepartment: boolean): string =>
   `Gilt für ${TOPIC_PLACES[device]}. ${
     inDepartment
       ? "Pflichttermine wie Fristen, Prüfungen und Semesterdaten siehst du immer."
-      : "Pflichttermine der Universität wie Rückmeldung und Semesterdaten siehst du immer, die der Wirtschaftswissenschaft nur, wenn du ihrer Gruppe folgst."
+      : "Pflichttermine der Universität wie Rückmeldung und Semesterdaten siehst du immer, ebenso Prüfungen und Fristen deiner Kurse. Weitere der Wirtschaftswissenschaft siehst du nur, wenn du ihrer Gruppe folgst."
   }`;
 
 /** Under the groups: what the circle does, and what opening a group shows; a tap on iOS, by mouse or keyboard in the Windows app. */
