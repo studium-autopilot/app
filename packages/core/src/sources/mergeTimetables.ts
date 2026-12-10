@@ -26,6 +26,8 @@ export interface TimetableSources {
 
 interface Kept {
   session: Session;
+  /** The session as its own source delivered it, before central c.t. corrections change `session`'s times. */
+  original: Session;
   series: CourseSeries;
   layer: number;
 }
@@ -47,7 +49,7 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
         winner.session = withRemark(withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original), original);
         continue;
       }
-      sameDay.push({ session: { ...original }, series, layer: index });
+      sameDay.push({ session: { ...original }, original, series, layer: index });
       keptByDate.set(original.date, sameDay);
       keptSeries.set(series.id, series);
     }
@@ -107,7 +109,7 @@ function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries
     for (const kept of keptList) {
       const current = keptSeries.get(kept.series.id);
       if (!current || current.source !== "alma" || current.language) continue;
-      const matched = onDate.filter(({ session, series }) => sameCourse(current, series) && sameSlot(kept.session, session));
+      const matched = onDate.filter(({ session, series }) => sameCourse(current, series) && sameSlot(kept.original, session));
       if (!matched.length) continue;
       const bucket = slotCandidates.get(current.id) ?? [];
       for (const { series } of narrowByRoom(kept.session.room, matched)) bucket.push(series);
