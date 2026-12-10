@@ -24,7 +24,10 @@ iPhone, iPad, Mac and Windows, for every Wirtschaftswissenschaft programme (Bach
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
 
-No account, no ads, no analytics, no tracking. Try it without a university login: user name `demo`, any password.
+No account, no ads, and no analytics or tracking in the app. Requests to our servers (update checks, and the connector and
+relay once a student switches them on) run through Cloudflare, which keeps their IP address and derived country for at
+least 31 days; the [privacy policy](https://studium-autopilot.github.io/datenschutz/) lists everything. Try the app without a
+university login: user name `demo`, any password.
 
 ## How it works
 
@@ -41,7 +44,8 @@ Three promises shape the code:
   to that place; an item the parser doesn't know is shown and reported, never dropped.
 - **Documents live where other apps reach them.** Every file is a real file in the student's folder, opened in place, and
   a sync never overwrites a file the student changed.
-- **The university password goes only to the university's login form**, read right before that request, never logged.
+- **The university password goes only to the university:** into its login form and, for mail, into IMAP and SMTP
+  authentication over TLS checked for the university's mail servers. It is read right before each use and never logged.
   Requests are throttled and limited to an allowlist of university hosts.
 
 ## Code
@@ -62,6 +66,7 @@ build on Windows, with native modules in Swift and Kotlin where the platform nee
 
 ```sh
 npm ci
+npx playwright install chromium     # once, for the web harness below
 npm test            # Vitest, all packages
 npm run typecheck
 npm run lint
