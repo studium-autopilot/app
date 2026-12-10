@@ -20,12 +20,15 @@ import { fileRequestId, sealFileRequest, type FileRequest } from "./requestBlob"
 export type PushResult = "sent" | "off" | "gone" | "failed";
 
 /**
- * What a wake-up carries: the request's id and who asks, named as the consent page named it, never what is asked for (no document,
- * course or page: the lock screen, AGENTS.md rule 10).
+ * What a wake-up carries: the request's id, who asks (named as the consent page named it), and when the request expires (so the
+ * push provider drops an undelivered wake once D1 does), never what is asked for (no document, course or page: the lock screen,
+ * AGENTS.md rule 10).
  */
 export interface FileWake {
   id: string;
   assistant: Pick<ClientInfo, "kind" | "host">;
+  /** When the request expires (Unix ms). */
+  expiresAt: number;
 }
 
 /** Sends the wake-up (`push/`); absent: the server pushes nothing. */
@@ -107,32 +110,33 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
    * An address the service calls gone is forgotten, so the app registers a new one. A device without a push (none registered,
    * the Windows app) has nothing to give back: it gets the request when it opens.
    */
-  async function push(id: string, mark: string): Promise<boolean> {
+  async function push(id: string, mark: string, expiresAt: number): Promise<boolean> {
     const sealed = link.filePush ?? null;
     if (!waking.pusher || sealed === null || device !== "phone") return false;
     const target = await openPushTarget(platform, key, link.id, sealed);
-    const result = target === null ? "failed" : await waking.pusher.push(target, { id, assistant: { kind: client.kind, host: client.host } });
+    const result = target === null ? "failed" : await waking.pusher.push(target, { id, assistant: { kind: client.kind, host: client.host }, expiresAt });
     if (result === "sent") return true;
     if (result === "gone") await files.forgetPush(link.id, sealed);
     await files.unwake(id, link.id, mark, clock.now());
     return false;
   }
 
-  /** Writes the request or wakes it again; what to do next (the mark of a wake this call took), or the answer. */
-  async function ask(id: string, request: FileRequest, row: FileRequestRecord | null): Promise<{ wake: string | null } | FileFetch> {
+  /** Writes the request or wakes it again; what to do next (the mark of a wake this call took and its expiry), or the answer. */
+  async function ask(id: string, request: FileRequest, row: FileRequestRecord | null): Promise<{ wake: string | null; expiresAt: number } | FileFetch> {
     const now = clock.now();
     const day = berlinToday(clock);
     const mark = randomId(platform);
     if (row === null) {
+      const expiresAt = now + COPY_MS;
       const sealed = await sealFileRequest(platform, key, link.id, id, request);
-      const asked = await files.ask({ id, linkId: link.id, sealed, expiresAt: now + COPY_MS, mark }, { now, day, perDay: FILES_PER_DAY, maxWaiting: MAX_WAITING });
+      const asked = await files.ask({ id, linkId: link.id, sealed, expiresAt, mark }, { now, day, perDay: FILES_PER_DAY, maxWaiting: MAX_WAITING });
       if (asked === "limited") return { kind: "limited", retryAfter: untilMidnight(clock) };
       if (asked === "full") return { kind: "busy" };
       if (asked === "gone") return { kind: "ended" };
-      return { wake: asked === "asked" ? mark : null };
+      return { wake: asked === "asked" ? mark : null, expiresAt };
     }
     const woken = await files.wake(id, link.id, mark, { now, day, perDay: FILES_PER_DAY, again: AGAIN_MS, stale: CLAIM_MS });
-    return woken === "limited" ? { kind: "limited", retryAfter: untilMidnight(clock) } : { wake: woken === "woken" ? mark : null };
+    return woken === "limited" ? { kind: "limited", retryAfter: untilMidnight(clock) } : { wake: woken === "woken" ? mark : null, expiresAt: row.expiresAt };
   }
 
   return {
@@ -154,7 +158,7 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
       // Not woken by this call: woken by another a moment ago, which the wait shares (one whose push didn't go out answered above),
       // or claimed and on its way (a claim that died is woken again after `CLAIM_MS`).
       const wakeable = device === "phone" && (link.filePush ?? null) !== null && waking.pusher !== undefined;
-      const pushed = next.wake !== null ? await push(id, next.wake) : wakeable;
+      const pushed = next.wake !== null ? await push(id, next.wake, next.expiresAt) : wakeable;
       let waiting = pushed;
       // The app may have listed and uploaded (or claimed) the request since this call read it: while the push waited on Apple or
       // Google, or, for a device nobody pushes, while the wake ran. Serve it or wait on it.

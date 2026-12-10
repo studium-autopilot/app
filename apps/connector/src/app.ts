@@ -36,12 +36,13 @@ import { httpsGate, withHsts } from "./https";
 import { withTimeout } from "./timeout";
 import { metadataFetcher, readCapped } from "./outbound";
 import { openSwitchesOf } from "./openSwitches";
+import { filePusher, type PushEnv } from "./push/pusher";
 import { renderPage } from "./pages";
 import type { R2BucketLike } from "./r2Text";
 import { relayMount, type RelayEnv } from "./relayMount";
 
 /** The connector's bindings, and the sync relay's (`relayMount.ts`), whose switch `SYNC_RELAY` is off unless set to `on`. */
-export interface Env extends RelayEnv {
+export interface Env extends RelayEnv, PushEnv {
   DB: D1Database;
   /** base64url of 32 random bytes; a Worker secret in production. */
   PEPPER?: string;
@@ -243,8 +244,12 @@ export function createWorker(
               version: VERSION,
               log,
               alert,
-              // `get_document` waits for the device on the Worker's timers, which cost no CPU.
-              files: { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) },
+              // `get_document` waits for the device on the Worker's timers, which cost no CPU; the senders take their secrets
+              // at the first push that needs them (`push/`).
+              files: {
+                sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+                pusher: filePusher(env, { fetch: (input, init) => fetch(input, init), now: () => systemClock.now(), alert }),
+              },
             })
           : null,
       );

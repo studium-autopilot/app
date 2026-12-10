@@ -53,11 +53,12 @@ describe("a file from the phone", () => {
     const student = await fileStudent(world.server);
     const sent = deviceFile(60_000);
     world.during.act = async () => void (await deviceAnswers(world.server, student.link, { file: sent }));
+    const askedAt = world.server.now();
     const { result, error } = await getDocument(world.server, student, { document: "9001", pages: "2-3" });
     expect(error).toBeNull();
     // The wake-up as the pusher got it, whole: no document, course or page.
     expect(world.pushes).toEqual([
-      { target: { kind: "apns", token: "ab".repeat(32), sandbox: false }, id: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/), assistant: { kind: "web", host: "claude.ai" } },
+      { target: { kind: "apns", token: "ab".repeat(32), sandbox: false }, id: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/), assistant: { kind: "web", host: "claude.ai" }, expiresAt: askedAt + HOUR_MS },
     ]);
     expect(fileOf(result)).toEqual(sent.file);
     expect(result.content[1]).toMatchObject({ type: "resource", resource: { uri: "studium-autopilot://document/9001?pages=2-3", mimeType: "application/pdf" } });

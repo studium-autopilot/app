@@ -10,7 +10,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
 import type { FetchLike } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { sealSnapshot } from "@studium-autopilot/connector";
-import { DECKS_HEADER, FILES_HEADER, fileRequestsOf, PLAN_HEADER, sealFile } from "@studium-autopilot/connector/client";
+import { DECKS_HEADER, FILES_HEADER, fileRequestsOf, PLAN_HEADER, sealFile, sealPushTarget, type PushTarget } from "@studium-autopilot/connector/client";
 import { addDays, berlinToday, systemClock, weekday, type IsoDate } from "@studium-autopilot/core";
 import { relayRoutes } from "@studium-autopilot/relay/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -21,12 +21,14 @@ import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/te
 import { DAILY_CRON, STATUS_CRON } from "./app";
 import { GRAPHQL } from "./analytics";
 import { base64url, CLAUDE, CLAUDE_CALLBACK, demoSnapshot, platform } from "./testing";
-import { ANALYTICS, outside, type Outside } from "./testingOutside";
+import { ANALYTICS, apnsSecrets, FCM_SEND, fcmSecrets, GOOGLE_TOKEN, outside, type Outside } from "./testingOutside";
 import { LARGEST_FILE_BYTES, smokeOpen, smokeRelay } from "./testingRelaySmoke";
-import { SECRETS, startProduction, type Production } from "./testingWorkerd";
+import { alarms, entryOf, SECRETS, startProduction, type Production } from "./testingWorkerd";
 
 const ORIGIN = "https://mcp.studium-autopilot.de";
 const ANSWER_WITHIN_MS = 15_000;
+const IPHONE = { kind: "apns", token: "ab".repeat(32), sandbox: false } as const;
+const ANDROID = { kind: "fcm", token: `fcm-token-${"x".repeat(40)}` } as const;
 const CENTRAL_WEEK = "2026-11-16";
 let mealDay: IsoDate = berlinToday(systemClock);
 while (weekday(mealDay) > 5) mealDay = addDays(mealDay, 1);
@@ -49,25 +51,14 @@ const PERSONAL_CALLS: Record<string, Record<string, unknown>> = {
 let world: Outside;
 let worker: Production;
 beforeAll(async () => {
-  world = outside();
-  worker = await startProduction(world.handle, { SYNC_RELAY: "on", ANDROID_KEY_APP: `io.github.pdotwalt.studiumautopilot:${"5a".repeat(32)}`, SYNC_OPEN: "12x4", LINK_OPEN: "12x4", ...ANALYTICS });
+  const fcm = await fcmSecrets();
+  world = outside(fcm.publicKey);
+  worker = await startProduction(world.handle, {
+    SYNC_RELAY: "on", ANDROID_KEY_APP: `io.github.pdotwalt.studiumautopilot:${"5a".repeat(32)}`, SYNC_OPEN: "12x4", LINK_OPEN: "12x4",
+    ...ANALYTICS, ...(await apnsSecrets()), ...fcm.secrets,
+  });
 }, 180_000);
 afterAll(() => worker?.dispose());
-
-const entryOf = (line: string): Record<string, unknown> | null => {
-  try {
-    const parsed: unknown = JSON.parse(line);
-    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-};
-const alarms = (lines: readonly string[]) =>
-  lines.filter((line) => {
-    const e = entryOf(line);
-    if (e === null) return /hung|uncaught|different request context|error/i.test(line);
-    return "alert" in e || "health" in e || ("alert_mail" in e && e.alert_mail !== "sent");
-  });
 
 const read = { unknown: 0, logs: 0 };
 afterEach(() => {
@@ -79,6 +70,13 @@ afterEach(() => {
 });
 
 const http: FetchLike = (url, init) => worker.fetch(String(url), init);
+
+async function until<T>(poll: () => Promise<T>, done: (value: T) => boolean): Promise<T> {
+  for (const end = Date.now() + 10_000; ; await new Promise((resume) => setTimeout(resume, 100))) {
+    const value = await poll();
+    if (done(value) || Date.now() > end) return value;
+  }
+}
 
 async function connect(url: string, authProvider?: OAuthClientProvider): Promise<Client> {
   const client = new Client({ name: "workerd smoke", version: "1.0.0" });
@@ -153,7 +151,11 @@ describe("production Worker in workerd", () => {
     const pack = await packBytes(TEXT_SOURCES, link.link_id, key);
     expect((await worker.fetch(`${ORIGIN}/v1/text`, { method: "PUT", headers: { ...authHeaders, "content-type": "application/octet-stream" }, body: new Uint8Array(pack) })).status).toBe(200);
     const fileHeaders = { ...authHeaders, [FILES_HEADER]: "1" };
-    expect((await worker.fetch(`${ORIGIN}/v1/files/device`, { method: "PUT", headers: { ...fileHeaders, "content-type": "application/json" }, body: '{"kind":"desktop"}' })).status).toBe(204);
+    const register = async (target: PushTarget) => {
+      const push = base64url(await sealPushTarget(platform, key, link.link_id, target));
+      return (await worker.fetch(`${ORIGIN}/v1/files/device`, { method: "PUT", headers: { ...fileHeaders, "content-type": "application/json" }, body: JSON.stringify({ kind: target.kind, push }) })).status;
+    };
+    expect(await register(IPHONE)).toBe(204);
 
     const provider = new Provider();
     expect(await auth(provider, { serverUrl: link.connector_url, fetchFn: http })).toBe("REDIRECT");
@@ -177,21 +179,38 @@ describe("production Worker in workerd", () => {
     expect((await app("GET", `/v1/plan/${change?.id}`)).status).toBe(200);
     expect([(await app("DELETE", `/v1/plan/${change?.id}`)).status, (await app("DELETE", `/v1/plan/${change?.id}`)).status]).toEqual([204, 404]);
 
-    // get_document: desktop waits until opened; app streams a 1 MB sealed file into R2 and the follow-up call serves it in parts.
+    // get_document: wakes the iPhone via APNs and waits on workerd timers while the app streams a 1 MB sealed file into R2,
+    // then exercises an iPhone decline and an Android FCM wake (RS256 assertion + OAuth token exchange + messages:send).
     const files = await connect(link.connector_url, provider);
-    const first = await files.callTool({ name: "get_document", arguments: PERSONAL_CALLS.get_document }, undefined, { timeout: ANSWER_WITHIN_MS });
-    expect(first.isError).toBe(true);
-    const [waiting] = fileRequestsOf(await (await app("GET", "/v1/files")).json()) ?? [];
+    const requests = async () => fileRequestsOf(await (await app("GET", "/v1/files")).json()) ?? [];
+    const asked = files.callTool({ name: "get_document", arguments: PERSONAL_CALLS.get_document }, undefined, { timeout: 2 * ANSWER_WITHIN_MS });
+    const [waiting] = await until(requests, (list) => list.length === 1);
     const { about, file } = testFile(1_000_000);
     const sealedFile = await sealFile(platform, key, link.link_id, waiting?.id ?? "", about, file);
     expect((await worker.fetch(`${ORIGIN}/v1/files/${waiting?.id}`, { method: "PUT", headers: { ...fileHeaders, "content-type": "application/octet-stream" }, body: new Uint8Array(sealedFile) })).status).toBe(200);
-    const got = await files.callTool({ name: "get_document", arguments: PERSONAL_CALLS.get_document }, undefined, { timeout: ANSWER_WITHIN_MS });
+    const got = await asked;
     expect(got.isError).toBeFalsy();
+    expect(world.pushes).toEqual([
+      { url: `https://api.push.apple.com/3/device/${IPHONE.token}`, payload: { aps: expect.objectContaining({ "mutable-content": 1, alert: { body: "claude.ai möchte eine Unterlage, tippen zum Senden" } }), request: waiting?.id, assistant: "claude.ai" } },
+    ]);
     const resource = (got.content as { type: string; resource?: { blob?: string } }[]).find((p) => p.type === "resource")?.resource;
     expect(Buffer.from(resource?.blob ?? "", "base64").equals(Buffer.from(file))).toBe(true);
-    expect((await files.callTool({ name: "get_document", arguments: { document: "9002" } }, undefined, { timeout: ANSWER_WITHIN_MS })).isError).toBe(true);
-    const [other] = fileRequestsOf(await (await app("GET", "/v1/files")).json()) ?? [];
-    expect((await app("POST", `/v1/files/${other?.id}/unavailable`, '{"reason":"not_downloaded"}')).status).toBe(204);
+    const declined = async (document: string) => {
+      const calling = files.callTool({ name: "get_document", arguments: { document } }, undefined, { timeout: 2 * ANSWER_WITHIN_MS });
+      const [other] = await until(requests, (list) => list.length === 1);
+      expect((await app("POST", `/v1/files/${other?.id}/unavailable`, '{"reason":"not_downloaded"}')).status).toBe(204);
+      expect((await calling).isError).toBe(true);
+      return other?.id;
+    };
+    await declined("9002");
+    await worker.database("DB").then((db) => db.prepare("UPDATE links SET file_at = file_at - 3600000 WHERE id = ?").bind(link.link_id).run());
+    expect(await register(ANDROID)).toBe(204);
+    const android = await declined("9003");
+    expect(world.pushes.at(-1)).toEqual({
+      url: FCM_SEND,
+      payload: { message: { token: ANDROID.token, data: { request: android, assistant: "claude.ai" }, android: { priority: "HIGH", ttl: expect.stringMatching(/^(359\d|3600)s$/) } } },
+    });
+    expect(world.requests.filter((url) => url === GOOGLE_TOKEN)).toHaveLength(1);
     expect((await app("DELETE", "/v1/files/device")).status).toBe(204);
     await files.close();
     expect((await app("DELETE", "/v1/text")).status).toBe(204);

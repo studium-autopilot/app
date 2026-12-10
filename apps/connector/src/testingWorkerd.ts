@@ -32,8 +32,27 @@ export interface Production {
   readonly crons: readonly string[];
   /** The Worker's console lines and workerd's own (a request cancelled as hung, an uncaught error). */
   readonly logs: string[];
+  /** A D1 database by its binding, for a test that moves a row in time as the hours would. */
+  database(binding: string): ReturnType<Miniflare["getD1Database"]>;
   dispose(): Promise<void>;
 }
+
+/** A log line's JSON object (the Worker's structured lines), or null for any other line. */
+export const entryOf = (line: string): Record<string, unknown> | null => {
+  try {
+    const parsed: unknown = JSON.parse(line);
+    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+/** What must never be in the log: workerd cancelling or failing a request, an alert, a health problem, a mail not sent. */
+export const alarms = (lines: readonly string[]) =>
+  lines.filter((line) => {
+    const entry = entryOf(line);
+    if (entry === null) return /hung|uncaught|different request context|error/i.test(line);
+    return "alert" in entry || "health" in entry || ("alert_mail" in entry && entry.alert_mail !== "sent");
+  });
 
 /** `wrangler deploy --dry-run --env="" --outdir`, isolated from every login and from Cloudflare: the bundle's path. */
 async function dryRunBundle(home: string): Promise<string> {
@@ -130,6 +149,7 @@ export async function startProduction(outbound: (request: Request) => Promise<Re
     },
     crons,
     logs,
+    database: (binding) => started.getD1Database(binding),
     async dispose() {
       await started.dispose();
       rmSync(home, { recursive: true, force: true, maxRetries: 5 });
