@@ -48,6 +48,37 @@ export function fromBase64url(text: string): Uint8Array | null {
   return out;
 }
 
+const STANDARD = new Uint8Array(64);
+for (let i = 0; i < 64; i++) STANDARD[i] = URL_ALPHABET.charCodeAt(i);
+STANDARD[62] = 0x2b;
+STANDARD[63] = 0x2f;
+
+/**
+ * Standard base64 with its padding (RFC 4648 §4) as ASCII bytes, never a string: what MCP's embedded resources carry, made in pieces
+ * of a large file (`file/fileBlob.ts`). Pieces of a multiple of 3 bytes join into the base64 of the whole.
+ */
+export function base64Ascii(bytes: Uint8Array): Uint8Array {
+  const out = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  let at = 0;
+  let i = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const n = ((bytes[i] as number) << 16) | ((bytes[i + 1] as number) << 8) | (bytes[i + 2] as number);
+    out[at++] = STANDARD[n >> 18] as number;
+    out[at++] = STANDARD[(n >> 12) & 63] as number;
+    out[at++] = STANDARD[(n >> 6) & 63] as number;
+    out[at++] = STANDARD[n & 63] as number;
+  }
+  const rest = bytes.length - i;
+  if (rest > 0) {
+    const n = ((bytes[i] as number) << 16) | (rest === 2 ? (bytes[i + 1] as number) << 8 : 0);
+    out[at++] = STANDARD[n >> 18] as number;
+    out[at++] = STANDARD[(n >> 12) & 63] as number;
+    out[at++] = rest === 2 ? (STANDARD[(n >> 6) & 63] as number) : 0x3d;
+    out[at] = 0x3d;
+  }
+  return out;
+}
+
 /**
  * Standard base64 with its padding (RFC 4648 §4), as Apple's frameworks write it (App Attest's key ids and objects); strict like
  * `fromBase64url`.

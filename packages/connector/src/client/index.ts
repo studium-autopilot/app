@@ -40,6 +40,9 @@ export { openPlanChange, sealPlanChange, type PlanChangeOpen } from "../plan/cha
 export { AGENT_SHARES, PLAN_CHANGE_DAYS, readPlanChange, type PlanChange } from "../plan/planChange";
 export { buildTextPack, MAX_PAGE_CHARS, type BuiltTextPack, type TextSource } from "../text/buildTextPack";
 export { MAX_TEXT_PACK_BYTES } from "../text/textBlob";
+export { CHUNK_FILE_BYTES, FILE_TYPES, MAX_FILE_BYTES, sealFile, type FileAbout, type FileSealPlatform, type FileType } from "../file/fileBlob";
+export { openFileRequest, type FileRequest, type FileRequestOpen, type PageRange } from "../file/requestBlob";
+export { sealPushTarget, type PushTarget } from "../file/pushTarget";
 export { base64url, fromBase64, fromBase64url } from "../bytes";
 export { OPEN_KIND, solveWork, WORK_SLICE, workTermsOf, type WorkTerms } from "../attest/work";
 export type { ClientKind } from "../store";
