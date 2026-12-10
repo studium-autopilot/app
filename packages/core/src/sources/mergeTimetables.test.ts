@@ -187,6 +187,34 @@ describe("mergeTimetables", () => {
     expect(mergeTimetables({ alma: movedAlma, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
   });
 
+  it("disambiguates simultaneous parallel groups by room and leaves language unset when candidates disagree", () => {
+    const englishGroup = { ...series("central:g1", "central", "tutorial"), group: "1", language: "englisch" };
+    const germanGroup = { ...series("central:g2", "central", "tutorial"), group: "2", language: "deutsch" };
+    const centralAll = timetable(
+      [englishGroup, germanGroup],
+      [
+        session("central:g1", "2026-10-20", 615, 705, { room: "Hörsaal 1 (Bau)" }),
+        session("central:g2", "2026-10-20", 615, 705, { room: "Hörsaal 2 (Bau)" }),
+      ],
+    );
+    // Same slot as both groups, but room identifies the German group — must not take "englisch" from the first entry.
+    const almaGerman = timetable([series("alma:g2", "alma", "tutorial")], [session("alma:g2", "2026-10-20", 615, 705, { room: "HS 2" })]);
+    expect(mergeTimetables({ alma: almaGerman, central: timetable([], []), centralAll }).series[0]?.language).toBe("deutsch");
+    // Without a distinguishing room, conflicting languages stay unset.
+    const almaNoRoom = timetable([series("alma:nr", "alma", "tutorial")], [session("alma:nr", "2026-10-20", 615, 705)]);
+    expect(mergeTimetables({ alma: almaNoRoom, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
+  });
+
+  it("does not copy language across distinct courses of the same module with disjoint slots", () => {
+    const courseB = { ...series("central:b321-b", "central", "seminar"), moduleCode: "B321", title: "B321 Course B", language: "englisch" };
+    const centralAll = timetable([courseB], [session("central:b321-b", "2026-10-22", 855, 945)]);
+    const almaCourseA = timetable(
+      [{ ...series("alma:b321-a", "alma", "seminar"), moduleCode: "B321", title: "B321 Course A" }],
+      [session("alma:b321-a", "2026-10-20", 615, 705)],
+    );
+    expect(mergeTimetables({ alma: almaCourseA, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
+  });
+
   it("drops a series whose every session was replaced", () => {
     const alma = timetable([series("alma:u", "alma", "exercise")], [session("alma:u", "2026-10-19", 735, 825)]);
     expect(mergeTimetables({ alma, central }).series.map((s) => s.id)).toEqual(["alma:u", "central:vl"]);

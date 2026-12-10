@@ -10,6 +10,8 @@
  */
 import type { CourseSeries, Session } from "../events/types";
 import type { Timetable } from "../study/timetable/sessions";
+import { titleKey } from "../text";
+import { roomKey } from "./myGroup";
 import { sameCourse, sameSlot } from "./sameSlot";
 import { compareText } from "./order";
 import { roomName } from "./roomName";
@@ -43,12 +45,6 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
       const winner = sameDay.find((kept) => kept.layer < index && sameCourse(kept.series, series) && sameSlot(kept.session, original));
       if (winner) {
         winner.session = withRemark(withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original), original);
-        const current = keptSeries.get(winner.series.id) ?? winner.series;
-        const merged = withLanguage(current, series);
-        if (merged !== current) {
-          winner.series = merged;
-          keptSeries.set(merged.id, merged);
-        }
         continue;
       }
       sameDay.push({ session: { ...original }, series, layer: index });
@@ -57,7 +53,8 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
     }
   });
 
-  if (sources.centralAll) enrichAlmaLanguages(keptByDate, keptSeries, sources.centralAll);
+  const metadata = sources.centralAll ?? sources.central;
+  if (metadata) enrichAlmaLanguages(keptByDate, keptSeries, metadata);
 
   const sessions = [...keptByDate.values()]
     .flat()
@@ -88,38 +85,63 @@ function withRemark(winner: Session, replaced: Session): Session {
   return replaced.remark && !winner.remark ? { ...winner, remark: replaced.remark } : winner;
 }
 
-/** The central course's teaching language goes onto Alma's series, whose ICS feed carries none. */
-function withLanguage(winner: CourseSeries, replaced: CourseSeries): CourseSeries {
-  return replaced.language && !winner.language ? { ...winner, language: replaced.language } : winner;
-}
-
 /**
- * Enriches Alma series whose central counterpart was filtered out (for example by `withMyGroups`) using the unfiltered central
- * timetable, without adding any sessions or series. Matches by same day, course and slot first; falls back to course and semester
- * only when every matching central series agrees on one language.
+ * Enriches Alma series with the central course's teaching language (`language`) without adding sessions or series. Matches by
+ * same day, course and slot first — narrowing simultaneous groups by room and requiring every matched candidate to agree on one
+ * language — and falls back without a slot match only when semester, course and title all match unanimously.
  */
-function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries: Map<string, CourseSeries>, centralAll: Timetable): void {
-  const byId = new Map(centralAll.series.map((one) => [one.id, one]));
-  for (const session of centralAll.sessions) {
-    const central = byId.get(session.seriesId);
-    if (!central?.language) continue;
-    for (const kept of keptByDate.get(session.date) ?? []) {
+function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries: Map<string, CourseSeries>, central: Timetable): void {
+  const byId = new Map(central.series.map((one) => [one.id, one]));
+  const centralByDate = new Map<string, Array<{ session: Session; series: CourseSeries }>>();
+  for (const session of central.sessions) {
+    const series = byId.get(session.seriesId);
+    if (!series) continue;
+    const list = centralByDate.get(session.date) ?? [];
+    list.push({ session, series });
+    centralByDate.set(session.date, list);
+  }
+  const slotCandidates = new Map<string, CourseSeries[]>();
+  for (const [date, keptList] of keptByDate) {
+    const onDate = centralByDate.get(date);
+    if (!onDate?.length) continue;
+    for (const kept of keptList) {
       const current = keptSeries.get(kept.series.id);
       if (!current || current.source !== "alma" || current.language) continue;
-      if (sameCourse(current, central) && sameSlot(kept.session, session)) {
-        keptSeries.set(current.id, { ...current, language: central.language });
-      }
+      const matched = onDate.filter(({ session, series }) => sameCourse(current, series) && sameSlot(kept.session, session));
+      if (!matched.length) continue;
+      const bucket = slotCandidates.get(current.id) ?? [];
+      for (const { series } of narrowByRoom(kept.session.room, matched)) bucket.push(series);
+      slotCandidates.set(current.id, bucket);
     }
   }
   for (const [id, current] of keptSeries) {
     if (current.source !== "alma" || current.language) continue;
-    const matching = centralAll.series.filter((one) => one.semester === current.semester && sameCourse(current, one));
-    const languages = new Set(matching.map((one) => one.language).filter((lang): lang is string => Boolean(lang)));
-    if (matching.length > 0 && matching.every((one) => Boolean(one.language)) && languages.size === 1) {
-      const [only] = languages;
-      if (only) keptSeries.set(id, { ...current, language: only });
+    const fromSlots = slotCandidates.get(id);
+    if (fromSlots?.length) {
+      const language = unanimousLanguage(fromSlots);
+      if (language) keptSeries.set(id, { ...current, language });
+      continue;
     }
+    const sameTitle = central.series.filter(
+      (one) => one.semester === current.semester && sameCourse(current, one) && titleKey(current.title) === titleKey(one.title),
+    );
+    const language = unanimousLanguage(sameTitle);
+    if (language) keptSeries.set(id, { ...current, language });
   }
+}
+
+function narrowByRoom(almaRoom: string | undefined, matched: readonly { session: Session; series: CourseSeries }[]) {
+  if (matched.length <= 1 || !almaRoom) return matched;
+  const key = roomKey(almaRoom);
+  if (!key) return matched;
+  const byRoom = matched.filter(({ session }) => session.room !== undefined && roomKey(session.room) === key);
+  return byRoom.length ? byRoom : matched;
+}
+
+function unanimousLanguage(candidates: readonly CourseSeries[]): string | undefined {
+  if (!candidates.length || !candidates.every((one) => Boolean(one.language))) return undefined;
+  const languages = new Set(candidates.map((one) => one.language));
+  return languages.size === 1 ? candidates[0]?.language : undefined;
 }
 
 /**
