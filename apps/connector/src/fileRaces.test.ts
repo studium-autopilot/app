@@ -37,6 +37,26 @@ async function counted(on: D1Database = db) {
   return { totals, table };
 }
 
+/** `on`, whose batch that wakes a request (`files.wake`) runs `hook.act` first, once: the device acting while a call wakes. */
+function beforeWake(on: D1Database, hook: { act: (() => Promise<void>) | null }): D1Database {
+  let waking = false;
+  return {
+    prepare(sql) {
+      if (sql.includes("SET state = 'waiting', reason = NULL")) waking = true;
+      return on.prepare(sql);
+    },
+    async batch(statements) {
+      const act = waking ? hook.act : null;
+      waking = false;
+      if (act) {
+        hook.act = null;
+        await act();
+      }
+      return on.batch(statements);
+    },
+  };
+}
+
 describe("at once", () => {
   it("20 asks for one file write one request, count one and wake once", async () => {
     const world = fileServer(db, texts);
@@ -89,6 +109,18 @@ describe("at once", () => {
     expect([stalled.error?.reason, world.sleeps.length > 0]).toEqual(["device_unreachable", true]);
     await db.prepare("DELETE FROM file_requests WHERE id = ?").bind(claimId).run();
     await db.prepare("UPDATE file_totals SET live = live - 1").run();
+  });
+
+  it("serves a file the Windows app stored while a call woke its request, rather than answering device_unreachable", async () => {
+    const sent = deviceFile(40_000);
+    const hook: { act: (() => Promise<void>) | null } = { act: null };
+    const world = fileServer(db, texts, { store: beforeWake(db, hook) });
+    const student = await fileStudent(world.server, "desktop");
+    expect((await getDocument(world.server, student)).error?.reason).toBe("device_unreachable");
+    hook.act = async () => void (await deviceAnswers(world.server, student.link, { file: sent }));
+    const served = await getDocument(world.server, student);
+    expect([served.error, hook.act, world.sleeps.length]).toEqual([null, null, 0]);
+    expect(fileOf(served.result)).toEqual(sent.file);
   });
 });
 

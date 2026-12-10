@@ -87,7 +87,12 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
     const blob = await files.read(row.id, row.mark, row.bytes ?? 0);
     if (blob === null) return { kind: "ended" };
     const opened = await openFile(platform, key, link.id, row.id, blob);
-    if (opened.kind !== "ok") return { kind: "unreadable" };
+    if (opened.kind !== "ok") {
+      // The copy goes and the request is answered `failed`, so a call after `AGAIN_MS` asks the device anew rather than meeting this
+      // copy for the rest of its hour (the device can't replace a stored copy). One R2 didn't delete goes at the hourly sweep.
+      await files.release(row.id, link.id, row.mark, clock.now());
+      return { kind: "unreadable" };
+    }
     return { kind: "file", about: opened.about, base64: opened.chunks, storedAt: row.answeredAt ?? row.pushedAt, mark: `file-${randomId(platform)}` };
   }
 
@@ -150,9 +155,10 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
       // or claimed and on its way (a claim that died is woken again after `CLAIM_MS`).
       const wakeable = device === "phone" && (link.filePush ?? null) !== null && waking.pusher !== undefined;
       const pushed = next.wake !== null ? await push(id, next.wake) : wakeable;
-      let waiting = pushed || (next.wake === null && row?.state === "claimed");
-      // The app may have listed and uploaded (or claimed) the request while the push waited on Apple or Google: serve or wait on it.
-      if (!pushed && next.wake !== null && wakeable) {
+      let waiting = pushed;
+      // The app may have listed and uploaded (or claimed) the request since this call read it: while the push waited on Apple or
+      // Google, or, for a device nobody pushes, while the wake ran. Serve it or wait on it.
+      if (!pushed) {
         const after = await files.get(id, link.id);
         if (after === null) return { kind: "ended" };
         const done = answered(after);

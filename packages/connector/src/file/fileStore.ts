@@ -94,8 +94,9 @@ export interface FileStore {
   /** The claim `mark` made is stored now; false when its request went meanwhile (its link deleted, run out, swept, evicted). */
   stored(id: string, linkId: string, mark: string, now: number): Promise<boolean>;
   /**
-   * The claim `mark` made failed: its copy goes, its bytes are given back, and the request is answered `failed` (another try takes
-   * a wake). False when R2 didn't delete the copy: then it goes at the next hourly sweep.
+   * The copy the claim `mark` made failed (its upload, or it doesn't open under K): the copy goes, its bytes are given back, and the
+   * request is answered `failed` (another try takes a wake). False when R2 didn't delete the copy: then it goes at the next hourly
+   * sweep.
    */
   release(id: string, linkId: string, mark: string, now: number): Promise<boolean>;
   /** The device can't send it; false when no such request waits. */

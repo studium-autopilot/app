@@ -5,10 +5,13 @@
  * for the hourly sweep, which deletes it with its row; an eviction takes as many of the oldest copies as it needs.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
+import { sealFile } from "@studium-autopilot/connector/client";
+import { AGAIN_MS } from "../../../packages/connector/src/file/fileRules";
 import { d1Files } from "./d1Files";
 import type { D1Database } from "./d1Store";
-import { appCall, testDatabase } from "./testing";
-import { copiesOf, fileOf, fileServer, fileStudent, getDocument, hookedBucket, listed, refreshed, uploadFile } from "./testingFiles";
+import { appCall, platform, testDatabase } from "./testing";
+import { copiesOf, deviceAnswers, deviceFile, fileOf, fileServer, fileStudent, getDocument, hookedBucket, listed, refreshed, uploadFile } from "./testingFiles";
 import type { R2BucketLike } from "./r2Text";
 
 const HOUR_MS = 3_600_000;
@@ -83,6 +86,36 @@ describe("a copy deleted with its row", () => {
     expect((await world.server.connector.sweepExpired()).files).toBe(1);
     expect(await copiesOf(own.texts, later)).toEqual([]);
     expect(await own.db.prepare("SELECT COUNT(*) AS n FROM file_requests WHERE id = ?").bind(later).first()).toEqual({ n: 0 });
+  });
+});
+
+describe("a copy that doesn't open under K", () => {
+  it("goes with its count: the call says unreadable, the next within AGAIN_MS failed, and after it the phone is asked anew", async () => {
+    const world = fileServer(own.db, own.texts);
+    const student = await fileStudent(world.server);
+    let id = "";
+    // During the first call's wait the device uploads a copy of the right length sealed under another key.
+    world.during.act = async () => {
+      world.during.act = async () => undefined;
+      const [entry] = await listed(world.server, student.link);
+      id = entry?.id as string;
+      const file = deviceFile();
+      const sealed = await sealFile(platform, new Uint8Array(randomBytes(32)), student.link.id, id, file.about, file.file);
+      expect((await appCall(world.server, student.link, "PUT", `/v1/files/${id}`, { passed: sealed })).status).toBe(200);
+    };
+    expect((await getDocument(world.server, student)).error?.reason).toBe("unreadable");
+    expect(await copiesOf(own.texts, id)).toEqual([]);
+    expect(await counts()).toEqual({ totals: { live: 1, stored: 0 }, table: { live: 1, stored: 0 } });
+    expect((await getDocument(world.server, student)).error?.reason).toBe("failed");
+    world.server.advance(AGAIN_MS);
+    const pushes = world.pushes.length;
+    world.during.act = async () => {
+      world.during.act = async () => undefined;
+      await deviceAnswers(world.server, student.link);
+    };
+    const again = await getDocument(world.server, student);
+    expect([again.error, world.pushes.length]).toEqual([null, pushes + 1]);
+    expect(fileOf(again.result)).not.toBeNull();
   });
 });
 

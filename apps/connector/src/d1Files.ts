@@ -186,7 +186,7 @@ export function d1Files(db: D1Database, bucket: R2BucketLike): FileStore {
     },
     async release(id, linkId, mark, now) {
       const removed = await removeCopies(bucket, [fileKey(id, mark)]);
-      const claim = "id = ? AND link_id = ? AND mark = ? AND state = 'claimed'";
+      const claim = "id = ? AND link_id = ? AND mark = ? AND state IN ('claimed', 'stored')";
       await db.batch([
         db
           .prepare(`UPDATE file_totals SET stored = stored - (SELECT COALESCE(SUM(bytes), 0) FROM file_requests WHERE ${claim}) WHERE EXISTS (SELECT 1 FROM file_requests WHERE ${claim})`)
