@@ -24,6 +24,8 @@ iPhone, iPad, Mac and Windows, for every Wirtschaftswissenschaft programme (Bach
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
 
+On Windows, notifications, widgets, the changed-page markers, the AI connector and the mirror aren't there yet.
+
 No account, no ads, and no analytics or tracking in the app. Requests to our servers (update checks, and the connector and
 relay once a student switches them on) run through Cloudflare, which keeps their IP address and derived country for at
 least 31 days; the [privacy policy](https://studium-autopilot.github.io/datenschutz/) lists everything. Try the app without a
@@ -42,8 +44,8 @@ Three promises shape the code:
 
 - **Nothing on ILIAS or Alma gets lost.** Whatever a page offers either appears in the app or appears as an item linking
   to that place; an item the parser doesn't know is shown and reported, never dropped.
-- **Documents live where other apps reach them.** Every file is a real file in the student's folder, opened in place, and
-  a sync never overwrites a file the student changed.
+- **Documents live where other apps reach them.** Every file is a real file in the student's folder, opened in place.
+  When a new version arrives for a file the student annotated, their file stays and the new version goes beside it.
 - **The university password goes only to the university:** into its login form and, for mail, into IMAP and SMTP
   authentication over TLS checked for the university's mail servers. It is read right before each use and never logged.
   Requests are throttled and limited to an allowlist of university hosts.
@@ -51,18 +53,8 @@ Three promises shape the code:
 ## Code
 
 One TypeScript codebase for every platform: React Native (Expo) on iPhone, iPad and Android, and Electron around the web
-build on Windows, with native modules in Swift and Kotlin where the platform needs them.
-
-| Path | What |
-|---|---|
-| `apps/mobile` | The app: screens, local SQLite storage, native modules |
-| `apps/desktop` | The Windows app: Electron, with university access, storage and secrets in the main process behind a narrow bridge |
-| `apps/connector` | The MCP server for students' AI assistants and the sync relay, on Cloudflare Workers (D1, R2) |
-| `packages/core` | Pure logic: time, semester, timetable, study catalogue, flashcards, study plan |
-| `packages/uni` | University access: login, ILIAS, Alma, calendars, document sync, IMAP and SMTP |
-| `packages/relay` | End-to-end encrypted sync: keys, file formats and the server side |
-| `packages/demo` | Invented data and a fixture transport for tests, screenshots and the demo mode |
-| `selfhost` | A WebDAV setup and a small Python MCP server for students who mirror documents to their own server |
+build on Windows, with native modules in Swift and Kotlin where the platform needs them. The MCP server and the sync relay run on Cloudflare
+Workers (D1, R2). [AGENTS.md](AGENTS.md) describes the layout.
 
 ```sh
 npm ci
