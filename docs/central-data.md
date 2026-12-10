@@ -136,7 +136,7 @@ ignored, so the export could add `webseiten` without a new app.
 
 ## Relevance
 Read time only, nothing is filtered when storing. Events: the study model's `isRelevantEvent` (one rule, including the
-Orientierungsprüfung cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
+Orientierungsprüfung's programme and cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
 `core/events/interests`, applied in `services/studyView.ts`, so Heute, Termine, reminders and widgets agree): a `required`
 date always comes, except a date of the department's groups (`DEPARTMENT_GROUPS`) about no module to a student outside the
 department ("Mein Studiengang fehlt"): it comes only while they follow that group, as Wirtschaftswissenschaft's

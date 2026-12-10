@@ -33,20 +33,28 @@ export interface EventData {
 }
 
 /**
- * Relevant unless cancelled, an Orientierungsprüfung deadline of another cohort (it applies only to students who started in
- * that semester), a central event about a catalog module outside the student's plan, or one about a module outside the student's
- * catalog they don't take (`takesUncatalogued`). The student's own events and ILIAS deadlines (from courses the student is a member
- * of) always are.
+ * Relevant unless cancelled, an Orientierungsprüfung deadline of a programme without one or of another cohort (it applies only to
+ * students who started in that semester), a central event about a catalog module outside the student's plan, or one about a
+ * module outside the student's catalog they don't take (`takesUncatalogued`). The student's own events and ILIAS deadlines (from
+ * courses the student is a member of) always are.
  */
 export function isRelevantEvent(event: StudyEvent, data: Omit<EventData, "events" | "eventStates">, today: IsoDate): boolean {
   if (event.cancelled) return false;
   // Own entries and ILIAS deadlines come from the student: they wrote them or are a member of the course.
   if (event.source === "own" || event.source === "ilias") return true;
-  if (event.orientationCohort !== undefined && event.orientationCohort !== studyStartOf(data.profile, today)) return false;
+  if (event.orientationCohort !== undefined && (!hasOrientationExam(data.catalog) || event.orientationCohort !== studyStartOf(data.profile, today))) return false;
   if (event.moduleCode === undefined) return true;
   const module = catalogModule(data.catalog, event.moduleCode);
   if (module === undefined) return takesUncatalogued(data, event.moduleCode, event.start);
   return inPlan(data.catalog, module, stateOf(data.modules, module.code), data.profile.track);
+}
+
+/**
+ * The programme's regulations have an Orientierungsprüfung, in any of its tracks rather than the student's: IE's Triple Degree has
+ * one the catalog can't express (its `unchecked`), and its deadline is the same.
+ */
+function hasOrientationExam(catalog: ProgrammeCatalog): boolean {
+  return Object.values(catalog.rules).some((rules) => rules.orientation !== undefined);
 }
 
 type TakingData = Pick<EventData, "profile" | "modules" | "courseWindows" | "almaSeries" | "memberships">;
