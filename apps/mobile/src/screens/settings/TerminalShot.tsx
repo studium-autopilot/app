@@ -5,7 +5,7 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
-import { addressLine } from "./sourceText";
+import { terminalCommandLine } from "./assistantSteps";
 
 /** The system's own fixed-width face: a command reads as one, and the student sees each space they must type. */
 const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "ui-monospace, Consolas, monospace" });
@@ -30,7 +30,7 @@ export function TerminalShot({ command, url }: { command: string; url: string })
         </View>
         <View style={[styles.body, { padding: pad }]}>
           <Txt variant="small" selectable hyphens={false} style={{ fontFamily: MONO }}>
-            {command.startsWith("/") ? command : `$ ${command.replace(url, addressLine(url))}`}
+            {terminalCommandLine(command, url)}
           </Txt>
           <CopyButton text={command} style={styles.copy} />
         </View>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSISTANT_CHOICES, GUIDES, SERVER_NAME, shotFor } from "./assistantGuide";
-import { createRenewalGate, guidePosition, guideTitle } from "./assistantSteps";
+import { createRenewalGate, guidePosition, guideTitle, terminalCommandLine } from "./assistantSteps";
+import { addressLine } from "./sourceText";
 
 const URL = "https://mcp.example/mcp";
 
@@ -71,6 +72,12 @@ describe("GUIDES", () => {
     expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
     expect(commands("geminiCli")).toEqual([`gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `/mcp auth ${SERVER_NAME}`]);
+  });
+  it("formats shell commands with $ and addressLine breaks, and leaves slash commands unprefixed", () => {
+    expect(terminalCommandLine(`/mcp auth ${SERVER_NAME}`, URL)).toBe(`/mcp auth ${SERVER_NAME}`);
+    expect(terminalCommandLine(`claude mcp add --transport http ${SERVER_NAME} ${URL}`, URL)).toBe(
+      `$ claude mcp add --transport http ${SERVER_NAME} ${addressLine(URL)}`,
+    );
   });
 });
 

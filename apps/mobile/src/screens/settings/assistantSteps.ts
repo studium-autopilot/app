@@ -6,6 +6,7 @@
  */
 import type { AssistantChoice } from "./assistantGuide";
 import { ASSISTANT_CHOICES, GUIDES } from "./assistantGuide";
+import { addressLine } from "./sourceText";
 
 /** A page of the guide; `n` counts the assistant's steps from 1. */
 export type GuidePage = { kind: "pick" } | { kind: "consent" } | { kind: "step"; n: number } | { kind: "code" };
@@ -45,6 +46,14 @@ export function guideTitle(page: GuidePage, choice: AssistantChoice | null): str
     case "code":
       return "Bestätige die Verbindung";
   }
+}
+
+/**
+ * Formats a command for `TerminalShot.tsx`: interactive slash commands (such as Gemini CLI's `/mcp auth …`) render verbatim,
+ * while shell commands get a `$ ` prompt prefix and break long URLs only at `addressLine` points.
+ */
+export function terminalCommandLine(command: string, url: string): string {
+  return command.startsWith("/") ? command : `$ ${command.replace(url, addressLine(url))}`;
 }
 
 /**

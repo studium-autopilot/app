@@ -206,11 +206,14 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
   },
   gemini: {
     name: "Gemini",
-    where: "Gemini-App oder gemini.google.com",
+    where: "gemini.google.com (danach auch in der App)",
     steps: [
       {
         title: "Öffne Gemini",
-        lines: ["Öffne die Gemini-App oder gemini.google.com und melde dich an."],
+        lines: [
+          "Öffne gemini.google.com und melde dich an. Nach dem Einrichten steht die Verbindung auch in der Gemini-App bereit.",
+          "Hinweis: Google schaltet benutzerdefinierte Apps erst schrittweise frei (derzeit v. a. private Konten ab 18 in den USA, Sprache Englisch, Aktivitätsverlauf an). Falls der Punkt fehlt, nutze Gemini CLI oder einen anderen Assistenten.",
+        ],
         open: { label: "gemini.google.com öffnen", url: "https://gemini.google.com" },
       },
       {
