@@ -196,7 +196,9 @@ A few times a year; Hermes, React Native and the pods change only then:
 `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`. Only these builds read the launch arguments `-saDemo 1` (a fresh install signs
 in to the demo university) and `-saRoute <path>` (the screen to open), and only they have the widget preview:
 `-saRoute "/debug-widgets?part=widgets"` (small and medium), `?part=week` (large) or `?part=lock` (the lock-screen sizes, on a
-dark backdrop), drawn by `modules/widget-preview` because the simulator can't place widgets on the home screen. They also turn
+dark backdrop), drawn by `modules/widget-preview` because the simulator can't place widgets on the home screen. `-saConnector
+<state>` (`mac-sim-run.sh --connector`) makes the AI connector the web harness's stand-in in that state: a simulator has no App
+Attest, so without it the KI-Assistent guide ends at the consent; `text-off` links and pairs nothing by itself. They also turn
 over-the-air updates off, so they show the code they were built from. Every other build and every update leaves the variable
 unset; then Metro drops that code and `app.config.ts` leaves the module out of the Podfile. CI fails if the iOS or Android
 release bundle still contains it (Release bundles, above).

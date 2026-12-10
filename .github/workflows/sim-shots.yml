@@ -63,7 +63,8 @@ on:
         default: true
       more:
         description: >-
-          More mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait with a value; --scroll, --drag, --fresh.
+          More mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait, --connector with a value; --scroll,
+          --drag, --fresh.
           Quotes keep spaces, no backslashes: --first-name Alexandra --set 'colourSet="obsidian"'
         type: string
         default: ""

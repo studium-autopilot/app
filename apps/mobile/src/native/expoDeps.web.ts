@@ -36,19 +36,11 @@ import { desktopBridge } from "./desktopBridge";
 import { createDesktopDeps } from "./desktopDeps";
 import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { bundledCentralGet } from "./webCentral";
-import { WEB_LINK_REFUSALS, webConnector, type WebConnectorStart } from "./webConnector";
+import { WEB_CONNECTOR_STARTS, webConnector, type WebConnectorStart } from "./webConnector";
 import { createWebMirror, WEB_MIRROR_STARTS, type WebMirrorStart } from "./webMirror";
 import { WEB_RELAY_STARTS, webRelay, type WebRelayStart } from "./webRelay";
 import { WEB_SYNC_STARTS, webSync, type WebSyncStart } from "./webSync";
 import { createWebFiles } from "./webFiles";
-
-const CONNECTOR_STARTS: readonly string[] = [
-  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "text-off"],
-  ...WEB_LINK_REFUSALS,
-  "apple",
-  "key-fails",
-  "work-fails",
-];
 
 const offline = (url: string) => new UniError("network", { host: new URL(url).host });
 
@@ -74,7 +66,7 @@ export function createExpoDeps(): AppStoreDeps {
   const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const permission: NotificationPermission = query.get("saNotifications") === "granted" ? "granted" : "denied";
   const start = query.get("saConnector");
-  const connectorStart = start !== null && CONNECTOR_STARTS.includes(start) ? (start as WebConnectorStart) : null;
+  const connectorStart = start !== null && WEB_CONNECTOR_STARTS.includes(start) ? (start as WebConnectorStart) : null;
   const syncStart = query.get("saSync");
   const mirrorStart = query.get("saMirror");
   const mirror = createWebMirror((WEB_MIRROR_STARTS as readonly string[]).includes(mirrorStart ?? "") ? (mirrorStart as WebMirrorStart) : "up");

@@ -20,6 +20,7 @@ export const MORE_OPTIONS = new Map([
   ["--type", "step"],
   ["--turn", "turn"],
   ["--wait", "seconds"],
+  ["--connector", "state"],
   ["--scroll", null],
   ["--drag", null],
   ["--fresh", null],
@@ -46,6 +47,7 @@ const VALUE_PROBLEM = {
   step: (value) => (value === "" ? "is empty" : value === EMPTY_MARK ? "is -, which the shoot unit reads as none" : null),
   turn: (value) => (value === "portrait" || value === "landscape" ? null : "is portrait or landscape"),
   seconds: (value) => (/^[0-9]+$/.test(value) ? null : "is a whole number of seconds"),
+  state: (value) => (/^[a-z][a-z-]*$/.test(value) ? null : "is a state of the connector's stand-in, as in text-off"),
   setting: (value) => {
     const key = /^([A-Za-z][\w.-]*)=(.*)$/s.exec(value);
     if (!key) return "is <device_value key>=<JSON>, as in colourSet=\"obsidian\"";

@@ -111,6 +111,15 @@ type WebLinkRefusal = keyof typeof LINK_REFUSALS;
 export const WEB_LINK_REFUSALS = Object.keys(LINK_REFUSALS) as WebLinkRefusal[];
 const linkRefusal = (start: WebConnectorStart) => (start !== null && start in LINK_REFUSALS ? LINK_REFUSALS[start as WebLinkRefusal] : null);
 
+/** The states `saConnector` (web) and `-saConnector` (simulator screenshot builds, `expoDeps.ts`) may name. */
+export const WEB_CONNECTOR_STARTS: readonly string[] = [
+  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "text-off"],
+  ...WEB_LINK_REFUSALS,
+  "apple",
+  "key-fails",
+  "work-fails",
+];
+
 function code(n: number): string {
   const text = `K7QM4XPA${String(n % 100).padStart(2, "0")}`;
   return `${text.slice(0, 4)}-${text.slice(4, 8)}-${text.slice(8)}`;

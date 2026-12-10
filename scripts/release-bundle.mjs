@@ -41,6 +41,7 @@ export const DEBUG_MARKERS = [
   ["saDemo", "the demo launch argument of screenshot builds (src/ui/launchArgs.ts)", NATIVE],
   ["sa-ready", "the screenshot run's ready file (src/debug/screenshotReady.ts)", NATIVE],
   ["sa-emulator-relay", "the emulators' relay wiring, Android debug builds only (src/debug/emulatorRelay.ts)", EVERY],
+  ["deck-broken", "the web harness's connector stand-in, on iOS for -saConnector (src/native/webConnector.ts)", NATIVE],
 ];
 
 /** The env of a release export: no .env file (git ignores them, so a commit can't show one) and no debug switch. A copy. */
