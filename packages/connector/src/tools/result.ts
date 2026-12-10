@@ -3,7 +3,8 @@
  * both. Every expected failure is an `isError` result with a closed code and a recovery hint, never a protocol error (Cursor
  * shows those as a bare "Tool execution error"); errors carry text only, since `structuredContent` must match the tool's
  * output schema. An error's message and hint are cleaned like any result: a hint may quote titles from the snapshot. Results stay
- * under a byte cap: Claude Code saves larger ones to a file the agent may not read.
+ * under a byte cap: Claude Code saves larger ones to a file the agent may not read. One part is exempt: the file `get_document`
+ * hands over (`FilePart`), which is the point of that call; its text and `structuredContent` keep the cap.
  */
 import { utf8Length } from "@studium-autopilot/core";
 import { cleanJson } from "../sanitize";
@@ -26,9 +27,14 @@ export interface ToolError {
   retry_after?: number;
   /** `send_flashcards`: the lines that would be lost. */
   lines?: LineReport[];
+  /** `get_document`: why the file didn't come, and whether read_document has the document's text meanwhile. */
+  reason?: string;
+  text_available?: boolean;
 }
 
-export const toolError = (code: ErrorCode, text: { message: string; hint: string }, extra: { retry_after?: number; lines?: LineReport[] } = {}): ToolError => ({
+type ErrorExtra = Pick<ToolError, "retry_after" | "lines" | "reason" | "text_available">;
+
+export const toolError = (code: ErrorCode, text: { message: string; hint: string }, extra: ErrorExtra = {}): ToolError => ({
   code,
   message: text.message,
   hint: text.hint,
@@ -37,17 +43,38 @@ export const toolError = (code: ErrorCode, text: { message: string; hint: string
 
 export type Json = Record<string, unknown>;
 
-export type ToolOutcome = { ok: true; value: Json } | { ok: false; error: ToolError };
+/**
+ * A file a result carries beside its text (`get_document`): its standard base64 in pieces, never joined into one string. The
+ * result names it by `mark`, a random text the answer's JSON then holds exactly once, where the server puts the pieces as it
+ * writes the answer (`mcp/protocol.ts`). An image goes as MCP's image content, anything else as an embedded resource.
+ */
+export interface FilePart {
+  mark: string;
+  uri: string;
+  mimeType: string;
+  base64: readonly Uint8Array[];
+}
+
+export type ToolOutcome = { ok: true; value: Json; file?: FilePart } | { ok: false; error: ToolError };
+
+type Content =
+  | { type: "text"; text: string }
+  | { type: "image"; data: string; mimeType: string }
+  | { type: "resource"; resource: { uri: string; mimeType: string; blob: string } };
 
 export interface CallToolResult {
-  content: { type: "text"; text: string }[];
+  content: Content[];
   structuredContent?: Json;
   isError?: true;
 }
 
+const filePart = ({ mark, uri, mimeType }: FilePart): Content =>
+  mimeType.startsWith("image/") ? { type: "image", data: mark, mimeType } : { type: "resource", resource: { uri, mimeType, blob: mark } };
+
 export function callResult(outcome: ToolOutcome): CallToolResult {
   if (!outcome.ok) return { content: [{ type: "text", text: JSON.stringify({ error: cleanJson(outcome.error) }) }], isError: true };
-  return { content: [{ type: "text", text: JSON.stringify(outcome.value) }], structuredContent: outcome.value };
+  const text: Content = { type: "text", text: JSON.stringify(outcome.value) };
+  return { content: outcome.file ? [text, filePart(outcome.file)] : [text], structuredContent: outcome.value };
 }
 
 /** Core's count, as every byte cap uses it (`core/text`). */

@@ -7,6 +7,7 @@ import type { Clock } from "@studium-autopilot/core";
 import type { Attester } from "./attest/attester";
 import type { CentralSource } from "./open/central";
 import type { Platform } from "./crypto";
+import type { FileWaking } from "./file/fileAccess";
 import type { HttpResponse } from "./http";
 import type { MensaSource } from "./mensa";
 import type { MetadataFetcher } from "./oauth/clients";
@@ -116,4 +117,9 @@ export interface ServerDeps {
    * (`APPROVE_IN_APP`), since an older app opened by it shows an unknown page.
    */
   approveInApp?: boolean;
+  /**
+   * How `get_document` waits for a device and wakes it (docs/connector.md › Files): the platform's pauses and, where its credentials
+   * are set, the pusher. Absent: no link is offered the tool.
+   */
+  files?: FileWaking;
 }

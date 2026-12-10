@@ -7,6 +7,7 @@
 import {
   createConnector,
   MAX_REQUEST_BYTES,
+  MAX_SEALED_FILE_BYTES,
   MAX_SNAPSHOT_BYTES,
   MAX_TEXT_PACK_BYTES,
   OPEN_LINKS_PER_DAY,
@@ -69,8 +70,9 @@ export interface Env extends RelayEnv {
    */
   APPROVE_IN_APP?: string;
   /**
-   * The R2 bucket of the text packs (docs/connector.md › Document text), created with `--jurisdiction eu`; absent (R2 not enabled
-   * on the account), the Worker keeps no text: `PUT /v1/text` answers 503 `text_off` and no link gets the text tools.
+   * The R2 bucket of the text packs (docs/connector.md › Document text), created with `--jurisdiction eu`; the files an assistant
+   * asks for keep their copies there too, under `file/` (› Files). Absent (R2 not enabled on the account), the Worker keeps
+   * neither: `PUT /v1/text` answers 503 `text_off`, the file routes `files_off`, and no link gets the text tools or `get_document`.
    */
   TEXT?: R2BucketLike;
 }
@@ -112,13 +114,31 @@ export const ATTESTATION_KINDS: readonly AttestationKind<Env>[] = [APP_ATTEST, A
 /** The requests that ask a creation gate (a link's or a space's challenge and creation): they see the kinds usable now. */
 const GATE_PATHS = new Set(["/v1/link/challenge", "/v1/link", `${SYNC_PREFIX}challenge`, `${SYNC_PREFIX}space`]);
 
-const toResponse =(answer: HttpResponse) => new Response(answer.body === "" ? null : answer.body, { status: answer.status, headers: answer.headers });
+/** An answer written in parts (one that carries a file, `rpcFileResult`): each part as it is, never joined into one string. */
+function partsBody(parts: readonly (string | Uint8Array)[]): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  let at = 0;
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const part = parts[at++];
+      if (part === undefined) controller.close();
+      else controller.enqueue(typeof part === "string" ? encoder.encode(part) : part);
+    },
+  });
+}
+
+const toResponse = (answer: HttpResponse) =>
+  new Response(answer.parts ? partsBody(answer.parts) : answer.body === "" ? null : answer.body, { status: answer.status, headers: answer.headers });
+
+/** The uploads whose body is handed on unread: the text pack and a file a device sends, each with its cap. */
+const passedCap = (method: string, path: string): number | null =>
+  method !== "PUT" ? null : path === "/v1/text" ? MAX_TEXT_PACK_BYTES : /^\/v1\/files\/[A-Za-z0-9_-]{22}$/.test(path) ? MAX_SEALED_FILE_BYTES : null;
 
 /**
- * The text pack's body, never read here: handed on as the stream it is when it declares a length within the cap (the store writes
- * it to R2 as it arrives), else left unread and refused by the connector by its declared length.
+ * The text pack's or a file's body, never read here: handed on as the stream it is when it declares a length within the cap (the
+ * store writes it to R2 as it arrives), else left unread and refused by the connector by its declared length.
  */
-function textRequest(request: Request): HttpRequest {
+function passedRequest(request: Request, max: number): HttpRequest {
   const declared = request.headers.get("content-length");
   const length = declared !== null && /^\d{1,12}$/.test(declared.trim()) ? Number(declared) : null;
   const address = request.headers.get("cf-connecting-ip");
@@ -127,14 +147,15 @@ function textRequest(request: Request): HttpRequest {
     url: request.url,
     header: (name) => request.headers.get(name),
     body: "",
-    ...(length !== null && length <= MAX_TEXT_PACK_BYTES && request.body !== null ? { passed: { length, stream: request.body } } : {}),
+    ...(length !== null && length <= max && request.body !== null ? { passed: { length, stream: request.body } } : {}),
     ...(address ? { address } : {}),
   };
 }
 
 async function toHttpRequest(request: Request): Promise<HttpRequest | Response> {
   const path = new URL(request.url).pathname;
-  if (request.method === "PUT" && path === "/v1/text") return textRequest(request);
+  const passed = passedCap(request.method, path);
+  if (passed !== null) return passedRequest(request, passed);
   const upload = request.method === "PUT" && path === "/v1/snapshot";
   const max = upload ? MAX_SNAPSHOT_BYTES : MAX_REQUEST_BYTES;
   const body = request.method === "GET" || request.method === "HEAD" ? new Uint8Array() : await readCapped(request, max);
@@ -207,7 +228,24 @@ export function createWorker(
       connectors.set(
         env,
         pepper && env.DB
-          ? createConnector({ store: d1Store(env.DB, env.TEXT), platform, clock: systemClock, pepper, invite: inviteOf(env), attesters, ...openLink, approveInApp: env.APPROVE_IN_APP === "on", metadata, renderPage, ...sourcesFor(env), version: VERSION, log, alert })
+          ? createConnector({
+              store: d1Store(env.DB, env.TEXT),
+              platform,
+              clock: systemClock,
+              pepper,
+              invite: inviteOf(env),
+              attesters,
+              ...openLink,
+              approveInApp: env.APPROVE_IN_APP === "on",
+              metadata,
+              renderPage,
+              ...sourcesFor(env),
+              version: VERSION,
+              log,
+              alert,
+              // `get_document` waits for the device on the Worker's timers, which cost no CPU.
+              files: { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) },
+            })
           : null,
       );
     }

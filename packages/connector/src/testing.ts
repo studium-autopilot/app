@@ -17,6 +17,7 @@ import { createMcpHandler, type LogEntry } from "./mcp/server";
 import { createMensaSource, type MensaSource } from "./mensa";
 import { centralFromFiles } from "./open/central";
 import { deckSender } from "./inbox/deckStore";
+import type { FileAccess } from "./file/fileAccess";
 import type { DeckCheck, DeckRecord, DeckSender, InboxStore, PlanWriter, SnapshotLoad, SnapshotRecord, TextLoad } from "./store";
 import { PERSONAL } from "./tools/registry";
 import { webPlatform, type WebGlobals } from "./webPlatform";
@@ -150,9 +151,11 @@ export const testDeckSender = (clock: Clock, inbox: InboxStore = memoryInbox().s
 /**
  * The handler over `load` (the demo student by default) with the bearer token "test", whose deck sender is `deck` (an inbox in
  * memory by default; null: none, as the dev token) and whose plan inbox is `plan` (none by default, as a link whose app doesn't
- * apply Lernplan changes) and whose text pack is `text` (none by default); `logs` collects what it logs. `mensa` replaces the demo's Studierendenwerk.
+ * apply Lernplan changes) and whose text pack is `text` (none by default) and whose file access is `file` (none by default); `logs` collects what it logs. `mensa` replaces the demo's Studierendenwerk.
  */
-export async function testHandler(options: { load?: SnapshotLoad; clock?: Clock; mensa?: MensaSource; deck?: DeckSender | null; plan?: PlanWriter; text?: () => Promise<TextLoad> } = {}) {
+export async function testHandler(
+  options: { load?: SnapshotLoad; clock?: Clock; mensa?: MensaSource; deck?: DeckSender | null; plan?: PlanWriter; text?: () => Promise<TextLoad>; file?: FileAccess } = {},
+) {
   const clock = options.clock ?? fixedClock();
   const load = options.load ?? { kind: "ok", record: recordOf(await demoSnapshotAt(clock.now())) };
   const deck = options.deck === undefined ? testDeckSender(clock) : options.deck;
@@ -162,7 +165,16 @@ export async function testHandler(options: { load?: SnapshotLoad; clock?: Clock;
     ...PERSONAL,
     auth: {
       authenticate: async (token) =>
-        token === "test" ? { grantId: TEST_GRANT, snapshot: async () => load, ...(deck ? { deck } : {}), ...(options.plan ? { plan: options.plan } : {}), ...(options.text ? { text: options.text } : {}) } : null,
+        token === "test"
+          ? {
+              grantId: TEST_GRANT,
+              snapshot: async () => load,
+              ...(deck ? { deck } : {}),
+              ...(options.plan ? { plan: options.plan } : {}),
+              ...(options.text ? { text: options.text } : {}),
+              ...(options.file ? { file: options.file } : {}),
+            }
+          : null,
     },
     mensa: options.mensa ?? createMensaSource({ session: mensaSession, clock }),
     central: centralFromFiles(DEMO_CENTRAL, clock),
@@ -199,9 +211,13 @@ export function fetchVia(handle: (request: HttpRequest) => Promise<HttpResponse>
       header: (name) => incoming.headers.get(name),
       body: incoming.method === "GET" || incoming.method === "HEAD" ? "" : await incoming.text(),
     });
-    return new web.Response(answer.status === 202 || answer.status === 405 ? null : answer.body, { status: answer.status, headers: answer.headers }) as never;
+    return new web.Response(answer.status === 202 || answer.status === 405 ? null : bodyText(answer), { status: answer.status, headers: answer.headers }) as never;
   };
 }
+
+/** The body as text, joined when it was written in parts (an answer that carries a file). */
+export const bodyText = (response: HttpResponse): string =>
+  response.parts ? response.parts.map((part) => (typeof part === "string" ? part : new TextDecoder().decode(part))).join("") : response.body;
 
 export interface ToolCall {
   content: { type: string; text: string }[];
@@ -218,7 +234,7 @@ export async function callTool(handle: (request: HttpRequest) => Promise<HttpRes
     }),
   );
   if (response.status !== 200) throw new Error(`tools/call ${name}: HTTP ${response.status} ${response.body}`);
-  return (JSON.parse(response.body) as { result: ToolCall }).result;
+  return (JSON.parse(bodyText(response)) as { result: ToolCall }).result;
 }
 
 /** The `error` of a failed call. */

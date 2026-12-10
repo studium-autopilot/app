@@ -10,8 +10,9 @@
  * for the description and `chunk:<index>:<more|last>` for a chunk. So no piece opens for another link, request or place, or as
  * another kind of blob; a chunk moved, dropped or put in another order fails at its index, and a file cut after a chunk fails
  * because its last piece wasn't sealed as the last. The description (JSON) names the file, its type, its size and its pages, and
- * the chunks' base64 must be exactly that size's. What the device may send is checked here; that a file holds what its type says
- * is the assistant's to find out.
+ * the chunks' base64 must be exactly that size's and hold nothing a JSON string can't hold raw: the answer carries them unescaped
+ * inside one (`mcp/protocol.ts`). What the device may send is checked here; that its base64 decodes, and that a file holds what
+ * its type says, is the assistant's to find out.
  */
 import { base64Ascii } from "../bytes";
 import type { ConnectorCrypto, Platform } from "../crypto";
@@ -40,6 +41,29 @@ const MAX_ABOUT_JSON = 2_048;
 
 /** The base64 of `bytes` bytes, with its padding. */
 export const base64Length = (bytes: number): number => Math.ceil(bytes / 3) * 4;
+
+const ONES = 0x01010101;
+const HIGH = 0x80808080;
+
+/**
+ * Whether `text` (whole groups of four bytes) holds only what a JSON string holds raw: no byte below 0x20, no quote, no backslash,
+ * nothing past ASCII. Four bytes at a time, each test setting a lane's high bit where it finds one: a 5 MB file's base64 in about
+ * 4.5 ms on an ARM core where a check of base64's alphabet took 10 (`file.bench.ts`), and those bytes are what could break the
+ * answer's JSON or end its string early.
+ */
+export function holdsInJson(text: Uint8Array): boolean {
+  if (text.length % 4 !== 0) return false;
+  const own = text.byteOffset % 4 === 0 ? text : text.slice();
+  const words = new Uint32Array(own.buffer, own.byteOffset, own.length >>> 2);
+  let found = 0;
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] as number;
+    const quote = word ^ 0x22222222;
+    const backslash = word ^ 0x5c5c5c5c;
+    found |= word | ((word - 0x20202020) & ~word) | ((quote - ONES) & ~quote) | ((backslash - ONES) & ~backslash);
+  }
+  return (found & HIGH) === 0;
+}
 
 /** The sealed file at its largest: what `PUT /v1/files/<id>` takes, and the most R2 keeps of one. */
 export const MAX_SEALED_FILE_BYTES =
@@ -159,7 +183,7 @@ export async function openFile(platform: FileOpenPlatform, key: Uint8Array, link
     const text = await openPiece(platform, key, linkId, requestId, piece, blob.subarray(place.start, place.end));
     if (text === null) return { kind: "undecryptable" };
     length += text.length;
-    if (text.length % 4 !== 0 || length > expected) return { kind: "invalid" };
+    if (text.length % 4 !== 0 || length > expected || !holdsInJson(text)) return { kind: "invalid" };
     chunks.push(text);
     at = place.end;
   }

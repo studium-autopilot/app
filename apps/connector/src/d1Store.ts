@@ -11,6 +11,7 @@ import type {
   ClientInfo,
   ClientKind,
   ConnectorStore,
+  FileKind,
   GrantRecord,
   GrantTokens,
   LinkRecord,
@@ -20,6 +21,7 @@ import { fromBase64, toBase64 } from "./base64";
 import { d1Approvals } from "./d1Approvals";
 import { markUsed, UNUSED, wasUsed } from "./d1Challenges";
 import { d1Clients } from "./d1Clients";
+import { d1Files } from "./d1Files";
 import { d1Janitor, ENDED_TOKENS } from "./d1Janitor";
 import { countOnDay, dayBinds } from "./dayCount";
 import { d1Inbox } from "./d1Inbox";
@@ -67,6 +69,11 @@ const linkFrom = (row: Row, prefix = ""): LinkRecord => ({
   textDay: (row[`${prefix}text_day`] as string | null | undefined) ?? null,
   textsToday: (row[`${prefix}texts_today`] as number | undefined) ?? 0,
   maxGrants: maybe(row[`${prefix}max_grants`]),
+  fileKind: (row[`${prefix}file_kind`] as FileKind | null | undefined) ?? null,
+  filePush: typeof row[`${prefix}file_push`] === "string" ? fromBase64(text(row[`${prefix}file_push`])) : null,
+  fileAt: maybe(row[`${prefix}file_at`]),
+  fileDay: (row[`${prefix}file_day`] as string | null | undefined) ?? null,
+  filesToday: (row[`${prefix}files_today`] as number | undefined) ?? 0,
 });
 
 /**
@@ -94,10 +101,13 @@ const grantFrom = (row: Row): GrantRecord => ({
   tokens: JSON.parse(text(row.tokens)) as GrantTokens,
 });
 
-const LINK_COLUMNS = ["id", "credential_hash", "created_at", "paired_at", "code_day", "codes_today", "seen_at", "snapshot", "uploaded_at", "checked_at", "upload_day", "uploads_today", "last_upload_at", "decks", "plan", "text_at", "text_bytes", "text_day", "texts_today", "max_grants"];
+const LINK_COLUMNS = ["id", "credential_hash", "created_at", "paired_at", "code_day", "codes_today", "seen_at", "snapshot", "uploaded_at", "checked_at", "upload_day", "uploads_today", "last_upload_at", "decks", "plan", "text_at", "text_bytes", "text_day", "texts_today", "max_grants", "file_kind", "file_push", "file_at", "file_day", "files_today"];
 
 
-/** `texts`: the R2 bucket of the text packs; without it the store keeps no text (docs/connector.md › Document text). */
+/**
+ * `texts`: the R2 bucket of the text packs and the files' copies; without it the store keeps neither (docs/connector.md › Document
+ * text, › Files).
+ */
 export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
   const one = (sql: string, ...values: unknown[]) => db.prepare(sql).bind(...values).first<Row>();
   const run = async (sql: string, ...values: unknown[]) => (await db.prepare(sql).bind(...values).run()).meta.changes;
@@ -109,7 +119,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     inbox: d1Inbox(db),
     plans: d1PlanInbox(db),
     // The janitor asks for the links whose packs go first only where there are packs.
-    ...(texts ? { text: d1Text(db, texts), staleLinks } : {}),
+    ...(texts ? { text: d1Text(db, texts), staleLinks, files: d1Files(db, texts) } : {}),
     deleteExpired,
     sweep,
     async usage() {

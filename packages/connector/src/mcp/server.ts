@@ -1,5 +1,6 @@
 /**
- * The MCP endpoints over stateless Streamable HTTP: one JSON answer per POST, no SSE, no session id. `/mcp` is the student's
+ * The MCP endpoints over stateless Streamable HTTP: one JSON answer per POST (written in parts when it carries a file), no SSE, no
+ * session id. `/mcp` is the student's
  * (every request needs a live token, `initialize` included) and `/open/mcp` the public one (no token, public tools only). In this
  * order: a browser `Origin` is refused (403) before credentials; anything but POST is 405; on `/mcp` a request without a live token
  * is 401 with the metadata link that starts sign-in; then the body is read, its era decided and the method answered.
@@ -19,7 +20,7 @@ import { callResult, toolError, utf8Length } from "../tools/result";
 import type { Endpoint } from "../tools/types";
 import { eraOf } from "./era";
 import { answer } from "./methods";
-import { readMessage, RPC, rpcError, rpcResult, type Era } from "./protocol";
+import { readMessage, RPC, rpcError, rpcFileResult, rpcResult, type Era } from "./protocol";
 
 const KNOWN_METHODS = new Set([
   "initialize",
@@ -116,7 +117,7 @@ export function createMcpHandler(deps: McpDeps): (request: HttpRequest) => Promi
     if (result.kind === "error") return rpcError(result.status, message.id, result.code, result.message);
     if (result.tool !== undefined) note.tool = result.tool;
     if (result.error !== undefined) note.error = result.error;
-    return rpcResult(message.id, result.result);
+    return result.file ? rpcFileResult(message.id, result.result, result.file) : rpcResult(message.id, result.result);
   }
 
   const endpoint = deps.auth === null ? "open" : "personal";

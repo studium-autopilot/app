@@ -15,6 +15,7 @@ afterAll(() => dispose());
 const deletesFail = (): R2BucketLike => ({
   put: (k, v) => texts.put(k, v),
   get: (k, o) => texts.get(k, o),
+  list: (o) => texts.list(o),
   delete: async () => { throw new Error("R2 unavailable"); },
 });
 const withText = (bucket: R2BucketLike = texts, start?: number) => testServer(db, start, { store: d1Store(db, bucket) });

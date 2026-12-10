@@ -5,10 +5,12 @@
  * (`inbox/deckStore.ts`), without the snapshot being opened: an inbox only a link whose app announced it shows sent decks has, so
  * only such a link's tokens are offered `send_flashcards` (`tools/registry.ts`). Likewise the plan inbox, where `update_study_plan`
  * seals a Lernplan change under K, only for a link whose app announced it applies them, and only from a store that keeps them.
- * The text pack likewise, only for a link that stored one on a store that keeps text (`text/textAccess.ts`).
+ * The text pack likewise, only for a link that stored one on a store that keeps text (`text/textAccess.ts`). And a file from the
+ * student's device, only for such a link whose app answers file requests, on a server that waits for them (`file/fileAccess.ts`).
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { Platform } from "./crypto";
+import { fileFetcher, type FileWaking } from "./file/fileAccess";
 import { deckSender } from "./inbox/deckStore";
 import { hashSecret, tokenOwner, unwrapKey } from "./keys";
 import { planWriter } from "./plan/planStore";
@@ -24,7 +26,7 @@ async function load(platform: Platform, key: Uint8Array, link: LinkRecord): Prom
   return { kind: "ok", record: { snapshot: read.snapshot, uploadedAt: link.uploadedAt, checkedAt: link.checkedAt ?? link.uploadedAt } };
 }
 
-export function grantAuthenticator(deps: { store: ConnectorStore; platform: Platform; clock: Clock }): Authenticator {
+export function grantAuthenticator(deps: { store: ConnectorStore; platform: Platform; clock: Clock; files?: FileWaking }): Authenticator {
   const { store, platform, clock } = deps;
   const textCalls = textCallLimiter();
   const textReads = readBudget();
@@ -49,6 +51,9 @@ export function grantAuthenticator(deps: { store: ConnectorStore; platform: Plat
         ...(link.decks ? { deck: deckSender({ inbox: store.inbox, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
         ...(plans ? { plan: planWriter({ plans, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
         ...(store.text && (link.textAt ?? null) !== null ? { text: textLoader({ text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }) } : {}),
+        ...(store.files && deps.files && (link.fileKind ?? null) !== null
+          ? { file: fileFetcher({ files: store.files, platform, clock, key, link, client: grant.client, confirmed: grant.acknowledgedAt !== null, waking: deps.files }) }
+          : {}),
       };
     },
   };

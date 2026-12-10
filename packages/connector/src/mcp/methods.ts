@@ -12,7 +12,7 @@ import { ERRORS, SERVER_NAME, SERVER_TITLE, type ErrorCode } from "../text";
 import { TEXT_ERRORS } from "../text/toolText";
 import { readArguments } from "../tools/params";
 import { advertisedTools } from "../tools/registry";
-import { callResult, toolError, type ToolOutcome } from "../tools/result";
+import { callResult, toolError, type FilePart, type ToolOutcome } from "../tools/result";
 import type { Endpoint, ToolDefinition } from "../tools/types";
 import { LEGACY_FALLBACK, LEGACY_VERSIONS, META, RPC, SUPPORTED_VERSIONS, type Era, type RpcMessage } from "./protocol";
 
@@ -29,7 +29,8 @@ export interface MethodDeps {
 }
 
 export type MethodAnswer =
-  | { kind: "result"; result: Record<string, unknown>; tool?: string; error?: ErrorCode }
+  /** `file`: the result carries a file, written into the answer where its mark stands (`protocol.ts` › `rpcFileResult`). */
+  | { kind: "result"; result: Record<string, unknown>; tool?: string; error?: ErrorCode; file?: FilePart }
   | { kind: "error"; code: number; message: string; status: number };
 
 const serverInfo = (version: string) => ({ name: SERVER_NAME, title: SERVER_TITLE, version });
@@ -54,7 +55,10 @@ async function runTool(deps: MethodDeps, tools: readonly ToolDefinition[], acces
     if (text.kind === "unreadable") return { ok: false, error: toolError("not_available", TEXT_ERRORS.unreadable) };
     if (text.kind === "limited") return { ok: false, error: toolError("rate_limited", TEXT_ERRORS.limited, { retry_after: text.retryAfter }) };
     if (text.kind === "spent") return { ok: false, error: toolError("rate_limited", TEXT_ERRORS.spent, { retry_after: text.retryAfter }) };
-    return tool.run(read.args, { ...context, pack: text.pack, snapshot: () => access.snapshot() });
+    const texts = { ...context, pack: text.pack, snapshot: () => access.snapshot() };
+    // `get_document` finds the document in the pack's directory, then asks the link's device for its file (`file/fileTool.ts`).
+    if (tool.files) return access.file ? tool.run(read.args, { ...texts, file: access.file }) : { ok: false, error: toolError("internal", ERRORS.internal) };
+    return tool.run(read.args, texts);
   }
   const load = await access.snapshot();
   if (load.kind === "none") return { ok: false, error: toolError("no_data_yet", ERRORS.noDataYet) };
@@ -73,7 +77,8 @@ async function callTool(deps: MethodDeps, tools: readonly ToolDefinition[], acce
   } catch {
     outcome = { ok: false, error: toolError("internal", ERRORS.internal) };
   }
-  return { kind: "result", result: { ...callResult(outcome) }, tool: toolNamed(tools, name)?.name ?? "unknown", ...(outcome.ok ? {} : { error: outcome.error.code }) };
+  const file = outcome.ok && outcome.file ? { file: outcome.file } : {};
+  return { kind: "result", result: { ...callResult(outcome) }, tool: toolNamed(tools, name)?.name ?? "unknown", ...(outcome.ok ? {} : { error: outcome.error.code }), ...file };
 }
 
 export async function answer(deps: MethodDeps, access: Access | null, era: Era, message: RpcMessage): Promise<MethodAnswer> {

@@ -8,4 +8,4 @@ npm run eval -w apps/connector -- --model claude-sonnet-5-5 --case module-mikro 
 npm run eval -w apps/connector -- --model claude-haiku-5-5 --out evals/runs/after --baseline evals/runs/haiku/results.jsonl
 ```
 
-Flags: `--case <ids>`, `--cases <file.ndjson>`, `--samples <n>` (default 2, 3rd on disagreement), `--effort low|medium|high`, `--concurrency <n>`, `--baseline <results.jsonl>`, `--regrade <results.jsonl>`. Outputs `results.jsonl` and `summary.md` under `--out` (`runs/` is gitignored).
+Flags: `--case <ids>`, `--cases <file.ndjson>`, `--samples <n>` (default 2, 3rd on disagreement), `--effort low|medium|high`, `--concurrency <n>`, `--baseline <results.jsonl>`, `--regrade <results.jsonl>`. Outputs `results.jsonl` and `summary.md` under `--out` (`runs/` is gitignored). The `files` and `filesSilent` worlds allow Claude Code's built-in `Read` tool so the model can inspect the PDF that `get_document` returns.

@@ -5,6 +5,7 @@
  */
 import type { HttpResponse } from "../http";
 import { jsonResponse } from "../http";
+import type { FilePart } from "../tools/result";
 
 export const MODERN_VERSIONS = ["2026-07-28"] as const;
 export const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18"] as const;
@@ -45,6 +46,20 @@ export function rpcError(status: number, id: RequestId, code: number, message: s
 
 export function rpcResult(id: RequestId, result: unknown): HttpResponse {
   return jsonResponse(200, { jsonrpc: "2.0", id, result });
+}
+
+/**
+ * A result that carries a file: the JSON around it serialized once, the file's base64 pieces put between where its mark stands,
+ * never one string of the whole (a 5 MB file is 6.7 MB of base64, which `JSON.stringify` would copy twice within the Worker's
+ * 10 ms). The mark must stand in the JSON exactly once.
+ */
+export function rpcFileResult(id: RequestId, result: unknown, file: FilePart): HttpResponse {
+  const json = JSON.stringify({ jsonrpc: "2.0", id, result });
+  const mark = JSON.stringify(file.mark);
+  const at = json.indexOf(mark);
+  if (at < 0 || json.indexOf(mark, at + 1) >= 0) throw new Error("The file's mark isn't in the answer exactly once.");
+  const response = jsonResponse(200, null);
+  return { ...response, body: "", parts: [json.slice(0, at + 1), ...file.base64, json.slice(at + mark.length - 1)] };
 }
 
 /** The body as a JSON-RPC request or notification, or why not. */

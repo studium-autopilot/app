@@ -8,6 +8,7 @@ import {
   MAX_FILE_BYTES,
   MAX_SEALED_FILE_BYTES,
   MIN_SEALED_FILE_BYTES,
+  holdsInJson,
   openFile,
   sealFile,
   type FileAbout,
@@ -167,6 +168,40 @@ describe("what doesn't open", () => {
     // The same by hand, right: the layout above is the format's.
     const right = [await pieceOf("about", aboutJson(about(3))), await pieceOf("chunk:0:last", text("AAAA"))];
     expect((await openFile(platform, FILE_KEY, FILE_LINK, FILE_REQUEST, blobOf(right))).kind).toBe("ok");
+  });
+
+  it("chunks of the right size with what would break the answer's JSON: a quote, a backslash, a control character, a byte past ASCII", async () => {
+    const about = (bytes: number): FileAbout => ({ ...SMALL.about, bytes });
+    const opened = async (bytes: number, ...chunks: (string | Uint8Array)[]) => {
+      const pieces = [await pieceOf("about", aboutJson(about(bytes)))];
+      for (const [i, chunk] of chunks.entries()) pieces.push(await pieceOf(`chunk:${i}:${i === chunks.length - 1 ? "last" : "more"}`, typeof chunk === "string" ? platform.utf8Encode(chunk) : chunk));
+      return (await openFile(platform, FILE_KEY, FILE_LINK, FILE_REQUEST, blobOf(pieces))).kind;
+    };
+    const bad: [string, (string | Uint8Array)[]][] = [
+      ["a quote, a letter, a line break, a letter", [Uint8Array.of(0x22, 0x41, 0x0a, 0x41)]],
+      ["a backslash", ["AA\\A"]],
+      ["a tab", ["AA\tA"]],
+      ["a NUL", [Uint8Array.of(0x41, 0x00, 0x41, 0x41)]],
+      ["a byte past ASCII", [Uint8Array.of(0x41, 0x41, 0xc3, 0xa4)]],
+      ["a quote in the second chunk of two", ["AAAA", 'AA"A']],
+    ];
+    for (const [name, chunks] of bad) expect(await opened(3 * chunks.length, ...chunks), name).toBe("invalid");
+    // What a JSON string holds goes on, base64 or not: whether it decodes is the assistant's client's to find, as whether the file opens.
+    for (const [bytes, chunk] of [[3, "Ab+/"], [2, "AAA="], [1, "AA=="], [3, "~~ }"]] as const) expect(await opened(bytes, chunk), chunk).toBe("ok");
+  });
+
+  it("holdsInJson finds each byte JSON can't hold raw in every place of a group of four, and nothing else", () => {
+    for (let value = 0; value < 256; value++) {
+      const raw = value < 0x20 || value === 0x22 || value === 0x5c || value >= 0x80;
+      for (let place = 0; place < 8; place++) {
+        const buffer = new Uint8Array(9).fill(0x41);
+        buffer[place + 1] = value;
+        expect(holdsInJson(buffer.slice(1)), `${value} at ${place}`).toBe(!raw);
+        expect(holdsInJson(buffer.subarray(1)), `${value} at ${place}, not aligned`).toBe(!raw);
+      }
+    }
+    // Only whole groups: a tail it wouldn't look at is refused.
+    expect(holdsInJson(new Uint8Array(6).fill(0x41))).toBe(false);
   });
 });
 

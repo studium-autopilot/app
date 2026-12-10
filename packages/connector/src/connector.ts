@@ -30,7 +30,7 @@ const PER_GRANT = [
   { windowMs: 24 * 60 * MINUTE, max: 5_000 },
 ];
 /** The endpoints a failure is logged under; anything else is `other`, so the log never carries a client's path. */
-const ENDPOINTS = ["/mcp", "/open/mcp", "/authorize", "/token", "/register", "/revoke", "/v1/link", "/v1/snapshot"];
+const ENDPOINTS = ["/mcp", "/open/mcp", "/authorize", "/token", "/register", "/revoke", "/v1/link", "/v1/snapshot", "/v1/files"];
 /** Per client address, for the routes that create rows: a student links one phone and registers a few clients. */
 const PER_ADDRESS = [{ windowMs: 60 * MINUTE, max: 20 }];
 
