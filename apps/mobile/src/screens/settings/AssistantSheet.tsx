@@ -113,15 +113,20 @@ export function AssistantSheet() {
       for (const connection of ended) await actions.confirmConnection(connection.id);
       await codeForLink();
     });
-  const renew = () =>
-    attempt(async () => {
-      setRenewing(true);
-      try {
-        show(await actions.newPairingCode(), connector.connections);
-      } finally {
-        setRenewing(false);
-      }
-    });
+  // One renewal at a time: the server refuses a second within its cooldown, and that refusal must not replace the code the first
+  // brought.
+  const renewal = useRef(false);
+  const renew = async () => {
+    if (renewal.current) return;
+    renewal.current = true;
+    setRenewing(true);
+    try {
+      await attempt(async () => show(await actions.newPairingCode(), connector.connections));
+    } finally {
+      renewal.current = false;
+      setRenewing(false);
+    }
+  };
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   if (readOnly) {
@@ -138,10 +143,12 @@ export function AssistantSheet() {
     choice === null ? { kind: "pick" } : step.kind === "consent" ? { kind: "consent" } : step.kind === "code" && at > steps ? { kind: "code" } : { kind: "step", n: step.kind === "code" ? at : 1 };
   const done = step.kind === "code" && choice !== null && line?.connected === true;
   const back =
-    step.kind === "code" && at > 1 ? () => setAt(at - 1) : page.kind !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
-  // The code's page: a code that ran out while the student went through the steps is renewed on the way, not shown struck.
+    renewing ? null : step.kind === "code" && at > 1 ? () => setAt(at - 1) : page.kind !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
+  // The code's page: a code that ran out while the student went through the steps is renewed first, so the page opens with the new
+  // one, never struck; "Weiter" waits meanwhile. A failed renewal ends in the sheet's failure as any other.
   const next = () => {
-    if (step.kind === "code" && at === steps && step.code.expiresAt <= clock.now()) void renew();
+    if (renewing) return;
+    if (step.kind === "code" && at === steps && step.code.expiresAt <= clock.now()) return void renew().then(() => setAt(steps + 1));
     setAt(at + 1);
   };
   const titled = page.kind === "pick" || page.kind === "consent" || step.kind === "code";
@@ -179,7 +186,7 @@ export function AssistantSheet() {
         </>
       ) : null}
       {done && choice !== null && line ? <AssistantDone choice={choice} names={line.names} onDone={close} /> : null}
-      {!done && choice !== null && step.kind === "code" && page.kind === "step" ? <AssistantStep choice={choice} n={page.n} url={step.url} onNext={next} /> : null}
+      {!done && choice !== null && step.kind === "code" && page.kind === "step" ? <AssistantStep choice={choice} n={page.n} url={step.url} busy={renewing} onNext={next} /> : null}
       {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
         <AssistantCode
           code={step.code}

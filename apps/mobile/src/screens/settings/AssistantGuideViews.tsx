@@ -31,7 +31,7 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
  * from the phone, the values to copy into the assistant, then the drawn dialog with the step's places framed or the terminal with
  * the step's command, a second way for the few who need it, the vendor's own guide for when its menus moved, and "Weiter".
  */
-export function AssistantStep({ choice, n, url, onNext }: { choice: AssistantChoice; n: number; url: string; onNext: () => void }) {
+export function AssistantStep({ choice, n, url, busy, onNext }: { choice: AssistantChoice; n: number; url: string; busy: boolean; onNext: () => void }) {
   const guide = GUIDES[choice];
   const step = guide.steps[n - 1];
   const { pad } = useLayout();
@@ -67,7 +67,7 @@ export function AssistantStep({ choice, n, url, onNext }: { choice: AssistantCho
           <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.start} />
         </View>
       ) : null}
-      <Button label="Weiter" variant="main" wide onPress={onNext} />
+      <Button label="Weiter" variant="main" wide busy={busy} disabled={busy} onPress={onNext} />
     </>
   );
 }

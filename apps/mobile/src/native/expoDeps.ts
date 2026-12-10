@@ -95,12 +95,15 @@ export function createExpoDeps(): AppStoreDeps {
   };
 }
 
-/** The web harness's connector stand-in in a state it knows, else none; the module comes from the caller's folded `require`. */
+/**
+ * The web harness's connector stand-in in a state it knows; the module comes from the caller's folded `require`. A state it doesn't
+ * know stops the launch, so a misspelt `--connector` fails its shot instead of shooting the native connector unnoticed.
+ */
 function standInConnector(
   module: typeof WebConnector,
   clock: AppStoreDeps["clock"],
   start: string,
-): Pick<AppStoreDeps, "connector"> | Record<string, never> {
-  if (!module.WEB_CONNECTOR_STARTS.includes(start)) return {};
+): Pick<AppStoreDeps, "connector"> {
+  if (!module.WEB_CONNECTOR_STARTS.includes(start)) throw new Error(`-saConnector ${start}: not a state of the stand-in (webConnector.ts)`);
   return { connector: module.webConnector(clock, start as WebConnector.WebConnectorStart, { seal: sealPlatform, open: openPlatform, sha256: sha256Bytes }) };
 }
