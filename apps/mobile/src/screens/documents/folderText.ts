@@ -23,7 +23,6 @@ export function moduleFolderName(folder: FolderRow): string {
 export function sessionTitle(session: SessionInfo, today: IsoDate): string {
   const { head, topic } = sessionTopic(session);
   if (!topic) return `Sitzung am ${shortDate(session.date, today)}`;
-  // eslint-disable-next-line studium/meta-line -- a title holds its "·" to the words on both sides, which joinParts doesn't (review s1)
   return head ? `${head.replace(/ /g, "\u00a0")}\u00a0·\u00a0${topic}` : topic;
 }
 

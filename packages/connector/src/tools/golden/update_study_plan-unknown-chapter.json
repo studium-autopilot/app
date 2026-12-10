@@ -1,7 +1,0 @@
-{
-  "error": {
-    "code": "unknown_chapter",
-    "message": "Not in B180's chapter list: \"9\", \"Testkapitel\". Nothing was changed.",
-    "hint": "Did you mean k7f3 (Testkapitel I), m4q8 (Testkapitel II), r2d5 (Testkapitel III), t9w1 (Testkapitel IV)? Take ids from study_plan with module=B180, then call again."
-  }
-}

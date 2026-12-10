@@ -19,8 +19,6 @@ reviews:
   path_filters:
     - "!package-lock.json"
     - "!apps/mobile/assets/licenses*.json"
-    - "!scripts/fit-baseline.json"
-    - "!scripts/doc-status-baseline.json"
     - "!docs/datenschutz.md"
     - "!apps/desktop/src/main/mail/testing/certs/**"
   path_instructions:

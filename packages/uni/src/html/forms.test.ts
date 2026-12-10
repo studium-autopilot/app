@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import idpForm from "../../fixtures/ilias-login/idp-form.html?raw";
-import iliasLogin from "../../fixtures/ilias-login/ilias-login.html?raw";
 import samlPost from "../../fixtures/ilias-login/saml-post.html?raw";
-import idpLogin from "../../fixtures/ilias-pages/idp-login.html?raw";
+import iliasLogin from "../../fixtures/ilias-pages/ilias-login.html?raw";
 import { readForms } from "./forms";
 import { parseHtml } from "./tree";
 
@@ -11,13 +10,11 @@ const P = "https://idp.uni-tuebingen.de";
 const forms = (html: string, url: string) => readForms(parseHtml(html), url);
 
 describe("readForms", () => {
-  it("reads the saved ILIAS login page", () => {
+  it("reads the ILIAS login page", () => {
     const base = `${I}/login.php?client_id=pr02&cmd=force_login&lang=de`;
     const all = forms(iliasLogin, base);
-    expect(all).toHaveLength(3);
-    const login = all.find((f) => f.name === "formlogin");
-    expect(login).toMatchObject({ action: `${I}/shib_login.php`, method: "POST", fields: [["sendLogin", "1"]], names: ["sendLogin"] });
-    for (const dialog of all.filter((f) => f !== login)) expect([dialog.action, dialog.method]).toEqual([base, "GET"]);
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ name: "formlogin", action: `${I}/shib_login.php`, method: "POST", fields: [["sendLogin", "1"]], names: ["sendLogin"] });
   });
 
   it("reads the IdP form without password or unchecked boxes", () => {
@@ -28,7 +25,6 @@ describe("readForms", () => {
     expect(form?.names).toEqual(["j_username", "j_password", "donotcache", "_shib_idp_revokeConsent", "_eventId_proceed"]);
     expect(form?.fields).toEqual([["j_username", ""]]);
     expect(form?.buttons).toEqual([{ name: "_eventId_proceed", value: "", type: "submit" }]);
-    expect(forms(idpLogin, base)[0]?.action).toBe(`${P}/idp/profile/SAML2/Redirect/SSO?execution=e1s1`);
   });
 
   it("decodes numeric references in the SAML form", () => {

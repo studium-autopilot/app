@@ -2,7 +2,7 @@
 // The first step of .github/workflows/sim-shots.yml: checks its routes and `more` inputs before any billed minute is spent, so a
 // mistake in them fails in seconds instead of after npm ci and the build (8 to 34 minutes).
 //
-//   ROUTES=<input> MORE=<input> ENGINE_PROBE=true|false node scripts/sim-shots-args.mjs <file>
+//   ROUTES=<input> MORE=<input> node scripts/sim-shots-args.mjs <file>
 //
 // <file> gets `--routes <routes>` and then more's arguments, each ended by a NUL byte; the Shots step passes them to
 // scripts/mac-sim-run.sh after the workflow's own options. `more` is split at spaces, tabs and line breaks; single or double
@@ -104,9 +104,9 @@ export function checkMore(text) {
   return { args };
 }
 
-/** The routes mac-sim-run.sh shoots (the probe's added), or the first entry its parser would misread. */
-export function checkRoutes(text, engineProbe) {
-  const routes = engineProbe ? [text, "engine=/debug-engine"].filter((s) => s !== "").join(",") : text;
+/** The routes mac-sim-run.sh shoots, or the first entry its parser would misread. */
+export function checkRoutes(text) {
+  const routes = text;
   if (routes === "") return { error: "routes: none given" };
   if (CONTROL.test(routes)) return { error: "routes: they hold a control character" };
   for (const entry of routes.split(",")) {
@@ -131,7 +131,7 @@ export function checkRoutes(text, engineProbe) {
 }
 
 function main(file) {
-  const routes = checkRoutes(process.env.ROUTES ?? "", process.env.ENGINE_PROBE === "true");
+  const routes = checkRoutes(process.env.ROUTES ?? "");
   const more = checkMore(process.env.MORE ?? "");
   const problems = [routes.error, more.error, file ? null : "usage: node scripts/sim-shots-args.mjs <file>"].filter(Boolean);
   // JSON.stringify keeps an input's text on this line, after the fixed ::error:: (no workflow command starts mid-line).

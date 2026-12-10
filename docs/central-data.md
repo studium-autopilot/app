@@ -36,8 +36,7 @@ gruppen's, angebote's or veranstaltungen's (or over 20 series and more than half
 
 **Reader version:** the device remembers which `CENTRAL_READER_VERSION` stored its data. When the app's version differs (an
 adapter fix, a new field), the next refresh forgets every applied checksum and drops rows of files the app no longer reads, so
-every file is fetched and read again; the old data stays until then. `snapshot.test.ts` records a digest of what the reader
-makes of the snapshot next to the version, so changed output fails the test until the version is bumped.
+every file is fetched and read again; the old data stays until then. Bump `CENTRAL_READER_VERSION` whenever reader output changes.
 
 ## Parsing
 The frame (`schema: 1`, the list, the entry limit) or the whole file is rejected; then each entry is checked on its own and a
