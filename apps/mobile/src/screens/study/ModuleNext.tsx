@@ -9,6 +9,7 @@ import { DenseRow, leadStacks, leadTextStart } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { distance, joinParts, partRuns, time, timeRange } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { withCourseLanguage } from "../../ui/courseLanguage";
 import { COURSE_KIND_LABEL, eventKindOf, type DateKind } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
@@ -67,7 +68,7 @@ function agendaRow(item: AgendaItem, today: IsoDate, minute: number, colourOf: (
     kind: "uni",
     date: { date: session.date, color: colourOf("uni") },
     // A course of no known kind by its own name ("Data Science Lab"), not "Lehrveranstaltung" (Philip's photo, 12.11.).
-    title: joinParts(series.kind === "other" && series.title ? series.title : COURSE_KIND_LABEL[series.kind], group),
+    title: joinParts(withCourseLanguage(series.kind === "other" && series.title ? series.title : COURSE_KIND_LABEL[series.kind], series.language), group),
     // A class that has begun says how long it still runs: "heute · 08:15–09:45" at 09:00 left that to reckoning (round 2).
     meta: runsNow(session.date, session.startMinute, session.endMinute, today, minute)
       ? joinParts(`läuft bis ${time(session.endMinute)}`, session.room)

@@ -65,6 +65,9 @@ mean "absent" everywhere. Unknown fields are ignored.
 - **`bemerkung`** (Alma's remark on that row of the course's date list: "Übung" beside dates published as `Vorlesung`, the exam
   or make-up exam, "online" or "Präsenz", a room when `raum` is empty): one line of plain text, cleaned as `info` and cut at 200
   characters; an unusable value is ignored, never the series. A series without it, as in older files, gives its sessions no remark.
+- **`sprache`** (Alma's teaching language for the course: "deutsch", "englisch"): one line of plain text, cleaned and cut at 40
+  characters; an unusable value is ignored, never the series. German alone stays quiet in the UI; English and other languages appear
+  in brackets beside the course kind.
 - **`fuer`** (a date for the parallel groups of one weekday, a Tutoriumsblatt due a day and a half before one's tutorial): on a
   date, exactly `{ "art": "Übung" | "Tutorium", "tag": "Mo" … "So" }`. Anything else counts as not set and the entry stays, for
   everyone, as in older files without the field: an app that doesn't know the field shows each weekday's date as a date of its
@@ -113,6 +116,7 @@ real times, as the chat writes them, without c.t. A session cancelled officially
 So the merge, the changes between reads and the notifications only ever see the official timetable (`docs/calendars.md`).
 Alma's remark (`bemerkung`) goes onto every session made from its entry, cancelled, changed and extra ones too, and
 not onto the series: the single dates of one lecture are one series, and each keeps its own remark ("Übung", "Klausur").
+Alma's teaching language (`sprache`) goes onto the series as `language`.
 
 **Unofficial dates:** `inoffiziell: true` is always shown as an estimate too. Exams and deadlines made of such a date carry it
 on, and so does a widget's row.

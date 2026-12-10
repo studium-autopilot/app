@@ -165,7 +165,7 @@ export function createStudyView(): StudyView {
       choices: ReadonlyMap<string, string>,
     ): TimetableView => {
       const { mine, courses } = groups(central, alma, data.catalog, data.calendar, data.profile, data.modules, ilias, choices, today);
-      const merged = mergeTimetables({ alma, central: withMyGroups(mine, courses) });
+      const merged = mergeTimetables({ alma, central: withMyGroups(mine, courses), centralAll: central });
       return { timetable: { ...merged, hiddenSeries: hidden }, courses };
     },
   );

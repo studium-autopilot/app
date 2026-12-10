@@ -28,7 +28,7 @@ import type { ModuleLiterature, SourceGroup } from "./types";
  * devices then forget the checksums they applied and fetch every file again, so stored data never lags behind the reader.
  * `snapshot.test.ts` records the digest of the snapshot's output next to this number and fails until both are updated.
  */
-export const CENTRAL_READER_VERSION = 19;
+export const CENTRAL_READER_VERSION = 20;
 
 /** What each file contributes. */
 export interface CentralData {

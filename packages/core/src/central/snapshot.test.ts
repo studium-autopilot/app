@@ -129,7 +129,7 @@ describe("central data snapshot", async () => {
     const digest = await sha256Hex(utf8Bytes(JSON.stringify(output)));
     // Devices keep what an older reader stored until the version changes. Different output for the same files: bump
     // CENTRAL_READER_VERSION in read.ts and record the new digest here, so every device reads its files again.
-    expect({ version: CENTRAL_READER_VERSION, digest }).toEqual({ version: 19, digest: "98300cac615176a6d669075a26b6ac86d3bbeb4054997bef18efacd152bf8a4f" });
+    expect({ version: CENTRAL_READER_VERSION, digest }).toEqual({ version: 20, digest: "98300cac615176a6d669075a26b6ac86d3bbeb4054997bef18efacd152bf8a4f" });
   });
 
   it("rejects a file whose frame its reader doesn't know, so the last good state stays", () => {

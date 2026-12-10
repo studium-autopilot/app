@@ -167,6 +167,68 @@ describe("mergeTimetables", () => {
     ]);
   });
 
+  it("carries the central course's teaching language onto Alma's series", () => {
+    const english = timetable([{ ...LECTURE, language: "englisch" }], [session("central:vl", "2026-10-19", 615, 705)]);
+    const alma = timetable([series("alma:a", "alma", "lecture")], [session("alma:a", "2026-10-19", 615, 705)]);
+    const merged = mergeTimetables({ alma, central: english });
+    expect(merged.series.find((s) => s.id === "alma:a")?.language).toBe("englisch");
+  });
+
+  it("enriches Alma's series from centralAll without adding filtered parallel groups, and matches by slot when a module mixes languages", () => {
+    const t1 = { ...series("central:t1", "central", "tutorial"), group: "1", language: "englisch" };
+    const t2 = { ...series("central:t2", "central", "tutorial"), group: "2", language: "deutsch" };
+    const centralAll = timetable([t1, t2], [session("central:t1", "2026-10-20", 615, 705), session("central:t2", "2026-10-21", 855, 945)]);
+    const alma = timetable([series("alma:t", "alma", "tutorial")], [session("alma:t", "2026-10-20", 615, 705)]);
+    const merged = mergeTimetables({ alma, central: timetable([], []), centralAll });
+    expect(merged.series.map((s) => [s.id, s.language])).toEqual([["alma:t", "englisch"]]);
+    expect(merged.sessions).toHaveLength(1);
+    // When a slot doesn't match and central courses of the same module disagree on language, nothing is guessed.
+    const movedAlma = timetable([series("alma:m", "alma", "tutorial")], [session("alma:m", "2026-10-22", 615, 705)]);
+    expect(mergeTimetables({ alma: movedAlma, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
+  });
+
+  it("disambiguates simultaneous parallel groups by room and leaves language unset when candidates disagree", () => {
+    const englishGroup = { ...series("central:g1", "central", "tutorial"), group: "1", language: "englisch" };
+    const germanGroup = { ...series("central:g2", "central", "tutorial"), group: "2", language: "deutsch" };
+    const centralAll = timetable(
+      [englishGroup, germanGroup],
+      [
+        session("central:g1", "2026-10-20", 615, 705, { room: "Hörsaal 1 (Bau)" }),
+        session("central:g2", "2026-10-20", 615, 705, { room: "Hörsaal 2 (Bau)" }),
+      ],
+    );
+    // Same slot as both groups, but room identifies the German group — must not take "englisch" from the first entry.
+    const almaGerman = timetable([series("alma:g2", "alma", "tutorial")], [session("alma:g2", "2026-10-20", 615, 705, { room: "HS 2" })]);
+    expect(mergeTimetables({ alma: almaGerman, central: timetable([], []), centralAll }).series[0]?.language).toBe("deutsch");
+    // Without a distinguishing room, conflicting languages stay unset.
+    const almaNoRoom = timetable([series("alma:nr", "alma", "tutorial")], [session("alma:nr", "2026-10-20", 615, 705)]);
+    expect(mergeTimetables({ alma: almaNoRoom, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
+    // Match against Alma's original slot before a central c.t. shift changes the returned times.
+    const englishCt = { ...series("central:s1", "central", "seminar"), group: "1", language: "englisch" };
+    const germanEarly = { ...series("central:s2", "central", "seminar"), group: "2", language: "deutsch" };
+    const centralBoth = timetable(
+      [englishCt, germanEarly],
+      [
+        session("central:s1", "2026-10-20", 615, 705, { room: "HS 1" }),
+        session("central:s2", "2026-10-20", 585, 705, { room: "HS 2" }),
+      ],
+    );
+    const almaNominal = timetable([series("alma:s2", "alma", "seminar")], [session("alma:s2", "2026-10-20", 600, 720, { room: "HS 2" })]);
+    const shifted = mergeTimetables({ alma: almaNominal, central: centralBoth, centralAll: centralBoth });
+    expect(shifted.series.find((s) => s.id === "alma:s2")?.language).toBe("deutsch");
+    expect(shifted.sessions.find((s) => s.seriesId === "alma:s2")).toMatchObject({ startMinute: 615, endMinute: 705, room: "Hörsaal 2" });
+  });
+
+  it("does not copy language across distinct courses of the same module with disjoint slots", () => {
+    const courseB = { ...series("central:b321-b", "central", "seminar"), moduleCode: "B321", title: "B321 Course B", language: "englisch" };
+    const centralAll = timetable([courseB], [session("central:b321-b", "2026-10-22", 855, 945)]);
+    const almaCourseA = timetable(
+      [{ ...series("alma:b321-a", "alma", "seminar"), moduleCode: "B321", title: "B321 Course A" }],
+      [session("alma:b321-a", "2026-10-20", 615, 705)],
+    );
+    expect(mergeTimetables({ alma: almaCourseA, central: timetable([], []), centralAll }).series[0]?.language).toBeUndefined();
+  });
+
   it("drops a series whose every session was replaced", () => {
     const alma = timetable([series("alma:u", "alma", "exercise")], [session("alma:u", "2026-10-19", 735, 825)]);
     expect(mergeTimetables({ alma, central }).series.map((s) => s.id)).toEqual(["alma:u", "central:vl"]);

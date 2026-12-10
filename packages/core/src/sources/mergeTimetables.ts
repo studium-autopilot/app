@@ -3,13 +3,15 @@
  * group, `withMyGroups`). A central session is dropped when Alma has the same course in the same slot on the same day
  * (`sameCourse`, `sameSlot`), cancelled or not: Alma knows, and its room and status stay. One exception: a cancellation the
  * central data lists for that day (`cancelledBy: "source"`, from a course mail or the course page) cancels Alma's session
- * too, as Alma often learns of it last (B180, 17.11.2026); the cohort's unofficial word on it and Alma's remark on its date
- * (`remark`) go onto Alma's session as well.
+ * too, as Alma often learns of it last (B180, 17.11.2026); the cohort's unofficial word on it, Alma's remark on its date
+ * (`remark`) and the course's teaching language (`language`) go onto Alma's session or series as well.
  * Alma sessions are never dropped, and sessions of one source never replace each other. Every room in one form (`roomName`):
  * the two sources write it differently.
  */
 import type { CourseSeries, Session } from "../events/types";
 import type { Timetable } from "../study/timetable/sessions";
+import { titleKey } from "../text";
+import { roomKey } from "./myGroup";
 import { sameCourse, sameSlot } from "./sameSlot";
 import { compareText } from "./order";
 import { roomName } from "./roomName";
@@ -18,10 +20,14 @@ import { unofficialHint } from "./unofficial";
 export interface TimetableSources {
   alma?: Timetable;
   central?: Timetable;
+  /** Unfiltered central timetable for course metadata (such as `language`) when `central` was filtered by parallel groups. */
+  centralAll?: Timetable;
 }
 
 interface Kept {
   session: Session;
+  /** The session as its own source delivered it, before central c.t. corrections change `session`'s times. */
+  original: Session;
   series: CourseSeries;
   layer: number;
 }
@@ -43,11 +49,14 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
         winner.session = withRemark(withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original), original);
         continue;
       }
-      sameDay.push({ session: { ...original }, series, layer: index });
+      sameDay.push({ session: { ...original }, original, series, layer: index });
       keptByDate.set(original.date, sameDay);
       keptSeries.set(series.id, series);
     }
   });
+
+  const metadata = sources.centralAll ?? sources.central;
+  if (metadata) enrichAlmaLanguages(keptByDate, keptSeries, metadata);
 
   const sessions = [...keptByDate.values()]
     .flat()
@@ -76,6 +85,65 @@ function withUnofficial(winner: Session, replaced: Session): Session {
 /** Alma's remark on the central session's date ("Übung", "Nachholklausur") goes onto Alma's, which has none of its own. */
 function withRemark(winner: Session, replaced: Session): Session {
   return replaced.remark && !winner.remark ? { ...winner, remark: replaced.remark } : winner;
+}
+
+/**
+ * Enriches Alma series with the central course's teaching language (`language`) without adding sessions or series. Matches by
+ * same day, course and slot first — narrowing simultaneous groups by room and requiring every matched candidate to agree on one
+ * language — and falls back without a slot match only when semester, course and title all match unanimously.
+ */
+function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries: Map<string, CourseSeries>, central: Timetable): void {
+  const byId = new Map(central.series.map((one) => [one.id, one]));
+  const centralByDate = new Map<string, Array<{ session: Session; series: CourseSeries }>>();
+  for (const session of central.sessions) {
+    const series = byId.get(session.seriesId);
+    if (!series) continue;
+    const list = centralByDate.get(session.date) ?? [];
+    list.push({ session, series });
+    centralByDate.set(session.date, list);
+  }
+  const slotCandidates = new Map<string, CourseSeries[]>();
+  for (const [date, keptList] of keptByDate) {
+    const onDate = centralByDate.get(date);
+    if (!onDate?.length) continue;
+    for (const kept of keptList) {
+      const current = keptSeries.get(kept.series.id);
+      if (!current || current.source !== "alma" || current.language) continue;
+      const matched = onDate.filter(({ session, series }) => sameCourse(current, series) && sameSlot(kept.original, session));
+      if (!matched.length) continue;
+      const bucket = slotCandidates.get(current.id) ?? [];
+      for (const { series } of narrowByRoom(kept.session.room, matched)) bucket.push(series);
+      slotCandidates.set(current.id, bucket);
+    }
+  }
+  for (const [id, current] of keptSeries) {
+    if (current.source !== "alma" || current.language) continue;
+    const fromSlots = slotCandidates.get(id);
+    if (fromSlots?.length) {
+      const language = unanimousLanguage(fromSlots);
+      if (language) keptSeries.set(id, { ...current, language });
+      continue;
+    }
+    const sameTitle = central.series.filter(
+      (one) => one.semester === current.semester && sameCourse(current, one) && titleKey(current.title) === titleKey(one.title),
+    );
+    const language = unanimousLanguage(sameTitle);
+    if (language) keptSeries.set(id, { ...current, language });
+  }
+}
+
+function narrowByRoom(almaRoom: string | undefined, matched: readonly { session: Session; series: CourseSeries }[]) {
+  if (matched.length <= 1 || !almaRoom) return matched;
+  const key = roomKey(almaRoom);
+  if (!key) return matched;
+  const byRoom = matched.filter(({ session }) => session.room !== undefined && roomKey(session.room) === key);
+  return byRoom.length ? byRoom : matched;
+}
+
+function unanimousLanguage(candidates: readonly CourseSeries[]): string | undefined {
+  if (!candidates.length || !candidates.every((one) => Boolean(one.language))) return undefined;
+  const languages = new Set(candidates.map((one) => one.language));
+  return languages.size === 1 ? candidates[0]?.language : undefined;
 }
 
 /**

@@ -90,6 +90,30 @@ describe("study view", () => {
     expect(week.courses.map((course) => course.mine?.seriesId)).toEqual(["central:b110-t3"]);
   });
 
+  it("keeps the teaching language on an Alma tutorial even when parallel-group filtering drops its central groups", () => {
+    const view = createStudyView();
+    const all: Interests = { followedGroups: new Set(), hiddenTopics: new Set() };
+    const centralGroup = (n: string) => ({
+      id: `central:b110-t${n}`, source: "central" as const, moduleCode: "B110", kind: "tutorial" as const,
+      title: "Tutorial on Business Administration", group: n, semester: "WS 2026/27", language: "englisch",
+    });
+    const centralTimetable = {
+      series: ["1", "2"].map(centralGroup),
+      sessions: [
+        { seriesId: "central:b110-t1", date: "2026-11-17", startMinute: 615, endMinute: 705, online: false, status: "normal" as const },
+        { seriesId: "central:b110-t2", date: "2026-11-18", startMinute: 855, endMinute: 945, online: false, status: "normal" as const },
+      ],
+    };
+    const almaTimetable = {
+      series: [{ id: "alma:b110-t1", source: "alma" as const, moduleCode: "B110", kind: "exercise" as const, title: "Übung zu B110", group: "1", semester: "WS 2026/27" }],
+      sessions: [{ seriesId: "alma:b110-t1", date: "2026-11-17", startMinute: 615, endMinute: 705, online: false, status: "normal" as const }],
+    };
+    const data = view.study({ ...input(all), timetables: { central: centralTimetable, alma: almaTimetable } });
+    const week = view.timetable(data, centralTimetable, almaTimetable, new Set(), "2026-11-16", [], new Map());
+    expect(week.timetable.series.map((s) => [s.id, s.language])).toEqual([["alma:b110-t1", "englisch"]]);
+    expect(week.timetable.sessions).toHaveLength(1);
+  });
+
   // Verifier 06.12. (U11-V1, P051): a Master student takes B110 as a condition of admission; its course has no Alma window.
   it("hands the student's Alma series to the rules, so an outside module's exam reaches a student whose Alma timetable lists it", () => {
     const view = createStudyView();

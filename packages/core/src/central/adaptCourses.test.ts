@@ -264,4 +264,17 @@ describe("adaptCourses", () => {
     expect(seriesOf({ ...LECTURE, id: "other", tag: "Di", von: 840, raum: "HS 9" }).id).toBe(seriesOf(LECTURE).id);
     expect(seriesOf({ ...LECTURE, art: "Übung" }).id).not.toBe(seriesOf(LECTURE).id);
   });
+
+  it("puts the course's teaching language on its series and preserves it across shared entries", () => {
+    const { series } = adaptCourses(
+      [
+        { ...LECTURE, id: "a" },
+        { ...LECTURE, id: "b", tag: "Mi", zeitraum: { from: "2026-10-14", until: "2027-02-03" }, sprache: "englisch" },
+      ],
+      teachingDay,
+    );
+    expect(series).toHaveLength(1);
+    expect(series[0]?.language).toBe("englisch");
+    expect(seriesOf(LECTURE)).not.toHaveProperty("language");
+  });
 });

@@ -145,6 +145,8 @@ export interface CourseSeries {
   enrollment?: { windows: readonly RegistrationWindow[]; url: string };
   /** Alma cancelled the whole course or group (central `abgesagt`): every session is cancelled, and the group stays on offer. */
   cancelled?: true;
+  /** Alma's teaching language for the course (central `sprache`: "deutsch", "englisch"). */
+  language?: string;
 }
 
 /** An unofficial word on one session: each field only where it differs from the official one. Real times, as the chat says them. */
