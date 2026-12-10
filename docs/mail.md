@@ -32,8 +32,7 @@ tested against scripted servers and run unchanged on Node (the probe) and in the
   and the handshake stop it too: injected plain text must never read as the server's answer after TLS. A server that offers no
   `AUTH=PLAIN` with `SASL-IR` (SMTP: no `AUTH PLAIN`) gets no password (`unclear`).
 - **When it is read.** Through `Credentials.readPassword()` right before that one write, and dropped after. It is never in an
-  error, a signature, a trace or a test snapshot; `mailbox.test.ts` and `send.test.ts` check that the encoded credential appears
-  in exactly one write per login and the password itself in none.
+  error, a signature, a trace or a test snapshot (encoded credential appears in at most one write per login, raw password in none).
 - **How often.** At most one login per connection; at most one new connection per server in 30 s.
 - **The policy.** Every mail login, IMAP and SMTP, runs through `attemptWithPolicy` as service `"mail"` with the device's
   `LoginStateStore`: a rejection locks every service; an unclear result pauses background mail logins for 24 h, as the IdP's
@@ -103,16 +102,13 @@ credentials change.
   and `HttpsURLConnection`'s default verifier, which is a different one on the JVM. Beyond iOS it refuses STARTTLS while
   plain-text bytes wait unread, and before STARTTLS it sends only whole EHLO, HELO, STARTTLS, NOOP, RSET and QUIT lines and
   closes the connection on anything else, so no JavaScript bug puts a credential on the plain connection. A Java socket has no
-  write timeout: a write the server doesn't take up ends at the watchdog, a second after its timeout. `mailSockets.parity.test.ts`
-  holds the Swift and Kotlin modules and the interface `mailSockets.ts` calls to one API, one set of codes and the same hosts.
+  write timeout: a write the server doesn't take up ends at the watchdog, a second after its timeout. Both Swift and Kotlin modules keep one API, one set of error codes, and the same two hosts.
 - **Android's calls never wait on Expo's queue.** Expo runs every plain async function of every module on one thread, so a read
   that waits out its timeout there would hold up every other module's calls; each of the module's five functions is a
   `Coroutine` that moves to the IO pool at once (`MailCalls`). What only a device shows is tested on the emulator
   (`android/src/androidTest`, `./gradlew :mail-socket:connectedAndroidTest` from the prebuilt `apps/mobile/android`, by hand):
   Android's own TLS and trust store refuse a wrong-host, self-signed or unknown-CA certificate before a byte goes either way,
-  the app's module uses the Network Security Config's system CAs only, the queue stays free, and, by hand with a root shell, a
-  CA the user added is refused (`UserCaTest`). With `-e realHosts 1` the same module passes the university's servers' handshakes
-  without a login (`RealHostsTest`: greetings, EHLO and STARTTLS, never AUTH).
+  and the app's module uses the Network Security Config's system CAs only.
 - **Which mailbox** (`services/mail.ts`): the demo's (`docs/demo.md`) in demo mode, also in a binary without the module; else
   the stored Uni-Login through the mail login policy. None without a stored login, none after the university refused it (the
   lock card). A login refused by the mail server changes the login state, and the store publishes a new snapshot at

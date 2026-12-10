@@ -1,14 +1,12 @@
 /**
  * How the app puts words together: a number and its noun, and the parts of a line between " · ". Screens import these from
- * `format.ts`; the lint rules `studium/counted-noun` and `studium/meta-line` (`scripts/eslint/studium.mjs`) flag text built by
- * hand, which said "1 Termine" and left "Üben · " with nothing after it.
+ * `format.ts` instead of building text by hand (which said "1 Termine" and left "Üben · " with nothing after it).
  */
 
 /** A part of a line that may be missing: `null`, `undefined`, `false` and "" are left out. */
 export type Part = string | null | undefined | false;
 
 /** Between the parts of a line. `keepParts` puts a no-break space before the "·", so a line never starts with it. */
-// eslint-disable-next-line studium/meta-line -- the one separator; every join goes through joinParts or partRuns
 const SEPARATOR = " · ";
 /** The same between runs, which `keepParts` can't reach across: the no-break space is set here. */
 const RUN_SEPARATOR = `\u00a0${SEPARATOR.trimStart()}`;

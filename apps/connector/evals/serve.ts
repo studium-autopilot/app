@@ -1,73 +1,53 @@
-/**
- * A world's MCP handler on a local port, for a real MCP client (Claude Code): every request goes to the connector's own handler,
- * and each `tools/call` is recorded with the answer the client got, so grading reads what the connector saw, not what the client
- * says it did. One server per sample, so a sample's deck or plan change never reaches another.
- */
+/** Serves a world's MCP handler on a local port and records tool calls. */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { RecordedCall } from "./grade";
 import type { Handle } from "./world";
 
-export interface Served {
-  url: string;
-  calls: RecordedCall[];
-  close(): Promise<void>;
-}
-
-async function bodyOf(request: IncomingMessage): Promise<string> {
+async function bodyOf(req: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
-  for await (const chunk of request) chunks.push(chunk as Buffer);
+  for await (const chunk of req) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks).toString("utf8");
 }
 
-interface Rpc {
-  method?: string;
-  params?: { name?: string; arguments?: unknown };
-}
-
-interface RpcAnswer {
-  result?: { isError?: boolean; content?: { text?: string }[] };
-  error?: { message?: string };
-}
-
 function record(calls: RecordedCall[], body: string, answer: string) {
-  let rpc: Rpc;
+  let rpc: { method?: string; params?: { name?: string; arguments?: unknown } };
   try {
-    rpc = JSON.parse(body) as Rpc;
+    rpc = JSON.parse(body) as typeof rpc;
   } catch {
     return;
   }
   if (rpc.method !== "tools/call") return;
-  let parsed: RpcAnswer = {};
+  let parsed: { result?: { isError?: boolean; content?: { text?: string }[] }; error?: { message?: string } } = {};
   try {
-    parsed = JSON.parse(answer) as RpcAnswer;
+    parsed = JSON.parse(answer) as typeof parsed;
   } catch {
-    // An answer that isn't JSON is recorded as an error with its text.
+    // Non-JSON recorded as error below.
   }
   const text = parsed.result?.content?.map((part) => part.text ?? "").join("\n") ?? parsed.error?.message ?? answer;
   calls.push({ tool: String(rpc.params?.name ?? ""), args: rpc.params?.arguments ?? {}, isError: parsed.result?.isError === true || parsed.error !== undefined, text });
 }
 
-export async function serve(handle: Handle): Promise<Served> {
+export async function serve(handle: Handle): Promise<{ url: string; calls: RecordedCall[]; close(): Promise<void> }> {
   const calls: RecordedCall[] = [];
-  const server = createServer((request, response) => {
+  const server = createServer((req, res) => {
     void (async () => {
-      const body = request.method === "GET" || request.method === "HEAD" ? "" : await bodyOf(request);
+      const body = req.method === "GET" || req.method === "HEAD" ? "" : await bodyOf(req);
       const answer = await handle({
-        method: request.method ?? "GET",
-        url: `http://127.0.0.1${request.url ?? "/"}`,
+        method: req.method ?? "GET",
+        url: `http://127.0.0.1${req.url ?? "/"}`,
         header: (name) => {
-          const value = request.headers[name.toLowerCase()];
-          return Array.isArray(value) ? value.join(", ") : (value ?? null);
+          const v = req.headers[name.toLowerCase()];
+          return Array.isArray(v) ? v.join(", ") : (v ?? null);
         },
         body,
       });
       if (answer.status === 200) record(calls, body, answer.body);
-      response.writeHead(answer.status, answer.headers);
-      response.end(answer.status === 202 ? undefined : answer.body);
-    })().catch((error: unknown) => {
-      response.writeHead(500);
-      response.end(String(error));
+      res.writeHead(answer.status, answer.headers);
+      res.end(answer.status === 202 ? undefined : answer.body);
+    })().catch((e: unknown) => {
+      res.writeHead(500);
+      res.end(String(e));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

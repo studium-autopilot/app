@@ -1,4 +1,4 @@
-<!-- The test APK's own: its local servers and RealHostsTest need sockets, which the app has through React Native's INTERNET. -->
+<!-- The test APK's own: its local servers need sockets, which the app has through React Native's INTERNET. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
 </manifest>

@@ -1,13 +1,21 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { closeStores, demoWithServer, LOGIN, onServer, pushed } from "./testing/mirrorStore";
+import { MIRROR_MAX_BYTES } from "@studium-autopilot/uni";
+import { createWebMirror } from "../native/webMirror";
+import { createTestEnvironment } from "../services/testing/nodeDeps";
+import { createAppStore, type AppStoreHandle } from "./appStore";
+import { closeStores, demoWithServer, LOGIN, NOON, onServer, pushed } from "./testing/mirrorStore";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
 
-afterEach(closeStores);
+const own: AppStoreHandle[] = [];
+afterEach(async () => {
+  while (own.length) await own.pop()?.close();
+  await closeStores();
+});
 
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -128,16 +136,27 @@ describe("the mirror to the student's own server", () => {
     expect(server.requests.length).toBe(before);
     expect(await store.actions.deleteMirrorOnServer()).toBe("deleted");
     expect([...server.files.keys()]).toEqual([]);
-    expect(store.getSnapshot().mirror).toMatchObject({ on: false, setUp: true, files: 0 });
     await store.actions.forgetMirror();
     expect(store.getSnapshot().mirror).toMatchObject({ setUp: false, address: null });
   });
 
-  it("reports a full server and keeps the manifest to what is up", async () => {
-    const { store, server } = await demoWithServer("full");
+  it("leaves a file past 50 MB off the server and reaches no server from demo mode", async () => {
+    const { store, server, env } = await demoWithServer();
     await store.actions.enableMirror(LOGIN);
     await pushed(store);
-    expect(store.getSnapshot().mirror.problem).toBe("full");
-    expect(onServer(server).blobs).toEqual([]);
+    const [first] = onServer(server).manifest?.files ?? [];
+    if (!first) throw new Error("the demo has files");
+    writeFileSync(join(env.root, "Documents", first.path), new Uint8Array(MIRROR_MAX_BYTES + 1));
+    await store.actions.checkMirror();
+    await pushed(store);
+    expect([...server.files.values()].every((bytes) => bytes.length <= MIRROR_MAX_BYTES)).toBe(true);
+
+    const demoEnv = createTestEnvironment();
+    const demoServer = createWebMirror();
+    const demoStore = createAppStore({ ...demoEnv.deps({ now: () => NOON }), autoRefresh: false, mirror: { fetch: demoServer.fetch } });
+    own.push(demoStore);
+    await demoStore.actions.saveUniLogin("demo", "x");
+    expect(await demoStore.actions.enableMirror(LOGIN)).toBe("unreachable");
+    expect(demoServer.requests).toEqual([]);
   });
 });

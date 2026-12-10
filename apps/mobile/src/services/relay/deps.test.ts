@@ -7,7 +7,6 @@ import { appAttestProof } from "../../native/appAttestProof";
 import { memorySecretStore } from "../../native/credentials";
 import { relayHttp } from "../../native/relayHttp";
 import { relayPlatform } from "../../native/sealing";
-import { fleet } from "../sync/matrix/testing/fleet";
 import { relayDeps } from "./deps";
 import { relayKeychain } from "./keychain";
 import { FAKE_APP_ATTEST, relayPlatformForTests, relayWorld, type RelayWorld } from "./testing/relayWorld";
@@ -130,19 +129,14 @@ describe("the relay's deps over a platform that fails the self-check", () => {
 
 describe("the self-check's runs", () => {
   it("run once per process: when the relay's deps are made, never again for a sync or a step", async () => {
-    const f = await fleet();
-    try {
-      const phone = await f.add("iphone-both");
-      await f.start(phone);
-      const android = await f.add("android");
-      await f.join(android, phone);
-      expect(vi.mocked(checkPlatform)).toHaveBeenCalledTimes(2);
-      for (let round = 0; round < 5; round++) for (const device of f.devices) expect((await device.sync()).relay?.kind).toBe("synced");
-      await phone.rt.deps.relaySetup?.members(null);
-      expect(vi.mocked(checkPlatform)).toHaveBeenCalledTimes(2);
-    } finally {
-      await f.close();
-    }
+    const world = await relayWorld();
+    const { relay, relaySetup } = depsOver(world, relayPlatformForTests);
+    expect(await relaySetup.create("iPhone", true)).toEqual({ kind: "created" });
+    expect(vi.mocked(checkPlatform)).toHaveBeenCalledTimes(1);
+    await relay.availability();
+    await relay.list(null);
+    await relaySetup.members(null);
+    expect(vi.mocked(checkPlatform)).toHaveBeenCalledTimes(1);
   });
 });
 

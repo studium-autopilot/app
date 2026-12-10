@@ -85,6 +85,4 @@ A queue of its own, never part of the document sync, and never failing a refresh
   Gerät übernehmen" writes its own over it and deletes the blobs only the other's named, after which the other device stops
   (`other-device`) until it takes over again.
 - **Proof:** the web harness's stand-in WebDAV server (`native/webMirror.ts`, `node scripts/web-shot.mjs --mirror up|offline|full|
-  login|other-device|slow`; the commands are in the verify-app feature `einst-mirror`) and the tests in AGENTS.md's rules table,
-  row 10, plus `packages/uni/src/documents/mirrorManifest.test.ts` and `mirrorPlan.test.ts`. A real WebDAV server only on a
-  device.
+  login|other-device|slow`) and unit tests for rule 10 and manifest/plan logic. A real WebDAV server is only proven on a device.

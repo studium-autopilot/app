@@ -32,7 +32,6 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
       </ZStack>
     );
   }
-  // eslint-disable-next-line studium/meta-line -- runs in the widget extension, where joinParts doesn't exist; both parts are checked
   const room = item ? (item.changed ? (item.room ? item.room + " · geändert" : "geändert") : item.room) : "";
   return (
     <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}>

@@ -10,7 +10,7 @@ const EDGE = ["--demo", "edge"];
 export const EDGE_JOURNEYS = [
   {
     // The central data's notice, five timetable changes and the kinds only Alma's revisions bring; S100's sheet 4 as a central
-    // deadline beside ILIAS's (notifications.md › notif-twins, an area without ids of its own).
+    // deadline beside ILIAS's.
     id: "edge-heute", area: "heute", covers: ["heute-notice", "heute-changes", "heute-changes-page"],
     args: [...EDGE, ...monday("14:00"), ...IPHONE, ...expect("ILIAS zeigt Kurstermine seit dem Update anders an: Einzelne Termine können fehlen, ein Fix kommt.", "7 Änderungen", "5 im Stundenplan · 2 in ILIAS", "S100 Mathe: Abgabe Übungsblatt 4"), ...aria('button "Mi 18.11. Abgabe Übungsblatt 4 in 2 Tagen · 12:00 · Mathe"'), ...tap("7 Änderungen"), ...expect("STUNDENPLAN", "findet statt · Vorlesung · 08:00–10:00 · Kupferbau, Hörsaal 21", "neuer Termin · Übung · 14:00–16:00 · Neue Aula, Hörsaal 10", "Raum und Zeit geändert · Vorlesung · 16:00–18:00 statt 14:00–16:00 · Brechtbau, Raum 037 statt Kupferbau, Hörsaal 23")],
   },

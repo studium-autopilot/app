@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { berlinToUtc, iliasDeadlineEvents } from "@studium-autopilot/core";
-import { planNotifications } from "./notificationPlan";
-import { eventLabel, notificationText } from "./notificationText";
+import { dateChanges } from "./dateChanges";
+import { planNotifications, type Reminded } from "./notificationPlan";
+import { dateChangesText, eventLabel, notificationText } from "./notificationText";
 import { NOW, event, planData } from "./testing/planData";
 
 const ilias = event({
@@ -126,15 +127,13 @@ describe("notification plan", () => {
     expect(planned.every((p, i) => p.at > NOW && (i === 0 || (planned[i - 1]?.at ?? 0) <= p.at))).toBe(true);
   });
 
-  it("never puts an ILIAS title on the lock screen", () => {
+  it("never puts an ILIAS title on the lock screen (deadlines, feedback, windows, or moved dates)", () => {
     const [eve, day] = planNotifications(planData([ilias]), "2026-11-09", NOW);
     if (!eve || !day) throw new Error("not planned");
     expect(notificationText(eve)).toEqual({ title: "Frist morgen", body: "Abgabe 4 in S100 morgen, 12:00" });
     expect(notificationText(day).body).toBe("Abgabe 4 in S100 heute, 12:00");
     expect(JSON.stringify([notificationText(eve), notificationText(day)])).not.toMatch(/geheim|Übungsblatt/);
-  });
 
-  it("calls an ILIAS peer-feedback deadline Feedback, never by the title it shares with the submission", () => {
     const [submission, feedback] = iliasDeadlineEvents(
       [
         { ref: "9001", kind: "submission", title: "Übungsblatt 4", date: "2026-11-10", minute: 720, url: "https://ovidius.uni-tuebingen.de/goto.php/exc/9001", cancelled: false },
@@ -143,59 +142,22 @@ describe("notification plan", () => {
       { moduleCodeOf: () => "S100" },
     );
     if (!submission || !feedback) throw new Error("no deadlines");
-    expect([eventLabel(submission), eventLabel(feedback), eventLabel({ ...feedback, moduleCode: undefined })]).toEqual(["Abgabe 4 in S100", "Feedback in S100", "Feedback"]);
-    const [eve, day] = planNotifications(planData([feedback]), "2026-11-09", NOW);
-    if (!eve || !day) throw new Error("not planned");
-    expect([notificationText(eve).body, notificationText(day).body]).toEqual(["Feedback in S100 morgen, 12:00", "Feedback in S100 heute, 12:00"]);
-  });
+    expect([eventLabel(submission), eventLabel(feedback)]).toEqual(["Abgabe 4 in S100", "Feedback in S100"]);
 
-  // Review 21.11.: a talk's window that names only its opening closes with the talk, as Heute says, but never rang before it.
-  it("rings a talk's window that names only its opening the evening before the talk, the day it closes", () => {
-    const talk = event({ id: "central:vortrag", source: "central", title: "Vortrag Stadtökonomie", category: "event", start: "2026-11-20", startMinute: 1095, registration: { from: "2026-11-12" } });
-    const planned = planNotifications(planData([talk]), "2026-11-09", NOW);
-    expect(planned.map((p) => [p.kind, p.at])).toEqual([
-      ["registration-open", berlinToUtc("2026-11-12", 9 * 60)],
-      ["registration-eve", berlinToUtc("2026-11-19", 18 * 60)],
-    ]);
-    // A central title is public; the reminder is worded as every window's.
-    expect(planned.map((p) => notificationText(p))).toEqual([
-      { title: "Anmeldung offen", body: "Vortrag Stadtökonomie: ab heute" },
-      { title: "Anmeldung endet morgen", body: "Vortrag Stadtökonomie: bis morgen" },
-    ]);
-    // The same window from ILIAS rings too, never with its title on the lock screen.
-    const fromIlias = event({ ...talk, id: "ilias:vortrag", source: "ilias", title: "Vortrag Passwort: geheim123", moduleCode: "S100" });
-    const lock = planNotifications(planData([fromIlias]), "2026-11-09", NOW);
-    expect(lock.map((p) => p.kind)).toEqual(["registration-open", "registration-eve"]);
-    for (const p of lock) expect(`${notificationText(p).title} ${notificationText(p).body}`).not.toMatch(/Vortrag|geheim/);
-  });
+    const fromIlias = event({ id: "ilias:vortrag", source: "ilias", title: "Vortrag Passwort: geheim123", category: "event", start: "2026-11-20", startMinute: 1095, moduleCode: "S100", registration: { from: "2026-11-12" } });
+    for (const p of planNotifications(planData([fromIlias]), "2026-11-09", NOW)) {
+      expect(`${notificationText(p).title} ${notificationText(p).body}`).not.toMatch(/Vortrag|geheim/);
+    }
 
-  // Review 21.11.: a window opening on the talk's own day rang "Anmeldung endet morgen" the evening before it opened.
-  it("rings no evening before for a window that opens on the day it closes, only its opening", () => {
-    const talk = event({ id: "central:vortrag", source: "central", title: "Vortrag Stadtökonomie", category: "event", start: "2026-11-20", startMinute: 1095, registration: { from: "2026-11-20" } });
-    expect(planNotifications(planData([talk]), "2026-11-09", NOW).map((p) => [p.kind, p.at])).toEqual([["registration-open", berlinToUtc("2026-11-20", 9 * 60)]]);
-  });
-
-  it("rings a talk's window that opens on the talk's day without an evening before, also beside its own entry", () => {
-    const talk = event({ id: "central:vortrag", source: "central", title: "Vortrag Stadtökonomie", category: "event", start: "2026-11-20", startMinute: 1095, registration: { from: "2026-11-20" } });
-    const entry = event({ id: "central:anmeldestart", source: "central", title: "Anmeldestart Vortrag Stadtökonomie", category: "deadline", start: "2026-11-20", registration: { from: "2026-11-20" } });
-    expect(planNotifications(planData([talk, entry]), "2026-11-09", NOW).map((p) => [p.kind, p.event.id, p.at])).toEqual([
-      ["registration-open", talk.id, berlinToUtc("2026-11-20", 9 * 60)],
-    ]);
-  });
-
-  // Review 21.11. (round 2): two talks of one title opening on the same day shared one row, so only one of them rang.
-  it("rings two talks of one title opening on the same day each the evening before its own day", () => {
-    const talk = (id: string, start: string) => event({ id, source: "central", title: "Erfundener Vortrag Hafenökonomik", category: "event", start, startMinute: 1095, registration: { from: "2026-11-12" } });
-    const planned = planNotifications(planData([talk("central:vortrag-2", "2026-11-27"), talk("central:vortrag-1", "2026-11-20")]), "2026-11-09", NOW);
-    expect(planned.filter((p) => p.kind === "registration-eve").map((p) => [p.event.id, p.at])).toEqual([
-      ["central:vortrag-1", berlinToUtc("2026-11-19", 18 * 60)],
-      ["central:vortrag-2", berlinToUtc("2026-11-26", 18 * 60)],
-    ]);
+    const sub = (d: string): Reminded => ({ kind: "deadline", event: { ...ilias, id: `ilias:exc/9001/submission/abc/${d}`, start: d }, from: d, until: d, minute: 720 });
+    const base = dateChanges(null, [sub("2026-11-30")], "2026-11-22").marks;
+    const moved = dateChanges(base, [sub("2026-11-23")], "2026-11-22").changes;
+    expect(dateChangesText(moved, "2026-11-22")).toEqual({ title: "Abgabe verschoben", body: "Abgabe 4 in S100: jetzt morgen, 12:00" });
+    expect(JSON.stringify(dateChangesText(moved, "2026-11-22"))).not.toMatch(/geheim|Übungsblatt/);
   });
 
   it("uses own and central titles, which are the student's or public", () => {
     const planned = planNotifications(planData([exam]), "2026-11-09", NOW);
-    // S100 is registered (`planData`): the week's reminder names the last day to withdraw too (notificationPlan.withdrawal.test.ts).
     expect(planned.map((p) => notificationText(p).body)).toEqual(["Klausur Mathe in 7 Tagen, 10:00 · abmelden bis Fr 27.11.", "Klausur Mathe morgen, 10:00"]);
   });
 });

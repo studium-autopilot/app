@@ -168,9 +168,35 @@ describe("the relay's setup on a device", () => {
     await phone.store.foreground();
     await phone.store.sync();
     expect(relay(phone)).toMatchObject({ on: true, problem: "removed", devices: 1 });
-    // "Neu einrichten" starts a new space; the old item goes.
     expect(await phone.store.actions.setUpRelay("iPhone")).toEqual({ kind: "ok" });
     await phone.store.sync();
     expect(relay(phone)).toMatchObject({ on: true, problem: null, devices: 1 });
+  });
+
+  it("refuses setup steps in demo mode and rolls back if the Keychain refuses to store the slot", async () => {
+    const world = await relayWorld();
+    const pad = await relayStore(world);
+    expect(await pad.store.actions.saveUniLogin("demo", "x")).toBe("demo");
+    const demo = { kind: "failed", reason: "demo" };
+    expect(await pad.store.actions.setUpRelay("iPad")).toEqual(demo);
+    expect(await pad.store.actions.joinRelay("CODE", "iPad")).toEqual(demo);
+    expect(await pad.store.actions.deleteRelayOnServer()).toEqual(demo);
+    expect(pad.sent()).toEqual([]);
+
+    const refusing = await relayStore(world, {
+      secrets: (inner) => ({ ...inner, set: async (k, v) => (k === "relay.space" ? Promise.reject(new Error("Keychain locked")) : inner.set(k, v)) }),
+    });
+    expect(await refusing.store.actions.setUpRelay("iPhone")).toEqual({ kind: "failed", reason: "broken" });
+    expect(await world.fake.rows("SELECT slot FROM relay_device")).toEqual([]);
+  });
+
+  it("starts a space only through a gate (App Attest or open where unsupported) and joins by code", async () => {
+    const world = await relayWorld();
+    const mac = await relayStore(world, { attest: { supported: () => false, attest: async () => ({ kind: "unsupported" }) } });
+    expect(await mac.store.actions.setUpRelay("Mac")).toEqual({ kind: "ok" });
+    expect(await world.fake.rows("SELECT class FROM relay_space")).toEqual([{ class: "open" }]);
+    const flaky = await relayStore(world, { attest: { supported: () => true, attest: async () => ({ kind: "unavailable" }) } });
+    expect(await flaky.store.actions.setUpRelay("iPhone")).toEqual({ kind: "failed", reason: "attest" });
+    expect(relay(flaky).on).toBe(false);
   });
 });
