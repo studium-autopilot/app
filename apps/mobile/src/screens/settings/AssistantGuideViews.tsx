@@ -41,7 +41,13 @@ export function AssistantStep({ choice, n, url, busy, onNext }: { choice: Assist
   const picture = shot ? <GuideShot shot={shot} url={url} step={n} /> : command ? <TerminalShot command={command} url={url} /> : null;
   const words = (
     <View style={[styles.words, { paddingHorizontal: pad }]}>
-      <Txt variant="body">{step.text}</Txt>
+      <View style={styles.lines}>
+        {step.lines.map((line) => (
+          <Txt key={line} variant="body">
+            {line}
+          </Txt>
+        ))}
+      </View>
       {step.open ? <Button label={step.open.label} icon="safari" small onPress={() => void Linking.openURL(step.open?.url ?? "")} style={styles.start} /> : null}
     </View>
   );
@@ -152,6 +158,7 @@ const SEAL = 64;
 
 const styles = StyleSheet.create({
   words: { gap: SPACE.m },
+  lines: { gap: SPACE.s },
   start: { alignSelf: "flex-start" },
   copies: { gap: SPACE.l },
   copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },

@@ -38,10 +38,11 @@ export interface CopyValue {
   value: string | { kind: "url" };
 }
 
-/** One page of the guide: one thing to do, said as an instruction, then in sentences how. */
+/** One page of the guide: one thing to do, said as an instruction, then short paragraphs how. */
 export interface GuideStep {
   title: string;
-  text: string;
+  /** Short paragraphs shown in order, each kept brief so the page scans cleanly. */
+  lines: readonly string[];
   /** Values to copy into the assistant, each with its own Kopieren. */
   copy?: readonly CopyValue[];
   /** A command for the terminal, drawn in a terminal window with its own Kopieren. */
@@ -78,28 +79,30 @@ const NAME_AND_URL: readonly CopyValue[] = [
 
 /** A computer without a browser (over SSH): the login prints its address, and takes back the one the browser ends on. */
 const NO_BROWSER =
-  "Häng an den Befehl „-⁠-⁠no-⁠browser“ an. Öffne die Adresse, die das Terminal dann zeigt, hier auf dem Handy, und kopiere " +
-  "am Ende die Adresse aus der Adresszeile zurück ins Terminal.";
+  "Hänge „-⁠-⁠no-⁠browser“ an den Befehl an. Öffne den angezeigten Link im Browser und kopiere am Ende die URL aus der Adresszeile zurück ins Terminal.";
 
 /** The terminal programs' steps: open the terminal, add the connector, sign in. `name` is the program, `add` and `login` its two commands. */
 function terminalSteps(name: string, add: (url: string) => string, login: string): readonly GuideStep[] {
   return [
     {
       title: "Öffne das Terminal",
-      text:
-        `Am Mac: Drück cmd und Leertaste, tippe „Terminal“ und drück die Eingabetaste. Unter Windows: Öffne das Startmenü, tippe ` +
-        `„Terminal“ und öffne es. ${name} muss dort schon installiert sein.`,
+      lines: [
+        "Mac: Drücke cmd + Leertaste, tippe „Terminal“ ein und drücke Enter.",
+        "Windows: Öffne das Startmenü, suche nach „Terminal“ und öffne es.",
+        `${name} muss auf deinem Computer bereits installiert sein.`,
+      ],
     },
     {
       title: "Füge Studium Autopilot hinzu",
-      text: "Kopiere diesen Befehl, füge ihn im Terminal ein und drück die Eingabetaste. Das Terminal bestätigt es mit einer Zeile.",
+      lines: ["Füge diesen Befehl im Terminal ein und drücke Enter."],
       command: add,
     },
     {
       title: "Melde dich an",
-      text:
-        "Kopiere auch diesen Befehl, füge ihn im Terminal ein und drück die Eingabetaste. Dein Browser öffnet dann eine Seite von " +
-        "Studium Autopilot. Lass sie offen und tippe hier auf „Weiter“.",
+      lines: [
+        "Füge auch diesen Befehl im Terminal ein und drücke Enter.",
+        "Dein Browser öffnet eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
+      ],
       command: () => login,
       aside: { label: "Ohne Browser", text: NO_BROWSER },
     },
@@ -109,33 +112,32 @@ function terminalSteps(name: string, add: (url: string) => string, login: string
 export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
   claude: {
     name: "Claude",
-    where: "claude.ai oder die Claude-App am Rechner",
+    where: "Claude-App oder claude.ai",
     steps: [
       {
         title: "Öffne Claude",
-        text: "Öffne claude.ai im Browser oder die Claude-App auf deinem Computer und melde dich an. Am Handy geht es auch: Öffne claude.ai im Browser.",
+        lines: ["Öffne die Claude-App oder claude.ai und melde dich an."],
         open: { label: "claude.ai öffnen", url: "https://claude.ai" },
       },
       {
         title: "Öffne die Connectoren",
-        text: "Klicke in Claude auf „Anpassen“ und dann auf „Connectoren“.",
+        lines: ["Öffne in Claude „Anpassen“ und dann „Connectoren“."],
       },
       {
         title: "Lege einen Connector an",
-        text: "Klicke auf „+ Hinzufügen“ und dann auf „Benutzerdefinierten Connector hinzufügen“. Es öffnet sich ein Fenster mit zwei Feldern.",
+        lines: ["Tippe auf „+ Hinzufügen“ und wähle „Benutzerdefinierten Connector hinzufügen“."],
       },
       {
-        title: "Trag Name und Adresse ein",
-        text:
-          "Schreib „Studium Autopilot“ ins Feld „Name“. Ins Feld „URL des Remote-MCP-Servers“ kommt die Adresse unten. Am Handy kopierst du " +
-          "sie, am Computer tippst du sie ab.",
+        title: "Trage Name und Adresse ein",
+        lines: ["Trage „Studium Autopilot“ bei „Name“ ein und die Adresse unten bei „URL des Remote-MCP-Servers“."],
         copy: NAME_AND_URL,
       },
       {
-        title: "Füge ihn hinzu und melde dich an",
-        text:
-          "Klicke zweimal auf „Weiter“ und dann auf „Hinzufügen“. Klicke danach bei „Authentifizierung“ auf „Jetzt anmelden“. Es öffnet " +
-          "sich eine Seite von Studium Autopilot. Lass sie offen und tippe hier auf „Weiter“.",
+        title: "Hinzufügen und anmelden",
+        lines: [
+          "Tippe in Claude zweimal auf „Weiter“, dann auf „Hinzufügen“ und bei „Authentifizierung“ auf „Jetzt anmelden“.",
+          "Es öffnet sich eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
+        ],
       },
     ],
     shot: {
@@ -147,38 +149,40 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       ],
       button: { label: "Hinzufügen", step: 5 },
     },
-    inChat: "Unten links auf „+“, dann „Connectoren“ und Studium Autopilot einschalten.",
+    inChat: "Tippe im Chat unten links auf „+“ › „Connectoren“ und schalte Studium Autopilot ein.",
     help: { label: "Anleitung von Anthropic", url: "https://support.claude.com/de/articles/11175166" },
   },
   chatgpt: {
     name: "ChatGPT",
-    where: "chatgpt.com im Browser, mit Pro, Business oder Edu",
+    where: "chatgpt.com (Pro, Business oder Edu)",
     steps: [
       {
         title: "Öffne ChatGPT",
-        text: "Öffne chatgpt.com im Browser und melde dich an. Das geht nur mit einem Abo Pro, Business oder Edu.",
+        lines: ["Öffne chatgpt.com und melde dich an.", "Dafür brauchst du ChatGPT Pro, Business oder Edu."],
         open: { label: "chatgpt.com öffnen", url: "https://chatgpt.com" },
       },
       {
         title: "Öffne die Plugins",
-        text: "Klicke in ChatGPT auf „Plugins“ und dort auf „+“.",
+        lines: ["Tippe in ChatGPT auf „Plugins“ und dann auf „+“."],
       },
       {
         title: "Lege einen Server an",
-        text: "Klicke auf „Benutzerdefinierten MCP-Server hinzufügen“. Es öffnet sich ein Fenster mit mehreren Feldern.",
+        lines: ["Tippe auf „Benutzerdefinierten MCP-Server hinzufügen“."],
       },
       {
-        title: "Trag Name und Adresse ein",
-        text:
-          "Schreib „Studium Autopilot“ ins Feld „Name“. Ins Feld „Verbindung“ kommt die Adresse unten. Wähle bei „Authentifizierung“ " +
-          "„OAuth“. Am Handy kopierst du die Adresse, am Computer tippst du sie ab.",
+        title: "Trage Name und Adresse ein",
+        lines: [
+          "Trage „Studium Autopilot“ bei „Name“ ein und die Adresse unten bei „Verbindung“.",
+          "Wähle bei „Authentifizierung“ die Option „OAuth“.",
+        ],
         copy: NAME_AND_URL,
       },
       {
         title: "Erstelle das Plugin",
-        text:
-          "Setz den Haken bei „Ich verstehe und möchte fortfahren“ und klicke auf „Als Plugin erstellen“. Sobald sich eine Seite von " +
-          "Studium Autopilot öffnet, tippe hier auf „Weiter“.",
+        lines: [
+          "Setze den Haken bei „Ich verstehe und möchte fortfahren“ und tippe auf „Als Plugin erstellen“.",
+          "Sobald sich die Seite von Studium Autopilot öffnet, tippe unten auf „Weiter“.",
+        ],
       },
     ],
     shot: {
@@ -192,43 +196,47 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       check: { label: "Ich verstehe und möchte fortfahren", step: 5 },
       button: { label: "Als Plugin erstellen", step: 5 },
     },
-    inChat: "„@“ tippen und Studium Autopilot wählen.",
+    inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
     help: { label: "Anleitung von OpenAI", url: "https://help.openai.com/de-de/articles/12584461" },
   },
   claudeCode: {
     name: "Claude Code",
-    where: "Im Terminal auf deinem Rechner",
+    where: "Im Terminal am Computer",
     steps: terminalSteps("Claude Code", (url) => `claude mcp add --transport http --scope user ${SERVER_NAME} ${url}`, `claude mcp login ${SERVER_NAME}`),
     shot: null,
-    inChat: "Einfach fragen: Claude Code nimmt Studium Autopilot von selbst dazu. „/mcp“ zeigt, ob er verbunden ist.",
+    inChat: "Stell einfach deine Frage – Claude Code nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von Anthropic", url: "https://code.claude.com/docs/de/mcp" },
   },
   codex: {
     name: "Codex",
-    where: "Im Terminal auf deinem Rechner",
+    where: "Im Terminal am Computer",
     steps: terminalSteps("Codex", (url) => `codex mcp add ${SERVER_NAME} --url ${url}`, `codex mcp login ${SERVER_NAME}`),
     shot: null,
-    inChat: "Einfach fragen: Codex nimmt Studium Autopilot von selbst dazu. „/mcp“ zeigt, ob er verbunden ist.",
+    inChat: "Stell einfach deine Frage – Codex nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von OpenAI", url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli" },
   },
   other: {
     name: "Anderer Assistent",
-    where: "Jedes Programm, das MCP-Server mit Anmeldung verbindet",
+    where: "Andere Apps, die MCP-Server verbinden",
     steps: [
       {
         title: "Füge einen MCP-Server hinzu",
-        text:
-          "Öffne in deinem Programm die Einstellungen für MCP-Server und füge einen neuen hinzu: einen Server im Internet (über HTTP), " +
-          "kein Programm auf deinem Rechner. Als Adresse kommt die unten hinein.",
+        lines: [
+          "Öffne in deiner App die Einstellungen für MCP-Server und füge einen Remote-Server (über HTTP) hinzu.",
+          "Trage „Studium Autopilot“ als Name und die Adresse unten ein.",
+        ],
         copy: NAME_AND_URL,
       },
       {
-        title: "Wähle die Anmeldung über OAuth",
-        text: "Stell die Anmeldung auf „OAuth“. Eine eigene Client-ID oder ein Passwort brauchst du nicht.",
+        title: "Wähle OAuth als Anmeldung",
+        lines: ["Stelle die Anmeldung auf „OAuth“. Eine Client-ID oder ein Passwort brauchst du nicht."],
       },
       {
         title: "Speichere und melde dich an",
-        text: "Speichere den Server und starte die Anmeldung. Sobald sich eine Seite von Studium Autopilot öffnet, tippe hier auf „Weiter“.",
+        lines: [
+          "Speichere den Server und starte die Anmeldung.",
+          "Sobald sich die Seite von Studium Autopilot öffnet, tippe unten auf „Weiter“.",
+        ],
       },
     ],
     shot: {
@@ -241,7 +249,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       ],
       button: { label: "Hinzufügen", step: 3 },
     },
-    inChat: "Je nach Programm ist er gleich da oder wird dort eingeschaltet.",
+    inChat: "Je nach App ist Studium Autopilot direkt aktiv oder lässt sich im Chat einschalten.",
     help: null,
   },
 };

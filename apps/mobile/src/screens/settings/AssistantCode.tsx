@@ -39,14 +39,20 @@ export function AssistantCode({ code, now, today, connections, before, renewing,
   return (
     <>
       <View style={{ paddingHorizontal: pad }}>
-        <Txt variant="body">Dein Assistent hat eine Seite von Studium Autopilot geöffnet. Dort verbindest du ihn auf einem dieser zwei Wege.</Txt>
+        <Txt variant="body">Wähle auf der geöffneten Seite von Studium Autopilot einen der beiden Wege.</Txt>
       </View>
       <Card label="Mit einem Tipp">
-        <Txt variant="body">{APPROVE}</Txt>
+        <View style={styles.block}>
+          {APPROVE_LINES.map((text) => (
+            <Txt key={text} variant="body">
+              {text}
+            </Txt>
+          ))}
+        </View>
       </Card>
       <Card label="Mit dem Code">
         <View style={styles.block}>
-          <Txt variant="body">Tippe diesen Code ins Feld „Code aus der App“ und dann auf „Verbinden“.</Txt>
+          <Txt variant="body">Gib diesen Code ins Feld „Code aus der App“ ein und tippe auf „Verbinden“.</Txt>
           <Txt variant="metric" tabular selectable strike={validity.expired} tone={validity.expired ? "faint" : "text"} style={styles.code}>
             {code.code}
           </Txt>
@@ -72,9 +78,10 @@ export function AssistantCode({ code, now, today, connections, before, renewing,
 }
 
 /** The way without a code, where the page offers it: on this phone the button opens the app, on a computer a QR code does. */
-const APPROVE =
-  "Steht auf der Seite „In der App bestätigen“, tippe darauf. Am Computer erscheint dann ein QR-Code: Scanne ihn mit der Kamera " +
-  "dieses Handys. Die App fragt dich danach, ob du verbinden willst. Tippe auf „Ja, verbinden“.";
+const APPROVE_LINES: readonly string[] = [
+  "Wenn auf der Seite „In der App bestätigen“ steht, tippe darauf. Am Computer erscheint ein QR-Code, den du mit der Handy-Kamera scannst.",
+  "Bestätige danach hier in der App mit „Ja, verbinden“.",
+];
 
 const styles = StyleSheet.create({
   block: { gap: SPACE.s, alignItems: "flex-start" },

@@ -35,7 +35,8 @@ describe("GUIDES", () => {
     const guide = GUIDES[choice];
     for (const step of guide.steps) {
       expect(step.title.length).toBeGreaterThan(0);
-      expect(step.text).toMatch(/\.$/);
+      expect(step.lines.length).toBeGreaterThan(0);
+      for (const line of step.lines) expect(line).toMatch(/\.$/);
     }
     const copied = guide.steps.some((step) => step.copy?.some((item) => typeof item.value !== "string"));
     const typed = guide.steps.some((step) => step.command?.(URL).includes(URL));
