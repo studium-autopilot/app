@@ -24,7 +24,7 @@ iPhone, iPad, Mac and Windows, for every Wirtschaftswissenschaft programme (Bach
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
 
-On Windows, notifications, widgets, the changed-page markers, the AI connector and the mirror aren't there yet.
+Some of these features aren't in the Windows app; [docs/desktop.md](docs/desktop.md) lists which.
 
 No account, no ads, and no analytics or tracking in the app. Requests to our servers (update checks, and the connector and
 relay once a student switches them on) run through Cloudflare, which keeps their IP address and derived country for at
