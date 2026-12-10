@@ -4,4 +4,5 @@ App for iPhone, iPad, Android and Windows, one code for all of them: course docu
 
 Work in progress. Not an official offer of the University of Tübingen.
 
-Development: see [AGENTS.md](AGENTS.md).
+Development: see [AGENTS.md](AGENTS.md). Every change reaches `main` through a pull request: Checks must pass, CodeRabbit
+reviews it, and it lands as one squashed commit (AGENTS.md › Git).
