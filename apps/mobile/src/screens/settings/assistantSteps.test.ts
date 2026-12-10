@@ -62,7 +62,7 @@ describe("GUIDES", () => {
   it("links only to the vendors' own help and pages over HTTPS", () => {
     for (const choice of ASSISTANT_CHOICES) {
       const { help, steps } = GUIDES[choice];
-      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|geminicli\.com)\//);
+      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|support\.google\.com|geminicli\.com)\//);
       for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
     }
   });
@@ -72,6 +72,12 @@ describe("GUIDES", () => {
     expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
     expect(commands("geminiCli")).toEqual([`gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `/mcp auth ${SERVER_NAME}`]);
+    expect(GUIDES.geminiCli.steps[2]?.lines[0]).toContain("„gemini“");
+    expect(GUIDES.geminiCli.steps[2]?.aside).toBeUndefined();
+    for (const choice of ["claudeCode", "codex"] as const) {
+      expect(GUIDES[choice].steps[2]?.lines[0]).toBe("Füge auch diesen Befehl im Terminal ein und drücke Enter.");
+      expect(GUIDES[choice].steps[2]?.aside?.label).toBe("Ohne Browser");
+    }
   });
   it("formats shell commands with $ and addressLine breaks, and leaves slash commands unprefixed", () => {
     expect(terminalCommandLine(`/mcp auth ${SERVER_NAME}`, URL)).toBe(`/mcp auth ${SERVER_NAME}`);

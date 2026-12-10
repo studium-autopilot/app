@@ -211,43 +211,38 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       {
         title: "Öffne Gemini",
         lines: [
-          "Öffne gemini.google.com und melde dich an. Nach dem Einrichten steht die Verbindung auch in der Gemini-App bereit.",
-          "Hinweis: Google schaltet benutzerdefinierte Apps erst schrittweise frei (derzeit v. a. private Konten ab 18 in den USA, Sprache Englisch, Aktivitätsverlauf an). Falls der Punkt fehlt, nutze Gemini CLI oder einen anderen Assistenten.",
+          "Öffne gemini.google.com am Computer und melde dich an. Nach dem Einrichten steht die Verbindung auch in der Gemini-App bereit.",
+          "Hinweis: Google schaltet benutzerdefinierte Apps derzeit erst schrittweise frei (privates Konto, ab 18, USA, Sprache Englisch, History an). Falls der Punkt fehlt, nutze Gemini CLI oder einen anderen Assistenten.",
         ],
         open: { label: "gemini.google.com öffnen", url: "https://gemini.google.com" },
       },
       {
-        title: "Öffne Verbundene Apps",
-        lines: ["Öffne in Gemini die „Einstellungen“ und tippe auf „Verbundene Apps“."],
+        title: "Öffne Connected Apps",
+        lines: ["Klicke in Gemini unten auf „Settings“ und dann auf „Connected Apps“."],
       },
       {
-        title: "Lege eine App an",
-        lines: ["Tippe unter „Benutzerdefinierte Apps“ auf „Benutzerdefinierte App hinzufügen“."],
-      },
-      {
-        title: "Trage Name und Adresse ein",
-        lines: ["Trage „Studium Autopilot“ bei „Name“ ein und die Adresse unten als Server-URL."],
-        copy: NAME_AND_URL,
-      },
-      {
-        title: "Verbinden und anmelden",
+        title: "Trage die Adresse ein",
         lines: [
-          "Tippe in Gemini auf „Verbinden“ und melde dich an.",
+          "Trage unter „Custom apps“ die Adresse unten ins Feld „Add a custom app link to get started“ ein (oder klicke auf „Add a custom app“).",
+        ],
+        copy: [{ label: "Adresse", value: { kind: "url" } }],
+      },
+      {
+        title: "Anmelden",
+        lines: [
+          "Klicke auf „Next“ und folge den Hinweisen zur Anmeldung.",
           "Es öffnet sich eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
         ],
       },
     ],
     shot: {
       host: "gemini.google.com",
-      title: "Benutzerdefinierte App hinzufügen",
-      fields: [
-        { label: "Name", value: CONNECTOR_NAME, step: 4 },
-        { label: "MCP-Server-URL", value: { kind: "url" }, step: 4 },
-      ],
-      button: { label: "Verbinden", step: 5 },
+      title: "Custom apps",
+      fields: [{ label: "MCP server URL", value: { kind: "url" }, step: 3 }],
+      button: { label: "Next", step: 4 },
     },
     inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
-    help: null,
+    help: { label: "Anleitung von Google", url: "https://support.google.com/gemini/answer/17209137" },
   },
   claudeCode: {
     name: "Claude Code",
