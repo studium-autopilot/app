@@ -11,16 +11,10 @@ import { useTheme } from "../../ui/useTheme";
 import { waitingSymbol } from "../../ui/waitingSymbol";
 import { joinParts } from "../../ui/format";
 import { useLayout } from "../../ui/useLayout";
-import { clientHost, codeShot, type AssistantChoice } from "./assistantGuide";
 import { codeValidity, pairingLine } from "./assistantText";
-import { Pictured } from "./AssistantGuideViews";
-import { GuideShot } from "./GuideShot";
 
 export interface AssistantCodeProps {
-  choice: AssistantChoice;
   code: PairingCode;
-  /** The MCP address the assistant adds as a connector. */
-  url: string;
   now: number;
   today: string;
   connections: readonly Connection[];
@@ -31,21 +25,28 @@ export interface AssistantCodeProps {
 }
 
 /**
- * The guide's code step: the page the assistant opens (`apps/connector/src/pages.ts`) drawn with this code in its field, the two
- * steps on it, then the code itself, the one thing on the sheet set large, in the serif and tracked, so it reads off across a
- * desk. Under it whether an assistant came, and the warning the server's own page gives (docs/connector.md › Pairing and code
- * phishing). Once one came the sheet shows the end of the guide instead.
+ * The guide's last step, on the page of ours the assistant opened (`apps/connector/src/pages.ts`): the two ways it offers, each
+ * said as what to tap. "In der App bestätigen" where the page shows it (docs/connector.md › Approving in the app: on a computer
+ * the QR code this phone scans), else the code, the one thing on the sheet set large, in the serif and tracked, so it reads off
+ * across a desk. Under them whether an assistant came, and the warning the server's own page gives (docs/connector.md ›
+ * Pairing and code phishing). Once one came the sheet shows the end of the guide instead.
  */
-export function AssistantCode({ choice, code, url, now, today, connections, before, renewing, onRenew }: AssistantCodeProps) {
+export function AssistantCode({ code, now, today, connections, before, renewing, onRenew }: AssistantCodeProps) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const validity = codeValidity(code.expiresAt, now, today);
   const line = pairingLine(connections, before);
   return (
     <>
-      <Pictured picture={<GuideShot shot={codeShot(clientHost(choice))} url={url} code={code.code} />} steps={[{ title: "Code ins Feld tippen", detail: "Auf der Seite, die dein Assistent öffnet" }, { title: "Auf „Verbinden“ tippen", detail: null }]} />
-      <Card label="Code">
+      <View style={{ paddingHorizontal: pad }}>
+        <Txt variant="body">Dein Assistent hat eine Seite von Studium Autopilot geöffnet. Dort verbindest du ihn auf einem dieser zwei Wege.</Txt>
+      </View>
+      <Card label="Mit einem Tipp">
+        <Txt variant="body">{APPROVE}</Txt>
+      </Card>
+      <Card label="Mit dem Code">
         <View style={styles.block}>
+          <Txt variant="body">Tippe diesen Code ins Feld „Code aus der App“ und dann auf „Verbinden“.</Txt>
           <Txt variant="metric" tabular selectable strike={validity.expired} tone={validity.expired ? "faint" : "text"} style={styles.code}>
             {code.code}
           </Txt>
@@ -70,10 +71,15 @@ export function AssistantCode({ choice, code, url, now, today, connections, befo
   );
 }
 
+/** The way without a code, where the page offers it: on this phone the button opens the app, on a computer a QR code does. */
+const APPROVE =
+  "Steht auf der Seite „In der App bestätigen“, tippe darauf. Am Computer erscheint dann ein QR-Code: Scanne ihn mit der Kamera " +
+  "dieses Handys. Die App fragt dich danach, ob du verbinden willst. Tippe auf „Ja, verbinden“.";
+
 const styles = StyleSheet.create({
-  block: { gap: SPACE.xs, alignItems: "flex-start" },
+  block: { gap: SPACE.s, alignItems: "flex-start" },
   code: { letterSpacing: 2 },
-  share: { marginTop: SPACE.s },
+  share: { marginTop: SPACE.xs },
   status: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   statusText: { flex: 1 },
 });

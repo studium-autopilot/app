@@ -13,9 +13,9 @@ import { useLayout } from "../../ui/useLayout";
 import { useNow } from "../model/useNow";
 import { AssistantCode } from "./AssistantCode";
 import { AssistantConsent } from "./AssistantConsent";
-import type { AssistantChoice } from "./assistantGuide";
-import { AssistantAdd, AssistantDone, AssistantPick } from "./AssistantGuideViews";
-import { guidePages, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
+import { GUIDES, type AssistantChoice } from "./assistantGuide";
+import { AssistantDone, AssistantPick, AssistantStep } from "./AssistantGuideViews";
+import { guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
 import { connectionDetail, connectionName, failureText, pairingLine, placesFull, placesFullLine } from "./assistantText";
 import { watchCode } from "./codeWatch";
 import { GuideHead } from "./GuideHead";
@@ -33,8 +33,8 @@ type Step =
 
 /**
  * "KI-Assistent verbinden" (`/ki-assistent`), a guide in steps as the first start is: which assistant; the consent, all of it
- * before the button; where the connector goes in that assistant, as a picture of its dialog with the address filled in and the
- * steps under it; then the code, on a picture of the page the assistant opens. Meanwhile the connections are asked for every few
+ * before the button; then that assistant's steps, one thing to do per page (`assistantGuide.ts`), each page scrolled to its
+ * top; then the two ways our page offers, with the code. Meanwhile the connections are asked for every few
  * seconds while the code is up and unused and the app in front (`codeWatch.ts`), so the one the code makes ends the guide here
  * and raises "Warst du das?" (`useConnectionAlerts`). Whatever throws on the way ends in a sentence and "Noch einmal versuchen",
  * never in a spinner.
@@ -52,7 +52,8 @@ export function AssistantSheet() {
   const [needsConsent] = useState(() => !connector.linked);
   const [step, setStep] = useState<Step>(() => (readOnly || !connector.linked ? { kind: "consent" } : { kind: "working" }));
   const [choice, setChoice] = useState<AssistantChoice | null>(null);
-  const [onCode, setOnCode] = useState(false);
+  /** The step on screen once the code came, from 1; one past the assistant's last is the code's page. */
+  const [at, setAt] = useState(1);
   const [renewing, setRenewing] = useState(false);
   const [, setTick] = useState(0);
   const [inFront, setInFront] = useState(AppState.currentState !== "background");
@@ -94,6 +95,7 @@ export function AssistantSheet() {
   /** The choice made: a linked device asks for its code now, once; the rest of the guide is that assistant's. */
   const pick = (picked: AssistantChoice) => {
     setChoice(picked);
+    setAt(1);
     if (started.current || readOnly || needsConsent) return;
     started.current = true;
     void attempt(codeForLink);
@@ -131,17 +133,25 @@ export function AssistantSheet() {
     );
   }
 
-  const pages = guidePages(needsConsent);
-  const page: GuidePage = choice === null ? "pick" : step.kind === "consent" ? "consent" : step.kind === "code" && onCode ? "code" : "add";
+  const steps = choice === null ? 0 : GUIDES[choice].steps.length;
+  const page: GuidePage =
+    choice === null ? { kind: "pick" } : step.kind === "consent" ? { kind: "consent" } : step.kind === "code" && at > steps ? { kind: "code" } : { kind: "step", n: step.kind === "code" ? at : 1 };
   const done = step.kind === "code" && choice !== null && line?.connected === true;
-  const back = page === "code" ? () => setOnCode(false) : page !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
-  const titled = page === "pick" || page === "consent" || step.kind === "code";
-  const { index, count } = guidePosition(pages, page);
+  const back =
+    step.kind === "code" && at > 1 ? () => setAt(at - 1) : page.kind !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
+  // The code's page: a code that ran out while the student went through the steps is renewed on the way, not shown struck.
+  const next = () => {
+    if (step.kind === "code" && at === steps && step.code.expiresAt <= clock.now()) void renew();
+    setAt(at + 1);
+  };
+  const titled = page.kind === "pick" || page.kind === "consent" || step.kind === "code";
+  const { index, count } = guidePosition(page, needsConsent, choice);
   return (
-    <SheetScreen title="KI-Assistent" closeLabel={step.kind === "code" ? "Fertig" : "Abbrechen"}>
+    // A page of its own per step: the next one starts at its top, not where the student scrolled to reach "Weiter".
+    <SheetScreen key={page.kind === "step" ? `step-${page.n}` : page.kind} title="KI-Assistent" closeLabel={done ? "Fertig" : "Abbrechen"}>
       {done ? null : <GuideHead index={index} count={count} title={titled ? guideTitle(page, choice) : null} onBack={back} />}
-      {page === "pick" ? <AssistantPick onPick={pick} /> : null}
-      {page === "consent" ? (
+      {page.kind === "pick" ? <AssistantPick onPick={pick} /> : null}
+      {page.kind === "consent" ? (
         <>
           <AssistantConsent />
           <Privacy />
@@ -169,17 +179,10 @@ export function AssistantSheet() {
         </>
       ) : null}
       {done && choice !== null && line ? <AssistantDone choice={choice} names={line.names} onDone={close} /> : null}
-      {!done && choice !== null && step.kind === "code" && !onCode ? (
-        <>
-          <AssistantAdd choice={choice} url={step.url} code={step.code.code} />
-          <Button label="Weiter zum Code" variant="main" wide onPress={() => setOnCode(true)} />
-        </>
-      ) : null}
-      {!done && choice !== null && step.kind === "code" && onCode ? (
+      {!done && choice !== null && step.kind === "code" && page.kind === "step" ? <AssistantStep choice={choice} n={page.n} url={step.url} onNext={next} /> : null}
+      {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
         <AssistantCode
-          choice={choice}
           code={step.code}
-          url={step.url}
           now={clock.now()}
           today={today}
           connections={connector.connections}

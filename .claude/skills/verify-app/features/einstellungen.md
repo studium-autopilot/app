@@ -134,35 +134,42 @@ Business Administration, Studienbeginn WS 2025/26, Variante Economics, Zielnote 
   `apps/mobile/src/screens/settings/AssistantSheet.tsx#AssistantSheet`, `apps/mobile/src/screens/settings/AssistantCode.tsx#AssistantCode`,
   `apps/mobile/src/screens/settings/useConnectionAlerts.ts#useConnectionAlerts`, `apps/mobile/src/native/webConnector.ts#webConnector`,
   `apps/mobile/src/screens/settings/codeWatch.ts#watchCode`, `apps/mobile/src/screens/settings/connectionAlertQueue.ts#connectionAlertQueue`,
-  `apps/mobile/src/screens/settings/consentText.ts#CONSENT_PARTS`, `apps/mobile/src/screens/settings/AssistantGuideViews.tsx#AssistantAdd`,
+  `apps/mobile/src/screens/settings/consentText.ts#CONSENT_PARTS`, `apps/mobile/src/screens/settings/AssistantGuideViews.tsx#AssistantStep`,
   `apps/mobile/src/screens/settings/GuideShot.tsx#GuideShot`, `apps/mobile/src/screens/settings/assistantGuide.ts#GUIDES`.
   Every page load is a new install: the page links through the sheet; the stand-in's claude.ai connects 4 s after a code.
   - `WEBT ki` → `button "Assistenten verbinden Claude, ChatGPT oder einen anderen"`, `button "Was dein Assistent darf"`.
     `--connector unsupported` → `button "Assistenten verbinden Auf diesem Gerät nicht möglich"` greyed.
-  - `WEBT ki --tap "Assistenten verbinden"` → "Abbrechen", "KI-Assistent", `progressbar "Schritt 1 von 4"`, `heading "Welchen
+  - `WEBT ki --tap "Assistenten verbinden"` → "Abbrechen", "KI-Assistent", `progressbar "Schritt 1 von 8"`, `heading "Welchen
     Assistenten nutzt du?"`, `button "Claude claude.ai oder die Claude-App am Rechner"`, `button "ChatGPT …"`, `button "Claude Code Im
     Terminal auf deinem Rechner"`, `button "Codex …"`, `button "Anderer Assistent …"`.
   - `… --tap-exact Claude` → `button "Zurück"`, `heading "Was dein Assistent darf"`, the seven groups from "Was dein Assistent
     lesen kann" to "Löschen", "Was dein Assistent dir schicken kann" fourth with "Kartenstapel für Karteikarten. …", "Was dein
     Assistent im Lernplan ändern kann" fifth with "Kapitel und Unterkapitel als verstanden abhaken …",
     `button "Datenschutzerklärung"`, `button "Zustimmen und verbinden"`.
-  - `… --tap "Zustimmen und verbinden"` → "Fertig", `heading "In Claude hinzufügen"`, `img "Bild: „Benutzerdefinierten Connector
-    hinzufügen“ auf claude.ai"`, the steps "Anpassen › Connectoren", "Name und URL eintragen", "Zweimal „Weiter“, dann
-    „Hinzufügen“", "URL" `https://mcp.studium-autopilot.de/mcp`, `button "Kopieren"`, `button "Anleitung von Anthropic"`, `button
-    "Weiter zum Code"`; `--tap-exact ChatGPT` instead names chatgpt.com, "Plugins › +" and "Anleitung von OpenAI", "Anderer
-    Assistent" no guide link. Plus `--scroll 600 --role button --tap Kopieren` → `# copied: https://mcp.studium-autopilot.de/mcp`
-    and `button "Kopiert"` (the clipboard on a device: not verified on the web). `--tap-exact "Claude Code"` instead → `heading "In
-    Claude Code hinzufügen"`, "Terminal" with `$ claude mcp add --transport http --scope user studium-autopilot
-    https://mcp.studium-autopilot.de/mcp` and `$ claude mcp login studium-autopilot`, each with `button "Kopieren"`, the steps "Den
-    ersten Befehl ausführen", "Mit dem zweiten anmelden", "Ohne Browser" naming „--no-browser“, `button "Anleitung von Anthropic"`;
-    `--role button --tap Kopieren` → `# copied: claude mcp add …` (the whole command); `--tap "Weiter zum Code"` → `img "Bild:
-    „Verbinden mit ein Programm auf deinem Rechner“ …"`, as the server's page names it. `--tap-exact Codex` → `$ codex mcp add
-    studium-autopilot --url https://mcp.studium-autopilot.de/mcp`, `$ codex mcp login studium-autopilot`, "Anleitung von OpenAI". Plus `--tap "Weiter zum Code"` → `heading "Code eingeben"`, `img "Bild: „Verbinden mit claude.ai“ auf
-    mcp.studium-autopilot.de"`, "Code" `K7QM-4XPA-01`, "Gültig bis HH:MM · nur einmal gültig", "Wartet auf deinen Assistenten", the
-    footnote. `--connector offline` instead → "Keine Verbindung zum Server. Versuch es gleich noch einmal.", `button "Noch einmal
-    versuchen"`. `--connector seal-fails` instead → "Die App konnte die Verbindung auf diesem Gerät nicht vorbereiten. Es ist nichts
-    Neues verbunden; versuch es noch einmal.", "Noch einmal versuchen"; plus `--tap Abbrechen` → `button "Assistenten verbinden
-    Claude, ChatGPT oder einen anderen"` (the link taken back).
+  - `… --tap "Zustimmen und verbinden"` → "Abbrechen", `progressbar "Schritt 3 von 8"` and "3 von 8", `heading "Öffne Claude"`,
+    "Öffne claude.ai im Browser …", `button "claude.ai öffnen"`, `button "Anleitung von Anthropic"`, `button "Weiter"`. Each
+    `--tap-exact Weiter` is the next step, one thing to do per page: `heading "Öffne die Connectoren"`, `heading "Lege einen
+    Connector an"`, then `heading "Trag Name und Adresse ein"` (`progressbar "Schritt 6 von 8"`) with `img "Bild:
+    „Benutzerdefinierten Connector hinzufügen“ auf claude.ai"`, "Name" "Studium Autopilot" and "Adresse"
+    `https://mcp.studium-autopilot.de/mcp`, each with `button "Kopieren"`; then `heading "Füge ihn hinzu und melde dich an"` with
+    the picture again (its button framed). `--tap-exact ChatGPT` instead → `heading "Öffne ChatGPT"`, `button "chatgpt.com öffnen"`,
+    "Anleitung von OpenAI", and four `Weiter` on `heading "Erstelle das Plugin"` with chatgpt.com's dialog; "Anderer Assistent"
+    three steps and no guide link. On the name page `--role button --tap Kopieren` → `# copied: Studium Autopilot` and `button
+    "Kopiert"` (the clipboard on a device: not verified on the web). `--tap-exact "Claude Code"` instead → `progressbar "Schritt 3
+    von 6"`, `heading "Öffne das Terminal"`; plus `--tap-exact Weiter` → `heading "Füge Studium Autopilot hinzu"`, "Terminal" with
+    `$ claude mcp add --transport http --scope user studium-autopilot https://mcp.studium-autopilot.de/mcp` and `button
+    "Kopieren"` (`--role button --tap Kopieren` → `# copied: claude mcp add …`, the whole command); plus `--tap-exact Weiter` →
+    `heading "Melde dich an"`, `$ claude mcp login studium-autopilot`, "Ohne Browser" naming „--no-browser“. `--tap-exact Codex` →
+    the same with `$ codex mcp add studium-autopilot --url https://mcp.studium-autopilot.de/mcp`, `$ codex mcp login
+    studium-autopilot`, "Anleitung von OpenAI". `button "Zurück"` goes one step back. After the last step `--tap-exact Weiter` →
+    the code's page: `progressbar "Schritt 8 von 8"`, `heading "Bestätige die Verbindung"`, "Mit einem Tipp" naming „In der App
+    bestätigen“, the QR code and „Ja, verbinden“, "Mit dem Code" with `K7QM-4XPA-01`, "Gültig bis HH:MM · nur einmal gültig",
+    "Wartet auf deinen Assistenten", the footnote (with the default stand-in the guide ends 4 s after the code; run it with
+    `--connector connected` and `--tap-exact Ja` after the consent to stay there). `--connector offline` instead → "Keine
+    Verbindung zum Server. Versuch es gleich noch einmal.", `button "Noch einmal versuchen"`. `--connector seal-fails` instead →
+    "Die App konnte die Verbindung auf diesem Gerät nicht vorbereiten. Es ist nichts Neues verbunden; versuch es noch einmal.",
+    "Noch einmal versuchen"; plus `--tap Abbrechen` → `button "Assistenten verbinden Claude, ChatGPT oder einen anderen"` (the
+    link taken back).
   - A refused link names its cause: `WEBT ki --connector <start> --tap "Assistenten verbinden" --tap-exact Claude --tap "Zustimmen
     und verbinden" --wait 2000` → `link-off` "Verbinden ist auf unserem Server gerade ausgeschaltet. …", `link-refused` "Unser
     Server hat die Bestätigung der App abgelehnt. …", `link-expired` "Die Bestätigung der App hat zu lange gedauert. …",
@@ -174,18 +181,20 @@ Business Administration, Studienbeginn WS 2025/26, Variante Economics, Zielnote 
     Bestätigung, die dieses Gerät nicht leisten kann. …"; only `apple` names Apple. Fit: each with `--fit --viewport iphone,ipad-narrow,ipad-portrait,ipad`, and again with `--demo worst`
     → exit 0. The reading of each refusal and that no two share a sentence: `npx vitest run
     apps/mobile/src/services/connector/linkFailure.test.ts`.
-  - On `ipad` and `ipad-portrait` the picture and its steps stand side by side. Words and pictures of each assistant (unit):
+  - On `ipad` and `ipad-portrait` a step's words and its picture stand side by side. Words and pictures of each assistant (unit):
     `npx vitest run apps/mobile/src/screens/settings/assistantSteps.test.ts`.
   - `… --wait 5000` → the end of the guide: "Verbunden", "claude.ai", "Im Chat" with "Unten links auf „+“, dann „Connectoren“ …",
     "Frag zum Beispiel" and `button "Fertig"`, under `alertdialog "Neue Verbindung: claude.ai"` "Seit heute HH:MM kann
     claude.ai dein Studium lesen. Warst du das?", `button "Nein, trennen"`, `button "Ja"`. With `--connector end-fails`, plus
     `--tap "Nein, trennen"` → the toast "Keine Verbindung zum Server. Versuch es gleich noch einmal."; plus `--tap Fertig` →
     `button "claude.ai Neu Neu · seit heute HH:MM"`.
-  - `WEBT ki --viewport iphone --connector connected --time 10:00 --tap "Assistenten verbinden" --tap-exact Claude --tap "Zustimmen und verbinden"
-    --tap-exact Ja --tap "Weiter zum Code" --clock 601000` → "Abgelaufen", "Neuen Code anzeigen" (the expiry's own redraw: after it
+  - `WEBT ki --viewport iphone --connector connected --time 10:00 --tap "Assistenten verbinden" --tap-exact "Claude Code" --tap "Zustimmen
+    und verbinden" --tap-exact Ja --tap-exact Weiter --tap-exact Weiter --tap-exact Weiter --clock 601000` → "Abgelaufen", "Neuen Code anzeigen" (the expiry's own redraw: after it
     the sheet asks no more; `connected` because the stand-in pairs only in the default start, whose connection would end the guide).
-  - A linked device: the same run `--tap Fertig --tap "Weiteren Assistenten verbinden" --tap-exact ChatGPT` → no consent,
-    `heading "In ChatGPT hinzufügen"` after `progressbar "Schritt 2 von 3"`.
+    A code that ran out during the steps is renewed on the way: the same run with `--clock 601000` before the last `--tap-exact
+    Weiter` and `--wait 1500` → "Bestätige die Verbindung" with `K7QM-4XPA-02`, no "Abgelaufen".
+  - A linked device: the same run up to `--tap-exact Ja`, then `--tap Abbrechen --tap "Weiteren Assistenten verbinden" --tap-exact ChatGPT` → no consent,
+    `heading "Öffne ChatGPT"` after `progressbar "Schritt 2 von 7"`.
   - `WEBT ki --connector connected --tap "Assistenten verbinden" --tap-exact Claude --tap "Zustimmen und verbinden" --tap-exact Ja --tap Fertig` →
     `button "claude.ai seit … · zuletzt aktiv …"`, `button "chatgpt.com seit …"`, `button "Weiteren Assistenten verbinden …"`,
     "Zuletzt gesendet heute HH:MM", "Auf dem Server bis" with the day 30 days on, `button "Alle trennen und löschen"`; on `ipad`

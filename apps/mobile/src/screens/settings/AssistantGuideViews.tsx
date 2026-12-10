@@ -10,8 +10,8 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
-import { ASSISTANT_CHOICES, FIRST_QUESTIONS, GUIDES, type AssistantChoice, type GuideStep } from "./assistantGuide";
-import { GuideShot, StepMark } from "./GuideShot";
+import { ASSISTANT_CHOICES, FIRST_QUESTIONS, GUIDES, shotFor, type AssistantChoice } from "./assistantGuide";
+import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";
 import { TerminalShot } from "./TerminalShot";
 
@@ -27,87 +27,86 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
 }
 
 /**
- * Where the connector goes in the chosen assistant: the picture of its dialog with the address filled in, the numbered steps
- * that lead there, the address itself to share to the computer, and the vendor's own guide for when its menus moved. For a
- * terminal program the commands carry the address, each to copy, and a note says how to sign in on a computer without a browser.
+ * A step of the chosen assistant, one thing to do: what to do in sentences (the title over it says it short), a place to open
+ * from the phone, the values to copy into the assistant, then the drawn dialog with the step's places framed or the terminal with
+ * the step's command, a second way for the few who need it, the vendor's own guide for when its menus moved, and "Weiter".
  */
-export function AssistantAdd({ choice, url, code }: { choice: AssistantChoice; url: string; code: string }) {
+export function AssistantStep({ choice, n, url, onNext }: { choice: AssistantChoice; n: number; url: string; onNext: () => void }) {
   const guide = GUIDES[choice];
-  const { add } = guide;
+  const step = guide.steps[n - 1];
   const { pad } = useLayout();
+  if (!step) return null;
+  const shot = shotFor(guide, n);
+  const command = step.command?.(url);
+  const picture = shot ? <GuideShot shot={shot} url={url} step={n} /> : command ? <TerminalShot command={command} url={url} /> : null;
+  const words = (
+    <View style={[styles.words, { paddingHorizontal: pad }]}>
+      <Txt variant="body">{step.text}</Txt>
+      {step.open ? <Button label={step.open.label} icon="safari" small onPress={() => void Linking.openURL(step.open?.url ?? "")} style={styles.start} /> : null}
+    </View>
+  );
   return (
     <>
-      {add.kind === "dialog" ? (
-        <>
-          <Pictured picture={<GuideShot shot={add.shot} url={url} code={code} />} steps={add.steps} />
-          <Card label="URL">
-            <View style={styles.block}>
-              <Txt variant="rowTitle" hyphens={false}>
-                {addressLine(url)}
-              </Txt>
-              <CopyButton text={url} style={styles.share} />
-            </View>
-          </Card>
-        </>
-      ) : (
-        <>
-          <Pictured picture={<TerminalShot commands={add.commands(url)} url={url} />} steps={add.steps} />
-          <Card label="Ohne Browser">
-            <Txt variant="body">{NO_BROWSER}</Txt>
-          </Card>
-        </>
-      )}
+      {picture ? <Pictured picture={picture} words={words} /> : words}
+      {step.copy ? (
+        <Card>
+          <View style={styles.copies}>
+            {step.copy.map((item) => (
+              <CopyRow key={item.label} label={item.label} text={typeof item.value === "string" ? item.value : url} shown={typeof item.value === "string" ? item.value : addressLine(url)} />
+            ))}
+          </View>
+        </Card>
+      ) : null}
+      {step.aside ? (
+        <Card label={step.aside.label}>
+          <Txt variant="body">{step.aside.text}</Txt>
+        </Card>
+      ) : null}
       {guide.help ? (
         <View style={{ paddingHorizontal: pad }}>
-          <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.help} />
+          <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.start} />
         </View>
       ) : null}
+      <Button label="Weiter" variant="main" wide onPress={onNext} />
     </>
   );
 }
 
+/** A value to copy: what it is, the value as shown (an address broken only where `addressLine` lets it) and its Kopieren. */
+function CopyRow({ label, text, shown }: { label: string; text: string; shown: string }) {
+  return (
+    <View style={styles.copy}>
+      <View style={styles.copyText}>
+        <Txt variant="meta" tone="muted">
+          {label}
+        </Txt>
+        <Txt variant="rowTitle" hyphens={false}>
+          {shown}
+        </Txt>
+      </View>
+      <CopyButton text={text} />
+    </View>
+  );
+}
+
 /**
- * A picture with its steps: under it on an iPhone, beside it on an iPad, where a dialog drawn across the whole sheet stood
- * stretched and half empty.
+ * A picture with the step's words: under them on an iPhone, beside them on an iPad, where a dialog drawn across the whole sheet
+ * stood stretched and half empty.
  */
-export function Pictured({ picture, steps }: { picture: ReactNode; steps: readonly GuideStep[] }) {
+export function Pictured({ picture, words }: { picture: ReactNode; words: ReactNode }) {
   const { regular, gap } = useLayout();
   if (!regular) {
     return (
       <>
+        {words}
         {picture}
-        <Steps steps={steps} />
       </>
     );
   }
   return (
     <View style={[styles.beside, { gap }]}>
+      <View style={styles.besideWords}>{words}</View>
       <View style={styles.picture}>{picture}</View>
-      <View style={styles.besideSteps}>
-        <Steps steps={steps} />
-      </View>
-    </View>
-  );
-}
-
-/** The steps under a picture, each led by the number the picture carries where it acts. */
-export function Steps({ steps }: { steps: readonly GuideStep[] }) {
-  const { pad } = useLayout();
-  return (
-    <View style={[styles.steps, { paddingHorizontal: pad }]}>
-      {steps.map((step, i) => (
-        <View key={step.title} style={styles.step}>
-          <StepMark n={i + 1} />
-          <View style={styles.stepText}>
-            <Txt variant="rowTitle">{step.title}</Txt>
-            {step.detail ? (
-              <Txt variant="meta" tone="muted">
-                {step.detail}
-              </Txt>
-            ) : null}
-          </View>
-        </View>
-      ))}
     </View>
   );
 }
@@ -149,23 +148,17 @@ export function AssistantDone({ choice, names, onDone }: { choice: AssistantChoi
   );
 }
 
-/** A computer without a browser (over SSH): the login prints its address, and takes back the one the browser ends on. */
-const NO_BROWSER =
-  "An den zweiten Befehl „-\u2060-\u2060no-\u2060browser“ anhängen, die Adresse, die er zeigt, hier öffnen und danach die Adresse aus der " +
-  "Adresszeile ins Terminal kopieren.";
-
 const SEAL = 64;
 
 const styles = StyleSheet.create({
-  block: { gap: SPACE.s, alignItems: "flex-start" },
-  share: { marginTop: SPACE.xs },
-  help: { alignSelf: "flex-start" },
-  steps: { gap: SPACE.l },
-  beside: { flexDirection: "row", alignItems: "center" },
+  words: { gap: SPACE.m },
+  start: { alignSelf: "flex-start" },
+  copies: { gap: SPACE.l },
+  copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
+  copyText: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 2 },
+  beside: { flexDirection: "row", alignItems: "flex-start" },
   picture: { flex: 3 },
-  besideSteps: { flex: 2 },
-  step: { flexDirection: "row", gap: SPACE.m, alignItems: "flex-start" },
-  stepText: { flex: 1, gap: 2 },
+  besideWords: { flex: 2 },
   done: { alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.l },
   seal: { width: SEAL, height: SEAL, borderRadius: SEAL / 2, alignItems: "center", justifyContent: "center", marginBottom: SPACE.s },
   questions: { gap: SPACE.m },
