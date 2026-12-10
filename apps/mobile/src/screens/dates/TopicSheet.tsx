@@ -73,7 +73,7 @@ export function TopicSheet({ visible, onClose, groups = false }: { visible: bool
         </RowGroup>
       ) : null}
       <Txt variant="meta" tone="muted">
-        {topicNote(deviceWord())}
+        {topicNote(deviceWord(), interests.inDepartment)}
       </Txt>
       {groups ? (
         // Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet.
