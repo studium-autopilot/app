@@ -39,7 +39,7 @@ rules.
   its write-ahead log, nothing else. Google's backup only where it is end-to-end encrypted with the phone's screen lock (Android
   12 and later: `disableIfNoEncryptionCapabilities`; 9 to 11: `requireFlags="clientSideEncryption"`); Android 7 and 8 can't ask
   for it, so there nothing goes. A device transfer (cable or Wi-Fi, phone to phone) takes the same two files. Both syntaxes say
-  the same (`backupRules.test.ts`); expo-secure-store's own rules, which take every shared preference, are off.
+  the same; expo-secure-store's own rules, which take every shared preference, are off.
 - **What never goes:** expo-secure-store's values (the login, the relay's S and T, the connector's link, the mirror's password,
   sealed under a Keystore key that stays on the phone anyway), every other shared preference (expo's record of the permissions it
   asked for among them), the search index, SQLite's `-shm`, the device marker (`no_backup`), caches and downloaded updates. The

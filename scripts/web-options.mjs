@@ -5,7 +5,6 @@
  * `web-options.test.mjs`.
  */
 import { spawnSync } from "node:child_process";
-import { DEMOS } from "./fit-sweep.mjs";
 import { VIEWPORTS } from "./web-page.mjs";
 
 /** The options with a value and their defaults, as `parseArgs` takes them. */
@@ -32,11 +31,7 @@ const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"]
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
 const MENSA_STARTS = ["down", "broken", "partial"];
 const MAIL_STARTS = ["slow", "no-copy", "fails", "empty", "edge"];
-/**
- * `--demo`: the fit sweep's demos, and the finished student (`saStudent=done`, docs/demo.md › Finished study), which is not one of
- * `saDemo`'s values and which no fit sweep needs.
- */
-const DEMO_CHOICES = [...DEMOS, "done"];
+const DEMO_CHOICES = ["normal", "worst", "worst-long", "worst-two", "worst-hyphen", "worst-arabic", "worst-hebrew", "edge", "large", "done"];
 
 /** cygpath's POSIX path for a Windows one, or null where there is no cygpath. */
 const cygpath = (path) => {

@@ -65,6 +65,7 @@ export function seriesOf(entry: V1Course): CourseSeries {
     semester: entry.semester,
     ...(entry.belegfristen.length ? { enrollment: { windows: sortedWindows(entry.belegfristen), url: entry.quelle_url } } : {}),
     ...(entry.abgesagt ? { cancelled: true as const } : {}),
+    ...(entry.sprache ? { language: entry.sprache } : {}),
   };
 }
 
@@ -80,9 +81,10 @@ function sortedWindows(windows: readonly RegistrationWindow[]): RegistrationWind
 function joined(known: CourseSeries, other: CourseSeries): CourseSeries {
   const { cancelled, ...rest } = known;
   const base: CourseSeries = cancelled && other.cancelled ? known : rest;
-  if (!other.enrollment) return base;
+  const withLang: CourseSeries = !base.language && other.language ? { ...base, language: other.language } : base;
+  if (!other.enrollment) return withLang;
   const windows = sortedWindows([...(known.enrollment?.windows ?? []), ...other.enrollment.windows]);
-  return { ...base, enrollment: { windows, url: known.enrollment?.url ?? other.enrollment.url } };
+  return { ...withLang, enrollment: { windows, url: known.enrollment?.url ?? other.enrollment.url } };
 }
 
 function sessionsOf(entry: V1Course, seriesId: string, isTeachingDay: IsTeachingDay): Session[] {

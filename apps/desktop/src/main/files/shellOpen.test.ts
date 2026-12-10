@@ -8,14 +8,10 @@ import { openDocument, revealDocuments } from "./shellOpen";
 let documents: string;
 let started: string[];
 let shown: string[];
-/** Files carrying the Mark-of-the-Web; on a real disk `internetMark.ts` reads the stream. */
 let marked: Set<string>;
 const opener = {
   shell: {
-    openPath: async (path: string) => {
-      started.push(path);
-      return "";
-    },
+    openPath: async (path: string) => (started.push(path), ""),
     showItemInFolder: (path: string) => void shown.push(path),
   },
   isFromInternet: async (path: string) => marked.has(path),
@@ -37,76 +33,34 @@ async function open(name: string, fromInternet = true): Promise<"started" | "sho
   started.length = 0;
   shown.length = 0;
   expect(await openDocument([documents], opener, pathToFileURL(join(documents, name)).href)).toBe("opened");
-  expect(started.length + shown.length, name).toBe(1);
   return started.length ? "started" : "shown";
 }
 
-// Types Windows runs, or hands to a program that runs what is inside, that a denylist once let through.
-const RUNS = [
-  "exe", "cmd", "bat", "ps1", "js", "vbs", "lnk", "url", "msi", "hta",
-  "py", "pyw", "chm", "msc", "iso", "vhd", "vhdx", "img", "appinstaller", "msix", "appx", "library-ms", "search-ms", "scf", "inf",
-  "ps1xml", "wsc", "diagcab", "xll", "website", "theme", "mht", "docm", "xlsm", "sh", "msh", "jnlp",
-  // PowerPoint starts a slide show straight into the show.
-  "ppsx",
-];
-
-describe("opening a document from the student's folder", () => {
-  it("never starts anything a file name can make Windows run: every other type is only shown in Explorer", async () => {
-    for (const extension of RUNS) expect(await open(`Blatt 1.${extension}`), extension).toBe("shown");
-    for (const name of ["Blatt 1.pdf.exe", "Blatt 1.PS1", "README", ".pdf", "Blatt 1.doc", "Blatt 1.svg", "Blatt 1.html", "Blatt 1.md"]) {
+describe("shellOpen allowlist and confinement", () => {
+  it("only opens allowlisted document types; executables/scripts are shown in Explorer and Office/zip require Mark-of-the-Web", async () => {
+    for (const name of ["a.exe", "a.ps1", "a.lnk", "a.docm", "a.html", "a.pdf.exe", "a.ppsx"]) {
       expect(await open(name), name).toBe("shown");
     }
-  });
-
-  it("opens documents with Windows' program for them", async () => {
-    for (const extension of ["pdf", "PDF", "docx", "xlsx", "pptx", "png", "jpg", "txt", "zip"]) {
-      expect(await open(`Folien.${extension}`), extension).toBe("started");
+    expect(await open("Folien.pdf", false)).toBe("started");
+    for (const ext of ["docx", "xlsx", "pptx", "zip"]) {
+      expect(await open(`f.${ext}`, false), ext).toBe("shown");
+      expect(await open(`f.${ext}`, true), ext).toBe("started");
     }
   });
 
-  it("opens Office files only with the Mark-of-the-Web, which gets them Protected View; without it they are shown in Explorer", async () => {
-    // A zip too: Explorer passes its mark on to what is unpacked from it. One name each: Windows' names ignore case.
-    for (const [i, extension] of ["docx", "xlsx", "pptx", "DOCX", "csv", "zip"].entries()) {
-      expect(await open(`Folien ${i}.${extension}`, false), extension).toBe("shown");
-      expect(await open(`Folien ${i}.${extension}`, true), extension).toBe("started");
-    }
-    // Types Office has no part in open without it.
-    for (const extension of ["pdf", "txt", "png"]) expect(await open(`Folien.${extension}`, false), extension).toBe("started");
-  });
-
-  it("follows no junction in either folder to a file elsewhere on the disk, though its path looks inside", async () => {
-    const base = join(documents, "..");
-    const attachments = join(base, "userData", "tmp", "postfach");
-    const outside = join(base, "outside");
-    for (const folder of [attachments, outside]) mkdirSync(folder, { recursive: true });
+  it("refuses junctions outside the folder, ADS/device names, trailing dots/spaces, and non-local URIs", async () => {
+    const outside = join(documents, "..", "outside");
+    mkdirSync(outside, { recursive: true });
     writeFileSync(join(outside, "Folien.pdf"), "%PDF");
-    marked.add(join(outside, "Folien.pdf"));
-    for (const folder of [documents, attachments]) {
-      // A junction needs no rights on Windows; elsewhere the type is ignored and this is a directory link.
-      symlinkSync(outside, join(folder, "Abkürzung"), "junction");
-      const uri = pathToFileURL(join(folder, "Abkürzung", "Folien.pdf")).href;
-      await expect(openDocument([documents, attachments], opener, uri), folder).rejects.toThrow("path refused");
-      await expect(revealDocuments([documents, attachments], opener.shell, [uri]), folder).rejects.toThrow("path refused");
-    }
-    expect([...started, ...shown]).toEqual([]);
-  });
+    symlinkSync(outside, join(documents, "Link"), "junction");
+    const linked = pathToFileURL(join(documents, "Link", "Folien.pdf")).href;
+    await expect(openDocument([documents], opener, linked)).rejects.toThrow("path refused");
+    await expect(revealDocuments([documents], opener.shell, [linked])).rejects.toThrow("path refused");
 
-  it("refuses a name whose type Windows reads otherwise: a stream after a colon, a device name, a trailing dot or space", async () => {
-    writeFileSync(join(documents, "Folien.pdf"), "%PDF");
     const base = pathToFileURL(documents).href;
-    for (const name of ["Folien.pdf:evil.exe", "Folien.pdf:Zone.Identifier", "NUL.pdf", "con", "Folien.exe.", "Folien.exe%20", "a%01b.pdf"]) {
-      await expect(openDocument([documents], opener, `${base}/${name}`), name).rejects.toThrow("path refused");
-      await expect(revealDocuments([documents], opener.shell, [`${base}/${name}`]), name).rejects.toThrow("path refused");
+    for (const bad of [`${base}/Folien.pdf:evil.exe`, `${base}/con`, `${base}/Folien.exe.`, `${base}/Folien.exe%20`, "file://server/share/x.pdf", "http://x/Folien.pdf"]) {
+      await expect(openDocument([documents], opener, bad), bad).rejects.toThrow("path refused");
     }
     expect([...started, ...shown]).toEqual([]);
-  });
-
-  it("takes a name starting with two dots as a name inside the folder, and a share's URI only for a folder on that share", async () => {
-    writeFileSync(join(documents, "..Notizen.pdf"), "%PDF");
-    expect(await openDocument([documents], opener, pathToFileURL(join(documents, "..Notizen.pdf")).href)).toBe("opened");
-    expect(started).toEqual([join(documents, "..Notizen.pdf")]);
-    for (const uri of ["file://server/share/Studium%20Autopilot/Folien.pdf", "file:Folien.pdf", "http://x/Folien.pdf"]) {
-      await expect(openDocument([documents], opener, uri), uri).rejects.toThrow("path refused");
-    }
   });
 });

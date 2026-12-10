@@ -1,8 +1,7 @@
 # University access (`packages/uni`)
 
 How the app talks to ILIAS (Ovidius), the university IdP and Alma: the rules it keeps there and why. AGENTS.md rule 10 holds the
-safety rules and its rules table names the tests that enforce them (`http/session.test.ts`, `login/policy.test.ts`, …); "Nothing
-on ILIAS or Alma gets lost" is AGENTS.md's paragraph of that name. Hosts, paths, throttles and limits are in `src/config.ts`,
+safety rules; "Nothing on ILIAS or Alma gets lost" is AGENTS.md's paragraph of that name. Hosts, paths, throttles and limits are in `src/config.ts`,
 the transport contract in `src/http/transport.ts`, measured markup facts in `packages/uni/fixtures/ilias-markup.md`. The ICS
 layer (`src/ics`) and the document sync (`docs/documents.md`) build on this. Mail (IMAP and SMTP, `src/mail`) has its own doc,
 `docs/mail.md` (its servers, the password rule, reading and sending); the canteens are `docs/mensa.md`.
@@ -89,9 +88,7 @@ tunnel, which expires after 20 h) or, presumably, on campus (not verified for ed
   the app's hint; the note is at `http/session.ts` `explain`): afterwards an ILIAS or Alma server that hangs while the website
   answers would still tell the student to connect eduVPN. Until then that hang reads the same as the closed network, so the hint
   also tells a student already connected that the server isn't answering.
-- **Load.** One wait per request as before, one probe for all the timeouts of five minutes, no retry. Tests:
-  `http/closedNetwork.test.ts`, an invented network where ILIAS and Alma never answer and the website does, under the real fetch
-  transport, with the first answer's 15 s, a fresh host's 60 s, and offline (the website silent too) without a lock or pause.
+- **Load.** One wait per request as before, one probe for all the timeouts of five minutes, no retry, and timeouts never lock or pause a login.
 
 ## ILIAS readers
 Every reader fails closed; the markup anchors are in `fixtures/ilias-markup.md` and each reader's file. `ok` only when:

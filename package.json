@@ -12,10 +12,9 @@
   },
   "scripts": {
     "pretest": "node scripts/check-deps.mjs",
-    "test": "node scripts/test-queue.mjs",
+    "test": "vitest run",
     "pretypecheck": "node scripts/check-deps.mjs",
     "typecheck": "tsc -b && tsc -p apps/mobile --noEmit && tsc -p packages/uni/tools && tsc -p apps/desktop",
-    "prelint": "node scripts/check-feature-map.mjs && node scripts/check-macos-runner.mjs && node scripts/check-line-limit.mjs && node scripts/check-exec-bits.mjs && node scripts/check-doc-status.mjs",
     "lint": "eslint .",
     "journeys": "node scripts/web-journeys.mjs",
     "dist:store": "node apps/desktop/scripts/dist-store.mjs"

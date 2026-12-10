@@ -1,5 +1,6 @@
 import { useActions, useSnapshot } from "../../state/store";
 import { joinParts } from "../../ui/format";
+import { withCourseLanguage } from "../../ui/courseLanguage";
 import { COURSE_KIND_LABEL } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { groupLabel } from "../dates/groups";
@@ -25,7 +26,7 @@ export function SourcesSettings() {
               key={series.id}
               symbol="eye.slash"
               title={[series.moduleCode, series.title].filter(Boolean).join(" ")}
-              detail={joinParts(COURSE_KIND_LABEL[series.kind], groupLabel(series.group))}
+              detail={joinParts(withCourseLanguage(COURSE_KIND_LABEL[series.kind], series.language), groupLabel(series.group))}
               state="Einblenden"
               tone="accent"
               active={false}

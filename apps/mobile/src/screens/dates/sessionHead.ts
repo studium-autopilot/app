@@ -6,6 +6,7 @@
  * "Übung zu …", also S110's Tutorien, which the central data names as their teachers do (`docs/central-data.md`).
  */
 import { courseKindOf, type CourseSeries, type MyGroup, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { withCourseLanguage } from "../../ui/courseLanguage";
 import { COURSE_KIND_LABEL } from "../../ui/labels";
 import { moduleLabel, moduleShort, moduleTitle } from "../model/moduleNames";
 import { groupLabel } from "./groups";
@@ -47,7 +48,7 @@ export function sessionHead(catalog: ProgrammeCatalog, series: CourseSeries, { b
   const facts = [groupFact, bookmarked ? "in Alma nur vorgemerkt" : null].filter((fact): fact is string => fact !== null);
   return {
     title: code ? moduleLabel(catalog, code) : series.title,
-    kind: named ? series.title : COURSE_KIND_LABEL[series.kind],
+    kind: withCourseLanguage(named ? series.title : COURSE_KIND_LABEL[series.kind], series.language),
     facts,
     courseTitle: code && !named && !repeatsModule(catalog, series) && !namesOtherKind(series) ? series.title : null,
   };

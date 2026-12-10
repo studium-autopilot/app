@@ -39,8 +39,7 @@ class MailSocketModule : Module() {
 }
 
 /**
- * The module's calls as suspending functions on `pool`, each failure as the iOS module's code. Outside the module class so a test
- * can run them on a stand-in for Expo's queue (`QueueTest`).
+ * The module's calls as suspending functions on `pool`, each failure as the iOS module's code.
  */
 internal class MailCalls(
   private val sockets: MailSockets,

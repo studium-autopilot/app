@@ -148,8 +148,7 @@ const CONNECTOR_HOST = "mcp.studium-autopilot.de";
 /**
  * No Face ID text: the app keeps its secrets without biometrics (`native/expoSecrets.ts`), and a usage text for a permission it
  * never asks for is one more thing App Review asks about. expo-secure-store's plugin writes its English default; this runs after
- * it (registered before the plugins list, as above). Not as the plugin's `faceIDPermission: false`: the fingerprint's tests keep
- * its entry bare (`scripts/fingerprint-cases.mjs`).
+ * it (registered before the plugins list, as above), keeping the `expo-secure-store` plugin entry bare.
  */
 const withoutFaceIdText: ConfigPlugin = (config) =>
   withInfoPlist(config, (config) => {

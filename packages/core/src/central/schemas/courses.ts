@@ -153,6 +153,8 @@ export const v1CourseSchema = v.pipe(
       raum_vorher: optionalLine(120),
       // Alma's remark on this row ("Übung", "Nachholtermin", "online"), for each of its dates; an unusable one is ignored.
       bemerkung: v.fallback(optionalLine(200), undefined),
+      // Alma's teaching language for the course ("deutsch", "englisch"); an unusable one is ignored, never the series.
+      sprache: v.fallback(optionalLine(40), undefined),
       ausfall: v.optional(v.pipe(v.array(contractDate, "type"), v.maxLength(100, "too-many"))),
       // Alma cancelled the whole series or its parallel group; only `true` counts.
       abgesagt: flag,

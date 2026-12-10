@@ -1,9 +1,8 @@
 /**
- * The journey suite's manifest (`web-journeys.mjs` runs it, `npm run journeys`): the verification map's main journeys, each a
- * web-shot run with checks. `area` is a feature file of `.claude/skills/verify-app/features/` (heute for heute.md), `covers` the
- * sub-feature ids of that file it proves, `args` web-shot's page options and steps as written on its command line (an array: no
- * shell quoting, no Git Bash path rewriting), always with --date and --time and at least one check. `npm run lint` checks the
- * ids, the areas and the arguments (`check-feature-map.mjs`, `journey-map.mjs`).
+ * The journey suite's manifest (`web-journeys.mjs` runs it, `npm run journeys`): the main user journeys, each a
+ * web-shot run with checks. `area` names an area in `.claude/skills/verify-app/areas.md` (e.g. `heute`), `covers` the
+ * sub-features it proves, `args` web-shot's page options and steps as written on its command line (an array: no
+ * shell quoting, no Git Bash path rewriting), always with --date and --time and at least one check.
  *
  * Write checks a student would read: titles and lines, not counts that the next central data update changes (prefer "Abgabe
  * Übungsblatt 4" to "Fristen 12") unless the count is the point. Never a toast as the only proof (4 s, a busy page eats it). Keep

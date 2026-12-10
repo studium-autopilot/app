@@ -26,7 +26,6 @@ export function keepParts(meta: string, keep = KEEP, room?: LineRoom): string {
   return meta
     .split(/[ \u00a0]· /)
     .map((part) => keepRange(keepsWhole(part, keep) && fits(part) ? keepWhole(part) : keepNumbers(part, fits), fits))
-    // eslint-disable-next-line studium/meta-line -- re-joins the parts joinParts joined, with a no-break space before the "·"
     .join("\u00a0· ");
 }
 

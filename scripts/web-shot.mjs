@@ -18,8 +18,6 @@
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
  *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
- *   node scripts/web-shot.mjs --fit [--route …] [--viewport …] [--demo …] [--fit-widths 320-440:1] [--fit-scales 1,1.35,2,3.12]
- *                             [--fit-update-baseline] [steps]...
  *
  * --build exports one at a time per checkout: a second --build in the same checkout waits for the first (a line every 15 s),
  * then exports itself; the export goes to `export.next` and replaces `export` only when it worked, so a run shooting the last
@@ -87,18 +85,6 @@
  * student who has finished (`saDemo=1&saStudent=done`, docs/demo.md › Finished study), web only. Default `normal`, the demo App
  * Review sees.
  *
- * Text fit (--fit, `fit-sweep.mjs`, `fit-probe.mjs`): no shots; per viewport and text size the screen is loaded and the steps
- * run, then the window takes each width in turn (keeping its height) and every visible text is probed: `cut` (clipped by its own
- * line limit or ellipsis), `broken` (a word broken where it has no break of its own: not at a space, a soft hyphen, a hyphen),
- * `overflow` (sticking out of a clipping parent or the window). Widths in points, `from-to:step` or a list (default per
- * viewport: iphone 320-440:1, ipad-narrow 320-700:4, ipad-portrait 744-1032:4, ipad 1024-1376:4, iphone-landscape 568-956:4);
- * text sizes as --text-scale takes them (default 1,1.35,2,3.12). Without --date and --time it runs on 2026-11-16 at 14:00, the
- * day the baseline holds. Writes `fit.txt` into the run folder: per screen one line per failing text and size with its widths,
- * `new` or `known` (in `scripts/fit-baseline.json` at those widths, give or take a sweep step), `gone` for a known one that no
- * longer fails; the summary last.
- * --fit-update-baseline records this run's findings as the known ones of its screens (not when a screen or step failed, nor
- * when the baseline holds one of them with another sweep: exit 1 then). Exit 1 on a new failure.
- *
  * Steps act on visible elements only, never on the screens hidden underneath, and in the topmost open dialog (an alert, an
  * action sheet, ≡, a menu) before the page; each waits up to 10 s for its target:
  *   --tap L         the first button, link, tab, checkbox, radio, switch, option or menu item whose name contains L, or element
@@ -143,7 +129,7 @@
  *   --expect-aria T, --expect-aria-not T   the same on the whole accessibility tree (what `.aria.txt` holds), roles and states
  *                   included: `button "Heute" [pressed]`, `button "Rückgängig" [disabled]`.
  * A failed check is logged like a failed tap (`expect "T" failed: "T" not found in the page's visible text …`), the next step
- * runs, and the run ends with exit 1. Steps and checks run in --fit too, per text size before the sweep.
+ * runs, and the run ends with exit 1.
  * What the app hands to the system shows as lines after the first of `.txt`: `# opened: <url>` (a link, `app-settings:`),
  * `# opened document: <name>`, `# shared: <names>`, `# copied: <text>`, `# announced: <text>` (what VoiceOver would read out,
  * with `(<s> s after the pull)` after a --pull) (stand-ins in apps/mobile/web-shims/react-native/, openDocument.web.ts and copyText.web.ts).
@@ -153,13 +139,11 @@
  *
  * Exit 0 when every screen got ready, every step found its target and every check held; 1 when a screen never got ready, the
  * page threw, a step found nothing or a check failed, the export failed or ran past its limit, there is no export to shoot or
- * Chromium is not installed, or --fit found a new failure; 2 for a usage error.
+ * Chromium is not installed; 2 for a usage error.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compare, fitGroup, fitReport, knownAt, readBaseline, writeBaseline } from "./fit-report.mjs";
-import { FIT_SCALES, FIT_WIDTHS, parseScales, parseWidths, sweepViewport, widthStep } from "./fit-sweep.mjs";
 import { parseArgs, stepError } from "./web-args.mjs";
 import { EXPORT_LIMIT, exportWeb, parseLimit } from "./web-export.mjs";
 import { PAGE_FLAGS, PAGE_OPTIONS, pageSettings, unmangleSteps } from "./web-options.mjs";
@@ -168,7 +152,6 @@ import { runSteps } from "./web-steps.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "artifacts/web/export");
-const BASELINE = join(root, "scripts/fit-baseline.json");
 
 const usage = (message) => {
   console.error(`${message}\nUsage: see the header of scripts/web-shot.mjs`);
@@ -176,8 +159,8 @@ const usage = (message) => {
 };
 
 const parsed = parseArgs(process.argv.slice(2), {
-  options: { ...PAGE_OPTIONS, name: null, out: null, url: null, "fit-widths": null, "fit-scales": FIT_SCALES, "export-limit": null },
-  flags: { ...PAGE_FLAGS, build: false, fit: false, "fit-update-baseline": false },
+  options: { ...PAGE_OPTIONS, name: null, out: null, url: null, "export-limit": null },
+  flags: { ...PAGE_FLAGS, build: false },
 });
 if (parsed.error) usage(parsed.error);
 const { options, flags } = parsed;
@@ -186,16 +169,9 @@ const steps = unmangleSteps(parsed.steps);
 const limitGiven = options["export-limit"] ?? process.env.SA_WEB_EXPORT_LIMIT;
 const exportLimit = parseLimit(limitGiven) ?? (limitGiven ? null : EXPORT_LIMIT);
 if (exportLimit === null) usage(`--export-limit (or SA_WEB_EXPORT_LIMIT) takes seconds: ${limitGiven}`);
-// The day the baseline holds: the demo's dates hang on the clock.
-if (flags.fit) [options.date, options.time] = [options.date ?? "2026-11-16", options.time ?? "14:00"];
 const settings = pageSettings(options, flags);
 if (settings.error) usage(settings.error);
-const { route, viewports, textScale } = settings;
-const fitScales = parseScales(options["fit-scales"]);
-if (!fitScales) usage(`--fit-scales takes factors from 0.8 to 3.2, comma-separated: ${options["fit-scales"]}`);
-const fitWidths = options["fit-widths"] === null ? null : parseWidths(options["fit-widths"]);
-if (options["fit-widths"] !== null && !fitWidths) usage(`--fit-widths takes points as from-to:step or a list: ${options["fit-widths"]}`);
-if (flags.fit && textScale !== null) usage("--fit sweeps its own text sizes (--fit-scales), not --text-scale");
+const { viewports, textScale } = settings;
 for (const step of steps) {
   const error = stepError(step, { hasTime: options.time !== null, sizeOf, exists: (path) => existsSync(resolve(path)) });
   if (error) usage(error);
@@ -261,52 +237,8 @@ async function open(viewport, scale, suffix = "") {
 
 const shoot = async (page, name) => written.push(...(await capture(page, join(out, name))));
 
-/** --fit: sweeps each viewport, writes `fit.txt`, compares with (or records) the baseline. */
-async function fit() {
-  const baseline = readBaseline(BASELINE);
-  const groups = [];
-  let layouts = 0;
-  for (const viewport of viewports) {
-    const widths = fitWidths ?? parseWidths(FIT_WIDTHS[viewport]);
-    const sweep = `widths ${options["fit-widths"] ?? FIT_WIDTHS[viewport]}, scales ${fitScales.join(",")}`;
-    const group = fitGroup({
-      route, demo: options.demo, noDemo: flags["no-demo"], desktop: flags.desktop, viewport, date: options.date, time: options.time, steps,
-    });
-    const screen = async (scale) => {
-      const opened = await open(viewport, scale, `.fit-${scale}`);
-      const label = `${viewport} ×${scale}`;
-      if (opened.ready && !(await runSteps(opened.page, steps, { label, shot: async () => undefined, sizeOf }))) failed = true;
-      if (opened.ready) return opened;
-      await opened.close();
-      return null;
-    };
-    const step = widthStep(widths);
-    const known = knownAt(baseline[group], step);
-    const swept = await sweepViewport({ open: screen, widths, scales: fitScales, known, log: console.log });
-    layouts += swept.layouts;
-    groups.push({ group, sweep, step, entries: swept.entries, verdict: compare(swept.entries, baseline[group], sweep, step) });
-  }
-  const report = fitReport(groups, { seconds: (Date.now() - t0) / 1000, layouts });
-  writeFileSync(join(out, "fit.txt"), report.text);
-  written.push(join(out, "fit.txt"));
-  // A screen that never got ready, or a step that found nothing, would record a short list: the baseline stays then.
-  if (flags["fit-update-baseline"] && !failed) {
-    for (const group of writeBaseline(BASELINE, baseline, groups)) {
-      failed = true;
-      console.error(
-        `baseline not updated: it holds ${group} swept as ${baseline[group].sweep}; rerun with that sweep, or delete the ` +
-          "screen's entry from scripts/fit-baseline.json first to record another",
-      );
-    }
-  } else if (flags["fit-update-baseline"]) console.error("baseline not updated: a screen or step failed");
-  else if (report.total.fresh > 0) failed = true;
-  for (const alert of report.alerts) console.log(alert);
-  console.log(report.summary);
-}
-
 try {
-  if (flags.fit) await fit();
-  for (const viewport of flags.fit ? [] : viewports) {
+  for (const viewport of viewports) {
     const { page, name, close } = await open(viewport, textScale);
     await shoot(page, name);
     const shot = (suffix) => shoot(page, `${name}.${suffix}`);

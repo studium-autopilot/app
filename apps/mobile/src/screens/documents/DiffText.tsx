@@ -27,7 +27,6 @@ export function DiffText({ parts, variant = "body" }: { parts: readonly (readonl
       <Txt variant={variant}>
         {shown.map((runs, part) => (
           <Fragment key={part}>
-            {/* eslint-disable-next-line studium/meta-line -- each part is a list of marked runs, which partRuns can't take; `shown` has no empty part */}
             {part > 0 ? " · " : null}
             {runs.map((run, index) => (
               <Fragment key={index}>
