@@ -18,6 +18,8 @@ import { unofficialHint } from "./unofficial";
 export interface TimetableSources {
   alma?: Timetable;
   central?: Timetable;
+  /** Unfiltered central timetable for course metadata (such as `language`) when `central` was filtered by parallel groups. */
+  centralAll?: Timetable;
 }
 
 interface Kept {
@@ -55,6 +57,8 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
     }
   });
 
+  if (sources.centralAll) enrichAlmaLanguages(keptByDate, keptSeries, sources.centralAll);
+
   const sessions = [...keptByDate.values()]
     .flat()
     .map((kept) => withRoomNames(kept.session))
@@ -87,6 +91,35 @@ function withRemark(winner: Session, replaced: Session): Session {
 /** The central course's teaching language goes onto Alma's series, whose ICS feed carries none. */
 function withLanguage(winner: CourseSeries, replaced: CourseSeries): CourseSeries {
   return replaced.language && !winner.language ? { ...winner, language: replaced.language } : winner;
+}
+
+/**
+ * Enriches Alma series whose central counterpart was filtered out (for example by `withMyGroups`) using the unfiltered central
+ * timetable, without adding any sessions or series. Matches by same day, course and slot first; falls back to course and semester
+ * only when every matching central series agrees on one language.
+ */
+function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries: Map<string, CourseSeries>, centralAll: Timetable): void {
+  const byId = new Map(centralAll.series.map((one) => [one.id, one]));
+  for (const session of centralAll.sessions) {
+    const central = byId.get(session.seriesId);
+    if (!central?.language) continue;
+    for (const kept of keptByDate.get(session.date) ?? []) {
+      const current = keptSeries.get(kept.series.id);
+      if (!current || current.source !== "alma" || current.language) continue;
+      if (sameCourse(current, central) && sameSlot(kept.session, session)) {
+        keptSeries.set(current.id, { ...current, language: central.language });
+      }
+    }
+  }
+  for (const [id, current] of keptSeries) {
+    if (current.source !== "alma" || current.language) continue;
+    const matching = centralAll.series.filter((one) => one.semester === current.semester && sameCourse(current, one));
+    const languages = new Set(matching.map((one) => one.language).filter((lang): lang is string => Boolean(lang)));
+    if (matching.length > 0 && matching.every((one) => Boolean(one.language)) && languages.size === 1) {
+      const [only] = languages;
+      if (only) keptSeries.set(id, { ...current, language: only });
+    }
+  }
 }
 
 /**
