@@ -10,9 +10,9 @@
  */
 
 /** The assistants the guide knows; `other` is any MCP client with OAuth (an IDE, …). */
-export type AssistantChoice = "claude" | "chatgpt" | "claudeCode" | "codex" | "other";
+export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "geminiCli" | "other";
 
-export const ASSISTANT_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt", "claudeCode", "codex", "other"];
+export const ASSISTANT_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt", "gemini", "claudeCode", "codex", "geminiCli", "other"];
 
 /** A field of the drawn dialog: its label and what goes in it; `step` is the step (from 1) whose page marks it. */
 export interface ShotField {
@@ -82,7 +82,12 @@ const NO_BROWSER =
   "Hänge „-⁠-⁠no-⁠browser“ an den Befehl an. Öffne den angezeigten Link im Browser und kopiere am Ende die URL aus der Adresszeile zurück ins Terminal.";
 
 /** The terminal programs' steps: open the terminal, add the connector, sign in. `name` is the program, `add` and `login` its two commands. */
-function terminalSteps(name: string, add: (url: string) => string, login: string): readonly GuideStep[] {
+function terminalSteps(
+  name: string,
+  add: (url: string) => string,
+  login: string,
+  options: { loginLead?: string; noBrowser?: boolean } = {},
+): readonly GuideStep[] {
   return [
     {
       title: "Öffne das Terminal",
@@ -100,11 +105,11 @@ function terminalSteps(name: string, add: (url: string) => string, login: string
     {
       title: "Melde dich an",
       lines: [
-        "Füge auch diesen Befehl im Terminal ein und drücke Enter.",
+        options.loginLead ?? "Füge auch diesen Befehl im Terminal ein und drücke Enter.",
         "Dein Browser öffnet eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
       ],
       command: () => login,
-      aside: { label: "Ohne Browser", text: NO_BROWSER },
+      ...(options.noBrowser === false ? {} : { aside: { label: "Ohne Browser", text: NO_BROWSER } }),
     },
   ];
 }
@@ -199,6 +204,48 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
     help: { label: "Anleitung von OpenAI", url: "https://help.openai.com/de-de/articles/12584461" },
   },
+  gemini: {
+    name: "Gemini",
+    where: "Gemini-App oder gemini.google.com",
+    steps: [
+      {
+        title: "Öffne Gemini",
+        lines: ["Öffne die Gemini-App oder gemini.google.com und melde dich an."],
+        open: { label: "gemini.google.com öffnen", url: "https://gemini.google.com" },
+      },
+      {
+        title: "Öffne Verbundene Apps",
+        lines: ["Öffne in Gemini die „Einstellungen“ und tippe auf „Verbundene Apps“."],
+      },
+      {
+        title: "Lege eine App an",
+        lines: ["Tippe unter „Benutzerdefinierte Apps“ auf „Benutzerdefinierte App hinzufügen“."],
+      },
+      {
+        title: "Trage Name und Adresse ein",
+        lines: ["Trage „Studium Autopilot“ bei „Name“ ein und die Adresse unten als Server-URL."],
+        copy: NAME_AND_URL,
+      },
+      {
+        title: "Verbinden und anmelden",
+        lines: [
+          "Tippe in Gemini auf „Verbinden“ und melde dich an.",
+          "Es öffnet sich eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
+        ],
+      },
+    ],
+    shot: {
+      host: "gemini.google.com",
+      title: "Benutzerdefinierte App hinzufügen",
+      fields: [
+        { label: "Name", value: CONNECTOR_NAME, step: 4 },
+        { label: "MCP-Server-URL", value: { kind: "url" }, step: 4 },
+      ],
+      button: { label: "Verbinden", step: 5 },
+    },
+    inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
+    help: null,
+  },
   claudeCode: {
     name: "Claude Code",
     where: "Im Terminal am Computer",
@@ -214,6 +261,17 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     shot: null,
     inChat: "Stell einfach deine Frage – Codex nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von OpenAI", url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli" },
+  },
+  geminiCli: {
+    name: "Gemini CLI",
+    where: "Im Terminal am Computer",
+    steps: terminalSteps("Gemini CLI", (url) => `gemini mcp add --transport http --scope user ${SERVER_NAME} ${url}`, `/mcp auth ${SERVER_NAME}`, {
+      loginLead: "Starte Gemini im Terminal mit „gemini“ und gib dann diesen Befehl ein.",
+      noBrowser: false,
+    }),
+    shot: null,
+    inChat: "Stell einfach deine Frage – Gemini CLI nutzt Studium Autopilot automatisch. Mit „/mcp list“ prüfst du den Status.",
+    help: { label: "Anleitung von Google", url: "https://geminicli.com/docs/tools/mcp-server/" },
   },
   other: {
     name: "Anderer Assistent",

@@ -25,7 +25,9 @@ describe("guideTitle", () => {
   it("says on each page what the student does there", () => {
     expect(guideTitle({ kind: "pick" }, null)).toBe("Welchen Assistenten nutzt du?");
     expect(guideTitle({ kind: "step", n: 1 }, "claude")).toBe("Öffne Claude");
+    expect(guideTitle({ kind: "step", n: 1 }, "gemini")).toBe("Öffne Gemini");
     expect(guideTitle({ kind: "step", n: 1 }, "codex")).toBe("Öffne das Terminal");
+    expect(guideTitle({ kind: "step", n: 1 }, "geminiCli")).toBe("Öffne das Terminal");
     expect(guideTitle({ kind: "code" }, "chatgpt")).toBe("Bestätige die Verbindung");
   });
 });
@@ -59,15 +61,16 @@ describe("GUIDES", () => {
   it("links only to the vendors' own help and pages over HTTPS", () => {
     for (const choice of ASSISTANT_CHOICES) {
       const { help, steps } = GUIDES[choice];
-      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com)\//);
-      for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com)$/);
+      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|geminicli\.com)\//);
+      for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
     }
   });
 
-  it("gives Claude Code and Codex the commands their CLIs take, one per step: add over HTTP for every project, then their own login", () => {
-    const commands = (choice: "claudeCode" | "codex") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
+  it("gives Claude Code, Codex and Gemini CLI the commands their CLIs take, one per step: add over HTTP for every project, then their own login", () => {
+    const commands = (choice: "claudeCode" | "codex" | "geminiCli") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
     expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
+    expect(commands("geminiCli")).toEqual([`gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `/mcp auth ${SERVER_NAME}`]);
   });
 });
 

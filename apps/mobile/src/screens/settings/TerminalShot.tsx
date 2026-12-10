@@ -30,7 +30,7 @@ export function TerminalShot({ command, url }: { command: string; url: string })
         </View>
         <View style={[styles.body, { padding: pad }]}>
           <Txt variant="small" selectable hyphens={false} style={{ fontFamily: MONO }}>
-            {`$ ${command.replace(url, addressLine(url))}`}
+            {command.startsWith("/") ? command : `$ ${command.replace(url, addressLine(url))}`}
           </Txt>
           <CopyButton text={command} style={styles.copy} />
         </View>

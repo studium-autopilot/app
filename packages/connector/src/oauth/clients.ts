@@ -34,11 +34,13 @@ const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "home", "corp", "arpa", "test", "example", "invalid", "onion"];
 
 /**
- * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under, checked 17.11.2026:
+ * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under:
  * - claude.ai `/oauth/`: Claude on the web, desktop and mobile (`/oauth/mcp-oauth-client-metadata`) and Claude Code
  *   (`/oauth/claude-code-client-metadata`): https://claude.com/docs/connectors/building/authentication
  * - chatgpt.com `/oauth/`: ChatGPT (`/oauth/client.json`, `/oauth/<callback id>/client.json`):
  *   https://developers.openai.com/plugins/build/auth; Codex (`/oauth/codex/client.json`): https://learn.chatgpt.com/docs/extend/mcp
+ * - accountlinking.google.com `/clientidmetadata/`: Gemini custom connected apps (`/clientidmetadata/<id>`), redirecting to
+ *   `oauth-redirect.googleusercontent.com`
  * - vscode.dev `/oauth/`: VS Code (`/oauth/client-metadata.json`), the document itself; no Microsoft page names it yet
  *   (microsoft/vscode-docs#10693 asks for one).
  * claude.com serves Anthropic's docs and no client document, so it isn't one.
@@ -46,6 +48,7 @@ const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "
 export const KNOWN_CLIENTS: ReadonlyMap<string, string> = new Map([
   ["claude.ai", "/oauth/"],
   ["chatgpt.com", "/oauth/"],
+  ["accountlinking.google.com", "/clientidmetadata/"],
   ["vscode.dev", "/oauth/"],
 ]);
 
