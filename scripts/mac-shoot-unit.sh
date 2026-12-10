@@ -114,6 +114,7 @@ launch() { # route ("-" for none), longest wait
   rm -f "$ready"
   local args=()
   [ "$DEMO" = 1 ] && args=(-saDemo 1)
+  [ -z "${CONNECTOR:-}" ] || args+=(-saConnector "$CONNECTOR")
   [ "$1" = - ] || args+=(-saRoute "$1")
   # macOS's bash 3.2 calls an empty array unbound under set -u, hence the ${a[@]+...} form.
   xcrun simctl launch "$udid" "$bundle" ${args[@]+"${args[@]}"} > /dev/null

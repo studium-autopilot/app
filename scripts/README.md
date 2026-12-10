@@ -44,5 +44,5 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
 
 ## Screenshot builds & Expo SDK upgrades
 
-- **Screenshot builds:** `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`, enabling `-saDemo 1`, `-saRoute <path>`, `/debug-widgets?part=widgets|week|lock`, `/debug-mail`, and disabling OTA updates. All release builds leave the variable unset (verified by CI's release-bundle check).
+- **Screenshot builds:** `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`, enabling `-saDemo 1`, `-saRoute <path>`, `-saConnector <state>` (`mac-sim-run.sh --connector`, using the web connector stand-in since the simulator has no App Attest), `/debug-widgets?part=widgets|week|lock`, `/debug-mail`, and disabling OTA updates. All release builds leave the variable unset (verified by CI's release-bundle check).
 - **Expo SDK upgrade:** (1) `npx expo install expo@^<new> --fix` in `apps/mobile`, then `npm test`, `npm run typecheck`, `npm run lint`; (2) `node scripts/licenses.mjs` and check `PODS` vs new `Podfile.lock`; (3) `scripts/mac-sim-run.sh --clean --demo` across all routes on iPhone & iPad; (4) bump `runtimeVersion`, run `scripts/release.sh build`, and verify a real Uni-Login + document sync on a device.

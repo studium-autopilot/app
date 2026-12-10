@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
-import { concentric, RADIUS } from "../../ui/radius";
+import { concentric, enclosing, RADIUS } from "../../ui/radius";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -15,12 +15,12 @@ function windowRadius(pad: number): number {
 
 /**
  * The setup guide's screenshot: the assistant's dialog drawn small in the app's own colours, on a backdrop so it reads as a
- * picture and not as a form. The address and the code are the sheet's own, so the student sees exactly what goes where; the
- * places to act carry the number of the step below that says so (`StepMark`). Drawn rather than captured: it stays legible in
- * dark mode and at every text size, carries the student's own values, and one changed label is a line in `assistantGuide.ts`.
- * VoiceOver reads it as one image named by its dialog; the steps under it say the same in words.
+ * picture and not as a form. The address is the sheet's own, so the student sees exactly what goes where; the places the page's
+ * step acts on (`step`) are framed in the accent, the rest drawn plain. Drawn rather than captured: it stays legible in dark mode
+ * and at every text size, carries the student's own values, and one changed label is a line in `assistantGuide.ts`.
+ * VoiceOver reads it as one image named by its dialog; the page's words say the same.
  */
-export function GuideShot({ shot, url, code }: { shot: Shot; url: string; code: string }) {
+export function GuideShot({ shot, url, step }: { shot: Shot; url: string; step: number }) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const radius = windowRadius(pad);
@@ -44,25 +44,25 @@ export function GuideShot({ shot, url, code }: { shot: Shot; url: string; code: 
         <View style={[styles.body, { padding: pad }]}>
           <Txt variant="label">{shot.title}</Txt>
           {shot.fields.map((field) => (
-            <Field key={field.label} field={field} url={url} code={code} radius={inner} />
+            <Field key={field.label} field={field} url={url} marked={field.step === step} radius={inner} />
           ))}
           {shot.check ? (
-            <View style={styles.line}>
+            <View style={[styles.line, shot.check.step === step ? [styles.ring, { borderColor: colors.accentText, borderRadius: inner }] : null]}>
               <View style={[styles.box, { backgroundColor: colors.accent, borderRadius: RADIUS.mark }]}>
                 <Icon name="checkmark" size={9} color={colors.onAccent} weight="semibold" />
               </View>
               <Txt variant="small" style={styles.grow}>
                 {shot.check.label}
               </Txt>
-              {shot.check.mark ? <StepMark n={shot.check.mark} small /> : null}
             </View>
           ) : null}
           <View style={[styles.line, styles.end]}>
-            {shot.button.mark ? <StepMark n={shot.button.mark} small /> : null}
-            <View style={[styles.button, { backgroundColor: colors.accent, borderRadius: inner }]}>
-              <Txt variant="label" tone="onAccent">
-                {shot.button.label}
-              </Txt>
+            <View style={[styles.frame, { borderRadius: enclosing(inner, GAP + RING), borderColor: shot.button.step === step ? colors.accentText : "transparent" }]}>
+              <View style={[styles.button, { backgroundColor: colors.accent, borderRadius: inner }]}>
+                <Txt variant="label" tone="onAccent">
+                  {shot.button.label}
+                </Txt>
+              </View>
             </View>
           </View>
         </View>
@@ -71,26 +71,21 @@ export function GuideShot({ shot, url, code }: { shot: Shot; url: string; code: 
   );
 }
 
-function Field({ field, url, code, radius }: { field: ShotField; url: string; code: string; radius: number }) {
+function Field({ field, url, marked, radius }: { field: ShotField; url: string; marked: boolean; radius: number }) {
   const { colors } = useTheme();
-  const value = typeof field.value === "string" ? field.value : field.value.kind === "url" ? addressLine(url) : code;
-  const marked = field.mark !== undefined;
-  const isCode = typeof field.value !== "string" && field.value.kind === "code";
+  const value = typeof field.value === "string" ? field.value : addressLine(url);
   return (
     <View style={styles.field}>
-      <View style={styles.line}>
-        <Txt variant="small" tone="muted" style={styles.grow}>
-          {field.label}
-        </Txt>
-        {field.mark ? <StepMark n={field.mark} small /> : null}
-      </View>
+      <Txt variant="small" tone={marked ? "text" : "muted"}>
+        {field.label}
+      </Txt>
       <View
         style={[
           styles.input,
           { backgroundColor: colors.bg, borderRadius: radius, borderColor: marked ? colors.accentText : colors.border, borderWidth: marked ? 2 : 1 },
         ]}
       >
-        <Txt variant={isCode ? "label" : "small"} tabular={isCode} hyphens={false} style={isCode ? styles.code : null}>
+        <Txt variant="small" tone={marked ? "text" : "muted"} hyphens={false}>
           {value}
         </Txt>
       </View>
@@ -98,21 +93,10 @@ function Field({ field, url, code, radius }: { field: ShotField; url: string; co
   );
 }
 
-/** A step's number in a disc: on the picture where the step acts, and before the step's words under it. */
-export function StepMark({ n, small = false }: { n: number; small?: boolean }) {
-  const { colors } = useTheme();
-  const size = small ? MARK_SMALL : MARK;
-  return (
-    <View style={[styles.mark, { width: size, height: size, backgroundColor: colors.accent }]} importantForAccessibility="no-hide-descendants">
-      <Txt variant={small ? "small" : "label"} tone="onAccent" tabular>
-        {String(n)}
-      </Txt>
-    </View>
-  );
-}
-
-const MARK = 24;
-const MARK_SMALL = 18;
+/** The accent's frame round a place the page's step acts on. */
+const RING = 2;
+/** Between the button and its frame. */
+const GAP = 3;
 
 const styles = StyleSheet.create({
   backdrop: { borderRadius: RADIUS.card },
@@ -125,8 +109,8 @@ const styles = StyleSheet.create({
   grow: { flexShrink: 1, flexGrow: 1 },
   end: { justifyContent: "flex-end" },
   input: { paddingHorizontal: SPACE.s, paddingVertical: 6 },
-  code: { letterSpacing: 1.5 },
   box: { width: 14, height: 14, alignItems: "center", justifyContent: "center" },
   button: { paddingHorizontal: SPACE.m, paddingVertical: 6 },
-  mark: { borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  ring: { borderWidth: RING, margin: -RING - SPACE.xs, padding: SPACE.xs },
+  frame: { borderWidth: RING, padding: GAP, margin: -(RING + GAP) },
 });

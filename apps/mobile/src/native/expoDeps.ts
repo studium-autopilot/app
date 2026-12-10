@@ -14,6 +14,7 @@ import { AppState, Platform } from "react-native";
 import { openExpoDb, openSearchDb } from "../data/expoDb";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
 import type * as EmulatorRelay from "../debug/emulatorRelay";
+import type * as WebConnector from "./webConnector";
 import type { AppStoreDeps } from "../services/runtime";
 import { nativeAppAttest } from "./appAttest";
 import { connectorHttp } from "./connectorHttp";
@@ -33,7 +34,7 @@ import { writeWidgetSnapshot } from "./widgets";
 
 export function createExpoDeps(): AppStoreDeps {
   // `-saDate` (screenshot builds only) moves the whole app to another day; `-saNetwork` takes the demo off campus.
-  const { date: day, network } = readLaunchArgs();
+  const { date: day, network, connector: connectorStart } = readLaunchArgs();
   const clock = day ? clockOn(day) : systemClock;
   // Without the document-files module documents can't live where other apps reach them, and never only inside the app: the
   // files live in memory, and only the demo signs in (`UniLoginForm`). Android's `createExpoFiles` is `expoFiles.android.ts`.
@@ -76,6 +77,12 @@ export function createExpoDeps(): AppStoreDeps {
       open: openPlatform,
       sha256: sha256Bytes,
     },
+    // iOS screenshot builds only (`-saConnector`, mac-sim-run.sh --connector): the web harness's stand-in in that state, so the
+    // guide's pages after a link can be shot on a simulator, which has no App Attest. The condition folds away in every other build.
+    ...(process.env.EXPO_PUBLIC_SA_DEBUG === "1" && Platform.OS === "ios" && connectorStart !== undefined
+      ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- a conditional require is what keeps it out of release bundles
+        standInConnector(require("./webConnector") as typeof WebConnector, clock, connectorStart)
+      : {}),
     // expo/fetch holds the body in memory (its `File` body too): files go up to 50 MB (docs/mirror.md › HTTP).
     mirror: { fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }) },
     ...(iCloudSync ? { sync: iCloudSync } : {}),
@@ -86,4 +93,17 @@ export function createExpoDeps(): AppStoreDeps {
       : {}),
     ...(network ? { demoNetwork: network } : {}),
   };
+}
+
+/**
+ * The web harness's connector stand-in in a state it knows; the module comes from the caller's folded `require`. A state it doesn't
+ * know stops the launch, so a misspelt `--connector` fails its shot instead of shooting the native connector unnoticed.
+ */
+function standInConnector(
+  module: typeof WebConnector,
+  clock: AppStoreDeps["clock"],
+  start: string,
+): Pick<AppStoreDeps, "connector"> {
+  if (!module.WEB_CONNECTOR_STARTS.includes(start)) throw new Error(`-saConnector ${start}: not a state of the stand-in (webConnector.ts)`);
+  return { connector: module.webConnector(clock, start as WebConnector.WebConnectorStart, { seal: sealPlatform, open: openPlatform, sha256: sha256Bytes }) };
 }

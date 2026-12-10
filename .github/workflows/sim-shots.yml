@@ -53,7 +53,7 @@ on:
         type: boolean
         default: true
       more:
-        description: "Extra mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait, --scroll, --drag, --fresh"
+        description: "Extra mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait, --connector, --scroll, --drag, --fresh"
         type: string
         default: ""
 
