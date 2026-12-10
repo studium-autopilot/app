@@ -45,7 +45,8 @@ Three promises shape the code:
 - **Nothing on ILIAS or Alma gets lost.** Whatever a page offers either appears in the app or appears as an item linking
   to that place; an item the parser doesn't know is shown and reported, never dropped.
 - **Documents live where other apps reach them.** Every file is a real file in the student's folder, opened in place.
-  When a new version arrives for a file the student annotated, their file stays and the new version goes beside it.
+  Before a new version replaces a file, the sync checks it for the student's changes (size, modification time, then
+  content); when it finds some, their file stays and the new version goes beside it.
 - **The university password goes only to the university:** into its login form and, for mail, into IMAP and SMTP
   authentication over TLS checked for the university's mail servers. It is read right before each use and never logged.
   Requests are throttled and limited to an allowlist of university hosts.
