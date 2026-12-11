@@ -13,7 +13,6 @@ afterAll(() => dispose());
 beforeEach(() => { server = testServer(db); });
 
 const doc = (id: string, redirects: string[]): MetadataFetch => ({ kind: "ok", status: 200, body: JSON.stringify({ client_id: id, redirect_uris: redirects, token_endpoint_auth_method: "none" }) });
-const ALLOWED: Record<string, string> = { "claude.ai": "/oauth/", "chatgpt.com": "/oauth/", "accountlinking.google.com": "/clientidmetadata/", "antigravity.google": "/oauth/client-metadata.json", "vscode.dev": "/oauth/" };
 
 async function resolve(id: string) {
   const fetched: string[] = [];
@@ -41,10 +40,11 @@ describe("client allowlist and loopback redirects", () => {
       "https://claude.ai/%2e%2e/x", "https://claude.ai/public/x.json", "https://claude.com/oauth/x", "https://[::1]/oauth/x",
       "https://accountlinking.google.com/oauth/x", "https://evil.accountlinking.google.com/clientidmetadata/x",
       "https://antigravity.google/oauth/other.json", "https://antigravity.google/docs/mcp", "https://evil.antigravity.google/oauth/client-metadata.json",
+      "https://antigravity.google/oauth/client-metadata.json.evil", "https://antigravity.google/oauth/client-metadata.json/x",
     ]) {
       const { resolved, fetched } = await resolve(bad);
       expect(resolved.kind, bad).toBe("unknown");
-      for (const u of fetched) expect(new URL(u).pathname.startsWith(ALLOWED[new URL(u).hostname] ?? "\0")).toBe(true);
+      expect(fetched, bad).toEqual([]);
     }
   });
 

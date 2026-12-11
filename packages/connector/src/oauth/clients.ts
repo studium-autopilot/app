@@ -34,7 +34,8 @@ const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "home", "corp", "arpa", "test", "example", "invalid", "onion"];
 
 /**
- * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under:
+ * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under: a path ending in "/" is a
+ * folder of documents, any other is the one document itself and matches only exactly (no `….json.evil`, no `….json/x`):
  * - claude.ai `/oauth/`: Claude on the web, desktop and mobile (`/oauth/mcp-oauth-client-metadata`) and Claude Code
  *   (`/oauth/claude-code-client-metadata`): https://claude.com/docs/connectors/building/authentication
  * - chatgpt.com `/oauth/`: ChatGPT (`/oauth/client.json`, `/oauth/<callback id>/client.json`):
@@ -107,7 +108,7 @@ export async function resolveClient(clientId: unknown, deps: { store: ConnectorS
   if (parsed === null) return { kind: "unknown", reason: "malformed" };
   const documents = KNOWN_CLIENTS.get(parsed.host);
   if (documents === undefined) return { kind: "unknown", reason: "unknown-host" };
-  if (!parsed.path.startsWith(documents)) return { kind: "unknown", reason: "unknown-path" };
+  if (documents.endsWith("/") ? !parsed.path.startsWith(documents) : parsed.path !== documents) return { kind: "unknown", reason: "unknown-path" };
   const fetched = await deps.metadata.get(clientId);
   if (fetched.kind !== "ok" || fetched.status !== 200 || fetched.body.length > METADATA_MAX_BYTES) return { kind: "unknown", reason: "unreachable" };
   const uris = readDocument(clientId, fetched.body);
