@@ -133,8 +133,10 @@ export const JOURNEYS = [
     args: [...monday("15:00"), ...IPHONE, "--route", "/karteikarten", ...expect("7 Karten gelernt", "Prüft, ob du sie noch weißt. Vergessene kommen zurück zu Lernen."), ...tap("Gelerntes abfragen"), ...expect("Abfragen · 0 / 7"), ...tap("Antwort zeigen", "Vergessen"), ...Array.from({ length: 6 }, () => tap("Antwort zeigen", "Gewusst")).flat(), ...expect("Abfrage fertig.", "7 Karten abgefragt · 1 vergessen, wieder bei Lernen"), ...tap("Schließen"), ...expect("6 Karten gelernt · heute alle abgefragt", "1 lernen")],
   },
   {
+    // The plan states' claude.ai was connected before this code, so the guide stays on its steps and the sheet closes with
+    // "Abbrechen" ("Fertig" only once an assistant connects with the code); the device is linked either way.
     id: "lernplan-assistant", area: "lernplan", covers: ["lp-assistant-line"],
-    args: [...monday("10:00"), ...IPHONE, "--connector", "plan", ...LINK_CLAUDE, ...tap("Fertig"), ...MENU, "--tap-exact", "Lernplan", ...expect("Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt"), ...aria('button "Rückgängig"')],
+    args: [...monday("10:00"), ...IPHONE, "--connector", "plan", ...LINK_CLAUDE, ...expect("Öffne Claude"), ...tap("Abbrechen"), ...MENU, "--tap-exact", "Lernplan", ...expect("Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt"), ...aria('button "Rückgängig"')],
   },
   {
     // Planned before the lecture, S100's later chapters hang on lecture dates that are only estimated.
