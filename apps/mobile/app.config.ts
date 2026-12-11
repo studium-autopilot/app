@@ -171,7 +171,7 @@ const config: ExpoConfig = {
   name: "Studium Autopilot",
   slug: "studium-autopilot",
   owner: "pp11",
-  version: "1.0.5",
+  version: "1.0.6",
   runtimeVersion: RUNTIME_VERSION,
   // Our own update address (scripts/release.sh update): Cloudflare Pages serves it (scripts/update-pages.sh), and since the name
   // is on our domain, moving the host later needs DNS only, not a new binary. Runtime 3 and older ask oracle. Android asks the
