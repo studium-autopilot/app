@@ -131,17 +131,25 @@ describe("APNs", () => {
     apns.clock.now = START + 45 * 60_000;
     expect(await apns.pusher.push(APNS, WAKE)).toBe("sent");
     expect(apns.asked[0]?.headers["apns-expiration"]).toBe(`${apns.clock.now / 1000 + 900}`);
-    apns.clock.now = START + 60 * 60_000;
+    // Rounded down: 250 ms short of a second is no second.
+    apns.clock.now = START + 60 * 60_000 - 1_750;
     expect(await apns.pusher.push(APNS, WAKE)).toBe("sent");
-    expect(apns.asked[1]?.headers["apns-expiration"]).toBe("0");
+    expect(apns.asked[1]?.headers["apns-expiration"]).toBe(`${Math.floor(apns.clock.now / 1000) + 1}`);
+    // Ran out: nothing goes to Apple, and the call answers as for a failed push.
+    apns.clock.now = START + 60 * 60_000 - 250;
+    expect(await apns.pusher.push(APNS, WAKE)).toBe("failed");
+    expect(apns.asked).toHaveLength(2);
 
     const fcm = world((await fcmEnv()).env, (one) => (one.url.includes("oauth2") ? Response.json({ access_token: "access-1", expires_in: 3_600 }) : Response.json({})));
     fcm.clock.now = START + 45 * 60_000;
     expect(await fcm.pusher.push(FCM, WAKE)).toBe("sent");
     expect(JSON.parse(fcm.asked[1]?.body ?? "").message.android.ttl).toBe("900s");
-    fcm.clock.now = START + 60 * 60_000;
+    fcm.clock.now = START + 60 * 60_000 - 1_750;
     expect(await fcm.pusher.push(FCM, WAKE)).toBe("sent");
-    expect(JSON.parse(fcm.asked[2]?.body ?? "").message.android.ttl).toBe("0s");
+    expect(JSON.parse(fcm.asked[2]?.body ?? "").message.android.ttl).toBe("1s");
+    fcm.clock.now = START + 60 * 60_000 - 250;
+    expect(await fcm.pusher.push(FCM, WAKE)).toBe("failed");
+    expect(fcm.asked).toHaveLength(3);
   });
 });
 

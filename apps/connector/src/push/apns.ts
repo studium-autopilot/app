@@ -76,16 +76,19 @@ export function apnsSender(config: ApnsConfig, fetcher: PushFetch, now: () => nu
     const host = target.sandbox ? "api.sandbox.push.apple.com" : "api.push.apple.com";
     const name = assistantName(wake.assistant);
     const used = providerToken();
+    const bearer = await used;
+    // Read after the signing, which may have taken the request past its hour.
     const atMs = now();
     const ttlS = remainingSeconds(wake.expiresAt, atMs, KEEP_S);
+    if (ttlS === 0) return "failed";
     const response = await fetcher(`https://${host}/3/device/${target.token}`, {
       method: "POST",
       headers: {
-        authorization: `bearer ${await used}`,
+        authorization: `bearer ${bearer}`,
         "apns-topic": config.topic,
         "apns-push-type": "alert",
         "apns-priority": "10",
-        "apns-expiration": ttlS === 0 ? "0" : `${Math.floor(atMs / 1000) + ttlS}`,
+        "apns-expiration": `${Math.floor(atMs / 1000) + ttlS}`,
         "content-type": "application/json",
       },
       body: JSON.stringify({ aps: apsOf(name), request: wake.id, assistant: name }),

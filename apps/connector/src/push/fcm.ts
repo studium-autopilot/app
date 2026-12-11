@@ -80,11 +80,14 @@ export function fcmSender(config: FcmConfig, fetcher: PushFetch, now: () => numb
   return async (target: { token: string }, wake: FileWake): Promise<PushResult> => {
     const token = await accessToken();
     if (token === null) return "failed";
+    // Read after the token, whose exchange may have taken the request past its hour.
+    const ttlS = remainingSeconds(wake.expiresAt, now(), KEEP_S);
+    if (ttlS === 0) return "failed";
     const response = await fetcher(`https://fcm.googleapis.com/v1/projects/${config.project}/messages:send`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({
-        message: { token: target.token, data: { request: wake.id, assistant: assistantName(wake.assistant) }, android: { priority: "HIGH", ttl: `${remainingSeconds(wake.expiresAt, now(), KEEP_S)}s` } },
+        message: { token: target.token, data: { request: wake.id, assistant: assistantName(wake.assistant) }, android: { priority: "HIGH", ttl: `${ttlS}s` } },
       }),
     });
     if (response === null) return "failed";

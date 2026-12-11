@@ -23,5 +23,8 @@ export function assistantName(assistant: FileWake["assistant"]): string {
 /** The alert's text: the prompt to tap. */
 export const noticeBody = (assistant: string): string => `${assistant} möchte eine Unterlage, tippen zum Senden`;
 
-/** Seconds left before a request expires, bounded to `[0, maxS]`, so a late retry never outlives D1's row. */
-export const remainingSeconds = (expiresAt: number, nowMs: number, maxS = 3_600): number => Math.max(0, Math.min(maxS, Math.ceil((expiresAt - nowMs) / 1000)));
+/**
+ * Whole seconds left before a request expires, rounded down and bounded to `[0, maxS]`, so a push never outlives D1's row. 0: the
+ * request ran out, and the senders send nothing (APNs and FCM would take 0 as "deliver now, keep nothing", not as "don't").
+ */
+export const remainingSeconds = (expiresAt: number, nowMs: number, maxS = 3_600): number => Math.max(0, Math.min(maxS, Math.floor((expiresAt - nowMs) / 1000)));
