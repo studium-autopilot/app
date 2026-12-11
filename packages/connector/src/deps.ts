@@ -16,10 +16,11 @@ import type { ClientInfo, ConnectorStore } from "./store";
 export type PageView =
   /**
    * The code form, the sign-in sealed into `session`; again after a wrong code. `redirectHost`: where a known web client's access
-   * goes, when that isn't its own host. `approve`: for a known client, the address of the wait for the app's answer, which the
-   * page's "In der App bestätigen" leads to (docs/connector.md › Approving in the app).
+   * goes, when that isn't its own host. `approve`: for a known client, the page's "In der App bestätigen" (docs/connector.md ›
+   * Approving in the app): `wait`, the address of the wait for the app's answer, and `open`, the link that opens the app on this
+   * device, which a phone follows with the same tap.
    */
-  | { kind: "consent"; session: string; client: ClientInfo; formAction: string; redirectHost?: string; wrongCode?: true; approve?: string }
+  | { kind: "consent"; session: string; client: ClientInfo; formAction: string; redirectHost?: string; wrongCode?: true; approve?: { wait: string; open: string } }
   /**
    * The wait for the app's answer, reloaded after `refresh` seconds from `wait`: on a computer the QR code of `link` (the universal
    * link a phone's camera opens in the app), on a phone a button that opens the app with `open`; and the way back to the code form.

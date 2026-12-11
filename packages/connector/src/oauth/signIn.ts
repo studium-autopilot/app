@@ -9,6 +9,7 @@ import { hashSecret, randomSecret, wrapKey } from "../keys";
 import { LIFETIMES } from "./grantTokens";
 import { serverOf, withQuery } from "./params";
 import { redirectHost, redirectOrigin } from "./redirects";
+import { appOpenLink } from "./approval";
 import type { AuthorizeSession } from "./session";
 
 export const SESSION_COOKIE = "__Host-sa-session";
@@ -30,15 +31,23 @@ function elsewhere(session: Pick<AuthorizeSession, "client" | "redirectUri">): {
   return session.client.kind === "web" && target !== session.client.host ? { redirectHost: target } : {};
 }
 
-/** The code form for the sealed sign-in, with the way to approve it in the app where the client may be approved there. */
-export function consentView(sealed: string, session: Pick<AuthorizeSession, "client" | "redirectUri" | "approval">, wrongCode = false): PageView {
+/**
+ * The code form for the sealed sign-in, with the way to approve it in the app where the client may be approved there; `userAgent`
+ * picks the link that opens the app on this device (`appOpenLink`).
+ */
+export function consentView(
+  sealed: string,
+  session: Pick<AuthorizeSession, "client" | "redirectUri" | "approval">,
+  userAgent: string | null,
+  wrongCode = false,
+): PageView {
   return {
     kind: "consent",
     session: sealed,
     client: session.client,
     formAction: redirectOrigin(session.redirectUri),
     ...elsewhere(session),
-    ...(session.approval ? { approve: waitAddress(sealed) } : {}),
+    ...(session.approval ? { approve: { wait: waitAddress(sealed), open: appOpenLink(session.approval, userAgent) } } : {}),
     ...(wrongCode ? { wrongCode: true as const } : {}),
   };
 }
