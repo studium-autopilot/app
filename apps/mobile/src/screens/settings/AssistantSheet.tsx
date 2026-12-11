@@ -163,7 +163,7 @@ export function AssistantSheet() {
   const { index, count } = guidePosition(page, needsConsent, choice);
   return (
     // A page of its own per step: the next one starts at its top, not where the student scrolled to reach "Weiter".
-    <SheetScreen key={page.kind === "step" ? `step-${page.n}` : page.kind} title="KI-Assistent" closeLabel={done ? "Fertig" : "Abbrechen"}>
+    <SheetScreen key={page.kind === "step" ? `step-${page.n}` : page.kind} title="KI-Assistent" closeLabel={done ? "Fertig" : "Abbrechen"} gap={SPACE.m}>
       {done ? null : <GuideHead index={index} count={count} title={titled ? guideTitle(page, choice) : null} onBack={back} />}
       {page.kind === "pick" ? <AssistantPick onPick={pick} /> : null}
       {page.kind === "consent" ? (
@@ -197,6 +197,7 @@ export function AssistantSheet() {
       {!done && choice !== null && step.kind === "code" && page.kind === "step" ? <AssistantStep choice={choice} n={page.n} url={step.url} busy={renewing} onNext={next} /> : null}
       {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
         <AssistantCode
+          choice={choice}
           code={step.code}
           now={clock.now()}
           today={today}

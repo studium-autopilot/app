@@ -48,19 +48,20 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
 
 /**
  * A step of the chosen assistant, one thing to do: what to do in sentences (the title over it says it short), a place to open
- * from the phone, the values to copy into the assistant, then the drawn dialog with the step's places framed or the terminal with
- * the step's command, a second way for the few who need it, the vendor's own guide for when its menus moved, and "Weiter".
+ * from the phone, the vendor's own guide for when its menus moved, the drawn dialog/menu or terminal with the step's command,
+ * the values to copy into the assistant, a second way for the few who need it, and "Weiter".
  */
 export function AssistantStep({ choice, n, url, busy, onNext }: { choice: AssistantChoice; n: number; url: string; busy: boolean; onNext: () => void }) {
   const guide = GUIDES[choice];
   const step = guide.steps[n - 1];
-  const { pad } = useLayout();
+  const { pad, regular, largeText } = useLayout();
   if (!step) return null;
-  const shot = shotFor(guide, n);
+  const shot = shotFor(choice, n);
   const command = step.command?.(url);
   const picture = shot ? <GuideShot shot={shot} url={url} step={n} /> : command ? <TerminalShot command={command} url={url} /> : null;
+  const sideBySide = Boolean(picture) && regular && !largeText;
   const words = (
-    <View style={[styles.words, { paddingHorizontal: pad }]}>
+    <View style={[styles.words, sideBySide ? { paddingLeft: pad } : { paddingHorizontal: pad }]}>
       <View style={styles.lines}>
         {step.lines.map((line) => (
           <Txt key={line} variant="body">
@@ -69,18 +70,25 @@ export function AssistantStep({ choice, n, url, busy, onNext }: { choice: Assist
         ))}
       </View>
       {step.open ? <Button label={step.open.label} icon="safari" small onPress={() => void Linking.openURL(step.open?.url ?? "")} style={styles.start} /> : null}
+      {guide.help ? (
+        <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.help} />
+      ) : null}
     </View>
   );
   return (
     <>
       {picture ? <Pictured picture={picture} words={words} /> : words}
       {step.copy ? (
-        <Card>
-          <View style={styles.copies}>
-            {step.copy.map((item) => (
-              <CopyRow key={item.label} label={item.label} text={typeof item.value === "string" ? item.value : url} shown={typeof item.value === "string" ? item.value : addressLine(url)} />
-            ))}
-          </View>
+        <Card flush>
+          {step.copy.map((item, i) => (
+            <CopyRow
+              key={item.label}
+              label={item.label}
+              text={typeof item.value === "string" ? item.value : url}
+              shown={typeof item.value === "string" ? item.value : addressLine(url)}
+              divider={i > 0}
+            />
+          ))}
         </Card>
       ) : null}
       {step.aside ? (
@@ -88,20 +96,17 @@ export function AssistantStep({ choice, n, url, busy, onNext }: { choice: Assist
           <Txt variant="body">{step.aside.text}</Txt>
         </Card>
       ) : null}
-      {guide.help ? (
-        <View style={{ paddingHorizontal: pad }}>
-          <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.start} />
-        </View>
-      ) : null}
       <Button label="Weiter" variant="main" wide busy={busy} disabled={busy} onPress={onNext} />
     </>
   );
 }
 
 /** A value to copy: what it is, the value as shown (an address broken only where `addressLine` lets it) and its Kopieren. */
-function CopyRow({ label, text, shown }: { label: string; text: string; shown: string }) {
+function CopyRow({ label, text, shown, divider }: { label: string; text: string; shown: string; divider: boolean }) {
+  const { colors } = useTheme();
+  const { pad } = useLayout();
   return (
-    <View style={styles.copy}>
+    <View style={[styles.copy, { paddingHorizontal: pad }, divider ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border } : null]}>
       <View style={styles.copyText}>
         <Txt variant="meta" tone="muted">
           {label}
@@ -116,12 +121,12 @@ function CopyRow({ label, text, shown }: { label: string; text: string; shown: s
 }
 
 /**
- * A picture with the step's words: under them on an iPhone, beside them on an iPad, where a dialog drawn across the whole sheet
- * stood stretched and half empty.
+ * A picture with the step's words: under them on an iPhone or at AX1+ text sizes, beside them on an iPad, where a dialog drawn
+ * across the whole sheet stood stretched and half empty.
  */
 export function Pictured({ picture, words }: { picture: ReactNode; words: ReactNode }) {
-  const { regular, gap } = useLayout();
-  if (!regular) {
+  const { regular, largeText } = useLayout();
+  if (!regular || largeText) {
     return (
       <>
         {words}
@@ -130,7 +135,7 @@ export function Pictured({ picture, words }: { picture: ReactNode; words: ReactN
     );
   }
   return (
-    <View style={[styles.beside, { gap }]}>
+    <View style={styles.beside}>
       <View style={styles.besideWords}>{words}</View>
       <View style={styles.picture}>{picture}</View>
     </View>
@@ -177,16 +182,16 @@ export function AssistantDone({ choice, names, onDone }: { choice: AssistantChoi
 const SEAL = 64;
 
 const styles = StyleSheet.create({
-  words: { gap: SPACE.m },
+  words: { gap: SPACE.s },
   lines: { gap: SPACE.s },
   start: { alignSelf: "flex-start" },
-  copies: { gap: SPACE.l },
-  copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
+  help: { alignSelf: "flex-start", marginLeft: -SPACE.s },
+  copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.s },
   copyText: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 2 },
-  beside: { flexDirection: "row", alignItems: "flex-start" },
-  picture: { flex: 3 },
-  besideWords: { flex: 2 },
-  done: { alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.l },
+  beside: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.l },
+  picture: { flex: 7 },
+  besideWords: { flex: 5 },
+  done: { alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.m },
   seal: { width: SEAL, height: SEAL, borderRadius: SEAL / 2, alignItems: "center", justifyContent: "center", marginBottom: SPACE.s },
   questions: { gap: SPACE.m },
   question: { borderLeftWidth: 3, paddingLeft: SPACE.m },

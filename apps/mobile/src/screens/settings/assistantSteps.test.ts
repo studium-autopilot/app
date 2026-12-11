@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSISTANT_CHOICES, GUIDES, OPTIONAL_CHOICES, SERVER_NAME, shotFor, STANDARD_CHOICES } from "./assistantGuide";
+import { shotStepNumbers } from "./assistantShots";
 import { createRenewalGate, guidePosition, guideTitle, terminalCommandLine } from "./assistantSteps";
 import { addressLine } from "./sourceText";
 
@@ -46,17 +47,42 @@ describe("GUIDES", () => {
     expect(copied || typed).toBe(true);
   });
 
-  it.each(ASSISTANT_CHOICES)("%s: the dialog marks only places of steps there are, and every step it marks draws it", (choice) => {
+  it.each(ASSISTANT_CHOICES)("%s: every shot marks only steps there are, and form shots carry the URL", (choice) => {
     const guide = GUIDES[choice];
-    if (!guide.shot) return;
-    const { shot } = guide;
-    const marked = [...shot.fields.map((field) => field.step), shot.check?.step, shot.button.step].filter((n) => n !== undefined);
+    const marked = shotStepNumbers(choice);
     for (const n of marked) {
+      expect(n).toBeGreaterThanOrEqual(1);
       expect(n).toBeLessThanOrEqual(guide.steps.length);
-      expect(shotFor(guide, n)).toBe(shot);
+      const shot = shotFor(choice, n);
+      expect(shot).not.toBeNull();
+      if (shot?.kind === "form") {
+        expect(shot.fields.some((field) => typeof field.value !== "string")).toBe(true);
+      }
     }
-    expect(shot.fields.some((field) => typeof field.value !== "string")).toBe(true);
-    expect(shotFor(guide, 0)).toBeNull();
+    expect(shotFor(choice, 0)).toBeNull();
+  });
+
+  it("provides menu and form screenshots for every UI step of Claude, ChatGPT and Gemini", () => {
+    expect(shotFor("claude", 2)?.kind).toBe("menu");
+    expect(shotFor("claude", 3)?.kind).toBe("menu");
+    expect(shotFor("claude", 4)?.kind).toBe("form");
+    expect(shotFor("claude", 5)?.kind).toBe("form");
+    expect(shotFor("chatgpt", 2)?.kind).toBe("menu");
+    expect(shotFor("chatgpt", 3)?.kind).toBe("menu");
+    expect(shotFor("chatgpt", 4)?.kind).toBe("form");
+    expect(shotFor("chatgpt", 5)?.kind).toBe("form");
+    expect(shotFor("gemini", 2)?.kind).toBe("menu");
+    expect(shotFor("gemini", 3)?.kind).toBe("form");
+    expect(shotFor("gemini", 4)?.kind).toBe("form");
+  });
+
+  it("marks only known CIMD clients as approvable in the app", () => {
+    for (const choice of ["claude", "chatgpt", "gemini", "claudeCode", "codex", "antigravity"] as const) {
+      expect(GUIDES[choice].approvable).toBe(true);
+    }
+    for (const choice of ["geminiCli", "other"] as const) {
+      expect(GUIDES[choice].approvable).toBe(false);
+    }
   });
 
   it("says at the choice that Gemini's custom apps are US-only, and never sends a student without them to a terminal tool", () => {

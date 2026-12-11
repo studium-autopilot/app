@@ -43,8 +43,8 @@ export function GuideHead({ index, count, title, onBack }: { index: number; coun
 const BACK = 20;
 
 const styles = StyleSheet.create({
-  head: { gap: SPACE.m },
-  line: { flexDirection: "row", alignItems: "center", gap: SPACE.m },
-  back: { width: TAP, height: TAP, justifyContent: "center", marginLeft: -SPACE.m, marginRight: -SPACE.s },
+  head: { gap: SPACE.xs },
+  line: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: 32 },
+  back: { width: TAP, height: 32, justifyContent: "center", marginLeft: -SPACE.m, marginRight: -SPACE.s },
   backHit: { width: TAP, height: TAP, justifyContent: "center", paddingLeft: SPACE.m },
 });

@@ -9,6 +9,7 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
+import { useSheetFloat } from "./sheetFloat";
 import { SPACE } from "./theme";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
@@ -64,6 +65,7 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
+  const sheetFloat = useSheetFloat();
   const pull = usePull(onRefresh, connected);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
@@ -84,6 +86,9 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
   const room = useKeyboardRoom(Boolean(keyboard));
   // Without UIKit's adjustment the content keeps clear of the home indicator itself.
   const end = underBar ? insets.bottom : 0;
+  // Sheets without a floating overlay have no ≡ button, so they need only a clean bottom margin (UIKit adds the safe area on iOS; Android adds it here).
+  // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
+  const bottom = header && !sheetFloat ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0) : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const page = (
     <ScrollView
@@ -117,7 +122,7 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
       }
       stickyHeaderIndices={header ? [0] : undefined}
       {...sheet.props}
-      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: pageEnd(insets.bottom, edge, endInside) + end, gap: between }, contentStyle, sheet.fill]}
+      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: bottom + end, gap: between }, contentStyle, sheet.fill]}
     >
       {header ? <View style={{ marginHorizontal: -margin, backgroundColor: colors.bg }}>{header}</View> : null}
       {head && !fixedHead ? (

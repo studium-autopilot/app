@@ -9,6 +9,9 @@
  * and `codex mcp --help` 0.174.0 on 08.12.2026. Both sign in with their own OAuth login.
  */
 
+import { CONNECTOR_NAME } from "./assistantShots";
+export { CONNECTOR_NAME, shotFor, type FormShot, type MenuShot, type MenuShotItem, type Shot, type ShotField } from "./assistantShots";
+
 /** The assistants the guide knows; `other` is any MCP client with OAuth (an IDE, …). */
 export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "antigravity" | "geminiCli" | "other";
 
@@ -19,24 +22,6 @@ export const STANDARD_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt"
 export const OPTIONAL_CHOICES: readonly AssistantChoice[] = ["claudeCode", "codex", "antigravity", "geminiCli", "other"];
 
 export const ASSISTANT_CHOICES: readonly AssistantChoice[] = [...STANDARD_CHOICES, ...OPTIONAL_CHOICES];
-
-/** A field of the drawn dialog: its label and what goes in it; `step` is the step (from 1) whose page marks it. */
-export interface ShotField {
-  label: string;
-  /** `url` stands for the connector's address, filled in where the picture is drawn. */
-  value: string | { kind: "url" };
-  step?: number;
-}
-
-/** A picture of one dialog: the address bar's host, the dialog's title, its fields and its one button. */
-export interface Shot {
-  host: string;
-  title: string;
-  fields: readonly ShotField[];
-  /** A box ticked in the dialog, above the button (ChatGPT's risk notice). */
-  check?: { label: string; step?: number };
-  button: { label: string; step?: number };
-}
 
 /** A value the student copies on a step's page: the connector's name or its address. */
 export interface CopyValue {
@@ -64,16 +49,13 @@ export interface AssistantGuide {
   /** Where it runs, under its name in the choice. */
   where: string;
   steps: readonly GuideStep[];
-  /** The assistant's dialog, drawn on the pages of the steps it names. */
-  shot: Shot | null;
+  /** Known CIMD client (`KNOWN_CLIENTS`): the sign-in page may offer "In der App bestätigen" in addition to the code. DCR clients keep the code only. */
+  approvable: boolean;
   /** How the student switches the connector on in a chat, once it is connected. */
   inChat: string;
   /** The vendor's own guide, for when its menus moved. */
   help: { label: string; url: string } | null;
 }
-
-/** The name the connector gets in the assistant; the sign-in page names the app the same way. */
-export const CONNECTOR_NAME = "Studium Autopilot";
 
 /** Its name in a terminal program's list of MCP servers, where a name has no spaces. */
 export const SERVER_NAME = "studium-autopilot";
@@ -133,11 +115,11 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       },
       {
         title: "Öffne die Connectoren",
-        lines: ["Öffne in Claude „Anpassen“ und dann „Connectoren“."],
+        lines: ["Öffne in Claude „Connectoren“ – in der Seitenleiste, unter „Anpassen“ oder in den „Einstellungen“."],
       },
       {
         title: "Lege einen Connector an",
-        lines: ["Tippe auf „+ Hinzufügen“ und wähle „Benutzerdefinierten Connector hinzufügen“."],
+        lines: ["Tippe oben auf „+“ (im Web: „+ Hinzufügen“) und wähle „Benutzerdefinierten Connector hinzufügen“."],
       },
       {
         title: "Trage Name und Adresse ein",
@@ -147,20 +129,12 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       {
         title: "Hinzufügen und anmelden",
         lines: [
-          "Tippe in Claude zweimal auf „Weiter“, dann auf „Hinzufügen“ und bei „Authentifizierung“ auf „Jetzt anmelden“.",
+          "Tippe in Claude auf „Weiter“ bzw. „Hinzufügen“ und starte danach bei „Studium Autopilot“ die Anmeldung („Verbinden“ oder „Jetzt anmelden“).",
           "Es öffnet sich eine Seite von Studium Autopilot. Lass sie offen und tippe unten auf „Weiter“.",
         ],
       },
     ],
-    shot: {
-      host: "claude.ai",
-      title: "Benutzerdefinierten Connector hinzufügen",
-      fields: [
-        { label: "Name", value: CONNECTOR_NAME, step: 4 },
-        { label: "URL des Remote-MCP-Servers", value: { kind: "url" }, step: 4 },
-      ],
-      button: { label: "Hinzufügen", step: 5 },
-    },
+    approvable: true,
     inChat: "Tippe im Chat unten links auf „+“ › „Connectoren“ und schalte Studium Autopilot ein.",
     help: { label: "Anleitung von Anthropic", url: "https://support.claude.com/de/articles/11175166" },
   },
@@ -197,17 +171,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
         ],
       },
     ],
-    shot: {
-      host: "chatgpt.com",
-      title: "Benutzerdefinierten MCP-Server hinzufügen",
-      fields: [
-        { label: "Name", value: CONNECTOR_NAME, step: 4 },
-        { label: "Verbindung", value: { kind: "url" }, step: 4 },
-        { label: "Authentifizierung", value: "OAuth", step: 4 },
-      ],
-      check: { label: "Ich verstehe und möchte fortfahren", step: 5 },
-      button: { label: "Als Plugin erstellen", step: 5 },
-    },
+    approvable: true,
     inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
     help: { label: "Anleitung von OpenAI", url: "https://help.openai.com/de-de/articles/12584461" },
   },
@@ -242,12 +206,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
         ],
       },
     ],
-    shot: {
-      host: "gemini.google.com",
-      title: "Custom apps",
-      fields: [{ label: "MCP server URL", value: { kind: "url" }, step: 3 }],
-      button: { label: "Next", step: 4 },
-    },
+    approvable: true,
     inChat: "Tippe im Chat „@“ ein und wähle Studium Autopilot.",
     help: { label: "Anleitung von Google", url: "https://support.google.com/gemini/answer/17209137" },
   },
@@ -255,7 +214,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     name: "Claude Code",
     where: "Im Terminal am Computer",
     steps: terminalSteps("Claude Code", (url) => `claude mcp add --transport http --scope user ${SERVER_NAME} ${url}`, `claude mcp login ${SERVER_NAME}`),
-    shot: null,
+    approvable: true,
     inChat: "Stell einfach deine Frage – Claude Code nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von Anthropic", url: "https://code.claude.com/docs/de/mcp" },
   },
@@ -263,7 +222,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     name: "Codex",
     where: "Im Terminal am Computer",
     steps: terminalSteps("Codex", (url) => `codex mcp add ${SERVER_NAME} --url ${url}`, `codex mcp login ${SERVER_NAME}`),
-    shot: null,
+    approvable: true,
     inChat: "Stell einfach deine Frage – Codex nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von OpenAI", url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli" },
   },
@@ -275,7 +234,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       noBrowser: false,
       afterSignIn: "Nach der Anmeldung zeigt dir Antigravity im Browser einen Code. Kopiere ihn ins Terminal und drücke Enter.",
     }),
-    shot: null,
+    approvable: true,
     inChat: "Stell einfach deine Frage – Antigravity nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von Google", url: "https://antigravity.google/docs/mcp" },
   },
@@ -286,7 +245,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
       loginLead: "Starte Gemini im Terminal mit „gemini“ und gib dann diesen Befehl ein.",
       noBrowser: false,
     }),
-    shot: null,
+    approvable: false,
     inChat: "Stell einfach deine Frage – Gemini CLI nutzt Studium Autopilot automatisch. Mit „/mcp list“ prüfst du den Status.",
     help: { label: "Anleitung von Google", url: "https://geminicli.com/docs/tools/mcp-server/" },
   },
@@ -314,28 +273,11 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
         ],
       },
     ],
-    shot: {
-      host: "Einstellungen",
-      title: "MCP-Server hinzufügen",
-      fields: [
-        { label: "Name", value: CONNECTOR_NAME, step: 1 },
-        { label: "URL", value: { kind: "url" }, step: 1 },
-        { label: "Anmeldung", value: "OAuth", step: 2 },
-      ],
-      button: { label: "Hinzufügen", step: 3 },
-    },
+    approvable: false,
     inChat: "Je nach App ist Studium Autopilot direkt aktiv oder lässt sich im Chat einschalten.",
     help: null,
   },
 };
-
-/** Whether a step's page draws the dialog: when the dialog marks a place of that step (`n` from 1). */
-export function shotFor(guide: AssistantGuide, n: number): Shot | null {
-  const { shot } = guide;
-  if (!shot) return null;
-  const steps = [...shot.fields.map((field) => field.step), shot.check?.step, shot.button.step];
-  return steps.includes(n) ? shot : null;
-}
 
 /** What the student can ask first, once connected: each answered from what the snapshot holds (docs/connector.md › Tools). */
 export const FIRST_QUESTIONS: readonly string[] = ["Was steht diese Woche an?", "Welche Fristen laufen bald ab?", "Was soll ich heute lernen?"];
