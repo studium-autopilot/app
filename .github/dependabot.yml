@@ -1,0 +1,26 @@
+# npm: security fixes only, all in one PR. No routine version bumps: Expo SDK, React Native and Electron move in planned
+# builds, and a bump of a native package changes the fingerprint and needs a new binary (AGENTS.md › Native code and
+# updates), so a security PR is proven like any other change, `scripts/release.sh fingerprint` included.
+# Actions: the workflows pin them to commits; one PR a month moves them to the newest release at least a week old.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # 0 turns version updates off; security updates don't count against it.
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
