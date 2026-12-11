@@ -51,6 +51,12 @@ export type {
   WaitingDeck,
   WriteLimits,
 } from "./store";
+/** The files an assistant asks for (docs/connector.md › Files): the store the Worker implements and how it waits and wakes. */
+export { type DayRule, type FileDevice, type FileKind, type FileRequestEntry, type FileRequestRecord, type FileState, type FileStore, type FileUnavailable } from "./file/fileStore";
+export type { FilePusher, FileWake, FileWaking, PushResult } from "./file/fileAccess";
+export type { PushTarget } from "./file/pushTarget";
+export { MAX_SEALED_FILE_BYTES } from "./file/fileBlob";
+export { MAX_STORED, UPLOADS_PER_DAY } from "./file/fileRules";
 export { createMensaSource, type MensaPlan, type MensaSource } from "./mensa";
 export { centralFromFetch, centralFromFiles, type CentralSource } from "./open/central";
 export type { ConnectorCrypto, Platform } from "./crypto";

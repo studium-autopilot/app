@@ -22,6 +22,8 @@ export interface StatementCount {
  */
 export function metered(db: D1Database) {
   const totals = { written: 0, read: 0 };
+  // Queries as D1 counts them against its 50 a Worker invocation: one per statement run, one per batch whatever it holds.
+  const asked = { queries: 0 };
   const statements = new Map<string, StatementCount>();
   const add = (sql: string, meta: Meta) => {
     totals.written += meta?.rows_written ?? 0;
@@ -36,16 +38,19 @@ export function metered(db: D1Database) {
     bind: (...values) => wrap(statement.bind(...values), sql),
     first: (async () => {
       const result = await statement.all();
+      asked.queries += 1;
       add(sql, result.meta as Meta);
       return (result.results[0] ?? null) as never;
     }) as D1Statement["first"],
     all: (async () => {
       const result = await statement.all();
+      asked.queries += 1;
       add(sql, result.meta as Meta);
       return result as never;
     }) as D1Statement["all"],
     run: async () => {
       const result = await statement.run();
+      asked.queries += 1;
       add(sql, result.meta as Meta);
       return result;
     },
@@ -54,11 +59,12 @@ export function metered(db: D1Database) {
     prepare: (sql) => wrap(db.prepare(sql), sql),
     batch: async (batch) => {
       const results = await db.batch(batch.map((one) => (one as Metered).raw ?? one));
+      asked.queries += 1;
       results.forEach((result, i) => add((batch[i] as Metered).sql ?? "", result.meta as Meta));
       return results;
     },
   };
-  return { db: wrapped, totals, statements };
+  return { db: wrapped, totals, statements, asked };
 }
 
 /** The demo snapshot with `change` applied to a deep copy. */
@@ -78,3 +84,9 @@ export async function toolText(server: TestServer, token: string, name: string, 
 
 /** The `n`th address of one /64 (documentation prefix). */
 export const IPV6 = (n: number) => `2001:db8:1:2::${n.toString(16)}`;
+
+/**
+ * One credential's D1 rows a UTC day at every limit but the files': `credentialWrites.test.ts` computes it from the rows it
+ * measures and holds it here, `fileWrites.test.ts` adds the files' day to it (docs/connector.md › Limits › D1 rows written a day).
+ */
+export const CREDENTIAL_DAY = 7_550;

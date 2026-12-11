@@ -1,6 +1,7 @@
 /** Serves a world's MCP handler on a local port and records tool calls. */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
+import { bodyText } from "../../../packages/connector/src/testing";
 import type { RecordedCall } from "./grade";
 import type { Handle } from "./world";
 
@@ -42,9 +43,10 @@ export async function serve(handle: Handle): Promise<{ url: string; calls: Recor
         },
         body,
       });
-      if (answer.status === 200) record(calls, body, answer.body);
+      const text = bodyText(answer);
+      if (answer.status === 200) record(calls, body, text);
       res.writeHead(answer.status, answer.headers);
-      res.end(answer.status === 202 ? undefined : answer.body);
+      res.end(answer.status === 202 ? undefined : text);
     })().catch((e: unknown) => {
       res.writeHead(500);
       res.end(String(e));

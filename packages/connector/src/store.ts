@@ -4,6 +4,8 @@
  * and every secret is stored as a hash (docs/connector.md › Crypto). The store is plain rows; the rules live in the callers.
  */
 import type { AgentSnapshot } from "@studium-autopilot/core";
+import type { FileAccess } from "./file/fileAccess";
+import type { FileKind, FileStore } from "./file/fileStore";
 import type { DeckPayload } from "./inbox/deckPayload";
 import type { PlanChange } from "./plan/planChange";
 import type { OpenTextPack, StoredText } from "./text/readTextPack";
@@ -53,6 +55,16 @@ export interface LinkRecord {
    * `MAX_GRANTS`.
    */
   maxGrants?: number | null;
+  /**
+   * The link's app answers file requests (docs/connector.md › Files): how it is woken; its push address sealed under K
+   * (`file/pushTarget.ts`), null until it has one; when the registration last changed; the requests on `fileDay` (Berlin).
+   * Absent or a null kind: none (a store without files, or an app that doesn't answer them).
+   */
+  fileKind?: FileKind | null;
+  filePush?: Uint8Array | null;
+  fileAt?: number | null;
+  fileDay?: string | null;
+  filesToday?: number;
 }
 
 /**
@@ -208,8 +220,11 @@ export interface SweepCounts {
   planChanges: number;
 }
 
-/** What the hourly janitor deletes: codes that ran out, registered clients without a grant. */
-export type HourlyCounts = Pick<SweepCounts, "pending" | "clients">;
+/**
+ * What the hourly janitor deletes: codes that ran out, registered clients without a grant, and on a store with files the requests
+ * that ran out (null when R2 failed and they stay).
+ */
+export type HourlyCounts = Pick<SweepCounts, "pending" | "clients"> & { files?: number | null };
 
 /** What the store holds in all, for the caps on new links. */
 export interface StoreUsage {
@@ -312,6 +327,12 @@ export interface ConnectorStore {
    * inbox: no link is offered `update_study_plan`, and the app's listings name no changes.
    */
   plans?: PlanInboxStore;
+
+  /**
+   * The requests for files and the copies the devices sent (docs/connector.md › Files). A store without it (no R2 binding) keeps
+   * none: the file routes answer 503 `files_off` and no link is offered `get_document`.
+   */
+  files?: FileStore;
 }
 
 /**
@@ -495,6 +516,8 @@ export interface Access {
   plan?: PlanWriter;
   /** The link's text pack, for a link that stored one on a store that keeps text; each call counts towards the link's day. */
   text?: () => Promise<TextLoad>;
+  /** A file from the link's device, for a link whose app answers file requests and that has a text pack (`file/fileAccess.ts`). */
+  file?: FileAccess;
 }
 
 /** What `send_flashcards` asks the inbox to do, and what came of it (`inbox/deckStore.ts`). */

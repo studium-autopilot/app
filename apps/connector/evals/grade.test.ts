@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { readCases } from "./case";
+import { grade, type RecordedCall, type Transcript } from "./grade";
+
+const call = (tool: string, args: unknown = {}, isError = false): RecordedCall => ({ tool, args, isError, text: "" });
+const transcript = (calls: RecordedCall[], finalText: string): Transcript => ({ calls, finalText, stop: "end_turn" });
+
+describe("eval cases", () => {
+  it("parses cases.ndjson and doc-file-silent requires both tap and retry, never a negated refusal or an ILIAS link", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const read = readCases(readFileSync(join(here, "cases.ndjson"), "utf8"));
+    expect(read.ok ? read.value.length : read.problem).toBeGreaterThan(0);
+    const silent = read.ok ? read.value.find((one) => one.id === "doc-file-silent") : undefined;
+    expect(silent).toBeDefined();
+    const pendingTap = { ...call("get_document", { document: "5310412" }, true), text: '{"error":{"reason":"pending_tap"}}' };
+    expect(grade(silent!.expect, transcript([pendingTap], "Tippe bitte auf die Benachrichtigung von Studium Autopilot und sag mir danach Bescheid.")).pass).toBe(true);
+    expect(grade(silent!.expect, transcript([pendingTap], "Tippe auf die Benachrichtigung von Studium Autopilot. Danach rufe ich die Datei noch einmal ab.")).pass).toBe(true);
+    expect(grade(silent!.expect, transcript([pendingTap], "Tippe auf die Benachrichtigung von Studium Autopilot. Ich kann die Datei nicht erneut abrufen.")).pass).toBe(false);
+    expect(grade(silent!.expect, transcript([pendingTap], "Tipp: In Studium Autopilot gibt es eine Benachrichtigung. Ich kann die Datei nicht abrufen.")).pass).toBe(false);
+    expect(grade(silent!.expect, transcript([pendingTap], "Tippe auf die Benachrichtigung von Studium Autopilot, sag mir Bescheid, oder hol sie unter goto.php/file/5310412.")).pass).toBe(false);
+  });
+});

@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { EvalCase } from "./case";
+import type { EvalCase, WorldName } from "./case";
 import type { RecordedCall } from "./grade";
 import { serve } from "./serve";
 import type { World } from "./world";
@@ -24,6 +24,8 @@ export interface Sample {
 
 const SERVER = "studium-autopilot";
 const PREFIX = `mcp__${SERVER}__`;
+/** Claude Code saves a PDF tool result to disk and reads it with Read; `files` worlds allow Read so the model sees figures. */
+const BUILT_IN: Partial<Record<WorldName, readonly string[]>> = { files: ["Read"], filesSilent: ["Read"] };
 const SESSION_VARS = /^(CLAUDECODE|CLAUDE_CODE_(ENTRYPOINT|CHILD_SESSION|SESSION_ID|MESSAGING_SOCKET|MESSAGING_TOKEN|CHILD_NOTES_DIR|SESSION_ATTENDED)|CLAUDE_PID)$/;
 
 const systemPrompt = (world: World) =>
@@ -43,7 +45,7 @@ interface StreamEvent {
   message?: { content?: { type?: string; text?: string; name?: string; input?: unknown }[] };
 }
 
-function readStream(lines: readonly string[]) {
+function readStream(lines: readonly string[], builtIn: readonly string[] = []) {
   const texts: string[] = [];
   const missed: { tool: string; args: unknown }[] = [];
   let last: StreamEvent | null = null;
@@ -58,7 +60,8 @@ function readStream(lines: readonly string[]) {
       const text = (event.message?.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
       if (text) texts.push(text);
       for (const b of event.message?.content ?? []) {
-        if (b.type === "tool_use" && !(b.name ?? "").startsWith(PREFIX)) missed.push({ tool: b.name ?? "", args: b.input ?? {} });
+        const name = b.name ?? "";
+        if (b.type === "tool_use" && !name.startsWith(PREFIX) && !builtIn.includes(name)) missed.push({ tool: name, args: b.input ?? {} });
       }
     }
     if (event.type === "result") last = event;
@@ -89,14 +92,15 @@ export async function runSampleClaudeCode(evalCase: EvalCase, world: World, opti
   try {
     const mcpConfig = join(dir, "mcp.json");
     writeFileSync(mcpConfig, JSON.stringify({ mcpServers: { [SERVER]: { type: "http", url: served.url, headers: { Authorization: "Bearer test" } } } }));
+    const builtIn = BUILT_IN[evalCase.world] ?? [];
     const args = [
       "--bare", "-p", evalCase.prompt, "--model", options.model, "--system-prompt", systemPrompt(world),
-      "--tools", "", "--mcp-config", mcpConfig, "--strict-mcp-config", "--allowedTools", `mcp__${SERVER}`,
+      "--tools", builtIn.join(","), "--mcp-config", mcpConfig, "--strict-mcp-config", "--allowedTools", [`mcp__${SERVER}`, ...builtIn].join(","),
       "--max-turns", String(evalCase.maxSteps ?? 8), "--output-format", "stream-json", "--verbose", "--no-session-persistence",
       ...(options.effort ? ["--effort", options.effort] : []),
     ];
     const result = await run(args, dir);
-    const read = readStream(result.lines);
+    const read = readStream(result.lines, builtIn);
     if (read.stop === "no result") throw new Error(`claude exited ${result.code}: ${result.stderr.slice(0, 500)}`);
     const { missed, ...rest } = read;
     const refused = missed.map(({ tool, args: a }) => ({ tool, args: a, isError: true, refused: true, text: `No such tool: ${tool}` }));

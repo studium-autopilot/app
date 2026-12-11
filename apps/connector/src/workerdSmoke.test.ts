@@ -10,11 +10,12 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
 import type { FetchLike } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { sealSnapshot } from "@studium-autopilot/connector";
-import { DECKS_HEADER, PLAN_HEADER } from "@studium-autopilot/connector/client";
+import { DECKS_HEADER, FILES_HEADER, fileRequestsOf, PLAN_HEADER, sealFile } from "@studium-autopilot/connector/client";
 import { addDays, berlinToday, systemClock, weekday, type IsoDate } from "@studium-autopilot/core";
 import { relayRoutes } from "@studium-autopilot/relay/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ARRIVAL_PATH, arrival } from "../scripts/httpsRules";
+import { testFile } from "../../../packages/connector/src/file/testing";
 import { withPlanRows } from "../../../packages/connector/src/plan/testing";
 import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
 import { DAILY_CRON, STATUS_CRON } from "./app";
@@ -42,6 +43,7 @@ const PERSONAL_CALLS: Record<string, Record<string, unknown>> = {
   update_study_plan: { module: "S100", understood: "3.2", share: 60 },
   search_documents: { query: "lagrange" },
   read_document: { document: "9001", from_page: 2 },
+  get_document: { document: "9001", pages: "1-2" },
 };
 
 let world: Outside;
@@ -150,6 +152,8 @@ describe("production Worker in workerd", () => {
     expect((await worker.fetch(`${ORIGIN}/v1/snapshot`, { method: "PUT", headers: { ...authHeaders, "content-type": "application/octet-stream" }, body: new Uint8Array(sealed) })).status).toBe(200);
     const pack = await packBytes(TEXT_SOURCES, link.link_id, key);
     expect((await worker.fetch(`${ORIGIN}/v1/text`, { method: "PUT", headers: { ...authHeaders, "content-type": "application/octet-stream" }, body: new Uint8Array(pack) })).status).toBe(200);
+    const fileHeaders = { ...authHeaders, [FILES_HEADER]: "1" };
+    expect((await worker.fetch(`${ORIGIN}/v1/files/device`, { method: "PUT", headers: { ...fileHeaders, "content-type": "application/json" }, body: '{"kind":"desktop"}' })).status).toBe(204);
 
     const provider = new Provider();
     expect(await auth(provider, { serverUrl: link.connector_url, fetchFn: http })).toBe("REDIRECT");
@@ -160,18 +164,36 @@ describe("production Worker in workerd", () => {
     const client = await connect(link.connector_url, provider);
     const listed = (await client.listTools()).tools.map((t) => t.name);
     expect([...listed].sort()).toEqual(Object.keys(PERSONAL_CALLS).sort());
-    for (const name of listed) {
+    for (const name of listed.filter((n) => n !== "get_document")) {
       const res = await client.callTool({ name, arguments: PERSONAL_CALLS[name] ?? {} }, undefined, { timeout: ANSWER_WITHIN_MS });
       expect(res.isError, name).not.toBe(true);
     }
     await client.close();
 
-    const app = (method: string, path: string) => worker.fetch(`${ORIGIN}${path}`, { method, headers: authHeaders });
+    const app = (method: string, path: string, body?: string) => worker.fetch(`${ORIGIN}${path}`, { method, headers: fileHeaders, ...(body === undefined ? {} : { body }) });
     const grant = provider.saved?.access_token.split(".")[0] ?? "";
     expect((await app("POST", `/v1/link/grant/${grant}/acknowledge`)).status).toBe(204);
     const [change] = ((await (await app("GET", "/v1/link")).json()) as { plan: { id: string }[] }).plan;
     expect((await app("GET", `/v1/plan/${change?.id}`)).status).toBe(200);
     expect([(await app("DELETE", `/v1/plan/${change?.id}`)).status, (await app("DELETE", `/v1/plan/${change?.id}`)).status]).toEqual([204, 404]);
+
+    // get_document: desktop waits until opened; app streams a 1 MB sealed file into R2 and the follow-up call serves it in parts.
+    const files = await connect(link.connector_url, provider);
+    const first = await files.callTool({ name: "get_document", arguments: PERSONAL_CALLS.get_document }, undefined, { timeout: ANSWER_WITHIN_MS });
+    expect(first.isError).toBe(true);
+    const [waiting] = fileRequestsOf(await (await app("GET", "/v1/files")).json()) ?? [];
+    const { about, file } = testFile(1_000_000);
+    const sealedFile = await sealFile(platform, key, link.link_id, waiting?.id ?? "", about, file);
+    expect((await worker.fetch(`${ORIGIN}/v1/files/${waiting?.id}`, { method: "PUT", headers: { ...fileHeaders, "content-type": "application/octet-stream" }, body: new Uint8Array(sealedFile) })).status).toBe(200);
+    const got = await files.callTool({ name: "get_document", arguments: PERSONAL_CALLS.get_document }, undefined, { timeout: ANSWER_WITHIN_MS });
+    expect(got.isError).toBeFalsy();
+    const resource = (got.content as { type: string; resource?: { blob?: string } }[]).find((p) => p.type === "resource")?.resource;
+    expect(Buffer.from(resource?.blob ?? "", "base64").equals(Buffer.from(file))).toBe(true);
+    expect((await files.callTool({ name: "get_document", arguments: { document: "9002" } }, undefined, { timeout: ANSWER_WITHIN_MS })).isError).toBe(true);
+    const [other] = fileRequestsOf(await (await app("GET", "/v1/files")).json()) ?? [];
+    expect((await app("POST", `/v1/files/${other?.id}/unavailable`, '{"reason":"not_downloaded"}')).status).toBe(204);
+    expect((await app("DELETE", "/v1/files/device")).status).toBe(204);
+    await files.close();
     expect((await app("DELETE", "/v1/text")).status).toBe(204);
   }, 60_000);
 

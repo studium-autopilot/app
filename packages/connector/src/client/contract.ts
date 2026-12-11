@@ -38,6 +38,39 @@ export const PLAN_HEADER = "studium-autopilot-plan";
  */
 export const TEXT_PATH = "/v1/text";
 
+/**
+ * The header with which the app announces that it answers file requests (`1`), on every call once its student saw the consent
+ * that says so (docs/connector.md › Files). It registers how it is woken (`PUT /v1/files/device`, which needs the header); a call
+ * without it from a registered link ends the registration, so a build without files installed over one with them takes none.
+ */
+export const FILES_HEADER = "studium-autopilot-files";
+
+/**
+ * The file requests' place: `GET` lists the waiting ones, `PUT <id>` uploads a file sealed for it (`sealFile`, its
+ * `content-length` given), `POST <id>/unavailable` says why it can't, `PUT device` and `DELETE device` register and end how the
+ * app is woken. 503 `files_off` where the server keeps no files.
+ */
+export const FILES_PATH = "/v1/files";
+
+/** A request the device lists: its id, what was asked sealed under K (`openFileRequest`), and until when it may answer (ms). */
+export interface ListedFileRequest {
+  id: string;
+  sealed: Uint8Array;
+  expiresAt: number;
+}
+
+/** `GET /v1/files`'s requests, or null when the answer isn't that. */
+export function fileRequestsOf(body: unknown): ListedFileRequest[] | null {
+  const list = typeof body === "object" && body !== null ? (body as { requests?: unknown }).requests : undefined;
+  if (!Array.isArray(list)) return null;
+  const read = list.map((entry: unknown) => {
+    const { id, request, expires } = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
+    const sealed = typeof request === "string" ? fromBase64url(request) : null;
+    return typeof id === "string" && sealed !== null && typeof expires === "number" ? { id, sealed, expiresAt: expires } : null;
+  });
+  return read.every((entry) => entry !== null) ? (read as ListedFileRequest[]) : null;
+}
+
 /** An upload of the text pack taken: the server's time of it. */
 export function textStoredOf(body: unknown): { at: number } | null {
   const at = typeof body === "object" && body !== null ? (body as { at?: unknown }).at : undefined;

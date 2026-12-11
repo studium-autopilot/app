@@ -8,8 +8,9 @@
  * that also says `ended`: its tombstone stays until the app acknowledges it. They also name the deck an AI client sent, once the
  * student acknowledged that client (`deckApi.ts`), when the link's app announced it shows decks (`DECKS_HEADER`; 1.0.0 never
  * does, and its answers stay as they were, without `decks`), and likewise the Lernplan changes waiting (`planApi.ts`, `plan`) when it
- * announced it applies them (`PLAN_HEADER`). The text pack has routes of its own (`textApi.ts`), and so has a sign-in the app
- * approves instead of a code (`approvalApi.ts`). Times are ms; the app writes the sentences.
+ * announced it applies them (`PLAN_HEADER`). The text pack has routes of its own (`textApi.ts`), so have the files an assistant
+ * asks for (`fileApi.ts`), and so has a sign-in the app approves instead of a code (`approvalApi.ts`). Times are ms; the app
+ * writes the sentences.
  */
 import { berlinToday } from "@studium-autopilot/core";
 import { CHALLENGE_MS, issueChallenge } from "../attest/challenge";
@@ -27,6 +28,7 @@ import type { LinkRecord } from "../store";
 import { approvalRoute } from "./approvalApi";
 import { LINKS_PER_DAY, MAX_LINKS, roomLeft } from "./capacity";
 import { deckRoute, decksOf } from "./deckApi";
+import { fileRoute, followFiles, isFileRoute, removeFilesOf } from "./fileApi";
 import { attesterFor, linkGate } from "./linkGate";
 import { UNSEEN_DAYS } from "./janitor";
 import { planEntriesFor, planRoute } from "./planApi";
@@ -253,7 +255,8 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
     "PUT /v1/text",
     "DELETE /v1/text",
   ];
-  if (!known.includes(route) && !grantRoute && !deckMethod && !planMethod) return fail(404, "not_found");
+  const fileMethod = isFileRoute(request.method, path);
+  if (!known.includes(route) && !grantRoute && !deckMethod && !planMethod && !fileMethod) return fail(404, "not_found");
   const found = await linkOf(deps, request);
   if (!found.ok) return found.response;
   let { link } = found;
@@ -265,10 +268,11 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
     const plan = announcesPlan(deps, request, decks);
     if (link.decks !== decks) await deps.store.announceDecks(link.id, decks);
     if (deps.store.announcePlan && (link.plan ?? false) !== plan) await deps.store.announcePlan(link.id, plan);
-    link = { ...link, decks, plan };
+    link = await followFiles(deps, request, { ...link, decks, plan });
   }
   if (deckPath) return deckRoute(deps, request.method, deckPath[1] ?? "", link.id);
   if (planPath) return planRoute(deps, request.method, planPath[1] ?? "", link);
+  if (fileMethod) return fileRoute(deps, request, path, link);
   if (grantPath) {
     const id = grantPath[1] ?? "";
     const done = isId(id) && (grantPath[2] ? await deps.store.acknowledge(id, link.id, deps.clock.now()) : await deps.store.deleteGrant(id, link.id));
@@ -290,8 +294,8 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
     case "DELETE /v1/text":
       return textRoute(deps, request, link);
     default:
-      // The text pack first: an object that couldn't be deleted keeps its link, and the app asks again.
-      if (!(await removeTextOf(deps, link.id))) return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
+      // The files' copies and the text pack first: an object that couldn't be deleted keeps its link, and the app asks again.
+      if (!(await removeFilesOf(deps, link.id)) || !(await removeTextOf(deps, link.id))) return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
       await deps.store.deleteLink(link.id);
       return emptyResponse(204);
   }

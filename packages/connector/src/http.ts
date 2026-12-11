@@ -12,7 +12,7 @@ export interface HttpRequest {
   body: string;
   /** The body as bytes, for the one binary upload (`PUT /v1/snapshot`); `body` is then empty. */
   bytes?: Uint8Array;
-  /** The text pack's body (`PUT /v1/text`), unread, when it declared a length within the cap; `body` is then empty. */
+  /** The text pack's or a file's body (`PUT /v1/text`, `PUT /v1/files/<id>`), unread, when it declared a length within its cap; `body` is then empty. */
   passed?: PassedBody;
   /** The caller's address as the platform saw it, for the per-address limits; never stored. */
   address?: string;
@@ -22,6 +22,8 @@ export interface HttpResponse {
   status: number;
   headers: Readonly<Record<string, string>>;
   body: string;
+  /** The body in parts, written in order, for an answer that carries a file (`mcp/protocol.ts` › `rpcFileResult`); `body` is then empty. */
+  parts?: readonly (string | Uint8Array)[];
 }
 
 /** Requests larger than this are refused before parsing: every real MCP request is a few hundred bytes. */

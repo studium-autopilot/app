@@ -6,8 +6,10 @@
  * (`access.ts`): a link of an app that doesn't (1.0.0) and the dev token get the reading tools and instructions, byte for byte as
  * before the tool existed. A link whose app also applies Lernplan changes gets `update_study_plan` tenth and `study_plan`'s variant
  * in its place; a deck link without that keeps its nine tools byte for byte (`golden/tools-list-with-decks.json`). A link with a
- * text pack gets the two text tools last, whatever its tier (`golden/text-tools.json`).
+ * text pack gets the two text tools last, whatever its tier (`golden/text-tools.json`), and one whose app also answers file
+ * requests `get_document` after them (`golden/file-tool.json`).
  */
+import { getDocument } from "../file/fileTool";
 import { sendFlashcards } from "../inbox/sendTool";
 import { updateStudyPlan } from "../plan/updateTool";
 import type { Access } from "../store";
@@ -38,16 +40,21 @@ const PLANNING: Endpoint = { tools: PLAN_TOOLS, instructions: DECK_INSTRUCTIONS,
 /** A tier with the text tools after its own and their sentence after its instructions; the tier itself stays byte for byte. */
 const withText = (tier: Endpoint): Endpoint => ({ ...tier, tools: [...tier.tools, ...TEXT_TOOLS], instructions: tier.instructions + TEXT_INSTRUCTIONS });
 const TIERS = new Map<Endpoint, Endpoint>([READING, SENDING, PLANNING].map((tier) => [tier, withText(tier)]));
+/** A text tier with `get_document` last; its instructions and other tools stay byte for byte (the tool's description says when). */
+const FILE_TIERS = new Map<Endpoint, Endpoint>([...TIERS.values()].map((tier) => [tier, { ...tier, tools: [...tier.tools, getDocument] }]));
 
 /**
  * The student's endpoint: what a token gets, for `createConnector` and a handler built outside it (dev mode's demo token). The plan
  * tier needs the inbox too: the consent that allows Lernplan changes includes decks, so a plan link without one isn't made. A link
- * that stored a text pack gets `search_documents` and `read_document` after its tier's tools (`text/textTools.ts`).
+ * that stored a text pack gets `search_documents` and `read_document` after its tier's tools (`text/textTools.ts`), and if its app
+ * answers file requests `get_document` after those (`file/fileTool.ts`): the ids come from the text tools.
  */
 export const PERSONAL = {
   endpoint: (access: Access | null): Endpoint => {
     const tier = access?.deck ? (access.plan ? PLANNING : SENDING) : READING;
-    return access?.text ? (TIERS.get(tier) as Endpoint) : tier;
+    if (!access?.text) return tier;
+    const text = TIERS.get(tier) as Endpoint;
+    return access.file ? (FILE_TIERS.get(text) as Endpoint) : text;
   },
 } as const;
 

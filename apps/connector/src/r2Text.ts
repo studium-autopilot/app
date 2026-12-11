@@ -19,6 +19,8 @@ export interface R2BucketLike {
   put(key: string, value: unknown): Promise<{ size: number } | null>;
   get(key: string, options?: { range?: { offset: number; length: number }; onlyIf?: { etagMatches: string } }): Promise<R2ObjectLike | null>;
   delete(keys: string | string[]): Promise<void>;
+  /** Keys under `prefix`, a page at a time: the files' hourly sweep looks for copies no row names (`d1Files.ts`). */
+  list(options: { prefix: string; limit: number; cursor?: string }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
 }
 
 /** workerd's stream that refuses a body longer or shorter than its length. */
@@ -53,20 +55,26 @@ function valueOf(body: PassedBody): { value: unknown; piped: Promise<void> } {
   return { value: readable, piped };
 }
 
+/**
+ * Writes `body` under `key` as it streams in; false when R2 took another length than declared (the object then goes again) or
+ * failed. The text packs' and the files' (`d1Files.ts`) uploads alike.
+ */
+export async function putBody(bucket: R2BucketLike, key: string, body: PassedBody): Promise<boolean> {
+  try {
+    const { value, piped } = valueOf(body);
+    const stored = await bucket.put(key, value);
+    await piped;
+    if (stored !== null && stored.size === body.length) return true;
+    await bucket.delete(key);
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export function r2TextObjects(bucket: R2BucketLike) {
   return {
-    async put(linkId: string, body: PassedBody): Promise<boolean> {
-      try {
-        const { value, piped } = valueOf(body);
-        const stored = await bucket.put(textKey(linkId), value);
-        await piped;
-        if (stored !== null && stored.size === body.length) return true;
-        await bucket.delete(textKey(linkId));
-        return false;
-      } catch {
-        return false;
-      }
-    },
+    put: (linkId: string, body: PassedBody): Promise<boolean> => putBody(bucket, textKey(linkId), body),
     async get(linkId: string, bytes: number): Promise<StoredText | null> {
       const key = textKey(linkId);
       let first: R2ObjectLike | null;

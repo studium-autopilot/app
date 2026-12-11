@@ -1,6 +1,7 @@
 /** A tool: what it advertises (name, texts, parameters, output schema, hints) and what it does with the arguments it read. */
 import type { Clock } from "@studium-autopilot/core";
 import type { MensaSource } from "../mensa";
+import type { FileAccess } from "../file/fileAccess";
 import type { CentralSource } from "../open/central";
 import type { DeckSender, PlanWriter, SnapshotLoad, SnapshotRecord } from "../store";
 import type { OpenTextPack } from "../text/readTextPack";
@@ -41,6 +42,14 @@ export interface TextContext extends ToolContext {
 }
 
 /**
+ * `get_document`: the text pack, whose directory names the documents and their pages, and the file access of the token's link. Only
+ * an access with both is offered it (`registry.ts`).
+ */
+export interface FileContext extends TextContext {
+  file: FileAccess;
+}
+
+/**
  * MCP's annotations, what a client may assume of a call (Claude's plan mode blocks tools that don't say they only read). The
  * reading tools share `READ_ONLY`; a tool that writes declares its own.
  */
@@ -64,15 +73,19 @@ interface ToolBase {
   alwaysLoad?: boolean;
 }
 
+type Plain = { sends?: undefined; plans?: undefined; texts?: undefined; files?: undefined };
+
 export type ToolDefinition =
-  | (ToolBase & { personal: true; sends?: undefined; plans?: undefined; texts?: undefined; run(args: Arguments, context: PersonalContext): ToolOutcome })
+  | (ToolBase & Plain & { personal: true; run(args: Arguments, context: PersonalContext): ToolOutcome })
   /** A tool of the student's endpoint that writes: it declares its hints and gets the inbox, not the snapshot. */
-  | (ToolBase & { personal: true; sends: true; plans?: undefined; texts?: undefined; hints: ToolHints; run(args: Arguments, context: SendContext): Promise<ToolOutcome> })
+  | (ToolBase & Omit<Plain, "sends"> & { personal: true; sends: true; hints: ToolHints; run(args: Arguments, context: SendContext): Promise<ToolOutcome> })
   /** A tool of the student's endpoint that reads the snapshot and the plan inbox, and may write to the inbox. */
-  | (ToolBase & { personal: true; sends?: undefined; plans: true; texts?: undefined; hints: ToolHints; run(args: Arguments, context: PlanContext): Promise<ToolOutcome> })
+  | (ToolBase & Omit<Plain, "plans"> & { personal: true; plans: true; hints: ToolHints; run(args: Arguments, context: PlanContext): Promise<ToolOutcome> })
   /** A tool of the student's endpoint that reads the documents' text; it opens the snapshot only when it must. */
-  | (ToolBase & { personal: true; sends?: undefined; plans?: undefined; texts: true; run(args: Arguments, context: TextContext): Promise<ToolOutcome> })
-  | (ToolBase & { personal: false; sends?: undefined; plans?: undefined; texts?: undefined; run(args: Arguments, context: ToolContext): Promise<ToolOutcome> });
+  | (ToolBase & Omit<Plain, "texts"> & { personal: true; texts: true; run(args: Arguments, context: TextContext): Promise<ToolOutcome> })
+  /** `get_document`: the documents' text names the file, which comes from the student's device. */
+  | (ToolBase & Omit<Plain, "texts" | "files"> & { personal: true; texts: true; files: true; run(args: Arguments, context: FileContext): Promise<ToolOutcome> })
+  | (ToolBase & Plain & { personal: false; run(args: Arguments, context: ToolContext): Promise<ToolOutcome> });
 
 /**
  * What an MCP endpoint offers a request: its tools in order, its instructions, and with whom a client may share both. The student's

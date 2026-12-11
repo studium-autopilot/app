@@ -6,6 +6,8 @@
  * without a refresh or 90 days in all; a link goes 30 days after the app last uploaded or checked in, or a day after its last
  * pairing code when no AI client ever connected (or all were disconnected), its text pack first; a deck an AI client sent goes 14 days after it was sent
  * if the app never took it, a Lernplan change 7 days after if the app never applied it. Deleting on "Trennen" happens at once, in the API; this catches what nobody ended.
+ * Every hour too, a file request goes an hour after it was asked, its copy first, and a copy no request names any more goes
+ * (R2 failed to delete it with its row; docs/connector.md › Files).
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { ConnectorStore, HourlyCounts, SweepCounts, SweepCutoffs } from "../store";
@@ -15,9 +17,11 @@ export const UNSEEN_DAYS = 30;
 const UNPAIRED_DAYS = 1;
 const UNUSED_CLIENT_MS = 3_600_000;
 
-export function sweepExpired(store: ConnectorStore, clock: Clock): Promise<HourlyCounts> {
+export async function sweepExpired(store: ConnectorStore, clock: Clock): Promise<HourlyCounts> {
   const now = clock.now();
-  return store.deleteExpired({ now, unusedClientsSince: now - UNUSED_CLIENT_MS });
+  const counts = await store.deleteExpired({ now, unusedClientsSince: now - UNUSED_CLIENT_MS });
+  // A copy R2 couldn't delete keeps its row (null), and the next run tries again.
+  return store.files ? { ...counts, files: await store.files.sweep(now) } : counts;
 }
 
 /** R2 deletes at most this many keys in one call. */

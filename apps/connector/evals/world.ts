@@ -5,6 +5,7 @@ import { memoryPlanInbox, testPlanWriter, withPlanRows } from "../../../packages
 import { callTool, demoSnapshotAt, fixedClock, recordOf, request, testHandler, withAppParts } from "../../../packages/connector/src/testing";
 import type { WorldName } from "./case";
 import { DOCUMENT_SOURCES, documentsText, INJECTED } from "./documents";
+import { deviceFiles } from "./files";
 
 export type Handle = (request: HttpRequest) => Promise<HttpResponse>;
 export interface World {
@@ -47,7 +48,7 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
       checkedAgo: 0,
     };
   }
-  if (name === "documents") {
+  if (name === "documents" || name === "files" || name === "filesSilent") {
     const docs = parts.documents as NonNullable<AgentSnapshot["documents"]>;
     const files = DOCUMENT_SOURCES.slice(0, 3).map((s) => ({
       title: s.title, module: s.module as string, folder: s.path.split("/").slice(-2, -1)[0] as string,
@@ -62,8 +63,9 @@ export async function buildWorld(name: WorldName): Promise<World> {
   const { snapshot, checkedAgo } = await snapshotOf(name);
   const record = recordOf(snapshot, { uploadedAt: clock.now() - checkedAgo, checkedAt: clock.now() - checkedAgo });
   const plan = name === "reading" ? undefined : testPlanWriter(clock, memoryPlanInbox().store);
-  const text = name === "documents" ? { text: await documentsText() } : {};
-  const { handle } = await testHandler({ clock, load: { kind: "ok", record }, ...(name === "reading" ? { deck: null } : {}), ...(plan ? { plan } : {}), ...text });
+  const text = name === "documents" || name === "files" || name === "filesSilent" ? { text: await documentsText() } : {};
+  const file = name === "files" ? { file: deviceFiles("file") } : name === "filesSilent" ? { file: deviceFiles("silent") } : {};
+  const { handle } = await testHandler({ clock, load: { kind: "ok", record }, ...(name === "reading" ? { deck: null } : {}), ...(plan ? { plan } : {}), ...text, ...file });
   const init = await rpc(handle, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "eval", version: "0" } });
   if (name === "deckWaiting") {
     const seeded = await callTool(handle, "send_flashcards", { title: "Test vom PC", module: "B110", cards: "Haus :: house\n" });

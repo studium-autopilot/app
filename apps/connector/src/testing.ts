@@ -25,6 +25,7 @@ import openLinksMigration from "../migrations/0008_open_links.sql?raw";
 import usedChallengesMigration from "../migrations/0009_used_challenges.sql?raw";
 import linkMaxGrantsMigration from "../migrations/0010_link_max_grants.sql?raw";
 import approvalsMigration from "../migrations/0011_approvals.sql?raw";
+import filesMigration from "../migrations/0012_files.sql?raw";
 import { d1Store, type D1Database } from "./d1Store";
 import type { R2BucketLike } from "./r2Text";
 import { renderPage } from "./pages";
@@ -52,7 +53,7 @@ export async function testDatabase(): Promise<{ db: D1Database; texts: R2BucketL
   const db = bridgedD1(mf);
   const texts = (await mf.getR2Bucket("TEXT")) as unknown as R2BucketLike;
   // Every migration in order, as `wrangler d1 migrations apply` runs them.
-  const migrations = [connectorMigration, alertMailMigration, inboxMigration, planInboxMigration, textMigration, readsMigration, statusMigration, openLinksMigration, usedChallengesMigration, linkMaxGrantsMigration, approvalsMigration].join(";\n");
+  const migrations = [connectorMigration, alertMailMigration, inboxMigration, planInboxMigration, textMigration, readsMigration, statusMigration, openLinksMigration, usedChallengesMigration, linkMaxGrantsMigration, approvalsMigration, filesMigration].join(";\n");
   const statements = migrations.replace(/--.*$/gm, "").split(";").map((sql) => sql.trim()).filter(Boolean);
   for (const sql of statements) await db.prepare(sql).run();
   return { db, texts, dispose: () => mf.dispose() };
@@ -160,7 +161,10 @@ export function request(init: { method?: string; path: string; headers?: Record<
 
 export const form = (values: Record<string, string>) => Object.entries(values).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
 export const query = (values: Record<string, string>) => `?${form(values)}`;
-export const json = (response: HttpResponse) => JSON.parse(response.body) as Record<string, unknown>;
+/** The body as text, joined when it was written in parts (an answer that carries a file). */
+export const bodyText = (response: HttpResponse): string =>
+  response.parts ? response.parts.map((part) => (typeof part === "string" ? part : Buffer.from(part).toString("latin1"))).join("") : response.body;
+export const json = (response: HttpResponse) => JSON.parse(bodyText(response)) as Record<string, unknown>;
 export const base64url = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64url");
 
 /** The app's side: a link with its key K and credential, and the first pairing code. */
