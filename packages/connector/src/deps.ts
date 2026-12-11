@@ -77,7 +77,10 @@ export type Alert =
    * An attestation was refused, and why: many in a row mean a wrong app id or a change on Apple's side. `kind` only when it isn't
    * App Attest, as on the wire.
    */
-  | { alert: "attest_refused"; reason: string; kind?: string };
+  | { alert: "attest_refused"; reason: string; kind?: string }
+  /** A phone was to be woken for a file, but the server has no working credentials for its push service (docs/connector.md › Files › Push). */
+  | { alert: "apns_unset" }
+  | { alert: "fcm_unset" };
 
 export interface ServerDeps {
   store: ConnectorStore;

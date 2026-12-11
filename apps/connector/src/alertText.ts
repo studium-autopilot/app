@@ -143,6 +143,18 @@ const KINDS: Record<string, Kind> = {
     todo: "If that many Windows, Mac or unattested Android students didn't link today, a script is spending the work: delete LINK_OPEN to switch it off.",
     docs: "docs/connector.md › Linking without an attestation",
   },
+  apns_unset: {
+    severity: "alert",
+    says: () => "An iPhone was to be woken for a file, but APNS_KEY, APNS_KEY_ID or APNS_APP_ID is missing or doesn't import: no iPhone gets file requests, and get_document answers that the phone can't be woken.",
+    todo: 'Worker secrets: `npx wrangler secret put APNS_KEY --env=""` in apps/connector with the .p8 file\'s text, `APNS_KEY_ID` with its 10-character id, `APNS_APP_ID` as <team id>.<bundle id>.',
+    docs: "docs/connector.md › Files › Push",
+  },
+  fcm_unset: {
+    severity: "alert",
+    says: () => "An Android phone was to be woken for a file, but FCM_SERVICE_ACCOUNT is missing or isn't a service account's JSON key: no Android phone gets file requests.",
+    todo: 'A Worker secret: `npx wrangler secret put FCM_SERVICE_ACCOUNT --env=""` in apps/connector with the Firebase project\'s service account key file, as one line of JSON.',
+    docs: "docs/connector.md › Files › Push",
+  },
   android_key_invalid: {
     severity: "alert",
     says: () => "ANDROID_KEY_APP isn't <package>:<sha256>[,<sha256>], so android-key is off.",
