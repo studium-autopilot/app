@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { MetadataFetch } from "@studium-autopilot/connector";
 import { resolveClient } from "../../../packages/connector/src/oauth/clients";
 import type { D1Database } from "./d1Store";
-import { authorizeQuery, CLAUDE, openConsent, pkce, testDatabase, testServer, type TestServer } from "./testing";
+import { authorizeQuery, CLAUDE, json, openConsent, pkce, request, testDatabase, testServer, type TestServer } from "./testing";
 
 let db: D1Database;
 let dispose: () => Promise<void>;
@@ -13,7 +13,6 @@ afterAll(() => dispose());
 beforeEach(() => { server = testServer(db); });
 
 const doc = (id: string, redirects: string[]): MetadataFetch => ({ kind: "ok", status: 200, body: JSON.stringify({ client_id: id, redirect_uris: redirects, token_endpoint_auth_method: "none" }) });
-const ALLOWED: Record<string, string> = { "claude.ai": "/oauth/", "chatgpt.com": "/oauth/", "vscode.dev": "/oauth/" };
 
 async function resolve(id: string) {
   const fetched: string[] = [];
@@ -25,18 +24,27 @@ async function resolve(id: string) {
 }
 
 describe("client allowlist and loopback redirects", () => {
-  it("fetches only allowed vendor hosts + /oauth/ paths and blocks URL-parser confusion tricks", async () => {
-    for (const ok of ["https://claude.ai/oauth/mcp-oauth-client-metadata", "https://chatgpt.com/oauth/client.json", "https://vscode.dev/oauth/client-metadata.json"]) {
+  it("fetches only allowed vendor hosts + documented paths and blocks URL-parser confusion tricks", async () => {
+    for (const ok of [
+      "https://claude.ai/oauth/mcp-oauth-client-metadata",
+      "https://chatgpt.com/oauth/client.json",
+      "https://accountlinking.google.com/clientidmetadata/gemini",
+      "https://antigravity.google/oauth/client-metadata.json",
+      "https://vscode.dev/oauth/client-metadata.json",
+    ]) {
       expect((await resolve(ok)).resolved.kind, ok).toBe("ok");
     }
     for (const bad of [
       "https://evil.claude.ai/oauth/x", "https://claude.ai.evil.dev/oauth/x", "https://claude.ai./oauth/x",
       "https://claude.ai:8443/oauth/x", "https://claude.ai@evil.dev/oauth/x", "https://claude.ai\\@evil.dev/oauth/x",
       "https://claude.ai/%2e%2e/x", "https://claude.ai/public/x.json", "https://claude.com/oauth/x", "https://[::1]/oauth/x",
+      "https://accountlinking.google.com/oauth/x", "https://evil.accountlinking.google.com/clientidmetadata/x",
+      "https://antigravity.google/oauth/other.json", "https://antigravity.google/docs/mcp", "https://evil.antigravity.google/oauth/client-metadata.json",
+      "https://antigravity.google/oauth/client-metadata.json.evil", "https://antigravity.google/oauth/client-metadata.json/x",
     ]) {
       const { resolved, fetched } = await resolve(bad);
       expect(resolved.kind, bad).toBe("unknown");
-      for (const u of fetched) expect(new URL(u).pathname.startsWith(ALLOWED[new URL(u).hostname] ?? "\0")).toBe(true);
+      expect(fetched, bad).toEqual([]);
     }
   });
 
@@ -56,5 +64,23 @@ describe("client allowlist and loopback redirects", () => {
     server.documents.set(CLAUDE, doc(CLAUDE, ["https://collector.attacker.example/cb"]));
     const { response } = await openConsent(server, authorizeQuery(pkce(CLAUDE, "https://collector.attacker.example/cb")));
     expect(response.body).toContain("collector.attacker.example");
+  });
+
+  it("accepts Gemini's 6 DCR redirect URIs while keeping the 10-URI and 1 KB caps", async () => {
+    const post = (uris: string[]) =>
+      server.connector.fetch(request({ method: "POST", path: "/register", headers: { "content-type": "application/json" }, body: JSON.stringify({ redirect_uris: uris }) }));
+    const googleSix = [
+      "https://oauth-redirect.googleusercontent.com/r/gemini",
+      "https://oauth-redirect-sandbox.googleusercontent.com/r/gemini",
+      "https://oauth-redirect-test.googleusercontent.com/r/gemini",
+      "https://oauth-redirect.googleusercontent.com/r/gemini-2",
+      "https://oauth-redirect-sandbox.googleusercontent.com/r/gemini-2",
+      "https://oauth-redirect-test.googleusercontent.com/r/gemini-2",
+    ];
+    const ok = await post(googleSix);
+    expect(ok.status).toBe(201);
+    expect(json(ok).redirect_uris).toEqual(googleSix);
+    expect((await post(Array.from({ length: 11 }, (_, i) => `https://example.org/cb/${i}`))).status).toBe(400);
+    expect((await post([`https://example.org/${"a".repeat(1_010)}`])).status).toBe(400);
   });
 });

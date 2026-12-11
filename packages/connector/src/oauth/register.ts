@@ -1,9 +1,10 @@
 /**
- * `POST /register` (RFC 7591), for clients that know only dynamic registration (Gemini CLI, Cursor). A client registers its
- * redirect URIs, HTTPS or loopback only, and nothing else: every client is public (`none`, PKCE), whatever it asked for, and its
- * name is not kept, since anyone can register any name. Anyone may register, so a registration is small (2 redirect URIs, 1 KB),
- * none is stored when the connector is full or the day's registrations reached their cap, and one that has no grant an hour later
- * is deleted by the hourly janitor (`janitor.ts`): the sign-in it was made for takes minutes (docs/connector.md › Limits).
+ * `POST /register` (RFC 7591), for clients that know only dynamic registration (Gemini CLI, Gemini DCR fallback, Cursor). A client
+ * registers its redirect URIs, HTTPS or loopback only, and nothing else: every client is public (`none`, PKCE), whatever it asked
+ * for, and its name is not kept, since anyone can register any name. Anyone may register, so a registration is small (up to 10
+ * redirect URIs, 1 KB total), none is stored when the connector is full or the day's registrations reached their cap, and one that
+ * has no grant an hour later is deleted by the hourly janitor (`janitor.ts`): the sign-in it was made for takes minutes
+ * (docs/connector.md › Limits).
  */
 import { roomLeft } from "../app/capacity";
 import type { ServerDeps } from "../deps";
@@ -12,8 +13,8 @@ import { randomId } from "../keys";
 import { redirectKind } from "./redirects";
 
 const MAX_BODY = 8_192;
-/** A CLI registers one loopback redirect, some an HTTPS one beside it. */
-const MAX_REDIRECTS = 2;
+/** CLIs register one or two loopback redirects; web clients falling back to DCR (e.g. Gemini) register up to 6. */
+const MAX_REDIRECTS = 10;
 /** The stored list as JSON: what a registration costs in D1. */
 const MAX_REDIRECT_BYTES = 1_024;
 /**
@@ -28,7 +29,7 @@ const REGISTRATIONS_PER_DAY = 5_000;
  */
 const MAX_CLIENTS = 10_000;
 const DAY_MS = 86_400_000;
-const METADATA_CLIENTS = "connect from a client that identifies itself with a client metadata document, such as Claude, ChatGPT or VS Code.";
+const METADATA_CLIENTS = "connect from a client that identifies itself with a client metadata document, such as Claude, ChatGPT, Gemini or VS Code.";
 
 const refuse = (error: "invalid_redirect_uri" | "invalid_client_metadata", description: string) =>
   jsonResponse(400, { error, error_description: description }, { pragma: "no-cache" });
@@ -46,7 +47,7 @@ export async function register(deps: ServerDeps, request: HttpRequest): Promise<
   const metadata = body as Record<string, unknown>;
   const uris = metadata.redirect_uris;
   if (!Array.isArray(uris) || uris.length === 0 || uris.length > MAX_REDIRECTS || JSON.stringify(uris).length > MAX_REDIRECT_BYTES) {
-    return refuse("invalid_redirect_uri", `redirect_uris must list 1 or ${MAX_REDIRECTS} URIs of at most ${MAX_REDIRECT_BYTES} bytes together.`);
+    return refuse("invalid_redirect_uri", `redirect_uris must list 1 to ${MAX_REDIRECTS} URIs of at most ${MAX_REDIRECT_BYTES} bytes together.`);
   }
   if (!uris.every((uri) => typeof uri === "string" && redirectKind(uri) !== null)) {
     return refuse("invalid_redirect_uri", "Each redirect URI must be https, or http on 127.0.0.1, [::1] or localhost, without a fragment.");

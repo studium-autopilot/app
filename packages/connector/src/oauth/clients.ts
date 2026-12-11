@@ -1,8 +1,8 @@
 /**
  * Who is asking, and where it may be sent back. Two kinds of client id: an HTTPS URL on a known client's host whose metadata
- * document lists the client's redirect URIs (CIMD: Claude, ChatGPT, Codex, VS Code), fetched on each authorization request; or an
- * id from `/register` (DCR: Gemini CLI, Cursor and any other program), which the student is shown as an unknown program. Anything
- * else is an unknown client and gets an error page, never a redirect.
+ * document lists the client's redirect URIs (CIMD: Claude, ChatGPT, Codex, Gemini, Antigravity, VS Code), fetched on each
+ * authorization request; or an id from `/register` (DCR: Gemini CLI, Cursor and any other program), which the student is shown
+ * as an unknown program. Anything else is an unknown client and gets an error page, never a redirect.
  *
  * The fetch is the server reaching out on a stranger's say-so, so it goes only to the hosts below, and there only below the path
  * each vendor publishes its documents under: a look-alike host gets no fetch and no consent page, a public name that resolves to
@@ -34,11 +34,16 @@ const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "home", "corp", "arpa", "test", "example", "invalid", "onion"];
 
 /**
- * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under, checked 17.11.2026:
+ * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under: a path ending in "/" is a
+ * folder of documents, any other is the one document itself and matches only exactly (no `….json.evil`, no `….json/x`):
  * - claude.ai `/oauth/`: Claude on the web, desktop and mobile (`/oauth/mcp-oauth-client-metadata`) and Claude Code
  *   (`/oauth/claude-code-client-metadata`): https://claude.com/docs/connectors/building/authentication
  * - chatgpt.com `/oauth/`: ChatGPT (`/oauth/client.json`, `/oauth/<callback id>/client.json`):
  *   https://developers.openai.com/plugins/build/auth; Codex (`/oauth/codex/client.json`): https://learn.chatgpt.com/docs/extend/mcp
+ * - accountlinking.google.com `/clientidmetadata/`: Gemini custom connected apps (`/clientidmetadata/<id>`), redirecting to
+ *   `oauth-redirect.googleusercontent.com`
+ * - antigravity.google `/oauth/client-metadata.json`: Antigravity's app, CLI and IDE, the document itself, redirecting to
+ *   `https://antigravity.google/oauth-callback`, which shows the code the student pastes: https://antigravity.google/docs/mcp
  * - vscode.dev `/oauth/`: VS Code (`/oauth/client-metadata.json`), the document itself; no Microsoft page names it yet
  *   (microsoft/vscode-docs#10693 asks for one).
  * claude.com serves Anthropic's docs and no client document, so it isn't one.
@@ -46,6 +51,8 @@ const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "
 export const KNOWN_CLIENTS: ReadonlyMap<string, string> = new Map([
   ["claude.ai", "/oauth/"],
   ["chatgpt.com", "/oauth/"],
+  ["accountlinking.google.com", "/clientidmetadata/"],
+  ["antigravity.google", "/oauth/client-metadata.json"],
   ["vscode.dev", "/oauth/"],
 ]);
 
@@ -101,7 +108,7 @@ export async function resolveClient(clientId: unknown, deps: { store: ConnectorS
   if (parsed === null) return { kind: "unknown", reason: "malformed" };
   const documents = KNOWN_CLIENTS.get(parsed.host);
   if (documents === undefined) return { kind: "unknown", reason: "unknown-host" };
-  if (!parsed.path.startsWith(documents)) return { kind: "unknown", reason: "unknown-path" };
+  if (documents.endsWith("/") ? !parsed.path.startsWith(documents) : parsed.path !== documents) return { kind: "unknown", reason: "unknown-path" };
   const fetched = await deps.metadata.get(clientId);
   if (fetched.kind !== "ok" || fetched.status !== 200 || fetched.body.length > METADATA_MAX_BYTES) return { kind: "unknown", reason: "unreachable" };
   const uris = readDocument(clientId, fetched.body);

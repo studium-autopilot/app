@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ASSISTANT_CHOICES, GUIDES, SERVER_NAME, shotFor } from "./assistantGuide";
-import { createRenewalGate, guidePosition, guideTitle } from "./assistantSteps";
+import { ASSISTANT_CHOICES, GUIDES, OPTIONAL_CHOICES, SERVER_NAME, shotFor, STANDARD_CHOICES } from "./assistantGuide";
+import { createRenewalGate, guidePosition, guideTitle, terminalCommandLine } from "./assistantSteps";
+import { addressLine } from "./sourceText";
 
 const URL = "https://mcp.example/mcp";
 
@@ -25,7 +26,9 @@ describe("guideTitle", () => {
   it("says on each page what the student does there", () => {
     expect(guideTitle({ kind: "pick" }, null)).toBe("Welchen Assistenten nutzt du?");
     expect(guideTitle({ kind: "step", n: 1 }, "claude")).toBe("Öffne Claude");
+    expect(guideTitle({ kind: "step", n: 1 }, "gemini")).toBe("Öffne Gemini");
     expect(guideTitle({ kind: "step", n: 1 }, "codex")).toBe("Öffne das Terminal");
+    expect(guideTitle({ kind: "step", n: 1 }, "geminiCli")).toBe("Öffne das Terminal");
     expect(guideTitle({ kind: "code" }, "chatgpt")).toBe("Bestätige die Verbindung");
   });
 });
@@ -56,18 +59,51 @@ describe("GUIDES", () => {
     expect(shotFor(guide, 0)).toBeNull();
   });
 
+  it("says at the choice that Gemini's custom apps are US-only, and never sends a student without them to a terminal tool", () => {
+    // support.google.com/gemini/answer/17209137: 18+, in the US, English, personal account, History on; added only on the web.
+    expect(GUIDES.gemini.where).toContain("USA");
+    const lines = GUIDES.gemini.steps.flatMap((step) => step.lines).join(" ");
+    expect(lines).toContain("Claude oder ChatGPT");
+    expect(lines).not.toMatch(/CLI|Terminal/);
+  });
+
+  it("keeps standard assistants separate from optional developer/terminal tools", () => {
+    expect(STANDARD_CHOICES).toEqual(["claude", "chatgpt", "gemini"]);
+    expect(OPTIONAL_CHOICES).toEqual(["claudeCode", "codex", "antigravity", "geminiCli", "other"]);
+    expect(ASSISTANT_CHOICES).toEqual([...STANDARD_CHOICES, ...OPTIONAL_CHOICES]);
+  });
+
   it("links only to the vendors' own help and pages over HTTPS", () => {
     for (const choice of ASSISTANT_CHOICES) {
       const { help, steps } = GUIDES[choice];
-      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com)\//);
-      for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com)$/);
+      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|support\.google\.com|geminicli\.com|antigravity\.google)\//);
+      for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
     }
   });
 
-  it("gives Claude Code and Codex the commands their CLIs take, one per step: add over HTTP for every project, then their own login", () => {
-    const commands = (choice: "claudeCode" | "codex") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
+  it("gives Claude Code, Codex, Antigravity and Gemini CLI the commands their CLIs take, one per step", () => {
+    const commands = (choice: "claudeCode" | "codex" | "antigravity" | "geminiCli") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
     expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
+    expect(commands("antigravity")).toEqual([`agy mcp add --type http ${SERVER_NAME} ${URL}`, "/mcp"]);
+    expect(commands("geminiCli")).toEqual([`gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `/mcp auth ${SERVER_NAME}`]);
+    expect(GUIDES.antigravity.steps[2]?.lines[0]).toContain("„agy“");
+    expect(GUIDES.antigravity.steps[2]?.aside).toBeUndefined();
+    // Antigravity's sign-in ends on its own page with a code the terminal asks for (antigravity.google/docs/mcp).
+    expect(GUIDES.antigravity.steps[2]?.lines.at(-1)).toContain("Kopiere ihn ins Terminal");
+    expect(GUIDES.claudeCode.steps[2]?.lines).toHaveLength(2);
+    expect(GUIDES.geminiCli.steps[2]?.lines[0]).toContain("„gemini“");
+    expect(GUIDES.geminiCli.steps[2]?.aside).toBeUndefined();
+    for (const choice of ["claudeCode", "codex"] as const) {
+      expect(GUIDES[choice].steps[2]?.lines[0]).toBe("Füge auch diesen Befehl im Terminal ein und drücke Enter.");
+      expect(GUIDES[choice].steps[2]?.aside?.label).toBe("Ohne Browser");
+    }
+  });
+  it("formats shell commands with $ and addressLine breaks, and leaves slash commands unprefixed", () => {
+    expect(terminalCommandLine(`/mcp auth ${SERVER_NAME}`, URL)).toBe(`/mcp auth ${SERVER_NAME}`);
+    expect(terminalCommandLine(`claude mcp add --transport http ${SERVER_NAME} ${URL}`, URL)).toBe(
+      `$ claude mcp add --transport http ${SERVER_NAME} ${addressLine(URL)}`,
+    );
   });
 });
 
