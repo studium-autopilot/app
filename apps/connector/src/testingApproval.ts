@@ -17,7 +17,7 @@ export interface OpenSignIn {
 /** `GET /authorize` for `pairing`; the consent page must offer the app's way. */
 export async function openSignIn(server: TestServer, pairing = pkce(), extra: Record<string, string> = {}): Promise<OpenSignIn> {
   const { response, session } = await openConsent(server, authorizeQuery(pairing, extra));
-  const wait = /<a class="button" href="([^"]+)">In der App bestätigen<\/a>/.exec(response.body)?.[1]?.replace(/&amp;/g, "&");
+  const wait = /<a class="button" href="([^"]+)" data-open="[^"]+">In der App bestätigen<\/a>/.exec(response.body)?.[1]?.replace(/&amp;/g, "&");
   if (session === null || wait === undefined) throw new Error(`no approval on the consent page: ${response.status}`);
   return { session, wait, pairing, consent: response };
 }
