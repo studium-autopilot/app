@@ -84,6 +84,8 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
   const room = useKeyboardRoom(Boolean(keyboard));
   // Without UIKit's adjustment the content keeps clear of the home indicator itself.
   const end = underBar ? insets.bottom : 0;
+  // Sheets have no floating ≡ button, so they need only a clean bottom margin (UIKit adds the safe area on iOS; Android adds it here).
+  const bottom = header ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0) : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const page = (
     <ScrollView
@@ -117,7 +119,7 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
       }
       stickyHeaderIndices={header ? [0] : undefined}
       {...sheet.props}
-      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: pageEnd(insets.bottom, edge, endInside) + end, gap: between }, contentStyle, sheet.fill]}
+      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: bottom + end, gap: between }, contentStyle, sheet.fill]}
     >
       {header ? <View style={{ marginHorizontal: -margin, backgroundColor: colors.bg }}>{header}</View> : null}
       {head && !fixedHead ? (
