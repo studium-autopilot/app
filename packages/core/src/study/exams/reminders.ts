@@ -9,13 +9,13 @@ import type { IsoDate } from "../../time/isoDate";
 import { catalogModule } from "../catalog/lookup";
 import type { StudyData } from "../data";
 import { isDone, stateOf } from "../plan/status";
-import { semesterModules } from "../rules/semesterModules";
 import { inPlan, placement, trackRules } from "../rules/track";
 import { semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { studyTimeline } from "../semester/studySemesters";
 import { examSemester, type Exam } from "./exams";
+import { takesCourseIn } from "./relevance";
 
-type ReminderData = Pick<StudyData, "catalog" | "calendar" | "profile" | "modules" | "memberships" | "almaSeries">;
+type ReminderData = Pick<StudyData, "catalog" | "calendar" | "profile" | "modules" | "memberships" | "almaSeries" | "courseWindows">;
 
 /**
  * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), Alma's enrollment
@@ -31,10 +31,10 @@ export function isMandatory(event: StudyEvent): boolean {
 
 /**
  * The student takes a module in `semester`, the rule the timetable uses for courses (`takesCourse`): they registered for it, are
- * taking it or failed it (the retake), the study rules place it in that semester, or, for this semester, it is one of "Dieses
- * Semester" (`semesterModules`: an ILIAS course of this semester says so without a status, as for a module taken early or
- * late). A module of the plan placed in another semester is another cohort's: a third-semester student who never entered the
- * first semester's grades doesn't write its exams or hand in its sheets again. A module the catalog doesn't know counts.
+ * taking it or failed it (the retake), their own Alma timetable, ILIAS courses/groups or Alma windows place them in it for
+ * `semester` (`takesCourseIn`, including a winter resit in April once the summer semester has started), or the study rules place
+ * it in that semester. A module of the plan placed in another semester is another cohort's: a third-semester student who never
+ * entered the first semester's grades doesn't write its exams or hand in its sheets again. A module the catalog doesn't know counts.
  */
 function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterName, today: IsoDate): boolean {
   const module = catalogModule(data.catalog, code);
@@ -42,9 +42,9 @@ function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterN
   const state = stateOf(data.modules, module.code);
   if (state?.status === "registered" || state?.status === "running" || state?.status === "failed") return true;
   if (state && isDone(state.status)) return false;
-  const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
-  if (semester === timeline.current.semester.name && semesterModules(data, today, { series: data.almaSeries ?? [] }).includes(module.code)) return true;
+  if (takesCourseIn(data, module.code, semester)) return true;
   if (!inPlan(data.catalog, module, state, data.profile.track)) return false;
+  const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
   return placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester;
 }
 

@@ -119,7 +119,11 @@ function hasOrientationExam(catalog: ProgrammeCatalog): boolean {
 type TakingData = Pick<EventData, "profile" | "modules" | "courseWindows" | "almaSeries" | "memberships">;
 
 /** Whether the student's Alma timetable, ILIAS courses/groups or Alma course windows place them in `code` for `semester`. */
-function takesCourseIn(data: TakingData, code: ModuleCode, semester: SemesterName): boolean {
+export function takesCourseIn(
+  data: Pick<EventData, "profile" | "courseWindows" | "almaSeries" | "memberships">,
+  code: ModuleCode,
+  semester: SemesterName,
+): boolean {
   const start = data.profile.studyStart;
   const counts = (of: SemesterName | null): boolean => of === semester && (start === null || compareSemesters(of, start) >= 0);
   if ((data.courseWindows ?? []).some((window) => window.moduleCode === code && counts(window.enrollsIn?.semester ?? window.course?.semester ?? null))) {
