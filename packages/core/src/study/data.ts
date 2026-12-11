@@ -2,10 +2,8 @@
 import type { StudyEvent } from "../events/types";
 import type { EventData } from "./exams/relevance";
 import type { OwnCourse } from "./rules/ects";
-import type { SemesterCalendar } from "./semester/calendar";
 
 export interface StudyData extends EventData {
-  calendar: SemesterCalendar;
   /** Courses the student entered for the track's `own` blocks (SQ courses, languages, credits from abroad). */
   courses: readonly OwnCourse[];
   /**

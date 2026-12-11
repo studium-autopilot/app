@@ -73,9 +73,9 @@ export const JOURNEYS = [
     args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter", "Später"), ...expect("1. FS · WS 2026/27"), ...MENU, "--tap-exact", "Termine", ...expect("Abgaben aus ILIAS", "Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."), ...aria('button "Uni-Login eintragen"')],
   },
   {
-    // "+3" lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
+    // "+2" lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more", area: "termine", covers: ["termine-more"],
-    args: [...monday("10:00"), "--viewport", "ipad", "--route", "/termine", ...expect("November 2026"), ...tap("+3"), ...expect("DONNERSTAG, 29. OKTOBER"), ...aria('button "Do 29., 4 Termine" [pressed]')],
+    args: [...monday("10:00"), "--viewport", "ipad", "--route", "/termine", ...expect("November 2026"), ...tap("+2"), ...expect("DONNERSTAG, 29. OKTOBER"), ...aria('button "Do 29., 3 Termine" [pressed]')],
   },
   {
     id: "termine-new-time", area: "termine", covers: ["neu-time-error"],

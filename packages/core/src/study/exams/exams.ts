@@ -8,9 +8,9 @@ import type { StudyEvent } from "../../events/types";
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import type { ExamSitting, SemesterCalendar } from "../semester/calendar";
-import { compareSemesters, semesterOfDate, type SemesterName } from "../semester/semesterName";
+import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import { isDone, stateOf, type ModuleState, type ModuleStatus } from "../plan/status";
-import { compareByTime, eventStateOf, visibleEvents, type EventData } from "./relevance";
+import { compareByTime, eventStateOf, examDateSemester, visibleEvents, type EventData } from "./relevance";
 
 export interface Exam {
   event: StudyEvent;
@@ -89,8 +89,7 @@ export function examsInChosenSitting(data: EventData, today: IsoDate): Exam[] {
 
 /** The semester an exam belongs to: its exam period's (the winter's Nachholtermin runs into April), else the one of its day. */
 export function examSemester(exam: Exam, calendar: SemesterCalendar): SemesterName {
-  const period = calendar.examPeriods.find((p) => p.sitting === exam.sitting && p.start <= exam.date && exam.date <= p.end);
-  return period?.semester ?? semesterOfDate(exam.date);
+  return examDateSemester(exam.date, exam.sitting, calendar);
 }
 
 /** The exams' data with the calendar, which places an exam in its semester (`examSemester`). */

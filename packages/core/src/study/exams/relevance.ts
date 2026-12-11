@@ -6,16 +6,18 @@ import type { CourseSeries, EventState, StudyEvent } from "../../events/types";
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import { catalogModule } from "../catalog/lookup";
-import { stateOf, type ModuleState } from "../plan/status";
+import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import { membershipSemester, type CourseMembership } from "../rules/semesterModules";
-import { inPlan } from "../rules/track";
-import type { ProgrammeCatalog } from "../rules/types";
+import { inPlan, placement, trackRules } from "../rules/track";
+import type { ModuleFacts, ProgrammeCatalog } from "../rules/types";
+import type { ExamSitting, SemesterCalendar } from "../semester/calendar";
 import { compareSemesters, nextSemester, semesterOfDate, type SemesterName } from "../semester/semesterName";
-import { studyStartOf } from "../semester/studySemesters";
+import { studyStartOf, studyTimeline, type StudyTimeline } from "../semester/studySemesters";
 
 export interface EventData {
   catalog: ProgrammeCatalog;
+  calendar: SemesterCalendar;
   profile: StudyProfile;
   modules: readonly ModuleState[];
   events: readonly StudyEvent[];
@@ -32,13 +34,40 @@ export interface EventData {
   memberships?: readonly CourseMembership[];
 }
 
+export type RelevanceData = Omit<EventData, "events" | "eventStates">;
+
+/**
+ * The semester an exam on `date` in `sitting` belongs to: its exam period's (the winter's Nachholtermin runs into April), else
+ * the one of its day.
+ */
+export function examDateSemester(date: IsoDate, sitting: ExamSitting, calendar: SemesterCalendar): SemesterName {
+  const period = calendar.examPeriods.find((p) => p.sitting === sitting && p.start <= date && date <= p.end);
+  return period?.semester ?? semesterOfDate(date);
+}
+
+/** The semester a central event belongs to: an enrollment window's course semester, an exam's period's, else its day's. */
+function eventSemester(event: StudyEvent, calendar: SemesterCalendar): SemesterName {
+  if (event.enrollsIn) return event.enrollsIn.semester;
+  if (event.category === "exam") return examDateSemester(event.start, event.resit ? "resit" : "main", calendar);
+  return semesterOfDate(event.start);
+}
+
 /**
  * Relevant unless cancelled, an Orientierungsprüfung deadline of a programme without one or of another cohort (it applies only to
- * students who started in that semester), a central event about a catalog module outside the student's plan, or one about a
- * module outside the student's catalog they don't take (`takesUncatalogued`). The student's own events and ILIAS deadlines (from
- * courses the student is a member of) always are.
+ * students who started in that semester), a central event about a catalog module the student doesn't take in the event's semester
+ * (`takesCatalogued`), or one about a module outside the student's catalog they don't take (`takesUncatalogued`). The student's
+ * own events and ILIAS deadlines (from courses the student is a member of) always are.
  */
-export function isRelevantEvent(event: StudyEvent, data: Omit<EventData, "events" | "eventStates">, today: IsoDate): boolean {
+export function isRelevantEvent(event: StudyEvent, data: RelevanceData, today: IsoDate): boolean {
+  return relevantWithTimeline(event, data, today, () => buildTimeline(data, today));
+}
+
+function relevantWithTimeline(
+  event: StudyEvent,
+  data: RelevanceData,
+  today: IsoDate,
+  timeline: () => StudyTimeline,
+): boolean {
   if (event.cancelled) return false;
   // Own entries and ILIAS deadlines come from the student: they wrote them or are a member of the course.
   if (event.source === "own" || event.source === "ilias") return true;
@@ -46,7 +75,37 @@ export function isRelevantEvent(event: StudyEvent, data: Omit<EventData, "events
   if (event.moduleCode === undefined) return true;
   const module = catalogModule(data.catalog, event.moduleCode);
   if (module === undefined) return takesUncatalogued(data, event.moduleCode, event.start);
-  return inPlan(data.catalog, module, stateOf(data.modules, module.code), data.profile.track);
+  return takesCatalogued(module, event, data, timeline);
+}
+
+function buildTimeline(data: Pick<EventData, "catalog" | "calendar" | "profile">, today: IsoDate): StudyTimeline {
+  return studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
+}
+
+/**
+ * A central event of a catalog module concerns the student in its semester when:
+ * - they are actively taking, registered for, or retaking (`failed`) the module;
+ * - they passed or had it recognised in that semester (keeps written exams and exam reviews; future exams stay hidden by
+ *   `notStudentsExam`) or on a later attempt (`attempt > 1`, whose `plannedSemester` may still be the first try's);
+ * - their own courses (Alma timetable, ILIAS courses/groups, or Alma enrollment windows) show they take it in that semester
+ *   (not before `studyStart`), even for an elective or a module taken earlier/later than the model plan;
+ * - it is in their plan (`inPlan`) and placed in that semester (or unscheduled, `placement === null`, such as a planned focus
+ *   module without a semester yet). Compulsory modules placed in another semester (e.g. 3rd-semester J200/B250/B220 for a
+ *   1st-semester student, or 1st-semester B110 for a 3rd-semester student) are another cohort's and stay out.
+ */
+function takesCatalogued(module: ModuleFacts, event: StudyEvent, data: RelevanceData, timeline: () => StudyTimeline): boolean {
+  const state = stateOf(data.modules, module.code);
+  if (state?.status === "running" || state?.status === "registered" || state?.status === "failed") return true;
+  const semester = eventSemester(event, data.calendar);
+  if (takesCourseIn(data, module.code, semester)) return true;
+  if (state && isDone(state.status)) {
+    if ((state.attempt ?? 1) > 1) return true;
+    const placed = placement(data.catalog, timeline(), module, state, data.profile.track);
+    return placed === null || placed.semester === semester;
+  }
+  if (!inPlan(data.catalog, module, state, data.profile.track)) return false;
+  const placed = placement(data.catalog, timeline(), module, state, data.profile.track);
+  return placed === null || placed.semester === semester;
 }
 
 /**
@@ -58,6 +117,21 @@ function hasOrientationExam(catalog: ProgrammeCatalog): boolean {
 }
 
 type TakingData = Pick<EventData, "profile" | "modules" | "courseWindows" | "almaSeries" | "memberships">;
+
+/** Whether the student's Alma timetable, ILIAS courses/groups or Alma course windows place them in `code` for `semester`. */
+export function takesCourseIn(
+  data: Pick<EventData, "profile" | "courseWindows" | "almaSeries" | "memberships">,
+  code: ModuleCode,
+  semester: SemesterName,
+): boolean {
+  const start = data.profile.studyStart;
+  const counts = (of: SemesterName | null): boolean => of === semester && (start === null || compareSemesters(of, start) >= 0);
+  if ((data.courseWindows ?? []).some((window) => window.moduleCode === code && counts(window.enrollsIn?.semester ?? window.course?.semester ?? null))) {
+    return true;
+  }
+  if ((data.almaSeries ?? []).some((series) => series.moduleCode === code && counts(series.semester))) return true;
+  return (data.memberships ?? []).some((membership) => membership.moduleCode === code && counts(membershipSemester(membership)));
+}
 
 /**
  * The central data carry every programme's dates, so a module the student's catalog doesn't have is usually another programme's:
@@ -89,9 +163,16 @@ export function eventStateOf(states: readonly EventState[], eventId: string): Ev
   return states.find((state) => state.eventId === eventId);
 }
 
-/** Relevant and not hidden by the student. */
+/** Relevant and not hidden by the student; an exam the student explicitly ticked stays for written-exam history (`doneInEarlierSemester`). */
 export function visibleEvents(data: EventData, today: IsoDate): StudyEvent[] {
-  return data.events.filter((event) => !eventStateOf(data.eventStates, event.id)?.hidden && isRelevantEvent(event, data, today));
+  let cached: StudyTimeline | undefined;
+  const timeline = () => (cached ??= buildTimeline(data, today));
+  return data.events.filter((event) => {
+    const state = eventStateOf(data.eventStates, event.id);
+    if (state?.hidden) return false;
+    if (!event.cancelled && event.category === "exam" && state?.done) return true;
+    return relevantWithTimeline(event, data, today, timeline);
+  });
 }
 
 /** Last day of an event (multi-day events end on `end`). */
