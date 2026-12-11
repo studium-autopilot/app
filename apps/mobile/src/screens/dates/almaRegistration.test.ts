@@ -18,7 +18,7 @@ const exam = (patch: Partial<StudyEvent> = {}): StudyEvent =>
   }) as StudyEvent;
 
 const study = (modules: ModuleState[] = [], events: StudyEvent[] = []) =>
-  ({ catalog: bundledCatalog(), profile: { track: "open" }, calendar, modules, events, eventStates: [] }) as unknown as StudyData;
+  ({ catalog: bundledCatalog(), profile: { track: "open", studyStart: "WS 2026/27", leaveSemesters: [] }, calendar, modules, events, eventStates: [] }) as unknown as StudyData;
 
 const b180 = (patch: Partial<ModuleState> = {}): ModuleState => ({ code: "B180", status: "running", ...patch });
 

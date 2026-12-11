@@ -15,7 +15,7 @@ import { semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { studyTimeline } from "../semester/studySemesters";
 import { examSemester, type Exam } from "./exams";
 
-type ReminderData = Pick<StudyData, "catalog" | "calendar" | "profile" | "modules" | "memberships">;
+type ReminderData = Pick<StudyData, "catalog" | "calendar" | "profile" | "modules" | "memberships" | "almaSeries">;
 
 /**
  * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), Alma's enrollment
@@ -43,7 +43,7 @@ function takesModuleIn(data: ReminderData, code: ModuleCode, semester: SemesterN
   if (state?.status === "registered" || state?.status === "running" || state?.status === "failed") return true;
   if (state && isDone(state.status)) return false;
   const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
-  if (semester === timeline.current.semester.name && semesterModules(data, today).includes(module.code)) return true;
+  if (semester === timeline.current.semester.name && semesterModules(data, today, { series: data.almaSeries ?? [] }).includes(module.code)) return true;
   if (!inPlan(data.catalog, module, state, data.profile.track)) return false;
   return placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester;
 }

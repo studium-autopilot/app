@@ -96,7 +96,11 @@ What no source says is null, never another programme's value.
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an
   Orientierungsprüfung deadline only for its cohort of a programme whose regulations have one (in any track: IE's Triple Degree
-  has one its catalog can't express); events of catalog modules only while the module is in the plan. The
+  has one its catalog can't express); central events of catalog modules only in a semester the student takes the module:
+  `running`, `registered` or `failed`, a course of it in their Alma timetable (`almaSeries`), ILIAS courses/groups
+  (`memberships`) or Alma enrollment windows (`courseWindows`) for that semester (never before `studyStart`), or in the plan
+  and placed in that semester (or unscheduled, `placement === null`; a passed or recognised module keeps only its own semester
+  or a later attempt's, so another cohort's exams and deadlines stay out while written exams and exam reviews stay). The
   central data carry every programme's dates, so a central event of a module the student's catalog lacks comes only when the
   student's own data show they take it: a status other than `open` kept from a programme change (the app gives a module outside
   the catalog no status), an Alma enrollment window of their course of it (`courseWindows`), or a course of it in their Alma
