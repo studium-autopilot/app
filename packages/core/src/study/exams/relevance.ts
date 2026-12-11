@@ -97,12 +97,12 @@ function takesCatalogued(module: ModuleFacts, event: StudyEvent, data: Relevance
   const state = stateOf(data.modules, module.code);
   if (state?.status === "running" || state?.status === "registered" || state?.status === "failed") return true;
   const semester = eventSemester(event, data.calendar);
+  if (takesCourseIn(data, module.code, semester)) return true;
   if (state && isDone(state.status)) {
     if ((state.attempt ?? 1) > 1) return true;
     const placed = placement(data.catalog, timeline(), module, state, data.profile.track);
     return placed === null || placed.semester === semester;
   }
-  if (takesCourseIn(data, module.code, semester)) return true;
   if (!inPlan(data.catalog, module, state, data.profile.track)) return false;
   const placed = placement(data.catalog, timeline(), module, state, data.profile.track);
   return placed === null || placed.semester === semester;
@@ -159,11 +159,16 @@ export function eventStateOf(states: readonly EventState[], eventId: string): Ev
   return states.find((state) => state.eventId === eventId);
 }
 
-/** Relevant and not hidden by the student. */
+/** Relevant and not hidden by the student; an exam the student explicitly ticked stays for written-exam history (`doneInEarlierSemester`). */
 export function visibleEvents(data: EventData, today: IsoDate): StudyEvent[] {
   let cached: StudyTimeline | undefined;
   const timeline = () => (cached ??= buildTimeline(data, today));
-  return data.events.filter((event) => !eventStateOf(data.eventStates, event.id)?.hidden && relevantWithTimeline(event, data, today, timeline));
+  return data.events.filter((event) => {
+    const state = eventStateOf(data.eventStates, event.id);
+    if (state?.hidden) return false;
+    if (!event.cancelled && event.category === "exam" && state?.done) return true;
+    return relevantWithTimeline(event, data, today, timeline);
+  });
 }
 
 /** Last day of an event (multi-day events end on `end`). */

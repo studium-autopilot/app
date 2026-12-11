@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../catalog/registry";
 import { OTHER_PROGRAMME } from "../catalog/other";
-import { calendar, deadline, exam, profile, series, state, studyData } from "../testFixtures";
-import { upcomingExams } from "./exams";
-import { isRelevantEvent } from "./relevance";
+import { calendar, deadline, eventState, exam, profile, series, state, studyData } from "../testFixtures";
+import { examOf, upcomingExams } from "./exams";
+import { isRelevantEvent, visibleEvents } from "./relevance";
 
 const today = "2026-12-11";
 const orientationDeadline = deadline("2028-09-30", "Orientierungsprüfung: Frist", { orientationCohort: "WS 2026/27" });
@@ -80,5 +80,27 @@ describe("isRelevantEvent", () => {
     expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "passed", grade: 2.3, plannedSemester: "WS 2025/26", attempt: 2 })] }, today)).toBe(true);
     expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "failed" })] }, today)).toBe(true);
     expect(isRelevantEvent(exam("2027-02-06", "B110", { source: "own" }), third, today)).toBe(true);
+
+    // Passed outside the model semester without setting plannedSemester still keeps its written exam when Alma/ILIAS shows the course in that semester.
+    const passedFromAlma = {
+      ...third,
+      modules: [state("B110", { status: "passed", grade: 2.0 })],
+      almaSeries: [series("b110-ws26", { moduleCode: "B110", semester: "WS 2026/27" })],
+      events: [b110Exam],
+    };
+    expect(examOf(passedFromAlma, "2027-02-10", "B110")?.event.id).toBe(b110Exam.id);
+
+    // An explicitly ticked exam stays eligible in visibleEvents (unless hidden or cancelled) even if passed with an earlier plannedSemester.
+    const tickedExam = exam("2027-02-06", "B110", { id: "central:b110-ticked" });
+    const tickedData = {
+      ...third,
+      modules: [state("B110", { status: "passed", grade: 2.0, plannedSemester: "WS 2025/26" })],
+      events: [tickedExam],
+      eventStates: [eventState(tickedExam.id, { done: true })],
+    };
+    expect(visibleEvents(tickedData, "2027-02-10").map((e) => e.id)).toEqual([tickedExam.id]);
+    expect(examOf(tickedData, "2027-02-10", "B110")?.event.id).toBe(tickedExam.id);
+    expect(visibleEvents({ ...tickedData, eventStates: [eventState(tickedExam.id, { done: true, hidden: true })] }, "2027-02-10")).toEqual([]);
+    expect(visibleEvents({ ...tickedData, events: [{ ...tickedExam, cancelled: true }] }, "2027-02-10")).toEqual([]);
   });
 });
