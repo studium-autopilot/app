@@ -17,8 +17,6 @@
     "toqr": "0.1.1"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.8.0",
-    "jsqr": "1.4.0",
     "wrangler": "4.157.0"
   }
 }
