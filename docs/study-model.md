@@ -95,7 +95,8 @@ What no source says is null, never another programme's value.
 
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an
-  Orientierungsprüfung deadline only for its cohort; events of catalog modules only while the module is in the plan. The
+  Orientierungsprüfung deadline only for its cohort of a programme whose regulations have one (in any track: IE's Triple Degree
+  has one its catalog can't express); events of catalog modules only while the module is in the plan. The
   central data carry every programme's dates, so a central event of a module the student's catalog lacks comes only when the
   student's own data show they take it: a status other than `open` kept from a programme change (the app gives a module outside
   the catalog no status), an Alma enrollment window of their course of it (`courseWindows`), or a course of it in their Alma

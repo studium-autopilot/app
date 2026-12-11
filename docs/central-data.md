@@ -136,11 +136,16 @@ ignored, so the export could add `webseiten` without a new app.
 
 ## Relevance
 Read time only, nothing is filtered when storing. Events: the study model's `isRelevantEvent` (one rule, including the
-Orientierungsprüfung cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
+Orientierungsprüfung's programme and cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
 `core/events/interests`, applied in `services/studyView.ts`, so Heute, Termine, reminders and widgets agree): a `required`
-date always comes; a date of a hidden topic never does; a date of a group comes only while the student follows the group. A
-group the student made no choice for follows `DEFAULT_FOLLOWED_GROUPS` (Fachbereich, Universität, Prüfungsamt, Fachschaft);
-the choices are user rows `followedGroup` and `hiddenTopic` (`apps/mobile/src/data/userRows.ts`, `docs/app-data.md` › Tables). Central series: `isRelevantSeries` in `core/sources` (this semester, modules the study rules
+date always comes, except a date of the department's groups (`DEPARTMENT_GROUPS`) about no module to a student outside the
+department ("Mein Studiengang fehlt"): it comes only while they follow that group, as Wirtschaftswissenschaft's
+Prüfungsanmeldung or Klausurphase isn't their programme's (one about a module comes once they take it). A date of a hidden topic
+never does; a date of a group comes only while the student follows the group. A group the student made no choice for follows
+`DEFAULT_FOLLOWED_GROUPS` (Fachbereich, Universität, Prüfungsamt, Fachschaft), for a student outside the department only the
+Universität. This is decided when read, not written as `followedGroup` rows (the student's own synced choices), so a change of
+programme applies at once. The department's groups are a list in code: `quellen.json` says no group's scope (its `art` files
+the Prüfungsamt under `uni`). The choices are user rows `followedGroup` and `hiddenTopic` (`apps/mobile/src/data/userRows.ts`, `docs/app-data.md` › Tables). Central series: `isRelevantSeries` in `core/sources` (this semester, modules the study rules
 place in it, or registered or running; never passed ones). Parallel exercise groups are left to the timetable merge
 (`docs/calendars.md`).
 

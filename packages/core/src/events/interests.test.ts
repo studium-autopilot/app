@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { event } from "../study/testFixtures";
+import { followedGroups, isFollowed, type Interests } from "./interests";
+import type { StudyEvent } from "./types";
+
+const examRegistration = event({ start: "2026-12-07", title: "Prüfungsanmeldung Haupttermin WS 2026/27", category: "deadline", groupId: "pruefungsamt", topic: "required" });
+const focusTalk = event({ start: "2027-01-18", title: "Infoveranstaltung: Schwerpunktbereiche im Bachelor", groupId: "fachbereich", topic: "required" });
+const councilMeeting = event({ start: "2026-12-14", title: "Fachschaftssitzung", groupId: "fachschaft", topic: "engagement" });
+const reEnrolment = event({ start: "2027-01-15", title: "Rückmeldung für das SS 2027", category: "deadline", groupId: "universitaet", topic: "required" });
+const moduleExam = event({ start: "2027-02-01", title: "Klausur E313", category: "exam", moduleCode: "E313", groupId: "pruefungsamt", topic: "required" });
+const ALL = [examRegistration, focusTalk, councilMeeting, reEnrolment, moduleExam];
+
+function interests(inDepartment: boolean, choices: [string, boolean][] = []): Interests {
+  return { followedGroups: followedGroups(new Map(choices), inDepartment), hiddenTopics: new Set(), inDepartment };
+}
+
+const titles = (events: readonly StudyEvent[], of: Interests) => events.filter((e) => isFollowed(e, of)).map((e) => e.title);
+
+describe("isFollowed", () => {
+  it("brings a student of one of the department's programmes every mandatory date, also of a group they stopped following", () => {
+    expect(titles(ALL, interests(true))).toEqual(ALL.map((e) => e.title));
+    expect(titles([examRegistration, focusTalk], interests(true, [["pruefungsamt", false], ["fachbereich", false]]))).toEqual([examRegistration.title, focusTalk.title]);
+  });
+
+  it("brings a student of a programme the app doesn't have the department's dates about no module only for a group they follow", () => {
+    expect([...followedGroups(new Map(), false)]).toEqual(["universitaet"]);
+    // The exam of a module stays for relevance to decide: it comes when the student takes the module (`isRelevantEvent`).
+    expect(titles(ALL, interests(false))).toEqual([reEnrolment.title, moduleExam.title]);
+    expect(titles(ALL, interests(false, [["pruefungsamt", true], ["fachschaft", true]]))).toEqual([examRegistration.title, councilMeeting.title, reEnrolment.title, moduleExam.title]);
+  });
+});

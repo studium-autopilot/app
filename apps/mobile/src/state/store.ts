@@ -136,7 +136,8 @@ export interface MensaSnapshot {
 
 /**
  * What the student follows among the central dates (the Quellen screen, onboarding, the Termine filter). `study.events` already
- * holds only the dates these let through; a `required` date always comes.
+ * holds only the dates these let through; a `required` date always comes, except the department's about no module to a student
+ * outside it (core `isFollowed`).
  */
 export interface InterestsSnapshot extends Interests {
   /** The groups of `quellen.json` and which of their channels the university sync reads. */

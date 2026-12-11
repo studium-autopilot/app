@@ -14,10 +14,11 @@ import {
   bundledCatalog,
   courseGroups,
   courseRegistrationEvents,
-  DEFAULT_FOLLOWED_GROUPS,
+  followedGroups,
   iliasDateEvents,
   iliasDeadlineEvents,
   isFollowed,
+  isOtherProgramme,
   isRelevantSeries,
   mergeTimetables,
   programmeOf,
@@ -82,7 +83,8 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     ...iliasDeadlineEvents(deadlines, { moduleCodeOf }),
     ...iliasDateEvents(windows, entries, { moduleCodeOf, isTimetabled: timetableSessions([university.alma, centralTimetable]) }),
   ];
-  const interests = { followedGroups: new Set(DEFAULT_FOLLOWED_GROUPS), hiddenTopics: new Set<EventTopic>() };
+  const inDepartment = !isOtherProgramme(profile);
+  const interests = { followedGroups: followedGroups(new Map(), inDepartment), hiddenTopics: new Set<EventTopic>(), inDepartment };
   const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) => isFollowed(event, interests));
   const study: StudyData = {
     catalog,

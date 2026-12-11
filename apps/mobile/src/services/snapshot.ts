@@ -8,6 +8,7 @@ import {
   DEFAULT_FOLLOWED_GROUPS,
   DEFAULT_LEARNING_OPTIONS,
   followedGroups,
+  isOtherProgramme,
   type Clock,
   type EventTopic,
   type ModuleLiterature,
@@ -113,7 +114,7 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
       sync: { supported: false, on: false, running: false, lastSyncAt: null, problem: null },
       relay: { supported: false, on: false, running: false, lastSyncAt: null, problem: null, devices: null, open: null, canCreate: false },
     },
-    interests: { groups: [], followedGroups: new Set(DEFAULT_FOLLOWED_GROUPS), hiddenTopics: new Set() },
+    interests: { groups: [], followedGroups: new Set(DEFAULT_FOLLOWED_GROUPS), hiddenTopics: new Set(), inDepartment: true },
     literature: [],
     mensa: { canteen: DEFAULT_CANTEEN, plans: {}, loading: new Set() },
     connector: NO_LINK,
@@ -122,15 +123,19 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
     deckArrivals: [],
   };
 
-  const followed = memo((follows: ReadonlyMap<string, boolean>) => followedGroups(follows));
+  const followed = memo((follows: ReadonlyMap<string, boolean>, inDepartment: boolean) => followedGroups(follows, inDepartment));
   const interests = memo(
-    (groups: readonly SourceGroup[], following: ReadonlySet<string>, hiddenTopics: ReadonlySet<EventTopic>): InterestsSnapshot => ({
+    (groups: readonly SourceGroup[], following: ReadonlySet<string>, hiddenTopics: ReadonlySet<EventTopic>, inDepartment: boolean): InterestsSnapshot => ({
       groups,
       followedGroups: following,
       hiddenTopics,
+      inDepartment,
     }),
   );
-  const interestsOf = (rt: Runtime) => interests(rt.reference.sourceGroups, followed(rt.user.follows), rt.user.hiddenTopics);
+  const interestsOf = (rt: Runtime) => {
+    const inDepartment = !isOtherProgramme(rt.user.profile);
+    return interests(rt.reference.sourceGroups, followed(rt.user.follows, inDepartment), rt.user.hiddenTopics, inDepartment);
+  };
 
   const study = (rt: Runtime): StudyData =>
     studyView.study({

@@ -25,7 +25,7 @@ export function SourcesContent() {
   return (
     <>
       <TopicSwitches />
-      <Footnote>{topicNote(deviceWord())}</Footnote>
+      <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
       {interests.groups.length ? (
         <>
           <GroupRows groups={interests.groups} followed={interests.followedGroups} onFollow={(id, follows) => void actions.followGroup(id, follows)} />
