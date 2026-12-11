@@ -13,7 +13,7 @@ afterAll(() => dispose());
 beforeEach(() => { server = testServer(db); });
 
 const doc = (id: string, redirects: string[]): MetadataFetch => ({ kind: "ok", status: 200, body: JSON.stringify({ client_id: id, redirect_uris: redirects, token_endpoint_auth_method: "none" }) });
-const ALLOWED: Record<string, string> = { "claude.ai": "/oauth/", "chatgpt.com": "/oauth/", "accountlinking.google.com": "/clientidmetadata/", "vscode.dev": "/oauth/" };
+const ALLOWED: Record<string, string> = { "claude.ai": "/oauth/", "chatgpt.com": "/oauth/", "accountlinking.google.com": "/clientidmetadata/", "antigravity.google": "/oauth/client-metadata.json", "vscode.dev": "/oauth/" };
 
 async function resolve(id: string) {
   const fetched: string[] = [];
@@ -30,6 +30,7 @@ describe("client allowlist and loopback redirects", () => {
       "https://claude.ai/oauth/mcp-oauth-client-metadata",
       "https://chatgpt.com/oauth/client.json",
       "https://accountlinking.google.com/clientidmetadata/gemini",
+      "https://antigravity.google/oauth/client-metadata.json",
       "https://vscode.dev/oauth/client-metadata.json",
     ]) {
       expect((await resolve(ok)).resolved.kind, ok).toBe("ok");
@@ -39,6 +40,7 @@ describe("client allowlist and loopback redirects", () => {
       "https://claude.ai:8443/oauth/x", "https://claude.ai@evil.dev/oauth/x", "https://claude.ai\\@evil.dev/oauth/x",
       "https://claude.ai/%2e%2e/x", "https://claude.ai/public/x.json", "https://claude.com/oauth/x", "https://[::1]/oauth/x",
       "https://accountlinking.google.com/oauth/x", "https://evil.accountlinking.google.com/clientidmetadata/x",
+      "https://antigravity.google/oauth/other.json", "https://antigravity.google/docs/mcp", "https://evil.antigravity.google/oauth/client-metadata.json",
     ]) {
       const { resolved, fetched } = await resolve(bad);
       expect(resolved.kind, bad).toBe("unknown");
