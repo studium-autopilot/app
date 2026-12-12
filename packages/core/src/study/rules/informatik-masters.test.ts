@@ -76,6 +76,16 @@ describe("M.Sc. Bioinformatik", () => {
     expect(check.ok).toBe(true);
   });
 
+  it("counts a 9-CP Informatik module in INFO-INFO, never in the 6-CP Praktische or Theoretische area", () => {
+    const states = [...core, "INFO-4194", "INFO-4413", "INFO-4141", "INFO-4417"].map((code) => planned(code));
+    const check = planCheck(bio, states, life, "variantA");
+    expect(check.blocks.filter((b) => b.block.startsWith("info"))).toMatchObject([
+      { block: "infoPrak", ects: 6, state: "ok" },
+      { block: "infoTheo", ects: 6, state: "ok" },
+      { block: "infoInfo", ects: 18, state: "ok" },
+    ]);
+  });
+
   it("fails Variante A's plan under Variante B, which has 9 CP Informatik and 27 Bioinformatik basics", () => {
     expect(failing(planCheck(bio, variantA.map((code) => planned(code)), life, "variantB"))).toEqual(["bioInfo", "infoInfo", "life"]);
     const variantB = [...core, "INFO-4312", "INFO-4313"].map((code) => planned(code));
