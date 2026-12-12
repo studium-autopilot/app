@@ -1,6 +1,19 @@
 import {
-  compareSemesters, nextSemester, semesterOfDate, type Degree, type IsoDate, type Programme, type ProgrammeCatalog, type SemesterName, type TrackChoice,
+  compareSemesters,
+  compareText,
+  nextSemester,
+  semesterOfDate,
+  type Degree,
+  type Faculty,
+  type IsoDate,
+  type PoValidity,
+  type Programme,
+  type ProgrammeCatalog,
+  type ProgrammeFamily,
+  type SemesterName,
+  type TrackChoice,
 } from "@studium-autopilot/core";
+import { fullDate, joinParts } from "../../ui/format";
 import { TRACK_OPEN } from "../../ui/labels";
 
 /** The current winter semester (in a summer semester the one before): the default study start. */
@@ -38,15 +51,85 @@ export function leaveChoices(studyStart: SemesterName | null, today: IsoDate, ma
 
 const DEGREE_LABEL: Readonly<Record<Degree, string>> = { bachelor: "Bachelor", master: "Master", teaching: "Lehramt", minor: "Nebenfach" };
 
-/** The picker's groups, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them. */
-export function programmeGroups(programmes: readonly Programme[]): { degree: Degree; label: string; programmes: Programme[] }[] {
-  const groups: { degree: Degree; label: string; programmes: Programme[] }[] = [];
-  for (const programme of programmes) {
-    const group = groups.find((g) => g.degree === programme.degree);
-    if (group) group.programmes.push(programme);
-    else groups.push({ degree: programme.degree, label: DEGREE_LABEL[programme.degree], programmes: [programme] });
+/** The faculties as students say them, in the picker's order (alphabetical). */
+const FACULTY_LABEL: Readonly<Record<Faculty, string>> = {
+  evtheol: "Evangelische Theologie",
+  jura: "Jura",
+  kaththeol: "Katholische Theologie",
+  mathnat: "Mathematik und Naturwissenschaften",
+  med: "Medizin",
+  phil: "Philosophische Fakultät",
+  wiso: "Wirtschafts- und Sozialwissenschaften",
+};
+const FACULTY_ORDER = Object.keys(FACULTY_LABEL) as Faculty[];
+
+/** A row of the picker: a programme under one of its names. */
+export interface PickerRow {
+  name: string;
+  family: ProgrammeFamily;
+}
+
+export interface PickerGroup {
+  degree: Degree;
+  label: string;
+  /** The tab's programmes by faculty, by name; `label` only where the tab holds more than one faculty. */
+  sections: { faculty: Faculty; label: string | null; rows: PickerRow[] }[];
+}
+
+/** A programme's names, the current one first: two for a renamed programme, whose POs carry both (`renamedTo`). */
+function familyNames(family: ProgrammeFamily): string[] {
+  return [...new Set([family.name, ...family.pos.map((programme) => programme.name)])];
+}
+
+/**
+ * The picker's tabs, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them: each programme once (its POs are
+ * asked for later where two fit), under its faculty where a tab has several, so a student finds theirs among sixty. A renamed
+ * programme stands under each of its names, so a student finds it by the one they know (Philip, 12.12.).
+ */
+export function programmeGroups(families: readonly ProgrammeFamily[]): PickerGroup[] {
+  const groups: { degree: Degree; label: string; families: ProgrammeFamily[] }[] = [];
+  for (const family of families) {
+    const group = groups.find((g) => g.degree === family.degree);
+    if (group) group.families.push(family);
+    else groups.push({ degree: family.degree, label: DEGREE_LABEL[family.degree], families: [family] });
   }
-  return groups;
+  return groups.map(({ degree, label, families: inTab }) => {
+    const faculties = FACULTY_ORDER.filter((faculty) => inTab.some((family) => family.faculty === faculty));
+    const sections = faculties.map((faculty) => ({
+      faculty,
+      label: faculties.length > 1 ? FACULTY_LABEL[faculty] : null,
+      rows: inTab
+        .filter((family) => family.faculty === faculty)
+        .flatMap((family) => familyNames(family).map((name) => ({ name, family })))
+        .sort((a, b) => compareText(a.name, b.name)),
+    }));
+    return { degree, label, sections };
+  });
+}
+
+/**
+ * Under a programme's former name, what it is called now: "Heißt seit WS 2026/27 Soziale Arbeit und Weiterbildung" (the degree
+ * left out where both names carry it), so the two rows read as one programme; null under its current name.
+ */
+export function renamedLine({ name, family }: PickerRow): string | null {
+  if (name === family.name) return null;
+  const since = family.pos.filter((programme) => programme.name === family.name).at(-1)?.po.from;
+  const now = rowNames([name, family.name])[1] ?? family.name;
+  return since ? `Heißt seit ${since} ${now}` : `Heißt jetzt ${now}`;
+}
+
+/**
+ * A PO as the PO step and the Prüfungsordnung row name it: "PO 2018", for a renamed programme with the name it carries under
+ * that PO ("PO 2018 (B.A. Erziehungswissenschaft)"), so the student sees which one was theirs.
+ */
+export function poLabel(family: ProgrammeFamily, programme: Programme): string {
+  return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
+}
+
+/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
+export function poMeta(po: PoValidity): string | null {
+  const line = joinParts(po.from ? `seit ${po.from}` : null, po.until ? `gilt bis ${fullDate(po.until)}` : null);
+  return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
 }
 
 /**

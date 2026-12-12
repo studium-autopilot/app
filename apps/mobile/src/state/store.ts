@@ -24,6 +24,7 @@ import type {
   OwnCourse,
   OwnList,
   PlanSettings,
+  ProgrammeId,
   SemesterName,
   SessionChange,
   SourceGroup,
@@ -219,13 +220,22 @@ export interface OwnEventInput {
 }
 
 export interface AppActions extends ConnectorActions, AssistantChangeActions, DeckArrivalActions, MirrorActions, RelayActions {
+  /** The first start's last answers. The write checks the PO held then against this study start (`poForStart`). */
   completeOnboarding(input: { studyStart: SemesterName; track: TrackChoice }): Promise<void>;
   /**
    * The student's edit of the fields `patch` names (`undefined` clears one), also the programme; a track the new programme doesn't
-   * have goes back to open.
+   * have goes back to open. A study start without a programme takes the stored PO along (`poForStart`), inside the write.
    */
   updateProfile(patch: Partial<StudyProfile>): Promise<void>;
-  /** An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md). */
+  /**
+   * The Prüfungsordnung row's choice: dropped when the stored programme is no longer of its family or the stored start no longer
+   * allows it.
+   */
+  choosePo(po: ProgrammeId): Promise<void>;
+  /**
+   * An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md).
+   * Dropped once the stored profile is onboarded.
+   */
   answerFirstStart(patch: Partial<StudyProfile>): Promise<void>;
   /** "Fehlt etwas?": sends one request with the app version; the sheet keeps the text unless it comes back `sent`. */
   sendSuggestion(input: Omit<SuggestionInput, "appVersion">): Promise<SuggestionResult>;

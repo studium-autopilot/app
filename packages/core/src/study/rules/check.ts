@@ -45,7 +45,9 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
   if (rules.thesis) module(rules.thesis, "thesis");
-  const semester = (n: number, where: string) => (Number.isInteger(n) && n >= 1 && n <= rules.maxStudySemesters) || at(`${where}: study semester ${n}`);
+  // Without a last study semester in the ordinance, the regular ones bound what the plan dates.
+  const last = rules.maxStudySemesters ?? rules.regularStudySemesters;
+  const semester = (n: number, where: string) => (Number.isInteger(n) && n >= 1 && n <= last) || at(`${where}: study semester ${n}`);
   if (rules.orientation) semester(rules.orientation.deadlineStudySemester, "orientation");
   (rules.milestones ?? []).forEach((milestone) => semester(milestone.studySemester, milestone.kind));
   if (catalog.trackChoiceStudySemester !== undefined) semester(catalog.trackChoiceStudySemester, "track choice");

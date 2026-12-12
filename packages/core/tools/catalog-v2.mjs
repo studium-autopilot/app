@@ -87,6 +87,7 @@ export function toProgrammeCatalog(catalog) {
     programme: catalog.programme,
     university: catalog.university,
     department: catalog.department,
+    faculty: catalog.faculty,
     sources: catalog.sources,
     modules: catalog.modules.map((m) => ({
       code: m.code,

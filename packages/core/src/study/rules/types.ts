@@ -6,6 +6,10 @@
  */
 import type { ModuleCode } from "../../moduleCode";
 
+/** The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät). */
+export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat"] as const;
+export type Faculty = (typeof FACULTIES)[number];
+
 /** A variant of the programme with its own rules: an id from `ProgrammeCatalog.tracks` (EcoBA: `economics`, `ba`, `none`). */
 export type TrackId = string;
 /** The student's choice; `open` until chosen (EcoBA: before the 3rd study semester). `open` is never a track id. */
@@ -91,10 +95,10 @@ export interface TrackMilestone {
 export interface TrackRules {
   totalEcts: number;
   regularStudySemesters: number;
-  /** All exams by the end of this study semester. */
-  maxStudySemesters: number;
-  /** Zusatzleistungen beyond the degree, outside the grade. */
-  additionalMaxEcts: number;
+  /** All exams by the end of this study semester; null where the ordinance sets no such semester (some older general parts). */
+  maxStudySemesters: number | null;
+  /** Zusatzleistungen beyond the degree, outside the grade; null where the ordinance allows them without a limit. */
+  additionalMaxEcts: number | null;
   blocks: readonly Block[];
   /** Sums across blocks, e.g. IE's Schwerpunkte plus International Profile = 87. */
   sums: readonly { blocks: readonly BlockId[]; min: number; max: number }[];
@@ -116,6 +120,8 @@ export interface ProgrammeCatalog {
    * app has no catalog for. The central data's department dates, exam periods and contacts are `wiwi`'s (`inCentralDepartment`).
    */
   department: string | null;
+  /** The faculty the department belongs to, which groups the programme picker; null with the department. */
+  faculty: Faculty | null;
   /**
    * The prefix the catalog put before its handbook's codes because they are generic or another programme prints them too
    * (`MEW-` for `MA-01`): a title naming the printed code still finds the module (`catalogModuleInText`).

@@ -163,6 +163,7 @@ const catalog = {
   programme: "B.Sc. Economics and Business Administration",
   university: "Universität Tübingen",
   department: "wiwi",
+  faculty: "wiso",
   sources: SOURCES,
   tracks: TRACKS,
   undecidedTrack: UNDECIDED_TRACK,

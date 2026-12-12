@@ -4,7 +4,11 @@
  * that builds on the stored one read there, and then replaces the in-memory copy.
  */
 import {
+  berlinToday,
   bundledCatalog,
+  familyOf,
+  poChoices,
+  poForStart,
   programmeOf,
   type EventState,
   type EventTopic,
@@ -12,7 +16,9 @@ import {
   type ModuleCode,
   type ModuleState,
   type OwnCourse,
+  type ProgrammeId,
   type StudyEvent,
+  type StudyProfile,
   type Todo,
 } from "@studium-autopilot/core";
 import {
@@ -51,17 +57,32 @@ export type ProfileSource = "firstStart" | "edit";
  * real (`data/profileRow.ts`). Track ids belong to a programme: a track the programme doesn't have goes back to open, so a change
  * of programme asks for the choice again; the two are written together, so a merge never pairs one device's programme with
  * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there.
+ *
+ * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
+ * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
+ * an edit moves it from the stored start to the new one; the first start's completion checks it against its final start alone,
+ * since the screen held the start until then. A first start's answer that arrives once the stored profile is onboarded is
+ * dropped: that first start is over, and its answer would undo the completion's check. `onlyIf` drops the write unless the
+ * stored profile still is what the caller's choice was made for.
  */
-export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource): Promise<void> {
+export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean): Promise<void> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
+    const { profile, onboarded } = profileOf(held);
+    if (source === "firstStart" && onboarded && !("onboarded" in patch)) return { profile, onboarded };
+    if (onlyIf && !onlyIf(profile)) return { profile, onboarded };
     const fields: ProfilePatch = { ...patch };
-    if ("programme" in patch || "track" in patch) {
-      const { profile } = profileOf(held);
-      const programme = "programme" in patch ? patch.programme : profile.programme;
-      const track = ("track" in patch ? patch.track : profile.track) ?? "open";
+    const start = patch.studyStart;
+    const from = source === "edit" ? (profile.studyStart ?? start) : patch.onboarded === true ? start : null;
+    if (start && from && !("programme" in patch) && profile.programme !== undefined) {
+      const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
+      if (po !== profile.programme) fields.programme = po;
+    }
+    if ("programme" in fields || "track" in fields) {
+      const programme = "programme" in fields ? fields.programme : profile.programme;
+      const track = ("track" in fields ? fields.track : profile.track) ?? "open";
       const catalog = bundledCatalog(programmeOf(programme === undefined ? {} : { programme }));
       fields.programme = programme;
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
@@ -71,6 +92,20 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
   rt.catalog = bundledCatalog(programmeOf(stored.profile));
+}
+
+/**
+ * The Prüfungsordnung row's choice, a PO of the family the row showed: written only while the stored programme is of that family
+ * and the stored start allows the PO (or it is already the student's). A family or start that sync brought meanwhile is then not
+ * replaced by a choice made for the old one; the row shows the new state to choose from again.
+ */
+export async function choosePo(rt: Runtime, po: ProgrammeId): Promise<void> {
+  await writeProfile(rt, { programme: po }, "edit", (stored) => {
+    const family = familyOf(po);
+    const held = programmeOf(stored);
+    if (!family?.pos.some((one) => one.id === held)) return false;
+    return po === held || poChoices(family, stored.studyStart, berlinToday(rt.deps.clock)).some((one) => one.id === po);
+  });
 }
 
 export async function setModuleState(rt: Runtime, code: ModuleCode, patch: Partial<Omit<ModuleState, "code">>): Promise<void> {
