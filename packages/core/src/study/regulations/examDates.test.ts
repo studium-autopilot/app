@@ -46,6 +46,18 @@ describe("exam dates", () => {
     expect(brpo.illness.certificate?.sources.every((source) => source.kind === "office")).toBe(true);
   });
 
+  it("gives Psychologie's students the certificate by the third calendar day, as its Klausuren page says", () => {
+    for (const id of ["brpo2021-psychologie", "mrpo2021-psychologie"]) {
+      const psychologie = part(id);
+      // An exam on a Thursday: the Sunday after, the day itself.
+      expect(certificateDeadline(psychologie, "2027-02-04"), id).toBe("2027-02-07");
+      expect(psychologie.illness.certificate?.sources.map((source) => source.kind), id).toEqual(["website"]);
+      // The university's ordinances otherwise, as `-uni` gives them.
+      const uni = part(id.replace("-psychologie", "-uni"));
+      expect({ ...psychologie, id: uni.id, illness: uni.illness }, id).toEqual(uni);
+    }
+  });
+
   it("gives another department's student the university's ordinances without WiWi's FAQ deadline", () => {
     for (const id of ["brpo2021-uni", "krpo2021-uni", "mrpo2021-uni"]) {
       const uni = part(id);

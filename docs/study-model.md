@@ -19,7 +19,11 @@ does a single-subject programme of another department that fits it.
   part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
-  (`catalogModuleInText`), after the first distinctive code, which decides as before.
+  (`catalogModuleInText`), after the first distinctive code, which decides as before. A printed code that some catalog writes
+  with a prefix names a different module per catalog, so it is never a distinctive form, however distinctive it looks
+  (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026): found as distinctive, it
+  would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed code itself names one
+  module everywhere and may be distinctive.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
@@ -76,8 +80,10 @@ What no source says is null, never another programme's value.
   one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
-- **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
-  and Master FAQs, a rule with its own source, none for the Lehramt.
+- **Certificate after illness:** the ordinances say "unverzüglich"; a number of days comes only from a department, a rule with
+  its own source: Wirtschaftswissenschaft's Studienfachberatung gives three working days (Bachelor and Master FAQs, none for the
+  Lehramt), Psychologie's Klausuren page the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
+  day stays itself on a weekend, the earlier reading, so a student who keeps to it is never late.
 - **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
   first retake.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).

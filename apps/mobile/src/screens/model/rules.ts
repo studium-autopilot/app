@@ -8,13 +8,13 @@ import { joinParts, monthName } from "../../ui/format";
 
 /**
  * Keeps a citation's and a rule's parts on one line (no-break spaces): "§ 22", "Abs. 1", "S. 79", "Nr. 1", "Satz 3", "BRPO 2021",
- * "3 Werktagen", "2. Semester", "30 ECTS". A line then breaks only between them, never as "S." / "79".
+ * "3 Werktagen", "3. Tag", "2. Semester", "30 ECTS". A line then breaks only between them, never as "S." / "79".
  */
 export function tie(text: string): string {
   return text
     .replace(/(§|Abs\.|S\.|Nr\.|Satz|Sätze) (?=\S)/g, "$1\u00a0")
     .replace(/ (?=\d{4}\b)/g, "\u00a0")
-    .replace(/(\d\.?) (?=(Werktage?n?|Wochen?|Versuche|Semesters?|Fachsemesters?|Nachkommastellen?|ECTS|CP)\b)/g, "$1\u00a0");
+    .replace(/(\d\.?) (?=(Werktage?n?|Tage?n?|Wochen?|Versuche|Semesters?|Fachsemesters?|Nachkommastellen?|ECTS|CP)\b)/g, "$1\u00a0");
 }
 
 /** "§ 22 Abs. 1 BRPO 2021", "FAQ der Studienfachberatung (Prüfungen)"; the page added where `withPage` ("…, S. 12"). */
