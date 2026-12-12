@@ -1,7 +1,9 @@
 /**
  * The Gesamtnote as the regulations define it: ECTS-weighted means per group of blocks, combined with the groups' weights (EcoBA:
  * Schwerpunkte and thesis 66 %, the rest 34 %; a Master: one group, the plain average). While only some groups have grades, the
- * weights of those groups are scaled up, so the grade is the provisional mean of what is there. The result keeps the scale's
+ * weights of those groups are scaled up, so the grade is the provisional mean of what is there. Where the weights are factors on
+ * ECTS (`weighting: "factor"`: a thesis counting twice, modules at half weight), the grade is one mean over every graded ECTS times
+ * its group's factor, and each group's `weight` reported is the share its ECTS will carry at the end. The result keeps the scale's
  * decimals and cuts the rest, never rounding: BRPO 2021 § 19 Abs. 3 Satz 3, "alle weiteren Stellen werden ohne Rundung
  * gestrichen", for the Gesamtnote with § 35 Abs. 2 (Philip, 12.11.). Also the Zielnote outlook: the mean the grades still to
  * come need.
@@ -14,6 +16,7 @@ import { assignment, inPlan, trackRules } from "./track";
 import type { BlockId, ProgrammeCatalog, TrackChoice } from "./types";
 
 export interface GroupMean {
+  /** The group's share of the Gesamtnote (with factors: of the ECTS it ends with, times its factor). */
   weight: number;
   ects: number;
   /** ECTS-weighted mean, null without graded modules. */
@@ -99,15 +102,33 @@ export function overallGrade(
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
     if (group >= 0 && course.grade >= 1 && course.grade <= scale.passedUpTo) entries[group]?.push(course);
   }
+  const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
   const groups = rule.groups.map((group, index): GroupMean => {
     const list = entries[index] ?? [];
     const ects = list.reduce((total, e) => total + e.ects, 0);
-    return { weight: group.weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
+    const weight = shares?.[index] ?? group.weight;
+    return { weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
   });
-  const graded = groups.filter((g) => g.mean !== null);
-  const weight = graded.reduce((total, g) => total + g.weight, 0);
-  const raw = graded.length ? graded.reduce((total, g) => total + g.weight * (g.mean ?? 0), 0) / weight : null;
+  // Factors weigh the ECTS graded so far; shares weigh the groups that have grades.
+  const weightOf = (g: GroupMean, index: number) => (shares ? (rule.groups[index]?.weight ?? 0) * g.ects : g.weight);
+  let weight = 0;
+  let sum = 0;
+  groups.forEach((g, index) => {
+    if (g.mean === null) return;
+    weight += weightOf(g, index);
+    sum += weightOf(g, index) * g.mean;
+  });
+  const raw = weight > 0 ? sum / weight : null;
   return { grade: raw === null ? null : truncateDecimals(raw, scale.decimals), groups, invalid, missing };
+}
+
+/** Each factor group's share of the final grade: its ECTS at the end times its factor; the factors alone while no ECTS are known. */
+function factorShares(groups: readonly { weight: number }[], totals: readonly number[]): number[] {
+  const weighed = groups.map((group, index) => group.weight * (totals[index] ?? 0));
+  const all = weighed.reduce((total, w) => total + w, 0);
+  if (all > 0) return weighed.map((w) => w / all);
+  const factors = groups.reduce((total, group) => total + group.weight, 0);
+  return groups.map((group) => group.weight / factors);
 }
 
 export type TargetOutlook =

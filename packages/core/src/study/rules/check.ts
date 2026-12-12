@@ -42,7 +42,9 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   for (const sum of rules.sums) sum.blocks.forEach((id) => known(id, "sum"));
   rules.grade.groups.forEach((group) => group.blocks.forEach((id) => known(id, "grade")));
   const weights = rules.grade.groups.reduce((total, group) => total + group.weight, 0);
-  if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  if (rules.grade.weighting === "factor") {
+    if (rules.grade.groups.some((group) => !(group.weight > 0))) at("grade factors must be positive");
+  } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
   if (rules.thesis) module(rules.thesis, "thesis");
   // Without a last study semester in the ordinance, the regular ones bound what the plan dates.

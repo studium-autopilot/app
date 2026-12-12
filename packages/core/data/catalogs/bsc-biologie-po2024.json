@@ -1094,15 +1094,16 @@
               "project",
               "thesis"
             ],
-            "weight": 0.9038461538461539
+            "weight": 1
           },
           {
             "blocks": [
               "compulsoryHalf"
             ],
-            "weight": 0.09615384615384616
+            "weight": 0.5
           }
-        ]
+        ],
+        "weighting": "factor"
       },
       "thesis": "Bio-BSC",
       "modelPlan": [
@@ -1263,16 +1264,6 @@
     "decimals": 2
   },
   "gaps": [
-    {
-      "id": "half-weight-groups",
-      "modules": [
-        "Bio-BCH",
-        "Bio-CHE",
-        "Bio-MAT",
-        "Bio-PHY"
-      ],
-      "note": "BT § 16 S. 2 weights Bio-BCH, Bio-CHE, Bio-MAT and Bio-PHY with half their CP. The shape weights groups, so the four modules are their own block and group (15 of 156 weighted CP) beside the other graded modules (141). That is exact when all 30 CP of Schwerpunktmodule are graded; Bio-FBB01, Bio-FBB04 and Bio-FBB05 are ungraded (MHB PDF-S. 31-34), and with them the large group ends with fewer graded CP, so the weights drift slightly from § 16's."
-    },
     {
       "id": "multi-semester-modules",
       "modules": [

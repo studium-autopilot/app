@@ -270,15 +270,16 @@
               "compulsory",
               "interdisciplinaryStudyArea"
             ],
-            "weight": 0.6
+            "weight": 1
           },
           {
             "blocks": [
               "thesis"
             ],
-            "weight": 0.4
+            "weight": 2
           }
-        ]
+        ],
+        "weighting": "factor"
       },
       "thesis": "BEE-100",
       "modelPlan": [
@@ -394,7 +395,7 @@
         "BEE-008",
         "BEE-009"
       ],
-      "note": "BEE-008 may have up to 6 CP and BEE-009 up to 12 CP ungraded (handbook 2.4 rules 1-2). The grade groups assume the module grades as entered; § 13 includes the Interdisciplinary Study Area, unlike CIB and MIB. Weights 90:60 hold when all 90 CP outside the thesis are graded."
+      "note": "BEE-008 may have up to 6 CP and BEE-009 up to 12 CP ungraded (handbook 2.4 rules 1-2). The app weighs a graded module with all its CP, so a partly ungraded BEE-008 counts with 12 CP; the Interdisciplinary Study Area entered as courses counts only its graded ones. § 13 includes the Interdisciplinary Study Area, unlike CIB and MIB."
     },
     {
       "id": "formative",

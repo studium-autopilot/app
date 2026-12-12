@@ -251,15 +251,16 @@
             "blocks": [
               "compulsory"
             ],
-            "weight": 0.5121951219512195
+            "weight": 1
           },
           {
             "blocks": [
               "thesis"
             ],
-            "weight": 0.4878048780487805
+            "weight": 2
           }
-        ]
+        ],
+        "weighting": "factor"
       },
       "thesis": "CIB-100",
       "modelPlan": [

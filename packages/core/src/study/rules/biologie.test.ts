@@ -11,7 +11,7 @@ import mibJson from "../../../data/catalogs/msc-microbiology-and-infection-biolo
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
-import { overallGrade } from "./grade";
+import { overallGrade, targetOutlook } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
@@ -64,6 +64,11 @@ describe("B.Sc. Biologie, PO 2024", () => {
     // (271,5 + 45) / (141 + 15) = 316,5 / 156 = 2,0288…, cut to 2,02.
     expect(overallGrade(bsc, states, "standard", [fbm]).grade).toBe(2.02);
   });
+
+  it("keeps the half weight exact while only some grades are in", () => {
+    // (6 · 1,0 + 9 · 0,5 · 3,0) / (6 + 9 · 0,5) = 19,5 / 10,5 = 1,857…, cut to 1,85.
+    expect(overallGrade(bsc, [passed("Bio-BMZ", 1.0), passed("Bio-BCH", 3.0)], "standard").grade).toBe(1.85);
+  });
 });
 
 describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infection Biology, PO 2024", () => {
@@ -95,7 +100,24 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
       // (111 + 78) / (63 + 60) = 189 / 123 = 1,5365…, cut to 1,53; the ISA's 1,0 changes nothing.
       expect(overallGrade(catalog, states, "standard", [course("isa", "interdisciplinaryStudyArea", 12, 1.0)]).grade).toBe(1.53);
     });
+
+    it(`${prefix}: keeps the thesis at twice its CP when a module is recognised without a grade`, () => {
+      const states: ModuleState[] = [
+        ...compulsory.map((code) => (code.endsWith("-002") ? { code, status: "recognised" as const } : code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 1.0))),
+        passed(thesis, 4.0),
+      ];
+      // 48 CP at 1,0 against 60 at 4,0: 288 / 108 = 2,666…, cut to 2,66.
+      expect(overallGrade(catalog, states, "standard").grade).toBe(2.66);
+    });
   }
+
+  it("CIB: reports the thesis's share and the mean it still needs", () => {
+    const compulsory = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => `CIB-${n}`);
+    const states = compulsory.map((code) => (code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 2.0)));
+    // 63 graded CP against the thesis's 2 · 30: shares 63/123 and 60/123; for 1,7 the thesis needs (1,7 · 123 − 126) / 60 = 1,385.
+    expect(overallGrade(cib, states, "standard").groups.map((g) => g.weight)).toEqual([63 / 123, 60 / 123]);
+    expect(targetOutlook(cib, states, "standard", 1.7)).toEqual({ kind: "needs", average: 1.38 });
+  });
 });
 
 describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
@@ -121,5 +143,12 @@ describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
     // 66 CP at 2,0 = 132; ISA 24 CP at 1,7 = 40,8; the thesis 30 CP twice at 1,3 = 78.
     // (132 + 40,8 + 78) / (90 + 60) = 250,8 / 150 = 1,672, cut to 1,67.
     expect(overallGrade(bee, states, "standard", [course("isa", "interdisciplinaryStudyArea", 24, 1.7)]).grade).toBe(1.67);
+  });
+
+  it("counts only the graded CP of the Interdisciplinary Study Area", () => {
+    const states = [...compulsory.map((code) => passed(code, 1.0)), passed("BEE-100", 4.0)];
+    const isa = [course("graded", "interdisciplinaryStudyArea", 12, 1.0), course("ungraded", "interdisciplinaryStudyArea", 12)];
+    // 78 graded CP at 1,0 against 60 at 4,0: 318 / 138 = 2,304…, cut to 2,30.
+    expect(overallGrade(bee, states, "standard", isa).grade).toBe(2.3);
   });
 });

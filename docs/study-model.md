@@ -114,7 +114,9 @@ What no source says is null, never another programme's value.
 - **Areas:** every module in the plan counts, whatever its status, so a grade imported as "passed" counts here as it does in
   ECTS and the grade. The areas section matters from FS 2, or once the student takes on a module the track doesn't require.
 - **Gesamtnote:** ECTS-weighted means per group of blocks, combined with the groups' weights. While only some groups have
-  grades, their weights are scaled up, so the grade is the provisional mean of what is there. The group means stay uncut; the
+  grades, their weights are scaled up, so the grade is the provisional mean of what is there. Where an ordinance weights CP
+  rather than parts ("die Masterarbeit zählt doppelt", Biologie's half-weighted Chemie), the weights are factors on each group's
+  graded CP (`weighting: "factor"`), so a missing or ungraded module never shifts the others' weight. The group means stay uncut; the
   Gesamtnote keeps the scale's decimals and cuts the rest, never rounding (see Open). A pass without grade is valid; graded
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.
