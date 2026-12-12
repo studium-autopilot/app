@@ -4,6 +4,7 @@
  * transcript gives the Gesamtnote worked out by hand.
  */
 import { describe, expect, it } from "vitest";
+import { isModuleCode, moduleCodeInText } from "../../moduleCode";
 import dltJson from "../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import elcJson from "../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
 import lktJson from "../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
@@ -112,6 +113,15 @@ describe("M.A. Medienwissenschaft", () => {
   it("PO 2019: finds the handbook's generic codes under the catalog's prefix", () => {
     expect(catalogModuleInText(mew2019, "M5-II Öffentlichkeit und Verantwortung I")?.code).toBe("MEW-M5-II");
     expect(catalogModuleInText(mew2019, "Lehrforschungsprojekt (M4)")?.code).toBe("MEW-M4");
+  });
+
+  it("PO 2019: a Roman numeral the handbook doesn't print makes no code, not even its front part", () => {
+    expect(moduleCodeInText("MEW-M5-II Öffentlichkeit")).toBe("MEW-M5-II");
+    expect(moduleCodeInText("MEW-M5-III Notizen")).toBeNull();
+    expect(moduleCodeInText("MEW-M1-I")).toBeNull();
+    expect(isModuleCode("MEW-M7-II")).toBe(true);
+    expect(isModuleCode("MEW-M5-III")).toBe(false);
+    expect(isModuleCode("MEW-M1-I")).toBe(false);
   });
 
   it("offers PO 2019 next to PO 2026 to those who began before WS 2026/27, until its deadline", () => {

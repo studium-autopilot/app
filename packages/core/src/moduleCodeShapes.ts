@@ -62,9 +62,10 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["LKT-MA-01", "LKT-MA-09"],
   },
   {
-    // M.A. Medienwissenschaft: PO 2026's MEWI-MA-1, and PO 2019's generic M1 … M9, M5-I, M5-II under the prefix MEW-.
+    // M.A. Medienwissenschaft: PO 2026's MEWI-MA-1, and PO 2019's generic M1 … M9 and its profiles' M5-I … M7-II under the
+    // prefix MEW-. A Roman numeral it doesn't print (MEW-M5-III) is no code at all, never its front part MEW-M5.
     department: "medienwissenschaft",
-    pattern: "MEWI-MA-[1-9]|MEW-M[1-9](?:-II?)?",
+    pattern: "MEWI-MA-[1-9]|MEW-M(?:[5-7]-II?|[1-9])(?!-[IVX])",
     inText: true,
     examples: ["MEWI-MA-1", "MEWI-MA-9", "MEW-M1", "MEW-M5-I", "MEW-M7-II"],
   },
