@@ -39,7 +39,7 @@ does a single-subject programme of another department that fits it.
   sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
   PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
   written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
-  back a family or a PO that sync replaced meanwhile. Picking the same programme again keeps
+  back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
   its PO (`poOfFamily`); a change of PO is a change of programme.
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
