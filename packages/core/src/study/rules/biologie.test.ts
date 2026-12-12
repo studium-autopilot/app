@@ -1,0 +1,125 @@
+/**
+ * The Fachbereich Biologie's catalogs (B.Sc. Biologie PO 2024 and the Masters CIB, MIB and BEE) with invented students: a complete
+ * plan passes, a typical mistake fails, and a whole transcript gives the Gesamtnote worked out by hand from the Besondere Teil's
+ * formula. Neither programme has an Orientierungsprüfung.
+ */
+import { describe, expect, it } from "vitest";
+import bscJson from "../../../data/catalogs/bsc-biologie-po2024.json";
+import beeJson from "../../../data/catalogs/msc-biodiversity-ecology-and-evolution-po2024.json";
+import cibJson from "../../../data/catalogs/msc-cellular-and-immunological-biosciences-po2024.json";
+import mibJson from "../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
+import type { ModuleState } from "../plan/status";
+import { calendar, profile } from "../testFixtures";
+import { ectsSummary, type OwnCourse } from "./ects";
+import { overallGrade } from "./grade";
+import { planCheck } from "./plan";
+import type { ProgrammeCatalog } from "./types";
+
+const bsc = bscJson as unknown as ProgrammeCatalog;
+const cib = cibJson as unknown as ProgrammeCatalog;
+const mib = mibJson as unknown as ProgrammeCatalog;
+const bee = beeJson as unknown as ProgrammeCatalog;
+
+const planned = (code: string): ModuleState => ({ code, status: "planned" });
+const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const course = (id: string, block: string, ects: number, grade?: number): OwnCourse => ({
+  id,
+  title: `Kurs ${id}`,
+  ects,
+  passed: true,
+  block,
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+
+describe("B.Sc. Biologie, PO 2024", () => {
+  const compulsory = ["Bio-BMZ", "Bio-BPT", "Bio-BOT", "Bio-ZOO", "Bio-ETH", "Bio-GMB", "Bio-MIB", "Bio-PPH", "Bio-TPH", "Bio-BUB", "Bio-MBE", "Bio-ECB"];
+  const half = ["Bio-BCH", "Bio-CHE", "Bio-MAT", "Bio-PHY"];
+  // Schwerpunktmodule: 12 + 12 + 6 = 30 CP, all graded.
+  const focus = ["Bio-EVE01", "Bio-IZB01", "Bio-FBB02"];
+  const fbm = course("fbm", "interdisciplinary", 6);
+
+  it("passes a complete plan: Pflichtbereich, 30 CP Schwerpunktmodule, FBM, Projektmodul and thesis", () => {
+    const states = [...compulsory, "Bio-MTP", ...half, ...focus, "Bio-PRM", "Bio-BSC"].map(planned);
+    const check = planCheck(bsc, states, [fbm], "standard");
+    expect(failing(check)).toEqual([]);
+    expect(check.ok).toBe(true);
+  });
+
+  it("fails with only 24 CP of Schwerpunktmodule", () => {
+    const states = [...compulsory, "Bio-MTP", ...half, "Bio-EVE01", "Bio-IZB01", "Bio-PRM", "Bio-BSC"].map(planned);
+    expect(failing(planCheck(bsc, states, [], "standard"))).toEqual([["focusModules", "under"]]);
+  });
+
+  it("counts Biochemie, Chemie, Mathematik and Physik with half their CP (BT § 16)", () => {
+    const states = [
+      ...compulsory.map((code) => passed(code, 2.0)),
+      passed("Bio-MTP"),
+      ...half.map((code) => passed(code, 3.0)),
+      ...focus.map((code) => passed(code, 2.0)),
+      passed("Bio-PRM", 2.0),
+      passed("Bio-BSC", 1.3),
+    ];
+    // Full weight: 126 CP at 2,0 and the thesis's 15 at 1,3 = 271,5; half weight: 30 CP at 3,0 counted as 15 = 45.
+    // (271,5 + 45) / (141 + 15) = 316,5 / 156 = 2,0288…, cut to 2,02.
+    expect(overallGrade(bsc, states, "standard", [fbm]).grade).toBe(2.02);
+  });
+});
+
+describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infection Biology, PO 2024", () => {
+  const programmes = [
+    ["CIB", cib],
+    ["MIB", mib],
+  ] as const;
+
+  for (const [prefix, catalog] of programmes) {
+    const compulsory = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => `${prefix}-${n}`);
+    const thesis = `${prefix}-100`;
+
+    it(`${prefix}: passes a complete plan with 12 CP in the Interdisciplinary Study Area`, () => {
+      const check = planCheck(catalog, [...compulsory, thesis].map(planned), [course("isa", "interdisciplinaryStudyArea", 12)], "standard");
+      expect(failing(check)).toEqual([]);
+      expect(check.ok).toBe(true);
+    });
+
+    it(`${prefix}: fails without the Interdisciplinary Study Area`, () => {
+      expect(failing(planCheck(catalog, [...compulsory, thesis].map(planned), [], "standard"))).toEqual([["interdisciplinaryStudyArea", "under"]]);
+    });
+
+    it(`${prefix}: counts the thesis twice and leaves the Interdisciplinary Study Area out (BT § 13)`, () => {
+      const states = [
+        ...compulsory.map((code) => (code.endsWith("-002") ? passed(code, 1.0) : code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 2.0))),
+        passed(thesis, 1.3),
+      ];
+      // Graded modules: 48 CP at 2,0 and 15 CP at 1,0 = 111; the thesis 30 CP twice at 1,3 = 78.
+      // (111 + 78) / (63 + 60) = 189 / 123 = 1,5365…, cut to 1,53; the ISA's 1,0 changes nothing.
+      expect(overallGrade(catalog, states, "standard", [course("isa", "interdisciplinaryStudyArea", 12, 1.0)]).grade).toBe(1.53);
+    });
+  }
+});
+
+describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
+  const compulsory = ["BEE-001", "BEE-002", "BEE-003", "BEE-004", "BEE-005", "BEE-006", "BEE-007", "BEE-008"];
+
+  it("passes a complete plan with 24 CP in the Interdisciplinary Study Area", () => {
+    const check = planCheck(bee, [...compulsory, "BEE-100"].map(planned), [course("isa", "interdisciplinaryStudyArea", 24)], "standard");
+    expect(failing(check)).toEqual([]);
+    expect(check.ok).toBe(true);
+  });
+
+  it("is short of 120 CP with a compulsory module still missing, and counts the ISA once when BEE-009 is done", () => {
+    // Every block is fixed, so a plan can't miss a choice: what a student gets wrong is a module left open.
+    const states = [...compulsory.filter((code) => code !== "BEE-006"), "BEE-009", "BEE-100"].map((code) => passed(code, 2.0));
+    const data = { catalog: bee, calendar, profile: profile({ track: "standard" }), modules: states, courses: [course("isa", "interdisciplinaryStudyArea", 24, 1.0)] };
+    const summary = ectsSummary(data, "2027-03-01");
+    expect(summary.earned).toBe(108);
+    expect(summary.blocks.find((b) => b.block === "compulsory")).toMatchObject({ earned: 54, min: 66 });
+  });
+
+  it("counts the Interdisciplinary Study Area and the thesis twice (BT § 13)", () => {
+    const states = [...compulsory.map((code) => passed(code, 2.0)), passed("BEE-100", 1.3)];
+    // 66 CP at 2,0 = 132; ISA 24 CP at 1,7 = 40,8; the thesis 30 CP twice at 1,3 = 78.
+    // (132 + 40,8 + 78) / (90 + 60) = 250,8 / 150 = 1,672, cut to 1,67.
+    expect(overallGrade(bee, states, "standard", [course("isa", "interdisciplinaryStudyArea", 24, 1.7)]).grade).toBe(1.67);
+  });
+});

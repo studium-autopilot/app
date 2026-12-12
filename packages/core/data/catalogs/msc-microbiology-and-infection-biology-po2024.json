@@ -1,0 +1,381 @@
+{
+  "id": "msc-microbiology-and-infection-biology-po2024",
+  "programme": "M.Sc. Microbiology and Infection Biology",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Microbiology and Infection Biology, Besonderer Teil (AmtlBek 2024 Nr. 3, S. 66-71)",
+      "url": "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/microbiology-and-infection-biology/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Microbiology and Infection Biology (current as of 1 June 2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MIB-001",
+      "title": "Fundamentals of Microbiology and Infection Biology",
+      "titleEn": "Fundamentals of Microbiology and Infection Biology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam; coursework: regular attendance of seminars and tutorials, presentation in the seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-002",
+      "title": "Methods in Microbiology and Infection Biology",
+      "titleEn": "Methods in Microbiology and Infection Biology",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam; coursework: regular attendance, successful execution of all exercises",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-003",
+      "title": "Spotlights on Current Research Topics",
+      "titleEn": "Spotlights on Current Research Topics",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "No examination; coursework: regular attendance of all lectures, active participation in the seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-004",
+      "title": "Advanced Elective Module",
+      "titleEn": "Advanced Elective Module",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "No examination; coursework depending on the selected courses",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-005",
+      "title": "Quantitative and Computational Biology",
+      "titleEn": "Quantitative and Computational Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam; coursework depending on the selected courses",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-006",
+      "title": "Scientific Communication",
+      "titleEn": "Scientific Communication",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written essays; coursework: regular attendance, active participation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-007",
+      "title": "Research Module 1",
+      "titleEn": "Research Module 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Poster design and presentation; coursework: exposé and mini project",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-008",
+      "title": "Research Module 2",
+      "titleEn": "Research Module 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written or oral exam; coursework: exposé and mini project",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MIB-100",
+      "title": "Master's Thesis",
+      "titleEn": "Master's Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written thesis; coursework: oral presentation of results",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Microbiology and Infection Biology"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MIB-001",
+              "MIB-002",
+              "MIB-003",
+              "MIB-004",
+              "MIB-005",
+              "MIB-006",
+              "MIB-007",
+              "MIB-008"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinaryStudyArea",
+          "name": "Wahlpflichtbereich (Interdisciplinary Study Area)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MIB-100"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.5121951219512195
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4878048780487805
+          }
+        ]
+      },
+      "thesis": "MIB-100",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MIB-001"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "MIB-002"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MIB-003"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "MIB-004"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MIB-005"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "interdisciplinaryStudyArea"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MIB-006"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MIB-007"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MIB-008"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MIB-100"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "formative-exams",
+      "modules": [
+        "MIB-006",
+        "MIB-007"
+      ],
+      "note": "BT § 5 lists MIB-006 and MIB-007 with 'foP' (formative Prüfungsleistung), which neither the BT nor the MRPO defines; the handbook gives each a graded assessment (handbook PDF-S. 18-19). The catalog counts both as graded."
+    },
+    {
+      "id": "isa-courses",
+      "modules": [],
+      "note": "The Interdisciplinary Study Area has no module code in the BT or the handbook: the student enters the courses (any course of the university), which stay outside the grade (BT § 13 S. 2)."
+    },
+    {
+      "id": "deadline",
+      "modules": [],
+      "note": "The handbook (p. 7, Master’s Degree Examination) says the degree must be completed by the end of the ninth semester; BT § 12 S. 1 says the eighth. The ordinance wins: 8."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Thesis admission needs at least 60 CP and the CP of MIB-007 or MIB-008.",
+      "source": "BT § 11 (S. 70)"
+    },
+    {
+      "note": "Up to 30 additional CP can be listed on the transcript, outside the grade; courses already on the B.Sc. transcript can't be credited.",
+      "source": "BT § 3 Abs. 3; handbook PDF-S. 18-19"
+    },
+    {
+      "note": "MIB-004 is filled with block courses (3 CP ~28 h, 6 CP 4-week blocks) and MIB-007/MIB-008 are 8-week full-time lab blocks; block teaching is no rule the app checks.",
+      "source": "handbook PDF-S. 18-19"
+    }
+  ]
+}

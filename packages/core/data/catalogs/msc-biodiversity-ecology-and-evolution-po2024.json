@@ -1,0 +1,434 @@
+{
+  "id": "msc-biodiversity-ecology-and-evolution-po2024",
+  "programme": "M.Sc. Biodiversity, Ecology and Evolution",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Biodiversity, Ecology and Evolution, Besonderer Teil (AmtlBek 2024 Nr. 3, S. 54-59)",
+      "url": "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biodiversity-ecology-and-evolution-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Biodiversity, Ecology and Evolution (valid from winter term 2025/26, 5 Nov 2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BEE-001",
+      "title": "Biodiversity",
+      "titleEn": "Biodiversity",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam; coursework incl. field course and lab course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-002",
+      "title": "Evolution",
+      "titleEn": "Evolution",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-003",
+      "title": "Ecology",
+      "titleEn": "Ecology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam; coursework incl. field course",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-004",
+      "title": "Scientific Communication",
+      "titleEn": "Scientific Communication",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Formative assessment: written essays (4 CP) and oral presentations (2 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-005",
+      "title": "Biostatistics II",
+      "titleEn": "Biostatistics II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-006",
+      "title": "Concepts",
+      "titleEn": "Concepts",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam; courses for 12 CP from the selection earmarked in Alma",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-007",
+      "title": "Applications",
+      "titleEn": "Applications",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam; courses for 12 CP from the selection earmarked in Alma",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-008",
+      "title": "Field work",
+      "titleEn": "Field work",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam; field courses; at least 6 CP graded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-009",
+      "title": "Interdisciplinary master module",
+      "titleEn": "Interdisciplinary master module",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral and/or written exam depending on the selected courses; at most 12 CP ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BEE-100",
+      "title": "Master's Thesis",
+      "titleEn": "Master's Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written thesis; coursework: oral presentation of results",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Biodiversity, Ecology and Evolution"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 66,
+            "max": 66
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEE-001",
+              "BEE-002",
+              "BEE-003",
+              "BEE-004",
+              "BEE-005",
+              "BEE-006",
+              "BEE-007",
+              "BEE-008"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinaryStudyArea",
+          "name": "Wahlpflichtbereich (Interdisciplinary Study Area)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own",
+            "module": "BEE-009"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BEE-100"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "interdisciplinaryStudyArea"
+            ],
+            "weight": 0.6
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "BEE-100",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BEE-001"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BEE-002"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "BEE-006"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "interdisciplinaryStudyArea"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BEE-003"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "BEE-008"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "interdisciplinaryStudyArea"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BEE-004"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BEE-005"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "BEE-007"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "interdisciplinaryStudyArea"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "BEE-100"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "isa-code",
+      "modules": [
+        "BEE-009"
+      ],
+      "note": "BT § 5 names the 24-CP Wahlpflichtbereich (Interdisciplinary Study Area) without a code; the handbook (PDF-S. 14) describes it as BEE-009 'Interdisciplinary master module'. The catalog uses BEE-009 as the module that stands for the area once done; until then the student's courses count."
+    },
+    {
+      "id": "partly-ungraded",
+      "modules": [
+        "BEE-008",
+        "BEE-009"
+      ],
+      "note": "BEE-008 may have up to 6 CP and BEE-009 up to 12 CP ungraded (handbook 2.4 rules 1-2). The grade groups assume the module grades as entered; § 13 includes the Interdisciplinary Study Area, unlike CIB and MIB. Weights 90:60 hold when all 90 CP outside the thesis are graded."
+    },
+    {
+      "id": "formative",
+      "modules": [
+        "BEE-004"
+      ],
+      "note": "BT § 5 lists BEE-004 with 'foP' and the handbook (PDF-S. 9) with 'formative assessment: written essays and oral presentations', neither saying graded or not. Handbook 2.4 rule 3 asks all courses of the other required modules to be graded; the catalog counts BEE-004 as graded."
+    },
+    {
+      "id": "plan-order",
+      "modules": [
+        "BEE-006",
+        "BEE-007",
+        "BEE-008"
+      ],
+      "note": "The handbook's progress plan (PDF-S. 5) leaves BEE-006, BEE-007, BEE-008 and the Interdisciplinary Study Area 'and/or' across FS 1-3 (18, 24, 18 CP); the model plan puts BEE-006 in FS 1, BEE-008 in FS 2 and BEE-007 in FS 3 and fills each semester with the Interdisciplinary Study Area."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Thesis admission needs at least 60 CP; the handbook asks BEE-001 to BEE-005 to be done before the thesis is submitted.",
+      "source": "BT § 11 (S. 58); handbook PDF-S. 15"
+    },
+    {
+      "note": "BEE-006, BEE-007 and BEE-008 are filled with courses earmarked for each in Alma (12 CP each); BEE-008 is compulsory field work (field courses).",
+      "source": "Handbook PDF-S. 11-13"
+    },
+    {
+      "note": "External courses (internships in external labs, companies) can't be credited; modules on the B.Sc. transcript can't be credited; up to 12 CP of 3rd-year B.Sc. Biologie courses may count in the Interdisciplinary Study Area.",
+      "source": "Handbook 2.4 and 2.5 (PDF-S. 16)"
+    },
+    {
+      "note": "Up to 30 additional CP can be listed on the transcript, outside the grade.",
+      "source": "BT § 3 Abs. 3 (S. 56); handbook 2.4 rule 7"
+    }
+  ]
+}

@@ -1,0 +1,1336 @@
+{
+  "id": "bsc-biologie-po2024",
+  "programme": "B.Sc. Biologie",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Biologie, Besonderer Teil (AmtlBek 2024 Nr. 3, S. 44-50)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biologie-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021, Änderung 21/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Biologie, Prüfungsordnung 2024 (Stand 1.10.26)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    },
+    {
+      "id": "merkblatt",
+      "title": "Merkblatt drittes Studienjahr Bachelor Biologie PO 2024 (4.8.26)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Bio-BMZ",
+      "title": "Biomoleküle und Zelle",
+      "titleEn": "Biomoleküle und Zelle",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BPT",
+      "title": "Bau und Funktion der Pflanzen und Tiere",
+      "titleEn": "Bau und Funktion der Pflanzen und Tiere",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MAT",
+      "title": "Mathematik",
+      "titleEn": "Mathematik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-CHE",
+      "title": "Chemie",
+      "titleEn": "Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-PHY",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei schriftliche Prüfungen (Gewichtung: schriftliche Prüfung Physik I und Physik II je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BOT",
+      "title": "Botanik",
+      "titleEn": "Botanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-ZOO",
+      "title": "Zoologie",
+      "titleEn": "Zoologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BCH",
+      "title": "Biochemie",
+      "titleEn": "Biochemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-ETH",
+      "title": "Ethik",
+      "titleEn": "Ethik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-GMB",
+      "title": "Genetik und Molekularbiologie",
+      "titleEn": "Genetik und Molekularbiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MIB",
+      "title": "Mikrobiologie",
+      "titleEn": "Mikrobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-PPH",
+      "title": "Pflanzenphysiologie",
+      "titleEn": "Pflanzenphysiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-TPH",
+      "title": "Tierphysiologie",
+      "titleEn": "Tierphysiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei schriftliche Prüfungen (Gewichtung: schriftliche Prüfung VL ⅔, schriftliche Prüfung P ⅓)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BUB",
+      "title": "Biostatistik und Bioinformatik",
+      "titleEn": "Biostatistik und Bioinformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung Biostatistik (benotet), schriftliche Prüfung Bioinformatik (unbenotet).",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBE",
+      "title": "Mikrobielle Ökologie",
+      "titleEn": "Mikrobielle Ökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-ECB",
+      "title": "Ökologie und Biodiversität",
+      "titleEn": "Ökologie und Biodiversität",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung zur Vorlesung und schriftliche Prüfung zur Übung, Gewichtung jeweils 50 %.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MTP",
+      "title": "Mentorenprogramm",
+      "titleEn": "Mentorenprogramm",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung; regelmäßige und erfolgreiche Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBM",
+      "title": "Fachübergreifendes Bachelormodul",
+      "titleEn": "Fachübergreifendes Bachelormodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Unbenotet; je nach gewählten Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-PRM",
+      "title": "Projektmodul",
+      "titleEn": "Projektmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Laborarbeit (praktische Übungen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BSC",
+      "title": "Bachelorarbeit Biologie",
+      "titleEn": "Bachelorarbeit Biologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Benotete Abschlussarbeit (Thesis), Gewichtung 50 % Mündliche Prüfung über die Abschlussarbeit, Gewichtung 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBB01",
+      "title": "Exkursionsmodul",
+      "titleEn": "Exkursionsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBB02",
+      "title": "Biostatistik/Biostatistics",
+      "titleEn": "Biostatistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBB03",
+      "title": "Schwerpunktmodul Ethik, Theorie und Geschichte der Biowissenschaften",
+      "titleEn": "Schwerpunktmodul Ethik, Theorie und Geschichte der Biowissenschaften",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBB04",
+      "title": "Schwerpunktmodul Didaktik der Biologie",
+      "titleEn": "Schwerpunktmodul Didaktik der Biologie",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FBB05",
+      "title": "Schwerpunktmodul Biologie",
+      "titleEn": "Schwerpunktmodul Biologie",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE01",
+      "title": "Freilandökologie und Biodiversität",
+      "titleEn": "Freilandökologie und Biodiversität",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE02",
+      "title": "Marine Biology",
+      "titleEn": "Marine Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE03",
+      "title": "Spezialmodul Evolution und Ökologie",
+      "titleEn": "Spezialmodul Evolution und Ökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE04",
+      "title": "Ökotoxikologie",
+      "titleEn": "Ökotoxikologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE06",
+      "title": "Evolutionsökologie",
+      "titleEn": "Evolutionsökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE07",
+      "title": "Morphologie und Systematik",
+      "titleEn": "Morphologie und Systematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EVE08",
+      "title": "Pflanzenökologie",
+      "titleEn": "Pflanzenökologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IZB01",
+      "title": "Methods in Molecular Cell Biology",
+      "titleEn": "Methods in Molecular Cell Biology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IZB02",
+      "title": "Advanced Topics in Cell Biology",
+      "titleEn": "Advanced Topics in Cell Biology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IZB03",
+      "title": "Immunologie",
+      "titleEn": "Immunologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Teilprüfungsleistung Vorlesung sowie schriftliche oder mündliche Teilprüfungsleistung Seminar, Gewichtung je 50 %.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IZB04",
+      "title": "Principles in Cell Biology",
+      "titleEn": "Principles in Cell Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IMI01",
+      "title": "Molekulare Mikrobiologie",
+      "titleEn": "Molekulare Mikrobiologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IMI02",
+      "title": "Infektionsbiologie",
+      "titleEn": "Infektionsbiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IMI03",
+      "title": "Mikrobielle Interaktionen",
+      "titleEn": "Mikrobielle Interaktionen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IMI04",
+      "title": "Schwerpunktmodul Mikrobiologie I",
+      "titleEn": "Schwerpunktmodul Mikrobiologie I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Je nach Lehrveranstaltung schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-IMI05",
+      "title": "Schwerpunktmodul Mikrobiologie II",
+      "titleEn": "Schwerpunktmodul Mikrobiologie II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Je nach Lehrveranstaltung schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-NEU01",
+      "title": "Neurobiologie I",
+      "titleEn": "Neurobiologie I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-NEU02",
+      "title": "Neurobiologie II",
+      "titleEn": "Neurobiologie II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-NEU03",
+      "title": "Neurobiologie III",
+      "titleEn": "Neurobiologie III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-NEU04",
+      "title": "Bioakustik",
+      "titleEn": "Bioakustik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-NEU05",
+      "title": "Entwicklungsneurobiologie",
+      "titleEn": "Entwicklungsneurobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP01",
+      "title": "CRISPR-Cas and & Co - Genommanipulationen leicht gemacht",
+      "titleEn": "CRISPR-Cas and & Co - Genommanipulationen leicht gemacht",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminarvortrag und schriftliche Prüfung. Gewichtung je 50%.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP02",
+      "title": "Moderne Klonierungstechniken",
+      "titleEn": "Moderne Klonierungstechniken",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP03",
+      "title": "Qualification to work independently in a molecular biology laboratory",
+      "titleEn": "Qualification to work independently in a molecular biology laboratory",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung (12 LP) bzw. zwei schriftliche oder mündliche Prüfungen a 6 LP (Gewichtung je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP04",
+      "title": "Current research in plant cellular and molecular biology",
+      "titleEn": "Current research in plant cellular and molecular biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP05",
+      "title": "Developmental biology of plants",
+      "titleEn": "Developmental biology of plants",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung (12 LP) bzw. zwei schriftliche oder mündliche Prüfungen a 6 LP (Gewichtung je 50 %).",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MBP06",
+      "title": "Pflanze-Umwelt-Interaktionen",
+      "titleEn": "Pflanze-Umwelt-Interaktionen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung (12 LP) bzw. zwei schriftliche oder mündliche Prüfungen a 6 LP (Gewichtung je 50 %).",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Biologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BMZ",
+              "Bio-BPT",
+              "Bio-BOT",
+              "Bio-ZOO",
+              "Bio-ETH",
+              "Bio-GMB",
+              "Bio-MIB",
+              "Bio-PPH",
+              "Bio-TPH",
+              "Bio-BUB",
+              "Bio-MBE",
+              "Bio-ECB",
+              "Bio-MTP"
+            ]
+          }
+        },
+        {
+          "id": "compulsoryHalf",
+          "name": "Pflichtbereich: Mathematik, Chemie, Physik, Biochemie",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BCH",
+              "Bio-CHE",
+              "Bio-MAT",
+              "Bio-PHY"
+            ]
+          }
+        },
+        {
+          "id": "focusModules",
+          "name": "Wahlpflichtbereich: Schwerpunktmodule Biologie",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio-FBB01",
+              "Bio-FBB02",
+              "Bio-FBB03",
+              "Bio-FBB04",
+              "Bio-FBB05",
+              "Bio-EVE01",
+              "Bio-EVE02",
+              "Bio-EVE03",
+              "Bio-EVE04",
+              "Bio-EVE06",
+              "Bio-EVE07",
+              "Bio-EVE08",
+              "Bio-IZB01",
+              "Bio-IZB02",
+              "Bio-IZB03",
+              "Bio-IZB04",
+              "Bio-IMI01",
+              "Bio-IMI02",
+              "Bio-IMI03",
+              "Bio-IMI04",
+              "Bio-IMI05",
+              "Bio-NEU01",
+              "Bio-NEU02",
+              "Bio-NEU03",
+              "Bio-NEU04",
+              "Bio-NEU05",
+              "Bio-MBP01",
+              "Bio-MBP02",
+              "Bio-MBP03",
+              "Bio-MBP04",
+              "Bio-MBP05",
+              "Bio-MBP06"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinary",
+          "name": "Fachübergreifendes Bachelormodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "Bio-FBM"
+          }
+        },
+        {
+          "id": "project",
+          "name": "Projektmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-PRM"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BSC"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "focusModules",
+              "interdisciplinary",
+              "project",
+              "thesis"
+            ],
+            "weight": 0.9038461538461539
+          },
+          {
+            "blocks": [
+              "compulsoryHalf"
+            ],
+            "weight": 0.09615384615384616
+          }
+        ]
+      },
+      "thesis": "Bio-BSC",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BMZ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BPT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "Bio-MAT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "Bio-CHE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "Bio-PHY"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-BOT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-ZOO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "Bio-BCH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-ETH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio-GMB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-MIB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-PPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio-TPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio-BUB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "Bio-MBE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "Bio-ECB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "Bio-MTP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 24,
+          "blocks": [
+            "focusModules"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "Bio-FBM"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "focusModules"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "Bio-PRM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "Bio-BSC"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "half-weight-groups",
+      "modules": [
+        "Bio-BCH",
+        "Bio-CHE",
+        "Bio-MAT",
+        "Bio-PHY"
+      ],
+      "note": "BT § 16 S. 2 weights Bio-BCH, Bio-CHE, Bio-MAT and Bio-PHY with half their CP. The shape weights groups, so the four modules are their own block and group (15 of 156 weighted CP) beside the other graded modules (141). That is exact when all 30 CP of Schwerpunktmodule are graded; Bio-FBB01, Bio-FBB04 and Bio-FBB05 are ungraded (MHB PDF-S. 31-34), and with them the large group ends with fewer graded CP, so the weights drift slightly from § 16's."
+    },
+    {
+      "id": "multi-semester-modules",
+      "modules": [
+        "Bio-PHY",
+        "Bio-TPH",
+        "Bio-MTP",
+        "Bio-CHE"
+      ],
+      "note": "Bio-PHY (FS 1+2), Bio-TPH (FS 3+4) and Bio-MTP (FS 1-4) run over several semesters (BT § 4 table, MHB PDF-S. 5); the model plan puts each in the semester it ends, where its CP are earned. BT § 4 gives Bio-CHE FS 1+2, the MHB's overview FS 1; the catalog follows the MHB."
+    },
+    {
+      "id": "bub-grading",
+      "modules": [
+        "Bio-BUB"
+      ],
+      "note": "BT § 9 S. 3 forms the Bio-BUB grade 2/3 from Biostatistik and 1/3 from Bioinformatik; the MHB (PDF-S. 23) calls the Bioinformatik exam ungraded. The module is graded either way; the catalog takes the module grade as entered."
+    },
+    {
+      "id": "deadline-tiers",
+      "modules": [
+        "Bio-BCH",
+        "Bio-CHE"
+      ],
+      "note": "BT § 13 puts Bio-BCH and Bio-CHE in the FS-4 tier; the MHB's overview (PDF-S. 5, column 'Frist') gives Bio-BCH FS 5 and Bio-CHE FS 4. The ordinance wins; the tiers aren't checked (see unchecked)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Deadlines per module (loss of the exam entitlement): Bio-BMZ, Bio-BPT, Bio-MAT by the end of FS 3; Bio-BOT, Bio-ZOO, Bio-BCH, Bio-CHE, Bio-PHY by FS 4; Bio-GMB, Bio-PPH, Bio-MIB, Bio-ETH by FS 5; Bio-TPH, Bio-ECB, Bio-MBE, Bio-BUB, Bio-MTP by FS 6. Resits up to four weeks into the next semester count for the one before. The shape has one Orientierungsprüfung, and the BT doesn't call these one.",
+      "source": "BT § 13 (AmtlBek 2024 Nr. 3, S. 49); MHB PDF-S. 5"
+    },
+    {
+      "note": "21 CP überfachliche berufsfeldorientierte Kompetenzen are integrated in Bio-ETH (6), Bio-MTP (3), Bio-FBM (6), Bio-PRM (3) and Bio-BSC (3); nothing extra to take.",
+      "source": "BT § 4 Abs. 2 (S. 46); MHB PDF-S. 6"
+    },
+    {
+      "note": "Bio-FBM is filled with courses from the whole university (6 CP); from Biology only ungraded courses.",
+      "source": "MHB PDF-S. 28; Merkblatt drittes Studienjahr PO 2024 S. 3"
+    },
+    {
+      "note": "Schwerpunktmodule are filled with block courses (12 CP, 7-week windows W1/W2/S1/S2) and weekly courses (6 CP); two blocks in one window usually clash. Places are allotted in Alma in two phases. Up to 30 CP more count as Zusatzleistungen; the student chooses which Schwerpunktmodule count (Schließungserklärung).",
+      "source": "Merkblatt drittes Studienjahr PO 2024 S. 1-4"
+    },
+    {
+      "note": "Admission to the Laborpraktikum of Bio-TPH needs the CP of its winter lecture exam.",
+      "source": "BT § 7 (S. 47)"
+    },
+    {
+      "note": "Bio-PRM is taken in the institute where the thesis is written; the thesis can start only after all modules of the first two years.",
+      "source": "MHB PDF-S. 7; BT § 12 (S. 48)"
+    },
+    {
+      "note": "Study counselling is invited below 45/60/75/90 CP at the end of FS 3/4/5/6.",
+      "source": "BT § 15 (S. 49)"
+    },
+    {
+      "note": "A thesis graded worse than 3,0 gets a second examiner; its grade is the mean of both.",
+      "source": "BT § 11 Abs. 2 (S. 48)"
+    }
+  ]
+}
