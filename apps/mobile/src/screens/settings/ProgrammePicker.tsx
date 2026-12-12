@@ -14,9 +14,10 @@ const SHOWN = 8;
 
 /**
  * A Studiengang picked from the University of Tübingen's programmes (`searchProgrammes`), never typed (Philip, 12.12.: typed names
- * brought requests for programmes Tübingen doesn't have). Typing narrows the list; a tap picks one and closes the keyboard. With
- * nothing typed only the picked one shows. A programme the app has says so where it matters (`markInApp`): the caller leads it to
- * the app's own setup. `clear` where the programme may stay out.
+ * brought requests for programmes Tübingen doesn't have). Typing narrows the list; a tap picks one and closes the keyboard. The
+ * picked one stays above the field while the student types, so what goes out is always in sight: a search left without a tap
+ * changes nothing. A programme the app has says so where it matters (`markInApp`): the caller leads it to the app's own setup.
+ * `clear` where the programme may stay out.
  */
 export function ProgrammePicker({
   label,
@@ -37,6 +38,9 @@ export function ProgrammePicker({
   const [query, setQuery] = useState("");
   const { hits, more } = searchProgrammes(query, SHOWN);
   const typed = query.trim() !== "";
+  const picked = value ? (listedProgramme(value) ?? { name: value, inApp: null }) : null;
+  // The picked one shows above, not twice.
+  const others = hits.filter((programme) => programme.name !== value);
   const pick = (programme: UniversityProgramme) => {
     setQuery("");
     Keyboard.dismiss();
@@ -56,8 +60,10 @@ export function ProgrammePicker({
       <Txt variant="label" tone="muted">
         {label}
       </Txt>
+      {picked ? <RowGroup>{[row(picked)]}</RowGroup> : null}
+      {picked && clear ? <Button label={clear.label} variant="quiet" small onPress={clear.onPress} /> : null}
       <SearchField value={query} onChange={setQuery} placeholder={PROGRAMME_SEARCH_PLACEHOLDER} {...(autoFocus ? { autoFocus } : {})} />
-      {typed && hits.length ? <RowGroup>{hits.map(row)}</RowGroup> : null}
+      {typed && others.length ? <RowGroup>{others.map(row)}</RowGroup> : null}
       {typed && !hits.length ? (
         <Txt variant="meta" tone="muted">
           {noProgrammeText(query)}
@@ -68,8 +74,6 @@ export function ProgrammePicker({
           {programmeMoreText(more)}
         </Txt>
       ) : null}
-      {!typed && value ? <RowGroup>{[row(listedProgramme(value) ?? { name: value, inApp: null })]}</RowGroup> : null}
-      {!typed && value && clear ? <Button label={clear.label} variant="quiet" small onPress={clear.onPress} /> : null}
     </View>
   );
 }

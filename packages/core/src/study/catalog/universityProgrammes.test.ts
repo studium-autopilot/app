@@ -7,7 +7,8 @@ import { listedProgramme, listedProgrammeOf, UNIVERSITY_PROGRAMMES } from "./uni
 
 /** The forms a name takes: a degree and the name, the Nebenfach, Lehramt and the other degrees as the directory has them. */
 const WELL_FORMED = [
-  /^(B\.A\.|B\.Sc\.|M\.A\.|M\.Sc\.|LL\.M\.|PhD|Master) \S/,
+  // "Bachelor" and "Master" alone where no official page names the degree (docs/screens.md).
+  /^(B\.A\.|B\.Sc\.|M\.A\.|M\.Sc\.|LL\.M\.|PhD|Bachelor|Master) \S/,
   /^(B\.Ed\.|M\.Ed\.) (Lehramt Gymnasium|Höheres Lehramt an Beruflichen Schulen), (Fach|Erweiterungsfach|Quereinstieg) \S/,
   /^B\.Ed\. Vorleistungen Erweiterungsfach \S/,
   /^Nebenfach \S.* \(Bachelor\)$/,
