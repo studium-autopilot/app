@@ -4045,6 +4045,10 @@
       "source": "BT § 5 Abs. 5 (1. ÄndS 2026), § 15 S. 2"
     },
     {
+      "note": "Modules of the Department of Computer Science may count in Expanded Perspectives too, but a module counts in one study area only. The app doesn't notice when a course entered there is a module the plan already counts, so its ECTS would count twice.",
+      "source": "Programme FAQ (Machine Learning), \"What are Expanded Perspectives modules?\"; BT § 5 Abs. 2 S. 2"
+    },
+    {
       "note": "Only graded modules count.",
       "source": "BT § 5 Abs. 2"
     },
