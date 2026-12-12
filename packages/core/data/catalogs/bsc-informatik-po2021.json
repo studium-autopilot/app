@@ -1,0 +1,765 @@
+{
+  "id": "bsc-informatik-po2021",
+  "programme": "B.Sc. Informatik",
+  "university": "Universität Tübingen",
+  "department": "informatik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Informatik, Besonderer Teil (AmtlBek 2021 Nr. 10, S. 293)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/informatik-bsc-hauptfach/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung (BRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/informatik-bsc-hauptfach/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbücher der Bachelorstudiengänge Informatik, Medieninformatik, Bioinformatik und Medizininformatik (Stand 01.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/bachelor-po-2021/"
+    },
+    {
+      "id": "schwerpunkte",
+      "title": "Anhang zum Modulhandbuch: Schwerpunkte im Bachelor Informatik (Fassung 07.05.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/bachelor-po-2021/"
+    },
+    {
+      "id": "kogmhb",
+      "title": "Modulhandbuch B.Sc. Kognitionswissenschaft PO 2022 (Stand 30.09.2026), for the terms of the shared INFM modules",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/kognitionswissenschaft-alle-pos/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "INFM1010",
+      "title": "Mathematik für Informatik 1: Analysis",
+      "titleEn": "Mathematik für Informatik 1: Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1020",
+      "title": "Mathematik für Informatik 2: Lineare Algebra",
+      "titleEn": "Mathematik für Informatik 2: Lineare Algebra",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2010",
+      "title": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "titleEn": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2020",
+      "title": "Mathematik für Informatik 4: Numerik oder Stochastik",
+      "titleEn": "Mathematik für Informatik 4: Numerik oder Stochastik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) in Stochastik (INF2021) oder Numerik (INF2022)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1110",
+      "title": "Praktische Informatik 1: Deklarative Programmierung",
+      "titleEn": "Praktische Informatik 1: Deklarative Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1120",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2111",
+      "title": "Praktische Informatik 3: Software Engineering",
+      "titleEn": "Praktische Informatik 3: Software Engineering",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2110",
+      "title": "Praktische Informatik 4: Teamprojekt",
+      "titleEn": "Praktische Informatik 4: Teamprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit und Referat (Teamprojekt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1310",
+      "title": "Technische Informatik 1: Digitaltechnik",
+      "titleEn": "Technische Informatik 1: Digitaltechnik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2310",
+      "title": "Technische Informatik 2: Informatik der Systeme",
+      "titleEn": "Technische Informatik 2: Informatik der Systeme",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2320",
+      "title": "Technische Informatik 3: Praktikum Microcomputer",
+      "titleEn": "Technische Informatik 3: Praktikum Microcomputer",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum mit Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2420",
+      "title": "Theoretische Informatik 1: Algorithmen und Datenstrukturen",
+      "titleEn": "Theoretische Informatik 1: Algorithmen und Datenstrukturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2410",
+      "title": "Theoretische Informatik 2: Formale Sprachen, Berechenbarkeit und Komplexität",
+      "titleEn": "Theoretische Informatik 2: Formale Sprachen, Berechenbarkeit und Komplexität",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM3151",
+      "title": "Grundlagen des maschinellen Lernens",
+      "titleEn": "Grundlagen des maschinellen Lernens",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1510",
+      "title": "Proseminar (übK)",
+      "titleEn": "Proseminar (übK)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (60 Min.) und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM3110",
+      "title": "Wahlpflichtfach Praktische Informatik",
+      "titleEn": "Wahlpflichtfach Praktische Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur (60 Min.) oder Praktikum mit Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM3310",
+      "title": "Wahlpflichtfach Technische Informatik",
+      "titleEn": "Wahlpflichtfach Technische Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur (60 Min.) oder Praktikum mit Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM3410",
+      "title": "Wahlpflichtfach Theoretische Informatik",
+      "titleEn": "Wahlpflichtfach Theoretische Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2510",
+      "title": "Wahlpflichtfach Informatik",
+      "titleEn": "Wahlpflichtfach Informatik",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur oder mündliche Prüfung (60 Min.) oder Praktikum mit Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM6110",
+      "title": "Studium Professionale (überfachliche berufsfeldorientierte Kompetenzen, übK)",
+      "titleEn": "Studium Professionale (überfachliche berufsfeldorientierte Kompetenzen, übK)",
+      "ects": 18,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je nach Veranstaltung (alle Veranstaltungen der Universität außer Sport)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1710",
+      "title": "Schwerpunkt (übK)",
+      "titleEn": "Schwerpunkt (übK)",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung des Schwerpunktbereichs, z. B. Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM3999",
+      "title": "Bachelorarbeit incl. Vortrag",
+      "titleEn": "Bachelorarbeit incl. Vortrag",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (12 CP, 80 %) und Abschlusskolloquium (3 CP, 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Informatik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "mathematik",
+          "name": "Pflichtstudienbereich Mathematik",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM1010",
+              "INFM1020",
+              "INFM2010",
+              "INFM2020"
+            ]
+          }
+        },
+        {
+          "id": "informatik",
+          "name": "Pflichtstudienbereich Informatik",
+          "ects": {
+            "min": 81,
+            "max": 81
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM1110",
+              "INFM1120",
+              "INFM2111",
+              "INFM2110",
+              "INFM1310",
+              "INFM2310",
+              "INFM2320",
+              "INFM2420",
+              "INFM2410",
+              "INFM3151",
+              "INFM1510"
+            ]
+          }
+        },
+        {
+          "id": "wahlpflicht",
+          "name": "Wahlpflichtbereich",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM3110",
+              "INFM3310",
+              "INFM3410",
+              "INFM2510"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen (übK)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFM6110",
+              "INFM1710"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM3999"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "mathematik",
+              "informatik",
+              "wahlpflicht",
+              "uebk",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "INFM1110",
+          "INFM1120",
+          "INFM1010",
+          "INFM1020"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "INFM3999",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1010"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "INFM1310"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1120"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1020"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM2310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "INFM2320"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "INFM2420"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "INFM2010"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "INFM2111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "INFM2510"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "INFM2410"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "INFM2020"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "INFM2110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "INFM3151"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "INFM3110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "INFM3410"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "INFM3310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "INFM2510"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "INFM1510"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "INFM3999"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "uebkGrade",
+      "modules": [
+        "INFM6110"
+      ],
+      "note": "The handbook (S. 6, 13) leaves the Studium Professionale (INFM6110) out of the Gesamtnote and calls its modules the only ungraded ones, while some of its courses are graded (S. 38) and BT § 16 counts all graded modules. The catalog reads INFM6110 as ungraded, so it stays out of the Gesamtnote; the Schwerpunkt INFM1710, its graded alternative, counts (MHB S. 13)."
+    },
+    {
+      "id": "mathFour",
+      "modules": [
+        "INFM2020"
+      ],
+      "note": "BT § 5 names INFM2020 'Mathematik für Informatik 4: Stochastik oder Numerik'; the handbook (S. 17) takes it through one of the lectures INF2021 (Stochastik) or INF2022 (Numerik). The catalog keeps one module INFM2020."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Fristen (§ 13): by the end of the 3rd study semester one of INFM1110 or INFM1120 and one of INFM1010 or INFM1020. The catalog's Orientierungsprüfung counts 18 ECTS from these four, which INFM1110 plus INFM1120 alone would also give.",
+      "source": "BT § 13 S. 1, AmtlBek S. 297"
+    },
+    {
+      "note": "Up to 18 CP of the four Wahlpflichtfächer may come from the corresponding Wahlpflichtfächer of the Master Informatik.",
+      "source": "MHB S. 13"
+    },
+    {
+      "note": "Schwerpunkt INFM1710 (instead of INFM6110): one of Biologie, Chemie, Computerlinguistik, Kognitionswissenschaft, Mathematik, Medizin, Physik, Psychologie, Wirtschaftswissenschaften, with the courses the Anhang lists; Wirtschaftswissenschaften is admission-restricted and must be registered with the Prüfungssekretariat before the first exam.",
+      "source": "MHB S. 39; Anhang Schwerpunkte (07.05.2025)"
+    },
+    {
+      "note": "INFM6110 takes any course of the university except sport for which CP are given.",
+      "source": "MHB S. 13, 38"
+    },
+    {
+      "note": "The handbook also has a plan for a start in the summer semester; the catalog keeps the winter start's.",
+      "source": "MHB Abb. 2.1, S. 12"
+    },
+    {
+      "note": "Bachelorarbeit: 4 months processing time.",
+      "source": "BT § 10 Abs. 2, AmtlBek S. 296"
+    },
+    {
+      "note": "Retakes to improve a passed exam are not possible.",
+      "source": "BT § 12, AmtlBek S. 297"
+    },
+    {
+      "note": "The Studienberatung may invite a student who has fewer than 90 CP by the end of the 5th study semester.",
+      "source": "BT § 15, AmtlBek S. 297"
+    }
+  ]
+}

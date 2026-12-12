@@ -4,8 +4,12 @@
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
+import bscBioinformatik from "../../../data/catalogs/bsc-bioinformatik-po2021.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
+import bscInformatik from "../../../data/catalogs/bsc-informatik-po2021.json";
+import bscKognitionswissenschaft from "../../../data/catalogs/bsc-kognitionswissenschaft-po2022.json";
+import bscMedieninformatik from "../../../data/catalogs/bsc-medieninformatik-po2021.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
@@ -72,9 +76,13 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  programme("bachelor", bscBioinformatik),
   programme("bachelor", ecoba),
+  programme("bachelor", bscInformatik),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("bachelor", bscKognitionswissenschaft),
+  programme("bachelor", bscMedieninformatik),
   programme("master", mscAccounting),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
