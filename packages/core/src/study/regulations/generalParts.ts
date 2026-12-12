@@ -85,6 +85,28 @@ function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirm
   };
 }
 
+/**
+ * The B.A. Erziehungswissenschaft's own general part (AmtlBek 1/2013, S. 7–24), as its Erste Änderungssatzung (AmtlBek 17/2018,
+ * S. 690–694) left it: seven working days to withdraw, retakes in the next two semesters, no grace weeks, no Überdenkung and no
+ * deadline for a Nachteilsausgleich. None of it comes from the Rahmenordnungen.
+ */
+const EW_ORDINANCES =
+  "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/pruefungsordnungen/";
+const atEw = at("AT B.A. Erziehungswissenschaft 2012", EW_ORDINANCES);
+const atEw2018 = at("AT B.A. Erziehungswissenschaft 2012, Änderung 2018", EW_ORDINANCES);
+const EW_BA_2012: ExamProcedure = {
+  id: "ew-ba2012",
+  name: "AT B.A. Erziehungswissenschaft 2012",
+  withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7, saturdayCounts: false, sources: [atEw("§ 30 Abs. 1 S. 3 und 4", "S. 22")] },
+  illness: { sources: [atEw("§ 30 Abs. 2", "S. 22")], certificate: null },
+  noShow: { sources: [atEw("§ 30 Abs. 1 und 3", "S. 22")] },
+  retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")] },
+  passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [atEw("§ 19 Abs. 3", "S. 16"), atEw2018("§ 23 Abs. 1", "S. 690")] },
+  inspection: { withinWeeks: 4, sources: [atEw("§ 33 Abs. 2", "S. 23 f.")] },
+  reconsideration: null,
+  disadvantage: { weeksBefore: null, sources: [atEw("§ 15 Abs. 4", "S. 14")] },
+};
+
 const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
 const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
 const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
@@ -120,4 +142,5 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: "S. 823",
     disadvantage: "S. 808",
   }),
+  EW_BA_2012,
 ];
