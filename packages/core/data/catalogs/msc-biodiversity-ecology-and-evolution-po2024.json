@@ -395,7 +395,7 @@
         "BEE-008",
         "BEE-009"
       ],
-      "note": "BEE-008 may have up to 6 CP and BEE-009 up to 12 CP ungraded (handbook 2.4 rules 1-2). The app weighs a graded module with all its CP, so a partly ungraded BEE-008 counts with 12 CP; the Interdisciplinary Study Area entered as courses counts only its graded ones. § 13 includes the Interdisciplinary Study Area, unlike CIB and MIB."
+      "note": "BEE-008 may have up to 6 CP and BEE-009 up to 12 CP ungraded (handbook 2.4 rules 1-2). The app weighs a graded module with all its CP, so a partly ungraded BEE-008 counts with 12 CP, and BEE-009 marked passed with a grade counts all 24 CP and replaces the courses entered for it. Entered as courses instead (graded and ungraded separately), the Interdisciplinary Study Area counts only its graded CP, as § 13 asks. § 13 includes the Interdisciplinary Study Area, unlike CIB and MIB."
     },
     {
       "id": "formative",

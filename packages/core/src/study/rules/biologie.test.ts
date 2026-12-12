@@ -11,6 +11,7 @@ import mibJson from "../../../data/catalogs/msc-microbiology-and-infection-biolo
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
+import { catalogIssues } from "./check";
 import { overallGrade, targetOutlook } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
@@ -69,6 +70,12 @@ describe("B.Sc. Biologie, PO 2024", () => {
     // (6 · 1,0 + 9 · 0,5 · 3,0) / (6 + 9 · 0,5) = 19,5 / 10,5 = 1,857…, cut to 1,85.
     expect(overallGrade(bsc, [passed("Bio-BMZ", 1.0), passed("Bio-BCH", 3.0)], "standard").grade).toBe(1.85);
   });
+
+  it("leaves the ungraded Fachübergreifendes Bachelormodul out of the grade, even a course of it with a grade", () => {
+    const states = [passed("Bio-BMZ", 1.0)];
+    expect(overallGrade(bsc, states, "standard", [course("fbm", "interdisciplinary", 6, 4.0)]).grade).toBe(1);
+    expect(overallGrade(bsc, [...states, passed("Bio-FBM")], "standard").grade).toBe(1);
+  });
 });
 
 describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infection Biology, PO 2024", () => {
@@ -117,6 +124,25 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
     // 63 graded CP against the thesis's 2 · 30: shares 63/123 and 60/123; for 1,7 the thesis needs (1,7 · 123 − 126) / 60 = 1,385.
     expect(overallGrade(cib, states, "standard").groups.map((g) => g.weight)).toEqual([63 / 123, 60 / 123]);
     expect(targetOutlook(cib, states, "standard", 1.7)).toEqual({ kind: "needs", average: 1.38 });
+  });
+
+  it("CIB: never counts the ungraded CIB-003 and CIB-004 as grades still to come", () => {
+    // CIB-001 at 4,0 and every other grade 1,0: (12 · 4 + 51 · 1 + 60 · 1) / 123 = 1,29, so 1,28 is out of reach.
+    const start = [passed("CIB-001", 4.0)];
+    expect(targetOutlook(cib, start, "standard", 1.28)).toEqual({ kind: "unreachable" });
+    const withUngraded = [...start, passed("CIB-003"), passed("CIB-004")];
+    expect(targetOutlook(cib, withUngraded, "standard", 1.3)).toEqual(targetOutlook(cib, start, "standard", 1.3));
+    expect(overallGrade(cib, withUngraded, "standard").groups.map((g) => g.weight)).toEqual([63 / 123, 60 / 123]);
+  });
+
+  it("rejects a factor rule with a block in two groups, no groups, or a factor outside (0, 10]", () => {
+    const withGrade = (grade: object) => ({ ...cib, rules: { standard: { ...cib.rules.standard, grade } } }) as unknown as ProgrammeCatalog;
+    const thesisTwice = { weighting: "factor", groups: [{ blocks: ["compulsory", "thesis"], weight: 1 }, { blocks: ["thesis"], weight: 2 }] };
+    expect(catalogIssues(withGrade(thesisTwice))).toEqual(["standard: grade: block thesis in more than one group"]);
+    expect(catalogIssues(withGrade({ weighting: "factor", groups: [] }))).toEqual(["standard: grade: no groups"]);
+    const huge = { weighting: "factor", groups: [{ blocks: ["compulsory"], weight: 1e308 }, { blocks: ["thesis"], weight: 2 }] };
+    expect(catalogIssues(withGrade(huge))).toEqual(["standard: grade factors must lie in (0, 10]"]);
+    expect(catalogIssues(cib)).toEqual([]);
   });
 });
 

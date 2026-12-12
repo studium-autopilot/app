@@ -157,10 +157,14 @@ function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], 
       return block ? total + Math.min(block.ects.max, Math.max(block.ects.min, planned.get(id) ?? 0)) : total;
     }, 0),
   );
+  // ECTS that never get a grade: an ungraded module in the plan, done or not (an `own` block's module only once done, since
+  // the courses standing in for it may carry grades), and a module recognised without one.
   for (const module of catalog.modules) {
     const state = stateOf(states, module.code);
-    if (!state || !isDone(state.status)) continue;
-    const neverGraded = !module.graded || (state.status === "recognised" && state.grade === undefined);
+    const done = state !== undefined && isDone(state.status);
+    if (!done && (module.graded || !inPlan(catalog, module, state, choice))) continue;
+    if (!done && assignment(catalog, module, state, choice)?.block.pool.kind === "own") continue;
+    const neverGraded = !module.graded || (state?.status === "recognised" && state.grade === undefined);
     const group = neverGraded ? groupOf(catalog, module.code, state, choice) : null;
     if (group !== null && totals[group] !== undefined) totals[group] -= module.ects;
   }
