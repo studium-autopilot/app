@@ -62,7 +62,8 @@ export function ProfileSettings() {
             title="Prüfungsordnung"
             value={programmeId}
             options={poOptions}
-            onChange={(po) => void actions.updateProfile({ programme: po })}
+            // Written only while the profile still is this family and its start allows the PO (`choosePo`).
+            onChange={(po) => void actions.choosePo(po)}
             detail="Nach ihr zählen Module, ECTS und Note"
           />
         ) : null}

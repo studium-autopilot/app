@@ -24,6 +24,7 @@ import type {
   OwnCourse,
   OwnList,
   PlanSettings,
+  ProgrammeId,
   SemesterName,
   SessionChange,
   SourceGroup,
@@ -226,6 +227,11 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
    * have goes back to open. A study start without a programme takes the stored PO along (`poForStart`), inside the write.
    */
   updateProfile(patch: Partial<StudyProfile>): Promise<void>;
+  /**
+   * The Prüfungsordnung row's choice: dropped when the stored programme is no longer of its family or the stored start no longer
+   * allows it.
+   */
+  choosePo(po: ProgrammeId): Promise<void>;
   /**
    * An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md).
    * Dropped once the stored profile is onboarded.

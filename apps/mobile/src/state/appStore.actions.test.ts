@@ -9,17 +9,23 @@ import { createCredentials } from "../native/credentials";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 
-// The PO checks the store asks for. No bundled programme has two POs yet, so one invented answer stands for a PO the final
-// study start doesn't allow: Economics held, European Economics is what the start leaves.
-const po = vi.hoisted(() => ({ checked: [] as unknown[][] }));
+// The PO checks the store asks for. No bundled programme has two POs yet, so Economics and European Economics stand in for two
+// POs of one family: the start leaves European Economics where Economics is held, and the row's choices are those in `allowed`.
+const po = vi.hoisted(() => ({ checked: [] as unknown[][], two: ["msc-economics-po2023", "msc-european-economics-po2023"], allowed: [] as string[] }));
 vi.mock("@studium-autopilot/core", async (importOriginal) => {
   const core = await importOriginal<typeof Core>();
+  type Family = NonNullable<ReturnType<typeof core.familyOf>>;
+  const isTwo = (family: Family) => family.pos.some((one) => po.two.includes(one.id));
   return {
     ...core,
     poForStart: (...args: Parameters<typeof core.poForStart>) => {
       po.checked.push(args.slice(0, 4));
       return args[0] === "msc-economics-po2023" ? "msc-european-economics-po2023" : core.poForStart(...args);
     },
+    familyOf: (...args: Parameters<typeof core.familyOf>) =>
+      po.two.includes(args[0]) ? ({ pos: po.two.map((id) => ({ id })) } as unknown as Family) : core.familyOf(...args),
+    poChoices: (...args: Parameters<typeof core.poChoices>) =>
+      isTwo(args[0]) ? args[0].pos.filter((one) => po.allowed.includes(one.id)) : core.poChoices(...args),
   };
 });
 
@@ -94,6 +100,26 @@ describe("app store actions", () => {
     await store.actions.updateProfile({ studyStart: "WS 2024/25" });
     expect(po.checked).toEqual([["msc-economics-po2023", "WS 2025/26", "WS 2024/25", "2026-11-09"]]);
     expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-european-economics-po2023", studyStart: "WS 2024/25" });
+  });
+
+  it("writes the Prüfungsordnung row's choice only while the stored family and start still allow it", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await store.actions.updateProfile({ programme: "msc-economics-po2023" });
+    const programme = () => store.getSnapshot().study.profile.programme;
+    // The start no longer allows the PO the row offered.
+    po.allowed = ["msc-economics-po2023"];
+    await store.actions.choosePo("msc-european-economics-po2023");
+    expect(programme()).toBe("msc-economics-po2023");
+    po.allowed = [...po.two];
+    await store.actions.choosePo("msc-european-economics-po2023");
+    expect(programme()).toBe("msc-european-economics-po2023");
+    // Another family came in (as sync brings one) before the row's choice for the old one ran.
+    await store.actions.updateProfile({ programme: "msc-accounting-and-finance-po2023" });
+    await store.actions.choosePo("msc-economics-po2023");
+    expect(programme()).toBe("msc-accounting-and-finance-po2023");
   });
 
   it("refuses demo mode on top of real data, and stores nothing when offline", async () => {
