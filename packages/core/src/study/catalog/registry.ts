@@ -7,6 +7,11 @@ import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import maDeutscheLiteratur from "../../../data/catalogs/ma-deutsche-literatur-po2022.json";
+import maEnglishLiteratures from "../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maLiteraturKulturtheorie from "../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
+import maMedienwissenschaft2019 from "../../../data/catalogs/ma-medienwissenschaft-po2019.json";
+import maMedienwissenschaft2026 from "../../../data/catalogs/ma-medienwissenschaft-po2026.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
@@ -75,6 +80,11 @@ const BUNDLED = [
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("master", maDeutscheLiteratur),
+  programme("master", maEnglishLiteratures),
+  programme("master", maLiteraturKulturtheorie),
+  programme("master", maMedienwissenschaft2026),
+  programme("master", maMedienwissenschaft2019),
   programme("master", mscAccounting),
   programme("master", mscDataScience),
   programme("master", mscEconomics),

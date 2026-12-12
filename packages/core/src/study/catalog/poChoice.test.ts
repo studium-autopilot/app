@@ -23,7 +23,7 @@ const ids = (programmes: readonly Programme[]) => programmes.map((programme) => 
 describe("programmeFamilies", () => {
   it("lists a programme once, its POs newest first", () => {
     expect(family?.pos.map((p) => p.po.name)).toEqual(["PO 2026", "PO 2021"]);
-    expect(programmeFamilies().length).toBe(PROGRAMMES.length);
+    expect(programmeFamilies().length).toBe(new Set(PROGRAMMES.map((p) => p.family)).size);
   });
 });
 

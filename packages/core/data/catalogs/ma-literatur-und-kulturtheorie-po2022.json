@@ -1,0 +1,398 @@
+{
+  "id": "ma-literatur-und-kulturtheorie-po2022",
+  "programme": "M.A. Literatur- und Kulturtheorie",
+  "university": "Universität Tübingen",
+  "department": "neuphilologie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Literatur- und Kulturtheorie, Besonderer Teil (AmtlBek 2022 Nr. 5, S. 161-165)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Literatur- und Kulturtheorie (22.10.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Literatur- und Kulturtheorie (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/literatur-und-kulturtheorie-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "LKT-MA-01",
+      "title": "Texttheorie, Ästhetik, Literaturtheorie",
+      "titleEn": "Texttheorie, Ästhetik, Literaturtheorie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur oder mindestens drei Essays); Portfolio und Vorlesung unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-02",
+      "title": "Ideen- und Wissensgeschichte",
+      "titleEn": "Ideen- und Wissensgeschichte",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur oder mindestens drei Essays); Portfolio und Vorlesung unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-03",
+      "title": "Medienästhetik und Mediengeschichte",
+      "titleEn": "Medienästhetik und Mediengeschichte",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur oder mindestens drei Essays); Portfolio und Vorlesung unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-04",
+      "title": "Kulturtheorie und Interkulturalität",
+      "titleEn": "Kulturtheorie und Interkulturalität",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur oder mindestens drei Essays); Portfolio und Vorlesung unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-05",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Spezialisierungsmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar; Portfolio unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-06",
+      "title": "Schwerpunktmodul",
+      "titleEn": "Schwerpunktmodul",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Haupt-/Oberseminare oder Vorlesungen mit Studienleistungen, keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-07",
+      "title": "Freies Modul",
+      "titleEn": "Freies Modul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminare oder Vorlesungen (auch anderer Fächer) oder ein weiteres Projekt, keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-08",
+      "title": "Projektmodul",
+      "titleEn": "Projektmodul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projektdurchführung und Projektbericht, keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LKT-MA-09",
+      "title": "Prüfungsmodul (Abschlussmodul)",
+      "titleEn": "Prüfungsmodul (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (2/3, 20 CP, 4 Monate) und mündliche Prüfung (1/3, 10 CP, 60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Literatur- und Kulturtheorie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 27,
+      "blocks": [
+        {
+          "id": "grundlagen",
+          "name": "Studienbereich Grundlagen",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LKT-MA-01",
+              "LKT-MA-02",
+              "LKT-MA-03",
+              "LKT-MA-04"
+            ]
+          }
+        },
+        {
+          "id": "spezialisierung",
+          "name": "Spezialisierungsmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LKT-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "schwerpunkt",
+          "name": "Schwerpunktmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LKT-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "ergaenzung",
+          "name": "Studienbereich Ergänzung/Vertiefung/Praxis",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LKT-MA-07",
+              "LKT-MA-08"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Prüfungsmodul (Abschlussmodul)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LKT-MA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "grundlagen"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "spezialisierung"
+            ],
+            "weight": 0.1
+          }
+        ]
+      },
+      "thesis": "LKT-MA-09",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 30,
+          "blocks": [
+            "grundlagen"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "grundlagen"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LKT-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LKT-MA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "LKT-MA-09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "LKT-MA-05 and LKT-MA-06 must come from the same one of the four Grundlagen areas (the Schwerpunktbereich), and the thesis is written in that area.",
+      "source": "MHB S. 13 f., 18"
+    },
+    {
+      "note": "Up to two Hausarbeiten in LKT-MA-01 to -04 may be replaced by a Klausur or at least three essays, not by an oral exam.",
+      "source": "MHB S. 9-12"
+    },
+    {
+      "note": "The oral exam takes place within two months after the thesis is handed in and covers four topics from at least three of the four Grundlagen areas.",
+      "source": "MHB S. 18"
+    },
+    {
+      "note": "The thesis may be written in German, English or, if supervision is ensured, another modern language.",
+      "source": "BT § 8 (3) (AmtlBek 2022 Nr. 5 S. 163)"
+    }
+  ]
+}

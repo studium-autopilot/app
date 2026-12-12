@@ -1,0 +1,683 @@
+{
+  "id": "ma-english-literatures-and-cultures-po2021",
+  "programme": "M.A. English Literatures and Cultures",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. English Literatures and Cultures, Besonderer Teil (AmtlBek 2021 Nr. 8, S. 268-274), geändert 2025 (AmtlBek 2025 Nr. 7, S. 134-135)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.A. English Literatures and Cultures (30.06.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Masterprofillinie Digital Humanities (30.03.2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: English Literatures and Cultures (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/english-literatures-and-cultures-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ELC-MA 01",
+      "title": "Central Concepts and Competences (CCC)",
+      "titleEn": "Central Concepts and Competences (CCC)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Seminar 'Concepts, Methods, Theories': term paper (5 pages, 50 %); MA Academic Writing: portfolio (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 02",
+      "title": "Literary and Cultural History I",
+      "titleEn": "Literary and Cultural History I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) über Seminar und Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 03",
+      "title": "Conceptualizing Literary and Cultural History I",
+      "titleEn": "Conceptualizing Literary and Cultural History I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Hausarbeit (10 Seiten) in einem der zwei Seminare; das andere mit Portfolio, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 04",
+      "title": "Literary and Cultural History II",
+      "titleEn": "Literary and Cultural History II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) über Seminar und Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 05",
+      "title": "Conceptualizing Literary and Cultural History II",
+      "titleEn": "Conceptualizing Literary and Cultural History II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Hausarbeit (15-20 Seiten); Independent Studies unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 06",
+      "title": "Interdisciplinary Profile",
+      "titleEn": "Interdisciplinary Profile",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Zwei Seminare außerhalb des Kerncurriculums, keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 07",
+      "title": "Topics for Candidates (Colloquium)",
+      "titleEn": "Topics for Candidates (Colloquium)",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Forschungskolloquium, keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 08",
+      "title": "Practice and Application",
+      "titleEn": "Practice and Application",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Praktische Tätigkeit außerhalb des Studiengangs (Praktikum) und Projekt 'Applied English Literatures and Cultures', keine Prüfungsleistung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ELC-MA 09",
+      "title": "Master Thesis and Oral Exam",
+      "titleEn": "Master Thesis and Oral Exam",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP, 4 Monate, auf Englisch) und mündliche Prüfung (10 CP, 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie Digital Humanities"
+    },
+    {
+      "id": "dh",
+      "name": "mit Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "ccc",
+          "name": "Central Concepts and Competences",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 01"
+            ]
+          }
+        },
+        {
+          "id": "kern",
+          "name": "Core Curriculum",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 02",
+              "ELC-MA 03",
+              "ELC-MA 04",
+              "ELC-MA 05"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Interdisciplinary Profile, Colloquium, Practice",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 06",
+              "ELC-MA 07",
+              "ELC-MA 08"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Master Thesis and Oral Exam",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "kern"
+            ],
+            "weight": 0.5
+          }
+        ]
+      },
+      "thesis": "ELC-MA 09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELC-MA 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELC-MA 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ELC-MA 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ELC-MA 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ELC-MA 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ELC-MA 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ELC-MA 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ELC-MA 07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ELC-MA 08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ELC-MA 09"
+        }
+      ]
+    },
+    "dh": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "ccc",
+          "name": "Central Concepts and Competences",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 01"
+            ]
+          }
+        },
+        {
+          "id": "kern",
+          "name": "Core Curriculum",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 02",
+              "ELC-MA 03",
+              "ELC-MA 04",
+              "ELC-MA 05"
+            ]
+          }
+        },
+        {
+          "id": "dihu1",
+          "name": "Grundlagen der Digital Humanities",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01"
+            ]
+          }
+        },
+        {
+          "id": "dihu2",
+          "name": "Werkzeuge und Anwendungen der Digital Humanities",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-02"
+            ]
+          }
+        },
+        {
+          "id": "dihu3",
+          "name": "Praxis der Digital Humanities",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Master Thesis and Oral Exam",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ELC-MA 09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "kern"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "dihu1"
+            ],
+            "weight": 0.03
+          },
+          {
+            "blocks": [
+              "dihu2"
+            ],
+            "weight": 0.03
+          },
+          {
+            "blocks": [
+              "dihu3"
+            ],
+            "weight": 0.04
+          }
+        ]
+      },
+      "thesis": "ELC-MA 09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELC-MA 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ELC-MA 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ELC-MA 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "ELC-MA 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ELC-MA 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ELC-MA 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ELC-MA 09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "dhGrade",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "The ELC handbook (1.4 Final Grade, S. 4) gives 50 % ELC-MA 02-05 and 50 % thesis module and says that with the DH profile the profile's mean grade replaces one core-module grade (12.5 %), while BT § 15 (2) (S. 273) weights 50 % thesis module, 40 % ELC-MA 02-05, 10 % the three DiHu modules (3/10, 3/10, 4/10). The catalog follows the PO."
+    },
+    {
+      "id": "summerStart",
+      "modules": [
+        "ELC-MA 01"
+      ],
+      "note": "The programme admits in winter and summer (programme page: 'Studienbeginn Wintersemester, Sommersemester'), but ELC-MA 01's seminar runs in the winter term only (MHB S. 9). The handbook's plan (S. 7) is a winter start's, with ELC-MA 01 in FS 1, and it has none for a summer start; a catalog has one model plan per track, not one per start term. A summer starter's first winter is FS 2: they move ELC-MA 01 there with their own semester."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "ELC-MA 08 requires a practical activity (internship) worth 12 CP outside this programme; the examination board may allow exceptions and substitute modules.",
+      "source": "BT § 5 (2) (AmtlBek 2021 Nr. 8 S. 271)"
+    },
+    {
+      "note": "ELC-MA 07 needs two of the modules ELC-MA 02 to ELC-MA 05 passed first.",
+      "source": "MHB ELC S. 17"
+    },
+    {
+      "note": "Passed exams cannot be retaken to improve the grade.",
+      "source": "BT § 12 (S. 273)"
+    },
+    {
+      "note": "The thesis is written in English unless the examination board allows another language.",
+      "source": "BT § 10 (3) (S. 272)"
+    }
+  ]
+}

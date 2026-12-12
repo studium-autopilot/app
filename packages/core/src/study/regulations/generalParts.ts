@@ -4,7 +4,8 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
- * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
+ * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
+ * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
@@ -21,6 +22,11 @@ const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-univer
 const at =
   (doc: string, url = ORDINANCES) =>
   (ref: string, page: string): RuleSource => ({ doc, ref, page, kind: "ordinance", url });
+
+/** Where the examinations office publishes the Philosophische Fakultät's ordinances, the programmes' own general parts included. */
+const PHIL_ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+/** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
+const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `faq` gives the certificate's
@@ -120,4 +126,18 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: "S. 823",
     disadvantage: "S. 808",
   }),
+  // The M.A. Medienwissenschaft's own general part of 2019, for its PO 2019 (the PO 2026 follows the MRPO): each retake by the
+  // semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
+  {
+    id: "at-mew-ma-2019",
+    name: "AT M.A. Medienwissenschaft 2019",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [mewMa("§ 25 Abs. 1 S. 3 und 4", "S. 46")] },
+    illness: { sources: [mewMa("§ 25 Abs. 2", "S. 46")], certificate: null },
+    noShow: { sources: [mewMa("§ 25 Abs. 1 und 3", "S. 46")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [mewMa("§ 19 Abs. 1, 2 und 6", "S. 43 f.")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [mewMa("§ 14 Abs. 3 S. 2, § 18 Abs. 1, § 21 Abs. 2", "S. 40, 43, 45")] },
+    inspection: { withinWeeks: 4, sources: [mewMa("§ 28 Abs. 2", "S. 48")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [mewMa("§ 10 Abs. 4", "S. 38")] },
+  },
 ];

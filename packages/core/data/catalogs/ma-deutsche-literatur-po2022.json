@@ -1,0 +1,717 @@
+{
+  "id": "ma-deutsche-literatur-po2022",
+  "programme": "M.A. Deutsche Literatur",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Deutsche Literatur, Besonderer Teil (AmtlBek 2022 Nr. 4, S. 145-150)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Deutsche Literatur (22.10.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhbDh",
+      "title": "Modulhandbuch Masterprofillinie Digital Humanities (30.03.2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Deutsche Literatur (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/deutsche-literatur-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "DLT-MA-01",
+      "title": "Basismodul 1: Mittelalter (8.–15. Jh.)",
+      "titleEn": "Basismodul 1: Mittelalter (8.–15. Jh.)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur); Portfolio unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-02",
+      "title": "Basismodul 2: Frühe Neuzeit (15.–18. Jh.)",
+      "titleEn": "Basismodul 2: Frühe Neuzeit (15.–18. Jh.)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur); Portfolio unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-03",
+      "title": "Basismodul 3: Von der Aufklärung zur Moderne (18.–20. Jh.)",
+      "titleEn": "Basismodul 3: Von der Aufklärung zur Moderne (18.–20. Jh.)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur); Portfolio unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-04",
+      "title": "Basismodul 4: 20. Jahrhundert und Gegenwartsliteratur (20.–21. Jh.)",
+      "titleEn": "Basismodul 4: 20. Jahrhundert und Gegenwartsliteratur (20.–21. Jh.)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Oberseminar (oder Klausur); Portfolio unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-05",
+      "title": "Basismodul 5: Theorie und Methodik",
+      "titleEn": "Basismodul 5: Theorie und Methodik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (oder Klausur oder benotetes Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-06",
+      "title": "Historische Spezialisierung",
+      "titleEn": "Historische Spezialisierung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-07",
+      "title": "Historische oder theoretische Spezialisierung (Medien, Kultur, Ästhetik)",
+      "titleEn": "Historische oder theoretische Spezialisierung (Medien, Kultur, Ästhetik)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-08",
+      "title": "Forschung und Berufspraxis",
+      "titleEn": "Forschung und Berufspraxis",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (5 Wochen) oder Workshop und Seminare; grundsätzlich unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-09",
+      "title": "Literaturwissenschaft interdisziplinär",
+      "titleEn": "Literaturwissenschaft interdisziplinär",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Veranstaltungen in affinen Disziplinen; grundsätzlich unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DLT-MA-10",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (2/3, 20 CP, 4 Monate) und mündliche Prüfung (1/3, 10 CP, 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "ohne Profillinie"
+    },
+    {
+      "id": "dh",
+      "name": "mit Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 27,
+      "blocks": [
+        {
+          "id": "basis",
+          "name": "Basismodule (drei von vier)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "DLT-MA-01",
+              "DLT-MA-02",
+              "DLT-MA-03",
+              "DLT-MA-04"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "theorie",
+          "name": "Basismodul 5: Theorie und Methodik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "schwerpunkt",
+          "name": "Studienbereich Schwerpunkt",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-06",
+              "DLT-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "erweiterung",
+          "name": "Studienbereich Erweiterung",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-08",
+              "DLT-MA-09"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "basis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "theorie"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "schwerpunkt"
+            ],
+            "weight": 0.1
+          }
+        ]
+      },
+      "thesis": "DLT-MA-10",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 18,
+          "blocks": [
+            "basis"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "schwerpunkt"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 9,
+          "blocks": [
+            "basis"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "DLT-MA-05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "schwerpunkt"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "DLT-MA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "DLT-MA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "DLT-MA-10"
+        }
+      ]
+    },
+    "dh": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 27,
+      "blocks": [
+        {
+          "id": "basis",
+          "name": "Basismodule (drei von vier)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "DLT-MA-01",
+              "DLT-MA-02",
+              "DLT-MA-03",
+              "DLT-MA-04"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "theorie",
+          "name": "Basismodul 5: Theorie und Methodik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "schwerpunkt",
+          "name": "Studienbereich Schwerpunkt",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-06",
+              "DLT-MA-07"
+            ]
+          }
+        },
+        {
+          "id": "dihu",
+          "name": "Profillinie Digital Humanities",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01",
+              "MA-DiHu-02",
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DLT-MA-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "basis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "theorie"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "schwerpunkt"
+            ],
+            "weight": 0.1
+          }
+        ]
+      },
+      "thesis": "DLT-MA-10",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 18,
+          "blocks": [
+            "basis"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "DLT-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 9,
+          "blocks": [
+            "basis"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "DLT-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "DLT-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "DLT-MA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "DLT-MA-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "betterOf",
+      "modules": [
+        "DLT-MA-06",
+        "DLT-MA-07"
+      ],
+      "note": "BT § 9 (S. 148) counts the better of the DLT-MA-06 and DLT-MA-07 grades when both are graded. The catalog counts the mean of the graded ones, which is never better than the real value; with one graded module it is exact."
+    },
+    {
+      "id": "erweiterungGraded",
+      "modules": [
+        "DLT-MA-08",
+        "DLT-MA-09"
+      ],
+      "note": "The PO table lists H (DLT-MA-08) and H/K (DLT-MA-09) as Prüfungsleistung; the handbook (S. 19 f.) calls both modules 'grundsätzlich unbenotet' and says seminar grades go on the transcript only. The catalog treats them as ungraded; either way they do not count towards the final grade (§ 9 S. 2)."
+    },
+    {
+      "id": "dhGrade",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "The DH profile handbook (S. 9) says the profile grade 'soll ... angemessen berücksichtigt werden', but BT § 9 (S. 148) leaves all modules except the named ones out of the final grade; the DH profile grade (3/10, 3/10, 4/10) goes on the certificate separately (§ 10 (1), S. 149). The catalog follows the PO."
+    },
+    {
+      "id": "plan07",
+      "modules": [
+        "DLT-MA-07"
+      ],
+      "note": "The PO table recommends DLT-MA-07 for FS 3, the handbook's standard plan for FS 1-2 (its DH plan for FS 3). The catalog uses the handbook's plans."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At least two Hausarbeiten across the Basismodule DLT-MA-01 to -04 (the others may be a Klausur).",
+      "source": "BT § 5 S. 4 (AmtlBek 2022 Nr. 4 S. 148); MHB S. 11-14"
+    },
+    {
+      "note": "At least one module exam in DLT-MA-06 or DLT-MA-07; if both are graded, the better grade counts.",
+      "source": "BT § 9 (S. 148); MHB S. 16 f."
+    },
+    {
+      "note": "DLT-MA-09 may be replaced by a continuation of DLT-MA-08 under the same conditions.",
+      "source": "MHB S. 20"
+    }
+  ]
+}
