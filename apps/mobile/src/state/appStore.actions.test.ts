@@ -1,12 +1,27 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CENTRAL_BASE_URL, CENTRAL_FILE_NAMES, type Clock } from "@studium-autopilot/core";
+import type * as Core from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import { createCredentials } from "../native/credentials";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
+
+// The PO checks the store asks for. No bundled programme has two POs yet, so one invented answer stands for a PO the final
+// study start doesn't allow: Economics held, European Economics is what the start leaves.
+const po = vi.hoisted(() => ({ checked: [] as unknown[][] }));
+vi.mock("@studium-autopilot/core", async (importOriginal) => {
+  const core = await importOriginal<typeof Core>();
+  return {
+    ...core,
+    poForStart: (...args: Parameters<typeof core.poForStart>) => {
+      po.checked.push(args.slice(0, 4));
+      return args[0] === "msc-economics-po2023" ? "msc-european-economics-po2023" : core.poForStart(...args);
+    },
+  };
+});
 
 const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
 const CENTRAL_DIR = fileURLToPath(new URL("../../../../packages/demo/data/central-v1/", import.meta.url));
@@ -43,13 +58,18 @@ describe("app store actions", () => {
     expect(env.errors).toEqual([]);
   });
 
-  it("completes the first start with the PO its final study start allows, programme and Variante in one write", async () => {
+  it("completes the first start with the PO held then, checked against the final study start in the same write", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    // IBA has a single Variante: the EcoBA one held so far goes back to open with the programme.
-    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "economics", programme: "bsc-iba-po2023" });
-    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "bsc-iba-po2023", studyStart: "WS 2025/26", track: "open" });
+    po.checked = [];
+    // An Obsidian link answered the programme while the sign-in ran; the completion's start comes from before it.
+    await store.actions.answerFirstStart({ programme: "msc-economics-po2023", track: "economics" });
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "economics" });
+    expect(po.checked).toEqual([["msc-economics-po2023", "WS 2025/26", "WS 2025/26", "2026-11-09"]]);
+    // The programme the start leaves, and the Variante checked against it in the same write.
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-european-economics-po2023", studyStart: "WS 2025/26" });
+    expect(store.getSnapshot().onboarded).toBe(true);
   });
 
   it("refuses demo mode on top of real data, and stores nothing when offline", async () => {

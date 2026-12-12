@@ -5,6 +5,7 @@
  */
 import {
   bundledCatalog,
+  poForStart,
   programmeOf,
   type EventState,
   type EventTopic,
@@ -50,18 +51,27 @@ export type ProfileSource = "firstStart" | "edit";
  * brought meanwhile stays unless the patch names it, and a first start's answer gives way to a field another device wrote for
  * real (`data/profileRow.ts`). Track ids belong to a programme: a track the programme doesn't have goes back to open, so a change
  * of programme asks for the choice again; the two are written together, so a merge never pairs one device's programme with
- * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there.
+ * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there. `poOn` (the first
+ * start's completion) checks the PO being written against the study start being written, in this same transaction, so a PO
+ * that came from Obsidian, from before the screen was left or while the sign-in ran can't stay paired with a start it doesn't
+ * fit (`poForStart`).
  */
-export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource): Promise<void> {
+export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, poOn?: IsoDate): Promise<void> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
+    const { profile } = profileOf(held);
     const fields: ProfilePatch = { ...patch };
-    if ("programme" in patch || "track" in patch) {
-      const { profile } = profileOf(held);
-      const programme = "programme" in patch ? patch.programme : profile.programme;
-      const track = ("track" in patch ? patch.track : profile.track) ?? "open";
+    const start = "studyStart" in patch ? patch.studyStart : profile.studyStart;
+    const written = "programme" in patch ? patch.programme : profile.programme;
+    if (poOn && start && written !== undefined) {
+      const po = poForStart(written, start, start, poOn);
+      if (po !== written) fields.programme = po;
+    }
+    if ("programme" in fields || "track" in fields) {
+      const programme = "programme" in fields ? fields.programme : profile.programme;
+      const track = ("track" in fields ? fields.track : profile.track) ?? "open";
       const catalog = bundledCatalog(programmeOf(programme === undefined ? {} : { programme }));
       fields.programme = programme;
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";

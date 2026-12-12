@@ -113,10 +113,9 @@ export function OnboardingScreen() {
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    // The PO checked against the final start: one from Obsidian, or one held from before the screen was left, may not fit it.
-    const po = family ? poForStart(programmeId, studyStart, studyStart, today) : programmeId;
-    // A programme with one Variante has nothing to choose.
-    const answers = { studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open"), ...(po !== programmeId ? { programme: po } : {}) };
+    // A programme with one Variante has nothing to choose. The store checks the PO against this start in the same write: this
+    // closure may be the one a sign-in started with, from before an Obsidian link changed the programme.
+    const answers = { studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open") };
     void actions.completeOnboarding(answers).finally(() => {
       finishing.current = false;
     });

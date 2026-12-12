@@ -24,7 +24,6 @@ import type {
   OwnCourse,
   OwnList,
   PlanSettings,
-  ProgrammeId,
   SemesterName,
   SessionChange,
   SourceGroup,
@@ -220,8 +219,8 @@ export interface OwnEventInput {
 }
 
 export interface AppActions extends ConnectorActions, AssistantChangeActions, DeckArrivalActions, MirrorActions, RelayActions {
-  /** The first start's last answers; `programme` where the PO held so far doesn't fit the final study start (`poForStart`). */
-  completeOnboarding(input: { studyStart: SemesterName; track: TrackChoice; programme?: ProgrammeId }): Promise<void>;
+  /** The first start's last answers. The write checks the PO held then against this study start (`poForStart`). */
+  completeOnboarding(input: { studyStart: SemesterName; track: TrackChoice }): Promise<void>;
   /**
    * The student's edit of the fields `patch` names (`undefined` clears one), also the programme; a track the new programme doesn't
    * have goes back to open.
