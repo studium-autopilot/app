@@ -918,6 +918,14 @@
       "note": "Codes carry the prefix PPSY- where the code names another module elsewhere: the handbook prints PSYEINF (3 ECTS here, 6 ECTS under the PO 2021) and PSYKLIN (9 ECTS here with Störungslehre C, 6 ECTS elsewhere)."
     },
     {
+      "id": "poSwitch",
+      "modules": [
+        "PPSY-PSYEINF",
+        "PPSY-PSYKLIN"
+      ],
+      "note": "Students of the PO 2021 who switch to this PO (written application by 31.03.2027) or are still studying on 31.03.2031 continue under it with their earlier results recognised under its rules (Art. 2 S. 3–6); no extra attempts arise, failed attempts count (S. 7), and the Prüfungsausschuss may set other terms case by case (S. 8). The amendment names no module equivalences, so how a passed 6-ECTS PSYEINF or PSYKLIN counts here is the Prüfungsausschuss's decision; once it has decided, the student marks PPSY-PSYEINF (3 ECTS) or PPSY-PSYKLIN (9 ECTS) as recognised (anerkannt). (Erste Änderungssatzung Art. 2, AmtlBek 4/2026, S. 75 f.)"
+    },
+    {
       "id": "placementTerm",
       "modules": [
         "PPSYPRAK1",

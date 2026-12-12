@@ -871,6 +871,13 @@
       "note": "Codes carry the prefix BPSY- where the printed code names another module in the PO 2021 catalogs: the handbook prints PSYDIAG, which has 6 ECTS under the PO 2021 and 3 here."
     },
     {
+      "id": "poSwitch",
+      "modules": [
+        "BPSY-PSYDIAG"
+      ],
+      "note": "Students of the PO 2021 who switch to this PO (written application by 31.03.2027) or are still studying on 31.03.2031 continue under it with their earlier results recognised under its rules (Art. 2 S. 3–6); no extra attempts arise, failed attempts count (S. 7), and the Prüfungsausschuss may set other terms case by case (S. 8). The amendment names no module equivalences, so how a passed 6-ECTS PSYDIAG counts here is the Prüfungsausschuss's decision; once it has decided, the student marks the 3-ECTS BPSY-PSYDIAG as recognised (anerkannt). (Erste Änderungssatzung Art. 2, AmtlBek 4/2026, S. 71)"
+    },
+    {
       "id": "diagnosticsTerm",
       "modules": [
         "BPSY-PSYDIAG"
