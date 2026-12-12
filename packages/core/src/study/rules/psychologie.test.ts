@@ -1,7 +1,7 @@
 /**
  * The Psychologie catalogs with invented students: a complete plan passes, a typical mistake fails, and a small transcript gives
  * the Gesamtnote worked out by hand. Also the three printed codes the 2026 amendments gave another module: a title printing
- * them lands on the module of the student's own catalog.
+ * them lands on the module of the student's own catalog, and the study start picks the PO.
  */
 import { describe, expect, it } from "vitest";
 import b21Json from "../../../data/catalogs/bsc-psychologie-po2021.json";
@@ -13,6 +13,7 @@ import m21Json from "../../../data/catalogs/msc-psychologie-po2021.json";
 import m24Json from "../../../data/catalogs/msc-psychologie-po2024.json";
 import { moduleCodeInText } from "../../moduleCode";
 import { catalogModuleInText } from "../catalog/lookup";
+import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
@@ -155,5 +156,31 @@ describe("Psychologie codes in titles", () => {
     expect(catalogModuleInText(b21, "PSYDIAG Basis Diagnostik")?.code).toBe("PSYDIAG");
     expect(catalogModuleInText(p26, "PSYKLIN Klinische Psychologie")?.code).toBe("PPSY-PSYKLIN");
     expect(catalogModuleInText(p21, "PSYEINF Einführung")?.code).toBe("PSYEINF");
+  });
+});
+
+describe("Psychologie POs by study start", () => {
+  const today = "2026-12-12";
+
+  it("lists each programme once, its POs newest first", () => {
+    expect(familyOf("bsc-psychologie-po2021")?.pos.map((p) => p.id)).toEqual(["bsc-psychologie-po2026", "bsc-psychologie-po2021"]);
+    expect(familyOf("msc-psychologie-po2024")?.pos.map((p) => p.id)).toEqual(["msc-psychologie-po2024", "msc-psychologie-po2021"]);
+    expect(familyOf("msc-klinische-psychologie-und-psychotherapie-po2023")?.pos).toHaveLength(1);
+  });
+
+  it("keep an earlier Bachelor start on the PO 2021 until 31.03.2031, with the switch to the PO 2026 offered", () => {
+    const family = familyOf("bsc-psychologie-polyvalent-po2021");
+    if (!family) throw new Error("no family");
+    expect(poChoices(family, "WS 2024/25", today).map((p) => p.id)).toEqual(["bsc-psychologie-polyvalent-po2026", "bsc-psychologie-polyvalent-po2021"]);
+    expect(defaultPo(family, "WS 2024/25", today)).toBe("bsc-psychologie-polyvalent-po2021");
+    expect(defaultPo(family, "WS 2026/27", today)).toBe("bsc-psychologie-polyvalent-po2026");
+    expect(defaultPo(family, "WS 2024/25", "2031-04-01")).toBe("bsc-psychologie-polyvalent-po2026");
+  });
+
+  it("move M.Sc. students of the PO 2021 to the PO 2024 after 31.03.2028", () => {
+    const family = familyOf("msc-psychologie-po2021");
+    if (!family) throw new Error("no family");
+    expect(defaultPo(family, "WS 2023/24", today)).toBe("msc-psychologie-po2021");
+    expect(defaultPo(family, "WS 2023/24", "2028-04-01")).toBe("msc-psychologie-po2024");
   });
 });
