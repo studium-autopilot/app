@@ -40,7 +40,10 @@ does a single-subject programme of another department that fits it.
   PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
   written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
   back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
-  its PO (`poOfFamily`); a change of PO is a change of programme.
+  its PO (`poOfFamily`); a change of PO is a change of programme. A programme renamed with its new PO, whose Besonderer Teil
+  keeps the old name's students under the old PO until a deadline (Erziehungswissenschaft → Soziale Arbeit und Weiterbildung),
+  is one family (`renamedTo`; Philip, 12.12.). The picker lists it under each name, so a student finds it by the one they know.
+  Both rows are the same programme and carry its mark, and the PO step's labels carry the names (`poLabel`).
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While

@@ -41,8 +41,8 @@ export interface Programme {
   department: string;
   faculty: Faculty;
   /**
-   * The programme across its POs: the id without its `-po<year>`. The picker lists it once and asks for the PO only where two fit
-   * the student's study start (`poChoices`).
+   * The programme across its POs: the id without its `-po<year>`, for a renamed programme its successor's. The picker lists it
+   * once under each of its names and asks for the PO only where two fit the student's study start (`poChoices`).
    */
   family: string;
   /** Which PO the catalog is, from the programme's rules. */
@@ -51,7 +51,11 @@ export interface Programme {
 
 export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
 
-const programme = (degree: Degree, json: { id: string; programme: string; department: string; faculty: string }) => {
+/**
+ * A bundled programme. `renamedTo`: the family of the programme it continues as under a new name, where the successor's
+ * Besonderer Teil keeps its students under it until a deadline (Biochemistry → Advanced Biochemistry): one family, two names.
+ */
+const programme = (degree: Degree, json: { id: string; programme: string; department: string; faculty: string }, renamedTo?: string) => {
   const po = studyRulesOf(json.id)?.po;
   // Both are build-time facts the tests check (catalogs.test, regulations.test): a failure is a programming error.
   if (!po) throw new Error(`No rules for ${json.id}`);
@@ -62,7 +66,7 @@ const programme = (degree: Degree, json: { id: string; programme: string; depart
     degree,
     department: json.department,
     faculty: json.faculty,
-    family: json.id.replace(/-po\d{4}$/, ""),
+    family: renamedTo ?? json.id.replace(/-po\d{4}$/, ""),
     po,
     json,
   };

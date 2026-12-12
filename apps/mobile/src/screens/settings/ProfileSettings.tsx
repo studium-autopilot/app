@@ -6,7 +6,7 @@ import { trackLabel } from "../../ui/labels";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
-import { studyStartChoices, trackChoices } from "./profileChoices";
+import { poLabel, studyStartChoices, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
 import { SettingRow, useMenuSymbol } from "./SettingRow";
 
@@ -40,7 +40,7 @@ export function ProfileSettings() {
   // The POs the study start allows, and the student's own also where it no longer fits, so the row still shows it.
   const pos = family && family.pos.length > 1 ? poChoices(family, profile.studyStart, today) : [];
   const own = family?.pos.find((p) => p.id === programmeId);
-  const poOptions = (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: p.po.name }));
+  const poOptions = family ? (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: poLabel(family, p) })) : [];
   return (
     <>
       <RowGroup>

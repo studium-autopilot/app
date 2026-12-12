@@ -200,7 +200,7 @@ export function OnboardingScreen() {
     ) : step === "start" ? (
       <StartStep value={studyStart} onChange={changeStart} />
     ) : step === "po" ? (
-      <PoStep choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} />
+      family ? <PoStep family={family} choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} /> : null
     ) : step === "track" ? (
       <TrackStep value={track ?? "open"} onChange={setTrack} />
     ) : step === "about" ? (
