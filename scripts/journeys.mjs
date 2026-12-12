@@ -209,6 +209,12 @@ export const JOURNEYS = [
     id: "einrichtung-demo-login", area: "einrichtung", covers: ["einr-login"],
     args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter"), ...expect("Mit der Uni verbinden"), "--field", "Benutzername", "--type", "demo", "--field", "Passwort", "--type", "x", "--tap-exact", "Verbinden", ...expect("Guten Tag", "Abgabe Übungsblatt 4")],
   },
+  {
+    // "Mein Studiengang fehlt": the programme comes from the university's list, never typed, and Weiter waits for the pick. The
+    // web harness has no "Fehlt etwas?" receiver, so going on sends nothing.
+    id: "einrichtung-missing-programme", area: "einrichtung", covers: ["einr-missing-programme"],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
+  },
   // Navigation
   {
     id: "nav", area: "navigation", covers: ["nav-list", "nav-active"],

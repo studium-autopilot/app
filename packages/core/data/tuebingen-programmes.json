@@ -1,0 +1,1148 @@
+{
+  "university": "Universität Tübingen",
+  "retrieved": "2026-12-12",
+  "sources": [
+    {
+      "id": "directory",
+      "title": "Verzeichnis der Studiengänge",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/"
+    },
+    {
+      "id": "humanities",
+      "title": "Zentrales Prüfungsamt, Geisteswissenschaftliche Fächer: Aktuelle Prüfungsordnungen",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "science",
+      "title": "Mathematisch-Naturwissenschaftliche Fakultät: Studien- und Prüfungsordnungen",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/"
+    },
+    {
+      "id": "statistics",
+      "title": "Studierendenstatistik Wintersemester 2026/2027",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/studierendenabteilung/statistiken/"
+    }
+  ],
+  "note": "Every entry of the directory as degree and name. B.A. or B.Sc., M.A. or M.Sc.: the humanities and science PO tables, elsewhere the programme's PO or page; \"Master\" where none names it. noNewEnrolment: not in the directory, but students are enrolled (statistics) and the PO tables still list it. official: the full name where the name is cut to the receiver's 80 characters.",
+  "programmes": [
+    {
+      "name": "B.A. Ägyptologie"
+    },
+    {
+      "name": "B.A. Allgemeine Rhetorik"
+    },
+    {
+      "name": "B.A. Allgemeine Sprachwissenschaft"
+    },
+    {
+      "name": "B.A. Altorientalische Philologie"
+    },
+    {
+      "name": "B.A. Anglistik / Amerikanistik",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "B.A. Computerlinguistik / Computational Linguistics"
+    },
+    {
+      "name": "B.A. Deutsch als Zweitsprache: Sprachdiagnostik und Sprachförderung"
+    },
+    {
+      "name": "B.A. Empirische Kulturwissenschaft"
+    },
+    {
+      "name": "B.A. English and American Studies"
+    },
+    {
+      "name": "B.A. Erziehungswissenschaft und Soziale Arbeit / Erwachsenenbildung"
+    },
+    {
+      "name": "B.A. Ethnologie/Social and Cultural Anthropology"
+    },
+    {
+      "name": "B.A. Französisch"
+    },
+    {
+      "name": "B.A. Germanistik"
+    },
+    {
+      "name": "B.A. Geschichtswissenschaft"
+    },
+    {
+      "name": "B.A. Griechisch"
+    },
+    {
+      "name": "B.A. Indologie/South Asian Studies"
+    },
+    {
+      "name": "B.A. Interdisciplinary American Studies"
+    },
+    {
+      "name": "B.A. Interdisciplinary American Studies with integrated year abroad"
+    },
+    {
+      "name": "B.A. Interdisziplinäre Amerikastudien",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "B.A. Internationale Literaturen"
+    },
+    {
+      "name": "B.A. Islamische Theologie"
+    },
+    {
+      "name": "B.A. Islamische Theologie (Hauptfach)"
+    },
+    {
+      "name": "B.A. Italienisch"
+    },
+    {
+      "name": "B.A. Japanologie/Japanese Studies"
+    },
+    {
+      "name": "B.A. Judaistik"
+    },
+    {
+      "name": "B.A. Katholische Theologie"
+    },
+    {
+      "name": "B.A. Klassische Archäologie"
+    },
+    {
+      "name": "B.A. Koreanistik/Korean Studies"
+    },
+    {
+      "name": "B.A. Kunstgeschichte"
+    },
+    {
+      "name": "B.A. Latein"
+    },
+    {
+      "name": "B.A. Lateinamerikastudien"
+    },
+    {
+      "name": "B.A. Medienwissenschaft"
+    },
+    {
+      "name": "B.A. Musikwissenschaft"
+    },
+    {
+      "name": "B.A. Philosophie"
+    },
+    {
+      "name": "B.A. Politikwissenschaft"
+    },
+    {
+      "name": "B.A. Religionswissenschaft"
+    },
+    {
+      "name": "B.A. Sinologie / Chinese Studies"
+    },
+    {
+      "name": "B.A. Sinologie/Chinese Studies mit berufspraktischem Schwerpunkt"
+    },
+    {
+      "name": "B.A. Slavistik"
+    },
+    {
+      "name": "B.A. Soziale Arbeit und Weiterbildung"
+    },
+    {
+      "name": "B.A. Soziologie"
+    },
+    {
+      "name": "B.A. Spanisch"
+    },
+    {
+      "name": "B.A. Sprachen, Geschichte und Kulturen des Nahen Ostens"
+    },
+    {
+      "name": "B.A. Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters"
+    },
+    {
+      "name": "B.A. Vorderasiatische Archäologie und Palästina-Archäologie"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Chemie"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Deutsch"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Englisch"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Evangelische Theologie"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Französisch"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Geschichte"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Informatik"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Katholische Theologie"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Mathematik"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Philosophie / Ethik"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Physik"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Politikwissenschaft"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Sozialpädagogik/Pädagogik",
+      "official": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Sozialpädagogik/Pädagogik und allgemeinbildendes Fach"
+    },
+    {
+      "name": "B.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Spanisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Biologie"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Chemie"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Chinesisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Deutsch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Englisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Evangelische Theologie"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Französisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Geographie"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Geschichte"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Griechisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Informatik"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Islamische Religionslehre"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Italienisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Katholische Theologie"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Latein"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Mathematik"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Naturwissenschaft und Technik"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Philosophie / Ethik"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Physik"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Politikwissenschaft"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Russisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Spanisch"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Sport"
+    },
+    {
+      "name": "B.Ed. Lehramt Gymnasium, Fach Wirtschaftswissenschaft"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Chemie"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Chinesisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Deutsch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Englisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Evangelische Theologie"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Französisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Geschichte"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Griechisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Informatik"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Islamische Religionslehre"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Italienisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Katholische Theologie"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Latein"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Mathematik"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Naturwissenschaft und Technik"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Philosophie / Ethik"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Physik"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Russisch"
+    },
+    {
+      "name": "B.Ed. Vorleistungen Erweiterungsfach Spanisch"
+    },
+    {
+      "name": "B.Sc. Biochemie"
+    },
+    {
+      "name": "B.Sc. Bioinformatik"
+    },
+    {
+      "name": "B.Sc. Biologie"
+    },
+    {
+      "name": "B.Sc. Chemie"
+    },
+    {
+      "name": "B.Sc. Economics and Business Administration"
+    },
+    {
+      "name": "B.Sc. Empirische Bildungsforschung und Pädagogische Psychologie"
+    },
+    {
+      "name": "B.Sc. Geographie"
+    },
+    {
+      "name": "B.Sc. Geoökologie"
+    },
+    {
+      "name": "B.Sc. Geowissenschaften"
+    },
+    {
+      "name": "B.Sc. Hebammenwissenschaft"
+    },
+    {
+      "name": "B.Sc. Informatik"
+    },
+    {
+      "name": "B.Sc. International Business Administration"
+    },
+    {
+      "name": "B.Sc. International Economics"
+    },
+    {
+      "name": "B.Sc. Kognitionswissenschaft"
+    },
+    {
+      "name": "B.Sc. Mathematik"
+    },
+    {
+      "name": "B.Sc. Medieninformatik"
+    },
+    {
+      "name": "B.Sc. Medizininformatik"
+    },
+    {
+      "name": "B.Sc. Medizintechnik"
+    },
+    {
+      "name": "B.Sc. Molekulare Medizin"
+    },
+    {
+      "name": "B.Sc. Nano-Science"
+    },
+    {
+      "name": "B.Sc. Pflege"
+    },
+    {
+      "name": "B.Sc. Physik"
+    },
+    {
+      "name": "B.Sc. Psychologie"
+    },
+    {
+      "name": "B.Sc. Psychologie - polyvalent"
+    },
+    {
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Coaching im Sport"
+    },
+    {
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Gesundheitsförderung"
+    },
+    {
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation"
+    },
+    {
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Sportmanagement"
+    },
+    {
+      "name": "B.Sc. Umweltnaturwissenschaften"
+    },
+    {
+      "name": "Diplom Evangelische Theologie"
+    },
+    {
+      "name": "Kirchlicher Abschluss Evangelische Theologie"
+    },
+    {
+      "name": "Kirchlicher Abschluss Evangelische Theologie für Berufsqualifizierte"
+    },
+    {
+      "name": "LL.M. Rechtswissenschaft / Jura"
+    },
+    {
+      "name": "M.A. Ägyptologie"
+    },
+    {
+      "name": "M.A. Allgemeine Rhetorik"
+    },
+    {
+      "name": "M.A. Allgemeine Sprachwissenschaft"
+    },
+    {
+      "name": "M.A. Altorientalische Philologie"
+    },
+    {
+      "name": "M.A. American Studies"
+    },
+    {
+      "name": "M.A. Archaeology"
+    },
+    {
+      "name": "M.A. Archäologie des Mittelalters",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.A. Archäologie des Mittelalters und der Neuzeit"
+    },
+    {
+      "name": "M.A. Bildung und Erziehung: Kultur - Politik - Gesellschaft"
+    },
+    {
+      "name": "M.A. Comparative + Middle East Politics and Society (CMEPS)"
+    },
+    {
+      "name": "M.A. Computerlinguistik / Computational Linguistics"
+    },
+    {
+      "name": "M.A. Cultures of the Global South",
+      "official": "M.A. Cultures of the Global South / Culturas del Sur Global / Cultures du Sud global"
+    },
+    {
+      "name": "M.A. Demokratie und Regieren in Europa"
+    },
+    {
+      "name": "M.A. Deutsche Literatur"
+    },
+    {
+      "name": "M.A. Empirische Kulturwissenschaft"
+    },
+    {
+      "name": "M.A. English Linguistics"
+    },
+    {
+      "name": "M.A. English Literatures and Cultures"
+    },
+    {
+      "name": "M.A. Erwachsenenbildung/Weiterbildung"
+    },
+    {
+      "name": "M.A. Ethnologie/Social and Cultural Anthropology"
+    },
+    {
+      "name": "M.A. Forschung und Entwicklung in der Sozialpädagogik/Sozialen Arbeit"
+    },
+    {
+      "name": "M.A. Germanistische Linguistik"
+    },
+    {
+      "name": "M.A. Germanistische Linguistik - Theorie und Empirie",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.A. Geschichtswissenschaft"
+    },
+    {
+      "name": "M.A. Griechisch"
+    },
+    {
+      "name": "M.A. Humangeographie / Global Studies"
+    },
+    {
+      "name": "M.A. Integrierter Deutsch-Französischer Masterstudiengang Geschichte"
+    },
+    {
+      "name": "M.A. Interkulturelle deutsch-französische Studien",
+      "official": "M.A. Interkulturelle deutsch-französische Studien / Études interculturelles franco-allemandes"
+    },
+    {
+      "name": "M.A. Internationale Literaturen"
+    },
+    {
+      "name": "M.A. Islamische Praktische Theologie für Seelsorge und Soziale Arbeit"
+    },
+    {
+      "name": "M.A. Islamische Theologie im europäischen Kontext"
+    },
+    {
+      "name": "M.A. Islamwissenschaft / Islamic and Middle Eastern Studies"
+    },
+    {
+      "name": "M.A. Japanologie/Japanese Studies"
+    },
+    {
+      "name": "M.A. Judaistik"
+    },
+    {
+      "name": "M.A. Klassische Archäologie"
+    },
+    {
+      "name": "M.A. Koreanistik/Korean Studies"
+    },
+    {
+      "name": "M.A. Kunstgeschichte"
+    },
+    {
+      "name": "M.A. Latein"
+    },
+    {
+      "name": "M.A. Literatur- und Kulturtheorie"
+    },
+    {
+      "name": "M.A. Medienwissenschaft"
+    },
+    {
+      "name": "M.A. Musikwissenschaft"
+    },
+    {
+      "name": "M.A. Peace Research and International Relations"
+    },
+    {
+      "name": "M.A. Philosophie"
+    },
+    {
+      "name": "M.A. Politik und Gesellschaft Ostasiens"
+    },
+    {
+      "name": "M.A. Romanische Literaturwissenschaft"
+    },
+    {
+      "name": "M.A. Romanische Sprachwissenschaft"
+    },
+    {
+      "name": "M.A. Schulforschung und Schulentwicklung"
+    },
+    {
+      "name": "M.A. Schulmanagement und Leadership"
+    },
+    {
+      "name": "M.A. Sinologie / Chinese Studies"
+    },
+    {
+      "name": "M.A. Slavistik"
+    },
+    {
+      "name": "M.A. Soziologie mit Schwerpunkt empirische Sozialforschung"
+    },
+    {
+      "name": "M.A. Soziologie: Diversität und Gesellschaft"
+    },
+    {
+      "name": "M.A. Theologien interreligiös - Interfaith Studies"
+    },
+    {
+      "name": "M.A. Ur- und Frühgeschichtliche Archäologie"
+    },
+    {
+      "name": "M.A. Vorderasiatische Archäologie"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Chemie"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Deutsch"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Englisch"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Evangelische Theologie"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Französisch"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Geschichte"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Informatik"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Katholische Theologie"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Mathematik"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Philosophie / Ethik"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Physik"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Politikwissenschaft"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Sozialpädagogik/Pädagogik",
+      "official": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Sozialpädagogik/Pädagogik und allgemeinbildendes Fach"
+    },
+    {
+      "name": "M.Ed. Höheres Lehramt an Beruflichen Schulen, Fach Spanisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Astronomie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Biologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Chemie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Chinesisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Deutsch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Englisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Erziehungswissenschaft"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Evangelische Theologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Französisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Geschichte"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Griechisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Hebräisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Informatik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Islamische Religionslehre"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Italienisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Katholische Theologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Latein"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Mathematik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Naturwissenschaft und Technik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Philosophie / Ethik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Physik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Russisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Spanisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Erweiterungsfach Sport"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Biologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Chemie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Chinesisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Deutsch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Englisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Evangelische Theologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Französisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Geographie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Geschichte"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Griechisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Informatik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Islamische Religionslehre"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Italienisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Katholische Theologie"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Latein"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Mathematik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Naturwissenschaft und Technik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Philosophie / Ethik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Physik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Politikwissenschaft"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Russisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Spanisch"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Sport"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Fach Wirtschaftswissenschaft"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Quereinstieg Informatik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Quereinstieg Mathematik"
+    },
+    {
+      "name": "M.Ed. Lehramt Gymnasium, Quereinstieg Physik"
+    },
+    {
+      "name": "M.Sc. Accounting and Finance"
+    },
+    {
+      "name": "M.Sc. Advanced Biochemistry"
+    },
+    {
+      "name": "M.Sc. Advanced Quantum Physics"
+    },
+    {
+      "name": "M.Sc. Applied + Environmental Geoscience AEG"
+    },
+    {
+      "name": "M.Sc. Archaeological Sciences and Human Evolution"
+    },
+    {
+      "name": "M.Sc. Astro and Particle Physics"
+    },
+    {
+      "name": "M.Sc. Biochemistry"
+    },
+    {
+      "name": "M.Sc. Biodiversity, Ecology and Evolution"
+    },
+    {
+      "name": "M.Sc. Bioinformatik/Bioinformatics"
+    },
+    {
+      "name": "M.Sc. Biomedical Technologies"
+    },
+    {
+      "name": "M.Sc. Cellular and Immunological Biosciences",
+      "official": "M.Sc. Cellular and Immunological Biosciences - From Single Cells to Plants, Animals and Humans"
+    },
+    {
+      "name": "M.Sc. Cellular and Molecular Neuroscience"
+    },
+    {
+      "name": "M.Sc. Chemie"
+    },
+    {
+      "name": "M.Sc. Computational Neuroscience"
+    },
+    {
+      "name": "M.Sc. Data Science in Business and Economics"
+    },
+    {
+      "name": "M.Sc. Economics"
+    },
+    {
+      "name": "M.Sc. Economics and Finance"
+    },
+    {
+      "name": "M.Sc. Empirische Bildungsforschung und Pädagogische Psychologie"
+    },
+    {
+      "name": "M.Sc. European Economics"
+    },
+    {
+      "name": "M.Sc. European Management"
+    },
+    {
+      "name": "M.Sc. Evolution und Ökologie",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.Sc. General Management"
+    },
+    {
+      "name": "M.Sc. Geoökologie/Geoecology"
+    },
+    {
+      "name": "M.Sc. Geowissenschaften / Geosciences"
+    },
+    {
+      "name": "M.Sc. Hebammenwissenschaft und Frauengesundheit"
+    },
+    {
+      "name": "M.Sc. Infection Biology and Control"
+    },
+    {
+      "name": "M.Sc. Informatik / Computer Science"
+    },
+    {
+      "name": "M.Sc. International Business"
+    },
+    {
+      "name": "M.Sc. Kognitionswissenschaft"
+    },
+    {
+      "name": "M.Sc. Machine Learning"
+    },
+    {
+      "name": "M.Sc. Management and Economics"
+    },
+    {
+      "name": "M.Sc. Mathematical Physics"
+    },
+    {
+      "name": "M.Sc. Mathematik"
+    },
+    {
+      "name": "M.Sc. Medieninformatik / Media Informatics"
+    },
+    {
+      "name": "M.Sc. Medizininformatik/Medical Informatics"
+    },
+    {
+      "name": "M.Sc. Medizinische Strahlenwissenschaften / Medical Radiation Sciences"
+    },
+    {
+      "name": "M.Sc. Microbiology and Infection Biology"
+    },
+    {
+      "name": "M.Sc. Mikrobiologie",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.Sc. Molekulare Medizin"
+    },
+    {
+      "name": "M.Sc. Molekulare Zellbiologie und Immunologie",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.Sc. Nano-Science"
+    },
+    {
+      "name": "M.Sc. Neural and Behavioural Sciences"
+    },
+    {
+      "name": "M.Sc. Neurobiologie",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "M.Sc. Neurobiology"
+    },
+    {
+      "name": "M.Sc. Palaeolithic Archaeology"
+    },
+    {
+      "name": "M.Sc. Pharmaceutical Sciences and Technologies"
+    },
+    {
+      "name": "M.Sc. Physik"
+    },
+    {
+      "name": "M.Sc. Physische Geographie"
+    },
+    {
+      "name": "M.Sc. Population-Based Medicine"
+    },
+    {
+      "name": "M.Sc. Psychologie"
+    },
+    {
+      "name": "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie"
+    },
+    {
+      "name": "M.Sc. Quantitative Data Science Methods",
+      "official": "M.Sc. Quantitative Data Science Methods – Psychometrics, Econometrics and Machine Learning"
+    },
+    {
+      "name": "M.Sc. Schulpsychologie"
+    },
+    {
+      "name": "M.Sc. Sportmanagement"
+    },
+    {
+      "name": "M.Sc. Sportwissenschaft"
+    },
+    {
+      "name": "M.Sc. Zelluläre und Molekulare Biologie der Pflanzen",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "Magister Theologiae Katholische Theologie"
+    },
+    {
+      "name": "Master Interdisziplinäre Rechtsextremismusforschung",
+      "official": "Master Interdisziplinäre Rechtsextremismusforschung / Interdisciplinary Far Right Studies"
+    },
+    {
+      "name": "Master of Public Policy and Social Change (M.A.)"
+    },
+    {
+      "name": "Nebenfach African Literary and Cultural Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Ägyptologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Allgemeine Rhetorik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Allgemeine Sprachwissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Altorientalische Philologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Anglistik / Amerikanistik (Bachelor)",
+      "noNewEnrolment": true
+    },
+    {
+      "name": "Nebenfach Betriebswirtschaftslehre (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Computerlinguistik / Computational Linguistics (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Empirische Kulturwissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach English and American Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Erziehungswissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Ethnologie/Social and Cultural Anthropology (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Evangelische Theologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Französisch (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Geographie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Germanistik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Geschichtswissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Griechisch (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Indologie/South Asian Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Informatik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Internationale Literaturen (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Islamische Theologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Italienisch (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Japanologie/Japanese Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Judaistik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Katholische Theologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Klassische Archäologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Koreanistik/Korean Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Kunstgeschichte (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Latein (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Medienwissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Musikwissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Naturwissenschaftliche Archäologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Paläoanthropologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Philosophie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Politikwissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Portugiesisch (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Rechtswissenschaft / Jura (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Religionswissenschaft (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Sinologie / Chinese Studies (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Skandinavistik mit Schwerpunkt Mediävistik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Slavistik (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Soziologie (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Spanisch (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Sprachen, Geschichte und Kulturen des Nahen Ostens (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Volkswirtschaftslehre (Bachelor)"
+    },
+    {
+      "name": "Nebenfach Vorderasiatische Archäologie und Palästina-Archäologie (Bachelor)"
+    },
+    {
+      "name": "NF Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters",
+      "official": "Nebenfach Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters (Bachelor)"
+    },
+    {
+      "name": "PhD Experimentelle Medizin"
+    },
+    {
+      "name": "Staatsexamen Medizin"
+    },
+    {
+      "name": "Staatsexamen Pharmazie"
+    },
+    {
+      "name": "Staatsexamen Rechtswissenschaft / Jura"
+    },
+    {
+      "name": "Staatsexamen Zahnmedizin"
+    },
+    {
+      "name": "Theologische Hauptprüfung Katholische Theologie"
+    }
+  ]
+}

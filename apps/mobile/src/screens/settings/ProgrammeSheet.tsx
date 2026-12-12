@@ -18,7 +18,8 @@ export function ProgrammeSheet() {
   const actions = useActions();
   const { study, settings } = useSnapshot();
   const [missing, setMissing] = useState(isOtherProgramme(study.profile));
-  const [name, setName] = useState(settings.programmeRequest?.programme ?? "");
+  // A name typed before the list existed isn't one to send again: the student picks it from the list.
+  const [name, setName] = useState(() => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "");
   const send = () => {
     void actions.updateProfile({ programme: OTHER_PROGRAMME });
     void actions.askForProgramme(name);

@@ -69,8 +69,8 @@ export function OnboardingScreen() {
   const folder = useFolderPick();
   const [firstName, setFirstName] = useState("");
   const [targetGrade, setTargetGrade] = useState("");
-  /** "Mein Studiengang fehlt": its name, which the programme step's button waits for (`MissingProgramme`). */
-  const [missingName, setMissingName] = useState(settings.programmeRequest?.programme ?? "");
+  /** "Mein Studiengang fehlt": its name from the university's list, which the programme step's button waits for (`MissingProgramme`). */
+  const [missingName, setMissingName] = useState(() => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "");
   const [motion] = useState(() => new Animated.Value(1));
   const [direction, setDirection] = useState<1 | -1>(1);
   /** The answers from Obsidian, null without a link; the steps of them the student opened again stay in the path. */

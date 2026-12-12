@@ -1,8 +1,19 @@
-import { SUGGESTION_LIMITS, suggestionBody, type SuggestionChannel, type SuggestionInput, type SuggestionKind } from "@studium-autopilot/core";
-import { useLocalSearchParams } from "expo-router";
+import {
+  isOtherProgramme,
+  listedProgrammeOf,
+  programmeOf,
+  SUGGESTION_LIMITS,
+  suggestionBody,
+  type SuggestionChannel,
+  type SuggestionInput,
+  type SuggestionKind,
+} from "@studium-autopilot/core";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { requestableProgramme } from "../../services/programmeRequest";
 import { useActions, useSnapshot } from "../../state/store";
 import { ChoiceChips } from "../../ui/ChoiceChips";
+import { Button } from "../../ui/Button";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { Segmented } from "../../ui/Segmented";
@@ -11,7 +22,8 @@ import { Txt } from "../../ui/Text";
 import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
 import { useToast } from "../../ui/Toast";
-import { OTHER_PROGRAMME_LABEL, programmeName } from "./programmeText";
+import { ProgrammePicker } from "./ProgrammePicker";
+import { inAppText } from "./programmeText";
 import { isSuggestionKind, lengthProblem, SUGGESTION_CHANNELS, SUGGESTION_KINDS, suggestionResultText } from "./suggestionText";
 import { goBack } from "../../ui/navigation";
 import { useAsyncAction } from "../../ui/useAsyncAction";
@@ -24,19 +36,23 @@ const OTHER_GROUP = "andere";
  * (15's design, Philip's decisions of 09.11.). Opened with a kind and, for a source, a group. The sheet shows exactly what goes
  * out, a source or a feature with the student's programme; nothing is queued, so it keeps the text until a request arrived. A
  * missing programme starts empty under its own question, and the student's own doesn't go along (Philip, 16.11.: prefilled with
- * it, the field sent the student's programme where the missing one belongs).
+ * it, the field sent the student's programme where the missing one belongs). Both are picked from the university's programmes,
+ * never typed (Philip, 12.12.); a missing one the app has after all leads to Studiengang instead of a request.
  */
 export function SuggestionSheet() {
   const params = useLocalSearchParams<{ kind?: string; group?: string }>();
   const { study, interests, settings } = useSnapshot();
   const actions = useActions();
   const toast = useToast();
-  // A programme the app doesn't have yet in the student's words; a device that didn't ask leaves the field to them.
-  const known = programmeName(study.profile, settings.programmeRequest);
-  const ownProgramme = known === OTHER_PROGRAMME_LABEL ? "" : (known ?? "");
+  // The list's name of the student's programme; one the app doesn't have as this device asked for it, else none.
+  const ownProgramme = isOtherProgramme(study.profile)
+    ? (requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "")
+    : (listedProgrammeOf(programmeOf(study.profile))?.name ?? "");
   const [kind, setKind] = useState<SuggestionKind>(isSuggestionKind(params.kind) ? params.kind : "feature");
   const [programme, setProgramme] = useState(ownProgramme);
   const [missingProgramme, setMissingProgramme] = useState("");
+  /** A programme picked as missing that the app has: the sheet says so and asks nothing. */
+  const [inApp, setInApp] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [group, setGroup] = useState<string>(params.group ?? OTHER_GROUP);
   const [channel, setChannel] = useState<SuggestionChannel | null>(null);
@@ -79,16 +95,23 @@ export function SuggestionSheet() {
         </>
       ) : null}
       {kind === "programme" ? (
-        <TextField
+        <ProgrammePicker
           label="Welcher Studiengang fehlt?"
           value={missingProgramme}
-          onChangeText={setMissingProgramme}
-          multiline
-          lines={2}
-          submitBehavior="blurAndSubmit"
+          onPick={(picked) => {
+            setInApp(picked.inApp ? picked.name : null);
+            setMissingProgramme(picked.inApp ? "" : picked.name);
+          }}
           autoFocus={params.kind === "programme"}
-          problem={lengthProblem(missingProgramme, SUGGESTION_LIMITS.programme)}
         />
+      ) : null}
+      {kind === "programme" && inApp ? (
+        <>
+          <Txt variant="meta" tone="muted">
+            {inAppText(inApp)}
+          </Txt>
+          <Button label="Studiengang wählen" icon="graduationcap" variant="quiet" small onPress={() => router.replace("/studiengang")} />
+        </>
       ) : null}
       <TextField
         label={kind === "feature" ? "Was fehlt dir?" : "Anmerkung"}
@@ -100,7 +123,13 @@ export function SuggestionSheet() {
         problem={lengthProblem(text, SUGGESTION_LIMITS.text)}
       />
       {kind === "programme" ? null : (
-        <TextField label="Studiengang" value={programme} onChangeText={setProgramme} multiline lines={2} submitBehavior="blurAndSubmit" problem={lengthProblem(programme, SUGGESTION_LIMITS.programme)} />
+        <ProgrammePicker
+          label="Studiengang"
+          value={programme}
+          onPick={(picked) => setProgramme(picked.name)}
+          clear={{ label: "Nicht mitsenden", onPress: () => setProgramme("") }}
+          markInApp={false}
+        />
       )}
       {problem ? (
         <Txt variant="meta" tone="warn">
