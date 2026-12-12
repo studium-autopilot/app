@@ -157,6 +157,14 @@ describe("Psychologie codes in titles", () => {
     expect(catalogModuleInText(p26, "PSYKLIN Klinische Psychologie")?.code).toBe("PPSY-PSYKLIN");
     expect(catalogModuleInText(p21, "PSYEINF Einführung")?.code).toBe("PSYEINF");
   });
+
+  it("find a prefixed code only in the PO that has it, never the other PO's module of the same printed code", () => {
+    expect(moduleCodeInText("PPSY-PSYKLIN Klinische Psychologie")).toBe("PPSY-PSYKLIN");
+    expect(catalogModuleInText(p26, "PPSY-PSYKLIN Klinische Psychologie")).toMatchObject({ code: "PPSY-PSYKLIN", ects: 9 });
+    expect(catalogModuleInText(p21, "PPSY-PSYKLIN Klinische Psychologie")).toBeNull();
+    expect(catalogModuleInText(b21, "BPSY-PSYDIAG Basis Diagnostik")).toBeNull();
+    expect(catalogModuleInText(b26, "BPSY-PSYDIAG Basis Diagnostik")).toMatchObject({ code: "BPSY-PSYDIAG", ects: 3 });
+  });
 });
 
 describe("Psychologie POs by study start", () => {

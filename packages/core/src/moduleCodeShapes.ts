@@ -51,12 +51,20 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // Three printed codes the 2026 amendments gave another module (PSYDIAG with 3 instead of 6 ECTS, PSYEINF, PSYKLIN): the PO
-    // 2021 catalogs keep the printed code, the PO 2026 ones write it with their prefix (BPSY-PSYDIAG, PPSY-PSYKLIN). Not in
-    // text: a title printing PSYDIAG names whichever module the student's own catalog has (`catalogModuleInText`).
+    // 2021 catalogs keep the printed code, the PO 2026 ones write it with their prefix. Not in text: a title printing PSYDIAG
+    // names whichever module the student's own catalog has (`catalogModuleInText`).
     department: "psychologie",
-    pattern: "(?:BPSY-|PPSY-)?PSY(?:DIAG|EINF|KLIN)",
+    pattern: "PSY(?:DIAG|EINF|KLIN)",
     inText: false,
-    examples: ["PSYDIAG", "PSYEINF", "PSYKLIN", "BPSY-PSYDIAG", "PPSY-PSYEINF", "PPSY-PSYKLIN"],
+    examples: ["PSYDIAG", "PSYEINF", "PSYKLIN"],
+  },
+  {
+    // The PO 2026 catalogs' prefixed forms of those three (BPSY-PSYDIAG, PPSY-PSYKLIN): each names one module in every catalog,
+    // so a title that prints one finds it only in the catalog that has it, never the other PO's module of the same printed code.
+    department: "psychologie",
+    pattern: "(?:BPSY|PPSY)-PSY(?:DIAG|EINF|KLIN)",
+    inText: true,
+    examples: ["BPSY-PSYDIAG", "PPSY-PSYEINF", "PPSY-PSYKLIN"],
   },
   {
     // M.Sc. Psychologie (MPSYMETH, MPSYELC4) and M.Sc. Klinische Psychologie und Psychotherapie (M_KliPP_BQTIII).
