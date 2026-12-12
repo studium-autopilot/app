@@ -8,7 +8,8 @@ Bundled with the app as typed data (`contacts.ts`, `links.ts`, `places.ts`), bec
 needs Philip's OK. Every entry names its page (`source.url`) and the day it was checked there (`source.checked`); the page shows
 the oldest of these days. Only what the office's own page states is in it: an office whose page names no hours has none, a room
 the page doesn't give is left out. The portals keep the order of Obsidian's page "Kontakte & Links". A student sees only the
-hours, people and pages for their own degree (`campusDirectory`).
+hours, people and pages for their own degree, and a department's offices, buildings and pages (`department`) only in its own
+programmes: a student of another department gets the university's (`campusDirectory`).
 
 **Links** pass `isAllowedLink` with `CAMPUS_LINK_DOMAINS`: the central data's hosts, the Studierendenwerk and the two booking
 services. The test checks every bundled link; the page checks again before opening one. Maps, mail and phone links are built

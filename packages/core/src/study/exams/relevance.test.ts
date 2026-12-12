@@ -23,6 +23,9 @@ describe("isRelevantEvent", () => {
     for (const [programme, track] of [["msc-economics-po2023", "standard"], ["med-wirtschaftswissenschaft-po2018", "withThesis"], ["bed-wiwi-po2015", "withoutThesis"], [OTHER_PROGRAMME, "all"]] as const) {
       expect(concerns(programme, track), programme).toBe(false);
     }
+    // Another department's programme with an Orientierungsprüfung of its own: the central deadline is the Fachbereich's.
+    const elsewhere = { catalog: { ...bundledCatalog("ecoba-po2023"), department: "physik" }, calendar, profile: profile({ track: "economics", studyStart: "WS 2026/27" }), modules: [] };
+    expect(isRelevantEvent(orientationDeadline, elsewhere, today)).toBe(false);
   });
 
   it("hides central exams and windows of catalog modules placed in another semester unless the student takes them then", () => {

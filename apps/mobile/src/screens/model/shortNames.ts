@@ -1,9 +1,8 @@
 /**
  * Short names for the modules whose own name a week box can't hold (Philip, 17.11.: a box names its module readably, not by
- * the title's first words). `shortNameMap` runs over every bundled catalog with the narrowest iPhone's 45-minute box as `fits`;
- * the test beside it keeps `packages/core/data/short-names.json` equal to the result (`npx vitest run <test> -u` writes it), and
- * core's `bundledCatalog` reads that file, so rows, ≡, search, the week and the widgets name a module alike. The app never runs
- * this at start.
+ * the title's first words). `shortNameMap` over every bundled catalog, with the narrowest iPhone's 45-minute box as `fits`, gives
+ * what `packages/core/data/short-names.json` holds; core's `bundledCatalog` reads that file, so rows, ≡, search, the week and the
+ * widgets name a module alike. The app never runs this at start.
  *
  * A module keeps its own name where it fits: the source's short name (the template's `kurz`), else its title, in its shorter
  * forms too (`nameForms`: "Corporate Strategy" for "Corporate Strategy: M&A and Divestitures"). Else the first form of the

@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { isModuleCode } from "../../moduleCode";
+import { CODE_SHAPES } from "../../moduleCodeShapes";
+import { CENTRAL_DEPARTMENT } from "../catalog/department";
 import { parseCatalog } from "../catalog/load";
 import type { ProgrammeCatalog } from "./types";
 
@@ -33,5 +35,28 @@ describe("bundled programme catalogs", () => {
   it("use module codes the app recognises in ILIAS and Alma titles, or say which they don't", () => {
     const unknown = catalogs.flatMap(([, catalog]) => catalog.modules.filter((m) => !isModuleCode(m.code)).map((m) => `${catalog.id} ${m.code}`));
     expect(unknown).toEqual([]);
+  });
+
+  it("give a code one module in every catalog: stored states, folders, short names and synced rows are keyed by it", () => {
+    const facts = new Map<string, { key: string; catalog: string }>();
+    const differing: string[] = [];
+    for (const [, catalog] of catalogs) {
+      for (const m of catalog.modules) {
+        const key = JSON.stringify([m.title, m.titleEn, m.ects, m.graded]);
+        const seen = facts.get(m.code);
+        if (!seen) facts.set(m.code, { key, catalog: catalog.id });
+        else if (seen.key !== key) differing.push(`${m.code}: ${seen.catalog} ${seen.key} ≠ ${catalog.id} ${key}`);
+      }
+    }
+    expect(differing).toEqual([]);
+  });
+
+  it("keep Wirtschaftswissenschaft's code forms to its modules: the central data are keyed by them", () => {
+    const wiwiForm = new RegExp(`^(?:${CODE_SHAPES.filter((s) => s.department === CENTRAL_DEPARTMENT).map((s) => s.pattern).join("|")})$`);
+    const wiwiCodes = new Set(catalogs.filter(([, c]) => c.department === CENTRAL_DEPARTMENT).flatMap(([, c]) => c.modules.map((m) => m.code)));
+    const foreign = catalogs
+      .filter(([, c]) => c.department !== CENTRAL_DEPARTMENT)
+      .flatMap(([, c]) => c.modules.filter((m) => wiwiForm.test(m.code) && !wiwiCodes.has(m.code)).map((m) => `${c.id} ${m.code}`));
+    expect(foreign).toEqual([]);
   });
 });

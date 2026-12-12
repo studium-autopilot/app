@@ -46,6 +46,17 @@ describe("exam dates", () => {
     expect(brpo.illness.certificate?.sources.every((source) => source.kind === "office")).toBe(true);
   });
 
+  it("gives another department's student the university's ordinances without WiWi's FAQ deadline", () => {
+    for (const id of ["brpo2021-uni", "krpo2021-uni", "mrpo2021-uni"]) {
+      const uni = part(id);
+      expect(uni.illness.certificate, id).toBeNull();
+      expect(certificateDeadline(uni, "2027-02-04"), id).toBeNull();
+      // Same rules as WiWi's entry otherwise, cited from the university's publication of 2021.
+      expect(withdrawalDeadline(uni, "2027-02-01", "written"), id).toBe(withdrawalDeadline(part(id.replace("-uni", "")), "2027-02-01", "written"));
+      expect(uni.withdrawal.sources.every((source) => source.url?.endsWith("/amtliche-bekanntmachungen/2021/")), id).toBe(true);
+    }
+  });
+
   it("sets the first retake two semesters after the failed exam's semester", () => {
     expect(retakeDeadline(brpo, "WS 2026/27")).toBe("WS 2027/28");
     expect(retakeDeadline(part("med2018"), "SS 2027")).toBe("SS 2028");

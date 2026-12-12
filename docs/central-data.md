@@ -23,6 +23,8 @@ tutorial group is a series of `veranstaltungen`, `docs/calendars.md`). The expor
 
 ## Reading
 Of `semester` the app reads only the exam periods: semesters, breaks and days off come from the calendar bundled with the app.
+The exam periods are the Fachbereich's: a student of another department's programme, or of one the app doesn't have, gets none
+(`inCentralDepartment`), so Heute and the semester strip never show Wirtschaftswissenschaft's Prüfungsphase as theirs.
 A file whose frame the reader rejects (wrong `schema`, no list, too many entries) counts as failed: it keeps its last state. The
 demo mode hands the bundled snapshot's JSON to the same reader.
 
@@ -139,7 +141,8 @@ Read time only, nothing is filtered when storing. Events: the study model's `isR
 Orientierungsprüfung's programme and cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
 `core/events/interests`, applied in `services/studyView.ts`, so Heute, Termine, reminders and widgets agree): a `required`
 date always comes, except a date of the department's groups (`DEPARTMENT_GROUPS`) about no module to a student outside the
-department ("Mein Studiengang fehlt"): it comes only while they follow that group, as Wirtschaftswissenschaft's
+department (another department's programme, or "Mein Studiengang fehlt": the catalog's `department`, `inCentralDepartment`): it
+comes only while they follow that group, as Wirtschaftswissenschaft's
 Prüfungsanmeldung or Klausurphase isn't their programme's (one about a module comes once they take it). A date of a hidden topic
 never does; a date of a group comes only while the student follows the group. A group the student made no choice for follows
 `DEFAULT_FOLLOWED_GROUPS` (Fachbereich, Universität, Prüfungsamt, Fachschaft), for a student outside the department only the

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { trackRules } from "../rules/track";
-import type { TrackId } from "../rules/types";
+import type { ModuleFacts, ProgrammeCatalog, TrackId } from "../rules/types";
 import { catalog } from "../testFixtures";
 import { parseCatalog } from "./load";
-import { chosenTrack, forTrack } from "./lookup";
+import { catalogModuleInText, chosenTrack, forTrack } from "./lookup";
 import { bundledCatalog, PROGRAMMES } from "./registry";
 
 const TRACKS: readonly TrackId[] = ["economics", "ba", "none"];
@@ -37,5 +37,28 @@ describe("bundled catalogs and parseCatalog", () => {
     const { none: _none, ...withoutNone } = catalog.rules;
     expect(parseCatalog({ ...catalog, rules: withoutNone })).toEqual({ kind: "invalid", issues: ["rules don't match the tracks"] });
     expect(parseCatalog(null).kind).toBe("invalid");
+  });
+});
+
+describe("catalogModuleInText", () => {
+  const facts = (code: string): ModuleFacts => ({
+    code, title: "Modul", titleEn: "Module", ects: 6, graded: true, areas: [], recommendedSemester: 1, offered: ["winter"], languages: ["de"],
+    assessment: "Klausur", countsTowardDegree: true,
+  });
+  // An invented programme of another department whose handbook prints generic codes, two of them under the catalog's prefix.
+  const other: ProgrammeCatalog = { ...catalog, id: "ma-test-po2026", department: "test", codePrefix: "MEW-", modules: ["MEW-MA-01", "MEW-MA-10", "OC1"].map(facts) };
+
+  it("lets the first distinctive code decide, as for every Wirtschaftswissenschaft course", () => {
+    expect(catalogModuleInText(catalog, "Klausur B110 (WS 2026/27)")?.code).toBe("B110");
+    expect(catalogModuleInText(catalog, "Tutorium Gruppe 2")).toBeNull();
+    // Another programme's code names the course: it lands on none of this catalog's modules.
+    expect(catalogModuleInText(other, "B110 mit Übung OC1")).toBeNull();
+  });
+
+  it("finds the catalog's own generic codes, and a prefixed code as its handbook prints it, as whole words", () => {
+    expect(catalogModuleInText(other, "Übung OC1 (Gruppe 2)")?.code).toBe("OC1");
+    expect(catalogModuleInText(other, "MA-01 Medientheorie")?.code).toBe("MEW-MA-01");
+    expect(catalogModuleInText(other, "Kolloquium MEW-MA-10")?.code).toBe("MEW-MA-10");
+    expect(catalogModuleInText(other, "MA-010 und TOC1")).toBeNull();
   });
 });

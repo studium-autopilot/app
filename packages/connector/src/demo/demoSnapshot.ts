@@ -17,8 +17,8 @@ import {
   followedGroups,
   iliasDateEvents,
   iliasDeadlineEvents,
+  inCentralDepartment,
   isFollowed,
-  isOtherProgramme,
   isRelevantSeries,
   mergeTimetables,
   programmeOf,
@@ -62,10 +62,12 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     return result.data;
   };
   const centralTimetable = read("veranstaltungen.json");
-  const examPeriods = read("semester.json");
-  const calendar = examPeriods.length ? { ...publishedCalendar(), examPeriods } : publishedCalendar();
   const profile = user.profile;
   const catalog = bundledCatalog(programmeOf(profile));
+  // The Prüfungsphasen and the department's dates are the Fachbereich's, as in the app (`services/snapshot.ts`).
+  const inDepartment = inCentralDepartment(catalog);
+  const examPeriods = inDepartment ? read("semester.json") : [];
+  const calendar = examPeriods.length ? { ...publishedCalendar(), examPeriods } : publishedCalendar();
   const university = await readDemoUniversity(clock, addDays(today, FEED_DAYS));
 
   const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
@@ -83,7 +85,6 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     ...iliasDeadlineEvents(deadlines, { moduleCodeOf }),
     ...iliasDateEvents(windows, entries, { moduleCodeOf, isTimetabled: timetableSessions([university.alma, centralTimetable]) }),
   ];
-  const inDepartment = !isOtherProgramme(profile);
   const interests = { followedGroups: followedGroups(new Map(), inDepartment), hiddenTopics: new Set<EventTopic>(), inDepartment };
   const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) => isFollowed(event, interests));
   const study: StudyData = {

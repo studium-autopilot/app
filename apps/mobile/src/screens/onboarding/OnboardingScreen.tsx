@@ -83,7 +83,7 @@ export function OnboardingScreen() {
   // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
   const missingUnnamed = other && requestableProgramme(missingName) === null;
   const taken = fromObsidian ? obsidianTaken(fromObsidian) : [];
-  const steps = onboardingSteps({ tracks: tracks.length, groups: interests.groups.length, leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [], other });
+  const steps = onboardingSteps({ tracks: tracks.length, groups: interests.groups.length, leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [], outside: !interests.inDepartment });
   const step = shownStep(steps, wanted);
   const count = stepCount(steps, step);
   const grade = parseDecimalGrade(targetGrade, study.catalog.grades);
