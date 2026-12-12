@@ -1,0 +1,26 @@
+import { examProcedureOf } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { examRuleGroups } from "./examRules";
+
+// Rule lines keep "2. Semester" together with a no-break space (`ruleLine`); the tests read them with plain spaces.
+const retakeTexts = (catalogId: string) => {
+  const procedure = examProcedureOf(catalogId);
+  if (!procedure) throw new Error(`no procedure for ${catalogId}`);
+  return examRuleGroups(procedure).find((group) => group.title === "Wiederholen")?.lines.map((line) => line.text.replace(/\xa0/g, " ")) ?? [];
+};
+
+describe("retake lines", () => {
+  it("count each retake from the attempt before it where the general part says so (AT Physik B.Sc. 2013 § 27 Abs. 2)", () => {
+    expect(retakeTexts("bsc-physik-po2013")).toContain("Jede Wiederholung spätestens im 2. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+  });
+
+  it("give M.Sc. Physik's own deadlines and both cases in words (BT 2025 § 8)", () => {
+    const texts = retakeTexts("msc-physik-po2025");
+    expect(texts.some((text) => text.startsWith("1. Wiederholung spätestens im folgenden Semester, die 2. innerhalb von 6 Monaten"))).toBe(true);
+    expect(texts.some((text) => text.includes("sonst 5,0"))).toBe(false);
+  });
+
+  it("keep counting from the exam for the Rahmenordnungen", () => {
+    expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
+  });
+});

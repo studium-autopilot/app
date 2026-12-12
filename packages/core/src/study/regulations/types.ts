@@ -55,9 +55,19 @@ export interface RetakeRule extends Sourced {
   /**
    * Per retake (the 2nd attempt first): the latest semester it may fall in, counted in semesters after the failed exam
    * ("spätestens im zweiten Semester nach der betreffenden Prüfung"). Missing it fails the exam. Whether the second counts from
-   * the first attempt or the first retake no general part says, so the app dates only the first.
+   * the first attempt or the first retake most general parts don't say, so the app dates only the first.
    */
   withinSemesters: readonly number[];
+  /**
+   * Each retake counts from the failed attempt before it, as some older general parts say ("nach dem vorangegangenen
+   * erfolglosen Prüfungsversuch"); absent where the deadlines count from the first failure or the text doesn't say.
+   */
+  fromPrevious?: true;
+  /**
+   * The deadlines in the ordinance's words where semester counts can't hold them (a time in months, or two cases the app can't
+   * tell apart); `withinSemesters` is then empty, so no retake gets a date.
+   */
+  wording?: string;
   /** A retake in the first weeks of the next semester counts for the one before, for the Orientierungsprüfung and the final deadline (BRPO § 26 Abs. 6: 4). */
   graceWeeks: number | null;
   passedRepeatable: boolean;
