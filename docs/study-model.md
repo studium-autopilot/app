@@ -16,7 +16,8 @@ does a single-subject programme of another department that fits it.
   rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
   (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
-  part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
+  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
   (`catalogModuleInText`), after the first distinctive code, which decides as before.

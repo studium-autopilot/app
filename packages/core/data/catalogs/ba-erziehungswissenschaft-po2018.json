@@ -1,0 +1,1612 @@
+{
+  "id": "ba-erziehungswissenschaft-po2018",
+  "programme": "B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Erziehungswissenschaft, Allgemeiner Teil vom 17.08.2012 (AmtlBek 2013 Nr. 1, S. 7–24)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/pruefungsordnungen/"
+    },
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Erziehungswissenschaft, Besonderer Teil vom 17.08.2012 (AmtlBek 2013 Nr. 1, S. 25–28)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/pruefungsordnungen/"
+    },
+    {
+      "id": "change2018",
+      "title": "Erste Satzung zur Änderung der Studien- und Prüfungsordnung B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung vom 24.04.2018 (AmtlBek 2018 Nr. 17, S. 690–694)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/pruefungsordnungen/"
+    },
+    {
+      "id": "successor",
+      "title": "Studien- und Prüfungsordnung B.A. Soziale Arbeit und Weiterbildung, Besonderer Teil, § 14 (AmtlBek 2026 Nr. 11, S. 164)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung (Hauptfach), seit WS 2018/19, Stand 10/2022",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/modulhandbuecher/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Studiengangsseite B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/bachelor-masterstudiengaenge/b-a-erziehungswissenschaft-und-soziale-arbeiterwachsenenbildung/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EWSA-1",
+      "title": "Grundfragen und Grundbegriffe der Erziehungswissenschaft",
+      "titleEn": "Grundfragen und Grundbegriffe der Erziehungswissenschaft",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-2",
+      "title": "Einführung in die Studienschwerpunkte Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Einführung in die Studienschwerpunkte Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., unbenotet) und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-3",
+      "title": "Methoden der Empirischen Bildungs- und Sozialforschung",
+      "titleEn": "Methoden der Empirischen Bildungs- und Sozialforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-4",
+      "title": "Bildung und Erziehung: Theorien und Kontexte",
+      "titleEn": "Bildung und Erziehung: Theorien und Kontexte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-5",
+      "title": "Quantitative Datenanalyse in der Bildungs- und Sozialforschung",
+      "titleEn": "Quantitative Datenanalyse in der Bildungs- und Sozialforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-6",
+      "title": "Qualitative Datenanalyse in der Bildungs- und Sozialforschung",
+      "titleEn": "Qualitative Datenanalyse in der Bildungs- und Sozialforschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-7a",
+      "title": "Personenbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
+      "titleEn": "Personenbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-7b",
+      "title": "Personenbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Personenbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-8.Ia",
+      "title": "Organisationsbezogene Handlungskompetenzen und Rechtsfragen in der Sozialpädagogik/Sozialen Arbeit I",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen und Rechtsfragen in der Sozialpädagogik/Sozialen Arbeit I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-8.Ib",
+      "title": "Organisationsbezogene Handlungskompetenzen und Rechtsfragen in der Erwachsenenbildung/Weiterbildung I",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen und Rechtsfragen in der Erwachsenenbildung/Weiterbildung I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit; Klausur Rechtsfragen (60 Min., unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-8.IIa",
+      "title": "Organisationsbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit II: Soziale Arbeit und Recht",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit II: Soziale Arbeit und Recht",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Sozialrecht (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-8.IIb",
+      "title": "Organisationsbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung II: Betriebswirtschaftliche Perspektiven auf Erwachsenenbildung",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung II: Betriebswirtschaftliche Perspektiven auf Erwachsenenbildung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-9",
+      "title": "Berufsfelderfahrung",
+      "titleEn": "Berufsfelderfahrung",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-10",
+      "title": "Erziehungswissenschaftliche Theorie-Praxis-Reflexion",
+      "titleEn": "Erziehungswissenschaftliche Theorie-Praxis-Reflexion",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-11",
+      "title": "Abschlusskolloquium und Bachelorarbeit",
+      "titleEn": "Abschlusskolloquium und Bachelorarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-12",
+      "title": "Empirische Bildungsforschung und Pädagogische Psychologie",
+      "titleEn": "Empirische Bildungsforschung und Pädagogische Psychologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-13",
+      "title": "Soziologie",
+      "titleEn": "Soziologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.1",
+      "title": "Wahlbereich: Allgemeine Pädagogik",
+      "titleEn": "Wahlbereich: Allgemeine Pädagogik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.2",
+      "title": "Wahlbereich: Schulpädagogik",
+      "titleEn": "Wahlbereich: Schulpädagogik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.3",
+      "title": "Wahlbereich: Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Wahlbereich: Erwachsenenbildung/Weiterbildung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.4",
+      "title": "Wahlbereich: Empirische Kulturwissenschaft",
+      "titleEn": "Wahlbereich: Empirische Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., unbenotet); Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.5",
+      "title": "Wahlbereich: Kriminologie",
+      "titleEn": "Wahlbereich: Kriminologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.6",
+      "title": "Wahlbereich: Philosophie",
+      "titleEn": "Wahlbereich: Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.7",
+      "title": "Wahlbereich: Politikwissenschaft",
+      "titleEn": "Wahlbereich: Politikwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (135 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.8",
+      "title": "Wahlbereich: Psychiatrie",
+      "titleEn": "Wahlbereich: Psychiatrie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.9",
+      "title": "Wahlbereich: Evangelische Religionspädagogik",
+      "titleEn": "Wahlbereich: Evangelische Religionspädagogik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.10",
+      "title": "Wahlbereich: Katholische Religionspädagogik",
+      "titleEn": "Wahlbereich: Katholische Religionspädagogik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.11",
+      "title": "Wahlbereich: Sportwissenschaft",
+      "titleEn": "Wahlbereich: Sportwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (135 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.12",
+      "title": "Wahlbereich: Volkswirtschaftslehre",
+      "titleEn": "Wahlbereich: Volkswirtschaftslehre",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-14.13",
+      "title": "Wahlbereich: Medienwissenschaft",
+      "titleEn": "Wahlbereich: Medienwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-15",
+      "title": "Überfachliche Qualifikationen",
+      "titleEn": "Überfachliche Qualifikationen",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "socialWork",
+      "name": "Studienschwerpunkt Sozialpädagogik/Soziale Arbeit"
+    },
+    {
+      "id": "adultEducation",
+      "name": "Studienschwerpunkt Erwachsenenbildung/Weiterbildung"
+    }
+  ],
+  "undecidedTrack": "socialWork",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "socialWork": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "modul1",
+          "name": "Modul 1",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-1"
+            ]
+          }
+        },
+        {
+          "id": "modul2",
+          "name": "Modul 2",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-2"
+            ]
+          }
+        },
+        {
+          "id": "modul3",
+          "name": "Modul 3",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-3"
+            ]
+          }
+        },
+        {
+          "id": "modul4",
+          "name": "Modul 4",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-4"
+            ]
+          }
+        },
+        {
+          "id": "modul5",
+          "name": "Modul 5",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-5"
+            ]
+          }
+        },
+        {
+          "id": "modul6",
+          "name": "Modul 6",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-6"
+            ]
+          }
+        },
+        {
+          "id": "modul7a",
+          "name": "Modul 7a",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-7a"
+            ]
+          }
+        },
+        {
+          "id": "modul8Ia",
+          "name": "Modul 8.Ia",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-8.Ia"
+            ]
+          }
+        },
+        {
+          "id": "modul8IIa",
+          "name": "Modul 8.IIa",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-8.IIa"
+            ]
+          }
+        },
+        {
+          "id": "modul9",
+          "name": "Modul 9",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-9"
+            ]
+          }
+        },
+        {
+          "id": "modul10",
+          "name": "Modul 10",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-10"
+            ]
+          }
+        },
+        {
+          "id": "modul11",
+          "name": "Modul 11",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-11"
+            ]
+          }
+        },
+        {
+          "id": "modul12",
+          "name": "Modul 12",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-12"
+            ]
+          }
+        },
+        {
+          "id": "modul13",
+          "name": "Modul 13",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-13"
+            ]
+          }
+        },
+        {
+          "id": "modul14",
+          "name": "Modul 14: Wahlbereich",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EWSA-14.1",
+              "EWSA-14.2",
+              "EWSA-14.3",
+              "EWSA-14.4",
+              "EWSA-14.5",
+              "EWSA-14.6",
+              "EWSA-14.7",
+              "EWSA-14.8",
+              "EWSA-14.9",
+              "EWSA-14.10",
+              "EWSA-14.11",
+              "EWSA-14.12",
+              "EWSA-14.13"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "modul15",
+          "name": "Modul 15: Überfachliche Qualifikationen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "EWSA-15"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "modul2"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul3"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul4"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul5"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul6"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul7a"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul8Ia"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul8IIa"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul9"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul10"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul11"
+            ],
+            "weight": 0.17857142857142858
+          },
+          {
+            "blocks": [
+              "modul12"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul13"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul14"
+            ],
+            "weight": 0.03571428571428571
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EWSA-1",
+          "EWSA-2"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "EWSA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EWSA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "EWSA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWSA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWSA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EWSA-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EWSA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "EWSA-7a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "EWSA-8.Ia"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EWSA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EWSA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "EWSA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EWSA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EWSA-8.IIa"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWSA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "EWSA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "EWSA-13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "modul14"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "EWSA-15"
+        }
+      ]
+    },
+    "adultEducation": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 9,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "modul1",
+          "name": "Modul 1",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-1"
+            ]
+          }
+        },
+        {
+          "id": "modul2",
+          "name": "Modul 2",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-2"
+            ]
+          }
+        },
+        {
+          "id": "modul3",
+          "name": "Modul 3",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-3"
+            ]
+          }
+        },
+        {
+          "id": "modul4",
+          "name": "Modul 4",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-4"
+            ]
+          }
+        },
+        {
+          "id": "modul5",
+          "name": "Modul 5",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-5"
+            ]
+          }
+        },
+        {
+          "id": "modul6",
+          "name": "Modul 6",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-6"
+            ]
+          }
+        },
+        {
+          "id": "modul7b",
+          "name": "Modul 7b",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-7b"
+            ]
+          }
+        },
+        {
+          "id": "modul8Ib",
+          "name": "Modul 8.Ib",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-8.Ib"
+            ]
+          }
+        },
+        {
+          "id": "modul8IIb",
+          "name": "Modul 8.IIb",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-8.IIb"
+            ]
+          }
+        },
+        {
+          "id": "modul9",
+          "name": "Modul 9",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-9"
+            ]
+          }
+        },
+        {
+          "id": "modul10",
+          "name": "Modul 10",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-10"
+            ]
+          }
+        },
+        {
+          "id": "modul11",
+          "name": "Modul 11",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-11"
+            ]
+          }
+        },
+        {
+          "id": "modul12",
+          "name": "Modul 12",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-12"
+            ]
+          }
+        },
+        {
+          "id": "modul13",
+          "name": "Modul 13",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-13"
+            ]
+          }
+        },
+        {
+          "id": "modul14",
+          "name": "Modul 14: Wahlbereich",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EWSA-14.1",
+              "EWSA-14.2",
+              "EWSA-14.3",
+              "EWSA-14.4",
+              "EWSA-14.5",
+              "EWSA-14.6",
+              "EWSA-14.7",
+              "EWSA-14.8",
+              "EWSA-14.9",
+              "EWSA-14.10",
+              "EWSA-14.11",
+              "EWSA-14.12",
+              "EWSA-14.13"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "modul15",
+          "name": "Modul 15: Überfachliche Qualifikationen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "EWSA-15"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "modul2"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul3"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul4"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul5"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul6"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul7b"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul8Ib"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul8IIb"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul9"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul10"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul11"
+            ],
+            "weight": 0.17857142857142858
+          },
+          {
+            "blocks": [
+              "modul12"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul13"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul14"
+            ],
+            "weight": 0.03571428571428571
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EWSA-1",
+          "EWSA-2"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "EWSA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EWSA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "EWSA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWSA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWSA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EWSA-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EWSA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "EWSA-7b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "EWSA-8.Ib"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EWSA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EWSA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "EWSA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EWSA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EWSA-8.IIb"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWSA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWSA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "EWSA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "EWSA-13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "modul14"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "EWSA-15"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix EWSA-; the ordinance and the handbook print the bare module numbers (Modul 1 ... Modul 15, 14.1 ... 14.13). No codePrefix: the printed codes are bare numbers, which would match any number in a course title (\"Tutorium 2\"), so the app finds these modules in ILIAS and Alma titles only by the full code."
+    },
+    {
+      "id": "undecided",
+      "modules": [],
+      "note": "No source says when the Studienschwerpunkt is chosen; the model plan (MHB S. 12 f.) has the profiles part from FS 2 on (Modul 7a/7b). While it is open the Sozialpädagogik rules apply; FS 1 is the same in both."
+    },
+    {
+      "id": "thesisAdmission",
+      "modules": [
+        "EWSA-11"
+      ],
+      "note": "BT § 9 (as amended 2018) admits to the thesis after the courses planned up to FS 4 and the registration for Modul 10; the handbook (S. 32) asks for Module 1–10 passed. The ordinance governs (AT § 15 Abs. 6 S. 2)."
+    },
+    {
+      "id": "practiceHours",
+      "modules": [
+        "EWSA-9"
+      ],
+      "note": "The handbook's introduction (S. 4) says the Praxisphase has 600 hours, Modul 9's description (S. 30) a 600-hour Fachpraktikum; the ordinance gives only 27 ECTS."
+    },
+    {
+      "id": "modelPlanSplit",
+      "modules": [
+        "EWSA-9",
+        "EWSA-13",
+        "EWSA-15"
+      ],
+      "note": "The model plan (MHB S. 11–13) spreads Modul 9 over FS 3/4 (3 + 24), Modul 13 over FS 5/6 (6 + 3) and Modul 15 over FS 3–6 (6, 6, 6, 3); the catalog keeps these splits."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says whether ECTS beyond the 180 may be earned; the catalog sets no cap (null), and the regulations have no rule for it."
+    },
+    {
+      "id": "module1Grade",
+      "modules": [
+        "EWSA-1"
+      ],
+      "note": "Modul 1 ends in an ungraded Klausur (MHB S. 16) and BT § 11 doesn't weight it; it counts toward the Orientierungsprüfung only."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Orientierungsprüfung (Module 1 and 2) is due by the end of FS 2; only failing it by the end of FS 3 loses the Prüfungsanspruch. The 2018 amendment struck the single retake in the following semester, so how often its exams may be retaken no paragraph says.",
+      "source": "AT § 9 (AmtlBek 2013 Nr. 1, S. 12), as amended by Art. 1 (AmtlBek 2018 Nr. 17, S. 690); AT § 24 Abs. 1"
+    },
+    {
+      "note": "Modul 9 needs Module 2, 7 and 8.I passed before it starts.",
+      "source": "MHB S. 30"
+    },
+    {
+      "note": "Students under this ordinance may finish under it until 31.03.2030; afterwards their modules move to the B.A. Soziale Arbeit und Weiterbildung.",
+      "source": "BT Soziale Arbeit und Weiterbildung § 14 S. 3–5 (AmtlBek 2026 Nr. 11, S. 164)"
+    },
+    {
+      "note": "The Studienschwerpunkt Sozialpädagogik/Soziale Arbeit carries the state recognition as Sozialarbeiter/in/Sozialpädagog/in on the certificate.",
+      "source": "AT § 27 Abs. 1 S. 3 (AmtlBek 2018 Nr. 17, S. 690 f.)"
+    }
+  ]
+}

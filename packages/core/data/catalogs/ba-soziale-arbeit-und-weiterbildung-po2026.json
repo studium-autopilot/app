@@ -1,0 +1,1390 @@
+{
+  "id": "ba-soziale-arbeit-und-weiterbildung-po2026",
+  "programme": "B.A. Soziale Arbeit und Weiterbildung",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Soziale Arbeit und Weiterbildung, Besonderer Teil vom 22.05.2026 (AmtlBek 2026 Nr. 11, S. 158–164)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Soziale Arbeit und Weiterbildung (Monobachelor), gültig ab WS 2026/27, Stand 03/2026",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/modulhandbuecher/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Studiengangsseite B.A. Soziale Arbeit und Weiterbildung",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/bachelor-masterstudiengaenge/b-a-soziale-arbeit-und-weiterbildung/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SAW-1",
+      "title": "Propädeutikum: Erkenntnistheoretische Grundlagen und wissenschaftliches Arbeiten",
+      "titleEn": "Introduction: Epistemological Foundations and Scholarly Practice",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Keine Prüfungsleistung (Studienleistungen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-2",
+      "title": "Erziehungswissenschaftliche Grundlagen für die Soziale Arbeit und die Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Foundations in Educational Science for Social Work and Adult/Further Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-3",
+      "title": "Fachwissenschaftliche Grundlagen und Handlungsfelder/-formen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Disciplinary Foundations and Fields of Practice in Social Work and Adult/Further Education",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (Einführung in die Sozialpädagogik/Soziale Arbeit und in die Erwachsenenbildung/Weiterbildung, je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-4",
+      "title": "Theoretische Forschung in der Erziehungswissenschaft",
+      "titleEn": "Theoretical Research in Educational Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-5",
+      "title": "Qualitative Forschung in der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Qualitative Research in Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-6",
+      "title": "Quantitative Forschung in der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Quantitative Research in Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-7a",
+      "title": "Lebenslagen von Adressat:innen der Sozialen Arbeit",
+      "titleEn": "Living Conditions of Addressees and their Social Construction in Social Work",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-7b",
+      "title": "Adressat:innen und Zielgruppen in der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Learners and Target Groups in Adult/Further Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-8a",
+      "title": "Interaktionen professionell gestalten: Methodische Ansätze und rechtliche Aspekte in der Sozialen Arbeit",
+      "titleEn": "Professional Practice in Interactions: Methods and Legal Frameworks in Social Work",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-8b",
+      "title": "Professionelles Handeln in Interaktionen der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Professional Practice and Interactions in Adult/Further Education",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-9a",
+      "title": "Institutionelle Rahmenbedingungen und rechtliche Grundlagen Sozialer Arbeit",
+      "titleEn": "Institutional Conditions and Legal Foundations of Social Work",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Verfahrensrecht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-9b.1",
+      "title": "Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung I",
+      "titleEn": "Professional Practice in Organizations of Adult/Further Education I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-9b.2",
+      "title": "Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung II",
+      "titleEn": "Professional Practice in Organizations of Adult/Further Education II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-10a",
+      "title": "Praktikum Profilbereich Soziale Arbeit",
+      "titleEn": "Internship: Profile Area Social Work",
+      "ects": 33,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-10b",
+      "title": "Praktikum Profilbereich Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Internship: Profile Area Adult/Further Education",
+      "ects": 33,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-11",
+      "title": "Soziologische und psychologische Grundlagen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung I",
+      "titleEn": "Sociological and Psychological Foundations of Social Work and Adult/Further Education I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (Soziologie, Psychologie), eine davon benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-12",
+      "title": "Soziologische und psychologische Grundlagen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung II",
+      "titleEn": "Sociological and Psychological Foundations of Social Work and Adult/Further Education II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (Soziologie, Psychologie), eine davon benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-13",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelor's Thesis",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung (Exposé) und Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-14",
+      "title": "Differenzierung erziehungswissenschaftlicher Analyse- und Reflexionsperspektiven",
+      "titleEn": "Advanced Analytical and Reflective Perspectives of Educational Science",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Keine Prüfungsleistung (Studienleistungen nach Angebot)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-15",
+      "title": "Transdisziplinäre Perspektiven für die Soziale Arbeit und die Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Transdisciplinary Perspectives for Social Work and Adult/Further Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Je nach gewähltem Bezugsfach (Modulhandbuch 15.1–15.8)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-16",
+      "title": "Überfachliche Qualifikationen",
+      "titleEn": "Transdisciplinary Qualifications",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "socialWork",
+      "name": "Profilbereich Sozialpädagogik/Soziale Arbeit"
+    },
+    {
+      "id": "adultEducation",
+      "name": "Profilbereich Erwachsenenbildung/Weiterbildung"
+    }
+  ],
+  "undecidedTrack": "socialWork",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "socialWork": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "modul1",
+          "name": "Modul 1",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-1"
+            ]
+          }
+        },
+        {
+          "id": "modul2",
+          "name": "Modul 2",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-2"
+            ]
+          }
+        },
+        {
+          "id": "modul3",
+          "name": "Modul 3",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-3"
+            ]
+          }
+        },
+        {
+          "id": "modul4",
+          "name": "Modul 4",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-4"
+            ]
+          }
+        },
+        {
+          "id": "modul5",
+          "name": "Modul 5",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-5"
+            ]
+          }
+        },
+        {
+          "id": "modul6",
+          "name": "Modul 6",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-6"
+            ]
+          }
+        },
+        {
+          "id": "modul7a",
+          "name": "Modul 7a",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-7a"
+            ]
+          }
+        },
+        {
+          "id": "modul8a",
+          "name": "Modul 8a",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-8a"
+            ]
+          }
+        },
+        {
+          "id": "modul9a",
+          "name": "Modul 9a",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-9a"
+            ]
+          }
+        },
+        {
+          "id": "modul10a",
+          "name": "Modul 10a",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-10a"
+            ]
+          }
+        },
+        {
+          "id": "modul11",
+          "name": "Modul 11",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-11"
+            ]
+          }
+        },
+        {
+          "id": "modul12",
+          "name": "Modul 12",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-12"
+            ]
+          }
+        },
+        {
+          "id": "modul13",
+          "name": "Modul 13",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-13"
+            ]
+          }
+        },
+        {
+          "id": "modul14",
+          "name": "Modul 14",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-14"
+            ]
+          }
+        },
+        {
+          "id": "modul15",
+          "name": "Modul 15",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-15"
+            ]
+          }
+        },
+        {
+          "id": "modul16",
+          "name": "Modul 16: Überfachliche Qualifikationen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SAW-16"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "modul2"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul3"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul4"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul5"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul6"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul7a"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul8a"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul9a"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul10a"
+            ],
+            "weight": 0.07692307692307693
+          },
+          {
+            "blocks": [
+              "modul13"
+            ],
+            "weight": 0.19230769230769232
+          },
+          {
+            "blocks": [
+              "modul11"
+            ],
+            "weight": 0.038461538461538464
+          },
+          {
+            "blocks": [
+              "modul12"
+            ],
+            "weight": 0.038461538461538464
+          },
+          {
+            "blocks": [
+              "modul15"
+            ],
+            "weight": 0.038461538461538464
+          }
+        ]
+      },
+      "thesis": "SAW-13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SAW-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SAW-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SAW-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SAW-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SAW-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "SAW-7a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SAW-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SAW-8a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SAW-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 33,
+          "code": "SAW-10a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "SAW-9a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "SAW-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SAW-16"
+        }
+      ]
+    },
+    "adultEducation": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "modul1",
+          "name": "Modul 1",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-1"
+            ]
+          }
+        },
+        {
+          "id": "modul2",
+          "name": "Modul 2",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-2"
+            ]
+          }
+        },
+        {
+          "id": "modul3",
+          "name": "Modul 3",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-3"
+            ]
+          }
+        },
+        {
+          "id": "modul4",
+          "name": "Modul 4",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-4"
+            ]
+          }
+        },
+        {
+          "id": "modul5",
+          "name": "Modul 5",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-5"
+            ]
+          }
+        },
+        {
+          "id": "modul6",
+          "name": "Modul 6",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-6"
+            ]
+          }
+        },
+        {
+          "id": "modul7b",
+          "name": "Modul 7b",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-7b"
+            ]
+          }
+        },
+        {
+          "id": "modul8b",
+          "name": "Modul 8b",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-8b"
+            ]
+          }
+        },
+        {
+          "id": "modul9b1",
+          "name": "Modul 9b.1",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-9b.1"
+            ]
+          }
+        },
+        {
+          "id": "modul9b2",
+          "name": "Modul 9b.2",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-9b.2"
+            ]
+          }
+        },
+        {
+          "id": "modul10b",
+          "name": "Modul 10b",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-10b"
+            ]
+          }
+        },
+        {
+          "id": "modul11",
+          "name": "Modul 11",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-11"
+            ]
+          }
+        },
+        {
+          "id": "modul12",
+          "name": "Modul 12",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-12"
+            ]
+          }
+        },
+        {
+          "id": "modul13",
+          "name": "Modul 13",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-13"
+            ]
+          }
+        },
+        {
+          "id": "modul14",
+          "name": "Modul 14",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-14"
+            ]
+          }
+        },
+        {
+          "id": "modul15",
+          "name": "Modul 15",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SAW-15"
+            ]
+          }
+        },
+        {
+          "id": "modul16",
+          "name": "Modul 16: Überfachliche Qualifikationen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SAW-16"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "modul2"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul3"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul4"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul5"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul6"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul7b"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul8b"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul9b1"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul9b2"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul10b"
+            ],
+            "weight": 0.07142857142857142
+          },
+          {
+            "blocks": [
+              "modul13"
+            ],
+            "weight": 0.17857142857142858
+          },
+          {
+            "blocks": [
+              "modul11"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul12"
+            ],
+            "weight": 0.03571428571428571
+          },
+          {
+            "blocks": [
+              "modul15"
+            ],
+            "weight": 0.03571428571428571
+          }
+        ]
+      },
+      "thesis": "SAW-13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SAW-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SAW-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "SAW-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SAW-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SAW-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SAW-7b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SAW-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "SAW-8b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SAW-9b.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SAW-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 33,
+          "code": "SAW-10b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-9b.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SAW-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "SAW-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "SAW-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SAW-16"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix SAW-; the ordinance and the handbook print the bare module numbers (Modul 1 ... Modul 16, 9b.1, 9b.2). No codePrefix: the printed codes are bare numbers, which would match any number in a course title (\"Tutorium 2\"), so the app finds these modules in ILIAS and Alma titles only by the full code."
+    },
+    {
+      "id": "undecided",
+      "modules": [],
+      "note": "The Profilbereich is chosen after the first study semester (BT § 4 Abs. 1 S. 2); until then the Sozialpädagogik rules apply. FS 1 is the same in both tables."
+    },
+    {
+      "id": "module2Graded",
+      "modules": [
+        "SAW-2"
+      ],
+      "note": "The handbook (S. 18) marks Modul 2's exam as ungraded (ub); BT § 4 Abs. 1 names an exam (mP o. sP) and § 12 weights Modul 2 double in the Gesamtnote, which only adds up to 26 and 28 with it. The ordinance governs: graded."
+    },
+    {
+      "id": "planTableB",
+      "modules": [
+        "SAW-8b",
+        "SAW-11"
+      ],
+      "note": "The handbook's study plan for Erwachsenenbildung (S. 14) shows Modul 8a in FS 3 and Modul 11 in FS 4; BT § 4 Tabelle B has 8b and Modul 11 in FS 3. The catalog follows the ordinance."
+    },
+    {
+      "id": "modelPlanOpen",
+      "modules": [
+        "SAW-12",
+        "SAW-13",
+        "SAW-14",
+        "SAW-15",
+        "SAW-16"
+      ],
+      "note": "BT § 4 places Module 12–15 in FS 5+6 and Modul 16 in FS 1–6 without a split; the catalog puts 12 and 14 in FS 5, 13 and 15 in FS 6 and spreads Modul 16 so each semester adds up to the handbook's totals (S. 13 f.: 30/30/27/33/30/30 and 30/30/30/33/27/30)."
+    },
+    {
+      "id": "module10Title",
+      "modules": [
+        "SAW-10a"
+      ],
+      "note": "BT § 4 calls Modul 10a 'Praktikum im Profilbereich Sozialpädagogik/Soziale Arbeit', the handbook 'Praktikum Profilbereich Soziale Arbeit'; the catalog keeps the handbook's."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The placement of 26 CP (800 hours) outside the university is part of Modul 10a/10b; the examinations board may allow replacement modules on application.",
+      "source": "BT § 4 Abs. 3 (AmtlBek 2026 Nr. 11, S. 161 f.)"
+    },
+    {
+      "note": "Modul 11 and 12: of the two Klausuren (Soziologie, Psychologie) one is taken over as graded, the other ungraded; the student chooses which.",
+      "source": "MHB S. 38, 40"
+    },
+    {
+      "note": "The Profilbereich Sozialpädagogik/Soziale Arbeit carries the state recognition as Sozialarbeiter/in/Sozialpädagog/in on the certificate.",
+      "source": "BT § 13 (AmtlBek 2026 Nr. 11, S. 163 f.)"
+    },
+    {
+      "note": "Modul 15: one Bezugsfach of eight (Empirische Kulturwissenschaft, Kriminologie, Philosophie, Politikwissenschaft, Psychiatrie, Sportwissenschaft, Volkswirtschaftslehre, Empirische Bildungsforschung), each with its own exam.",
+      "source": "MHB S. 44–47"
+    }
+  ]
+}

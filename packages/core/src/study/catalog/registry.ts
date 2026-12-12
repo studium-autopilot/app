@@ -3,6 +3,8 @@
  * one (every profile from before the choice existed) is EcoBA, the programme the app started with. Ids name the version of the
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
+import baErziehungswissenschaft from "../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
+import baSozialeArbeit from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
@@ -76,6 +78,8 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  programme("bachelor", baErziehungswissenschaft),
+  programme("bachelor", baSozialeArbeit),
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
