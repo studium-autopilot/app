@@ -28,10 +28,11 @@ const MRPO = ordinance("MRPO 2021");
 const THESES_PAGE = { doc: "Website des Fachbereichs", ref: "Bachelorarbeiten/Masterarbeiten", kind: "website" as const, url: THESES };
 const OUTGOINGS_PAGE = { doc: "Website des Fachbereichs", ref: "Infos für Outgoings", kind: "website" as const, url: OUTGOINGS };
 
+// The department dates each round anew (only the round for SoSe 2027 is published), so the rule holds the month, not a day: a
+// later year's day would read as a published deadline.
 const bachelorAllocation = {
   studySemester: 5,
   months: [11],
-  day: 12,
   wording: "Themenvergabe in Alma im Wintersemester vor der Arbeit: Prioritäten für die Themen der Arbeitsbereiche angeben (für das SoSe 2027: 2.–12.11.2026); wer schon eine Betreuungszusage hat, nimmt nicht teil",
   sources: [THESES_PAGE],
 };
@@ -150,7 +151,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: erasmus(1, "besonders geeignet sind das 3. und 4. Fachsemester"),
     grade: {
-      wording: "Schnitt aller benoteten Module nach CP gewichtet, eine Nachkommastelle, ohne Rundung",
+      wording: "Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 1,
       cut: true,
       sources: [{ ...BT_MSC, ref: "§ 16", page: "S. 292" }],
@@ -174,7 +175,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: erasmus(1, "besonders geeignet sind das 3. und 4. Fachsemester"),
     grade: {
-      wording: "Schnitt aller benoteten Module nach CP gewichtet, eine Nachkommastelle, ohne Rundung",
+      wording: "Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 1,
       cut: true,
       sources: [{ ...BT_MSC, ref: "§ 16", page: "S. 292" }],
@@ -197,7 +198,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "Schnitt aller benoteten Module nach CP gewichtet, eine Nachkommastelle, ohne Rundung",
+      wording: "Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 1,
       cut: true,
       sources: [{ ...BT_KLIPP, ref: "§ 20", page: "S. 240" }],
