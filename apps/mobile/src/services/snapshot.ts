@@ -8,8 +8,9 @@ import {
   DEFAULT_FOLLOWED_GROUPS,
   DEFAULT_LEARNING_OPTIONS,
   followedGroups,
-  isOtherProgramme,
+  inCentralDepartment,
   type Clock,
+  type ExamPeriod,
   type EventTopic,
   type ModuleLiterature,
   type ProgrammeCatalog,
@@ -60,6 +61,9 @@ function uniLoginOf(login: LoginStatus, state: LoginState, paused: boolean): Con
   // Credentials are stored only after ILIAS accepted them.
   return of("verified");
 }
+
+/** Another department's student: no Prüfungsphasen (one list, so the calendar's memo holds). */
+const NO_EXAM_PERIODS: readonly ExamPeriod[] = [];
 
 const EMPTY_LEARNING: LearningSnapshot = {
   decks: [],
@@ -133,14 +137,15 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
     }),
   );
   const interestsOf = (rt: Runtime) => {
-    const inDepartment = !isOtherProgramme(rt.user.profile);
+    const inDepartment = inCentralDepartment(rt.catalog);
     return interests(rt.reference.sourceGroups, followed(rt.user.follows, inDepartment), rt.user.hiddenTopics, inDepartment);
   };
 
   const study = (rt: Runtime): StudyData =>
     studyView.study({
       catalog: rt.catalog,
-      calendar: studyView.calendar(rt.published, rt.reference.examPeriods),
+      // The Prüfungsphasen are the Fachbereich's: another department's student gets none rather than WiWi's.
+      calendar: studyView.calendar(rt.published, inCentralDepartment(rt.catalog) ? rt.reference.examPeriods : NO_EXAM_PERIODS),
       profile: rt.user.profile,
       modules: rt.user.modules,
       central: rt.reference.events.central,

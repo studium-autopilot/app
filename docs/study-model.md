@@ -5,7 +5,21 @@ comes from the student's programme catalog; nothing is cached or written (the ap
 enums and the input rows, never German text.
 
 ## Programme catalogs (`data/catalogs/`, `rules/types.ts`)
-Every Wirtschaftswissenschaft programme (Bachelor, Master, Nebenfach, Lehramt) fits one shape, one file per programme and PO.
+Every Wirtschaftswissenschaft programme (Bachelor, Master, Nebenfach, Lehramt) fits one shape, one file per programme and PO, and so
+does a single-subject programme of another department that fits it.
+- **Department:** each catalog names the department that runs the programme (`wiwi` for the Fachbereich Wirtschaftswissenschaft).
+  The central data speak for `wiwi` alone: its groups' Pflicht dates, its exam periods, the Orientierungsprüfung's deadline and its
+  offices and pages in Kontakte & Orte reach only its programmes' students (`inCentralDepartment`). Another department's student
+  gets the university's dates and those of the modules they take.
+- **Module codes** are written as the department's handbook prints them, and a code is one module in every catalog (the tests
+  compare title, English title, ECTS and grading across all of them): stored module states, document folders, short names, synced
+  rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
+  on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
+  (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
+  part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
+  distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
+  (`catalogModuleInText`), after the first distinctive code, which decides as before.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
@@ -24,9 +38,9 @@ Every Wirtschaftswissenschaft programme (Bachelor, Master, Nebenfach, Lehramt) f
   written from the extracted regulations. Every bundled catalog is checked by the tests (`catalogIssues`: references, block and
   plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
 - **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
-  each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog). The app's
-  generator writes that file (`apps/mobile/src/screens/model/shortNames.ts`; its test beside it keeps the file current, `-u`
-  rewrites it), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
+  each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog); a module
+  without an entry keeps its catalog name. The app's generator computes that file (`shortNameMap` in
+  `apps/mobile/src/screens/model/shortNames.ts`), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
   iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
   reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.

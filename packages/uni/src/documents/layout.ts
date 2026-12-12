@@ -4,7 +4,7 @@
  * subfolder with its ILIAS title. A course without a known module code gets a top folder named after it. Names, once given,
  * stay as long as they still fit, so a rerun never shuffles " (2)" suffixes between courses.
  */
-import { catalogModule, moduleCodeInText, type ModuleFacts, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { catalogModule, catalogModuleInText, type ModuleFacts, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { Membership } from "../ilias/memberships";
 import { folderName, isVariantOf, moduleFolderName, nameKey, uniqueName } from "./names";
 import { DOCUMENTS_DIR, joinPath } from "./fileSystem";
@@ -18,10 +18,12 @@ export interface LayoutDeps extends RelocateDeps {
   now: number;
 }
 
-/** The module of a course: the first module code in its title, when the catalog has that module. */
+/**
+ * The module of a course: the first distinctive module code in its title, when the catalog has that module; without one, a code
+ * of the catalog's own (`catalogModuleInText`).
+ */
 export function courseModule(title: string, catalog: ProgrammeCatalog): ModuleFacts | null {
-  const code = moduleCodeInText(title);
-  return (code && catalogModule(catalog, code)) || null;
+  return catalogModuleInText(catalog, title);
 }
 
 export function rootContainer(refId: string, type: "crs" | "grp", title: string, now: number): ContainerRow {

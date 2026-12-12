@@ -1,12 +1,14 @@
 /**
- * Module codes: 1–4 capital letters, then three characters (a digit, then digits or X as a placeholder for elective slots),
- * optionally a capital letter for sub-modules. Examples: B110, SQ100, DS320, BA302, B3X1, E371A. The Master handbook adds its
- * colloquia and theses (CM5_02, MA5_02) and the Weltethos-Institut's modules (WE4_01), and M.Sc. Quantitative Data Science
- * Methods its own codes (QDS-FO1, QDS-EC1a, the thesis QDS-MT).
+ * Module codes as the departments' handbooks print them (`moduleCodeShapes.ts`): WiWi's B110, SQ100, B3X1, E371A, CM5_02, WE4_01,
+ * QDS-EC1a, and the forms other departments add. A code is one module in every catalog; where two departments print the same
+ * code for different modules, or a printed code is too generic to name one module, the catalog writes it with its programme's
+ * prefix (`MEW-MA-01`), which `shortModuleCode` drops where room is short.
  */
-const CODE = "[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?|(?:CM|MA)5_[0-9]{2}|WE4_[0-9]{2}|QDS-(?:[A-Z]{2}[0-9]{1,2}[a-z]?|MT)";
-const EXACT = new RegExp(`^(?:${CODE})$`);
-const IN_TEXT = new RegExp(`(?:^|[^A-Z0-9])(${CODE})(?=[^A-Z0-9]|$)`);
+import { CODE_SHAPES } from "./moduleCodeShapes";
+
+const union = (shapes: readonly { pattern: string }[]) => shapes.map((shape) => `(?:${shape.pattern})`).join("|");
+const EXACT = new RegExp(`^(?:${union(CODE_SHAPES)})$`);
+const IN_TEXT = new RegExp(`(?:^|[^A-Z0-9])(${union(CODE_SHAPES.filter((shape) => shape.inText))})(?=[^A-Z0-9]|$)`);
 
 export type ModuleCode = string;
 
@@ -15,15 +17,18 @@ export function isModuleCode(value: string): value is ModuleCode {
 }
 
 /**
- * The code without the prefix every module of its programme carries ("EC1a" for QDS-EC1a): the part that tells a student's
- * modules apart, for a place with no room for the whole code. A code without such a prefix stays whole.
+ * The code without the prefix every module of its programme carries ("EC1a" for QDS-EC1a, "MA-01" for MEW-MA-01): the part
+ * that tells a student's modules apart, for a place with no room for the whole code. A code without such a prefix stays whole.
  */
 export function shortModuleCode(code: ModuleCode): string {
   const dash = code.indexOf("-");
   return dash > 0 ? code.slice(dash + 1) : code;
 }
 
-/** First module code in free text ("Klausur B110", "SQ100-Kurs"), else null. */
+/**
+ * First module code in free text ("Klausur B110", "SQ100-Kurs"), else null: only forms distinctive enough to stand for a module
+ * anywhere. A generic form counts only among the student's own catalog's codes (`catalogModuleInText`).
+ */
 export function moduleCodeInText(text: string): ModuleCode | null {
   const match = IN_TEXT.exec(text);
   return match ? (match[1] ?? null) : null;

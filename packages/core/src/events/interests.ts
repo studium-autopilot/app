@@ -10,8 +10,8 @@ export interface Interests {
   followedGroups: ReadonlySet<string>;
   hiddenTopics: ReadonlySet<EventTopic>;
   /**
-   * The student's programme is one of the department's (every programme the app has a catalog for); false for "Mein Studiengang
-   * fehlt", whose programme may be any of the university's.
+   * The student's programme is one of the department's (`inCentralDepartment`); false for another department's programme and for
+   * "Mein Studiengang fehlt", whose programme may be any of the university's.
    */
   inDepartment: boolean;
 }

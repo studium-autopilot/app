@@ -35,11 +35,19 @@ export interface Programme {
   /** The official name, as the catalog has it ("B.Sc. International Economics"). */
   name: string;
   degree: Degree;
+  /** The department that runs it, as the catalog has it (`wiwi`). */
+  department: string;
 }
 
 export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
 
-const programme = (degree: Degree, json: { id: string; programme: string }) => ({ id: json.id, name: json.programme, degree, json });
+const programme = (degree: Degree, json: { id: string; programme: string; department: string }) => ({
+  id: json.id,
+  name: json.programme,
+  degree,
+  department: json.department,
+  json,
+});
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
@@ -63,7 +71,7 @@ const BUNDLED = [
 ];
 
 /** Every programme the app has a catalog for, grouped by degree and by name within a group. */
-export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ id, name, degree }) => ({ id, name, degree }));
+export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ id, name, degree, department }) => ({ id, name, degree, department }));
 
 /**
  * The student's programme: the profile's, `OTHER_PROGRAMME` for one the app has no catalog for yet, or EcoBA for a profile
