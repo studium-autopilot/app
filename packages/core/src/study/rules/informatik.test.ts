@@ -131,9 +131,9 @@ describe("B.Sc. Kognitionswissenschaft", () => {
   });
 
   it("leaves KOGM3230 and KOÜBK3610 out of the Gesamtnote (BT § 13)", () => {
-    // (12 · 2,0 + 9 · 1,7) / 21 = 39,3 / 21 = 1,871…, cut to 1,8.
-    const transcript = [passed("KOGM1220", 2.0), passed("INFM1110", 1.7), passed("KOGM3230"), passed("KOÜBK3610")];
-    expect(overallGrade(kogwis, transcript, "standard").grade).toBe(1.8);
+    // (12 · 2,0 + 9 · 1,7) / 21 = 39,3 / 21 = 1,871…, cut to 1,8; the 1,0 in the two excluded modules changes nothing.
+    const transcript = [passed("KOGM1220", 2.0), passed("INFM1110", 1.7), passed("KOGM3230", 1.0), passed("KOÜBK3610", 1.0)];
+    expect(overallGrade(kogwis, transcript, "standard")).toMatchObject({ grade: 1.8, missing: [], invalid: [] });
   });
 
   it("needs INFM1110 and KOGM1210 by the 3rd study semester (BT § 11)", () => {
