@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import bioJson from "../../../data/catalogs/msc-bioinformatik-po2021.json";
 import infoJson from "../../../data/catalogs/msc-informatik-po2021.json";
 import mlJson from "../../../data/catalogs/msc-machine-learning-po2021.json";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
@@ -80,6 +81,12 @@ describe("M.Sc. Bioinformatik", () => {
     const variantB = [...core, "INFO-4312", "INFO-4313"].map((code) => planned(code));
     const courses = [course("b1", "bioInfo", 9), course("b2", "bioInfo", 9), course("b3", "bioInfo", 9), course("l1", "life", 12)];
     expect(planCheck(bio, variantB, courses, "variantB").ok).toBe(true);
+  });
+
+  it("finds a module in a title by its BIO- code past the list's dash-less form, and BIOINF4270 by its own", () => {
+    expect(catalogModuleInText(bio, "BIOINF4110 / BIO-4110 Sequence Bioinformatics")?.code).toBe("BIO-4110");
+    expect(catalogModuleInText(bio, "BIOINF4270 Computational Workflows for Biomedical Data")?.code).toBe("BIOINF4270");
+    expect(catalogModuleInText(ml, "BIOINF4270 Computational Workflows for Biomedical Data")).toBeNull();
   });
 
   it("averages by CP and cuts after one decimal (BT § 16)", () => {

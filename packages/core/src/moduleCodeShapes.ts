@@ -50,11 +50,19 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
-    // MEDZ-4250), a lecture's and a seminar's half with -V and -S (INFO-4504-V), and older codes the Veranstaltungsverzeichnis
-    // still prints (BIOINF4270, MEDZ4610).
+    // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V).
     department: "informatik",
-    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:-[VS])?|BIOINF[0-9]{4}|MEDZ[0-9]{4}",
+    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:-[VS])?",
     inText: true,
-    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "BIOINF4270", "MEDZ4610"],
+    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V"],
+  },
+  {
+    // The few modules the Veranstaltungsverzeichnis prints only without a dash (BIOINF4270, MEDZ4610). The list prints most
+    // Bioinformatik modules as "BIOINF4110 (entspricht BIO-4110)" too, and the catalog keeps the ordinance's BIO-4110, so these
+    // forms count in a title only among the student's own codes, never hiding a BIO- code later in it.
+    department: "informatik",
+    pattern: "BIOINF[0-9]{4}|MEDZ[0-9]{4}",
+    inText: false,
+    examples: ["BIOINF4270", "MEDZ4610"],
   },
 ];

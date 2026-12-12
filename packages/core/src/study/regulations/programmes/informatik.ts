@@ -51,10 +51,10 @@ function infoMaster(catalogId: string, doc: RuleSource, refs: MasterParagraphs, 
     procedure: "mrpo2021-uni",
     allExamsBy: { studySemester: 7, sources: [{ ...doc, ref: refs.s14, page: pages.s14 }] },
     trackChoice: null,
-    thesis: { admission: { wording: `Module im Umfang von mindestens ${ects} CP`, ects, sources: [{ ...doc, ref: refs.s11, page: pages.s11 }] }, allocation: null },
+    thesis: { admission: { wording: `Module im Umfang von zusammen mindestens ${ects} CP`, ects, sources: [{ ...doc, ref: refs.s11, page: pages.s11 }] }, allocation: null },
     abroadApplication: null,
-    grade: { wording: `${grade}; ${CUT}`, decimals: 1, cut: true, sources: [{ ...doc, ref: refs.s16, page: pages.s16 }] },
-    additional: { maxEcts: 30, wording: "nur Module aus § 5 Abs. 1", sources: [{ ...doc, ref: refs.s3, page: pages.s3 }] },
+    grade: { wording: grade, decimals: 1, cut: true, sources: [{ ...doc, ref: refs.s16, page: pages.s16 }] },
+    additional: { maxEcts: 30, wording: "nur aus den in § 5 Abs. 1 genannten Modulen des Studiengangs", sources: [{ ...doc, ref: refs.s3, page: pages.s3 }] },
   };
 }
 
@@ -89,6 +89,6 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
     { s3: "§ 3 Abs. 3", s11: "§ 10", s14: "§ 13", s16: "§ 15", s17: "§ 16 S. 2" },
     { s3: "S. 349", s11: "S. 352", s14: "S. 352", s16: "S. 352", s17: "S. 353" },
     30,
-    `${GRADE}, ohne Expanded Perspectives`,
+    `${GRADE}; der Studienbereich Expanded Perspectives zählt nicht`,
   ),
 ];

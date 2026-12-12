@@ -4017,6 +4017,14 @@
       "id": "handbookAge",
       "modules": [],
       "note": "The programme's own module handbook is from 16.01.2021 and predates both the list and the 2026 amendment; module facts come from the Veranstaltungsverzeichnis, the thesis from the handbook."
+    },
+    {
+      "id": "qdsTwins",
+      "modules": [
+        "ML-4102",
+        "ML-4201"
+      ],
+      "note": "M.Sc. Quantitative Data Science Methods (Fachbereich Wirtschaftswissenschaft) has the same two modules under its own codes: ML-4102 Data Literacy is QDS-ML3, ML-4201 Statistical Machine Learning is QDS-ML5. Module states are keyed by code, so a change between the two programmes doesn't carry these two modules' states over."
     }
   ],
   "unchecked": [
@@ -4033,7 +4041,7 @@
       "source": "BT § 5 Abs. 4 (1. ÄndS 2026)"
     },
     {
-      "note": "Expanded Perspectives: any graded module of the university except university sport (the student enters them); its grades stay out of the Gesamtnote.",
+      "note": "Expanded Perspectives: any graded module of the university except university sport (the student enters them); its grades stay out of the Gesamtnote. The app doesn't check that a course entered there is graded.",
       "source": "BT § 5 Abs. 5 (1. ÄndS 2026), § 15 S. 2"
     },
     {

@@ -5481,7 +5481,7 @@
     {
       "id": "bioCodes",
       "modules": [],
-      "note": "The Veranstaltungsverzeichnis prints Bioinformatik modules as 'BIOINF4110 (entspricht BIO-4110)' and a few as 'BIOINF-4510 (bisher: BIO-4510)'; BT § 5 and the handbook use BIO-nnnn. The catalog uses BIO-nnnn throughout; BIOINF4270 and BIOINF4378 have no BIO- form and keep the list's code."
+      "note": "The Veranstaltungsverzeichnis prints Bioinformatik modules as 'BIOINF4110 (entspricht BIO-4110)' and a few as 'BIOINF-4510 (bisher: BIO-4510)'; BT § 5 and the handbook use BIO-nnnn. The catalog uses BIO-nnnn throughout; BIOINF4270 and BIOINF4378 have no BIO- form and keep the list's code. A title that names a module only as BIOINF4110 doesn't find BIO-4110; the dash-less forms count in a title only among the catalog's own codes, so they never hide a BIO- code later in it."
     },
     {
       "id": "btTable",
@@ -5499,7 +5499,7 @@
       "source": "BT § 5 Abs. 1 Fn. 2-3"
     },
     {
-      "note": "INFO-INFO and BIO-BIO also take up to 18 ECTS of third-year Bachelor modules (numbers starting with 3) of Informatik, Bioinformatik, Medieninformatik and Medizininformatik not taken before.",
+      "note": "INFO-INFO and BIO-BIO also take up to 18 ECTS of third-year Bachelor modules (numbers starting with 3) of Informatik, Bioinformatik, Medieninformatik and Medizininformatik not taken before. The catalog lists only Master modules, so the plan check doesn't count such a Bachelor module.",
       "source": "BT § 5 Abs. 1 Fn. 4; MHB S. 31-32"
     },
     {
