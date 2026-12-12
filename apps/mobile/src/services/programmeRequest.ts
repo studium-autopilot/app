@@ -31,12 +31,19 @@ export async function askForProgramme(rt: Runtime, name: string): Promise<void> 
 
 /**
  * Sends a waiting request; it keeps waiting without a connection, on the receiver's limit or a server error. A refusal (another
- * 4xx) would come again with the same body, so the request is dropped; the programme stays for its name.
+ * 4xx) would come again with the same body, so the request is dropped; the programme stays for its name. A name that isn't
+ * requestable, typed in an earlier version that kept it waiting while offline, never goes out: the request is deleted unsent,
+ * and the student picks their programme again in Studiengang.
  */
 export async function sendProgrammeRequest(rt: Runtime): Promise<void> {
   const waiting = rt.device.programmeRequest;
   const post = rt.deps.postJson;
   if (!waiting || waiting.sentAt !== null || !post || rt.device.demo) return;
+  if (!requestableProgramme(waiting.programme)) {
+    await setDevice(rt, "programmeRequest", null);
+    rt.changed();
+    return;
+  }
   const result = await sendSuggestion(post, { kind: "programme", programme: waiting.programme, appVersion: rt.deps.appVersion });
   const refused = result.kind === "invalid" || (result.kind === "failed" && result.status >= 400 && result.status < 500);
   if (result.kind !== "sent" && !refused) return;
