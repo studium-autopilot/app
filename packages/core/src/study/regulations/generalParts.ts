@@ -4,7 +4,8 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
- * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
+ * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
+ * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
@@ -21,6 +22,14 @@ const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-univer
 const at =
   (doc: string, url = ORDINANCES) =>
   (ref: string, page: string): RuleSource => ({ doc, ref, page, kind: "ordinance", url });
+
+/** Where the examinations office publishes the Philosophische Fakultät's ordinances, the programmes' own general parts included. */
+const PHIL_ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+/** AT B.A. Computerlinguistik, AmtlBek 2014 Nr. 11 S. 475-494, amended AmtlBek 2016 Nr. 23 S. 667-668. */
+const clBa = at("AT B.A. Computerlinguistik 2014", PHIL_ORDINANCES);
+const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCES);
+/** AT for the Fachbereich Neuphilologie's M.A. programmes, AmtlBek 2017 Nr. 7 S. 197-214 (§ 1 Abs. 1 Nr. 11: Computerlinguistik). */
+const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `faq` gives the certificate's
@@ -120,4 +129,36 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: "S. 823",
     disadvantage: "S. 808",
   }),
+  // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
+  // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
+  {
+    id: "at-cl-ba-2014",
+    name: "AT B.A. Computerlinguistik 2014",
+    withdrawal: { writtenWorkingDays: 10, oralWorkingDays: 10, saturdayCounts: false, sources: [clBa("§ 33 Abs. 1 S. 3 und 4", "S. 491 f.")] },
+    illness: { sources: [clBa("§ 33 Abs. 2", "S. 492")], certificate: null },
+    noShow: { sources: [clBa("§ 33 Abs. 1 und 3", "S. 491 f.")] },
+    retake: {
+      maxAttempts: 2,
+      withinSemesters: [2],
+      graceWeeks: null,
+      passedRepeatable: false,
+      sources: [clBa("§ 27 Abs. 1 und 6", "S. 489"), clBa2016("Art. 1 Nr. 10 (§ 27 Abs. 2 S. 1)", "S. 668")],
+    },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [clBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 486, 488, 490")] },
+    inspection: { withinWeeks: 4, sources: [clBa("§ 36 Abs. 2", "S. 493")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [clBa("§ 18 Abs. 4", "S. 483")] },
+  },
+  {
+    id: "at-neuphil-ma-2017",
+    name: "AT M.A. Neuphilologie 2017",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [neuphilMa("§ 25 Abs. 1 S. 3 und 4", "S. 212")] },
+    illness: { sources: [neuphilMa("§ 25 Abs. 2", "S. 212")], certificate: null },
+    noShow: { sources: [neuphilMa("§ 25 Abs. 1 und 3", "S. 211 f.")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [neuphilMa("§ 19 Abs. 1, 2 und 6", "S. 209")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [neuphilMa("§ 14 Abs. 3 S. 2, § 18 Abs. 1, § 21 Abs. 2", "S. 206, 208, 210")] },
+    inspection: { withinWeeks: 4, sources: [neuphilMa("§ 28 Abs. 2", "S. 214")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [neuphilMa("§ 10 Abs. 4", "S. 203")] },
+  },
 ];
