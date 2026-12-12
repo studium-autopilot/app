@@ -12,6 +12,9 @@ import bscKognitionswissenschaft from "../../../data/catalogs/bsc-kognitionswiss
 import bscMedieninformatik from "../../../data/catalogs/bsc-medieninformatik-po2021.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
+import mscBioinformatik from "../../../data/catalogs/msc-bioinformatik-po2021.json";
+import mscInformatik from "../../../data/catalogs/msc-informatik-po2021.json";
+import mscMachineLearning from "../../../data/catalogs/msc-machine-learning-po2021.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
 import mscEconomicsFinance from "../../../data/catalogs/msc-economics-and-finance-po2023.json";
@@ -84,13 +87,16 @@ const BUNDLED = [
   programme("bachelor", bscKognitionswissenschaft),
   programme("bachelor", bscMedieninformatik),
   programme("master", mscAccounting),
+  programme("master", mscBioinformatik),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
   programme("master", mscEconomicsFinance),
   programme("master", mscEuropeanEconomics),
   programme("master", mscEuropeanManagement),
   programme("master", mscGeneralManagement),
+  programme("master", mscInformatik),
   programme("master", mscInternationalBusiness),
+  programme("master", mscMachineLearning),
   programme("master", mscManagementEconomics),
   programme("master", mscQds),
   programme("teaching", bedWiwi),

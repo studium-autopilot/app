@@ -48,4 +48,13 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
   },
+  {
+    // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
+    // MEDZ-4250), a lecture's and a seminar's half with -V and -S (INFO-4504-V), and older codes the Veranstaltungsverzeichnis
+    // still prints (BIOINF4270, MEDZ4610).
+    department: "informatik",
+    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:-[VS])?|BIOINF[0-9]{4}|MEDZ[0-9]{4}",
+    inText: true,
+    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "BIOINF4270", "MEDZ4610"],
+  },
 ];

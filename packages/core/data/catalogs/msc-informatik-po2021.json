@@ -1,0 +1,5238 @@
+{
+  "id": "msc-informatik-po2021",
+  "programme": "M.Sc. Informatik",
+  "university": "Universität Tübingen",
+  "department": "informatik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Informatik, Besonderer Teil (AmtlBek 2021 Nr. 10, S. 334)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/informatikcomputer-science-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/informatikcomputer-science-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbücher der Masterstudiengänge Informatik, Medieninformatik, Bioinformatik und Medizininformatik (Stand 23.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/master-po-2021/"
+    },
+    {
+      "id": "courses",
+      "title": "Veranstaltungsverzeichnis Master, Anhang zum Modulhandbuch (courses.cs; archived copy of 14.05.2026, the live page was unreachable on 12.12.2026)",
+      "url": "https://courses.cs.uni-tuebingen.de/main/module/list-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "INFO-4311",
+      "title": "Modellierung und Analyse Eingebetteter Systeme",
+      "titleEn": "Modellierung und Analyse Eingebetteter Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), Übungspunkte können als Notenbonus in die Bewertung der Prüfung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4194",
+      "title": "Verhalten und Lernen",
+      "titleEn": "Verhalten und Lernen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4210",
+      "title": "Rekurrente und Generative Neuronale Netze",
+      "titleEn": "Rekurrente und Generative Neuronale Netze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4211",
+      "title": "Avatars in Virtuellen Realitäten",
+      "titleEn": "Avatars in Virtuellen Realitäten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation und Ausarbeitung des Projektes",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4212",
+      "title": "Künstliche Neuronale Netze",
+      "titleEn": "Künstliche Neuronale Netze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation und Ausarbeitung des Projektes",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4213",
+      "title": "Projekt mit Künstlichen Neuronalen Netzen",
+      "titleEn": "Projekt mit Künstlichen Neuronalen Netzen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation und Ausarbeitung des Projektes",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4214",
+      "title": "Cognitive Modeling",
+      "titleEn": "Cognitive Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4141",
+      "title": "Implementierung Relationaler Datenbanksysteme (DB2)",
+      "titleEn": "Implementierung Relationaler Datenbanksysteme (DB2)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), Übungen können als Bonuspunkte in die Klausur einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4142",
+      "title": "Datenbanksysteme und moderne CPU-Architekturen",
+      "titleEn": "Datenbanksysteme und moderne CPU-Architekturen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), Übungen können als Bonuspunkte in die Klausur einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4147",
+      "title": "Deklarative Datenbanksprachen",
+      "titleEn": "Deklarative Datenbanksprachen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), Übungen können als Bonuspunkte in die Klausur einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4149",
+      "title": "Spezielle Kapitel zu Datenbanksystemen",
+      "titleEn": "Spezielle Kapitel zu Datenbanksystemen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), Übungen können als Bonuspunkte in die Klausur einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4241",
+      "title": "App Design in Bioinformatics",
+      "titleEn": "App Design in Bioinformatics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4242",
+      "title": "Advanced Java in Bioinformatics",
+      "titleEn": "Advanced Java in Bioinformatics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Programmierprojekte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4311",
+      "title": "Mikrobiomanalyse",
+      "titleEn": "Mikrobiomanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4361",
+      "title": "Advanced Sequence Analysis",
+      "titleEn": "Advanced Sequence Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4380",
+      "title": "Blickbasierte Mensch-Maschine Interaktion",
+      "titleEn": "Blickbasierte Mensch-Maschine Interaktion",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung (bei kleiner Anzahl der Teilnehmer*innen ggf. mündliche Prüfung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4520",
+      "title": "Netzwerkalgorithmen",
+      "titleEn": "Netzwerkalgorithmen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Abnahme des Praktikumsprojekts im Verlauf des Semesters, dabei fließen sowohl die Präsentation als auch die Ausarbeitung in die Note ein.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4120",
+      "title": "Structure and Systems Bioinformatics",
+      "titleEn": "Structure and Systems Bioinformatics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur bei hoher Teilnehmerzahl, 50% der Punkte in den Übungen sind Zulassungsvoraussetzung zur Prüfung, Übungspunkte zählen in begrenztem Umfang als Bonuspunkte in der Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4352",
+      "title": "Computational Proteomics and Metabolomics",
+      "titleEn": "Computational Proteomics and Metabolomics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur bei hoher Teilnehmerzahl, 50% der Punkte in den Übungen sind Zulassungsvoraussetzung zur Prüfung, Übungspunkte zählen in begrenztem Umfang als Bonuspunkte in der Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4371",
+      "title": "Structure-Based Drug Design",
+      "titleEn": "Structure-Based Drug Design",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur bei hoher Teilnehmerzahl, 50% der Punkte in den Übungen sind Zulassungsvoraussetzung zur Prüfung, Übungspunkte zählen in begrenztem Umfang als Bonuspunkte in der Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4372",
+      "title": "Cheminformatics",
+      "titleEn": "Cheminformatics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4364",
+      "title": "Visualization of Biological Data",
+      "titleEn": "Visualization of Biological Data",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4222",
+      "title": "Software-Qualität in Theorie und industrieller Praxis",
+      "titleEn": "Software-Qualität in Theorie und industrieller Praxis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4167",
+      "title": "Computergrafik",
+      "titleEn": "Computergrafik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projekt, Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4173",
+      "title": "Massively Parallel Computing",
+      "titleEn": "Massively Parallel Computing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4174",
+      "title": "Massively Parallel Computing",
+      "titleEn": "Massively Parallel Computing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4175",
+      "title": "Rendering",
+      "titleEn": "Rendering",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4176",
+      "title": "Computational Photography",
+      "titleEn": "Computational Photography",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4178",
+      "title": "Displays",
+      "titleEn": "Displays",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4345",
+      "title": "Modellierung und Simulation I",
+      "titleEn": "Modellierung und Simulation I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Übungsleistungen können als Bonuspunkte in die Klausur einfließen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4346",
+      "title": "Modellierung und Simulation II (3 ECTS)",
+      "titleEn": "Modellierung und Simulation II (3 ECTS)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Übungsleistungen können als Bonuspunkte in die Klausur einfließen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4354",
+      "title": "Public Cloud Computing",
+      "titleEn": "Public Cloud Computing",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4241",
+      "title": "Programmiersprachen II",
+      "titleEn": "Programmiersprachen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung. Die Teilnahme an Übungen ist Voraussetzung für die Prüfungsteilnahme.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4245",
+      "title": "Softwareprojektleitung",
+      "titleEn": "Softwareprojektleitung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Benotete Berichte und Präsentationen sowie der Erfolg bei der Teamleitung gehen in die Note ein.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4247",
+      "title": "Algorithmisches Handeln",
+      "titleEn": "Algorithmisches Handeln",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4248",
+      "title": "Interaktives Beweisen von Theoremen",
+      "titleEn": "Interaktives Beweisen von Theoremen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung. Die Teilnahme an Übungen ist Voraussetzung für die Prüfungsteilnahme.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4314",
+      "title": "Programmieren mobiler Eingebetteter Systeme",
+      "titleEn": "Programmieren mobiler Eingebetteter Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Präsentation und Ausarbeitung des Projektes",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4322",
+      "title": "Enterprise Computing - Praktikum",
+      "titleEn": "Enterprise Computing - Praktikum",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Ausarbeitung und Präsentation der Praktikumsaufgaben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4324",
+      "title": "Enterprise Computing - Anwendungen Praktikum",
+      "titleEn": "Enterprise Computing - Anwendungen Praktikum",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Ausarbeitung und Präsentation der Praktikumsaufgaben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4161",
+      "title": "Bildverarbeitung II (3D-Computer-Vision)",
+      "titleEn": "Bildverarbeitung II (3D-Computer-Vision)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl mündliche Prüfung), Note kann durch Übungspunkte verbessert werden (Bonus). Mindestpunktzahl in den Übungen erforderlich für Zulassung zur Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4162",
+      "title": "Bildverarbeitung II (3D-Computer-Vision)",
+      "titleEn": "Bildverarbeitung II (3D-Computer-Vision)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projekt, Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4163",
+      "title": "Medizinische Bildverarbeitung",
+      "titleEn": "Medizinische Bildverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4164",
+      "title": "Medizinische Bildverarbeitung",
+      "titleEn": "Medizinische Bildverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Projekt, Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4170",
+      "title": "Geometrische Modellierung und Simulation",
+      "titleEn": "Geometrische Modellierung und Simulation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl mündliche Prüfung), Note kann durch Übungspunkte verbessert werden (Bonus). Mindestpunktzahl in den Übungen erforderlich für Zulassung zur Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4172",
+      "title": "Virtual Reality",
+      "titleEn": "Virtual Reality",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl mündliche Prüfung), Note kann durch Übungspunkte verbessert werden (Bonus). Mindestpunktzahl in den Übungen erforderlich für Zulassung zur Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4179",
+      "title": "Spezielle Kapitel der Graphischen Datenverarbeitung",
+      "titleEn": "Spezielle Kapitel der Graphischen Datenverarbeitung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl mündliche Prüfung), Note kann durch Übungspunkte verbessert werden (Bonus). Mindestpunktzahl in den Übungen erforderlich für Zulassung zur Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4187",
+      "title": "Bildverarbeitung, Maschinelles Lernen und Computer Vision",
+      "titleEn": "Bildverarbeitung, Maschinelles Lernen und Computer Vision",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projekt, Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4310",
+      "title": "Fortgeschrittene Web-Entwicklung",
+      "titleEn": "Fortgeschrittene Web-Entwicklung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4320",
+      "title": "Fortgeschrittene Medienanwendungen im Netz",
+      "titleEn": "Fortgeschrittene Medienanwendungen im Netz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung) 80 %, Übungen 20 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4330",
+      "title": "Digitale Fotografie für das Web",
+      "titleEn": "Digitale Fotografie für das Web",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung) 80 %, Übungen 20 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4399",
+      "title": "Spezielle Kapitel Web und Internet",
+      "titleEn": "Spezielle Kapitel Web und Internet",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4151",
+      "title": "Angewandte Statistik II",
+      "titleEn": "Angewandte Statistik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4181",
+      "title": "Mustererkennung und Maschinelles Lernen",
+      "titleEn": "Mustererkennung und Maschinelles Lernen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4183",
+      "title": "Evolutionäre Algorithmen",
+      "titleEn": "Evolutionäre Algorithmen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4184",
+      "title": "Evolutionäre Algorithmen",
+      "titleEn": "Evolutionäre Algorithmen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4361",
+      "title": "Mobile Roboter",
+      "titleEn": "Mobile Roboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4362",
+      "title": "Mobile Roboter",
+      "titleEn": "Mobile Roboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4364",
+      "title": "Flugroboter",
+      "titleEn": "Flugroboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4365",
+      "title": "Deep Convolutional Neural Networks",
+      "titleEn": "Deep Convolutional Neural Networks",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4302",
+      "title": "Statistical Learning Theory",
+      "titleEn": "Statistical Learning Theory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4202",
+      "title": "Probabilistic Machine Learning (Probabilistic Inference and Learning)",
+      "titleEn": "Probabilistic Machine Learning (Probabilistic Inference and Learning)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4310",
+      "title": "Data Mining and Probabilistic Reasoning",
+      "titleEn": "Data Mining and Probabilistic Reasoning",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4102",
+      "title": "Data Literacy",
+      "titleEn": "Data Literacy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4103",
+      "title": "Deep Learning (ehemals: Tiefe Neuronale Netze; INFO-4182)",
+      "titleEn": "Deep Learning (ehemals: Tiefe Neuronale Netze; INFO-4182)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4340",
+      "title": "Self-Driving Cars",
+      "titleEn": "Self-Driving Cars",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4350",
+      "title": "Reinforcement Learning",
+      "titleEn": "Reinforcement Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht (oder Klausur, wird noch festgelegt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4420",
+      "title": "Efficient Machine Learning in Hardware",
+      "titleEn": "Efficient Machine Learning in Hardware",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4360",
+      "title": "Computer Vision",
+      "titleEn": "Computer Vision",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4390",
+      "title": "Visual Perception and Learning for Robotics",
+      "titleEn": "Visual Perception and Learning for Robotics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4508",
+      "title": "Virtual Humans",
+      "titleEn": "Virtual Humans",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlich oder schriftliche Prüfung (abhängig von der Anzahl der Studierenden)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4193",
+      "title": "Natural Language Processing",
+      "titleEn": "Natural Language Processing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (im Falle einer großen Teilnehmerzahl schriftliche Prüfung); Übungspunkte können als Bonus in die Benotung einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4271",
+      "title": "Modern Search Engines",
+      "titleEn": "Modern Search Engines",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation des finalen Projekts und Abschlussbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4511",
+      "title": "Machine Learning in Graphics, Vision, and Language",
+      "titleEn": "Machine Learning in Graphics, Vision, and Language",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projekt, Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4148",
+      "title": "Machine Learning in Datenbanksystemen und Datenmanagement",
+      "titleEn": "Machine Learning in Datenbanksystemen und Datenmanagement",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4365",
+      "title": "Video Analytics",
+      "titleEn": "Video Analytics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), 50% der Übungspunkte nötig für die Zulassung zur Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4361",
+      "title": "Hands-on AI based 3D Vision",
+      "titleEn": "Hands-on AI based 3D Vision",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Oral/written depending on number of students",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4512",
+      "title": "Advances in Multimodal Learning - Praktikum",
+      "titleEn": "Advances in Multimodal Learning - Praktikum",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektpräsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4357",
+      "title": "Modellierung und Simulation II",
+      "titleEn": "Modellierung und Simulation II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Übungsleistungen können als Bonuspunkte in die Klausur einfließen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4270",
+      "title": "Mobile Softwareentwicklung für Android",
+      "titleEn": "Mobile Softwareentwicklung für Android",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Benotete Übungsblätter, Gruppenprojekt mit Projektpräsentation und individuelle \"Code-Interviews\".",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4143",
+      "title": "Design and Implementation of Database System Internals",
+      "titleEn": "Design and Implementation of Database System Internals",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4602",
+      "title": "Autonomous Robotics with Duckietown",
+      "titleEn": "Autonomous Robotics with Duckietown",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftlicher Bericht und mündliche Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4246",
+      "title": "Compiler Construction",
+      "titleEn": "Compiler Construction",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung; erfolgreiche Übungsteilnahme ist Prüfungsvoraussetzung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4502",
+      "title": "Business & AI: A Cross-Functional Business Innovation Challenge",
+      "titleEn": "Business & AI: A Cross-Functional Business Innovation Challenge",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation (online), Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4411",
+      "title": "Interaction Techniques and Technologies",
+      "titleEn": "Interaction Techniques and Technologies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Exercises",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4312",
+      "title": "Entwurf und Synthese Eingebetteter Systeme",
+      "titleEn": "Entwurf und Synthese Eingebetteter Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4315",
+      "title": "Spezielle Kapitel Eingebette Systeme",
+      "titleEn": "Spezielle Kapitel Eingebette Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4316",
+      "title": "Programming Ultra-Low Power Architectures",
+      "titleEn": "Programming Ultra-Low Power Architectures",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Ausarbeitung und Präsentation der Praktikumsaufgaben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4317",
+      "title": "Parallele Rechnerarchitekturen",
+      "titleEn": "Parallele Rechnerarchitekturen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur), durch erfolgreiche Übungen kann ein Notenbonus erarbeitet werden.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4318",
+      "title": "Fortgeschrittene Computerarchitektur",
+      "titleEn": "Fortgeschrittene Computerarchitektur",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Ausarbeitung und Präsentation der Praktikumsaufgaben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4341",
+      "title": "Network Security I",
+      "titleEn": "Network Security I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4342",
+      "title": "Network Security II (3 ECTS)",
+      "titleEn": "Network Security II (3 ECTS)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4343",
+      "title": "Network Security III (Praktikum)",
+      "titleEn": "Network Security III (Praktikum)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Benotete Praktikumsversuche bestehend aus Theorie und Praxis mit abschließender Klausur oder mündlicher Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4344",
+      "title": "Kommunikationsnetze (Praktikum)",
+      "titleEn": "Kommunikationsnetze (Praktikum)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Benotete Praktikumsversuche sowie eine mündliche oder schriftliche Abschlussprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4347",
+      "title": "Network Softwarization",
+      "titleEn": "Network Softwarization",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4348",
+      "title": "Kommunikationstechnologien 1",
+      "titleEn": "Kommunikationstechnologien 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4349",
+      "title": "Kommunikationstechnologien 2",
+      "titleEn": "Kommunikationstechnologien 2",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4350",
+      "title": "Spezielle Kapitel zu Kommunikationsnetzen",
+      "titleEn": "Spezielle Kapitel zu Kommunikationsnetzen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4321",
+      "title": "Enterprise Computing - Grundlagen",
+      "titleEn": "Enterprise Computing - Grundlagen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4323",
+      "title": "Enterprise Computing - Anwendungen",
+      "titleEn": "Enterprise Computing - Anwendungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4610",
+      "title": "Medizintechnik",
+      "titleEn": "Medizintechnik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4165",
+      "title": "Grundlagen Signale und lineare Systeme",
+      "titleEn": "Grundlagen Signale und lineare Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl mündliche Prüfung); dieNote kann durch Übungspunkte verbessert werden (Bonus). Mindestpunktzahl in den Übungen erforderlich für Zulassung zur Prüfung.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4356",
+      "title": "Network Security II (6 ECTS)",
+      "titleEn": "Network Security II (6 ECTS)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4413",
+      "title": "Parametrisierte Algorithmen",
+      "titleEn": "Parametrisierte Algorithmen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4414",
+      "title": "Parametrisierte Algorithmen",
+      "titleEn": "Parametrisierte Algorithmen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4417",
+      "title": "Parametrisierte Algorithmen und Komplexität",
+      "titleEn": "Parametrisierte Algorithmen und Komplexität",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4431",
+      "title": "Methoden der Diskreten Mathematik in der Informatik",
+      "titleEn": "Methoden der Diskreten Mathematik in der Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4411",
+      "title": "Algorithm Engineering",
+      "titleEn": "Algorithm Engineering",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4412",
+      "title": "Algorithmen und Komplexität",
+      "titleEn": "Algorithmen und Komplexität",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4415",
+      "title": "Randomisierte Algorithmen",
+      "titleEn": "Randomisierte Algorithmen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4419",
+      "title": "Spezielle Themen der Algorithmik",
+      "titleEn": "Spezielle Themen der Algorithmik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4432",
+      "title": "Diskrete Optimierung",
+      "titleEn": "Diskrete Optimierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), Übungen können als Bonuspunkte in die Klausur einfließen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4421",
+      "title": "Berechenbarkeit",
+      "titleEn": "Berechenbarkeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4422",
+      "title": "Circuit Complexity",
+      "titleEn": "Circuit Complexity",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4441",
+      "title": "Petrinetze",
+      "titleEn": "Petrinetze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4442",
+      "title": "Model Checking",
+      "titleEn": "Model Checking",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4443",
+      "title": "Formale Sprachen II",
+      "titleEn": "Formale Sprachen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4444",
+      "title": "Komplexitätstheorie II",
+      "titleEn": "Komplexitätstheorie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4497",
+      "title": "Spezielle Kapitel der theoretischen Informatik I",
+      "titleEn": "Spezielle Kapitel der theoretischen Informatik I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4498",
+      "title": "Spezielle Kapitel der theoretischen Informatik II",
+      "titleEn": "Spezielle Kapitel der theoretischen Informatik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4499",
+      "title": "Spezielle Kapitel der theoretischen Informatik III",
+      "titleEn": "Spezielle Kapitel der theoretischen Informatik III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4656",
+      "title": "Theoretische Informatik (Seminar)",
+      "titleEn": "Theoretische Informatik (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4242",
+      "title": "Programmiersprachen III",
+      "titleEn": "Programmiersprachen III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4465",
+      "title": "Lambda-Kalkül und kombinatorische Logik",
+      "titleEn": "Lambda-Kalkül und kombinatorische Logik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4492",
+      "title": "Special Topics in Learning Theory",
+      "titleEn": "Special Topics in Learning Theory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4320",
+      "title": "Time Series",
+      "titleEn": "Time Series",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4101",
+      "title": "Mathematics for Machine Learning",
+      "titleEn": "Mathematics for Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4201",
+      "title": "Statistical Machine Learning",
+      "titleEn": "Statistical Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4303",
+      "title": "Convex and Nonconvex Optimization",
+      "titleEn": "Convex and Nonconvex Optimization",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4301",
+      "title": "Numerics of Machine Learning (Numerical Algorithms of Machine Learning)",
+      "titleEn": "Numerics of Machine Learning (Numerical Algorithms of Machine Learning)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4380",
+      "title": "Advanced Topics in Machine Learning",
+      "titleEn": "Advanced Topics in Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (bei kleiner Teilnehmerzahl mündliche Prüfung), erfolgreiche Übungsteilnahme wird als Klausurvoraussetzung angesehen, eine Bonierung entscheidet der Dozent.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4210",
+      "title": "Advanced Probabilistic Machine Learning Modeling and Applications",
+      "titleEn": "Advanced Probabilistic Machine Learning Modeling and Applications",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4601",
+      "title": "Introduction to Game Theory with Application to Multi-Agent Systems",
+      "titleEn": "Introduction to Game Theory with Application to Multi-Agent Systems",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4451",
+      "title": "Introduction to Cryptography",
+      "titleEn": "Introduction to Cryptography",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "wird noch ergänzt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4445",
+      "title": "Algebraische Struktur und Komplexität formaler Sprachen",
+      "titleEn": "Algebraische Struktur und Komplexität formaler Sprachen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4311",
+      "title": "Nonconvex Optimization for Deep Learning",
+      "titleEn": "Nonconvex Optimization for Deep Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (im Falle einer geringen Teilnehmerzahl: mündliche Prüfung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4416",
+      "title": "Datenstrukturen",
+      "titleEn": "Datenstrukturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Teilnehmerzahl: Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4313",
+      "title": "Eingebettete Systeme",
+      "titleEn": "Eingebettete Systeme",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4998",
+      "title": "Forschungsprojekt Informatik",
+      "titleEn": "Forschungsprojekt Informatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4393",
+      "title": "Mathematische Methoden in der (medizinischen) Systembiologie",
+      "titleEn": "Mathematische Methoden in der (medizinischen) Systembiologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4250",
+      "title": "Informationsverarbeitung in Wahrnehmung & Handlung",
+      "titleEn": "Informationsverarbeitung in Wahrnehmung & Handlung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird zu Beginn des Semesters bekanntgegeben",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4177",
+      "title": "Intelligent Systems II - Learning in Computer Vision",
+      "titleEn": "Intelligent Systems II - Learning in Computer Vision",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4663",
+      "title": "Fortgeschrittene Themen in Datenbanksystemen",
+      "titleEn": "Fortgeschrittene Themen in Datenbanksystemen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4664",
+      "title": "Data and Business Analytics",
+      "titleEn": "Data and Business Analytics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vortrag 40 %, Ausarbeitung 40 %, Beteiligung an den Diskussionen 20 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4362",
+      "title": "Algorithms in Bioinformatics",
+      "titleEn": "Algorithms in Bioinformatics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (ca. 30 Minuten) und schriftliche Ausarbeitung (ca. 10 Seiten), einmal Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4110",
+      "title": "Sequence Bioinformatics",
+      "titleEn": "Sequence Bioinformatics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4381",
+      "title": "Fortgeschrittene Themen in Mensch-Maschine-Interaktion",
+      "titleEn": "Fortgeschrittene Themen in Mensch-Maschine-Interaktion",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag von mind. 30 Minuten und schriftlicher Bericht (Aufsatz mind. 8 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4653",
+      "title": "Kombinatorische Algorithmen",
+      "titleEn": "Kombinatorische Algorithmen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Die Endnote bestimmt sich aus Vortrag, Ausarbeitung und Beteiligung an den Diskussionen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4381",
+      "title": "Systemimmunologie",
+      "titleEn": "Systemimmunologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4353",
+      "title": "Ausgewählte Themen zur Computersicherheit",
+      "titleEn": "Ausgewählte Themen zur Computersicherheit",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4352",
+      "title": "Pentesting",
+      "titleEn": "Pentesting",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4351",
+      "title": "Kommunikationsnetze (Seminar)",
+      "titleEn": "Kommunikationsnetze (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4376",
+      "title": "Datenmanagement in der Biomedizinischen Forschung",
+      "titleEn": "Datenmanagement in der Biomedizinischen Forschung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur bei hoher Teilnehmerzahl, rrfolgreiche Teilnahme am Seminar ist Prüfungsvoraussetzung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4331",
+      "title": "Advances in Computational Transcriptomics",
+      "titleEn": "Advances in Computational Transcriptomics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4363",
+      "title": "RNA Bioinformatics",
+      "titleEn": "RNA Bioinformatics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (ca. 30 Minuten) und schriftliche Ausarbeitung (ca. 10 Seiten), einmal Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4373",
+      "title": "Bioinformatik und Maschinelles Lernen",
+      "titleEn": "Bioinformatik und Maschinelles Lernen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (ca. 30 Minuten) und schriftliche Ausarbeitung (ca. 10 Seiten), einmal Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4365",
+      "title": "Einführung in Next-Generation Sequenzierung",
+      "titleEn": "Einführung in Next-Generation Sequenzierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4481",
+      "title": "Theorie von Programmiersprachen",
+      "titleEn": "Theorie von Programmiersprachen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4244",
+      "title": "Programmiersprachen und Programmiertechniken",
+      "titleEn": "Programmiersprachen und Programmiertechniken",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird im konkreten Seminar bekanntgegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4249",
+      "title": "Spezielle Kapitel zu Programmiersprachen",
+      "titleEn": "Spezielle Kapitel zu Programmiersprachen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4243",
+      "title": "Anwendungen von Programmiersprachentechnologie",
+      "titleEn": "Anwendungen von Programmiersprachentechnologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4110",
+      "title": "Fortgeschrittene Medizininformatik",
+      "titleEn": "Fortgeschrittene Medizininformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur oder Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4991",
+      "title": "Medical Data Science",
+      "titleEn": "Medical Data Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4520",
+      "title": "Biomedizinische Informatikmethoden für die Infektionsforschung",
+      "titleEn": "Biomedizinische Informatikmethoden für die Infektionsforschung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4521",
+      "title": "Informatikmethoden zur Wahrung der Privatsphäre in biomedizinischen Studien",
+      "titleEn": "Informatikmethoden zur Wahrung der Privatsphäre in biomedizinischen Studien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4522",
+      "title": "Machine Learning for Health",
+      "titleEn": "Machine Learning for Health",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4250",
+      "title": "Machine Learning in Biomedicine",
+      "titleEn": "Machine Learning in Biomedicine",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4530",
+      "title": "Deep Learning for Vision and Graphics",
+      "titleEn": "Deep Learning for Vision and Graphics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4374",
+      "title": "Software Quality",
+      "titleEn": "Software Quality",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4661",
+      "title": "Technische Informatik (Seminar)",
+      "titleEn": "Technische Informatik (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4399",
+      "title": "Spezielle Kapitel der Technischen Informatik",
+      "titleEn": "Spezielle Kapitel der Technischen Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4191",
+      "title": "Neuronal Computing",
+      "titleEn": "Neuronal Computing",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4192",
+      "title": "Maschinelles Lernen und künstliche neuronale Netze in der biomedizinischen Anwendung",
+      "titleEn": "Maschinelles Lernen und künstliche neuronale Netze in der biomedizinischen Anwendung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4168",
+      "title": "Fortgeschrittene Themen aus Computergrafik, Computer Vision und Maschinellem Lernen",
+      "titleEn": "Fortgeschrittene Themen aus Computergrafik, Computer Vision und Maschinellem Lernen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4510",
+      "title": "Audiovisuelle Medien I (Kameratechnik und Digitaler Videoschnitt)",
+      "titleEn": "Audiovisuelle Medien I (Kameratechnik und Digitaler Videoschnitt)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Werkstück mit Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4511",
+      "title": "Audiovisuelle Medien II (3D-Animation)",
+      "titleEn": "Audiovisuelle Medien II (3D-Animation)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Werkstück mit Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4512",
+      "title": "Audiovisuelle Medien III (Special Effects)",
+      "titleEn": "Audiovisuelle Medien III (Special Effects)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Werkstück mit Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4599",
+      "title": "Spezielle Kapitel Medienproduktion",
+      "titleEn": "Spezielle Kapitel Medienproduktion",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4493",
+      "title": "Learning Theory",
+      "titleEn": "Learning Theory",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4166",
+      "title": "Psychophysical Methods",
+      "titleEn": "Psychophysical Methods",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4169",
+      "title": "Sensory Psychology",
+      "titleEn": "Sensory Psychology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung), Referat (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4710",
+      "title": "Beyond Fairness: a Socio-Technical view of Machine Learning",
+      "titleEn": "Beyond Fairness: a Socio-Technical view of Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4363",
+      "title": "Advanced Topics in Mobile Robots",
+      "titleEn": "Advanced Topics in Mobile Robots",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4366",
+      "title": "Advanced Topics in Neural Networks",
+      "titleEn": "Advanced Topics in Neural Networks",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Wird noch bekannt gegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4410",
+      "title": "Neuronale Datenanalyse",
+      "titleEn": "Neuronale Datenanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftlicher Bericht und kumulative mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4501",
+      "title": "Machine Learning Seminar",
+      "titleEn": "Machine Learning Seminar",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4520",
+      "title": "Ethics and Philosophy of Machine Learning",
+      "titleEn": "Ethics and Philosophy of Machine Learning",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4510",
+      "title": "Practical Machine Learning",
+      "titleEn": "Practical Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Präsentation, schriftlicher Bericht, Laborjournal",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4620",
+      "title": "Biorobotik",
+      "titleEn": "Biorobotik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur und Projektpräsentationen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4502",
+      "title": "Machine Learning Methods for Scientific Discovery",
+      "titleEn": "Machine Learning Methods for Scientific Discovery",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag, schriftlicher Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4701",
+      "title": "An Introduction to Formal Epistemology and Ranking Theory in Particular",
+      "titleEn": "An Introduction to Formal Epistemology and Ranking Theory in Particular",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4504",
+      "title": "Advanced Topics in Data Science and Analytics",
+      "titleEn": "Advanced Topics in Data Science and Analytics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4430",
+      "title": "Machine Learning Approaches in Climate Science",
+      "titleEn": "Machine Learning Approaches in Climate Science",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4309",
+      "title": "Data Compression with and without Deep Probabilistic Models",
+      "titleEn": "Data Compression with and without Deep Probabilistic Models",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4382",
+      "title": "Machine Learning for Single Cell Biology",
+      "titleEn": "Machine Learning for Single Cell Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4104",
+      "title": "Ausgewählte Themen in der Bioinformatik",
+      "titleEn": "Ausgewählte Themen in der Bioinformatik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftlicher Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4506",
+      "title": "Machine Learning for Medical Image Analysis",
+      "titleEn": "Machine Learning for Medical Image Analysis",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Präsentation und benotete Teilnahme an Diskussionen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4507",
+      "title": "Autonomous Vision",
+      "titleEn": "Autonomous Vision",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Report, Review, Presentation, Participation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4377",
+      "title": "From Open Data to Open Science",
+      "titleEn": "From Open Data to Open Science",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4501",
+      "title": "Digitalisierung & Innovation",
+      "titleEn": "Digitalisierung & Innovation",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4440",
+      "title": "Trustworthy Machine Learning",
+      "titleEn": "Trustworthy Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (bei geringer Teilnehmerzahl evtl. mündliche Prüfung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4710",
+      "title": "Data Privacy",
+      "titleEn": "Data Privacy",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Präsentation und schriftliche Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4384",
+      "title": "Machine Learning of Single-Cell Dynamics",
+      "titleEn": "Machine Learning of Single-Cell Dynamics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Übungen müssen (unbenotet) bestanden werden. Schriftliche/mündliche Abschlussprüfung (benotet).",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4383",
+      "title": "Advanced Topics in Machine Learning for Single Cell Biology",
+      "titleEn": "Advanced Topics in Machine Learning for Single Cell Biology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Präsentation (ca. 30 min), Schriftliche Ausarbeitung (ca. 10 Seiten), Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4366",
+      "title": "Data Visualization in Biology and Medicine",
+      "titleEn": "Data Visualization in Biology and Medicine",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Wird zu Beginn des Semesters bekanntgegeben.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4504-V",
+      "title": "Understanding Vision - Vorlesung",
+      "titleEn": "Understanding Vision - Vorlesung",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4504-S",
+      "title": "Understanding Vision - Seminar",
+      "titleEn": "Understanding Vision - Seminar",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat, Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4510",
+      "title": "Applied Statistics for Biomedical Data Analysis",
+      "titleEn": "Applied Statistics for Biomedical Data Analysis",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (ca. 30 min.), schriftliche Ausarbeitung (ca. 10 Seiten), 1 x Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4523",
+      "title": "Machine Learning to Fight Infections",
+      "titleEn": "Machine Learning to Fight Infections",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und schriftliche Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4368",
+      "title": "Current Topics in Robotics",
+      "titleEn": "Current Topics in Robotics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4513",
+      "title": "Audiovisuelle Medien II (Advanced 3D-Animation)",
+      "titleEn": "Audiovisuelle Medien II (Advanced 3D-Animation)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Werkstück mit Dokumentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4367",
+      "title": "Topics in Robot Vision",
+      "titleEn": "Topics in Robot Vision",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (Referat)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4355",
+      "title": "IT Security (Seminar)",
+      "titleEn": "IT Security (Seminar)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4331",
+      "title": "The Science of Machine Learning Benchmarks",
+      "titleEn": "The Science of Machine Learning Benchmarks",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4702",
+      "title": "Being a Scientist: Making Meaning by Making Science",
+      "titleEn": "Being a Scientist: Making Meaning by Making Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "1. Project throughout the semester to identify one’s research quest. 2. Group essay on particular aspect of course material that especially intrigues the student. 3. (Smaller value) a written personal reflection at the end of the course.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4503",
+      "title": "Advances in Multimodal Learning",
+      "titleEn": "Advances in Multimodal Learning",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Präsentation und Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4275",
+      "title": "Advanced Information Retrieval",
+      "titleEn": "Advanced Information Retrieval",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektbericht und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ4610",
+      "title": "LLM-assisted Cohort Discovery in Clinical Trials",
+      "titleEn": "LLM-assisted Cohort Discovery in Clinical Trials",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Präsentation über einen wissenschaftlichen Artikel (30 min) und schriftlicher Bericht (8 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4195",
+      "title": "AI for Scientific Discovery",
+      "titleEn": "AI for Scientific Discovery",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vortrag und Diskussionsbeiträge",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4416",
+      "title": "Aktuelle Themen der Mensch-Computer Interaktion",
+      "titleEn": "Aktuelle Themen der Mensch-Computer Interaktion",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "TBD",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4509",
+      "title": "AI Safety",
+      "titleEn": "AI Safety",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projekt und Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4998",
+      "title": "Forschungsprojekt Bioinformatik",
+      "titleEn": "Forschungsprojekt Bioinformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Präsentation und schriftlicher Bericht (entweder als wissenschaftliche Arbeit oder als Bericht (15-20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDI-4998",
+      "title": "Forschungsprojekt Medieninformatik",
+      "titleEn": "Forschungsprojekt Medieninformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4998",
+      "title": "Forschungsprojekt Medizininformatik",
+      "titleEn": "Forschungsprojekt Medizininformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4310",
+      "title": "Ausgewählte Themen der Medizininformatik",
+      "titleEn": "Ausgewählte Themen der Medizininformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (bei großer Teilnehmerzahl Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4320",
+      "title": "Ausgewählte Themen der Medizininformatik",
+      "titleEn": "Ausgewählte Themen der Medizininformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4394",
+      "title": "Systembiologie II",
+      "titleEn": "Systembiologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (mündliche Prüfung bei geringer Teilnehmeranzahl), Übungsschein als Prüfungsvoraussetzung. Übungspunkte können als Bonuspunkte in die Klausurwertung eingehen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4240",
+      "title": "Bioinformatik-Tools",
+      "titleEn": "Bioinformatik-Tools",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Die Gesamtnote ergibt sich aus der erbrachten Leistung, einem schriftlichen Bericht über jeden Tag des Praktikums und ein bis zwei mündlichen Kurzvorträgen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4322",
+      "title": "Metagenomics",
+      "titleEn": "Metagenomics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündlicher Vortrag (ca. 30 Minuten) und schriftliche Ausarbeitung (ca. 10 Seiten), einmal Diskussionsleitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4220",
+      "title": "Integrative Bioinformatik",
+      "titleEn": "Integrative Bioinformatik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Nach der Lehrveranstaltung ist ein schriftlicher Bericht abzugeben. Auch studienbegleitende Leistungen fließen in die Abschlussnote ein.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4230",
+      "title": "Angewandter strukturbasierter Wirkstoffentwurf",
+      "titleEn": "Angewandter strukturbasierter Wirkstoffentwurf",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung und darauf basierende Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4210",
+      "title": "Practical Transcriptomics",
+      "titleEn": "Practical Transcriptomics",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Die Gesamtnote ergibt sich aus der erbrachten Leistung, einem schriftlichen Bericht über jeden Tag des Praktikums und ein bis zwei mündlichen Kurzvorträgen.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4998",
+      "title": "Forschungsprojekt Machine Learning",
+      "titleEn": "Forschungsprojekt Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4103",
+      "title": "Gruppenprojekt Bioinformatik",
+      "titleEn": "Gruppenprojekt Bioinformatik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche Ausarbeitung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4250",
+      "title": "Computational Single Cell Biology",
+      "titleEn": "Computational Single Cell Biology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "A written report is to be submitted after the course. Performance during the course will also be integrated into the final grade.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4260",
+      "title": "Bioinformatikmethoden und visuelle Analyse biologischer Daten",
+      "titleEn": "Bioinformatikmethoden und visuelle Analyse biologischer Daten",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "The final grade is based on collaboration and performance,a lab journal of week 1, a written report on the project of week 2 of the practical course, and one or two short oral presentations.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIO-4399",
+      "title": "Advanced Topics in Bioinformatics",
+      "titleEn": "Advanced Topics in Bioinformatics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4260",
+      "title": "Secure Processing of Medical Data: Privacy-Enhancing Technologies in Practice",
+      "titleEn": "Secure Processing of Medical Data: Privacy-Enhancing Technologies in Practice",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Die Note setzt sich aus mehreren Leistungskomponenten zusammen (u.a., der Leistung im Semester, der Qualität der schriftlichen Ausarbeitung und der Präsentation des Projektes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIOINF4270",
+      "title": "Computational Workflows for Biomedical Data",
+      "titleEn": "Computational Workflows for Biomedical Data",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Vorstellung und Verteidigung der Forschungsergebnisse schriftlich und mündlich.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIOINF4378",
+      "title": "Computational Microbiology",
+      "titleEn": "Computational Microbiology",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftlicher Bericht und mündliche Präsentation zu einem ausgewählten Thema",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDZ-4270",
+      "title": "Practical Time Series Analysis in Medicine and Biology with Python",
+      "titleEn": "Practical Time Series Analysis in Medicine and Biology with Python",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Schriftlicher Abschlussberict und mündliche Präsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4999",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (27 CP) und Abschlusskolloquium (3 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "fokus",
+      "name": "Studienbereich INFO-FOKUS"
+    },
+    {
+      "id": "basis",
+      "name": "Studienbereich INFO-BASIS (bei der Zulassung festgelegt)"
+    }
+  ],
+  "undecidedTrack": "fokus",
+  "rules": {
+    "fokus": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "prak",
+          "name": "Studienbereich Praktische Informatik (INFO-PRAK)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4211",
+              "INFO-4212",
+              "INFO-4213",
+              "INFO-4214",
+              "INFO-4141",
+              "INFO-4142",
+              "INFO-4147",
+              "INFO-4149",
+              "BIO-4241",
+              "BIO-4242",
+              "BIO-4311",
+              "BIO-4361",
+              "INFO-4380",
+              "INFO-4520",
+              "BIO-4120",
+              "BIO-4352",
+              "BIO-4371",
+              "BIO-4372",
+              "BIO-4364",
+              "INFO-4222",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4175",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4354",
+              "INFO-4241",
+              "INFO-4245",
+              "INFO-4247",
+              "INFO-4248",
+              "INFO-4314",
+              "INFO-4322",
+              "INFO-4324",
+              "INFO-4161",
+              "INFO-4162",
+              "INFO-4163",
+              "INFO-4164",
+              "INFO-4170",
+              "INFO-4172",
+              "INFO-4179",
+              "INFO-4187",
+              "MEDI-4310",
+              "MEDI-4320",
+              "MEDI-4330",
+              "MEDI-4399",
+              "INFO-4151",
+              "INFO-4181",
+              "INFO-4183",
+              "INFO-4184",
+              "INFO-4361",
+              "INFO-4362",
+              "INFO-4364",
+              "INFO-4365",
+              "ML-4302",
+              "ML-4202",
+              "ML-4310",
+              "ML-4102",
+              "ML-4103",
+              "ML-4340",
+              "ML-4350",
+              "ML-4420",
+              "ML-4360",
+              "INFO-4390",
+              "ML-4508",
+              "INFO-4193",
+              "INFO-4271",
+              "ML-4511",
+              "INFO-4148",
+              "ML-4365",
+              "ML-4361",
+              "ML-4512",
+              "INFO-4357",
+              "INFO-4270",
+              "INFO-4143",
+              "ML-4602",
+              "INFO-4246",
+              "INFO-4502",
+              "MEDI-4411"
+            ]
+          }
+        },
+        {
+          "id": "tech",
+          "name": "Studienbereich Technische Informatik (INFO-TECH)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4312",
+              "INFO-4315",
+              "INFO-4316",
+              "INFO-4317",
+              "INFO-4318",
+              "INFO-4142",
+              "INFO-4380",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4341",
+              "INFO-4342",
+              "INFO-4343",
+              "INFO-4344",
+              "INFO-4347",
+              "INFO-4348",
+              "INFO-4349",
+              "INFO-4350",
+              "INFO-4354",
+              "INFO-4314",
+              "INFO-4321",
+              "INFO-4322",
+              "INFO-4323",
+              "INFO-4324",
+              "INFO-4361",
+              "INFO-4362",
+              "ML-4340",
+              "ML-4420",
+              "MEDZ-4610",
+              "INFO-4390",
+              "INFO-4165",
+              "INFO-4356"
+            ]
+          }
+        },
+        {
+          "id": "theo",
+          "name": "Studienbereich Theoretische Informatik (INFO-THEO)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4413",
+              "INFO-4414",
+              "INFO-4417",
+              "INFO-4431",
+              "INFO-4411",
+              "INFO-4412",
+              "INFO-4415",
+              "INFO-4419",
+              "INFO-4520",
+              "INFO-4432",
+              "INFO-4421",
+              "INFO-4422",
+              "INFO-4441",
+              "INFO-4442",
+              "INFO-4443",
+              "INFO-4444",
+              "INFO-4497",
+              "INFO-4498",
+              "INFO-4499",
+              "INFO-4656",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4241",
+              "INFO-4242",
+              "INFO-4245",
+              "INFO-4248",
+              "INFO-4465",
+              "INFO-4492",
+              "INFO-4365",
+              "ML-4320",
+              "ML-4101",
+              "ML-4201",
+              "ML-4303",
+              "ML-4302",
+              "ML-4202",
+              "ML-4301",
+              "ML-4380",
+              "ML-4350",
+              "ML-4210",
+              "ML-4601",
+              "INFO-4451",
+              "INFO-4445",
+              "ML-4311",
+              "INFO-4357",
+              "INFO-4416"
+            ]
+          }
+        },
+        {
+          "id": "info",
+          "name": "Studienbereich Informatik (INFO-INFO)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4312",
+              "INFO-4313",
+              "INFO-4315",
+              "INFO-4316",
+              "INFO-4317",
+              "INFO-4318",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4211",
+              "INFO-4212",
+              "INFO-4213",
+              "INFO-4214",
+              "INFO-4998",
+              "INFO-4413",
+              "INFO-4414",
+              "INFO-4417",
+              "BIO-4393",
+              "INFO-4250",
+              "INFO-4177",
+              "INFO-4141",
+              "INFO-4142",
+              "INFO-4147",
+              "INFO-4149",
+              "INFO-4663",
+              "INFO-4664",
+              "BIO-4241",
+              "BIO-4242",
+              "BIO-4311",
+              "BIO-4361",
+              "BIO-4362",
+              "BIO-4110",
+              "INFO-4380",
+              "INFO-4381",
+              "INFO-4431",
+              "INFO-4411",
+              "INFO-4412",
+              "INFO-4415",
+              "INFO-4419",
+              "INFO-4520",
+              "INFO-4653",
+              "INFO-4432",
+              "BIO-4120",
+              "BIO-4352",
+              "BIO-4371",
+              "BIO-4372",
+              "BIO-4381",
+              "BIO-4364",
+              "INFO-4222",
+              "INFO-4353",
+              "INFO-4421",
+              "INFO-4422",
+              "INFO-4441",
+              "INFO-4442",
+              "INFO-4443",
+              "INFO-4444",
+              "INFO-4497",
+              "INFO-4498",
+              "INFO-4499",
+              "INFO-4656",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4175",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4341",
+              "INFO-4342",
+              "INFO-4343",
+              "INFO-4344",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4347",
+              "INFO-4348",
+              "INFO-4349",
+              "INFO-4350",
+              "INFO-4354",
+              "INFO-4352",
+              "INFO-4351",
+              "BIO-4376",
+              "BIO-4331",
+              "BIO-4363",
+              "BIO-4373",
+              "BIO-4365",
+              "INFO-4241",
+              "INFO-4242",
+              "INFO-4481",
+              "INFO-4244",
+              "INFO-4245",
+              "INFO-4247",
+              "INFO-4248",
+              "INFO-4249",
+              "INFO-4243",
+              "MEDZ-4110",
+              "MEDZ-4991",
+              "MEDZ-4520",
+              "MEDZ-4521",
+              "MEDZ-4522",
+              "MEDZ-4250",
+              "ML-4530",
+              "INFO-4314",
+              "INFO-4321",
+              "INFO-4322",
+              "INFO-4323",
+              "INFO-4324",
+              "INFO-4374",
+              "INFO-4661",
+              "INFO-4399",
+              "INFO-4191",
+              "INFO-4192",
+              "INFO-4161",
+              "INFO-4162",
+              "INFO-4163",
+              "INFO-4164",
+              "INFO-4170",
+              "INFO-4172",
+              "INFO-4179",
+              "INFO-4187",
+              "INFO-4168",
+              "MEDI-4510",
+              "MEDI-4511",
+              "MEDI-4512",
+              "MEDI-4599",
+              "INFO-4465",
+              "INFO-4492",
+              "INFO-4493",
+              "MEDI-4310",
+              "MEDI-4320",
+              "MEDI-4330",
+              "MEDI-4399",
+              "INFO-4151",
+              "INFO-4166",
+              "INFO-4169",
+              "ML-4710",
+              "INFO-4181",
+              "INFO-4183",
+              "INFO-4184",
+              "INFO-4361",
+              "INFO-4362",
+              "INFO-4363",
+              "INFO-4364",
+              "INFO-4365",
+              "INFO-4366",
+              "ML-4320",
+              "ML-4101",
+              "ML-4201",
+              "ML-4303",
+              "ML-4302",
+              "ML-4202",
+              "ML-4301",
+              "ML-4310",
+              "ML-4102",
+              "ML-4103",
+              "ML-4340",
+              "ML-4380",
+              "ML-4350",
+              "ML-4410",
+              "ML-4420",
+              "ML-4501",
+              "ML-4520",
+              "ML-4510",
+              "MEDZ-4610",
+              "MEDZ-4620",
+              "ML-4210",
+              "ML-4601",
+              "ML-4502",
+              "ML-4360",
+              "ML-4701",
+              "ML-4504",
+              "ML-4430",
+              "ML-4309",
+              "BIO-4382",
+              "BIO-4104",
+              "ML-4506",
+              "ML-4507",
+              "INFO-4390",
+              "ML-4508",
+              "BIO-4377",
+              "INFO-4501",
+              "ML-4440",
+              "MEDZ-4710",
+              "BIO-4384",
+              "BIO-4383",
+              "BIO-4366",
+              "INFO-4504-V",
+              "INFO-4504-S",
+              "INFO-4165",
+              "INFO-4451",
+              "BIO-4510",
+              "MEDZ-4523",
+              "INFO-4193",
+              "INFO-4271",
+              "ML-4511",
+              "INFO-4368",
+              "MEDI-4513",
+              "INFO-4445",
+              "INFO-4148",
+              "INFO-4367",
+              "INFO-4355",
+              "INFO-4356",
+              "ML-4311",
+              "ML-4331",
+              "ML-4702",
+              "ML-4365",
+              "ML-4361",
+              "ML-4512",
+              "ML-4503",
+              "INFO-4357",
+              "INFO-4270",
+              "INFO-4275",
+              "MEDZ4610",
+              "INFO-4143",
+              "INFO-4195",
+              "MEDI-4416",
+              "ML-4602",
+              "ML-4509",
+              "INFO-4246",
+              "INFO-4502",
+              "MEDI-4411",
+              "INFO-4416"
+            ]
+          }
+        },
+        {
+          "id": "fokus",
+          "name": "Studienbereich Informatik - Fokus und Erweiterungen (INFO-FOKUS)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4312",
+              "INFO-4313",
+              "INFO-4315",
+              "INFO-4316",
+              "INFO-4317",
+              "INFO-4318",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4211",
+              "INFO-4212",
+              "INFO-4213",
+              "INFO-4214",
+              "BIO-4998",
+              "INFO-4998",
+              "MEDI-4998",
+              "MEDZ-4998",
+              "INFO-4413",
+              "INFO-4414",
+              "INFO-4417",
+              "MEDZ-4310",
+              "MEDZ-4320",
+              "BIO-4393",
+              "BIO-4394",
+              "INFO-4250",
+              "INFO-4177",
+              "INFO-4141",
+              "INFO-4142",
+              "INFO-4147",
+              "INFO-4149",
+              "INFO-4663",
+              "INFO-4664",
+              "BIO-4241",
+              "BIO-4242",
+              "BIO-4240",
+              "BIO-4311",
+              "BIO-4322",
+              "BIO-4361",
+              "BIO-4362",
+              "BIO-4110",
+              "INFO-4380",
+              "INFO-4381",
+              "INFO-4431",
+              "INFO-4411",
+              "INFO-4412",
+              "INFO-4415",
+              "INFO-4419",
+              "INFO-4520",
+              "INFO-4653",
+              "INFO-4432",
+              "BIO-4120",
+              "BIO-4220",
+              "BIO-4230",
+              "BIO-4352",
+              "BIO-4371",
+              "BIO-4372",
+              "BIO-4381",
+              "BIO-4364",
+              "INFO-4222",
+              "INFO-4353",
+              "INFO-4421",
+              "INFO-4422",
+              "INFO-4441",
+              "INFO-4442",
+              "INFO-4443",
+              "INFO-4444",
+              "INFO-4497",
+              "INFO-4498",
+              "INFO-4499",
+              "INFO-4656",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4175",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4341",
+              "INFO-4342",
+              "INFO-4343",
+              "INFO-4344",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4347",
+              "INFO-4348",
+              "INFO-4349",
+              "INFO-4350",
+              "INFO-4354",
+              "INFO-4352",
+              "INFO-4351",
+              "BIO-4376",
+              "BIO-4210",
+              "BIO-4331",
+              "BIO-4363",
+              "BIO-4373",
+              "BIO-4365",
+              "INFO-4241",
+              "INFO-4242",
+              "INFO-4481",
+              "INFO-4244",
+              "INFO-4245",
+              "INFO-4247",
+              "INFO-4248",
+              "INFO-4249",
+              "INFO-4243",
+              "MEDZ-4110",
+              "MEDZ-4991",
+              "MEDZ-4520",
+              "MEDZ-4521",
+              "MEDZ-4522",
+              "MEDZ-4250",
+              "ML-4530",
+              "INFO-4314",
+              "INFO-4321",
+              "INFO-4322",
+              "INFO-4323",
+              "INFO-4324",
+              "INFO-4374",
+              "INFO-4661",
+              "INFO-4399",
+              "INFO-4191",
+              "INFO-4192",
+              "INFO-4161",
+              "INFO-4162",
+              "INFO-4163",
+              "INFO-4164",
+              "INFO-4170",
+              "INFO-4172",
+              "INFO-4179",
+              "INFO-4187",
+              "INFO-4168",
+              "MEDI-4510",
+              "MEDI-4511",
+              "MEDI-4512",
+              "MEDI-4599",
+              "INFO-4465",
+              "INFO-4492",
+              "INFO-4493",
+              "MEDI-4310",
+              "MEDI-4320",
+              "MEDI-4330",
+              "MEDI-4399",
+              "INFO-4151",
+              "INFO-4166",
+              "INFO-4169",
+              "ML-4710",
+              "INFO-4181",
+              "INFO-4183",
+              "INFO-4184",
+              "INFO-4361",
+              "INFO-4362",
+              "INFO-4363",
+              "INFO-4364",
+              "INFO-4365",
+              "INFO-4366",
+              "ML-4320",
+              "ML-4101",
+              "ML-4201",
+              "ML-4303",
+              "ML-4302",
+              "ML-4202",
+              "ML-4301",
+              "ML-4310",
+              "ML-4102",
+              "ML-4103",
+              "ML-4340",
+              "ML-4380",
+              "ML-4350",
+              "ML-4410",
+              "ML-4420",
+              "ML-4501",
+              "ML-4520",
+              "ML-4510",
+              "ML-4998",
+              "MEDZ-4610",
+              "MEDZ-4620",
+              "ML-4210",
+              "ML-4601",
+              "ML-4502",
+              "ML-4360",
+              "ML-4701",
+              "ML-4504",
+              "ML-4430",
+              "ML-4309",
+              "BIO-4382",
+              "BIO-4103",
+              "BIO-4104",
+              "ML-4506",
+              "ML-4507",
+              "INFO-4390",
+              "ML-4508",
+              "BIO-4377",
+              "BIO-4250",
+              "INFO-4501",
+              "ML-4440",
+              "MEDZ-4710",
+              "BIO-4384",
+              "BIO-4383",
+              "BIO-4366",
+              "INFO-4504-V",
+              "INFO-4504-S",
+              "INFO-4165",
+              "INFO-4451",
+              "BIO-4510",
+              "MEDZ-4523",
+              "INFO-4193",
+              "INFO-4271",
+              "ML-4511",
+              "BIO-4260",
+              "INFO-4368",
+              "MEDI-4513",
+              "INFO-4445",
+              "INFO-4148",
+              "BIO-4399",
+              "MEDZ-4260",
+              "INFO-4367",
+              "BIOINF4270",
+              "INFO-4355",
+              "INFO-4356",
+              "ML-4311",
+              "ML-4331",
+              "ML-4702",
+              "ML-4365",
+              "ML-4361",
+              "ML-4512",
+              "ML-4503",
+              "INFO-4357",
+              "INFO-4270",
+              "INFO-4275",
+              "MEDZ4610",
+              "BIOINF4378",
+              "MEDZ-4270",
+              "INFO-4143",
+              "INFO-4195",
+              "MEDI-4416",
+              "ML-4602",
+              "ML-4509",
+              "INFO-4246",
+              "INFO-4502",
+              "MEDI-4411",
+              "INFO-4416"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFO-4999"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "prak",
+              "tech",
+              "theo",
+              "info",
+              "fokus",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "INFO-4999",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "fokus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "fokus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "fokus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "INFO-4999"
+        }
+      ]
+    },
+    "basis": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "prak",
+          "name": "Studienbereich Praktische Informatik (INFO-PRAK)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4211",
+              "INFO-4212",
+              "INFO-4213",
+              "INFO-4214",
+              "INFO-4141",
+              "INFO-4142",
+              "INFO-4147",
+              "INFO-4149",
+              "BIO-4241",
+              "BIO-4242",
+              "BIO-4311",
+              "BIO-4361",
+              "INFO-4380",
+              "INFO-4520",
+              "BIO-4120",
+              "BIO-4352",
+              "BIO-4371",
+              "BIO-4372",
+              "BIO-4364",
+              "INFO-4222",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4175",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4354",
+              "INFO-4241",
+              "INFO-4245",
+              "INFO-4247",
+              "INFO-4248",
+              "INFO-4314",
+              "INFO-4322",
+              "INFO-4324",
+              "INFO-4161",
+              "INFO-4162",
+              "INFO-4163",
+              "INFO-4164",
+              "INFO-4170",
+              "INFO-4172",
+              "INFO-4179",
+              "INFO-4187",
+              "MEDI-4310",
+              "MEDI-4320",
+              "MEDI-4330",
+              "MEDI-4399",
+              "INFO-4151",
+              "INFO-4181",
+              "INFO-4183",
+              "INFO-4184",
+              "INFO-4361",
+              "INFO-4362",
+              "INFO-4364",
+              "INFO-4365",
+              "ML-4302",
+              "ML-4202",
+              "ML-4310",
+              "ML-4102",
+              "ML-4103",
+              "ML-4340",
+              "ML-4350",
+              "ML-4420",
+              "ML-4360",
+              "INFO-4390",
+              "ML-4508",
+              "INFO-4193",
+              "INFO-4271",
+              "ML-4511",
+              "INFO-4148",
+              "ML-4365",
+              "ML-4361",
+              "ML-4512",
+              "INFO-4357",
+              "INFO-4270",
+              "INFO-4143",
+              "ML-4602",
+              "INFO-4246",
+              "INFO-4502",
+              "MEDI-4411"
+            ]
+          }
+        },
+        {
+          "id": "tech",
+          "name": "Studienbereich Technische Informatik (INFO-TECH)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4312",
+              "INFO-4315",
+              "INFO-4316",
+              "INFO-4317",
+              "INFO-4318",
+              "INFO-4142",
+              "INFO-4380",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4341",
+              "INFO-4342",
+              "INFO-4343",
+              "INFO-4344",
+              "INFO-4347",
+              "INFO-4348",
+              "INFO-4349",
+              "INFO-4350",
+              "INFO-4354",
+              "INFO-4314",
+              "INFO-4321",
+              "INFO-4322",
+              "INFO-4323",
+              "INFO-4324",
+              "INFO-4361",
+              "INFO-4362",
+              "ML-4340",
+              "ML-4420",
+              "MEDZ-4610",
+              "INFO-4390",
+              "INFO-4165",
+              "INFO-4356"
+            ]
+          }
+        },
+        {
+          "id": "theo",
+          "name": "Studienbereich Theoretische Informatik (INFO-THEO)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4413",
+              "INFO-4414",
+              "INFO-4417",
+              "INFO-4431",
+              "INFO-4411",
+              "INFO-4412",
+              "INFO-4415",
+              "INFO-4419",
+              "INFO-4520",
+              "INFO-4432",
+              "INFO-4421",
+              "INFO-4422",
+              "INFO-4441",
+              "INFO-4442",
+              "INFO-4443",
+              "INFO-4444",
+              "INFO-4497",
+              "INFO-4498",
+              "INFO-4499",
+              "INFO-4656",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4241",
+              "INFO-4242",
+              "INFO-4245",
+              "INFO-4248",
+              "INFO-4465",
+              "INFO-4492",
+              "INFO-4365",
+              "ML-4320",
+              "ML-4101",
+              "ML-4201",
+              "ML-4303",
+              "ML-4302",
+              "ML-4202",
+              "ML-4301",
+              "ML-4380",
+              "ML-4350",
+              "ML-4210",
+              "ML-4601",
+              "INFO-4451",
+              "INFO-4445",
+              "ML-4311",
+              "INFO-4357",
+              "INFO-4416"
+            ]
+          }
+        },
+        {
+          "id": "info",
+          "name": "Studienbereich Informatik (INFO-INFO)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFO-4311",
+              "INFO-4312",
+              "INFO-4313",
+              "INFO-4315",
+              "INFO-4316",
+              "INFO-4317",
+              "INFO-4318",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4211",
+              "INFO-4212",
+              "INFO-4213",
+              "INFO-4214",
+              "INFO-4998",
+              "INFO-4413",
+              "INFO-4414",
+              "INFO-4417",
+              "BIO-4393",
+              "INFO-4250",
+              "INFO-4177",
+              "INFO-4141",
+              "INFO-4142",
+              "INFO-4147",
+              "INFO-4149",
+              "INFO-4663",
+              "INFO-4664",
+              "BIO-4241",
+              "BIO-4242",
+              "BIO-4311",
+              "BIO-4361",
+              "BIO-4362",
+              "BIO-4110",
+              "INFO-4380",
+              "INFO-4381",
+              "INFO-4431",
+              "INFO-4411",
+              "INFO-4412",
+              "INFO-4415",
+              "INFO-4419",
+              "INFO-4520",
+              "INFO-4653",
+              "INFO-4432",
+              "BIO-4120",
+              "BIO-4352",
+              "BIO-4371",
+              "BIO-4372",
+              "BIO-4381",
+              "BIO-4364",
+              "INFO-4222",
+              "INFO-4353",
+              "INFO-4421",
+              "INFO-4422",
+              "INFO-4441",
+              "INFO-4442",
+              "INFO-4443",
+              "INFO-4444",
+              "INFO-4497",
+              "INFO-4498",
+              "INFO-4499",
+              "INFO-4656",
+              "INFO-4167",
+              "INFO-4173",
+              "INFO-4174",
+              "INFO-4175",
+              "INFO-4176",
+              "INFO-4178",
+              "INFO-4341",
+              "INFO-4342",
+              "INFO-4343",
+              "INFO-4344",
+              "INFO-4345",
+              "INFO-4346",
+              "INFO-4347",
+              "INFO-4348",
+              "INFO-4349",
+              "INFO-4350",
+              "INFO-4354",
+              "INFO-4352",
+              "INFO-4351",
+              "BIO-4376",
+              "BIO-4331",
+              "BIO-4363",
+              "BIO-4373",
+              "BIO-4365",
+              "INFO-4241",
+              "INFO-4242",
+              "INFO-4481",
+              "INFO-4244",
+              "INFO-4245",
+              "INFO-4247",
+              "INFO-4248",
+              "INFO-4249",
+              "INFO-4243",
+              "MEDZ-4110",
+              "MEDZ-4991",
+              "MEDZ-4520",
+              "MEDZ-4521",
+              "MEDZ-4522",
+              "MEDZ-4250",
+              "ML-4530",
+              "INFO-4314",
+              "INFO-4321",
+              "INFO-4322",
+              "INFO-4323",
+              "INFO-4324",
+              "INFO-4374",
+              "INFO-4661",
+              "INFO-4399",
+              "INFO-4191",
+              "INFO-4192",
+              "INFO-4161",
+              "INFO-4162",
+              "INFO-4163",
+              "INFO-4164",
+              "INFO-4170",
+              "INFO-4172",
+              "INFO-4179",
+              "INFO-4187",
+              "INFO-4168",
+              "MEDI-4510",
+              "MEDI-4511",
+              "MEDI-4512",
+              "MEDI-4599",
+              "INFO-4465",
+              "INFO-4492",
+              "INFO-4493",
+              "MEDI-4310",
+              "MEDI-4320",
+              "MEDI-4330",
+              "MEDI-4399",
+              "INFO-4151",
+              "INFO-4166",
+              "INFO-4169",
+              "ML-4710",
+              "INFO-4181",
+              "INFO-4183",
+              "INFO-4184",
+              "INFO-4361",
+              "INFO-4362",
+              "INFO-4363",
+              "INFO-4364",
+              "INFO-4365",
+              "INFO-4366",
+              "ML-4320",
+              "ML-4101",
+              "ML-4201",
+              "ML-4303",
+              "ML-4302",
+              "ML-4202",
+              "ML-4301",
+              "ML-4310",
+              "ML-4102",
+              "ML-4103",
+              "ML-4340",
+              "ML-4380",
+              "ML-4350",
+              "ML-4410",
+              "ML-4420",
+              "ML-4501",
+              "ML-4520",
+              "ML-4510",
+              "MEDZ-4610",
+              "MEDZ-4620",
+              "ML-4210",
+              "ML-4601",
+              "ML-4502",
+              "ML-4360",
+              "ML-4701",
+              "ML-4504",
+              "ML-4430",
+              "ML-4309",
+              "BIO-4382",
+              "BIO-4104",
+              "ML-4506",
+              "ML-4507",
+              "INFO-4390",
+              "ML-4508",
+              "BIO-4377",
+              "INFO-4501",
+              "ML-4440",
+              "MEDZ-4710",
+              "BIO-4384",
+              "BIO-4383",
+              "BIO-4366",
+              "INFO-4504-V",
+              "INFO-4504-S",
+              "INFO-4165",
+              "INFO-4451",
+              "BIO-4510",
+              "MEDZ-4523",
+              "INFO-4193",
+              "INFO-4271",
+              "ML-4511",
+              "INFO-4368",
+              "MEDI-4513",
+              "INFO-4445",
+              "INFO-4148",
+              "INFO-4367",
+              "INFO-4355",
+              "INFO-4356",
+              "ML-4311",
+              "ML-4331",
+              "ML-4702",
+              "ML-4365",
+              "ML-4361",
+              "ML-4512",
+              "ML-4503",
+              "INFO-4357",
+              "INFO-4270",
+              "INFO-4275",
+              "MEDZ4610",
+              "INFO-4143",
+              "INFO-4195",
+              "MEDI-4416",
+              "ML-4602",
+              "ML-4509",
+              "INFO-4246",
+              "INFO-4502",
+              "MEDI-4411",
+              "INFO-4416"
+            ]
+          }
+        },
+        {
+          "id": "basis",
+          "name": "Studienbereich Grundlagen der Informatik (INFO-BASIS)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFO-4999"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "prak",
+              "tech",
+              "theo",
+              "info",
+              "basis",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "INFO-4999",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "basis"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "basis"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "prak",
+            "tech",
+            "theo",
+            "info",
+            "basis"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "INFO-4999"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "moduleList",
+      "modules": [],
+      "note": "The study areas' modules come from the department's Veranstaltungsverzeichnis (the handbook's Anhang) as archived on 14.05.2026: the live courses.cs page was unreachable on 12.12.2026. Modules added later are missing until the list is read again; terms are the list's 'Häufigkeit des Angebots' ('Unregelmäßig' gives none)."
+    },
+    {
+      "id": "thesisCode",
+      "modules": [
+        "INFO-4999"
+      ],
+      "note": "The Veranstaltungsverzeichnis also lists a 3-CP seminar 'Seminar zu ausgewählten Themen in der praktischen Informatik' under INFO-4999, which BT Informatik M.Sc. § 5 and MHB S. 12 give the Masterarbeit. The catalog keeps INFO-4999 as the Masterarbeit and leaves the seminar out."
+    },
+    {
+      "id": "fokusPool",
+      "modules": [],
+      "note": "INFO-FOKUS takes 'vertiefende Module aus dem Masterveranstaltungsverzeichnis der Informatik' (MHB S. 11); the list tags no module with it, so the catalog lets it take every module of the Veranstaltungsverzeichnis Master."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At most three seminars in the whole programme.",
+      "source": "BT § 5 Abs. 1 Fn. 1"
+    },
+    {
+      "note": "INFO-INFO also takes third-year Bachelor modules of Informatik, Bioinformatik, Medieninformatik and Medizininformatik (numbers starting with 3, no übK) not taken in the qualifying Bachelor; at most one Forschungsprojekt.",
+      "source": "MHB S. 11"
+    },
+    {
+      "note": "INFO-BASIS: Bachelor modules set individually at admission (third-year modules, and first- and second-year ones where recommended); the student enters them.",
+      "source": "BT § 5 Abs. 1; MHB S. 11"
+    },
+    {
+      "note": "Masterarbeit: 6 months processing time; colloquium without an assessor.",
+      "source": "BT § 10 Abs. 2-3, AmtlBek S. 338"
+    },
+    {
+      "note": "The Studienberatung may invite a student with fewer than 40 CP by the end of the 2nd study semester.",
+      "source": "BT § 15, AmtlBek S. 339"
+    }
+  ]
+}

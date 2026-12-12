@@ -13,6 +13,9 @@ const BT_INFO = bt("BT B.Sc. Informatik 2021", 2021);
 const BT_MEDIEN = bt("BT B.Sc. Medieninformatik 2021", 2021);
 const BT_BIO = bt("BT B.Sc. Bioinformatik 2021", 2021);
 const BT_KOGWIS = bt("BT B.Sc. Kognitionswissenschaft 2022", 2022);
+const BT_INFO_MA = bt("BT M.Sc. Informatik 2021", 2021);
+const BT_BIO_MA = bt("BT M.Sc. Bioinformatik 2021", 2021);
+const BT_ML = bt("BT M.Sc. Machine Learning 2021", 2021);
 
 const GRADE = "Durchschnitt der nach CP gewichteten Noten aller benoteten Module";
 /** The deadline paragraph's second sentence, in every Besonderer Teil here: "es sei denn, die Fristüberschreitung ist von der
@@ -34,6 +37,24 @@ function infoBachelor(catalogId: string, doc: RuleSource, pages: { s3: string; s
     abroadApplication: null,
     grade: { wording: GRADE, decimals: 1, cut: true, sources: [{ ...doc, ref: "§ 16", page: pages.s11to16 }] },
     additional: { maxEcts: 30, wording: "nur aus den in § 5 Abs. 1 genannten Modulen des Studiengangs", sources: [{ ...doc, ref: "§ 3 Abs. 3", page: pages.s3 }] },
+  };
+}
+
+type MasterParagraphs = Record<"s3" | "s11" | "s14" | "s16" | "s17", string>;
+const MASTER_REFS: MasterParagraphs = { s3: "§ 3 Abs. 3", s11: "§ 11", s14: "§ 14", s16: "§ 16", s17: "§ 17 S. 2" };
+
+/** The Masters' Besondere Teile: the same rules on their own pages; Machine Learning's are numbered one lower from § 10 on. */
+function infoMaster(catalogId: string, doc: RuleSource, refs: MasterParagraphs, pages: MasterParagraphs, ects: number, grade = GRADE): StudyRules {
+  return {
+    catalogId,
+    po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...doc, ref: refs.s17, page: pages.s17 }] },
+    procedure: "mrpo2021-uni",
+    allExamsBy: { studySemester: 7, sources: [{ ...doc, ref: refs.s14, page: pages.s14 }] },
+    trackChoice: null,
+    thesis: { admission: { wording: `Module im Umfang von mindestens ${ects} CP`, ects, sources: [{ ...doc, ref: refs.s11, page: pages.s11 }] }, allocation: null },
+    abroadApplication: null,
+    grade: { wording: `${grade}; ${CUT}`, decimals: 1, cut: true, sources: [{ ...doc, ref: refs.s16, page: pages.s16 }] },
+    additional: { maxEcts: 30, wording: "nur Module aus § 5 Abs. 1", sources: [{ ...doc, ref: refs.s3, page: pages.s3 }] },
   };
 }
 
@@ -59,4 +80,15 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
     grade: { wording: `${GRADE}; KOGM3230 und KOÜBK3610 zählen nicht`, decimals: 1, cut: true, sources: [{ ...BT_KOGWIS, ref: "§ 13", page: "S. 259" }] },
     additional: { maxEcts: 30, wording: "nur aus den in § 4 Abs. 1 genannten Modulen des Studiengangs", sources: [{ ...BT_KOGWIS, ref: "§ 2 Abs. 3", page: "S. 256" }] },
   },
+  // The Informatik and Bioinformatik Masters' track (Fokus or Basismodule; Variante A, B or C) is set at admission.
+  infoMaster("msc-informatik-po2021", BT_INFO_MA, MASTER_REFS, { s3: "S. 336", s11: "S. 338", s14: "S. 339", s16: "S. 339", s17: "S. 339" }, 45),
+  infoMaster("msc-bioinformatik-po2021", BT_BIO_MA, MASTER_REFS, { s3: "S. 365", s11: "S. 368 f.", s14: "S. 369", s16: "S. 369", s17: "S. 369" }, 45),
+  infoMaster(
+    "msc-machine-learning-po2021",
+    BT_ML,
+    { s3: "§ 3 Abs. 3", s11: "§ 10", s14: "§ 13", s16: "§ 15", s17: "§ 16 S. 2" },
+    { s3: "S. 349", s11: "S. 352", s14: "S. 352", s16: "S. 352", s17: "S. 353" },
+    30,
+    `${GRADE}, ohne Expanded Perspectives`,
+  ),
 ];
