@@ -56,7 +56,10 @@ const TrackRulesSchema = v.object({
   additionalMaxEcts: v.nullable(ects),
   blocks: v.array(v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema })),
   sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
-  grade: v.object({ groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })) }),
+  grade: v.object({
+    groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
+    weighting: v.optional(v.picklist(["share", "factor"])),
+  }),
   orientation: v.optional(v.object({ modules: v.array(code), requiredEcts: ects, deadlineStudySemester: count })),
   thesis: v.optional(code),
   modelPlan: v.array(PlanEntrySchema),

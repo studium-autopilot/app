@@ -40,4 +40,26 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
+  {
+    // Fachbereich Biologie, B.Sc. PO 2024: "Bio-" and three capitals (Bio-BMZ, Bio-MTP), a Schwerpunktmodul with two digits more
+    // (Bio-FBB01, Bio-NEU05).
+    department: "biologie",
+    pattern: "Bio-[A-Z]{3}(?:[0-9]{2})?",
+    inText: true,
+    examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
+  },
+  {
+    // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
+    department: "biologie",
+    pattern: "(?:CIB|MIB|BEE)-[0-9]{3}",
+    inText: true,
+    examples: ["CIB-004", "MIB-100", "BEE-009"],
+  },
+  {
+    // Geographisches Institut, B.Sc. Geographie: "GEO", a space, and two digits or IMP (GEO 21, GEO IMP).
+    department: "geographie",
+    pattern: "GEO (?:[0-9]{2}|IMP)",
+    inText: true,
+    examples: ["GEO 11", "GEO 62", "GEO IMP"],
+  },
 ];
