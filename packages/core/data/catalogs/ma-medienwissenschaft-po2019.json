@@ -607,6 +607,15 @@
       "id": "undecided",
       "modules": [],
       "note": "The PO has no 'no profile' option; until the student chooses (by the start of FS 2) the catalog applies Profil I, whose first semester is the same as Profil II's."
+    },
+    {
+      "id": "noSharedModules",
+      "modules": [
+        "MEW-M2",
+        "MEW-M8",
+        "MEW-M9"
+      ],
+      "note": "No PO 2019 module is the same as one of PO 2026, so none shares a MEWI-MA code. Closest: M2 and MEWI-MA-2 have the same title, 12 CP and grading, but a different exam (2019: Hausarbeit oder Klausur in M2.1, BT 2019 § 3 (2), S. 52, MHB 2019 S. 13 f.; 2026: an ungraded Klausur in M2.1 and a graded Hausarbeit in M2.4, BT 2026 § 5, S. 93, MHB 2026 S. 12 f.). M8 and M9 have other titles than MEWI-MA-8 and -9, and M9 also allows a Werkstück mit Dokumentation in place of the thesis (MHB 2019 S. 33 f.). A student who changes PO enters their results under the PO 2026 codes."
     }
   ],
   "unchecked": [

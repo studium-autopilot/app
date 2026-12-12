@@ -653,6 +653,13 @@
         "MA-DiHu-03"
       ],
       "note": "The ELC handbook (1.4 Final Grade, S. 4) gives 50 % ELC-MA 02-05 and 50 % thesis module and says that with the DH profile the profile's mean grade replaces one core-module grade (12.5 %), while BT § 15 (2) (S. 273) weights 50 % thesis module, 40 % ELC-MA 02-05, 10 % the three DiHu modules (3/10, 3/10, 4/10). The catalog follows the PO."
+    },
+    {
+      "id": "summerStart",
+      "modules": [
+        "ELC-MA 01"
+      ],
+      "note": "The programme admits in winter and summer (programme page: 'Studienbeginn Wintersemester, Sommersemester'), but ELC-MA 01's seminar runs in the winter term only (MHB S. 9). The handbook's plan (S. 7) is a winter start's, with ELC-MA 01 in FS 1, and it has none for a summer start; a catalog has one model plan per track, not one per start term. A summer starter's first winter is FS 2: they move ELC-MA 01 there with their own semester."
     }
   ],
   "unchecked": [
