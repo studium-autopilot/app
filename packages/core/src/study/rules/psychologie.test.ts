@@ -16,6 +16,8 @@ import { catalogModuleInText } from "../catalog/lookup";
 import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
+import { profile, studyData } from "../testFixtures";
+import { studyProgress } from "../view/progress";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
@@ -199,5 +201,15 @@ describe("Psychologie's exam rules", () => {
     for (const catalog of [b21, b26, p21, p26]) expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("brpo2021-psychologie");
     for (const catalog of [m21, m24, klipp]) expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("mrpo2021-psychologie");
     expect(examProcedureOf(b26.id)?.illness.certificate).toMatchObject({ calendarDays: 3 });
+  });
+});
+
+describe("Psychologie's thesis topic round", () => {
+  it("is November of the 5th study semester as a month, never a projected day", () => {
+    for (const catalog of [b21, b26, p21, p26]) {
+      const data = studyData({ catalog, profile: profile({ studyStart: "WS 2026/27", track: "standard" }) });
+      const round = studyProgress(data, "2026-12-12").milestones.find((m) => m.kind === "thesisAllocation");
+      expect(round, catalog.id).toMatchObject({ date: "2028-11-01", studySemester: 5, months: [11] });
+    }
   });
 });
