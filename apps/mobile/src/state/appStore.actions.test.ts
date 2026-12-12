@@ -72,6 +72,30 @@ describe("app store actions", () => {
     expect(store.getSnapshot().onboarded).toBe(true);
   });
 
+  it("drops a first start's answer that arrives once the profile is onboarded", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    // An Obsidian answer admitted while the completion ran, queued behind it: it would undo the completion's PO check.
+    await store.actions.answerFirstStart({ programme: "msc-economics-po2023", firstName: "Kim" });
+    expect(store.getSnapshot().study.profile.programme).toBeUndefined();
+    expect(store.getSnapshot().study.profile.firstName).toBeUndefined();
+  });
+
+  it("moves the PO stored when a start edit runs, inside its write, not one a screen showed", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    // The programme the row holds by then (as sync brings one); Einstellungen sends the start alone.
+    await store.actions.updateProfile({ programme: "msc-economics-po2023" });
+    po.checked = [];
+    await store.actions.updateProfile({ studyStart: "WS 2024/25" });
+    expect(po.checked).toEqual([["msc-economics-po2023", "WS 2025/26", "WS 2024/25", "2026-11-09"]]);
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-european-economics-po2023", studyStart: "WS 2024/25" });
+  });
+
   it("refuses demo mode on top of real data, and stores nothing when offline", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));

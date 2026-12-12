@@ -4,6 +4,7 @@
  * that builds on the stored one read there, and then replaces the in-memory copy.
  */
 import {
+  berlinToday,
   bundledCatalog,
   poForStart,
   programmeOf,
@@ -51,23 +52,27 @@ export type ProfileSource = "firstStart" | "edit";
  * brought meanwhile stays unless the patch names it, and a first start's answer gives way to a field another device wrote for
  * real (`data/profileRow.ts`). Track ids belong to a programme: a track the programme doesn't have goes back to open, so a change
  * of programme asks for the choice again; the two are written together, so a merge never pairs one device's programme with
- * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there. `poOn` (the first
- * start's completion) checks the PO being written against the study start being written, in this same transaction, so a PO
- * that came from Obsidian, from before the screen was left or while the sign-in ran can't stay paired with a start it doesn't
- * fit (`poForStart`).
+ * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there.
+ *
+ * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
+ * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
+ * an edit moves it from the stored start to the new one; the first start's completion checks it against its final start alone,
+ * since the screen held the start until then. A first start's answer that arrives once the stored profile is onboarded is
+ * dropped: that first start is over, and its answer would undo the completion's check.
  */
-export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, poOn?: IsoDate): Promise<void> {
+export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource): Promise<void> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
-    const { profile } = profileOf(held);
+    const { profile, onboarded } = profileOf(held);
+    if (source === "firstStart" && onboarded && !("onboarded" in patch)) return { profile, onboarded };
     const fields: ProfilePatch = { ...patch };
-    const start = "studyStart" in patch ? patch.studyStart : profile.studyStart;
-    const written = "programme" in patch ? patch.programme : profile.programme;
-    if (poOn && start && written !== undefined) {
-      const po = poForStart(written, start, start, poOn);
-      if (po !== written) fields.programme = po;
+    const start = patch.studyStart;
+    const from = source === "edit" ? (profile.studyStart ?? start) : patch.onboarded === true ? start : null;
+    if (start && from && !("programme" in patch) && profile.programme !== undefined) {
+      const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
+      if (po !== profile.programme) fields.programme = po;
     }
     if ("programme" in fields || "track" in fields) {
       const programme = "programme" in fields ? fields.programme : profile.programme;

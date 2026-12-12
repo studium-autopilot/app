@@ -34,8 +34,11 @@ does a single-subject programme of another department that fits it.
   start put them under follows the new start. Without a stored "chosen" flag this needs no profile field; the price: a choice
   that a passing start made the default reads as the start's (choose PO 2026 at WS 2024/25, move the start to WS 2027/28 and
   back, and PO 2021 returns), and sync merges the start and the programme separately, so a start written on one device and a
-  PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The first start
-  checks its PO against the final start too, since a PO from Obsidian or from before the screen was left may not fit it. Picking the same programme again keeps its PO (`poOfFamily`); a change of PO is a change of programme.
+  PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The PO moves
+  inside the write that stores the start, from the row as it stands then (`writeProfile`), never from what a screen showed:
+  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
+  PO against its final start alone, and a first-start answer arriving after it is dropped. Picking the same programme again keeps
+  its PO (`poOfFamily`); a change of PO is a change of programme.
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While

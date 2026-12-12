@@ -1,4 +1,4 @@
-import { chosenTrack, familyOf, isOtherProgramme, poChoices, poForStart, programmeOf, type ProgrammeId, type TrackChoice } from "@studium-autopilot/core";
+import { chosenTrack, familyOf, isOtherProgramme, poChoices, programmeOf, type ProgrammeId, type TrackChoice } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
 import { freeGrade } from "../../ui/format";
@@ -85,11 +85,9 @@ export function ProfileSettings() {
           value={profile.studyStart}
           placeholder="Eintragen"
           options={studyStartChoices(today, profile.studyStart).map((s) => ({ key: s, label: s }))}
-          // A PO the old start put the student under follows the new one; one they chose stays while the new start allows it.
-          onChange={(studyStart) => {
-            const po = poForStart(programmeId, profile.studyStart, studyStart, today);
-            void actions.updateProfile(po === programmeId ? { studyStart } : { studyStart, programme: po });
-          }}
+          // The write takes the stored PO along (`writeProfile`): one the old start put the student under follows the new start,
+          // one they chose stays while the new start allows it. Not the PO shown here, which sync may have changed meanwhile.
+          onChange={(studyStart) => void actions.updateProfile({ studyStart })}
           detail="Ab hier zählen deine Fachsemester"
         />
         <SettingRow

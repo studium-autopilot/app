@@ -272,7 +272,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       // Demo mode, entered from the first start's login sheet, has already set up the demo student; the sheet then closes
       // with the first-start answers, which must not replace the demo profile.
       if (r.user.onboarded) return;
-      await study.writeProfile(r, { studyStart: input.studyStart, track: input.track, onboarded: true }, "firstStart", berlinToday(deps.clock));
+      await study.writeProfile(r, { studyStart: input.studyStart, track: input.track, onboarded: true }, "firstStart");
       unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh");
     }),
     ...studyActions(act, actOnDates, deps),
