@@ -51,10 +51,10 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   // The app cuts every average (Philip, 12.11., as § 19 Abs. 3 Satz 3 BRPO 2021 does for module grades); where the ordinance
   // doesn't say so for the Gesamtnote (`cut` null: § 35 cites Satz 2), the line says that too.
   add("Gesamtnote", `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`, grade);
-  add(
-    "Zusatzleistungen",
-    `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus${additional.wording ? ` (${additional.wording})` : ""}; sie zählen nicht in die Note`,
-    additional,
-  );
+  if (additional) {
+    const wording = additional.wording ? ` (${additional.wording})` : "";
+    const amount = additional.maxEcts === null ? "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze" : `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus`;
+    add("Zusatzleistungen", `${amount}${wording}; sie zählen nicht in die Note`, additional);
+  }
   return groups;
 }

@@ -1,0 +1,35 @@
+import type { StudyData, StudyProgress, StudyRules } from "@studium-autopilot/core";
+import type * as Core from "@studium-autopilot/core";
+import { describe, expect, it, vi } from "vitest";
+import { studyRuleGroups } from "./studyRules";
+
+// EcoBA's rules, with Zusatzleistungen as an ordinance before 2021 may give them: allowed without a number, or not mentioned.
+const replaced = vi.hoisted(() => ({ additional: undefined as StudyRules["additional"] | undefined }));
+vi.mock("@studium-autopilot/core", async (importOriginal) => {
+  const core = await importOriginal<typeof Core>();
+  return {
+    ...core,
+    studyRulesOf: (id: string) => {
+      const rules = core.studyRulesOf(id);
+      return rules && replaced.additional !== undefined ? { ...rules, additional: replaced.additional } : rules;
+    },
+  };
+});
+
+const study = { catalog: { id: "ecoba-po2023", tracks: [] } } as unknown as StudyData;
+const progress = { milestones: [] } as unknown as StudyProgress;
+const additionalLine = () => studyRuleGroups(study, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
+// The line's soft hyphens and word joiners (`tie`) out, its no-break spaces as spaces.
+const [SHY, JOINER, NBSP] = [0xad, 0x2060, 0xa0].map((code) => String.fromCharCode(code)) as [string, string, string];
+const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOINER).join("").split(NBSP).join(" ");
+
+describe("studyRuleGroups: Zusatzleistungen", () => {
+  it("names the ordinance's limit, says where it sets none, and leaves the line out where no source says", () => {
+    replaced.additional = undefined;
+    expect(plain(additionalLine())).toBe("Bis zu 30 ECTS über den Abschluss hinaus; sie zählen nicht in die Note");
+    replaced.additional = { maxEcts: null, sources: [{ doc: "AT 2013", ref: "§ 2 Abs. 3", kind: "ordinance" }] };
+    expect(plain(additionalLine())).toBe("Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze; sie zählen nicht in die Note");
+    replaced.additional = null;
+    expect(additionalLine()).toBeUndefined();
+  });
+});
