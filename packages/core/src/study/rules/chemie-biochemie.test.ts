@@ -10,6 +10,7 @@ import chemie2025Json from "../../../data/catalogs/bsc-chemie-po2025.json";
 import advancedJson from "../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
 import biochemistryJson from "../../../data/catalogs/msc-biochemistry-po2012.json";
 import { catalogModuleInText } from "../catalog/lookup";
+import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { catalogIssues } from "./check";
@@ -155,5 +156,20 @@ describe("M.Sc. Biochemistry, PO 2012", () => {
     const transcript = [passed("BCM12-1", 2.0), passed("BCM12-3", 1.0), passed("BCM12-7", 1.3)];
     // Modules 3 and 4: (6 · 1,0 + 6 · 2,0) / 12 = 1,5; Gesamtnote 0,34 · 1,3 + 0,34 · 2,0 + 0,32 · 1,5 = 1,602, cut to 1,60.
     expect(overallGrade(biochemistry, transcript, "standard", [course("e", "electives", 6, 2.0)]).grade).toBe(1.6);
+  });
+});
+
+describe("M.Sc. Biochemistry and Advanced Biochemistry, one programme under two names", () => {
+  it("joins PO 2012 to Advanced Biochemistry, whose start decides the PO as for any programme", () => {
+    const family = familyOf("msc-biochemistry-po2012");
+    expect(family?.family).toBe("msc-advanced-biochemistry");
+    expect(family?.name).toBe("M.Sc. Advanced Biochemistry");
+    expect(family?.pos.map((po) => po.id)).toEqual(["msc-advanced-biochemistry-po2026", "msc-biochemistry-po2012"]);
+    if (!family) return;
+    expect(defaultPo(family, "WS 2025/26", "2026-12-12")).toBe("msc-biochemistry-po2012");
+    expect(poChoices(family, "WS 2025/26", "2026-12-12")).toHaveLength(2);
+    expect(defaultPo(family, "WS 2026/27", "2026-12-12")).toBe("msc-advanced-biochemistry-po2026");
+    // After 31.03.2030 its students study under PO 2026.
+    expect(poChoices(family, "WS 2025/26", "2030-04-01").map((po) => po.id)).toEqual(["msc-advanced-biochemistry-po2026"]);
   });
 });

@@ -94,7 +94,8 @@ const BUNDLED = [
   programme("bachelor", bscPhysik2013),
   programme("master", mscAccounting),
   programme("master", mscAdvancedBiochemistry),
-  programme("master", mscBiochemistry2012),
+  // Renamed with PO 2026, which keeps its students under PO 2012 until 31.03.2030 (BT Advanced Biochemistry § 15 S. 3).
+  programme("master", mscBiochemistry2012, "msc-advanced-biochemistry"),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
   programme("master", mscEconomicsFinance),
