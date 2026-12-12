@@ -312,12 +312,20 @@
       "source": "BT § 6 (AmtlBek 2013 Nr. 16 S. 801); MHB S. 18"
     },
     {
-      "note": "Each module of ISCL-MA-01 to -06 consists of 6 ungraded and 9 graded ECTS; the module grade comes from the graded courses.",
-      "source": "MHB S. 8-17"
+      "note": "Each module of ISCL-MA-01 to -06 consists of 6 ungraded and 9 graded ECTS. The 9 graded ECTS may come from several smaller Hauptseminare, whose ECTS-weighted mean (two decimals, cut) is the module grade and need not be a grade step; the app takes a grade step for a passed module.",
+      "source": "MHB S. 8-17; AT M.A. Neuphilologie 2017 § 14 Abs. 3 (AmtlBek 2017 Nr. 7 S. 206)"
     },
     {
       "note": "Conditions of admission (Auflagen) are taken in ISCL-MA-02 and must be met before ISCL-MA-05.",
       "source": "BT § 2 (3) S. 3 as amended 2016 (AmtlBek 2016 Nr. 23 S. 676); MHB S. 14"
+    },
+    {
+      "note": "The thesis and the oral final exam of ISCL-MA-07 can each be repeated once only (two attempts), the other exams twice; the general part's retake rule holds one number for all exams.",
+      "source": "AT M.A. Neuphilologie 2017 § 20 Abs. 1 und 3 (AmtlBek 2017 Nr. 7 S. 209 f.); § 19 (S. 209)"
+    },
+    {
+      "note": "ISCL-MA-07's grade is the mean of the thesis (20 LP) and the oral final exam (10 LP), two decimals cut, so it need not be a grade step (1,0 and 2,0 give 1,33); the app takes a grade step for a passed module.",
+      "source": "AT M.A. Neuphilologie 2017 § 14 Abs. 3 (AmtlBek 2017 Nr. 7 S. 206); MHB S. 17 f."
     }
   ]
 }

@@ -72,9 +72,10 @@ describe("B.A. Computerlinguistik", () => {
 describe("M.A. Computerlinguistik", () => {
   const all = ["ISCL-MA-01", "ISCL-MA-02", "ISCL-MA-03", "ISCL-MA-04", "ISCL-MA-05", "ISCL-MA-06", "ISCL-MA-07"];
 
-  it("passes the six 15-ECTS modules and the final module, and refuses a grade the scale doesn't have", () => {
+  it("passes the six 15-ECTS modules and the final module, and refuses a grade no exam or mean can give", () => {
     expect(planCheck(ma, all.map(planned), [], "standard").ok).toBe(true);
-    const grade = overallGrade(ma, [passed("ISCL-MA-01", 1.5), passed("ISCL-MA-02", 2.0)], "standard");
+    // 0,7 is no grade (AT § 14 Abs. 1 S. 4) and below every mean of grades; a mean such as 1,5 is in `unchecked`.
+    const grade = overallGrade(ma, [passed("ISCL-MA-01", 0.7), passed("ISCL-MA-02", 2.0)], "standard");
     expect(grade.invalid).toEqual(["ISCL-MA-01"]);
     expect(grade.grade).toBe(2);
   });
