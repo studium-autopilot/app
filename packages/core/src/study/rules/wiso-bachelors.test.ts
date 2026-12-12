@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import ewJson from "../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
 import sawJson from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
+import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -113,5 +114,23 @@ describe("B.A. Soziale Arbeit und Weiterbildung, PO 2026", () => {
     const summary = ectsSummary({ catalog: saw, calendar, profile: profile({ track: "socialWork" }), modules: [passed("SAW-1")], courses: [] }, "2027-03-01");
     expect(summary.orientation).toBeNull();
     expect(examProcedureOf("ba-soziale-arbeit-und-weiterbildung-po2026")?.id).toBe("brpo2021-uni");
+  });
+});
+
+describe("one programme under two names", () => {
+  it("joins PO 2018 to Soziale Arbeit und Weiterbildung, whose start decides the PO as for any programme", () => {
+    const family = familyOf("ba-erziehungswissenschaft-po2018");
+    expect(family?.family).toBe("ba-soziale-arbeit-und-weiterbildung");
+    expect(family?.name).toBe("B.A. Soziale Arbeit und Weiterbildung");
+    expect(family?.pos.map((po) => po.id)).toEqual(["ba-soziale-arbeit-und-weiterbildung-po2026", "ba-erziehungswissenschaft-po2018"]);
+    if (!family) return;
+    expect(defaultPo(family, "WS 2023/24", "2026-12-12")).toBe("ba-erziehungswissenschaft-po2018");
+    expect(poChoices(family, "WS 2023/24", "2026-12-12").map((po) => po.id)).toEqual([
+      "ba-soziale-arbeit-und-weiterbildung-po2026",
+      "ba-erziehungswissenschaft-po2018",
+    ]);
+    expect(defaultPo(family, "WS 2026/27", "2026-12-12")).toBe("ba-soziale-arbeit-und-weiterbildung-po2026");
+    // After 31.03.2030 its students study under PO 2026.
+    expect(poChoices(family, "WS 2023/24", "2030-04-01").map((po) => po.id)).toEqual(["ba-soziale-arbeit-und-weiterbildung-po2026"]);
   });
 });

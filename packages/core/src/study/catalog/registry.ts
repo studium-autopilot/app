@@ -81,7 +81,8 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
-  programme("bachelor", baErziehungswissenschaft),
+  // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
+  programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
