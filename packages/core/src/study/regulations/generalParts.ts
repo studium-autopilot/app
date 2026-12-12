@@ -2,7 +2,8 @@
  * The exam rules of the general parts the department's programmes follow: BRPO 2021 (B.Sc.), KRPO 2021 (Nebenfach), MRPO 2021
  * (M.Sc.), and the Lehramt's B.Ed. (2015) and M.Ed. (2018) general parts. Each with its paragraph and the page of the Amtliche
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
- * (Bachelor and Master), never the ordinance's. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
+ * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
+ * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
  */
 import type { ExamProcedure, RuleSource } from "./types";
@@ -14,14 +15,19 @@ const FAQS =
 const FAQ: RuleSource = { doc: "FAQ der Studienfachberatung", ref: "Prüfungen", kind: "office", url: `${FAQS}faqs-bachelor/` };
 const FAQ_MASTER: RuleSource = { doc: "FAQ der Studienfachberatung (Master)", ref: "Prüfungen", kind: "office", url: `${FAQS}faqs-master/` };
 
-const at = (doc: string) => (ref: string, page: string): RuleSource => ({ doc, ref, page, kind: "ordinance", url: ORDINANCES });
+/** Where the university publishes the Rahmenordnungen for every department: Amtliche Bekanntmachungen Nr. 4/2021. */
+const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
+
+const at =
+  (doc: string, url = ORDINANCES) =>
+  (ref: string, page: string): RuleSource => ({ doc, ref, page, kind: "ordinance", url });
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `faq` gives the certificate's
- * working days.
+ * working days where a department's Studienfachberatung names them; none says so for the ordinance alone.
  */
-function rahmenordnung(id: string, name: string, pages: Record<string, string>, faq: RuleSource): ExamProcedure {
-  const source = at(name);
+function rahmenordnung(id: string, name: string, pages: Record<string, string>, faq: RuleSource | null, url = ORDINANCES): ExamProcedure {
+  const source = at(name, url);
   return {
     id,
     name,
@@ -33,7 +39,7 @@ function rahmenordnung(id: string, name: string, pages: Record<string, string>, 
     },
     illness: {
       sources: [source("§ 22 Abs. 2 und 4", pages.illness as string)],
-      certificate: { workingDays: 3, sources: [faq] },
+      certificate: faq ? { workingDays: 3, sources: [faq] } : null,
     },
     noShow: { sources: [source("§ 22 Abs. 3, § 23 Abs. 1", pages.noShow as string)] },
     retake: {
@@ -79,29 +85,23 @@ function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirm
   };
 }
 
+const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
+const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
+const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
+
 export const GENERAL_PARTS: readonly ExamProcedure[] = [
-  rahmenordnung(
-    "brpo2021",
-    "BRPO 2021",
-    { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" },
-    FAQ,
-  ),
-  rahmenordnung(
-    "krpo2021",
-    "KRPO 2021",
-    { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" },
-    FAQ,
-  ),
-  rahmenordnung(
-    "mrpo2021",
-    "MRPO 2021",
-    // The Master FAQ's "nur während der Anmeldephase abmelden" is outdated (it still gives the old address). § 22 Abs. 1 gives the
-    // working day before a written exam and the sixth before an oral one, Saturdays not counted; the Prüfungsamt's Fristen page for
-    // the whole Fachbereich also ends a written exam's withdrawal the day before, though it says "einen Tag", not "Werktag" (read
-    // 05.12.2026). Shown to students (Philip, 05.12.).
-    { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" },
-    FAQ_MASTER,
-  ),
+  rahmenordnung("brpo2021", "BRPO 2021", BRPO_PAGES, FAQ),
+  rahmenordnung("krpo2021", "KRPO 2021", KRPO_PAGES, FAQ),
+  // The Master FAQ's "nur während der Anmeldephase abmelden" is outdated (it still gives the old address). § 22 Abs. 1 gives the
+  // working day before a written exam and the sixth before an oral one, Saturdays not counted; the Prüfungsamt's Fristen page for
+  // the whole Fachbereich also ends a written exam's withdrawal the day before, though it says "einen Tag", not "Werktag" (read
+  // 05.12.2026). Shown to students (Philip, 05.12.).
+  rahmenordnung("mrpo2021", "MRPO 2021", MRPO_PAGES, FAQ_MASTER),
+  // The same ordinances for another department's programmes, without a FAQ's certificate deadline (a department whose own FAQ
+  // names one gets an entry of its own with that source).
+  rahmenordnung("brpo2021-uni", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
+  rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
+  rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   lehramt("bed2015", "AT B.Ed. 2015", 12, true, {
     withdrawal: "S. 488",
     illness: "S. 489",
