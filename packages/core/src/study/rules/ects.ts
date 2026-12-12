@@ -6,7 +6,7 @@ import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
 import { nthStudySemester } from "../semester/studySemesters";
 import { assignment, trackRules } from "./track";
-import type { BlockId, ProgrammeCatalog } from "./types";
+import type { BlockId, OrientationRule, ProgrammeCatalog } from "./types";
 
 /** A course the student enters (SQ course, language course, credits from abroad); only passed ones count. */
 export interface OwnCourse {
@@ -21,7 +21,7 @@ export interface OwnCourse {
 }
 
 export interface OrientationStatus {
-  /** ECTS from passed orientation modules, capped at `required`. */
+  /** ECTS from passed orientation modules, capped at `required`, less what a group of the rule still lacks. */
   ects: number;
   required: number;
   passed: readonly ModuleCode[];
@@ -112,14 +112,17 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
 function orientation(
   data: EctsData,
   counted: readonly ModuleCode[],
-  rule: { modules: readonly ModuleCode[]; requiredEcts: number; deadlineStudySemester: number },
+  rule: OrientationRule,
   today: IsoDate,
 ): OrientationStatus {
   const passed = counted.filter((code) => rule.modules.includes(code));
-  const ects = sum(passed.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
+  const ectsOf = (codes: readonly ModuleCode[]) => sum(codes.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
+  // What a group still lacks can't come from another group, so it stays open in the total too.
+  const shortfall = sum((rule.groups ?? []).map((group) => Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code))))));
+  const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
   return {
-    ects: Math.min(ects, rule.requiredEcts),
+    ects,
     required: rule.requiredEcts,
     passed,
     met: ects >= rule.requiredEcts,

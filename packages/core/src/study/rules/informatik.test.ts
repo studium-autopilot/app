@@ -58,9 +58,17 @@ describe("B.Sc. Informatik", () => {
     expect(overallGrade(info, transcript, "standard").grade).toBe(1.7);
   });
 
-  it("counts INFM1110 or INFM1120 and INFM1010 or INFM1020, 18 CP, by the 3rd study semester (BT § 13)", () => {
+  it("counts INFM1110 or INFM1120 and INFM1010 or INFM1020 by the 3rd study semester (BT § 13)", () => {
     expect(orientation(info, [passed("INFM1110", 2.0)])).toMatchObject({ ects: 9, required: 18, met: false });
     expect(orientation(info, [passed("INFM1110", 2.0), passed("INFM1010", 3.0)])).toMatchObject({ ects: 18, met: true });
+  });
+
+  it("doesn't count two programming modules without a mathematics module as the Orientierungsprüfung", () => {
+    // 18 ECTS, but none from INFM1010 or INFM1020: only the programming group's 9 count.
+    for (const catalog of [info, medien, bio]) {
+      expect(orientation(catalog, [passed("INFM1110", 2.0), passed("INFM1120", 2.0)]), catalog.id).toMatchObject({ ects: 9, met: false });
+    }
+    expect(orientation(bio, [passed("INFM1120", 2.0), passed("INFM1020", 1.7)])).toMatchObject({ ects: 18, met: true });
   });
 });
 

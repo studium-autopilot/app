@@ -565,7 +565,23 @@
           "INFM1020"
         ],
         "requiredEcts": 18,
-        "deadlineStudySemester": 3
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "INFM1110",
+              "INFM1120"
+            ],
+            "requiredEcts": 9
+          },
+          {
+            "modules": [
+              "INFM1010",
+              "INFM1020"
+            ],
+            "requiredEcts": 9
+          }
+        ]
       },
       "thesis": "BIOINFM3999",
       "modelPlan": [
@@ -754,10 +770,6 @@
     }
   ],
   "unchecked": [
-    {
-      "note": "Fristen (§ 13): by the end of the 3rd study semester one of INFM1110 or INFM1120 and one of INFM1010 or INFM1020. The catalog's Orientierungsprüfung counts 18 ECTS from these four, which INFM1110 plus INFM1120 alone would also give.",
-      "source": "BT § 13 S. 1, AmtlBek S. 309"
-    },
     {
       "note": "Wahlpflichtfach Bioinformatik also takes courses of the Master Bioinformatik's Wahlpflichtfach; Wahlpflichtfach Lebenswissenschaften courses of the third-year Bachelor offer of Biologie, Chemie or Pharmazie.",
       "source": "MHB S. 86"
