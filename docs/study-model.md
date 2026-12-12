@@ -112,7 +112,9 @@ What no source says is null, never another programme's value.
   since students stay members of old courses. Never done modules.
 - **ECTS:** passed own courses count per `own` block up to its maximum, and nothing once the block's module is done (SQ courses
   up to SQ100's 9 ECTS while SQ100 is open). The Orientierungsprüfung is due at the end of its study semester plus the four
-  weeks of resits that still count to it (BRPO § 26 (6)).
+  weeks of resits that still count to it (BRPO § 26 (6)). Where its ordinance asks for modules from several lists ("INFM1110
+  oder INFM1120 und INFM1010 oder INFM1020"), the rule's `groups` hold each list's share, and what a group lacks stays open in
+  the total, so ECTS from one list never make it "bestanden".
 - **Areas:** every module in the plan counts, whatever its status, so a grade imported as "passed" counts here as it does in
   ECTS and the grade. The areas section matters from FS 2, or once the student takes on a module the track doesn't require.
 - **Gesamtnote:** ECTS-weighted means per group of blocks, combined with the groups' weights. While only some groups have

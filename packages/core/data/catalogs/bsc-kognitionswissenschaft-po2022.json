@@ -1,0 +1,771 @@
+{
+  "id": "bsc-kognitionswissenschaft-po2022",
+  "programme": "B.Sc. Kognitionswissenschaft",
+  "university": "Universität Tübingen",
+  "department": "informatik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Kognitionswissenschaft, Besonderer Teil (AmtlBek 2022 Nr. 7, S. 255)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/kognitionswissenschaft-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung (BRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/kognitionswissenschaft-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Kognitionswissenschaft PO 2022 (Stand 30.09.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/kognitionswissenschaft-alle-pos/"
+    },
+    {
+      "id": "infomhb",
+      "title": "Modulhandbücher der Bachelorstudiengänge Informatik, Medieninformatik, Bioinformatik und Medizininformatik (Stand 01.10.2026), for the shared INFM modules",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/bachelor-po-2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KOGM1220",
+      "title": "Mathematische Statistik und Forschungsmethoden",
+      "titleEn": "Mathematische Statistik und Forschungsmethoden",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.); Übungsblätter als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM1210",
+      "title": "Konzeptuelle und neurobiologische Grundlagen der Kognitionswissenschaft",
+      "titleEn": "Konzeptuelle und neurobiologische Grundlagen der Kognitionswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (je 60 Min., je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2210",
+      "title": "Experimentelle Kognitionswissenschaft",
+      "titleEn": "Experimentelle Kognitionswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit; 30 Versuchspersonenstunden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2220",
+      "title": "Kognitive Architekturen",
+      "titleEn": "Kognitive Architekturen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM3210",
+      "title": "Kognitionswissenschaftliche Forschungsthemen",
+      "titleEn": "Kognitionswissenschaftliche Forschungsthemen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Forschungsseminare (je 50 %): Klausur, Hausarbeit, Referat, Portfolio oder Posterpräsentation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM3220",
+      "title": "Vertiefung Kognitionswissenschaft",
+      "titleEn": "Vertiefung Kognitionswissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Je Veranstaltung: Klausur, Hausarbeit, mündliche Prüfung oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM1310",
+      "title": "Kognitionspsychologie",
+      "titleEn": "Kognitionspsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (je 45 Min., je 50 %): Allgemeine Psychologie B und C oder D",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2310",
+      "title": "Perception: Psychophysics and Modeling",
+      "titleEn": "Perception: Psychophysics and Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1110",
+      "title": "Praktische Informatik 1: Deklarative Programmierung",
+      "titleEn": "Praktische Informatik 1: Deklarative Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1120",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2420",
+      "title": "Theoretische Informatik 1: Algorithmen und Datenstrukturen",
+      "titleEn": "Theoretische Informatik 1: Algorithmen und Datenstrukturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOINFM3110",
+      "title": "Kognitionsinformatik",
+      "titleEn": "Kognitionsinformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1010",
+      "title": "Mathematik für Informatik 1: Analysis",
+      "titleEn": "Mathematik für Informatik 1: Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1020",
+      "title": "Mathematik für Informatik 2: Lineare Algebra",
+      "titleEn": "Mathematik für Informatik 2: Lineare Algebra",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2010",
+      "title": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "titleEn": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM3410",
+      "title": "Computational Neuroscience",
+      "titleEn": "Computational Neuroscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2510",
+      "title": "Linguistik",
+      "titleEn": "Linguistik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (Vorlesung, 50 %) und Referat oder Hausarbeit (Seminar, 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2710",
+      "title": "Philosophie",
+      "titleEn": "Philosophie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Veranstaltungen (je 50 %): Klausur, Referat oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM2110",
+      "title": "Teamprojekt",
+      "titleEn": "Teamprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Teamprojekt Informatik oder Psychologie)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM3230",
+      "title": "Forschungskolloquium Kognitionswissenschaft",
+      "titleEn": "Forschungskolloquium Kognitionswissenschaft",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOÜBK3610",
+      "title": "Überfachliche Kompetenzen",
+      "titleEn": "Überfachliche Kompetenzen",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je nach Veranstaltung (Transdisciplinary Course Program); unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM3999",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (12 CP, 80 %) und Vortrag (mündliche Prüfung, 3 CP, 20 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Kognitionswissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "kognitionswissenschaft",
+          "name": "Studienbereich Kognitionswissenschaft",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM1220",
+              "KOGM1210",
+              "KOGM2210",
+              "KOGM2220",
+              "KOGM3210",
+              "KOGM3220"
+            ]
+          }
+        },
+        {
+          "id": "psychologie",
+          "name": "Studienbereich Psychologie",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM1310",
+              "KOGM2310"
+            ]
+          }
+        },
+        {
+          "id": "informatik",
+          "name": "Studienbereich Informatik",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM1110",
+              "INFM1120",
+              "INFM2420",
+              "KOINFM3110"
+            ]
+          }
+        },
+        {
+          "id": "mathematik",
+          "name": "Studienbereich Mathematik",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM1010",
+              "INFM1020",
+              "INFM2010"
+            ]
+          }
+        },
+        {
+          "id": "neuroLinguistikPhilosophie",
+          "name": "Studienbereich Neurobiologie, Linguistik & Philosophie",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM3410",
+              "KOGM2510",
+              "KOGM2710"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Studienbereich überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM2110",
+              "KOGM3230",
+              "KOÜBK3610"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Studienbereich Bachelorarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM3999"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "kognitionswissenschaft",
+              "psychologie",
+              "informatik",
+              "mathematik",
+              "neuroLinguistikPhilosophie",
+              "uebk",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "INFM1110",
+          "KOGM1210"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "KOGM3999",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KOGM1220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KOGM1210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1010"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "KOGM1220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KOGM1310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1120"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1020"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KOGM2210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KOGM1310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "INFM2420"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "INFM2010"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KOGM2510"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "KOGM2220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KOGM3210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "KOGM2510"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "KOGM2710"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "KOGM2110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "KOGM3210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "KOGM3220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "KOGM2310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "KOINFM3110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "KOGM3410"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "KOGM3230"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "KOÜBK3610"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "KOGM3999"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "KOGM3410",
+        "KOGM2510"
+      ],
+      "note": "BT § 4 names Computational Neuroscience KOGM3430 and Linguistik KOGM2570; the handbook (S. 8, 28, 29) and its overview use KOGM3410 and KOGM2510. The catalog follows the handbook."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Teamprojekt KOGM2110: Teamprojekt Informatik or Teamprojekt Psychologie, each 9 CP.",
+      "source": "MHB S. 31"
+    },
+    {
+      "note": "A semester abroad is recommended between the 3rd and 5th study semester.",
+      "source": "MHB S. 4"
+    },
+    {
+      "note": "Bachelorarbeit: 4 months processing time.",
+      "source": "BT § 9 Abs. 2, AmtlBek S. 259"
+    }
+  ]
+}
