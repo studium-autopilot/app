@@ -1,4 +1,16 @@
-import { PROGRAMMES, programmeOf, semesterOfDate, studySemesterNumber, type Degree, type ProgrammeId, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
+import {
+  familyOf,
+  programmeFamilies,
+  programmeOf,
+  semesterOfDate,
+  studySemesterNumber,
+  type Degree,
+  type Programme,
+  type ProgrammeFamily,
+  type ProgrammeId,
+  type SemesterName,
+  type TrackChoice,
+} from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -15,37 +27,83 @@ import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
-import { programmeGroups, rowNames, studyStartChoices, trackChoices } from "../settings/profileChoices";
+import { poMeta, programmeGroups, rowNames, studyStartChoices, trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
 import { MissingProgramme, type MissingChoice } from "./MissingProgramme";
 import { studyYears } from "./onboardingSteps";
 
 /**
- * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list, so a
- * phone shows the longest of them (ten Master programmes) without scrolling; under it "Mein Studiengang fehlt" with its name
+ * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
+ * with programmes of several faculties groups them under the faculty. Each programme stands once: the caller picks its PO by the
+ * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" with its name
  * (`MissingProgramme`), which picks the app's restricted mode for a programme it doesn't have. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. Also the Studiengang sheet of
  * Einstellungen.
  */
-export function ProgrammeStep({ onPicked, missing }: { onPicked: (programme: ProgrammeId) => void; missing: MissingChoice }) {
+export function ProgrammeStep({ onPicked, missing }: { onPicked: (family: ProgrammeFamily) => void; missing: MissingChoice }) {
   const { study } = useSnapshot();
+  const families = programmeFamilies();
   // While "Mein Studiengang fehlt" is picked no programme of the list is.
-  const current = missing.picked ? null : programmeOf(study.profile);
-  const groups = programmeGroups(PROGRAMMES);
-  const [degree, setDegree] = useState<Degree>(PROGRAMMES.find((p) => p.id === current)?.degree ?? groups[0]?.degree ?? "bachelor");
+  const current = missing.picked ? null : (familyOf(programmeOf(study.profile), families)?.family ?? null);
+  const groups = programmeGroups(families);
+  const [degree, setDegree] = useState<Degree>(families.find((f) => f.family === current)?.degree ?? groups[0]?.degree ?? "bachelor");
   const shown = groups.find((g) => g.degree === degree) ?? groups[0];
-  const programmes = shown?.programmes ?? [];
-  const names = rowNames(programmes.map((p) => p.name));
+  const sections = shown?.sections ?? [];
+  const names = rowNames(sections.flatMap((section) => section.families.map((family) => family.name)));
+  let row = 0;
   return (
     <View style={styles.stack}>
       <Segmented<Degree> options={groups.map((g) => ({ key: g.degree, label: g.label }))} value={degree} onChange={setDegree} />
-      <RowGroup>
-        {programmes.map((programme, i) => (
-          <Row key={programme.id} title={names[i] ?? programme.name} end={{ kind: "pick", picked: current === programme.id }} onPress={() => onPicked(programme.id)} />
-        ))}
-      </RowGroup>
+      {sections.map((section) => (
+        <RowGroup key={section.faculty} {...(section.label ? { label: section.label } : {})}>
+          {section.families.map((family) => (
+            <Row key={family.family} title={names[row++] ?? family.name} end={{ kind: "pick", picked: current === family.family }} onPress={() => onPicked(family)} />
+          ))}
+        </RowGroup>
+      ))}
       <MissingProgramme choice={missing} />
+    </View>
+  );
+}
+
+/**
+ * The Prüfungsordnung, where the study start leaves two (`poChoices`): the start's own, preselected, and the newer one an earlier
+ * student may have switched to. Under them what decides it, so the default doesn't read as a guess.
+ */
+export function PoStep({
+  choices,
+  value,
+  start,
+  onChange,
+}: {
+  choices: readonly Programme[];
+  value: ProgrammeId;
+  start: SemesterName;
+  onChange: (po: ProgrammeId) => void;
+}) {
+  const own = choices[choices.length - 1];
+  return (
+    <View style={styles.stack}>
+      <RowGroup>
+        {choices.map((programme) => {
+          const meta = poMeta(programme.po);
+          return (
+            <Row
+              key={programme.id}
+              title={programme.po.name}
+              {...(meta ? { meta } : {})}
+              end={{ kind: "pick", picked: value === programme.id }}
+              onPress={() => onChange(programme.id)}
+            />
+          );
+        })}
+      </RowGroup>
+      {own ? (
+        <Txt variant="meta" tone="muted">
+          {`Mit Studienbeginn ${start} studierst du nach der ${own.po.name}, außer du bist in eine neuere gewechselt.`}
+        </Txt>
+      ) : null}
     </View>
   );
 }

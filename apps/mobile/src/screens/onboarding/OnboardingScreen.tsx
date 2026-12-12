@@ -1,4 +1,14 @@
-import { isOtherProgramme, OTHER_PROGRAMME, parseDecimalGrade, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
+import {
+  defaultPo,
+  familyOf,
+  isOtherProgramme,
+  OTHER_PROGRAMME,
+  parseDecimalGrade,
+  poChoices,
+  programmeOf,
+  type SemesterName,
+  type TrackChoice,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
@@ -22,7 +32,7 @@ import { OnboardingProgress } from "./OnboardingProgress";
 import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
 import { furthestOf, neighbour, obsidianLeftOut, obsidianTaken, onboardingSteps, shownStep, stepCount, summarySteps, type OnboardingStep } from "./onboardingSteps";
 import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
-import { AboutStep, InterestsStep, LoginStep, ProgrammeStep, StartStep, StorageStep, TrackStep } from "./OnboardingStepViews";
+import { AboutStep, InterestsStep, LoginStep, PoStep, ProgrammeStep, StartStep, StorageStep, TrackStep } from "./OnboardingStepViews";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
 import { useObsidianLink } from "./useObsidianLink";
@@ -83,7 +93,17 @@ export function OnboardingScreen() {
   // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
   const missingUnnamed = other && requestableProgramme(missingName) === null;
   const taken = fromObsidian ? obsidianTaken(fromObsidian) : [];
-  const steps = onboardingSteps({ tracks: tracks.length, groups: interests.groups.length, leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [], outside: !interests.inDepartment });
+  const programmeId = programmeOf(study.profile);
+  const family = other ? undefined : familyOf(programmeId);
+  // The POs the study start leaves open: the step asks only where there are two.
+  const pos = family ? poChoices(family, studyStart, today) : [];
+  const steps = onboardingSteps({
+    pos: pos.length,
+    tracks: tracks.length,
+    groups: interests.groups.length,
+    leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [],
+    outside: !interests.inDepartment,
+  });
   const step = shownStep(steps, wanted);
   const count = stepCount(steps, step);
   const grade = parseDecimalGrade(targetGrade, study.catalog.grades);
@@ -155,6 +175,12 @@ export function OnboardingScreen() {
     setFromObsidian((answers) => (answers ? { ...answers, track: undefined } : null));
     void actions.answerFirstStart({ programme });
   };
+  /** A first start's answers are provisional: the PO follows the study start until the PO step says otherwise. */
+  const changeStart = (start: SemesterName) => {
+    setStudyStart(start);
+    const po = family ? defaultPo(family, start, today) : null;
+    if (po && po !== programmeId) pickProgramme(po);
+  };
   const go = (by: 1 | -1) => {
     const next = neighbour(steps, step, by);
     if (next) goTo(next);
@@ -165,11 +191,13 @@ export function OnboardingScreen() {
       <WelcomeStep fromObsidian={fromObsidian !== null} noObsidian={noObsidian} />
     ) : step === "programme" ? (
       <ProgrammeStep
-        onPicked={pickProgramme}
+        onPicked={(picked) => pickProgramme(defaultPo(picked, studyStart, today))}
         missing={{ picked: other, onPick: () => pickProgramme(OTHER_PROGRAMME), name: missingName, onName: setMissingName }}
       />
     ) : step === "start" ? (
-      <StartStep value={studyStart} onChange={setStudyStart} />
+      <StartStep value={studyStart} onChange={changeStart} />
+    ) : step === "po" ? (
+      <PoStep choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} />
     ) : step === "track" ? (
       <TrackStep value={track ?? "open"} onChange={setTrack} />
     ) : step === "about" ? (

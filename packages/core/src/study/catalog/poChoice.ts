@@ -70,6 +70,21 @@ export function defaultPo(family: ProgrammeFamily, studyStart: SemesterName | nu
   return (chosen ?? family.pos[0])?.id ?? family.family;
 }
 
+/**
+ * The student's PO after they changed their study start: theirs where the new start still allows it (a choice they made stays),
+ * else the one the start puts them under. A programme with one PO, or an id the app doesn't have, stays as it is.
+ */
+export function poForStart(
+  id: ProgrammeId,
+  studyStart: SemesterName | null,
+  today: IsoDate,
+  families: readonly ProgrammeFamily[] = programmeFamilies(),
+): ProgrammeId {
+  const family = familyOf(id, families);
+  if (!family || family.pos.length < 2) return id;
+  return poChoices(family, studyStart, today).some((programme) => programme.id === id) ? id : defaultPo(family, studyStart, today);
+}
+
 /** The family a programme id belongs to, or undefined for an id the app doesn't have. */
 export function familyOf(id: ProgrammeId, families: readonly ProgrammeFamily[] = programmeFamilies()): ProgrammeFamily | undefined {
   return families.find((family) => family.pos.some((programme) => programme.id === id));

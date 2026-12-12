@@ -1,6 +1,18 @@
 import {
-  compareSemesters, nextSemester, semesterOfDate, type Degree, type IsoDate, type Programme, type ProgrammeCatalog, type SemesterName, type TrackChoice,
+  compareSemesters,
+  compareText,
+  nextSemester,
+  semesterOfDate,
+  type Degree,
+  type Faculty,
+  type IsoDate,
+  type PoValidity,
+  type ProgrammeCatalog,
+  type ProgrammeFamily,
+  type SemesterName,
+  type TrackChoice,
 } from "@studium-autopilot/core";
+import { fullDate, joinParts } from "../../ui/format";
 import { TRACK_OPEN } from "../../ui/labels";
 
 /** The current winter semester (in a summer semester the one before): the default study start. */
@@ -38,15 +50,51 @@ export function leaveChoices(studyStart: SemesterName | null, today: IsoDate, ma
 
 const DEGREE_LABEL: Readonly<Record<Degree, string>> = { bachelor: "Bachelor", master: "Master", teaching: "Lehramt", minor: "Nebenfach" };
 
-/** The picker's groups, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them. */
-export function programmeGroups(programmes: readonly Programme[]): { degree: Degree; label: string; programmes: Programme[] }[] {
-  const groups: { degree: Degree; label: string; programmes: Programme[] }[] = [];
-  for (const programme of programmes) {
-    const group = groups.find((g) => g.degree === programme.degree);
-    if (group) group.programmes.push(programme);
-    else groups.push({ degree: programme.degree, label: DEGREE_LABEL[programme.degree], programmes: [programme] });
+/** The faculties as students say them, in the picker's order (alphabetical). */
+const FACULTY_LABEL: Readonly<Record<Faculty, string>> = {
+  evtheol: "Evangelische Theologie",
+  jura: "Jura",
+  kaththeol: "Katholische Theologie",
+  mathnat: "Mathematik und Naturwissenschaften",
+  med: "Medizin",
+  phil: "Philosophische Fakultät",
+  wiso: "Wirtschafts- und Sozialwissenschaften",
+};
+const FACULTY_ORDER = Object.keys(FACULTY_LABEL) as Faculty[];
+
+export interface PickerGroup {
+  degree: Degree;
+  label: string;
+  /** The tab's programmes by faculty, each by name; `label` only where the tab holds more than one faculty. */
+  sections: { faculty: Faculty; label: string | null; families: ProgrammeFamily[] }[];
+}
+
+/**
+ * The picker's tabs, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them: each programme once (its POs are
+ * asked for later where two fit), under its faculty where a tab has several, so a student finds theirs among sixty.
+ */
+export function programmeGroups(families: readonly ProgrammeFamily[]): PickerGroup[] {
+  const groups: { degree: Degree; label: string; families: ProgrammeFamily[] }[] = [];
+  for (const family of families) {
+    const group = groups.find((g) => g.degree === family.degree);
+    if (group) group.families.push(family);
+    else groups.push({ degree: family.degree, label: DEGREE_LABEL[family.degree], families: [family] });
   }
-  return groups;
+  return groups.map(({ degree, label, families: inTab }) => {
+    const faculties = FACULTY_ORDER.filter((faculty) => inTab.some((family) => family.faculty === faculty));
+    const sections = faculties.map((faculty) => ({
+      faculty,
+      label: faculties.length > 1 ? FACULTY_LABEL[faculty] : null,
+      families: inTab.filter((family) => family.faculty === faculty).sort((a, b) => compareText(a.name, b.name)),
+    }));
+    return { degree, label, sections };
+  });
+}
+
+/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
+export function poMeta(po: PoValidity): string | null {
+  const line = joinParts(po.from ? `seit ${po.from}` : null, po.until ? `gilt bis ${fullDate(po.until)}` : null);
+  return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
 }
 
 /**

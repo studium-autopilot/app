@@ -1,4 +1,4 @@
-import { chosenTrack, isOtherProgramme, type TrackChoice } from "@studium-autopilot/core";
+import { chosenTrack, familyOf, isOtherProgramme, poChoices, poForStart, programmeOf, type ProgrammeId, type TrackChoice } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
 import { freeGrade } from "../../ui/format";
@@ -17,10 +17,11 @@ function leaveWord(leave: readonly string[]): string {
 }
 
 /**
- * Deine Angaben: the Vorname on its own, then the study: Studiengang with its Variante under it (a Variante the programme decides
- * alone is greyed there), Studienbeginn, Urlaubssemester and Zielnote; for a programme the app doesn't have yet its name in the
- * student's words (`programmeName`), without Variante and Zielnote. Each row changes only its own setting, in a pull-down where
- * there are a few choices, else in a sheet with that one field.
+ * Deine Angaben: the Vorname on its own, then the study: Studiengang with its Prüfungsordnung (only where the study start leaves
+ * a choice) and its Variante under it (a Variante the programme decides alone is greyed there), Studienbeginn, Urlaubssemester and
+ * Zielnote; for a programme the app doesn't have yet its name in the student's words (`programmeName`), without Variante and
+ * Zielnote. Each row changes only its own setting, in a pull-down where there are a few choices, else in a sheet with that one
+ * field.
  */
 export function ProfileSettings() {
   const { study, settings } = useSnapshot();
@@ -33,6 +34,13 @@ export function ProfileSettings() {
   const track = chosenTrack(study.catalog, profile.track);
   const studyStartSymbol = useMenuSymbol("calendar", Boolean(profile.studyStart));
   const trackSymbol = useMenuSymbol("arrow.triangle.branch", track !== undefined && track !== "open");
+  const poSymbol = useMenuSymbol("doc.text", true);
+  const programmeId = programmeOf(profile);
+  const family = other ? undefined : familyOf(programmeId);
+  // The POs the study start allows, and the student's own also where it no longer fits, so the row still shows it.
+  const pos = family && family.pos.length > 1 ? poChoices(family, profile.studyStart, today) : [];
+  const own = family?.pos.find((p) => p.id === programmeId);
+  const poOptions = (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: p.po.name }));
   return (
     <>
       <RowGroup>
@@ -48,6 +56,16 @@ export function ProfileSettings() {
       </RowGroup>
       <RowGroup label="Studium">
         <SettingRow symbol="graduationcap" title="Studiengang" detail={programme} active={Boolean(programme)} onPress={() => router.push("/studiengang")} />
+        {poOptions.length > 1 ? (
+          <MenuRow<ProgrammeId>
+            symbol={poSymbol}
+            title="Prüfungsordnung"
+            value={programmeId}
+            options={poOptions}
+            onChange={(po) => void actions.updateProfile({ programme: po })}
+            detail="Nach ihr zählen Module, ECTS und Note"
+          />
+        ) : null}
         {other ? null : tracks.length ? (
           <MenuRow<TrackChoice>
             symbol={trackSymbol}
@@ -67,7 +85,11 @@ export function ProfileSettings() {
           value={profile.studyStart}
           placeholder="Eintragen"
           options={studyStartChoices(today, profile.studyStart).map((s) => ({ key: s, label: s }))}
-          onChange={(studyStart) => void actions.updateProfile({ studyStart })}
+          // A start the student's PO no longer fits moves them to the start's own; a PO they chose that still fits stays.
+          onChange={(studyStart) => {
+            const po = poForStart(programmeId, studyStart, today);
+            void actions.updateProfile(po === programmeId ? { studyStart } : { studyStart, programme: po });
+          }}
           detail="Ab hier zählen deine Fachsemester"
         />
         <SettingRow

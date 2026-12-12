@@ -1,4 +1,4 @@
-import { isOtherProgramme, OTHER_PROGRAMME } from "@studium-autopilot/core";
+import { defaultPo, isOtherProgramme, OTHER_PROGRAMME, programmeOf } from "@studium-autopilot/core";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
@@ -8,6 +8,7 @@ import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
 import { missingProgrammeAction } from "./programmeText";
 import { offersSuggestions } from "./suggestionText";
 import { goBack } from "../../ui/navigation";
+import { useNow } from "../model/useNow";
 
 /**
  * Studiengang, from Einstellungen: the first start's picker; a pick is stored and closes the sheet, as iOS lists of choices do.
@@ -17,6 +18,7 @@ import { goBack } from "../../ui/navigation";
 export function ProgrammeSheet() {
   const actions = useActions();
   const { study, settings } = useSnapshot();
+  const { today } = useNow();
   const [missing, setMissing] = useState(isOtherProgramme(study.profile));
   const [name, setName] = useState(settings.programmeRequest?.programme ?? "");
   const send = () => {
@@ -27,7 +29,10 @@ export function ProgrammeSheet() {
   return (
     <SheetScreen title="Studiengang" keyboard action={missing ? { label: missingProgrammeAction(offersSuggestions(desktopScreens())), onPress: send, disabled: requestableProgramme(name) === null } : undefined}>
       <ProgrammeStep
-        onPicked={(programme) => {
+        onPicked={(family) => {
+          // The same programme keeps its PO; another one takes the PO the study start puts the student under.
+          const current = programmeOf(study.profile);
+          const programme = family.pos.some((p) => p.id === current) ? current : defaultPo(family, study.profile.studyStart, today);
           // The catalog follows the programme; a Variante the new one doesn't have goes back to "noch offen" (`writeProfile`).
           void actions.updateProfile({ programme });
           goBack("/einstellungen");

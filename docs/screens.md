@@ -17,6 +17,7 @@ User-facing promises and non-obvious behavioural rules per screen. Exact layouts
 
 ## First start ("Einrichtung")
 One decision per screen (`screens/onboarding`): only applicable steps appear and count in the progress bar. Without Uni-Login, central dates work and university areas show a lock card.
+- **Studiengang and Prüfungsordnung** (Philip, 12.12.): the picker lists each programme once, grouped by faculty in a tab with several; the PO step comes only where the study start leaves two POs (`docs/study-model.md` › Two POs), with the start's own preselected. Einstellungen › Deine Angaben offers the same choice.
 - **"Mein Studiengang fehlt"** (Philip, 05.12.): requires a name, queues a Studiengang wish offline until connected, stores `OTHER_PROGRAMME`, and hides regulation-dependent pages (Lernplan, Prüfungen, Anmeldungen, Kontakte & Orte, grades/ECTS) instead of guessing; picking a real programme later restores everything.
 - **Obsidian import (`obsidianLink.ts`, Philip, 30.11.):** reads `v=1` answers individually (dropping invalid ones, never carrying a password); skips already-answered steps; ignored once onboarded. Windows welcome also offers joining an existing relay space via consent + code.
 - **Existing iCloud user:** fresh install waits up to 10 s for iCloud sync and skips onboarding if `onboarded: true`.

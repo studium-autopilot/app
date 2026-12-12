@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "../../time/isoDate";
 import type { SemesterName } from "../semester/semesterName";
-import { defaultPo, familyOf, poChoices, programmeFamilies } from "./poChoice";
+import { defaultPo, familyOf, poChoices, poForStart, programmeFamilies } from "./poChoice";
 import { PROGRAMMES, type Programme } from "./registry";
 
 // An invented programme with a new PO from WS 2026/27 and an old one its students may stay under until 30.09.2028.
@@ -49,6 +49,18 @@ describe("poChoices and defaultPo", () => {
   it("take the newest without a study start, and the oldest running one for a start before every PO the app has", () => {
     expect(defaultPo(family, null, TODAY)).toBe("bsc-test-po2026");
     expect(defaultPo(family, "WS 2019/20", TODAY)).toBe("bsc-test-po2021");
+  });
+
+  it("keep a PO the student chose while a new start still allows it, else take the new start's", () => {
+    // Switched to the new PO, then corrected the start within the old PO's years: the switch stays.
+    expect(poForStart("bsc-test-po2026", "WS 2023/24", TODAY, [family])).toBe("bsc-test-po2026");
+    // On the old PO, then the start moved into the new PO's years: the old one no longer fits.
+    expect(poForStart("bsc-test-po2021", "WS 2027/28", TODAY, [family])).toBe("bsc-test-po2026");
+  });
+
+  it("keep a programme with one PO, and an id the app doesn't have, whatever the start", () => {
+    expect(poForStart("ecoba-po2023", "WS 2019/20", TODAY)).toBe("ecoba-po2023");
+    expect(poForStart("bsc-unknown-po2030", "WS 2019/20", TODAY)).toBe("bsc-unknown-po2030");
   });
 
   it("find the family of a programme id, and none for an id the app doesn't have", () => {

@@ -23,6 +23,14 @@ does a single-subject programme of another department that fits it.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
+- **Two POs of one programme** (Philip, 12.12.): an older PO gets a catalog only while students still study under it and its
+  transition deadline lies well beyond the next semester; one that ends sooner isn't built. The picker lists a programme once
+  (`family`: the id without `-po<year>`), by degree and, in a tab with several, by faculty (`faculty`), and asks for the PO only
+  where the study start leaves two (`poChoices`): the start's own PO, the default, and every newer one still running, since the
+  usual Übergangsbestimmungen let a student switch to the new PO on application, never back. After its `until` an old PO's
+  students are under the next one by rule, so it is neither offered nor the default; a profile already on it keeps it until the
+  student chooses, as ids are never removed. A later change of start keeps the chosen PO where the new start still allows it,
+  else takes the start's (`poForStart`); a change of PO is a change of programme.
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
@@ -50,6 +58,9 @@ The rules a student meets by a date, next to the catalogs. Every rule names its 
 kind, so the app never passes off what only the examinations office's FAQ, a leaflet, the handbook or the model plan says as
 the ordinance's. `unconfirmed` marks a value its source doesn't settle; the app says "geschätzt" there and dates nothing from it.
 What no source says is null, never another programme's value.
+- **Which PO** a catalog is (`po`): its name, the first semester it applies to and the last day its students may stay under it,
+  from the Besonderer Teil's paragraph on Inkrafttreten and Übergang. `from` is null where the PO in force is the programme's only
+  one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
 - **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
