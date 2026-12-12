@@ -17,7 +17,17 @@ export const GERMANISTIK_RULES: readonly StudyRules[] = [
     allExamsBy: null,
     trackChoice: null,
     thesis: {
-      admission: { wording: "Module DLT-MA-01 bis -09 bestanden, insgesamt 90 LP", ects: 90, sources: [{ ...MHB_DLT, ref: "DLT-MA-10", page: "S. 21" }] },
+      // The handbook says "DLT-MA-01 bis DLT-MA-09"; § 5 makes three of the four Basismodule count and lets the Profillinie take
+      // the place of DLT-MA-08 and -09, so the wording names what a student's own track asks for.
+      admission: {
+        wording:
+          "Die Module vor dem Abschlussmodul bestanden, insgesamt 90 LP: drei der Basismodule DLT-MA-01 bis -04, DLT-MA-05, -06 und -07 sowie DLT-MA-08 und -09 (mit Profillinie Digital Humanities an deren Stelle MA-DiHu-01 bis -03)",
+        ects: 90,
+        sources: [
+          { ...MHB_DLT, ref: "DLT-MA-10", page: "S. 21" },
+          { ...BT_DLT, ref: "§ 5 S. 2 und 3, Tabellen A und B", page: "S. 146-148" },
+        ],
+      },
       allocation: null,
     },
     abroadApplication: null,
