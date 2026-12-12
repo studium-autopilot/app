@@ -95,10 +95,10 @@ export interface TrackMilestone {
 export interface TrackRules {
   totalEcts: number;
   regularStudySemesters: number;
-  /** All exams by the end of this study semester. */
-  maxStudySemesters: number;
-  /** Zusatzleistungen beyond the degree, outside the grade. */
-  additionalMaxEcts: number;
+  /** All exams by the end of this study semester; null where the ordinance sets no such semester (some older general parts). */
+  maxStudySemesters: number | null;
+  /** Zusatzleistungen beyond the degree, outside the grade; null where the ordinance allows them without a limit. */
+  additionalMaxEcts: number | null;
   blocks: readonly Block[];
   /** Sums across blocks, e.g. IE's Schwerpunkte plus International Profile = 87. */
   sums: readonly { blocks: readonly BlockId[]; min: number; max: number }[];

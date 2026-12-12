@@ -188,12 +188,16 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
   const reached = ects.earned >= ects.total;
   add("degree", last, last?.semester.end, reached);
   // Past the timeline (FS 9 of a six-semester Bachelor): its own entry, which the journey shows only where it runs that far.
-  const final = stations.find((s) => s.entry.studySemester === rules.maxStudySemesters)?.entry ?? {
-    semester: nthStudySemester(profile, data.calendar, today, rules.maxStudySemesters),
-    studySemester: rules.maxStudySemesters,
-    leave: false,
-  };
-  add("allExams", final, ects.finalDeadline, reached, { estimated: final.semester.estimated, rule: regulations?.allExamsBy });
+  // Where the ordinance sets no last study semester, there is no such station.
+  const lastSemester = rules.maxStudySemesters;
+  if (lastSemester !== null) {
+    const final = stations.find((s) => s.entry.studySemester === lastSemester)?.entry ?? {
+      semester: nthStudySemester(profile, data.calendar, today, lastSemester),
+      studySemester: lastSemester,
+      leave: false,
+    };
+    add("allExams", final, ects.finalDeadline ?? undefined, reached, { estimated: final.semester.estimated, rule: regulations?.allExamsBy });
+  }
   return result.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 

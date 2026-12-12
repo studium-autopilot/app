@@ -127,6 +127,9 @@ export interface StudyRules {
   abroadApplication: (Sourced & StudyWhen & { wording: string }) | null;
   /** How the Gesamtnote is formed; `cut` null where the ordinance doesn't say whether it is cut or rounded. */
   grade: Sourced & { wording: string; decimals: number; cut: true | null };
-  /** Zusatzleistungen beyond the degree (the catalog's `additionalMaxEcts`). */
-  additional: Sourced & { maxEcts: number; wording?: string };
+  /**
+   * Zusatzleistungen beyond the degree (the catalog's `additionalMaxEcts`): `maxEcts` null where the ordinance allows them without
+   * a limit; the rule null where no source says.
+   */
+  additional: (Sourced & { maxEcts: number | null; wording?: string }) | null;
 }

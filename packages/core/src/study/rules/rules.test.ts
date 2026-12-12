@@ -234,4 +234,11 @@ describe("catalog check", () => {
       "standard: track choice: study semester 0",
     ]);
   });
+
+  it("bounds milestones by the regular study time where the ordinance sets no last study semester", () => {
+    const rules = { ...(wide.rules.standard as TrackRules), maxStudySemesters: null };
+    const at = (studySemester: number): ProgrammeCatalog => ({ ...wide, rules: { standard: { ...rules, milestones: [{ kind: "studyAbroad", studySemester }] } } });
+    expect(catalogIssues(at(4))).toEqual([]);
+    expect(catalogIssues(at(5))).toEqual(["standard: studyAbroad: study semester 5"]);
+  });
 });

@@ -13,8 +13,8 @@ describe("regulations", () => {
       expect(examProcedureOf(rules.catalogId), rules.catalogId).not.toBeNull();
       expect(rules.grade.decimals, rules.catalogId).toBe(catalog.grades.decimals);
       for (const [track, tr] of Object.entries(catalog.rules)) {
-        expect(rules.allExamsBy?.studySemester, `${rules.catalogId} ${track}`).toBe(tr.maxStudySemesters);
-        expect(rules.additional.maxEcts, `${rules.catalogId} ${track}`).toBe(tr.additionalMaxEcts);
+        expect(rules.allExamsBy?.studySemester ?? null, `${rules.catalogId} ${track}`).toBe(tr.maxStudySemesters);
+        expect(rules.additional?.maxEcts ?? null, `${rules.catalogId} ${track}`).toBe(tr.additionalMaxEcts);
       }
     }
     for (const rules of PROGRAMME_RULES) {

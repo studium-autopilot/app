@@ -52,8 +52,8 @@ const PlanEntrySchema = v.variant("kind", [
 const TrackRulesSchema = v.object({
   totalEcts: ects,
   regularStudySemesters: count,
-  maxStudySemesters: count,
-  additionalMaxEcts: ects,
+  maxStudySemesters: v.nullable(count),
+  additionalMaxEcts: v.nullable(ects),
   blocks: v.array(v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema })),
   sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
   grade: v.object({ groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })) }),

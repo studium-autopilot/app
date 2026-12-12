@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ModuleState } from "../plan/status";
 import { forTrack } from "../catalog/lookup";
 import { catalog, profile, state, studyData } from "../testFixtures";
+import { studyProgress } from "../view/progress";
 import { ectsSummary, type OwnCourse } from "./ects";
 
 const today = "2026-10-18";
@@ -71,5 +72,13 @@ describe("Orientierungsprüfung", () => {
     expect(orientation([], leave).deadline).toBe("2029-03-31");
     expect(summary([]).finalDeadline).toBe("2031-03-31");
     expect(summary([], [], leave).finalDeadline).toBe("2031-09-30");
+  });
+
+  it("has no deadline for all exams and no cap on additional modules where the ordinance sets none", () => {
+    const rules = Object.fromEntries(Object.entries(catalog.rules).map(([id, r]) => [id, { ...r, maxStudySemesters: null, additionalMaxEcts: null }]));
+    const unbounded = studyData({ catalog: { ...catalog, rules } });
+    expect(ectsSummary(unbounded, today)).toMatchObject({ finalDeadline: null, additionalMax: null });
+    expect(studyProgress(unbounded, today).milestones.map((m) => m.kind)).not.toContain("allExams");
+    expect(studyProgress(studyData(), today).milestones.map((m) => m.kind)).toContain("allExams");
   });
 });

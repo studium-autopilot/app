@@ -51,9 +51,11 @@ export interface EctsSummary {
   /** Per `own` block: what passed courses add, capped by the block, and nothing once the block's module is done. */
   courses: readonly { block: BlockId; passed: number; counted: number; max: number }[];
   additional: number;
-  additionalMax: number;
+  /** Null where the ordinance sets no limit. */
+  additionalMax: number | null;
   orientation: OrientationStatus | null;
-  finalDeadline: IsoDate;
+  /** The end of the last study semester for all exams; null where the ordinance sets none. */
+  finalDeadline: IsoDate | null;
 }
 
 export interface EctsData {
@@ -94,7 +96,7 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     return { block: block.id, passed, counted: counts, max: block.ects.max };
   });
 
-  const finalSemester = nthStudySemester(profile, data.calendar, today, rules.maxStudySemesters);
+  const last = rules.maxStudySemesters;
   return {
     earned: sum([...placed, ...courses.map((c) => c.counted)]),
     total: rules.totalEcts,
@@ -103,7 +105,7 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     additional: sum(done.filter((module) => !counted.includes(module)).map((module) => module.ects)),
     additionalMax: rules.additionalMaxEcts,
     orientation: rules.orientation ? orientation(data, counted.map((m) => m.code), rules.orientation, today) : null,
-    finalDeadline: finalSemester.end,
+    finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
   };
 }
 

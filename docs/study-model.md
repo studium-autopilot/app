@@ -63,7 +63,9 @@ What no source says is null, never another programme's value.
 - **Exam form:** written unless the assessment names only an oral exam, since the exam plan the dates come from lists written
   exams.
 - **Per programme:** EcoBA's track choice by the 3rd study semester is said only by the model plan, and is sourced so. The last
-  study semester for all exams equals the catalog's `maxStudySemesters` and Zusatzleistungen its `additionalMaxEcts` (tested).
+  study semester for all exams equals the catalog's `maxStudySemesters` and Zusatzleistungen its `additionalMaxEcts` (tested); both
+  are null where the ordinance sets none (several general parts before 2021): then no station dates the last semester, and the
+  model plan's semesters stay within the regular study time.
   `cut` is null where the ordinance doesn't say whether the Gesamtnote is cut (see Open).
 
 ## Semesters
