@@ -70,8 +70,10 @@ What no source says is null, never another programme's value.
   one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
-- **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
-  and Master FAQs, a rule with its own source, none for the Lehramt.
+- **Certificate after illness:** the ordinances say "unverzüglich"; a number of days comes only from a department, a rule with
+  its own source: Wirtschaftswissenschaft's Studienfachberatung gives three working days (Bachelor and Master FAQs, none for the
+  Lehramt), Psychologie's Klausuren page the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
+  day stays itself on a weekend, the earlier reading, so a student who keeps to it is never late.
 - **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
   first retake.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).

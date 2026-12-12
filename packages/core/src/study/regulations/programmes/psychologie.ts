@@ -2,8 +2,8 @@
  * The Fachbereich Psychologie's programmes (Mathematisch-Naturwissenschaftliche Fakultät): the B.Sc. Psychologie and the
  * polyvalent B.Sc. (the Approbation route's first half), each under the PO 2021 and its 2026 amendment, the M.Sc. Psychologie
  * under the PO 2021 and its 2024 amendment, and the M.Sc. Klinische Psychologie und Psychotherapie. Exams follow the
- * university-wide BRPO/MRPO 2021 (`-uni`): the department's Klausuren page asks for a certificate "bis zum 3. Tag nach der
- * verpassten Prüfung", calendar days, which the working-day shape can't hold, so no certificate deadline is shown.
+ * university-wide BRPO/MRPO 2021 with the department's certificate deadline (`-psychologie`): its Klausuren page asks for the
+ * certificate "bis zum 3. Tag nach der verpassten Prüfung".
  */
 import type { RuleSource, StudyRules } from "../types";
 
@@ -59,7 +59,7 @@ const NO_ADDITIONAL_MSC = { maxEcts: 0, sources: [{ ...MRPO, ref: "§ 2 Abs. 5 S
 export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-psychologie-po2026",
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-psychologie",
     po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_BSC_2026, ref: "Art. 2 S. 2", page: "S. 71" }] },
     allExamsBy: { studySemester: 10, sources: [{ ...BT_BSC, ref: "§ 13 S. 1", page: "S. 285" }] },
     trackChoice: null,
@@ -77,7 +77,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "bsc-psychologie-po2021",
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-psychologie",
     po: {
       name: "PO 2021",
       from: "WS 2021/22",
@@ -100,7 +100,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "bsc-psychologie-polyvalent-po2026",
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-psychologie",
     po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_POLY_2026, ref: "Art. 2 S. 2", page: "S. 75" }] },
     allExamsBy: { studySemester: 10, sources: [{ ...BT_POLY, ref: "§ 16 S. 1", page: "S. 77" }] },
     trackChoice: null,
@@ -118,7 +118,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "bsc-psychologie-polyvalent-po2021",
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-psychologie",
     po: {
       name: "PO 2021",
       from: "WS 2021/22",
@@ -141,7 +141,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "msc-psychologie-po2024",
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-psychologie",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_MSC_2024, ref: "Art. 2 S. 2", page: "S. 132" }] },
     allExamsBy: { studySemester: 8, sources: [{ ...BT_MSC, ref: "§ 14 S. 1", page: "S. 291" }] },
     trackChoice: null,
@@ -160,7 +160,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "msc-psychologie-po2021",
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-psychologie",
     po: {
       name: "PO 2021",
       from: "WS 2021/22",
@@ -184,7 +184,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "msc-klinische-psychologie-und-psychotherapie-po2023",
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-psychologie",
     po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_KLIPP, ref: "§ 24 S. 2", page: "S. 241" }] },
     allExamsBy: { studySemester: 8, sources: [{ ...BT_KLIPP, ref: "§ 18 S. 1", page: "S. 240" }] },
     trackChoice: null,
