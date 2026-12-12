@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import type { IsoDate } from "../../time/isoDate";
+import type { SemesterName } from "../semester/semesterName";
+import { defaultPo, familyOf, poChoices, programmeFamilies } from "./poChoice";
+import { PROGRAMMES, type Programme } from "./registry";
+
+// An invented programme with a new PO from WS 2026/27 and an old one its students may stay under until 30.09.2028.
+const po = (id: string, name: string, from: SemesterName | null, until: IsoDate | null): Programme => ({
+  id,
+  name: "B.Sc. Testwissenschaft",
+  degree: "bachelor",
+  department: "test",
+  faculty: "mathnat",
+  family: "bsc-test",
+  po: { name, from, until, sources: [] },
+});
+const OLD = po("bsc-test-po2021", "PO 2021", "WS 2021/22", "2028-09-30");
+const NEW = po("bsc-test-po2026", "PO 2026", "WS 2026/27", null);
+const [family] = programmeFamilies([OLD, NEW]);
+const TODAY = "2026-12-12";
+const ids = (programmes: readonly Programme[]) => programmes.map((programme) => programme.id);
+
+describe("programmeFamilies", () => {
+  it("lists a programme once, its POs newest first", () => {
+    expect(family?.pos.map((p) => p.po.name)).toEqual(["PO 2026", "PO 2021"]);
+    expect(programmeFamilies().length).toBe(PROGRAMMES.length);
+  });
+});
+
+describe("poChoices and defaultPo", () => {
+  if (!family) throw new Error("no family");
+
+  it("put a student who starts under the new PO under it, without a choice", () => {
+    expect(ids(poChoices(family, "WS 2026/27", TODAY))).toEqual(["bsc-test-po2026"]);
+    expect(defaultPo(family, "SS 2027", TODAY)).toBe("bsc-test-po2026");
+  });
+
+  it("keep an earlier start on the old PO by default, and let them say they switched to the new one", () => {
+    expect(ids(poChoices(family, "WS 2024/25", TODAY))).toEqual(["bsc-test-po2026", "bsc-test-po2021"]);
+    expect(defaultPo(family, "WS 2024/25", TODAY)).toBe("bsc-test-po2021");
+  });
+
+  it("move everyone to the new PO once the old one's deadline has passed", () => {
+    expect(ids(poChoices(family, "WS 2024/25", "2028-10-01"))).toEqual(["bsc-test-po2026"]);
+    expect(defaultPo(family, "WS 2024/25", "2028-09-30")).toBe("bsc-test-po2021");
+    expect(defaultPo(family, "WS 2024/25", "2028-10-01")).toBe("bsc-test-po2026");
+  });
+
+  it("take the newest without a study start, and the oldest running one for a start before every PO the app has", () => {
+    expect(defaultPo(family, null, TODAY)).toBe("bsc-test-po2026");
+    expect(defaultPo(family, "WS 2019/20", TODAY)).toBe("bsc-test-po2021");
+  });
+
+  it("find the family of a programme id, and none for an id the app doesn't have", () => {
+    expect(familyOf("bsc-test-po2021", [family])?.family).toBe("bsc-test");
+    expect(familyOf("ecoba-po2023")?.pos.map((p) => p.id)).toEqual(["ecoba-po2023"]);
+    expect(familyOf("bsc-unknown-po2030")).toBeUndefined();
+  });
+});

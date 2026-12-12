@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import { isModuleCode } from "../../moduleCode";
 import { catalogIssues } from "../rules/check";
-import type { ProgrammeCatalog } from "../rules/types";
+import { FACULTIES, type ProgrammeCatalog } from "../rules/types";
 
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -68,6 +68,7 @@ const CatalogSchema = v.object({
   programme: v.string(),
   university: v.string(),
   department: v.nullable(v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/))),
+  faculty: v.nullable(v.picklist(FACULTIES)),
   codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z]+-$/))),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),

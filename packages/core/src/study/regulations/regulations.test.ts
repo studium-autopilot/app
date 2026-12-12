@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { GENERAL_PARTS } from "./generalParts";
-import { PROGRAMME_RULES } from "./programmes";
+import { PROGRAMME_RULES } from "./programmes/index";
 import { examProcedureOf, studyRulesOf } from "./registry";
 
 describe("regulations", () => {
@@ -16,6 +16,12 @@ describe("regulations", () => {
         expect(rules.allExamsBy?.studySemester, `${rules.catalogId} ${track}`).toBe(tr.maxStudySemesters);
         expect(rules.additional.maxEcts, `${rules.catalogId} ${track}`).toBe(tr.additionalMaxEcts);
       }
+    }
+    for (const rules of PROGRAMME_RULES) {
+      // Which PO a catalog is, with its source; a deadline after the first semester it applies to.
+      expect(rules.po.sources.length, rules.catalogId).toBeGreaterThan(0);
+      expect(rules.catalogId.endsWith(rules.po.name.replace(/\D/g, "")), rules.catalogId).toBe(true);
+      if (rules.po.from !== null && rules.po.until !== null) expect(rules.po.until.slice(0, 4) >= rules.po.from.slice(3, 7), rules.catalogId).toBe(true);
     }
     expect(GENERAL_PARTS.find((p) => p.id === "bed2015")?.withdrawal).toMatchObject({ writtenWorkingDays: 12, unconfirmed: true });
     expect(examProcedureOf("msc-economics-po2023")?.withdrawal.unconfirmed).toBeUndefined();

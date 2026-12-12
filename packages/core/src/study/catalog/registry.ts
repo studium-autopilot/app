@@ -22,7 +22,9 @@ import nfBwl from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfVwl from "../../../data/catalogs/nf-vwl-po2023.json";
 import shortNames from "../../../data/short-names.json";
 import type { StudyProfile } from "../profile";
-import type { ProgrammeCatalog } from "../rules/types";
+import { studyRulesOf } from "../regulations/registry";
+import type { PoValidity } from "../regulations/types";
+import { FACULTIES, type Faculty, type ProgrammeCatalog } from "../rules/types";
 import { parseCatalog } from "./load";
 import { OTHER_CATALOG_SOURCE, OTHER_PROGRAMME } from "./other";
 
@@ -37,17 +39,36 @@ export interface Programme {
   degree: Degree;
   /** The department that runs it, as the catalog has it (`wiwi`). */
   department: string;
+  faculty: Faculty;
+  /**
+   * The programme across its POs: the id without its `-po<year>`. The picker lists it once and asks for the PO only where two fit
+   * the student's study start (`poChoices`).
+   */
+  family: string;
+  /** Which PO the catalog is, from the programme's rules. */
+  po: PoValidity;
 }
 
 export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
 
-const programme = (degree: Degree, json: { id: string; programme: string; department: string }) => ({
-  id: json.id,
-  name: json.programme,
-  degree,
-  department: json.department,
-  json,
-});
+const programme = (degree: Degree, json: { id: string; programme: string; department: string; faculty: string }) => {
+  const po = studyRulesOf(json.id)?.po;
+  // Both are build-time facts the tests check (catalogs.test, regulations.test): a failure is a programming error.
+  if (!po) throw new Error(`No rules for ${json.id}`);
+  if (!isFaculty(json.faculty)) throw new Error(`Unknown faculty ${json.faculty} in ${json.id}`);
+  return {
+    id: json.id,
+    name: json.programme,
+    degree,
+    department: json.department,
+    faculty: json.faculty,
+    family: json.id.replace(/-po\d{4}$/, ""),
+    po,
+    json,
+  };
+};
+
+const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly string[]).includes(value);
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
@@ -71,7 +92,7 @@ const BUNDLED = [
 ];
 
 /** Every programme the app has a catalog for, grouped by degree and by name within a group. */
-export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ id, name, degree, department }) => ({ id, name, degree, department }));
+export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ json: _json, ...programme }) => programme);
 
 /**
  * The student's programme: the profile's, `OTHER_PROGRAMME` for one the app has no catalog for yet, or EcoBA for a profile

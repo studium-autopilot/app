@@ -1,9 +1,11 @@
 /** Public API of the study model: programme catalog, semesters, study rules, exams and deadlines, timetable and view models. */
 export type * from "./rules/types";
+export { FACULTIES } from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
 export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
+export { defaultPo, familyOf, poChoices, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
 
 export * from "./semester/semesterName";
 export {
@@ -76,6 +78,6 @@ export { modelPlanColumns, sharedStudySemesters, type ModelPlanCell, type ModelP
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline, type ExamForm } from "./regulations/examDates";
 export { examProcedureOf, studyRulesOf } from "./regulations/registry";
-export type { ExamProcedure, RuleSource, SourceKind, Sourced, StudyRules, StudyWhen } from "./regulations/types";
+export type { ExamProcedure, PoValidity, RuleSource, SourceKind, Sourced, StudyRules, StudyWhen } from "./regulations/types";
 export { isWorkingDay, workingDaysFrom } from "./regulations/workingDays";
 export { widgetSnapshot, type WidgetDue, type WidgetSession, type WidgetSnapshot } from "./view/widget";

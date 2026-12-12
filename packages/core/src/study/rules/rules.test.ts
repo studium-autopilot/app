@@ -33,6 +33,7 @@ const programme: ProgrammeCatalog = {
   programme: "Test",
   university: "Test",
   department: "wiwi",
+  faculty: "wiso",
   sources: [],
   modules: [
     facts("A100", 6),

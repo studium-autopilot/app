@@ -6,6 +6,8 @@
  * it off as the ordinance's. Numbers and enums; `wording` is a short German summary in the ordinance's terms where no shape fits
  * (thesis admission, the Gesamtnote), as a catalog keeps a module's assessment.
  */
+import type { IsoDate } from "../../time/isoDate";
+import type { SemesterName } from "../semester/semesterName";
 
 /**
  * `ordinance`: the Prüfungsordnung (general or special part). `office`: the examinations office's FAQ or a leaflet of the
@@ -92,9 +94,21 @@ export interface StudyWhen {
   day?: number;
 }
 
+/**
+ * Which Prüfungsordnung a catalog is: as students cite it ("PO 2023"), the first study start it applies to, and the last day
+ * anyone studies under it, after which its students continue under the next one (the transition deadline); null where no
+ * source sets it.
+ */
+export interface PoValidity extends Sourced {
+  name: string;
+  from: SemesterName | null;
+  until: IsoDate | null;
+}
+
 /** The rules of one programme over the whole study, next to its catalog (same id). */
 export interface StudyRules {
   catalogId: string;
+  po: PoValidity;
   /** The general part whose exam rules apply. */
   procedure: string;
   /** All exams by the end of this study semester (the catalog's `maxStudySemesters`); `wording` for an extension. */
