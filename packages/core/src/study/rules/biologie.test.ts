@@ -12,7 +12,7 @@ import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { catalogIssues } from "./check";
-import { overallGrade, targetOutlook } from "./grade";
+import { gradeGroups, overallGrade, targetOutlook } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
@@ -75,6 +75,17 @@ describe("B.Sc. Biologie, PO 2024", () => {
     const states = [passed("Bio-BMZ", 1.0)];
     expect(overallGrade(bsc, states, "standard", [course("fbm", "interdisciplinary", 6, 4.0)]).grade).toBe(1);
     expect(overallGrade(bsc, [...states, passed("Bio-FBM")], "standard").grade).toBe(1);
+  });
+
+  it("keeps graded Schwerpunkt CP when an ungraded module is planned past the block's 30 CP", () => {
+    const graded = focus.map((code) => passed(code, 2.0));
+    const withExtra = [...graded, planned("Bio-FBB01")];
+    // Group 1 ends with 87 (Pflicht without Bio-MTP) + 30 + 9 + 15 = 141 either way; before, Bio-FBB01's 6 CP left 135.
+    expect(gradeGroups(bsc, withExtra, "standard")[0]?.total).toBe(141);
+    expect(targetOutlook(bsc, withExtra, "standard", 1.8)).toEqual(targetOutlook(bsc, graded, "standard", 1.8));
+    // Below the cap, the ungraded module still takes its CP out of what is left to grade: 24 graded + 6 ungraded = 30.
+    const under = [passed("Bio-EVE01", 2.0), passed("Bio-IZB01", 2.0), planned("Bio-FBB01")];
+    expect(gradeGroups(bsc, under, "standard")[0]?.total).toBe(135);
   });
 });
 

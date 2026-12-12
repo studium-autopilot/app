@@ -139,35 +139,38 @@ export type TargetOutlook =
   | { kind: "done"; reached: boolean };
 
 /**
- * The ECTS each group ends with: its blocks' ECTS (a block with a range: what the plan puts in it, within the range), less the
- * done modules and the counted courses that will never carry a grade (ungraded, or recognised as "bestanden"); never below 0.
+ * The ECTS each group ends with: per block, what the plan puts in it within its range, of which the ECTS that will never carry a
+ * grade (ungraded, or recognised as "bestanden") are only those the block's graded modules and its open room can't fill, so a
+ * block over its cap keeps its graded ECTS; less the counted courses without a grade; never below 0.
  */
 function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): number[] {
   const rules = trackRules(catalog, choice);
   const planned = new Map<string, number>();
+  const ungraded = new Map<string, number>();
+  const add = (map: Map<string, number>, id: string, ects: number) => map.set(id, (map.get(id) ?? 0) + ects);
   for (const module of catalog.modules) {
     const state = stateOf(states, module.code);
-    if (!inPlan(catalog, module, state, choice)) continue;
-    const block = assignment(catalog, module, state, choice)?.block.id;
-    if (block) planned.set(block, (planned.get(block) ?? 0) + module.ects);
+    const assigned = assignment(catalog, module, state, choice)?.block;
+    if (!assigned) continue;
+    const listed = inPlan(catalog, module, state, choice);
+    if (listed) add(planned, assigned.id, module.ects);
+    const done = state !== undefined && isDone(state.status);
+    // An ungraded module in the plan, done or not (an `own` block's module only once done: the courses standing in for it may
+    // carry grades), and a module recognised without a grade.
+    const neverGraded = !module.graded || (state?.status === "recognised" && state.grade === undefined);
+    if (!neverGraded || (!done && (!listed || assigned.pool.kind === "own"))) continue;
+    if (listed || done) add(ungraded, assigned.id, module.ects);
   }
   const totals = rules.grade.groups.map((group) =>
     group.blocks.reduce((total, id) => {
       const block = rules.blocks.find((b) => b.id === id);
-      return block ? total + Math.min(block.ects.max, Math.max(block.ects.min, planned.get(id) ?? 0)) : total;
+      if (!block) return total;
+      const inBlock = planned.get(id) ?? 0;
+      const held = Math.min(block.ects.max, Math.max(block.ects.min, inBlock));
+      const room = Math.max(0, held - inBlock);
+      return total + Math.min(held, inBlock - (ungraded.get(id) ?? 0) + room);
     }, 0),
   );
-  // ECTS that never get a grade: an ungraded module in the plan, done or not (an `own` block's module only once done, since
-  // the courses standing in for it may carry grades), and a module recognised without one.
-  for (const module of catalog.modules) {
-    const state = stateOf(states, module.code);
-    const done = state !== undefined && isDone(state.status);
-    if (!done && (module.graded || !inPlan(catalog, module, state, choice))) continue;
-    if (!done && assignment(catalog, module, state, choice)?.block.pool.kind === "own") continue;
-    const neverGraded = !module.graded || (state?.status === "recognised" && state.grade === undefined);
-    const group = neverGraded ? groupOf(catalog, module.code, state, choice) : null;
-    if (group !== null && totals[group] !== undefined) totals[group] -= module.ects;
-  }
   for (const course of countedCourses(catalog, states, courses, choice)) {
     if (course.grade !== undefined) continue;
     const group = rules.grade.groups.findIndex((g) => g.blocks.includes(course.block));
