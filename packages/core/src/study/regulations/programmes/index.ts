@@ -3,8 +3,10 @@
  * programmes, so a file stays short). A department's programmes come in with their catalogs.
  */
 import type { StudyRules } from "../types";
+import { BIOCHEMIE_RULES } from "./biochemie";
+import { CHEMIE_RULES } from "./chemie";
 import { PHYSIK_RULES } from "./physik";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
-export const PROGRAMME_RULES: readonly StudyRules[] = [...WIWI_BACHELOR_RULES, ...WIWI_MASTER_RULES, ...PHYSIK_RULES];
+export const PROGRAMME_RULES: readonly StudyRules[] = [...WIWI_BACHELOR_RULES, ...WIWI_MASTER_RULES, ...PHYSIK_RULES, ...CHEMIE_RULES, ...BIOCHEMIE_RULES];

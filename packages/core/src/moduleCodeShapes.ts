@@ -62,4 +62,27 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
   },
+  {
+    // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
+    // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
+    // (CHE14-SK), which differ from PO 2025's.
+    department: "chemie",
+    pattern: "(?:AL|AC|OC|PC|AN)[0-9]|CHE(?:14)?-[A-Z]{1,2}[0-9]?",
+    inText: false,
+    examples: ["AL1", "AC4", "OC5", "PC2", "AN3", "CHE-P", "CHE-TC", "CHE-BA", "CHE-OC1", "CHE-AL", "CHE14-SK"],
+  },
+  {
+    // Biochemie B.Sc. (BC-1, BC-8a) and M.Sc. Biochemistry PO 2012 (BCM12-6a): numbered modules.
+    department: "biochemie",
+    pattern: "BC-[0-9]{1,2}[a-z]?|BCM12-[0-9][a-z]?",
+    inText: false,
+    examples: ["BC-1", "BC-8a", "BC-17", "BCM12-1", "BCM12-6a"],
+  },
+  {
+    // M.Sc. Advanced Biochemistry: BCH-M-ABC, BCH-M-EC-BCH, BCH-M-LABTUE.
+    department: "biochemie",
+    pattern: "BCH-M-[A-Z][A-Z0-9]{1,5}(?:-[A-Z]{3})?",
+    inText: true,
+    examples: ["BCH-M-ABC", "BCH-M-EC-BCH", "BCH-M-EC2", "BCH-M-LABTUE", "BCH-M-MSC"],
+  },
 ];
