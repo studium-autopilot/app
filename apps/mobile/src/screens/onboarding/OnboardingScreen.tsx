@@ -1,10 +1,11 @@
 import {
-  defaultPo,
   familyOf,
   isOtherProgramme,
   OTHER_PROGRAMME,
   parseDecimalGrade,
   poChoices,
+  poForStart,
+  poOfFamily,
   programmeOf,
   type SemesterName,
   type TrackChoice,
@@ -112,8 +113,11 @@ export function OnboardingScreen() {
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
+    // The PO checked against the final start: one from Obsidian, or one held from before the screen was left, may not fit it.
+    const po = family ? poForStart(programmeId, studyStart, studyStart, today) : programmeId;
     // A programme with one Variante has nothing to choose.
-    void actions.completeOnboarding({ studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open") }).finally(() => {
+    const answers = { studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open"), ...(po !== programmeId ? { programme: po } : {}) };
+    void actions.completeOnboarding(answers).finally(() => {
       finishing.current = false;
     });
   };
@@ -175,11 +179,11 @@ export function OnboardingScreen() {
     setFromObsidian((answers) => (answers ? { ...answers, track: undefined } : null));
     void actions.answerFirstStart({ programme });
   };
-  /** A first start's answers are provisional: the PO follows the study start until the PO step says otherwise. */
+  /** The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`). */
   const changeStart = (start: SemesterName) => {
     setStudyStart(start);
-    const po = family ? defaultPo(family, start, today) : null;
-    if (po && po !== programmeId) pickProgramme(po);
+    const po = family ? poForStart(programmeId, studyStart, start, today) : programmeId;
+    if (po !== programmeId) pickProgramme(po);
   };
   const go = (by: 1 | -1) => {
     const next = neighbour(steps, step, by);
@@ -191,7 +195,7 @@ export function OnboardingScreen() {
       <WelcomeStep fromObsidian={fromObsidian !== null} noObsidian={noObsidian} />
     ) : step === "programme" ? (
       <ProgrammeStep
-        onPicked={(picked) => pickProgramme(defaultPo(picked, studyStart, today))}
+        onPicked={(picked) => pickProgramme(poOfFamily(picked, programmeId, studyStart, today))}
         missing={{ picked: other, onPick: () => pickProgramme(OTHER_PROGRAMME), name: missingName, onName: setMissingName }}
       />
     ) : step === "start" ? (

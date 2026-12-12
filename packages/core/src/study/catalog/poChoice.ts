@@ -71,18 +71,32 @@ export function defaultPo(family: ProgrammeFamily, studyStart: SemesterName | nu
 }
 
 /**
- * The student's PO after they changed their study start: theirs where the new start still allows it (a choice they made stays),
- * else the one the start puts them under. A programme with one PO, or an id the app doesn't have, stays as it is.
+ * The student's PO after their study start changed from `before` to `after` (`before` = `after` checks a PO against its start).
+ * A PO other than the one `before` put them under is a choice they made (a switch to a newer PO, or an old one kept past its
+ * deadline), so it stays where the new start still allows it: among its choices, or past its deadline while the start is still
+ * its own. A PO the start had put them under follows the new start. A programme with one PO, or an id the app doesn't have,
+ * stays as it is.
  */
 export function poForStart(
   id: ProgrammeId,
-  studyStart: SemesterName | null,
+  before: SemesterName | null,
+  after: SemesterName | null,
   today: IsoDate,
   families: readonly ProgrammeFamily[] = programmeFamilies(),
 ): ProgrammeId {
   const family = familyOf(id, families);
   if (!family || family.pos.length < 2) return id;
-  return poChoices(family, studyStart, today).some((programme) => programme.id === id) ? id : defaultPo(family, studyStart, today);
+  const fallback = defaultPo(family, after, today);
+  if (id === defaultPo(family, before, today)) return fallback;
+  if (poChoices(family, after, today).some((programme) => programme.id === id)) return id;
+  // Past its deadline, an old PO stays the student's until they choose (ids are never removed), while the start is its own.
+  const own = after === null ? undefined : family.pos.find((programme) => appliesTo(programme, after));
+  return own?.id === id ? id : fallback;
+}
+
+/** The PO after the student picked `family` in the programme picker: theirs where it is that family's, else the start's. */
+export function poOfFamily(family: ProgrammeFamily, current: ProgrammeId, studyStart: SemesterName | null, today: IsoDate): ProgrammeId {
+  return family.pos.some((programme) => programme.id === current) ? current : defaultPo(family, studyStart, today);
 }
 
 /** The family a programme id belongs to, or undefined for an id the app doesn't have. */

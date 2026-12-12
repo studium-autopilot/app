@@ -5,7 +5,7 @@ export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PROGRAMMES, progra
 export { OTHER_PROGRAMME } from "./catalog/other";
 export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
-export { defaultPo, familyOf, poChoices, poForStart, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
+export { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
 
 export * from "./semester/semesterName";
 export {

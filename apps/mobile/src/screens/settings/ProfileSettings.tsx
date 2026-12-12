@@ -85,9 +85,9 @@ export function ProfileSettings() {
           value={profile.studyStart}
           placeholder="Eintragen"
           options={studyStartChoices(today, profile.studyStart).map((s) => ({ key: s, label: s }))}
-          // A start the student's PO no longer fits moves them to the start's own; a PO they chose that still fits stays.
+          // A PO the old start put the student under follows the new one; one they chose stays while the new start allows it.
           onChange={(studyStart) => {
-            const po = poForStart(programmeId, studyStart, today);
+            const po = poForStart(programmeId, profile.studyStart, studyStart, today);
             void actions.updateProfile(po === programmeId ? { studyStart } : { studyStart, programme: po });
           }}
           detail="Ab hier zählen deine Fachsemester"

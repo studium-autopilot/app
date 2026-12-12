@@ -1,4 +1,4 @@
-import { defaultPo, isOtherProgramme, OTHER_PROGRAMME, programmeOf } from "@studium-autopilot/core";
+import { isOtherProgramme, OTHER_PROGRAMME, poOfFamily, programmeOf } from "@studium-autopilot/core";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
@@ -31,8 +31,7 @@ export function ProgrammeSheet() {
       <ProgrammeStep
         onPicked={(family) => {
           // The same programme keeps its PO; another one takes the PO the study start puts the student under.
-          const current = programmeOf(study.profile);
-          const programme = family.pos.some((p) => p.id === current) ? current : defaultPo(family, study.profile.studyStart, today);
+          const programme = poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today);
           // The catalog follows the programme; a Variante the new one doesn't have goes back to "noch offen" (`writeProfile`).
           void actions.updateProfile({ programme });
           goBack("/einstellungen");

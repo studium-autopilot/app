@@ -43,6 +43,15 @@ describe("app store actions", () => {
     expect(env.errors).toEqual([]);
   });
 
+  it("completes the first start with the PO its final study start allows, programme and Variante in one write", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    // IBA has a single Variante: the EcoBA one held so far goes back to open with the programme.
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "economics", programme: "bsc-iba-po2023" });
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "bsc-iba-po2023", studyStart: "WS 2025/26", track: "open" });
+  });
+
   it("refuses demo mode on top of real data, and stores nothing when offline", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));

@@ -29,8 +29,11 @@ does a single-subject programme of another department that fits it.
   where the study start leaves two (`poChoices`): the start's own PO, the default, and every newer one still running, since the
   usual Übergangsbestimmungen let a student switch to the new PO on application, never back. After its `until` an old PO's
   students are under the next one by rule, so it is neither offered nor the default; a profile already on it keeps it until the
-  student chooses, as ids are never removed. A later change of start keeps the chosen PO where the new start still allows it,
-  else takes the start's (`poForStart`); a change of PO is a change of programme.
+  student chooses, as ids are never removed. On a change of start (`poForStart`), a PO other than the one the old start put the
+  student under is their choice (a switch, or an old PO kept past its deadline) and stays while the new start allows it; one the
+  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field and survives sync. The
+  first start checks its PO against the final start too, since a PO from Obsidian or from before the screen was left may not
+  fit it. Picking the same programme again keeps its PO (`poOfFamily`); a change of PO is a change of programme.
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
