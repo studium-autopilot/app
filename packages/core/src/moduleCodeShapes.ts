@@ -40,4 +40,26 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
+  {
+    // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
+    department: "physik",
+    pattern: "PGK[0-9]|PGK(?:AM|OP)|MP[0-9]|PP[0-9]|VF[0-9]|FSMA|MKPP",
+    inText: false,
+    examples: ["PGK1", "PGKAM", "MP4", "PP3", "VF7", "FSMA", "MKPP"],
+  },
+  {
+    // Physik's Bachelor modules of Experimental- and Theoretical Physics: BMEPAAP, BMEPPNK, BMTPQM.
+    department: "physik",
+    // Not searched in text: PO 2013's own modules (PHY-BMEPAAP) print the same letters as PO 2022's.
+    pattern: "BM[ET]P[A-Z]{2,4}",
+    inText: false,
+    examples: ["BMEPAAP", "BMEPPNK", "BMTPQM", "BMTPFQT"],
+  },
+  {
+    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP.
+    department: "physik",
+    pattern: "PHY-[A-Z][A-Z0-9]{1,8}",
+    inText: false,
+    examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
+  },
 ];

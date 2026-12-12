@@ -1,0 +1,1165 @@
+{
+  "id": "bsc-physik-po2022",
+  "programme": "B.Sc. Physik",
+  "university": "Universität Tübingen",
+  "department": "physik",
+  "faculty": "mathnat",
+  "codePrefix": "PHY-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Physik B.Sc., Besonderer Teil (AmtlBek 14/2022, S. 450), 1. Änderung (AmtlBek 9/2025, S. 189)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/physik-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung (BRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, geändert 21/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/physik-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelorstudiengang Physik PO 2022 (Stand 17.04.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/bscmsc-physik/modulhandbuch/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PGK1",
+      "title": "Physik Grundkurs 1 (Mechanik und Wärmelehre)",
+      "titleEn": "Physik Grundkurs 1 (Mechanik und Wärmelehre)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGK2",
+      "title": "Physik Grundkurs 2 (Elektromagnetismus)",
+      "titleEn": "Physik Grundkurs 2 (Elektromagnetismus)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGKAM",
+      "title": "Physik Grundkurs – Analytische Mechanik",
+      "titleEn": "Physik Grundkurs – Analytische Mechanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PGKOP",
+      "title": "Physik Grundkurs – Optik",
+      "titleEn": "Physik Grundkurs – Optik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MP1",
+      "title": "Mathematik für Physiker/-innen 1",
+      "titleEn": "Mathematik für Physiker/-innen 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MP2",
+      "title": "Mathematik für Physiker/-innen 2",
+      "titleEn": "Mathematik für Physiker/-innen 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MP3",
+      "title": "Mathematik für Physiker/-innen 3",
+      "titleEn": "Mathematik für Physiker/-innen 3",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MP4",
+      "title": "Mathematik für Physiker/-innen 4",
+      "titleEn": "Mathematik für Physiker/-innen 4",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPAAP",
+      "title": "Astronomie und Astrophysik",
+      "titleEn": "Astronomie und Astrophysik",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPAAPK",
+      "title": "Astronomie und Astrophysik (mit Klausur)",
+      "titleEn": "Astronomie und Astrophysik (mit Klausur)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPAML",
+      "title": "Atome, Moleküle und Licht",
+      "titleEn": "Atome, Moleküle und Licht",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPKM",
+      "title": "Kondensierte Materie",
+      "titleEn": "Kondensierte Materie",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPKTP",
+      "title": "Kern- und Teilchenphysik",
+      "titleEn": "Kern- und Teilchenphysik",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPPN",
+      "title": "Physik der Nanostrukturen",
+      "titleEn": "Physik der Nanostrukturen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMEPPNK",
+      "title": "Physik der Nanostrukturen (mit Klausur)",
+      "titleEn": "Physik der Nanostrukturen (mit Klausur)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMTPQM",
+      "title": "Quantenmechanik 1",
+      "titleEn": "Quantenmechanik 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Zulassung: erfolgreiche Teilnahme an den Übungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMTPFQT",
+      "title": "Quantenmechanik 2",
+      "titleEn": "Quantenmechanik 2",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMTPTDS",
+      "title": "Thermodynamik und Statistik",
+      "titleEn": "Thermodynamik und Statistik",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BMTPKFT",
+      "title": "Klassische Feldtheorie",
+      "titleEn": "Klassische Feldtheorie",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsnachweis (Teilnahme), unbenotet; keine studienbegleitende Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PP1",
+      "title": "Physikalisches Praktikum 1",
+      "titleEn": "Physikalisches Praktikum 1",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PP2",
+      "title": "Physikalisches Praktikum 2",
+      "titleEn": "Physikalisches Praktikum 2",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsnachweis: alle Versuche protokolliert, unbenotetes Testat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PP3",
+      "title": "Physikalisches Praktikum 3",
+      "titleEn": "Physikalisches Praktikum 3",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsnachweis: mindestens 50 von 100 Punkten aus zehn Versuchen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-OP",
+      "title": "Orientierungspraktikum",
+      "titleEn": "Orientierungspraktikum",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht und Praktikumszeugnis, Anerkennung durch den Prüfungsausschuss, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-FINAL",
+      "title": "Abschlussmodul (Bachelorarbeit und Abschlussprüfungen)",
+      "titleEn": "Abschlussmodul (Bachelorarbeit und Abschlussprüfungen)",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (25 %) und je eine mündliche Abschlussprüfung von 60 min in Experimenteller und in Theoretischer Physik (je 37,5 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF1",
+      "title": "Vertiefungsfach Astronomie und Astrophysik",
+      "titleEn": "Vertiefungsfach Astronomie und Astrophysik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF2",
+      "title": "Vertiefungsfach Astroteilchenphysik",
+      "titleEn": "Vertiefungsfach Astroteilchenphysik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF3",
+      "title": "Vertiefungsfach Biologische und Medizinische Physik",
+      "titleEn": "Vertiefungsfach Biologische und Medizinische Physik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF4",
+      "title": "Vertiefungsfach Kern- und Teilchenphysik",
+      "titleEn": "Vertiefungsfach Kern- und Teilchenphysik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF5",
+      "title": "Vertiefungsfach Atome und Licht: Quantenoptik",
+      "titleEn": "Vertiefungsfach Atome und Licht: Quantenoptik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF6",
+      "title": "Vertiefungsfach Kondensierte Materie",
+      "titleEn": "Vertiefungsfach Kondensierte Materie",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF7",
+      "title": "Vertiefungsfach Nanostrukturen und Grenzflächen",
+      "titleEn": "Vertiefungsfach Nanostrukturen und Grenzflächen",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF8",
+      "title": "Vertiefungsfach Wissenschaftliches Rechnen",
+      "titleEn": "Vertiefungsfach Wissenschaftliches Rechnen",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "VF9",
+      "title": "Vertiefungsfach Fortgeschrittene Theoretische Physik",
+      "titleEn": "Vertiefungsfach Fortgeschrittene Theoretische Physik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung über das ganze Vertiefungsfach (60 min, zwei Prüfende); Zulassung: Veranstaltungen im Umfang von 21 CP mit Studienleistungen",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Physik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 240,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": 14,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grundkurse",
+          "name": "Physik Grundkurse",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PGK1",
+              "PGK2",
+              "PGKOP",
+              "PGKAM"
+            ]
+          }
+        },
+        {
+          "id": "mathematik",
+          "name": "Mathematik für Physiker/-innen 1–3",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MP1",
+              "MP2",
+              "MP3"
+            ]
+          }
+        },
+        {
+          "id": "mathematik4",
+          "name": "Mathematik für Physiker/-innen 4",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MP4"
+            ]
+          }
+        },
+        {
+          "id": "experimentalphysik",
+          "name": "Basismodule Experimentalphysik",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BMEPAML",
+              "BMEPKM",
+              "BMEPKTP"
+            ]
+          }
+        },
+        {
+          "id": "experimentalphysikKlausur",
+          "name": "Basismodul Experimentalphysik mit Klausur",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "BMEPAAPK",
+              "BMEPPNK"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "experimentalphysikOhneKlausur",
+          "name": "Basismodul Experimentalphysik ohne Klausur",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "BMEPAAP",
+              "BMEPPN"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "theoretischePhysik",
+          "name": "Basismodule Theoretische Physik",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BMTPQM",
+              "BMTPTDS",
+              "BMTPKFT",
+              "BMTPFQT"
+            ]
+          }
+        },
+        {
+          "id": "praktika",
+          "name": "Praktika",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PP1",
+              "PP2",
+              "PP3",
+              "PHY-OP"
+            ]
+          }
+        },
+        {
+          "id": "ergaenzungBenotet",
+          "name": "Ergänzungsmodule (benotet, in der Gesamtnote)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "ergaenzung",
+          "name": "Ergänzungsmodule (weitere)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "vertiefungsfach",
+          "name": "Vertiefungsfach",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "VF1",
+              "VF2",
+              "VF3",
+              "VF4",
+              "VF5",
+              "VF6",
+              "VF7",
+              "VF8",
+              "VF9"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "ueberfachlich",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen (Studium Professionale)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-FINAL"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "grundkurse",
+              "mathematik",
+              "experimentalphysikKlausur",
+              "theoretischePhysik",
+              "ergaenzungBenotet",
+              "vertiefungsfach"
+            ],
+            "weight": 0.6595744680851063
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.3404255319148936
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "PGK1",
+          "PGK2"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "PHY-FINAL",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "PGK1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MP1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "ergaenzungBenotet",
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "ueberfachlich"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "PGK2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PP1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "ueberfachlich"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PGKOP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PGKAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PP2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "ueberfachlich"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "experimentalphysikOhneKlausur"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "BMTPQM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MP4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "ergaenzungBenotet",
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BMEPKM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BMTPFQT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "BMTPTDS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "PHY-OP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "ergaenzungBenotet",
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "BMEPAML"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "experimentalphysikKlausur"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "vertiefungsfach"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "ergaenzungBenotet",
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "BMEPKTP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 12,
+          "blocks": [
+            "vertiefungsfach"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 3,
+          "blocks": [
+            "ergaenzungBenotet",
+            "ergaenzung"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 9,
+          "code": "PP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 6,
+          "code": "BMTPKFT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 24,
+          "code": "PHY-FINAL"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "PHY-OP",
+        "PHY-FINAL"
+      ],
+      "note": "Codes carry the prefix PHY- where the handbook's code is a plain word: it prints OP and FINAL. MHB PDF-S. 33, 34."
+    },
+    {
+      "id": "qm2Code",
+      "modules": [
+        "BMTPFQT"
+      ],
+      "note": "Quantenmechanik 2 is BMTPFQT in its module description (MHB PDF-S. 27) and BMFQT in the BT's table (§ 4 Abs. 1) and the handbook's overview (S. 8). The catalog uses the description's code."
+    },
+    {
+      "id": "gradeShare",
+      "modules": [
+        "PGK1",
+        "PGK2",
+        "PGKAM",
+        "PGKOP",
+        "MP1",
+        "MP2",
+        "MP3"
+      ],
+      "note": "§ 13 counts only the better of PGK1/PGK2, the better of PGKAM/PGKOP and the two best of MP1–MP3, chosen by the student. The shape can't pick the best grades, so the app's Gesamtnote counts all of them with their CP (MP4 stays outside, as § 13 says). Group weights keep § 13's 93 : 48 split between the other modules and FINAL (twice its 24 CP)."
+    },
+    {
+      "id": "additionalCap",
+      "modules": [],
+      "note": "BT § 2 Abs. 3 S. 1 allows additional CP from the modules of § 4 Abs. 1 and names no maximum (BRPO § 2 Abs. 5 S. 1 caps them only at a number the BT provides). The catalog reads it as allowed without a number: additionalMaxEcts is null, limited only to the programme's own modules."
+    },
+    {
+      "id": "amendment2025",
+      "modules": [],
+      "note": "The 1st amendment (AmtlBek 9/2025, from WS 2025/26) turns the Vertiefungsfach from a Studienabschnitt with a cross-module exam into one module VF and adjusts § 8 and § 13 to it; students who started earlier keep the 2022 wording until 30.09.2033 (Art. 2). For the catalog both read alike: 21 CP, one oral exam, in the grade. One catalog for both."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "BMEPAAPK and BMEPPNK: whoever takes the Klausur in one takes the other without (AAPK with PN, PNK with AAP). The two choose blocks don't tie the pairs.",
+      "source": "BT Physik B.Sc. 2022 (AmtlBek 14/2022) § 4 Abs. 1 S. 2"
+    },
+    {
+      "note": "Gesamtnote counts only the better of PGK1/PGK2, the better of PGKAM/PGKOP and the two best of MP1–MP3; the app counts all of them.",
+      "source": "BT Physik B.Sc. 2022 (AmtlBek 14/2022) § 13 S. 1 und 3"
+    },
+    {
+      "note": "Ergänzungsmodule: at least 9 CP from sciences other than physics, mathematics or computer science, at least 6 CP from physics, up to 9 CP free from any faculty; at least 15 CP graded. The app takes the courses the student enters.",
+      "source": "BT Physik B.Sc. 2022 (AmtlBek 14/2022) § 4 Abs. 1 S. 3; MHB B.Sc. Physik PO 2022 (Stand 17.04.2025) PDF-S. 36"
+    },
+    {
+      "note": "Orientierungspraktikum (9 CP) outside university teaching formats; exceptions only on application to the Prüfungsausschuss.",
+      "source": "BT Physik B.Sc. 2022 (AmtlBek 14/2022) § 4 Abs. 3"
+    },
+    {
+      "note": "The oral exams of FINAL cover two Basismodule each (experimental: not the one with the Klausur; theoretical: not BMTPQM).",
+      "source": "MHB B.Sc. Physik PO 2022 (Stand 17.04.2025) PDF-S. 34"
+    }
+  ]
+}
