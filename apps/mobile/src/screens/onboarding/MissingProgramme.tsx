@@ -1,29 +1,32 @@
-import { SUGGESTION_LIMITS } from "@studium-autopilot/core";
+import type { ProgrammeId } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
+import { ProgrammePicker } from "../settings/ProgrammePicker";
 import { missingProgrammeNote, OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
-import { lengthProblem, offersSuggestions } from "../settings/suggestionText";
+import { offersSuggestions } from "../settings/suggestionText";
 
-/** "Mein Studiengang fehlt": picked or not, the name the student typed, and what changes it. */
+/** "Mein Studiengang fehlt": picked or not, the programme the student picked from the university's list, and what changes it. */
 export interface MissingChoice {
   picked: boolean;
   onPick: () => void;
+  /** The list's name of the missing programme, "" until one is picked. */
   name: string;
   onName: (name: string) => void;
 }
 
 /**
  * Under the programmes, the way in for a student whose programme the app doesn't have yet (Philip, 05.12.: "Force them to ask
- * for their Studiengang before letting them continue"): a row of its own, and once picked the field for its name, which the
- * step's button waits for, with what the app leaves out until the programme comes. The name goes out as a "Fehlt etwas?"
- * request when the student goes on (`services/programmeRequest.ts`); the Windows app keeps it, as it sends no "Fehlt etwas?".
+ * for their Studiengang before letting them continue"): a row of its own, and once picked the university's programmes to pick
+ * it from (`ProgrammePicker`, Philip, 12.12.: no typed names), which the step's button waits for, with what the app leaves out
+ * until the programme comes. One the app has after all goes to `onInApp`, the same as a pick from the list above. The name goes
+ * out as a "Fehlt etwas?" request when the student goes on (`services/programmeRequest.ts`); the Windows app keeps it, as it
+ * sends no "Fehlt etwas?".
  */
-export function MissingProgramme({ choice }: { choice: MissingChoice }) {
+export function MissingProgramme({ choice, onInApp }: { choice: MissingChoice; onInApp: (programme: ProgrammeId) => void }) {
   return (
     <View style={styles.stack}>
       <RowGroup>
@@ -31,15 +34,10 @@ export function MissingProgramme({ choice }: { choice: MissingChoice }) {
       </RowGroup>
       {choice.picked ? (
         <>
-          <TextField
+          <ProgrammePicker
             label="Welcher Studiengang?"
             value={choice.name}
-            onChangeText={choice.onName}
-            accessibilityLabel="Welcher Studiengang?"
-            placeholder="z. B. B.Sc. Psychologie"
-            autoCapitalize="words"
-            returnKeyType="done"
-            problem={lengthProblem(choice.name, SUGGESTION_LIMITS.programme)}
+            onPick={(programme) => (programme.inApp ? onInApp(programme.inApp) : choice.onName(programme.name))}
           />
           <Txt variant="meta" tone="muted">
             {missingProgrammeNote(offersSuggestions(desktopScreens()))}

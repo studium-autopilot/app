@@ -18,7 +18,6 @@ export { manifestFor, MIRROR_BYTES_PER_SECOND, planMirror, type MirrorPlan, type
 export { nameKey } from "./names";
 export { rowsInWeek, type DatedRow } from "./weekPlan";
 export {
-  foldForSearch,
   MARK_END,
   MARK_START,
   searchDocuments,

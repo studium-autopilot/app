@@ -3,7 +3,7 @@
  * serves container pages by ref id, and container pages generated in the measured markup of `fixtures/ilias-pages/folder.html`.
  * Not part of the package API.
  */
-import { berlinToday, bundledCatalog, shortHash, type Clock, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { berlinToday, bundledCatalog, foldForSearch, shortHash, type Clock, type ProgrammeCatalog } from "@studium-autopilot/core";
 import dashboard from "../../fixtures/ilias-pages/dashboard.html?raw";
 import { fakeSession, html, redirect, type FakeReply, type SentRequest } from "../http/fakeTransport";
 import { parseUrl, queryParam } from "../http/url";
@@ -11,7 +11,7 @@ import { createIliasClient, type IliasClient } from "../ilias/client";
 import { withPageHeader } from "../ilias/testing";
 import type { LoginAttempt } from "../login/attempt";
 import type { FileSystem, PageTexts } from "./fileSystem";
-import { foldForSearch, MARK_END, MARK_START, type IndexedPage, type SearchIndex } from "./search";
+import { MARK_END, MARK_START, type IndexedPage, type SearchIndex } from "./search";
 import { documentsView } from "./queries";
 import { createMemoryDocumentStore, type DocumentStore, type MemoryDocumentStore } from "./store";
 import { syncDocuments, type SyncDeps } from "./sync";

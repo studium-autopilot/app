@@ -88,6 +88,12 @@ export function utf8Length(text: string): number {
   return bytes;
 }
 
+/** Lower case without diacritics, as the search indexes fold words ("Übung" → "ubung"). */
+export function foldForSearch(text: string): string {
+  const decomposed = typeof text.normalize === "function" ? text.normalize("NFD") : text;
+  return decomposed.replace(/\p{M}/gu, "").toLowerCase();
+}
+
 /** Comparison key for titles: lower case, umlauts kept, punctuation and whitespace folded. */
 export function titleKey(value: string): string {
   return cleanLine(value)
