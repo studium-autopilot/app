@@ -19,7 +19,10 @@ does a single-subject programme of another department that fits it.
   part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
-  (`catalogModuleInText`), after the first distinctive code, which decides as before.
+  (`catalogModuleInText`), after the first distinctive code, which decides as before. A printed code that some catalog writes
+  with a prefix names a different module per catalog, so it is never a distinctive form, however distinctive it looks
+  (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026): found as distinctive, it
+  would name the unprefixed module to a student whose catalog has only the prefixed one.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
