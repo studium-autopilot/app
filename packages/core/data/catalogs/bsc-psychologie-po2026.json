@@ -1,0 +1,899 @@
+{
+  "id": "bsc-psychologie-po2026",
+  "programme": "B.Sc. Psychologie",
+  "university": "Universität Tübingen",
+  "department": "psychologie",
+  "faculty": "mathnat",
+  "codePrefix": "BPSY-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Psychologie, Besonderer Teil (AmtlBek 10/2021, S. 281–286), in der Fassung der Ersten Änderungssatzung (AmtlBek 4/2026, S. 69–71)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "amtlBek",
+      "title": "Amtliche Bekanntmachungen der Universität Tübingen 2026, Nr. 4 vom 31.03.2026",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021, S. 68 ff., geändert durch AmtlBek 21/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Psychologie, gültig ab WS 2026/2027 (Stand 06.05.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "modelPlans",
+      "title": "Studienverlaufsplan B.Sc. Psychologie, PO-Version 2026",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Bachelorstudiengänge Psychologie und Psychologie polyvalent (Seite des Fachbereichs)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/studiengaenge/bachelorstudiengaenge-psychologie-und-psychologie-polyvalent/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PSYALG1",
+      "title": "Allgemeine Psychologie 1",
+      "titleEn": "Allgemeine Psychologie 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYALG2",
+      "title": "Allgemeine Psychologie 2",
+      "titleEn": "Allgemeine Psychologie 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYBIO",
+      "title": "Biologische Psychologie",
+      "titleEn": "Biologische Psychologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur über beide Vorlesungen; Praktikum (Klinische) Psychophysiologie und Versuchspersonenstunden ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYSOZ",
+      "title": "Sozialpsychologie",
+      "titleEn": "Sozialpsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYENTW",
+      "title": "Entwicklungspsychologie",
+      "titleEn": "Entwicklungspsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYPERS",
+      "title": "Persönlichkeitspsychologie",
+      "titleEn": "Persönlichkeitspsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYVERT",
+      "title": "Vertiefung",
+      "titleEn": "Vertiefung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsseminar: Portfolio; Projektarbeit: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYWISS1",
+      "title": "Wissenschaftliches Arbeiten und Forschungsmethoden 1",
+      "titleEn": "Wissenschaftliches Arbeiten und Forschungsmethoden 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung Einführung in Geschichte und Forschungsmethoden der Psychologie); Beobachtungspraktikum ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYSTA1",
+      "title": "Statistik 1",
+      "titleEn": "Statistik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYSTA2",
+      "title": "Statistik 2",
+      "titleEn": "Statistik 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYWISS2",
+      "title": "Wissenschaftliches Arbeiten und Forschungsmethoden 2",
+      "titleEn": "Wissenschaftliches Arbeiten und Forschungsmethoden 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Experimentalpsychologisches Praktikum Basis: Portfolio; Experimentalpsychologisches Praktikum Vertiefung: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYMET",
+      "title": "Psychometrie",
+      "titleEn": "Psychometrie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BPSY-PSYDIAG",
+      "title": "Basis Diagnostik",
+      "titleEn": "Basis Diagnostik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYVDIAG",
+      "title": "Vertiefung Diagnostik",
+      "titleEn": "Vertiefung Diagnostik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Forschungsseminar Diagnostik: Portfolio; Diagnostikpraktikum: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYKLIN",
+      "title": "Störungslehre",
+      "titleEn": "Störungslehre",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur über beide Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYPAED",
+      "title": "Pädagogische Psychologie",
+      "titleEn": "Pädagogische Psychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur über beide Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYWKM",
+      "title": "Wissens-, Kommunikations- und Medienpsychologie",
+      "titleEn": "Wissens-, Kommunikations- und Medienpsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur über beide Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYWIRT",
+      "title": "Wirtschaftspsychologie",
+      "titleEn": "Wirtschaftspsychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur über beide Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYDIG1",
+      "title": "Digitale Tools 1",
+      "titleEn": "Digitale Tools 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYDIG2",
+      "title": "Digitale Tools 2",
+      "titleEn": "Digitale Tools 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYTHEO",
+      "title": "Theoriebildung",
+      "titleEn": "Theoriebildung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur über die Vorlesungen Dynamische Systeme A und B; Seminar Wissenschaftstheoretische Grundlagen: Portfolio, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYLABPRAK",
+      "title": "Laborpraktikum",
+      "titleEn": "Laborpraktikum",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYWAHL",
+      "title": "Integrativer Wahlbereich",
+      "titleEn": "Integrativer Wahlbereich",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsseminare und Projektarbeit: Portfolio bzw. Bericht, benotet; Seminar unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSYTHES",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit: Bericht; Kolloquium: Referat oder Projekt",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Psychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "foundations",
+          "name": "Studienbereich Grundlagen der Psychologie",
+          "ects": {
+            "min": 51,
+            "max": 51
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYALG1",
+              "PSYALG2",
+              "PSYBIO",
+              "PSYSOZ",
+              "PSYENTW",
+              "PSYPERS",
+              "PSYVERT"
+            ]
+          }
+        },
+        {
+          "id": "methods",
+          "name": "Studienbereich Methoden der Psychologie und Diagnostik",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYWISS1",
+              "PSYSTA1",
+              "PSYSTA2",
+              "PSYWISS2",
+              "PSYMET",
+              "BPSY-PSYDIAG",
+              "PSYVDIAG"
+            ]
+          }
+        },
+        {
+          "id": "applied",
+          "name": "Studienbereich Psychologische Anwendungsfächer",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYKLIN",
+              "PSYPAED",
+              "PSYWKM",
+              "PSYWIRT"
+            ]
+          }
+        },
+        {
+          "id": "crossCutting",
+          "name": "Studienbereich Übergreifende Veranstaltungen",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYDIG1",
+              "PSYDIG2",
+              "PSYTHEO",
+              "PSYLABPRAK"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Integrativer Wahlbereich",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYWAHL"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PSYTHES"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundations",
+              "methods",
+              "applied",
+              "crossCutting",
+              "electives",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "PSYTHES",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PSYALG1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PSYSOZ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PSYBIO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PSYWISS1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PSYSTA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PSYALG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PSYBIO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PSYENTW"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PSYSTA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PSYWISS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PSYDIG1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PSYPERS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PSYWISS2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYMET"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYKLIN"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYWKM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYWIRT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYPAED"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PSYDIG1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PSYVERT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "BPSY-PSYDIAG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYKLIN"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYWKM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYWIRT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYPAED"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYDIG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "PSYTHEO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PSYVERT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PSYVDIAG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "PSYDIG2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PSYTHEO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PSYLABPRAK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PSYWAHL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "PSYVDIAG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "PSYWAHL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "PSYTHES"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "planSheet",
+      "modules": [
+        "PSYLABPRAK"
+      ],
+      "note": "The one-page Studienverlaufsplan (PO-Version 2026) shows a box marked \"???\" in FS 5 and labels the Laborpraktikum \"PSYPRAK\"; the catalog follows the handbook's table by study semester (MHB S. 10), whose semester sums (30/30/30/27/33/30) both share."
+    },
+    {
+      "id": "codePrefix",
+      "modules": [
+        "BPSY-PSYDIAG"
+      ],
+      "note": "Codes carry the prefix BPSY- where the printed code names another module in the PO 2021 catalogs: the handbook prints PSYDIAG, which has 6 ECTS under the PO 2021 and 3 here."
+    },
+    {
+      "id": "diagnosticsTerm",
+      "modules": [
+        "BPSY-PSYDIAG"
+      ],
+      "note": "MHB S. 29 offers Basis Diagnostik every winter semester, while the table by study semester (MHB S. 10) and § 5 put it in FS 4, a summer semester for the yearly winter start. The catalog keeps both as printed."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Teilnahmevoraussetzungen: PSYTHEO needs PSYALG1, PSYALG2, PSYSOZ, PSYWISS1, PSYSTA1 and PSYSTA2 passed; PSYDIG2 needs PSYDIG1; PSYMET and PSYVERT need the lecture of PSYWISS1; PSYDIAG and the Diagnostikpraktikum (PSYVDIAG) need PSYMET; PSYVERT needs PSYSTA1, PSYSTA2, PSYDIG1 and PSYWISS2.",
+      "source": "MHB 2026, the modules' Teilnahmevoraussetzungen (S. 22–41)"
+    },
+    {
+      "note": "PSYWAHL: 15 LP from either two research seminars (6 LP each) and one seminar (3 LP), or one research seminar with its project (6 + 6 LP) and one seminar; the seminar is ungraded.",
+      "source": "MHB 2026 S. 13 note 3, S. 43"
+    },
+    {
+      "note": "PSYLABPRAK: four weeks (160 h) in a research group of the Fachbereich; instead, after agreement, a professional internship of the same size or credits from a semester abroad.",
+      "source": "MHB 2026 S. 41 f."
+    },
+    {
+      "note": "Bachelorarbeit: four months from the topic's issue.",
+      "source": "BT § 10 Abs. 2 (AmtlBek 4/2026, S. 70)"
+    }
+  ]
+}
