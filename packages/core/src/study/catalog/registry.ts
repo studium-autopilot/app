@@ -4,6 +4,9 @@
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
+import bscBiochemie2014 from "../../../data/catalogs/bsc-biochemie-po2014.json";
+import bscChemie2014 from "../../../data/catalogs/bsc-chemie-po2014.json";
+import bscChemie2025 from "../../../data/catalogs/bsc-chemie-po2025.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import bscPhysik2013 from "../../../data/catalogs/bsc-physik-po2013.json";
@@ -11,6 +14,8 @@ import bscPhysik2022 from "../../../data/catalogs/bsc-physik-po2022.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
+import mscAdvancedBiochemistry from "../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
+import mscBiochemistry2012 from "../../../data/catalogs/msc-biochemistry-po2012.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
 import mscEconomicsFinance from "../../../data/catalogs/msc-economics-and-finance-po2023.json";
 import mscEconomics from "../../../data/catalogs/msc-economics-po2023.json";
@@ -79,12 +84,17 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  programme("bachelor", bscBiochemie2014),
+  programme("bachelor", bscChemie2025),
+  programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
   programme("master", mscAccounting),
+  programme("master", mscAdvancedBiochemistry),
+  programme("master", mscBiochemistry2012),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
   programme("master", mscEconomicsFinance),

@@ -1,0 +1,747 @@
+{
+  "id": "bsc-chemie-po2025",
+  "programme": "B.Sc. Chemie",
+  "university": "Universität Tübingen",
+  "department": "chemie",
+  "faculty": "mathnat",
+  "codePrefix": "CHE-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Chemie B.Sc., Besonderer Teil (AmtlBek 2/2025, S. 20)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung (BRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, geändert 21/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Chemie Bachelor of Science, neue PO (Stand 29.10.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/chemie/lehre/waehrend-des-studiums/studiengaenge/bachelor-of-science/modulhandbuch/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "AL1",
+      "title": "Grundkonzepte der Allgemeinen Chemie",
+      "titleEn": "Grundkonzepte der Allgemeinen Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AL2",
+      "title": "Grundpraktikum zur Allgemeinen Chemie",
+      "titleEn": "Grundpraktikum zur Allgemeinen Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktische Leistung (Praktikum), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AC1",
+      "title": "Grundlagen der Anorganischen Chemie",
+      "titleEn": "Grundlagen der Anorganischen Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AC2",
+      "title": "Grundpraktikum der Anorganischen Chemie",
+      "titleEn": "Grundpraktikum der Anorganischen Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktische Leistungen (AC2P, AN1aP), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AC3",
+      "title": "Fortgeschrittene Anorganische Chemie",
+      "titleEn": "Fortgeschrittene Anorganische Chemie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 40 min (2/3) und Praktikum (1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AC4",
+      "title": "Strukturmethoden der Anorganischen Chemie",
+      "titleEn": "Strukturmethoden der Anorganischen Chemie",
+      "ects": 5,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OC1",
+      "title": "Grundlagen der Organischen Chemie",
+      "titleEn": "Grundlagen der Organischen Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren je 90 min (5 und 4 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OC2",
+      "title": "Grundlagen der Organischen Chemie 2",
+      "titleEn": "Grundlagen der Organischen Chemie 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OC3",
+      "title": "Grundpraktikum der Organischen Chemie",
+      "titleEn": "Grundpraktikum der Organischen Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktische Leistung (Praktikum), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OC4",
+      "title": "Biochemie und Biomedizinische Chemie",
+      "titleEn": "Biochemie und Biomedizinische Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OC5",
+      "title": "Weiterführende Organische Chemie",
+      "titleEn": "Weiterführende Organische Chemie",
+      "ects": 14,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 30 min (2/3) und Praktikum (1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PC1",
+      "title": "Thermodynamik, Kinetik und Elektrochemie",
+      "titleEn": "Thermodynamik, Kinetik und Elektrochemie",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 2 × 60 min in zwei Teilen (PC1a, PC1b), jeder Teil einzeln zu bestehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PC2",
+      "title": "Spektroskopie",
+      "titleEn": "Spektroskopie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60–90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PC3",
+      "title": "Grundpraktikum der Physikalischen Chemie",
+      "titleEn": "Grundpraktikum der Physikalischen Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktische Leistung (Praktikum), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AN3",
+      "title": "Physikalisch-Analytische Chemie",
+      "titleEn": "Physikalisch-Analytische Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90–120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-TC",
+      "title": "Theoretische Chemie",
+      "titleEn": "Theoretische Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60–90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PC4",
+      "title": "Fortgeschrittene Physikalische Chemie",
+      "titleEn": "Fortgeschrittene Physikalische Chemie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 30 min (2/3) und Praktikum (1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-P",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren je 120 min (Pa, Pb); Praktikum unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-M",
+      "title": "Mathematik",
+      "titleEn": "Mathematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-SK",
+      "title": "Soft Skills",
+      "titleEn": "Soft Skills",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen (Testate, Übungsblätter), unbenotet; 7 CP frei wählbare Veranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-BA",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Chemie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 156,
+            "max": 156
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AL1",
+              "AL2",
+              "AC1",
+              "AC2",
+              "AC3",
+              "AC4",
+              "OC1",
+              "OC2",
+              "OC3",
+              "OC4",
+              "OC5",
+              "PC1",
+              "PC2",
+              "PC3",
+              "AN3",
+              "CHE-TC",
+              "PC4",
+              "CHE-P",
+              "CHE-M"
+            ]
+          }
+        },
+        {
+          "id": "softSkills",
+          "name": "Soft Skills",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE-SK"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelorarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE-BA"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "softSkills",
+              "abschluss"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "AL1"
+        ],
+        "requiredEcts": 6,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "CHE-BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AL1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "AL2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "AC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "CHE-M"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "CHE-P"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "CHE-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "AC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "AC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "OC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "PC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "CHE-P"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "CHE-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "OC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "OC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "OC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "OC4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "PC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "CHE-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "AC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "OC5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "PC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "AN3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "CHE-TC"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "AC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "AC4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "OC5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "PC4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "OC5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 8,
+          "code": "PC4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 5,
+          "code": "CHE-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "CHE-BA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "CHE-TC",
+        "CHE-P",
+        "CHE-M",
+        "CHE-SK",
+        "CHE-BA"
+      ],
+      "note": "Codes carry the catalog's prefix CHE- where the handbook's code is a letter or two that stands for no one module: it prints TC, P, M, SK, BA. A title saying TC still finds CHE-TC through the prefix."
+    },
+    {
+      "id": "offeredStart",
+      "modules": [
+        "OC2",
+        "OC3",
+        "OC4"
+      ],
+      "note": "The handbook says \"Angebot jährlich, beginnend im Sommersemester\" for these one-semester modules, but both study plans (start in winter: FS 3; in summer: FS 4) put them in a winter semester. The catalog says winter."
+    },
+    {
+      "id": "practicalsSemester",
+      "modules": [
+        "AC3",
+        "OC5",
+        "PC4"
+      ],
+      "note": "The three advanced lab courses can all be taken in FS 5; the handbook recommends two there and one in FS 6 without naming which. The model plan puts PC4P in FS 6."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "21 CP überfachliche Kompetenzen: 9 CP inside PC3, AN3, AC3, AC4, PC4 and OC5, 12 CP in Soft Skills.",
+      "source": "BT Chemie B.Sc. 2025 (AmtlBek 2/2025) § 4 Abs. 2"
+    },
+    {
+      "note": "Thesis admission: AL1, AL2, AC1, AC2, AC4, OC1–OC4, AN3, TC, PC1–PC3, P and M passed, the lab courses of AC3, OC5 and PC4 passed, and as a rule 4 CP überfachliche Kompetenzen.",
+      "source": "BT Chemie B.Sc. 2025 (AmtlBek 2/2025) § 11"
+    },
+    {
+      "note": "AC3, OC5 and PC4: module grade 2/3 oral exam, 1/3 lab course.",
+      "source": "BT Chemie B.Sc. 2025 (AmtlBek 2/2025) § 8"
+    }
+  ]
+}

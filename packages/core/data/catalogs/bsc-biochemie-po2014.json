@@ -1,0 +1,752 @@
+{
+  "id": "bsc-biochemie-po2014",
+  "programme": "B.Sc. Biochemie",
+  "university": "Universität Tübingen",
+  "department": "biochemie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Biochemie B.Sc., Besonderer Teil (AmtlBek 7/2014, S. 229)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biochemie-bsc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Biochemie B.Sc., Allgemeiner Teil (AmtlBek 7/2014, S. 209)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biochemie-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Biochemie Bachelor, ab Wintersemester 2026/27 (01.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/interfakultaere-einrichtungen/ifib/studium/bachelor/pruefungsordnung/"
+    },
+    {
+      "id": "wp",
+      "title": "Liste Wahlpflichtmodule Bachelorstudiengang Biochemie, WiSe 2026/27 und SoSe 2027 (Stand 29.06.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/interfakultaere-einrichtungen/ifib/studium/bachelor/pruefungsordnung/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BC-1",
+      "title": "Biochemie I (chemisch-biochemische Grundlagen)",
+      "titleEn": "Biochemie I (chemisch-biochemische Grundlagen)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur; Zulassung: Praktikumsprotokolle",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-2",
+      "title": "Einführung in die Chemie",
+      "titleEn": "Einführung in die Chemie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-3",
+      "title": "Allgemeine Biologie",
+      "titleEn": "Allgemeine Biologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-4",
+      "title": "Mathematik",
+      "titleEn": "Mathematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-5",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren zu den Vorlesungen I und II (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-6",
+      "title": "Biochemie II (Proteine und Nukleinsäuren)",
+      "titleEn": "Biochemie II (Proteine und Nukleinsäuren)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-7",
+      "title": "Anorganische Chemie",
+      "titleEn": "Anorganische Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Protokolle (40 %) und Klausur (60 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-8a",
+      "title": "Biochemie III (Stoffwechsel)",
+      "titleEn": "Biochemie III (Stoffwechsel)",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-8b",
+      "title": "Biochemie IV (zelluläre Biochemie)",
+      "titleEn": "Biochemie IV (zelluläre Biochemie)",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-9a",
+      "title": "Grundlagen der Organischen Chemie",
+      "titleEn": "Grundlagen der Organischen Chemie",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-9b",
+      "title": "Weiterführende Organische Chemie für Biochemiker",
+      "titleEn": "Weiterführende Organische Chemie für Biochemiker",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-10a",
+      "title": "Physikalische Chemie für Biochemiker (Teil I, Theorie)",
+      "titleEn": "Physikalische Chemie für Biochemiker (Teil I, Theorie)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-10b",
+      "title": "Physikalische Chemie für Biochemiker (Teil II, Praxis)",
+      "titleEn": "Physikalische Chemie für Biochemiker (Teil II, Praxis)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Protokolle (60 %) und Klausur (40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-11",
+      "title": "Anatomie",
+      "titleEn": "Anatomie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-12",
+      "title": "Biologie und Biochemie der Pflanzen",
+      "titleEn": "Biologie und Biochemie der Pflanzen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-13",
+      "title": "Biostatistik",
+      "titleEn": "Biostatistik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-14",
+      "title": "Bioinformatik",
+      "titleEn": "Bioinformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Onlineaufgaben (40 %) und Klausur (60 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-17",
+      "title": "Projektmodul",
+      "titleEn": "Projektmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Protokoll, Vortrag und mündliche Prüfung (je 1/3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BC-18",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit mit Abschlussseminar (Note aus dem Gutachten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Biochemie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grundmodule",
+          "name": "Pflichtmodule (in der Gesamtnote)",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BC-1",
+              "BC-2",
+              "BC-3",
+              "BC-6",
+              "BC-7",
+              "BC-8a",
+              "BC-8b",
+              "BC-9a",
+              "BC-9b",
+              "BC-10a",
+              "BC-10b",
+              "BC-12"
+            ]
+          }
+        },
+        {
+          "id": "weitere",
+          "name": "Pflichtmodule ohne Einfluss auf die Gesamtnote",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BC-4",
+              "BC-5",
+              "BC-11",
+              "BC-13",
+              "BC-14"
+            ]
+          }
+        },
+        {
+          "id": "wahlpflichtBiochemie",
+          "name": "Wahlpflichtbereich – Wahlpflichtmodule Biochemie",
+          "ects": {
+            "min": 12,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "wahlpflichtNaturwissenschaften",
+          "name": "Wahlpflichtbereich – Mathematisch-Naturwissenschaftliche oder Medizinische Module",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "projekt",
+          "name": "Projektmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BC-17"
+            ]
+          }
+        },
+        {
+          "id": "bachelorarbeit",
+          "name": "Modul Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BC-18"
+            ]
+          }
+        },
+        {
+          "id": "softSkills",
+          "name": "Soft Skills",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "wahlpflichtBiochemie",
+            "wahlpflichtNaturwissenschaften"
+          ],
+          "min": 24,
+          "max": 24
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "grundmodule",
+              "wahlpflichtBiochemie",
+              "wahlpflichtNaturwissenschaften",
+              "projekt",
+              "bachelorarbeit"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "BC-1",
+          "BC-2"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "BC-18",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "BC-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BC-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BC-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BC-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BC-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "BC-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BC-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BC-9a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BC-10a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BC-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "BC-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 10,
+          "code": "BC-8a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "BC-10b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BC-13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "softSkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "BC-8b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 11,
+          "code": "BC-9b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "BC-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "BC-14"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "wahlpflichtBiochemie"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "wahlpflichtBiochemie",
+            "wahlpflichtNaturwissenschaften"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "softSkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "BC-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "BC-18"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "softSkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "BC-1",
+        "BC-8a"
+      ],
+      "note": "Codes carry the prefix BC-: the BT and the handbook number the modules 1 to 19 (8a, 8b, 9a, 9b, 10a, 10b)."
+    },
+    {
+      "id": "anatomySemester",
+      "modules": [
+        "BC-11"
+      ],
+      "note": "Anatomie is offered in summer only (MHB PDF-S. 27) but the overview (MHB 2.1) and its usage line put it in FS 3, a winter semester for students who start in winter; the plan figure (MHB 2.3.1) shows it in FS 2. The catalog uses FS 2."
+    },
+    {
+      "id": "organicSemester",
+      "modules": [
+        "BC-9b"
+      ],
+      "note": "Weiterführende Organische Chemie: lecture in winter (FS 3), lab course in summer (FS 4); the overview puts the module in FS 4. The catalog uses FS 4."
+    },
+    {
+      "id": "electiveSplit",
+      "modules": [],
+      "note": "The BT gives modules 15 and 16 12 CP each; the handbook (1. Beschreibung, 2.3.1) says at least 12 CP from Biochemie and the other 12 from Biochemie, Chemie, other sciences, mathematics or medicine. The catalog allows 12–24 CP in 15 and 0–12 CP in 16, 24 together."
+    },
+    {
+      "id": "maxSemester",
+      "modules": [],
+      "note": "Neither AT nor BT sets a last semester; only the handbook (S. 4) says the studies must be finished by the end of FS 9. The handbook isn't the ordinance, so the catalog sets no last semester (null)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Thesis admission: every module of the table except 15–19 passed, courses of modules 15 and 16 worth 6 CP together, and module 17.",
+      "source": "BT Biochemie B.Sc. 2014 (AmtlBek 7/2014) § 10"
+    },
+    {
+      "note": "Orientierungsprüfung: Biochemie I and Einführung in die Chemie by the end of FS 2, one retake in the next semester; lost if not passed by the end of FS 3.",
+      "source": "BT Biochemie B.Sc. 2014 (AmtlBek 7/2014) § 8; AT Biochemie B.Sc. 2014 (AmtlBek 7/2014) § 9"
+    },
+    {
+      "note": "Prädikat \"mit Auszeichnung\" for a Gesamtnote of 1,20 or better.",
+      "source": "BT Biochemie B.Sc. 2014 (AmtlBek 7/2014) § 12 S. 2"
+    },
+    {
+      "note": "Third-year electives (modules 15, 16), the project module and the thesis run as full-time block courses in fixed windows, partly outside the lecture period.",
+      "source": "Liste Wahlpflichtmodule WiSe 2026/27 und SoSe 2027"
+    }
+  ]
+}
