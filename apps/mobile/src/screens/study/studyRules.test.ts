@@ -33,3 +33,17 @@ describe("studyRuleGroups: Zusatzleistungen", () => {
     expect(additionalLine()).toBeUndefined();
   });
 });
+
+describe("studyRuleGroups: all exams by", () => {
+  // The Informatik department's Besondere Teile keep the Prüfungsanspruch where the student isn't at fault (§ 14 S. 2, KogWis § 12 S. 2).
+  it.each(["bsc-informatik-po2021", "bsc-medieninformatik-po2021", "bsc-bioinformatik-po2021", "bsc-kognitionswissenschaft-po2022"])(
+    "names the no-fault exception for %s",
+    (id) => {
+      replaced.additional = undefined;
+      const lines = studyRuleGroups({ catalog: { id, tracks: [] } } as unknown as StudyData, progress, (kind) => kind).flatMap((g) => g.lines);
+      expect(lines.map((line) => plain(line.text))).toContain(
+        "Alle Prüfungen bis zum Ende des 10. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch",
+      );
+    },
+  );
+});
