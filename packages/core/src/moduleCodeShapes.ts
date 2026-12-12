@@ -40,4 +40,39 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
+  {
+    // M.A. Deutsche Literatur (Deutsches Seminar): DLT-MA-01 to DLT-MA-10.
+    department: "germanistik",
+    pattern: "DLT-MA-[0-9]{2}",
+    inText: true,
+    examples: ["DLT-MA-01", "DLT-MA-10"],
+  },
+  {
+    // M.A. English Literatures and Cultures (Englisches Seminar), printed with a space: ELC-MA 01.
+    department: "anglistik",
+    pattern: "ELC-MA [0-9]{2}",
+    inText: true,
+    examples: ["ELC-MA 01", "ELC-MA 09"],
+  },
+  {
+    // M.A. Literatur- und Kulturtheorie (Fachbereich Neuphilologie): LKT-MA-01.
+    department: "neuphilologie",
+    pattern: "LKT-MA-[0-9]{2}",
+    inText: true,
+    examples: ["LKT-MA-01", "LKT-MA-09"],
+  },
+  {
+    // M.A. Medienwissenschaft: PO 2026's MEWI-MA-1, and PO 2019's generic M1 … M9, M5-I, M5-II under the prefix MEW-.
+    department: "medienwissenschaft",
+    pattern: "MEWI-MA-[1-9]|MEW-M[1-9](?:-II?)?",
+    inText: true,
+    examples: ["MEWI-MA-1", "MEWI-MA-9", "MEW-M1", "MEW-M5-I", "MEW-M7-II"],
+  },
+  {
+    // The Philosophische Fakultät's Profillinie Digital Humanities, one module set for every Master that offers it: MA-DiHu-01.
+    department: "phil",
+    pattern: "MA-DiHu-0[1-3]",
+    inText: true,
+    examples: ["MA-DiHu-01", "MA-DiHu-03"],
+  },
 ];

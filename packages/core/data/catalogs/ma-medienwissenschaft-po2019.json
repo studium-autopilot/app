@@ -1,0 +1,626 @@
+{
+  "id": "ma-medienwissenschaft-po2019",
+  "programme": "M.A. Medienwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "medienwissenschaft",
+  "faculty": "phil",
+  "codePrefix": "MEW-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Medienwissenschaft, Besonderer Teil (AmtlBek 2019 Nr. 1, S. 50-54)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.A. Medienwissenschaft, Allgemeiner Teil (AmtlBek 2019 Nr. 1, S. 31-49)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "po2026",
+      "title": "Studien- und Prüfungsordnung M.A. Medienwissenschaft 2026, § 12 Übergangsbestimmungen (AmtlBek 2026 Nr. 5, S. 95)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Medienwissenschaft (gültig ab WS 2019/20)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Medienwissenschaft (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/medienwissenschaft-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEW-M1",
+      "title": "Einführung in die Medien- und Kommunikationswissenschaft",
+      "titleEn": "Einführung in die Medien- und Kommunikationswissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Begleitseminar (M1.2)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M2",
+      "title": "Medientheorie und -analyse",
+      "titleEn": "Medientheorie und -analyse",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur in M2.1 Medientheorie und Mediengeschichte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M3",
+      "title": "Das Feld der Medien: Medienforschung und Praxistransfer",
+      "titleEn": "Das Feld der Medien: Medienforschung und Praxistransfer",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Modulprüfung Hausarbeit oder Portfolio (in M3.2 oder M3.3); zwei Semester (3.1 Wintersemester, 3.2/3.3 Sommersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M4",
+      "title": "Lehrforschungsprojekt",
+      "titleEn": "Lehrforschungsprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Werkstück oder Projektarbeit im Lehrforschungsseminar 1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M5-I",
+      "title": "Produktion und Analyse I: Lehrredaktionen",
+      "titleEn": "Produktion und Analyse I: Lehrredaktionen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M6-I",
+      "title": "Produktion und Analyse II: Text-, Bild- und Tongestaltung im Lehrforschungsprojekt",
+      "titleEn": "Produktion und Analyse II: Text-, Bild- und Tongestaltung im Lehrforschungsprojekt",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Werkstück oder Projektarbeit im Lehrforschungsseminar 2",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M7-I",
+      "title": "Produktion und Analyse III: Medienentwicklung im Wandel",
+      "titleEn": "Produktion und Analyse III: Medienentwicklung im Wandel",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit in M7-I.1 Analyse des Medienwandels",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M5-II",
+      "title": "Öffentlichkeit und Verantwortung I: Formen und Praktiken medialer Verantwortung",
+      "titleEn": "Öffentlichkeit und Verantwortung I: Formen und Praktiken medialer Verantwortung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit in M5-II.1 Theoretische Grundlagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M6-II",
+      "title": "Öffentlichkeit und Verantwortung II: Ethische Normen im digitalen Wandel",
+      "titleEn": "Öffentlichkeit und Verantwortung II: Ethische Normen im digitalen Wandel",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Modulprüfung Hausarbeit oder Projektarbeit (im Lehrforschungsseminar 2)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M7-II",
+      "title": "Öffentlichkeit und Verantwortung III: Demokratie und Ethik in medialen Öffentlichkeiten",
+      "titleEn": "Öffentlichkeit und Verantwortung III: Demokratie und Ethik in medialen Öffentlichkeiten",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Modulprüfung Hausarbeit und Präsentation, Referat oder Werkstück (im Lehrforschungsseminar 3)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M8",
+      "title": "Medien- und kommunikationswissenschaftliche Berufspraxis",
+      "titleEn": "Medien- und kommunikationswissenschaftliche Berufspraxis",
+      "ects": 18,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum und Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-M9",
+      "title": "Mastermodul",
+      "titleEn": "Mastermodul",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit oder Werkstück mit Dokumentation (21 CP, 5 Monate, 75 %), Kolloquium (3 CP), mündliche Abschlussprüfung (3 CP, 30 Min., 25 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "profil1",
+      "name": "Profil I: Produktion und Analyse"
+    },
+    {
+      "id": "profil2",
+      "name": "Profil II: Öffentlichkeit und Verantwortung"
+    }
+  ],
+  "undecidedTrack": "profil1",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "profil1": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basis",
+          "name": "Basismodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M1",
+              "MEW-M2",
+              "MEW-M3",
+              "MEW-M4"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Profilmodule Produktion und Analyse",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M5-I",
+              "MEW-M6-I",
+              "MEW-M7-I"
+            ]
+          }
+        },
+        {
+          "id": "praxis",
+          "name": "Berufspraxis",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M8"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Mastermodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "basis",
+              "profil"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "MEW-M9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEW-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M5-I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MEW-M6-I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MEW-M7-I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MEW-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEW-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "MEW-M9"
+        }
+      ]
+    },
+    "profil2": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basis",
+          "name": "Basismodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M1",
+              "MEW-M2",
+              "MEW-M3",
+              "MEW-M4"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Profilmodule Öffentlichkeit und Verantwortung",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M5-II",
+              "MEW-M6-II",
+              "MEW-M7-II"
+            ]
+          }
+        },
+        {
+          "id": "praxis",
+          "name": "Berufspraxis",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M8"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Mastermodul",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-M9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "basis",
+              "profil"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "MEW-M9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEW-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-M5-II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MEW-M6-II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MEW-M7-II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MEW-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEW-M8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "MEW-M9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "genericCodes",
+      "modules": [
+        "MEW-M1",
+        "MEW-M2",
+        "MEW-M3",
+        "MEW-M4",
+        "MEW-M5-I",
+        "MEW-M6-I",
+        "MEW-M7-I",
+        "MEW-M5-II",
+        "MEW-M6-II",
+        "MEW-M7-II",
+        "MEW-M8",
+        "MEW-M9"
+      ],
+      "note": "The PO and handbook print generic codes (M1 … M9, M5-I, M5-II …); the catalog prefixes them with 'MEW-' so that each code names one module across all catalogs."
+    },
+    {
+      "id": "undecided",
+      "modules": [],
+      "note": "The PO has no 'no profile' option; until the student chooses (by the start of FS 2) the catalog applies Profil I, whose first semester is the same as Profil II's."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "MEW-M8 is a practical training (Praktikum) outside the university, worth 18 CP, closed with an ungraded report.",
+      "source": "MHB S. 31 f."
+    },
+    {
+      "note": "Thesis admission needs the courses of FS 1-3 passed, which the plan puts before part of MEW-M8 (FS 3/4).",
+      "source": "BT § 8 (AmtlBek 2019 Nr. 1 S. 54); MHB S. 6 f."
+    },
+    {
+      "note": "Each module's grade is the grade of its starred exam; other courses need ungraded Studienleistungen.",
+      "source": "MHB S. 8"
+    }
+  ]
+}
