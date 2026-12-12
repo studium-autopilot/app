@@ -1,0 +1,323 @@
+{
+  "id": "ma-computerlinguistik-po2013",
+  "programme": "M.A. Computerlinguistik/Computational Linguistics",
+  "university": "Universität Tübingen",
+  "department": "sprachwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Computerlinguistik, Besonderer Teil (AmtlBek 2013 Nr. 16, S. 799-802), geändert durch die Erste Änderungssatzung (AmtlBek 2016 Nr. 23, S. 676-677)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die Studiengänge des Fachbereichs Neuphilologie M.A., Allgemeiner Teil (AmtlBek 2017 Nr. 7, S. 197-214)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Computerlinguistik (Stand Mai 2023, verabschiedet 06.06.2023), deutsch und englisch",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Computerlinguistik / Computational Linguistics (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/computerlinguistik-computational-linguistics-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISCL-MA-01",
+      "title": "Computerlinguistischer Kernbereich: Orientierung",
+      "titleEn": "Computational Linguistics core area: Orientation",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hauptseminare: 6 ECTS unbenotet, 9 ECTS benotet, in der Regel Referat und Hausarbeit (je nach Thema Analyse-/Programmieraufgabe, Klausur oder mündliche Prüfung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-02",
+      "title": "Ergänzungsbereich: Grundlagen",
+      "titleEn": "Supplementary area: Basics",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminare oder Vorlesungen: 6 ECTS unbenotet, 9 ECTS benotet (Proseminare in der Regel Übungsaufgaben oder Klausur, Hauptseminare Referat und Hausarbeit); Auflagen aus der Zulassung sind benotet zu erbringen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-03",
+      "title": "Computerlinguistischer Kernbereich: Vertiefung",
+      "titleEn": "Computational Linguistics core area: In depth",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hauptseminare: 6 ECTS unbenotet, 9 ECTS benotet, in der Regel Referat und Hausarbeit (je nach Thema Analyse-/Programmieraufgabe, Klausur oder mündliche Prüfung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-04",
+      "title": "Ergänzungsbereich: Interdisziplinärer Kontext",
+      "titleEn": "Supplementary area: Interdisciplinary context",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminare oder Vorlesungen: 6 ECTS unbenotet, 9 ECTS benotet (Prüfungsform nach Veranstaltung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-05",
+      "title": "Computerlinguistischer Kernbereich: Profilierung",
+      "titleEn": "Computational Linguistics core area: Profiling",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hauptseminare: 6 ECTS unbenotet, 9 ECTS benotet, in der Regel Referat und Hausarbeit, oft auf Grundlage einer eigenständigen Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-06",
+      "title": "Ergänzungsbereich: Vertiefung Interdisziplinarität oder Praxis",
+      "titleEn": "Supplementary area: Practical or Interdisciplinarity in depth",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Seminare oder Praktikum (Praktikumsbericht ca. 5 Seiten): 6 ECTS unbenotet, 9 ECTS benotet (Prüfungsform nach Veranstaltung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-MA-07",
+      "title": "Abschlussmodul",
+      "titleEn": "Final module",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Masterarbeit (2/3, 20 LP, 4 Monate) und mündliche Abschlussprüfung (1/3, 10 LP, 60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Computerlinguistik/Computational Linguistics"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "kernbereich",
+          "name": "Computerlinguistischer Kernbereich",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISCL-MA-01",
+              "ISCL-MA-03",
+              "ISCL-MA-05"
+            ]
+          }
+        },
+        {
+          "id": "ergaenzungsbereich",
+          "name": "Ergänzungsbereich",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISCL-MA-02",
+              "ISCL-MA-04",
+              "ISCL-MA-06"
+            ]
+          }
+        },
+        {
+          "id": "abschlussmodul",
+          "name": "Abschlussmodul (Masterarbeit und mündliche Prüfung)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISCL-MA-07"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschlussmodul"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "kernbereich",
+              "ergaenzungsbereich"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "ISCL-MA-07",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ISCL-MA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ISCL-MA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "ISCL-MA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "ISCL-MA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "ISCL-MA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "ISCL-MA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ISCL-MA-07"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "generalPart",
+      "modules": [],
+      "note": "The ZPA page links the 2013 Neuphilologie M.A. general part (AmtlBek 2013 Nr. 2) next to this BT. The BT refers to that general part 'in der jeweils geltenden Fassung', and its 2017 version (AmtlBek 2017 Nr. 7, § 1 (1) Nr. 11 names this programme) replaced it from WS 2017/18. The rules follow the 2017 version; both give 3 attempts, the 2017 one dates the retakes."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At least three written Hausarbeiten across ISCL-MA-01 to -06.",
+      "source": "BT § 6 (AmtlBek 2013 Nr. 16 S. 801); MHB S. 18"
+    },
+    {
+      "note": "Each module of ISCL-MA-01 to -06 consists of 6 ungraded and 9 graded ECTS; the module grade comes from the graded courses.",
+      "source": "MHB S. 8-17"
+    },
+    {
+      "note": "Conditions of admission (Auflagen) are taken in ISCL-MA-02 and must be met before ISCL-MA-05.",
+      "source": "BT § 2 (3) S. 3 as amended 2016 (AmtlBek 2016 Nr. 23 S. 676); MHB S. 14"
+    }
+  ]
+}

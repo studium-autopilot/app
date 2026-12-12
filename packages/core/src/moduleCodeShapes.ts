@@ -40,4 +40,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
+  {
+    // Computerlinguistik at the Seminar für Sprachwissenschaft: ISCL-BA-01, ISCL-MA-07, and the B.A.'s general linguistics
+    // modules ASW-BA-04.
+    department: "sprachwissenschaft",
+    pattern: "(?:ISCL-(?:BA|MA)|ASW-BA)-[0-9]{2}",
+    inText: true,
+    examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
+  },
 ];

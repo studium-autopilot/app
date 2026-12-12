@@ -3,10 +3,12 @@
  * one (every profile from before the choice existed) is EcoBA, the programme the app started with. Ids name the version of the
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
+import baComputerlinguistik from "../../../data/catalogs/ba-computerlinguistik-po2014.json";
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import maComputerlinguistik from "../../../data/catalogs/ma-computerlinguistik-po2013.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
@@ -72,9 +74,11 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  programme("bachelor", baComputerlinguistik),
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("master", maComputerlinguistik),
   programme("master", mscAccounting),
   programme("master", mscDataScience),
   programme("master", mscEconomics),

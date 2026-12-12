@@ -1,0 +1,771 @@
+{
+  "id": "ba-computerlinguistik-po2014",
+  "programme": "B.A. Computerlinguistik/Computational Linguistics",
+  "university": "Universität Tübingen",
+  "department": "sprachwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Computational Linguistics, Besonderer Teil (AmtlBek 2014 Nr. 11, S. 495-499), geändert durch die Erste Änderungssatzung (AmtlBek 2016 Nr. 23, S. 669-672)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Computational Linguistics, Allgemeiner Teil (AmtlBek 2014 Nr. 11, S. 475-494), geändert durch die Erste Änderungssatzung (AmtlBek 2016 Nr. 23, S. 667-668)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Computational Linguistics (Stand Mai 2023, verabschiedet 06.06.2023), deutsch und englisch",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Computerlinguistik / Computational Linguistics (Bachelor, Mono)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/computerlinguistik-computational-linguistics-bachelor-mono/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ASW-BA-01",
+      "title": "Linguistic Fundamentals",
+      "titleEn": "Linguistic Fundamentals",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-02",
+      "title": "Methods 1",
+      "titleEn": "Methods 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) in Mathematical Methods: Logic; Programming and Data Analysis ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-03",
+      "title": "Methods 2",
+      "titleEn": "Methods 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-01",
+      "title": "Einführungsmodul Computerlinguistik",
+      "titleEn": "Introductory module: Computational Linguistics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Modulklausur (210 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-02",
+      "title": "Modul Überfachliche Berufsfeldorientierte Kompetenzen 1",
+      "titleEn": "Interdisciplinary Professional Skills 1",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Kurse des Studium Professionale nach deren Anforderungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-03",
+      "title": "Modul Überfachliche Berufsfeldorientierte Kompetenzen 2",
+      "titleEn": "Interdisciplinary Professional Skills 2",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Sprachkurse (Deutsch als Fremdsprache oder eine neue Fremdsprache) nach deren Anforderungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-04",
+      "title": "Grundlagen-Modul Programmieren",
+      "titleEn": "Introductory module: Programming",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-05",
+      "title": "Grundlagen-Modul Symbolische Computerlinguistik: Texttechnologie",
+      "titleEn": "Introductory module: Symbolic Computational Linguistics: Text Technology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Programmieraufgaben als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-06",
+      "title": "Grundlagen-Modul Symbolische Computerlinguistik: Parsing",
+      "titleEn": "Introductory module: Symbolic Computational Linguistics: Parsing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Programmieraufgaben als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-07",
+      "title": "Modul Fortgeschrittenes Programmieren",
+      "titleEn": "Advanced Programming",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-08",
+      "title": "Grundlagen-Modul Statistische Methoden in der Computerlinguistik",
+      "titleEn": "Introductory module: Statistic Methods in Computational Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.); Programmieraufgaben im Tutorium als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-09",
+      "title": "Grundlagen-Modul Grammatikformalismen",
+      "titleEn": "Introductory module: Grammar Formalisms",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.) zu den Übungen; Proseminar ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-10",
+      "title": "Praktikums-Modul",
+      "titleEn": "Internship module",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Softwarepraktikum: schriftliche Dokumentation (50 %) und Vortrag mit Systemvorführung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-11",
+      "title": "Spezialisierungs-Modul",
+      "titleEn": "Specialization module",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hauptseminar a) ohne Prüfung; Hauptseminar b): Referat (oder Klausur/mündliche Prüfung) 20 % und Hausarbeit 80 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISCL-BA-12",
+      "title": "Prüfungs-Modul",
+      "titleEn": "Exam module",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (BA-These, typischerweise 20-25 Seiten; Bearbeitungszeit 9 Wochen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-04",
+      "title": "Phonetik und Phonologie",
+      "titleEn": "Phonetics and Phonology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-05",
+      "title": "Syntax und Semantik",
+      "titleEn": "Syntax and Semantics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-06",
+      "title": "Psycholinguistik",
+      "titleEn": "Psycholinguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-07",
+      "title": "Semantik und Pragmatik",
+      "titleEn": "Semantics and Pragmatics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-08",
+      "title": "Language & Cognition",
+      "titleEn": "Language & Cognition",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-09",
+      "title": "Variation, Evolution & Change",
+      "titleEn": "Variation, Evolution & Change",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-10",
+      "title": "Language Use",
+      "titleEn": "Language Use",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.A. Computerlinguistik/Computational Linguistics"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 108,
+            "max": 108
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-01",
+              "ASW-BA-02",
+              "ASW-BA-03",
+              "ISCL-BA-01",
+              "ISCL-BA-04",
+              "ISCL-BA-05",
+              "ISCL-BA-06",
+              "ISCL-BA-07",
+              "ISCL-BA-08",
+              "ISCL-BA-09",
+              "ISCL-BA-10",
+              "ISCL-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "aswKern",
+          "name": "Wahlpflichtbereich Allgemeine Sprachwissenschaft: mindestens zwei aus ASW-BA-04, -05, -07",
+          "ects": {
+            "min": 18,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASW-BA-04",
+              "ASW-BA-05",
+              "ASW-BA-07"
+            ]
+          }
+        },
+        {
+          "id": "aswWeitere",
+          "name": "Wahlpflichtbereich Allgemeine Sprachwissenschaft: weitere Module",
+          "ects": {
+            "min": 12,
+            "max": 21
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ASW-BA-06",
+              "ASW-BA-08",
+              "ASW-BA-09",
+              "ASW-BA-10"
+            ]
+          }
+        },
+        {
+          "id": "uebk1",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen 1 (Studium Professionale)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ISCL-BA-02"
+          }
+        },
+        {
+          "id": "uebk2",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen 2 (Fachsprachenzentrum)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "ISCL-BA-03"
+          }
+        },
+        {
+          "id": "pruefungsmodul",
+          "name": "Prüfungsmodul (Bachelorarbeit)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISCL-BA-12"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "aswKern",
+            "aswWeitere"
+          ],
+          "min": 39,
+          "max": 39
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pruefungsmodul"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "pflicht",
+              "aswKern",
+              "aswWeitere"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ASW-BA-01",
+          "ASW-BA-02",
+          "ASW-BA-03",
+          "ISCL-BA-01",
+          "ISCL-BA-04"
+        ],
+        "requiredEcts": 42,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "ISCL-BA-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASW-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASW-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ISCL-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISCL-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASW-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISCL-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ISCL-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISCL-BA-05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "aswKern"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISCL-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISCL-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "ISCL-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "aswKern"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISCL-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ISCL-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ISCL-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "aswWeitere"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ISCL-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ISCL-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ISCL-BA-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "aswWeitere"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISCL-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "ISCL-BA-12"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "aswPlanTerms",
+      "modules": [
+        "ASW-BA-04",
+        "ASW-BA-09"
+      ],
+      "note": "The model plan (MHB S. 7) puts the alternatives ASW-BA-04 (offered every summer) in FS 3 and ASW-BA-09 (offered every winter) in FS 6, semesters in which they aren't offered for a winter start. The catalog keeps the plan's electives as block entries and takes the recommended semester from the overview (MHB S. 6: 2/4 and 3/5) in the term the module is offered: 4 and 5."
+    },
+    {
+      "id": "mhbVsPoSemester",
+      "modules": [
+        "ISCL-BA-01",
+        "ISCL-BA-05",
+        "ISCL-BA-10"
+      ],
+      "note": "BT § 3 (2) recommends ISCL-BA-01 in FS 1-2, ISCL-BA-05 in FS 3 and ISCL-BA-10 in FS 3-5; the handbook (S. 6-7) says FS 1, 2 and 5. The catalog follows the handbook's model plan, which the BT leaves to it (§ 3 'Semester' column is a recommendation)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: ISCL-BA-05 to -09 plus 18 ECTS from ASW-BA-04 to -07, by the end of FS 4; the claim is lost if not passed by the end of FS 6. The shape has one Orientierungsprüfung only.",
+      "source": "BT § 9 (1) as amended 2016 (AmtlBek 2016 Nr. 23 S. 671); AT § 13 (S. 481)"
+    },
+    {
+      "note": "Orientierungsprüfung: due by the end of FS 2; its exams can be retaken once; the claim is lost if not passed by the end of FS 4 (the catalog checks the FS 4 deadline).",
+      "source": "AT § 9 as amended 2016 (AmtlBek 2014 Nr. 11 S. 480; 2016 Nr. 23 S. 667)"
+    },
+    {
+      "note": "Thesis admission: Orientierungs- and Zwischenprüfung passed, 39 ECTS from the ASW electives, ISCL-BA-02, -03, -10 and -11 done.",
+      "source": "BT § 10 as amended 2016 (S. 672); AT § 23 (S. 486)"
+    },
+    {
+      "note": "ISCL-BA-02 is taken from the university's Studium Professionale, ISCL-BA-03 at the Fachsprachenzentrum (German as a foreign language, or a new foreign language for native German speakers).",
+      "source": "BT § 3 (2) S. 3 as amended 2016 (S. 670); MHB S. 13-14"
+    }
+  ]
+}
