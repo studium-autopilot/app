@@ -23,6 +23,11 @@
     {
       "id": "courses",
       "title": "Veranstaltungsverzeichnis Master, Anhang zum Modulhandbuch (courses.cs; archived copy of 14.05.2026, the live page was unreachable on 12.12.2026)",
+      "url": "https://web.archive.org/web/20260514040911/https://courses.cs.uni-tuebingen.de/main/module/list-master/"
+    },
+    {
+      "id": "coursesLive",
+      "title": "Veranstaltungsverzeichnis Master (courses.cs, the current list)",
       "url": "https://courses.cs.uni-tuebingen.de/main/module/list-master/"
     }
   ],

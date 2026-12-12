@@ -110,7 +110,8 @@ describe("M.Sc. Machine Learning", () => {
   const foundations = ["ML-4201", "ML-4202", "ML-4103"];
   const diverse = ["INFO-4210", "INFO-4177", "MEDZ-4991", "ML-4320", "ML-4302", "ML-4301"];
   const generalCs = ["INFO-4311", "INFO-4312", "INFO-4317"];
-  const expanded = [course("e1", "expanded", 6, 4.0), course("e2", "expanded", 6)];
+  // Expanded Perspectives takes graded modules only (BT § 5 Abs. 5).
+  const expanded = [course("e1", "expanded", 6, 4.0), course("e2", "expanded", 6, 3.7)];
 
   it("passes Foundations 24, Diverse Topics 36, General Computer Science 18, Expanded Perspectives 12 and the thesis", () => {
     const check = planCheck(ml, [...foundations, ...diverse, ...generalCs, "ML-4999"].map((code) => planned(code)), expanded, "standard");
@@ -124,7 +125,7 @@ describe("M.Sc. Machine Learning", () => {
   });
 
   it("leaves Expanded Perspectives out of the Gesamtnote (BT § 15)", () => {
-    // (9 · 1,3 + 6 · 2,0) / 15 = 23,7 / 15 = 1,58, cut to 1,5; the 4,0 in Expanded Perspectives doesn't count.
+    // (9 · 1,3 + 6 · 2,0) / 15 = 23,7 / 15 = 1,58, cut to 1,5; the 4,0 and 3,7 in Expanded Perspectives don't count.
     expect(overallGrade(ml, [passed("ML-4201", 1.3), passed("ML-4103", 2.0)], "standard", expanded).grade).toBe(1.5);
   });
 });
