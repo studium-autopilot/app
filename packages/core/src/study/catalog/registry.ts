@@ -9,6 +9,9 @@ import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
+import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
+import maPublicPolicy from "../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
@@ -83,6 +86,8 @@ const BUNDLED = [
   programme("bachelor", ecoba),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("master", maEkw),
+  programme("master", maPeaceResearch),
   programme("master", mscAccounting),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
@@ -93,6 +98,7 @@ const BUNDLED = [
   programme("master", mscInternationalBusiness),
   programme("master", mscManagementEconomics),
   programme("master", mscQds),
+  programme("master", maPublicPolicy),
   programme("teaching", bedWiwi),
   programme("teaching", medWiwi),
   programme("minor", nfBwl),

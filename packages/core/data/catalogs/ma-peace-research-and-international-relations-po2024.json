@@ -1,0 +1,587 @@
+{
+  "id": "ma-peace-research-and-international-relations-po2024",
+  "programme": "M.A. Peace Research and International Relations",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "codePrefix": "PIR-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Peace Research and International Relations, Besonderer Teil vom 12.02.2024 (AmtlBek 2024 Nr. 4, S. 109–114)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "dm",
+      "title": "Degree Manual M.A. Peace Research and International Relations, valid from WS 2024/25",
+      "url": "https://uni-tuebingen.de/de/158553"
+    },
+    {
+      "id": "programmePage",
+      "title": "Programme page Peace Research and International Relations",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/peace-research-and-international-relations-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PIR-M1",
+      "title": "Basics I: Theoretical and Methodological Perspectives",
+      "titleEn": "Basics I: Theoretical and Methodological Perspectives",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Module exam: theory-based research design (study paper)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M2",
+      "title": "Basics II: Normative and Critical Perspectives",
+      "titleEn": "Basics II: Normative and Critical Perspectives",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper or written exam (90 min., on the lecture)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M3",
+      "title": "Basics III: Global Governance I",
+      "titleEn": "Basics III: Global Governance I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper or written exam (90 min., on the lecture)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M4",
+      "title": "Basics IV: Analysing Armed Conflicts",
+      "titleEn": "Basics IV: Analysing Armed Conflicts",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper or written exam (90 min., on the lecture)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M5",
+      "title": "Conflict Analysis and Conflict Management",
+      "titleEn": "Conflict Analysis and Conflict Management",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M6",
+      "title": "Global Governance II",
+      "titleEn": "Global Governance II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M7",
+      "title": "European Union",
+      "titleEn": "European Union",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M8",
+      "title": "Negotiation and Mediation",
+      "titleEn": "Negotiation and Mediation",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M9",
+      "title": "International Political Economy",
+      "titleEn": "International Political Economy",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M10",
+      "title": "Development and Transformation",
+      "titleEn": "Development and Transformation",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M11",
+      "title": "International Law and World Politics",
+      "titleEn": "International Law and World Politics",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M12",
+      "title": "Study Trip: International Organisations, Security and Conflict",
+      "titleEn": "Study Trip: International Organisations, Security and Conflict",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Reflection paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M13",
+      "title": "Peace Education",
+      "titleEn": "Peace Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Study paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M14",
+      "title": "Perspectives on Methods and Methodologies",
+      "titleEn": "Perspectives on Methods and Methodologies",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "No module exam (two compact seminars)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M15",
+      "title": "Professional Practice",
+      "titleEn": "Professional Practice",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "assessment": "Internship, language or career-related courses (ungraded, up to 12 ECTS)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PIR-M16",
+      "title": "Final Examination",
+      "titleEn": "Final Examination",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer",
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (75 %) and oral exam (45 min., 25 %); colloquium",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Peace Research and International Relations"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 51,
+            "max": 51
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PIR-M1",
+              "PIR-M2",
+              "PIR-M3",
+              "PIR-M4"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtbereich: Module M5–M14",
+          "ects": {
+            "min": 12,
+            "max": 39
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PIR-M5",
+              "PIR-M6",
+              "PIR-M7",
+              "PIR-M8",
+              "PIR-M9",
+              "PIR-M10",
+              "PIR-M11",
+              "PIR-M12",
+              "PIR-M13",
+              "PIR-M14"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Wahlpflichtbereich: M15 Professional Practice",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PIR-M15"
+            ]
+          }
+        },
+        {
+          "id": "partial",
+          "name": "Wahlpflichtbereich: Teile von Modulen",
+          "ects": {
+            "min": 0,
+            "max": 27
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PIR-M16"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "electives",
+            "practice",
+            "partial"
+          ],
+          "min": 39,
+          "max": 39
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electives"
+            ],
+            "weight": 0.6
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "PIR-M16",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "PIR-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 8,
+          "code": "PIR-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "PIR-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 4,
+          "blocks": [
+            "electives",
+            "practice",
+            "partial"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "PIR-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "PIR-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "PIR-M4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "electives",
+            "practice",
+            "partial"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 29,
+          "blocks": [
+            "electives",
+            "practice",
+            "partial"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "PIR-M16"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix PIR-; the ordinance and the Degree Manual print M1 ... M16."
+    },
+    {
+      "id": "electives39",
+      "modules": [
+        "PIR-M5",
+        "PIR-M6",
+        "PIR-M7",
+        "PIR-M8",
+        "PIR-M9",
+        "PIR-M10",
+        "PIR-M11",
+        "PIR-M12",
+        "PIR-M13",
+        "PIR-M14",
+        "PIR-M15"
+      ],
+      "note": "BT § 5 Abs. 1 S. 2 asks for 39 CP from M5–M15 and at least two of M5–M14 complete; whole modules of 12 and 6 CP can't make 39, so part of it comes from parts of modules (a compact seminar of M14, an internship of M15 under 12 CP; Degree Manual pp. 5, 8). The catalog counts whole modules of M5–M14 (at least 12 CP, the least two whole modules give), M15 and the parts the student enters ('Teile von Modulen') to 39 together. Parts carry no grade: the Gesamtnote averages graded modules (BT § 12)."
+    },
+    {
+      "id": "m14Exam",
+      "modules": [
+        "PIR-M14"
+      ],
+      "note": "BT § 5 lists no exam for M14 and M15; the Degree Manual (p. 5) says every module ends with an exam and M15 is 'generally ungraded'. The catalog keeps M14 and M15 ungraded, as the ordinance."
+    },
+    {
+      "id": "deadline",
+      "modules": [
+        "PIR-M16"
+      ],
+      "note": "BT § 10 sets a deadline (end of FS 8) for the final module M16 only; the catalog's last study semester is that one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At least two of M5–M14 must be completed in full; other elective CP may come from parts of modules.",
+      "source": "BT § 5 Abs. 1 S. 3 (AmtlBek 2024 Nr. 4, S. 112); Degree Manual p. 5"
+    },
+    {
+      "note": "Students who don't have the CP of M16 by the end of FS 6 are invited to a counselling interview.",
+      "source": "BT § 11 (AmtlBek 2024 Nr. 4, S. 113)"
+    },
+    {
+      "note": "The thesis is written in English unless the examinations board allows another language; it takes 18 weeks.",
+      "source": "BT § 8 Abs. 2, 3 (AmtlBek 2024 Nr. 4, S. 112)"
+    }
+  ]
+}

@@ -49,4 +49,20 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
+  {
+    // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
+    // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).
+    department: "politikwissenschaft",
+    pattern: "(?:PIR|MPPSC)-M[0-9]{1,2}",
+    inText: false,
+    examples: ["PIR-M1", "PIR-M16", "MPPSC-M8"],
+  },
+  {
+    // Empirische Kulturwissenschaft, M.A.: the core modules M 1 ... M 5 and the Profillinien's MA-MuSa-01, MA-Div-02, MA-Dig-03,
+    // with the programme before them (EKW-).
+    department: "ekw",
+    pattern: "EKW-(?:M [1-5]|MA-(?:MuSa|Div|Dig)-0[1-3])",
+    inText: false,
+    examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
+  },
 ];
