@@ -5,6 +5,7 @@
  */
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
+import bscGeographie from "../../../data/catalogs/bsc-geographie-po2021.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
@@ -78,6 +79,7 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 const BUNDLED = [
   programme("bachelor", bscBiologie),
   programme("bachelor", ecoba),
+  programme("bachelor", bscGeographie),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
   programme("master", mscAccounting),

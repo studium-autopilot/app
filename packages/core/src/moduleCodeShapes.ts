@@ -55,4 +55,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["CIB-004", "MIB-100", "BEE-009"],
   },
+  {
+    // Geographisches Institut, B.Sc. Geographie: "GEO", a space, and two digits or IMP (GEO 21, GEO IMP).
+    department: "geographie",
+    pattern: "GEO (?:[0-9]{2}|IMP)",
+    inText: true,
+    examples: ["GEO 11", "GEO 62", "GEO IMP"],
+  },
 ];

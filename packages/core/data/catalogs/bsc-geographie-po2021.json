@@ -1,0 +1,772 @@
+{
+  "id": "bsc-geographie-po2021",
+  "programme": "B.Sc. Geographie",
+  "university": "Universität Tübingen",
+  "department": "geographie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Geographie, Besonderer Teil (AmtlBek 2021 Nr. 5, S. 149-153)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/geographie-bsc-hauptfach/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021, Änderung 21/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/geographie-bsc-hauptfach/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Geographie Bachelor of Science inklusive Nebenfach, Beginn WS 2021/22 (Stand 17. Juni 2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/bachelor-of-science/informationen-fuer-studierende-downloads/"
+    },
+    {
+      "id": "kontextfaecher",
+      "title": "Leitfaden Kontextfächer B.Sc. Geographie PO 2021",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/bachelor-of-science/informationen-fuer-studierende-downloads/"
+    },
+    {
+      "id": "praktikum",
+      "title": "Informationen zum außeruniversitären Berufspraktikum GEO-51 (01.07.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/bachelor-of-science/informationen-fuer-studierende-downloads/"
+    },
+    {
+      "id": "programmePage",
+      "title": "B.Sc. Geographie, Studiengangsseite",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/bachelor-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GEO 11",
+      "title": "Klima- und Hydrogeographie",
+      "titleEn": "Klima- und Hydrogeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Übungsaufgaben und Bericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 12",
+      "title": "Siedlungsgeographie",
+      "titleEn": "Siedlungsgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 13",
+      "title": "Grundlagen der Geographie",
+      "titleEn": "Grundlagen der Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 14",
+      "title": "Wissenschaftstheorie und wissenschaftliches Arbeiten",
+      "titleEn": "Wissenschaftstheorie und wissenschaftliches Arbeiten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO IMP",
+      "title": "Naturwissenschaftliche Grundlagen",
+      "titleEn": "Naturwissenschaftliche Grundlagen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Gemäß der Beschreibung des gewählten Grundlagenmoduls (Mathematik, Physik, Chemie oder Biologie)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 21",
+      "title": "Bodenkunde und Geomorphologie",
+      "titleEn": "Bodenkunde und Geomorphologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Portfolioprüfung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 22",
+      "title": "Bevölkerungs- und Sozialgeographie",
+      "titleEn": "Bevölkerungs- und Sozialgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 23",
+      "title": "Methoden der Humangeographie",
+      "titleEn": "Methoden der Humangeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bericht/Protokoll (Übung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 24",
+      "title": "Methoden der Physischen Geographie",
+      "titleEn": "Methoden der Physischen Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Tutorium und Geländeübung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 25",
+      "title": "Statistik",
+      "titleEn": "Statistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Übungsaufgaben (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 31",
+      "title": "Geoökologie",
+      "titleEn": "Geoökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 32",
+      "title": "Wirtschaftsgeographie",
+      "titleEn": "Wirtschaftsgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Vorlesung und Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 33",
+      "title": "Regionale Geographie 1",
+      "titleEn": "Regionale Geographie 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Portfolioprüfung (50 %); Geländeübung unbenotet (Bericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 34",
+      "title": "Geographische Informationssysteme",
+      "titleEn": "Geographische Informationssysteme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 41",
+      "title": "Analytische Methoden in der Bodenkunde und Geoökologie",
+      "titleEn": "Analytische Methoden in der Bodenkunde und Geoökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 42",
+      "title": "Fernerkundung",
+      "titleEn": "Fernerkundung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 43",
+      "title": "Regionale Geographie 2",
+      "titleEn": "Regionale Geographie 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Portfolioprüfung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 45",
+      "title": "Raumplanung",
+      "titleEn": "Raumplanung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 51",
+      "title": "Berufspraktikum",
+      "titleEn": "Berufspraktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfung, unbenotet: externes Praktikum von mindestens acht Wochen, Bescheinigung des Praktikumsgebers",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 52",
+      "title": "Integratives Projekt",
+      "titleEn": "Integratives Projekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 53",
+      "title": "Geoinformatik",
+      "titleEn": "Geoinformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 61",
+      "title": "Große Geländeübung",
+      "titleEn": "Große Geländeübung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar und Geländeübung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 62",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (12 LP, 67 %) und mündliche Prüfung (60 Min., 6 LP, 33 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Geographie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 132,
+            "max": 132
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 11",
+              "GEO 12",
+              "GEO 13",
+              "GEO 14",
+              "GEO IMP",
+              "GEO 21",
+              "GEO 22",
+              "GEO 23",
+              "GEO 24",
+              "GEO 25",
+              "GEO 31",
+              "GEO 32",
+              "GEO 33",
+              "GEO 34",
+              "GEO 42",
+              "GEO 43",
+              "GEO 45",
+              "GEO 51",
+              "GEO 52",
+              "GEO 61"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul (GEO 41 oder GEO 53)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 41",
+              "GEO 53"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "contextSubjects",
+          "name": "Kontextfächer und Schlüsselqualifikationen (GEO ÜBK)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul: Bachelorarbeit",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 62"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective",
+              "contextSubjects"
+            ],
+            "weight": 0.75
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          }
+        ]
+      },
+      "thesis": "GEO 62",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO IMP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 25"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 34"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GEO 42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GEO 43"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GEO 45"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "GEO 51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "GEO 52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "GEO 61"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "contextSubjects"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "contextSubjects"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "contextSubjects"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "contextSubjects"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "GEO 62"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "imp-module",
+      "modules": [
+        "GEO IMP"
+      ],
+      "note": "GEO IMP is filled with one Grundlagenmodul of Mathematik, Physik, Chemie or Biologie (BT § 4 Abs. 1 S. 3); the MHB (PDF-S. 18) lists Physik and Mathematik courses for natural scientists, the Chemie courses AC0020-AC0022 and the Biology modules by their PO 2012 codes Bio 101, 104, 121, 122, 127+128, which Biology replaced from WS 2024/25 (Äquivalenztabelle Biologie: Bio-BMZ, Bio-BOT, Bio-BPT, Bio-ZOO, Bio-ECB). The catalog keeps GEO IMP as one module, graded, with the chosen module's exam; BT § 4 marks it P, the MHB WP."
+    },
+    {
+      "id": "context-subjects-grade",
+      "modules": [],
+      "note": "BT § 11 forms 75 % from 'all other graded modules'. Kontextfächer and Schlüsselqualifikationen (GEO ÜBK) are entered as courses; the Leitfaden accepts graded and ungraded certificates. The catalog counts a graded one in the 75 % group, as the BT's wording reads."
+    },
+    {
+      "id": "exam-forms",
+      "modules": [],
+      "note": "BT § 4's table lists the exam forms in a column that no longer lines up with its rows in the published PDF; the catalog takes each module's exam form from the MHB's table 2.3 (PDF-S. 10-12)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "GEO ÜBK: 24 CP, of them up to 21 CP Schlüsselqualifikationen (überfachliche berufsfeldorientierte Kompetenzen) and at least 3 CP from Kontextfächern of the departments the MHB lists; at most a third of the Kontextfach CP from Geowissenschaften.",
+      "source": "BT § 4 Abs. 2 (S. 151); MHB PDF-S. 6; Leitfaden Kontextfächer S. 1"
+    },
+    {
+      "note": "GEO 51 is an external internship of at least eight weeks outside university teaching (exceptions on application, with replacement modules outside the grade).",
+      "source": "BT § 4 Abs. 3 (S. 151); Informationen Berufspraktikum (01.07.2026)"
+    },
+    {
+      "note": "The thesis needs all courses planned for FS 1 to 4 (handbook); its working time is 12 weeks; the oral exam takes 60 minutes before two examiners.",
+      "source": "MHB PDF-S. 44; BT § 9 Abs. 2-4 (S. 152)"
+    },
+    {
+      "note": "GEO 61 Große Geländeübung includes 10-12 field days.",
+      "source": "MHB PDF-S. 43"
+    }
+  ]
+}
