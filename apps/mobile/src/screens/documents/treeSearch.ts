@@ -4,7 +4,7 @@
  * not only those "Sitzungen" shows, and what "Weiteres" holds. A folder found by its own name stands closed and opens in place to
  * all it holds. Titles only: the page text of the PDFs is the search of Studium's magnifier.
  */
-import { foldForSearch } from "@studium-autopilot/uni";
+import { foldForSearch } from "@studium-autopilot/core";
 import type { FolderRow } from "../../state/documents";
 import { folderKey, folderRow, rowsInside, sessionsKey, type TreeInput, type TreeRow } from "./treeModel";
 import { treeChildren, type TreeChild } from "./treeChildren";
