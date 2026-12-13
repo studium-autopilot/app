@@ -3,7 +3,21 @@ export type * from "./rules/types";
 export { FACULTIES } from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PICKABLE_PROGRAMMES, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
-export { catalogOf, combines, degreeCatalog, degreeOf, partOptions, partsWith, type DegreeParts } from "./catalog/degree";
+export {
+  catalogOf,
+  choosesThesisPart,
+  combines,
+  degreeCatalog,
+  degreeOf,
+  headedDegree,
+  partOptions,
+  partsForStart,
+  partSlot,
+  partsOfPick,
+  partsWith,
+  withPart,
+  type DegreeParts,
+} from "./catalog/degree";
 export { FRAMES, frameOf, type Frame, type Slot } from "./catalog/frames/index";
 export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";

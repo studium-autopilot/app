@@ -2,10 +2,13 @@
  * The student's degree from the profile (docs/study-model.md › Degrees made of parts): a single programme, or the parts of a degree
  * made of parts with the slots the app has no catalog for. `catalogOf` is the one place that loads the student's catalog.
  */
+import type { IsoDate } from "../../time/isoDate";
 import type { StudyProfile } from "../profile";
 import type { CatalogPart, PartRole, ProgrammeCatalog } from "../rules/types";
+import type { SemesterName } from "../semester/semesterName";
 import { composedCatalog, composedId } from "./compose";
 import { frameOf, type Frame, type Slot } from "./frames/index";
+import { poForStart } from "./poChoice";
 import { bundledCatalog, PROGRAMMES, programmeOf, type Programme, type ProgrammeId } from "./registry";
 
 export interface DegreeParts {
@@ -67,6 +70,59 @@ export function degreeOf(profile: Pick<StudyProfile, "programme" | "parts">): De
   }
   // The head heads its own slot's list, so it is always the first part; a frame lists its first role first.
   return parts[0] === head.id ? { frame, parts, missing } : null;
+}
+
+/**
+ * The slot the student fills after the degree's first part, the picker's one step per part: the Nebenfach, the second Lehramt
+ * subject. Null where the frame fills every other slot itself. Every frame has at most one such slot (a test holds it), so the
+ * picker needs one step.
+ */
+export function partSlot(frame: Frame): Slot | null {
+  const [first, ...rest] = frame.slots.roles;
+  if (first && first.count > 1) return first;
+  return rest.find((slot) => !GIVEN.includes(slot.role)) ?? null;
+}
+
+/**
+ * The degree the profile's programme heads: the stored one, or a new one of that part alone (a profile from before parts, a
+ * fresh pick). Null for a programme that heads none: a single programme, a Nebenfach on its own.
+ */
+export function headedDegree(profile: Pick<StudyProfile, "programme" | "parts">): DegreeParts | null {
+  const programme = profile.programme;
+  return degreeOf(profile) ?? (programme === undefined ? null : degreeOf({ programme, parts: [programme] }));
+}
+
+/** The degree's parts with `pick` in its `partSlot` (null: "Mein Fach fehlt"), the given slots kept, in the frame's order. */
+export function withPart(degree: DegreeParts, pick: ProgrammeId | null): readonly ProgrammeId[] {
+  const [head, ...rest] = degree.parts;
+  if (head === undefined) return degree.parts;
+  const slot = partSlot(degree.frame);
+  const others = rest.filter((id) => partOf(id)?.part.role !== slot?.role);
+  return degreeOf({ programme: head, parts: [head, ...(pick === null ? [] : [pick]), ...others] })?.parts ?? degree.parts;
+}
+
+/**
+ * The parts to store when the student picks `programme` in the programme picker: a degree headed by it, keeping the stored
+ * degree's other parts where they still fit it; none for a programme that heads no degree, which clears them.
+ */
+export function partsOfPick(stored: Pick<StudyProfile, "programme" | "parts">, programme: ProgrammeId): readonly ProgrammeId[] | undefined {
+  if (!headedDegree({ programme })) return undefined;
+  const kept = degreeOf(stored)?.parts.filter((id) => id !== programme && id !== stored.programme) ?? [];
+  return degreeOf({ programme, parts: [programme, ...kept] })?.parts;
+}
+
+/** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's. */
+export function partsForStart(parts: readonly ProgrammeId[], before: SemesterName | null, after: SemesterName | null, today: IsoDate): ProgrammeId[] {
+  return parts.map((id) => poForStart(id, before, after, today));
+}
+
+/**
+ * Whether the student chooses the part that carries the thesis (Lehramt: either subject, at the M.Ed. also the
+ * Bildungswissenschaften): the frame lets more than one slot carry it. The degree's tracks then say where it is written, a choice
+ * for later rather than one for the first start.
+ */
+export function choosesThesisPart(frame: Frame): boolean {
+  return frame.slots.roles.reduce((carriers, slot) => carriers + (frame.thesis.roles.includes(slot.role) ? slot.count : 0), 0) > 1;
 }
 
 /**

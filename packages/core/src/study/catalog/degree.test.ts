@@ -7,10 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "../rules/check";
-import { catalogOf, degreeOf, partOptions, partsWith } from "./degree";
+import { catalogOf, choosesThesisPart, degreeOf, headedDegree, partOptions, partsForStart, partSlot, partsOfPick, partsWith, withPart } from "./degree";
 import { FRAMES } from "./frames/index";
 import { KRPO_2021 } from "./frames/krpo2021";
-import { BED_2015 } from "./frames/lehramt";
+import { BED_2015, MED_2018 } from "./frames/lehramt";
 import { bundledCatalog, PROGRAMMES } from "./registry";
 
 const BED = "bed-wiwi-po2015";
@@ -71,9 +71,57 @@ describe("partOptions", () => {
   });
 
   it("never offers a part of the same Fachgebiet as one chosen", () => {
-    const subject = BED_2015.slots.roles[0];
-    if (!subject) throw new Error("B.Ed. has a subject slot");
-    for (const p of partOptions(BED_2015, subject, [BED])) expect(p.part?.subject).not.toBe("wirtschaftswissenschaft");
+    for (const p of partOptions(BED_2015, partSlot(BED_2015) ?? minor, [BED])) expect(p.part?.subject).not.toBe("wirtschaftswissenschaft");
+  });
+});
+
+describe("the picker's step per part", () => {
+  it("is one step after the first part: the Nebenfach, the second subject; the Bildungswissenschaften are given", () => {
+    expect(partSlot(KRPO_2021)?.role).toBe("minor");
+    expect(partSlot(BED_2015)?.role).toBe("subject");
+    expect(partSlot(MED_2018)?.role).toBe("subject");
+    for (const frame of FRAMES) {
+      const chosen = frame.slots.roles.filter((slot) => slot.role !== "education").reduce((n, slot) => n + slot.count, 0);
+      expect(chosen, frame.id).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("starts a degree from a programme that heads one, and none from a single programme or a Nebenfach alone", () => {
+    expect(headedDegree({ programme: BED })?.parts[0]).toBe(BED);
+    expect(headedDegree({ programme: "ecoba-po2023" })).toBeNull();
+    expect(headedDegree({ programme: "nf-bwl-po2023" })).toBeNull();
+  });
+
+  it("writes a pick of the second part, and 'Mein Fach fehlt' as the first part alone", () => {
+    const degree = headedDegree({ programme: BED });
+    if (!degree) throw new Error("B.Ed. heads a degree");
+    expect(withPart(degree, null)).toEqual(degreeOf({ programme: BED, parts: [BED] })?.parts);
+    const slot = partSlot(BED_2015);
+    const other = slot ? partOptions(BED_2015, slot, [BED])[0] : undefined;
+    if (other) {
+      const parts = withPart(degree, other.id);
+      expect(parts.slice(0, 2)).toEqual([BED, other.id]);
+      expect(withPart({ ...degree, parts }, null)).not.toContain(other.id);
+    }
+  });
+
+  it("clears the parts for a single programme picked, and keeps the other parts that fit a new first part", () => {
+    const stored = { programme: BED, parts: [BED] };
+    expect(partsOfPick(stored, "ecoba-po2023")).toBeUndefined();
+    expect(partsOfPick(stored, "nf-bwl-po2023")).toBeUndefined();
+    expect(partsOfPick({ programme: "ecoba-po2023" }, BED)?.[0]).toBe(BED);
+    // A B.Ed. subject's partners don't fit an M.Ed. head.
+    expect(partsOfPick({ programme: BED, parts: [BED, "bed-x-po2015"] }, MED)?.every((id) => id === MED || roleOf(id) === "education")).toBe(true);
+  });
+
+  it("moves each part's PO with the study start, an id the app lacks kept", () => {
+    expect(partsForStart([BED, "bed-unbekannt-po2030"], "WS 2024/25", "WS 2025/26", "2026-01-10")).toEqual([BED, "bed-unbekannt-po2030"]);
+  });
+
+  it("asks where the thesis goes only where more than one part may carry it", () => {
+    expect(choosesThesisPart(BED_2015)).toBe(true);
+    expect(choosesThesisPart(MED_2018)).toBe(true);
+    expect(choosesThesisPart(KRPO_2021)).toBe(false);
   });
 });
 
@@ -89,9 +137,7 @@ describe("partsWith", () => {
 
 describe("every degree of bundled parts", () => {
   for (const frame of FRAMES) {
-    // The slot after the first part: the first role again where it has room for two (Lehramt), else the next one chosen.
-    const [first, ...rest] = frame.slots.roles;
-    const slot = first && first.count > 1 ? first : rest.find((one) => one.role !== "education");
+    const slot = partSlot(frame);
     for (const head of PROGRAMMES.filter((p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role)) {
       // Each pick of the picker's step, and "Mein Fach fehlt"; the given slots fill themselves.
       const picks = [null, ...(slot ? partOptions(frame, slot, [head.id]).map((p) => p.id) : [])];
