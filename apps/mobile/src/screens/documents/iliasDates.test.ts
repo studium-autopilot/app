@@ -20,4 +20,11 @@ describe("dueSoon", () => {
     expect(dueSoon(["Abgabetermin: 29. Nov 2026, 12:00"], today)).toBe(false);
     expect(dueSoon(["Verfügbarkeit: 2. Dez 2026"], today)).toBe(false);
   });
+
+  it("reads ILIAS's Heute and Morgen as due, Gestern as past", () => {
+    expect(dueSoon(["Abgabetermin: Heute, 12:00"], today)).toBe(true);
+    expect(dueSoon(["Abgabetermin: Morgen, 23:59"], today)).toBe(true);
+    expect(dueSoon(["Abgabetermin: Gestern, 12:00"], today)).toBe(false);
+    expect(dueSoon(["Verfügbarkeit: Heute, 12:00"], today)).toBe(false);
+  });
 });
