@@ -3,7 +3,7 @@
  * the B.Ed. and the M.Ed. (not the Kirchlicher Abschluss). Taken from the Besondere Teile with their amendments, the Lehramt general
  * parts and the module handbooks (read 13.12.2026), each with its paragraph and page.
  */
-import { AT_BED, atBed, atMed } from "../lehramtSources";
+import { AT_BED, AT_MED, atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
 /** The faculty's page with its ordinances and handbooks. */
@@ -12,13 +12,19 @@ const BT_BED = { doc: "BT B.Ed. Evangelische Theologie 2015", kind: "ordinance" 
 const BT_BED_2018 = { doc: "BT B.Ed. Evangelische Theologie, Änderung 2018", kind: "ordinance" as const, url: ORDINANCES };
 const BT_BED_2020 = { doc: "BT B.Ed. Evangelische Theologie, Änderung 2020", kind: "ordinance" as const, url: ORDINANCES };
 const BT_MED = { doc: "BT M.Ed. Evangelische Theologie 2018", kind: "ordinance" as const, url: ORDINANCES };
+/** AT § 1 Abs. 8: an ancient language the subject requires and the Abitur certificate doesn't show extends the deadline. */
+const LANGUAGE_EXTENSION = "wer Latinum oder Graecum nicht mit dem Reifezeugnis nachweist, bis zu 2 Semester je Sprache später; darüber entscheidet der Allgemeine Prüfungsausschuss";
 
 export const EVTHEOL_RULES: readonly StudyRules[] = [
   {
     catalogId: "bed-evangelische-theologie-po2015",
     po: { name: "PO 2015", from: "WS 2015/16", until: null, sources: [{ ...BT_BED, ref: "§ 10 S. 2", page: "S. 515" }, { ...BT_BED_2018, ref: "Art. 2", page: "S. 1052" }] },
     procedure: "bed2015",
-    allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
+    allExamsBy: {
+      studySemester: 12,
+      wording: LANGUAGE_EXTENSION,
+      sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2"), { ...AT_BED, ref: "§ 1 Abs. 8 S. 1, 3 und 4", page: "S. 472" }],
+    },
     trackChoice: null,
     thesis: {
       admission: {
@@ -41,7 +47,11 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
     catalogId: "med-evangelische-theologie-po2018",
     po: { name: "PO 2018", from: "WS 2018/19", until: null, sources: [{ ...BT_MED, ref: "§ 9", page: "S. 858" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
+    allExamsBy: {
+      studySemester: 8,
+      wording: LANGUAGE_EXTENSION,
+      sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2"), { ...AT_MED, ref: "§ 1 Abs. 8 S. 1, 3 und 4", page: "S. 797" }],
+    },
     trackChoice: null,
     thesis: {
       admission: {

@@ -45,13 +45,20 @@ describe("B.Ed. Evangelische Theologie, PO 2015 as amended 2018", () => {
       passed("EVTH-B5", 1.0),
       passed("EVTH-B6d", 2.7),
       passed("EVTH-B7", 1.3),
-      passed("EVTH-B8", 5.0),
+      passed("EVTH-B8", 1.0),
     ];
     // (13 · (1,3 + 2,0 + 1,7) + 12 · 2,3 + 8 · 1,0 + 13 · 2,7 + 9 · 1,3) / 81 = (65 + 27,6 + 8 + 35,1 + 11,7) / 81 = 147,4 / 81
-    // = 1,819…, cut to 1,8.
+    // = 1,819…, cut to 1,8. The thesis (6 CP, 1,0) would give 153,4 / 87 = 1,76… → 1,7.
     const grade = overallGrade(bed, transcript, "withThesis");
     expect(grade.missing).toEqual([]);
     expect(grade.grade).toBe(1.8);
+  });
+
+  it("names the later deadline for an ancient language the Abitur doesn't show (AT § 1 Abs. 8)", () => {
+    for (const id of ["bed-evangelische-theologie-po2015", "med-evangelische-theologie-po2018"]) {
+      expect(studyRulesOf(id)?.allExamsBy?.wording).toContain("Latinum oder Graecum");
+      expect(studyRulesOf(id)?.allExamsBy?.sources.map((source) => source.ref)).toContain("§ 1 Abs. 8 S. 1, 3 und 4");
+    }
   });
 
   it("allows M1 and M2 of the M.Ed. in advance, 20 CP", () => {
@@ -66,9 +73,9 @@ describe("M.Ed. Evangelische Theologie, PO 2018", () => {
   });
 
   it("weights the modules by their CP without the Masterarbeit, cut to one decimal", () => {
-    const transcript = [passed("EVTH-M1", 1.7), passed("EVTH-M2", 2.3), passed("EVTH-M3", 1.0), passed("EVTH-M4", 4.0)];
-    // (10 · 1,7 + 10 · 2,3 + 8 · 1,0) / 28 = 48 / 28 = 1,714…, cut to 1,7.
-    expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
+    const transcript = [passed("EVTH-M1", 1.0), passed("EVTH-M2", 1.3), passed("EVTH-M3", 4.0), passed("EVTH-M4", 4.0)];
+    // (10 · 1,0 + 10 · 1,3 + 8 · 4,0) / 28 = 55 / 28 = 1,964…, cut to 1,9 (rounded 2,0; unweighted 2,1).
+    expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.9);
   });
 });
 
