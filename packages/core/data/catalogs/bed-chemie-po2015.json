@@ -69,7 +69,6 @@
       "areas": [],
       "recommendedSemester": 2,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -122,7 +121,6 @@
       "areas": [],
       "recommendedSemester": 6,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -140,8 +138,7 @@
       "areas": [],
       "recommendedSemester": 5,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de"
@@ -190,7 +187,7 @@
       "title": "Ausgleichsmodul Physik",
       "titleEn": "Ausgleichsmodul Physik",
       "ects": 6,
-      "graded": false,
+      "graded": true,
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
@@ -200,7 +197,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Studienleistungen (Hausarbeit und Referat oder erweiterte Laborpraktika), unbenotet",
+      "assessment": "Schriftliche und mündliche Prüfungsleistung (BT); das Modulhandbuch nennt nur unbenotete Studienleistungen",
       "countsTowardDegree": true
     },
     {
@@ -534,7 +531,7 @@
         "OCLA2",
         "PCLA2"
       ],
-      "note": "The grade of PCLA1 and PCLA2 (written lab protocols and an exam) and of OCLA2 (an exam on Instrumentelle Analytik and one on the other parts) weights its two graded parts 1:2, each step cut to one decimal (MHB; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+      "note": "The grade of PCLA1 and PCLA2 weights the oral exam or Klausur 2 and the written lab protocols 1; OCLA2's weights the oral exam or Klausur on the lecture and lab course 2 and the Klausur on Instrumentelle Analytik 1; each step cut to one decimal (MHB, module pages; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
     },
     {
       "id": "noHandbook",
@@ -549,7 +546,14 @@
         "ALAP",
         "FDCB"
       ],
-      "note": "The department publishes no handbook for PO 2015; the modules it shares with PO 2025 keep PO 2025's facts (the BT 2015 names them '… für Lehramtskandidaten …'), and FDCB's exam form is not known."
+      "note": "The department publishes no handbook for PO 2015; the modules it shares with PO 2025 keep PO 2025's facts (the BT 2015 names them '… für Lehramtskandidaten …'), and FDCB's exam form is not known. The BT 2015 gives only semester ranges (ACLA1 1-2, OCLA1, PCLA1 and PLA 1-4, ACLA2 and PCLA2 4-6, OCLA2 5, ALAP 2-3, FDCB 3-4): the model plan is built from them and PO 2025's handbook plan, not taken from a published plan."
+    },
+    {
+      "id": "alapGraded",
+      "modules": [
+        "ALAP"
+      ],
+      "note": "The BT 2015 table gives no exam forms; ALAP keeps PO 2025's facts. The BT 2025 table gives it a written and an oral Prüfungsleistung, the handbook only ungraded Studienleistungen; the BT governs (AT § 10 (6) S. 2), so the catalog grades ALAP and counts it in the Fachnote; where Alma shows ALAP passed without a grade, the Fachnote lacks it until one is entered."
     }
   ],
   "unchecked": [
@@ -558,12 +562,12 @@
       "source": "AT § 21 (2)"
     },
     {
-      "note": "In the combination with Physik, ALAP replaces PLA (in the combination with NwT it may); otherwise PLA.",
-      "source": "BT § 3 (3); MHB § 2.1 footnote 1; AT § 3 (3) S. 3"
+      "note": "In the combination with Physik, ALAP replaces PLA; otherwise PLA. Where AT § 3 (3) S. 3 frees PLA's CP, ALAP is taken instead.",
+      "source": "BT § 3 (2) S. 3-4, (3); AT § 3 (3) S. 3"
     },
     {
-      "note": "Admission to the Bachelorarbeit in Chemie: ACLA1, OCLA1, PCLA1 and PLA (or ALAP) completed, and the lab courses of at least two of ACLA2, OCLA2, PCLA2 and FDCB2, among them the one in the field of the thesis; the other two lab courses taken in the thesis semester.",
-      "source": "MHB (BALA); BT § 9"
+      "note": "Admission to the Bachelorarbeit in Chemie: the BT leaves it to the handbook, and the department publishes none for PO 2015. The 2025 handbook asks for ACLA1, OCLA1, PCLA1 and PLA (or ALAP) completed, and the lab courses of at least two of ACLA2, OCLA2, PCLA2 and FDCB2, among them the one in the field of the thesis; PO 2015 has no FDCB2 (its Fachdidaktik is the single module FDCB), so of ACLA2, OCLA2 and PCLA2.",
+      "source": "BT § 6; MHB 2025 (BALA)"
     },
     {
       "note": "Up to 22 additional CP as Vorleistungen Masterstudium: CLAM (9 CP) and VPC (13 CP) of the M.Ed.",

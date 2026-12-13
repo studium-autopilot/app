@@ -24,6 +24,8 @@ const MHB_BED_CHEMIE = {
 const BED_EXAMS = { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] };
 const BALA_ADMISSION =
   "Bei einer Arbeit in Chemie: ACLA1, OCLA1, PCLA1 und PLA (oder ALAP) abgeschlossen, die Praktika von zwei der Module ACLA2, OCLA2, PCLA2 und FDCB2, darunter das des Fachgebiets der Arbeit";
+const BALA_ADMISSION_2015 =
+  "Bei einer Arbeit in Chemie, nach dem Modulhandbuch 2025 (für PO 2015 ist keines veröffentlicht): ACLA1, OCLA1, PCLA1 und PLA (oder ALAP) abgeschlossen, die Praktika von zwei der Module ACLA2, OCLA2 und PCLA2, darunter das des Fachgebiets der Arbeit";
 const FACHNOTE = "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet, ohne die Abschlussarbeit";
 const VORLEISTUNGEN = "nur Module des M.Ed. vorab: CLAM, VPC";
 
@@ -81,11 +83,15 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
-      admission: { wording: BALA_ADMISSION, ects: null, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" }, { ...MHB_BED_CHEMIE, ref: "BALA" }] },
+      admission: {
+        wording: BALA_ADMISSION,
+        ects: null,
+        sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" }] },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
@@ -104,11 +110,15 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
-      admission: { wording: BALA_ADMISSION, ects: null, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }] },
+      admission: {
+        wording: BALA_ADMISSION_2015,
+        ects: null,
+        sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" }] },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
@@ -130,7 +140,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, { ...AT_MED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 811 f." }] },
     additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
   },
 ];

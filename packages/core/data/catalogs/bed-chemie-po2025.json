@@ -64,7 +64,6 @@
       "areas": [],
       "recommendedSemester": 2,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -117,7 +116,6 @@
       "areas": [],
       "recommendedSemester": 6,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -135,8 +133,7 @@
       "areas": [],
       "recommendedSemester": 5,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de"
@@ -202,7 +199,7 @@
       "title": "Ausgleichsmodul Physik",
       "titleEn": "Ausgleichsmodul Physik",
       "ects": 6,
-      "graded": false,
+      "graded": true,
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
@@ -212,7 +209,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Studienleistungen (Hausarbeit und Referat oder erweiterte Laborpraktika), unbenotet",
+      "assessment": "Schriftliche und mündliche Prüfungsleistung (BT); das Modulhandbuch nennt nur unbenotete Studienleistungen",
       "countsTowardDegree": true
     },
     {
@@ -572,14 +569,7 @@
         "OCLA2",
         "PCLA2"
       ],
-      "note": "The grade of PCLA1 and PCLA2 (written lab protocols and an exam) and of OCLA2 (an exam on Instrumentelle Analytik and one on the other parts) weights its two graded parts 1:2, each step cut to one decimal (MHB; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
-    },
-    {
-      "id": "alapGraded",
-      "modules": [
-        "ALAP"
-      ],
-      "note": "The BT table lists a written and an oral Prüfungsleistung for ALAP; the handbook has only ungraded Studienleistungen. The catalog follows the handbook (ungraded)."
+      "note": "The grade of PCLA1 and PCLA2 weights the oral exam or Klausur 2 and the written lab protocols 1; OCLA2's weights the oral exam or Klausur on the lecture and lab course 2 and the Klausur on Instrumentelle Analytik 1; each step cut to one decimal (MHB, module pages; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
     },
     {
       "id": "titles",
@@ -593,6 +583,13 @@
         "PCLA2"
       ],
       "note": "The BT names these modules '… für Lehramtskandidaten …', the handbook '… für Lehramtsstudierende …'. The catalog uses the handbook's titles."
+    },
+    {
+      "id": "alapGraded",
+      "modules": [
+        "ALAP"
+      ],
+      "note": "The BT table gives ALAP a written and an oral Prüfungsleistung; the handbook lists only ungraded Studienleistungen (Hausarbeit and Referat, or extended lab courses). The BT governs (AT § 10 (6) S. 2), so the catalog grades ALAP and counts it in the Fachnote; where Alma shows ALAP passed without a grade, the Fachnote lacks it until one is entered."
     }
   ],
   "unchecked": [
@@ -617,8 +614,8 @@
       "source": "BT § 3 (4); AT § 3c"
     },
     {
-      "note": "Students who started before WS 2025/26 may take their exams under PO 2015 until 31.10.2029.",
-      "source": "BT § 12 S. 3"
+      "note": "Students who started before WS 2025/26 may take their exams under PO 2015 until 31.10.2029, or switch to this PO by written application received by 31.10.2026; without one they take their exams under this PO after 31.10.2029, their results transferred.",
+      "source": "BT § 12 S. 3-6"
     },
     {
       "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",

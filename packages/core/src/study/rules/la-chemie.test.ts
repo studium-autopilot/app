@@ -1,7 +1,7 @@
 /**
  * The Lehramt subject Chemie (B.Ed. PO 2025 and PO 2015, M.Ed. PO 2018) with invented students: a complete plan passes with
  * and without the thesis, taking both PLA and ALAP fails, the M.Ed.'s track decides between IMC and VPC, and a small transcript
- * gives the Fachnote worked out by hand (CP-weighted, one decimal cut, the thesis and ungraded modules outside).
+ * gives the Fachnote worked out by hand (CP-weighted, one decimal cut, the thesis outside, ALAP graded as the BT has it).
  */
 import { describe, expect, it } from "vitest";
 import bed2015Json from "../../../data/catalogs/bed-chemie-po2015.json";
@@ -43,10 +43,22 @@ describe("B.Ed. Chemie, PO 2025", () => {
     expect(failing(planCheck(bed2025, planned(...compulsory, "PLA", "ALAP"), [], "withoutThesis"))).toEqual([["physics", "over"]]);
   });
 
-  it("gives the Fachnote by CP with one decimal, without the thesis and the ungraded ALAP (BT § 11)", () => {
-    const states = [passed("ACLA1", 2.0), passed("OCLA1", 1.7), passed("ALAP"), passed("BALA", 1.0)];
-    // (15 · 2,0 + 12 · 1,7) / 27 = 50,4 / 27 = 1,866…, cut to 1,8.
-    expect(overallGrade(bed2025, states, "withThesis").grade).toBe(1.8);
+  it("gives the Fachnote by CP with one decimal, ALAP in it and the thesis outside (BT § 11)", () => {
+    const states = [passed("ACLA1", 2.0), passed("OCLA1", 1.7), passed("ALAP", 1.3), passed("BALA", 1.0)];
+    // (15 · 2,0 + 12 · 1,7 + 6 · 1,3) / 33 = 58,2 / 33 = 1,763…, cut to 1,7; BALA counts only in the B.Ed. grade.
+    expect(overallGrade(bed2025, states, "withThesis").grade).toBe(1.7);
+  });
+
+  it("grades ALAP in both POs, as the BT 2025 table does over the handbook (AT B.Ed. § 10 Abs. 6 S. 2)", () => {
+    expect(moduleOf(bed2025, "ALAP").graded).toBe(true);
+    expect(moduleOf(bed2015, "ALAP").graded).toBe(true);
+  });
+
+  it("offers OCLA1 and ACLA2 in the summer and OCLA2 in the winter only", () => {
+    expect([bed2025, bed2015].map((c) => ["OCLA1", "ACLA2", "OCLA2"].map((code) => moduleOf(c, code).offered))).toEqual([
+      [["summer"], ["summer"], ["winter"]],
+      [["summer"], ["summer"], ["winter"]],
+    ]);
   });
 
   it("has no Orientierungsprüfung", () => {

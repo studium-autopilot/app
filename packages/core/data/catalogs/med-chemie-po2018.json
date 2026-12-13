@@ -22,7 +22,7 @@
   "sources": [
     {
       "id": "bt",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 2 Chemie (AmtlBek 20/2018, S. 834; geändert 2024)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 2 Chemie (AmtlBek 20/2018, S. 834; geändert AmtlBek 2/2025, S. 7)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
     },
     {
@@ -32,7 +32,7 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -326,7 +326,16 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "FDCM",
+        "VPC"
+      ],
+      "note": "FDCM's grade combines two graded parts, the Klausur of Fachdidaktik 2 and the Praktikumsnote of the experiment-based teaching unit (2 CP each, no weight printed, so by CP as AT § 14 (3) S. 1); VPC's, where the lab course has two parts, its two presentations 1:1 (MHB, module pages). Each step cut to one decimal. The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
