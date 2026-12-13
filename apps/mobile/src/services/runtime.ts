@@ -167,6 +167,10 @@ export interface Runtime {
   documents: DocumentsSnapshot;
   /** Counts document view builds, so a slower earlier build never replaces a later one. */
   documentsBuild: number;
+  /** The catalog the last view build that landed read the groups' modules with; null before the launch's first one. */
+  viewCatalog: ProgrammeCatalog | null;
+  /** The newest view build while it runs and the catalog it reads: a programme change waits for it instead of replacing it. */
+  documentsBuilding: { build: number; catalog: ProgrammeCatalog; done: Promise<void> } | null;
   /** Each file's path in the folder, by document id, from the last view build. */
   documentPaths: ReadonlyMap<string, string>;
   /** The student's groups on ILIAS, read with the documents view; the timetable matches them to the parallel groups. */

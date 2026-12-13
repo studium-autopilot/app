@@ -27,7 +27,7 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, bundledCatalog, programmeOf, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import { berlinToday, bundledCatalog, programmeOf, type IsoDate, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { AppFileSystem } from "../native/files";
 import type { ChangeEntry, CoursePage, DocumentSearch, DocumentsSnapshot, DownloadOutcome, FileRow, FolderContents, FolderRow, ItemEntry, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
@@ -197,12 +197,22 @@ export async function searchFiles(rt: Runtime, query: string): Promise<DocumentS
   return { kind: "ok", hits, more: result.more, complete: result.complete, corrected: result.corrected, unindexed: result.unindexed };
 }
 
+/** Builds the documents view again with the current catalog; a build started after it replaces this one's. */
 export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   const build = ++rt.documentsBuild;
+  const catalog = rt.catalog;
+  const done = buildDocumentsView(rt, build, catalog).finally(() => {
+    if (rt.documentsBuilding?.build === build) rt.documentsBuilding = null;
+  });
+  rt.documentsBuilding = { build, catalog, done };
+  await done;
+}
+
+async function buildDocumentsView(rt: Runtime, build: number, catalog: ProgrammeCatalog): Promise<void> {
   const [view, groups, memberships] = await Promise.all([
     buildDocumentsSnapshot(rt.documentStore, rt.deps.files, rt.downloading, berlinToday(rt.deps.clock)),
-    myIliasGroups(rt.documentStore, rt.catalog),
-    iliasMemberships(rt.documentStore, rt.catalog),
+    myIliasGroups(rt.documentStore, catalog),
+    iliasMemberships(rt.documentStore, catalog),
   ]);
   if (build !== rt.documentsBuild) return;
   rt.documents = view.snapshot;
@@ -210,17 +220,24 @@ export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   // The same groups keep their identity, so the timetable isn't rebuilt on every view of a running sync.
   if (JSON.stringify(groups) !== JSON.stringify(rt.iliasGroups)) rt.iliasGroups = groups;
   if (JSON.stringify(memberships) !== JSON.stringify(rt.iliasMemberships)) rt.iliasMemberships = memberships;
+  rt.viewCatalog = catalog;
 }
 
 /**
  * The catalog of the profile's programme, after a write here or a merge from another device: a new one reads the ILIAS groups'
- * modules again (`myIliasGroups` reads titles with it), so a group "M13 …" a WiWi catalog left without one gets PIR-M13.
+ * modules again (`myIliasGroups` reads titles with it), so a group "M13 …" a WiWi catalog left without one gets PIR-M13. It
+ * returns once a view built with that catalog has landed, so the action publishes and plans its reminders with it. A build
+ * another action starts meanwhile (a sync's progress, a tap) replaces any started before it, so this waits for the newest
+ * build when that one reads the catalog and starts one only when none does: two changes at once that each built until their
+ * own build landed would replace each other's builds forever. A build that failed is tried again by the next follow. Before
+ * the launch's first view there is nothing to build again: that one reads this catalog.
  */
 export async function followProgramme(rt: Runtime): Promise<void> {
-  const catalog = bundledCatalog(programmeOf(rt.user.profile));
-  if (catalog === rt.catalog) return;
-  rt.catalog = catalog;
-  await refreshDocumentsView(rt);
+  rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
+  while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
+    const newest = rt.documentsBuilding;
+    await (newest?.catalog === rt.catalog ? newest.done : refreshDocumentsView(rt));
+  }
 }
 
 /**
