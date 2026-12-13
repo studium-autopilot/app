@@ -14,7 +14,7 @@ const BT_NF_2023 = { doc: "BT Nebenfach Allgemeine Rhetorik 2023", kind: "ordina
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 
 /** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade; the cut after two decimals is the
- * catalogs' reading (gap `fachnoteDecimals`). */
+ * catalogs' reading (gap `gradeTruncation`), so `cut` is null. */
 const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 
 export const RHETORIK_RULES: readonly StudyRules[] = [
@@ -36,7 +36,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, je 10 % RHT_BA-02 und RHT_BA-05, 35 % Schnitt von RHT_BA-01, -04, -06 und -07 nach CP",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_HF_2026, ref: "§ 12", page: "S. 14" }, KRPO_FACHNOTE],
     },
     additional: null,
@@ -52,7 +52,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: Schnitt der Module RHT_BA-11 bis RHT_BA-16 nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_NF_2026, ref: "§ 9", page: "S. 18" }, KRPO_FACHNOTE],
     },
     additional: null,
@@ -80,7 +80,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_HF_2023, ref: "§ 15", page: "S. 636" }, KRPO_FACHNOTE],
     },
     additional: null,
@@ -101,7 +101,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 50 % RHT_BA-17, 10 % RHT_BA-16, je 20 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_NF_2023, ref: "§ 11", page: "S. 698" }, KRPO_FACHNOTE],
     },
     additional: null,
