@@ -2,9 +2,10 @@ import type { SFSymbol } from "expo-symbols";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { DenseRow } from "../../ui/DenseRow";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
+import { LINE_GAP, PRESSED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
 import { TileGrid } from "../../ui/TileGrid";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
@@ -81,11 +82,11 @@ function Tile({ tile }: { tile: LinkTile }) {
       style={({ pressed }) => [styles.tile, { backgroundColor: colors.card, borderColor: colors.frame }, pressed ? styles.pressed : null]}
     >
       <View style={[styles.symbol, { backgroundColor: colors.accentSoft }]}>
-        <Icon name={tile.symbol} size={15} color={colors.accentText} />
+        <Icon name={tile.symbol} size={ICON.symbol} color={colors.accentText} />
       </View>
       {/* Every word fits the tile (`tilesPerRow`): lines break between words, none inside one. */}
       <View style={styles.text}>
-        <Txt variant="rowTitle" style={styles.name} hyphens={false}>
+        <Txt variant="denseTitle" hyphens={false}>
           {tile.name}
         </Txt>
         <Txt variant="meta" tone="muted" hyphens={false}>
@@ -104,12 +105,13 @@ const styles = StyleSheet.create({
     gap: SPACE.s,
     minHeight: 56,
     paddingVertical: SPACE.s,
-    paddingHorizontal: SPACE.m - 2,
+    // 8, not 12: the longest meta line (Alma's) stays on one line in an iPad's three-tile row.
+    paddingHorizontal: SPACE.s,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: RADIUS.card,
   },
-  pressed: { opacity: 0.6 },
-  symbol: { width: 28, height: 28, borderRadius: RADIUS.control, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, minWidth: 0, gap: 1 },
-  name: { fontSize: 15, lineHeight: 19 },
+  pressed: { opacity: PRESSED_OPACITY },
+  // A round tinted disc, as every link row's symbol (Einstellungen, Termine); squares are for dates and module codes.
+  symbol: { width: 28, height: 28, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  text: { flex: 1, minWidth: 0, gap: LINE_GAP },
 });

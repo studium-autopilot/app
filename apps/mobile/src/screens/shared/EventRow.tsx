@@ -1,3 +1,4 @@
+import type { SFSymbol } from "expo-symbols";
 import type { IsoDate, StudyEvent } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -6,13 +7,23 @@ import { DenseRow } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { joinParts, keepParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
-import { eventKindOf } from "../../ui/labels";
+import { ICON } from "../../ui/iconSize";
+import { eventKindOf, type DateKind } from "../../ui/labels";
 import { Row } from "../../ui/Row";
 import { grownWidth } from "../../ui/textRoom";
 import { useTheme } from "../../ui/useTheme";
 import { rowDay, whenBesideDay, whenUnderDay } from "../dates/calendarModel";
 import { eventHref, eventPills, eventTitle, eventWhen } from "../model/events";
-import { KIND_SYMBOL } from "./AgendaRowView";
+
+/** An exam period's clipboard holds several exams where an exam is one pencil; a lecture-free entry is a pause, as the university names its breaks. */
+const KIND_SYMBOL: Readonly<Record<DateKind, SFSymbol>> = {
+  deadline: "hourglass",
+  exam: "pencil.line",
+  uni: "building.columns",
+  event: "person.2",
+  examPeriod: "pencil.and.list.clipboard",
+  lectureFree: "pause",
+};
 
 export interface EventRowProps {
   event: StudyEvent;
@@ -64,7 +75,7 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   const size = compact ? 26 : 30;
   const round = (
     <View style={[styles.symbol, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.tint(colour, "soft", theme.colors.card) }]} accessible={false}>
-      <Icon name={symbol} size={compact ? 13 : 15} color={colour} />
+      <Icon name={symbol} size={ICON.symbol} color={colour} />
     </View>
   );
   const leading = dayColumn ? (

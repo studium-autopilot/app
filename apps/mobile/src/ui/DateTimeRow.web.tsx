@@ -3,7 +3,8 @@ import { useEffect, useRef, type ChangeEvent } from "react";
 import { StyleSheet, View } from "react-native";
 import { fieldDay, fieldMinute } from "./dateFieldValue";
 import { Txt } from "./Text";
-import { RADIUS, SPACE, TAP } from "./theme";
+import { RADIUS, SPACE, TAP, TYPE } from "./theme";
+import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 
 /**
@@ -18,6 +19,7 @@ const SYSTEM_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helv
 
 function FieldRow({ label, type, value, read }: { label: string; type: "date" | "time"; value: string; read: (value: string) => boolean }) {
   const { colors, scheme } = useTheme();
+  const { pad } = useLayout();
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const input = field.current;
@@ -26,7 +28,7 @@ function FieldRow({ label, type, value, read }: { label: string; type: "date" | 
   const style = {
     // react-native-web's System font, which every text of the app draws in (a field otherwise takes the browser's own).
     fontFamily: SYSTEM_FONT,
-    fontSize: 17,
+    fontSize: TYPE.body,
     fontVariantNumeric: "tabular-nums",
     color: colors.accentText,
     backgroundColor: colors.card,
@@ -38,8 +40,8 @@ function FieldRow({ label, type, value, read }: { label: string; type: "date" | 
     cursor: "pointer",
   } as const;
   return (
-    <View style={styles.row}>
-      <Txt variant="title500" style={styles.label} numberOfLines={1}>
+    <View style={[styles.row, { paddingHorizontal: pad }]}>
+      <Txt variant="rowTitle" style={styles.label} numberOfLines={1}>
         {label}
       </Txt>
       <input
@@ -90,6 +92,6 @@ export function TimeRow({ label, minute, onChange }: { label: string; minute: nu
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP + 8, paddingVertical: SPACE.xs, paddingHorizontal: SPACE.l },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.xs },
   label: { flex: 1 },
 });

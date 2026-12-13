@@ -1,8 +1,9 @@
 import type { SFSymbol } from "expo-symbols";
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { Txt } from "./Text";
-import { RADIUS, SPACE, TAP } from "./theme";
+import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS, SPACE, TAP } from "./theme";
 import { useTheme } from "./useTheme";
 
 export type ButtonVariant = "main" | "recommended" | "normal" | "quiet";
@@ -44,13 +45,13 @@ export function Button({ label, onPress, variant = "normal", icon, disabled, bus
         styles.button,
         small ? styles.small : null,
         wide ? styles.wide : null,
-        { backgroundColor: fill, borderColor: border, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 },
+        { backgroundColor: fill, borderColor: border, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 },
         variant === "quiet" ? styles.quiet : null,
         style,
       ]}
     >
       <View style={styles.content}>
-        {busy ? <ActivityIndicator size="small" color={iconColour} /> : icon ? <Icon name={icon} size={small ? 14 : 16} color={iconColour} weight="medium" /> : null}
+        {busy ? <ActivityIndicator size="small" color={iconColour} /> : icon ? <Icon name={icon} size={small ? ICON.symbol : ICON.row} color={iconColour} weight="medium" /> : null}
         <Txt variant={small ? "meta" : variant === "main" || variant === "recommended" ? "rowTitle" : "title500"} tone={tone} center style={[styles.label, small ? styles.smallLabel : null]}>
           {label}
         </Txt>

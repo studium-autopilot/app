@@ -14,7 +14,7 @@ import { openPlanChange, type PlanChange, type PlanEntry } from "@studium-autopi
 import type { ConnectorValues } from "../../data/deviceRepo";
 import { applyPlanChange, type ReceivedChange } from "../assistantChanges";
 import type { Runtime } from "../runtime";
-import { clientOf, doneFromNow, forgetLink, keychainOf, sawPlan, setConnector } from "./common";
+import { clientOf, deleteInboxEntry, doneFromNow, forgetLink, keychainOf, sawPlan, setConnector } from "./common";
 import { refreshConnections } from "./link";
 
 /** How long after the server's last word Heute or the Lernplan asks it for changes when they get focus. */
@@ -131,22 +131,12 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
     return "waits";
   }
   // Applied is applied: a `DELETE` that fails here waits (`settlePlan`).
-  await deleteOnServer(rt, entry.id).catch((error: unknown) => rt.deps.onError?.(error, "connector"));
+  await deleteInboxEntry(rt, entry.id, "plan", (client, link, id) => client.deletePlanChange(link, id)).catch((error: unknown) => rt.deps.onError?.(error, "connector"));
   return changed ? "changed" : "settled";
 }
 
 /** The `DELETE`s that waited: each change done that the last listing still names. */
 export async function settlePlan(rt: Runtime): Promise<void> {
   const { plan, planDone } = rt.device.connector;
-  for (const id of planDone) if (plan.some((entry) => entry.id === id)) await deleteOnServer(rt, id);
-}
-
-async function deleteOnServer(rt: Runtime, id: string): Promise<void> {
-  const client = clientOf(rt);
-  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
-  if (!client || !link) return;
-  const answer = await client.deletePlanChange(link, id);
-  if (answer.kind === "gone") return forgetLink(rt);
-  // The id stays done until a listing asked for after it was done no longer names it (`heard`).
-  if (answer.kind === "ok") await setConnector(rt, { plan: rt.device.connector.plan.filter((entry) => entry.id !== id) });
+  for (const id of planDone) if (plan.some((entry) => entry.id === id)) await deleteInboxEntry(rt, id, "plan", (client, link, entryId) => client.deletePlanChange(link, entryId));
 }
