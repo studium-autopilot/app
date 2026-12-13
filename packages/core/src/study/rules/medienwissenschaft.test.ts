@@ -10,6 +10,7 @@ import hf2026Json from "../../../data/catalogs/hf-medienwissenschaft-po2026.json
 import nf2019Json from "../../../data/catalogs/nf-medienwissenschaft-po2019.json";
 import nf2026Json from "../../../data/catalogs/nf-medienwissenschaft-po2026.json";
 import { catalogOf } from "../catalog/degree";
+import { MEW_2019 } from "../catalog/frames/mew2019";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -127,6 +128,8 @@ describe("Degrees with Hauptfach Medienwissenschaft and Nebenfach BWL", () => {
   it("weighs the PO 2019's Fachnoten five to three with a KRPO Nebenfach and cuts to two decimals (AT 2019 § 29 Abs. 2)", () => {
     const degree = catalogOf({ programme: "hf-medienwissenschaft-po2019", parts: ["hf-medienwissenschaft-po2019", "nf-bwl-po2023"] });
     expect(degree.id).toBe("mew2019:hf-medienwissenschaft-po2019+nf-bwl-po2023");
+    // AT 2019 § 3 Abs. 2 S. 1: any subject studied with 60 CP, so a Nebenfach of any frame.
+    expect(MEW_2019.slots.roles.find((slot) => slot.role === "minor")?.accepts).toBe("any");
     expect(catalogIssues(degree)).toEqual([]);
     const transcript = [
       passed("MEWB-G1", 1.7), passed("MEWB-G2", 2.0), passed("MEWB-G3", 2.3), passed("MEWB-F1", 1.3), passed("MEWB-F2", 2.7), passed("MEWB-L1", 1.0),
