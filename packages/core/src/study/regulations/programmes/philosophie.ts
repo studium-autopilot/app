@@ -99,7 +99,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: medExams },
     trackChoice: null,
-    thesis: { admission: { wording: "Bei einer Arbeit in Philosophie/Ethik: die CP zweier Module der Tabelle", ects: null, sources: [{ ...BT_MED_18, ref: "§ 6", page: "S. 923" }] }, allocation: null },
+    thesis: { admission: { wording: "Bei einer Arbeit in Philosophie/Ethik: die CP zweier Module der Tabelle und das Schulpraxissemester bestanden", ects: null, sources: [{ ...BT_MED_18, ref: "§ 6", page: "S. 923" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")] }, allocation: null },
     abroadApplication: null,
     grade: {
       wording: "Fachnote: Schnitt der benoteten Module des Fachs nach CP gewichtet, ohne die Masterarbeit",
@@ -116,7 +116,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 8, sources: medExams },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Philosophie/Ethik: PHIL-ME_02a und PHIL-ME_01 oder PHIL-ME_03", ects: null, sources: [{ ...BT_MED_26, ref: "§ 10", page: "S. 249" }] },
+      admission: { wording: "Bei einer Arbeit in Philosophie/Ethik: PHIL-ME_02a und PHIL-ME_01 oder PHIL-ME_03 und das Schulpraxissemester bestanden", ects: null, sources: [{ ...BT_MED_26, ref: "§ 10", page: "S. 249" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")] },
       allocation: null,
     },
     abroadApplication: null,

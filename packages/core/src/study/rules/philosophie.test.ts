@@ -15,6 +15,7 @@ import nf26Json from "../../../data/catalogs/nf-philosophie-po2026.json";
 import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText, moduleShortCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
@@ -101,6 +102,16 @@ describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
     expect(catalogModuleInText(med18, "PHIL-ME_04 Masterarbeit")?.code).toBe("PHIL-ME_04");
     expect(catalogModuleInText(med18, "MEDPHIL-PHIL-ME_04 Masterarbeit")).toBeNull();
     expect(moduleShortCode(med26, "MEDPHIL-PHIL-ME_04")).toBe("PHIL-ME_04");
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Philosophie/Ethik", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), in both POs", () => {
+    for (const id of ["med-philosophie-ethik-po2018", "med-philosophie-ethik-po2026"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 
