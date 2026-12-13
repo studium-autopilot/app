@@ -36,8 +36,9 @@ import { studyYears } from "./onboardingSteps";
 /**
  * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
  * with programmes of several faculties groups them under the faculty. Each programme stands once: the caller picks its PO by the
- * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" with its name
- * (`MissingProgramme`), which picks the app's restricted mode for a programme it doesn't have. A row leaves out the degree every
+ * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" (`MissingProgramme`),
+ * where the student picks their programme from the university's list: one the app doesn't have picks the app's restricted mode,
+ * one it has picks its family, as a row of the list would. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
  * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
  * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
@@ -72,7 +73,17 @@ export function ProgrammeStep({ onPicked, missing }: { onPicked: (family: Progra
           })}
         </RowGroup>
       ))}
-      <MissingProgramme choice={missing} />
+      <MissingProgramme
+        choice={missing}
+        onInApp={(programme) => {
+          // A programme the app has, found in the university's list: its family, as a pick from the list above. Its tab, so the
+          // pick shows.
+          const family = familyOf(programme, families);
+          if (!family) return;
+          setDegree(family.degree);
+          onPicked(family);
+        }}
+      />
     </View>
   );
 }

@@ -4,7 +4,7 @@
  * opens only the shards its words fall in, so the Worker never inflates a semester's text for one query. A query word matches
  * every word it begins ("lagrange" finds "lagrangefunktion"), which serves German compounds from the front.
  */
-import { foldForSearch } from "@studium-autopilot/uni";
+import { foldForSearch } from "@studium-autopilot/core";
 import type { DirectoryShard } from "./textDirectory";
 
 /** A word's postings: `[document index, [pages]]`, documents and pages ascending. */
