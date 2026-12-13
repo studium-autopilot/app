@@ -6,10 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
-import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-empirische-kulturwissenschaft-po2025.json";
-import { composedCatalog } from "../catalog/compose";
-import { KRPO_2021 } from "../catalog/frames/krpo2021";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -88,7 +86,8 @@ describe("B.A. Empirische Kulturwissenschaft Nebenfach, PO 2025", () => {
 
 describe("B.A. with Hauptfach Empirische Kulturwissenschaft and Nebenfach BWL", () => {
   it("composes into 180 CP and weighs the Fachnoten 99 : 60, cut to one decimal", () => {
-    const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+    const degree = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025", "nf-bwl-po2023"] });
+    expect(degree.id).toBe("krpo2021:hf-empirische-kulturwissenschaft-po2025+nf-bwl-po2023");
     const rules = degree.rules.standard as TrackRules;
     expect(rules.totalEcts).toBe(180);
     expect(rules.grade.parts?.map((p) => p.weight)).toEqual([99, 60]);
