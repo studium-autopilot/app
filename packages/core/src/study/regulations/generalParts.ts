@@ -8,6 +8,7 @@
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
+import { JURA_NF_2020 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
@@ -193,6 +194,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
+  JURA_NF_2020,
   ...MATHNAT_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
