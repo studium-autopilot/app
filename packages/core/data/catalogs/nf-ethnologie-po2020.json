@@ -640,7 +640,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 2), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest; the same sentence cuts a module grade made of several graded exams, which the student enters as the module grade."
+      "note": "BT § 12 Abs. 2 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29' of the AT, but AT § 29 Abs. 2 S. 2 applies § 22 Abs. 2 and Abs. 3 S. 2 (two decimals, the rest cut) only to the Bachelor-Gesamtnote. The catalog reads the Fachnote the same way and cuts it to two decimals; the rules leave the cut open (cut: null). Cutting the Fachnote before the Gesamtnote can move the Gesamtnote's last decimal. The same sentence cuts a module grade made of several graded exams, which the student enters as the module grade."
     },
     {
       "id": "orientationRetake",

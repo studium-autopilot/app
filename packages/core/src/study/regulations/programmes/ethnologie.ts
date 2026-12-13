@@ -31,7 +31,7 @@ export const ETHNOLOGIE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 30 % Bachelorarbeit, 70 % Schnitt der übrigen benoteten Module des 3. bis 6. Semesters nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 1", page: "S. 119" }, ...AT_GRADE],
     },
     additional: null,
@@ -47,7 +47,7 @@ export const ETHNOLOGIE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 2", page: "S. 119" }, ...AT_GRADE],
     },
     additional: null,
