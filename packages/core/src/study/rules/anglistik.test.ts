@@ -4,6 +4,7 @@
  * PO 2022 prints for other modules, and two composed degrees whose Gesamtnote weighs the Hauptfach 5 : 3, worked out by hand.
  */
 import { describe, expect, it } from "vitest";
+import { moduleCodeInText } from "../../moduleCode";
 import hfJson from "../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import nfJson from "../../../data/catalogs/nf-anglistik-amerikanistik-po2016.json";
 import { catalogOf } from "../catalog/degree";
@@ -136,5 +137,10 @@ describe("ILIAS titles in a degree with Anglistik/Amerikanistik 2016", () => {
     expect(titleModuleCode(degree, "EAS_BA_04 Language and Use (WS 2026/27)")).toBe("AAK-EAS_BA_04");
     expect(titleModuleCode(degree, "EAS_BA_09 Focus Module")).toBe("AAK-EAS_BA_09");
     expect(titleModuleCode(degree, "EAS_BA_06 Advanced Module: Literary Studies")).toBe("EAS_BA_06");
+  });
+
+  it("count the prefixed code in any title, the printed one only within the student's catalog", () => {
+    expect(moduleCodeInText("Klausur AAK-EAS_BA_12")).toBe("AAK-EAS_BA_12");
+    expect(moduleCodeInText("EAS_BA_04 Language and Use")).toBeNull();
   });
 });
