@@ -6,6 +6,7 @@ import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from "react-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useActions, useSnapshot } from "../../state/store";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { NAV_FOOTPRINT, navBar } from "../../ui/layout";
 import { openPage } from "../../ui/navigation";
 import { menuPages, openInMenu, SETTINGS_PAGE } from "../../ui/pages";
@@ -54,7 +55,7 @@ export function NavControls() {
           setOpen(true);
         }}
       >
-        <Icon name="line.3.horizontal" size={20} color={colors.text} />
+        <Icon name="line.3.horizontal" size={ICON.bar} color={colors.text} />
       </Pressable>
       <Modal visible={open} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.beside} accessibilityLabel="Schließen" onPress={() => setOpen(false)} />
@@ -85,6 +86,8 @@ function PageList({ onOpen }: { onOpen: (href: string) => void }) {
       accessibilityState={{ selected: isActive, ...(end ? { expanded: end.expanded } : {}) }}
       onPress={onPress}
     >
+      {/* The open page's edge, as a selected row's (iOS: `MenuRow`). */}
+      {isActive ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
       <View style={styles.lead}>{lead}</View>
       <Txt variant={isActive ? "rowTitle" : "title500"} tone={isActive ? "accentText" : "text"} style={styles.label}>
         {end ? "Module" : label}
@@ -92,8 +95,9 @@ function PageList({ onOpen }: { onOpen: (href: string) => void }) {
       {end?.trailing}
     </Pressable>
   );
-  const pageRow = (page: { href: string; label: string; symbol: SFSymbol }) =>
-    row(page.href, page.label, active.page === page.href, () => onOpen(page.href), <Icon name={page.symbol} size={17} color={active.page === page.href ? colors.accentText : colors.muted} />);
+  // Einstellungen has no symbol (Philip, 11.11.: "no gear icon"); its title keeps the pages' left edge.
+  const pageRow = (page: { href: string; label: string; symbol?: SFSymbol }) =>
+    row(page.href, page.label, active.page === page.href, () => onOpen(page.href), page.symbol ? <Icon name={page.symbol} size={ICON.row} color={active.page === page.href ? colors.accentText : colors.muted} /> : null);
   return (
     <View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + SPACE.s }]}>
       <ScrollView>
@@ -108,7 +112,7 @@ function PageList({ onOpen }: { onOpen: (href: string) => void }) {
                   <Txt tone="muted" tabular>
                     {String(modules.length)}
                   </Txt>
-                  <Icon name={unfolded ? "chevron.down" : "chevron.right"} size={13} color={colors.faint} />
+                  <Icon name={unfolded ? "chevron.down" : "chevron.right"} size={ICON.chevron} color={colors.faint} weight="semibold" />
                 </>
               ),
             })}
@@ -163,6 +167,8 @@ const styles = StyleSheet.create({
   // Inside the sheet's SPACE.s inset, its highlight follows the sheet's corner (docs/design.md › Corners).
   row: { minHeight: TAP, flexDirection: "row", alignItems: "center", gap: SPACE.m, paddingHorizontal: SPACE.m, borderRadius: concentric(SYSTEM_RADIUS.sheet, SPACE.s) },
   lead: { width: LEAD, alignItems: "center" },
+  // A short bar inside the rounded highlight, centred on the row.
+  edge: { position: "absolute", left: SPACE.xs, top: "50%", marginTop: -10, width: 3, height: 20, borderRadius: 1.5 },
   label: { flex: 1 },
   square: { width: 12, height: 12, borderRadius: RADIUS.cell },
   swatches: { width: LEAD, gap: 2 },

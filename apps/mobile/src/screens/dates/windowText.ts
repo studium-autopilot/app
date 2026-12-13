@@ -16,7 +16,7 @@ export function windowText(window: Registration, today: IsoDate): { span: string
         ? left === null
           ? "läuft"
           : left === 0
-            ? "läuft · endet heute"
+            ? joinParts("läuft", "endet heute")
             : joinParts("läuft", `noch ${count(left, "Tag", "Tage")}`)
         : "vorbei";
   return { span, state };

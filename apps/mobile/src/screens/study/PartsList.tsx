@@ -21,12 +21,11 @@ const span = (min: number, max: number) => (min === max ? `${max}` : `${min}–$
  * its modules, those ahead first, then the passed ones with their grade; modules no block takes are "Weitere". A degree made of
  * parts lists each part's blocks under the part's name, since two subjects' blocks often share one ("Fachwissenschaft").
  */
-export function PartsList({ study, ects, plan, items, selected, onOpen }: {
+export function PartsList({ study, ects, plan, items, onOpen }: {
   study: StudyData;
   ects: EctsSummary;
   plan: PlanCheck;
   items: readonly ModuleItem[];
-  selected: string | null;
   onOpen: (code: string) => void;
 }) {
   const { colors } = useTheme();
@@ -92,7 +91,7 @@ export function PartsList({ study, ects, plan, items, selected, onOpen }: {
             {expanded ? (
               <RowGroup bare>
                 {ordered(modules).map((item) => (
-                  <ModuleRow key={item.module.code} item={item} selected={selected === item.module.code} onPress={() => onOpen(item.module.code)} />
+                  <ModuleRow key={item.module.code} item={item} onPress={() => onOpen(item.module.code)} />
                 ))}
               </RowGroup>
             ) : null}
