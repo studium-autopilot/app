@@ -123,6 +123,15 @@ describe("the picker's step per part", () => {
     expect(partsOfPick({ programme: BED, parts: [BED, "bed-x-po2015"] }, MED)?.every((id) => id === MED || roleOf(id) === "education")).toBe(true);
   });
 
+  it("keeps a B.Ed. from before parts a single programme when it is picked again, and a degree's parts when the degree is", () => {
+    // CodeRabbit, #71: the Studiengang sheet stores the pick before its part step; a dismissed sheet must leave the profile as it was.
+    expect(partsOfPick({ programme: BED }, BED)).toBeUndefined();
+    // Parts an older app's other programme left beside it don't count, so they don't make it a degree either.
+    expect(partsOfPick({ programme: BED, parts: ["ecoba-po2023"] }, BED)).toBeUndefined();
+    const degree = degreeOf({ programme: BED, parts: [BED] })?.parts;
+    expect(partsOfPick({ programme: BED, parts: [BED] }, BED)).toEqual(degree);
+  });
+
   it("moves each part's PO with the study start, an id the app lacks kept", () => {
     expect(partsForStart([BED, "bed-unbekannt-po2030"], "WS 2024/25", "WS 2025/26", "2026-01-10")).toEqual([BED, "bed-unbekannt-po2030"]);
   });

@@ -10,10 +10,10 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import type { OwnFileRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
 import { DenseRow } from "../../ui/DenseRow";
 import { count } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { pickUploads } from "../../ui/pickFiles";
 import { useToast } from "../../ui/Toast";
 import { useTheme } from "../../ui/useTheme";
@@ -72,11 +72,6 @@ export function useAddOwnFiles(code: ModuleCode, onAdded: () => void): () => Pro
   };
 }
 
-/** "Hinzufügen" with "+", where a page has no files yet: under its empty state. */
-export function AddFileButton({ onPress }: { onPress: () => void }) {
-  return <Button label="Hinzufügen" icon="plus" variant="quiet" small onPress={onPress} accessibilityLabel="Datei hinzufügen" />;
-}
-
 /**
  * The own files on the module page: one row with how many, which opens their page (`OwnFilesScreen`; module page declutter,
  * 30.11.: sixty rows of them took three of the page's five iPad screens). Nothing while there are none.
@@ -89,7 +84,7 @@ export function OwnFilesRow({ code, files, roomy = true }: { code: ModuleCode; f
       roomy={roomy}
       inline
       lightTitle
-      leading={<Icon name="person.crop.circle" size={16} color={colors.muted} />}
+      leading={<Icon name="person.crop.circle" size={ICON.row} color={colors.muted} />}
       title="Eigene Dateien"
       meta={count(files, "Datei", "Dateien")}
       end={{ kind: "chevron" }}
