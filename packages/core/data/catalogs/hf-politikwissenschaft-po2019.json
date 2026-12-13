@@ -321,7 +321,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 5,
       "offered": [
         "winter"
       ],
@@ -653,6 +653,11 @@
     "decimals": 2
   },
   "gaps": [
+    {
+      "id": "terms",
+      "modules": ["APOL-M9", "POL-M10", "POL-M11", "APOL-M12", "POL-M14"],
+      "note": "BT § 3 (2) (AmtlBek 10/2019, S. 306) recommends the Profilbildungen 9 to 13 for FS 4+5, but the handbook starts 9 to 13 in the winter only (MHB HF pp. 22–26): for a student who starts in the winter, FS 4 is a summer, so the module can start in FS 5 at the earliest and runs into FS 6. The catalog keeps the BT's FS 4 and the handbook's term; the app may suggest a Profilbildung for a summer in which it isn't offered. Profilbildung 14 (POL-M13), recommended for FS 5 alone, fits its winter."
+    },
     {
       "id": "codes",
       "modules": [],

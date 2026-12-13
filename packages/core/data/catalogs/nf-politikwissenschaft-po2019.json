@@ -143,7 +143,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 3,
       "offered": [
         "winter"
       ],
@@ -383,6 +383,11 @@
     "decimals": 2
   },
   "gaps": [
+    {
+      "id": "terms",
+      "modules": ["POL-M4"],
+      "note": "BT § 3 (3) (AmtlBek 10/2019, S. 306) recommends module 4a Comparative Public Policy for FS 4+5, the handbook for FS 5 alone, in the winter only (MHB NF pp. 6, 13): for a student who starts in the winter, FS 4 is a summer. The catalog keeps the BT's FS 4 and the handbook's term; the app may suggest 4a for a summer in which it isn't offered."
+    },
     {
       "id": "codes",
       "modules": [],

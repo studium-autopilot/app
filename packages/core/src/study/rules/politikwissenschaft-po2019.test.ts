@@ -126,3 +126,18 @@ describe("composed degrees with Politikwissenschaft PO 2019", () => {
     expect(minorsOf(krpo, "hf-politikwissenschaft-po2024")).not.toContain("nf-politikwissenschaft-po2019");
   });
 });
+
+describe("B.A. Politikwissenschaft PO 2019, recommended semesters", () => {
+  // A module offered once a year sits in a semester of its term for a winter start, unless the BT's plan itself puts it in the
+  // other term; then the catalog keeps the BT's semester and names the conflict in its "terms" gap.
+  it("recommends a module offered once a year in a semester of that term, or names the BT's conflict", () => {
+    for (const catalog of [hf, nf]) {
+      const offTerm = catalog.modules
+        .filter((m) => m.offered.length === 1 && (m.recommendedSemester % 2 === 1 ? "winter" : "summer") !== m.offered[0])
+        .map((m) => m.code);
+      expect(offTerm, catalog.id).toEqual(catalog.gaps.find((g) => g.id === "terms")?.modules ?? []);
+    }
+    expect(hf.modules.find((m) => m.code === "POL-M13")?.recommendedSemester).toBe(5);
+    expect(nf.modules.find((m) => m.code === "POL-M5")?.recommendedSemester).toBe(3);
+  });
+});
