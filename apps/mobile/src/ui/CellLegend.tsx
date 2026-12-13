@@ -46,6 +46,6 @@ export function CellLegend({ items }: { items: readonly { look: CellLook; label:
 
 const styles = StyleSheet.create({
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   swatch: { width: 16, height: 11, borderRadius: RADIUS.cell, borderWidth: 1 },
 });

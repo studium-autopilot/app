@@ -85,12 +85,12 @@ export function softFrame(look: Look, colour: string): string | null {
 }
 
 /**
- * The ring round a chosen segment or chip (`SelectionRing`), where the colour set needs one. The Obsidian set's chosen tone is a
- * grey on ivory and a deep grey on the night, 1.4:1 / 1.6:1 from its track (review 17.11.): its ring in the accent's text tone
- * carries the choice, 3:1 from track, card, the tone inside it and an unchosen chip's frame. Null in the app's own set.
+ * The ring round a chosen segment or chip (`SelectionRing`), in the accent's text tone in both colour sets. A chosen tone alone
+ * stands too close to its track: the Obsidian set's grey 1.4:1 / 1.6:1 (review 17.11.), the cobalt set's 1.4–1.9:1 (polish
+ * pass, 13.12.). The ring carries the choice, 3:1 from track, card and the tone inside it.
  */
-export function selectionRing(look: Look): string | null {
-  return colourSetOf(look) === "obsidian" ? PALETTES[look].accentText : null;
+export function selectionRing(look: Look): string {
+  return PALETTES[look].accentText;
 }
 
 export type MarkStep = "strong" | "middle";
@@ -258,8 +258,8 @@ export interface Theme {
   ink(colour: string, background: string): string;
   /** The line round `colour`'s soft fill, where it needs one (`softFrame`). */
   softFrame(colour: string): string | null;
-  /** The ring round a chosen segment or chip, where the set draws one (`selectionRing`). */
-  selectionRing: string | null;
+  /** The ring round a chosen segment or chip (`selectionRing`). */
+  selectionRing: string;
   mark(colour: string, step: MarkStep): string;
   /** `colour` as a line that frames or groups (`edgeColour`). */
   edgeColour(colour: string): string;
