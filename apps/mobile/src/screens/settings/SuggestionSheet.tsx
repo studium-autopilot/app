@@ -14,7 +14,6 @@ import { requestableProgramme } from "../../services/programmeRequest";
 import { useActions, useSnapshot } from "../../state/store";
 import { ChoiceChips } from "../../ui/ChoiceChips";
 import { Button } from "../../ui/Button";
-import { Footnote } from "../../ui/Footnote";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { Segmented } from "../../ui/Segmented";
@@ -137,7 +136,9 @@ export function SuggestionSheet() {
           {problem}
         </Txt>
       ) : null}
-      <Footnote>Geht ohne deinen Namen an den Entwickler. Schreib keine persönlichen Daten hinein. Antworten kann die App nicht.</Footnote>
+      <Txt variant="meta" tone="muted">
+        Geht ohne deinen Namen an den Entwickler. Schreib keine persönlichen Daten hinein. Antworten kann die App nicht.
+      </Txt>
     </SheetScreen>
   );
 }

@@ -12,6 +12,7 @@ import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
+import { chosenRowWarn } from "./chosenRowInk";
 import { SettingSymbol } from "./SettingRow";
 import { TOPIC_GROUPS, topicHref, topicState, TOPICS, type Topic, type TopicId } from "./topics";
 
@@ -52,7 +53,7 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
       variant="body"
       tone={state.tone === "accent" ? "accentText" : state.tone === "warn" ? "warn" : "muted"}
       // On the chosen row's tint the amber word is drawn darker, as on a tinted tile (≥ 4.5:1).
-      style={selected && state.tone === "warn" ? { color: theme.ink(colors.warn, colors.accentSoft) } : null}
+      style={selected && state.tone === "warn" ? { color: chosenRowWarn(theme.ink, colors) } : null}
     >
       {state.text}
     </Txt>
