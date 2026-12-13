@@ -111,14 +111,14 @@ describe("the M.Ed. Masterarbeit in Chemie", () => {
 });
 
 describe("a B.Ed. of Chemie and Wirtschaftswissenschaft, the Bachelorarbeit in Chemie", () => {
-  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing", () => {
+  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing or without a grade", () => {
     const degree = catalogOf({ programme: "bed-chemie-po2025", parts: ["bed-chemie-po2025", "bed-wiwi-po2015"] });
     expect(degree.id.startsWith("bed2015:bed-chemie-po2025+bed-wiwi-po2015")).toBe(true);
     const states = [passed("ACLA1", 2.0), passed("OCLA1", 1.7), passed("BALA", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
     const grade = overallGrade(degree, states, "withThesis+withoutThesis");
     // Chemie (15 · 2,0 + 12 · 1,7) / 27 = 1,866…, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
     // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.
-    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
       [0, 1.8],
       [1, 2.3],
       ["thesis", 1],
