@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button } from "../../ui/Button";
 import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { dayMonth, distance, joinParts, keepParts, partRuns, shortDate } from "../../ui/format";
+import { dayMonth, distance, joinParts, keepParts, shortDate } from "../../ui/format";
 import { endsSoon } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
@@ -21,16 +21,12 @@ import { windowText } from "./windowText";
 const ALMA_START = ALMA_ORIGIN + ALMA_PATHS.start;
 /** Alma's "Belegungen": the exams the student is registered for. */
 const ALMA_ENROLMENTS = ALMA_ORIGIN + ALMA_PATHS.enrollments;
-/** Where registering is in Alma's menu today (ZDV's Alma FAQ 10; the FAQs' "Prüfungsverwaltung" item is gone). */
-const ALMA_PATH = "Mein Studium › Studienplaner (mit Modulplan) › Modul › Anmelden";
-/** The Spezialisierung (BWL, VWL, ohne) exists in B.Sc. Economics and Business Administration only. */
-const ECOBA = "ecoba-po2023";
 
 /**
  * The season card's registration part while a window is coming up or open (Philip, 05.12.: "Anmeldungen für Prüfungen prominently
  * on the Prüfungen screen"): the window and how much of it is left, how many of the sitting's modules are registered, a row per
- * module with one tap to say so (the exam page's switch) or, where Alma's page "Belegungen" lists it, "laut Alma", how to
- * register, and Alma.
+ * module with one tap to say so (the exam page's switch) or, where Alma's page "Belegungen" lists it, "laut Alma", and Alma. No
+ * paragraphs on how to register (Philip, 13.12.: no instructions on screens); the button's VoiceOver name says where in Alma.
  */
 export function RegistrationBlock({ checklist, catalog, today }: { checklist: RegistrationChecklist; catalog: ProgrammeCatalog; today: IsoDate }) {
   const { colors } = useTheme();
@@ -41,7 +37,6 @@ export function RegistrationBlock({ checklist, catalog, today }: { checklist: Re
   const sitting = entry.period.sitting === "resit" ? "Nachholtermin" : "Haupttermin";
   const open = window.phase === "open";
   const soon = open && window.until !== undefined && endsSoon(window.until, today);
-  const [track, trackBasis] = partRuns(["Unter einer Spezialisierung anmelden (BWL, VWL oder ohne), später per Mail ans Prüfungsamt umbuchbar", "laut Infoveranstaltung EcoBA"]);
   return (
     <View style={[styles.block, { borderTopColor: colors.border }]}>
       <View style={[styles.head, { paddingHorizontal: pad }]}>
@@ -60,19 +55,9 @@ export function RegistrationBlock({ checklist, catalog, today }: { checklist: Re
           <ChecklistRow key={item.code} item={item} catalog={catalog} today={today} open={open} soon={soon} />
         ))}
       </RowGroup>
-      <View style={[styles.howTo, { paddingHorizontal: pad, paddingBottom: pad }]}>
-        <Txt variant="meta" tone="text">{`In Alma: ${ALMA_PATH}`}</Txt>
-        <Txt variant="meta" tone="muted">
-          Keine automatische Anmeldung: jede Prüfung einzeln. Seminare, Blockkurse und Kolloquien können eigene Fristen haben.
-        </Txt>
-        {/* The department's slides say it, no ordinance (research 05.12. § 1e): named as such, and for EcoBA only. */}
-        {catalog.id === ECOBA ? (
-          <Txt variant="meta" tone="muted">
-            {track}
-            {trackBasis}
-          </Txt>
-        ) : null}
-        {open ? (
+      {/* While the window is open, Alma; else the card ends with its rows. */}
+      {open ? (
+        <View style={{ paddingHorizontal: pad, paddingBottom: pad }}>
           <View style={[styles.buttons, regular ? styles.buttonsWide : null]}>
             <Button
               label="In Alma anmelden"
@@ -90,8 +75,8 @@ export function RegistrationBlock({ checklist, catalog, today }: { checklist: Re
               onPress={() => void Linking.openURL(ALMA_ENROLMENTS)}
             />
           </View>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -150,7 +135,6 @@ const styles = StyleSheet.create({
   head: { gap: SPACE.xs },
   titleLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m },
   shrink: { flexShrink: 1 },
-  howTo: { gap: SPACE.xs },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s, marginTop: SPACE.xs },
   buttonsWide: { gap: SPACE.m },
 });

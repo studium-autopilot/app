@@ -11,17 +11,27 @@ import type { LearnProps, WidgetColours } from "./props";
 
 const NOTHING: PlanTotals = { today: [], spent: 0 };
 
+/**
+ * Open study time as the line above the clock writes it: "2:35" from an hour on, "25 Min." below. The lock screen cuts that line
+ * at about 25 characters: "Lernen: 2 Std. 35 Min. · 13 Karten" lost its cards ("13 Ka…", review 13.12.).
+ */
+export function clockMinutes(total: number): string {
+  const rounded = Math.round(total);
+  if (rounded < 60) return minutes(rounded);
+  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, "0")}`;
+}
+
 export function learnProps(plan: PlanTotals, cards: number, colours: WidgetColours): LearnProps {
   const open = plan.today.reduce((sum, row) => sum + row.minutes, 0);
   const due = cards > 0 ? count(cards, "Karte", "Karten") : "";
   const base = { colours, count: String(cards) };
   if (open > 0) {
     const line = joinParts(minutes(open), due);
-    return { ...base, value: minutes(open), cards: due, progress: todayProgress(plan).text, line };
+    return { ...base, value: minutes(open), cards: due, progress: todayProgress(plan).text, line, inline: `Lernen: ${joinParts(clockMinutes(open), due)}` };
   }
-  if (due) return { ...base, value: due, cards: "", progress: plan.spent > 0 ? todayProgress(plan).text : "", line: due };
-  if (plan.spent > 0) return { ...base, value: "geschafft", cards: "", progress: `${minutes(plan.spent)} abgehakt`, line: "Für heute geschafft" };
-  return { ...base, value: "nichts eingeplant", cards: "", progress: "", line: "nichts eingeplant" };
+  if (due) return { ...base, value: due, cards: "", progress: plan.spent > 0 ? todayProgress(plan).text : "", line: due, inline: `Lernen: ${due}` };
+  if (plan.spent > 0) return { ...base, value: "geschafft", cards: "", progress: `${minutes(plan.spent)} abgehakt`, line: "Für heute geschafft", inline: "Lernen: geschafft" };
+  return { ...base, value: "nichts eingeplant", cards: "", progress: "", line: "nichts eingeplant", inline: "Lernen: nichts eingeplant" };
 }
 
 /** The plan of `ms`'s Berlin date and the cards of the learning day it falls in. */

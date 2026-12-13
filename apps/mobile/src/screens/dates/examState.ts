@@ -95,7 +95,7 @@ export function resultOpen(exam: Exam, registration: ExamRegistration, result: E
 export function examPills(exam: Exam, title: string, registration: ExamRegistration, result: ExamResult | undefined, attempt: number | undefined): StatePill[] {
   const pills: StatePill[] = [];
   if (result) pills.push(RESULT_PILL[result]);
-  else if (resultOpen(exam, registration, result)) pills.push({ label: "Ergebnis offen", tone: "info" });
+  else if (resultOpen(exam, registration, result)) pills.push({ label: "Ergebnis offen", tone: "neutral" });
   else if (registration.registered && !exam.interimTest) pills.push({ label: "angemeldet", tone: "good" });
   else if (registration.alma?.kind === "status") pills.push({ label: registration.alma.text, tone: "warn" });
   else if (registration.missing) pills.push({ label: "nicht angemeldet", tone: "warn" });
