@@ -141,7 +141,7 @@ function LateLine() {
       <Txt variant="meta" tone="muted" style={styles.registrationText}>
         Nicht angemeldet? Nachträglich nur auf schriftlichen Antrag beim Prüfungsausschuss, vor der Prüfung.
       </Txt>
-      <Button label="Prüfungsamt" icon="person.2" small onPress={() => openPageLink("/kontakte")} />
+      <Button label="Prüfungsamt" icon="building.columns" small onPress={() => openPageLink("/kontakte")} />
     </View>
   );
 }
