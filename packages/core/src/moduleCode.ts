@@ -9,6 +9,7 @@ import { CODE_SHAPES } from "./moduleCodeShapes";
 const union = (shapes: readonly { pattern: string }[]) => shapes.map((shape) => `(?:${shape.pattern})`).join("|");
 const EXACT = new RegExp(`^(?:${union(CODE_SHAPES)})$`);
 const IN_TEXT = new RegExp(asWord(`(${union(CODE_SHAPES.filter((shape) => shape.inText))})`), "u");
+const IN_TEXT_ALL = new RegExp(IN_TEXT.source, "gu");
 
 export type ModuleCode = string;
 
@@ -41,4 +42,9 @@ export function shortModuleCode(code: ModuleCode): string {
 export function moduleCodeInText(text: string): ModuleCode | null {
   const match = IN_TEXT.exec(text);
   return match ? (match[1] ?? null) : null;
+}
+
+/** Every distinctive code in free text (`moduleCodeInText`), in order, with the index it starts at. */
+export function moduleCodesInText(text: string): { code: ModuleCode; start: number }[] {
+  return [...text.matchAll(IN_TEXT_ALL)].map((match) => ({ code: match[1] ?? "", start: match.index ?? 0 }));
 }

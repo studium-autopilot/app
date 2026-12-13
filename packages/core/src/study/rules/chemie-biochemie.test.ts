@@ -130,6 +130,12 @@ describe("Chemie's printed codes in course titles", () => {
     expect(catalogModuleInText(chemie2025, "Bachelorarbeit CHE-BA")?.code).toBe("CHE-BA");
   });
 
+  it("find the student's code behind a room number, which has a WiWi code's form", () => {
+    expect(catalogModuleInText(chemie2025, "OC1 Organische Chemie (Raum C102)")?.code).toBe("OC1");
+    expect(catalogModuleInText(chemie2025, "Hörsaal H101: Übung AC1")?.code).toBe("AC1");
+    expect(catalogModuleInText(chemie2014, "Seminar C205, Klausur AC1")?.code).toBe("CHE-AC1");
+  });
+
   it("leave PO 2014's Soft Skills to its full code, since PO 2025's CHE-SK is another module", () => {
     expect(catalogModuleInText(chemie2014, "Soft Skills SK")).toBeNull();
     expect(catalogModuleInText(chemie2014, "Soft Skills CHE14-SK")?.code).toBe("CHE14-SK");

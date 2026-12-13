@@ -1,5 +1,5 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
-import { asWord, moduleCodeInText, type ModuleCode } from "../../moduleCode";
+import { asWord, moduleCodeInText, moduleCodesInText, type ModuleCode } from "../../moduleCode";
 import type { ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): ModuleFacts | undefined {
@@ -7,39 +7,76 @@ export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): Modu
 }
 
 /**
- * The catalog's module a title names (an ILIAS course, an Alma course), else null. The first distinctive code in it decides
- * (`moduleCodeInText`), so a title with another programme's code never lands on a module of this one. Without one, any code of
- * the catalog counts as a whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix
- * (`MA-01` for `MEW-MA-01`), since among the student's own modules it names one.
+ * The catalog's module a title names (an ILIAS course, an Alma course), else null: the first code in it that names one of the
+ * student's modules. A distinctive code (`moduleCodeInText`) counts where the catalog has it; any code of the catalog counts as a
+ * whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix (`MA-01` for `MEW-MA-01`),
+ * since among the student's own modules it names one, but never inside another module's distinctive code ("BCH-M-OC1"). So a code
+ * the catalog lacks doesn't hide a later one it has: a room ("OC1 Organische Chemie (Raum C102)", C102 has a WiWi code's form) or a
+ * cross-listing ("B110 / QDS-ML3" for a QDS student).
  */
 export function catalogModuleInText(catalog: ProgrammeCatalog, text: string): ModuleFacts | null {
-  const code = moduleCodeInText(text);
-  if (code !== null) return catalogModule(catalog, code) ?? null;
   let find = finders.get(catalog);
   if (!find) {
-    find = ownCodeFinder(catalog);
+    find = codeFinder(catalog);
     finders.set(catalog, find);
   }
   return find(text);
 }
 
+/**
+ * The module code a title names for the student: their catalog's module (`catalogModuleInText`), else the first distinctive code
+ * (`moduleCodeInText`), whose module the central data or a later change of programme may know. Null without either.
+ */
+export function titleModuleCode(catalog: ProgrammeCatalog, text: string): ModuleCode | null {
+  return catalogModuleInText(catalog, text)?.code ?? moduleCodeInText(text);
+}
+
 const finders = new WeakMap<ProgrammeCatalog, (text: string) => ModuleFacts | null>();
 
-function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
+interface Found {
+  start: number;
+  length: number;
+  module: ModuleFacts;
+}
+
+function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
   const written = new Map<string, ModuleFacts>();
   for (const module of catalog.modules) written.set(module.code, module);
   for (const module of catalog.modules) {
     const printed = printedModuleCode(catalog, module.code);
     if (printed !== null && !written.has(printed)) written.set(printed, module);
   }
-  if (written.size === 0) return () => null;
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
   const words = [...written.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const pattern = new RegExp(asWord(`(${words.join("|")})`), "u");
+  const own = words.length ? new RegExp(asWord(`(${words.join("|")})`), "gu") : null;
   return (text) => {
-    const match = pattern.exec(text);
-    return match ? (written.get(match[1] ?? "") ?? null) : null;
+    const distinctive = moduleCodesInText(text);
+    let found: Found | null = null;
+    for (const { code, start } of distinctive) {
+      const module = catalogModule(catalog, code);
+      if (!module) continue;
+      found = { start, length: code.length, module };
+      break;
+    }
+    for (const match of own ? text.matchAll(own) : []) {
+      const word = match[1] ?? "";
+      const start = match.index ?? 0;
+      if (found && start > found.start) break;
+      const module = written.get(word);
+      if (!module || distinctive.some((code) => within(code, start, word.length))) continue;
+      if (!found || start < found.start || word.length > found.length) found = { start, length: word.length, module };
+    }
+    return found?.module ?? null;
   };
+}
+
+/**
+ * A word that starts inside a distinctive code, or at its start without running past it, is part of that code: "OC1" in
+ * "BCH-M-OC1". One running past it is a longer code of its own ("GEO 21-1" past "GEO 21").
+ */
+function within(code: { code: string; start: number }, start: number, length: number): boolean {
+  const end = code.start + code.code.length;
+  return start === code.start ? start + length <= end : start > code.start && start < end;
 }
 
 /**

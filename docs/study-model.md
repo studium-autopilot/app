@@ -23,7 +23,12 @@ does a single-subject programme of another department that fits it.
   `PHY-BA` and `PHY-MA` count only by their whole code. Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
-  (`catalogModuleInText`), after the first distinctive code, which decides as before. A code counts in a title only as a word of
+  (`catalogModuleInText`). Where the student's catalog is known, the first code in a title that names one of their modules
+  decides, a distinctive one or one of their own, so an earlier code the catalog lacks hides none: a room number in a WiWi code's
+  form ("OC1 Organische Chemie (Raum C102)") or a cross-listed module ("B110 / QDS-ML3" for a QDS student). An own code inside
+  another module's distinctive code ("OC1" in "BCH-M-OC1") never counts. Where the catalog has none of a title's codes, its
+  first distinctive code still names the module (`titleModuleCode`), for the central data and for callers without a catalog.
+  A code counts in a title only as a word of
   its own (`asWord`): a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of
   another word ("B100a", "ÜOC1"), while punctuation bounds it ("B180-1", "Übung_B110").
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile

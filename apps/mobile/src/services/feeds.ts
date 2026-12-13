@@ -7,7 +7,6 @@
  * Each read also says what the feed held (`FeedLog`) for the refresh log.
  */
 import {
-  catalogModuleInText,
   iliasDateEvents,
   iliasDeadlineEvents,
   timetableSessions,
@@ -132,7 +131,7 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
     deps,
     "alma-timetable",
     (text) => {
-      const result = almaTimetable(text, { until, moduleCodeOf });
+      const result = almaTimetable(text, { until, catalog, moduleCodeOf });
       if (result.kind !== "timetable") return null;
       const log = { sessions: result.timetable.sessions.length, allDaySkipped: result.allDaySkipped, warnings: result.warnings.length };
       return { value: { timetable: result.timetable, log }, empty: result.timetable.sessions.length === 0 };
@@ -142,8 +141,8 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
 }
 
 /**
- * For a title without a distinctive code: a code of the catalog's own in it (`catalogModuleInText`), else a catalog module whose
- * German or English title the course title contains (the longest wins).
+ * For a title without a code (the reader tried the catalog's and the distinctive ones first): a catalog module whose German or
+ * English title the course title contains (the longest wins).
  */
 function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode | null {
   const keys = catalog.modules
@@ -151,8 +150,6 @@ function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode
     .filter((entry) => entry.key.length >= 8)
     .sort((a, b) => b.key.length - a.key.length);
   return (title) => {
-    const own = catalogModuleInText(catalog, title);
-    if (own) return own.code;
     const key = titleKey(title);
     return keys.find((entry) => key.includes(entry.key))?.code ?? null;
   };

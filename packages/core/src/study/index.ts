@@ -3,7 +3,7 @@ export type * from "./rules/types";
 export { FACULTIES } from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
-export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
+export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName, titleModuleCode } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
 export { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
 

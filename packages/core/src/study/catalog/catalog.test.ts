@@ -48,11 +48,32 @@ describe("catalogModuleInText", () => {
   // An invented programme of another department whose handbook prints generic codes, two of them under the catalog's prefix.
   const other: ProgrammeCatalog = { ...catalog, id: "ma-test-po2026", department: "test", codePrefix: "MEW-", modules: ["MEW-MA-01", "MEW-MA-10", "OC1"].map(facts) };
 
-  it("lets the first distinctive code decide, as for every Wirtschaftswissenschaft course", () => {
+  it("reads Wirtschaftswissenschaft's titles as before: their first code decides", () => {
     expect(catalogModuleInText(catalog, "Klausur B110 (WS 2026/27)")?.code).toBe("B110");
+    expect(catalogModuleInText(catalog, "B180-1 Jahresabschluss")?.code).toBe("B180");
+    expect(catalogModuleInText(catalog, "S110 Übung zu B110")?.code).toBe("S110");
     expect(catalogModuleInText(catalog, "Tutorium Gruppe 2")).toBeNull();
-    // Another programme's code names the course: it lands on none of this catalog's modules.
-    expect(catalogModuleInText(other, "B110 mit Übung OC1")).toBeNull();
+    expect(catalogModuleInText(catalog, "Übung OC1 (Gruppe 2)")).toBeNull();
+  });
+
+  it("lets the first code the student's catalog has decide: one it lacks, a room or a cross-listing, hides no later one", () => {
+    // A room number has a WiWi code's form.
+    expect(catalogModuleInText(other, "OC1 Organische Chemie (Raum C102)")?.code).toBe("OC1");
+    expect(catalogModuleInText(other, "Hörsaal H101: Übung OC1")?.code).toBe("OC1");
+    // A course cross-listed with another programme's module.
+    expect(catalogModuleInText(other, "B110 / MA-01 Medientheorie")?.code).toBe("MEW-MA-01");
+    expect(catalogModuleInText(catalog, "QDS-ML3 / B110 Daten")?.code).toBe("B110");
+    const qds = bundledCatalog("msc-quantitative-data-science-methods-po2023");
+    expect(catalogModuleInText(qds, "B110 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
+    // The student's code comes first.
+    expect(catalogModuleInText(qds, "QDS-ML3 / B110 Machine Learning")?.code).toBe("QDS-ML3");
+    expect(catalogModuleInText(other, "OC1 mit Übung B110")?.code).toBe("OC1");
+    expect(catalogModuleInText(catalog, "B110 / QDS-ML3 Daten")?.code).toBe("B110");
+  });
+
+  it("never takes an own code inside another module's distinctive code", () => {
+    expect(catalogModuleInText(other, "BCH-M-OC1 Praktikum")).toBeNull();
+    expect(catalogModuleInText(other, "BCH-M-OC1 Praktikum, danach OC1")?.code).toBe("OC1");
   });
 
   it("finds the catalog's own generic codes, and a prefixed code as its handbook prints it, as whole words", () => {
