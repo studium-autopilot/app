@@ -12,6 +12,8 @@ import { isRecord, putSyncedRows, syncRow } from "./userRows";
 
 const KIND = "profile";
 const KEY = "profile";
+/** One choice (`services/studyActions.ts` writes them together): a merge keeps all three of one write or none. */
+const DEGREE_CHOICE = ["programme", "parts", "track"] as const;
 
 export const EMPTY_PROFILE: StudyProfile = { studyStart: null, track: "open", leaveSemesters: [] };
 
@@ -55,10 +57,11 @@ export function profileOf(row: SyncRow | null): { profile: StudyProfile; onboard
 /**
  * Writes the fields of `patch` at `stamp`, merged into the stored row field by field. In the caller's transaction. A real stamp is
  * the student's edit and wins over each field held (core `writeFields`); a provisional one gives way to every real field.
+ * Programme, parts and track are one choice and take one stamp (`DEGREE_CHOICE`).
  */
 export async function writeProfileFields(db: SyncedTx, patch: ProfilePatch, stamp: Stamp): Promise<void> {
   const edit = stamp.at >= PROVISIONAL_BELOW;
-  await putSyncedRows(db, [writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit)]);
+  await putSyncedRows(db, [writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit, [DEGREE_CHOICE])]);
 }
 
 /** Every field of the profile at `at`, an absent optional one cleared: the demo's student. */
