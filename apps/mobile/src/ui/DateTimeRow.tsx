@@ -4,6 +4,7 @@ import { isoFromParts, parseIsoDate, type IsoDate } from "@studium-autopilot/cor
 import { StyleSheet, View } from "react-native";
 import { Txt } from "./Text";
 import { SPACE, TAP } from "./theme";
+import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 
 /*
@@ -22,8 +23,9 @@ function dateOfMinute(minute: number): Date {
 /** A form row with the label on the left and the native compact picker (a tappable date or time chip) on the right. */
 function PickerRow({ label, selection, time, onChange }: { label: string; selection: Date; time: boolean; onChange: (date: Date) => void }) {
   const { colors, scheme } = useTheme();
+  const { pad } = useLayout();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { paddingHorizontal: pad }]}>
       <Txt variant="title500" style={styles.label} numberOfLines={1}>
         {label}
       </Txt>
@@ -49,6 +51,6 @@ export function TimeRow({ label, minute, onChange }: { label: string; minute: nu
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP + 8, paddingVertical: SPACE.xs, paddingHorizontal: SPACE.l },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.xs },
   label: { flex: 1 },
 });

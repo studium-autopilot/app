@@ -6,6 +6,7 @@ import { fullDate, time, weekdayShort } from "./format";
 import { pickedDay, pickedMinute, pickerDay, pickerTime } from "./pickerValues";
 import { Txt } from "./Text";
 import { RADIUS, SPACE, TAP, type Palette } from "./theme";
+import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 
 /** The dialogs in the page's colours, never the wallpaper's: the picked day and the clock's hand in the accent's text tone. */
@@ -31,10 +32,11 @@ function dialogColours(colors: Palette): Partial<MaterialColors> {
  */
 function PickerRow({ label, shown, dialog }: { label: string; shown: string; dialog: (close: () => void) => ReactNode }) {
   const { colors, scheme } = useTheme();
+  const { pad } = useLayout();
   const [open, setOpen] = useState(false);
   return (
     <View>
-      <Pressable style={styles.row} accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} android_ripple={{ color: colors.border }} onPress={() => setOpen(true)}>
+      <Pressable style={[styles.row, { paddingHorizontal: pad }]} accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} android_ripple={{ color: colors.border }} onPress={() => setOpen(true)}>
         <Txt variant="title500" style={styles.label} numberOfLines={1}>
           {label}
         </Txt>
@@ -98,7 +100,7 @@ export function TimeRow({ label, minute, onChange }: { label: string; minute: nu
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP + 8, paddingVertical: SPACE.xs, paddingHorizontal: SPACE.l },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.xs },
   label: { flex: 1 },
   // Material's assist chip: 8 dp corners, at least 32 dp high, 12 dp beside the text.
   chip: { borderRadius: RADIUS.control, minHeight: 32, justifyContent: "center", paddingHorizontal: SPACE.m },

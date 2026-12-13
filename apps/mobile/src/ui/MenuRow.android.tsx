@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { showActionSheet } from "./actionSheet";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import type { MenuRowProps } from "./MenuRow";
 import { Txt } from "./Text";
-import { SPACE, TAP } from "./theme";
+import { LINE_GAP, SPACE, TAP } from "./theme";
 import { useLayout } from "./useLayout";
 
 export type { MenuRowProps } from "./MenuRow";
@@ -33,7 +34,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
     >
       {symbol ? (
         <View style={[styles.disc, { width: symbol.size, height: symbol.size, borderRadius: symbol.size / 2, backgroundColor: symbol.tint }]}>
-          <Icon name={symbol.name} size={14} color={symbol.color} />
+          <Icon name={symbol.name} size={ICON.symbol} color={symbol.color} />
         </View>
       ) : null}
       <View style={styles.text}>
@@ -50,7 +51,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: 10, alignSelf: "stretch" },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s, alignSelf: "stretch" },
   disc: { marginTop: 2, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: LINE_GAP },
 });

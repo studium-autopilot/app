@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { keepParts } from "./format";
 import { ProgressBar } from "./ProgressBar";
 import { Txt } from "./Text";
-import { CATEGORY_EDGE, RADIUS, SPACE, TYPE, TYPE_COMPACT, type Category } from "./theme";
+import { CATEGORY_EDGE, PRESSED_OPACITY, RADIUS, SPACE, TYPE, TYPE_COMPACT, type Category } from "./theme";
 import { tileColours } from "./tileColours";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
@@ -59,7 +59,7 @@ export function Tile({ label, value, valueSmall, sub, bar, category = "neutral",
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.press, { opacity: pressed ? 0.75 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.press, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
       {body}
     </Pressable>
   );

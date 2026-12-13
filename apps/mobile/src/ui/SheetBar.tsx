@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "./textWidth";
-import { SPACE, TYPE } from "./theme";
+import { DISABLED_OPACITY, SPACE, TYPE } from "./theme";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 import { sheetBarLayout, sheetBarParts, TITLE_LINES, titleWords, type SheetBarLayout } from "./sheetBarLayout";
@@ -24,11 +24,12 @@ export interface SheetAction {
  */
 export function SheetBar({ title, closeLabel, onClose, action }: { title: string; closeLabel: string; onClose: () => void; action?: SheetAction }) {
   const { colors } = useTheme();
-  const { side } = useLayout();
+  const { margin } = useLayout();
   const { fontScale } = useWindowDimensions();
   const [layout, setLayout] = useState<SheetBarLayout>("row");
   const cancels = action !== undefined || closeLabel !== "Fertig";
-  const inset = Math.max(SPACE.l, side);
+  // The page's margin (at least the safe area's side), so the buttons line up with the sheet's content.
+  const inset = margin;
   // The ends as wide as their labels (at least `SIDE_MIN`), and the title's words, at the size `Txt` draws them.
   const size = TYPE.body * textScale("body", fontScale);
   const end = (label: string | null, face: "regular" | "semibold") => Math.max(SIDE_MIN, label ? textWidth(label, face, size) : 0);
@@ -59,7 +60,7 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
       hitSlop={12}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!action.disabled }}
-      style={[styles.side, styles.end, layout === "stacked" ? styles.ownLine : null, { opacity: action.disabled ? 0.45 : 1 }]}
+      style={[styles.side, styles.end, layout === "stacked" ? styles.ownLine : null, { opacity: action.disabled ? DISABLED_OPACITY : 1 }]}
     >
       <Txt variant="rowTitle" tone="accentText" numberOfLines={1}>
         {action.label}

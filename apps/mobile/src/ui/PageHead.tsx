@@ -3,9 +3,10 @@ import type { SFSymbol } from "expo-symbols";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { textScale, Txt } from "./Text";
 import { displayWidth, textWidth } from "./textWidth";
-import { displayLineHeight, SPACE, TAP, TYPE, TYPE_COMPACT } from "./theme";
+import { displayLineHeight, PRESSED_OPACITY, SPACE, TAP, TYPE, TYPE_COMPACT } from "./theme";
 import { unbreakable } from "./typeset";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
@@ -79,7 +80,7 @@ export function PageHead({ title, back = false, onBack, actions, above, below, s
             hitSlop={{ ...slop, left: SPACE.s, right: SPACE.s }}
             style={[styles.back, { height: line }]}
           >
-            <Icon name="chevron.backward" size={regular ? 20 : 18} color={colors.accentText} weight="semibold" />
+            <Icon name="chevron.backward" size={ICON.bar} color={colors.accentText} weight="semibold" />
           </Pressable>
         ) : null}
         {under ? <View style={styles.title} /> : titleText}
@@ -92,10 +93,10 @@ export function PageHead({ title, back = false, onBack, actions, above, below, s
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
                 hitSlop={slop}
-                style={({ pressed }) => [styles.action, { height: line }, pressed ? { opacity: 0.5 } : null]}
+                style={({ pressed }) => [styles.action, { height: line }, pressed ? { opacity: PRESSED_OPACITY } : null]}
               >
                 {action.icon ? (
-                  <Icon name={action.icon} size={regular ? 21 : 20} color={colors.accentText} />
+                  <Icon name={action.icon} size={ICON.bar} color={colors.accentText} />
                 ) : (
                   <Txt variant="rowTitle" tone="accentText">
                     {action.text ?? action.label}

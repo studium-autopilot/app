@@ -1,8 +1,9 @@
 import type { SFSymbol } from "expo-symbols";
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { Txt } from "./Text";
-import { RADIUS, SPACE, TAP } from "./theme";
+import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS, SPACE, TAP } from "./theme";
 import { useTheme } from "./useTheme";
 
 export type ButtonVariant = "main" | "recommended" | "normal" | "quiet";
@@ -18,6 +19,11 @@ export interface ButtonProps {
   small?: boolean;
   wide?: boolean;
   destructive?: boolean;
+  /**
+   * A quiet button at the start or end of a line: its label lines up with the text beside or above it (the page's margin, a
+   * row's text) instead of its own padding in; the touch area stays as large.
+   */
+  flush?: "leading" | "trailing";
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }
@@ -26,7 +32,7 @@ export interface ButtonProps {
  * Main (accent fill), recommended (soft accent with frame), normal (frame), quiet (text). One main or recommended per area. A
  * label wider than the room takes a second line, centred, rather than running out of its row (large text sizes on a phone).
  */
-export function Button({ label, onPress, variant = "normal", icon, disabled, busy, small, wide, destructive, style, accessibilityLabel }: ButtonProps) {
+export function Button({ label, onPress, variant = "normal", icon, disabled, busy, small, wide, destructive, flush, style, accessibilityLabel }: ButtonProps) {
   const { colors } = useTheme();
   const fill = variant === "main" ? colors.accent : variant === "recommended" ? colors.accentSoft : "transparent";
   const border = variant === "recommended" ? colors.accentText : variant === "normal" ? colors.borderStrong : "transparent";
@@ -44,13 +50,14 @@ export function Button({ label, onPress, variant = "normal", icon, disabled, bus
         styles.button,
         small ? styles.small : null,
         wide ? styles.wide : null,
-        { backgroundColor: fill, borderColor: border, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 },
+        { backgroundColor: fill, borderColor: border, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 },
         variant === "quiet" ? styles.quiet : null,
+        variant === "quiet" && flush ? (flush === "leading" ? styles.flushLeading : styles.flushTrailing) : null,
         style,
       ]}
     >
       <View style={styles.content}>
-        {busy ? <ActivityIndicator size="small" color={iconColour} /> : icon ? <Icon name={icon} size={small ? 14 : 16} color={iconColour} weight="medium" /> : null}
+        {busy ? <ActivityIndicator size="small" color={iconColour} /> : icon ? <Icon name={icon} size={small ? ICON.symbol : ICON.row} color={iconColour} weight="medium" /> : null}
         <Txt variant={small ? "meta" : variant === "main" || variant === "recommended" ? "rowTitle" : "title500"} tone={tone} center style={[styles.label, small ? styles.smallLabel : null]}>
           {label}
         </Txt>
@@ -75,6 +82,9 @@ const styles = StyleSheet.create({
   small: { minHeight: 32, paddingHorizontal: SPACE.m },
   wide: { alignSelf: "stretch" },
   quiet: { paddingHorizontal: SPACE.s },
+  // The quiet padding pulled out past the line's edge: the label at the edge, the padding still part of the touch area.
+  flushLeading: { marginLeft: -SPACE.s },
+  flushTrailing: { marginRight: -SPACE.s },
   content: { flexDirection: "row", alignItems: "center", gap: SPACE.s, flexShrink: 1 },
   label: { flexShrink: 1 },
   smallLabel: { fontWeight: "600" },
