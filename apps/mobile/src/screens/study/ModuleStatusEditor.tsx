@@ -15,6 +15,7 @@ import { SwitchRow } from "../../ui/SwitchRow";
 import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
 import { useToast } from "../../ui/Toast";
+import { useLayout } from "../../ui/useLayout";
 import { hasExam, isThesis } from "./studyModel";
 
 const ATTEMPTS = ["1", "2", "3"] as const;
@@ -38,6 +39,7 @@ const FIELD = {
  * elsewhere or a status change starts it afresh.
  */
 function GradeField({ input, stored, scale, onSave }: { input: "steps" | "decimal"; stored: number | undefined; scale: GradeScale; onSave: (grade: number | undefined) => void }) {
+  const { pad } = useLayout();
   const points = scale.kind === "points";
   const shown = (value: number | undefined) => (value === undefined ? "" : points ? gradeDraft(value, scale) : input === "decimal" ? freeGrade(value) : formatGrade(value));
   const [text, setText] = useState(shown(stored));
@@ -50,7 +52,7 @@ function GradeField({ input, stored, scale, onSave }: { input: "steps" | "decima
     if (value !== stored) onSave(value);
   };
   return (
-    <View style={[styles.inset, styles.grade]}>
+    <View style={[styles.inset, styles.grade, { paddingHorizontal: pad }]}>
       <View style={styles.flex}>
         <TextField
           label={words.label}
@@ -151,7 +153,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
 }
 
 const styles = StyleSheet.create({
-  inset: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
+  inset: { paddingVertical: SPACE.m },
   grade: { flexDirection: "row", gap: SPACE.s, alignItems: "flex-end" },
   flex: { flex: 1 },
 });

@@ -19,7 +19,7 @@ import type { GradeScale, ProgrammeCatalog, TrackChoice } from "./types";
 
 export type TargetOutlook =
   | { kind: "none" }
-  /** `part`: the mean is on that part's own scale (its index in `Composition.parts`), for its open modules alone. */
+  /** `part`: the mean is on that part's own scale, for its open modules alone; its index in `OverallGrade.parts`. */
   | { kind: "needs"; average: number; part?: number }
   | { kind: "safe" }
   | { kind: "unreachable" }
@@ -122,6 +122,5 @@ function mixedOutlook(
   const points = pointsFor(scale, needed);
   if (points === null) return { kind: "unreachable" };
   const own = single.groups.flatMap((g) => (slices[g] ? [{ ...(slices[g] as Slice), weight: (slices[g] as Slice).weight / share }] : []));
-  const part = single.part === "thesis" ? undefined : single.part;
-  return outcome(scale, points, own, grade.parts?.[index]?.own ?? 0, part);
+  return outcome(scale, points, own, grade.parts?.[index]?.own ?? 0, index);
 }

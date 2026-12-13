@@ -1,5 +1,6 @@
 /** The rules of the areas block (EcoBA: Schwerpunktbereiche) as lines with a state, for `AreasCard`. */
 import type { AreaCheck, Pool } from "@studium-autopilot/core";
+import { plural } from "../../ui/format";
 
 /** The tags of area rules ("two VWL areas") in the words students use. */
 export const TAG_LABEL: Readonly<Record<string, string>> = { economics: "VWL", business: "BWL" };
@@ -18,7 +19,7 @@ export function ruleLines(check: AreaCheck, pool: Extract<Pool, { kind: "areas" 
   const tags = Object.keys(check.byTag).map((tag) => TAG_LABEL[tag] ?? tag);
   const state = (ok: boolean, over: boolean): RuleState => (ok ? "met" : over ? "over" : "open");
   const lines = [
-    { state: state(check.checks.areaCount, check.used.length > count.max), text: `${count.min === count.max ? "genau" : ""} ${span(count)} Bereiche (jetzt ${check.used.length})`.trim() },
+    { state: state(check.checks.areaCount, check.used.length > count.max), text: `${count.min === count.max ? "genau " : ""}${span(count)} ${plural(count.max, "Bereich", "Bereiche")} (jetzt ${check.used.length})` },
     { state: state(check.checks.range, check.used.some((tally) => tally.ects > tally.range.max)), text: `${span(perArea)} ECTS je Bereich${own}` },
     {
       state: state(check.checks.total, check.totalEcts > check.required.max),

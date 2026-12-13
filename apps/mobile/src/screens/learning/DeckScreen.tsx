@@ -123,7 +123,7 @@ function DeckDetail({ deckId }: { deckId: string }) {
       <View style={styles.buttons} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
         {today ? <Button label="Lernen" variant="main" icon="play.fill" onPress={() => learn(deckId)} /> : null}
         {checkable ? <Button label={CHECK_LABEL} icon="checkmark.seal" variant={today ? "normal" : "main"} onPress={() => checkCards({ deck: deckId })} /> : null}
-        <Button label="Üben" icon="arrow.triangle.2.circlepath" onPress={() => openPracticeMenu(deckId, chapters.filter(Boolean), stats.leeches)} />
+        <Button label="Üben" icon="repeat" onPress={() => openPracticeMenu(deckId, chapters.filter(Boolean), stats.leeches)} />
         {row.heldBack ? <Button label="Noch 10 neue" icon="plus" variant="quiet" onPress={() => void moreNew()} /> : null}
       </View>
     </Card>

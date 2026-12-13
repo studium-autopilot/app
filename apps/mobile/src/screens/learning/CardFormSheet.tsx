@@ -38,7 +38,7 @@ export function CardFormSheet() {
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", () => (existing ? actions.updateNote(existing.id, input) : actions.addNote(deckId, input)));
     if (!done.ran || !alive()) return;
-    toast({ text: existing ? "Karte geändert." : "Karte angelegt." });
+    toast({ text: existing ? "Karte gesichert." : "Karte hinzugefügt." });
     if (existing) goBack("/karteikarten");
     else {
       setFront("");
@@ -56,7 +56,14 @@ export function CardFormSheet() {
   };
 
   return (
-    <SheetScreen title={existing ? "Karte bearbeiten" : "Neue Karte"} closeLabel="Abbrechen" keyboard gap={SPACE.l}>
+    <SheetScreen
+      title={existing ? "Karte bearbeiten" : "Neue Karte"}
+      closeLabel="Abbrechen"
+      // In the bar as a new Termin's, always visible; the toast says the button's verb.
+      action={{ label: existing ? "Sichern" : "Hinzufügen", onPress: () => void save(), disabled: !ready || busy !== null }}
+      keyboard
+      gap={SPACE.l}
+    >
       <Segmented<NoteKind>
         value={kind}
         onChange={setKind}
@@ -74,15 +81,15 @@ export function CardFormSheet() {
         </Card>
       ) : null}
       {existing ? <CardProgress cards={learning.noteCards(existing.id)} kind={existing.kind} /> : null}
-      <View style={styles.buttons}>
-        <Button label={existing ? "Änderungen sichern" : "Karte sichern"} variant="main" busy={busy === "save"} disabled={!ready || busy !== null} onPress={() => void save()} />
-        {existing ? <Button label="Löschen" variant="quiet" destructive icon="trash" onPress={() => void remove()} /> : null}
-      </View>
+      {existing ? (
+        <View style={styles.buttons}>
+          <Button label="Löschen" variant="quiet" destructive icon="trash" onPress={() => void remove()} />
+        </View>
+      ) : null}
     </SheetScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  // Wraps: at large text sizes "Änderungen sichern" and "Löschen" don't fit side by side.
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s, alignItems: "center" },
+  buttons: { flexDirection: "row" },
 });

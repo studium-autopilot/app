@@ -12,7 +12,7 @@ import { emptyLogText, expiredWord } from "./refreshLogText";
 import { SettingRow } from "./SettingRow";
 
 const KIND_WORD: Readonly<Record<RefreshKind, string>> = { background: "Im Hintergrund", auto: "Beim Öffnen", user: "Von dir" };
-const KIND_SYMBOL: Readonly<Record<RefreshKind, SFSymbol>> = { background: "moon", auto: "arrow.up.forward.app", user: "hand.tap" };
+const KIND_SYMBOL: Readonly<Record<RefreshKind, SFSymbol>> = { background: "moon", auto: "clock.arrow.circlepath", user: "hand.tap" };
 
 /** The steps `runRefresh` guards, as the log names them. */
 const STEP_WORD: Readonly<Record<string, string>> = {

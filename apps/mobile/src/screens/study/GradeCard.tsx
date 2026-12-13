@@ -1,4 +1,4 @@
-import { bestGrade, overallGrade, passLimit, targetOn, targetOutlook, type GradeScale as Scale, type StudyData, type TargetOutlook } from "@studium-autopilot/core";
+import { bestGrade, overallGrade, passLimit, targetOn, targetOutlook, type GradeScale as Scale, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
@@ -12,13 +12,7 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts, type GradePart } from "./studyModel";
-
-const OUTLOOK: Readonly<Record<Exclude<TargetOutlook["kind"], "needs" | "done" | "unreachable">, string>> = {
-  none: "Ab der ersten Note steht hier der nötige Schnitt",
-  safe: "Sicher: Bestehen reicht",
-  // Parts on two scales (a Nebenfach in Punkten): one mean exists only once one of them is graded.
-  mixed: "Der nötige Schnitt steht hier, sobald ein Fach fertig benotet ist",
-};
+import { outlookText } from "./targetText";
 
 /**
  * The scale bar's ticks: the whole German grades; on the points scale where the Notenstufen of a single exam begin (sehr gut
@@ -29,21 +23,6 @@ function ticksOf(scale: Scale): number[] {
   const ticks: number[] = [];
   for (let value = Math.ceil(bestGrade(scale)); value <= passLimit(scale); value++) ticks.push(value);
   return ticks;
-}
-
-/** What the grades to come need, on the degree's scale or, where the outlook names a part, on that part's. */
-function outlookText(outlook: TargetOutlook, scale: Scale, parts: readonly GradePart[]): string {
-  if (outlook.kind === "needs") {
-    const part = outlook.part === undefined ? undefined : parts[outlook.part];
-    if (part?.own) return `Im Schnitt ${averageOn(outlook.average, part.own.scale)} in den übrigen Modulen von ${part.name} nötig`;
-    return `Im Schnitt ${averageOn(outlook.average, scale)} in den übrigen Modulen nötig`;
-  }
-  if (outlook.kind === "done") return outlook.reached ? "Erreicht" : "Nicht erreicht";
-  if (outlook.kind === "unreachable") {
-    if (scale.kind === "points") return `Nicht mehr erreichbar, auch nicht mit lauter ${scale.max} Punkten`;
-    return parts.some((part) => part.own) ? "Nicht mehr erreichbar" : "Nicht mehr erreichbar, auch nicht mit lauter 1,0";
-  }
-  return OUTLOOK[outlook.kind];
 }
 
 function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string }[] }) {
@@ -68,8 +47,9 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
  * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
  * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote. A degree
  * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
- * Gesamtnote stays provisional until every part is there. Everything is on the degree's scale (Punkte from 18 down to 4 for a
- * Nebenfach Rechtswissenschaft on its own); a part on its own scale shows its Fachnote in Punkten and the grade it counts as.
+ * Gesamtnote stays provisional until every part is there, and what the Zielnote needs is said for the parts in the app alone
+ * (`outlookText`). Everything is on the degree's scale (Punkte from 18 down to 4 for a Nebenfach Rechtswissenschaft on its
+ * own); a part on its own scale shows its Fachnote in Punkten and the grade it counts as.
  */
 export function GradeCard({ study }: { study: StudyData }) {
   const { catalog, modules, profile, courses } = study;
@@ -85,9 +65,9 @@ export function GradeCard({ study }: { study: StudyData }) {
   const average = (value: number) => averageOn(value, scale, decimals);
   // A mean on a part's own scale has no place on the degree's bar.
   const needed = outlook.kind === "needs" && outlook.part === undefined ? outlook.average : null;
-  const said = outlookText(outlook, scale, parts);
-  const weighted = parts.length > 1;
   const missing = catalog.composition?.missing ?? [];
+  const said = outlookText(outlook, scale, missing, parts);
+  const weighted = parts.length > 1;
   const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
   const marks: GradeMark[] = [
     ...(weighted ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }])) : []),

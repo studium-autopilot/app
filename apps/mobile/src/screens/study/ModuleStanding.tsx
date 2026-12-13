@@ -6,7 +6,7 @@ import { distance, joinParts, keepParts, partRuns, shortDate, timeRange } from "
 import { markLabel } from "../../ui/gradeText";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, TONE_TEXT } from "../../ui/labels";
 import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { PRESSED_OPACITY, SPACE, TYPE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { eventHref } from "../model/events";
 import { guessWord } from "../../ui/unofficial";
@@ -121,7 +121,7 @@ export function ModuleStanding({ state, headline, exam, examExpected, today, sca
 const styles = StyleSheet.create({
   part: { gap: SPACE.xs },
   strong: { fontWeight: "600" },
-  // A phone's line at 15 pt.
-  compact: { fontSize: 15, lineHeight: 20 },
-  pressed: { opacity: 0.6 },
+  // A phone's line at the dense rows' title size, in their line.
+  compact: { fontSize: TYPE.dense, lineHeight: 19 },
+  pressed: { opacity: PRESSED_OPACITY },
 });

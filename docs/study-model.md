@@ -104,7 +104,8 @@ its own Besonderer Teil.
   programme with another one's Nebenfach; its whole-row write drops `parts` (docs/sync.md). Programme, parts and track are one
   choice, written together. A profile without `parts` is a single programme exactly as before: that is the migration, nothing is
   rewritten. A B.Ed./M.Ed. Wirtschaftswissenschaft student from before parts stays a single programme until they choose the
-  second subject; Einstellungen offers it ("Wählen").
+  second subject or "Mein Fach fehlt"; Einstellungen offers it ("Wählen"), and picking the same Studiengang again there, then
+  leaving its part step, changes nothing.
 - **One seam:** `catalogOf(profile)` returns the single catalog or the composed one, and `studyRulesOf` answers the composed id, so
   every consumer keeps one catalog. The composed id is the frame and the parts (`bed2015:bed-wiwi-po2015+…`), never a part's own.
   The first part keeps its block and area ids and every later part's are prefixed with its id, so the stored `countsIn` of a
@@ -221,7 +222,9 @@ What no source says is null, never another programme's value.
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.
 - **Zielnote** (`targetOutlook`): the mean the grades still to come need. It ignores the cut of the Gesamtnote, so it errs on
-  the safe side.
+  the safe side. It counts only the parts the app has: while a part of a degree is missing, the app says every outlook
+  ("erreicht", "nicht mehr erreichbar", the mean needed) only for those parts ("Ohne Zweites Fach gerechnet: …"), never for the
+  degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71).
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
 
