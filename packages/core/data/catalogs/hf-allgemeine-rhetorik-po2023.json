@@ -21,14 +21,14 @@
       {
         "doc": "BT Hauptfach Allgemeine Rhetorik 2023",
         "ref": "§ 2 Abs. 2",
-        "page": "S. 631",
+        "page": "S. 632",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
       },
       {
         "doc": "BT Hauptfach Allgemeine Rhetorik 2023",
         "ref": "§ 3",
-        "page": "S. 631",
+        "page": "S. 632",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
       }
@@ -52,7 +52,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -353,7 +353,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -426,7 +426,7 @@
           "studySemester": 1,
           "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -446,7 +446,7 @@
           "studySemester": 2,
           "ects": 5,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -466,7 +466,7 @@
           "studySemester": 3,
           "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -542,14 +542,14 @@
         "ARHT-RHT_BA-2",
         "ARHT-RHT_BA-7"
       ],
-      "note": "Fachgesamtnote from exams, not modules: BT § 15 weighs the Orientierungsprüfung's grade (the Terminologie-Klausur in RHT_BA-2) and the Rhetorikum's (the oral exam in RHT_BA-7). The shape weighs modules, so the catalog weighs the module grades of RHT_BA-2 and RHT_BA-7 in their place; where those modules have further graded exams, the figure differs from the office's."
+      "note": "Fachgesamtnote from exams, not modules: BT § 15 weighs the Orientierungsprüfung's grade (the Terminologie-Klausur in RHT_BA-2) and the Rhetorikum's (the oral exam in RHT_BA-7). The shape weighs modules, so the catalog weighs the module grades of RHT_BA-2 and RHT_BA-7 in their place; where those modules have further graded exams, the figure differs from the office's. These two shares are 30 % of the Fachgesamtnote (15 % each)."
     },
     {
       "id": "thesisAndOral",
       "modules": [
         "ARHT-RHT_BA-10"
       ],
-      "note": "BT § 15 weighs the Bachelorarbeit 30 % and the oral exam 15 %; the catalog weighs RHT_BA-10 45 %, whose grade is the CP-weighted mean of the two (KRPO § 19 (3) S. 2: 12 and 6 CP), the same 2:1."
+      "note": "BT § 15 weighs the Bachelorarbeit 30 % and the oral exam 15 %; the catalog weighs RHT_BA-10 45 %, whose grade is the CP-weighted mean of the two (KRPO § 19 (3) S. 2: 12 and 6 CP), the same 2:1. One difference: KRPO § 19 (3) S. 3 cuts the module grade to two decimals before the Fachnote weighs it, so the app's Fachnote can come out up to 0.0045 higher (worse) before its own cut."
     }
   ],
   "unchecked": [

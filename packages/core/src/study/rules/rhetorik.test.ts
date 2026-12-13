@@ -27,8 +27,8 @@ const passed = (code: string, grade?: number): ModuleState => ({ code, status: "
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
-  { id: "1", title: "Stimmbildung", ects: 6, passed: true, block: "uebk" },
-  { id: "2", title: "Praktikum Pressestelle", ects: 15, passed: true, block: "uebk" },
+  { id: "1", title: "Stimmbildung", ects: 6, passed: true, block: "keySkills" },
+  { id: "2", title: "Praktikum Pressestelle", ects: 15, passed: true, block: "keySkills" },
 ];
 const orientationOf = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
@@ -40,7 +40,7 @@ describe("B.A. Allgemeine Rhetorik, Hauptfach PO 2026", () => {
     const check = planCheck(hf26, all.map(planned), keySkills, "standard");
     expect(failing(check)).toEqual([]);
     expect(check.blocks.reduce((total, b) => total + b.ects, 0)).toBe(120);
-    expect(failing(planCheck(hf26, all.map(planned), keySkills.slice(0, 1), "standard"))).toEqual(["uebk"]);
+    expect(failing(planCheck(hf26, all.map(planned), keySkills.slice(0, 1), "standard"))).toEqual(["keySkills"]);
   });
 
   it("wants both Grundlagenmodule by the end of the fourth semester", () => {

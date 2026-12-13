@@ -39,7 +39,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -238,8 +238,14 @@
         },
         {
           "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "RHT_BA-16"
+        },
+        {
+          "kind": "module",
           "studySemester": 6,
-          "ects": 9,
+          "ects": 6,
           "code": "RHT_BA-16"
         }
       ]
@@ -267,11 +273,6 @@
       "id": "fachnoteDecimals",
       "modules": [],
       "note": "KRPO § 35 (3) S. 2 applies § 19 (2) and § 19 (3) S. 2 to the Fachgesamtnote, and the BT says nothing else; the cut after two decimals is § 19 (3) S. 3, which § 35 (3) doesn't name. The catalog keeps two decimals, cut, as a module grade."
-    },
-    {
-      "id": "modelPlan",
-      "modules": [],
-      "note": "The handbook's semester table (MHB p. 7) is unreadable in the published file; the catalog plans each module in the semester the BT's table recommends (FS 1 to 6)."
     }
   ],
   "unchecked": [

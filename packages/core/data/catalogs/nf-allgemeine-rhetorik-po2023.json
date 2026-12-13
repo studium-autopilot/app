@@ -21,7 +21,7 @@
       {
         "doc": "BT Nebenfach Allgemeine Rhetorik 2023",
         "ref": "§ 2",
-        "page": "S. 694",
+        "page": "S. 695",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
       }
@@ -40,12 +40,12 @@
     },
     {
       "id": "bt2026",
-      "title": "Besonderer Teil Nebenfach Allgemeine Rhetorik 2026, § 10 (Übergang bis 31.03.2032; AmtlBek 2026 Nr. 2, S. 17)",
+      "title": "Besonderer Teil Nebenfach Allgemeine Rhetorik 2026, § 10 (Übergang bis 31.03.2032; AmtlBek 2026 Nr. 2, S. 18)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -374,7 +374,7 @@
         "ARHT-RHT_BA-13",
         "ARHT-RHT_BA-15"
       ],
-      "note": "Fachgesamtnote from exams, not modules: BT § 11 weighs the Orientierungsprüfung's grade (the Terminologie-Klausur in RHT_BA-13) and the Rhetorikum's (the oral exam in RHT_BA-15). The shape weighs modules, so the catalog weighs the module grades of RHT_BA-13 and RHT_BA-15 in their place; where those modules have further graded exams, the figure differs from the office's."
+      "note": "Fachgesamtnote from exams, not modules: BT § 11 weighs the Orientierungsprüfung's grade (the Terminologie-Klausur in RHT_BA-13) and the Rhetorikum's (the oral exam in RHT_BA-15). The shape weighs modules, so the catalog weighs the module grades of RHT_BA-13 and RHT_BA-15 in their place; where those modules have further graded exams, the figure differs from the office's. These two shares are 40 % of the Fachgesamtnote (20 % each)."
     },
     {
       "id": "ectsTable",
@@ -398,6 +398,10 @@
     {
       "note": "RHT_BA-16: a 6-CP internship outside the university should be done there, or a project instead.",
       "source": "BT § 3 (2)"
+    },
+    {
+      "note": "RHT_BA-17's exam: the handbook prints \"H, mP\" for its seminar and says an oral exam on three topics is taken in a seminar of the Spezialisierungsmodul, while the BT's table lists only a written exam; the catalog reads one exam, Hausarbeit or mündliche Prüfung.",
+      "source": "MHB NF pp. 3, 7, 15; BT § 3 (1)"
     }
   ]
 }

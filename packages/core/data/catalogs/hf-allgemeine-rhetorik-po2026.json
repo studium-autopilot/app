@@ -39,7 +39,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -289,7 +289,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -349,9 +349,9 @@
         {
           "kind": "block",
           "studySemester": 1,
-          "ects": 8,
+          "ects": 9,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -363,9 +363,9 @@
         {
           "kind": "block",
           "studySemester": 2,
-          "ects": 8,
+          "ects": 9,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -379,14 +379,6 @@
           "studySemester": 3,
           "ects": 6,
           "code": "RHT_BA-04"
-        },
-        {
-          "kind": "block",
-          "studySemester": 3,
-          "ects": 2,
-          "blocks": [
-            "uebk"
-          ]
         },
         {
           "kind": "module",
@@ -405,7 +397,7 @@
           "studySemester": 4,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -463,19 +455,24 @@
       "modules": [
         "RHT_BA-08"
       ],
-      "note": "BT § 12 weighs the Bachelorarbeit 30 % and the oral exam of RHT_BA-08 15 %; the catalog weighs the module RHT_BA-08 45 %. Its grade is the CP-weighted mean of the two (KRPO § 19 (3) S. 2: 12 and 6 CP), which gives the same 2:1."
+      "note": "BT § 12 weighs the Bachelorarbeit 30 % and the oral exam of RHT_BA-08 15 %; the catalog weighs the module RHT_BA-08 45 %. Its grade is the CP-weighted mean of the two (KRPO § 19 (3) S. 2: 12 and 6 CP), which gives the same 2:1. One difference: KRPO § 19 (3) S. 3 cuts the module grade to two decimals before the Fachnote weighs it, so the app's Fachnote can come out up to 0.0045 higher (worse) before its own cut."
     },
     {
-      "id": "textAnalysisUngraded",
+      "id": "textAnalysisOutOfGrade",
       "modules": [
         "RHT_BA-03"
       ],
-      "note": "RHT_BA-03 is graded (MHB p. 7) but BT § 12 names no share for it; it stays out of the Fachgesamtnote."
+      "note": "RHT_BA-03 is graded (MHB p. 7) but BT § 12 names no share for it; its grade stays out of the Fachgesamtnote."
     },
     {
       "id": "codeSpelling",
       "modules": [],
       "note": "The BT writes RHT_BA-1 to RHT_BA-8 (and RHT_BA-01, RHT_BA-08 in §§ 11-12), the handbook RHT_BA-01 to RHT_BA-08; the catalog uses the handbook's."
+    },
+    {
+      "id": "keySkillsPlan",
+      "modules": [],
+      "note": "The handbook spreads the 21 CP überfachliche Kompetenzen over FS 1 to 6 without numbers (MHB p. 7); the catalog's own choice puts them where the Hauptfach plans fewest CP (9, 9, 0, 3, 0, 0), which with a Nebenfach of 9 to 12 CP a semester gives about 30 CP in each."
     }
   ],
   "unchecked": [
