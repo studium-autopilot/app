@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import hf19Json from "../../../data/catalogs/hf-allgemeine-rhetorik-po2019.json";
 import nf19Json from "../../../data/catalogs/nf-allgemeine-rhetorik-po2019.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -95,5 +96,14 @@ describe("B.A. Allgemeine Rhetorik PO 2019 with Nebenfach BWL", () => {
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.51, 2]);
     expect(grade.grade).toBe(1.69);
+  });
+});
+
+describe("ILIAS titles with the codes the PO 2019 prints", () => {
+  it("find the ARHT- module of the student's own catalog by the bare code, alone and in a degree", () => {
+    expect(catalogModuleInText(hf19, "RHT_BA-2 Einführung in die Rhetorik II (SoSe 2027)")?.code).toBe("ARHT-RHT_BA-2");
+    expect(catalogModuleInText(nf19, "RHT_BA-17 Spezialisierungsmodul")?.code).toBe("ARHT-RHT_BA-17");
+    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2019", parts: ["hf-allgemeine-rhetorik-po2019", "nf-bwl-po2023"] });
+    expect(titleModuleCode(degree, "RHT_BA-10 Prüfungsmodul")).toBe("ARHT-RHT_BA-10");
   });
 });
