@@ -255,10 +255,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["APOL-M1", "APOL-M16", "APOL-NF-M1", "APOL-BED-M4", "APOL-BED-M10"],
   },
   {
-    // The B.A. PO 2018's Vertiefungen 9 to 13, which the later POs don't have: POL18- before the 2018 handbook's number.
+    // The B.A. PO 2018's Vertiefungen 9 to 13 and the B.Ed. 2015's modules 1, 2, 3, 7 and 8, which no later PO has with that
+    // title, CP and grading: POL18- / POL15- before the old handbook's number.
     department: "politikwissenschaft",
-    pattern: "POL18-M(?:9|1[0-3])",
+    pattern: "POL18-M(?:9|1[0-3])|POL15-M[12378]",
     inText: false,
-    examples: ["POL18-M9", "POL18-M13"],
+    examples: ["POL18-M9", "POL18-M13", "POL15-M1", "POL15-M8"],
   },
 ];

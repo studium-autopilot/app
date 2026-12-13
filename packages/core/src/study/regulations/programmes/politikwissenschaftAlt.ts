@@ -1,9 +1,9 @@
 /**
  * The rules of the Institut für Politikwissenschaft's older parts of a degree, which students who began before WS 2024/25 keep until
  * 30.09.2029: Hauptfach and Nebenfach of the B.A. PO 2019 and PO 2018 under the Institut's own general parts (AmtlBek 10/2019,
- * 9/2018), and the B.Ed. subject in the version of 2018 (BT II 20, AmtlBek 9/2018, amended 19/2020) under the AT B.Ed. 2015. Each
- * rule with its paragraph and the page of the Amtliche Bekanntmachungen (read 13. and 14.12.2026); what no source says is null,
- * never another programme's value.
+ * 9/2018), and the B.Ed. subject in the versions of 2018 (BT II 20, AmtlBek 9/2018, amended 19/2020) and 2015 (AmtlBek 15/2015)
+ * under the AT B.Ed. 2015. Each rule with its paragraph and the page of the Amtliche Bekanntmachungen (read 13. and 14.12.2026);
+ * what no source says is null, never another programme's value.
  */
 import { atBed } from "../lehramtSources";
 import type { StudyRules } from "../types";
@@ -16,6 +16,7 @@ const BT_BA_2018 = { doc: "BT B.A. Politikwissenschaft 2018", kind: "ordinance" 
 const BT_HF_2024 = { doc: "BT Hauptfach Politikwissenschaft 2024", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
 const BT_NF_2024 = { doc: "BT Nebenfach Politikwissenschaft 2024", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
 const BT_BED = { doc: "BT II 20 B.Ed. Politikwissenschaft 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
+const BT_BED_2015 = { doc: "BT II 20 B.Ed. Politikwissenschaft 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
 const BT_BED_2020 = { doc: "BT II 20 B.Ed. Politikwissenschaft (Änderung 2020)", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
 const BT_BED_2024 = { doc: "BT II 20 B.Ed. Politikwissenschaft (Änderung 2024)", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
 
@@ -133,6 +134,35 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_BA_2018, ref: "§ 12 Abs. 2", page: "S. 376" }, BA_2018_GRADE_RULE],
     },
+    additional: null,
+  },
+  {
+    catalogId: "bed-politikwissenschaft-po2015",
+    po: {
+      name: "PO 2015",
+      from: "WS 2015/16",
+      until: "2029-09-30",
+      sources: [{ ...BT_BED_2015, ref: "§ 9 S. 2", page: "S. 579" }, { ...BT_BED, ref: "§ 9 S. 4", page: "S. 381" }, { ...BT_BED_2024, ref: "Art. 3 S. 3", page: "S. 99" }],
+    },
+    procedure: "bed2015",
+    allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
+    trackChoice: null,
+    thesis: {
+      admission: {
+        wording: "Bei einer Arbeit in Politikwissenschaft: die CP der Module M1 bis M4",
+        ects: null,
+        sources: [{ ...BT_BED_2015, ref: "§ 6", page: "S. 578" }, atBed("§ 15 Nr. 3")],
+      },
+      allocation: null,
+    },
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Schnitt der benoteten Module M2 bis M7 nach CP gewichtet; M1, M8 und M9 zählen nicht",
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_BED_2015, ref: "§ 8", page: "S. 579" }, atBed("§ 14 Abs. 3 S. 2")],
+    },
+    // The BT of 2015 names no Vorleistungen Masterstudium; the 2020 amendment that does is the 2018 version's (AmtlBek 19/2020 S. 355).
     additional: null,
   },
 ];
