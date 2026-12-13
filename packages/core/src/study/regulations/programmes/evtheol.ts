@@ -26,7 +26,7 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Evangelischer Theologie: B1a oder B1b, B2a oder B2b, B3a oder B3b, B4a oder B4b und B5",
         ects: null,
-        sources: [{ ...BT_BED_2018, ref: "Art. 1 Nr. 2 (§ 7)", page: "S. 1052" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_BED_2018, ref: "Art. 1 Nr. 2 (§ 7)", page: "S. 1052" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -49,7 +49,7 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Evangelischer Theologie: 8 CP aus M1, M2 oder M3, Latinum und Graecum",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 857" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 857" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
