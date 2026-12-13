@@ -177,12 +177,12 @@ describe("course titles of a PO 2018 student", () => {
     parts: ["hf-empirische-kulturwissenschaft-po2018", "nf-bwl-po2023"],
   });
 
-  it("finds the module by the number its handbook prints (codePrefix EKW18-), and nothing for a PO 2025 student", () => {
+  it("finds the module by the number its handbook prints (codePrefix EKW18-), and a PO 2025 student's own module", () => {
     expect(catalogModuleInText(degree, "B 1 Einführung in die EKW (Vorlesung)")?.code).toBe("EKW18-B 1");
     expect(titleModuleCode(degree, "Region: Exkursionsseminar (B 6)")).toBe("EKW18-B 6");
     expect(catalogModuleInText(degree, "B 13 Angeleitete BA-Studiengruppe")?.code).toBe("EKW18-B 13");
     const po2025 = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025"] });
-    expect(titleModuleCode(po2025, "B 1 Einführung in die EKW (Vorlesung)")).toBeNull();
+    expect(titleModuleCode(po2025, "B 1 Einführung in die EKW (Vorlesung)")).toBe("EKW-B 1");
   });
 
   it("finds a Nebenfach module by B NF and its number, under a KRPO Hauptfach too", () => {

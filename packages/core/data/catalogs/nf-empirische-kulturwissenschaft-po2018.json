@@ -407,7 +407,7 @@
     {
       "id": "prefix",
       "modules": [],
-      "note": "Every module of PO 2018 carries the prefix EKW18-: PO 2025 numbers its modules EKW-B 1 to EKW-B 11 and EKW-BN 1 to EKW-BN 6 with other titles, CP and exams, and the ordinance and handbooks print the bare numbers (B 1, B NF 1), which name no module on their own. The catalog's codePrefix EKW18- lets a course title printing B 1 or B NF 1 find the module among the student's own; for anyone else the bare number names no module."
+      "note": "Every module of PO 2018 carries the prefix EKW18-: PO 2025 numbers its modules EKW-B 1 to EKW-B 11 and EKW-BN 1 to EKW-BN 6 with other titles, CP and exams, and the ordinance and handbooks print the bare numbers (B 1, B NF 1), which name no module on their own. The catalog's codePrefix EKW18- lets a course title printing B 1 or B NF 1 find the module among the student's own; for a PO 2025 student, whose catalogs have codePrefix EKW-, B 1 names their own EKW-B 1, and for anyone else it names no module."
     },
     {
       "id": "plan2019",
