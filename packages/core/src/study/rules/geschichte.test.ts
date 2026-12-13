@@ -11,6 +11,7 @@ import medJson from "../../../data/catalogs/med-geschichte-po2018.json";
 import nfJson from "../../../data/catalogs/nf-geschichtswissenschaft-po2024.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
 import type { OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
@@ -81,6 +82,16 @@ describe("M.Ed. Geschichte, PO 2018", () => {
     ];
     // 0,2 · 1,0 + 0,2 · 2,0 + 0,2 · 3,0 + 0,4 · 1,3 = 1,72, cut to 1,7.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Geschichte", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), as the AT asks of every subject", () => {
+    for (const id of ["med-geschichte-po2018"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 
