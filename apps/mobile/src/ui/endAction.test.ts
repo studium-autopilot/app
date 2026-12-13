@@ -1,6 +1,6 @@
 import type { AccessibilityActionEvent } from "react-native";
 import { describe, expect, it, vi } from "vitest";
-import { endAction } from "./endAction";
+import { endAction, endState } from "./endAction";
 
 const event = (actionName: string) => ({ nativeEvent: { actionName } }) as AccessibilityActionEvent;
 
@@ -24,5 +24,26 @@ describe("endAction", () => {
     expect(endAction({ checked: false, onToggle: () => undefined, label: "Abhaken" }, false)).toBeNull();
     expect(endAction({ checked: true, label: "laut Alma angemeldet" }, true)).toBeNull();
     expect(endAction(null, true)).toBeNull();
+  });
+});
+
+describe("endState", () => {
+  const toggle = () => undefined;
+  it("reads a labelled check that toggles as checked, not selected", () => {
+    expect(endState({ kind: "check", checked: true, label: "Kapitel abhaken", onToggle: toggle })).toEqual({ checked: true });
+    expect(endState({ kind: "check", checked: false, label: "Kapitel abhaken", onToggle: toggle })).toEqual({ checked: false });
+  });
+
+  it("reads a choice made as selected", () => {
+    expect(endState({ kind: "select", checked: true, onToggle: toggle })).toEqual({ selected: true });
+    expect(endState({ kind: "check", checked: true, onToggle: toggle })).toEqual({ selected: true });
+    expect(endState({ kind: "pick", picked: true })).toEqual({ selected: true });
+    expect(endState({ kind: "select", checked: false, onToggle: toggle })).toEqual({});
+  });
+
+  it("leaves a state that isn't a control, and keeps the row's own selection", () => {
+    expect(endState({ kind: "check", checked: true, label: "laut Alma angemeldet" })).toEqual({});
+    expect(endState({ kind: "chevron" }, true)).toEqual({ selected: true });
+    expect(endState(null)).toEqual({});
   });
 });

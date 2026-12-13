@@ -1,7 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { endAction } from "./endAction";
+import { endAction, endState } from "./endAction";
 import { Icon } from "./Icon";
 import { ICON } from "./iconSize";
 import type { Tone } from "./labels";
@@ -117,11 +117,7 @@ export function Row({ title, pills, meta, metaTone = "muted", below, symbol, lea
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{
-        ...(selected || (end?.kind === "pick" && end.picked) || (end?.kind === "select" && end.checked) ? { selected: true } : null),
-        ...(toggle && end?.kind === "check" ? { checked: toggle.checked } : null),
-        ...(expanded === undefined ? null : { expanded }),
-      }}
+      accessibilityState={{ ...endState(end, selected), ...(expanded === undefined ? null : { expanded }) }}
       accessibilityActions={toggle?.accessibilityActions}
       onAccessibilityAction={toggle?.onAccessibilityAction}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null)}

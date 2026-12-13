@@ -2,7 +2,7 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { memo, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { endAction } from "./endAction";
+import { endAction, endState } from "./endAction";
 import { breakJoints, dayMonth, keepParts, partRuns, weekdayShort, type Part } from "./format";
 import { Icon } from "./Icon";
 import { ICON } from "./iconSize";
@@ -290,11 +290,7 @@ export const DenseRow = memo(function DenseRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityActions={toggle?.accessibilityActions}
       onAccessibilityAction={toggle?.onAccessibilityAction}
-      // A row picked for "Auswählen" is selected; a ticked chapter isn't, it is checked (with its circle's action).
-      accessibilityState={{
-        ...(selected || (end?.kind === "check" && end.checked && !end.label) || (end?.kind === "select" && end.checked) ? { selected: true } : null),
-        ...(toggle && end?.kind === "check" && end.label ? { checked: toggle.checked } : null),
-      }}
+      accessibilityState={endState(end, selected)}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null)}
     >
       {content}
