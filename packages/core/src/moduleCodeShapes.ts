@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,21 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Sportwissenschaft, M.Ed.: SPW-ME-1 to SPW-ME-6 as the BT M.Ed. § 3, the BT B.Ed. 2026 § 3 Abs. 3 and the M.Ed.
-    // handbook print them.
-    department: "sportwissenschaft",
-    pattern: "SPW-ME-[1-6]",
-    inText: true,
-    examples: ["SPW-ME-1", "SPW-ME-6"],
-  },
-  {
-    // Institut für Sportwissenschaft, B.Ed.: the handbooks number the modules 0 to 12 without a code, so the catalogs write
-    // SPW-BE-<number> after the M.Ed.'s printed SPW-ME- (SPW-BE15-1 and -2 for the two modules only the PO 2015 has). No title
-    // prints these.
-    department: "sportwissenschaft",
-    pattern: "SPW-(?:BE-(?:1[0-2]|[0-9])|BE15-[12])",
-    inText: false,
-    examples: ["SPW-BE-0", "SPW-BE-12", "SPW-BE15-2"],
-  },
+  ...LA_SPORT_SHAPES,
 ];
