@@ -9,6 +9,7 @@ import hf26Json from "../../../data/catalogs/hf-allgemeine-rhetorik-po2026.json"
 import nf23Json from "../../../data/catalogs/nf-allgemeine-rhetorik-po2023.json";
 import nf26Json from "../../../data/catalogs/nf-allgemeine-rhetorik-po2026.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -120,5 +121,16 @@ describe("B.A. Allgemeine Rhetorik with Nebenfach BWL", () => {
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.56, 2]);
     expect(grade.grade).toBe(1.7);
+  });
+});
+
+describe("ILIAS titles with the codes the PO 2023 prints", () => {
+  it("find the ARHT- module of the student's own catalog by the bare code, alone and in a degree, and PO 2026's by its own", () => {
+    expect(catalogModuleInText(hf23, "RHT_BA-1 Einführung in die Rhetorik I (WS 2026/27)")?.code).toBe("ARHT-RHT_BA-1");
+    expect(catalogModuleInText(hf23, "RHT_BA-10 Prüfungsmodul")?.code).toBe("ARHT-RHT_BA-10");
+    expect(catalogModuleInText(nf23, "RHT_BA-13 Einführung in die Rhetorik II")?.code).toBe("ARHT-RHT_BA-13");
+    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2023", parts: ["hf-allgemeine-rhetorik-po2023", "nf-bwl-po2023"] });
+    expect(titleModuleCode(degree, "RHT_BA-7 Moderne Rhetorik")).toBe("ARHT-RHT_BA-7");
+    expect(catalogModuleInText(hf26, "RHT_BA-01 Einführung in die Rhetorik I")?.code).toBe("RHT_BA-01");
   });
 });
