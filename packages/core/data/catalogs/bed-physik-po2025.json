@@ -1,0 +1,549 @@
+{
+  "id": "bed-physik-po2025",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Physik",
+  "university": "Universität Tübingen",
+  "department": "physik",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "physik",
+    "name": "Physik",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 19",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 19 Physik (AmtlBek 15/2015, S. 572)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "bt2025",
+      "title": "Satzung zur Änderung des Besonderen Teils II 19 Physik, neue Modultabelle (AmtlBek 9/2025, S. 186)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Lehramt Physik, PO 2025 (Stand 21.09.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/studiengaenge/bed-physik-lehramt-gymnasium/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHY-BLP101",
+      "title": "Grundkurs Physik",
+      "titleEn": "Grundkurs Physik",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP102",
+      "title": "Grundkurs Analytische Mechanik",
+      "titleEn": "Grundkurs Analytische Mechanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP103",
+      "title": "Grundkurs Optik und Vertiefung",
+      "titleEn": "Grundkurs Optik und Vertiefung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP104",
+      "title": "Moderne Physik A",
+      "titleEn": "Moderne Physik A",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP105",
+      "title": "Fachdidaktik und Praxis 1",
+      "titleEn": "Fachdidaktik und Praxis 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (Fachdidaktik 1); Praktikum unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP106",
+      "title": "Fachdidaktik und Praxis 2",
+      "titleEn": "Fachdidaktik und Praxis 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Klausur oder mündliche Prüfung (Fachdidaktik 2); Praktika unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP107",
+      "title": "Mathematik für Naturwissenschaftler*innen 1",
+      "titleEn": "Mathematik für Naturwissenschaftler*innen 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP108",
+      "title": "Mathematik für Naturwissenschaftler*innen 2",
+      "titleEn": "Mathematik für Naturwissenschaftler*innen 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHY-BLP109",
+      "title": "Bachelorarbeit Physik",
+      "titleEn": "Bachelorarbeit Physik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Physik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "physics",
+              "didactics",
+              "mathematics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "physics",
+          "name": "Physikalische Grundlagen",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP101",
+              "PHY-BLP102",
+              "PHY-BLP103",
+              "PHY-BLP104"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik und Praxis",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP105",
+              "PHY-BLP106"
+            ]
+          }
+        },
+        {
+          "id": "mathematics",
+          "name": "Mathematik für Naturwissenschaftler*innen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP107",
+              "PHY-BLP108"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 10,
+          "code": "PHY-BLP101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PHY-BLP107"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 11,
+          "code": "PHY-BLP101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PHY-BLP108"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PHY-BLP102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHY-BLP103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "PHY-BLP105"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "PHY-BLP104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "PHY-BLP106"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "physics",
+              "didactics",
+              "mathematics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "physics",
+          "name": "Physikalische Grundlagen",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP101",
+              "PHY-BLP102",
+              "PHY-BLP103",
+              "PHY-BLP104"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik und Praxis",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP105",
+              "PHY-BLP106"
+            ]
+          }
+        },
+        {
+          "id": "mathematics",
+          "name": "Mathematik für Naturwissenschaftler*innen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP107",
+              "PHY-BLP108"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit Physik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHY-BLP109"
+            ]
+          }
+        }
+      ],
+      "thesis": "PHY-BLP109",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 10,
+          "code": "PHY-BLP101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PHY-BLP107"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 11,
+          "code": "PHY-BLP101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PHY-BLP108"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PHY-BLP102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHY-BLP103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "PHY-BLP105"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "PHY-BLP104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "PHY-BLP106"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "PHY-BLP109"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "printedCodes",
+      "modules": [
+        "PHY-BLP101",
+        "PHY-BLP102",
+        "PHY-BLP103",
+        "PHY-BLP104",
+        "PHY-BLP105",
+        "PHY-BLP106",
+        "PHY-BLP107",
+        "PHY-BLP108",
+        "PHY-BLP109"
+      ],
+      "note": "The handbook prints BLP101 to BLP109, which have the shape of Wirtschaftswissenschaft's codes; the catalog writes them PHY-BLP101 to PHY-BLP109 without a codePrefix, so a title printing BLP101 doesn't find the module (a codePrefix would make the printed code count in any title)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "In the combination with Mathematik, PHY-BLP107 and PHY-BLP108 drop out; their 12 CP are replaced by Elektronik (BNWT11, 6 CP) and 6 CP from the handbook's list.",
+      "source": "BT § 3 (2) S. 4, (3) (AmtlBek 9/2025); AT § 3 (3)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Physik needs the CP of all modules the BT table schedules up to the 5th semester.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "Moderne Physik A (PHY-BLP104) needs the CP of Grundkurs Physik (PHY-BLP101) first; failing the Grundkurs exam once leads to an invitation to the Studienberatung.",
+      "source": "BT § 5a, § 5c (AmtlBek 9/2025)"
+    },
+    {
+      "note": "Up to 6 additional CP as Vorleistungen Masterstudium: MLP112 Fachdidaktik 5 und Vertiefung of the M.Ed.",
+      "source": "BT § 3 (4) (AmtlBek 9/2025); AT § 3c"
+    },
+    {
+      "note": "Students who started before WS 2025/26 may take their exams under PO 2015 until 30.09.2031 (switch by application until 31.03.2026).",
+      "source": "AmtlBek 9/2025 Art. 2"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

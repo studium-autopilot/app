@@ -1,0 +1,82 @@
+/**
+ * The Lehramt subject Physik (B.Ed. PO 2025 and PO 2015, M.Ed. PO 2025 and PO 2018) with invented students: a complete plan
+ * passes with and without the thesis, the thesis is planned only in its track, and a small transcript gives the Fachnote worked
+ * out by hand (CP-weighted, one decimal cut, the thesis outside). PO 2015/2018's printed codes are found in a course title.
+ */
+import { describe, expect, it } from "vitest";
+import bed2015Json from "../../../data/catalogs/bed-physik-po2015.json";
+import bed2025Json from "../../../data/catalogs/bed-physik-po2025.json";
+import med2018Json from "../../../data/catalogs/med-physik-po2018.json";
+import med2025Json from "../../../data/catalogs/med-physik-po2025.json";
+import { moduleCodeInText } from "../../moduleCode";
+import type { ModuleState } from "../plan/status";
+import { calendar, profile } from "../testFixtures";
+import { ectsSummary } from "./ects";
+import { overallGrade } from "./grade";
+import { planCheck } from "./plan";
+import { inPlan } from "./track";
+import type { ProgrammeCatalog } from "./types";
+
+const bed2025 = bed2025Json as unknown as ProgrammeCatalog;
+const bed2015 = bed2015Json as unknown as ProgrammeCatalog;
+const med2025 = med2025Json as unknown as ProgrammeCatalog;
+const med2018 = med2018Json as unknown as ProgrammeCatalog;
+
+const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
+const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
+const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
+  const found = catalog.modules.find((m) => m.code === code);
+  if (!found) throw new Error(code);
+  return found;
+};
+
+describe("B.Ed. Physik, PO 2025", () => {
+  const all = ["101", "102", "103", "104", "105", "106", "107", "108"].map((n) => `PHY-BLP${n}`);
+
+  it("passes a complete plan: 81 CP, or 87 with the Bachelorarbeit", () => {
+    const without = planCheck(bed2025, planned(...all), [], "withoutThesis");
+    expect(without.ok).toBe(true);
+    expect(total(without)).toBe(81);
+    expect(total(planCheck(bed2025, planned(...all, "PHY-BLP109"), [], "withThesis"))).toBe(87);
+    expect(inPlan(bed2025, moduleOf(bed2025, "PHY-BLP109"), undefined, "withoutThesis")).toBe(false);
+    expect(inPlan(bed2025, moduleOf(bed2025, "PHY-BLP109"), undefined, "withThesis")).toBe(true);
+  });
+
+  it("gives the Fachnote by CP with one decimal cut, without the thesis (BT § 8)", () => {
+    const states = [passed("PHY-BLP104", 2.3), passed("PHY-BLP102", 1.3), passed("PHY-BLP109", 1.0)];
+    // (12 · 2,3 + 6 · 1,3) / 18 = 35,4 / 18 = 1,966…, cut to 1,9.
+    expect(overallGrade(bed2025, states, "withThesis").grade).toBe(1.9);
+  });
+
+  it("has no Orientierungsprüfung", () => {
+    const summary = ectsSummary({ catalog: bed2025, calendar, profile: profile({ track: "withoutThesis" }), modules: [passed("PHY-BLP101", 2.0)], courses: [] }, "2027-03-01");
+    expect(summary.orientation).toBeNull();
+  });
+});
+
+describe("B.Ed. Physik, PO 2015", () => {
+  it("passes a complete plan and finds its printed codes in a course title", () => {
+    const check = planCheck(bed2015, planned("BLP01", "BLP02", "BLP03", "BLP04", "BLP05", "BLP06", "BLP07", "BLP08"), [], "withoutThesis");
+    expect(check.ok).toBe(true);
+    expect(total(check)).toBe(81);
+    expect(moduleCodeInText("Physik Grundkurs 3 (BLP03)")).toBe("BLP03");
+  });
+});
+
+describe("M.Ed. Physik", () => {
+  it("passes a complete plan under PO 2025 and PO 2018: 28 CP, or 43 with the Masterarbeit", () => {
+    expect(total(planCheck(med2025, planned("PHY-MLP110", "PHY-MLP111", "PHY-MLP112"), [], "withoutThesis"))).toBe(28);
+    const withThesis = planCheck(med2025, planned("PHY-MLP110", "PHY-MLP111", "PHY-MLP112", "PHY-MLP113"), [], "withThesis");
+    expect(withThesis.ok).toBe(true);
+    expect(total(withThesis)).toBe(43);
+    expect(planCheck(med2018, planned("MLP10", "MLP11", "MLP12", "MLP13"), [], "withThesis").ok).toBe(true);
+    expect(inPlan(med2018, moduleOf(med2018, "MLP13"), undefined, "withoutThesis")).toBe(false);
+  });
+
+  it("gives the Fachnote by CP with one decimal cut, without the Masterarbeit (BT § 8)", () => {
+    const states = [passed("PHY-MLP110", 1.3), passed("PHY-MLP111", 2.0), passed("PHY-MLP112", 1.7), passed("PHY-MLP113", 1.0)];
+    // (12 · 1,3 + 10 · 2,0 + 6 · 1,7) / 28 = 45,8 / 28 = 1,635…, cut to 1,6.
+    expect(overallGrade(med2025, states, "withThesis").grade).toBe(1.6);
+  });
+});

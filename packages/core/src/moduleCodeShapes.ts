@@ -185,11 +185,19 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["BMEPAAP", "BMEPPNK", "BMTPQM", "BMTPFQT"],
   },
   {
-    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP.
+    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP. Also
+    // the Lehramt's PO 2025 modules (PHY-BLP101), printed BLP101 in the shape of Wirtschaftswissenschaft's codes.
     department: "physik",
     pattern: "PHY-[A-Z][A-Z0-9]{1,8}",
     inText: false,
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
+  },
+  {
+    // Physik, the Lehramt under B.Ed. PO 2015 and M.Ed. PO 2018: BLP01–BLP09 and MLP10–MLP13.
+    department: "physik",
+    pattern: "BLP0[1-9]|MLP1[0-3]",
+    inText: true,
+    examples: ["BLP01", "BLP09", "MLP10", "MLP13"],
   },
   {
     // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
