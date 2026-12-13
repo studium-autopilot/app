@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,20 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Erziehungswissenschaft, Nebenfach (PO 2026): its own modules with EWNF- before the BT's bare number (EWNF-1,
-    // EWNF-7a); the modules it shares with the B.A. Soziale Arbeit und Weiterbildung keep their SAW- codes.
-    department: "erziehungswissenschaft",
-    pattern: "EWNF-[1-9][ab]?",
-    inText: false,
-    examples: ["EWNF-1", "EWNF-7a", "EWNF-8b"],
-  },
-  {
-    // Ethnologie/Social and Cultural Anthropology (B.A. PO 2020): the handbook prints bare codes (EIN, LES-1, ANT-Gr-3, BA-A);
-    // the catalogs put ETH- before them (`codePrefix`), as several other programmes print the same short forms.
-    department: "ethnologie",
-    pattern: "ETH-(?:EIN|KLA|LES-(?:1|2a?)|METH-[12]|ANT-(?:Gr|Ver)-[1-7]|ANT-AKT|Kritik|VOR|MOBI|BA-A|QUALI|KREA)",
-    inText: true,
-    examples: ["ETH-EIN", "ETH-LES-2a", "ETH-ANT-Gr-3", "ETH-ANT-Ver-7", "ETH-BA-A", "ETH-Kritik"],
-  },
+  ...NEBENFAECHER_WISO_SHAPES,
 ];
