@@ -82,19 +82,19 @@ describe("a B.Ed. degree with Evangelische Theologie", () => {
       passed("EVTH-B5", 1.0),
       passed("EVTH-B6d", 2.7),
       passed("EVTH-B7", 1.3),
-      passed("EVTH-B8", 1.7),
+      passed("EVTH-B8", 1.3),
       passed("L100", 2.3),
       passed("L101", 1.0),
     ];
     const grade = overallGrade(degree, states, "withThesis+withoutThesis");
-    // Evangelische Theologie 147,4 / 81 = 1,819… → 1,8; Wirtschaftswissenschaft (9 · 2,3 + 9 · 1,0) / 18 = 1,65 → 1,6; thesis 1,7.
-    // Without grades in the Bildungswissenschaften the weights scale to 0,91: (0,43 · 1,8 + 0,43 · 1,6 + 0,05 · 1,7) / 0,91
-    // = 1,700… → 1,7.
+    // Evangelische Theologie 147,4 / 81 = 1,819… → 1,8; Wirtschaftswissenschaft (9 · 2,3 + 9 · 1,0) / 18 = 1,65 → 1,6; thesis 1,3.
+    // Without grades in the Bildungswissenschaften the weights scale to 0,91: (0,43 · 1,8 + 0,43 · 1,6 + 0,05 · 1,3) / 0,91
+    // = 1,527 / 0,91 = 1,678… → 1,6.
     expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
       [0, 1.8],
       [1, 1.6],
-      ["thesis", 1.7],
+      ["thesis", 1.3],
     ]);
-    expect(grade.grade).toBe(1.7);
+    expect(grade.grade).toBe(1.6);
   });
 });
