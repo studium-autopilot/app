@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -85,14 +87,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
-  {
-    // Evangelische Theologie's Lehramt modules, which the ordinances print bare (B1a, B6d, M3): the catalogs write them EVTH-B1a,
-    // EVTH-M3.
-    department: "evtheol",
-    pattern: "EVTH-(?:B[1-4][ab]|B6[a-d]|B[578]|M[1-4])",
-    inText: true,
-    examples: ["EVTH-B1a", "EVTH-B4b", "EVTH-B5", "EVTH-B6d", "EVTH-B8", "EVTH-M1", "EVTH-M4"],
-  },
+  ...EVTHEOL_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
