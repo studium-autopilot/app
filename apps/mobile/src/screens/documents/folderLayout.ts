@@ -107,19 +107,6 @@ export function folderLayout(contents: Pick<FolderContents, "order" | "folders" 
   };
 }
 
-/**
- * What a folded kind row says of its items, from their properties: a forum's unread posts, the last day to join a group and how
- * many still have places. Null parts are left out.
- */
-export function placeFacts(items: readonly ItemEntry[], today: IsoDate): { unread: number; joinUntil: IsoDate | null; withPlaces: number } {
-  const open = items.map((item) => item.facts.joinUntil).filter((day): day is IsoDate => day !== null && day >= today).sort();
-  return {
-    unread: items.reduce((sum, item) => sum + (item.facts.unread ?? 0), 0),
-    joinUntil: open[0] ?? null,
-    withPlaces: items.filter((item) => (item.facts.freePlaces ?? 0) > 0).length,
-  };
-}
-
 /** At most this many files in a subfolder show under its name on the parent's page instead of behind a row. */
 export const INLINE_FILES = 8;
 

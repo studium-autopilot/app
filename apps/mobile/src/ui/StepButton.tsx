@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from "react-native";
 import { Icon } from "./Icon";
-import { RADIUS } from "./theme";
+import { ICON } from "./iconSize";
+import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS } from "./theme";
 import { useTheme } from "./useTheme";
 
 /** − or + of a stepper (Heute lernen's study time, Darstellung › Größe): a 32 pt circle with a 44 pt touch area. */
@@ -13,9 +14,9 @@ export function StepButton({ icon, label, disabled, onPress }: { icon: "minus" |
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.step, { borderColor: colors.borderStrong, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.step, { borderColor: colors.borderStrong, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 }]}
     >
-      <Icon name={icon} size={14} color={colors.accentText} weight="semibold" />
+      <Icon name={icon} size={ICON.symbol} color={colors.accentText} weight="semibold" />
     </Pressable>
   );
 }

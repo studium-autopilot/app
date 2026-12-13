@@ -9,8 +9,8 @@ import { weekModuleName } from "../model/modules";
 
 /**
  * A deadline, exam, event or registration window as a `DenseRow`: the day as a slim block in the kind's colour, the title, the
- * pills as coloured words and "in 4 Tagen · 12:00 · B110 Mathe". Heute's lists; any list of dates can take it instead of
- * `AgendaRowView`. The module as the week's boxes name it ("Mathe" on an iPhone, `weekModuleName`).
+ * pills as coloured words and "in 4 Tagen · 12:00 · B110 Mathe". The module as the week's boxes name it ("Mathe" on an iPhone,
+ * `weekModuleName`).
  */
 export function CompactAgendaRow({ row, today }: { row: AgendaRow; today: IsoDate }) {
   const kindColour = useKindColour();
