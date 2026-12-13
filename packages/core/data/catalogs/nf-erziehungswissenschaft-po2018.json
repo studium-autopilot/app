@@ -1,0 +1,532 @@
+{
+  "id": "nf-erziehungswissenschaft-po2018",
+  "programme": "Nebenfach Erziehungswissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "erziehungswissenschaft",
+    "name": "Erziehungswissenschaft",
+    "sources": [
+      {
+        "doc": "AT B.A.-Nebenfach Erziehungswissenschaft 2012",
+        "ref": "§ 1 Abs. 1 und 5",
+        "page": "S. 754",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A.-Nebenfach Erziehungswissenschaft 2012, Änderung 2018",
+        "ref": "Nr. 6 (§ 3 Abs. 2)",
+        "page": "S. 696",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Bachelor-Nebenfach Erziehungswissenschaft, Allgemeiner Teil vom 16.08.2012 (AmtlBek 2012 Nr. 14, S. 753–768)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Bachelor-Nebenfach Erziehungswissenschaft, Besonderer Teil vom 16.08.2012 (AmtlBek 2013 Nr. 5, S. 252–255)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2013/"
+    },
+    {
+      "id": "change2018",
+      "title": "Erste Satzung zur Änderung der Studien- und Prüfungsordnung Teilstudiengang Bachelor-Nebenfach Erziehungswissenschaft vom 24.04.2018 (AmtlBek 2018 Nr. 17, S. 695–697)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Erziehungswissenschaft Bachelor (Nebenfach), ab dem Wintersemester 2018/2019, aktualisiert 9/2023",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/studiengaenge/bachelor/nebenfach/"
+    },
+    {
+      "id": "bt2026",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Erziehungswissenschaft, Besonderer Teil (AmtlBek 10/2026, S. 137–141): § 10 S. 3, the transition until 31.03.2030",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "AEWNF-1",
+      "title": "Grundfragen und Grundbegriffe der Erziehungswissenschaft",
+      "titleEn": "Fundamental Questions and Concepts of Educational Science",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-2",
+      "title": "Einführung in die Studienschwerpunkte Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Introduction to the Fields of Study Social Pedagogy/Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-3",
+      "title": "Einführung in das Handlungsfeld Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Introduction to the Field of Practice Social Pedagogy/Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-4",
+      "title": "Bildung und Erziehung: Theorien und Kontexte",
+      "titleEn": "Bildung und Erziehung: Theorien und Kontexte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-5",
+      "title": "Grundlagen der Schulpädagogik",
+      "titleEn": "Foundations of School Pedagogy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-6",
+      "title": "Grundlagen der Empirischen Bildungsforschung",
+      "titleEn": "Foundations of Empirical Educational Research",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-7a",
+      "title": "Personenbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
+      "titleEn": "Personenbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWSA-7b",
+      "title": "Personenbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Personenbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-8a",
+      "title": "Organisationsbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
+      "titleEn": "Organisational Competences in Social Pedagogy/Social Work",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AEWNF-8b",
+      "title": "Organisationsbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Organisational Competences in Adult/Further Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "socialWork",
+      "name": "Studienschwerpunkt Sozialpädagogik/Soziale Arbeit"
+    },
+    {
+      "id": "adultEducation",
+      "name": "Studienschwerpunkt Erwachsenenbildung/Weiterbildung"
+    }
+  ],
+  "undecidedTrack": "socialWork",
+  "rules": {
+    "socialWork": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule 1 bis 6",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AEWNF-1",
+              "AEWNF-2",
+              "AEWNF-3",
+              "EWSA-4",
+              "AEWNF-5",
+              "AEWNF-6"
+            ]
+          }
+        },
+        {
+          "id": "vertiefung",
+          "name": "Module 7 und 8 im Studienschwerpunkt",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-7a",
+              "AEWNF-8a"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "vertiefung"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AEWNF-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AEWNF-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWSA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AEWNF-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AEWNF-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "AEWNF-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "EWSA-7a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "AEWNF-8a"
+        }
+      ]
+    },
+    "adultEducation": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule 1 bis 6",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AEWNF-1",
+              "AEWNF-2",
+              "AEWNF-3",
+              "EWSA-4",
+              "AEWNF-5",
+              "AEWNF-6"
+            ]
+          }
+        },
+        {
+          "id": "vertiefung",
+          "name": "Module 7 und 8 im Studienschwerpunkt",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWSA-7b",
+              "AEWNF-8b"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "vertiefung"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AEWNF-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AEWNF-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWSA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AEWNF-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AEWNF-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "AEWNF-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "EWSA-7b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "AEWNF-8b"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "frame",
+      "modules": [],
+      "note": "The Nebenfach has its own general part (AT B.A.-Nebenfach Erziehungswissenschaft 2012, AmtlBek 14/2012 S. 753-768), not the KRPO 2021. That AT governs the Nebenfach alone and leaves the Hauptfach, the degree's structure, which Hauptfach it combines with and the Gesamtnote to the Hauptfach's ordinance (§ 1 Abs. 1 S. 2, § 24 Abs. 1 S. 2, S. 754, 765). The frame krpo2021 stands only for that pairing: the Nebenfach joins any Hauptfach whose frame takes any frame's Nebenfach, under that frame's Gesamtnote. Its own exam rules are the procedure ew-nf2012."
+    },
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "The BT and the handbook number the modules 1 to 8, 7a/7b and 8a/8b. Modules 4 (Bildung und Erziehung: Theorien und Kontexte, 9 CP), 7a and 7b (Personenbezogene Handlungskompetenzen, 12 CP each) are the B.A. Erziehungswissenschaft PO 2018's modules 4, 7a and 7b: same title, CP, graded Hausarbeit and term, and the handbook names both uses (MHB pp. 12, 17 f.), so the catalog uses their codes EWSA-4, EWSA-7a and EWSA-7b. The others get AEWNF- and their number, because EWNF-1 to EWNF-8b are modules of the PO 2026 with other titles or CP. Module 8a may be the B.A.'s 8.IIa (9 CP too) under another title; kept apart. Module 5 (Grundlagen der Schulpädagogik, 6 CP) has the title and CP of the PO 2026's EWNF-6 but is offered every semester, EWNF-6 in the summer only; kept apart."
+    },
+    {
+      "id": "undecided",
+      "modules": [
+        "EWSA-7a",
+        "EWSA-7b",
+        "AEWNF-8a",
+        "AEWNF-8b"
+      ],
+      "note": "The student chooses the Studienschwerpunkt Sozialpädagogik/Soziale Arbeit or Erwachsenenbildung/Weiterbildung and takes modules 7 and 8 in it (MHB p. 4, footnote 1). No source says by when; the model plan has module 7 in FS 4. While it is open the Sozialpädagogik rules apply; FS 1 to 3 are the same in both."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [
+        "AEWNF-1"
+      ],
+      "note": "Since WS 2018/19 there is no Orientierungsprüfung (Änderung 2018 Nr. 1 and 7, S. 695, 697), which the BT of 2012 had formed from module 1 (§ 8, S. 255)."
+    },
+    {
+      "id": "planTotals",
+      "modules": [
+        "AEWNF-1",
+        "AEWNF-6",
+        "EWSA-4"
+      ],
+      "note": "The handbook's plan by semester (MHB p. 5) counts 9 CP in FS 1 and 12 in FS 2, its modules 1 and 6 spanning both; the BT (§ 3 (2) as amended 2018) and the handbook's module table (MHB p. 4) put modules 1 and 6 in FS 1 and module 4 in FS 2, which the catalog follows."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Bachelor-Nebenfach-Prüfung is to be taken by the end of FS 6; the Prüfungsanspruch is lost when its exams aren't passed by the end of FS 12, unless the student isn't to blame.",
+      "source": "AT § 12a (Änderung 2018 Nr. 2, S. 695)"
+    },
+    {
+      "note": "A module exam of several parts passes only when each part passes.",
+      "source": "AT § 22 Abs. 1 (Änderung 2018 Nr. 3, S. 695)"
+    },
+    {
+      "note": "Admission to the Nebenfach-Prüfung needs regular and successful participation in the courses of § 3.",
+      "source": "BT § 9 (S. 255)"
+    },
+    {
+      "note": "Participation: module 4 needs module 1; 7a and 7b need modules 2 and 3; 8a needs 2, 3 and 7a, 8b needs 2, 3 and 7b.",
+      "source": "MHB pp. 12, 17–21"
+    },
+    {
+      "note": "Modules 2 and 6: the student chooses which of the two lectures the Klausur belongs to; module 5: one of three Vertiefungen.",
+      "source": "MHB pp. 10, 13 f., 16"
+    },
+    {
+      "note": "If the Hauptfach has more than 99 CP, the Prüfungsausschuss may reduce the Nebenfach on application.",
+      "source": "AT § 1 Abs. 5 S. 3 (S. 754)"
+    }
+  ]
+}

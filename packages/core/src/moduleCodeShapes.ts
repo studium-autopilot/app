@@ -240,4 +240,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
   ...NEBENFAECHER_WISO_SHAPES,
+  {
+    // The Nebenfach's version of 2012/2018, kept until 31.03.2030: AEWNF- before the handbook's bare number, since EWNF-1 to
+    // EWNF-8b are other modules of the PO 2026; the modules it shares with the B.A. Erziehungswissenschaft keep their EWSA- codes.
+    department: "erziehungswissenschaft",
+    pattern: "AEWNF-(?:[12356]|8[ab])",
+    inText: false,
+    examples: ["AEWNF-1", "AEWNF-5", "AEWNF-8a", "AEWNF-8b"],
+  },
 ];
