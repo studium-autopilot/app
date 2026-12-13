@@ -598,11 +598,15 @@
     {
       "id": "weightedParts",
       "modules": [
+        "GEO 11",
         "GEO 13",
         "GEO 21",
-        "GEO 33"
+        "GEO 24",
+        "GEO 32",
+        "GEO 33",
+        "GEO 65"
       ],
-      "note": "These modules' grades weight their graded parts by the handbook's percentages, not by CP: GEO 13 Klausur 70 %, Übungsaufgaben 30 %; GEO 21 and GEO 33 Klausur and Portfolioprüfung 50 % each; each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+      "note": "These modules' grades weight their graded parts by the handbook's percentages, not by CP: GEO 11 Vorlesung 70 %, Tutorium (Portfolioprüfung) 30 %; GEO 13 Klausur 70 %, Übungsaufgaben 30 %; GEO 24 Geländeprotokoll 70 %, Übungsaufgaben 30 %; GEO 21 and GEO 33 Klausur and Portfolioprüfung 50 % each; GEO 32 Klausur 50 %, Referat and Hausarbeit together 50 %; GEO 65 is 50 % each for its two seminars in the handbook's table 2.3, but its module page grades only the Hausarbeit (100 %, the Referat ungraded). Each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
     },
     {
       "id": "geo21Semester",
@@ -636,6 +640,10 @@
     {
       "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
       "source": "AT § 8a"
+    },
+    {
+      "note": "The handbook is stricter than the BT: GEO 66 needs every module of the subject except GEO 67, and GEO 67 (the Bachelorarbeit) is registered once every module is passed except GEO 66.",
+      "source": "Modulhandbuch, module pages GEO 66 and GEO 67 (S. 27 f.)"
     }
   ]
 }

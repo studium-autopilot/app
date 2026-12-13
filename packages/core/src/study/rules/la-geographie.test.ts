@@ -1,7 +1,8 @@
 /**
  * The Lehramt subject Geographie (B.Ed. and M.Ed., PO 2021) with invented students: a complete plan passes with and without the
  * thesis, the thesis is planned only where it is written, and a small transcript gives the Fachnote worked out by hand
- * (CP-weighted, one decimal cut, the thesis outside). Neither degree has an Orientierungsprüfung (AT B.Ed. § 6d).
+ * (CP-weighted, one decimal cut, the thesis outside). Neither degree has an Orientierungsprüfung (AT B.Ed. § 6d foresees none;
+ * the AT M.Ed. names none).
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-geographie-po2021.json";

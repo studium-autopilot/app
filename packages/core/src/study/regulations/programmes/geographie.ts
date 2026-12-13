@@ -71,7 +71,7 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet, ohne die Bachelorarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_GEO, ref: "§ 8", page: "S. 157" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_BED_GEO, ref: "§ 8", page: "S. 157" }, { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" }],
     },
     additional: {
       maxEcts: 22,
@@ -103,7 +103,7 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED_GEO, ref: "§ 8", page: "S. 867" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED_GEO, ref: "§ 8", page: "S. 867" }, { ...AT_MED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 811 f." }],
     },
     additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
   },
