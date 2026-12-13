@@ -17,6 +17,7 @@ const weekdays = (days: readonly number[], start: number, end: number) => days.m
 export const PLACES: readonly Place[] = [
   {
     id: "nauklerstrasse-47",
+    department: "wiwi",
     name: "Nauklerstraße 47",
     about: "Dekanat, BWL, Studienfachberatung, Fachschaft",
     address: { street: "Nauklerstraße 47", postcode: "72074", city: "Tübingen" },
@@ -24,6 +25,7 @@ export const PLACES: readonly Place[] = [
   },
   {
     id: "mohlstrasse-36",
+    department: "wiwi",
     name: "Mohlstraße 36",
     about: "VWL, Statistik, Fachbibliothek im 1. OG",
     address: { street: "Mohlstraße 36", postcode: "72074", city: "Tübingen" },
@@ -88,6 +90,7 @@ export const PORTALS: readonly Portal[] = [
   { id: "bibliothek", name: "Universitätsbibliothek", about: "Katalog, E-Books, Datenbanken", url: `${UB}/`, source: { url: `${UB}/`, checked: CHECKED } },
   {
     id: "fachbibliothek",
+    department: "wiwi",
     name: "Fachbibliothek WiWi",
     about: "Mohlstraße 36, 1. OG",
     url: `${WIWI}/fb-wiwi/einrichtungen-wirtschaftswissenschaft/bibliothek/bibliothek/`,

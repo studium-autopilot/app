@@ -11,6 +11,8 @@ import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 export const CAMPUS_LINK_DOMAINS: readonly string[] = ["uni-tuebingen.de", "ffwtuebingen.de", "my-stuwe.de", "supersaas.de", "etermin.net"];
 
 const shownTo = (degree: Degree) => (entry: { for?: readonly Degree[] }) => !entry.for || entry.for.includes(degree);
+/** The university's entries, and a department's only for its own students. */
+const ofDepartment = (department: string | null) => (entry: { department?: string }) => entry.department === undefined || entry.department === department;
 
 function forDegree(contact: Contact, degree: Degree): Contact {
   const people = contact.people?.filter(shownTo(degree));
@@ -19,15 +21,19 @@ function forDegree(contact: Contact, degree: Degree): Contact {
 
 /**
  * Kontakte & Orte for a student of `programme`: hours, people and pages that are for another degree are left out (the
- * Studienfachberatung's Master hours and the Master FAQ for a Bachelor student). An unknown programme counts as a Bachelor.
+ * Studienfachberatung's Master hours and the Master FAQ for a Bachelor student), and so are the offices, buildings and pages of a
+ * department not the student's (the Fachbereich Wirtschaftswissenschaft's for an Informatik student). An unknown programme counts
+ * as a Bachelor of no department: the university's entries only.
  */
 export function campusDirectory(programme: ProgrammeId): CampusDirectory {
-  const degree = PROGRAMMES.find((p) => p.id === programme)?.degree ?? "bachelor";
+  const known = PROGRAMMES.find((p) => p.id === programme);
+  const degree = known?.degree ?? "bachelor";
+  const own = ofDepartment(known?.department ?? null);
   return {
-    contacts: CONTACTS.map((contact) => forDegree(contact, degree)),
-    places: PLACES,
-    links: STUDY_LINKS.filter(shownTo(degree)),
-    portals: PORTALS.filter(shownTo(degree)),
+    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degree)),
+    places: PLACES.filter(own),
+    links: STUDY_LINKS.filter(own).filter(shownTo(degree)),
+    portals: PORTALS.filter(own).filter(shownTo(degree)),
   };
 }
 

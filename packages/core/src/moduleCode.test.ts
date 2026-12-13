@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isModuleCode, moduleCodeInText, shortModuleCode } from "./moduleCode";
+import { CODE_SHAPES } from "./moduleCodeShapes";
 
 describe("isModuleCode", () => {
   it("accepts the catalogue's forms", () => {
@@ -37,5 +38,23 @@ describe("shortModuleCode", () => {
     expect(shortModuleCode("QDS-FO10")).toBe("FO10");
     expect(shortModuleCode("QDS-MT")).toBe("MT");
     for (const code of ["B180", "SQ100", "E371A", "CM5_02", "WE4_01"]) expect(shortModuleCode(code), code).toBe(code);
+  });
+});
+
+describe("code shapes", () => {
+  it("accept their examples, and only the distinctive ones are found in free text", () => {
+    for (const shape of CODE_SHAPES) {
+      for (const code of shape.examples) {
+        expect(isModuleCode(code), code).toBe(true);
+        expect(moduleCodeInText(`Übung ${code} (WS 2026/27)`), code).toBe(shape.inText ? code : null);
+      }
+    }
+  });
+
+  it("never take words, semesters or rooms for codes", () => {
+    for (const text of ["Vorlesung", "WS 2026/27", "SoSe26", "Raum 0.01", "Mo 10:15", "Gruppe A", "Tutorium 2"]) {
+      expect(isModuleCode(text), text).toBe(false);
+      expect(moduleCodeInText(text), text).toBeNull();
+    }
   });
 });

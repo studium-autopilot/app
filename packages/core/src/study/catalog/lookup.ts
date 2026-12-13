@@ -1,9 +1,48 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
-import type { ModuleCode } from "../../moduleCode";
+import { moduleCodeInText, type ModuleCode } from "../../moduleCode";
 import type { ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): ModuleFacts | undefined {
   return catalog.modules.find((module) => module.code === code);
+}
+
+/**
+ * The catalog's module a title names (an ILIAS course, an Alma course), else null. The first distinctive code in it decides
+ * (`moduleCodeInText`), so a title with another programme's code never lands on a module of this one. Without one, any code of
+ * the catalog counts as a whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix
+ * (`MA-01` for `MEW-MA-01`), since among the student's own modules it names one.
+ */
+export function catalogModuleInText(catalog: ProgrammeCatalog, text: string): ModuleFacts | null {
+  const code = moduleCodeInText(text);
+  if (code !== null) return catalogModule(catalog, code) ?? null;
+  let find = finders.get(catalog);
+  if (!find) {
+    find = ownCodeFinder(catalog);
+    finders.set(catalog, find);
+  }
+  return find(text);
+}
+
+const finders = new WeakMap<ProgrammeCatalog, (text: string) => ModuleFacts | null>();
+
+function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
+  const written = new Map<string, ModuleFacts>();
+  for (const module of catalog.modules) written.set(module.code, module);
+  const prefix = catalog.codePrefix;
+  if (prefix) {
+    for (const module of catalog.modules) {
+      const printed = module.code.startsWith(prefix) ? module.code.slice(prefix.length) : "";
+      if (printed && !written.has(printed)) written.set(printed, module);
+    }
+  }
+  if (written.size === 0) return () => null;
+  // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
+  const words = [...written.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`(?:^|[^A-Za-z0-9])(${words.join("|")})(?=[^A-Za-z0-9]|$)`);
+  return (text) => {
+    const match = pattern.exec(text);
+    return match ? (written.get(match[1] ?? "") ?? null) : null;
+  };
 }
 
 /**

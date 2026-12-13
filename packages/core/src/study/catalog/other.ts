@@ -17,6 +17,7 @@ export const OTHER_CATALOG_SOURCE = {
   // For an assistant's snapshot (`agentProfile`), never shown by the app, which names the student's own words.
   programme: "Other programme (not in the app yet)",
   university: "Universität Tübingen",
+  department: null,
   sources: [],
   modules: [],
   areas: [],

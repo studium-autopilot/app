@@ -40,7 +40,7 @@ The UI is German; code uses these English names.
 | Sitzung (ein Termin im Stundenplan) | `session` | one concrete occurrence |
 | Gruppe (Übungsgruppe) | `group` | |
 | Gruppe (der man folgt) | `sourceGroup` | organiser of dates in `quellen.json`, with its channels |
-| Fachbereich Wirtschaftswissenschaft | department (`DEPARTMENT_GROUPS`, `Interests.inDepartment`) | every programme the app has is the department's; "Mein Studiengang fehlt" is outside it |
+| Fachbereich Wirtschaftswissenschaft | department `wiwi` (`DEPARTMENT_GROUPS`, `Interests.inDepartment`, `inCentralDepartment`) | the department the central data speak for; a catalog names its programme's department, "Mein Studiengang fehlt" has none |
 | Kanal: Website, Instagram, Newsletter, Rundmail; geprüft, bald, gestört | `channel`: `web`, `instagram`, `newsletter`, `circular`; `checked`, `soon`, `disturbed` | |
 | Webseite (einer Gruppe) | `website` | a page of the group to open in the browser (`webseiten` in `quellen.json`), not the Website channel the sync reads |
 | Thema: Pflicht, Kurse & Sprachen, Karriere, Stipendien & Ausland, Initiativen, Sport & Freizeit, Engagement, Studien, Aus ILIAS | `topic`: `required`, `courses`, `career`, `scholarshipsAbroad`, `initiatives`, `leisure`, `engagement`, `studies`, `ilias` | `required` is never hidden; `ilias` only on the ILIAS calendar's quiet dates (category `ilias`) |

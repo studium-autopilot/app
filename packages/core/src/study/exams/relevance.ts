@@ -5,6 +5,7 @@
 import type { CourseSeries, EventState, StudyEvent } from "../../events/types";
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
+import { inCentralDepartment } from "../catalog/department";
 import { catalogModule } from "../catalog/lookup";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
@@ -109,11 +110,12 @@ function takesCatalogued(module: ModuleFacts, event: StudyEvent, data: Relevance
 }
 
 /**
- * The programme's regulations have an Orientierungsprüfung, in any of its tracks rather than the student's: IE's Triple Degree has
- * one the catalog can't express (its `unchecked`), and its deadline is the same.
+ * The central data's Orientierungsprüfung deadline is the Fachbereich's: it concerns a programme of the department whose
+ * regulations have one, in any of its tracks rather than the student's (IE's Triple Degree has one the catalog can't express, its
+ * `unchecked`, and its deadline is the same). Another department's Orientierungsprüfung has its own rules and dates.
  */
 function hasOrientationExam(catalog: ProgrammeCatalog): boolean {
-  return Object.values(catalog.rules).some((rules) => rules.orientation !== undefined);
+  return inCentralDepartment(catalog) && Object.values(catalog.rules).some((rules) => rules.orientation !== undefined);
 }
 
 type TakingData = Pick<EventData, "profile" | "modules" | "courseWindows" | "almaSeries" | "memberships">;

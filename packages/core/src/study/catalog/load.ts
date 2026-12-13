@@ -67,6 +67,8 @@ const CatalogSchema = v.object({
   id: v.string(),
   programme: v.string(),
   university: v.string(),
+  department: v.nullable(v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/))),
+  codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z]+-$/))),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),
   areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.optional(v.boolean()) })),

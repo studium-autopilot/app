@@ -29,6 +29,7 @@ function slots(weekdays: readonly number[], start: string, end?: string): Weekly
 export const CONTACTS: readonly Contact[] = [
   {
     id: "studienfachberatung",
+    department: "wiwi",
     name: "Studienfachberatung",
     about: "Studienplan und Fragen zum Studium",
     address: tuebingen("Nauklerstraße 47"),
@@ -60,6 +61,7 @@ export const CONTACTS: readonly Contact[] = [
   },
   {
     id: "pruefungsamt",
+    department: "wiwi",
     name: "Prüfungsamt",
     about: "Prüfungsanmeldung, Verbuchung, Zeugnis",
     address: tuebingen("Wilhelmstraße 19"),
@@ -100,6 +102,7 @@ export const CONTACTS: readonly Contact[] = [
   },
   {
     id: "fachschaft",
+    department: "wiwi",
     name: "Fachschaft WiWi (FFW)",
     about: "Ersti-Wochen, Infocafés, Vertretung in den Gremien",
     address: tuebingen("Nauklerstraße 47"),
@@ -110,6 +113,7 @@ export const CONTACTS: readonly Contact[] = [
   },
   {
     id: "auslandsbuero",
+    department: "wiwi",
     name: "Auslandsstudium am Fachbereich",
     about: "Erasmus-Bewerbung, Partnerhochschulen",
     address: tuebingen("Nauklerstraße 47"),

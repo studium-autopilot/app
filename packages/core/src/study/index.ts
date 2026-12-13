@@ -2,7 +2,8 @@
 export type * from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
-export { catalogModule, chosenTrack, moduleShortName } from "./catalog/lookup";
+export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
+export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
 
 export * from "./semester/semesterName";
 export {

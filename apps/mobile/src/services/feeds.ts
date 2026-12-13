@@ -7,6 +7,7 @@
  * Each read also says what the feed held (`FeedLog`) for the refresh log.
  */
 import {
+  catalogModuleInText,
   iliasDateEvents,
   iliasDeadlineEvents,
   timetableSessions,
@@ -140,13 +141,18 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
   );
 }
 
-/** A catalog module whose German or English title the course title contains (the longest wins), for titles without a code. */
+/**
+ * For a title without a distinctive code: a code of the catalog's own in it (`catalogModuleInText`), else a catalog module whose
+ * German or English title the course title contains (the longest wins).
+ */
 function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode | null {
   const keys = catalog.modules
     .flatMap((module) => [module.title, module.titleEn].map((title) => ({ key: titleKey(title), code: module.code })))
     .filter((entry) => entry.key.length >= 8)
     .sort((a, b) => b.key.length - a.key.length);
   return (title) => {
+    const own = catalogModuleInText(catalog, title);
+    if (own) return own.code;
     const key = titleKey(title);
     return keys.find((entry) => key.includes(entry.key))?.code ?? null;
   };

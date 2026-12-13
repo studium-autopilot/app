@@ -13,23 +13,24 @@ const ORDER: readonly OnboardingStep[] = ["welcome", "programme", "start", "trac
 
 /**
  * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
- * `obsidianLeftOut`); the welcome and the login always stay. `other`: a programme the app doesn't have yet, whose student the
- * faculty's groups don't concern (they are Wirtschaftswissenschaft's; Einstellungen › Quellen und Interessen still has them).
+ * `obsidianLeftOut`); the welcome and the login always stay. `outside`: a programme outside the department the groups are about
+ * (another department's, or one the app doesn't have yet), whose student they don't concern (they are Wirtschaftswissenschaft's;
+ * Einstellungen › Quellen und Interessen still has them).
  */
 export function onboardingSteps({
   tracks,
   groups,
   leftOut = [],
-  other = false,
+  outside = false,
 }: {
   tracks: number;
   groups: number;
   leftOut?: readonly OnboardingStep[];
-  other?: boolean;
+  outside?: boolean;
 }): OnboardingStep[] {
   return ORDER.filter(
     (step) =>
-      (step === "track" ? tracks > 1 : step === "interests" ? groups > 0 && !other : true) && (step === "welcome" || step === "login" || !leftOut.includes(step)),
+      (step === "track" ? tracks > 1 : step === "interests" ? groups > 0 && !outside : true) && (step === "welcome" || step === "login" || !leftOut.includes(step)),
   );
 }
 

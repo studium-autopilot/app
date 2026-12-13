@@ -105,8 +105,8 @@ function readText(name: string, raw: unknown, param: Extract<Param, { kind: "tex
 }
 
 /**
- * A code as the read tools take one (`b 110`, `B-110`, `sq100`), and QDS's own spelling with a small final letter (`QDS-EC1a`).
- * Only codes: without the snapshot there is no catalog to find a name in.
+ * A code as the read tools take one (`b 110`, `B-110`, `sq100`), QDS's own spelling with a small final letter (`QDS-EC1a`), and a
+ * code a handbook prints with a space (`GEO 21`). Only codes: without the snapshot there is no catalog to find a name in.
  */
 function readModuleCode(name: string, raw: unknown): Read {
   if (typeof raw !== "string") return fail(ERRORS.wrongType(name, "a module code"));
@@ -114,7 +114,8 @@ function readModuleCode(name: string, raw: unknown): Read {
   if (text === "") return { ok: true, value: null };
   const upper = text.toUpperCase();
   const qds = upper.replace(/^QDS-?/, "QDS-").replace(/(\d)([A-Z])$/, (_, digit: string, letter: string) => `${digit}${letter.toLowerCase()}`);
-  const candidates = [text, upper, upper.replace(/[._-]+/g, ""), qds];
+  const spaced = raw.trim().replace(/\s+/g, " ");
+  const candidates = [text, spaced, upper, upper.replace(/[._-]+/g, ""), qds];
   const code = candidates.find((candidate) => isModuleCode(candidate));
   return code === undefined ? fail(ERRORS.notModuleCode(name, raw)) : { ok: true, value: code };
 }

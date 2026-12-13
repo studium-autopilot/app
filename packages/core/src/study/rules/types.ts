@@ -111,6 +111,16 @@ export interface ProgrammeCatalog {
   id: string;
   programme: string;
   university: string;
+  /**
+   * The department that runs the programme (`wiwi` for the Fachbereich Wirtschaftswissenschaft); null only for a programme the
+   * app has no catalog for. The central data's department dates, exam periods and contacts are `wiwi`'s (`inCentralDepartment`).
+   */
+  department: string | null;
+  /**
+   * The prefix the catalog put before its handbook's codes because they are generic or another programme prints them too
+   * (`MEW-` for `MA-01`): a title naming the printed code still finds the module (`catalogModuleInText`).
+   */
+  codePrefix?: string;
   sources: readonly { id: string; title: string; url: string }[];
   modules: readonly ModuleFacts[];
   areas: readonly Area[];

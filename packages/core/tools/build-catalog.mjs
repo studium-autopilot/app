@@ -162,6 +162,7 @@ const catalog = {
   id: "ecoba-po2023",
   programme: "B.Sc. Economics and Business Administration",
   university: "Universität Tübingen",
+  department: "wiwi",
   sources: SOURCES,
   tracks: TRACKS,
   undecidedTrack: UNDECIDED_TRACK,

@@ -69,6 +69,8 @@ export interface Person {
 
 export interface Contact {
   id: string;
+  /** The department whose students this is for (`wiwi`: the Fachbereich's offices and pages); absent: the university's, for everyone. */
+  department?: string;
   name: string;
   /** What a student comes here for, a few words. */
   about: string;
@@ -85,6 +87,8 @@ export interface Contact {
 
 export interface Place {
   id: string;
+  /** The department whose students this is for (`wiwi`: the Fachbereich's offices and pages); absent: the university's, for everyone. */
+  department?: string;
   name: string;
   about: string;
   address: Address;
@@ -96,6 +100,8 @@ export interface Place {
 /** A portal, or a page of the Fachbereich or the university a student reads about their studies. */
 export interface Portal {
   id: string;
+  /** The department whose students this is for (`wiwi`: the Fachbereich's offices and pages); absent: the university's, for everyone. */
+  department?: string;
   name: string;
   about: string;
   url: string;
