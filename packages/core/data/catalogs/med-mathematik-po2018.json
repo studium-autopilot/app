@@ -1,0 +1,386 @@
+{
+  "id": "med-mathematik-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Mathematik",
+  "university": "Universität Tübingen",
+  "department": "mathematik",
+  "faculty": "mathnat",
+  "codePrefix": "MED-",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "mathematik",
+    "name": "Mathematik",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 16",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 16 Mathematik (AmtlBek 21/2018, S. 909)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Lehramt Gymnasium mit Fach Mathematik, PO 2018 (Stand 13.04.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/mathematik/fachbereich/studium-und-lehre/studiengaenge/master-of-education-lehramt-gymnasium/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MAT-20-02",
+      "title": "Einführung Funktionentheorie und Gewöhnliche Differentialgleichungen",
+      "titleEn": "Einführung Funktionentheorie und Gewöhnliche Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MED-MAT-40-51",
+      "title": "Vertiefung spezielle Gebiete der Mathematik",
+      "titleEn": "Vertiefung spezielle Gebiete der Mathematik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MED-MAT-40-52",
+      "title": "Seminar Vertiefung Mathematik",
+      "titleEn": "Seminar Vertiefung Mathematik",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-80-03",
+      "title": "Fachdidaktik Mathematik 3",
+      "titleEn": "Fachdidaktik Mathematik 3",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MED-MAT-40-53",
+      "title": "Masterarbeit (Mathematik)",
+      "titleEn": "Masterarbeit (Mathematik)",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Mathematik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "subject",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "subject",
+          "name": "Abschnitt 1: Mathematik",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-20-02",
+              "MED-MAT-40-51",
+              "MED-MAT-40-52"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Abschnitt 2: Fachdidaktik Mathematik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-80-03"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MAT-80-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MAT-20-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MAT-80-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MED-MAT-40-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MED-MAT-40-52"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "subject",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "subject",
+          "name": "Abschnitt 1: Mathematik",
+          "ects": {
+            "min": 22,
+            "max": 22
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-20-02",
+              "MED-MAT-40-51",
+              "MED-MAT-40-52"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Abschnitt 2: Fachdidaktik Mathematik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-80-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschnitt 3: Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MED-MAT-40-53"
+            ]
+          }
+        }
+      ],
+      "thesis": "MED-MAT-40-53",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MAT-80-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MAT-20-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MAT-80-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MED-MAT-40-51"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MED-MAT-40-52"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "MED-MAT-40-53"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the Masterarbeit in Mathematik needs the CP of MAT-20-02 or MAT-40-51, besides the Schulpraxissemester passed.",
+      "source": "BT § 6; AT § 15"
+    },
+    {
+      "note": "The seminar MAT-40-52 needs the CP of MAT-20-20 or MAT-40-51 first.",
+      "source": "BT § 5a"
+    },
+    {
+      "note": "Students are invited to the subject's Studienberatung without 18 CP in Mathematik by the end of the 4th Fachsemester.",
+      "source": "BT § 5b"
+    },
+    {
+      "note": "Students who started before WS 2026/27 take the Masterprüfung under this PO until 31.03.2030, afterwards under PO 2026 with their results transferred.",
+      "source": "BT 2026 § 13 (AmtlBek 15/2026)"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    },
+    {
+      "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
