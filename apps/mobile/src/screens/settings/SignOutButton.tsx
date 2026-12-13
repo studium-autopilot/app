@@ -14,10 +14,13 @@ export function SignOutButton({ onDone }: { onDone?: () => void }) {
   const actions = useActions();
   const toast = useToast();
   const verb = demo ? "Demo beenden" : "Abmelden";
+  // Said once it is done: a removal that fails says so instead.
   const confirmed = () => {
-    void actions.removeUniLogin();
-    toast({ text: demo ? "Demo beendet." : "Abgemeldet." });
     onDone?.();
+    actions.removeUniLogin().then(
+      () => toast({ text: demo ? "Demo beendet." : "Abgemeldet." }),
+      () => toast({ text: demo ? "Die Demo ließ sich nicht beenden." : "Das Abmelden hat nicht geklappt." }),
+    );
   };
   return (
     <Button

@@ -74,7 +74,7 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
       title="Importieren"
       closeLabel="Abbrechen"
       // In the bar as every form's commit, visible above the keyboard and a long text.
-      action={{ label: "Übernehmen", onPress: () => void apply(), disabled: !preview || !!nothing || busy }}
+      action={{ label: busy ? "Wird übernommen …" : "Übernehmen", onPress: () => void apply(), disabled: !preview || !!nothing || busy }}
       keyboard
       gap={SPACE.l}
     >
