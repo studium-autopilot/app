@@ -673,7 +673,7 @@
         "DLT-MA-06",
         "DLT-MA-07"
       ],
-      "note": "BT § 9 (S. 148) counts the better of the DLT-MA-06 and DLT-MA-07 grades when both are graded. The catalog counts the mean of the graded ones, which is never better than the real value; with one graded module it is exact."
+      "note": "BT § 9 (S. 148) counts the better of the DLT-MA-06 and DLT-MA-07 grades when both are graded. The catalog counts the mean of the graded ones, which is never better than the real value; with one graded module it is exact. The BT takes the better grade only 'wenn in beiden Modulen Noten erbracht wurden', so one of the two may be passed without a grade; the app still expects that grade: the Gesamtnote lists the module as missing a grade and the Zielnote counts its 12 CP as open."
     },
     {
       "id": "erweiterungGraded",
