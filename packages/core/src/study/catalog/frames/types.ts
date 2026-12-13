@@ -5,6 +5,16 @@
 import type { RuleSource, Sourced } from "../../regulations/types";
 import type { PartRole } from "../../rules/types";
 
+/**
+ * `count` parts of a role. `accepts`: other frames whose parts of this role may fill it too, where the ordinance says so (an older
+ * Fachbereich's Hauptfach with a KRPO 2021 Nebenfach); the degree's grade and thesis stay this frame's.
+ */
+export interface Slot {
+  role: PartRole;
+  count: number;
+  accepts?: readonly string[];
+}
+
 export interface Frame {
   /** The id part catalogs name (`krpo2021`). */
   id: string;
@@ -14,7 +24,7 @@ export interface Frame {
    * The parts of a degree, in the order the picker asks for them and the profile keeps them; the first is the profile's
    * programme. The Bildungswissenschaften, with a single catalog per frame, are filled without asking.
    */
-  slots: Sourced & { roles: readonly { role: PartRole; count: number }[] };
+  slots: Sourced & { roles: readonly Slot[] };
   /**
    * The roles whose part may carry the thesis, exactly one part carrying it. `weight`: the thesis's own share of the Gesamtnote
    * (Lehramt), so the part's grade groups leave its block out; null where it counts inside its part's grade (KRPO).

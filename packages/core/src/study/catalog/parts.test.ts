@@ -33,6 +33,8 @@ describe("part catalogs", () => {
       const graded = Object.values(frame.grade.weights);
       expect(graded.length, frame.id).toBeGreaterThan(0);
       expect(frame.thesis.roles.every((role) => frame.slots.roles.some((slot) => slot.role === role)), frame.id).toBe(true);
+      const accepted = frame.slots.roles.flatMap((slot) => slot.accepts ?? []);
+      expect(accepted.filter((id) => id === frame.id || !frameOf(id)), frame.id).toEqual([]);
     }
   });
 

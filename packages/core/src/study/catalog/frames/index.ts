@@ -14,4 +14,4 @@ export function frameOf(id: string): Frame | null {
   return FRAMES.find((frame) => frame.id === id) ?? null;
 }
 
-export type { Frame } from "./types";
+export type { Frame, Slot } from "./types";
