@@ -35,7 +35,7 @@
     {
       "code": "EWNF-1",
       "title": "Erziehungswissenschaftliche Grundfragen und Grundbegriffe",
-      "titleEn": "Basic Questions and Concepts of Educational Science",
+      "titleEn": "Erziehungswissenschaftliche Grundfragen und Grundbegriffe",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -52,7 +52,7 @@
     {
       "code": "EWNF-2",
       "title": "Fachwissenschaftliche Grundlagen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Disciplinary Foundations of Social Work and Adult/Further Education",
+      "titleEn": "Fachwissenschaftliche Grundlagen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -69,7 +69,7 @@
     {
       "code": "EWNF-3",
       "title": "Adressat:innen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Addressees of Social Work and Adult/Further Education",
+      "titleEn": "Adressat:innen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -86,7 +86,7 @@
     {
       "code": "EWNF-4",
       "title": "Handlungsfelder/-formen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Fields and Forms of Practice in Social Work and Adult/Further Education",
+      "titleEn": "Handlungsfelder/-formen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -120,7 +120,7 @@
     {
       "code": "EWNF-6",
       "title": "Grundlagen der Schulpädagogik",
-      "titleEn": "Foundations of School Education",
+      "titleEn": "Grundlagen der Schulpädagogik",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -137,7 +137,7 @@
     {
       "code": "EWNF-7a",
       "title": "Professionelles Handeln in der Sozialen Arbeit: Konzepte, Methoden und institutionelle Rahmenbedingungen",
-      "titleEn": "Professional Practice in Social Work: Concepts, Methods and Institutional Conditions",
+      "titleEn": "Professionelles Handeln in der Sozialen Arbeit: Konzepte, Methoden und institutionelle Rahmenbedingungen",
       "ects": 12,
       "graded": true,
       "areas": [],
@@ -154,7 +154,7 @@
     {
       "code": "EWNF-7b",
       "title": "Professionelles Handeln in Interaktionen der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Professional Practice in Interactions of Adult/Further Education",
+      "titleEn": "Professionelles Handeln in Interaktionen der Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -171,7 +171,7 @@
     {
       "code": "EWNF-8b",
       "title": "Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Professional Practice in Organizations of Adult/Further Education",
+      "titleEn": "Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": true,
       "areas": [],

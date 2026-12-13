@@ -46,7 +46,7 @@
     {
       "code": "ETH-EIN",
       "title": "Einführung in die Theorien und Methoden der Sozial- und Kulturanthropologie",
-      "titleEn": "Introduction to the Theories and Methods of Social and Cultural Anthropology",
+      "titleEn": "Einführung in die Theorien und Methoden der Sozial- und Kulturanthropologie",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -64,7 +64,7 @@
     {
       "code": "ETH-LES-1",
       "title": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren",
-      "titleEn": "Reading and Discussing Key Texts of Social and Cultural Anthropology",
+      "titleEn": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -82,7 +82,7 @@
     {
       "code": "ETH-METH-1",
       "title": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 1",
-      "titleEn": "Learning by Research: Methods and Foundations of Social and Cultural Anthropological Work 1",
+      "titleEn": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 1",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -100,7 +100,7 @@
     {
       "code": "ETH-KLA",
       "title": "Klassiker der sozial- und kulturanthropologischen Forschung",
-      "titleEn": "Classics of Social and Cultural Anthropological Research",
+      "titleEn": "Klassiker der sozial- und kulturanthropologischen Forschung",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -118,7 +118,7 @@
     {
       "code": "ETH-METH-2",
       "title": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 2",
-      "titleEn": "Learning by Research: Methods and Foundations of Social and Cultural Anthropological Work 2",
+      "titleEn": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 2",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -136,7 +136,7 @@
     {
       "code": "ETH-ANT-AKT",
       "title": "Zeitgenössische Debatten der Ethnologie",
-      "titleEn": "Contemporary Debates in Anthropology",
+      "titleEn": "Zeitgenössische Debatten der Ethnologie",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -154,7 +154,7 @@
     {
       "code": "ETH-ANT-Gr-1",
       "title": "Grundlagen der Medienanthropologie",
-      "titleEn": "Foundations of Media Anthropology",
+      "titleEn": "Grundlagen der Medienanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -173,7 +173,7 @@
     {
       "code": "ETH-ANT-Gr-2",
       "title": "Grundlagen der Museumsanthropologie",
-      "titleEn": "Foundations of Museum Anthropology",
+      "titleEn": "Grundlagen der Museumsanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -192,7 +192,7 @@
     {
       "code": "ETH-ANT-Gr-3",
       "title": "Grundlagen der Anthropologie von Mensch, Natur und Umweltbeziehungen",
-      "titleEn": "Foundations of Anthropology of Human, Nature and Environmental Relations",
+      "titleEn": "Grundlagen der Anthropologie von Mensch, Natur und Umweltbeziehungen",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -211,7 +211,7 @@
     {
       "code": "ETH-ANT-Gr-4",
       "title": "Grundlagen der Medizinanthropologie",
-      "titleEn": "Foundations of Medical Anthropology",
+      "titleEn": "Grundlagen der Medizinanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -230,7 +230,7 @@
     {
       "code": "ETH-ANT-Gr-5",
       "title": "Grundlagen einer Anthropologie für, in und mit Gesellschaften",
-      "titleEn": "Foundations of Anthropology for, in and with Societies",
+      "titleEn": "Grundlagen einer Anthropologie für, in und mit Gesellschaften",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -249,7 +249,7 @@
     {
       "code": "ETH-ANT-Gr-6",
       "title": "Grundlagen aus Geschichte, Theorie und Klassikern der anthropologischen Forschung",
-      "titleEn": "Foundations of History, Theory and Classics of Anthropological Research",
+      "titleEn": "Grundlagen aus Geschichte, Theorie und Klassikern der anthropologischen Forschung",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -268,7 +268,7 @@
     {
       "code": "ETH-ANT-Gr-7",
       "title": "Grundlagen der politischen Anthropologie",
-      "titleEn": "Foundations of Political Anthropology",
+      "titleEn": "Grundlagen der politischen Anthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -287,7 +287,7 @@
     {
       "code": "ETH-ANT-Ver-1",
       "title": "Vertiefung Medienanthropologie",
-      "titleEn": "Advanced Media Anthropology",
+      "titleEn": "Vertiefung Medienanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -306,7 +306,7 @@
     {
       "code": "ETH-ANT-Ver-2",
       "title": "Vertiefung Museumsanthropologie",
-      "titleEn": "Advanced Museum Anthropology",
+      "titleEn": "Vertiefung Museumsanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -325,7 +325,7 @@
     {
       "code": "ETH-ANT-Ver-3",
       "title": "Vertiefung Anthropologie von Mensch, Natur und Umweltbeziehungen",
-      "titleEn": "Advanced Anthropology of Human, Nature and Environmental Relations",
+      "titleEn": "Vertiefung Anthropologie von Mensch, Natur und Umweltbeziehungen",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -344,7 +344,7 @@
     {
       "code": "ETH-ANT-Ver-4",
       "title": "Vertiefung der Medizinanthropologie",
-      "titleEn": "Advanced Medical Anthropology",
+      "titleEn": "Vertiefung der Medizinanthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -363,7 +363,7 @@
     {
       "code": "ETH-ANT-Ver-5",
       "title": "Vertiefung Anthropologie für, in und mit Gesellschaften",
-      "titleEn": "Advanced Anthropology for, in and with Societies",
+      "titleEn": "Vertiefung Anthropologie für, in und mit Gesellschaften",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -382,7 +382,7 @@
     {
       "code": "ETH-ANT-Ver-6",
       "title": "Vertiefung Geschichte, Theorie und Klassiker der anthropologischen Forschung",
-      "titleEn": "Advanced History, Theory and Classics of Anthropological Research",
+      "titleEn": "Vertiefung Geschichte, Theorie und Klassiker der anthropologischen Forschung",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -401,7 +401,7 @@
     {
       "code": "ETH-ANT-Ver-7",
       "title": "Vertiefung politische Anthropologie",
-      "titleEn": "Advanced Political Anthropology",
+      "titleEn": "Vertiefung politische Anthropologie",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -420,7 +420,7 @@
     {
       "code": "ETH-LES-2",
       "title": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren 2",
-      "titleEn": "Reading and Discussing Key Texts of Social and Cultural Anthropology 2",
+      "titleEn": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren 2",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -438,7 +438,7 @@
     {
       "code": "ETH-Kritik",
       "title": "Kritische Ethnologie",
-      "titleEn": "Critical Anthropology",
+      "titleEn": "Kritische Ethnologie",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -456,7 +456,7 @@
     {
       "code": "ETH-VOR",
       "title": "Vorbereitung zum Mobilitätssemester",
-      "titleEn": "Preparing the Mobility Semester",
+      "titleEn": "Vorbereitung zum Mobilitätssemester",
       "ects": 3,
       "graded": true,
       "areas": [],
@@ -474,7 +474,7 @@
     {
       "code": "ETH-MOBI",
       "title": "Mobilitätssemester",
-      "titleEn": "Mobility Semester",
+      "titleEn": "Mobilitätssemester",
       "ects": 15,
       "graded": true,
       "areas": [],
@@ -492,7 +492,7 @@
     {
       "code": "ETH-BA-A",
       "title": "Bachelorarbeit",
-      "titleEn": "Bachelor's Thesis",
+      "titleEn": "Bachelorarbeit",
       "ects": 12,
       "graded": true,
       "areas": [],
@@ -510,7 +510,7 @@
     {
       "code": "ETH-QUALI",
       "title": "Überfachliche Qualifikationen",
-      "titleEn": "Interdisciplinary Qualifications",
+      "titleEn": "Überfachliche Qualifikationen",
       "ects": 12,
       "graded": false,
       "areas": [],
@@ -529,7 +529,7 @@
     {
       "code": "ETH-KREA",
       "title": "Mentorenprogramm, Fachschaft, AGs, Summerschools",
-      "titleEn": "Mentoring Programme, Student Council, Working Groups, Summer Schools",
+      "titleEn": "Mentorenprogramm, Fachschaft, AGs, Summerschools",
       "ects": 9,
       "graded": false,
       "areas": [],

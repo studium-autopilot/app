@@ -201,3 +201,14 @@ describe("B.A. with an invented KRPO Hauptfach and Nebenfach Ethnologie (frame k
     expect(grade.grade).toBe(1.9);
   });
 });
+
+describe("English module titles", () => {
+  // The Ethnologie handbook (Stand Januar 2022) and the Nebenfach Erziehungswissenschaft's BT print German titles only, so every
+  // module's English title is its German one (wave 1's rule); the B.A.'s SAW-4 and SAW-14 keep that handbook's English titles.
+  it("are the German titles where the handbook prints none", () => {
+    const own = (c: ProgrammeCatalog) => c.modules.filter((m) => !m.code.startsWith("SAW-"));
+    for (const catalog of [hfEth, nfEth, ezw]) {
+      expect(own(catalog).filter((m) => m.titleEn !== m.title).map((m) => m.code), catalog.id).toEqual([]);
+    }
+  });
+});
