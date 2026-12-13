@@ -593,6 +593,11 @@
       "id": "cutEachStep",
       "modules": [],
       "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals, so the office cuts the CP-weighted mean of GER-BA-04 to -06 and the Spezialisierungsmodul (80 %) before it adds the Bachelorarbeit (20 %); the catalog cuts only the Fachnote. Example: a mean of 1.5399 gives 0.8 · 1.53 + 0.2 · 1.0 = 1.424 → 1.42 at the office, 0.8 · 1.5399 + 0.2 = 1.4319 → 1.43 in the app."
+    },
+    {
+      "id": "nebenfachFaculty",
+      "modules": [],
+      "note": "AT § 3 Abs. 1 S. 5 (S. 177) allows the Nebenfächer of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät; other established Nebenfächer only on application (S. 7, S. 177 f.). The app offers every Nebenfach of any frame and doesn't check that a Nebenfach of another faculty was approved."
     }
   ],
   "unchecked": [
