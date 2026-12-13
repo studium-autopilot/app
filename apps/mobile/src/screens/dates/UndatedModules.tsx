@@ -24,7 +24,7 @@ export function ToFollowGroup({ codes, study, today, almaOn }: { codes: readonly
         const sitting = state?.examSitting ?? "main";
         const over = registered && study.calendar.examPeriods.some((p) => p.sitting === sitting && p.semester === semesterOfDate(today) && p.end < today);
         const form = module?.assessment ? assessment(module.assessment) : undefined;
-        const states: RowState[] = over ? [{ label: "Ergebnis offen", tone: "info" }] : registered ? [{ label: "angemeldet", tone: "good" }] : [];
+        const states: RowState[] = over ? [{ label: "Ergebnis offen", tone: "neutral" }] : registered ? [{ label: "angemeldet", tone: "good" }] : [];
         const meta = over ? joinParts("Note eintragen", form) : form;
         return (
           <DenseRow

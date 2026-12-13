@@ -1,9 +1,10 @@
 import * as Haptics from "expo-haptics";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { SelectionRing } from "./SelectionRing";
 import { Txt } from "./Text";
-import { RADIUS, SPACE } from "./theme";
+import { RADIUS, SPACE, TAP } from "./theme";
 import { useTheme } from "./useTheme";
 
 /** Shared chip row for `ChoiceChips` (single choice) and `ToggleChips` (multi-toggle). */
@@ -35,6 +36,8 @@ export function ChipRow<K extends string>({
             <Pressable
               key={option.key}
               accessibilityRole={multi ? "checkbox" : "radio"}
+              // 36 pt high in a wrapping cloud: 4 pt more above and below reach the 44 pt target.
+              hitSlop={CHIP_SLOP}
               accessibilityState={multi ? { checked: selected } : { selected }}
               onPress={() => {
                 void Haptics.selectionAsync();
@@ -42,7 +45,7 @@ export function ChipRow<K extends string>({
               }}
               style={[styles.chip, { borderColor: selected ? colors.selection : colors.borderStrong, backgroundColor: selected ? colors.selection : colors.card }]}
             >
-              {multi && selected ? <Icon name="checkmark" size={12} color={colors.onSelection} weight="semibold" /> : null}
+              {multi && selected ? <Icon name="checkmark" size={ICON.chevron} color={colors.onSelection} weight="semibold" /> : null}
               <Txt variant="meta" tone={selected ? "onSelection" : "text"} style={styles.text}>
                 {option.label}
               </Txt>
@@ -76,6 +79,7 @@ export function ChoiceChips<K extends string>({
 
 /** A chip's frame: the unchosen one's line, which a chosen one's ring covers. */
 const FRAME = 1;
+const CHIP_SLOP = { top: (TAP - 36) / 2, bottom: (TAP - 36) / 2 };
 
 const styles = StyleSheet.create({
   wrap: { gap: SPACE.xs },

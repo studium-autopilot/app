@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "./textWidth";
-import { SPACE, TYPE } from "./theme";
+import { DISABLED_OPACITY, SPACE, TYPE } from "./theme";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 import { sheetBarLayout, sheetBarParts, TITLE_LINES, titleWords, type SheetBarLayout } from "./sheetBarLayout";
@@ -28,6 +28,7 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
   const { fontScale } = useWindowDimensions();
   const [layout, setLayout] = useState<SheetBarLayout>("row");
   const cancels = action !== undefined || closeLabel !== "Fertig";
+  // 16 in, not the phone's 8 pt page margin: a sheet's corner is rounded (38 pt on iOS 26 phones), and the buttons sit in its curve.
   const inset = Math.max(SPACE.l, side);
   // The ends as wide as their labels (at least `SIDE_MIN`), and the title's words, at the size `Txt` draws them.
   const size = TYPE.body * textScale("body", fontScale);
@@ -59,7 +60,7 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
       hitSlop={12}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!action.disabled }}
-      style={[styles.side, styles.end, layout === "stacked" ? styles.ownLine : null, { opacity: action.disabled ? 0.45 : 1 }]}
+      style={[styles.side, styles.end, layout === "stacked" ? styles.ownLine : null, { opacity: action.disabled ? DISABLED_OPACITY : 1 }]}
     >
       <Txt variant="rowTitle" tone="accentText" numberOfLines={1}>
         {action.label}
