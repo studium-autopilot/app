@@ -432,6 +432,16 @@
         "Gesch_ME_AB"
       ],
       "note": "The handbook's description of the Masterarbeit is headed \"Gesch_BE_AB\", the B.Ed. thesis's old code; the BT's table prints Gesch_ME_AB. The catalog uses the BT."
+    },
+    {
+      "id": "languageDeadline",
+      "modules": [
+        "Gesch_ME_AM_1",
+        "Gesch_ME_AM_2",
+        "Gesch_ME_AM_3",
+        "Gesch_ME_AM_4"
+      ],
+      "note": "AT M.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 797): where an ancient language the subject requires (BT § 5a: the Latinum for all four modules) is not shown by the Abitur certificate, up to two semesters per language are not counted against the B.Ed. and M.Ed.'s Regelstudienzeit together, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application). The app shows the end of the 8th semester without that extension."
     }
   ],
   "unchecked": [

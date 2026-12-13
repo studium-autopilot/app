@@ -3,6 +3,7 @@
  * Geschichtswissenschaft as Hauptfach and Nebenfach of the B.A. Taken from the Besondere Teile (the B.Ed.'s with its 2018
  * amendment), the Lehramt general parts, the KRPO 2021 and the module handbooks (read 13.12.2026), each with its paragraph and page.
  */
+import { AT_BED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
 
 /** The examinations office's page with the faculty's current ordinances and handbooks. */
@@ -13,12 +14,10 @@ const BT_BED_2018 = { doc: "BT B.Ed. Geschichte, Änderung 2018", kind: "ordinan
 const BT_MED = { doc: "BT M.Ed. Geschichte 2018", kind: "ordinance" as const, url: ORDINANCES };
 const BT_HF = { doc: "BT B.A. Geschichtswissenschaft (Hauptfach) 2024", kind: "ordinance" as const, url: ORDINANCES };
 const BT_NF = { doc: "BT B.A. Geschichtswissenschaft (Nebenfach) 2024", kind: "ordinance" as const, url: ORDINANCES };
-const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
-const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 
-const bedExams: RuleSource[] = [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }];
-const medExams: RuleSource[] = [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }];
+const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")];
+const medExams: RuleSource[] = [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")];
 
 export const GESCHICHTE_RULES: readonly StudyRules[] = [
   {
@@ -31,7 +30,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geschichte: die CP von Gesch_BE_GM_1 bis GM_5 und des Aufbaumoduls der Epoche, in der die Arbeit geschrieben wird",
         ects: null,
-        sources: [{ ...BT_BED_2018, ref: "Art. 3 (§ 6)", page: "S. 713" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_BED_2018, ref: "Art. 3 (§ 6)", page: "S. 713" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
@@ -40,7 +39,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Gesch_BE_GM_2 bis GM_5 einfach, die beiden Aufbaumodule doppelt; GM_1 und die Bachelorarbeit zählen nicht",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_2018, ref: "Art. 4 (§ 8)", page: "S. 713" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_BED_2018, ref: "Art. 4 (§ 8)", page: "S. 713 f." }, atBed("§ 14 Abs. 3 S. 2")],
     },
     additional: { maxEcts: 0, wording: "der Besondere Teil sieht keine Vorleistungen Masterstudium vor", sources: [{ ...AT_BED, ref: "§ 3c" }, { ...BT_BED_2018, ref: "Art. 1 (§ 3 Abs. 2)", page: "S. 712" }] },
   },
@@ -77,7 +76,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geschichte: das Aufbaumodul der Epoche (oder Geschichtsdidaktik), Latinum, Englisch und eine weitere moderne Fremdsprache",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 872" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 872" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -86,9 +85,9 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Gesch_ME_AM_1, AM_2 und AM_3 je 20 %, AM_4 40 %, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 8 S. 2 und 3", page: "S. 873" }, { ...AT_MED, ref: "§ 14 Abs. 3 S. 2", page: "S. 812" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED, ref: "§ 8 S. 2 und 3", page: "S. 873" }, atMed("§ 14 Abs. 3 S. 2")],
     },
-    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
+    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
   {
     catalogId: "nf-geschichtswissenschaft-po2024",

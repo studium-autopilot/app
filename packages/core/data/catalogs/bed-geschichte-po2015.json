@@ -711,12 +711,20 @@
         "Gesch_BE_PM"
       ],
       "note": "The handbook's description of GM_5 prints \"Gesch_BE_GM5\", and the 2015 table and the handbook's semester plan call the thesis \"Gesch_BE_AB\"; the 2018 table, by which the modules are taken, prints Gesch_BE_GM_5 and Gesch_BE_PM. The catalog uses the 2018 table."
+    },
+    {
+      "id": "languageDeadline",
+      "modules": [
+        "Gesch_BE_AM_H1",
+        "Gesch_BE_AM_H2"
+      ],
+      "note": "AT B.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 472): where an ancient language the subject requires (BT § 5a: the Latinum for AM_H2, the Latinum or Graecum for AM_H1) is not shown by the Abitur certificate, up to two semesters per language are not counted, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application). The app shows the end of the 12th semester without that extension."
     }
   ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote; GM_1 and the thesis are not in it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
-      "source": "BT § 8 (AmtlBek 18/2018, S. 713); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
+      "source": "BT § 8 (AmtlBek 18/2018, S. 713 f.); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
     },
     {
       "note": "Aufbaumodul Antike: GM_1, GM_2 and GM_5 passed, Latinum or Graecum, English and one more modern language; Mittelalter: GM_1, GM_3, GM_5 and the Latinum; Neuzeit: GM_1, GM_4, GM_5, English and one more modern language.",
