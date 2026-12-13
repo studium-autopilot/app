@@ -18,6 +18,7 @@ import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
+import { trackRules } from "./track";
 import type { ProgrammeCatalog } from "./types";
 
 const bedFra2015 = bedFra2015Json as unknown as ProgrammeCatalog;
@@ -145,5 +146,12 @@ describe("composed B.Ed. Französisch and Spanisch", () => {
     // Französisch (6 · 2,0 + 9 · 1,3) / 15 = 1,58 → 1,5; Spanisch 1,0; (43 · 1,5 + 43 · 1,0 + 5 · 2,0) / 91 = 117,5 / 91 = 1,291… → 1,2.
     expect(grade.parts?.filter((p) => p.mean !== null).map((p) => p.mean)).toEqual([1.5, 1, 2]);
     expect(grade.grade).toBe(1.2);
+  });
+
+  it("caps the Vorleistungen Masterstudium at the frame's 24 CP for the degree, not the sum of the parts' 6 + 6", () => {
+    // BT IV B.Ed. § 1 Abs. 2 S. 1 (AmtlBek 19/2020 S. 366): up to 24 CP in both subjects and the Bildungswissenschaften together;
+    // each language's own BT offers 6 of them.
+    expect(trackRules(bedFra2022, "withThesis").additionalMaxEcts).toBe(6);
+    for (const track of degree.tracks) expect(trackRules(degree, track.id).additionalMaxEcts, track.id).toBe(24);
   });
 });
