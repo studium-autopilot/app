@@ -7,6 +7,7 @@ import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RowGroup } from "../../ui/RowGroup";
 import { SheetScreen } from "../../ui/SheetScreen";
 import { Txt } from "../../ui/Text";
@@ -132,7 +133,7 @@ export function ApprovalSheet() {
         <>
           <RowGroup label="Beendet, bevor du es gesehen hast">
             {ended.map((connection) => (
-              <SettingRow key={connection.id} symbol="exclamationmark.triangle.fill" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
+              <SettingRow key={connection.id} symbol="exclamationmark.triangle" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
             ))}
           </RowGroup>
           <Note text="Wenn du das nicht warst, hat jemand deinen Code benutzt. Gib Codes nie weiter." pad={pad} />
@@ -189,7 +190,7 @@ function Outcome({ icon, good = false, title, text, line, pad, onDone }: { icon:
     <>
       <View style={[styles.head, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
         <View style={[styles.seal, { backgroundColor: good ? colors.good : colors.muted }]}>
-          <Icon name={icon} size={30} color={colors.card} weight="semibold" />
+          <Icon name={icon} size={ICON.check} color={colors.card} weight="semibold" />
         </View>
         <Txt variant="metric" center>
           {title}

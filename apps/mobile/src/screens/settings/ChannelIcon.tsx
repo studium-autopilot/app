@@ -2,9 +2,11 @@ import type { IsoDate, SourceChannel, SourceChannelKind } from "@studium-autopil
 import type { SFSymbol } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { useTheme } from "../../ui/useTheme";
 import { channelState, NOT_READ } from "./sourceText";
+import { DISABLED_OPACITY } from "../../ui/theme";
 
 const SYMBOL: Readonly<Record<Exclude<SourceChannelKind, "instagram">, SFSymbol>> = { web: "globe", newsletter: "newspaper", circular: "envelope" };
 
@@ -45,7 +47,7 @@ export function ChannelStrip({ channels, today }: { channels: readonly SourceCha
         const state = channelState(channel, today);
         return (
           <View key={channel.kind} style={state.dim ? styles.dim : null}>
-            <ChannelIcon kind={channel.kind} size={15} color={colors[state.tone]} />
+            <ChannelIcon kind={channel.kind} size={ICON.symbol} color={colors[state.tone]} />
           </View>
         );
       })}
@@ -58,5 +60,5 @@ const styles = StyleSheet.create({
   dot: { position: "absolute" },
   strip: { flexDirection: "row", gap: 10, paddingTop: 2 },
   // As greyed rows are (`SettingRow`): planned, nothing comes from it yet.
-  dim: { opacity: 0.4 },
+  dim: { opacity: DISABLED_OPACITY },
 });
