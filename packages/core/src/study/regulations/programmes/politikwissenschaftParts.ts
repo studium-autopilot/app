@@ -4,6 +4,7 @@
  * from WS 2024/25. Each rule with its paragraph and the page of the Amtliche Bekanntmachungen (read 13.12.2026); what no source
  * says is null, never another programme's value.
  */
+import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
@@ -73,7 +74,7 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Politikwissenschaft: die CP der Module M1 bis M8", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 380" }] },
+      admission: { wording: "Bei einer Arbeit in Politikwissenschaft: die CP der Module M1 bis M8", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 380" }, atBed("§ 15 Nr. 3")] },
       allocation: null,
     },
     abroadApplication: null,
@@ -96,7 +97,11 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Der Besondere Teil setzt nichts Eigenes; es gilt § 17 des Allgemeinen Teils", ects: null, sources: [{ ...BT_MED, ref: "§ 6", page: "S. 933" }] },
+      admission: {
+        wording: "Der Besondere Teil setzt keine eigenen Voraussetzungen (§ 15 Nr. 5 des Allgemeinen Teils); es gelten die übrigen des § 15, darunter das Schulpraxissemester (Nr. 4)",
+        ects: null,
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 933" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
+      },
       allocation: null,
     },
     abroadApplication: null,
