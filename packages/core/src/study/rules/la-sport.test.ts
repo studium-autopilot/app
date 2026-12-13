@@ -15,6 +15,7 @@ import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
+import { trackRules } from "./track";
 import type { ProgrammeCatalog } from "./types";
 
 const bed2015 = bed2015Json as unknown as ProgrammeCatalog;
@@ -142,5 +143,10 @@ describe("composed B.Ed. Sport and Wirtschaftswissenschaft", () => {
     // Sport (9 · 2,0 + 12 · 1,0) / 21 = 1,428… → 1,4; Wirtschaftswissenschaft 2,3; (43 · 1,4 + 43 · 2,3 + 5 · 1,7) / 91 = 167,6 / 91 = 1,841… → 1,8.
     expect(grade.parts?.filter((p) => p.mean !== null).map((p) => p.mean)).toEqual([1.4, 2.3, 1.7]);
     expect(grade.grade).toBe(1.8);
+  });
+
+  it("caps the Vorleistungen Masterstudium at 24 CP for the degree, not Sport's 24 plus Wirtschaftswissenschaft's 22", () => {
+    // BT IV B.Ed. § 1 Abs. 2 S. 1 (AmtlBek 19/2020 S. 366): up to 24 CP in both subjects and the Bildungswissenschaften together.
+    for (const track of degree.tracks) expect(trackRules(degree, track.id).additionalMaxEcts, track.id).toBe(24);
   });
 });
