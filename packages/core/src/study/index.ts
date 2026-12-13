@@ -1,8 +1,10 @@
 /** Public API of the study model: programme catalog, semesters, study rules, exams and deadlines, timetable and view models. */
 export type * from "./rules/types";
 export { FACULTIES } from "./rules/types";
-export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
+export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PICKABLE_PROGRAMMES, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
+export { catalogOf, combines, degreeCatalog, degreeOf, partOptions, partsWith, type DegreeParts } from "./catalog/degree";
+export { FRAMES, frameOf, type Frame, type Slot } from "./catalog/frames/index";
 export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
 export { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
@@ -42,8 +44,9 @@ export {
   type Placement,
 } from "./rules/track";
 export { semesterModules, type CourseMembership } from "./rules/semesterModules";
-export { ectsSummary, type BlockEcts, type EctsData, type EctsSummary, type OrientationStatus, type OwnCourse } from "./rules/ects";
+export { ectsSummary, type BlockEcts, type EctsData, type EctsSummary, type OrientationStatus, type OwnCourse, type PartEcts } from "./rules/ects";
 export { gradeGroups, overallGrade, targetOutlook, type GradeGroup, type GroupMean, type OverallGrade, type TargetOutlook } from "./rules/grade";
+export type { PartGrade } from "./rules/gradeParts";
 export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 

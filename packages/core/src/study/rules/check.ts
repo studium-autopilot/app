@@ -45,12 +45,16 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   // A block in two groups would get its grade in the first and its ECTS in both (`groupTotals`).
   const graded = rules.grade.groups.flatMap((group) => group.blocks);
   graded.filter((id, index) => graded.indexOf(id) !== index).forEach((id) => at(`grade: block ${id} in more than one group`));
-  const weights = rules.grade.groups.reduce((total, group) => total + group.weight, 0);
-  if (rules.grade.weighting === "factor") {
-    // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
-    if (rules.grade.groups.length === 0) at("grade: no groups");
-    if (rules.grade.groups.some((group) => !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
-  } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  // A degree made of parts weighs each part's groups within the part (`GradePart`).
+  const sets = rules.grade.parts?.map((part) => ({ groups: part.groups.map((i) => rules.grade.groups[i]), weighting: part.weighting })) ?? [rules.grade];
+  for (const { groups, weighting } of sets) {
+    const weights = groups.reduce((total, group) => total + (group?.weight ?? 0), 0);
+    if (weighting === "factor") {
+      // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
+      if (groups.length === 0) at("grade: no groups");
+      if (groups.some((group) => !group || !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
+    } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  }
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
   for (const group of rules.orientation?.groups ?? []) {
     const outside = group.modules.filter((code) => !rules.orientation?.modules.includes(code));

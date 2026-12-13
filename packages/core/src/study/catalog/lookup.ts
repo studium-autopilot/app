@@ -28,8 +28,10 @@ const finders = new WeakMap<ProgrammeCatalog, (text: string) => ModuleFacts | nu
 function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
   const written = new Map<string, ModuleFacts>();
   for (const module of catalog.modules) written.set(module.code, module);
-  const prefix = catalog.codePrefix;
-  if (prefix) {
+  // A degree made of parts keeps each part's prefix.
+  const prefixes = new Set([catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])]);
+  for (const prefix of prefixes) {
+    if (!prefix) continue;
     for (const module of catalog.modules) {
       const printed = module.code.startsWith(prefix) ? module.code.slice(prefix.length) : "";
       if (printed && !written.has(printed)) written.set(printed, module);

@@ -53,9 +53,18 @@ export interface EctsSummary {
   additional: number;
   /** Null where the ordinance sets no limit. */
   additionalMax: number | null;
+  /** In a degree made of parts: every part's met, the earliest deadline, and its ECTS and modules together (`parts` has each). */
   orientation: OrientationStatus | null;
   /** The end of the last study semester for all exams; null where the ordinance sets none. */
   finalDeadline: IsoDate | null;
+  /** A degree made of parts: each part's ECTS and own Orientierungsprüfung, in `composition.parts`' order. */
+  parts?: readonly PartEcts[];
+}
+
+export interface PartEcts {
+  earned: number;
+  total: number;
+  orientation: OrientationStatus | null;
 }
 
 export interface EctsData {
@@ -97,15 +106,39 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   });
 
   const last = rules.maxStudySemesters;
+  const codes = counted.map((m) => m.code);
+  const blocks = rules.blocks.map((block) => ({ block: block.id, earned: sum(perBlock.get(block.id) ?? []), min: block.ects.min, max: block.ects.max }));
+  const parts = rules.parts?.map((part): PartEcts => ({
+    earned: sum(blocks.filter((b) => part.blocks.includes(b.block)).map((b) => b.earned)),
+    total: part.totalEcts,
+    orientation: part.orientation ? orientation(data, codes, part.orientation, today) : null,
+  }));
   return {
     earned: sum([...placed, ...courses.map((c) => c.counted)]),
     total: rules.totalEcts,
-    blocks: rules.blocks.map((block) => ({ block: block.id, earned: sum(perBlock.get(block.id) ?? []), min: block.ects.min, max: block.ects.max })),
+    blocks,
     courses,
     additional: sum(done.filter((module) => !counted.includes(module)).map((module) => module.ects)),
     additionalMax: rules.additionalMaxEcts,
-    orientation: rules.orientation ? orientation(data, counted.map((m) => m.code), rules.orientation, today) : null,
+    orientation: parts ? together(parts.flatMap((p) => p.orientation ?? [])) : rules.orientation ? orientation(data, codes, rules.orientation, today) : null,
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
+    ...(parts ? { parts } : {}),
+  };
+}
+
+/** The parts' Orientierungsprüfungen as one: met once every part's is, by the earliest deadline (the safe side). */
+function together(parts: readonly OrientationStatus[]): OrientationStatus | null {
+  const [first, ...more] = parts;
+  if (!first) return null;
+  if (more.length === 0) return first;
+  const earliest = parts.reduce((a, b) => (b.deadline < a.deadline ? b : a));
+  return {
+    ects: sum(parts.map((p) => p.ects)),
+    required: sum(parts.map((p) => p.required)),
+    passed: [...new Set(parts.flatMap((p) => p.passed))],
+    met: parts.every((p) => p.met),
+    deadline: earliest.deadline,
+    resitGraceUntil: earliest.resitGraceUntil,
   };
 }
 
