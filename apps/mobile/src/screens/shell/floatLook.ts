@@ -12,9 +12,16 @@ export function floatSurface({ colors, scheme }: Look): string {
 }
 
 /**
- * ≡'s soft shadow, which what floats beside it shares (docs/design.md › Navigation, Sync note). In dark a deeper black: the
- * lighter cards and week boxes under it would swallow a soft one.
+ * How dark a floating thing's shadow is: the text's ink in light, a deeper black in dark, where the lighter cards and week boxes
+ * under it would swallow a soft one. One strength for ≡, what floats beside it and the iPad's panel.
  */
-export function floatShadow({ colors, scheme }: Look): string {
-  return scheme === "dark" ? `0 2px 12px ${withAlpha("#000000", 0.55)}` : `0 2px 10px ${withAlpha(colors.text, 0.2)}`;
+export const SHADOW_INK = { light: 0.2, dark: 0.55 } as const;
+
+/** How far it lifts: ≡ and the notes beside it sit low, the iPad's ≡ panel stands higher above the page. */
+const LIFT = { button: { y: 2, light: 10, dark: 12 }, panel: { y: 6, light: 24, dark: 28 } } as const;
+
+/** The soft shadow of what floats over the pages (docs/design.md › Navigation, Sync note). */
+export function floatShadow({ colors, scheme }: Look, lift: keyof typeof LIFT = "button"): string {
+  const { y, light, dark } = LIFT[lift];
+  return scheme === "dark" ? `0 ${y}px ${dark}px ${withAlpha("#000000", SHADOW_INK.dark)}` : `0 ${y}px ${light}px ${withAlpha(colors.text, SHADOW_INK.light)}`;
 }
