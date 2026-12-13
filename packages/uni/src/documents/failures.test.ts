@@ -60,7 +60,7 @@ describe("errors mid-run and stops", () => {
     h.ilias.files.set("1002", "x".repeat(50_000_001));
     await h.sync();
     expect([rowOf(h, "1001")?.file, rowOf(h, "1002")?.oversize, documentFiles(h.fs)]).toEqual(["remote", true, []]);
-    const tapped = await downloadDocument("1001", { client: h.client, store: h.store, fs: h.fs, pageTexts: h.pageTexts, clock: h.clock });
+    const tapped = await downloadDocument("1001", { client: h.client, store: h.store, fs: h.fs, pageTexts: h.pageTexts, clock: h.clock, catalog: h.catalog });
     expect(tapped).toEqual({ kind: "ok", path: `${B110_FOLDER}/B110 Vorlesung 1.mp4`, newVersion: null });
   });
 });

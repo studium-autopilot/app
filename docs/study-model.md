@@ -15,16 +15,27 @@ does a single-subject programme of another department that fits it.
   compare title, English title, ECTS and grading across all of them): stored module states, document folders, short names, synced
   rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
-  (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
-  part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
-  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`). Where room is short (a narrow box of the week,
+  a widget's) the app shows a code without that prefix, or without a prefix every code of the catalog shares (`QDS-`), only where
+  the rest still names one module of the student's catalog and begins with a letter (`moduleShortCode`); else the whole code, as
+  for programmes side by side in one catalog (`ASW-BA-01`, `ISCL-BA-01`) and for a rest that is a number (`EWSA-7a`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
+  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). For the same reason a printed part finds
+  its module in a title only where a word can stand for it (`printedModuleCode`): two characters at least, a letter among them,
+  and not BA or MA, which name the degrees. `CHE-P`, `CHE-M` ("(P) Grundpraktikum", "Prof. M. Maier", "M.Sc."), `CHE-BA`,
+  `PHY-BA` and `PHY-MA` count only by their whole code. Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
-  (`catalogModuleInText`), after the first distinctive code, which decides as before. A printed code that some catalog writes
-  with a prefix names a different module per catalog, so it is never a distinctive form, however distinctive it looks
-  (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026): found as distinctive, it
-  would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed code itself names one
-  module everywhere and may be distinctive.
+  (`catalogModuleInText`). Where the student's catalog is known, the first code in a title that names one of their modules
+  decides, a distinctive one or one of their own, so an earlier code the catalog lacks hides none: a room number in a WiWi code's
+  form ("OC1 Organische Chemie (Raum C102)") or a cross-listed module ("ML-4102 / QDS-ML3" for a QDS student). An own code inside
+  another module's distinctive code ("OC1" in "BCH-M-OC1") never counts. Where the catalog has none of a title's codes, its
+  first distinctive code still names the module (`titleModuleCode`), for the central data and for callers without a catalog.
+  A printed code that some catalog writes with a prefix names a different module per catalog, so it is never a distinctive form,
+  however distinctive it looks (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026):
+  found as distinctive, it would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed
+  code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
+  a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
+  "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.

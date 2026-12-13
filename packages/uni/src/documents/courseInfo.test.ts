@@ -1,0 +1,55 @@
+import { bundledCatalog } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { iliasMemberships, myIliasGroups } from "./courseInfo";
+import { rootContainer } from "./layout";
+import { createMemoryDocumentStore } from "./store";
+import type { CourseRow, GroupRow } from "./types";
+
+const group = (refId: string, title: string, heading = ""): GroupRow => ({ refId, title, description: "", heading });
+const course = (refId: string, moduleCode: string): CourseRow => ({
+  refId, type: "crs", title: "Kurs", description: "", moduleCode, position: 0, topFolder: "", subfolder: "", firstSeenAt: 0, removedAt: null, completeAt: null,
+});
+
+async function groupsOf(catalogId: string, rows: readonly GroupRow[]) {
+  const store = createMemoryDocumentStore();
+  await store.putGroups(rows);
+  return (await myIliasGroups(store, bundledCatalog(catalogId))).map((g) => [g.title, g.moduleCode]);
+}
+
+describe("myIliasGroups", () => {
+  it("names a group's module by the student's catalog in its title, then in its heading, before another code", async () => {
+    expect(
+      await groupsOf("bsc-chemie-po2025", [
+        group("1", "Übungsgruppe OC1 Organische Chemie I"),
+        group("2", "Übungsgruppe 3 (Raum C102)", "OC1 Organische Chemie I"),
+        group("3", "Tutorium Gruppe 2", "B110 Einführung in die BWL"),
+      ]),
+    ).toEqual([
+      ["Übungsgruppe OC1 Organische Chemie I", "OC1"],
+      ["Übungsgruppe 3 (Raum C102)", "OC1"],
+      // None of the student's codes: the first distinctive one still names the module.
+      ["Tutorium Gruppe 2", "B110"],
+    ]);
+    expect(await groupsOf("ma-peace-research-and-international-relations-po2024", [group("4", "M13 Peace Education, Tutorial 1")])).toEqual([
+      ["M13 Peace Education, Tutorial 1", "PIR-M13"],
+    ]);
+  });
+
+  it("reads Wirtschaftswissenschaft's groups as before", async () => {
+    expect(await groupsOf("ecoba-po2023", [group("5", "Übung B110 Gruppe 2"), group("6", "Tutorium 4", "B180 Jahresabschluss"), group("7", "Tutorium 5")])).toEqual([
+      ["Übung B110 Gruppe 2", "B110"],
+      ["Tutorium 4", "B180"],
+      ["Tutorium 5", null],
+    ]);
+  });
+
+  it("keeps the module of the course the crawl found the group in first, for the memberships too", async () => {
+    const store = createMemoryDocumentStore();
+    await store.putCourse(course("100", "AC1"));
+    await store.putContainer({ ...rootContainer("8", "grp", "Übungsgruppe OC1", 0), courseId: "100", parentId: "100" });
+    await store.putGroups([group("8", "Übungsgruppe OC1")]);
+    const chemie = bundledCatalog("bsc-chemie-po2025");
+    expect((await myIliasGroups(store, chemie)).map((g) => g.moduleCode)).toEqual(["AC1"]);
+    expect((await iliasMemberships(store, chemie)).map((m) => m.moduleCode)).toEqual(["AC1", "AC1"]);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModuleCode, moduleCodeInText, shortModuleCode } from "./moduleCode";
+import { isModuleCode, moduleCodeInText } from "./moduleCode";
 import { CODE_SHAPES } from "./moduleCodeShapes";
 
 describe("isModuleCode", () => {
@@ -44,14 +44,27 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("WS26/27 SS2027")).toBeNull();
     expect(moduleCodeInText("Raum 101")).toBeNull();
   });
-});
 
-describe("shortModuleCode", () => {
-  it("drops the prefix a programme's codes share, and keeps every other code whole", () => {
-    expect(shortModuleCode("QDS-EC1a")).toBe("EC1a");
-    expect(shortModuleCode("QDS-FO10")).toBe("FO10");
-    expect(shortModuleCode("QDS-MT")).toBe("MT");
-    for (const code of ["B180", "SQ100", "E371A", "CM5_02", "WE4_01"]) expect(shortModuleCode(code), code).toBe(code);
+  it("takes a code only as a word of its own: a letter beside it, lowercase, umlaut or ß, makes it part of another word", () => {
+    expect(moduleCodeInText("B100a Übung")).toBeNull();
+    expect(moduleCodeInText("Bio-BMZtest")).toBeNull();
+    expect(moduleCodeInText("ÜB110 Einführung")).toBeNull();
+    expect(moduleCodeInText("Klausur B110ß")).toBeNull();
+    expect(moduleCodeInText("Tutoriumb110 und SQ100x")).toBeNull();
+    // M.Sc. KliPP's codes end in capitals (M_KliPP_S); a title's word running on from one is another word.
+    expect(moduleCodeInText("M_KliPP_Seminar Psychotherapie")).toBeNull();
+    expect(moduleCodeInText("M_KliPP_S: Seminar Psychotherapie")).toBe("M_KliPP_S");
+    // The Informatik Masters' small letter makes another module; a second one makes no code.
+    expect(moduleCodeInText("INFO-4317a Advanced Computer Architecture")).toBe("INFO-4317a");
+    expect(moduleCodeInText("INFO-4317ab Übung")).toBeNull();
+  });
+
+  it("still finds codes between punctuation, as WiWi's titles write them", () => {
+    expect(moduleCodeInText("B180-1 Jahresabschluss")).toBe("B180");
+    expect(moduleCodeInText("Übung_B110/S110")).toBe("B110");
+    expect(moduleCodeInText("Gruppe (SQ100), Raum 2")).toBe("SQ100");
+    expect(moduleCodeInText("Klausur: E371A.")).toBe("E371A");
+    expect(moduleCodeInText("Bio-BMZ: Zellbiologie")).toBe("Bio-BMZ");
   });
 });
 

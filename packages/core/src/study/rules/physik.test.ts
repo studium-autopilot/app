@@ -128,7 +128,13 @@ describe("Physik's printed codes in course titles", () => {
     expect(catalogModuleInText(bsc2013, "Orientierungspraktikum OP")?.code).toBe("PHY-OP");
     expect(catalogModuleInText(bsc2022, "BMEPAAP Astronomie und Astrophysik")?.code).toBe("BMEPAAP");
     expect(catalogModuleInText(bsc2022, "Mündliche Prüfungen FINAL")?.code).toBe("PHY-FINAL");
-    expect(catalogModuleInText(msc, "Kolloquium MA")?.code).toBe("PHY-MA");
+  });
+
+  it("leave BA and MA to their full code: they name the degrees in titles of every programme", () => {
+    expect(catalogModuleInText(msc, "Kolloquium MA")).toBeNull();
+    expect(catalogModuleInText(msc, "Kolloquium PHY-MA")?.code).toBe("PHY-MA");
+    expect(catalogModuleInText(bsc2013, "Infotag BA/MA Physik")).toBeNull();
+    expect(catalogModuleInText(bsc2013, "Abschluss PHY-BA")?.code).toBe("PHY-BA");
   });
 });
 

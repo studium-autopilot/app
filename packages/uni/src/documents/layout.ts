@@ -18,10 +18,7 @@ export interface LayoutDeps extends RelocateDeps {
   now: number;
 }
 
-/**
- * The module of a course: the first distinctive module code in its title, when the catalog has that module; without one, a code
- * of the catalog's own (`catalogModuleInText`).
- */
+/** The module of a course: the first code in its title that names a module of the student's catalog (`catalogModuleInText`). */
 export function courseModule(title: string, catalog: ProgrammeCatalog): ModuleFacts | null {
   return catalogModuleInText(catalog, title);
 }

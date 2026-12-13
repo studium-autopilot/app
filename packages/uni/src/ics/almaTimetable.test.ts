@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeTimetables, type Session } from "@studium-autopilot/core";
+import { bundledCatalog, mergeTimetables, type Session } from "@studium-autopilot/core";
 import almaFeed from "../../fixtures/ics/alma-timetable.ics?raw";
 import { almaCourseLink, almaTimetable } from "./almaTimetable";
 import { calendar } from "./testing";
@@ -35,6 +35,24 @@ describe("almaTimetable", () => {
     expect(sessions).toHaveLength(52);
     expect(sessions.filter((s) => s.status === "cancelled")).toHaveLength(6);
     expect(result.warnings).toEqual([]);
+  });
+
+  it("names a course's module by the student's catalog first, then by the first distinctive code, then by `moduleCodeOf`", () => {
+    const events = [
+      weekly("oc", "OC1 Organische Chemie (Raum C102)", "20261020T101500", "20261020T114500", 2, "Hörsaal N6"),
+      weekly("bwl", "B110 Einführung in die BWL", "20261021T101500", "20261021T114500", 2),
+      weekly("ac", "Anorganische Chemie II", "20261022T101500", "20261022T114500", 2),
+    ];
+    const moduleCodeOf = (title: string) => (title.startsWith("Anorganische") ? "AC2" : null);
+    const result = almaTimetable(calendar(events), { until: "2027-03-31", catalog: bundledCatalog("bsc-chemie-po2025"), moduleCodeOf });
+    if (result.kind !== "timetable") throw new Error(result.kind);
+    expect(result.timetable.series.map((s) => [s.title, s.moduleCode])).toEqual([
+      ["OC1 Organische Chemie (Raum C102)", "OC1"],
+      ["B110 Einführung in die BWL", "B110"],
+      ["Anorganische Chemie II", "AC2"],
+    ]);
+    // Without the catalog (the demo, the canary) a title's distinctive code still names its module.
+    expect(read([events[1] ?? []]).timetable.series[0]?.moduleCode).toBe("B110");
   });
 
   it("allows only Alma course detail URLs and rejects non-calendar input", () => {

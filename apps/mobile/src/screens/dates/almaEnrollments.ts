@@ -4,9 +4,20 @@
  * the central data has otherwise). "Not registered" only where the page can't hold the exam's registration elsewhere: every
  * entry names another module and there is no unit the app doesn't know. Everything else says nothing, and what no exam takes
  * shows as an item to open in Alma (`almaLeftOver`), so nothing on the page gets lost. The same page tells the session sheet
- * which Alma courses are only bookmarked (`almaBookmarked`).
+ * which Alma courses are only bookmarked (`almaBookmarked`). An entry names its module by the student's catalog (`entryModule`).
  */
-import { semesterOfDate, type CourseSeries, type Exam, type ExamOverview, type ExamPeriod, type IsoDate, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
+import {
+  catalogModuleInText,
+  semesterOfDate,
+  type CourseSeries,
+  type Exam,
+  type ExamOverview,
+  type ExamPeriod,
+  type IsoDate,
+  type ModuleCode,
+  type ProgrammeCatalog,
+  type SemesterName,
+} from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
 import type { EnrollmentCheck } from "../../state/connections";
 
@@ -57,19 +68,22 @@ export function seasonTargets(overview: ExamOverview, past: readonly Exam[]): Al
 }
 
 /** Alma lists a module still without a date as registered in the period: a day of its entry falls in the period. */
-export function almaRegisteredIn(code: ModuleCode, period: ExamPeriod, enrollments: EnrollmentCheck | null): boolean {
-  return almaExamState({ code, semester: period.semester, date: null, period }, enrollments)?.kind === "registered";
+export function almaRegisteredIn(code: ModuleCode, period: ExamPeriod, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): boolean {
+  return almaExamState({ code, semester: period.semester, date: null, period }, enrollments, catalog)?.kind === "registered";
 }
 
-export function almaExamState(target: AlmaTarget, enrollments: EnrollmentCheck | null): AlmaExamState | null {
+export function almaExamState(target: AlmaTarget, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): AlmaExamState | null {
   if (!enrollments || enrollments.semester === null || enrollments.semester !== target.semester) return null;
   const { on, semester } = enrollments;
   if (enrollments.state === "none") return { kind: "absent", on };
   if (enrollments.state !== "entries") return null;
   const exams = enrollments.exams ?? [];
-  const entry = exams.find((e) => applies(e, target, semester));
+  const entry = exams.find((e) => applies(e, target, semester, catalog));
   if (entry) return entry.status === "other" ? { kind: "status", text: entry.statusText, on } : { kind: "registered", on };
-  const elsewhere = !enrollments.others?.length && exams.every((e) => e.moduleCode !== null && e.moduleCode !== target.code);
+  const elsewhere = !enrollments.others?.length && exams.every((e) => {
+    const code = entryModule(e, catalog);
+    return code !== null && code !== target.code;
+  });
   return elsewhere ? { kind: "absent", on } : null;
 }
 
@@ -83,18 +97,26 @@ export function almaBookmarked(series: Pick<CourseSeries, "source" | "semester">
 }
 
 /** The page's entries no exam of Prüfungen takes, and the units the app doesn't model. */
-export function almaLeftOver(targets: readonly AlmaTarget[], enrollments: EnrollmentCheck | null): AlmaLeftOver[] {
+export function almaLeftOver(targets: readonly AlmaTarget[], enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): AlmaLeftOver[] {
   if (enrollments?.state !== "entries") return [];
   const { semester } = enrollments;
-  const exams = (enrollments.exams ?? []).filter((e) => semester === null || !targets.some((t) => applies(e, t, semester)));
+  const exams = (enrollments.exams ?? []).filter((e) => semester === null || !targets.some((t) => applies(e, t, semester, catalog)));
   return [
     ...exams.map((e) => ({ title: e.title, status: e.statusText, date: e.dates[0] ?? null })),
     ...(enrollments.others ?? []).map((o) => ({ title: o.title, status: null, date: null })),
   ];
 }
 
-function applies(entry: AlmaExamEntry, target: AlmaTarget, page: SemesterName): boolean {
-  if (entry.moduleCode !== target.code || (entry.semester ?? page) !== target.semester) return false;
+/**
+ * The module an entry names for the student: the first code of their catalog in its title, also a generic one (OC1) or a printed
+ * one (M13 for PIR-M13) that the page's reader can't know without the catalog; else the reader's first distinctive code.
+ */
+function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): ModuleCode | null {
+  return catalogModuleInText(catalog, entry.title)?.code ?? entry.moduleCode;
+}
+
+function applies(entry: AlmaExamEntry, target: AlmaTarget, page: SemesterName, catalog: ProgrammeCatalog): boolean {
+  if (entryModule(entry, catalog) !== target.code || (entry.semester ?? page) !== target.semester) return false;
   const { period } = target;
   return entry.dates.some((day) => day === target.date || (period !== null && day >= period.start && day <= period.end));
 }

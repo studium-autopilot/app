@@ -7,8 +7,8 @@
  * Alma's as given; the merge with the central timetable corrects nominal c.t. hours. A series keeps the link to its course page
  * in Alma, rebuilt from its ids, and Alma's description of the course as a note when it says more than the course type.
  */
-import type { CourseKind, CourseSeries, IsoDate, ModuleCode, Session, Timetable } from "@studium-autopilot/core";
-import { cleanLine, compareText, courseKindOf, isOnlineRoom, moduleCodeInText, semesterOfDate, shortHash, titleKey } from "@studium-autopilot/core";
+import type { CourseKind, CourseSeries, IsoDate, ModuleCode, ProgrammeCatalog, Session, Timetable } from "@studium-autopilot/core";
+import { cleanLine, compareText, courseKindOf, isOnlineRoom, moduleCodeInText, semesterOfDate, shortHash, titleKey, titleModuleCode } from "@studium-autopilot/core";
 import { ALMA_HOST, ALMA_PATHS } from "../config";
 import { isAllowedUrl, parseUrl, queryParam } from "../http/url";
 import { expandCalendar, type Occurrence } from "./expand";
@@ -23,6 +23,11 @@ export const ALMA_TIMETABLE_READER = 1;
 export interface AlmaTimetableOptions {
   /** Last day to expand open weekly rules to (the end of the next semester is plenty). */
   until: IsoDate;
+  /**
+   * The student's catalog, where the caller has it: a course is its module by the first code the catalog has (`titleModuleCode`),
+   * so neither a room number nor another programme's code earlier in the title hides it. Without it, the first distinctive code.
+   */
+  catalog?: ProgrammeCatalog;
   /** The module of a title without a code, e.g. from the catalogue's titles. */
   moduleCodeOf?: (title: string) => ModuleCode | null;
 }
@@ -80,7 +85,8 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
     const id = `alma:${shortHash(`${semester}|${titleKey(title)}${note ? `|${titleKey(note)}` : ""}`)}`;
     let one = series.get(id);
     if (!one) {
-      const moduleCode = moduleCodeInText(title) ?? options.moduleCodeOf?.(title) ?? undefined;
+      const coded = options.catalog ? titleModuleCode(options.catalog, title) : moduleCodeInText(title);
+      const moduleCode = coded ?? options.moduleCodeOf?.(title) ?? undefined;
       const group = GROUP.exec(title)?.[1];
       const kind = kindOf(master?.category ?? "", title);
       const sourceUrl = almaCourseLink(master?.url ?? "");

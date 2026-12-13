@@ -7,6 +7,8 @@
 import type { StudyEvent } from "../events/types";
 import { shortHash } from "../hash";
 import { moduleCodeInText, type ModuleCode } from "../moduleCode";
+import { titleModuleCode } from "../study/catalog/lookup";
+import type { ProgrammeCatalog } from "../study/rules/types";
 import { titleKey } from "../text";
 import { formatClock } from "../time/berlin";
 import type { IsoDate } from "../time/isoDate";
@@ -35,6 +37,11 @@ export interface IliasDeadline {
 export interface IliasDeadlineOptions {
   /** The module of an exercise, from the student's ILIAS courses; falls back to a code in the title. */
   moduleCodeOf?: (ref: string) => ModuleCode | null;
+  /**
+   * The student's catalog, where the caller has it: a title's code is the first one the catalog has (`titleModuleCode`), also a
+   * generic or printed one (OC1, M13); without it, the first distinctive code.
+   */
+  catalog?: ProgrammeCatalog;
 }
 
 export function iliasDeadlineEvents(deadlines: readonly IliasDeadline[], options: IliasDeadlineOptions = {}): StudyEvent[] {
@@ -56,7 +63,7 @@ export function iliasDeadlineEvents(deadlines: readonly IliasDeadline[], options
     .map(({ deadline, title, base }) => {
       const day = `${base}/${deadline.date}`;
       const key = (perDay.get(day) ?? 0) > 1 ? `${day}T${formatClock(deadline.minute).replace(":", "")}` : day;
-      const moduleCode = options.moduleCodeOf?.(deadline.ref) ?? moduleCodeInText(title);
+      const moduleCode = options.moduleCodeOf?.(deadline.ref) ?? (options.catalog ? titleModuleCode(options.catalog, title) : moduleCodeInText(title));
       const event: StudyEvent = {
         id: `ilias:${key}`,
         source: "ilias",
