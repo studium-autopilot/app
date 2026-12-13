@@ -640,17 +640,12 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 2), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest."
-    },
-    {
-      "id": "krpoMajors",
-      "modules": [],
-      "note": "The Nebenfach follows the AOW AT. Whether a Hauptfach under the KRPO 2021 may take it (and so whether the KRPO frame accepts it) neither ordinance says; it composes only with a Hauptfach of its own frame."
+      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 2), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest; the same sentence cuts a module grade made of several graded exams, which the student enters as the module grade."
     },
     {
       "id": "orientationRetake",
       "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled (the AT's other exams have two, § 27 Abs. 1)."
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for EIN, LES-1 (and in the Hauptfach METH-1) the app counts one attempt more than the student has: a failed retake there is final."
     },
     {
       "id": "noAdditionalRule",

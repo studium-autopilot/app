@@ -640,7 +640,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -725,10 +725,12 @@
           ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 1,
           "ects": 3,
-          "code": "ETH-KREA"
+          "blocks": [
+            "keySkills"
+          ]
         },
         {
           "kind": "module",
@@ -751,22 +753,26 @@
           ]
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 2,
-          "ects": 3,
-          "code": "ETH-KREA"
-        },
-        {
-          "kind": "module",
-          "studySemester": 2,
-          "ects": 3,
-          "code": "ETH-QUALI"
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
         },
         {
           "kind": "module",
           "studySemester": 3,
           "ects": 9,
           "code": "ETH-METH-2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 4,
+          "blocks": [
+            "antVer"
+          ]
         },
         {
           "kind": "module",
@@ -789,7 +795,7 @@
         {
           "kind": "block",
           "studySemester": 4,
-          "ects": 9,
+          "ects": 5,
           "blocks": [
             "antVer"
           ]
@@ -807,10 +813,12 @@
           "code": "ETH-LES-2"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 4,
-          "ects": 3,
-          "code": "ETH-QUALI"
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
         },
         {
           "kind": "module",
@@ -819,16 +827,12 @@
           "code": "ETH-MOBI"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 5,
           "ects": 3,
-          "code": "ETH-QUALI"
-        },
-        {
-          "kind": "module",
-          "studySemester": 5,
-          "ects": 3,
-          "code": "ETH-KREA"
+          "blocks": [
+            "keySkills"
+          ]
         },
         {
           "kind": "module",
@@ -843,10 +847,12 @@
           "code": "ETH-BA-A"
         },
         {
-          "kind": "module",
+          "kind": "block",
           "studySemester": 6,
           "ects": 3,
-          "code": "ETH-QUALI"
+          "blocks": [
+            "keySkills"
+          ]
         }
       ]
     }
@@ -877,12 +883,17 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 1), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest."
+      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 1), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest; the same sentence cuts a module grade made of several graded exams (VOR: Exposé and oral defence), which the student enters as the module grade."
+    },
+    {
+      "id": "handbookTotals",
+      "modules": [],
+      "note": "The handbook's Studienverlauf (S. 7) gives 19, 14, 21, 18, 12 and 15 CP per semester, but its own rows add up to 22 in FS 3 and 14 in FS 4 without the ÜK (ANT-Ver 4 + 5 CP in FS 3 and 4, as BT § 3 Abs. 2 recommends it for FS 3-4). The plan follows the rows."
     },
     {
       "id": "orientationRetake",
       "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled (the AT's other exams have two, § 27 Abs. 1)."
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for EIN, LES-1 (and in the Hauptfach METH-1) the app counts one attempt more than the student has: a failed retake there is final."
     },
     {
       "id": "noAdditionalRule",
