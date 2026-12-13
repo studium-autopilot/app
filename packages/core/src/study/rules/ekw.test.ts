@@ -1,18 +1,23 @@
 /**
  * B.A. Empirische Kulturwissenschaft (PO 2025) as Hauptfach and Nebenfach of the Kombinationsstudiengang, with invented students: a
  * complete plan passes, a typical mistake fails, and each part's Fachgesamtnote is worked out by hand from its Besonderer Teil
- * (Hauptfach § 12, Nebenfach § 8). Neither part has an Orientierungsprüfung.
+ * (Hauptfach § 12, Nebenfach § 8). Neither part has an Orientierungsprüfung. The Hauptfach composes with the Nebenfach BWL into a
+ * B.A. whose Gesamtnote weighs the Fachnoten 99 : 60 (KRPO § 35 Abs. 2).
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
+import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-empirische-kulturwissenschaft-po2025.json";
+import { composedCatalog } from "../catalog/compose";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
+import { catalogIssues } from "./check";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
-import type { ProgrammeCatalog } from "./types";
+import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
@@ -78,5 +83,21 @@ describe("B.A. Empirische Kulturwissenschaft Nebenfach, PO 2025", () => {
   it("has no Orientierungsprüfung and follows the KRPO", () => {
     expect(summary(nf, [passed("EKW-BN 1", 2.0)]).orientation).toBeNull();
     expect(examProcedureOf("nf-empirische-kulturwissenschaft-po2025")?.id).toBe("krpo2021-uni");
+  });
+});
+
+describe("B.A. with Hauptfach Empirische Kulturwissenschaft and Nebenfach BWL", () => {
+  it("composes into 180 CP and weighs the Fachnoten 99 : 60, cut to one decimal", () => {
+    const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+    const rules = degree.rules.standard as TrackRules;
+    expect(rules.totalEcts).toBe(180);
+    expect(rules.grade.parts?.map((p) => p.weight)).toEqual([99, 60]);
+    expect(catalogIssues(degree)).toEqual([]);
+    const transcript = [passed("EKW-B 1", 2.0), passed("EKW-B 2", 1.7), passed("EKW-B 11", 1.3), passed("B110", 2.3), passed("S100", 1.7)];
+    const grade = overallGrade(degree, transcript, "standard");
+    // Hauptfach: (6 · 2,0 + 9 · 1,7) / 15 = 1,82; 0,8 · 1,82 + 0,2 · 1,3 = 1,716 → 1,71. Nebenfach BWL (2,3 + 1,7) / 2 = 2,00.
+    // (99 · 1,71 + 60 · 2,00) / 159 = 289,29 / 159 = 1,819… → 1,8.
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.71, 2]);
+    expect(grade.grade).toBe(1.8);
   });
 });
