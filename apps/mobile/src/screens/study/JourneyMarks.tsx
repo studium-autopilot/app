@@ -4,6 +4,7 @@
  */
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RingGauge } from "../../ui/RingGauge";
 import { Txt } from "../../ui/Text";
 import { RADIUS } from "../../ui/theme";
@@ -93,7 +94,7 @@ export function Goal({ at, reached, late, label }: { at: Point; reached: boolean
   return (
     <View accessible accessibilityLabel={label} style={[styles.goal, { left: at.x - 22, top: at.y - 22, backgroundColor: theme.tint(tone, "chip", colors.card) }]}>
       <View style={[styles.goalInner, { borderColor: tone, backgroundColor: reached ? tone : colors.card }]}>
-        <Icon name="graduationcap.fill" size={17} color={reached ? colors.onAccent : tone} />
+        <Icon name="graduationcap.fill" size={ICON.row} color={reached ? colors.onAccent : tone} />
       </View>
     </View>
   );
@@ -107,8 +108,10 @@ export function Pin({ at, pill, width }: { at: Point; pill: Box; width: number }
   return (
     <>
       <View pointerEvents="none" style={[styles.pinHalo, { left: at.x - 8, top: at.y - 8, backgroundColor: colors.accentSoft }]} />
-      <View pointerEvents="none" style={[styles.pin, { left: at.x - 9, top: at.y - 9 * Math.SQRT2 - 9, backgroundColor: colors.accent }]}>
-        <View style={[styles.pinEye, { backgroundColor: colors.onAccent }]} />
+      {/* The progress fill, not the accent: the dark Obsidian accent is a button's fill, below 3:1 on the card (review C1). Its eye
+          is a hole in the card's colour, which reads on every look's pin. */}
+      <View pointerEvents="none" style={[styles.pin, { left: at.x - 9, top: at.y - 9 * Math.SQRT2 - 9, backgroundColor: colors.progress }]}>
+        <View style={[styles.pinEye, { backgroundColor: colors.card }]} />
       </View>
       <View
         pointerEvents="none"
