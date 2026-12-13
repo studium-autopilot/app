@@ -43,6 +43,7 @@ import WebText from "react-native-web/dist/exports/Text";
 import WebTextInput from "react-native-web/dist/exports/TextInput";
 import webWindowDimensions from "react-native-web/dist/exports/useWindowDimensions";
 import WebView from "react-native-web/dist/exports/View";
+import { FitText } from "./fitText.js";
 import { harnessLog, harnessOn } from "../../src/debug/harnessLog.web";
 import { desktopScreens } from "../../src/native/desktopPlatform";
 import { insideDesktopApp } from "../../src/native/desktopPlatform.web";
@@ -207,19 +208,21 @@ export function useWindowDimensions() {
 /**
  * A text that sets its own size grows by the run's `FONT_SCALE`, at most by its `maxFontSizeMultiplier` (none: no limit), as
  * iOS draws it; a nested text without a size of its own inherits the grown one. A symbol's glyph (`expo-symbols` draws it as text
- * in its Material font) keeps its size, as an SF Symbol of a given size does.
+ * in its Material font) keeps its size, as an SF Symbol of a given size does. A line that `adjustsFontSizeToFit` shrinks to fit
+ * (`fitText.js`).
  */
-export const Text = React.forwardRef(function Text({ style, maxFontSizeMultiplier, allowFontScaling = true, ...props }, ref) {
-  const flat = FONT_SCALE === 1 || !allowFontScaling ? null : StyleSheet.flatten(style);
+export const Text = React.forwardRef(function Text({ style, maxFontSizeMultiplier, allowFontScaling = true, adjustsFontSizeToFit, minimumFontScale, ...props }, ref) {
+  const fits = adjustsFontSizeToFit === true && props.numberOfLines === 1;
+  const flat = (FONT_SCALE === 1 || !allowFontScaling) && !fits ? null : StyleSheet.flatten(style);
   const symbol = typeof flat?.fontFamily === "string" && flat.fontFamily.startsWith("MaterialSymbols");
   if (!flat || symbol || (flat.fontSize === undefined && flat.lineHeight === undefined)) return React.createElement(WebText, { ...props, style, ref });
-  const scale = Math.min(FONT_SCALE, maxFontSizeMultiplier > 0 ? maxFontSizeMultiplier : Infinity);
+  const scale = allowFontScaling ? Math.min(FONT_SCALE, maxFontSizeMultiplier > 0 ? maxFontSizeMultiplier : Infinity) : 1;
   const grown = {
     ...flat,
     ...(typeof flat.fontSize === "number" ? { fontSize: flat.fontSize * scale } : null),
     ...(typeof flat.lineHeight === "number" ? { lineHeight: flat.lineHeight * scale } : null),
   };
-  return React.createElement(WebText, { ...props, style: grown, ref });
+  return React.createElement(fits ? FitText : WebText, { ...props, ...(fits ? { minimumFontScale } : null), style: grown, ref });
 });
 
 /** When `__saPull` last pulled, on the app's clock (which runs on with real time after `--clock`). */

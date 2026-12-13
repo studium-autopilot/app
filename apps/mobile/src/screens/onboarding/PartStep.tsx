@@ -1,15 +1,9 @@
-import { familyOf, partOptions, partSlot, programmeFamilies, PROGRAMMES, type DegreeParts, type ProgrammeFamily, type ProgrammeId } from "@studium-autopilot/core";
+import { familyOf, partOptions, partSlot, programmeFamilies, type DegreeParts, type ProgrammeFamily } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { SPACE } from "../../ui/theme";
-import { partSections } from "../settings/profileChoices";
-
-/** The degree's part in the step's slot, the first part aside; undefined while the slot has none (missing). */
-export function partInSlot(degree: DegreeParts): ProgrammeId | undefined {
-  const slot = partSlot(degree.frame);
-  return degree.parts.slice(1).find((id) => PROGRAMMES.find((p) => p.id === id)?.part?.role === slot?.role);
-}
+import { partInSlot, partSections } from "../settings/profileChoices";
 
 /**
  * The picker's step per part (docs/study-model.md › Degrees made of parts): after a Hauptfach its Nebenfach, after a Lehramt
