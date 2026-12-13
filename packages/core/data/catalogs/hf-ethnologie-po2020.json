@@ -1,0 +1,924 @@
+{
+  "id": "hf-ethnologie-po2020",
+  "programme": "B.A. Ethnologie/Social and Cultural Anthropology",
+  "university": "Universität Tübingen",
+  "department": "ethnologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow2012",
+    "role": "major",
+    "subject": "ethnologie",
+    "name": "Ethnologie/Social and Cultural Anthropology",
+    "sources": [
+      {
+        "doc": "BT B.A. Ethnologie 2020",
+        "ref": "§ 3 Abs. 1 und 2",
+        "page": "S. 114 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      }
+    ]
+  },
+  "codePrefix": "ETH-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Ethnologie/Social and Cultural Anthropology, Besonderer Teil (AmtlBek 5/2020, S. 112–120)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die B.A.-Studiengänge des Fachbereichs Asien- und Orientwissenschaften ohne Flexibilitätsfenster, Allgemeiner Teil (AmtlBek 15/2012, S. 1088–1108)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "at2019",
+      "title": "Erste Satzung zur Änderung des Allgemeinen Teils (AmtlBek 14/2019, S. 374–376)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Ethnologie (Stand Januar 2022)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/asien-orient-wissenschaften/ethnologie/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ETH-EIN",
+      "title": "Einführung in die Theorien und Methoden der Sozial- und Kulturanthropologie",
+      "titleEn": "Introduction to the Theories and Methods of Social and Cultural Anthropology",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-LES-1",
+      "title": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren",
+      "titleEn": "Reading and Discussing Key Texts of Social and Cultural Anthropology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (Kleingruppe über zwei Semester, ab dem Wintersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-METH-1",
+      "title": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 1",
+      "titleEn": "Learning by Research: Methods and Foundations of Social and Cultural Anthropological Work 1",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-KLA",
+      "title": "Klassiker der sozial- und kulturanthropologischen Forschung",
+      "titleEn": "Classics of Social and Cultural Anthropological Research",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-METH-2",
+      "title": "Forschend lernen: Methoden und Grundlagen des sozial- und kulturanthropologischen Arbeitens 2",
+      "titleEn": "Learning by Research: Methods and Foundations of Social and Cultural Anthropological Work 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-AKT",
+      "title": "Zeitgenössische Debatten der Ethnologie",
+      "titleEn": "Contemporary Debates in Anthropology",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-1",
+      "title": "Grundlagen der Medienanthropologie",
+      "titleEn": "Foundations of Media Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-2",
+      "title": "Grundlagen der Museumsanthropologie",
+      "titleEn": "Foundations of Museum Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-3",
+      "title": "Grundlagen der Anthropologie von Mensch, Natur und Umweltbeziehungen",
+      "titleEn": "Foundations of Anthropology of Human, Nature and Environmental Relations",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-4",
+      "title": "Grundlagen der Medizinanthropologie",
+      "titleEn": "Foundations of Medical Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-5",
+      "title": "Grundlagen einer Anthropologie für, in und mit Gesellschaften",
+      "titleEn": "Foundations of Anthropology for, in and with Societies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-6",
+      "title": "Grundlagen aus Geschichte, Theorie und Klassikern der anthropologischen Forschung",
+      "titleEn": "Foundations of History, Theory and Classics of Anthropological Research",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Gr-7",
+      "title": "Grundlagen der politischen Anthropologie",
+      "titleEn": "Foundations of Political Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-1",
+      "title": "Vertiefung Medienanthropologie",
+      "titleEn": "Advanced Media Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-2",
+      "title": "Vertiefung Museumsanthropologie",
+      "titleEn": "Advanced Museum Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-3",
+      "title": "Vertiefung Anthropologie von Mensch, Natur und Umweltbeziehungen",
+      "titleEn": "Advanced Anthropology of Human, Nature and Environmental Relations",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-4",
+      "title": "Vertiefung der Medizinanthropologie",
+      "titleEn": "Advanced Medical Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-5",
+      "title": "Vertiefung Anthropologie für, in und mit Gesellschaften",
+      "titleEn": "Advanced Anthropology for, in and with Societies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-6",
+      "title": "Vertiefung Geschichte, Theorie und Klassiker der anthropologischen Forschung",
+      "titleEn": "Advanced History, Theory and Classics of Anthropological Research",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-ANT-Ver-7",
+      "title": "Vertiefung politische Anthropologie",
+      "titleEn": "Advanced Political Anthropology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (zwei Seminare zu verschiedenen Themen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-LES-2",
+      "title": "Schlüsseltexte der Sozial- und Kulturanthropologie lesen und diskutieren 2",
+      "titleEn": "Reading and Discussing Key Texts of Social and Cultural Anthropology 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (Kleingruppe über zwei Semester, ab dem Wintersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-Kritik",
+      "title": "Kritische Ethnologie",
+      "titleEn": "Critical Anthropology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-VOR",
+      "title": "Vorbereitung zum Mobilitätssemester",
+      "titleEn": "Preparing the Mobility Semester",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Exposé und Präsentation mit Verteidigung (mündlich)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-MOBI",
+      "title": "Mobilitätssemester",
+      "titleEn": "Mobility Semester",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bericht (Praktikum, Studium oder Projekt im Wintersemester, Kolloquium im Sommersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-BA-A",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelor's Thesis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-QUALI",
+      "title": "Überfachliche Qualifikationen",
+      "titleEn": "Interdisciplinary Qualifications",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Je nach gewählten Kursen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ETH-KREA",
+      "title": "Mentorenprogramm, Fachschaft, AGs, Summerschools",
+      "titleEn": "Mentoring Programme, Student Council, Working Groups, Summer Schools",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Tätigkeit mit Nachweis (Bericht, Zeugnis o. ä.), unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grundlagen",
+          "name": "Pflichtmodule des ersten Studienjahrs",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-EIN",
+              "ETH-LES-1",
+              "ETH-METH-1",
+              "ETH-KLA"
+            ]
+          }
+        },
+        {
+          "id": "antGr",
+          "name": "Wahlpflichtmodul Grundlagen (ANT-Gr 1–7)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ETH-ANT-Gr-1",
+              "ETH-ANT-Gr-2",
+              "ETH-ANT-Gr-3",
+              "ETH-ANT-Gr-4",
+              "ETH-ANT-Gr-5",
+              "ETH-ANT-Gr-6",
+              "ETH-ANT-Gr-7"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule ab dem dritten Semester",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-METH-2",
+              "ETH-ANT-AKT",
+              "ETH-LES-2",
+              "ETH-Kritik",
+              "ETH-VOR",
+              "ETH-MOBI"
+            ]
+          }
+        },
+        {
+          "id": "antVer",
+          "name": "Wahlpflichtmodul Vertiefung (ANT-Ver 1–7)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ETH-ANT-Ver-1",
+              "ETH-ANT-Ver-2",
+              "ETH-ANT-Ver-3",
+              "ETH-ANT-Ver-4",
+              "ETH-ANT-Ver-5",
+              "ETH-ANT-Ver-6",
+              "ETH-ANT-Ver-7"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-QUALI",
+              "ETH-KREA"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ETH-BA-A"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "antVer"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ETH-EIN",
+          "ETH-LES-1",
+          "ETH-METH-1"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "ETH-BA-A",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ETH-EIN"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ETH-LES-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ETH-METH-1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 4,
+          "blocks": [
+            "antGr"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ETH-KREA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ETH-LES-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ETH-KLA"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "antGr"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ETH-KREA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ETH-QUALI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ETH-METH-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ETH-ANT-AKT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ETH-LES-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ETH-VOR"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "antVer"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ETH-Kritik"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ETH-LES-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ETH-QUALI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "ETH-MOBI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ETH-QUALI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ETH-KREA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ETH-MOBI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "ETH-BA-A"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ETH-QUALI"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gradeFromSemester3",
+      "modules": [],
+      "note": "BT § 12 (1) counts, besides the thesis (30 %), the graded modules 'die nach § dieser Ordnung für das 3. bis 6. Fachsemester empfohlen sind' (the paragraph number is missing; read as § 3). That leaves out LES-1 and ANT-Gr (FS 1–2) and the ÜK modules QUALI and KREA, which are ungraded."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "The Fachnote follows AT § 29 (BT § 12 Abs. 1), whose § 22 Abs. 3 S. 2 keeps two decimals and cuts the rest."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled (the AT's other exams have two, § 27 Abs. 1)."
+    },
+    {
+      "id": "noAdditionalRule",
+      "modules": [],
+      "note": "Neither the AT nor the BT says anything about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."
+    },
+    {
+      "id": "noFinalDeadline",
+      "modules": [],
+      "note": "The AT sets no semester by which the whole Bachelor-Prüfung must be passed; only the Orientierungs- and Zwischenprüfung have one (§§ 9, 13)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: METH-2, ANT-AKT and Kritik by the end of FS 4, after the Orientierungsprüfung; two retakes; the claim is lost after FS 6.",
+      "source": "BT § 9 Abs. 1 und 3 (S. 118); AT § 13 (S. 1095)"
+    },
+    {
+      "note": "Admission to the thesis: the courses of FS 5 and 85 of the 99 CP, without Schlüsselqualifikationen and language courses.",
+      "source": "BT § 10 Abs. 1 (S. 118)"
+    },
+    {
+      "note": "MOBI is usually spent abroad or in an internship; it is planned in VOR.",
+      "source": "BT § 4a (S. 117)"
+    },
+    {
+      "note": "One Wahlpflichtmodul each from ANT-Gr 1–7 and ANT-Ver 1–7, each two seminars on different topics and a Hausarbeit. Students who don't specialise may take ANT-Gr seminars in FS 3 and 4 instead, counted as an ANT-Ver equivalent.",
+      "source": "BT § 3 Abs. 2 S. 2, Abs. 3 S. 2 (S. 115 f.); Modulhandbuch S. 6"
+    },
+    {
+      "note": "A module exam of several parts is passed only when each part is passed.",
+      "source": "AT § 26 Abs. 1 S. 1 as amended 2019 (AmtlBek 14/2019 S. 375)"
+    },
+    {
+      "note": "The Bachelor-Gesamtnote weighs the Hauptfach's Fachnote five times and the Nebenfach's three times; a Nebenfach of another faculty keeps its own ordinance's Fachnote.",
+      "source": "AT § 29 Abs. 2 (S. 1104)"
+    }
+  ]
+}

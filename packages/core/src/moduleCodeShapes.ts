@@ -245,4 +245,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWNF-1", "EWNF-7a", "EWNF-8b"],
   },
+  {
+    // Ethnologie/Social and Cultural Anthropology (B.A. PO 2020): the handbook prints bare codes (EIN, LES-1, ANT-Gr-3, BA-A);
+    // the catalogs put ETH- before them (`codePrefix`), as several other programmes print the same short forms.
+    department: "ethnologie",
+    pattern: "ETH-(?:EIN|KLA|LES-(?:1|2a?)|METH-[12]|ANT-(?:Gr|Ver)-[1-7]|ANT-AKT|Kritik|VOR|MOBI|BA-A|QUALI|KREA)",
+    inText: true,
+    examples: ["ETH-EIN", "ETH-LES-2a", "ETH-ANT-Gr-3", "ETH-ANT-Ver-7", "ETH-BA-A", "ETH-Kritik"],
+  },
 ];

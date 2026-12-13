@@ -1,26 +1,38 @@
 /**
  * Nebenfächer of the Kombinationsstudiengang B.A. from the Wirtschafts- und Sozialwissenschaftliche Fakultät's neighbours, with
- * invented students: Erziehungswissenschaft (PO 2026, both Profilbereiche). A complete plan passes, a typical mistake fails, and the
- * Fachgesamtnote is worked out by hand from the Besonderer Teil.
+ * invented students: Erziehungswissenschaft (PO 2026, both Profilbereiche), and Ethnologie/Social and Cultural Anthropology (PO 2020)
+ * as Nebenfach and Hauptfach under the Fachbereich Asien- und Orientwissenschaften' general part, whose frame `aow2012` takes KRPO
+ * Nebenfächer too. A complete plan passes, a typical mistake fails, the Fachgesamtnote and the composed Gesamtnote (Hauptfach five
+ * times, Nebenfach three times, AT § 29 Abs. 2) are worked out by hand.
  */
 import { describe, expect, it } from "vitest";
+import hfEthJson from "../../../data/catalogs/hf-ethnologie-po2020.json";
 import ezwJson from "../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
+import nfEthJson from "../../../data/catalogs/nf-ethnologie-po2020.json";
 import sawJson from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
+import { composedCatalog } from "../catalog/compose";
+import { AOW_2012 } from "../catalog/frames/aow2012";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
+import { catalogIssues } from "./check";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
-import type { ProgrammeCatalog } from "./types";
+import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const ezw = ezwJson as unknown as ProgrammeCatalog;
 const saw = sawJson as unknown as ProgrammeCatalog;
+const hfEth = hfEthJson as unknown as ProgrammeCatalog;
+const nfEth = nfEthJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
 const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
 const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const summary = (catalog: ProgrammeCatalog, modules: ModuleState[], track = "standard") =>
+  ectsSummary({ catalog, calendar, profile: profile({ track }), modules, courses: [] }, "2027-03-01");
+const eth = (...codes: string[]) => codes.map((code) => `ETH-${code}`);
 
 describe("Nebenfach Erziehungswissenschaft, PO 2026", () => {
   const common = ["EWNF-1", "EWNF-2", "EWNF-3", "EWNF-4", "SAW-4", "EWNF-6", "SAW-14"];
@@ -58,8 +70,79 @@ describe("Nebenfach Erziehungswissenschaft, PO 2026", () => {
   });
 
   it("has no Orientierungsprüfung, a cap of 10 additional CP and the KRPO's exam rules", () => {
-    const summary = ectsSummary({ catalog: ezw, calendar, profile: profile({ track: "socialWork" }), modules: [passed("EWNF-1", 2.0)], courses: [] }, "2027-03-01");
-    expect(summary).toMatchObject({ orientation: null, additionalMax: 10 });
+    expect(summary(ezw, [passed("EWNF-1", 2.0)], "socialWork")).toMatchObject({ orientation: null, additionalMax: 10 });
     expect(examProcedureOf("nf-erziehungswissenschaft-po2026")?.id).toBe("krpo2021-uni");
+  });
+});
+
+/** Grades of an invented Hauptfach student: LES-1 and ANT-Gr (FS 1–2) and the ungraded modules stay out of the Fachnote. */
+const hfEthTranscript = [
+  ...eth("EIN", "METH-1", "KLA", "ANT-AKT", "QUALI", "KREA").map((code) => passed(code)),
+  passed("ETH-LES-1", 1.0), passed("ETH-ANT-Gr-1", 1.0), passed("ETH-METH-2", 2.0), passed("ETH-ANT-Ver-2", 1.7), passed("ETH-Kritik", 2.3),
+  passed("ETH-LES-2", 1.3), passed("ETH-VOR", 1.0), passed("ETH-MOBI", 2.0), passed("ETH-BA-A", 1.7),
+];
+
+describe("B.A. Ethnologie/Social and Cultural Anthropology Hauptfach, PO 2020", () => {
+  const all = eth("EIN", "LES-1", "METH-1", "KLA", "ANT-Gr-1", "METH-2", "ANT-AKT", "LES-2", "Kritik", "VOR", "MOBI", "ANT-Ver-2", "QUALI", "KREA", "BA-A");
+
+  it("passes a complete plan of 120 CP: 99 in the subject with the thesis, 21 in QUALI and KREA", () => {
+    expect(failing(planCheck(hfEth, all.map(planned), [], "standard"))).toEqual([]);
+    expect(planCheck(hfEth, all.map(planned), [], "standard").ok).toBe(true);
+  });
+
+  it("fails a plan that takes the Mobilitätssemester as a Zusatzleistung", () => {
+    expect(failing(planCheck(hfEth, asAdditional(all.map(planned), "ETH-MOBI"), [], "standard"))).toEqual([["pflicht", "under"]]);
+  });
+
+  it("weights the thesis 30 % and the graded modules of FS 3 to 6 70 % by CP, cut to two decimals (BT § 12 Abs. 1, AT § 29)", () => {
+    // 9 · 2,0 + 9 · 1,7 + 6 · 2,3 + 6 · 1,3 + 3 · 1,0 + 15 · 2,0 = 87,9; 87,9 / 48 = 1,8312…
+    // 0,7 · 1,8312… + 0,3 · 1,7 = 1,2818… + 0,51 = 1,7918…, cut to 1,79.
+    expect(overallGrade(hfEth, hfEthTranscript, "standard").grade).toBe(1.79);
+  });
+
+  it("has an Orientierungsprüfung of EIN, LES-1 and METH-1 by FS 3 and the AOW general part's exam rules", () => {
+    expect(summary(hfEth, [passed("ETH-EIN"), passed("ETH-LES-1", 2.0)]).orientation).toMatchObject({ ects: 12, required: 18, met: false });
+    expect(summary(hfEth, eth("EIN", "LES-1", "METH-1").map((code) => passed(code))).orientation).toMatchObject({ ects: 18, met: true });
+    expect(examProcedureOf("hf-ethnologie-po2020")).toMatchObject({ id: "aow-ba2012", withdrawal: { oralWorkingDays: 3 }, retake: { withinSemesters: [2, 2] } });
+  });
+});
+
+describe("Nebenfach Ethnologie/Social and Cultural Anthropology, PO 2020", () => {
+  const all = eth("EIN", "LES-1", "KLA", "METH-1", "ANT-Gr-3", "ANT-Ver-5", "METH-2", "ANT-AKT", "LES-2a");
+
+  it("passes a complete plan of 60 CP with one ANT-Gr and one ANT-Ver module", () => {
+    expect(failing(planCheck(nfEth, all.map(planned), [], "standard"))).toEqual([]);
+  });
+
+  it("fails a plan with two Vertiefungen", () => {
+    expect(failing(planCheck(nfEth, [...all, "ETH-ANT-Ver-1"].map(planned), [], "standard"))).toEqual([["antVer", "over"]]);
+  });
+
+  it("takes the CP-weighted mean of all graded modules, cut to two decimals (BT § 12 Abs. 2)", () => {
+    const transcript = [
+      ...eth("EIN", "KLA", "METH-1", "ANT-AKT").map((code) => passed(code)),
+      passed("ETH-LES-1", 2.0), passed("ETH-ANT-Gr-3", 1.7), passed("ETH-METH-2", 2.3), passed("ETH-LES-2a", 1.0), passed("ETH-ANT-Ver-5", 2.7),
+    ];
+    // 6 · 2,0 + 9 · 1,7 + 9 · 2,3 + 3 · 1,0 + 9 · 2,7 = 75,3; 75,3 / 36 = 2,0916…, cut to 2,09.
+    expect(overallGrade(nfEth, transcript, "standard").grade).toBe(2.09);
+  });
+
+  it("has an Orientierungsprüfung of EIN and LES-1 by FS 3", () => {
+    expect(summary(nfEth, eth("EIN", "LES-1").map((code) => passed(code))).orientation).toMatchObject({ ects: 12, required: 12, met: true });
+    expect(examProcedureOf("nf-ethnologie-po2020")?.id).toBe("aow-ba2012");
+  });
+});
+
+describe("B.A. with Hauptfach Ethnologie and Nebenfach Erziehungswissenschaft (frame aow2012 with a KRPO Nebenfach)", () => {
+  it("composes into 180 CP and weighs the Fachnoten five to three, cut to two decimals (AT § 29 Abs. 2)", () => {
+    const degree = composedCatalog(AOW_2012, [hfEth, ezw], []);
+    const rules = degree.rules.socialWork as TrackRules;
+    expect(rules.totalEcts).toBe(180);
+    expect(rules.grade.parts?.map((p) => p.weight)).toEqual([5, 3]);
+    expect(catalogIssues(degree)).toEqual([]);
+    const grade = overallGrade(degree, [...hfEthTranscript, passed("EWNF-1", 2.0), passed("EWNF-3", 1.7)], "socialWork");
+    // Hauptfach 1,79 as above; Nebenfach (6 · 2,0 + 9 · 1,7) / 15 = 1,82. (5 · 1,79 + 3 · 1,82) / 8 = 14,41 / 8 = 1,8012… → 1,80.
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.79, 1.82]);
+    expect(grade.grade).toBe(1.8);
   });
 });
