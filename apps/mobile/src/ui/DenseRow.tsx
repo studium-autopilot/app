@@ -290,8 +290,11 @@ export const DenseRow = memo(function DenseRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityActions={toggle?.accessibilityActions}
       onAccessibilityAction={toggle?.onAccessibilityAction}
-      // A row picked for "Auswählen" is selected; a ticked chapter isn't.
-      accessibilityState={selected || (end?.kind === "check" && end.checked && !end.label) || (end?.kind === "select" && end.checked) ? { selected: true } : undefined}
+      // A row picked for "Auswählen" is selected; a ticked chapter isn't, it is checked (with its circle's action).
+      accessibilityState={{
+        ...(selected || (end?.kind === "check" && end.checked && !end.label) || (end?.kind === "select" && end.checked) ? { selected: true } : null),
+        ...(toggle && end?.kind === "check" && end.label ? { checked: toggle.checked } : null),
+      }}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null)}
     >
       {content}
