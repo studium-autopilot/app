@@ -1,13 +1,15 @@
 /**
  * Geschichte as a Lehramt subject (B.Ed. 2015, M.Ed. 2018) and Geschichtswissenschaft as Hauptfach and Nebenfach of the B.A.
  * (2024), each part on its own with invented students: a complete plan passes, a typical mistake fails, and a small transcript
- * gives the Fachnote worked out by hand from the part's Besonderer Teil.
+ * gives the Fachnote worked out by hand from the part's Besonderer Teil; then a B.A. and a B.Ed. degree with a Gesamtnote across
+ * their parts.
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-geschichte-po2015.json";
 import hfJson from "../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
 import medJson from "../../../data/catalogs/med-geschichte-po2018.json";
 import nfJson from "../../../data/catalogs/nf-geschichtswissenschaft-po2024.json";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { studyRulesOf } from "../regulations/registry";
 import type { OwnCourse } from "./ects";
@@ -142,5 +144,54 @@ describe("B.A. Geschichtswissenschaft, Nebenfach, PO 2024", () => {
     ];
     // Grundmodule (6 · 1,0 + 12 · 2,0 + 12 · 1,7 + 12 · 2,3) / 42 = 78 / 42; 0,7 · 78 / 42 + 0,3 · 1,65 = 1,3 + 0,495 = 1,795 → 1,79.
     expect(overallGrade(nf, transcript, "standard").grade).toBe(1.79);
+  });
+});
+
+describe("degrees with Geschichte", () => {
+  it("B.A. Geschichtswissenschaft with Nebenfach BWL: Hauptfach 99 : Nebenfach 60, cut to one decimal", () => {
+    const degree = catalogOf({ programme: "hf-geschichtswissenschaft-po2024", parts: ["hf-geschichtswissenschaft-po2024", "nf-bwl-po2023"] });
+    expect(degree.id).toBe("krpo2021:hf-geschichtswissenschaft-po2024+nf-bwl-po2023");
+    const states = [
+      passed("Gesch_BA_GM_1", 1.0),
+      passed("Gesch_BA_GM_2", 2.0),
+      passed("Gesch_BA_GM_3", 2.3),
+      passed("Gesch_BA_GM_4", 1.7),
+      passed("Gesch_BA_AM_1", 1.3),
+      passed("Gesch_BA_AM_3", 2.0),
+      passed("Gesch_BA_PM", 1.3),
+      passed("B110", 2.0),
+      passed("S100", 1.0),
+    ];
+    const grade = overallGrade(degree, states, degree.undecidedTrack);
+    // Hauptfach 1,62 (as above); Nebenfach (6 · 2,0 + 6 · 1,0) / 12 = 1,5; (99 · 1,62 + 60 · 1,5) / 159 = 1,574… → 1,5.
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.62],
+      [1, 1.5],
+    ]);
+    expect(grade.grade).toBe(1.5);
+  });
+
+  it("B.Ed. Geschichte with Wirtschaftswissenschaft, thesis in Geschichte: 43 : 43 : 5, scaled while a part has no grades", () => {
+    const degree = catalogOf({ programme: "bed-geschichte-po2015", parts: ["bed-geschichte-po2015", "bed-wiwi-po2015"] });
+    const states = [
+      passed("Gesch_BE_GM_2", 2.0),
+      passed("Gesch_BE_GM_3", 1.7),
+      passed("Gesch_BE_GM_4", 2.3),
+      passed("Gesch_BE_GM_5", 1.3),
+      passed("Gesch_BE_AM_H1", 1.0),
+      passed("Gesch_BE_AM_H3", 2.7),
+      passed("Gesch_BE_PM", 1.3),
+      passed("L100", 2.0),
+      passed("L101", 1.0),
+    ];
+    const grade = overallGrade(degree, states, "withThesis+withoutThesis");
+    // Geschichte 1,8375 → 1,8; Wirtschaftswissenschaft (9 · 2,0 + 9 · 1,0) / 18 = 1,5; thesis 1,3. The Bildungswissenschaften have
+    // no grades, so the weights scale to 0,91: (0,43 · 1,8 + 0,43 · 1,5 + 0,05 · 1,3) / 0,91 = 1,630… → 1,6.
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.8],
+      [1, 1.5],
+      ["thesis", 1.3],
+    ]);
+    expect(grade.grade).toBe(1.6);
   });
 });
