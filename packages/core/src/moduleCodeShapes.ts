@@ -224,6 +224,20 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
   },
   {
+    // Fachbereich Biologie, the Lehramt's Fachdidaktik since 2024: Bio-FD1 to Bio-FD3.
+    department: "biologie",
+    pattern: "Bio-FD[1-3]",
+    inText: true,
+    examples: ["Bio-FD1", "Bio-FD3"],
+  },
+  {
+    // Fachbereich Biologie, the B.Ed. PO 2015: "Bio" and three digits (Bio101, Bio143).
+    department: "biologie",
+    pattern: "Bio1[0-9]{2}",
+    inText: true,
+    examples: ["Bio101", "Bio143"],
+  },
+  {
     // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
     department: "biologie",
     pattern: "(?:CIB|MIB|BEE)-[0-9]{3}",
