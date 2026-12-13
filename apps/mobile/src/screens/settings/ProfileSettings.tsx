@@ -92,7 +92,7 @@ export function ProfileSettings() {
           detail="Ab hier zählen deine Fachsemester"
         />
         <SettingRow
-          symbol="sun.max"
+          symbol="airplane"
           title="Urlaubssemester"
           state={leaveWord(profile.leaveSemesters)}
           detail="Zählen nicht als Fachsemester"

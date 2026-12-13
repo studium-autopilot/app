@@ -5,6 +5,7 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
+import { Footnote } from "../../ui/Footnote";
 import { RowGroup } from "../../ui/RowGroup";
 import { SheetScreen } from "../../ui/SheetScreen";
 import { Txt } from "../../ui/Text";
@@ -93,11 +94,7 @@ export function RelaySheet() {
         </RowGroup>
       ))}
       <View style={styles.form}>
-        {demo ? (
-          <Txt variant="body" tone="muted">
-            {RELAY_FAILURE_TEXT.demo}
-          </Txt>
-        ) : null}
+        {demo ? <Footnote>{RELAY_FAILURE_TEXT.demo}</Footnote> : null}
         {relay.canCreate ? (
           <Button label="Zustimmen und einrichten" variant="main" wide busy={busy === "create"} disabled={demo || busy !== null} onPress={() => void create()} />
         ) : null}

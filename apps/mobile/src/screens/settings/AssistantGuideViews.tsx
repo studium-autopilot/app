@@ -4,6 +4,7 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { CopyButton } from "../../ui/CopyButton";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
@@ -153,7 +154,7 @@ export function AssistantDone({ choice, names, onDone }: { choice: AssistantChoi
     <>
       <View style={[styles.done, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
         <View style={[styles.seal, { backgroundColor: colors.good }]}>
-          <Icon name="checkmark" size={30} color={colors.card} weight="semibold" />
+          <Icon name="checkmark" size={ICON.check} color={colors.card} weight="semibold" />
         </View>
         <Txt variant="metric" center>
           Verbunden

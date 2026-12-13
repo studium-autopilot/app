@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from "react-native";
 import type { MirrorCheck } from "../../state/mirror";
 import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
+import { Footnote } from "../../ui/Footnote";
 import { RowGroup } from "../../ui/RowGroup";
 import { SheetScreen } from "../../ui/SheetScreen";
 import { Txt } from "../../ui/Text";
@@ -83,11 +84,7 @@ export function MirrorSheet() {
         </>
       )}
       <View style={styles.form}>
-        {demo ? (
-          <Txt variant="body" tone="muted">
-            {MIRROR_DEMO_TEXT}
-          </Txt>
-        ) : null}
+        {demo ? <Footnote>{MIRROR_DEMO_TEXT}</Footnote> : null}
         <TextField
           label="Adresse"
           editable={!demo}
