@@ -29,7 +29,7 @@ import type { SyncedTx } from "./syncedTx";
 import { moduleStateOf, ownEventOf } from "./rowShapes";
 import { deleteRow, isRecord, liveRows, liveRowsByKind, putRow, type RowEntry, type RowKind, type RowOrigin, type Write, type Written } from "./userRows";
 
-export { byStudent, weighed, type RowOrigin, type Write, type Written } from "./userRows";
+export { byStudent, weighed, type Written } from "./userRows";
 
 /**
  * A stored tick: a chapter or sub-chapter key and whether it is ticked. Rows written before chapter keys carried the semester

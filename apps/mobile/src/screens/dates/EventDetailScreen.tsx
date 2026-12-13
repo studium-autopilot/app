@@ -6,9 +6,9 @@ import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { EmptyState } from "../../ui/EmptyState";
+import { Footnote } from "../../ui/Footnote";
 import { useKindColour } from "../../ui/EventChip";
 import { dateRange, fullDate, joinParts, longDay, partRuns, timeRange } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
 import { CATEGORY_LABEL, EVENT_KIND_LABEL, eventKindOf, TONE_TEXT } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen } from "../../ui/Screen";
@@ -33,11 +33,12 @@ import { noteSaver } from "./noteSaver";
 const SOURCE_LABEL = { central: "Zentrale Daten", ilias: "ILIAS-Kalender", own: "Eigener Termin" } as const;
 
 /**
- * One event: kind · module, the day, time · place, pills, description, "In Alma angemeldet" (an exam of a module still ahead,
+ * One event: the title with kind · module under it (as every detail page puts its second line), the day, time · place, pills,
+ * description, "In Alma angemeldet" (an exam of a module still ahead,
  * `almaRegistration`), Erledigt, note, Ausblenden. A date for one weekday's groups while the student's group isn't known ("je
  * nach Gruppe") offers "Gruppe wählen": the picker opens over the list, which then keeps that group's date only (the date shown
- * here may be another group's). The footer says where it comes from: the source, the organising group, the source's own words
- * ("Rundmail … vom …") and the link. The title is a page's title like every other and the page's one serif: a serif day under it
+ * here may be another group's). "Quelle öffnen" stands among the actions; the footnote says where it comes from: the source, the
+ * organising group, the source's own words ("Rundmail … vom …"). The title is a page's title like every other and the page's one serif: a serif day under it
  * outranked a smaller title (review o4) and competed with a larger one (review 18.11.). The head stays put and only the rest
  * scrolls (`pinned`): in the scroll view, focusing "Meine Notiz" moved the page up by the status bar's height and took the
  * chevron and the title under the band (review o4).
@@ -67,7 +68,7 @@ export function EventDetailScreen() {
   const when = running ? "läuft" : eventDistance(event, today);
   // "inoffiziell" gets a line of its own, where a tap tells what it means.
   const pills = eventPills(event).filter((p) => !(event.unofficial && p.symbol));
-  const [whenRun, ...pillRuns] = partRuns([when, ...pills.map((p) => p.label)]);
+  const [dayRun, whenRun, ...pillRuns] = partRuns([dayLine, when, ...pills.map((p) => p.label)]);
   const timePlace = joinParts(timeRange(event.startMinute, event.endMinute), event.place);
   // An exam period is a stretch of the semester, not an exam to tick off.
   const doneable = event.category === "deadline" || (event.category === "exam" && kind !== "examPeriod");
@@ -115,7 +116,7 @@ export function EventDetailScreen() {
         title: eventTitle(event),
         back: true,
         selectable: true,
-        above: (
+        below: (
           <View style={styles.kindLine}>
             <View style={[styles.dot, { backgroundColor: kindColour(kind) }]} />
             <Txt variant="meta" tone="muted" style={styles.flex}>
@@ -126,13 +127,16 @@ export function EventDetailScreen() {
       }}
     >
       <Card>
-        {/* The day in the text's weight: as a serif it was a second heading beside the title (review 18.11.). */}
-        <Txt variant="rowTitle">{dayLine}</Txt>
-        {/* The states ("geschätzt", "freiwillig") as coloured words after the distance, not as pills on a line of their own. */}
-        <Txt tone={running || event.start === today ? "accentText" : "muted"} style={styles.bold}>
-          {whenRun}
+        {/* The day in the text's weight: as a serif it was a second heading beside the title (review 18.11.). The distance
+            follows it on its line, as a session's sheet writes it; the states ("geschätzt", "freiwillig") as coloured words after
+            it, not as pills on a line of their own. */}
+        <Txt variant="rowTitle">
+          {dayRun}
+          <Txt tone={running || event.start === today ? "accentText" : "muted"} style={styles.regular}>
+            {whenRun}
+          </Txt>
           {pills.map((p, i) => (
-            <Txt key={p.label} tone={TONE_TEXT[p.tone]} style={styles.bold}>
+            <Txt key={p.label} tone={TONE_TEXT[p.tone]}>
               {pillRuns[i]}
             </Txt>
           ))}
@@ -165,14 +169,10 @@ export function EventDetailScreen() {
         ) : (
           <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
         )}
+        {link ? <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} /> : null}
       </View>
-      <View style={styles.footer}>
-        <Icon name="info.circle" size={13} />
-        <Txt variant="meta" tone="muted" style={styles.flex}>
-          {joinParts(...source)}
-        </Txt>
-        {link ? <Button label="Quelle öffnen" variant="quiet" small onPress={() => void Linking.openURL(link)} /> : null}
-      </View>
+      {/* Where it comes from, as every page closes: the link stands among the actions, as on a session's sheet. */}
+      <Footnote>{joinParts(...source)}</Footnote>
     </Screen>
   );
 }
@@ -202,7 +202,6 @@ const styles = StyleSheet.create({
   kindLine: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   dot: { width: 10, height: 10, borderRadius: RADIUS.pill },
   flex: { flex: 1 },
-  bold: { fontWeight: "600" },
+  regular: { fontWeight: "400" },
   actions: { flexDirection: "row", gap: SPACE.s, flexWrap: "wrap" },
-  footer: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
 });

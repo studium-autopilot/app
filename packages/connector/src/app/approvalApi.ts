@@ -9,27 +9,16 @@
 import { berlinToday } from "@studium-autopilot/core";
 import { readKey } from "../bytes";
 import type { ServerDeps } from "../deps";
-import { emptyResponse, jsonResponse, type HttpRequest, type HttpResponse } from "../http";
+import { emptyResponse, failResponse as fail, jsonResponse, readJsonBody, retryResponse, type HttpRequest, type HttpResponse } from "../http";
 import { KEY_BYTES, randomId, wrapKey } from "../keys";
 import { approvalLookup, approvalSecret, openApprovalToken } from "../oauth/approval";
 import { serverOf } from "../oauth/params";
 import { MAX_GRANTS } from "../oauth/token";
 import type { LinkRecord } from "../store";
 
-const fail = (status: number, error: string, headers: Record<string, string> = {}) => jsonResponse(status, { error }, headers);
-
-function readJson(request: HttpRequest): Record<string, unknown> | null {
-  try {
-    const body: unknown = JSON.parse(request.body);
-    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** `/v1/link/approval` (`answer` false) and `/v1/link/approval/answer`; `perDay`: the link's pairing codes a Berlin day. */
 export async function approvalRoute(deps: ServerDeps, request: HttpRequest, link: LinkRecord, answer: boolean, perDay: number): Promise<HttpResponse> {
-  const body = readJson(request);
+  const body = readJsonBody(request);
   const token = await openApprovalToken(deps.platform, deps.pepper, serverOf(request).issuer, body?.token);
   if (token === null) return fail(400, "invalid_request");
   const said = body?.answer;
@@ -55,7 +44,7 @@ export async function approvalRoute(deps: ServerDeps, request: HttpRequest, link
     case "answered":
       return fail(409, "answered");
     case "limited":
-      return jsonResponse(429, { error: "rate_limited", retry_after: 3600 }, { "retry-after": "3600" });
+      return retryResponse(429, "rate_limited", 3600);
     case "gone":
       return fail(404, "not_found");
   }

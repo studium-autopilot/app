@@ -72,7 +72,7 @@ The UI is German; code uses these English names.
 | Antworten, Allen antworten, Weiterleiten | `reply`, `reply-all`, `forward` | |
 | Lernplan | `studyPlan` | |
 | Kapitel | `chapter` | |
-| Haken (abhaken), verstanden | `tick`, `understood` | a chapter or sub-chapter the student marked as understood (`understoodWrites`) |
+| Haken (abhaken), verstanden | `tick`, `understood` | a chapter or sub-chapter the student marked as understood (`understoodGroup`) |
 | Alles verstanden nach (60, 70, 80 %) | `share` (`PlanSettings.sharePercent`, `chooseShare`) | the code's and specs' „Anteil“, a word the UI doesn't use: the share of the time from plan start to exam after which everything should be understood; none = from the Zielnote, which only the student's own setting gives |
 | Karteikarte, Stapel | `card`, `deck` | |
 | Wiederholung, Bewertung | `review`, `rating` | ratings 1–4 (Again, Hard, Good, Easy) |

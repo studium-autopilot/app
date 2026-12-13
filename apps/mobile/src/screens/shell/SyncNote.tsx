@@ -7,6 +7,7 @@ import { folderChoice } from "../../native/folderChoice";
 import type { ConnectionsSnapshot } from "../../state/connections";
 import { useSnapshot } from "../../state/store";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { refreshProblemText, refreshRunningText } from "../../ui/labels";
 import { NAV_FOOTPRINT } from "../../ui/layout";
 import { RADIUS } from "../../ui/radius";
@@ -80,7 +81,7 @@ function noteText(note: SyncNote, interactive: "consent" | "mfa" | null): string
 
 const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; tone: TextTone }>> = {
   done: { symbol: "checkmark", tone: "good" },
-  partial: { symbol: "exclamationmark.triangle.fill", tone: "warn" },
+  partial: { symbol: "exclamationmark.triangle", tone: "warn" },
   failed: { symbol: "xmark", tone: "bad" },
 };
 
@@ -133,7 +134,7 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
         { opacity: shown, transform: rise },
       ]}
     >
-      {mark ? <Icon name={mark.symbol} size={15} color={colors[mark.tone]} weight="semibold" /> : null}
+      {mark ? <Icon name={mark.symbol} size={ICON.symbol} color={colors[mark.tone]} weight="semibold" /> : null}
       <View style={styles.body}>
         <Txt variant="meta" tone={mark?.tone === "good" || !mark ? "text" : mark.tone} tabular>
           {noteText(drawn, connections.uniLogin.interactive)}

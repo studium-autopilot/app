@@ -30,7 +30,7 @@ export function StoreUpdateCard() {
           </Txt>
         </View>
         <View style={styles.buttons}>
-          <Button label={STORE_UPDATE_TEXT.button} icon="arrow.up.forward.app" variant="recommended" onPress={() => void Linking.openURL(APP_STORE_URL)} />
+          <Button label={STORE_UPDATE_TEXT.button} icon="safari" variant="recommended" onPress={() => void Linking.openURL(APP_STORE_URL)} />
         </View>
       </View>
     </Card>
