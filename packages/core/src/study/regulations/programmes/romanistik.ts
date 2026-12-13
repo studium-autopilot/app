@@ -4,6 +4,7 @@
  * part of its degree. Both languages have the same rules on their own pages. Read 13.12.2026 in the cumulated ordinances of
  * 05.08.2026; each value with its paragraph and page.
  */
+import { AT_BED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
@@ -11,14 +12,10 @@ const ZPA =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
 const TUESE = "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
-const AT_BED = ordinance("AT B.Ed. 2015", 2015);
-const AT_MED = ordinance("AT M.Ed. 2018", 2018);
 
-const BED_EXAMS = { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1, 2", page: "S. 478" }] };
-const MED_EXAMS = { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1, 2", page: "S. 807" }] };
-const MED_ADDITIONAL = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] };
-const CUT_BED = { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" };
-const CUT_MED = { ...AT_MED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 811 f." };
+const BED_EXAMS = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
+const MED_EXAMS = { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] };
+const MED_ADDITIONAL = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] };
 
 /** Where each language's Besondere Teile stand: the publication and the pages of the paragraphs cited. */
 interface Pages {
@@ -85,7 +82,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         admission: {
           wording: `Bei einer Arbeit in ${lang.name}: alle Module, die bis zum 4. Semester vorgesehen sind`,
           ects: null,
-          sources: [{ ...bt2015, ref: "§ 6", page: lang.bed2015.p6 }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+          sources: [{ ...bt2015, ref: "§ 6", page: lang.bed2015.p6 }, atBed("§ 15 Nr. 3")],
         },
         allocation: null,
       },
@@ -94,7 +91,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         wording: `Fachnote: nach ECTS gewichtet ohne ${c("BE_LKW I")}, ${c("BE_SW I")}, ${c("BE_SP I")}; ${c("BE_LKW IIIa/b")}, ${c("BE_SW IIIa/b")} und ${c("BE_FD")} doppelt, ${c("BE_SP III")} einfach; ohne die Abschlussarbeit`,
         decimals: 1,
         cut: true,
-        sources: [{ ...bt2015, ref: "§ 8", page: lang.bed2015.p6 }, { ...bt2015Amended(lang.bed2015.p8), ref: "§ 8 S. 2-4 (neu)" }, CUT_BED],
+        sources: [{ ...bt2015, ref: "§ 8", page: lang.bed2015.p6 }, { ...bt2015Amended(lang.bed2015.p8), ref: "§ 8 S. 2-4 (neu)" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
       },
       additional: {
         maxEcts: 16,
@@ -112,7 +109,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         admission: {
           wording: `Bei einer Arbeit in ${lang.name}: ${["L I", "L II", "S I", "S II", "P I", "P II", "FD"].map((m) => c(`BE_${m}`)).join(", ")}`,
           ects: null,
-          sources: [{ ...bt2022, ref: "§ 6", page: lang.bed2022.p6 }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+          sources: [{ ...bt2022, ref: "§ 6", page: lang.bed2022.p6 }, atBed("§ 15 Nr. 3")],
         },
         allocation: null,
       },
@@ -121,7 +118,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         wording: "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Abschlussarbeit",
         decimals: 1,
         cut: true,
-        sources: [{ ...bt2022, ref: "§ 8", page: lang.bed2022.p8 }, CUT_BED],
+        sources: [{ ...bt2022, ref: "§ 8", page: lang.bed2022.p8 }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
       },
       additional: {
         maxEcts: 6,
@@ -139,7 +136,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         admission: {
           wording: `Bei einer Arbeit in ${lang.name}: ${c("MED_FD")} und ${c("MED_L")} oder ${c("MED_S")}`,
           ects: null,
-          sources: [{ ...btMed, ref: "§ 6", page: lang.med2022.p6 }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+          sources: [{ ...btMed, ref: "§ 6", page: lang.med2022.p6 }, atMed("§ 15 Nr. 5")],
         },
         allocation: null,
       },
@@ -148,7 +145,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         wording: "Fachnote: nach ECTS gewichtet, das Schwerpunktmodul zweifach, die Wissenschaftliche Vernetzung dreifach; ohne die Masterarbeit",
         decimals: 1,
         cut: true,
-        sources: [{ ...btMed, ref: "§ 8", page: lang.med2022.p8 }, CUT_MED],
+        sources: [{ ...btMed, ref: "§ 8", page: lang.med2022.p8 }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")],
       },
       additional: MED_ADDITIONAL,
     },
