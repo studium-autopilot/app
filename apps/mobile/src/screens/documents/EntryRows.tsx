@@ -123,7 +123,7 @@ export function ItemRow({ item, roomy = true, kindNamed = false }: { item: ItemE
       title={item.title}
       states={changePills(change)}
       meta={itemMeta(item, today, !kindNamed) || undefined}
-      metaTone={dueSoon(item.properties, today) ? "warn" : "muted"}
+      metaTone={dueSoon(item.facts.dueOn, today) ? "warn" : "muted"}
       below={<Note text={item.description} change={change} />}
       end={url ? { kind: "safari" } : undefined}
       onPress={
