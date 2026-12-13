@@ -19,6 +19,10 @@ import bscKognitionswissenschaft from "../../../data/catalogs/bsc-kognitionswiss
 import bscMedieninformatik from "../../../data/catalogs/bsc-medieninformatik-po2021.json";
 import bscPhysik2013 from "../../../data/catalogs/bsc-physik-po2013.json";
 import bscPhysik2022 from "../../../data/catalogs/bsc-physik-po2022.json";
+import bscPsy2021 from "../../../data/catalogs/bsc-psychologie-po2021.json";
+import bscPsy2026 from "../../../data/catalogs/bsc-psychologie-po2026.json";
+import bscPsyPoly2021 from "../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
+import bscPsyPoly2026 from "../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
 import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
@@ -38,10 +42,13 @@ import mscEuropeanManagement from "../../../data/catalogs/msc-european-managemen
 import mscGeneralManagement from "../../../data/catalogs/msc-general-management-po2023.json";
 import mscInformatik from "../../../data/catalogs/msc-informatik-po2021.json";
 import mscInternationalBusiness from "../../../data/catalogs/msc-international-business-po2023.json";
+import mscKlipp from "../../../data/catalogs/msc-klinische-psychologie-und-psychotherapie-po2023.json";
 import mscMachineLearning from "../../../data/catalogs/msc-machine-learning-po2021.json";
 import mscManagementEconomics from "../../../data/catalogs/msc-management-and-economics-po2023.json";
 import mscMib from "../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
 import mscPhysik from "../../../data/catalogs/msc-physik-po2025.json";
+import mscPsy2021 from "../../../data/catalogs/msc-psychologie-po2021.json";
+import mscPsy2024 from "../../../data/catalogs/msc-psychologie-po2024.json";
 import mscQds from "../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
 import nfBwl from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfVwl from "../../../data/catalogs/nf-vwl-po2023.json";
@@ -118,6 +125,10 @@ const BUNDLED = [
   programme("bachelor", bscMedieninformatik),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
+  programme("bachelor", bscPsy2026),
+  programme("bachelor", bscPsy2021),
+  programme("bachelor", bscPsyPoly2026),
+  programme("bachelor", bscPsyPoly2021),
   programme("master", maEkw),
   programme("master", maPeaceResearch),
   programme("master", mscAccounting),
@@ -139,6 +150,9 @@ const BUNDLED = [
   programme("master", mscManagementEconomics),
   programme("master", mscMib),
   programme("master", mscPhysik),
+  programme("master", mscPsy2024),
+  programme("master", mscPsy2021),
+  programme("master", mscKlipp),
   programme("master", mscQds),
   programme("master", maPublicPolicy),
   programme("teaching", bedWiwi),
