@@ -586,6 +586,11 @@
       "id": "keySkillsPlan",
       "modules": [],
       "note": "The handbook spreads the 21 CP überfachliche Kompetenzen over FS 1 to 6 without numbers (MHB p. 7); the catalog plans them as the PO 2023 catalog does."
+    },
+    {
+      "id": "nebenfachFaculty",
+      "modules": [],
+      "note": "AT § 3 Abs. 1 S. 3 (S. 1360) allows the Nebenfächer of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät; \"Andere Nebenfächer können auf Antrag genehmigt werden\" (S. 4). The app offers every Nebenfach of any frame and doesn't check that a Nebenfach of another faculty was approved."
     }
   ],
   "unchecked": [

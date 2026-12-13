@@ -20,7 +20,8 @@ export const RHETORIK_2012: Frame = {
       { role: "minor", count: 1, accepts: "any" },
     ],
     // § 3 (1) S. 3 and 4 limit the Nebenfach to those of the two faculties (others on application); `accepts` can't name
-    // faculties, so every Nebenfach of any frame is offered.
+    // faculties, so every Nebenfach of any frame is offered and the app doesn't check that one of another faculty was approved
+    // (gap `nebenfachFaculty` in the Hauptfach's catalog).
     sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 1360"), at("§ 1 Abs. 7", "S. 1360"), at("§ 3 Abs. 1 S. 2 bis 5", "S. 1360")],
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; the BT weighs the thesis inside
