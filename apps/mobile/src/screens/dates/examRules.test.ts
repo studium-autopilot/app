@@ -20,6 +20,11 @@ describe("retake lines", () => {
     expect(texts.some((text) => text.includes("sonst 5,0"))).toBe(false);
   });
 
+  it("count from the attempt before it for Chemie (AT 2014 § 24 Abs. 2), from the first failure for Biochemie (AT 2014 § 24 Abs. 2)", () => {
+    expect(retakeTexts("bsc-chemie-po2014")).toContain("Jede Wiederholung spätestens im 2. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+    expect(retakeTexts("bsc-biochemie-po2014").some((text) => text.includes("vorangegangenen"))).toBe(false);
+  });
+
   it("keep counting from the exam for the Rahmenordnungen", () => {
     expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
   });
