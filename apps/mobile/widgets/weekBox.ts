@@ -31,7 +31,7 @@ export const WEEK_LAYOUT = {
   dayLabels: 14,
   /**
    * The hours' column and the gaps beside the days: so narrow that an iPad mini's column (the narrowest, 50 pt) gives a box's text
-   * as much room as an iPhone SE's week box, for which the short names are made (`shortNames.ts`).
+   * as much room as an iPhone SE's week box, for which the short names (`data/short-names.json`) are made.
    */
   hourColumn: 12,
   columnGap: 2,

@@ -209,17 +209,12 @@ export function nameHead(name: string, width: number, face: Face, max: number, m
 }
 
 /**
- * `room` in `style`, set into at most `max` lines, or null: then the box leaves the room to the session sheet. Every line keeps
- * the box's size to the eye (`UNSEEN`): "Neue Aula, Hörsaal 9" came out smaller than the rooms around it (review 17.11.). Its
- * words stay whole, moving to the next line or into a shorter form (`roomFit`), never broken; a set whose number stays with its
- * word wins. With a `kind`, the room with it ahead ("Übung · HS 22", a shared box's line) comes first where it fits: in a shared
- * box nothing else tells a lecture from an exercise (review 17.11.).
+ * `room` in `style`, set into at most `max` lines with its `rank` (2 with the kind ahead, 1 without), or null: then the box leaves
+ * the room to the session sheet. Every line keeps the box's size to the eye (`UNSEEN`): "Neue Aula, Hörsaal 9" came out smaller
+ * than the rooms around it (review 17.11.). Its words stay whole, moving to the next line or into a shorter form (`roomFit`),
+ * never broken; a set whose number stays with its word wins. With a `kind`, the room with it ahead ("Übung · HS 22", a shared
+ * box's line) comes first where it fits: in a shared box nothing else tells a lecture from an exercise (review 17.11.).
  */
-export function roomLines(room: string, width: number, face: Face, max: number, style: RoomStyle, kind: string | null = null): string[] | null {
-  return roomSet(room, width, face, max, style, kind)?.lines ?? null;
-}
-
-/** `roomLines` with its `rank`: 2 with the kind ahead, 1 without. */
 export function roomSet(room: string, width: number, face: Face, max: number, style: RoomStyle, kind: string | null = null): { lines: string[]; rank: number } | null {
   if (max <= 0) return null;
   const form = roomFit(room, width, face, style);

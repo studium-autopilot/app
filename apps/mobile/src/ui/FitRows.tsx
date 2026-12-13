@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEven
 import { endNoteForm } from "./fitEndNote";
 import { fitRows } from "./rowFit";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "./textWidth";
 import { SPACE, TYPE } from "./theme";
@@ -102,7 +103,7 @@ export function FitRows({ rows, expanded, onExpand, moreLabel, limit, height, en
       <Txt variant="meta" tone="accentText" style={styles.moreText}>
         {label}
       </Txt>
-      <Icon name={open ? "chevron.down" : "chevron.up"} size={12} color={colors.accentText} weight="semibold" />
+      <Icon name={open ? "chevron.down" : "chevron.up"} size={ICON.chevron} color={colors.accentText} weight="semibold" />
     </Pressable>
   );
 
@@ -133,6 +134,6 @@ const styles = StyleSheet.create({
   room: { flex: 1, overflow: "hidden" },
   clip: { overflow: "hidden" },
   hairline: { height: StyleSheet.hairlineWidth },
-  more: { flexDirection: "row", alignItems: "center", gap: SPACE.xs + 2, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth },
+  more: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth },
   moreText: { fontWeight: "600" },
 });

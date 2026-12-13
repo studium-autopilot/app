@@ -1,6 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import type { Tone } from "./labels";
 import { Txt } from "./Text";
 import { RADIUS } from "./theme";
@@ -13,7 +14,7 @@ export function Pill({ label, tone = "neutral", symbol }: { label: string; tone?
   const colour = tone === "neutral" ? colors.muted : tone === "accent" ? colors.accentText : colors[tone];
   return (
     <View style={[styles.pill, { backgroundColor: theme.tint(colour, "soft", colors.card), borderColor: tone === "accent" ? colour : theme.tint(colour, "chip", colors.card) }]}>
-      {symbol ? <Icon name={symbol} size={11} color={colour} /> : <View style={[styles.dot, { backgroundColor: colour }]} />}
+      {symbol ? <Icon name={symbol} size={ICON.inline} color={colour} /> : <View style={[styles.dot, { backgroundColor: colour }]} />}
       <Txt variant="small" tone="text" numberOfLines={1}>
         {label}
       </Txt>
