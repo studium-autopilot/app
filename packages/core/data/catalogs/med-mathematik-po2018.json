@@ -4,7 +4,7 @@
   "university": "Universität Tübingen",
   "department": "mathematik",
   "faculty": "mathnat",
-  "codePrefix": "MED-",
+  "codePrefix": "MEDMAT-",
   "part": {
     "frame": "med2018",
     "role": "subject",
@@ -33,7 +33,7 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     },
     {
@@ -61,7 +61,7 @@
       "countsTowardDegree": true
     },
     {
-      "code": "MED-MAT-40-51",
+      "code": "MEDMAT-MAT-40-51",
       "title": "Vertiefung spezielle Gebiete der Mathematik",
       "titleEn": "Vertiefung spezielle Gebiete der Mathematik",
       "ects": 9,
@@ -79,7 +79,7 @@
       "countsTowardDegree": true
     },
     {
-      "code": "MED-MAT-40-52",
+      "code": "MEDMAT-MAT-40-52",
       "title": "Seminar Vertiefung Mathematik",
       "titleEn": "Seminar Vertiefung Mathematik",
       "ects": 4,
@@ -111,11 +111,11 @@
       "languages": [
         "de"
       ],
-      "assessment": "Klausur oder mündliche Prüfung",
+      "assessment": "Klausur, mündliche Prüfung, Referat oder Hausarbeit",
       "countsTowardDegree": true
     },
     {
-      "code": "MED-MAT-40-53",
+      "code": "MEDMAT-MAT-40-53",
       "title": "Masterarbeit (Mathematik)",
       "titleEn": "Masterarbeit (Mathematik)",
       "ects": 15,
@@ -175,8 +175,8 @@
             "kind": "modules",
             "codes": [
               "MAT-20-02",
-              "MED-MAT-40-51",
-              "MED-MAT-40-52"
+              "MEDMAT-MAT-40-51",
+              "MEDMAT-MAT-40-52"
             ]
           }
         },
@@ -218,13 +218,13 @@
           "kind": "module",
           "studySemester": 3,
           "ects": 9,
-          "code": "MED-MAT-40-51"
+          "code": "MEDMAT-MAT-40-51"
         },
         {
           "kind": "module",
           "studySemester": 4,
           "ects": 4,
-          "code": "MED-MAT-40-52"
+          "code": "MEDMAT-MAT-40-52"
         }
       ]
     },
@@ -257,8 +257,8 @@
             "kind": "modules",
             "codes": [
               "MAT-20-02",
-              "MED-MAT-40-51",
-              "MED-MAT-40-52"
+              "MEDMAT-MAT-40-51",
+              "MEDMAT-MAT-40-52"
             ]
           }
         },
@@ -286,12 +286,12 @@
           "pool": {
             "kind": "modules",
             "codes": [
-              "MED-MAT-40-53"
+              "MEDMAT-MAT-40-53"
             ]
           }
         }
       ],
-      "thesis": "MED-MAT-40-53",
+      "thesis": "MEDMAT-MAT-40-53",
       "modelPlan": [
         {
           "kind": "module",
@@ -315,19 +315,19 @@
           "kind": "module",
           "studySemester": 3,
           "ects": 9,
-          "code": "MED-MAT-40-51"
+          "code": "MEDMAT-MAT-40-51"
         },
         {
           "kind": "module",
           "studySemester": 4,
           "ects": 4,
-          "code": "MED-MAT-40-52"
+          "code": "MEDMAT-MAT-40-52"
         },
         {
           "kind": "module",
           "studySemester": 4,
           "ects": 15,
-          "code": "MED-MAT-40-53"
+          "code": "MEDMAT-MAT-40-53"
         }
       ]
     }
@@ -349,18 +349,26 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "MAT-80-03"
+      ],
+      "note": "MAT-80-03's grade is the mean of two graded parts, 50 % each (handbook PO 2018, module page); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
       "source": "AT § 21 (2)"
     },
     {
-      "note": "Admission to the Masterarbeit in Mathematik needs the CP of MAT-20-02 or MAT-40-51, besides the Schulpraxissemester passed.",
+      "note": "Admission to the Masterarbeit in Mathematik needs the CP of MAT-20-02 or MEDMAT-MAT-40-51, besides the Schulpraxissemester passed.",
       "source": "BT § 6; AT § 15"
     },
     {
-      "note": "The seminar MAT-40-52 needs the CP of MAT-20-20 or MAT-40-51 first.",
+      "note": "The seminar MEDMAT-MAT-40-52 needs the CP of MAT-20-20 (B.Ed.) or MEDMAT-MAT-40-51 first.",
       "source": "BT § 5a"
     },
     {
@@ -386,6 +394,10 @@
     {
       "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
       "source": "AT § 8a"
+    },
+    {
+      "note": "MEDMAT-MAT-40-51, MEDMAT-MAT-40-52 and MEDMAT-MAT-40-53 are printed MAT-40-51, MAT-40-52 and MAT-40-53 and carry the catalog's codePrefix: the M.Ed. PO 2026 prints the same three codes for other modules (MAT-40-53 is this PO's Masterarbeit and PO 2026's seminar). A title with the printed code still finds this PO's module.",
+      "source": "BT § 3 (3); BT 2026 § 4 (3)"
     }
   ]
 }

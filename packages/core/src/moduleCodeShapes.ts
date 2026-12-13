@@ -257,8 +257,8 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   {
     // The M.Ed. PO 2018's prefixed forms of those three: each names one module in every catalog.
     department: "mathematik",
-    pattern: "MED-MAT-40-5[1-3]",
+    pattern: "MEDMAT-MAT-40-5[1-3]",
     inText: true,
-    examples: ["MED-MAT-40-51", "MED-MAT-40-53"],
+    examples: ["MEDMAT-MAT-40-51", "MEDMAT-MAT-40-53"],
   },
 ];

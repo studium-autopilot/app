@@ -73,6 +73,14 @@ describe("B.Ed. Mathematik, PO 2018", () => {
     expect(planCheck(bed2018, planned(...subject, "MAT-30-40"), [], "withThesis").ok).toBe(true);
   });
 
+  it("plans MAT-10-11 whole in the 3rd semester and MAT-20-20 in the 4th, as the handbook's plan does", () => {
+    const plan = bed2018.rules.withoutThesis?.modelPlan ?? [];
+    const at = (code: string) => plan.filter((e) => e.kind === "module" && e.code === code).map((e) => [e.studySemester, e.ects]);
+    expect(at("MAT-10-11")).toEqual([[3, 6]]);
+    expect(at("MAT-20-20")).toEqual([[4, 3]]);
+    expect(moduleOf(bed2018, "MAT-20-20").recommendedSemester).toBe(4);
+  });
+
   it("gives the Fachnote by CP with one decimal (BT § 8)", () => {
     // (27 · 2,3 + 6 · 1,7 + 9 · 3,0) / 42 = 99,3 / 42 = 2,364…, cut to 2,3.
     expect(overallGrade(bed2018, [passed("MAT-10-10", 2.3), passed("MAT-10-11", 1.7), passed("MAT-20-11", 3.0)], "withoutThesis").grade).toBe(2.3);
@@ -101,20 +109,20 @@ describe("M.Ed. Mathematik, PO 2026", () => {
 });
 
 describe("M.Ed. Mathematik, PO 2018", () => {
-  const subject = ["MAT-20-02", "MED-MAT-40-51", "MED-MAT-40-52", "MAT-80-03"];
+  const subject = ["MAT-20-02", "MEDMAT-MAT-40-51", "MEDMAT-MAT-40-52", "MAT-80-03"];
 
   it("passes a complete plan with 28 CP, or 43 with the Masterarbeit", () => {
     expect(planCheck(med2018, planned(...subject), [], "withoutThesis").ok).toBe(true);
-    expect(total(planCheck(med2018, planned(...subject, "MED-MAT-40-53"), [], "withThesis"))).toBe(43);
+    expect(total(planCheck(med2018, planned(...subject, "MEDMAT-MAT-40-53"), [], "withThesis"))).toBe(43);
   });
 
   it("gives the Fachnote by CP with one decimal (BT § 8)", () => {
     // (9 · 1,3 + 9 · 3,0) / 18 = 38,7 / 18 = 2,15, cut to 2,1; the Masterarbeit counts only in the M.Ed. grade.
-    expect(overallGrade(med2018, [passed("MED-MAT-40-51", 1.3), passed("MAT-20-02", 3.0), passed("MED-MAT-40-53", 1.0)], "withThesis").grade).toBe(2.1);
+    expect(overallGrade(med2018, [passed("MEDMAT-MAT-40-51", 1.3), passed("MAT-20-02", 3.0), passed("MEDMAT-MAT-40-53", 1.0)], "withThesis").grade).toBe(2.1);
   });
 
   it("finds by the printed code the module of the student's own PO: MAT-40-53 is PO 2018's Masterarbeit, PO 2026's seminar", () => {
-    expect(catalogModuleInText(med2018, "MAT-40-53 Masterarbeit")?.code).toBe("MED-MAT-40-53");
+    expect(catalogModuleInText(med2018, "MAT-40-53 Masterarbeit")?.code).toBe("MEDMAT-MAT-40-53");
     expect(catalogModuleInText(med2026, "MAT-40-53 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
     expect(catalogModuleInText(med2018, "MAT-40-52 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
   });

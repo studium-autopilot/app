@@ -540,6 +540,13 @@
         "MAT-20-13"
       ],
       "note": "The BT table recommends MAT-20-13 for semesters 5-6, the handbook's table for 3-4 and its model plan for the 3rd semester (offered in winter). The catalog uses the handbook."
+    },
+    {
+      "id": "weightedParts",
+      "modules": [
+        "MAT-80-02"
+      ],
+      "note": "MAT-80-02's grade is the mean of two graded parts, 50 % each (handbook PO 2026, module page); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
     }
   ],
   "unchecked": [

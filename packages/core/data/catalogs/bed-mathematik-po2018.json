@@ -37,7 +37,7 @@
     },
     {
       "id": "office",
-      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 16 Mathematik (auslaufend)“",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed under II 16 as „Mathematik Neufassung (Studienstart ab SS 2018)“",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -119,7 +119,7 @@
       "ects": 3,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 4,
       "offered": [
         "winter",
         "summer"
@@ -321,12 +321,12 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 3,
+          "ects": 6,
           "code": "MAT-10-11"
         },
         {
           "kind": "module",
-          "studySemester": 3,
+          "studySemester": 4,
           "ects": 3,
           "code": "MAT-20-20"
         },
@@ -335,12 +335,6 @@
           "studySemester": 4,
           "ects": 9,
           "code": "MAT-20-12"
-        },
-        {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 3,
-          "code": "MAT-10-11"
         },
         {
           "kind": "module",
@@ -479,12 +473,12 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 3,
+          "ects": 6,
           "code": "MAT-10-11"
         },
         {
           "kind": "module",
-          "studySemester": 3,
+          "studySemester": 4,
           "ects": 3,
           "code": "MAT-20-20"
         },
@@ -493,12 +487,6 @@
           "studySemester": 4,
           "ects": 9,
           "code": "MAT-20-12"
-        },
-        {
-          "kind": "module",
-          "studySemester": 4,
-          "ects": 3,
-          "code": "MAT-10-11"
         },
         {
           "kind": "module",
@@ -556,7 +544,15 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "MAT-80-02"
+      ],
+      "note": "MAT-80-02's grade is the mean of two graded parts, 50 % each (handbook PO 2018, module page); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
@@ -571,7 +567,7 @@
       "source": "BT § 5a"
     },
     {
-      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: MAT-20-02 (9 CP), MAT-40-51 (9 CP) and MAT-40-52 (4 CP) of the M.Ed. PO 2018 may be taken in advance.",
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: MAT-20-02 (9 CP), MAT-40-51 (9 CP) and MAT-40-52 (4 CP) of the M.Ed. PO 2018 (in the app MAT-20-02, MEDMAT-MAT-40-51 and MEDMAT-MAT-40-52) may be taken in advance.",
       "source": "BT § 3 (4) (AmtlBek 19/2020); AT § 3c"
     },
     {

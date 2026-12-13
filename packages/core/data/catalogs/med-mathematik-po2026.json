@@ -32,7 +32,7 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -344,7 +344,15 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "MAT-80-03"
+      ],
+      "note": "MAT-80-03's grade is the mean of two graded parts, 50 % each (handbook PO 2026, module page); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
