@@ -37,7 +37,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Mathematik: MAT-10-10 und MAT-10-11, drei der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
         ects: null,
-        sources: [{ ...BT_BED_2018, ref: "§ 6", page: "S. 22" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_BED_2018, ref: "§ 6", page: "S. 22" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -59,7 +59,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Mathematik: MAT-10-10, 15 CP der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
         ects: null,
-        sources: [{ ...BT_BED_2026, ref: "§ 8", page: "S. 278" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_BED_2026, ref: "§ 8", page: "S. 278" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -86,7 +86,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Mathematik: MAT-20-02 oder MAT-40-51",
         ects: null,
-        sources: [{ ...BT_MED_2018, ref: "§ 6", page: "S. 913" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED_2018, ref: "§ 6", page: "S. 913" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
@@ -109,7 +109,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Mathematik: MAT-40-51 oder MAT-40-52",
         ects: null,
-        sources: [{ ...BT_MED_2026, ref: "§ 10", page: "S. 307" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED_2026, ref: "§ 10", page: "S. 307" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
