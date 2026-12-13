@@ -63,9 +63,10 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // M.A. Medienwissenschaft: PO 2026's MEWI-MA-1, and PO 2019's generic M1 … M9 and its profiles' M5-I … M7-II under the
-    // prefix MEW-. A Roman numeral it doesn't print (MEW-M5-III) is no code at all, never its front part MEW-M5.
+    // prefix MEW-. M5, M6 and M7 exist only as their halves, so MEW-M5 alone is no code; nor is a Roman numeral the handbook
+    // doesn't print (MEW-M5-III), never its front part.
     department: "medienwissenschaft",
-    pattern: "MEWI-MA-[1-9]|MEW-M(?:[5-7]-II?|[1-9])(?!-[IVX])",
+    pattern: "MEWI-MA-[1-9]|MEW-M(?:[5-7]-II?|[1-489])(?!-[IVX])",
     inText: true,
     examples: ["MEWI-MA-1", "MEWI-MA-9", "MEW-M1", "MEW-M5-I", "MEW-M7-II"],
   },

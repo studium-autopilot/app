@@ -119,6 +119,8 @@ describe("M.A. Medienwissenschaft", () => {
     expect(moduleCodeInText("MEW-M5-II Öffentlichkeit")).toBe("MEW-M5-II");
     expect(moduleCodeInText("MEW-M5-III Notizen")).toBeNull();
     expect(moduleCodeInText("MEW-M1-I")).toBeNull();
+    expect(moduleCodeInText("MEW-M5 Medienpraxis")).toBeNull();
+    expect(isModuleCode("MEW-M6")).toBe(false);
     expect(isModuleCode("MEW-M7-II")).toBe(true);
     expect(isModuleCode("MEW-M5-III")).toBe(false);
     expect(isModuleCode("MEW-M1-I")).toBe(false);
