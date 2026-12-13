@@ -6,7 +6,7 @@
 import {
   allExams,
   examFrom,
-  examProcedureOf,
+  moduleProcedureOf,
   notStudentsExam,
   stateOf,
   type ExamSitting,
@@ -54,7 +54,7 @@ export function almaRegistration(event: StudyEvent, study: StudyData, today: Iso
   const status = state?.status ?? "open";
   if (status === "failed" && (state?.attempt ?? 1) >= LAST_ATTEMPT) return null;
   const on = isRegisteredFor(state, exam.sitting);
-  const withdrawBy = withdrawDay(examProcedureOf(study.catalog.id), study.catalog, exam, on, today);
+  const withdrawBy = withdrawDay(moduleProcedureOf(study.catalog, code), study.catalog, exam, on, today);
   return { code, sitting: exam.sitting, on, status, withdrawBy, mainExamAhead: mainExamAhead(study, code, today) };
 }
 

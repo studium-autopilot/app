@@ -30,8 +30,10 @@ describe("regulations", () => {
 
   it("cite the M.Ed. general part where it says what the rule says", () => {
     const rules = studyRulesOf("med-wirtschaftswissenschaft-po2018");
-    // The Besonderer Teil's own thesis requirements are § 15 Nr. 5; Nr. 4 is the Schulpraxissemester.
+    // The Besonderer Teil's own thesis requirements are § 15 Nr. 5; Nr. 4 asks the Schulpraxissemester passed, for every subject.
     expect(rules?.thesis?.admission?.sources).toContainEqual(atMed("§ 15 Nr. 5"));
+    expect(rules?.thesis?.admission?.sources).toContainEqual(atMed("§ 15 Nr. 4"));
+    expect(rules?.thesis?.admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
     // BT § 8 leaves the Fachnote's cut open; § 21 Abs. 2 S. 2 cuts only the Mastergesamtnote.
     expect(rules?.grade.cut).toBeNull();
     expect(rules?.grade.sources.map((source) => source.ref)).not.toContain("§ 21 Abs. 2 S. 2");

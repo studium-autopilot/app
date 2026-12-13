@@ -24,8 +24,9 @@ export interface SheetProps {
 /** A small native page sheet for filters and steps that aren't a route of their own. */
 export function Sheet({ visible, title, onClose, closeLabel = "Fertig", onDismissed, children }: SheetProps) {
   const { colors } = useTheme();
-  // Inside the safe area, whose sides a sheet on an iPhone in landscape spans.
-  const { side } = useLayout();
+  // The page's margin, as `Screen` and `SheetScreen` have it: at least the safe area's side, which a sheet on an iPhone in
+  // landscape spans.
+  const { margin } = useLayout();
   // A page sheet on iOS begins below the status bar; Android's Modal fills the screen edge to edge, so its bar starts under the
   // status bar's height, or "Fertig" lies in the bar, which takes its taps (as `Screen` does for a page).
   const insets = useSafeAreaInsets();
@@ -45,7 +46,7 @@ export function Sheet({ visible, title, onClose, closeLabel = "Fertig", onDismis
       <View style={[styles.sheet, { backgroundColor: colors.bg, paddingTop: top }]}>
         <SheetBar title={title} closeLabel={closeLabel} onClose={onClose} />
         <KeyboardPadding active>
-          <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: Math.max(SPACE.l, side) }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: margin }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {children}
           </ScrollView>
         </KeyboardPadding>

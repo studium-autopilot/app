@@ -7,6 +7,7 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { count } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { COURSE_KIND_LABEL } from "../../ui/labels";
 import { StyleLegend } from "../../ui/StyleLegend";
 import { Txt } from "../../ui/Text";
@@ -110,7 +111,7 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, com
         <Txt variant="meta" tone="accentText" numberOfLines={1} style={styles.missingText}>
           {missingWords}
         </Txt>
-        <Icon name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"} size={11} color={colors.accentText} weight="semibold" />
+        <Icon name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"} size={ICON.inline} color={colors.accentText} weight="semibold" />
       </Pressable>
     ) : null;
   const switches = missingChip ? (
@@ -178,6 +179,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   // The whole line is the button, 44 pt high, without making the card taller than its text.
-  missingChip: { flexDirection: "row", alignItems: "center", gap: 3 },
+  missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   missingText: { fontWeight: "600" },
 });

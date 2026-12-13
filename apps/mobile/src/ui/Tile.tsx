@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { keepParts } from "./format";
 import { ProgressBar } from "./ProgressBar";
-import { Txt, type TextTone } from "./Text";
-import { CATEGORY_EDGE, RADIUS, SPACE, TYPE, TYPE_COMPACT, type Category } from "./theme";
+import { Txt } from "./Text";
+import { CATEGORY_EDGE, PRESSED_OPACITY, RADIUS, SPACE, TYPE, TYPE_COMPACT, type Category } from "./theme";
 import { tileColours } from "./tileColours";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
@@ -18,20 +18,17 @@ export interface TileProps {
   valueSmall?: boolean;
   /** At most one sub-line with new information; it never breaks before a " · " (`keepParts`), so its caller leaves it as it is. */
   sub?: string;
-  /** An extra line under the sub-line, only where a tile must show two facts. */
-  extra?: ReactNode;
   /** Share 0–1 for an optional bar. */
   bar?: number;
   /** What the tile is about: its label and bar in that colour, its top edge in the colour's framing line. */
   category?: Category;
   /** The one tile where something waits for the student. */
   highlight?: "warn";
-  valueTone?: TextTone;
   onPress?: () => void;
 }
 
 /** A metric: label, value in the display font, one sub-line, optional bar; a top edge in the colour of its category. */
-export function Tile({ label, value, valueSmall, sub, extra, bar, category = "neutral", highlight, valueTone = "text", onPress }: TileProps) {
+export function Tile({ label, value, valueSmall, sub, bar, category = "neutral", highlight, onPress }: TileProps) {
   const theme = useTheme();
   // Its text is never cut, at any size ("…" nowhere, Philip); at accessibility text sizes the tile is twice as wide (TileGrid).
   const { regular, pad } = useLayout();
@@ -49,7 +46,7 @@ export function Tile({ label, value, valueSmall, sub, extra, bar, category = "ne
       <Txt variant="caps" tone="muted" fit={0.75} style={labelColour ? { color: labelColour } : null}>
         {label}
       </Txt>
-      <Txt variant={valueSmall ? "section" : "metric"} tone={valueTone} tabular style={size ? { fontSize: size, lineHeight: Math.round(size * 1.3) } : null}>
+      <Txt variant={valueSmall ? "section" : "metric"} tone="text" tabular style={size ? { fontSize: size, lineHeight: Math.round(size * 1.3) } : null}>
         {value}
       </Txt>
       {sub ? (
@@ -57,13 +54,12 @@ export function Tile({ label, value, valueSmall, sub, extra, bar, category = "ne
           {keepParts(sub, TILE_KEEP)}
         </Txt>
       ) : null}
-      {extra}
       {bar !== undefined ? <ProgressBar share={bar} color={barColour} /> : null}
     </View>
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.press, { opacity: pressed ? 0.75 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.press, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
       {body}
     </Pressable>
   );
