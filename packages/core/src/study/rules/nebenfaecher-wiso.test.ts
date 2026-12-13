@@ -10,7 +10,9 @@ import hfEthJson from "../../../data/catalogs/hf-ethnologie-po2020.json";
 import ezwJson from "../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
 import nfEthJson from "../../../data/catalogs/nf-ethnologie-po2020.json";
 import sawJson from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
+import { composedCatalog } from "../catalog/compose";
 import { catalogOf } from "../catalog/degree";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -144,5 +146,57 @@ describe("B.A. with Hauptfach Ethnologie and Nebenfach Erziehungswissenschaft (f
     // Hauptfach 1,79 as above; Nebenfach (6 · 2,0 + 9 · 1,7) / 15 = 1,82. (5 · 1,79 + 3 · 1,82) / 8 = 14,41 / 8 = 1,8012… → 1,80.
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.79, 1.82]);
     expect(grade.grade).toBe(1.8);
+  });
+});
+
+/** An invented KRPO 2021 Hauptfach of 120 CP: 87 CP of subject modules, a 12-CP thesis and 21 CP of überfachliche Kompetenzen. */
+const krpoHf: ProgrammeCatalog = {
+  ...hfEth,
+  id: "hf-erfunden-po2021",
+  programme: "B.A. Erfunden",
+  department: "erfunden",
+  part: { frame: "krpo2021", role: "major", subject: "erfunden", name: "Erfunden", sources: [{ doc: "Erfunden", kind: "ordinance" }] },
+  modules: [
+    { ...hfEth.modules[0]!, code: "HF-A", title: "HF-A", titleEn: "HF-A", ects: 87, graded: true },
+    { ...hfEth.modules[0]!, code: "HF-BA", title: "HF-BA", titleEn: "HF-BA", ects: 12, graded: true },
+    { ...hfEth.modules[0]!, code: "HF-UK", title: "HF-UK", titleEn: "HF-UK", ects: 21, graded: false },
+  ],
+  tracks: [{ id: "standard", name: "Hauptfach" }],
+  undecidedTrack: "standard",
+  rules: {
+    standard: {
+      totalEcts: 120,
+      regularStudySemesters: 6,
+      maxStudySemesters: null,
+      additionalMaxEcts: 0,
+      blocks: [
+        { id: "core", name: "Pflicht", ects: { min: 87, max: 87 }, pool: { kind: "modules", codes: ["HF-A"] } },
+        { id: "keySkills", name: "Überfachliche berufsfeldorientierte Kompetenzen", ects: { min: 21, max: 21 }, pool: { kind: "own", module: "HF-UK" } },
+        { id: "abschluss", name: "Abschluss", ects: { min: 12, max: 12 }, pool: { kind: "modules", codes: ["HF-BA"] } },
+      ],
+      sums: [],
+      grade: { groups: [{ blocks: ["core", "abschluss"], weight: 1 }] },
+      thesis: "HF-BA",
+      modelPlan: [{ kind: "module", studySemester: 1, ects: 87, code: "HF-A" }, { kind: "module", studySemester: 6, ects: 12, code: "HF-BA" }, { kind: "block", studySemester: 1, ects: 21, blocks: ["keySkills"] }],
+    },
+  },
+  gaps: [],
+  unchecked: [],
+};
+
+describe("B.A. with an invented KRPO Hauptfach and Nebenfach Ethnologie (frame krpo2021 with an aow2012 Nebenfach)", () => {
+  const degree = composedCatalog(KRPO_2021, [krpoHf, nfEth], []);
+
+  it("weighs the Fachnoten by CP, 99 : 60, and cuts the Gesamtnote to one decimal (KRPO § 35 Abs. 2)", () => {
+    const rules = degree.rules.standard as TrackRules;
+    expect(rules.totalEcts).toBe(180);
+    expect(rules.grade.parts?.map((p) => p.weight)).toEqual([99, 60]);
+    expect(catalogIssues(degree)).toEqual([]);
+    const transcript = [passed("HF-A", 2.0), passed("HF-BA", 1.3), passed("ETH-LES-1", 1.7), passed("ETH-METH-2", 2.3)];
+    const grade = overallGrade(degree, transcript, "standard");
+    // Hauptfach (87 · 2,0 + 12 · 1,3) / 99 = 189,6 / 99 = 1,915… → 1,91; Nebenfach Ethnologie (6 · 1,7 + 9 · 2,3) / 15 = 2,06.
+    // (99 · 1,91 + 60 · 2,06) / 159 = 312,69 / 159 = 1,966… → 1,9.
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.91, 2.06]);
+    expect(grade.grade).toBe(1.9);
   });
 });

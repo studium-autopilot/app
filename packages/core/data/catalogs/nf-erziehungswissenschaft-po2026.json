@@ -22,7 +22,7 @@
   "sources": [
     {
       "id": "bt",
-      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Erziehungswissenschaft, Besonderer Teil (AmtlBek 10/2026, S. 137–140)",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Erziehungswissenschaft, Besonderer Teil (AmtlBek 10/2026, S. 137–141)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
     },
     {
@@ -457,7 +457,14 @@
         "SAW-4",
         "SAW-14"
       ],
-      "note": "The BT's module 5 (Theoretische Forschung in der Erziehungswissenschaft, 6 CP, mündliche Prüfung) and module 9 (Differenzierung erziehungswissenschaftlicher Analyse- und Reflexionsperspektiven, 9 CP, no Prüfungsleistung) match the B.A. Soziale Arbeit und Weiterbildung's modules 4 and 14 in title, CP and exam form, so the catalog uses their codes. The Nebenfach's other modules differ from the B.A.'s in CP or content and get EWNF- codes; the Nebenfach's handbook wasn't available to confirm the match."
+      "note": "The BT's module 5 (Theoretische Forschung in der Erziehungswissenschaft, 6 CP, mündliche Prüfung) and module 9 (Differenzierung erziehungswissenschaftlicher Analyse- und Reflexionsperspektiven, 9 CP, no Prüfungsleistung) match the B.A. Soziale Arbeit und Weiterbildung's modules 4 and 14 in title, CP and exam form, so the catalog uses their codes. The Nebenfach's other modules get EWNF- codes; most differ from the B.A.'s in CP or content. EWNF-8b (Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung, 6 CP, schriftliche Prüfung) may be the B.A.'s SAW-9b.1 (the same title with \"I\", 6 CP, schriftliche Prüfung): an unconfirmed match, kept apart until the Nebenfach's handbook, which wasn't available, confirms it."
+    },
+    {
+      "id": "saw14Semester",
+      "modules": [
+        "SAW-14"
+      ],
+      "note": "The BT plans module 9 (SAW-14) in FS 6 (§ 3, Tabellen A and B), a summer semester for students who start in the winter; the B.A.'s handbook offers SAW-14 in the winter only. The catalog keeps the B.A.'s facts and the BT's FS 6."
     },
     {
       "id": "noOrientation",
