@@ -10,7 +10,8 @@ const BT_HF = { doc: "BT Hauptfach Internationale Literaturen 2022", kind: "ordi
 const BT_NF = { doc: "BT Nebenfach Internationale Literaturen 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 
-/** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade, two decimals kept, the rest cut. */
+/** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade; the cut after two decimals is the
+ * catalogs' reading (gap `fachnoteDecimals`). */
 const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 
 export const INTERNATIONALE_LITERATUREN_RULES: readonly StudyRules[] = [
@@ -22,9 +23,13 @@ export const INTERNATIONALE_LITERATUREN_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Die Zulassungsvoraussetzungen der KRPO; der Besondere Teil nennt keine weiteren",
+        wording: "Die Zulassungsvoraussetzungen der KRPO; das Modulhandbuch setzt IL_BA_03, IL_BA_05 und IL_BA_06 voraus",
         ects: null,
-        sources: [{ ...KRPO, ref: "§ 29", page: "S. 107" }, { ...BT_HF, ref: "§ 8", page: "S. 124" }],
+        sources: [
+          { ...KRPO, ref: "§ 29", page: "S. 107" },
+          { ...BT_HF, ref: "§ 8", page: "S. 124" },
+          { doc: "Modulhandbuch B.A. Internationale Literaturen Hauptfach 2022", ref: "IL_BA_10", page: "S. 17", kind: "handbook" },
+        ],
       },
       allocation: null,
     },

@@ -46,7 +46,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -138,10 +138,7 @@
         "winter",
         "summer"
       ],
-      "languages": [
-        "de",
-        "en"
-      ],
+      "languages": [],
       "assessment": "Leistungen im Auslandsstudium, unbenotet",
       "countsTowardDegree": true
     },
@@ -243,7 +240,7 @@
     {
       "code": "IL_BA_10",
       "title": "Bachelorarbeit (Abschlussmodul)",
-      "titleEn": "Bachelor's Thesis",
+      "titleEn": "Bachelorarbeit (Abschlussmodul)",
       "ects": 12,
       "graded": true,
       "areas": [],
@@ -327,7 +324,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -375,7 +372,7 @@
           "studySemester": 1,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -395,7 +392,7 @@
           "studySemester": 2,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -411,7 +408,7 @@
           "studySemester": 3,
           "ects": 5,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -431,7 +428,7 @@
           "studySemester": 4,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -443,21 +440,21 @@
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 5,
+          "ects": 3,
           "code": "IL_BA_07"
         },
         {
           "kind": "block",
           "studySemester": 5,
-          "ects": 6,
+          "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
           "kind": "module",
           "studySemester": 6,
-          "ects": 4,
+          "ects": 6,
           "code": "IL_BA_07"
         },
         {
@@ -469,9 +466,9 @@
         {
           "kind": "block",
           "studySemester": 6,
-          "ects": 4,
+          "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         }
       ]
@@ -505,17 +502,17 @@
       "modules": [
         "IL_BA_07"
       ],
-      "note": "The handbook places IL_BA_07 in FS 5 and 6 without a split (MHB p. 5); the catalog plans 5 LP in FS 5 and 4 in FS 6."
+      "note": "The handbook places IL_BA_07 in FS 5 and 6 without a split (MHB p. 4 f.); the catalog splits it by its courses (MHB p. 14): the lecture Schlüsseltexte der Weltliteratur III,1 (3 CP) in FS 5, the seminar III,2 (6 CP) in FS 6. The ÜK fill each semester to the handbook's 20 CP (MHB p. 5)."
     }
   ],
   "unchecked": [
     {
-      "note": "IL_BA_04_b Mobilität is earned in a semester abroad, ungraded; IL_BA_04_a takes modules or courses of other subjects under their rules.",
-      "source": "BT § 5 (1), § 6 S. 3; MHB pp. 10-11"
+      "note": "IL_BA_04_b Mobilität is earned in a semester abroad, ungraded; IL_BA_04_a takes modules or courses of other subjects under their rules. Its teaching language depends on the stay abroad.",
+      "source": "BT § 5 (1), § 6 S. 3; MHB pp. 10-11; MHB p. 11"
     },
     {
-      "note": "IL_BA_05 is a prerequisite of the Bachelorarbeit (IL_BA_10).",
-      "source": "MHB p. 12"
+      "note": "Module prerequisites: IL_BA_02, IL_BA_03 and IL_BA_04_a need IL_BA_01; IL_BA_07, IL_BA_08 and IL_BA_09 need IL_BA_02 and IL_BA_03; the Bachelorarbeit (IL_BA_10) needs IL_BA_03, IL_BA_05 and IL_BA_06.",
+      "source": "MHB HF pp. 6-17 (Teilnahmevoraussetzungen)"
     },
     {
       "note": "Admission requires English at B2 and a further foreign language at A2.",
@@ -524,6 +521,10 @@
     {
       "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen are courses of the university's offer (Studium Professionale) the student enters; the BT plans them in FS 1-6.",
       "source": "BT § 2 (2), § 5 (2)"
+    },
+    {
+      "note": "The older PO of B.A. Internationale Literaturen (before WS 2022/23) is not built: its students may take their module exams under it only until 30.09.2027.",
+      "source": "BT HF § 10 S. 3, S. 125; BT NF § 7 S. 3, S. 128"
     }
   ]
 }

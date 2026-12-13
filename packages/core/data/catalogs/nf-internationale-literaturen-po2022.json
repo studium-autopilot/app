@@ -20,7 +20,7 @@
       {
         "doc": "BT Nebenfach Internationale Literaturen 2022",
         "ref": "§ 2 Abs. 2",
-        "page": "S. 126",
+        "page": "S. 126 f.",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
       }
@@ -39,7 +39,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -270,8 +270,16 @@
   ],
   "unchecked": [
     {
+      "note": "Module prerequisites: IL_BA_02 and IL_BA_03 need IL_BA_01; IL_BA_07, IL_BA_08 and IL_BA_09 need IL_BA_02 and IL_BA_03.",
+      "source": "MHB NF pp. 7-12 (Teilnahmevoraussetzungen)"
+    },
+    {
       "note": "Admission requires English at B2 and a further foreign language at A2.",
       "source": "MHB NF p. 3"
+    },
+    {
+      "note": "The older PO of B.A. Internationale Literaturen (before WS 2022/23) is not built: its students may take their module exams under it only until 30.09.2027.",
+      "source": "BT HF § 10 S. 3, S. 125; BT NF § 7 S. 3, S. 128"
     }
   ]
 }

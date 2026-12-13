@@ -22,8 +22,8 @@ const passed = (code: string, grade?: number): ModuleState => ({ code, status: "
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
-  { id: "1", title: "Literaturvermittlung im Verlag", ects: 12, passed: true, block: "uebk" },
-  { id: "2", title: "Französisch B1", ects: 9, passed: true, block: "uebk" },
+  { id: "1", title: "Literaturvermittlung im Verlag", ects: 12, passed: true, block: "keySkills" },
+  { id: "2", title: "Französisch B1", ects: 9, passed: true, block: "keySkills" },
 ];
 
 describe("B.A. Internationale Literaturen, Hauptfach", () => {
@@ -37,7 +37,7 @@ describe("B.A. Internationale Literaturen, Hauptfach", () => {
 
   it("fails with both forms of the Wahlpflichtmodul and no überfachliche Kompetenzen", () => {
     const check = planCheck(hf, [...compulsory, "IL_BA_04_a", "IL_BA_04_b"].map(planned), [], "standard");
-    expect(failing(check)).toEqual(["elective", "uebk"]);
+    expect(failing(check)).toEqual(["elective", "keySkills"]);
   });
 
   it("has no Frist for its first modules: KRPO has no Orientierungsprüfung and the BT sets none", () => {
