@@ -593,7 +593,18 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "languageDeadline",
+      "modules": [
+        "PHIL-BE 02",
+        "PHIL-BE 03",
+        "PHIL-BE 04",
+        "PHIL-BE 05"
+      ],
+      "note": "AT B.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 472): where an ancient language required for the subject (BT § 5a as amended 2021: the Latinum or Graecum for the last of PHIL-BE 02 to 05) is not shown by the Abitur certificate, up to two semesters per language are not counted, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application). The app shows the end of the 12th semester without that extension."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of all graded modules, the thesis outside it, with one decimal, cut (the BT applies AT § 14 Abs. 2 and Abs. 3 S. 2). The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",

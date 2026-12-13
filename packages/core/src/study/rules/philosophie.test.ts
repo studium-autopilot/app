@@ -97,8 +97,7 @@ describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
 });
 
 describe("B.A. Philosophie, Hauptfach", () => {
-  // The PO 2026 grades the Spezialisierungsmodul, which the PO 2021 left ungraded, so its catalog writes it with a prefix.
-  const base = ["PHIL-BA 01", "PHIL-BA 02", "PHIL-BA 03", "PHIL-BA 04", "PHIL-BA 05", "HFPHIL-PHIL-BA_HF 11", "PHIL-BA_HF 12"];
+  const base = ["PHIL-BA 01", "PHIL-BA 02", "PHIL-BA 03", "PHIL-BA 04", "PHIL-BA 05", "PHIL-BA_HF 11", "PHIL-BA_HF 12"];
 
   it("passes three Aufbaumodule and 21 CP überfachliche Kompetenzen: 120 CP", () => {
     const check = planCheck(hf26, [...base, "PHIL-BA 06", "PHIL-BA 07", "PHIL-BA 10"].map(planned), [keySkills], "standard");
@@ -133,16 +132,16 @@ describe("B.A. Philosophie, Hauptfach", () => {
     passed("PHIL-BA_HF 12", 1.3),
   ];
 
-  it("PO 2021: the Abschlussmodul 30 %, the other graded modules 70 % by their CP, PHIL-BA_HF 11 ungraded; two decimals, cut", () => {
+  it("the Abschlussmodul 30 %, the other graded modules 70 % by their CP, PHIL-BA_HF 11 ungraded in both POs; two decimals", () => {
     const transcript = [...graded, passed("PHIL-BA_HF 11")];
     // Rest (15 · 2,0 + 9 · 6,3 + 9 · 4,7) / 78 = 129 / 78 = 1,6538…; 0,7 · 1,6538… + 0,3 · 1,3 = 1,5476…, cut to 1,54.
-    expect(overallGrade(hf21, transcript, "standard", [keySkills]).grade).toBe(1.54);
+    for (const hf of [hf26, hf21]) expect(overallGrade(hf, transcript, "standard", [keySkills]).grade).toBe(1.54);
   });
 
-  it("PO 2026: PHIL-BA_HF 11 is graded and counts in the 70 % by its 9 CP", () => {
-    const transcript = [...graded, passed("HFPHIL-PHIL-BA_HF 11", 1.7)];
-    // Rest (129 + 9 · 1,7) / 87 = 144,3 / 87 = 1,6586…; 0,7 · 1,6586… + 0,3 · 1,3 = 1,5510…, cut to 1,55.
-    expect(overallGrade(hf26, transcript, "standard", [keySkills]).grade).toBe(1.55);
+  it("PO 2026 keeps PHIL-BA_HF 11 the PO 2021's module: ungraded, 9 CP, no prefix", () => {
+    const module = (catalog: ProgrammeCatalog) => catalog.modules.find((m) => m.code === "PHIL-BA_HF 11");
+    for (const hf of [hf26, hf21]) expect(module(hf)).toMatchObject({ ects: 9, graded: false });
+    expect(hf26.codePrefix).toBeUndefined();
   });
 });
 
@@ -180,15 +179,15 @@ describe("degrees with Philosophie", () => {
       passed("PHIL-BA 06", 2.0),
       passed("PHIL-BA 07", 1.7),
       passed("PHIL-BA 08", 1.0),
-      passed("HFPHIL-PHIL-BA_HF 11", 1.7),
+      passed("PHIL-BA_HF 11"),
       passed("PHIL-BA_HF 12", 1.3),
       passed("B110", 2.0),
       passed("S100", 1.0),
     ];
     const grade = overallGrade(degree, states, degree.undecidedTrack);
-    // Hauptfach 1,55 (as above); Nebenfach (6 · 2,0 + 6 · 1,0) / 12 = 1,5; (99 · 1,55 + 60 · 1,5) / 159 = 1,531… → 1,5.
+    // Hauptfach 1,54 (as above); Nebenfach (6 · 2,0 + 6 · 1,0) / 12 = 1,5; (99 · 1,54 + 60 · 1,5) / 159 = 1,524… → 1,5.
     expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
-      [0, 1.55],
+      [0, 1.54],
       [1, 1.5],
     ]);
     expect(grade.grade).toBe(1.5);

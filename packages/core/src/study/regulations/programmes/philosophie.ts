@@ -4,6 +4,7 @@
  * under it until a deadline. Taken from the Besondere Teile with their amendments, the Lehramt general parts, the KRPO 2021 and the
  * module handbooks (read 13.12.2026), each with its paragraph and page.
  */
+import { AT_BED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
 
 /** The examinations office's page with the faculty's current ordinances and handbooks. */
@@ -20,17 +21,15 @@ const BT_HF_26 = bt("BT B.A. Philosophie (Hauptfach) 2026");
 const BT_HF_21 = bt("BT B.A. Philosophie (Hauptfach) 2021");
 const BT_NF_26 = bt("BT B.A. Philosophie (Nebenfach) 2026");
 const BT_NF_21 = bt("BT B.A. Philosophie (Nebenfach) 2021");
-const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
-const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 /** The office lists each older PO and its handbook next to the PO 2026 (read 13.12.2026): students still study under them. */
 const OFFICE = { doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell)", kind: "office" as const, url: ORDINANCES };
 
-const bedExams: RuleSource[] = [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }];
-const medExams: RuleSource[] = [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }];
+const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")];
+const medExams: RuleSource[] = [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")];
 const bedAdmission = "Bei einer Arbeit in Philosophie/Ethik: PHIL-BE 01, PHIL-BE 06 und zwei der Module PHIL-BE 02 bis 05";
 const bedGrade = "Fachnote: Schnitt aller benoteten Module des Fachs nach CP gewichtet, ohne die Bachelorarbeit";
-const medAdditional = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] };
+const medAdditional = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] };
 const hfGrade = "Fachgesamtnote: 30 % das Abschlussmodul (Bachelorarbeit 75 %, mündliche Prüfung 25 %), 70 % der Schnitt der übrigen benoteten Module nach CP";
 const nfGrade = "Fachgesamtnote: Schnitt aller benoteten Module nach CP gewichtet";
 const nfExtension = "mit einem Hauptfach von 7 oder 8 Semestern 1 oder 2 Semester später";
@@ -44,7 +43,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: { admission: { wording: bedAdmission, ects: null, sources: [{ ...BT_BED_21, ref: "Art. 1 Nr. 5 (§ 6)", page: "S. 506" }] }, allocation: null },
     abroadApplication: null,
-    grade: { wording: bedGrade, decimals: 1, cut: true, sources: [{ ...BT_BED_15, ref: "§ 8", page: "S. 570" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: bedGrade, decimals: 1, cut: true, sources: [{ ...BT_BED_15, ref: "§ 8", page: "S. 570" }, atBed("§ 14 Abs. 3 S. 2")] },
     additional: { maxEcts: 22, wording: "nur PHIL-ME_01 und PHIL-ME_02 des M.Ed. vorab", sources: [{ ...BT_BED_21, ref: "Art. 1 Nr. 1 (§ 3 Abs. 3)", page: "S. 506" }, { ...AT_BED, ref: "§ 3c" }] },
   },
   {
@@ -55,7 +54,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: { admission: { wording: bedAdmission, ects: null, sources: [{ ...BT_BED_26, ref: "§ 10", page: "S. 227" }] }, allocation: null },
     abroadApplication: null,
-    grade: { wording: bedGrade, decimals: 1, cut: true, sources: [{ ...BT_BED_26, ref: "§ 12", page: "S. 227" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: bedGrade, decimals: 1, cut: true, sources: [{ ...BT_BED_26, ref: "§ 12", page: "S. 227" }, atBed("§ 14 Abs. 3 S. 2")] },
     additional: { maxEcts: 19, wording: "nur PHIL-ME_01 und PHIL-ME_02a des M.Ed. vorab", sources: [{ ...BT_BED_26, ref: "§ 3 Abs. 3", page: "S. 225" }, { ...AT_BED, ref: "§ 3c" }] },
   },
   {
@@ -73,7 +72,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: hfGrade, decimals: 2, cut: true, sources: [{ ...BT_HF_21, ref: "§ 17", page: "S. 229" }, { ...BT_HF_21, ref: "§ 12 Abs. 4", page: "S. 228" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
+    grade: { wording: hfGrade, decimals: 2, cut: null, sources: [{ ...BT_HF_21, ref: "§ 17", page: "S. 229" }, { ...BT_HF_21, ref: "§ 12 Abs. 4", page: "S. 228" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
     additional: { maxEcts: 30, sources: [{ ...BT_HF_21, ref: "§ 4 Abs. 3", page: "S. 225" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
   {
@@ -91,7 +90,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: hfGrade, decimals: 2, cut: true, sources: [{ ...BT_HF_26, ref: "§ 17", page: "S. 217" }, { ...BT_HF_26, ref: "§ 12 Abs. 4", page: "S. 216" }, { ...BT_HF_26, ref: "§ 6 Abs. 1", page: "S. 214" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
+    grade: { wording: hfGrade, decimals: 2, cut: null, sources: [{ ...BT_HF_26, ref: "§ 17", page: "S. 217" }, { ...BT_HF_26, ref: "§ 12 Abs. 4", page: "S. 216" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
     additional: { maxEcts: 30, sources: [{ ...BT_HF_26, ref: "§ 4 Abs. 3", page: "S. 213" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
   {
@@ -106,7 +105,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module des Fachs nach CP gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED_18, ref: "§ 8", page: "S. 923" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED_18, ref: "§ 8 S. 1", page: "S. 923 f." }, { ...BT_MED_18, ref: "§ 8 S. 2", page: "S. 924" }, atMed("§ 14 Abs. 3 S. 2")],
     },
     additional: medAdditional,
   },
@@ -125,7 +124,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module des Fachs nach CP gewichtet, ohne das Masterarbeitsmodul; dessen Note (Arbeit 75 %, mündliche Prüfung 25 %) zählt als Note der Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED_26, ref: "§ 12", page: "S. 250" }, { ...BT_MED_26, ref: "§ 11 Abs. 5", page: "S. 250" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }],
+      sources: [{ ...BT_MED_26, ref: "§ 12 Abs. 1 S. 1", page: "S. 250" }, { ...BT_MED_26, ref: "§ 12 Abs. 1 S. 2", page: "S. 250" }, atMed("§ 14 Abs. 3 S. 2"), { ...BT_MED_26, ref: "§ 12 Abs. 2", page: "S. 250" }, { ...BT_MED_26, ref: "§ 11 Abs. 5", page: "S. 250" }, atMed("§ 21 Abs. 2 S. 1")],
     },
     additional: medAdditional,
   },
@@ -137,7 +136,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: null,
     abroadApplication: null,
-    grade: { wording: nfGrade, decimals: 2, cut: true, sources: [{ ...BT_NF_21, ref: "§ 14", page: "S. 234" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
+    grade: { wording: nfGrade, decimals: 2, cut: null, sources: [{ ...BT_NF_21, ref: "§ 14", page: "S. 234" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
     additional: { maxEcts: 30, sources: [{ ...BT_NF_21, ref: "§ 3 Abs. 3", page: "S. 232" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
   {
@@ -148,7 +147,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: null,
     abroadApplication: null,
-    grade: { wording: nfGrade, decimals: 2, cut: true, sources: [{ ...BT_NF_26, ref: "§ 14", page: "S. 222" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
+    grade: { wording: nfGrade, decimals: 2, cut: null, sources: [{ ...BT_NF_26, ref: "§ 14", page: "S. 222" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
     additional: { maxEcts: 30, sources: [{ ...BT_NF_26, ref: "§ 3 Abs. 3", page: "S. 220" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
 ];
