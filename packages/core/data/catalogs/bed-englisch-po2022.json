@@ -656,9 +656,9 @@
       "note": "The module descriptions' headers give 9 ECTS for ENG_BE_7 and ENG_BE_9, but their courses add up to 6 (2 + 4 LP), and the BT table, BT § 8 and the handbook's plan give 6. The catalog uses 6."
     },
     {
-      "id": "subjectDecimals",
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "BT § 8 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 21' of the AT, which with § 14 (3) S. 2 keeps one decimal, cut, for the B.Ed. grade; whether the Fachnote itself is cut before the B.Ed. grade is formed is not said. Reading A: cut after one decimal. Reading B: unrounded until the B.Ed. grade. The catalog uses reading A; the two can part by 0.1 in the B.Ed. grade."
+      "note": "BT § 8 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 21' of the AT, and names no § 14 (3) S. 2 as the 2015 BT (§ 8 S. 3) and other subjects' BTs do; AT § 21 (2) S. 2 (S. 487) cuts only the Gesamtnote, and S. 3 leaves the Fachnote to the BT. Read as cutting the Fachnote after one decimal, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote by 0.1."
     },
     {
       "id": "focusTitle",
