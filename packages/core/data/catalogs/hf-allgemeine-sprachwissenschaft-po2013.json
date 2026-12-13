@@ -528,6 +528,11 @@
       "id": "cutEachStep",
       "modules": [],
       "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals: the Zwischenprüfung's CP-weighted mean of ASW-BA-04 to -07 (BT § 9 (5)), the CP-weighted mean of ASW-BA-08 to -10, and each weighted share of the Fachnote. The catalog cuts only the Fachnote, so the app's Fachnote can come out 0.01 higher (worse) than the office's."
+    },
+    {
+      "id": "nebenfachFaculty",
+      "modules": [],
+      "note": "AT § 3 Abs. 1 S. 5 (S. 177) allows the Nebenfächer of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät; other established Nebenfächer only on application (S. 7, S. 177 f.). The app offers every Nebenfach of any frame and doesn't check that a Nebenfach of another faculty was approved."
     }
   ],
   "unchecked": [
