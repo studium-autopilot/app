@@ -9,4 +9,9 @@ export const IPHONE = ["--viewport", "iphone"];
 export const expect = (...texts) => texts.flatMap((text) => ["--expect", text]);
 export const aria = (...lines) => lines.flatMap((line) => ["--expect-aria", line]);
 export const tap = (...labels) => labels.flatMap((label) => ["--tap", label]);
+/**
+ * Weiter, `times` times, by its exact name: `--tap` takes the first visible match, and a row of the programme step holds the
+ * word too ("B.A. Soziale Arbeit und Weiterbildung").
+ */
+export const next = (times = 1) => Array.from({ length: times }, () => ["--tap-exact", "Weiter"]).flat();
 export const MENU = ["--tap", "Seiten und Einstellungen"];
