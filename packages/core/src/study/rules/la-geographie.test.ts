@@ -10,6 +10,8 @@ import bscJson from "../../../data/catalogs/bsc-geographie-po2021.json";
 import medJson from "../../../data/catalogs/med-geographie-po2021.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -77,6 +79,16 @@ describe("M.Ed. Geographie, PO 2021", () => {
     const states = [passed("GEO 79", 2.3), passed("GEO 89", 1.0), passed("GEO 34", 1.7), passed("GEO 90", 1.0)];
     // (6 · 2,3 + 4 · 1,0 + 6 · 1,7) / 16 = 28 / 16 = 1,75, cut to 1,7.
     expect(overallGrade(med, states, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Geographie", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), as the AT asks of every subject", () => {
+    for (const id of ["med-geographie-po2021"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 

@@ -91,9 +91,9 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 3. Fachsemester vorsieht",
+        wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 3. Fachsemester vorsieht, und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_GEO, ref: "§ 6", page: "S. 867" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_GEO, ref: "§ 6", page: "S. 867" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
