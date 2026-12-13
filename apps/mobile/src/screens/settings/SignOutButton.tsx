@@ -2,6 +2,7 @@ import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
+import { signOutAndSay } from "./signOutToast";
 
 /**
  * "Abmelden" in red ("Demo beenden" in the demo), after an alert that says what goes: the one control that signs out or ends the
@@ -14,13 +15,9 @@ export function SignOutButton({ onDone }: { onDone?: () => void }) {
   const actions = useActions();
   const toast = useToast();
   const verb = demo ? "Demo beenden" : "Abmelden";
-  // Said once it is done: a removal that fails says so instead.
   const confirmed = () => {
     onDone?.();
-    actions.removeUniLogin().then(
-      () => toast({ text: demo ? "Demo beendet." : "Abgemeldet." }),
-      () => toast({ text: demo ? "Die Demo ließ sich nicht beenden." : "Das Abmelden hat nicht geklappt." }),
-    );
+    void signOutAndSay(actions.removeUniLogin, (text) => toast({ text }), demo);
   };
   return (
     <Button
