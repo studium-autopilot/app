@@ -125,6 +125,10 @@ describe("M.Sc. Psychologie", () => {
     expect(failing(m21, allBut(m21, "MPSYELC2", "MPSYELC3", "MPSYELC4"))).toEqual([["electives", "under"]]);
   });
 
+  it("marks the 3rd Fachsemester for a semester abroad under either PO (the department's outgoings page)", () => {
+    for (const catalog of [m24, m21]) expect(catalog.rules.standard?.milestones, catalog.id).toEqual([{ kind: "studyAbroad", studySemester: 3 }]);
+  });
+
   it("forms the Gesamtnote with one decimal, cut", () => {
     const transcript = [passed("MPSYKOGP", 2.3), passed("MPSYELC1", 1.0), passed("MPSYPRAK"), passed("MPSYTHES", 1.7)];
     // (12 · 2,3 + 6 · 1,0 + 30 · 1,7) / 48 = 84,6 / 48 = 1,7625, cut to 1,7; the Praktikum is ungraded.

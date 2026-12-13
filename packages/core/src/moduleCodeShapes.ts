@@ -91,11 +91,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
-    // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V).
+    // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V). A small letter makes another module
+    // (INFO-4317a Advanced Computer Architecture is not INFO-4317 Parallele Rechnerarchitekturen).
     department: "informatik",
-    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:-[VS])?",
+    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:[a-z]|-[VS])?",
     inText: true,
-    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V"],
+    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "INFO-4317a"],
   },
   {
     // The few modules the Veranstaltungsverzeichnis prints only without a dash (BIOINF4270, MEDZ4610). The list prints most

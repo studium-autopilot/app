@@ -418,6 +418,12 @@
           "ects": 30,
           "code": "MPSYTHES"
         }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
       ]
     }
   },
