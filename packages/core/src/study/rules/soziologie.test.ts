@@ -6,10 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-soziologie-po2023.json";
-import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-soziologie-po2023.json";
-import { composedCatalog } from "../catalog/compose";
-import { KRPO_2021 } from "../catalog/frames/krpo2021";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -94,9 +92,10 @@ describe("B.A. Soziologie Nebenfach, PO 2023", () => {
 });
 
 describe("B.A. with Hauptfach Soziologie and Nebenfach BWL", () => {
-  const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+  const degree = catalogOf({ programme: "hf-soziologie-po2023", parts: ["hf-soziologie-po2023", "nf-bwl-po2023"] });
 
   it("composes into one 180-CP degree whose Hauptfach weighs 99 against the Nebenfach's 60", () => {
+    expect(degree.id).toBe("krpo2021:hf-soziologie-po2023+nf-bwl-po2023");
     const rules = degree.rules.standard as TrackRules;
     expect(rules.totalEcts).toBe(180);
     expect(rules.grade.parts?.map((p) => p.weight)).toEqual([99, 60]);
