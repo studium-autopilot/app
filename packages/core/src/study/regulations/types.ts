@@ -44,10 +44,11 @@ export interface WithdrawalRule extends Sourced {
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */
 export interface IllnessRule extends Sourced {
   /**
-   * A number of working days after the exam for the certificate, where a source gives one: only the Studienfachberatung's
-   * Bachelor FAQ does (3, for Klausuren), so it has its own source and never reads as the ordinance's.
+   * When the certificate must be in after the exam, where a source gives a number, never the ordinance: working days
+   * (Wirtschaftswissenschaft's Studienfachberatung, 3 for Klausuren) or calendar days (Psychologie's Klausuren page, "bis zum
+   * 3. Tag nach der verpassten Prüfung"). Its own source, so it never reads as the ordinance's.
    */
-  certificate: (Sourced & { workingDays: number }) | null;
+  certificate: (Sourced & ({ workingDays: number } | { calendarDays: number })) | null;
 }
 
 export interface RetakeRule extends Sourced {
@@ -55,9 +56,19 @@ export interface RetakeRule extends Sourced {
   /**
    * Per retake (the 2nd attempt first): the latest semester it may fall in, counted in semesters after the failed exam
    * ("spätestens im zweiten Semester nach der betreffenden Prüfung"). Missing it fails the exam. Whether the second counts from
-   * the first attempt or the first retake no general part says, so the app dates only the first.
+   * the first attempt or the first retake most general parts don't say, so the app dates only the first.
    */
   withinSemesters: readonly number[];
+  /**
+   * Each retake counts from the failed attempt before it, as some older general parts say ("nach dem vorangegangenen
+   * erfolglosen Prüfungsversuch"); absent where the deadlines count from the first failure or the text doesn't say.
+   */
+  fromPrevious?: true;
+  /**
+   * The deadlines in the ordinance's words where semester counts can't hold them (a time in months, or two cases the app can't
+   * tell apart); `withinSemesters` is then empty, so no retake gets a date.
+   */
+  wording?: string;
   /** A retake in the first weeks of the next semester counts for the one before, for the Orientierungsprüfung and the final deadline (BRPO § 26 Abs. 6: 4). */
   graceWeeks: number | null;
   passedRepeatable: boolean;

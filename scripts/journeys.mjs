@@ -220,7 +220,7 @@ export const JOURNEYS = [
     // search after the pick leaves it picked and in sight. The web harness has no "Fehlt etwas?" receiver, so going on sends
     // nothing.
     id: "einrichtung-missing-programme", area: "einrichtung", covers: ["einr-missing-programme"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Psychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "schulpsych", "--tap-exact", "M.Sc. Schulpsychologie", ...aria('button "M.Sc. Schulpsychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "M.Sc. Schulpsychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
   },
   {
     // A programme the app has, found under "Mein Studiengang fehlt", picks its programme as the row above would: the row's tab
