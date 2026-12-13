@@ -28,8 +28,8 @@ import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baComputerlinguistik),
-  // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", hfEkw),
+  // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", bscBiochemie2014),
