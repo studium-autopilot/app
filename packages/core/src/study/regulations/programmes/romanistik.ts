@@ -91,7 +91,7 @@ function rulesOf(lang: Pages): StudyRules[] {
       },
       abroadApplication: null,
       grade: {
-        wording: `Fachnote: nach ECTS gewichtet ohne ${c("BE_LKW I")}, ${c("BE_SW I")}, ${c("BE_SP I")}; Module der Stufe III und die Fachdidaktik doppelt; ohne die Abschlussarbeit`,
+        wording: `Fachnote: nach ECTS gewichtet ohne ${c("BE_LKW I")}, ${c("BE_SW I")}, ${c("BE_SP I")}; ${c("BE_LKW IIIa/b")}, ${c("BE_SW IIIa/b")} und ${c("BE_FD")} doppelt, ${c("BE_SP III")} einfach; ohne die Abschlussarbeit`,
         decimals: 1,
         cut: true,
         sources: [{ ...bt2015, ref: "§ 8", page: lang.bed2015.p6 }, { ...bt2015Amended(lang.bed2015.p8), ref: "§ 8 S. 2-4 (neu)" }, CUT_BED],

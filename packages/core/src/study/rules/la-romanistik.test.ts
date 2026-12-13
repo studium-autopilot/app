@@ -79,7 +79,7 @@ describe("B.Ed. Französisch and Spanisch, PO 2015", () => {
     expect(total(planCheck(bedSpa2015, planned(...subject("SPA"), "SPA_BE_BA"), [], "withThesis"))).toBe(87);
   });
 
-  it("leaves out the first year and weighs the III modules and the Fachdidaktik double (BT § 8 as amended 2016)", () => {
+  it("leaves out the first year and weighs LKW IIIa/b, SW IIIa/b and the Fachdidaktik double, SP III once (BT § 8 as amended 2016)", () => {
     const states = [passed("SPA_BE_SP I", 1.0), passed("SPA_BE_LKW II", 2.0), passed("SPA_BE_SP III", 3.0), passed("SPA_BE_SW IIIa", 1.3), passed("SPA_BE_FD", 2.3)];
     // (9 · 2,0 + 6 · 3,0 + 2 · 12 · 1,3 + 2 · 9 · 2,3) / (9 + 6 + 24 + 18) = 108,6 / 57 = 1,905…, cut to 1,9; SP I counts nowhere.
     expect(overallGrade(bedSpa2015, states, "withoutThesis").grade).toBe(1.9);
