@@ -237,4 +237,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Empirische Kulturwissenschaft, B.A. Hauptfach (B 1 ... B 11) and Nebenfach (BN 1 ... BN 6), with EKW- before them as the M.A.'s.
+    department: "ekw",
+    pattern: "EKW-BN? (?:1[01]|[1-9])",
+    inText: false,
+    examples: ["EKW-B 1", "EKW-B 11", "EKW-BN 6"],
+  },
 ];

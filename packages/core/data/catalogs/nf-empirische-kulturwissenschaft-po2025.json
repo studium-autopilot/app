@@ -1,0 +1,331 @@
+{
+  "id": "nf-empirische-kulturwissenschaft-po2025",
+  "programme": "Nebenfach Empirische Kulturwissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "ekw",
+  "faculty": "wiso",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "empirische-kulturwissenschaft",
+    "name": "Empirische Kulturwissenschaft",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Empirische Kulturwissenschaft 2025",
+        "ref": "§ 1, § 3 Abs. 2",
+        "page": "S. 57 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Empirische Kulturwissenschaft, Besonderer Teil (AmtlBek 5/2025, S. 57–60), berichtigt AmtlBek 8/2025, S. 137",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Nebenfach Empirische Kulturwissenschaft 2025",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-nebenfach/studienaufbau-nebenfach-ekw/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EKW-BN 1",
+      "title": "Grundlagen der Empirischen Kulturwissenschaft",
+      "titleEn": "Grundlagen der Empirischen Kulturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-BN 2",
+      "title": "Arbeitsweisen der Empirischen Kulturwissenschaft",
+      "titleEn": "Arbeitsweisen der Empirischen Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Feldforschungsportfolio und Prüfungsleistung je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-BN 3",
+      "title": "Methoden und Theorien der Empirischen Kulturwissenschaft",
+      "titleEn": "Methoden und Theorien der Empirischen Kulturwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit und Prüfungsleistung je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-BN 4",
+      "title": "Perspektiven der Empirischen Kulturwissenschaft I",
+      "titleEn": "Perspektiven der Empirischen Kulturwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren und Prüfungsleistung je nach Lehrveranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-BN 5",
+      "title": "Themenfelder der Empirischen Kulturwissenschaft I",
+      "titleEn": "Themenfelder der Empirischen Kulturwissenschaft I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Prüfungsleistungen in zwei Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-BN 6",
+      "title": "Themenfelder der Empirischen Kulturwissenschaft II",
+      "titleEn": "Themenfelder der Empirischen Kulturwissenschaft II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Prüfungsleistungen in zwei Lehrveranstaltungen",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Empirische Kulturwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW-BN 1",
+              "EKW-BN 2",
+              "EKW-BN 3",
+              "EKW-BN 4",
+              "EKW-BN 5",
+              "EKW-BN 6"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EKW-BN 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "EKW-BN 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EKW-BN 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EKW-BN 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "EKW-BN 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EKW-BN 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "EKW-BN 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "EKW-BN 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EKW-BN 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EKW-BN 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EKW-BN 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EKW-BN 6"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "bn6Corrected",
+      "modules": [
+        "EKW-BN 6"
+      ],
+      "note": "The BT's table printed BN 6 with 6 CP, which leaves the Nebenfach at 54 CP; the Berichtigung in AmtlBek 8/2025 S. 137 gives 12 CP. The catalog follows the Berichtigung."
+    },
+    {
+      "id": "planSplit",
+      "modules": [
+        "EKW-BN 1",
+        "EKW-BN 2",
+        "EKW-BN 3",
+        "EKW-BN 4",
+        "EKW-BN 5",
+        "EKW-BN 6"
+      ],
+      "note": "BT § 4 (1) gives every module over two semesters without a split of its CP; the model plan splits them."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "Neither the BT nor the KRPO sets an Orientierungsprüfung, and the BT sets no module deadlines under KRPO §§ 32, 33."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "With a Hauptfach of 7 or 8 semesters the Regelstudienzeit is 7 or 8 semesters.",
+      "source": "BT § 3 Abs. 2 S. 1 (S. 58)"
+    },
+    {
+      "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't, so the catalog allows none.",
+      "source": "KRPO § 2 Abs. 5 S. 1"
+    }
+  ]
+}
