@@ -9,8 +9,8 @@
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
-import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
+import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 

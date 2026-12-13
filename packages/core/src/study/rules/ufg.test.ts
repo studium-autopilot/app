@@ -10,6 +10,7 @@ import nfJson from "../../../data/catalogs/nf-ufg-po2021.json";
 import { catalogOf, partOptions } from "../catalog/degree";
 import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import { UFG_2012 } from "../catalog/frames/ufg2012";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "./check";
@@ -101,5 +102,14 @@ describe("Degrees with Ur- und Frühgeschichtliche Archäologie", () => {
     const grade = overallGrade(degree, [...hfTranscript, passed("B110", 2.3), passed("S100", 1.7)], "standard");
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.64, 2]);
     expect(grade.grade).toBe(1.77);
+  });
+
+  it("finds the student's module from an ILIAS title that prints its code, in the part and in the composed degree", () => {
+    const degree = catalogOf({ programme: "hf-ufg-po2021", parts: ["hf-ufg-po2021", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(degree, "UFGAM_BA_10 Kolloquium zur Bachelorarbeit WS 2026/27")?.code).toBe("UFGAM_BA_10");
+    expect(catalogModuleInText(degree, "Vorlesung Neolithikum (UFGAM_BA_4)")?.code).toBe("UFGAM_BA_4");
+    expect(catalogModuleInText(degree, "UFGAM_BA_1 Einführung, Tutorium")?.code).toBe("UFGAM_BA_1");
+    expect(catalogModuleInText(nf, "UFGAM_BA_7 Übung Fundbearbeitung")?.code).toBe("UFGAM_BA_7");
+    expect(catalogModuleInText(nf, "UFGAM_BA_10 Kolloquium")).toBeNull();
   });
 });

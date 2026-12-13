@@ -3,6 +3,7 @@
  * whole study, next to its two part catalogs: the Besonderer Teil of 2012 as amended from WS 2021/22, under the programme's own
  * general part of 2012. Each rule with its paragraph and the page of the Amtliche Bekanntmachungen (read 13.12.2026); what no
  * source says is null, never another programme's value. No ordinance sets a semester for all exams or a limit for Zusatzleistungen.
+ * A Fachnote's `cut` is null: AT § 29 Abs. 2 S. 2 states the cut for the Bachelor-Note only (the catalogs' gap `gradeTruncation`).
  */
 import type { StudyRules } from "../types";
 
@@ -35,7 +36,7 @@ export const UFG_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 20 % Bachelormodul, 80 % Schnitt der übrigen benoteten Module nach LP, ohne überfachliche Kompetenzen",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 1", page: "S. 955" }, ...AT_GRADE],
     },
     additional: null,
@@ -51,7 +52,7 @@ export const UFG_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt der benoteten Prüfungsleistungen nach LP",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 2", page: "S. 956" }, ...AT_GRADE],
     },
     additional: null,

@@ -326,7 +326,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "BT § 12 Abs. 2: the CP-weighted mean of the graded exams. AT § 29 Abs. 2 S. 2 applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor grade; BT § 12 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29', read as cutting it the same way."
+      "note": "BT § 12 Abs. 2: the CP-weighted mean of the graded exams, 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 945) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01."
     }
   ],
   "unchecked": [
