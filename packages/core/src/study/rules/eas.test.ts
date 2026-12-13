@@ -1,7 +1,7 @@
 /**
  * English and American Studies as Hauptfach and Nebenfach with invented students: a complete plan passes, a typical mistake
- * fails, each Fachgesamtnote worked out by hand, the module deadline (EAS_BA_01 and 04 by the end of FS 3, KRPO § 32; kept as
- * `orientation` until the base has a module-deadline kind), and a composed B.A. with the Nebenfach BWL whose Bachelorgesamtnote
+ * fails, each Fachgesamtnote worked out by hand, the module deadline (EAS_BA_01 and 04 by the end of FS 3, BT § 12 HF, § 8 NF, with
+ * KRPO § 32: no Orientierungsprüfung), and a composed B.A. with the Nebenfach BWL whose Bachelorgesamtnote
  * weighs the parts by the frame's 99 : 60. Also the Nebenfach's own EAS_BA_06 and 07, which the Hauptfach prints for other modules.
  */
 import { describe, expect, it } from "vitest";
@@ -56,7 +56,7 @@ describe("B.A. English and American Studies, Hauptfach", () => {
   });
 
   it("asks for all of EAS_BA_01 and EAS_BA_04 by the end of the 3rd semester", () => {
-    expect(orientation(hf, [passed("EAS_BA_01", 2.0)])).toMatchObject({ ects: 9, required: 15, met: false });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 9, required: 15, met: false });
     expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_02", 1.7)])).toMatchObject({ ects: 9, met: false });
     expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_04", 3.0)])).toMatchObject({ ects: 15, met: true });
   });
@@ -87,7 +87,7 @@ describe("B.A. English and American Studies, Nebenfach", () => {
   });
 
   it("has the Hauptfach's deadline for EAS_BA_01 and 04", () => {
-    expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ ects: 6, required: 15, met: false });
+    expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, required: 15, met: false });
   });
 });
 

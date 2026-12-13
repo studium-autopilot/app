@@ -401,6 +401,7 @@
         ]
       },
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "EAS_BA_01",
           "EAS_BA_04"
@@ -580,14 +581,6 @@
   },
   "gaps": [
     {
-      "id": "moduleDeadline",
-      "modules": [
-        "EAS_BA_01",
-        "EAS_BA_04"
-      ],
-      "note": "The BT's deadline for EAS_BA_01 and EAS_BA_04 (end of FS 3, else the right to examination in the subject is lost; BT § 12 HF, § 8 NF, with KRPO § 32) is a module deadline, not an Orientierungsprüfung, which the KRPO doesn't have. The catalog keeps it as `orientation` until the contract's module-deadline kind lands."
-    },
-    {
       "id": "keySkillsPlan",
       "modules": [],
       "note": "The handbook's plan (MHB p. 8) holds the 102 CP of the subject's modules (15/15/21/15/21/15 per semester, EAS_BA_03, 06, 07 and 11 each over two semesters as the BT's table prints them: 2-3, 2-3, 3-4, 5-6) and places the other 18 CP of überfachliche berufsfeldorientierte Kompetenzen in no semester ('in addition to these modules'); the catalog's plan puts them in the lighter semesters (3 in FS 1, 6 in FS 2, 6 in FS 4, 3 in FS 6)."
@@ -611,6 +604,10 @@
     }
   ],
   "unchecked": [
+    {
+      "note": "EAS_BA_01 and EAS_BA_04 must be passed by the end of FS 3, else the right to examination in the subject is lost unless the student is not to blame; a module deadline of the BT (KRPO § 32), not an Orientierungsprüfung, which the KRPO doesn't have.",
+      "source": "BT § 12 S. 1 and 2 (S. 761); KRPO § 32"
+    },
     {
       "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen (ÜK) are EAS_BA_05 (3 CP) and 18 CP of courses of the Transdisciplinary Course Program, the Career Service or an internship; all ungraded and outside the Fachgesamtnote. The Bachelorgesamtnote weighs the Hauptfach by its 99 CP without the ÜK.",
       "source": "BT § 5 (2), table footnote 1; KRPO § 2 (3), § 35 (2); MHB p. 4, p. 7, p. 17"

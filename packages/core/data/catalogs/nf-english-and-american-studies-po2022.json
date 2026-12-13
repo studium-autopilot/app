@@ -264,6 +264,7 @@
         ]
       },
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "EAS_BA_01",
           "EAS_BA_04"
@@ -374,14 +375,6 @@
   },
   "gaps": [
     {
-      "id": "moduleDeadline",
-      "modules": [
-        "EAS_BA_01",
-        "EAS_BA_04"
-      ],
-      "note": "The BT's deadline for EAS_BA_01 and EAS_BA_04 (end of FS 3, else the right to examination in the subject is lost; BT § 8, with KRPO § 32) is a module deadline, not an Orientierungsprüfung, which the KRPO doesn't have. The catalog keeps it as `orientation` until the contract's module-deadline kind lands."
-    },
-    {
       "id": "codes",
       "modules": [
         "EASNF-EAS_BA_06",
@@ -401,6 +394,10 @@
     }
   ],
   "unchecked": [
+    {
+      "note": "EAS_BA_01 and EAS_BA_04 must be passed by the end of FS 3, else the right to examination in the subject is lost unless the student is not to blame; a module deadline of the BT (KRPO § 32), not an Orientierungsprüfung, which the KRPO doesn't have.",
+      "source": "BT § 8 S. 1 and 2 (S. 765); KRPO § 32"
+    },
     {
       "note": "This part's grade is the Nebenfach's Fachgesamtnote; the Bachelorgesamtnote weights the Hauptfach and the Nebenfach by their CP, one decimal, cut.",
       "source": "BT § 10; KRPO § 2 (3), § 35 (2)"
