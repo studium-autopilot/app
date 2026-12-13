@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,13 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Soziologie, B.A. Hauptfach and Nebenfach: "So-B" and the module's number (So-B1, So-B3.2), the Nebenfach's own with
-    // BN (So-BN4.1, So-BN6). PO 2018 and PO 2023 print So-B1 and So-B4.2 for different modules, so the printed form counts only
-    // among the student's own codes.
-    department: "soziologie",
-    pattern: "So-BN?[0-9](?:\\.[0-9])?",
-    inText: false,
-    examples: ["So-B1", "So-B3.2", "So-B8", "So-BN4.1", "So-BN6"],
-  },
+  ...SOZIOLOGIE_SHAPES,
 ];
