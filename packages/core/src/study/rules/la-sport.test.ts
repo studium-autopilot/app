@@ -1,6 +1,6 @@
 /**
  * The Lehramt subject Sport (B.Ed. PO 2026 and PO 2015, M.Ed. PO 2018) with invented students: a complete plan passes with and
- * without the thesis, a typical mistake fails, small transcripts give the Fachnote worked out by hand (CP-weighted, TuP 7
+ * without the thesis, a module left open leaves its block short, small transcripts give the Fachnote worked out by hand (CP-weighted, TuP 7
  * ungraded, one decimal cut, the thesis outside), the modules both B.Ed. POs share are one module, and a composed B.Ed. Sport and
  * Wirtschaftswissenschaft gives the Gesamtnote. No Orientierungsprüfung (AT B.Ed. § 6d).
  */
@@ -27,6 +27,8 @@ const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b)
 const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
 const be = (...numbers: number[]) => numbers.map((n) => `SPW-BE-${n}`);
 const shared = be(3, 4, 5, 6, 7, 8, 9, 10, 11);
+const earnedOf = (catalog: ProgrammeCatalog, codes: readonly string[]) =>
+  ectsSummary({ catalog, calendar, profile: profile({ track: "withoutThesis" }), modules: codes.map((code) => passed(code, 2.0)), courses: [] }, "2027-03-01");
 
 describe("B.Ed. Sport, PO 2026", () => {
   const subject = [...be(0, 1, 2), ...shared];
@@ -40,10 +42,12 @@ describe("B.Ed. Sport, PO 2026", () => {
     expect(total(withThesis)).toBe(87);
   });
 
-  it("misses 6 CP in Theorie und Praxis where the ungraded TuP 7 is left out", () => {
-    const check = planCheck(bed2026, planned(...subject.filter((code) => code !== "SPW-BE-10")), [], "withoutThesis");
-    expect(failing(check)).toEqual(["practice"]);
-    expect(total(check)).toBe(75);
+  it("is short of 81 CP with TuP 7 still open, and asks a grade for TuP 2 but none for TuP 7", () => {
+    // Every block is fixed, so a plan can't miss a choice: what a student gets wrong is a module left open.
+    const summary = earnedOf(bed2026, subject.filter((code) => code !== "SPW-BE-10"));
+    expect(summary.earned).toBe(75);
+    expect(summary.blocks.find((b) => b.block === "practice")).toMatchObject({ earned: 42, min: 48 });
+    expect(overallGrade(bed2026, [passed("SPW-BE-5"), passed("SPW-BE-10"), passed("SPW-BE-11", 2.0)], "withoutThesis").missing).toEqual(["SPW-BE-5"]);
   });
 
   it("gives the Fachnote by CP with one decimal, TuP 7 and the thesis outside (BT § 9)", () => {
@@ -65,8 +69,10 @@ describe("B.Ed. Sport, PO 2015", () => {
     expect(total(planCheck(bed2015, planned(...subject, "SPW-BE-12"), [], "withThesis"))).toBe(87);
   });
 
-  it("misses the Grundlagen where a student plans the PO 2026's three natural science modules instead", () => {
-    expect(failing(planCheck(bed2015, planned(...be(0, 1, 2), ...shared), [], "withoutThesis"))).toEqual(["science"]);
+  it("counts none of the PO 2026's natural science modules 0 to 2 for the PO 2015's Grundlagen", () => {
+    const summary = earnedOf(bed2015, [...be(0, 1, 2), ...shared]);
+    expect(summary.earned).toBe(69);
+    expect(summary.blocks.find((b) => b.block === "science")).toMatchObject({ earned: 12, min: 24 });
   });
 
   it("gives the Fachnote by CP with one decimal (BT § 8)", () => {
@@ -94,8 +100,10 @@ describe("M.Ed. Sport, PO 2018", () => {
     expect(total(withThesis)).toBe(43);
   });
 
-  it("misses the Methodische Vertiefung where it is left out", () => {
-    expect(failing(planCheck(med2018, planned(...subject.slice(0, 4)), [], "withoutThesis"))).toEqual(["science"]);
+  it("is short of 28 CP with the Methodische Vertiefung still open", () => {
+    const summary = earnedOf(med2018, subject.slice(0, 4));
+    expect(summary.earned).toBe(22);
+    expect(summary.blocks.find((b) => b.block === "science")).toMatchObject({ earned: 12, min: 18 });
   });
 
   it("gives the Fachnote by CP with one decimal, the Masterarbeit outside (BT § 8)", () => {
@@ -125,7 +133,7 @@ describe("composed B.Ed. Sport and Wirtschaftswissenschaft", () => {
     const check = planCheck(degree, planned(...be(0, 1, 2), ...shared, "SPW-BE-12"), [], inSport);
     // The programme's own blocks keep their ids; the other parts' carry their catalog's id ("bed-wiwi-po2015:compulsory").
     expect(failing(check).filter((block) => !block.includes(":"))).toEqual([]);
-    expect(failing(check)).toContain("bed-wiwi-po2015:compulsory");
+    expect(failing(check)).toEqual(["bed-wiwi-po2015:businessElective"]);
   });
 
   it("weighs the two Fachnoten 43 : 43 and the Bachelorarbeit 5 while the Bildungswissenschaften have no grade", () => {
