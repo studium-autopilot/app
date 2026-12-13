@@ -3,22 +3,32 @@
  * programmes, so a file stays short). A department's programmes come in with their catalogs.
  */
 import type { StudyRules } from "../types";
+import { ANGLISTIK_RULES } from "./anglistik";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
+import { GERMANISTIK_RULES } from "./germanistik";
 import { INFORMATIK_RULES } from "./informatik";
+import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
+import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
+import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
 export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...WIWI_BACHELOR_RULES,
   ...WIWI_MASTER_RULES,
+  ...GERMANISTIK_RULES,
+  ...ANGLISTIK_RULES,
+  ...NEUPHILOLOGIE_RULES,
+  ...MEDIENWISSENSCHAFT_RULES,
+  ...SPRACHWISSENSCHAFT_RULES,
   ...PSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,

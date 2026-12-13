@@ -3,6 +3,7 @@
  * one (every profile from before the choice existed) is EcoBA, the programme the app started with. Ids name the version of the
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
+import baComputerlinguistik from "../../../data/catalogs/ba-computerlinguistik-po2014.json";
 import baErziehungswissenschaft from "../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
 import baSozialeArbeit from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
@@ -24,7 +25,13 @@ import bscPsy2026 from "../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import maComputerlinguistik from "../../../data/catalogs/ma-computerlinguistik-po2013.json";
+import maDeutscheLiteratur from "../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
+import maEnglishLiteratures from "../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maLiteraturKulturtheorie from "../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
+import maMedienwissenschaft2019 from "../../../data/catalogs/ma-medienwissenschaft-po2019.json";
+import maMedienwissenschaft2026 from "../../../data/catalogs/ma-medienwissenschaft-po2026.json";
 import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
 import maPublicPolicy from "../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
@@ -108,6 +115,7 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  programme("bachelor", baComputerlinguistik),
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", baSozialeArbeit),
@@ -129,7 +137,13 @@ const BUNDLED = [
   programme("bachelor", bscPsy2021),
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
+  programme("master", maComputerlinguistik),
+  programme("master", maDeutscheLiteratur),
   programme("master", maEkw),
+  programme("master", maEnglishLiteratures),
+  programme("master", maLiteraturKulturtheorie),
+  programme("master", maMedienwissenschaft2026),
+  programme("master", maMedienwissenschaft2019),
   programme("master", maPeaceResearch),
   programme("master", mscAccounting),
   programme("master", mscAdvancedBiochemistry),
