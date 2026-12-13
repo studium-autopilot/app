@@ -5,7 +5,8 @@
 import * as v from "valibot";
 import { isModuleCode } from "../../moduleCode";
 import { catalogIssues } from "../rules/check";
-import { FACULTIES, type ProgrammeCatalog } from "../rules/types";
+import { FACULTIES, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
+import { FRAME_IDS } from "./frames/index";
 
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -73,13 +74,33 @@ const TrackRulesSchema = v.object({
   milestones: v.optional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
 });
 
+const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
+
+const SourceSchema = v.object({
+  doc: v.string(),
+  ref: v.optional(v.string()),
+  page: v.optional(v.string()),
+  kind: v.picklist(["ordinance", "office", "modelPlan", "handbook", "website"]),
+  url: v.optional(v.string()),
+});
+
+const PartSchema = v.object({
+  frame: v.picklist(FRAME_IDS),
+  role: v.picklist(PART_ROLES),
+  subject: key,
+  name: v.pipe(v.string(), v.minLength(1)),
+  excludes: v.optional(v.array(key)),
+  sources: v.pipe(v.array(SourceSchema), v.minLength(1)),
+});
+
 const CatalogSchema = v.object({
   id: v.string(),
   programme: v.string(),
   university: v.string(),
-  department: v.nullable(v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/))),
+  department: v.nullable(key),
   faculty: v.nullable(v.picklist(FACULTIES)),
   codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z]+-$/))),
+  part: v.optional(PartSchema),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),
   areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.optional(v.boolean()) })),

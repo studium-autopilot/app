@@ -58,7 +58,7 @@ import shortNames from "../../../data/short-names.json";
 import type { StudyProfile } from "../profile";
 import { studyRulesOf } from "../regulations/registry";
 import type { PoValidity } from "../regulations/types";
-import { FACULTIES, type Faculty, type ProgrammeCatalog } from "../rules/types";
+import { FACULTIES, PART_ROLES, type CatalogPart, type Faculty, type ProgrammeCatalog } from "../rules/types";
 import { parseCatalog } from "./load";
 import { OTHER_CATALOG_SOURCE, OTHER_PROGRAMME } from "./other";
 
@@ -81,19 +81,32 @@ export interface Programme {
   family: string;
   /** Which PO the catalog is, from the programme's rules. */
   po: PoValidity;
+  /** Where the catalog is one part of a degree made of parts (`catalog/degree.ts`). */
+  part?: CatalogPart;
 }
 
 export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
 
+interface CatalogJson {
+  id: string;
+  programme: string;
+  department: string;
+  faculty: string;
+  part?: { frame: string; role: string; subject: string; name: string; excludes?: readonly string[]; sources: readonly unknown[] };
+}
+
 /**
  * A bundled programme. `renamedTo`: the family of the programme it continues as under a new name, where the successor's
  * Besonderer Teil keeps its students under it until a deadline (Biochemistry → Advanced Biochemistry): one family, two names.
+ * A part of a degree made of parts (a Hauptfach, a Lehramt subject) is registered the same way, its `part` read from its file.
  */
-const programme = (degree: Degree, json: { id: string; programme: string; department: string; faculty: string }, renamedTo?: string) => {
+const programme = (degree: Degree, json: CatalogJson, renamedTo?: string) => {
   const po = studyRulesOf(json.id)?.po;
-  // Both are build-time facts the tests check (catalogs.test, regulations.test): a failure is a programming error.
+  // All three are build-time facts the tests check (catalogs.test, regulations.test): a failure is a programming error.
   if (!po) throw new Error(`No rules for ${json.id}`);
   if (!isFaculty(json.faculty)) throw new Error(`Unknown faculty ${json.faculty} in ${json.id}`);
+  const part = json.part;
+  if (part && !(PART_ROLES as readonly string[]).includes(part.role)) throw new Error(`Unknown part role ${part.role} in ${json.id}`);
   return {
     id: json.id,
     name: json.programme,
@@ -102,6 +115,8 @@ const programme = (degree: Degree, json: { id: string; programme: string; depart
     faculty: json.faculty,
     family: renamedTo ?? json.id.replace(/-po\d{4}$/, ""),
     po,
+    // The role is checked above and the sources by `parseCatalog` in the tests.
+    ...(part ? { part: part as CatalogPart } : {}),
     json,
   };
 };

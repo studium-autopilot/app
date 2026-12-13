@@ -1,0 +1,32 @@
+/**
+ * A frame: the framework ordinance of a degree made of parts (docs/study-model.md › Degrees made of parts). It says which parts a
+ * degree has, which of them may carry the thesis, and how the parts' grades make the Gesamtnote. Every value with its source.
+ */
+import type { RuleSource, Sourced } from "../../regulations/types";
+import type { PartRole } from "../../rules/types";
+
+export interface Frame {
+  /** The id part catalogs name (`krpo2021`). */
+  id: string;
+  /** As students cite the ordinance ("KRPO 2021"). */
+  name: string;
+  /**
+   * The parts of a degree, in the order the picker asks for them and the profile keeps them; the first is the profile's
+   * programme. A role with a single bundled catalog is filled without asking (the ÜK, the Bildungswissenschaften).
+   */
+  slots: Sourced & { roles: readonly { role: PartRole; count: number }[] };
+  /**
+   * The roles whose part may carry the thesis, exactly one part carrying it. `weight`: the thesis's own share of the Gesamtnote
+   * (Lehramt), so the part's grade groups leave its block out; null where it counts inside its part's grade (KRPO).
+   */
+  thesis: Sourced & { roles: readonly PartRole[]; weight: number | null };
+  /**
+   * The Gesamtnote from the parts' grades: per role its weight, or `ects` for the part's ECTS (KRPO: Hauptfach and Nebenfach by
+   * CP); a role without a weight is ungraded (the ÜK). `decimals` kept, the rest cut where `cut`.
+   */
+  grade: Sourced & { weights: Readonly<Partial<Record<PartRole, number | "ects">>>; decimals: number; cut: true | null; wording: string };
+  /** Zusatzleistungen for the whole degree where the frame caps them together; absent: each part's own. */
+  additional?: Sourced & { maxEcts: number; wording?: string };
+  /** No two parts share a Fachgebiet, and a part's `excludes` rule out more: where the frame says so. */
+  combination: { sources: readonly RuleSource[] };
+}

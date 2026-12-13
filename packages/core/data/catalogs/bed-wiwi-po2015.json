@@ -4,6 +4,21 @@
   "university": "Universität Tübingen",
   "department": "wiwi",
   "faculty": "wiso",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "wirtschaftswissenschaft",
+    "name": "Wirtschaftswissenschaft",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 24",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
   "sources": [
     {
       "id": "bt",
@@ -355,11 +370,11 @@
   "tracks": [
     {
       "id": "withoutThesis",
-      "name": "ohne Bachelorarbeit im Fach"
+      "name": "Bachelorarbeit in einem anderen Fach"
     },
     {
       "id": "withThesis",
-      "name": "mit Bachelorarbeit im Fach"
+      "name": "Bachelorarbeit in Wirtschaftswissenschaft"
     }
   ],
   "undecidedTrack": "withoutThesis",

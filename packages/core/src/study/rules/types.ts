@@ -5,10 +5,65 @@
  * guessed. User state (status, grades, the block or area a module counts in) never lives here.
  */
 import type { ModuleCode } from "../../moduleCode";
+import type { RuleSource } from "../regulations/types";
 
 /** The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät). */
 export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat"] as const;
 export type Faculty = (typeof FACULTIES)[number];
+
+/**
+ * What a part of a degree made of parts is (docs/study-model.md › Degrees made of parts): `major` Hauptfach, `minor` Nebenfach,
+ * `keySkills` the überfachliche berufsfeldorientierte Kompetenzen, `subject` a Lehramt subject, `education` the
+ * Bildungswissenschaften.
+ */
+export const PART_ROLES = ["major", "minor", "keySkills", "subject", "education"] as const;
+export type PartRole = (typeof PART_ROLES)[number];
+
+/** A catalog that is one part of a degree made of parts: its frame (the framework ordinance) and its place in it. */
+export interface CatalogPart {
+  frame: string;
+  role: PartRole;
+  /** The Fachgebiet: no two parts of a degree share one (KRPO § 3 (1) S. 2; two Lehramt subjects are two). */
+  subject: string;
+  /** The part as the app names it next to the others ("Soziologie", "Bildungswissenschaften"). */
+  name: string;
+  /** Fachgebiete this part never combines with (a Hauptfach's negative list, KRPO § 3 (1) S. 1); either side's list counts. */
+  excludes?: readonly string[];
+  sources: readonly RuleSource[];
+}
+
+/**
+ * The student's degree made of parts, on the catalog the app composes from them: the frame, the parts it has catalogs for in the
+ * frame's order (the first is the profile's programme), and the frame's slots it has none for, once per slot.
+ */
+export interface Composition {
+  frame: string;
+  parts: readonly { id: string; role: PartRole; name: string }[];
+  missing: readonly PartRole[];
+}
+
+/**
+ * One part of a composed Gesamtnote: its Fachnote from its own `groups` (indices into the grade's groups) by its own weighting,
+ * cut to its own decimals, weighted with the others by `weight` (scaled to the parts that have grades, as groups are).
+ * `part`: the index in `Composition.parts`, or `thesis` where the frame weighs the thesis on its own (Lehramt).
+ */
+export interface GradePart {
+  part: number | "thesis";
+  groups: readonly number[];
+  weight: number;
+  weighting?: "share" | "factor";
+  decimals: number;
+}
+
+/** A part's own rules inside a composed track, index-aligned with `Composition.parts`. */
+export interface TrackPart {
+  /** The part's own track. */
+  track: TrackId;
+  /** Its blocks as the composed track names them. */
+  blocks: readonly BlockId[];
+  totalEcts: number;
+  orientation?: OrientationRule;
+}
 
 /** A variant of the programme with its own rules: an id from `ProgrammeCatalog.tracks` (EcoBA: `economics`, `ba`, `none`). */
 export type TrackId = string;
@@ -119,8 +174,14 @@ export interface TrackRules {
    * `factor`: each weight multiplies its group's graded ECTS in one ECTS-weighted mean instead of being the group's share
    * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing.
    */
-  grade: { groups: readonly { blocks: readonly BlockId[]; weight: number }[]; weighting?: "share" | "factor" };
+  grade: { groups: readonly { blocks: readonly BlockId[]; weight: number }[]; weighting?: "share" | "factor"; parts?: readonly GradePart[] };
+  /**
+   * A composed degree's Orientierungsprüfung: every part's modules and ECTS, the earliest deadline (the safe side), one group per
+   * part, so a reader of one rule never reads it as met early. Each part's own rule is in `parts`.
+   */
   orientation?: OrientationRule;
+  /** A composed degree's parts in this track (`ProgrammeCatalog.composition`). */
+  parts?: readonly TrackPart[];
   /** The thesis module; the Studienverlauf shows it in its planned semester, else in the last regular one. */
   thesis?: ModuleCode;
   modelPlan: readonly ModelPlanEntry[];
@@ -143,6 +204,10 @@ export interface ProgrammeCatalog {
    * (`MEW-` for `MA-01`): a title naming the printed code still finds the module (`catalogModuleInText`).
    */
   codePrefix?: string;
+  /** Where the catalog is one part of a degree made of parts (a Hauptfach, a Lehramt subject); absent for a whole programme. */
+  part?: CatalogPart;
+  /** On the catalog the app composes from a degree's parts (`composedCatalog`); never in a catalog file. */
+  composition?: Composition;
   sources: readonly { id: string; title: string; url: string }[];
   modules: readonly ModuleFacts[];
   areas: readonly Area[];
