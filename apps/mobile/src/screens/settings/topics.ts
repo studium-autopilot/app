@@ -6,8 +6,8 @@ import type { SettingTone } from "./SettingRow";
 
 /** The topics of Einstellungen, each a page of its own (`/einstellungen/<id>`), in the list's order. */
 export const TOPICS = [
-  { id: "angaben", title: "Deine Angaben", symbol: "person.crop.circle" },
-  { id: "quellen", title: "Quellen und Interessen", symbol: "person.2" },
+  { id: "angaben", title: "Deine Angaben", symbol: "person" },
+  { id: "quellen", title: "Quellen und Interessen", symbol: "line.3.horizontal.decrease.circle" },
   { id: "mitteilungen", title: "Mitteilungen", symbol: "bell" },
   { id: "uni-login", title: "Uni-Login", symbol: "key" },
   { id: "ki", title: "KI-Assistenten", symbol: "bubble.left.and.text.bubble.right" },

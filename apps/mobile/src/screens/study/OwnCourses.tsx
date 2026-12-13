@@ -9,7 +9,9 @@ import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
 import { useNow } from "../model/useNow";
+import { SafariEnd } from "../shared/SafariEnd";
 
 /** ECTS of one course: halves and tenths as the handbooks give them, at most a whole semester. */
 function parseEcts(text: string): number | null {
@@ -27,6 +29,7 @@ function parseEcts(text: string): number | null {
 export function OwnCourses({ block }: { block: Block }) {
   const { study } = useSnapshot();
   const actions = useActions();
+  const { pad } = useLayout();
   const { today } = useNow();
   const [editing, setEditing] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -95,10 +98,10 @@ export function OwnCourses({ block }: { block: Block }) {
           />
         ))}
         {summary.passed > summary.max ? <Row title={`Es zählen höchstens ${ects(summary.max)}.`} /> : null}
-        {faq ? <Row title="Welche Kurse zählen" meta="FAQ des Fachbereichs" symbol={{ name: "safari" }} end={{ kind: "chevron" }} onPress={() => void Linking.openURL(faq.url)} /> : null}
+        {faq ? <Row title="Welche Kurse zählen" meta="FAQ des Fachbereichs" end={{ kind: "node", node: <SafariEnd /> }} onPress={() => void Linking.openURL(faq.url)} /> : null}
       </RowGroup>
       <RowGroup label={editing ? "Kurs ändern" : "Kurs hinzufügen"}>
-        <View style={styles.form}>
+        <View style={[styles.form, { paddingHorizontal: pad }]}>
           <TextField label="Kurs" value={title} onChangeText={setTitle} placeholder="z. B. Präsentieren" />
           <View style={styles.line}>
             <View style={styles.flex}>
@@ -134,7 +137,7 @@ export function OwnCourses({ block }: { block: Block }) {
 }
 
 const styles = StyleSheet.create({
-  form: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m, gap: SPACE.m },
+  form: { paddingVertical: SPACE.m, gap: SPACE.m },
   line: { flexDirection: "row", gap: SPACE.s, alignItems: "flex-end" },
   buttons: { flexDirection: "row", gap: SPACE.s, justifyContent: "flex-end" },
   flex: { flex: 1 },

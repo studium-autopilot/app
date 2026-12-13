@@ -122,12 +122,11 @@ function SwitchCard({ module }: { module: PlanModule }) {
  */
 function Overview({ module }: { module: PlanModule }) {
   const { today } = useNow();
-  const { pad } = useLayout();
   const state = module.chart ? standing([module], module.chart, today) : null;
   const counts = chapterCounts(module.chapters);
   return (
     <>
-      <View style={[styles.head, { paddingHorizontal: pad }]}>
+      <View style={styles.head}>
         {state ? <PlanHeadline state={state} /> : null}
         {/* The overdue count is the headline's; this line says what is understood. */}
         <Txt variant="meta" tone="muted">
@@ -289,7 +288,8 @@ function Weeks({ module, onOpen }: { module: PlanModule; onOpen: (key: string) =
 const styles = StyleSheet.create({
   head: { gap: SPACE.xs },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s, marginTop: SPACE.s },
-  weekHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 36, paddingTop: SPACE.xs },
+  // One caps line close above its first row, as a group's label sits over its rows; a week's menu may make it taller.
+  weekHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingTop: SPACE.m },
   weekLabel: { flex: 1 },
   line: { height: StyleSheet.hairlineWidth },
 });
