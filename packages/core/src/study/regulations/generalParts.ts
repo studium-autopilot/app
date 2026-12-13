@@ -6,6 +6,8 @@
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ. Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
  */
+import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
+import { BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, RuleSource } from "./types";
 
 const ORDINANCES =
@@ -85,6 +87,25 @@ function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirm
   };
 }
 
+/**
+ * MRPO 2021 with M.Sc. Physik PO 2025 § 8 (AmtlBek 9/2025 S. 164): the first retake by the next semester, the second within six
+ * months of the first retake's result, except for students with a six-semester Bachelor, who keep MRPO § 26. The app doesn't know
+ * which Bachelor a student has, so it dates no retake and gives both cases.
+ */
+function physikMaster(): ExamProcedure {
+  const mrpo = rahmenordnung("mrpo2021-physik-msc", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021);
+  return {
+    ...mrpo,
+    retake: {
+      ...mrpo.retake,
+      withinSemesters: [],
+      wording:
+        "1. Wiederholung spätestens im folgenden Semester, die 2. innerhalb von 6 Monaten nach dem Ergebnis der 1.; mit sechssemestrigem Bachelor wie MRPO § 26: die 1. spätestens im 2. Semester nach der Prüfung, die 2. im 4.",
+      sources: [{ ...BT_PHYSIK_MSC_2025, ref: "§ 8", page: "S. 164" }, ...mrpo.retake.sources],
+    },
+  };
+}
+
 const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
 const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
 const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
@@ -120,4 +141,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: "S. 823",
     disadvantage: "S. 808",
   }),
+  physikMaster(),
+  // Programmes with an Allgemeiner Teil of their own.
+  ...MATHNAT_GENERAL_PARTS,
 ];

@@ -49,6 +49,8 @@ does a single-subject programme of another department that fits it.
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
   the student hasn't chosen a track, the rules are `undecidedTrack`'s, the track that keeps every choice possible. `chosenTrack`
   is the one place that reads the profile's choice: a track of this catalog, a single-track programme's only track, else open.
+  A Gesamtnote from only the better of two modules (B.Sc. Physik: one of PGK1/PGK2, two of MP1–MP3) counts them all, as the
+  shape can't pick grades; the catalog's `gaps` says so.
 - **Notes**, each with its source, for maintainers only (the app shows neither): `gaps` lists what the sources leave open or
   contradict, with the reading the catalog uses; `unchecked` the rules the shape can't express, kept so nothing gets lost and
   never checked.
@@ -78,8 +80,10 @@ What no source says is null, never another programme's value.
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
 - **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
   and Master FAQs, a rule with its own source, none for the Lehramt.
-- **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
-  first retake.
+- **Retakes:** only the first retake is dated: most general parts don't say whether the second counts from the first attempt or
+  the first retake. Some older ones count each from the attempt before it (`fromPrevious`), and the rules say so.
+  Where a programme's deadlines don't fit semester counts (M.Sc. Physik: six months, or by the student's Bachelor), the rule
+  gives them in words and dates none.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before

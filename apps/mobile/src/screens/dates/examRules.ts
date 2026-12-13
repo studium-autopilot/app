@@ -35,7 +35,11 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const lines: RuleLine[] = [
     line(`Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`, retake),
   ];
-  if (first !== undefined && rest.every((within) => within === first)) {
+  if (retake.wording !== undefined) {
+    lines.push(line(retake.wording, retake));
+  } else if (first !== undefined && retake.fromPrevious) {
+    lines.push(line(`Jede Wiederholung spätestens im ${first}. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
+  } else if (first !== undefined && rest.every((within) => within === first)) {
     lines.push(line(`Wiederholungen spätestens im ${first}. Semester nach dem ersten Fehlversuch, sonst 5,0`, retake));
   } else if (first !== undefined) {
     const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");

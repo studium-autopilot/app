@@ -8,6 +8,8 @@ import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
 import bscGeographie from "../../../data/catalogs/bsc-geographie-po2021.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
+import bscPhysik2013 from "../../../data/catalogs/bsc-physik-po2013.json";
+import bscPhysik2022 from "../../../data/catalogs/bsc-physik-po2022.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
@@ -22,6 +24,7 @@ import mscGeneralManagement from "../../../data/catalogs/msc-general-management-
 import mscInternationalBusiness from "../../../data/catalogs/msc-international-business-po2023.json";
 import mscManagementEconomics from "../../../data/catalogs/msc-management-and-economics-po2023.json";
 import mscMib from "../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
+import mscPhysik from "../../../data/catalogs/msc-physik-po2025.json";
 import mscQds from "../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
 import nfBwl from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfVwl from "../../../data/catalogs/nf-vwl-po2023.json";
@@ -86,6 +89,8 @@ const BUNDLED = [
   programme("bachelor", bscGeographie),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("bachelor", bscPhysik2022),
+  programme("bachelor", bscPhysik2013),
   programme("master", mscAccounting),
   programme("master", mscBee),
   programme("master", mscCib),
@@ -98,6 +103,7 @@ const BUNDLED = [
   programme("master", mscInternationalBusiness),
   programme("master", mscManagementEconomics),
   programme("master", mscMib),
+  programme("master", mscPhysik),
   programme("master", mscQds),
   programme("teaching", bedWiwi),
   programme("teaching", medWiwi),
