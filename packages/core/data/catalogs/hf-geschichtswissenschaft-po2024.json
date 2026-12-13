@@ -529,7 +529,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101), and this BT says nothing on decimals, so no text states that the Fachgesamtnote is cut. The catalog reads it as cut after two decimals, as the cited sentence's place suggests; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
     },
     {
       "id": "codes",

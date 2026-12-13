@@ -61,7 +61,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: Bachelorarbeit 20 %, Gesch_BA_GM_1 bis GM_4 je 10 %, die beiden Aufbaumodule je 20 %",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_HF, ref: "§ 15", page: "S. 272" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 0, wording: "der Besondere Teil lässt keine zusätzlichen CP zu", sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }, { ...BT_HF, ref: "§ 3 Abs. 2", page: "S. 267" }] },
@@ -100,7 +100,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 70 % der Schnitt der vier Grundmodule nach CP, 30 % der Schnitt der beiden Aufbaumodule",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_NF, ref: "§ 11", page: "S. 277" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 30, sources: [{ ...BT_NF, ref: "§ 3 Abs. 3", page: "S. 275" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
