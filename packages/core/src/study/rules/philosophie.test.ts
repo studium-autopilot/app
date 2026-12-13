@@ -20,7 +20,13 @@ import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
 const cat = (json: unknown) => json as ProgrammeCatalog;
-const [bed15, bed26, med18, med26, hf21, hf26, nf26] = [bed15Json, bed26Json, med18Json, med26Json, hf21Json, hf26Json, nf26Json].map(cat);
+const bed15 = cat(bed15Json);
+const bed26 = cat(bed26Json);
+const med18 = cat(med18Json);
+const med26 = cat(med26Json);
+const hf21 = cat(hf21Json);
+const hf26 = cat(hf26Json);
+const nf26 = cat(nf26Json);
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
 const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
@@ -137,10 +143,14 @@ describe("B.A. Philosophie, Nebenfach, PO 2026", () => {
   });
 
   it("weights all graded modules by their CP, cut to two decimals", () => {
-    const transcript = ["PHIL-BA 01:2.0", "PHIL-BA 02:1.0", "PHIL-BA 03:1.7", "PHIL-BA 04:2.3", "PHIL-BA 06:1.3", "PHIL-BA 07:2.0"].map((entry) => {
-      const [code = "", grade = ""] = entry.split(":");
-      return passed(code, Number(grade));
-    });
+    const transcript = [
+      passed("PHIL-BA 01", 2.0),
+      passed("PHIL-BA 02", 1.0),
+      passed("PHIL-BA 03", 1.7),
+      passed("PHIL-BA 04", 2.3),
+      passed("PHIL-BA 06", 1.3),
+      passed("PHIL-BA 07", 2.0),
+    ];
     // (15 · 2,0 + 9 · (1,0 + 1,7 + 2,3 + 1,3 + 2,0)) / 60 = 104,7 / 60 = 1,745, cut to 1,74.
     expect(overallGrade(nf26, transcript, "standard").grade).toBe(1.74);
   });
