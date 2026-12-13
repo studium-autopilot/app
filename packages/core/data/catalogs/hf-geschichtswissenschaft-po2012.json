@@ -566,6 +566,16 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "The Orientierungsprüfung (GM_1 and one of GM_2 to GM_4) is due by the end of the 2nd semester, its retake by the end of the 3rd (BT § 8, AT § 9). The rule holds one deadline, so the app shows the end of the 3rd semester, the retake's, also before a first attempt."
+    },
+    {
       "id": "zwischenpruefungGrade",
       "modules": [
         "Gesch_BA_GM_1",
