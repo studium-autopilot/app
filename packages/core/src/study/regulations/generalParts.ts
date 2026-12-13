@@ -10,6 +10,7 @@
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
+import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 
@@ -194,6 +195,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
+  ...UFG_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
   {
