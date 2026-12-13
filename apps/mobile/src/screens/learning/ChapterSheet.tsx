@@ -7,6 +7,7 @@ import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Sheet } from "../../ui/Sheet";
 import { useNow } from "../model/useNow";
+import { SafariEnd } from "../shared/SafariEnd";
 
 /**
  * Ticks or unticks a whole chapter; unticking also unticks its sub-chapters, so nothing of it counts as understood. The rules are
@@ -49,7 +50,7 @@ export function ChapterSheet({ moduleCode, chapter, onClose }: { moduleCode: Mod
           </RowGroup>
           {chapter.url ? (
             <RowGroup>
-              <Row title="Im Lehrbuch lesen" symbol={{ name: "book" }} end={{ kind: "chevron" }} onPress={() => void Linking.openURL(chapter.url!)} />
+              <Row title="Im Lehrbuch lesen" symbol={{ name: "book" }} end={{ kind: "node", node: <SafariEnd /> }} onPress={() => void Linking.openURL(chapter.url!)} />
             </RowGroup>
           ) : null}
         </>
