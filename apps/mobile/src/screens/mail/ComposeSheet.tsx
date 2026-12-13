@@ -171,7 +171,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
         <Txt variant="label" tone="muted">
           Anhänge
         </Txt>
-        <RowGroup>
+        <RowGroup framed={false}>
           {attachments.map((draft, i) => {
           const name = draft.kind === "picked" ? draft.file.fileName : draft.fileName;
           const meta = draft.kind === "picked" ? attachmentMeta(name, draft.file.mimeType, Math.ceil((draft.file.bytes.length * 4) / 3)) : attachmentMeta(name, draft.mimeType, draft.encodedSize);

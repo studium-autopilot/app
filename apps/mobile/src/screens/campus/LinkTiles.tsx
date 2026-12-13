@@ -105,7 +105,8 @@ const styles = StyleSheet.create({
     gap: SPACE.s,
     minHeight: 56,
     paddingVertical: SPACE.s,
-    paddingHorizontal: SPACE.m,
+    // 8, not 12: the longest meta line (Alma's) stays on one line in an iPad's three-tile row.
+    paddingHorizontal: SPACE.s,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: RADIUS.card,
   },

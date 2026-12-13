@@ -50,7 +50,7 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
   // legend says "vorbei"; a phone's one line has no room for it, so its Vorlesung swatch shows both, the weeks behind first.
   const past = strip.weeks.some((week) => week.kind === "lecture" && week.past);
   const legend = (
-    <View style={styles.legend}>
+    <View style={[styles.legend, compact ? styles.legendCompact : null]}>
       {strip.kinds.map((kind) => (
         <Fragment key={kind}>
           <View style={styles.entry}>
@@ -144,6 +144,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   stacked: { gap: SPACE.xs },
   legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.m, rowGap: SPACE.xs },
+  legendCompact: { columnGap: SPACE.s },
   entry: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   swatch: { width: 10, height: 10, borderRadius: RADIUS.mark, overflow: "hidden" },
   split: { flexDirection: "row", width: 14 },
