@@ -1,8 +1,13 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { breakJoints } from "./format";
 import { Icon } from "./Icon";
-import { Txt } from "./Text";
-import { SPACE, TAP } from "./theme";
+import { ICON } from "./iconSize";
+import { textScale, Txt } from "./Text";
+import { stateBeside } from "./textRoom";
+import { LINE_GAP, SPACE, TAP, TYPE } from "./theme";
 import { useLayout } from "./useLayout";
+import { useLineRoom } from "./useLineRoom";
 import { useTheme } from "./useTheme";
 
 export interface CompactRowProps {
@@ -11,22 +16,26 @@ export interface CompactRowProps {
   detail?: string;
   /** The state as one word. */
   state?: string;
-  /** `accent` when something waits for the student, `warn` on a problem. */
-  stateTone?: "muted" | "accent" | "warn";
   onPress?: () => void;
   chevron?: boolean;
 }
 
 /**
- * Settings and connections: 44 pt, title, the state as one word and a chevron; the whole row opens the detail. At accessibility
- * text sizes the title wraps and the state moves under it, as in iOS Settings ("Studi… WS 2025/26" before).
+ * Settings and connections: 44 pt, title, the state as one word and a chevron; the whole row opens the detail. The title is never
+ * cut: it wraps, a long name at its "/" too (`breakJoints`: "@react-native-async-storage/async-storage" in Lizenzen), and where
+ * the title and the state don't fit on one line (`stateBeside`) the state moves under it, as in `SettingRow` and iOS Settings.
  */
-export function CompactRow({ title, detail, state, stateTone = "muted", onPress, chevron = true }: CompactRowProps) {
+export function CompactRow({ title, detail, state, onPress, chevron = true }: CompactRowProps) {
   const { colors } = useTheme();
-  const { largeText, pad } = useLayout();
-  const tone = stateTone === "accent" ? "accentText" : stateTone === "warn" ? "warn" : "muted";
+  const { largeText, pad, width, margin } = useLayout();
+  const { fontScale } = useWindowDimensions();
+  // The row's text column, measured; until then a card across the page.
+  const [column, setColumn] = useState(width - 2 * margin - 2 * pad);
+  const titleRoom = useLineRoom([{ text: title, face: "semibold" }], TYPE.body * textScale("rowTitle", fontScale), breakJoints);
+  const ends = onPress && chevron ? ICON.chevron + SPACE.s : 0;
+  const under = Boolean(state) && (largeText || !stateBeside(title, state ?? "", column - ends, fontScale));
   const stateView = state ? (
-    <Txt variant="body" tone={tone} numberOfLines={largeText ? undefined : 1}>
+    <Txt variant="body" tone="muted" style={under ? null : styles.state}>
       {state}
     </Txt>
   ) : null;
@@ -35,26 +44,29 @@ export function CompactRow({ title, detail, state, stateTone = "muted", onPress,
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
+      onLayout={(e) => setColumn(e.nativeEvent.layout.width - 2 * pad)}
       style={({ pressed }) => [styles.row, { paddingHorizontal: pad }, pressed ? { backgroundColor: colors.surface2 } : null]}
     >
-      <View style={styles.body}>
-        <Txt variant="title500" numberOfLines={largeText ? undefined : 1}>
-          {title}
+      <View style={styles.body} onLayout={titleRoom.onLayout}>
+        {/* A name, not a German word: no soft hyphens, it breaks at its own joints ("-", "/"). */}
+        <Txt variant="rowTitle" hyphens={false}>
+          {breakJoints(title, titleRoom.room("semibold"))}
         </Txt>
+        {under ? stateView : null}
         {detail ? (
-          <Txt variant="meta" tone={stateTone === "warn" ? "warn" : "muted"}>
+          <Txt variant="meta" tone="muted">
             {detail}
           </Txt>
         ) : null}
-        {largeText ? stateView : null}
       </View>
-      {largeText ? null : stateView}
-      {onPress && chevron ? <Icon name="chevron.right" size={13} color={colors.faint} weight="semibold" /> : null}
+      {under ? null : stateView}
+      {onPress && chevron ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP, paddingVertical: 10 },
-  body: { flex: 1, gap: 2 },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP, paddingVertical: SPACE.s },
+  body: { flex: 1, gap: LINE_GAP },
+  state: { flexShrink: 0, maxWidth: "60%", textAlign: "right" },
 });

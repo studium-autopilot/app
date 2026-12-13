@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "./colour";
 import { headTop, pageEnd } from "./layout";
@@ -26,7 +26,6 @@ export interface ScreenProps {
   connected?: boolean;
   /** Space between sections; the layout's `gap` by default (16 on an iPhone, 24 on an iPad). */
   gap?: number;
-  contentStyle?: StyleProp<ViewStyle>;
   /**
    * The page holds a text field: the scroll view lifts a focused field above the keyboard (React Native's
    * `automaticallyAdjustKeyboardInsets`) and a drag pulls the keyboard down. It moves the page only by what that field needs;
@@ -61,7 +60,7 @@ export interface ScreenProps {
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, connected, gap, contentStyle, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
+export function Screen({ children, onRefresh, connected, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
@@ -122,7 +121,7 @@ export function Screen({ children, onRefresh, connected, gap, contentStyle, keyb
       }
       stickyHeaderIndices={header ? [0] : undefined}
       {...sheet.props}
-      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: bottom + end, gap: between }, contentStyle, sheet.fill]}
+      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: bottom + end, gap: between }, sheet.fill]}
     >
       {header ? <View style={{ marginHorizontal: -margin, backgroundColor: colors.bg }}>{header}</View> : null}
       {head && !fixedHead ? (

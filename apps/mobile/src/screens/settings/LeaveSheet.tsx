@@ -21,7 +21,7 @@ export function LeaveSheet() {
       <RowGroup>
         {leaveChoices(studyStart, today, leaveSemesters).map((name) => {
           const marked = leaveSemesters.includes(name);
-          return <Row key={name} title={name} end={{ kind: "check", checked: marked, onToggle: () => toggle(name), label: `${name} als Urlaubssemester` }} onPress={() => toggle(name)} />;
+          return <Row key={name} title={name} end={{ kind: "select", checked: marked, onToggle: () => toggle(name), label: `${name} als Urlaubssemester` }} onPress={() => toggle(name)} />;
         })}
       </RowGroup>
     </SheetScreen>

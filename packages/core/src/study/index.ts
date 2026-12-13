@@ -97,7 +97,7 @@ export { modelPlanColumns, sharedStudySemesters, type ModelPlanCell, type ModelP
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline, type ExamForm } from "./regulations/examDates";
 export { examProcedureOf, studyRulesOf } from "./regulations/registry";
-export { moduleProcedureOf, thesisRulesOf } from "./regulations/partRules";
+export { moduleProcedureOf, partProcedures, thesisRulesOf, type PartProcedure } from "./regulations/partRules";
 export type { ExamProcedure, PoValidity, RuleSource, SourceKind, Sourced, StudyRules, StudyWhen } from "./regulations/types";
 export { isWorkingDay, workingDaysFrom } from "./regulations/workingDays";
 export { widgetSnapshot, type WidgetDue, type WidgetSession, type WidgetSnapshot } from "./view/widget";

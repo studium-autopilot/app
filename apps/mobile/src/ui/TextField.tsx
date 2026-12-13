@@ -3,7 +3,7 @@ import { Platform, StyleSheet, TextInput, View, type TextInputProps } from "reac
 import { selectionColours } from "./selectionColours";
 import { Txt } from "./Text";
 import { fieldName } from "./webField";
-import { RADIUS, SPACE } from "./theme";
+import { RADIUS, SPACE, TAP, TYPE } from "./theme";
 import { useTheme } from "./useTheme";
 
 export interface TextFieldProps extends Omit<TextInputProps, "style"> {
@@ -15,7 +15,7 @@ export interface TextFieldProps extends Omit<TextInputProps, "style"> {
 
 const FOCUS_DELAY_MS = 450;
 
-/** A labelled text input, 17 pt (≥ 16 so iOS doesn't zoom), the border in `borderStrong`. */
+/** A labelled text input at the body size (≥ 16 pt so iOS doesn't zoom), the border in `borderStrong`. */
 export function TextField({ label, problem, lines, multiline, autoFocus, ...rest }: TextFieldProps) {
   const { colors, scheme } = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -60,5 +60,5 @@ export function TextField({ label, problem, lines, multiline, autoFocus, ...rest
 
 const styles = StyleSheet.create({
   field: { gap: SPACE.xs },
-  input: { fontSize: 17, minHeight: 44, borderWidth: 1, borderRadius: RADIUS.control, paddingHorizontal: SPACE.m, paddingVertical: 10 },
+  input: { fontSize: TYPE.body, minHeight: TAP, borderWidth: 1, borderRadius: RADIUS.control, paddingHorizontal: SPACE.m, paddingVertical: 10 },
 });

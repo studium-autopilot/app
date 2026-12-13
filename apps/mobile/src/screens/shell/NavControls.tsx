@@ -16,6 +16,7 @@ import { openPage } from "../../ui/navigation";
 import type { PAGES } from "../../ui/pages";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../ui/pages";
 import { concentric, SYSTEM_RADIUS } from "../../ui/radius";
+import { ICON } from "../../ui/iconSize";
 import { RADIUS, SPACE, TAP } from "../../ui/theme";
 import { typeset } from "../../ui/typeset";
 import { listenKeys } from "../../ui/usePageKeys";
@@ -36,6 +37,13 @@ import { useMeasuredRows, type MeasuredRows, type MeasureModifiers } from "./use
 const BUTTON = NAV_BUTTON;
 /** A module's colour in the "Module" row: three and their gaps fill the 24 pt symbol column. */
 const SWATCH = 6;
+/** The pages' symbol column. */
+const LEAD = 24;
+/** The open page's edge: 3 pt as a selected row's, a bar inside the highlight's rounded end, `EDGE_INSET` in from it. */
+const EDGE = 3;
+const EDGE_HEIGHT = 20;
+const EDGE_INSET = SPACE.xs;
+const CLEAR = "#00000000";
 
 /**
  * Where the ≡ button sits: `top` is the button's top above the screen's bottom, `clear` where a page's last row ends so that ≡
@@ -136,7 +144,7 @@ function BarButton({ symbol, label, onPress }: { symbol: SFSymbol; label: string
   const { colors } = useTheme();
   return (
     <Button onPress={onPress} modifiers={[buttonStyle("plain"), accessibilityLabel(label)]}>
-      <Image systemName={symbol} size={20} color={colors.text} modifiers={[frame({ width: BUTTON, height: BUTTON }), contentShape(shapes.circle())]} />
+      <Image systemName={symbol} size={ICON.bar} color={colors.text} modifiers={[frame({ width: BUTTON, height: BUTTON }), contentShape(shapes.circle())]} />
     </Button>
   );
 }
@@ -189,9 +197,14 @@ function PageMenu({ onOpen, measured, onClose, window, reduceMotion = false }: {
   const line = drawn.line ?? bodyLine(screen.fontScale);
   // The rows' highlight follows the curve of what the list lies in: the iPad's panel or the iPhone's sheet.
   const container = window ? RADIUS.menu : SYSTEM_RADIUS.sheet;
+  // Einstellungen has no symbol (Philip, 11.11.: "no gear icon"); its title keeps the pages' left edge.
   const pageRow = (page: (typeof PAGES)[number] | typeof SETTINGS_PAGE) => (
     <MenuRow key={page.href} label={page.label} text={rowLabel(page.label, pageRoom(listWidth), screen.fontScale)} active={open.page === page.href} onPress={() => onOpen(page.href)} container={container} measure={drawn.measure(page.href)} measureText={drawn.measureText(page.href)}>
-      <Image systemName={page.symbol} size={17} color={open.page === page.href ? colors.accentText : colors.muted} modifiers={[frame({ width: 24 })]} />
+      {"symbol" in page ? (
+        <Image systemName={page.symbol} size={ICON.row} color={open.page === page.href ? colors.accentText : colors.muted} modifiers={[frame({ width: LEAD })]} />
+      ) : (
+        <RoundedRectangle cornerRadius={0} modifiers={[foregroundStyle(CLEAR), frame({ width: LEAD, height: 1 })]} />
+      )}
     </MenuRow>
   );
   const list = (
@@ -213,7 +226,7 @@ function PageMenu({ onOpen, measured, onClose, window, reduceMotion = false }: {
             trailing={
               <HStack spacing={SPACE.s}>
                 <Text modifiers={[font({ textStyle: "body" }), monospacedDigit(), foregroundStyle(colors.muted)]}>{String(modules.length)}</Text>
-                <Image systemName={unfolded ? "chevron.down" : "chevron.right"} size={13} color={colors.faint} modifiers={[frame({ width: 16 })]} />
+                <Image systemName={unfolded ? "chevron.down" : "chevron.right"} size={ICON.chevron} color={colors.faint} modifiers={[frame({ width: 16 })]} />
               </HStack>
             }
           >
@@ -283,7 +296,7 @@ interface MenuRowProps {
 function ModuleSwatches({ colours }: { colours: readonly string[] }) {
   const lines = [colours.slice(0, 3), colours.slice(3, 6)].filter((line) => line.length);
   return (
-    <VStack alignment="leading" spacing={2} modifiers={[frame({ width: 24 })]}>
+    <VStack alignment="leading" spacing={2} modifiers={[frame({ width: LEAD })]}>
       {lines.map((line, row) => (
         <HStack key={row} spacing={2}>
           {line.map((colour, index) => (
@@ -296,6 +309,8 @@ function ModuleSwatches({ colours }: { colours: readonly string[] }) {
 }
 
 /**
+ * The open page is highlighted as a selected row is everywhere: `accentSoft`, a 3 pt `accentText` edge at its start (here a short
+ * bar inside the rounded highlight, clear on the other rows so every title keeps one left edge), the title in the accent.
  * The open page's highlight follows the curve of the panel or sheet it lies in, rounded at `container` (concentric,
  * `MENU_PADDING` in from its edges): a capsule on a 44 pt row. Rounded at 8 inside a ~30 corner it looked pinched (Philip, 18.11.).
  */
@@ -314,18 +329,22 @@ function MenuRow({ label, text, active, onPress, container, measure, measureText
       ]}
     >
       <HStack
-        spacing={SPACE.m}
+        spacing={0}
         modifiers={[
-          padding({ horizontal: SPACE.m, vertical: SPACE.xs }),
+          padding({ leading: EDGE_INSET, trailing: SPACE.m, vertical: SPACE.xs }),
           frame({ minHeight: TAP }),
           ...(active ? [background(colors.accentSoft, shapes.roundedRectangle({ cornerRadius: radius }))] : []),
           contentShape(shapes.rectangle()),
         ]}
       >
-        {children}
-        <Text modifiers={[font({ textStyle: "body", weight: active ? "semibold" : "medium" }), foregroundStyle(active ? colors.accentText : colors.text), ...measureText]}>{typeset(text)}</Text>
+        <RoundedRectangle cornerRadius={EDGE / 2} modifiers={[foregroundStyle(active ? colors.accentText : CLEAR), frame({ width: EDGE, height: EDGE_HEIGHT })]} />
+        {/* The symbol and the title SPACE.m in from the highlight's edge, as before the edge. */}
+        <HStack spacing={SPACE.m} modifiers={[padding({ leading: SPACE.m - EDGE_INSET - EDGE })]}>
+          {children}
+          <Text modifiers={[font({ textStyle: "body", weight: active ? "semibold" : "medium" }), foregroundStyle(active ? colors.accentText : colors.text), ...measureText]}>{typeset(text)}</Text>
+        </HStack>
         <Spacer minLength={0} />
-        {trailing ?? null}
+        {trailing ? <HStack modifiers={[padding({ leading: SPACE.m })]}>{trailing}</HStack> : null}
       </HStack>
     </Button>
   );
