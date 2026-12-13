@@ -1,7 +1,8 @@
 /**
  * The Lehramt subject Mathematik (B.Ed. PO 2018 and 2026, M.Ed. PO 2018 and 2026) with invented students: a complete plan
  * passes with and without the thesis, a typical mistake fails, and a small transcript gives the Fachnote worked out by hand
- * (CP-weighted, one decimal cut, the thesis outside). Neither degree has an Orientierungsprüfung (AT B.Ed. § 6d).
+ * (CP-weighted, one decimal cut, the thesis outside). Neither degree has an Orientierungsprüfung (AT B.Ed. § 6d foresees none;
+ * the AT M.Ed. names none).
  */
 import { describe, expect, it } from "vitest";
 import bed2018Json from "../../../data/catalogs/bed-mathematik-po2018.json";
