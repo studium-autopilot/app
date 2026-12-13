@@ -413,9 +413,9 @@
   },
   "gaps": [
     {
-      "id": "fachnoteDecimals",
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 applies § 19 (2) and § 19 (3) S. 2 to the Fachgesamtnote, and the BT says nothing else; the cut after two decimals is § 19 (3) S. 3, which § 35 (3) doesn't name. Reading A: two decimals, cut, as a module grade. Reading B: uncut until the Bachelorgesamtnote. The catalog uses reading A."
+      "note": "KRPO § 35 (3) S. 2 forms the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade, but the cut after two decimals is § 19 (3) S. 3, which it doesn't name, and the BT says nothing else. Read as cutting the Fachgesamtnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachgesamtnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [
