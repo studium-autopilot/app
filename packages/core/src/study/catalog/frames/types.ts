@@ -7,12 +7,14 @@ import type { PartRole } from "../../rules/types";
 
 /**
  * `count` parts of a role. `accepts`: other frames whose parts of this role may fill it too, where the ordinance says so (an older
- * Fachbereich's Hauptfach with a KRPO 2021 Nebenfach); the degree's grade and thesis stay this frame's.
+ * Fachbereich's Hauptfach with a KRPO 2021 Nebenfach), or `"any"` frame's where it restricts them by subject alone (KRPO 2021
+ * § 3 (1): a Hauptfach takes the Nebenfächer of every frame but those of its negative list and of its own Fachgebiet); the
+ * degree's grade and thesis stay this frame's.
  */
 export interface Slot {
   role: PartRole;
   count: number;
-  accepts?: readonly string[];
+  accepts?: readonly string[] | "any";
 }
 
 export interface Frame {

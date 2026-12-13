@@ -34,7 +34,7 @@ export function combines(a: CatalogPart, b: CatalogPart): boolean {
 
 /** Whether a part may fill a slot of the frame: its role, and its own frame or one the slot accepts. */
 const fits = (frame: Frame, slot: Slot, part: CatalogPart | undefined): part is CatalogPart =>
-  part !== undefined && part.role === slot.role && (part.frame === frame.id || (slot.accepts ?? []).includes(part.frame));
+  part !== undefined && part.role === slot.role && (part.frame === frame.id || slot.accepts === "any" || (slot.accepts ?? []).includes(part.frame));
 
 /** The bundled catalogs that may fill a slot of the frame in a degree that already has `chosen`, in the picker's order. */
 export function partOptions(frame: Frame, slot: Slot, chosen: readonly ProgrammeId[]): Programme[] {

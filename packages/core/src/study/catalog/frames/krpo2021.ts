@@ -16,16 +16,19 @@ export const KRPO_2021: Frame = {
   slots: {
     roles: [
       { role: "major", count: 1 },
-      { role: "minor", count: 1 },
+      // § 3 (1) restricts the Nebenfach only by the Hauptfach's negative list and by its Fachgebiet: one of an older frame
+      // (FB Neuphilologie's, Altorientalistik's) combines as well.
+      { role: "minor", count: 1, accepts: "any" },
     ],
-    sources: [krpo("§ 1 Abs. 1 S. 2", "S. 91"), krpo("§ 2 Abs. 3", "S. 91")],
+    sources: [krpo("§ 1 Abs. 1 S. 2", "S. 91"), krpo("§ 2 Abs. 3", "S. 91"), krpo("§ 3 Abs. 1 S. 1 und 2", "S. 92")],
   },
   // "mindestens 12 CP im Abschlussmodul, welches stets im Hauptfach zu absolvieren ist"; its grade is the Hauptfach's BT's.
   thesis: { roles: ["major"], weight: null, sources: [krpo("§ 2 Abs. 3 S. 3", "S. 91")] },
   // § 35 (2) S. 2 weighs the Fachgesamtnoten "entsprechend den CP für das jeweilige Fach gemäß § 2 Abs. 3", which counts the
   // überfachliche Kompetenzen apart: "die übrigen CP werden im Hauptfach erworben", 99 against 60 at 180 CP. Unconfirmed: the
-  // Besondere Teile's "120 CP auf das Hauptfach" would give 2:1, as the superseded Soziologie AT 2018 § 33 said; the two readings
-  // part at most in the second decimal before the cut to one.
+  // Besondere Teile's "120 CP auf das Hauptfach" would give 2:1, as the superseded Soziologie AT 2018 § 33 said. The two readings
+  // can move the Gesamtnote by a tenth after its cut to one decimal (a Hauptfach of 1,3 and a Nebenfach of 2,7: 1,8 here, 1,7 at
+  // 2:1), so it stays marked unconfirmed until the Prüfungsamt says which.
   grade: {
     weights: { major: "ects", minor: "ects" },
     unweighed: {
