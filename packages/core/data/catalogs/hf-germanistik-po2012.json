@@ -8,7 +8,7 @@
   "part": {
     "frame": "neuphil2017",
     "role": "major",
-    "subject": "germanistik",
+    "subject": "deutsch",
     "name": "Germanistik",
     "sources": [
       {
@@ -31,6 +31,12 @@
         "page": "S. 117",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists B.A. Germanistik under FB4-BA-18 with BT GER-BA and Modulhandbuch 2020 as current, beside the KRPO BTs of 2022",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
       }
     ]
   },
@@ -48,6 +54,11 @@
     {
       "id": "mhb",
       "title": "Modulhandbuch B.A. Germanistik (Stand 19.11.2015, ab WS 2016/17; auf der Seite des Prüfungsamts als Fassung 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt: Prüfungsordnungen und Modulhandbücher, aktuell (read 13.12.2026): B.A. Germanistik FB4-BA-18, BT GER-BA, Modulhandbuch 2020, still listed",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -363,7 +374,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -420,7 +431,7 @@
           "studySemester": 1,
           "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -446,7 +457,7 @@
           "studySemester": 2,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -478,7 +489,7 @@
           "studySemester": 4,
           "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -500,7 +511,7 @@
           "studySemester": 5,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -522,7 +533,7 @@
           "studySemester": 6,
           "ects": 1,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         }
       ]
@@ -549,7 +560,7 @@
     {
       "id": "prefix",
       "modules": [],
-      "note": "The handbook prints GER-BA-01 to GER-BA-12; PO 2022 prints the same codes for other modules (GER-BA-01: \"Grundlagen der Neueren deutschen Literaturwissenschaft\"), and this PO gives GER-BA-07 and -09 to -11 other CP in the Hauptfach than in the Nebenfach. So the Hauptfach's catalog writes them with GERHF-, the Nebenfach's with GERNF-."
+      "note": "The handbook prints GER-BA-01 to GER-BA-12; PO 2022 prints the same codes for other modules (GER-BA-01: \"Grundlagen der Neueren deutschen Literaturwissenschaft\"), and this PO gives GER-BA-07 and -09 to -11 other CP in the Hauptfach than in the Nebenfach. So the Hauptfach's catalog writes them with GERHF-, the Nebenfach's with GERNF-. One catalog has one prefix, and HF and NF can't share it: GER-BA-07 and -09 to -11 have other CP in each. HF and NF Germanistik never combine (AT § 3 Abs. 1 S. 10), so a student never meets both codes of GER-BA-01 to -06."
     },
     {
       "id": "orientationDeadline",
@@ -559,6 +570,29 @@
         "GERHF-GER-BA-03"
       ],
       "note": "The Orientierungsprüfung (two of GER-BA-01 to -03, BT § 8) by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd (AT § 9); the catalog keeps the 3rd."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "GERHF-GER-BA-01",
+        "GERHF-GER-BA-02",
+        "GERHF-GER-BA-03"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "zwischenpruefungDeadline",
+      "modules": [
+        "GERHF-GER-BA-04",
+        "GERHF-GER-BA-05",
+        "GERHF-GER-BA-06"
+      ],
+      "note": "The Zwischenprüfung is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
+    },
+    {
+      "id": "cutEachStep",
+      "modules": [],
+      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals, so the office cuts the CP-weighted mean of GER-BA-04 to -06 and the Spezialisierungsmodul (80 %) before it adds the Bachelorarbeit (20 %); the catalog cuts only the Fachnote. Example: a mean of 1.5399 gives 0.8 · 1.53 + 0.2 · 1.0 = 1.424 → 1.42 at the office, 0.8 · 1.5399 + 0.2 = 1.4319 → 1.43 in the app."
     }
   ],
   "unchecked": [

@@ -82,7 +82,7 @@ export const DEUTSCH_OLD_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Deutsch: die CP von DEU-BE-1 bis DEU-BE-5",
         ects: null,
-        sources: [{ ...BT_DAZ, ref: "§ 6", page: "S. 506" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_DAZ, ref: "§ 6", page: "S. 506" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },

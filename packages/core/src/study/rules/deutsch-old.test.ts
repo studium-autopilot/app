@@ -27,7 +27,7 @@ const H = (n: string) => `GERHF-GER-BA-${n}`;
 const N = (n: string) => `GERNF-GER-BA-${n}`;
 const D = (n: number) => `DEUDAZ-DEU-BE-${n}`;
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
-const keySkills: OwnCourse[] = [{ id: "1", title: "Schreibwerkstatt", ects: 21, passed: true, block: "uebk" }];
+const keySkills: OwnCourse[] = [{ id: "1", title: "Schreibwerkstatt", ects: 21, passed: true, block: "keySkills" }];
 
 describe("B.A. Germanistik PO 2012, Hauptfach", () => {
   const compulsory = ["01", "02", "03", "04", "05", "06", "07", "08", "12"].map(H);
@@ -41,7 +41,7 @@ describe("B.A. Germanistik PO 2012, Hauptfach", () => {
     const check = planCheck(hf, [...compulsory, H("10")].map(planned), keySkills, "standard");
     expect(failing(check)).toEqual([]);
     expect(check.blocks.reduce((total, b) => total + b.ects, 0)).toBe(120);
-    expect(failing(planCheck(hf, [...compulsory, H("09"), H("11")].map(planned), [], "standard"))).toEqual(["specialisation", "uebk"]);
+    expect(failing(planCheck(hf, [...compulsory, H("09"), H("11")].map(planned), [], "standard"))).toEqual(["specialisation", "keySkills"]);
   });
 
   it("has the Orientierungsprüfung in two of GER-BA-01 to -03", () => {

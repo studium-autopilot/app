@@ -24,6 +24,12 @@
         "page": "S. 91",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists B.Ed. Deutsch mit Studienanteilen DaZ (De-BEd mStDaZ) with Modulhandbuch 2020 as current",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
       }
     ]
   },
@@ -41,6 +47,11 @@
     {
       "id": "at",
       "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 2015 Nr. 14, S. 470 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt: Prüfungsordnungen und Modulhandbücher, aktuell (read 13.12.2026): B.Ed. Deutsch mit Studienanteilen DaZ, BT and Modulhandbuch 2020, still listed",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],

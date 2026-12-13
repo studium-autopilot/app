@@ -8,13 +8,13 @@
   "part": {
     "frame": "neuphil2017",
     "role": "minor",
-    "subject": "germanistik",
+    "subject": "deutsch",
     "name": "Germanistik",
     "sources": [
       {
         "doc": "BT B.A. Germanistik 2012",
         "ref": "§ 3 Abs. 3",
-        "page": "S. 918 f.",
+        "page": "S. 919",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
       },
@@ -31,6 +31,12 @@
         "page": "S. 121",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists B.A. Germanistik under FB4-BA-18 with BT GER-BA and Modulhandbuch 2020 as current, beside the KRPO BTs of 2022",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
       }
     ]
   },
@@ -48,6 +54,11 @@
     {
       "id": "mhb",
       "title": "Modulhandbuch B.A. Germanistik (Stand 19.11.2015, ab WS 2016/17; auf der Seite des Prüfungsamts als Fassung 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt: Prüfungsordnungen und Modulhandbücher, aktuell (read 13.12.2026): B.A. Germanistik FB4-BA-18, BT GER-BA, Modulhandbuch 2020, still listed",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -413,7 +424,7 @@
     {
       "id": "prefix",
       "modules": [],
-      "note": "The handbook prints GER-BA-01 to GER-BA-12; PO 2022 prints the same codes for other modules (GER-BA-01: \"Grundlagen der Neueren deutschen Literaturwissenschaft\"), and this PO gives GER-BA-07 and -09 to -11 other CP in the Hauptfach than in the Nebenfach. So the Hauptfach's catalog writes them with GERHF-, the Nebenfach's with GERNF-."
+      "note": "The handbook prints GER-BA-01 to GER-BA-12; PO 2022 prints the same codes for other modules (GER-BA-01: \"Grundlagen der Neueren deutschen Literaturwissenschaft\"), and this PO gives GER-BA-07 and -09 to -11 other CP in the Hauptfach than in the Nebenfach. So the Hauptfach's catalog writes them with GERHF-, the Nebenfach's with GERNF-. One catalog has one prefix, and HF and NF can't share it: GER-BA-07 and -09 to -11 have other CP in each. HF and NF Germanistik never combine (AT § 3 Abs. 1 S. 10), so a student never meets both codes of GER-BA-01 to -06."
     },
     {
       "id": "orientationDeadline",
@@ -423,6 +434,36 @@
         "GERNF-GER-BA-03"
       ],
       "note": "The Orientierungsprüfung (two of GER-BA-01 to -03, BT § 8) by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd (AT § 9); the catalog keeps the 3rd."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "GERNF-GER-BA-01",
+        "GERNF-GER-BA-02",
+        "GERNF-GER-BA-03"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "zwischenpruefungDeadline",
+      "modules": [
+        "GERNF-GER-BA-04",
+        "GERNF-GER-BA-05",
+        "GERNF-GER-BA-06"
+      ],
+      "note": "The Zwischenprüfung is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [
+        "GERNF-GER-BA-04"
+      ],
+      "note": "The handbook's module table (MHB 2.2) recommends GER-BA-04 for FS 2, its plan by semester (MHB 2.3) the two modules chosen from GER-BA-04 to -06 for FS 3 and 4; the catalog follows the plan, so GER-BA-04 is recommended for FS 3."
+    },
+    {
+      "id": "cutEachStep",
+      "modules": [],
+      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals; the Nebenfach's Fachnote is one CP-weighted mean, which the catalog cuts once, so it matches unless the office cuts sub-means first."
     }
   ],
   "unchecked": [
@@ -437,6 +478,10 @@
     {
       "note": "English and a further modern or classical language by the Zwischenprüfung.",
       "source": "BT § 2 (3), § 9 (2) Nr. 3"
+    },
+    {
+      "note": "The old PO's Hauptfach Internationale Literaturen can't take Nebenfach Germanistik; that Hauptfach isn't built (its students finish by 30.09.2027).",
+      "source": "AT § 3 Abs. 1 S. 8, S. 178"
     }
   ]
 }
