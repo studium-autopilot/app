@@ -69,4 +69,22 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(other, "OC1-Übung, Gruppe 2")?.code).toBe("OC1");
     expect(catalogModuleInText(other, "Folien (MA-01)")?.code).toBe("MEW-MA-01");
   });
+
+  it("finds every bundled catalog's prefixed module by its printed code, but a single letter's and BA's and MA's", () => {
+    const generic = /^(?:\p{L}|BA|MA)$/u;
+    const checked: string[] = [];
+    for (const { id } of PROGRAMMES) {
+      const c = bundledCatalog(id);
+      const prefix = c.codePrefix;
+      if (!prefix) continue;
+      for (const { code } of c.modules) {
+        const printed = code.startsWith(prefix) ? code.slice(prefix.length) : "";
+        if (!printed || c.modules.some((m) => m.code === printed)) continue;
+        const found = catalogModuleInText(c, `Übung ${printed} (WS 2026/27)`)?.code ?? null;
+        expect(found, `${id} ${printed}`).toBe(generic.test(printed) ? null : code);
+        checked.push(printed);
+      }
+    }
+    expect(checked).toEqual(expect.arrayContaining(["AC1", "TC", "SK", "AL", "OP", "PGK3", "FINAL", "M 1", "MA-MuSa-01", "M13", "P", "BA", "MA"]));
+  });
 });

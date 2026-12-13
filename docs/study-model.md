@@ -17,7 +17,10 @@ does a single-subject programme of another department that fits it.
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
   (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
   part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
-  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). For the same reason a printed part finds
+  its module in a title only where a word can stand for it (`printedModuleCode`): two characters at least, a letter among them,
+  and not BA or MA, which name the degrees. `CHE-P`, `CHE-M` ("(P) Grundpraktikum", "Prof. M. Maier", "M.Sc."), `CHE-BA`,
+  `PHY-BA` and `PHY-MA` count only by their whole code. Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
   (`catalogModuleInText`), after the first distinctive code, which decides as before. A code counts in a title only as a word of

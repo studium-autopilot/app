@@ -28,12 +28,9 @@ const finders = new WeakMap<ProgrammeCatalog, (text: string) => ModuleFacts | nu
 function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
   const written = new Map<string, ModuleFacts>();
   for (const module of catalog.modules) written.set(module.code, module);
-  const prefix = catalog.codePrefix;
-  if (prefix) {
-    for (const module of catalog.modules) {
-      const printed = module.code.startsWith(prefix) ? module.code.slice(prefix.length) : "";
-      if (printed && !written.has(printed)) written.set(printed, module);
-    }
+  for (const module of catalog.modules) {
+    const printed = printedModuleCode(catalog, module.code);
+    if (printed !== null && !written.has(printed)) written.set(printed, module);
   }
   if (written.size === 0) return () => null;
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
@@ -43,6 +40,24 @@ function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts
     const match = pattern.exec(text);
     return match ? (written.get(match[1] ?? "") ?? null) : null;
   };
+}
+
+/**
+ * Printed codes titles use for other things: a letter alone is an initial or a mark ("Prof. M. Maier", "(P) Grundpraktikum"), BA
+ * and MA name the degrees ("Infotag BA/MA", "M.A."). Chemie's CHE-P, CHE-M and CHE-BA and Physik's PHY-BA and PHY-MA count in a
+ * title only by their whole code.
+ */
+const DEGREES = new Set(["BA", "MA"]);
+
+/**
+ * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
+ * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
+ */
+function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix">, code: ModuleCode): string | null {
+  const prefix = catalog.codePrefix;
+  if (!prefix || !code.startsWith(prefix)) return null;
+  const printed = code.slice(prefix.length);
+  return printed.length >= 2 && /\p{L}/u.test(printed) && !DEGREES.has(printed) ? printed : null;
 }
 
 /**

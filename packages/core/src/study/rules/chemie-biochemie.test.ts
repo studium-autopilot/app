@@ -118,7 +118,16 @@ describe("Chemie's printed codes in course titles", () => {
     expect(catalogModuleInText(chemie2025, "Übung AC1")?.code).toBe("AC1");
     expect(catalogModuleInText(chemie2014, "Klausur AC1")?.code).toBe("CHE-AC1");
     expect(catalogModuleInText(chemie2014, "Praktikum AL")?.code).toBe("CHE-AL");
-    expect(catalogModuleInText(chemie2014, "Physik P")?.code).toBe("CHE-P");
+  });
+
+  it("leave a printed code that is a single letter or a degree's abbreviation to its full code: titles use those for other things", () => {
+    expect(catalogModuleInText(chemie2025, "(P) Grundpraktikum Allgemeine Chemie AL2")?.code).toBe("AL2");
+    expect(catalogModuleInText(chemie2025, "Prof. M. Maier: Anorganische Chemie AC1")?.code).toBe("AC1");
+    expect(catalogModuleInText(chemie2025, "M.Sc. Infoveranstaltung Chemie")).toBeNull();
+    expect(catalogModuleInText(chemie2014, "Physik P")).toBeNull();
+    expect(catalogModuleInText(chemie2025, "Infotreffen BA und MA")).toBeNull();
+    expect(catalogModuleInText(chemie2014, "Physik CHE-P")?.code).toBe("CHE-P");
+    expect(catalogModuleInText(chemie2025, "Bachelorarbeit CHE-BA")?.code).toBe("CHE-BA");
   });
 
   it("leave PO 2014's Soft Skills to its full code, since PO 2025's CHE-SK is another module", () => {
