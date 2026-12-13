@@ -86,6 +86,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // Evangelische Theologie's Lehramt modules, which the ordinances print bare (B1a, B6d, M3): the catalogs write them EVTH-B1a,
+    // EVTH-M3.
+    department: "evtheol",
+    pattern: "EVTH-(?:B[1-4][ab]|B6[a-d]|B[578]|M[1-4])",
+    inText: true,
+    examples: ["EVTH-B1a", "EVTH-B4b", "EVTH-B5", "EVTH-B6d", "EVTH-B8", "EVTH-M1", "EVTH-M4"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",
