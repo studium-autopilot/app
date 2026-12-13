@@ -37,6 +37,12 @@ export function withAlpha(colour: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** A `withAlpha` colour laid over `base` as the opaque colour it gives there (a chosen row's `accentSoft` on the card). */
+export function over(rgba: string, base: string): string {
+  const [r = 0, g = 0, b = 0, alpha = 0] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
+  return mix(toHex({ r, g, b }), base, alpha);
+}
+
 function linear(value: number): number {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
