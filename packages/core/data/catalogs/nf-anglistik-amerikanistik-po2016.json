@@ -444,6 +444,11 @@
         "AAK-EAS_BA_09"
       ],
       "note": "The handbook's plan (MHB p. 6) prints semesters 3 and 4 as one row (21 CP: the rest of EAS_BA_03, EAS_BA_06, 07 and 05) and 5 and 6 as one (15 CP: EAS_BA_08 and 09); the catalog puts EAS_BA_03 and 06 in FS 3, 07 and 05 in FS 4, 08 in FS 5 and 09 in FS 6."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 (2) as amended 2016 forms the Nebenfach's grade \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT § 29 (2) S. 2 (S. 192) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [

@@ -38,8 +38,8 @@ export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 20 % Bachelor Thesis, 40 % Zwischenprüfung (EAS_BA_06 bis 09) und 40 % EAS_BA_10 bis 12, jeweils nach ECTS gewichtet",
       decimals: 2,
-      cut: true,
-      sources: [{ ...BT_2016, ref: "Art. 1 Nr. 6 (§ 12 Abs. 1)", page: "S. 10" }, { ...AT, ref: "§ 29 Abs. 2", page: "S. 192" }, { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 187" }],
+      cut: null,
+      sources: [{ ...BT_2016, ref: "Art. 1 Nr. 6 (§ 12 Abs. 1)", page: "S. 10" }, { ...AT, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
   },
@@ -59,8 +59,8 @@ export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt von EAS_BA_06 bis 09 nach ECTS gewichtet",
       decimals: 2,
-      cut: true,
-      sources: [{ ...BT_2016, ref: "Art. 1 Nr. 6 (§ 12 Abs. 2)", page: "S. 10" }, { ...AT, ref: "§ 29 Abs. 2", page: "S. 192" }, { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 187" }],
+      cut: null,
+      sources: [{ ...BT_2016, ref: "Art. 1 Nr. 6 (§ 12 Abs. 2)", page: "S. 10" }, { ...AT, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
   },

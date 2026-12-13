@@ -663,11 +663,6 @@
       "note": "The Zwischenprüfung (EAS_BA_06 to 09, BT § 9 (2) as amended 2018) is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
     },
     {
-      "id": "cutEachStep",
-      "modules": [],
-      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals: the Zwischenprüfung's CP-weighted mean of EAS_BA_06 to 09 (BT § 9 (4)), the CP-weighted mean of EAS_BA_10 to 12, and each weighted share of the Fachnote (BT § 12 (1) as amended 2016). The catalog cuts only the Fachnote, so the app's Fachnote can come out 0.01 higher (worse) than the office's."
-    },
-    {
       "id": "nebenfachFaculty",
       "modules": [],
       "note": "AT § 3 Abs. 1 S. 5 (S. 177) allows the Nebenfächer of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät; other established Nebenfächer only on application (S. 7, S. 177 f.). The app offers every Nebenfach of any frame and doesn't check that a Nebenfach of another faculty was approved."
@@ -683,6 +678,21 @@
         "EAS_BA_05"
       ],
       "note": "The Hauptfach's BT and handbook name EAS_BA_05 'Professional Skills: Oral Communication' (its ÜK area), the Nebenfach's 'Oral Communication'; both are the same 3-CP ungraded course Oral Communication I. The code carries the Nebenfach's title, as in the PO 2022; the Hauptfach's block carries the area name."
+    },
+    {
+      "id": "zwischenpruefungCut",
+      "modules": [
+        "EAS_BA_06",
+        "EAS_BA_07",
+        "EAS_BA_08",
+        "AAK-EAS_BA_09"
+      ],
+      "note": "The Zwischenprüfung's grade, 40 % of the Fachnote, is the CP-weighted mean of its modules cut to two decimals (BT § 9 (4) with AT § 22 (3) S. 2, S. 187). The app weighs that mean uncut, so its Fachnote can come out up to 0.004 higher (worse) before its own cut, which can move its last decimal by 0.01."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 (1) as amended 2016 forms the Hauptfach's grade \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT § 29 (2) S. 2 (S. 192) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote or the mean of EAS_BA_10 to 12. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [
