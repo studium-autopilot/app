@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { Txt } from "./Text";
 import { RADIUS } from "./radius";
+import { SPACE } from "./theme";
 
 /** The module colour as a swatch with the code next to it (week grid legend, study plan, decks). */
 export function ModuleTag({ code, color, label, fixed }: { code: string; color: string; label?: string; fixed?: boolean }) {
@@ -25,7 +26,7 @@ export function Swatch({ color, size = 12 }: { color: string; size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  tag: { flexDirection: "row", alignItems: "center", gap: 6 },
+  tag: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   /** As a row's leading element: the same width in every row, so titles line up. */
   fixed: { width: 58, flexShrink: 0 },
   swatch: { borderRadius: RADIUS.cell },

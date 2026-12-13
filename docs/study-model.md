@@ -95,10 +95,9 @@ does a single-subject programme of another department that fits it.
 A B.A. Kombinationsstudiengang (KRPO 2021: a Hauptfach with its überfachliche Kompetenzen, and a Nebenfach) and Lehramt Gymnasium
 (B.Ed. AT 2015, M.Ed. AT 2018: two subjects and the Bildungswissenschaften) are one degree made of parts, each part studied under
 its own Besonderer Teil.
-- **A part is an ordinary catalog** with a `part` (its frame, role, Fachgebiet key, short name, the Fachgebiete it never combines
-  with, sources), so each part is checked, sourced and looked up like any programme. What the parts share lives in the **frame**,
-  one per framework ordinance, in code: the slots by role and count, which roles may carry the thesis, the Gesamtnote's weights,
-  decimals and cut, and the combination rules, each value sourced. A slot may take parts of another frame (`accepts`: a
+- **A part is an ordinary catalog** with a `part` that places it in its frame, so each part is checked, sourced and looked up like
+  any programme. What the parts share (slots, thesis, Gesamtnote, combination) lives in the **frame**, one per framework
+  ordinance, in code, each value sourced. A slot may take parts of another frame (`accepts`: a
   Nebenfach built for KRPO 2021 under an older Fachbereich's Hauptfach), or of any frame where the ordinance restricts them by
   subject alone (KRPO 2021 § 3 (1): every Nebenfach but those of the Hauptfach's negative list and of its own Fachgebiet); the
   degree's Gesamtnote, thesis and combination stay its first part's frame's.

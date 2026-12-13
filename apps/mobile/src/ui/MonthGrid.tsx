@@ -9,7 +9,7 @@ import { PHASE_RAIL, PhaseBand, PhaseRail, PhaseSwatch } from "./PhaseBand";
 import { Txt } from "./Text";
 import { useTheme } from "./useTheme";
 import { RADIUS } from "./radius";
-import { TYPE } from "./theme";
+import { SPACE, TYPE } from "./theme";
 
 export interface MonthGridProps {
   year: number;
@@ -304,16 +304,16 @@ const styles = StyleSheet.create({
   dayCell: { borderRadius: RADIUS.day },
   number: { alignSelf: "center", minWidth: 26, minHeight: 24, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   ring: { borderWidth: 1.5 },
-  bold: { fontWeight: "700" },
+  bold: { fontWeight: "600" },
   lanes: { gap: LANE_GAP, paddingBottom: 4 },
   lane: { flexDirection: "row", alignItems: "flex-start" },
   // Each chip keeps its own height: stretched to the lane's tallest, short ones stood as empty tinted boxes (iPad, 12.11.).
   slot: { flex: 1, paddingHorizontal: 2, alignSelf: "flex-start" },
   flushLeft: { paddingLeft: 0 },
   flushRight: { paddingRight: 0 },
-  legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 16, rowGap: 4 },
+  legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.m, rowGap: SPACE.xs },
   legendBelow: { marginTop: 6 },
-  legendEntry: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendEntry: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   legendChip: { width: 22 },
   dots: { flexDirection: "row", justifyContent: "center", gap: 3, marginTop: DOT_GAP, height: KIND_DOT },
   rail: { position: "absolute", left: 0, right: 0, height: PHASE_RAIL, flexDirection: "row" },

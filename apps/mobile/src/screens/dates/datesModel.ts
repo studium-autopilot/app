@@ -3,6 +3,7 @@ import {
   doneInEarlierSemester,
   examOverview,
   examProcedureOf,
+  moduleProcedureOf,
   examSemester,
   examsInChosenSitting,
   registrations,
@@ -56,8 +57,10 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
   const retakeBy = new Map<ModuleCode, SemesterName>();
   for (const exam of written) {
     const code = exam.moduleCode;
-    if (!procedure || !code || results.get(exam.event.id) !== "failed" || (stateOf(study.modules, code)?.attempt ?? 1) > 1) continue;
-    const latest = retakeDeadline(procedure, examSemester(exam, study.calendar));
+    if (!code || results.get(exam.event.id) !== "failed" || (stateOf(study.modules, code)?.attempt ?? 1) > 1) continue;
+    // The module's part's rules: in a degree made of parts each part has its own general part.
+    const rules = moduleProcedureOf(study.catalog, code);
+    const latest = rules && retakeDeadline(rules, examSemester(exam, study.calendar));
     if (latest) retakeBy.set(code, latest);
   }
   return {

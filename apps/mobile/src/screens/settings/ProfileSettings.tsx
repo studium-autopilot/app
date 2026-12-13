@@ -19,8 +19,7 @@ import { trackLabel } from "../../ui/labels";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
-import { partInSlot } from "../onboarding/PartStep";
-import { PART_MISSING, PART_SLOT_LABEL, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
+import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
 import { SettingRow, useMenuSymbol } from "./SettingRow";
 

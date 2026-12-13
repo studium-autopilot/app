@@ -16,7 +16,7 @@ export const STUDY_PAGES = [
 /** Pages around the study, one per line under the study's pages, above the "Module" row. */
 export const CAMPUS_PAGES = [
   { href: "/mensa", label: "Mensa", symbol: "fork.knife" },
-  { href: "/kontakte", label: "Kontakte & Orte", symbol: "person.2" },
+  { href: "/kontakte", label: "Kontakte & Orte", symbol: "mappin.and.ellipse" },
 ] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
 
 /**

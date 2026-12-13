@@ -1,6 +1,6 @@
 /**
  * Colour arithmetic for the theme: mixing tints onto a surface, shades of a colour, WCAG contrast and OKLab distance. Pure, so
- * `theme.test.ts` can check every pairing the design rules name without a device.
+ * `contrast.test.ts` checks the pairs the screens draw without a device.
  */
 
 export interface Rgb {
