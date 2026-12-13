@@ -1,0 +1,142 @@
+/**
+ * Politikwissenschaft as Hauptfach and Nebenfach of the Kombinationsstudiengang B.A. (KRPO 2021) and as Lehramt subject in the B.Ed.
+ * and M.Ed., all in the versions from WS 2024/25, with invented students: a complete plan passes, a typical mistake fails, each
+ * part's Fachnote is worked out by hand from its Besonderer Teil, and the B.A. parts' first module deadline (M1 and M2 by the end
+ * of FS 3) is their orientation rule.
+ */
+import { describe, expect, it } from "vitest";
+import bedJson from "../../../data/catalogs/bed-politikwissenschaft-po2024.json";
+import hfJson from "../../../data/catalogs/hf-politikwissenschaft-po2024.json";
+import medJson from "../../../data/catalogs/med-politikwissenschaft-po2024.json";
+import nfJson from "../../../data/catalogs/nf-politikwissenschaft-po2024.json";
+import type { ModuleState } from "../plan/status";
+import { examProcedureOf } from "../regulations/registry";
+import { calendar, profile } from "../testFixtures";
+import type { OwnCourse } from "./ects";
+import { ectsSummary } from "./ects";
+import { overallGrade } from "./grade";
+import { planCheck } from "./plan";
+import type { ProgrammeCatalog } from "./types";
+
+const hf = hfJson as unknown as ProgrammeCatalog;
+const nf = nfJson as unknown as ProgrammeCatalog;
+const bed = bedJson as unknown as ProgrammeCatalog;
+const med = medJson as unknown as ProgrammeCatalog;
+
+const planned = (code: string): ModuleState => ({ code, status: "planned" });
+const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const course = (id: string, ects: number): OwnCourse => ({ id, title: `Kurs ${id}`, ects, passed: true, block: "uebk" });
+const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
+const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const summary = (catalog: ProgrammeCatalog, modules: ModuleState[], track = "standard") =>
+  ectsSummary({ catalog, calendar, profile: profile({ track }), modules, courses: [] }, "2027-03-01");
+
+describe("B.A. Politikwissenschaft Hauptfach, PO 2024", () => {
+  const compulsory = ["POL-M1", "POL-M2", "POL-M3", "POL-M6", "POL-HF-M7", "POL-M8", "POL-M9", "POL-HF-M17"];
+  const uebk = [course("praktikum", 9), course("sprache", 6), course("tcp", 6)];
+
+  it("passes a complete plan: Pflicht, one Staatstätigkeit, one Profilbildung, 21 CP übK and the Abschlussmodul", () => {
+    const check = planCheck(hf, [...compulsory, "POL-M4", "POL-M10"].map(planned), uebk, "standard");
+    expect(failing(check)).toEqual([]);
+    expect(check.ok).toBe(true);
+  });
+
+  it("fails with both M4 and M5 and only 15 CP of übK", () => {
+    const check = planCheck(hf, [...compulsory, "POL-M4", "POL-M5", "POL-M10"].map(planned), uebk.slice(0, 2), "standard");
+    expect(failing(check)).toEqual([
+      ["staatstaetigkeit", "over"],
+      ["uebk", "under"],
+    ]);
+  });
+
+  it("weights the Abschlussmodul 20 % and the other graded modules 80 % by CP; M1 and the übK are ungraded (BT § 15)", () => {
+    const grades: [string, number][] = [
+      ["POL-M2", 2.0], ["POL-M3", 1.7], ["POL-M6", 2.3], ["POL-HF-M7", 2.7], ["POL-M8", 1.3], ["POL-M9", 2.0], ["POL-M4", 1.0], ["POL-M10", 1.7],
+    ];
+    const transcript = [passed("POL-M1"), ...grades.map(([code, grade]) => passed(code, grade)), passed("POL-HF-M17", 1.3)];
+    // 9 · (2,0 + 1,7 + 2,3 + 2,7 + 1,3 + 1,0 + 1,7) + 12 · 2,0 = 114,3 + 24,0 = 138,3; 138,3 / 75 = 1,844.
+    // 0,8 · 1,844 + 0,2 · 1,3 = 1,4752 + 0,26 = 1,7352, cut to 1,73.
+    expect(overallGrade(hf, transcript, "standard").grade).toBe(1.73);
+  });
+
+  it("needs M1 and M2 by the end of FS 3 (BT § 14 S. 1) and follows the KRPO", () => {
+    expect(summary(hf, [passed("POL-M1")]).orientation).toMatchObject({ ects: 9, required: 18, met: false });
+    expect(summary(hf, [passed("POL-M1"), passed("POL-M2", 2.3)]).orientation).toMatchObject({ ects: 18, met: true });
+    expect(examProcedureOf("hf-politikwissenschaft-po2024")?.id).toBe("krpo2021-uni");
+  });
+});
+
+describe("B.A. Politikwissenschaft Nebenfach, PO 2024", () => {
+  const compulsory = ["POL-M1", "POL-M2", "POL-M7"];
+
+  it("passes a complete plan with four Wahlpflicht modules", () => {
+    const check = planCheck(nf, [...compulsory, "POL-M3", "POL-M4", "POL-M10", "POL-M16"].map(planned), [], "standard");
+    expect(failing(check)).toEqual([]);
+    expect(check.ok).toBe(true);
+  });
+
+  it("fails with five Wahlpflicht modules", () => {
+    const check = planCheck(nf, [...compulsory, "POL-M3", "POL-M4", "POL-M5", "POL-M10", "POL-M16"].map(planned), [], "standard");
+    expect(failing(check)).toEqual([["wahlpflicht", "over"]]);
+  });
+
+  it("takes the CP-weighted mean of all graded modules (BT § 11)", () => {
+    const transcript = [
+      passed("POL-M1"), passed("POL-M2", 2.0), passed("POL-M7", 1.7), passed("POL-M3", 2.3), passed("POL-M4", 1.0), passed("POL-M10", 3.0),
+      passed("POL-M16", 1.3),
+    ];
+    // 9 · 2,0 + 6 · 1,7 + 9 · 2,3 + 9 · 1,0 + 9 · 3,0 + 9 · 1,3 = 96,6; 96,6 / 51 = 1,8941…, cut to 1,89.
+    expect(overallGrade(nf, transcript, "standard").grade).toBe(1.89);
+  });
+
+  it("needs M1 and M2 by the end of FS 3 (BT § 10 S. 1)", () => {
+    expect(summary(nf, [passed("POL-M1"), passed("POL-M2", 2.0)]).orientation).toMatchObject({ ects: 18, required: 18, met: true });
+  });
+});
+
+describe("B.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (from WS 2024/25)", () => {
+  const modules = ["POL-M1", "POL-M2", "POL-M3", "POL-M4", "POL-M5", "POL-M6", "POL-M7", "POL-M8", "POL-M18"];
+
+  it("passes a complete plan with and without the Bachelorarbeit in Politikwissenschaft", () => {
+    expect(planCheck(bed, modules.map(planned), [], "withoutThesis").ok).toBe(true);
+    expect(planCheck(bed, [...modules, "POL-BED-M17"].map(planned), [], "withThesis").ok).toBe(true);
+  });
+
+  it("fails a plan that takes the Fachdidaktik as a Zusatzleistung", () => {
+    expect(failing(planCheck(bed, asAdditional(modules.map(planned), "POL-M18"), [], "withoutThesis"))).toEqual([["fachdidaktik", "under"]]);
+  });
+
+  it("forms the Fachnote from M2 to M5, M7 and M8 by CP, with one decimal cut; M1, M6, M18 and the thesis don't count", () => {
+    const transcript = [
+      passed("POL-M1"), passed("POL-M2", 2.0), passed("POL-M3", 1.7), passed("POL-M4", 2.3), passed("POL-M5", 1.0), passed("POL-M6", 1.0),
+      passed("POL-M7", 2.7), passed("POL-M8", 1.3), passed("POL-M18", 1.0), passed("POL-BED-M17", 1.0),
+    ];
+    // 9 · (2,0 + 1,7 + 2,3 + 1,0 + 1,3) + 6 · 2,7 = 74,7 + 16,2 = 90,9; 90,9 / 51 = 1,782…, cut to 1,7.
+    expect(overallGrade(bed, transcript, "withThesis").grade).toBe(1.7);
+  });
+
+  it("allows 36 CP of M.Ed. modules in advance and follows the AT B.Ed.", () => {
+    expect(summary(bed, [], "withoutThesis")).toMatchObject({ additionalMax: 36, orientation: null });
+    expect(examProcedureOf("bed-politikwissenschaft-po2024")?.id).toBe("bed2015");
+  });
+});
+
+describe("M.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (from WS 2024/25)", () => {
+  const compulsory = ["MEDPOL-5", "MEDPOL-6", "MEDPOL-7"];
+
+  it("passes a complete plan with one of modules 1 to 4, with and without the Masterarbeit", () => {
+    expect(planCheck(med, ["MEDPOL-2", ...compulsory].map(planned), [], "withoutThesis").ok).toBe(true);
+    expect(planCheck(med, ["MEDPOL-2", ...compulsory, "MEDPOL-8"].map(planned), [], "withThesis").ok).toBe(true);
+  });
+
+  it("fails with two of modules 1 to 4", () => {
+    expect(failing(planCheck(med, ["MEDPOL-1", "MEDPOL-2", ...compulsory].map(planned), [], "withoutThesis"))).toEqual([["wahlpflicht", "over"]]);
+  });
+
+  it("leaves the Masterarbeit out of the Fachnote (BT § 7)", () => {
+    const transcript = [passed("MEDPOL-2", 1.7), passed("MEDPOL-5", 2.3), passed("MEDPOL-6"), passed("MEDPOL-7", 1.0), passed("MEDPOL-8", 1.0)];
+    // (9 · 1,7 + 9 · 2,3 + 6 · 1,0) / 24 = 42 / 24 = 1,75, cut to 1,7.
+    expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
+    expect(examProcedureOf("med-politikwissenschaft-po2024")?.id).toBe("med2018");
+  });
+});
