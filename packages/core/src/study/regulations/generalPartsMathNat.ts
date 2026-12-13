@@ -130,7 +130,7 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
       withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 371"],
       illness: ["§ 25 Abs. 2", "S. 371"],
       noShow: ["§ 25 Abs. 1 und 3", "S. 371"],
-      retake: ["§ 19 Abs. 1 und 2", "S. 368"],
+      retake: ["§ 19 Abs. 1 und 2", "S. 368 f."],
       passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 365, 368"],
       inspection: ["§ 28 Abs. 2", "S. 373"],
       disadvantage: ["§ 10 Abs. 4", "S. 363"],
