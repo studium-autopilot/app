@@ -4,6 +4,7 @@
   "university": "Universität Tübingen",
   "department": "ekw",
   "faculty": "wiso",
+  "codePrefix": "EKW-",
   "part": {
     "frame": "krpo2021",
     "role": "minor",

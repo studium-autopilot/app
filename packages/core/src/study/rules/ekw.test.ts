@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
 import nfJson from "../../../data/catalogs/nf-empirische-kulturwissenschaft-po2025.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -98,5 +99,19 @@ describe("B.A. with Hauptfach Empirische Kulturwissenschaft and Nebenfach BWL", 
     // (99 · 1,71 + 60 · 2,00) / 159 = 289,29 / 159 = 1,819… → 1,8.
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.71, 2]);
     expect(grade.grade).toBe(1.8);
+  });
+});
+
+describe("course titles of a PO 2025 student (codePrefix EKW-)", () => {
+  it("finds the module by the code its ordinance prints, and by the whole code", () => {
+    expect(catalogModuleInText(hf, "B 3 Methoden der EKW (Seminar)")?.code).toBe("EKW-B 3");
+    expect(catalogModuleInText(nf, "BN 4 Perspektiven der EKW I")?.code).toBe("EKW-BN 4");
+    expect(catalogModuleInText(nf, "Übung zu EKW-BN 4")?.code).toBe("EKW-BN 4");
+  });
+
+  it("finds it in a degree with a Nebenfach of another subject", () => {
+    const degree = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(degree, "Vorlesung Theorien der EKW (B 4)")?.code).toBe("EKW-B 4");
+    expect(titleModuleCode(degree, "B 11 Kolloquium für Abschlussarbeiten")).toBe("EKW-B 11");
   });
 });
