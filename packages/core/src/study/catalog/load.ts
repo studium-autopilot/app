@@ -100,7 +100,8 @@ const CatalogSchema = v.object({
   university: v.string(),
   department: v.nullable(key),
   faculty: v.nullable(v.picklist(FACULTIES)),
-  codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z]+-$/))),
+  // Letters, then letters or digits: an older PO's prefix carries its year (SOZ18-).
+  codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9]*-$/))),
   part: v.optional(PartSchema),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),
