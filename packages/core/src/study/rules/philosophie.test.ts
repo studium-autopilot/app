@@ -138,7 +138,9 @@ describe("B.A. Philosophie, Hauptfach", () => {
   });
 
   it("PO 2026: PHIL-BA 01 by the end of the 3rd semester, a module deadline; the PO 2021 sets none", () => {
-    expect(hf26.rules.standard?.orientation?.kind).toBe("moduleDeadline");
+    for (const part of [hf26, nf26]) {
+      expect(part.rules.standard?.orientation).toMatchObject({ kind: "moduleDeadline", modules: ["PHIL-BA 01"], deadlineStudySemester: 3 });
+    }
     const data = (catalog: ProgrammeCatalog, modules: ModuleState[]) => ({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] });
     expect(ectsSummary(data(hf26, []), "2027-03-01").orientation).toMatchObject({ ects: 0, met: false });
     expect(ectsSummary(data(hf26, [passed("PHIL-BA 01", 2.3)]), "2027-03-01").orientation).toMatchObject({ ects: 15, met: true });
