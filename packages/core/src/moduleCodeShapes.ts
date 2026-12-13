@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Institut für Soziologie, B.A. Hauptfach and Nebenfach: "So-B" and the module's number (So-B1, So-B3.2), the Nebenfach's own with
+    // BN (So-BN4.1, So-BN6).
+    department: "soziologie",
+    pattern: "So-BN?[0-9](?:\\.[0-9])?",
+    inText: true,
+    examples: ["So-B1", "So-B3.2", "So-B8", "So-BN4.1", "So-BN6"],
+  },
 ];

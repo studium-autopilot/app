@@ -3,10 +3,12 @@
  * them; a new catalog of this degree goes here.
  */
 import nfBwl from "../../../../data/catalogs/nf-bwl-po2023.json";
+import nfSoziologie from "../../../../data/catalogs/nf-soziologie-po2023.json";
 import nfVwl from "../../../../data/catalogs/nf-vwl-po2023.json";
 import { programme, type Bundled } from "./entry";
 
 export const MINOR: readonly Bundled[] = [
   programme("minor", nfBwl),
+  programme("minor", nfSoziologie),
   programme("minor", nfVwl),
 ];

@@ -1,0 +1,341 @@
+{
+  "id": "nf-soziologie-po2023",
+  "programme": "Nebenfach Soziologie (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "soziologie",
+  "faculty": "wiso",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "soziologie",
+    "name": "Soziologie",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Soziologie 2023",
+        "ref": "§ 1, § 2 Abs. 1 S. 1 und Abs. 2",
+        "page": "S. 271 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Soziologie, Besonderer Teil (AmtlBek 18/2023, S. 271–274)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Soziologie Bachelor of Arts, Teilstudiengang Hauptfach und Nebenfach, ab WS 2023/24 (Stand 04.08.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "So-B1",
+      "title": "Grundlagen der Soziologie",
+      "titleEn": "Grundlagen der Soziologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Einführung in die Soziologie und Einführung in die soziologische Theorie (je 90 Min.), Hausarbeit im Seminar Soziologisches Denken",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B2",
+      "title": "Sozialwissenschaftliche Methodenlehre",
+      "titleEn": "Sozialwissenschaftliche Methodenlehre",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Methoden der qualitativen und der quantitativen Sozialforschung (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B3.1",
+      "title": "Sozialwissenschaftliche Statistik 1",
+      "titleEn": "Sozialwissenschaftliche Statistik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-BN4.1",
+      "title": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "titleEn": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.1",
+      "title": "Einführung in die Angewandte Soziologie",
+      "titleEn": "Einführung in die Angewandte Soziologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.2",
+      "title": "Weiterführende Angewandte Soziologie",
+      "titleEn": "Weiterführende Angewandte Soziologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Seminare, je Hausarbeit oder Portfolio (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-BN6",
+      "title": "Freie wissenschaftliche Hausarbeit",
+      "titleEn": "Freie wissenschaftliche Hausarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (4 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Soziologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "So-B1",
+              "So-B2",
+              "So-B3.1",
+              "So-BN4.1",
+              "So-B5.1",
+              "So-B5.2",
+              "So-BN6"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "So-BN4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "So-B5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "So-B5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "So-B5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "So-BN6"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sozialstrukturNf",
+      "modules": [
+        "So-BN4.1"
+      ],
+      "note": "The handbook describes one module So-B4.1 for both parts (Hauptfach 6 CP with a graded Klausur, Nebenfach 3 CP with an ungraded portfolio); the BT prints the Nebenfach's as So-BN4.1, which the catalog keeps, so each code names one module."
+    },
+    {
+      "id": "hausarbeitSemester",
+      "modules": [
+        "So-BN6"
+      ],
+      "note": "BT § 3 (1) recommends So-BN6 in FS 6, the handbook (pp. 8, 29) in FS 5. The catalog follows the BT."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "Neither the BT nor the KRPO sets an Orientierungsprüfung or module deadlines for the Nebenfach."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A student who takes So-B3.1 in another Bachelor (e.g. Medienwissenschaft) replaces its 6 CP in the Nebenfach by a further 6-CP course of So-B5.1 or So-B5.2 with a graded exam.",
+      "source": "MHB p. 17"
+    },
+    {
+      "note": "So-BN6 only after So-B1, So-B2 and So-B3.1 are passed.",
+      "source": "MHB p. 29"
+    },
+    {
+      "note": "Modulnoten of So-B1 and So-B2 as in the Hauptfach (better of two lecture exams).",
+      "source": "BT § 5; MHB pp. 13–16"
+    },
+    {
+      "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't.",
+      "source": "KRPO § 2 Abs. 5 S. 1"
+    }
+  ]
+}

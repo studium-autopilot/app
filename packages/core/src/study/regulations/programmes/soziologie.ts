@@ -1,0 +1,54 @@
+/**
+ * The rules of the Institut für Soziologie's B.A. parts over the whole study, next to their catalogs: Hauptfach and Nebenfach
+ * Soziologie, both under the KRPO 2021. Each rule with its paragraph and the page of the Amtliche Bekanntmachungen (read
+ * 13.12.2026); what no source says is null, never another programme's value.
+ */
+import type { StudyRules } from "../types";
+
+const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
+const BT_HF = { doc: "BT Hauptfach Soziologie 2023", kind: "ordinance" as const, url: `${AMTLBEK}2023/` };
+const BT_NF = { doc: "BT Nebenfach Soziologie 2023", kind: "ordinance" as const, url: `${AMTLBEK}2023/` };
+const NO_ADDITIONAL = "Zusätzliche CP nur, wo der Besondere Teil sie zulässt; dieser sieht keine vor";
+
+export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
+  {
+    catalogId: "hf-soziologie-po2023",
+    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_HF, ref: "§ 13 S. 2", page: "S. 269" }] },
+    procedure: "krpo2021-uni",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: {
+      admission: {
+        wording: "CP der Module So-B1, So-B2, So-B3.1, So-B3.2, So-B4.1, So-B4.2, So-B4.3, So-B5.1 und So-B5.2",
+        ects: null,
+        sources: [{ ...BT_HF, ref: "§ 11", page: "S. 268" }],
+      },
+      allocation: null,
+    },
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: 25 % Abschlussmodul (Bachelorarbeit), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
+      decimals: 2,
+      cut: null,
+      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 268 f." }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+    },
+    additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
+  },
+  {
+    catalogId: "nf-soziologie-po2023",
+    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_NF, ref: "§ 8 S. 2", page: "S. 272" }] },
+    procedure: "krpo2021-uni",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: null,
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
+      decimals: 2,
+      cut: null,
+      sources: [{ ...BT_NF, ref: "§ 7", page: "S. 272" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+    },
+    additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
+  },
+];
