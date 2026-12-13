@@ -9,6 +9,7 @@
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
+import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
@@ -45,8 +46,6 @@ const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCE
 const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
 /** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
 const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
-/** AT for the Fachbereich Neuphilologie's B.A. programmes, AmtlBek 2017 Nr. 7 S. 175-196 (§ 3 Abs. 1 Nr. 8: Allgemeine Sprachwissenschaft). */
-const neuphilBa = at("AT B.A. Neuphilologie 2017", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `certificate`: the days for the
@@ -196,6 +195,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
+  ...NEUPHILOLOGIE_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
   {
@@ -215,20 +215,6 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: { withinWeeks: 4, sources: [clBa("§ 36 Abs. 2", "S. 493")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [clBa("§ 18 Abs. 4", "S. 483")] },
-  },
-  // The Fachbereich's B.A. general part of the same year: two retakes, each by the semester after next counted from the first
-  // failure, one working day's withdrawal before a written exam and three before an oral one.
-  {
-    id: "at-neuphil-ba-2017",
-    name: "AT B.A. Neuphilologie 2017",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [neuphilBa("§ 33 Abs. 1 S. 3 und 4", "S. 193")] },
-    illness: { sources: [neuphilBa("§ 33 Abs. 2", "S. 193")], certificate: null },
-    noShow: { sources: [neuphilBa("§ 33 Abs. 1 und 3", "S. 193 f.")] },
-    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [neuphilBa("§ 27 Abs. 1, 2 und 6", "S. 190 f.")] },
-    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [neuphilBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 187, 190, 192")] },
-    inspection: { withinWeeks: 4, sources: [neuphilBa("§ 36 Abs. 2", "S. 195")] },
-    reconsideration: null,
-    disadvantage: { weeksBefore: null, sources: [neuphilBa("§ 18 Abs. 4", "S. 185")] },
   },
   {
     id: "at-neuphil-ma-2017",
