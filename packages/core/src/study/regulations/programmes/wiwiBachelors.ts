@@ -7,6 +7,7 @@
  * rounded (§ 35 cites § 19 Abs. 3 Satz 2, not Satz 3).
  */
 import type { StudyRules } from "../types";
+import { atBed, atMed } from "../lehramtSources";
 import { BRPO, KRPO, AT_BED, AT_MED, BT_BED_2020, BT_BED, BT_MED, BT_ECOBA, BT_IBA, BT_IE, BT_NF_BWL, BT_NF_VWL, FAQ, WEBSITE, MUSTERPLAN } from "./wiwiSources";
 
 export const WIWI_BACHELOR_RULES: readonly StudyRules[] = [
@@ -14,14 +15,14 @@ export const WIWI_BACHELOR_RULES: readonly StudyRules[] = [
     catalogId: "bed-wiwi-po2015",
     po: { name: "PO 2015", from: null, until: null, sources: [AT_BED, BT_BED] },
     procedure: "bed2015",
-    allExamsBy: { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] },
+    allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Studiensemester", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 15" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }] },
+      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Studiensemester", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 15" }, atBed("§ 15 Nr. 3")] },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet", decimals: 1, cut: true, sources: [{ ...BT_BED, ref: "§ 8", page: "S. 15" }, { ...BT_BED, ref: "§ 8 S. 2", page: "S. 15" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet", decimals: 1, cut: true, sources: [{ ...BT_BED, ref: "§ 8", page: "S. 15" }, { ...BT_BED, ref: "§ 8 S. 2", page: "S. 15" }, atBed("§ 14 Abs. 3 S. 2")] },
     additional: { maxEcts: 22, wording: "nur Module des M.Ed. vorab", sources: [{ ...BT_BED_2020, ref: "BT II 24 § 3 Abs. 4 (neu)", page: "S. 364" }] },
   },
   {
@@ -70,15 +71,16 @@ export const WIWI_BACHELOR_RULES: readonly StudyRules[] = [
     catalogId: "med-wirtschaftswissenschaft-po2018",
     po: { name: "PO 2018", from: null, until: null, sources: [AT_MED, BT_MED] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Fachsemester", ects: null, sources: [{ ...BT_MED, ref: "BT § 6", page: "S. 953" }, { ...AT_MED, ref: "AT § 15 Nr. 4", page: "S. 812" }] },
+      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Fachsemester", ects: null, sources: [{ ...BT_MED, ref: "BT § 6", page: "S. 953" }, atMed("§ 15 Nr. 5")] },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Masterarbeit", decimals: 1, cut: true, sources: [{ ...BT_MED, ref: "BT § 8 S. 1", page: "S. 953" }, { ...AT_MED, ref: "AT § 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "AT § 21 Abs. 2 S. 2", page: "S. 817" }] },
-    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "AT § 1 Abs. 4 S. 4", page: "S. 797" }] },
+    // BT § 8 has one sentence and leaves the Fachnote's cut open; AT § 21 Abs. 2 S. 2 cuts only the Mastergesamtnote.
+    grade: { wording: "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Masterarbeit", decimals: 1, cut: null, sources: [{ ...BT_MED, ref: "BT § 8 S. 1", page: "S. 953" }, atMed("§ 21 Abs. 2 S. 3")] },
+    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
   {
     catalogId: "nf-bwl-po2023",
