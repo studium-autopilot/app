@@ -331,6 +331,7 @@
         ]
       },
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "RHT_BA-01",
           "RHT_BA-02"
@@ -477,7 +478,7 @@
   ],
   "unchecked": [
     {
-      "note": "A second deadline: RHT_BA-03, -04 and -05 by the end of the 6th Fachsemester, else the Prüfungsanspruch in the Hauptfach is lost.",
+      "note": "A second module deadline (the app keeps one per part): RHT_BA-03, -04 and -05 by the end of the 6th Fachsemester, else the Prüfungsanspruch in the Hauptfach is lost.",
       "source": "BT § 11 S. 2, 3"
     },
     {

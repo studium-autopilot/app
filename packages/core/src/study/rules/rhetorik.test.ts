@@ -43,8 +43,8 @@ describe("B.A. Allgemeine Rhetorik, Hauptfach PO 2026", () => {
     expect(failing(planCheck(hf26, all.map(planned), keySkills.slice(0, 1), "standard"))).toEqual(["keySkills"]);
   });
 
-  it("wants both Grundlagenmodule by the end of the fourth semester", () => {
-    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0)])).toMatchObject({ ects: 12, met: false });
+  it("wants both Grundlagenmodule by the end of the fourth semester, a module deadline and no Orientierungsprüfung", () => {
+    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 12, met: false });
     expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0), passed("RHT_BA-02", 1.7)])).toMatchObject({ ects: 24, met: true });
   });
 
@@ -95,7 +95,11 @@ describe("B.A. Allgemeine Rhetorik, PO 2023", () => {
     const transcript = [passed("ARHT-RHT_BA-17", 1.3), passed("ARHT-RHT_BA-16", 2.0), passed("ARHT-RHT_BA-15", 1.7), passed("ARHT-RHT_BA-13", 2.7)];
     // 0,5 · 1,3 + 0,1 · 2,0 + 0,2 · 1,7 + 0,2 · 2,7 = 1,73.
     expect(overallGrade(nf23, transcript, "standard").grade).toBe(1.73);
-    expect(orientationOf(nf23, [passed("ARHT-RHT_BA-12", 2.0), passed("ARHT-RHT_BA-13", 2.0)])).toMatchObject({ ects: 21, met: true });
+    expect(orientationOf(nf23, [passed("ARHT-RHT_BA-12", 2.0), passed("ARHT-RHT_BA-13", 2.0)])).toMatchObject({
+      kind: "orientationExam",
+      ects: 21,
+      met: true,
+    });
   });
 });
 
