@@ -57,6 +57,9 @@ describe("B.A. Soziologie Hauptfach, PO 2018", () => {
     expect(summary(hf, [passed("So-B2", 2.0)]).orientation).toMatchObject({ ects: 0, required: 12, met: false });
     expect(summary(hf, [passed("SOZ18-So-B1", 2.0)]).orientation).toMatchObject({ ects: 12, met: true });
     expect(examProcedureOf("hf-soziologie-po2018")).toMatchObject({ id: "soz-ba2018", withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 6 } });
+    // § 24 (2): the second retake by the second semester after the one the first was due in, the fourth after the failed exam.
+    expect(examProcedureOf("hf-soziologie-po2018")?.retake).toMatchObject({ maxAttempts: 3, withinSemesters: [2, 4] });
+    expect(examProcedureOf("hf-soziologie-po2018")?.retake.fromPrevious).toBeUndefined();
     expect(studyRulesOf("hf-soziologie-po2018")?.po).toMatchObject({ name: "PO 2018", until: "2028-09-30" });
   });
 });
