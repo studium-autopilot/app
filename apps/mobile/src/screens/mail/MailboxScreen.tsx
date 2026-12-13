@@ -51,7 +51,7 @@ export function MailboxScreen() {
     actions: mailbox ? [{ icon: "square.and.pencil" as const, label: "Neue Mail", onPress: compose }] : [],
     below: mailbox ? (
       <Segmented
-        options={FOLDERS.map((key) => ({ key, label: FOLDER_LABEL[key], count: key === "inbox" ? (inbox.unseen ?? 0) : 0 }))}
+        options={FOLDERS.map((key) => ({ key, label: FOLDER_LABEL[key], news: key === "inbox" ? (inbox.unseen ?? 0) : 0 }))}
         value={folder}
         onChange={setFolder}
       />
@@ -137,7 +137,7 @@ function MailRow({ mail, today }: { mail: MailSummary; today: string }) {
       states={states}
       aside={time}
       leading={<View style={[styles.dot, dot]} />}
-      below={<Txt style={[styles.subject, mail.seen ? null : styles.unread]}>{subject}</Txt>}
+      below={<Txt variant="denseTitle" style={mail.seen ? styles.read : null}>{subject}</Txt>}
       inline
       end={{ kind: "chevron" }}
       onPress={() => router.push({ pathname: "/postfach/[uid]", params: { uid: String(mail.uid), ordner: mail.folder } })}
@@ -151,7 +151,6 @@ const DOT = 9;
 const styles = StyleSheet.create({
   list: { gap: SPACE.m },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignSelf: "flex-start", marginRight: -SPACE.xs },
-  // The row title's size and colour; unread in semibold like the name, so an unread mail stands out on both its lines.
-  subject: { fontSize: 15, lineHeight: 19 },
-  unread: { fontWeight: "600" },
+  // The dense rows' title; unread in its semibold like the name, so an unread mail stands out on both its lines.
+  read: { fontWeight: "400" },
 });

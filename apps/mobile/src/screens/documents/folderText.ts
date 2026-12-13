@@ -8,13 +8,6 @@ export function folderTitle(folder: FolderRow): string {
   return folder.moduleCode && !folder.title.startsWith(folder.moduleCode) ? `${folder.moduleCode} ${folder.title}` : folder.title;
 }
 
-/** A module folder's name without the code its tag shows: "Mathematische Methoden der Wirtschaftswissenschaft". */
-export function moduleFolderName(folder: FolderRow): string {
-  const code = folder.moduleCode;
-  if (!code || !folder.title.startsWith(code)) return folder.title;
-  return folder.title.slice(code.length).replace(/^[\s:·–-]+/u, "") || folder.title;
-}
-
 /**
  * "Sitzung 1 · Vektoren und Matrizen" from the topic "Sitzung 1: Vektoren und Matrizen"; the day when the teacher wrote none. The
  * "·" is held to the words on both sides and "Sitzung 5" together, so a wrapped title never ends in "Sitzung 5 ·" (review s1) or
@@ -119,13 +112,6 @@ export function folderPills(folder: FolderRow): { label: string; tone: Tone }[] 
 /** A row's own news: "neu", or "Text geändert" for an edited description (the edit shows under the row). */
 export function changePills(change: ChangeInfo | null): { label: string; tone: Tone }[] {
   return change ? [{ label: change.kind === "new" ? "neu" : "Text geändert", tone: "info" }] : [];
-}
-
-/** A folder's files as the parts of its bar: new ones, new versions (an opened file whose file changed), the rest. */
-export function folderAmount(folder: Pick<FolderRow, "fileCount" | "newCount" | "newVersionCount">): { fresh: number; versions: number; rest: number } {
-  const fresh = Math.min(folder.newCount, folder.fileCount);
-  const versions = Math.min(folder.newVersionCount, folder.fileCount - fresh);
-  return { fresh, versions, rest: folder.fileCount - fresh - versions };
 }
 
 /**

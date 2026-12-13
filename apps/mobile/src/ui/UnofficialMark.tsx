@@ -1,8 +1,9 @@
 import { Alert, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { Txt } from "./Text";
 import { SHRINK } from "./textWidth";
-import { TAP } from "./theme";
+import { PRESSED_OPACITY, TAP } from "./theme";
 import { UNOFFICIAL_TEXT, UNOFFICIAL_TITLE, withoutMark } from "./unofficial";
 import { useTheme } from "./useTheme";
 
@@ -22,7 +23,7 @@ export function UnofficialMark({ text, official }: { text: string; official?: st
       style={({ pressed }) => [styles.mark, pressed ? styles.pressed : null]}
     >
       <Txt style={styles.bold}>{text}</Txt>
-      <Icon name="info.circle" size={16} color={colors.info} />
+      <Icon name="info.circle" size={ICON.row} color={colors.info} />
     </Pressable>
   );
 }
@@ -42,7 +43,7 @@ export function MarkedLine({ line, colour, style }: { line: string; colour: stri
   return (
     <View style={styles.line}>
       {words}
-      <Icon name="info.circle" size={10} color={colour} />
+      <Icon name="info.circle" size={ICON.inline} color={colour} />
     </View>
   );
 }
@@ -57,7 +58,7 @@ const SLOP = Math.ceil((TAP - 22) / 2);
 
 const styles = StyleSheet.create({
   mark: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start" },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: PRESSED_OPACITY },
   bold: { fontWeight: "600" },
   line: { flexDirection: "row", alignItems: "center", gap: 2 },
   shrink: { flexShrink: 1 },

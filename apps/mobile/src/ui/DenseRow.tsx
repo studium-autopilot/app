@@ -2,13 +2,16 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { memo, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { endAction, endState } from "./endAction";
 import { breakJoints, dayMonth, keepParts, partRuns, weekdayShort, type Part } from "./format";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { TONE_TEXT, type Tone } from "./labels";
 import { textScale, Txt, type TextTone } from "./Text";
+import { SYMBOL_DISC } from "./Row";
 import { grownWidth } from "./textRoom";
 import { typeset } from "./typeset";
-import { RADIUS, SPACE, TAP, TYPE } from "./theme";
+import { LINE_GAP, RADIUS, SPACE, TAP, TYPE, TYPE_COMPACT } from "./theme";
 import { useLineRoom } from "./useLineRoom";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
@@ -34,7 +37,9 @@ export type DenseRowEnd =
    * Ticking (a chapter, a to-do; `label` names the action) or, without a label, picking the row for "Auswählen". Without
    * `onToggle` a state the student can't change here (a registration read from Alma): drawn the same, not a control.
    */
-  | { kind: "check"; checked: boolean; onToggle?: () => void; label?: string };
+  | { kind: "check"; checked: boolean; onToggle?: () => void; label?: string }
+  /** Picking the row for an action ("Auswählen"): the check circle in the accent, not done's green. */
+  | { kind: "select"; checked: boolean; onToggle: () => void; label?: string };
 
 export interface DenseRowProps {
   title: string;
@@ -61,7 +66,7 @@ export interface DenseRowProps {
    * stays a block.
    */
   date?: { date: IsoDate; color: string; fill?: string };
-  /** A slim block in front: a module's code in its colour, or a symbol. */
+  /** A slim block in front: a module's code in its colour, or a symbol on a round disc. */
   block?: { code: string; color: string } | { symbol: SFSymbol; color: string };
   /** Anything else in front (a kind symbol), 44 pt wide at most. */
   leading?: ReactNode;
@@ -91,10 +96,11 @@ export interface DenseRowProps {
 /** A block's width at the default text size (`grownWidth`), and the lead row's. A row without a block can keep its place. */
 export const BLOCK = 44;
 const LEAD_BLOCK = 60;
-/** Between a row's block and its text. */
-const ROW_GAP = SPACE.s + 2;
-/** A lead row's meta size (`leadMeta`). */
-const LEAD_META = 15;
+/** Between a row's block and its text, as `Row`'s; the other neighbours (text, value, end) keep `SPACE.s`, so the text keeps its room. */
+const ROW_GAP = SPACE.m;
+const SLOT_GAP = ROW_GAP - SPACE.s;
+/** A lead row's meta size (`leadMeta`): a dense row's title size. */
+const LEAD_META = TYPE.dense;
 
 /**
  * Whether a lead row's date block stands over its title, at the start of the text's column: on a phone at the accessibility
@@ -174,7 +180,7 @@ export const DenseRow = memo(function DenseRow({
   );
   // A file name's joints break where it is wider than the title's column (`breakJoints`).
   const titleFace = seen || lightTitle ? "regular" : "semibold";
-  const titleSize = (lead ? (regular ? 20 : 18) : large ? TYPE.body : 15) * textScale("rowTitle", fontScale);
+  const titleSize = (lead ? (regular ? TYPE.section : TYPE_COMPACT.section) : large ? TYPE.body : TYPE.dense) * textScale("rowTitle", fontScale);
   const titleRoom = useLineRoom([{ text: title, face: titleFace }], titleSize, breakJoints);
   const shownTitle = breakJoints(title, titleRoom.room(titleFace));
   // Each state keeps its "·" behind it, in its own colour, when anything follows it on the line (`following`: the meta).
@@ -195,11 +201,11 @@ export const DenseRow = memo(function DenseRow({
     ) : null;
   const titleText = (
     <Txt
-      variant="rowTitle"
+      variant={large ? "rowTitle" : "denseTitle"}
       tone={dimmed ? "muted" : selected ? "accentText" : "text"}
       numberOfLines={titleLines}
       strike={strike}
-      style={[large ? null : styles.title, lead ? leadTitle : null, seen || lightTitle ? styles.seen : null, aside ? styles.grow : null]}
+      style={[lead ? leadTitle : null, seen || lightTitle ? styles.seen : null, aside ? styles.grow : null]}
     >
       {statesWithTitle ? (
         <>
@@ -215,7 +221,7 @@ export const DenseRow = memo(function DenseRow({
   const dateBlock = date ? (
     <View style={[styles.block, lead ? styles.leadBlock : null, blockWidth, stacked ? styles.stackedBlock : null, { backgroundColor: dateFill }]} accessible={false}>
       {dateFrame ? <View style={[styles.blockFrame, { borderColor: dateFrame }]} /> : null}
-      <Txt variant="small" style={[styles.blockText, lead ? styles.leadDay : null, { color: dateInk }]}>
+      <Txt variant={lead ? "meta" : "small"} style={[lead ? null : styles.blockText, { color: dateInk }]}>
         {weekdayShort(date.date)}
       </Txt>
       <Txt variant="label" tabular style={[styles.blockText, lead ? styles.leadDate : null, { color: dateInk }]}>
@@ -227,15 +233,19 @@ export const DenseRow = memo(function DenseRow({
     <View style={[styles.row, { paddingHorizontal: pad }, large ? styles.large : null, lead ? styles.lead : null]}>
       {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
       {stacked ? null : dateBlock}
-      {block ? (
+      {block && "code" in block ? (
         <View style={[styles.block, styles.codeBlock, blockWidth, { backgroundColor: blockFill(block.color) }]} accessible={false}>
-          {"code" in block ? (
-            <Txt variant="label" tabular fit style={[styles.blockText, { color: blockInk(block.color) }]}>
-              {block.code}
-            </Txt>
-          ) : (
-            <Icon name={block.symbol} size={15} color={block.color} />
-          )}
+          <Txt variant="label" tabular fit style={[styles.blockText, { color: blockInk(block.color) }]}>
+            {block.code}
+          </Txt>
+        </View>
+      ) : null}
+      {block && "symbol" in block ? (
+        // A symbol on a round disc, as every row's symbol (`Row`, `SettingRow`); square blocks are for dates and module codes.
+        <View style={[styles.symbolSlot, blockWidth]} accessible={false}>
+          <View style={[styles.disc, { backgroundColor: blockFill(block.color) }]}>
+            <Icon name={block.symbol} size={ICON.symbol} color={block.color} />
+          </View>
         </View>
       ) : null}
       {leading}
@@ -271,14 +281,16 @@ export const DenseRow = memo(function DenseRow({
     </View>
   );
   if (!onPress && !onLongPress) return content;
+  const toggle = end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null;
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      // A row picked for "Auswählen" is selected; a ticked chapter isn't.
-      accessibilityState={selected || (end?.kind === "check" && end.checked && !end.label) ? { selected: true } : undefined}
+      accessibilityActions={toggle?.accessibilityActions}
+      onAccessibilityAction={toggle?.onAccessibilityAction}
+      accessibilityState={endState(end, selected)}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null)}
     >
       {content}
@@ -290,18 +302,20 @@ function EndView({ end }: { end: DenseRowEnd }) {
   const { colors } = useTheme();
   switch (end.kind) {
     case "chevron":
-      return <Icon name="chevron.right" size={12} color={colors.faint} weight="semibold" />;
+      return <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />;
     case "disclosure":
-      return <Icon name={end.open ? "chevron.up" : "chevron.down"} size={12} color={colors.faint} weight="semibold" />;
+      return <Icon name={end.open ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" />;
     case "safari":
-      return <Icon name="safari" size={15} color={colors.faint} />;
+      return <Icon name="safari" size={ICON.symbol} color={colors.faint} />;
     case "maps":
-      return <Icon name="map" size={15} color={colors.faint} />;
+      return <Icon name="map" size={ICON.symbol} color={colors.faint} />;
     case "check":
+    case "select": {
+      const circle = <Icon name={end.checked ? "checkmark.circle.fill" : "circle"} size={ICON.check} color={!end.checked ? colors.faint : end.kind === "check" ? colors.good : colors.accentText} />;
       if (!end.onToggle) {
         return (
           <View accessible accessibilityRole="image" accessibilityLabel={end.label} style={styles.check}>
-            <Icon name={end.checked ? "checkmark.circle.fill" : "circle"} size={24} color={end.checked ? colors.good : colors.faint} />
+            {circle}
           </View>
         );
       }
@@ -314,32 +328,34 @@ function EndView({ end }: { end: DenseRowEnd }) {
           accessibilityLabel={end.label ?? "Auswählen"}
           style={styles.check}
         >
-          <Icon name={end.checked ? "checkmark.circle.fill" : "circle"} size={24} color={end.checked ? colors.good : colors.faint} />
+          {circle}
         </Pressable>
       );
+    }
   }
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: ROW_GAP, paddingVertical: 7, minHeight: 48 },
-  large: { paddingVertical: 9, minHeight: 52 },
-  lead: { paddingVertical: 14, minHeight: 76 },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.s, minHeight: 48 },
+  large: { minHeight: 52 },
+  lead: { paddingVertical: SPACE.m, minHeight: 76 },
   leadBlock: { paddingVertical: 7 },
   stackedBlock: { alignSelf: "flex-start", marginBottom: SPACE.xs },
-  leadDay: { fontSize: 13, lineHeight: 17 },
   leadDate: { fontSize: 16, lineHeight: 20, fontWeight: "600" },
-  leadTitle: { fontSize: 20, lineHeight: 25 },
-  leadTitleCompact: { fontSize: 18, lineHeight: 23 },
+  // A lead row's title: the size of a section, in the rows' own face.
+  leadTitle: { fontSize: TYPE.section, lineHeight: 25 },
+  leadTitleCompact: { fontSize: TYPE_COMPACT.section, lineHeight: 23 },
   leadMeta: { fontSize: LEAD_META, lineHeight: 20 },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
-  block: { paddingVertical: 3, borderRadius: RADIUS.control, alignItems: "center" },
+  block: { paddingVertical: 3, borderRadius: RADIUS.control, alignItems: "center", marginRight: SLOT_GAP },
   // Over the block, not a border of it: the block keeps its size with and without the line.
   blockFrame: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1, borderRadius: RADIUS.control },
   codeBlock: { minHeight: 30, paddingHorizontal: 3, justifyContent: "center" },
-  blockText: { fontSize: 11, lineHeight: 14 },
-  body: { flex: 1, minWidth: 0, gap: 1 },
-  // A list's titles a size below the pages' 17 pt, as Obsidian's.
-  title: { fontSize: 15, lineHeight: 19 },
+  symbolSlot: { alignItems: "center", marginRight: SLOT_GAP },
+  disc: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  // The capitals' size: a block's two short lines.
+  blockText: { fontSize: TYPE.caps, lineHeight: 14 },
+  body: { flex: 1, minWidth: 0, gap: LINE_GAP },
   seen: { fontWeight: "400" },
   titleLine: { flexDirection: "row", alignItems: "baseline", gap: SPACE.s },
   grow: { flex: 1 },
