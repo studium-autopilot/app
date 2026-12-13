@@ -97,7 +97,7 @@ function PageList({ onOpen }: { onOpen: (href: string) => void }) {
   );
   // Einstellungen has no symbol (Philip, 11.11.: "no gear icon"); its title keeps the pages' left edge.
   const pageRow = (page: { href: string; label: string; symbol?: SFSymbol }) =>
-    row(page.href, page.label, active.page === page.href, () => onOpen(page.href), page.symbol && page.href !== SETTINGS_PAGE.href ? <Icon name={page.symbol} size={ICON.row} color={active.page === page.href ? colors.accentText : colors.muted} /> : null);
+    row(page.href, page.label, active.page === page.href, () => onOpen(page.href), page.symbol ? <Icon name={page.symbol} size={ICON.row} color={active.page === page.href ? colors.accentText : colors.muted} /> : null);
   return (
     <View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + SPACE.s }]}>
       <ScrollView>
