@@ -86,6 +86,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // Geschichte at the Seminar für Geschichte: the B.Ed.'s Gesch_BE_GM_1 and Gesch_BE_AM_H1, the M.Ed.'s Gesch_ME_AM_1 and
+    // Gesch_ME_AB, the B.A.'s Gesch_BA_GM_1, Gesch_BA_WB and the Nebenfach's Gesch_BA_AM_1N.
+    department: "geschichte",
+    pattern: "Gesch_(?:BE_(?:GM_[1-5]|AM_H[1-3]|PM)|ME_(?:AM_[1-4]|AB)|BA_(?:GM_[1-4]|AM_[1-3]N?|WB|PM))",
+    inText: true,
+    examples: ["Gesch_BE_GM_1", "Gesch_BE_AM_H3", "Gesch_BE_PM", "Gesch_ME_AM_4", "Gesch_ME_AB", "Gesch_BA_WB", "Gesch_BA_AM_2N"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",

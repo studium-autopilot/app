@@ -1,0 +1,350 @@
+{
+  "id": "nf-geschichtswissenschaft-po2024",
+  "programme": "Nebenfach Geschichtswissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "geschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "geschichte",
+    "name": "Geschichtswissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Geschichtswissenschaft (Nebenfach) 2024",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/",
+        "ref": "§ 1, § 3 Abs. 2",
+        "page": "S. 274 f."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Nebenfach Geschichtswissenschaft B.A., Besonderer Teil (AmtlBek 14/2024, S. 274–278)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Geschichtswissenschaft, Haupt- und Nebenfach (Studienkommission 13.12.2023, Update 01.03.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Gesch_BA_GM_1",
+      "title": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "titleEn": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Essay, 5–7 S.) in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_2",
+      "title": "Einführung in die Geschichte der Antike",
+      "titleEn": "Einführung in die Geschichte der Antike",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_3",
+      "title": "Einführung in die Geschichte des Mittelalters",
+      "titleEn": "Einführung in die Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_4",
+      "title": "Einführung in die Geschichte der Neuzeit",
+      "titleEn": "Einführung in die Geschichte der Neuzeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_1N",
+      "title": "Vertiefung und Spezialisierung Geschichte der Antike (Teilmodul)",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Antike (Teilmodul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_2N",
+      "title": "Vertiefung und Spezialisierung Geschichte des Mittelalters (Teilmodul)",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte des Mittelalters (Teilmodul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_3N",
+      "title": "Vertiefung und Spezialisierung Geschichte der Neuzeit (Teilmodul)",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Neuzeit (Teilmodul)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Geschichtswissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundmodule Gesch_BA_GM_1 bis GM_4",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_1",
+              "Gesch_BA_GM_2",
+              "Gesch_BA_GM_3",
+              "Gesch_BA_GM_4"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule (zwei von drei Teilmodulen)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Gesch_BA_AM_1N",
+              "Gesch_BA_AM_2N",
+              "Gesch_BA_AM_3N"
+            ],
+            "count": 2
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Gesch_BA_GM_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 11,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 7,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "Gesch_BA_AM_1N",
+        "Gesch_BA_AM_2N",
+        "Gesch_BA_AM_3N"
+      ],
+      "note": "The BT's table prints Gesch_BA_AM_1_N …; the handbook's module descriptions print Gesch_BA_AM_1N …. The catalog uses the handbook's."
+    },
+    {
+      "id": "recommendedSemester",
+      "modules": [
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "A code is one module in every catalog, so GM_1 to GM_4 carry the Hauptfach's recommended semesters; the Nebenfach's model plan places GM_3 and GM_4 in the 3rd and 4th semester as its handbook does."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Fachgesamtnote: 70 % the CP-weighted mean of the four Grundmodule, 30 % the mean of the two Aufbaumodule. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
+      "source": "BT § 11 (S. 277); KRPO § 35 Abs. 2"
+    },
+    {
+      "note": "All exams by the end of the 12th semester, the 13th or 14th with a Hauptfach of 7 or 8 semesters.",
+      "source": "BT § 10 (S. 277)"
+    },
+    {
+      "note": "Latin and modern languages as in the Hauptfach: GM_2 and GM_3 need the Latinum or the Klausur \"Nachweis Lateinkenntnisse Geschichte\".",
+      "source": "BT § 2, § 7 (S. 274, 276)"
+    },
+    {
+      "note": "Students who started before WS 2024/25 may finish under the PO 2018 until 31.03.2029; the app has no catalog for it.",
+      "source": "BT § 12 S. 3 (S. 277)"
+    }
+  ]
+}
