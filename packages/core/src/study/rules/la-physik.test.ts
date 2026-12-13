@@ -95,7 +95,7 @@ describe("the M.Ed. Masterarbeit in Physik", () => {
 });
 
 describe("a B.Ed. of Physik and Wirtschaftswissenschaft, the Bachelorarbeit in Physik", () => {
-  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing", () => {
+  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing or without a grade", () => {
     const degree = catalogOf({ programme: "bed-physik-po2025", parts: ["bed-physik-po2025", "bed-wiwi-po2015"] });
     expect(degree.id.startsWith("bed2015:bed-physik-po2025+bed-wiwi-po2015")).toBe(true);
     const states = [passed("PHY-BLP104", 2.3), passed("PHY-BLP102", 1.3), passed("PHY-BLP109", 2.0), passed("L100", 2.0), passed("L101", 2.7)];
@@ -103,7 +103,7 @@ describe("a B.Ed. of Physik and Wirtschaftswissenschaft, the Bachelorarbeit in P
     // Physik (12 · 2,3 + 6 · 1,3) / 18 = 1,966…, cut to 1,9. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
     // (0,43 · 1,9 + 0,43 · 2,3 + 0,05 · 2,0) / 0,91 = 2,094…, cut to 2,0 (rounding would give 2,1): the weights scale to the
     // parts with grades.
-    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
       [0, 1.9],
       [1, 2.3],
       ["thesis", 2],
