@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-soziologie-po2018.json";
 import nfJson from "../../../data/catalogs/nf-soziologie-po2018.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -106,4 +107,16 @@ describe("B.A. with Hauptfach Soziologie PO 2018 and Nebenfach BWL (frame soz201
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.71, 2]);
     expect(grade.grade).toBe(1.8);
   });
+});
+
+describe("course titles of a PO 2018 student", () => {
+  const degree = catalogOf({ programme: "hf-soziologie-po2018", parts: ["hf-soziologie-po2018", "nf-bwl-po2023"] });
+
+  it("finds a shared code's module", () => {
+    expect(catalogModuleInText(degree, "So-B2 Methoden der empirischen Sozialforschung")?.code).toBe("So-B2");
+  });
+
+  // The titles print So-B1 and So-B4.2 as PO 2023 does; until title matching knows a prefixed old-PO code (#71's follow-up, then
+  // CONTRACT.md › Changes), they find nothing here and fall back to PO 2023's code.
+  it.todo('finds SOZ18-So-B1 in "So-B1 Einführung in die Soziologie (Vorlesung)" and SOZ18-So-B4.2 in "So-B4.2 Mikrosoziologie"');
 });
