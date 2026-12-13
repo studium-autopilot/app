@@ -17,7 +17,7 @@ export const WIWI_BACHELOR_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Studiensemester", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 15" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }] },
+      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Studiensemester", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 15" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }] },
       allocation: null,
     },
     abroadApplication: null,
