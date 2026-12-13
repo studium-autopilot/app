@@ -4,7 +4,7 @@
  * up to the programme's total, a model plan with the programme's ECTS, and module facts a student can rely on.
  */
 import { describe, expect, it } from "vitest";
-import { isModuleCode } from "../../moduleCode";
+import { isModuleCode, moduleCodeInText } from "../../moduleCode";
 import { CODE_SHAPES } from "../../moduleCodeShapes";
 import { CENTRAL_DEPARTMENT } from "../catalog/department";
 import { parseCatalog } from "../catalog/load";
@@ -49,6 +49,16 @@ describe("bundled programme catalogs", () => {
       }
     }
     expect(differing).toEqual([]);
+  });
+
+  it("never look for a printed code some catalog prefixes in any title: it names a different module per catalog", () => {
+    const distinctive = catalogs.flatMap(([, c]) => {
+      const prefix = c.codePrefix;
+      if (prefix === undefined) return [];
+      const printed = c.modules.filter((m) => m.code.startsWith(prefix)).map((m) => m.code.slice(prefix.length));
+      return printed.filter((code) => moduleCodeInText(code) !== null).map((code) => `${c.id} ${code}`);
+    });
+    expect(distinctive).toEqual([]);
   });
 
   it("keep Wirtschaftswissenschaft's code forms to its modules: the central data are keyed by them", () => {
