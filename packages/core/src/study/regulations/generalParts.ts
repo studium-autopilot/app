@@ -10,6 +10,7 @@
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
 import { AOW_BA_2012 } from "./generalPartsAow";
+import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
@@ -197,6 +198,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   EW_BA_2012,
   AOW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
+  ...EW_NF_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
   {
