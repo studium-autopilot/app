@@ -1,0 +1,532 @@
+{
+  "id": "med-spanisch-po2022",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Spanisch",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "spanisch",
+    "name": "Spanisch",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 22",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 22 Spanisch (AmtlBek 5/2022, S. 178)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Lehramt Gymnasium Spanisch, gültig ab WS 2022/23 (Stand 06.07.2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPA_MED_FD",
+      "title": "Fachdidaktik Spanisch II",
+      "titleEn": "Fachdidaktik Spanisch II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_L",
+      "title": "Literatur- und Kulturwissenschaft (Schwerpunkt)",
+      "titleEn": "Literatur- und Kulturwissenschaft (Schwerpunkt)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (3 Stunden)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_LK",
+      "title": "Literatur- und Kulturwissenschaft (Komplementär)",
+      "titleEn": "Literatur- und Kulturwissenschaft (Komplementär)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_S",
+      "title": "Sprachwissenschaft (Schwerpunkt)",
+      "titleEn": "Sprachwissenschaft (Schwerpunkt)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (3 Stunden)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_SK",
+      "title": "Sprachwissenschaft (Komplementär)",
+      "titleEn": "Sprachwissenschaft (Komplementär)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_WV",
+      "title": "Wissenschaftliche Vernetzung",
+      "titleEn": "Wissenschaftliche Vernetzung",
+      "ects": 7,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei mündliche Prüfungen (je 30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_MED_MA",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Spanisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "complement"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "focus"
+            ],
+            "weight": 2
+          },
+          {
+            "blocks": [
+              "networking"
+            ],
+            "weight": 3
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Spanisch II",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_MED_FD"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_MED_L",
+              "SPA_MED_S"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "complement",
+          "name": "Komplementärmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_MED_SK",
+              "SPA_MED_LK"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "networking",
+          "name": "Wissenschaftliche Vernetzung",
+          "ects": {
+            "min": 7,
+            "max": 7
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_MED_WV"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "SPA_MED_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPA_MED_FD"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "complement"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "SPA_MED_WV"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "complement"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "focus"
+            ],
+            "weight": 2
+          },
+          {
+            "blocks": [
+              "networking"
+            ],
+            "weight": 3
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Spanisch II",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_MED_FD"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_MED_L",
+              "SPA_MED_S"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "complement",
+          "name": "Komplementärmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_MED_SK",
+              "SPA_MED_LK"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "networking",
+          "name": "Wissenschaftliche Vernetzung",
+          "ects": {
+            "min": 7,
+            "max": 7
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_MED_WV"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_MED_MA"
+            ]
+          }
+        }
+      ],
+      "thesis": "SPA_MED_MA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "SPA_MED_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPA_MED_FD"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "complement"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "SPA_MED_WV"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "SPA_MED_MA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "The Schwerpunkt and Komplementär modules lie in different fields: SPA_MED_L with SPA_MED_SK, or SPA_MED_S with SPA_MED_LK.",
+      "source": "BT M.Ed. Spanisch 2022 § 3 Abs. 2 S. 3"
+    },
+    {
+      "note": "Admission to the Masterarbeit in Spanisch needs the CP of SPA_MED_FD and of SPA_MED_L or SPA_MED_S.",
+      "source": "BT M.Ed. Spanisch 2022 § 6"
+    },
+    {
+      "note": "The exams of SPA_MED_WV need the CP of SPA_MED_FD, of the Schwerpunkt and of the Komplementär module, a second Romance language at A2 and basic Latin; the courses of the other modules need Spanisch at C1.",
+      "source": "BT M.Ed. Spanisch 2022 § 5a, § 5b"
+    },
+    {
+      "note": "A stay of at least three months in a Spanish-speaking country is required in the subject; one made during the B.Ed. counts, and the Prüfungsausschuss may grant exceptions.",
+      "source": "BT M.Ed. Spanisch 2022 § 3 Abs. 4"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    },
+    {
+      "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

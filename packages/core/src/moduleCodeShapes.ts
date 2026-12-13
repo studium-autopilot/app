@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Romanisches Seminar, Lehramt Französisch and Spanisch: the language, the degree and the module, Roman numerals after a
+    // space (FRA_BE_L III K, SPA_BE_LKW IIIa, FRA_MED_SK). " K" comes first so "FRA_BE_L III K" isn't read as FRA_BE_L III.
+    department: "romanistik",
+    pattern: "(?:FRA|SPA)_BE_(?:FWE|FD|BA|[LS] III K|[LSP] I{1,3}|(?:LKW|SW) (?:I{1,2}|III[ab])|SP I{1,3})|(?:FRA|SPA)_MED_(?:FD|LK?|SK?|WV|MA)",
+    inText: true,
+    examples: ["FRA_BE_FWE", "FRA_BE_L III K", "SPA_BE_P II", "SPA_BE_LKW IIIa", "FRA_BE_SP III", "FRA_MED_SK", "SPA_MED_WV"],
+  },
 ];
