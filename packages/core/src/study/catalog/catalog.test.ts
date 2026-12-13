@@ -67,6 +67,10 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(qds, "B110 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
     expect(catalogModuleInText(qds, "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
     expect(catalogModuleInText(bundledCatalog("msc-machine-learning-po2021"), "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("ML-4102");
+    // An Alma title naming a Computerlinguistik module before a WiWi one, for each side's student.
+    expect(catalogModuleInText(catalog, "ISCL-BA-03 / B110 Einführung")?.code).toBe("B110");
+    const cl: ProgrammeCatalog = { ...catalog, id: "ba-test-po2026", department: "test", modules: ["ISCL-BA-03", "ASW-BA-01"].map(facts) };
+    expect(catalogModuleInText(cl, "B110 / ISCL-BA-03 Einführung")?.code).toBe("ISCL-BA-03");
     // A PO 2021 Psychologie student's own PSYDIAG inside the PO 2026's BPSY-PSYDIAG is that other module.
     expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2021"), "BPSY-PSYDIAG Diagnostik")).toBeNull();
     expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2026"), "PSYDIAG Diagnostik")?.code).toBe("BPSY-PSYDIAG");
@@ -136,13 +140,17 @@ describe("moduleShortCode", () => {
   });
 
   it("keeps the whole code where the rest would name another module too, or where the codes share no prefix", () => {
-    // Two programmes' modules side by side (Computerlinguistik's ASW-BA-01, ISCL-BA-01; the Informatik Masters' BIO-, INFO-, ML-4210).
-    const cl = invented(["ASW-BA-01", "ISCL-BA-01", "ISCL-BA-02"]);
-    expect(["ASW-BA-01", "ISCL-BA-01"].map((code) => moduleShortCode(cl, code))).toEqual(["ASW-BA-01", "ISCL-BA-01"]);
+    // Two programmes' modules side by side: B.A. Computerlinguistik prints ISCL-BA-01 … and ASW-BA-01 …, which would both read
+    // "BA-01"; the Informatik Masters' BIO-, INFO- and ML-4210, and BIO- and MEDZ-4110, would read "4210" and "4110".
+    const cl = invented(["ISCL-BA-01", "ISCL-BA-02", "ASW-BA-01", "ASW-BA-02"]);
+    expect(cl.modules.map((m) => moduleShortCode(cl, m.code))).toEqual(["ISCL-BA-01", "ISCL-BA-02", "ASW-BA-01", "ASW-BA-02"]);
     const masters = invented(["BIO-4210", "INFO-4210", "ML-4210"]);
     expect(masters.modules.map((m) => moduleShortCode(masters, m.code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210"]);
     const informatik = bundledCatalog("msc-informatik-po2021");
     expect(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"].map((code) => moduleShortCode(informatik, code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"]);
+    expect(["BIO-4110", "MEDZ-4110"].map((code) => moduleShortCode(informatik, code))).toEqual(["BIO-4110", "MEDZ-4110"]);
+    // Beside them, a programme whose codes all share one prefix still shortens.
+    expect(moduleShortCode(bundledCatalog("msc-quantitative-data-science-methods-po2023"), "QDS-EC1a")).toBe("EC1a");
     expect(moduleShortCode(bundledCatalog("bsc-psychologie-po2026"), "BPSY-PSYDIAG")).toBe("PSYDIAG");
     expect(moduleShortCode(invented(["GEO 21-1", "GEO 22-1"]), "GEO 21-1")).toBe("GEO 21-1");
     // The rest is another module's code, or another prefixed code's rest.
