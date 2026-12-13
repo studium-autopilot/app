@@ -31,6 +31,18 @@ export function fitFloor(minimumFontScale) {
   return minimumFontScale > 0 && minimumFontScale <= 1 ? minimumFontScale : 0.5;
 }
 
+/**
+ * Calls `fit` again whenever the text's box or its parent's changes size: the box's width follows the window and its neighbours,
+ * and a parent of the same size can narrow the text beside a neighbour that grew. Returns the stop.
+ */
+export function watchFit(element, fit, Observer = globalThis.ResizeObserver) {
+  if (typeof Observer !== "function") return () => undefined;
+  const observer = new Observer(fit);
+  observer.observe(element);
+  if (element.parentElement) observer.observe(element.parentElement);
+  return () => observer.disconnect();
+}
+
 /** A react-native-web `Text` of one line that shrinks to fit (`style` already flat and at its Dynamic Type size). */
 export const FitText = React.forwardRef(function FitText({ style, minimumFontScale, ...props }, ref) {
   const node = React.useRef(null);
@@ -49,15 +61,10 @@ export const FitText = React.forwardRef(function FitText({ style, minimumFontSca
     const element = node.current;
     if (!element || size === null) return undefined;
     const fit = () => setScale(fitScale(element, size, least));
+    // Measured again for a new face too (a chosen label in 600): it changes the width as a new size does.
     fit();
-    // The box's width follows the window and its neighbours: measure again when it or the text's own width changes (a parent of
-    // the same size can narrow the text beside a neighbour that grew).
-    const Observer = globalThis.ResizeObserver;
-    const observer = typeof Observer === "function" ? new Observer(fit) : null;
-    observer?.observe(element);
-    if (element.parentElement) observer?.observe(element.parentElement);
-    return () => observer?.disconnect();
-  }, [size, least, props.children]);
+    return watchFit(element, fit);
+  }, [size, least, props.children, style?.fontWeight, style?.fontFamily, style?.letterSpacing]);
   const fitted = size !== null && scale < 1 ? { ...style, fontSize: size * scale } : style;
   return React.createElement(WebText, { ...props, numberOfLines: 1, style: fitted, ref: setRef });
 });

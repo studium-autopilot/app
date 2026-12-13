@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fitFloor, fitScale } from "./fitText.js";
+import { describe, expect, it, vi } from "vitest";
+import { fitFloor, fitScale, watchFit } from "./fitText.js";
 
 /** A one-line text `ems` wide in its font size, in a box `box` px wide, laid out as a browser would. */
 function line(ems, box) {
@@ -40,5 +40,44 @@ describe("fitScale (adjustsFontSizeToFit on the web)", () => {
     expect(fitFloor(undefined)).toBe(0.5);
     expect(fitFloor(0)).toBe(0.5);
     expect(fitFloor(1.2)).toBe(0.5);
+  });
+});
+
+describe("watchFit", () => {
+  /** A ResizeObserver that records what it watches and lets the test report a resize. */
+  function observerClass() {
+    const made = [];
+    class Observer {
+      constructor(callback) {
+        this.callback = callback;
+        this.watched = [];
+        this.stopped = false;
+        made.push(this);
+      }
+      observe(target) {
+        this.watched.push(target);
+      }
+      disconnect() {
+        this.stopped = true;
+      }
+    }
+    return { Observer, made };
+  }
+
+  it("fits again when the text itself narrows, not only its parent", () => {
+    const { Observer, made } = observerClass();
+    const parent = {};
+    const text = { parentElement: parent };
+    const fit = vi.fn();
+    const stop = watchFit(text, fit, Observer);
+    expect(made[0].watched).toEqual([text, parent]);
+    made[0].callback();
+    expect(fit).toHaveBeenCalledTimes(1);
+    stop();
+    expect(made[0].stopped).toBe(true);
+  });
+
+  it("does nothing where the browser has no ResizeObserver", () => {
+    expect(() => watchFit({}, () => undefined, undefined)()).not.toThrow();
   });
 });
