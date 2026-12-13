@@ -363,7 +363,7 @@
         "Gesch_BA_AM_2N",
         "Gesch_BA_AM_3N"
       ],
-      "note": "The 2018 handbook prints the Teil-Aufbaumodule (9 CP) as Gesch_BA_AM_1 to AM_3, the Hauptfach's codes (15 CP). A code is one module, so the catalog writes them as the PO 2024 handbook does, Gesch_BA_AM_1N to AM_3N, the same Teilmodule."
+      "note": "The 2018 handbook prints the Teil-Aufbaumodule (9 CP) as Gesch_BA_AM_1 to AM_3, the Hauptfach's codes (15 CP). A code is one module, so the catalog writes them as the PO 2024 handbook does, Gesch_BA_AM_1N to AM_3N, the same Teilmodule. GM_1 to GM_4 and AM_1N to AM_3N are the PO 2024 Nebenfach's codes too, the same modules by title, CP and grading; each catalog keeps its own PO's exam forms (here an Aufbaumodul's Hausarbeit or Klausur, in PO 2024 the Hausarbeit; GM_1 a Klausur or oral exam here, an essay in PO 2024)."
     },
     {
       "id": "recommendedSemester",
@@ -392,6 +392,16 @@
         "Gesch_BA_GM_4"
       ],
       "note": "The Fachnote counts the Zwischenprüfung's grade, the CP-weighted mean of GM_1 to GM_4 cut after two decimals (BT § 9 Abs. 5 with AT § 22 Abs. 2 and 3), before it is weighted; the catalog weights the uncut mean, which can move the Fachnote's second decimal by one."
+    },
+    {
+      "id": "retakes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester; the general part's procedure gives every module two retakes. For these modules (42 of the Nebenfach's 60 CP) the app shows one retake too many."
     }
   ],
   "unchecked": [

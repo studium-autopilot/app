@@ -573,6 +573,30 @@
       "id": "nebenfachFaculty",
       "modules": [],
       "note": "AT § 3 Abs. 1 S. 3: with Geschichtswissenschaft as Hauptfach the Nebenfach is one of the Philosophische or the Wirtschafts- und Sozialwissenschaftliche Fakultät; others need the Prüfungsausschuss's approval. The app offers every Nebenfach and doesn't check the approval."
+    },
+    {
+      "id": "retakes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester; the general part's procedure gives every module two retakes. For these modules (42 of the Hauptfach's 99 CP) the app shows one retake too many."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4",
+        "Gesch_BA_AM_1",
+        "Gesch_BA_AM_2",
+        "Gesch_BA_AM_3",
+        "Gesch_BA_PM"
+      ],
+      "note": "These codes are the PO 2024 Hauptfach's too, the same modules by title, CP and grading; each catalog keeps its own PO's exam forms. Under this PO an Aufbaumodul is an oral exam or Klausur on the lecture (50 %) plus the Hauptseminar's Hausarbeit (50 %), under PO 2024 the Hausarbeit alone; GM_1 is a Klausur or oral exam here, an essay in PO 2024."
     }
   ],
   "unchecked": [
@@ -602,7 +626,7 @@
     },
     {
       "note": "Students under this PO may finish until 31.03.2029; after that the PO 2024 applies, with their exams credited.",
-      "source": "BT Hauptfach 2024 § 16 S. 3 und 5 (S. 272)"
+      "source": "BT Hauptfach 2024 § 16 S. 3 und 5 (S. 272 f.)"
     },
     {
       "note": "Zwischenprüfung: GM_1 to GM_4 by the end of the 4th semester; the right to examination is lost if they aren't passed by the end of the 6th. Their exams, like the Orientierungsprüfung's, may be retaken once.",
