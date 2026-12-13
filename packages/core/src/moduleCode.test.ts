@@ -25,6 +25,14 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("QDS-EC1a Econometrics I")).toBe("QDS-EC1a");
   });
 
+  it("finds a Biology Master's code behind the \"Bio-\" its handbooks print before it", () => {
+    expect(moduleCodeInText("Bio-BEE-008 Field Work")).toBe("BEE-008");
+    expect(moduleCodeInText("BEE-008 Field Work")).toBe("BEE-008");
+    expect(moduleCodeInText("Bio-MIB-207 Microbiome Study")).toBe("MIB-207");
+    expect(moduleCodeInText("Bio-MIB Mikrobiologie")).toBe("Bio-MIB");
+    expect(moduleCodeInText("Bio-FBB01 Schwerpunktmodul")).toBe("Bio-FBB01");
+  });
+
   it("ignores codes inside longer tokens and semester names", () => {
     expect(moduleCodeInText("XB1100")).toBeNull();
     expect(moduleCodeInText("WS26/27 SS2027")).toBeNull();
