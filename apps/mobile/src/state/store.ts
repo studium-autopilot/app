@@ -366,7 +366,7 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
   setTick(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;
   /**
    * The chapter sheet's "verstanden" for a chapter or sub-chapter, by the rules an assistant's change follows too
-   * (`understoodWrites`): unticking a chapter unticks its sub-chapters, and so on.
+   * (`understoodGroup`): unticking a chapter unticks its sub-chapters, and so on.
    */
   setUnderstood(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;
   /** The Postfach's mailbox, or why there is none (`services/mail.ts`). */

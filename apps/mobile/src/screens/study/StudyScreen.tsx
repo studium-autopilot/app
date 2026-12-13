@@ -64,9 +64,9 @@ function ProgrammeStudy() {
 
   const overview = (
     <>
-      <StudyTimeline study={study} progress={progress} today={today} plannedEcts={planned} items={items} milestoneName={milestoneName} selected={null} onOpen={open} />
+      <StudyTimeline study={study} progress={progress} today={today} plannedEcts={planned} items={items} milestoneName={milestoneName} onOpen={open} />
       <GradeCard study={study} />
-      <PartsList study={study} ects={ects} plan={plan} items={items} selected={null} onOpen={open} />
+      <PartsList study={study} ects={ects} plan={plan} items={items} onOpen={open} />
       {showAreas ? <AreasCard study={study} onOpen={open} /> : null}
       {courseBlocks.map((block) => (
         <OwnCourses key={block.id} block={block} />

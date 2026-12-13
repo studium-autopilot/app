@@ -195,7 +195,7 @@ export function CalendarScreen() {
           {lists}
         </View>
       </Screen>
-      <TopicSheet visible={filterOpen} onClose={() => setFilterOpen(false)} groups />
+      <TopicSheet visible={filterOpen} onClose={() => setFilterOpen(false)} />
     </>
   );
 }

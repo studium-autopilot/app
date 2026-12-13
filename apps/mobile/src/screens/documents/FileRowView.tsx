@@ -48,8 +48,6 @@ export interface FileRowViewProps {
   found?: { module: string | null; pages: string | null; snippet: ReactNode };
   /** 17 pt titles on an iPad (`DenseRow roomy`); the module page sets its documents at the rows' 15 pt, under its dates. */
   roomy?: boolean;
-  /** False under a head that says the rows are new ("Neu und geändert"): a new file's row then leaves out its "neu". */
-  tagNew?: boolean;
 }
 
 /**
@@ -57,7 +55,7 @@ export interface FileRowViewProps {
  * S. 5–7" as coloured words before its date (and its type when it isn't a PDF); long press for its type, pages and size, Teilen,
  * Als gelesen, In ILIAS.
  */
-export function FileRowView({ file, today, selecting, selected, onOpen, onToggle, onShare, onSeen, found, roomy = true, tagNew = true }: FileRowViewProps) {
+export function FileRowView({ file, today, selecting, selected, onOpen, onToggle, onShare, onSeen, found, roomy = true }: FileRowViewProps) {
   const { colors } = useTheme();
   const meta = joinParts(found?.module ?? null, fileMeta(file, today, found?.pages ?? null));
   const iliasUrl = file.iliasUrl;
@@ -77,7 +75,7 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
       roomy={roomy}
       leading={<Icon name={fileSymbol(file.extension)} size={16} color={colors.muted} />}
       title={plainFileTitle(file)}
-      states={[...filePills(file).filter((pill) => tagNew || pill.label !== "neu"), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
+      states={[...filePills(file), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
       meta={meta}
       below={found ? found.snippet : <FileNote file={file} />}
       inline={!found}

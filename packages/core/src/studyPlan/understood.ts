@@ -6,9 +6,8 @@
  * - Unticking one sub-chapter of a chapter ticked as a whole unticks the chapter and ticks the other sub-chapters, so the rest stays
  *   understood.
  * - Any other sub-chapter tick is just that tick.
- * Ticks are the stored ones (`ticked`), never a chapter's derived "done". `understoodWrites` gives only the writes that change a
- * stored value (no row and an untick are the same), in the order the rules make them; `understoodGroup` every key the tick
- * decides, changed or not, which a writer stamps so a change sent before can't undo the decision.
+ * Ticks are the stored ones (`ticked`), never a chapter's derived "done". `understoodGroup` gives every key the tick decides,
+ * changed or not, which a writer stamps so a change sent before can't undo the decision.
  */
 import type { ChapterKey } from "./types";
 
@@ -49,41 +48,4 @@ export function understoodGroup(chapters: readonly UnderstoodChapter[], ticked: 
     wanted.push({ key, done });
   }
   return { kind: "writes", writes: wanted };
-}
-
-export function understoodWrites(chapters: readonly UnderstoodChapter[], ticked: ReadonlySet<ChapterKey>, key: ChapterKey, done: boolean): UnderstoodWrites {
-  const group = understoodGroup(chapters, ticked, key, done);
-  return group.kind === "writes" ? { kind: "writes", writes: group.writes.filter((write) => ticked.has(write.key) !== write.done) } : group;
-}
-
-/**
- * Several ticks at once, as one change: chapters first, then sub-chapters, each in the given order, every one on the ticks the
- * earlier ones left. Chapters go first so "chapter 3 understood, but not 3.1" ends with 3.1 unticked and the rest of 3 ticked,
- * and "3 not understood, but 3.1" with 3.1 alone ticked, in whatever order they came. The net writes come back (a key written
- * twice once, with its last value; one that ends as it began not at all), and the keys these chapters don't have.
- */
-export function understoodChanges(
-  chapters: readonly UnderstoodChapter[],
-  ticked: ReadonlySet<ChapterKey>,
-  changes: readonly TickWrite[],
-): { writes: TickWrite[]; unknown: ChapterKey[] } {
-  const isChapter = new Set(chapters.map((c) => c.key));
-  const ordered = [...changes.filter((c) => isChapter.has(c.key)), ...changes.filter((c) => !isChapter.has(c.key))];
-  const now = new Set(ticked);
-  const touched = new Set<ChapterKey>();
-  const unknown: ChapterKey[] = [];
-  for (const change of ordered) {
-    const result = understoodWrites(chapters, now, change.key, change.done);
-    if (result.kind === "unknown-key") {
-      unknown.push(change.key);
-      continue;
-    }
-    for (const write of result.writes) {
-      touched.add(write.key);
-      if (write.done) now.add(write.key);
-      else now.delete(write.key);
-    }
-  }
-  const writes = [...touched].filter((key) => now.has(key) !== ticked.has(key)).map((key) => ({ key, done: now.has(key) }));
-  return { writes, unknown };
 }
