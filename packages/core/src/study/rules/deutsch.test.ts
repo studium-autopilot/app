@@ -1,12 +1,14 @@
 /**
  * B.A. Germanistik (Hauptfach, Nebenfach) and Deutsch in the B.Ed. and M.Ed. with invented students: a complete plan passes, a
- * typical mistake fails, the Fristen that stand in for an Orientierungsprüfung, and each part's Fachnote worked out by hand.
+ * typical mistake fails, the Fristen that stand in for an Orientierungsprüfung, each part's Fachnote and two composed degrees'
+ * Gesamtnoten worked out by hand.
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-deutsch-po2022.json";
 import hfJson from "../../../data/catalogs/hf-germanistik-po2022.json";
 import medJson from "../../../data/catalogs/med-deutsch-po2022.json";
 import nfJson from "../../../data/catalogs/nf-germanistik-po2022.json";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -129,5 +131,25 @@ describe("Deutsch, M.Ed.", () => {
     const transcript = [passed("DEU-ME-1", 2.3), passed("DEU-ME-2", 1.7), passed("DEU-ME-3", 1.0), passed("DEU-ME-4", 1.0)];
     // (13 · 2,3 + 9 · 1,7 + 6 · 1,0) / 28 = 51,2 / 28 = 1,828…, cut to 1,8.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.8);
+  });
+});
+
+describe("composed degrees", () => {
+  it("B.A. Germanistik with Nebenfach BWL weighs the Hauptfach 99 against 60, cut to one decimal", () => {
+    const degree = catalogOf({ programme: "hf-germanistik-po2022", parts: ["hf-germanistik-po2022", "nf-bwl-po2023"] });
+    expect(degree.rules.standard?.totalEcts).toBe(180);
+    const transcript = [passed("GER-BA-12", 1.0), passed("GER-BA-04", 2.3), passed("GER-BA-01", 1.0), passed("B110", 2.3), passed("S100", 1.7)];
+    // Hauptfach 0,2 · 1,0 + 0,8 · 2,3 = 2,04; Nebenfach (6 · 2,3 + 6 · 1,7) / 12 = 2,0; (99 · 2,04 + 60 · 2,0) / 159 = 2,0249… → 2,0.
+    const grade = overallGrade(degree, transcript, degree.undecidedTrack);
+    expect(grade.parts?.map((p) => p.mean)).toEqual([2.04, 2]);
+    expect(grade.grade).toBe(2);
+  });
+
+  it("B.Ed. Deutsch and Wirtschaftswissenschaft, the Bachelorarbeit in Deutsch, scales 43 : 43 : 5 while the Bildungswissenschaften have no grade", () => {
+    const degree = catalogOf({ programme: "bed-deutsch-po2022", parts: ["bed-deutsch-po2022", "bed-wiwi-po2015"] });
+    const track = degree.tracks.find((t) => t.name === "Bachelorarbeit in Deutsch")?.id ?? "";
+    const grade = overallGrade(degree, [passed("DEU-BE-4", 2.0), passed("L100", 1.3), passed("DEU-BE-11", 1.0)], track);
+    // (43 · 2,0 + 43 · 1,3 + 5 · 1,0) / 91 = 146,9 / 91 = 1,614… → 1,6.
+    expect(grade.grade).toBe(1.6);
   });
 });
