@@ -9,6 +9,7 @@ import type { RuleSource, StudyRules } from "../types";
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ZPA =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+const TUESE = "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const AT_BED = ordinance("AT B.Ed. 2015", 2015);
 const AT_MED = ordinance("AT M.Ed. 2018", 2018);
@@ -24,6 +25,8 @@ interface Pages {
   code: "FRA" | "SPA";
   name: string;
   slug: string;
+  /** The subject's entry in the cumulated B.Ed. ordinance's table of contents, which marks the 2015 part "auslaufend". */
+  toc: { entry: string; page: string };
   bed2015: { p6: string; p8: string; pVL: string };
   bed2022: { p3: string; p6: string; p8: string; p9: string };
   med2022: { p6: string; p8: string; p9: string };
@@ -34,6 +37,7 @@ const PAGES: readonly Pages[] = [
     code: "FRA",
     name: "Französisch",
     slug: "franzoesisch",
+    toc: { entry: "II 7 Französisch (auslaufend)", page: "S. 113" },
     bed2015: { p6: "S. 519", p8: "AmtlBek 23/2016, S. 680", pVL: "AmtlBek 19/2020, S. 332" },
     bed2022: { p3: "S. 284", p6: "S. 285", p8: "S. 286", p9: "S. 286" },
     med2022: { p6: "S. 170", p8: "S. 170", p9: "S. 170 f." },
@@ -42,6 +46,7 @@ const PAGES: readonly Pages[] = [
     code: "SPA",
     name: "Spanisch",
     slug: "spanisch",
+    toc: { entry: "II 22 Spanisch (auslaufend)", page: "S. 263" },
     bed2015: { p6: "S. 587", p8: "AmtlBek 23/2016, S. 688", pVL: "AmtlBek 19/2020, S. 360" },
     bed2022: { p3: "S. 294", p6: "S. 295", p8: "S. 296", p9: "S. 296" },
     med2022: { p6: "S. 182", p8: "S. 182", p9: "S. 182 f." },
@@ -56,6 +61,14 @@ function rulesOf(lang: Pages): StudyRules[] {
   const btMed = ordinance(`BT M.Ed. ${lang.name} 2022`, 2022);
   const c = (part: string) => `${lang.code}_${part}`;
   const office: RuleSource = { doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell)", kind: "office", url: ZPA };
+  // Still published, marked as running out rather than gone: students who began before WS 2022/23 study under it.
+  const cumulated: RuleSource = {
+    doc: "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, kumulierte Fassung (Stand 05.08.2026)",
+    ref: `Inhaltsverzeichnis, „${lang.toc.entry}“`,
+    page: lang.toc.page,
+    kind: "office",
+    url: TUESE,
+  };
   return [
     {
       catalogId: `bed-${lang.slug}-po2015`,
@@ -63,7 +76,7 @@ function rulesOf(lang: Pages): StudyRules[] {
         name: "PO 2015",
         from: "WS 2015/16",
         until: "2028-03-31",
-        sources: [{ ...bt2022, ref: "§ 9 S. 3-5", page: lang.bed2022.p9 }, office],
+        sources: [{ ...bt2022, ref: "§ 9 S. 3-5", page: lang.bed2022.p9 }, cumulated, office],
       },
       procedure: "bed2015",
       allExamsBy: BED_EXAMS,
