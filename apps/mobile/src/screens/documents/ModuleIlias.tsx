@@ -20,7 +20,7 @@ import type { FileSelection } from "./FolderByKind";
 import { NOT_ALL_READ } from "./folderText";
 import { ModuleTree } from "./ModuleTree";
 import type { TreeMemory } from "./useTreeOpen";
-import { AddFileButton, OwnFilesRow, useAddOwnFiles, useOwnFiles } from "./OwnFiles";
+import { OwnFilesRow, useAddOwnFiles, useOwnFiles } from "./OwnFiles";
 import { RefreshLine } from "./RefreshLine";
 import { ThisWeek } from "./ThisWeek";
 
@@ -104,10 +104,7 @@ export function ModuleFiles({
       {ilias && lock ? <LockCard lock={lock} title="Unterlagen aus ILIAS" text={`Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`} /> : null}
       {/* A module without a course in ILIAS and without own files (a passed one from before the app): the empty state and the way to add one. */}
       {!ilias && !own.files.length && !selection.selecting ? (
-        <View style={styles.empty}>
-          <EmptyState text="Noch keine Unterlagen." />
-          <AddFileButton onPress={() => void add()} />
-        </View>
+        <EmptyState text="Noch keine Unterlagen." action={{ label: "Datei hinzufügen", onPress: () => void add() }} />
       ) : null}
       {!folder ? (
         ownRow ? (
@@ -148,5 +145,4 @@ function FilesHead({ pending }: { pending: boolean }) {
 const styles = StyleSheet.create({
   headLine: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
   flex: { flex: 1 },
-  empty: { alignItems: "flex-start" },
 });
