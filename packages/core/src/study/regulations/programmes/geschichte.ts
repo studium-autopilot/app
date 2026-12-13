@@ -1,7 +1,8 @@
 /**
  * The rules of the Seminar für Geschichte's parts over the whole study: Geschichte as a Lehramt subject (B.Ed. and M.Ed.) and
- * Geschichtswissenschaft as Hauptfach and Nebenfach of the B.A. Taken from the Besondere Teile (the B.Ed.'s with its 2018
- * amendment), the Lehramt general parts, the KRPO 2021 and the module handbooks (read 13.12.2026), each with its paragraph and page.
+ * Geschichtswissenschaft as Hauptfach and Nebenfach of the B.A.: PO 2024 under the KRPO 2021, and PO 2012 (as amended 2018) under
+ * the Fachbereich's own general part of 2012 until 31.03.2029. Taken from the Besondere Teile (the B.Ed.'s with its 2018 amendment),
+ * the general parts, the KRPO 2021 and the module handbooks (read 13.12.2026), each with its paragraph and page.
  */
 import { AT_BED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
@@ -15,6 +16,18 @@ const BT_MED = { doc: "BT M.Ed. Geschichte 2018", kind: "ordinance" as const, ur
 const BT_HF = { doc: "BT B.A. Geschichtswissenschaft (Hauptfach) 2024", kind: "ordinance" as const, url: ORDINANCES };
 const BT_NF = { doc: "BT B.A. Geschichtswissenschaft (Nebenfach) 2024", kind: "ordinance" as const, url: ORDINANCES };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
+const BT_BA_2012 = { doc: "BT B.A. Geschichtswissenschaft 2012", kind: "ordinance" as const, url: ORDINANCES };
+const BT_BA_2018 = { doc: "BT B.A. Geschichtswissenschaft, Änderung 2018", kind: "ordinance" as const, url: ORDINANCES };
+const AT_BA_2012 = { doc: "AT B.A. Geschichtswissenschaft 2012", kind: "ordinance" as const, url: ORDINANCES };
+/** The office page still lists the PO 2012's ordinances and handbooks beside the BTs of 2024. */
+const OFFICE: RuleSource = {
+  doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+  ref: "FB3-BA, GES-BA, Modulhandbücher 2012 und 2018",
+  kind: "office",
+  url: ORDINANCES,
+};
+/** AT 2012 § 22 Abs. 3 S. 2 and § 29 Abs. 2: two decimals, the rest cut, for module grades and the Fachnoten alike. */
+const AT_2012_CUT: RuleSource[] = [{ ...AT_BA_2012, ref: "§ 22 Abs. 3 S. 2", page: "S. 552" }, { ...AT_BA_2012, ref: "§ 29 Abs. 2", page: "S. 556 f." }];
 
 const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")];
 const medExams: RuleSource[] = [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")];
@@ -104,5 +117,54 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       sources: [{ ...BT_NF, ref: "§ 11", page: "S. 277" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 30, sources: [{ ...BT_NF, ref: "§ 3 Abs. 3", page: "S. 275" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
+  },
+  {
+    catalogId: "hf-geschichtswissenschaft-po2012",
+    po: {
+      name: "PO 2012",
+      from: "WS 2012/13",
+      until: "2029-03-31",
+      sources: [{ ...BT_BA_2012, ref: "§ 13 S. 2", page: "S. 568" }, { ...BT_BA_2018, ref: "Art. 2", page: "S. 2" }, { ...BT_HF, ref: "§ 16 S. 3", page: "S. 272" }, OFFICE],
+    },
+    procedure: "geschichte-ba2012",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: {
+      admission: {
+        wording: "Die Zwischenprüfung im Hauptfach und das Aufbaumodul der Epoche, aus der das Thema stammt",
+        ects: null,
+        sources: [{ ...BT_BA_2012, ref: "§ 10 Abs. 1", page: "S. 566 f." }, { ...AT_BA_2012, ref: "§ 23", page: "S. 553" }],
+      },
+      allocation: null,
+    },
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Note der Zwischenprüfung (Gesch_BA_GM_1 bis GM_4 nach CP) 40 %, die beiden Aufbaumodule je 20 %, Bachelorarbeit 20 %",
+      decimals: 2,
+      cut: true,
+      sources: [{ ...BT_BA_2012, ref: "§ 12 Abs. 1", page: "S. 567" }, { ...BT_BA_2012, ref: "§ 9 Abs. 5", page: "S. 566" }, ...AT_2012_CUT],
+    },
+    additional: null,
+  },
+  {
+    catalogId: "nf-geschichtswissenschaft-po2012",
+    po: {
+      name: "PO 2012",
+      from: "WS 2012/13",
+      until: "2029-03-31",
+      sources: [{ ...BT_BA_2012, ref: "§ 13 S. 2", page: "S. 568" }, { ...BT_BA_2018, ref: "Art. 2", page: "S. 2" }, { ...BT_NF, ref: "§ 12 S. 3", page: "S. 277 f." }, OFFICE],
+    },
+    procedure: "geschichte-ba2012",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: null,
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Note der Zwischenprüfung (Gesch_BA_GM_1 bis GM_4 nach CP) 70 %, die beiden Teil-Aufbaumodule je 15 %",
+      decimals: 2,
+      cut: true,
+      sources: [{ ...BT_BA_2012, ref: "§ 12 Abs. 2", page: "S. 567" }, { ...BT_BA_2012, ref: "§ 9 Abs. 5", page: "S. 566" }, ...AT_2012_CUT],
+    },
+    additional: null,
   },
 ];

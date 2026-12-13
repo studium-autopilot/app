@@ -45,6 +45,8 @@ const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCE
 const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
 /** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
 const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
+/** The Fachbereich Geschichtswissenschaft's own AT for its B.A., AmtlBek 2012 Nr. 13 S. 541-560, kept by its BT of 2012 as amended 2018. */
+const geschichteBa = at("AT B.A. Geschichtswissenschaft 2012", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `certificate`: the days for the
@@ -213,6 +215,21 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: { withinWeeks: 4, sources: [clBa("§ 36 Abs. 2", "S. 493")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [clBa("§ 18 Abs. 4", "S. 483")] },
+  },
+  // The B.A. Geschichtswissenschaft's general part of 2012 (BT 2012 as amended 2018): two retakes, each by the semester after next
+  // counted from the failed exam, one working day's withdrawal before a written exam and three before an oral one. The exams of the
+  // Orientierungs- and Zwischenprüfung have one retake only (§§ 9 and 13), which the part's catalogs note.
+  {
+    id: "geschichte-ba2012",
+    name: "AT B.A. Geschichtswissenschaft 2012",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [geschichteBa("§ 33 Abs. 1 S. 3 und 4", "S. 558")] },
+    illness: { sources: [geschichteBa("§ 33 Abs. 2", "S. 558")], certificate: null },
+    noShow: { sources: [geschichteBa("§ 33 Abs. 1 und 3", "S. 558")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [geschichteBa("§ 27 Abs. 1, 2 und 6", "S. 555 f.")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [geschichteBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 552, 555, 556 f.")] },
+    inspection: { withinWeeks: 4, sources: [geschichteBa("§ 36 Abs. 2", "S. 560")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [geschichteBa("§ 18 Abs. 4", "S. 550")] },
   },
   {
     id: "at-neuphil-ma-2017",
