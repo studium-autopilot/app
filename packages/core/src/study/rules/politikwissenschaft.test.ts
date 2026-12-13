@@ -7,14 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-politikwissenschaft-po2024.json";
-import bedWiwiJson from "../../../data/catalogs/bed-wiwi-po2015.json";
 import hfJson from "../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import medJson from "../../../data/catalogs/med-politikwissenschaft-po2024.json";
-import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-politikwissenschaft-po2024.json";
-import { composedCatalog } from "../catalog/compose";
-import { KRPO_2021 } from "../catalog/frames/krpo2021";
-import { BED_2015 } from "../catalog/frames/lehramt";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -150,7 +146,8 @@ describe("M.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (from WS 2024/25)", 
 
 describe("composed degrees with Politikwissenschaft", () => {
   it("B.A. with Hauptfach Politikwissenschaft and Nebenfach BWL: the Fachnoten 99 : 60, cut to one decimal", () => {
-    const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+    const degree = catalogOf({ programme: "hf-politikwissenschaft-po2024", parts: ["hf-politikwissenschaft-po2024", "nf-bwl-po2023"] });
+    expect(degree.id).toBe("krpo2021:hf-politikwissenschaft-po2024+nf-bwl-po2023");
     expect((degree.rules.standard as TrackRules).totalEcts).toBe(180);
     expect(catalogIssues(degree)).toEqual([]);
     const transcript = [passed("POL-M2", 2.0), passed("POL-M3", 1.7), passed("POL-HF-M17", 1.3), passed("B110", 2.3), passed("S100", 1.7)];
@@ -162,7 +159,7 @@ describe("composed degrees with Politikwissenschaft", () => {
   });
 
   it("B.Ed. with Politikwissenschaft and Wirtschaftswissenschaft: the thesis in Politik, weights scaled while the Bildungswissenschaften are missing", () => {
-    const degree = composedCatalog(BED_2015, [bed, bedWiwiJson as unknown as ProgrammeCatalog], ["education"]);
+    const degree = catalogOf({ programme: "bed-politikwissenschaft-po2024", parts: ["bed-politikwissenschaft-po2024", "bed-wiwi-po2015"] });
     expect(degree.tracks.map((t) => t.name)).toEqual(["Bachelorarbeit in Politikwissenschaft", "Bachelorarbeit in Wirtschaftswissenschaft"]);
     expect(catalogIssues(degree)).toEqual([]);
     const transcript = [
