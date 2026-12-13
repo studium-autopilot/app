@@ -5,8 +5,9 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { DenseRow } from "../../ui/DenseRow";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
+import { PRESSED_OPACITY, SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { addressLine, caption, contactActions, hoursDetail, hoursLabel, keepNumbers, mailUrl, mapsHint, openAddress, showsAudiences, SLOT_WORD, slotLines, telUrl, todayLabel } from "./contactText";
@@ -98,13 +99,13 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
         accessibilityRole="link"
         accessibilityHint={mapsHint(Platform.OS)}
         hitSlop={{ top: SPACE.xs, bottom: SPACE.xs }}
-        style={({ pressed }) => [styles.address, pressed ? { opacity: 0.5 } : null]}
+        style={({ pressed }) => [styles.address, pressed ? { opacity: PRESSED_OPACITY } : null]}
       >
-        <Icon name="mappin.and.ellipse" size={15} color={colors.muted} />
+        <Icon name="mappin.and.ellipse" size={ICON.symbol} color={colors.muted} />
         <Txt variant="meta" style={styles.addressText}>
           {addressLine(contact.address, contact.room)}
         </Txt>
-        <Icon name="map" size={14} color={colors.faint} />
+        <Icon name="map" size={ICON.symbol} color={colors.faint} />
       </Pressable>
       <View style={styles.actions}>
         {actions.booking ? <Button label="Termin buchen" icon="calendar.badge.plus" variant="recommended" small onPress={() => openCampusLink(actions.booking!)} /> : null}
@@ -139,10 +140,10 @@ function PersonLine({ person }: { person: Person }) {
       accessibilityRole="link"
       accessibilityLabel={`E-Mail an ${person.name}`}
       hitSlop={{ top: SPACE.xs, bottom: SPACE.xs }}
-      style={({ pressed }) => [styles.personLine, pressed ? { opacity: 0.5 } : null]}
+      style={({ pressed }) => [styles.personLine, pressed ? { opacity: PRESSED_OPACITY } : null]}
     >
       {text}
-      <Icon name="envelope" size={15} color={colors.accentText} />
+      <Icon name="envelope" size={ICON.symbol} color={colors.accentText} />
     </Pressable>
   );
 }

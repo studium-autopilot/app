@@ -40,3 +40,25 @@ export function jsonResponse(status: number, body: unknown, headers: Readonly<Re
 export function emptyResponse(status: number, headers: Readonly<Record<string, string>> = {}): HttpResponse {
   return { status, headers: { "cache-control": "no-store", ...headers }, body: "" };
 }
+
+export const failResponse = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}): HttpResponse =>
+  jsonResponse(status, { error, ...extra }, headers);
+
+export const retryResponse = (status: number, error: string, seconds: number): HttpResponse =>
+  failResponse(status, error, { retry_after: seconds }, { "retry-after": `${seconds}` });
+
+export function readJsonBody(request: HttpRequest): Record<string, unknown> | null {
+  try {
+    const body: unknown = JSON.parse(request.body);
+    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The declared length of a body the Worker didn't hand on, for the right refusal: none 411, too large 413, else 400. */
+export function lengthRefusal(request: HttpRequest, maxBytes: number): HttpResponse {
+  const declared = request.header("content-length");
+  if (declared === null || !/^\d{1,12}$/.test(declared.trim())) return failResponse(411, "length_required");
+  return Number(declared) > maxBytes ? failResponse(413, "too_large") : failResponse(400, "invalid_request");
+}

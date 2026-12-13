@@ -142,3 +142,19 @@ export const heard = (rt: Runtime, listing: Listing, sent: number, patch: Partia
 /** A failed call's problem for the Daten line; `gone` and a limit are handled where they happen. */
 export const problemOf = (call: Call<unknown>): ConnectorValues["problem"] =>
   call.kind === "offline" ? "offline" : call.kind === "refused" && call.status === 413 ? "too-large" : "server";
+
+/** Deletes a waiting inbox entry on the server (deck or plan change) and drops it from its list when confirmed. */
+export async function deleteInboxEntry(
+  rt: Runtime,
+  id: string,
+  field: "decks" | "plan",
+  call: (client: LinkClient, link: NonNullable<Awaited<ReturnType<ConnectorKeychain["link"]>>>, id: string) => Promise<Call<unknown>>,
+): Promise<void> {
+  const client = clientOf(rt);
+  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
+  if (!client || !link) return;
+  const answer = await call(client, link, id);
+  if (answer.kind === "gone") return forgetLink(rt);
+  // The id stays done until a listing asked for after it was done no longer names it (`heard`).
+  if (answer.kind === "ok") await setConnector(rt, { [field]: rt.device.connector[field].filter((entry) => entry.id !== id) });
+}

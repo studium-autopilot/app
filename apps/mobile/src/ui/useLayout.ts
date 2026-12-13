@@ -2,7 +2,7 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { layoutFor, type Layout } from "./layout";
 
-export { layoutFor, REGULAR_WIDTH, type Layout } from "./layout";
+export { REGULAR_WIDTH } from "./layout";
 
 export function useLayout(): Layout {
   const { width, fontScale } = useWindowDimensions();

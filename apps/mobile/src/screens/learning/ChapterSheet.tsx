@@ -10,7 +10,7 @@ import { useNow } from "../model/useNow";
 
 /**
  * Ticks or unticks a whole chapter; unticking also unticks its sub-chapters, so nothing of it counts as understood. The rules are
- * core's (`understoodWrites`), the same an assistant's change takes (`setUnderstood`).
+ * core's (`understoodGroup`), the same an assistant's change takes (`setUnderstood`).
  */
 export function setChapter(actions: AppActions, moduleCode: ModuleCode, chapter: PlanChapter, done: boolean): void {
   void actions.setUnderstood(moduleCode, chapter.key, done);
