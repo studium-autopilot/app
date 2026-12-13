@@ -15,7 +15,7 @@ describe("typeset", () => {
     expect(set[set.length - 1]?.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('drops only the breaks too near an end ("Gleichungssyste-me", "Bu-chungssätze", "Ad-ministration")', () => {
+  it('drops the breaks too near an end ("Gleichungssyste-me", "Bu-chungssätze", "Ad-ministration") and keeps the others', () => {
     expect(pieces("Gleichungssysteme").join("-")).toBe("Glei-chungs-sys-teme");
     expect(pieces("Buchungssätze").join("-")).toBe("Buchungs-sätze");
     expect(pieces("Administration").join("-")).toBe("Admi-nis-tra-tion");
@@ -33,6 +33,7 @@ describe("typeset", () => {
     expect(typeset("in 5 Tagen")).toBe("in 5 Tagen");
     expect(typeset("Raum 101 frei")).toBe("Raum 101 frei");
     expect(typeset("Mi 18.11. · 23:59")).toBe("Mi 18.11. · 23:59");
+    expect(typeset("Faktor 14: Exposé einreichen")).toBe("Faktor 14: Exposé einreichen");
   });
 
   it("still binds a module code to the word after it", () => {

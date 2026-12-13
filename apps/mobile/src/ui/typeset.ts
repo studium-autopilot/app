@@ -27,9 +27,10 @@ const NO_BREAK_SPACE = String.fromCharCode(0xa0);
 const CODE_SPACE = /(^|[^A-Za-z0-9])([A-Z]{1,4}[0-9][0-9A-Za-z_]{0,5}) (?=[^ ])/g;
 /**
  * The space before a short number or letter that ends a name ("Übungsblatt 4", "Problem Set 3", "Teil B"), at the text's end or
- * before punctuation or " · " (not a time's or date's ":" and "."): a line never starts with the "4" alone.
+ * before " · ": a line never starts with the "4" alone. Not before ":" or ",": "Faktor 14: Exposé einreichen" goes on after it, and
+ * a month chip counts lines at its spaces, so a bound "Faktor 14:" made it fall back to a shorter name.
  */
-const SHORT_END = / (?=(?:[0-9][0-9A-Za-z]?|[A-Z]{1,2})(?:$|[ ]·|[,;!?)]|[.:](?![0-9])))/g;
+const SHORT_END = / (?=(?:[0-9][0-9A-Za-z]?|[A-Z]{1,2})(?:$|[ ]·))/g;
 
 /** The fewest letters a break leaves on either side: "Bu-/chungssätze", "Gleichungssyste-/me" read as a stray syllable. */
 const MIN_SIDE = 3;
