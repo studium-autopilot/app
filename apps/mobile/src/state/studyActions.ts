@@ -11,7 +11,7 @@ import type { AppActions } from "./store";
 
 type StudyActions = Pick<
   AppActions,
-  | "updateProfile" | "choosePo" | "answerFirstStart" | "sendSuggestion" | "askForProgramme" | "setModuleState" | "saveOwnCourse" | "deleteOwnCourse" | "setEventState" | "addOwnEvent"
+  | "updateProfile" | "choosePo" | "chooseFamily" | "answerFirstStart" | "followFirstStart" | "sendSuggestion" | "askForProgramme" | "setModuleState" | "saveOwnCourse" | "deleteOwnCourse" | "setEventState" | "addOwnEvent"
   | "updateOwnEvent" | "deleteOwnEvent" | "setSeriesHidden" | "followGroup" | "hideTopic" | "chooseGroup" | "addTodo"
   | "setTodoDone" | "deleteTodo"
 >;
@@ -21,7 +21,9 @@ export function studyActions(act: Act, actOnDates: Act, suggestions: { postJson?
   return {
     updateProfile: actOnDates((r, patch) => study.writeProfile(r, patch, "edit")),
     choosePo: actOnDates((r, po) => study.choosePo(r, po)),
+    chooseFamily: actOnDates((r, family) => study.chooseFamily(r, family)),
     answerFirstStart: actOnDates((r, patch) => study.writeProfile(r, patch, "firstStart")),
+    followFirstStart: actOnDates((r, from, to) => study.followFirstStart(r, from, to)),
     // The demo's world is invented (App Review, screenshots): what is typed there never reaches our inbox, as its
     // "Mein Studiengang fehlt" doesn't (`programmeRequest.ts`).
     sendSuggestion: act(async (r, input) => {

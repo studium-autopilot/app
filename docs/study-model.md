@@ -52,8 +52,10 @@ does a single-subject programme of another department that fits it.
   back, and PO 2021 returns), and sync merges the start and the programme separately, so a start written on one device and a
   PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The PO moves
   inside the write that stores the start, from the row as it stands then (`writeProfile`), never from what a screen showed:
-  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
-  PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
+  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile; so does each start tap of the first start
+  (`followFirstStart`), from the PO the tap before left. The first start's completion checks the PO against its final start
+  alone and keeps the Variante only under the PO it was answered for (`completeFirstStart`), since two POs may share track ids
+  that needn't mean the same answer; a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
   written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
   back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
   its PO (`poOfFamily`); a change of PO is a change of programme. A programme renamed with its new PO, whose Besonderer Teil

@@ -62,7 +62,9 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
     url: `${SATZUNGEN}physik-bsc/`,
     writtenWorkingDays: 1,
     oralWorkingDays: 3,
-    // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
+    // Two retakes (§ 27 Abs. 1 S. 1), each "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem
+    // darauf folgenden Semester" (Abs. 2 S. 1). A failed first retake is the failed exam the second follows: where the AT means
+    // the first attempt it says so ("Erstprüfung", Abs. 4), as the faculty's Biochemie AT 2014 does ("erstmals nicht bestanden").
     retakes: [2, 2],
     fromPrevious: true,
     paragraphs: {
@@ -128,7 +130,7 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
       withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 371"],
       illness: ["§ 25 Abs. 2", "S. 371"],
       noShow: ["§ 25 Abs. 1 und 3", "S. 371"],
-      retake: ["§ 19 Abs. 1 und 2", "S. 368"],
+      retake: ["§ 19 Abs. 1 und 2", "S. 368 f."],
       passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 365, 368"],
       inspection: ["§ 28 Abs. 2", "S. 373"],
       disadvantage: ["§ 10 Abs. 4", "S. 363"],

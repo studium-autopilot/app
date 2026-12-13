@@ -28,6 +28,19 @@ describe("retake lines", () => {
     expect(retakeTexts("bsc-biochemie-po2014").some((text) => text.includes("vorangegangenen"))).toBe(false);
   });
 
+  it("give M.Sc. Advanced Biochemistry its own deadlines, each in the semester after the attempt before (BT 2026 § 9)", () => {
+    const texts = retakeTexts("msc-advanced-biochemistry-po2026");
+    expect(texts).toContain("Jede Wiederholung spätestens im Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+    expect(texts.some((text) => text.includes("2. Semester") || text.includes("die 2. im 4."))).toBe(false);
+  });
+
+  it("speak of the one retake in the singular where the general part allows one (AT Biochemistry M.Sc. 2012)", () => {
+    const texts = retakeTexts("msc-biochemistry-po2012");
+    expect(texts).toContain("Höchstens 2 Versuche; bestandene Prüfungen können nicht wiederholt werden");
+    expect(texts).toContain("Die Wiederholung spätestens im 2. Semester nach der Prüfung, sonst 5,0");
+    expect(texts.some((text) => text.includes("Wiederholungen"))).toBe(false);
+  });
+
   it("keep counting from the exam for the Rahmenordnungen", () => {
     expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
   });

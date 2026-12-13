@@ -216,9 +216,10 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // Fachbereich Biologie, B.Sc. PO 2024: "Bio-" and three capitals (Bio-BMZ, Bio-MTP), a Schwerpunktmodul with two digits more
-    // (Bio-FBB01, Bio-NEU05).
+    // (Bio-FBB01, Bio-NEU05). Without the digits, never before a dash and exactly three digits: the handbooks also print a
+    // Master's code with "Bio-" before it (Bio-BEE-008, Bio-MIB-207), which is that module, not the B.Sc. module Bio-BEE or Bio-MIB.
     department: "biologie",
-    pattern: "Bio-[A-Z]{3}(?:[0-9]{2})?",
+    pattern: "Bio-[A-Z]{3}(?:[0-9]{2}|(?!-[0-9]{3}(?![0-9])))",
     inText: true,
     examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
   },
