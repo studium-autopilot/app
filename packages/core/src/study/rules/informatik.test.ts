@@ -11,8 +11,8 @@ import kogwisJson from "../../../data/catalogs/bsc-kognitionswissenschaft-po2022
 import medienJson from "../../../data/catalogs/bsc-medieninformatik-po2021.json";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
-import { ectsSummary } from "./ects";
-import { overallGrade } from "./grade";
+import { ectsSummary, type OwnCourse } from "./ects";
+import { gradeGroups, overallGrade } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
@@ -23,6 +23,8 @@ const kogwis = kogwisJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
 const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+/** A graded course from the Studium Professionale, entered in the übK block. */
+const uebkCourse = (ects: number): OwnCourse => ({ id: "rhetorik", title: "Rhetorik", ects, passed: true, grade: 1.0, block: "uebk" });
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const orientation = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
@@ -96,6 +98,12 @@ describe("B.Sc. Medieninformatik", () => {
     expect(overallGrade(medien, [passed("INFM1120", 1.3), passed("MEINFM3164", 2.7), passed("MEINFM6120")], "standard").grade).toBe(1.8);
     expect(orientation(medien, [passed("INFM1020", 2.0), passed("INFM1120", 2.0)])).toMatchObject({ ects: 18, met: true });
   });
+
+  it("leaves a graded course in the übK out of the Gesamtnote and the Zielnote (MHB S. 6, BT § 16)", () => {
+    // The 1,0 of the Studium Professionale course changes nothing; the grade ends with 180 − 6 übK = 174 graded CP.
+    expect(overallGrade(medien, [passed("INFM1120", 2.3)], "standard", [uebkCourse(6)]).grade).toBe(2.3);
+    expect(gradeGroups(medien, [], "standard", [uebkCourse(6)])[0]).toMatchObject({ ects: 0, total: 174 });
+  });
 });
 
 describe("B.Sc. Bioinformatik", () => {
@@ -121,6 +129,12 @@ describe("B.Sc. Bioinformatik", () => {
     // (12 · 1,0 + 3 · 4,0) / 15 = 24 / 15 = 1,6.
     expect(overallGrade(bio, [passed("BIOINFM1240", 1.0), passed("BIOINFM1110", 4.0)], "standard").grade).toBe(1.6);
   });
+
+  it("leaves a graded course in the übK out of the Gesamtnote and the Zielnote (MHB S. 6, BT § 16)", () => {
+    // 180 − 9 übK = 171 graded CP.
+    expect(overallGrade(bio, [passed("BIOINFM1240", 1.7)], "standard", [uebkCourse(9)]).grade).toBe(1.7);
+    expect(gradeGroups(bio, [], "standard", [uebkCourse(9)])[0]).toMatchObject({ ects: 0, total: 171 });
+  });
 });
 
 describe("B.Sc. Kognitionswissenschaft", () => {
@@ -142,6 +156,20 @@ describe("B.Sc. Kognitionswissenschaft", () => {
     // (12 · 2,0 + 9 · 1,7) / 21 = 39,3 / 21 = 1,871…, cut to 1,8; the 1,0 in the two excluded modules changes nothing.
     const transcript = [passed("KOGM1220", 2.0), passed("INFM1110", 1.7), passed("KOGM3230", 1.0), passed("KOÜBK3610", 1.0)];
     expect(overallGrade(kogwis, transcript, "standard")).toMatchObject({ grade: 1.8, missing: [], invalid: [] });
+  });
+
+  it("counts the student's TCP courses for KOÜBK3610 and keeps their grades out of the Gesamtnote (BT § 13 S. 2)", () => {
+    // MHB S. 33: any course of the university, graded or not; its grade doesn't count.
+    const tcp: OwnCourse = { id: "spanisch", title: "Spanisch A1", ects: 9, passed: true, grade: 1.0, block: "uebk" };
+    const data = { catalog: kogwis, calendar, profile: profile({ track: "standard" }), courses: [tcp] };
+    const summary = ectsSummary({ ...data, modules: [passed("KOGM2110", 2.0)] }, "2027-03-01");
+    expect(summary.courses).toEqual([{ block: "uebk", passed: 9, counted: 9, max: 9 }]);
+    expect(summary.earned).toBe(18);
+    // Once KOÜBK3610 itself is passed, it stands for the courses.
+    expect(ectsSummary({ ...data, modules: [passed("KOÜBK3610")] }, "2027-03-01").earned).toBe(9);
+    expect(overallGrade(kogwis, [passed("KOGM2110", 2.0), passed("KOGM3230")], "standard", [tcp]).grade).toBe(2.0);
+    // 180 − 3 (KOGM3230) − 9 (KOÜBK3610) = 168 CP still to be graded.
+    expect(gradeGroups(kogwis, [], "standard", [tcp])[0]).toMatchObject({ ects: 0, total: 168 });
   });
 
   it("needs INFM1110 and KOGM1210 by the 3rd study semester (BT § 11)", () => {

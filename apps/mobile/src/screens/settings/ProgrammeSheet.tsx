@@ -1,4 +1,4 @@
-import { headedDegree, isOtherProgramme, OTHER_PROGRAMME, partSlot, partsOfPick, poOfFamily, programmeOf } from "@studium-autopilot/core";
+import { headedDegree, isOtherProgramme, OTHER_PROGRAMME, partSlot, poOfFamily, programmeOf } from "@studium-autopilot/core";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
@@ -36,13 +36,12 @@ export function ProgrammeSheet() {
     <SheetScreen title="Studiengang" keyboard action={missing ? { label: missingProgrammeAction(offersSuggestions(desktopScreens())), onPress: send, disabled: requestableProgramme(name) === null } : undefined}>
       <ProgrammeStep
         onPicked={(family) => {
-          // The same programme keeps its PO; another one takes the PO the study start puts the student under.
-          const programme = poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today);
-          const parts = partsOfPick(study.profile, programme);
-          // The catalog follows the programme; a Variante the new one doesn't have goes back to "noch offen" (`writeProfile`). The
-          // part page opens once the degree is stored, so it shows this one's parts.
-          const written = actions.updateProfile({ programme, parts });
-          const degree = parts && headedDegree({ programme, parts });
+          // The same programme keeps its PO; another one takes the PO the stored study start puts the student under, worked out
+          // in the write with the parts of the degree it heads. The catalog follows; a Variante the new one doesn't have goes back to
+          // "noch offen" (`writeProfile`).
+          const written = actions.chooseFamily(family);
+          // A degree with a part to choose goes on to it once stored, so the part page shows this one's parts.
+          const degree = headedDegree({ programme: poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today) });
           if (degree && partSlot(degree.frame)) void written.then(() => setPartStep(true));
           else goBack("/einstellungen");
         }}

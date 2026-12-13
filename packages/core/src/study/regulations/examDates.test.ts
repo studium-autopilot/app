@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { certificateDeadline, examForm, retakeDeadline, withdrawalDeadline } from "./examDates";
 import { GENERAL_PARTS } from "./generalParts";
+import { examProcedureOf } from "./registry";
 import type { ExamProcedure } from "./types";
 
 const part = (id: string) => GENERAL_PARTS.find((p) => p.id === id) as ExamProcedure;
@@ -73,5 +74,17 @@ describe("exam dates", () => {
     expect(retakeDeadline(brpo, "WS 2026/27")).toBe("WS 2027/28");
     expect(retakeDeadline(part("med2018"), "SS 2027")).toBe("SS 2028");
     expect(retakeDeadline({ ...brpo, retake: { ...brpo.retake, withinSemesters: [] } }, "WS 2026/27")).toBeNull();
+  });
+
+  // BT 2026 § 9 (AmtlBek 16/2026 S. 341): the first retake "spätestens im ersten Semester nach dem ersten, nichtbestandenen Versuch",
+  // the second one semester after the first retake, "abweichend von § 26 Abs. 2 Sätze 1 und 2 MRPO".
+  it("sets M.Sc. Advanced Biochemistry's first retake in the semester after the failed exam, each counted from the attempt before", () => {
+    const procedure = examProcedureOf("msc-advanced-biochemistry-po2026");
+    expect(procedure && retakeDeadline(procedure, "WS 2026/27")).toBe("SS 2027");
+    expect(procedure && retakeDeadline(procedure, "SS 2027")).toBe("WS 2027/28");
+    expect(procedure?.retake).toMatchObject({ maxAttempts: 3, withinSemesters: [1, 1], fromPrevious: true, graceWeeks: 4 });
+    expect(procedure?.retake.sources[0]).toMatchObject({ doc: "BT Advanced Biochemistry M.Sc. 2026", ref: "§ 9", page: "S. 341" });
+    // Its other MRPO rules stay those of every other department's Master.
+    expect(procedure && withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe(withdrawalDeadline(part("mrpo2021-uni"), "2027-02-01", "oral"));
   });
 });

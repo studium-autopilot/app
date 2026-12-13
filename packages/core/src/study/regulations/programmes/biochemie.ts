@@ -34,7 +34,7 @@ export const BIOCHEMIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "msc-advanced-biochemistry-po2026",
     po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 15 S. 2", page: "S. 343" }] },
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-advanced-biochemistry-msc",
     allExamsBy: { studySemester: 8, sources: [{ ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 13", page: "S. 342" }] },
     trackChoice: null,
     thesis: {

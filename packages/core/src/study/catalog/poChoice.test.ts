@@ -70,6 +70,13 @@ describe("poChoices and defaultPo", () => {
     expect(poForStart("bsc-test-po2026", "WS 2024/25", "WS 2024/25", TODAY, [family])).toBe("bsc-test-po2026");
   });
 
+  it("move the newest PO, the default without a study start, to the PO of the first start set later", () => {
+    expect(poForStart("bsc-test-po2026", null, "WS 2024/25", TODAY, [family])).toBe("bsc-test-po2021");
+    expect(poForStart("bsc-test-po2026", null, "WS 2026/27", TODAY, [family])).toBe("bsc-test-po2026");
+    // The old PO without a start was the student's choice, and the start still allows it.
+    expect(poForStart("bsc-test-po2021", null, "WS 2024/25", TODAY, [family])).toBe("bsc-test-po2021");
+  });
+
   it("keep an old PO past its deadline while the start is still its own, until the student chooses", () => {
     const after = "2028-10-01";
     expect(poForStart("bsc-test-po2021", "WS 2022/23", "WS 2023/24", after, [family])).toBe("bsc-test-po2021");

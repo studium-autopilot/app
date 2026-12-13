@@ -9,7 +9,7 @@
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
-import { BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
+import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 
 const ORDINANCES =
@@ -42,6 +42,8 @@ const clBa = at("AT B.A. Computerlinguistik 2014", PHIL_ORDINANCES);
 const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCES);
 /** AT for the Fachbereich Neuphilologie's M.A. programmes, AmtlBek 2017 Nr. 7 S. 197-214 (§ 1 Abs. 1 Nr. 11: Computerlinguistik). */
 const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
+/** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
+const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `certificate`: the days for the
@@ -147,6 +149,24 @@ function physikMaster(): ExamProcedure {
   };
 }
 
+/**
+ * MRPO 2021 with M.Sc. Advanced Biochemistry PO 2026 § 9 (AmtlBek 16/2026 S. 341): the first retake "spätestens im ersten Semester
+ * nach dem ersten, nichtbestandenen Versuch", the second "abweichend von § 26 Abs. 2 Sätze 1 und 2 MRPO, spätestens ein Semester
+ * nach der ersten Wiederholungsprüfung". The rest of § 26, its grace weeks too, stays.
+ */
+function advancedBiochemistryMaster(): ExamProcedure {
+  const mrpo = rahmenordnung("mrpo2021-advanced-biochemistry-msc", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021);
+  return {
+    ...mrpo,
+    retake: {
+      ...mrpo.retake,
+      withinSemesters: [1, 1],
+      fromPrevious: true,
+      sources: [{ ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 9", page: "S. 341" }, ...mrpo.retake.sources],
+    },
+  };
+}
+
 const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
 const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
 const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
@@ -185,6 +205,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     disadvantage: "S. 808",
   }),
   physikMaster(),
+  advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
@@ -219,5 +240,19 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: { withinWeeks: 4, sources: [neuphilMa("§ 28 Abs. 2", "S. 214")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [neuphilMa("§ 10 Abs. 4", "S. 203")] },
+  },
+  // The M.A. Medienwissenschaft's own general part of 2019, for its PO 2019 (the PO 2026 follows the MRPO): each retake by the
+  // semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
+  {
+    id: "at-mew-ma-2019",
+    name: "AT M.A. Medienwissenschaft 2019",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [mewMa("§ 25 Abs. 1 S. 3 und 4", "S. 46")] },
+    illness: { sources: [mewMa("§ 25 Abs. 2", "S. 46")], certificate: null },
+    noShow: { sources: [mewMa("§ 25 Abs. 1 und 3", "S. 46")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [mewMa("§ 19 Abs. 1, 2 und 6", "S. 43 f.")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [mewMa("§ 14 Abs. 3 S. 2, § 18 Abs. 1, § 21 Abs. 2", "S. 40, 43, 45")] },
+    inspection: { withinWeeks: 4, sources: [mewMa("§ 28 Abs. 2", "S. 48")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [mewMa("§ 10 Abs. 4", "S. 38")] },
   },
 ];

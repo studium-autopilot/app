@@ -79,7 +79,7 @@ describe("refresh kinds and the refresh log", () => {
     const env = createTestEnvironment();
     let now = T0;
     const store = open(env, { now: () => now }, { autoRefresh: true });
-    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "economics" });
+    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
     await store.actions.refresh();
     expect(kinds(store)).toEqual(["user"]);
     now += 5 * MINUTE;
@@ -101,7 +101,7 @@ describe("refresh kinds and the refresh log", () => {
   it("keeps the last 20 refreshes, also after a restart", async () => {
     const env = createTestEnvironment();
     const store = open(env, { now: () => T0 });
-    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "economics" });
+    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
     for (let i = 0; i < 21; i++) await store.actions.refresh();
     expect(kinds(store)).toHaveLength(20);
     await store.close();
@@ -117,7 +117,7 @@ describe("the 15 minutes", () => {
     const env = createTestEnvironment();
     const store = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false, openDb: async () => fullDisk(openNodeDb(env.dbPath)) });
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "economics" });
+    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
     // The run's write fails: reported, and the refresh still ends (its marks kept in memory), never with the spinner on.
     await store.actions.refresh();
     expect(env.errors.some((error) => error instanceof Error && error.message.includes("disk is full"))).toBe(true);
@@ -139,7 +139,7 @@ describe("the 15 minutes", () => {
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {
     const env = createTestEnvironment();
     const first = dying(env, { now: () => T0 }, false);
-    await first.store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "economics" });
+    await first.store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
     expect(await first.died).toBe(true);
     // A minute later: the killed refresh is tried again at once, and dies again.
     const retry = dying(env, { now: () => T0 + MINUTE }, true);

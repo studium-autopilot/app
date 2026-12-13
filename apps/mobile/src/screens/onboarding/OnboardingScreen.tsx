@@ -1,28 +1,24 @@
 import {
   choosesThesisPart,
-  degreeOf,
   familyOf,
   headedDegree,
   isOtherProgramme,
   OTHER_PROGRAMME,
   parseDecimalGrade,
-  partsForStart,
   partSlot,
   partsOfPick,
   poChoices,
-  poForStart,
   poOfFamily,
   programmeOf,
   withPart,
   type ProgrammeFamily,
   type SemesterName,
-  type TrackChoice,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshot, type AnsweredTrack } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -36,6 +32,7 @@ import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
 import { FolderStep, useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
+import { heldTrack, obsidianFor } from "./heldTrack";
 import { StackedFrame, WideFrame, type Anchor, type FrameParts } from "./OnboardingFrame";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
@@ -85,7 +82,8 @@ export function OnboardingScreen() {
   const [wanted, setWanted] = useState<OnboardingStep>("welcome");
   const [furthest, setFurthest] = useState<OnboardingStep>("welcome");
   const [studyStart, setStudyStart] = useState<SemesterName>(defaultStudyStart(today));
-  const [track, setTrack] = useState<TrackChoice | null>(null);
+  /** The Variante picked in its step, with the PO it was picked for (`heldTrack`). */
+  const [picked, setPicked] = useState<AnsweredTrack | null>(null);
   const [storage, setStorage] = useState<StorageRoot | null>(null);
   const folder = useFolderPick();
   const [firstName, setFirstName] = useState("");
@@ -103,8 +101,11 @@ export function OnboardingScreen() {
   const other = isOtherProgramme(study.profile);
   // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
   const missingUnnamed = other && requestableProgramme(missingName) === null;
-  const taken = fromObsidian ? obsidianTaken(fromObsidian) : [];
   const programmeId = programmeOf(study.profile);
+  // A Variante belongs to its PO: one picked or brought from Obsidian for another PO is no answer while this one is held.
+  const track = heldTrack(programmeId, picked, fromObsidian);
+  const obsidian = obsidianFor(programmeId, fromObsidian);
+  const taken = obsidian ? obsidianTaken(obsidian) : [];
   const family = other ? undefined : familyOf(programmeId);
   // The POs the study start leaves open: the step asks only where there are two.
   const pos = family ? poChoices(family, studyStart, today) : [];
@@ -117,7 +118,7 @@ export function OnboardingScreen() {
     pos: pos.length,
     tracks: thesisLater ? 1 : tracks.length,
     groups: interests.groups.length,
-    leftOut: fromObsidian ? obsidianLeftOut(fromObsidian, opened) : [],
+    leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
     outside: !interests.inDepartment,
   });
   const step = shownStep(steps, wanted);
@@ -128,10 +129,11 @@ export function OnboardingScreen() {
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    // A programme with one Variante has nothing to choose. The store checks the PO against this start in the same write: this
-    // closure may be the one a sign-in started with, from before an Obsidian link changed the programme.
-    const answers = { studyStart, track: track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open") };
-    void actions.completeOnboarding(answers).finally(() => {
+    // A programme with one Variante has nothing to choose. The store checks the PO against this start in the same write, and keeps
+    // the Variante only under the PO it was answered for: this closure may be the one a sign-in started with, from before an
+    // Obsidian link changed the programme, and a start tap's move may still be on its way.
+    const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
+    void actions.completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: programmeId } }).finally(() => {
       finishing.current = false;
     });
   };
@@ -141,7 +143,8 @@ export function OnboardingScreen() {
     setFromObsidian(Object.keys(answers).length ? answers : null);
     setOpened([]);
     if (answers.studyStart) setStudyStart(answers.studyStart);
-    if (answers.track) setTrack(answers.track);
+    // The link's Variante, held for the link's programme (`heldTrack`), replaces one picked before it.
+    if (answers.track) setPicked(null);
     if (answers.firstName) setFirstName(answers.firstName);
     if (answers.targetGrade !== undefined) setTargetGrade(freeGrade(answers.targetGrade));
     if (answers.userName) login.prefill(answers.userName);
@@ -189,30 +192,23 @@ export function OnboardingScreen() {
   };
   /**
    * The programme, with the parts of the degree it heads (the stored ones that still fit it kept, `partsOfPick`); a single
-   * programme clears them.
+   * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
    */
-  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) => {
-    setTrack(null);
-    // The Variante from Obsidian belongs to the programme it came with: another one asks its own.
-    setFromObsidian((answers) => (answers ? { ...answers, track: undefined } : null));
-    void actions.answerFirstStart({ programme, parts });
-  };
+  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) => void actions.answerFirstStart({ programme, parts });
   /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
-  const pickPart = (picked: ProgrammeFamily | null) => {
+  const pickPart = (subject: ProgrammeFamily | null) => {
     if (!degree) return;
-    const part = picked ? poOfFamily(picked, partInSlot(degree) ?? "", studyStart, today) : null;
+    const part = subject ? poOfFamily(subject, partInSlot(degree) ?? "", studyStart, today) : null;
     pickProgramme(programmeId, withPart(degree, part));
   };
   /**
    * The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`); in
-   * a degree made of parts each part's.
+   * a degree made of parts each part's. The store moves it inside its write, from the PO the tap before left: this render's PO may
+   * be one a write still on its way replaces.
    */
   const changeStart = (start: SemesterName) => {
     setStudyStart(start);
-    const parts = degreeOf(study.profile) && study.profile.parts ? partsForStart(study.profile.parts, studyStart, start, today) : null;
-    if (parts && parts.some((id, i) => id !== study.profile.parts?.[i])) return pickProgramme(parts[0] ?? programmeId, parts);
-    const po = family ? poForStart(programmeId, studyStart, start, today) : programmeId;
-    if (po !== programmeId) pickProgramme(po);
+    if (family) void actions.followFirstStart(studyStart, start);
   };
   const go = (by: 1 | -1) => {
     const next = neighbour(steps, step, by);
@@ -234,7 +230,7 @@ export function OnboardingScreen() {
     ) : step === "po" ? (
       family ? <PoStep family={family} choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} /> : null
     ) : step === "track" ? (
-      <TrackStep value={track ?? "open"} onChange={setTrack} />
+      <TrackStep value={track ?? "open"} onChange={(id) => setPicked({ id, of: programmeId })} />
     ) : step === "about" ? (
       <AboutStep name={firstName} onName={setFirstName} grade={targetGrade} onGrade={setTargetGrade} gradeProblem={grade.kind === "invalid"} withGrade={!other} />
     ) : step === "interests" ? (

@@ -1,0 +1,378 @@
+{
+  "id": "ma-medienwissenschaft-po2026",
+  "programme": "M.A. Medienwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "medienwissenschaft",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Medienwissenschaft, Besonderer Teil (AmtlBek 2026 Nr. 5, S. 91-95)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Medienwissenschaft (2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "programme",
+      "title": "Studienangebot: Medienwissenschaft (Master)",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/medienwissenschaft-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEWI-MA-1",
+      "title": "Medien- und Gesellschaftswandel: Perspektiven und Herausforderungen an die Medienforschung",
+      "titleEn": "Medien- und Gesellschaftswandel: Perspektiven und Herausforderungen an die Medienforschung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (M1.1, 90 Min., unbenotet) und Hausarbeit (M1.2, benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-2",
+      "title": "Medientheorie und -analyse",
+      "titleEn": "Medientheorie und -analyse",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (M2.1, 90 Min., unbenotet) und Teilprüfungsleistung Hausarbeit (M2.4, benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-3",
+      "title": "Medien und gesellschaftliche Verantwortung I: Grundlagen",
+      "titleEn": "Medien und gesellschaftliche Verantwortung I: Grundlagen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (M3.1, 90 Min., unbenotet, Wintersemester) und Hausarbeit (M3.2, benotet, Sommersemester); zwei Semester",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-4",
+      "title": "Medien und gesellschaftliche Verantwortung II: Lehrforschungsprojekt",
+      "titleEn": "Medien und gesellschaftliche Verantwortung II: Lehrforschungsprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-5",
+      "title": "Medienforschung, Wissenstransfer und Öffentlichkeit",
+      "titleEn": "Medienforschung, Wissenstransfer und Öffentlichkeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (M5.1, Sommersemester); Lehrredaktion M5.2 im folgenden Wintersemester",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-6",
+      "title": "Medien und gesellschaftliche Verantwortung III: Transferprojekt",
+      "titleEn": "Medien und gesellschaftliche Verantwortung III: Transferprojekt",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Werkstück",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-7",
+      "title": "Demokratie in digitalen Öffentlichkeiten",
+      "titleEn": "Demokratie in digitalen Öffentlichkeiten",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-8",
+      "title": "Medien- und kommunikationswissenschaftliche Berufspraxis (Praktikum)",
+      "titleEn": "Medien- und kommunikationswissenschaftliche Berufspraxis (Praktikum)",
+      "ects": 18,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (3 Monate, auch in Teilen von mindestens vier Wochen, in der vorlesungsfreien Zeit) und Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWI-MA-9",
+      "title": "Mastermodul (Abschlussmodul)",
+      "titleEn": "Mastermodul (Abschlussmodul)",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (21 CP, 5 Monate, 75 %), Kolloquium (3 CP, Studienleistung), mündliche Prüfung (3 CP, 30 Min., 25 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Medienwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "module",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEWI-MA-1",
+              "MEWI-MA-2",
+              "MEWI-MA-3",
+              "MEWI-MA-4",
+              "MEWI-MA-5",
+              "MEWI-MA-6",
+              "MEWI-MA-7"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Berufspraxis (Praktikum)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEWI-MA-8"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Mastermodul (Abschlussmodul)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEWI-MA-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "module"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "MEWI-MA-9",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEWI-MA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEWI-MA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MEWI-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MEWI-MA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEWI-MA-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEWI-MA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEWI-MA-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEWI-MA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEWI-MA-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MEWI-MA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MEWI-MA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEWI-MA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "MEWI-MA-9"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "MEWI-MA-8 requires a practical activity (internship) worth 18 CP outside university teaching formats; the examination board may allow exceptions and substitute modules, which then don't count towards the final grade.",
+      "source": "BT § 5 (2) (AmtlBek 2026 Nr. 5 S. 93)"
+    },
+    {
+      "note": "In MEWI-MA-1 to -3 one part exam is ungraded (Klausur) and one graded (Hausarbeit); the module grade comes from the graded part.",
+      "source": "MHB S. 6 f., 10-15"
+    }
+  ]
+}

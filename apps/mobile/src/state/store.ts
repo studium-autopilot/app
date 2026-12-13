@@ -24,6 +24,7 @@ import type {
   OwnCourse,
   OwnList,
   PlanSettings,
+  ProgrammeFamily,
   ProgrammeId,
   SemesterName,
   SessionChange,
@@ -36,7 +37,7 @@ import type {
   Timetable,
   Todo,
   TodayPick,
-  TrackChoice,
+  TrackId,
 } from "@studium-autopilot/core";
 import type { CanteenId, MealDay } from "@studium-autopilot/uni";
 import type { MailAccess } from "../services/mail";
@@ -219,9 +220,18 @@ export interface OwnEventInput {
   note?: string;
 }
 
+/** A Variante the student answered, with the PO it was answered for: it belongs to that PO alone, and another one asks its own. */
+export interface AnsweredTrack {
+  id: TrackId;
+  of: ProgrammeId;
+}
+
 export interface AppActions extends ConnectorActions, AssistantChangeActions, DeckArrivalActions, MirrorActions, RelayActions {
-  /** The first start's last answers. The write checks the PO held then against this study start (`poForStart`). */
-  completeOnboarding(input: { studyStart: SemesterName; track: TrackChoice }): Promise<void>;
+  /**
+   * The first start's last answers. The write checks the PO held then against this study start (`poForStart`) and keeps the
+   * Variante only under the PO it was answered for.
+   */
+  completeOnboarding(input: { studyStart: SemesterName; track: "open" | AnsweredTrack }): Promise<void>;
   /**
    * The student's edit of the fields `patch` names (`undefined` clears one), also the programme; a track the new programme doesn't
    * have goes back to open. A study start without a programme takes the stored PO along (`poForStart`), inside the write.
@@ -235,10 +245,20 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
   /** The picker's part step (Einstellungen): the degree's parts, dropped when the stored programme is no longer `head`. */
   chooseParts(head: ProgrammeId, parts: readonly ProgrammeId[]): Promise<void>;
   /**
+   * Einstellungen › Studiengang: a programme family picked. The student's own family keeps its PO; another one takes the PO the
+   * stored study start puts the student under, read inside the write.
+   */
+  chooseFamily(family: ProgrammeFamily): Promise<void>;
+  /**
    * An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md).
    * Dropped once the stored profile is onboarded.
    */
   answerFirstStart(patch: Partial<StudyProfile>): Promise<void>;
+  /**
+   * The first start's study start moved on its screen from `from` to `to`: the stored PO follows inside the write (`poForStart`),
+   * from the PO the write before left. Dropped once the stored profile is onboarded.
+   */
+  followFirstStart(from: SemesterName, to: SemesterName): Promise<void>;
   /** "Fehlt etwas?": sends one request with the app version; the sheet keeps the text unless it comes back `sent`. */
   sendSuggestion(input: Omit<SuggestionInput, "appVersion">): Promise<SuggestionResult>;
   /**
