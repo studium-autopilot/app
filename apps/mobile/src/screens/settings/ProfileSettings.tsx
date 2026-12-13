@@ -9,12 +9,13 @@ import {
   poChoices,
   programmeOf,
   PROGRAMMES,
+  targetOn,
   type ProgrammeId,
   type TrackChoice,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
-import { freeGrade } from "../../ui/format";
+import { typedGrade } from "../../ui/gradeText";
 import { trackLabel } from "../../ui/labels";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
@@ -44,6 +45,7 @@ export function ProfileSettings() {
   const actions = useActions();
   const { today } = useNow();
   const profile = study.profile;
+  const target = targetOn(study.catalog.grades, profile.targetGrade);
   const programme = programmeName(profile, settings.programmeRequest);
   const other = isOtherProgramme(profile);
   const tracks = trackChoices(study.catalog);
@@ -135,10 +137,10 @@ export function ProfileSettings() {
           <SettingRow
             symbol="target"
             title="Zielnote"
-            state={profile.targetGrade !== undefined ? freeGrade(profile.targetGrade) : "Eintragen"}
+            state={target !== undefined ? typedGrade(target, study.catalog.grades) : "Eintragen"}
             detail="Studium zeigt, welcher Schnitt dafür nötig ist"
-            tone={profile.targetGrade !== undefined ? "muted" : "accent"}
-            active={profile.targetGrade !== undefined}
+            tone={target !== undefined ? "muted" : "accent"}
+            active={target !== undefined}
             onPress={() => router.push("/zielnote")}
           />
         )}

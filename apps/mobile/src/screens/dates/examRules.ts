@@ -61,9 +61,13 @@ function together(bases: readonly (string | null)[]): string | null {
 /** "im 2. Semester"; the first one after is "im Semester" ("im Semester nach dem vorangegangenen Fehlversuch"). */
 const inSemester = (n: number) => (n === 1 ? "im Semester" : `im ${n}. Semester`);
 
+/** The grade a missed exam or retake gets: 5,0, or 0 Punkte on the points scale ("nicht ausreichend (0 Punkte)"). */
+const failedGrade = (procedure: ExamProcedure) => ("passedFrom" in procedure.passing ? "0 Punkte" : "5,0");
+
 /** The retakes as the ordinance counts them: per retake after the exam (Rahmenordnungen), or all from the first failure (Lehramt). */
 function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const { retake } = procedure;
+  const failed = failedGrade(procedure);
   const [first, ...rest] = retake.withinSemesters;
   const lines: RuleLine[] = [
     line(`Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`, retake),
@@ -71,14 +75,14 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
   } else if (first !== undefined && rest.length === 0) {
-    lines.push(line(`Die Wiederholung spätestens ${inSemester(first)} nach der Prüfung, sonst 5,0`, retake));
+    lines.push(line(`Die Wiederholung spätestens ${inSemester(first)} nach der Prüfung, sonst ${failed}`, retake));
   } else if (first !== undefined && retake.fromPrevious) {
-    lines.push(line(`Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
+    lines.push(line(`Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst ${failed}`, retake));
   } else if (first !== undefined && rest.every((within) => within === first)) {
-    lines.push(line(`Wiederholungen spätestens ${inSemester(first)} nach dem ersten Fehlversuch, sonst 5,0`, retake));
+    lines.push(line(`Wiederholungen spätestens ${inSemester(first)} nach dem ersten Fehlversuch, sonst ${failed}`, retake));
   } else if (first !== undefined) {
     const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");
-    lines.push(line(`1. Wiederholung spätestens ${inSemester(first)} nach der Prüfung, ${later}; sonst 5,0`, retake));
+    lines.push(line(`1. Wiederholung spätestens ${inSemester(first)} nach der Prüfung, ${later}; sonst ${failed}`, retake));
   }
   if (retake.graceWeeks !== null) {
     const weeks = count(retake.graceWeeks, "Woche", "Wochen");
@@ -98,7 +102,7 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       lines: [
         line(`Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`, withdrawal),
         illnessLine(procedure),
-        line("Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: 5,0", noShow),
+        line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
       ],
     },
     { title: "Wiederholen", lines: retakeLines(procedure) },
@@ -106,7 +110,7 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Bestehen",
       lines: [
         line(
-          `Bestanden bis ${grade(passing.passedUpTo)}; Schnitte mit ${count(passing.averageDecimals, "Nachkommastelle", "Nachkommastellen")}, ${passing.averageCut ? "abgeschnitten" : "gerundet"}`,
+          `${"passedFrom" in passing ? `Bestanden ab ${count(passing.passedFrom, "Punkt", "Punkten")}` : `Bestanden bis ${grade(passing.passedUpTo)}`}; Schnitte mit ${count(passing.averageDecimals, "Nachkommastelle", "Nachkommastellen")}, ${passing.averageCut ? "abgeschnitten" : "gerundet"}`,
           passing,
         ),
       ],

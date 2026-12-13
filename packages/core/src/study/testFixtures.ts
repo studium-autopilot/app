@@ -10,10 +10,32 @@ import { bundledCatalog } from "./catalog/registry";
 import type { StudyData } from "./data";
 import type { ModuleState } from "./plan/status";
 import type { StudyProfile } from "./profile";
+import type { PointsScale } from "./rules/gradeScale";
 import type { ModuleFacts, ProgrammeCatalog } from "./rules/types";
 import { publishedCalendar, type ExamPeriod, type SemesterCalendar } from "./semester/calendar";
 
 export const catalog: ProgrammeCatalog = bundledCatalog();
+
+/** The juristische Punkte with the table of AT Nebenfach Rechtswissenschaft 2020 § 18 (5), AmtlBek 2020 Nr. 3 S. 47. */
+export const POINTS: PointsScale = {
+  kind: "points",
+  max: 18,
+  passedFrom: 4,
+  decimals: 2,
+  toGrade: [
+    { from: 14, grade: 1.0 },
+    { from: 11.5, grade: 1.3 },
+    { from: 10.5, grade: 1.7 },
+    { from: 9.5, grade: 2.0 },
+    { from: 8.5, grade: 2.3 },
+    { from: 7.5, grade: 2.7 },
+    { from: 6.5, grade: 3.0 },
+    { from: 5.5, grade: 3.3 },
+    { from: 4.5, grade: 3.7 },
+    { from: 4, grade: 4.0 },
+    { from: 0, grade: 5.0 },
+  ],
+};
 
 /** Exam periods of WS 2026/27 and SS 2027 as the central data has them (main published, the rest estimated). */
 export const EXAM_PERIODS: readonly ExamPeriod[] = [

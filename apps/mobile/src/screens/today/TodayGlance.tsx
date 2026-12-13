@@ -35,7 +35,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
   const orientation = tiles.ects.orientation;
-  const overall = gradeTile(tiles.grade, tiles.targetGrade);
+  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const soon = deadline ? endsSoon(deadline.running ? deadline.end : deadline.keyDate, today) : false;
   const deadlineTile = (
     <MiniTile

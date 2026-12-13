@@ -21,6 +21,7 @@ The UI is German; code uses these English names.
 | Fachgebiet | `subject` (`CatalogPart.subject`) | a key one degree holds once (`combines`) |
 | Rahmenordnung (KRPO, AT B.Ed./M.Ed.) | frame (`Frame`, `catalog/frames/`) | slots, thesis, Gesamtnote weights, combination rules |
 | Fachnote | part grade (`PartGrade`, `GradePart`) | a part's grade, cut to its decimals before the frame weighs it |
+| Note, Punkte (juristische) | grade scale (`GradeScale`, `kind: "points"`) | Punkte 0–18, higher is better; converted by the part's table |
 | Abschlussarbeit (in welchem Fach) | the part that carries the thesis (`thesisPart`, the composed track) | Lehramt's only track choice |
 | Noch nicht in der App | missing slot (`Composition.missing`) | "Mein Fach fehlt" in the picker |
 | Pflicht, Wahlpflicht | `compulsory`, `elective` | |

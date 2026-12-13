@@ -1,0 +1,95 @@
+/**
+ * The grade scales: German grades and juristische Punkte, their order, the points' table, the input on each, and the proof that
+ * every bundled catalog and degree still grades as before (none of them is on points, so every path stays the German one).
+ */
+import { describe, expect, it } from "vitest";
+import { catalogOf, partOptions, partSlot } from "../catalog/degree";
+import { FRAMES } from "../catalog/frames/index";
+import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
+import { parseDecimalGrade, parseGrade } from "../plan/gradeInput";
+import { catalog, POINTS } from "../testFixtures";
+import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetOn } from "./gradeScale";
+
+/** Catalogs on points, which the test of the German scale below leaves out. */
+const ON_POINTS: readonly string[] = [];
+
+describe("the order of a scale", () => {
+  it("has the best grade and the pass limit at opposite ends: 1,0 and 4,0, 18 and 4 Punkte", () => {
+    expect([bestGrade(catalog.grades), passLimit(catalog.grades)]).toEqual([1, 4]);
+    expect([bestGrade(POINTS), passLimit(POINTS)]).toEqual([18, 4]);
+  });
+
+  it("reads higher as better on points and lower as better in German grades", () => {
+    expect(asGoodAs(POINTS, 11, 9.5)).toBe(true);
+    expect(asGoodAs(POINTS, 9.49, 9.5)).toBe(false);
+    expect(asGoodAs(catalog.grades, 1.7, 2.0)).toBe(true);
+    expect(asGoodAs(catalog.grades, 2.3, 2.0)).toBe(false);
+    expect([passes(POINTS, 4), passes(POINTS, 3.99), passes(catalog.grades, 4), passes(catalog.grades, 5)]).toEqual([true, false, true, false]);
+  });
+});
+
+describe("the points' table (AT § 18 (5))", () => {
+  it("turns each range of points into its grade, the bounds included", () => {
+    const pairs: [number, number][] = [[18, 1.0], [14, 1.0], [13.99, 1.3], [11.5, 1.3], [11.49, 1.7], [10.5, 1.7], [9.83, 2.0], [9.49, 2.3], [7.5, 2.7], [6.49, 3.3], [4.5, 3.7], [4, 4.0], [3.99, 5.0], [0, 5.0]];
+    for (const [points, grade] of pairs) expect(asGrade(POINTS, points), String(points)).toBe(grade);
+  });
+
+  it("leaves a German grade as it is", () => {
+    expect(asGrade(catalog.grades, 2.3)).toBe(2.3);
+  });
+
+  it("names the fewest points that reach a grade, none for one better than 1,0", () => {
+    expect(pointsFor(POINTS, 2.0)).toBe(9.5);
+    expect(pointsFor(POINTS, 2.245)).toBe(9.5);
+    expect(pointsFor(POINTS, 1.0)).toBe(14);
+    expect(pointsFor(POINTS, 4.0)).toBe(4);
+    expect(pointsFor(POINTS, 0.9)).toBeNull();
+  });
+});
+
+describe("grade input on points", () => {
+  it("takes 0 to 18 Punkte with up to two decimals after an exam, a module's mean of several exams included", () => {
+    expect(parseGrade("11", POINTS)).toEqual({ kind: "grade", value: 11 });
+    expect(parseGrade("9,25", POINTS)).toEqual({ kind: "grade", value: 9.25 });
+    expect(parseGrade("0", POINTS)).toEqual({ kind: "grade", value: 0 });
+    expect(parseGrade("18", POINTS)).toEqual({ kind: "grade", value: 18 });
+    for (const text of ["19", "9,255", "-1", "elf", "1,7,"]) expect(parseGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+  });
+
+  it("takes a Zielnote or a recognised grade from the pass limit to 18", () => {
+    expect(parseDecimalGrade("9,5", POINTS)).toEqual({ kind: "grade", value: 9.5 });
+    expect(parseDecimalGrade("4", POINTS)).toEqual({ kind: "grade", value: 4 });
+    for (const text of ["3,5", "18,5", "2,0x"]) expect(parseDecimalGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+  });
+
+  it("drops a Zielnote typed on the other scale", () => {
+    expect(targetOn(POINTS, 2.0)).toBeUndefined();
+    expect(targetOn(POINTS, 12)).toBe(12);
+    expect(targetOn(catalog.grades, 12)).toBeUndefined();
+    expect(targetOn(catalog.grades, 1.85)).toBe(1.85);
+  });
+});
+
+describe("every bundled catalog and degree not on points", () => {
+  it("grades in German grades, each module on the catalog's scale", () => {
+    for (const programme of PROGRAMMES.filter((p) => !ON_POINTS.includes(p.id))) {
+      const own = bundledCatalog(programme.id);
+      expect(own.grades.kind ?? "grade", programme.id).toBe("grade");
+      for (const module of own.modules) expect(moduleScale(own, module.code)).toBe(own.grades);
+    }
+  });
+
+  it("composes without a part on its own scale, so its grade, Fachnoten and outlook take the German paths", () => {
+    for (const frame of FRAMES) {
+      const slot = partSlot(frame);
+      for (const head of PROGRAMMES.filter((p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role)) {
+        const picks = [null, ...(slot ? partOptions(frame, slot, [head.id]).map((p) => p.id) : [])].filter((pick) => pick === null || !ON_POINTS.includes(pick));
+        for (const pick of picks) {
+          const degree = catalogOf({ programme: head.id, parts: [head.id, ...(pick ? [pick] : [])] });
+          expect(degree.composition?.parts.some((part) => part.scale), degree.id).toBe(false);
+          for (const rules of Object.values(degree.rules)) expect(rules.grade.parts?.some((part) => part.scale), degree.id).toBe(false);
+        }
+      }
+    }
+  });
+});

@@ -2,7 +2,7 @@
 import {
   addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
   visibleEvents, type CourseSeries, type EventData, type IsoDate, type Milestone, type ModuleCode, type ModuleFacts, type ModuleState, type ModuleStatus,
-  type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
+  type GradeScale, type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
   type StudyProgress, type StudyTimeline, type Timetable,
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/labels";
@@ -37,7 +37,10 @@ export interface GradePart {
   /** The blocks of the group as the regulations name them: "Schwerpunktbereiche und Bachelorarbeit". */
   name: string;
   weight: number;
+  /** As the Gesamtnote weighs it: a part on another scale converted. */
   mean: number | null;
+  /** A part on its own scale (a Nebenfach in Punkten): that scale and its Fachnote on it. */
+  own?: { scale: GradeScale; mean: number | null };
   /** ECTS graded so far, and the ECTS the group ends with. */
   graded: number;
   total: number;
@@ -57,13 +60,17 @@ export function gradeParts(study: StudyData): GradePart[] {
   if (parts) {
     const groups = gradeGroups(study.catalog, study.modules, study.profile.track, study.courses);
     const grades = overallGrade(study.catalog, study.modules, study.profile.track, study.courses).parts ?? [];
-    return grades.map((grade, index) => ({
-      name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
-      weight: grade.weight,
-      mean: grade.mean,
-      graded: grade.ects,
-      total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
-    }));
+    return grades.map((grade, index) => {
+      const scale = grade.part === "thesis" ? undefined : study.catalog.composition?.parts[grade.part]?.scale?.grades;
+      return {
+        name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
+        weight: grade.weight,
+        mean: grade.mean,
+        ...(scale ? { own: { scale, mean: grade.own ?? null } } : {}),
+        graded: grade.ects,
+        total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
+      };
+    });
   }
   const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
   const names = (ids: readonly string[]) => {

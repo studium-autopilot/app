@@ -1,15 +1,20 @@
 /**
  * The Gesamtnote of a degree made of parts, in two steps (docs/study-model.md › Degrees made of parts): each part's Fachnote from
  * its own groups by its own weighting, cut to its own decimals, then the parts by the frame's weights, scaled to the parts that
- * have grades, as groups are within a programme. The thesis is a part of its own where the frame weighs it so (Lehramt).
+ * have grades, as groups are within a programme. The thesis is a part of its own where the frame weighs it so (Lehramt). A part
+ * whose scale isn't the degree's (a Nebenfach in Punkten) forms and cuts its Fachnote on its own scale, and the degree weighs the
+ * German grade its scale's table turns it into (AT Nebenfach Rechtswissenschaft § 18 (5)).
  */
 import { truncateDecimals } from "../plan/gradeInput";
+import { asGrade } from "./gradeScale";
 import type { GradePart } from "./types";
 
 export interface PartGrade {
   part: number | "thesis";
-  /** The part's Fachnote, cut to its decimals; null without graded modules. */
+  /** The part's Fachnote as the degree weighs it, cut to its decimals; null without graded modules. */
   mean: number | null;
+  /** A part on another scale (`GradePart.scale`): its Fachnote on that scale, cut, before `mean` converts it. */
+  own?: number | null;
   /** Its share of the Gesamtnote at the end. */
   weight: number;
   /** Graded ECTS so far. */
@@ -62,7 +67,10 @@ export function partsGrade(parts: readonly GradePart[], groups: readonly GroupIn
       groupWeights[index] = share * inPart;
     });
     const ects = part.groups.reduce((total, index) => total + (groups[index]?.ects ?? 0), 0);
-    return { part: part.part, mean: partMean(part, groups), weight: share, ects };
+    const mean = partMean(part, groups);
+    if (!part.scale) return { part: part.part, mean, weight: share, ects };
+    const scale = part.scale;
+    return { part: part.part, mean: mean === null ? null : asGrade(scale, mean), own: mean, weight: share, ects };
   });
   let weight = 0;
   let sum = 0;

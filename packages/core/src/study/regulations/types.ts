@@ -86,10 +86,11 @@ export interface ExamProcedure {
   name: string;
   withdrawal: WithdrawalRule;
   illness: IllnessRule;
-  /** No-show without withdrawal, cheating: graded 5.0. */
+  /** No-show without withdrawal, cheating: graded 5.0 (0 Punkte on the points scale). */
   noShow: Sourced;
   retake: RetakeRule;
-  passing: Sourced & { passedUpTo: number; averageDecimals: number; averageCut: boolean };
+  /** The pass limit: up to a German grade (`passedUpTo`), or from a number of Punkte (`passedFrom`, `GradeScale` `points`). */
+  passing: Sourced & ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
   inspection: InspectionRule;
   reconsideration: Sourced | null;
   /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. */

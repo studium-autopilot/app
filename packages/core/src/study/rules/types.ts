@@ -33,19 +33,39 @@ export interface CatalogPart {
 }
 
 /**
+ * A grade scale (docs/study-model.md › Grade scales). `grade`, where `kind` is absent: the German grades, lower is better, valid
+ * `steps` (1,0, 1,3 … 5,0) up to the pass limit `passedUpTo`. `points`: the juristische Punkte, higher is better, a grade from 0 to
+ * `max` with up to two decimals (a module of several exams is their CP-weighted mean), passed from `passedFrom`; `toGrade` turns a
+ * points grade into a German one where a degree weighs it with grades of the other scale: the first entry whose `from` it reaches,
+ * highest `from` first. `decimals`: those the scale's Gesamtnote (a part's Fachnote) keeps, cut.
+ */
+export type GradeScale =
+  | { kind?: "grade"; steps: readonly number[]; passedUpTo: number; decimals: number }
+  | { kind: "points"; max: number; passedFrom: number; decimals: number; toGrade: readonly { from: number; grade: number }[] };
+
+/**
  * The student's degree made of parts, on the catalog the app composes from them: the frame, the parts it has catalogs for in the
- * frame's order (the first is the profile's programme), and the frame's slots it has none for, once per slot.
+ * frame's order (the first is the profile's programme), and the frame's slots it has none for, once per slot. `scale`: a part
+ * whose grades are on another scale than the degree's (a Nebenfach in Punkten), with the modules the degree counts in it.
  */
 export interface Composition {
   frame: string;
-  parts: readonly { id: string; role: PartRole; name: string; department: string | null; codePrefix?: string }[];
+  parts: readonly {
+    id: string;
+    role: PartRole;
+    name: string;
+    department: string | null;
+    codePrefix?: string;
+    scale?: { grades: GradeScale; modules: readonly ModuleCode[] };
+  }[];
   missing: readonly PartRole[];
 }
 
 /**
  * One part of a composed Gesamtnote: its Fachnote from its own `groups` (indices into the grade's groups) by its own weighting,
  * cut to its own decimals, weighted with the others by `weight` (scaled to the parts that have grades, as groups are).
- * `part`: the index in `Composition.parts`, or `thesis` where the frame weighs the thesis on its own (Lehramt).
+ * `part`: the index in `Composition.parts`, or `thesis` where the frame weighs the thesis on its own (Lehramt). `scale`: the
+ * part's own where it isn't the degree's; the Fachnote is formed and cut on it, then converted (`GradeScale` `toGrade`).
  */
 export interface GradePart {
   part: number | "thesis";
@@ -53,6 +73,7 @@ export interface GradePart {
   weight: number;
   weighting?: "share" | "factor";
   decimals: number;
+  scale?: GradeScale;
 }
 
 /** A part's own rules inside a composed track, index-aligned with `Composition.parts`. */
@@ -228,8 +249,8 @@ export interface ProgrammeCatalog {
   /** With more than one track: the study semester by whose start the student chooses one (EcoBA: the 3rd). */
   trackChoiceStudySemester?: number;
   rules: Readonly<Record<TrackId, TrackRules>>;
-  /** The general part's grade scale: valid steps, the pass limit, the decimals the Gesamtnote keeps (cut, not rounded). */
-  grades: { steps: readonly number[]; passedUpTo: number; decimals: number };
+  /** The general part's grade scale and the decimals the Gesamtnote keeps (cut, not rounded). */
+  grades: GradeScale;
   /** What the sources leave open or contradict, with the reading the catalog uses; for maintainers, not shown in the app. */
   gaps: readonly { id: string; modules: readonly ModuleCode[]; note: string }[];
   /** Rules the shape can't express, with their source; kept so nothing gets lost, neither checked nor shown. */

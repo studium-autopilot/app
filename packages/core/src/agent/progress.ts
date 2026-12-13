@@ -5,7 +5,8 @@ import type { StudyData } from "../study/data";
 import { stateOf } from "../study/plan/status";
 import { areaCheck } from "../study/rules/areas";
 import { ectsSummary } from "../study/rules/ects";
-import { overallGrade, targetOutlook } from "../study/rules/grade";
+import { overallGrade } from "../study/rules/grade";
+import { targetOutlook } from "../study/rules/targetOutlook";
 import { assignment, inPlan, trackRules } from "../study/rules/track";
 import type { ProgrammeCatalog } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
@@ -57,6 +58,8 @@ function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "n
   const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, data.profile.targetGrade, data.courses);
   if (outlook.kind === "needs") return { outlook: "needs", needs: outlook.average };
   if (outlook.kind === "done") return { outlook: outlook.reached ? "reached" : "missed" };
+  // A degree whose parts grade on different scales and both still open has no single mean; the snapshot's words stay as they were.
+  if (outlook.kind === "mixed") return { outlook: "none" };
   return { outlook: outlook.kind };
 }
 

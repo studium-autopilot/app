@@ -4,10 +4,11 @@
  * diamonds. Pure; the screen adds the taps.
  */
 import {
-  catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type ModuleCode, type ModuleStatus, type ProgressModule,
+  catalogModule, isDone, modelPlanColumns, moduleScale, stateOf, trackRules, type Milestone, type ModuleCode, type ModuleStatus, type ProgressModule,
   type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
 } from "@studium-autopilot/core";
-import { decimal, ects, grade } from "../../ui/format";
+import { decimal, ects } from "../../ui/format";
+import { markLabel, markValue } from "../../ui/gradeText";
 import { MODULE_STATUS_LABEL, ORIENTATION_LABEL } from "../../ui/labels";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/SemesterColumns";
 import { milestoneSemester, type MilestoneName } from "./journeyModel";
@@ -57,7 +58,8 @@ function lookOf(module: ProgressModule): CellLook {
 function moduleCell(study: StudyData, module: ProgressModule, index: number): PlanCell {
   const state = stateOf(study.modules, module.code);
   const facts = catalogModule(study.catalog, module.code);
-  const graded = state?.grade !== undefined && isDone(module.status) ? grade(state.grade) : undefined;
+  const scale = moduleScale(study.catalog, module.code);
+  const graded = state?.grade !== undefined && isDone(module.status) ? markValue(state.grade, scale) : undefined;
   const look = lookOf(module);
   const what = look === "suggested" ? "im Musterplan" : look === "extra" ? (module.additional ? "Zusatzleistung" : "zählt nicht") : MODULE_STATUS_LABEL[module.status];
   return {
@@ -68,7 +70,7 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
     value: graded,
     ects: module.ects,
     look,
-    accessibilityLabel: [`${module.code} ${facts?.title ?? ""}`.trim(), ects(module.ects), what, graded ? `Note ${graded}` : null]
+    accessibilityLabel: [`${module.code} ${facts?.title ?? ""}`.trim(), ects(module.ects), what, graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null]
       .filter(Boolean)
       .join(", "),
   };
@@ -154,7 +156,8 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
       }
       const facts = catalogModule(study.catalog, cell.code);
       const state = stateOf(study.modules, cell.code);
-      const graded = state?.grade !== undefined && isDone(cell.status) ? grade(state.grade) : undefined;
+      const scale = moduleScale(study.catalog, cell.code);
+      const graded = state?.grade !== undefined && isDone(cell.status) ? markValue(state.grade, scale) : undefined;
       return {
         key: `${cell.code}-${index}`,
         code: cell.code,
@@ -164,7 +167,7 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : undefined),
         ects: cell.ects,
         look: LOOK[cell.status],
-        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null, graded ? `Note ${graded}` : null]
+        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null, graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null]
           .filter(Boolean)
           .join(", "),
       };

@@ -1,4 +1,4 @@
-import { catalogModule, examOf, semesterModules, stateOf, trackRules, type ModuleCode } from "@studium-autopilot/core";
+import { catalogModule, examOf, moduleScale, semesterModules, stateOf, trackRules, type ModuleCode } from "@studium-autopilot/core";
 import { useMemo, type MutableRefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
@@ -85,7 +85,7 @@ export function ModuleDetail({
 
   return (
     <View style={{ gap }}>
-      <ModuleStanding state={state} headline={headline} exam={exam} examExpected={examExpected} today={today} />
+      <ModuleStanding state={state} headline={headline} exam={exam} examExpected={examExpected} today={today} scale={moduleScale(study.catalog, code)} />
       {/* A hairline across the page closes where the module stands, the first level, before the parts begin. */}
       <View style={[styles.rule, { backgroundColor: colors.border }]} />
       {sideBySide ? (

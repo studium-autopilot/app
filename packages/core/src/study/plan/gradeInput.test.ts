@@ -3,20 +3,20 @@ import { catalogModule } from "../catalog/lookup";
 import { catalog } from "../testFixtures";
 import { gradeInput, parseDecimalGrade, parseGrade, truncateDecimals } from "./gradeInput";
 
-const steps = catalog.grades.steps;
+const grades = catalog.grades;
 
 describe("grade input (BRPO § 19 (1))", () => {
   it("accepts the grade steps with comma or point", () => {
-    expect(parseGrade("1,7", steps)).toEqual({ kind: "grade", value: 1.7 });
-    expect(parseGrade(" 2.3 ", steps)).toEqual({ kind: "grade", value: 2.3 });
-    expect(parseGrade("2", steps)).toEqual({ kind: "grade", value: 2 });
-    expect(parseGrade("5,0", steps)).toEqual({ kind: "grade", value: 5 });
-    expect(parseGrade("", steps)).toEqual({ kind: "empty" });
+    expect(parseGrade("1,7", grades)).toEqual({ kind: "grade", value: 1.7 });
+    expect(parseGrade(" 2.3 ", grades)).toEqual({ kind: "grade", value: 2.3 });
+    expect(parseGrade("2", grades)).toEqual({ kind: "grade", value: 2 });
+    expect(parseGrade("5,0", grades)).toEqual({ kind: "grade", value: 5 });
+    expect(parseGrade("", grades)).toEqual({ kind: "empty" });
   });
 
   it("rejects values between the steps and the excluded grades (bug #19)", () => {
     for (const text of ["1,1", "3,9", "0,7", "4,3", "4,7", "5,3", "1,75", "bestanden"]) {
-      expect(parseGrade(text, steps), text).toEqual({ kind: "invalid" });
+      expect(parseGrade(text, grades), text).toEqual({ kind: "invalid" });
     }
   });
 

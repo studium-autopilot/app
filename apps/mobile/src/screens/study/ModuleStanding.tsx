@@ -1,8 +1,9 @@
-import { daysBetween, isDone, type Exam, type IsoDate, type ModuleState } from "@studium-autopilot/core";
+import { daysBetween, isDone, type Exam, type GradeScale, type IsoDate, type ModuleState } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { distance, grade, joinParts, keepParts, partRuns, shortDate, timeRange } from "../../ui/format";
+import { distance, joinParts, keepParts, partRuns, shortDate, timeRange } from "../../ui/format";
+import { markLabel } from "../../ui/gradeText";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, TONE_TEXT } from "../../ui/labels";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
@@ -37,8 +38,10 @@ const examName = (exam: Exam) => (exam.sitting === "resit" ? "Nachholprüfung" :
  * page's ⋯ menu and from Modulinfo; the plan's state is its Lernplan's (≡ › Lernplan). Nothing where there is nothing to
  * say (a running module without an exam).
  */
-export function ModuleStanding({ state, headline, exam, examExpected, today }: {
+export function ModuleStanding({ state, headline, exam, examExpected, today, scale }: {
   state: ModuleState | undefined;
+  /** The module's grade scale (`moduleScale`). */
+  scale: GradeScale;
   headline: ModuleHeadline;
   exam: Exam | null;
   examExpected: boolean;
@@ -52,7 +55,7 @@ export function ModuleStanding({ state, headline, exam, examExpected, today }: {
     headline.kind === "exam"
       ? `${examName(headline.exam)} ${distance(headline.exam.date, today)}`
       : headline.kind === "grade"
-        ? `Note ${grade(headline.grade)}`
+        ? markLabel(headline.grade, scale)
         : headline.kind === "planned"
           ? `Geplant für ${headline.semester}`
           : headline.kind === "pending"

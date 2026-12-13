@@ -124,6 +124,8 @@ its own Besonderer Teil.
   own where the frame weighs it so (B.Ed. 43/43/9 and thesis 5, M.Ed. 27/27/32 and thesis 14). KRPO weighs by CP, the Hauptfach's
   less its ungraded überfachliche Kompetenzen (99 : 60 at 180 CP; see Open). While a part is missing the Gesamtnote is
   provisional.
+- **A part on another scale** (a Nebenfach in juristischen Punkten): see Grade scales. Its modules keep their grades in Punkten,
+  its Fachnote is formed and cut in Punkten, and the Gesamtnote weighs the German grade the part's table turns it into.
 - **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
   as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
   by the earliest deadline (the safe side).
@@ -222,6 +224,30 @@ What no source says is null, never another programme's value.
   the safe side.
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
+
+## Grade scales (`rules/gradeScale.ts`; 14.12.)
+A catalog's `grades` is one of two scales. **German grades** (no `kind`): steps 1,0 to 5,0, lower is better, passed up to
+`passedUpTo`. **Juristische Punkte** (`kind: "points"`): 0 to 18, higher is better, passed from `passedFrom` (4), a module's
+grade with up to two decimals since a module of several exams has their CP-weighted mean (AT Nebenfach Rechtswissenschaft
+2020 § 18 (3)), and a table `toGrade` from Punkte to German grades (its § 18 (5), "in die Notenskala der anderen Fakultäten").
+- **Every comparison goes through `gradeScale.ts`** (best grade, pass limit, "at least as good as"), so nothing reads "lower is
+  better" into Punkte. A catalog's scale never changes: stored grades carry no scale and are read on their module's.
+- **On its own** (a Nebenfach picked alone): the Gesamtnote, the Zielnote and the mean it needs are in Punkten, the mean raised to
+  its two decimals rather than cut, so it never names one that falls short.
+- **In a degree:** the degree grades on its first part's scale, so a part on points never heads one (`catalogIssues`). A part on
+  another scale carries it on the composition (`Composition.parts[].scale`, with the modules counted in it) and on its
+  `GradePart`: each of its modules is entered, checked and shown in Punkten (`moduleScale`), its Fachnote is cut in Punkten, and
+  the Gesamtnote weighs `asGrade` of it. Studium shows that Fachnote in Punkten with the grade it counts as.
+- **Zielnote in a degree with a points part:** the table is a step function, so no single mean exists while both scales still
+  have grades to come; the outlook says so (`mixed`) instead of guessing. Once the Nebenfach is graded its converted Fachnote is
+  fixed and the other parts' modules get a German mean; once only the Nebenfach is open, the outlook takes the German grade it
+  needs, the fewest Punkte that reach it (`pointsFor`) and the mean its open modules need for those, in Punkten. A Zielnote off
+  the degree's scale (typed while the student studied a programme on the other) counts as none (`targetOn`).
+- **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
+  a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
+- **Left out:** own courses (an `own` block) stay on the degree's scale; no catalog on points has one. A points Hauptfach would
+  need the other direction of the table, which no ordinance gives. The connector's snapshot is unchanged: it hands an assistant a
+  points grade and a points mean as bare numbers, and `mixed` as `none` (changing what it shows needs the eval).
 
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an

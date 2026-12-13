@@ -4,10 +4,11 @@
  * first prefixes its block, area and gap ids with its id, so the stored "Zählt in" of a student who had only the first part keeps
  * matching. Per composed track: the parts' blocks, sums and model plans together, their ECTS summed, the strictest last
  * semester, the grade as the frame weighs the parts (`GradePart`), each part's Orientierungsprüfung, and the thesis of the part
- * that carries it. A part's `any` pool takes only that part's modules.
+ * that carries it. A part's `any` pool takes only that part's modules. The degree grades on the first part's scale; a part on
+ * another (a Nebenfach in Punkten) keeps its own for its modules and its Fachnote, which the grade converts.
  */
 import type { ModuleCode } from "../../moduleCode";
-import type { Block, BlockId, GradePart, ModelPlanEntry, OrientationRule, PartRole, Pool, ProgrammeCatalog, TrackPart, TrackRules } from "../rules/types";
+import type { Block, BlockId, GradePart, GradeScale, ModelPlanEntry, OrientationRule, PartRole, Pool, ProgrammeCatalog, TrackPart, TrackRules } from "../rules/types";
 import { composedTracks, type ComposedTrack } from "./composeTracks";
 import type { Frame } from "./frames/types";
 import { forTrack } from "./lookup";
@@ -19,6 +20,12 @@ export function composedId(frame: string, parts: readonly string[]): string {
 }
 
 const prefixOf = (parts: readonly ProgrammeCatalog[], index: number) => (index === 0 ? "" : `${parts[index]?.id}:`);
+
+/** A part's scale where it isn't the degree's, the first part's (`GradeScale` `kind`). */
+const ownScale = (parts: readonly ProgrammeCatalog[], index: number): GradeScale | undefined => {
+  const scale = parts[index]?.grades;
+  return scale && (scale.kind ?? "grade") !== (parts[0]?.grades.kind ?? "grade") ? scale : undefined;
+};
 
 function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool, prefix: string): Pool {
   if (given.kind === "any") {
@@ -77,6 +84,7 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     }
     const role = part.part?.role as PartRole;
     const weight = frame.grade.weights[role];
+    const scale = ownScale(parts, index);
     if (weight !== undefined) {
       const unweighed = frame.grade.unweighed?.role === role ? (frame.grade.unweighed.ects.find((e) => e.partEcts === rules.totalEcts)?.ects ?? 0) : 0;
       gradeParts.push({
@@ -85,6 +93,7 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
         weight: weight === "ects" ? rules.totalEcts - unweighed : weight,
         ...(rules.grade.weighting ? { weighting: rules.grade.weighting } : {}),
         decimals: part.grades.decimals,
+        ...(scale ? { scale } : {}),
       });
     }
     trackParts.push({ track: track.tracks[index] as string, blocks: ids, totalEcts: rules.totalEcts, ...(rules.orientation ? { orientation: rules.orientation } : {}) });
@@ -122,11 +131,14 @@ export function composedCatalog(frame: Frame, parts: readonly ProgrammeCatalog[]
   const [head] = parts;
   if (!head) throw new Error("A degree needs a part");
   const modules = new Map<ModuleCode, ProgrammeCatalog["modules"][number]>();
+  // The part each module counts in: the first that lists it.
+  const counted = parts.map((): ModuleCode[] => []);
   parts.forEach((part, index) => {
     const prefix = prefixOf(parts, index);
     for (const module of part.modules) {
       const areas = module.areas.map((id) => prefix + id);
       const held = modules.get(module.code);
+      if (!held) counted[index]?.push(module.code);
       modules.set(module.code, held ? { ...held, areas: [...new Set([...held.areas, ...areas])] } : { ...module, areas });
     }
   });
@@ -141,13 +153,17 @@ export function composedCatalog(frame: Frame, parts: readonly ProgrammeCatalog[]
     ...(head.codePrefix ? { codePrefix: head.codePrefix } : {}),
     composition: {
       frame: frame.id,
-      parts: parts.map((part) => ({
-        id: part.id,
-        role: part.part?.role as PartRole,
-        name: part.part?.name ?? part.programme,
-        department: part.department,
-        ...(part.codePrefix ? { codePrefix: part.codePrefix } : {}),
-      })),
+      parts: parts.map((part, index) => {
+        const scale = ownScale(parts, index);
+        return {
+          id: part.id,
+          role: part.part?.role as PartRole,
+          name: part.part?.name ?? part.programme,
+          department: part.department,
+          ...(part.codePrefix ? { codePrefix: part.codePrefix } : {}),
+          ...(scale ? { scale: { grades: scale, modules: counted[index] ?? [] } } : {}),
+        };
+      }),
       missing,
     },
     sources: parts.flatMap((part, index) => part.sources.map((source) => ({ ...source, id: prefixOf(parts, index) + source.id }))),
