@@ -5,6 +5,7 @@
  * B.A. whose Gesamtnote weighs the Fachnoten 99 : 60 (KRPO § 35 Abs. 2).
  */
 import { describe, expect, it } from "vitest";
+import { moduleCodeInText } from "../../moduleCode";
 import hfJson from "../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
 import nfJson from "../../../data/catalogs/nf-empirische-kulturwissenschaft-po2025.json";
 import { catalogOf } from "../catalog/degree";
@@ -113,5 +114,9 @@ describe("course titles of a PO 2025 student (codePrefix EKW-)", () => {
     const degree = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025", "nf-bwl-po2023"] });
     expect(catalogModuleInText(degree, "Vorlesung Theorien der EKW (B 4)")?.code).toBe("EKW-B 4");
     expect(titleModuleCode(degree, "B 11 Kolloquium für Abschlussarbeiten")).toBe("EKW-B 11");
+  });
+
+  it("names the module by its whole code in any title, without a catalog too", () => {
+    expect(moduleCodeInText("EKW-B 3 Methoden der EKW")).toBe("EKW-B 3");
   });
 });
