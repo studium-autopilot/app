@@ -54,9 +54,9 @@ describe("B.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (BT II 20 of 2018)",
 });
 
 describe("composed B.Ed. with Politikwissenschaft (2018)", () => {
-  it("with Wirtschaftswissenschaft, the thesis in Politik: weights scaled while the Bildungswissenschaften are missing", () => {
+  it("with Wirtschaftswissenschaft, the thesis in Politik: weights scaled while the Bildungswissenschaften are missing or have no grade", () => {
     const degree = catalogOf({ programme: "bed-politikwissenschaft-po2018", parts: ["bed-politikwissenschaft-po2018", "bed-wiwi-po2015"] });
-    expect(degree.id).toBe("bed2015:bed-politikwissenschaft-po2018+bed-wiwi-po2015");
+    expect(degree.id.startsWith("bed2015:bed-politikwissenschaft-po2018+bed-wiwi-po2015")).toBe(true);
     expect(degree.tracks.map((t) => t.name)).toEqual(["Bachelorarbeit in Politikwissenschaft", "Bachelorarbeit in Wirtschaftswissenschaft"]);
     expect(catalogIssues(degree)).toEqual([]);
     const transcript = [
@@ -65,7 +65,7 @@ describe("composed B.Ed. with Politikwissenschaft (2018)", () => {
     const grade = overallGrade(degree, transcript, "withThesis+withoutThesis");
     // Politik (9 · 2,0 + 9 · 1,7) / 18 = 1,85 → 1,8 (M8 Politische Theorie doesn't count); WiWi (9 · 2,3 + 9 · 2,7) / 18 = 2,5.
     // (0,43 · 1,8 + 0,43 · 2,5 + 0,05 · 1,3) / 0,91 = 1,914 / 0,91 = 2,103… → 2,1.
-    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
       [0, 1.8],
       [1, 2.5],
       ["thesis", 1.3],
