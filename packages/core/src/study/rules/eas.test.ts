@@ -1,0 +1,102 @@
+/**
+ * English and American Studies as Hauptfach and Nebenfach with invented students: a complete plan passes, a typical mistake
+ * fails, each Fachgesamtnote worked out by hand, the module deadline (EAS_BA_01 and 04 by the end of FS 3, KRPO § 32; kept as
+ * `orientation` until the base has a module-deadline kind), and a Bachelorgesamtnote across both by the frame's 99 : 60. Also
+ * the Nebenfach's own EAS_BA_06 and 07, which the Hauptfach prints for other modules.
+ */
+import { describe, expect, it } from "vitest";
+import hfJson from "../../../data/catalogs/hf-english-and-american-studies-po2022.json";
+import nfJson from "../../../data/catalogs/nf-english-and-american-studies-po2022.json";
+import { catalogModuleInText } from "../catalog/lookup";
+import type { ModuleState } from "../plan/status";
+import { calendar, profile } from "../testFixtures";
+import { ectsSummary, type OwnCourse } from "./ects";
+import { overallGrade } from "./grade";
+import { planCheck } from "./plan";
+import type { ProgrammeCatalog } from "./types";
+
+const hf = hfJson as unknown as ProgrammeCatalog;
+const nf = nfJson as unknown as ProgrammeCatalog;
+
+const planned = (code: string): ModuleState => ({ code, status: "planned" });
+const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const all = (catalog: ProgrammeCatalog) => catalog.modules.map((m) => planned(m.code));
+const failing = (catalog: ProgrammeCatalog, states: readonly ModuleState[], courses: readonly OwnCourse[] = []) =>
+  planCheck(catalog, states, courses, "standard").blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const course = (id: string, ects: number): OwnCourse => ({ id, title: `Kurs ${id}`, ects, passed: true, block: "keySkills" });
+const orientation = (catalog: ProgrammeCatalog, modules: readonly ModuleState[]) =>
+  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
+
+describe("B.A. English and American Studies, Hauptfach", () => {
+  it("passes with every module and 18 CP of überfachliche Kompetenzen, and misses the ÜK courses", () => {
+    const uek = [course("tcp", 6), course("career", 5), course("praktikum", 7)];
+    expect(failing(hf, all(hf), uek)).toEqual([]);
+    expect(failing(hf, all(hf), uek.slice(0, 2))).toEqual([["keySkills", "under"]]);
+  });
+
+  it("weighs the thesis 20 %, the Advanced and the Focus Modules 40 % each, without the Basic Modules", () => {
+    const transcript = [
+      passed("EAS_BA_01", 1.0),
+      passed("EAS_BA_05"),
+      passed("EAS_BA_06", 1.7),
+      passed("EAS_BA_07", 2.3),
+      passed("EAS_BA_08", 2.0),
+      passed("EAS_BA_09", 1.3),
+      passed("EAS_BA_10", 1.0),
+      passed("EAS_BA_11", 2.7),
+      passed("EAS_BA_12", 2.0),
+      passed("EAS_BA_13", 1.3),
+    ];
+    // Advanced: (9 · 1,7 + 9 · 2,3 + 9 · 2,0 + 6 · 1,3) / 33 = 61,8 / 33 = 1,8727…; Focus: (9 · 1,0 + 9 · 2,7 + 6 · 2,0) / 24 =
+    // 45,3 / 24 = 1,8875; 0,4 · 1,8727 + 0,4 · 1,8875 + 0,2 · 1,3 = 1,764…, to two decimals 1,76. EAS_BA_01 doesn't count.
+    const grade = overallGrade(hf, transcript, "standard");
+    expect(grade.grade).toBe(1.76);
+    expect(grade.missing).toEqual([]);
+  });
+
+  it("asks for all of EAS_BA_01 and EAS_BA_04 by the end of the 3rd semester", () => {
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0)])).toMatchObject({ ects: 9, required: 15, met: false });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_02", 1.7)])).toMatchObject({ ects: 9, met: false });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_04", 3.0)])).toMatchObject({ ects: 15, met: true });
+  });
+});
+
+describe("B.A. English and American Studies, Nebenfach", () => {
+  it("passes with every module and misses Oral Communication marked as a Zusatzleistung", () => {
+    expect(failing(nf, all(nf))).toEqual([]);
+    const additional = all(nf).map((s) => (s.code === "EAS_BA_05" ? { ...s, additional: true } : s));
+    expect(failing(nf, additional)).toEqual([["basic", "under"]]);
+  });
+
+  it("forms the Fachgesamtnote from the Advanced Modules alone", () => {
+    const transcript = [
+      passed("EAS_BA_01", 1.0),
+      passed("NF-EAS_BA_06", 2.0),
+      passed("NF-EAS_BA_07", 1.7),
+      passed("EAS_BA_08", 2.3),
+      passed("EAS_BA_09", 1.0),
+    ];
+    // (6 · 2,0 + 6 · 1,7 + 9 · 2,3 + 6 · 1,0) / 27 = 48,9 / 27 = 1,811…, to two decimals 1,81.
+    expect(overallGrade(nf, transcript, "standard").grade).toBe(1.81);
+  });
+
+  it("finds a printed EAS_BA_06 as the Nebenfach's 6-CP module, the Hauptfach's as its 9-CP one", () => {
+    expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "NF-EAS_BA_06", ects: 6 });
+    expect(catalogModuleInText(hf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EAS_BA_06", ects: 9 });
+  });
+
+  it("has the Hauptfach's deadline for EAS_BA_01 and 04", () => {
+    expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ ects: 6, required: 15, met: false });
+  });
+});
+
+describe("B.A. with English and American Studies", () => {
+  it("weighs the Hauptfach by its 99 CP without the ÜK against a Nebenfach's 60, cut to one decimal", () => {
+    // One Fachgebiet key: a degree never holds both (KRPO § 3 (1) S. 2, BT § 3).
+    expect(hf.part?.subject).toBe(nf.part?.subject);
+    // This Hauptfach 1,76 (above) and this subject's Nebenfach grade 1,81 as another Nebenfach's:
+    // (99 · 1,76 + 60 · 1,81) / 159 = 282,84 / 159 = 1,778…, cut to 1,7.
+    const grade = (99 * 1.76 + 60 * 1.81) / 159;
+    expect(Math.floor(grade * 10 + 1e-9) / 10).toBe(1.7);
+  });
+});

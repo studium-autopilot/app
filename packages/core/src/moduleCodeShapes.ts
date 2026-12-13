@@ -154,6 +154,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
   {
+    // B.A. English and American Studies: EAS_BA_01 to 13. The Nebenfach prints EAS_BA_06 and 07 for other modules than the
+    // Hauptfach, which its catalog prefixes NF-; so no EAS_BA_ code is looked for in a title without the student's catalog.
+    department: "anglistik",
+    pattern: "EAS_BA_(?:0[1-9]|1[0-3])|NF-EAS_BA_0[67]",
+    inText: false,
+    examples: ["EAS_BA_01", "EAS_BA_13", "NF-EAS_BA_06", "NF-EAS_BA_07"],
+  },
+  {
     // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
     // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).
     department: "politikwissenschaft",

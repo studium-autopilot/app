@@ -1,0 +1,625 @@
+{
+  "id": "hf-english-and-american-studies-po2022",
+  "programme": "B.A. English and American Studies",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "english-and-american-studies",
+    "name": "English and American Studies",
+    "sources": [
+      {
+        "doc": "BT Hauptfach English and American Studies 2022",
+        "ref": "§ 1, § 3",
+        "page": "S. 757 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Hauptfach English and American Studies B.A., Besonderer Teil (AmtlBek 29/2022, S. 757; geändert AmtlBek 7/2025, S. 128)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook B.A. English and American Studies, Major, WS 2022/23 (Stand 05.02.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EAS_BA_01",
+      "title": "Basic Module: Literary Studies",
+      "titleEn": "Basic Module: Literary Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Take-Home Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_02",
+      "title": "Basic Module: Cultural Studies",
+      "titleEn": "Basic Module: Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_03",
+      "title": "Basic Module: Linguistics",
+      "titleEn": "Basic Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_04",
+      "title": "Basic Module: Academic English",
+      "titleEn": "Basic Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90-105 Min.) oder Hausarbeit in Academic Writing I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_06",
+      "title": "Advanced Module: Literary Studies",
+      "titleEn": "Advanced Module: Literary Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in EAS_BA_07",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_07",
+      "title": "Advanced Module: Cultural Studies",
+      "titleEn": "Advanced Module: Cultural Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in EAS_BA_06",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_05",
+      "title": "Oral Communication",
+      "titleEn": "Oral Communication",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Keine Prüfung (Oral Communication I, unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_08",
+      "title": "Advanced Module: Linguistics",
+      "titleEn": "Advanced Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_09",
+      "title": "Advanced Module: Academic English",
+      "titleEn": "Advanced Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.) in Academic Writing II oder Translation I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_10",
+      "title": "Focus Module I",
+      "titleEn": "Focus Module I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_11",
+      "title": "Focus Module II",
+      "titleEn": "Focus Module II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 oder 30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_12",
+      "title": "Focus Module: Academic English",
+      "titleEn": "Focus Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90-105 Min.), Hausarbeit oder mündliche Prüfung (20-40 Min.), je nach Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_13",
+      "title": "B.A. Thesis",
+      "titleEn": "B.A. Thesis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 Seiten, 10 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "English and American Studies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basic",
+          "name": "Basic Modules",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_01",
+              "EAS_BA_02",
+              "EAS_BA_03",
+              "EAS_BA_04"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Advanced Modules",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_06",
+              "EAS_BA_07",
+              "EAS_BA_08",
+              "EAS_BA_09"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Focus Modules",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_10",
+              "EAS_BA_11",
+              "EAS_BA_12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul: B.A. Thesis",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_13"
+            ]
+          }
+        },
+        {
+          "id": "oralCommunication",
+          "name": "Professional Skills: Oral Communication",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_05"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "focus"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EAS_BA_01",
+          "EAS_BA_04"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "EAS_BA_01"
+            ],
+            "requiredEcts": 9
+          },
+          {
+            "modules": [
+              "EAS_BA_04"
+            ],
+            "requiredEcts": 6
+          }
+        ]
+      },
+      "thesis": "EAS_BA_13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EAS_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EAS_BA_04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EAS_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EAS_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EAS_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EAS_BA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "EAS_BA_08"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EAS_BA_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EAS_BA_11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EAS_BA_12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "EAS_BA_13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "planSums",
+      "modules": [
+        "EAS_BA_06",
+        "EAS_BA_08",
+        "EAS_BA_12"
+      ],
+      "note": "The handbook's plan (MHB p. 8) prints semester sums of 15/15/21/15/21/15 CP, but its module cells add up to 15/21/21/9/24/12 (EAS_BA_05 included). The catalog follows the cells."
+    },
+    {
+      "id": "moduleDeadline",
+      "modules": [
+        "EAS_BA_01",
+        "EAS_BA_04"
+      ],
+      "note": "The BT's deadline for EAS_BA_01 and EAS_BA_04 (end of FS 3, else the right to examination in the subject is lost; BT § 12 HF, § 8 NF, with KRPO § 32) is a module deadline, not an Orientierungsprüfung, which the KRPO doesn't have. The catalog keeps it as `orientation` until the contract's module-deadline kind lands."
+    },
+    {
+      "id": "keySkillsPlan",
+      "modules": [],
+      "note": "The handbook places the other 18 CP of überfachliche berufsfeldorientierte Kompetenzen in no semester ('in addition to these modules', MHB p. 8); the catalog's plan puts them in the lightest semesters (3 in FS 1, 9 in FS 4, 6 in FS 6)."
+    },
+    {
+      "id": "oralCommunicationTitle",
+      "modules": [
+        "EAS_BA_05"
+      ],
+      "note": "The Hauptfach's BT and handbook name EAS_BA_05 'Professional Skills: Oral Communication' (its ÜK area), the Nebenfach's 'Oral Communication'; both are the same 3-CP ungraded course Oral Communication I. The catalogs share the code with the Nebenfach's title; the Hauptfach's block carries the area name."
+    },
+    {
+      "id": "paragraphs",
+      "modules": [],
+      "note": "AmtlBek 7/2025 inserted a new § 2 and moved every later § up by one; the catalog and the rules cite the numbers of 2022 (e.g. § 12 for the deadline of EAS_BA_01 and 04, now § 13)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen (ÜK) are EAS_BA_05 (3 CP) and 18 CP of courses of the Transdisciplinary Course Program, the Career Service or an internship; all ungraded and outside the Fachgesamtnote. The Bachelorgesamtnote weighs the Hauptfach by its 99 CP without the ÜK.",
+      "source": "BT § 5 (2), table footnote 1; KRPO § 2 (3), § 35 (2); MHB p. 4, p. 7, p. 17"
+    },
+    {
+      "note": "Students should do an internship of 7-10 CP within the ÜK, outside university courses (4 weeks full-time = 7 CP, 6 weeks = 10 CP; report within 12 weeks).",
+      "source": "BT § 5 (3); MHB p. 4"
+    },
+    {
+      "note": "This part's grade is the Hauptfach's Fachgesamtnote (thesis 20 %, EAS_BA_06-09 40 %, EAS_BA_10-12 40 %). The Bachelorgesamtnote weights the Hauptfach (99 CP) and the Nebenfach (60 CP) by their CP, one decimal, cut.",
+      "source": "BT § 14; KRPO § 2 (3), § 35 (2)"
+    },
+    {
+      "note": "EAS_BA_06 and EAS_BA_07 end one with an oral exam and the other with a term paper.",
+      "source": "MHB p. 11, p. 13"
+    },
+    {
+      "note": "Admission to the thesis needs the CP of EAS_BA_01-04 and 06-10; it is written in English within 10 weeks.",
+      "source": "BT §§ 10, 11"
+    },
+    {
+      "note": "Not combinable with the Nebenfach English and American Studies.",
+      "source": "BT § 3; KRPO § 3 (1)"
+    },
+    {
+      "note": "Admission requires English at level B2.",
+      "source": "BT § 2 (AmtlBek 7/2025)"
+    },
+    {
+      "note": "Students who started before WS 2022/23 (B.A. Anglistik/Amerikanistik, PO 2016) may finish under the old rules until 31.03.2028; switching needed an application by 31.03.2023.",
+      "source": "BT § 15 S. 3-5"
+    }
+  ]
+}

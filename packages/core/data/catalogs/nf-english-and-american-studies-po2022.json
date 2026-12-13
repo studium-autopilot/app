@@ -1,0 +1,424 @@
+{
+  "id": "nf-english-and-american-studies-po2022",
+  "programme": "Nebenfach English and American Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "codePrefix": "NF-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "english-and-american-studies",
+    "name": "English and American Studies",
+    "sources": [
+      {
+        "doc": "BT Nebenfach English and American Studies 2022",
+        "ref": "§ 1",
+        "page": "S. 763",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach English and American Studies, Besonderer Teil (AmtlBek 29/2022, S. 763; geändert AmtlBek 7/2025, S. 129)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook B.A. English and American Studies, Minor, WS 2022/23 (Stand 10.02.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EAS_BA_01",
+      "title": "Basic Module: Literary Studies",
+      "titleEn": "Basic Module: Literary Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Take-Home Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_02",
+      "title": "Basic Module: Cultural Studies",
+      "titleEn": "Basic Module: Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_03",
+      "title": "Basic Module: Linguistics",
+      "titleEn": "Basic Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_04",
+      "title": "Basic Module: Academic English",
+      "titleEn": "Basic Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90-105 Min.) oder Hausarbeit in Academic Writing I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_05",
+      "title": "Oral Communication",
+      "titleEn": "Oral Communication",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Keine Prüfung (Oral Communication I, unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NF-EAS_BA_06",
+      "title": "Advanced Module: Literary Studies",
+      "titleEn": "Advanced Module: Literary Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit im Seminar; die andere Form in EAS_BA_07",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NF-EAS_BA_07",
+      "title": "Advanced Module: Cultural Studies",
+      "titleEn": "Advanced Module: Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit im Seminar; die andere Form in EAS_BA_06",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_08",
+      "title": "Advanced Module: Linguistics",
+      "titleEn": "Advanced Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_09",
+      "title": "Advanced Module: Academic English",
+      "titleEn": "Advanced Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.) in Academic Writing II oder Translation I",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach English and American Studies"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basic",
+          "name": "Basic Modules und Oral Communication",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_01",
+              "EAS_BA_02",
+              "EAS_BA_03",
+              "EAS_BA_04",
+              "EAS_BA_05"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Advanced Modules",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NF-EAS_BA_06",
+              "NF-EAS_BA_07",
+              "EAS_BA_08",
+              "EAS_BA_09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EAS_BA_01",
+          "EAS_BA_04"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "EAS_BA_01"
+            ],
+            "requiredEcts": 9
+          },
+          {
+            "modules": [
+              "EAS_BA_04"
+            ],
+            "requiredEcts": 6
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EAS_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EAS_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EAS_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EAS_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NF-EAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EAS_BA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "EAS_BA_08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "NF-EAS_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EAS_BA_08"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "moduleDeadline",
+      "modules": [
+        "EAS_BA_01",
+        "EAS_BA_04"
+      ],
+      "note": "The BT's deadline for EAS_BA_01 and EAS_BA_04 (end of FS 3, else the right to examination in the subject is lost; BT § 8, with KRPO § 32) is a module deadline, not an Orientierungsprüfung, which the KRPO doesn't have. The catalog keeps it as `orientation` until the contract's module-deadline kind lands."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "NF-EAS_BA_06",
+        "NF-EAS_BA_07"
+      ],
+      "note": "The Nebenfach prints EAS_BA_06 and EAS_BA_07 for 6-CP modules (a seminar only), the Hauptfach the same codes for 9-CP modules (lecture and seminar). These two carry the prefix NF-; the Nebenfach's other codes are the Hauptfach's modules with the same facts. Hauptfach and Nebenfach never combine."
+    },
+    {
+      "id": "paragraphs",
+      "modules": [],
+      "note": "AmtlBek 7/2025 inserted a new § 2 and moved every later § up by one; the catalog and the rules cite the numbers of 2022."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is the Nebenfach's Fachgesamtnote; the Bachelorgesamtnote weights the Hauptfach and the Nebenfach by their CP, one decimal, cut.",
+      "source": "BT § 10; KRPO § 2 (3), § 35 (2)"
+    },
+    {
+      "note": "With a Hauptfach of 7 or 8 semesters, the Regelstudienzeit and the deadline for all exams (end of FS 12) grow by 1 or 2 semesters.",
+      "source": "BT § 2 (2), § 9"
+    },
+    {
+      "note": "Not combinable with the Hauptfach English and American Studies.",
+      "source": "BT HF § 3; KRPO § 3 (1)"
+    },
+    {
+      "note": "NF-EAS_BA_06 and NF-EAS_BA_07 end one with an oral exam and the other with a term paper.",
+      "source": "MHB p. 9, p. 11"
+    },
+    {
+      "note": "Admission requires English at level B2.",
+      "source": "BT § 2 (AmtlBek 7/2025)"
+    },
+    {
+      "note": "Students who started before WS 2022/23 (Nebenfach Anglistik/Amerikanistik) may finish under the old rules until 31.03.2028.",
+      "source": "BT § 11 S. 3-5"
+    }
+  ]
+}
