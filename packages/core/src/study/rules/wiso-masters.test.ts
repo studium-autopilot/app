@@ -42,7 +42,7 @@ describe("M.A. Peace Research and International Relations, PO 2024", () => {
     expect(check.ok).toBe(false);
   });
 
-  it("fails 39 CP without a whole module of M5 to M14", () => {
+  it("fails 39 CP without the two whole modules of M5 to M14 it needs (BT § 5 Abs. 1 S. 3)", () => {
     const onlyParts = states.filter((s) => s.code !== "PIR-M5" && s.code !== "PIR-M6");
     const check = planCheck(pir, onlyParts, [part(27)], "standard");
     expect(check.sums[0]).toMatchObject({ ects: 39, ok: true });

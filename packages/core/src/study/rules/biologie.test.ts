@@ -9,6 +9,7 @@ import beeJson from "../../../data/catalogs/msc-biodiversity-ecology-and-evoluti
 import cibJson from "../../../data/catalogs/msc-cellular-and-immunological-biosciences-po2024.json";
 import mibJson from "../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
 import type { ModuleState } from "../plan/status";
+import { catalogModuleInText } from "../catalog/lookup";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { catalogIssues } from "./check";
@@ -159,6 +160,14 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
 
 describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
   const compulsory = ["BEE-001", "BEE-002", "BEE-003", "BEE-004", "BEE-005", "BEE-006", "BEE-007", "BEE-008"];
+
+  it("finds BEE-008 in a title as the handbook prints it, \"Bio-BEE-008\", and as the catalog writes it", () => {
+    expect(catalogModuleInText(bee, "Bio-BEE-008 Field Work (SoSe 2027)")?.code).toBe("BEE-008");
+    expect(catalogModuleInText(bee, "BEE-008 Field Work (SoSe 2027)")?.code).toBe("BEE-008");
+    // Not the B.Sc.'s Mikrobiologie: a Master's module printed with "Bio-" names no module of the B.Sc. catalog.
+    expect(catalogModuleInText(bsc, "Bio-MIB-207 Microbiome Study")).toBeNull();
+    expect(catalogModuleInText(bsc, "Bio-MIB Mikrobiologie")?.code).toBe("Bio-MIB");
+  });
 
   it("passes a complete plan with 24 CP in the Interdisciplinary Study Area", () => {
     const check = planCheck(bee, [...compulsory, "BEE-100"].map(planned), [course("isa", "interdisciplinaryStudyArea", 24)], "standard");

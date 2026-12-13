@@ -550,7 +550,6 @@
               "bioinformatik",
               "lebenswissenschaften",
               "wahlpflicht",
-              "uebk",
               "thesis"
             ],
             "weight": 1
@@ -766,7 +765,7 @@
       "modules": [
         "BIOINFM6120"
       ],
-      "note": "The handbook (S. 6) has the Studium Professionale as the only ungraded modules; the catalog reads BIOINFM6120 as ungraded, so it stays out of the Gesamtnote (BT § 16: all graded modules)."
+      "note": "The handbook (S. 6) has the Studium Professionale as the only ungraded modules; the catalog reads BIOINFM6120 as ungraded, so it stays out of the Gesamtnote (BT § 16: all graded modules), and its block with it: a graded course the student enters there counts neither in the Gesamtnote nor in the Zielnote."
     }
   ],
   "unchecked": [
