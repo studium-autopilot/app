@@ -1,9 +1,10 @@
 /**
- * Allgemeine Rhetorik's exam rules where they differ from the Rahmenordnung its B.A. follows. Each with its paragraph and the page
- * it stands on (read 13.12.2026).
+ * Allgemeine Rhetorik's exam rules: where its B.A. of PO 2023 and 2026 differs from the KRPO 2021, and its own B.A. general part of
+ * 2012, which the BT of 2019 keeps. Each with its paragraph and the page it stands on (read 13.12.2026).
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
+const PHIL_ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 
 /**
@@ -21,3 +22,24 @@ const RHETORIK_RETAKES: readonly RuleSource[] = [
 export function withRhetorikRetakes(krpo: ExamProcedure): ExamProcedure {
   return { ...krpo, retake: { ...krpo.retake, withinSemesters: [1, 2], sources: [...krpo.retake.sources, ...RHETORIK_RETAKES] } };
 }
+
+/** Allgemeine Rhetorik's own AT for its B.A., AmtlBek 2012 Nr. 17 S. 1358-1380, kept by its BT of 2019. */
+const rhetorikBa = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Allgemeine Rhetorik 2012", ref, page, kind: "ordinance", url: PHIL_ORDINANCES });
+
+export const RHETORIK_GENERAL_PARTS: readonly ExamProcedure[] = [
+  // Allgemeine Rhetorik's B.A. general part of 2012 (BT 2019): two retakes, each by the semester after next counted from the failed
+  // exam, one working day's withdrawal before a written exam and three before an oral one. The Orientierungsprüfung's exams have
+  // one retake only (§ 9), which the part's catalog notes.
+  {
+    id: "rhetorik-ba2012",
+    name: "AT B.A. Allgemeine Rhetorik 2012",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [rhetorikBa("§ 33 Abs. 1 S. 3 und 4", "S. 1377")] },
+    illness: { sources: [rhetorikBa("§ 33 Abs. 2", "S. 1377")], certificate: null },
+    noShow: { sources: [rhetorikBa("§ 33 Abs. 1 und 3", "S. 1377")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [rhetorikBa("§ 27 Abs. 1, 2 und 6", "S. 1374 f.")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [rhetorikBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 1371, 1373, 1375")] },
+    inspection: { withinWeeks: 4, sources: [rhetorikBa("§ 36 Abs. 2", "S. 1379")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [rhetorikBa("§ 18 Abs. 4", "S. 1368")] },
+  },
+];
