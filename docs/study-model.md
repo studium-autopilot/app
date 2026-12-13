@@ -27,12 +27,15 @@ does a single-subject programme of another department that fits it.
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
   (`catalogModuleInText`). Where the student's catalog is known, the first code in a title that names one of their modules
   decides, a distinctive one or one of their own, so an earlier code the catalog lacks hides none: a room number in a WiWi code's
-  form ("OC1 Organische Chemie (Raum C102)") or a cross-listed module ("B110 / QDS-ML3" for a QDS student). An own code inside
+  form ("OC1 Organische Chemie (Raum C102)") or a cross-listed module ("ML-4102 / QDS-ML3" for a QDS student). An own code inside
   another module's distinctive code ("OC1" in "BCH-M-OC1") never counts. Where the catalog has none of a title's codes, its
   first distinctive code still names the module (`titleModuleCode`), for the central data and for callers without a catalog.
-  A code counts in a title only as a word of
-  its own (`asWord`): a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of
-  another word ("B100a", "ÜOC1"), while punctuation bounds it ("B180-1", "Übung_B110").
+  A printed code that some catalog writes with a prefix names a different module per catalog, so it is never a distinctive form,
+  however distinctive it looks (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026):
+  found as distinctive, it would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed
+  code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
+  a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
+  "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
@@ -91,8 +94,10 @@ What no source says is null, never another programme's value.
   one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
-- **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
-  and Master FAQs, a rule with its own source, none for the Lehramt.
+- **Certificate after illness:** the ordinances say "unverzüglich"; a number of days comes only from a department, a rule with
+  its own source: Wirtschaftswissenschaft's Studienfachberatung gives three working days (Bachelor and Master FAQs, none for the
+  Lehramt), Psychologie's Klausuren page the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
+  day stays itself on a weekend, the earlier reading, so a student who keeps to it is never late.
 - **Retakes:** only the first retake is dated: most general parts don't say whether the second counts from the first attempt or
   the first retake. Some older ones count each from the attempt before it (`fromPrevious`), and the rules say so.
   Where a programme's deadlines don't fit semester counts (M.Sc. Physik: six months, or by the student's Bachelor), the rule

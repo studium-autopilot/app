@@ -41,12 +41,63 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
   {
+    // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
+    // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
+    department: "psychologie",
+    pattern:
+      "PSY(?:ALG[12]|BIO|SOZ|ENTW|PERS|VERT[12]?|WISS[12]|STA[12]|EXP[12]|MET|VDIAG|PAED|WIRT|WKM|V(?:WKM|WIRT|PAED)|DIG[12]|THEO|LABPRAK|WAHL|PRAK|THES)|PPSY(?:VERT[12]|EXP|DIAG|ANW|VERF|MED|THRP|PRAK[12]|THES)",
+    inText: true,
+    examples: ["PSYALG1", "PSYWISS2", "PSYVWKM", "PSYLABPRAK", "PPSYPRAK1", "PPSYTHRP"],
+  },
+  {
+    // Three printed codes the 2026 amendments gave another module (PSYDIAG with 3 instead of 6 ECTS, PSYEINF, PSYKLIN): the PO
+    // 2021 catalogs keep the printed code, the PO 2026 ones write it with their prefix. Not in text: a title printing PSYDIAG
+    // names whichever module the student's own catalog has (`catalogModuleInText`).
+    department: "psychologie",
+    pattern: "PSY(?:DIAG|EINF|KLIN)",
+    inText: false,
+    examples: ["PSYDIAG", "PSYEINF", "PSYKLIN"],
+  },
+  {
+    // The PO 2026 catalogs' prefixed forms of those three (BPSY-PSYDIAG, PPSY-PSYKLIN): each names one module in every catalog,
+    // so a title that prints one finds it only in the catalog that has it, never the other PO's module of the same printed code.
+    department: "psychologie",
+    pattern: "(?:BPSY|PPSY)-PSY(?:DIAG|EINF|KLIN)",
+    inText: true,
+    examples: ["BPSY-PSYDIAG", "PPSY-PSYEINF", "PPSY-PSYKLIN"],
+  },
+  {
+    // M.Sc. Psychologie (MPSYMETH, MPSYELC4) and M.Sc. Klinische Psychologie und Psychotherapie (M_KliPP_BQTIII).
+    department: "psychologie",
+    pattern: "MPSY(?:METH|KOGP|ELC[1-4]|SCI[1-3]|PRAK|DIAG|THES)|M_KliPP_[A-Z]+",
+    inText: true,
+    examples: ["MPSYMETH", "MPSYELC4", "MPSYSCI3", "MPSYTHES", "M_KliPP_BQTIII", "M_KliPP_S", "M_KliPP_MA"],
+  },
+  {
     // Informatik's Bachelor modules: the programme's letters and four digits (INFM1110, MEINFM3164, BIOINFM2021, KOINFM3110,
     // KOGM1210) and Kognitionswissenschaft's überfachliche Kompetenzen (KOÜBK3610).
     department: "informatik",
     pattern: "(?:INFM|MEINFM|BIOINFM|KOINFM|KOGM)[0-9]{4}|KOÜBK[0-9]{4}",
     inText: true,
     examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
+  },
+  {
+    // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
+    // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V). A small letter makes another module
+    // (INFO-4317a Advanced Computer Architecture is not INFO-4317 Parallele Rechnerarchitekturen).
+    department: "informatik",
+    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:[a-z]|-[VS])?",
+    inText: true,
+    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "INFO-4317a"],
+  },
+  {
+    // The few modules the Veranstaltungsverzeichnis prints only without a dash (BIOINF4270, MEDZ4610). The list prints most
+    // Bioinformatik modules as "BIOINF4110 (entspricht BIO-4110)" too, and the catalog keeps the ordinance's BIO-4110, so these
+    // forms count in a title only among the student's own codes, never hiding a BIO- code later in it.
+    department: "informatik",
+    pattern: "BIOINF[0-9]{4}|MEDZ[0-9]{4}",
+    inText: false,
+    examples: ["BIOINF4270", "MEDZ4610"],
   },
   {
     // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put

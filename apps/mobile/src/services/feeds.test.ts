@@ -128,6 +128,14 @@ describe("Alma timetable feed", () => {
       ["S312 Topics", "S312"],
     ]);
   });
+
+  it("finds a module by its name alone, without the former name the department's list adds to it", async () => {
+    const body = calendar(["UID:2", "SUMMARY:Deep Learning", "CATEGORIES:Vorlesung", "DTSTART;TZID=Europe/Berlin:20261109T100000",
+      "DTEND;TZID=Europe/Berlin:20261109T120000", "RRULE:FREQ=WEEKLY;COUNT=2"]);
+    const { deps } = setup({ [`${ALMA}old`]: { status: 200, body } }, { "alma-timetable": `${ALMA}old` });
+    const result = await refreshAlmaTimetable(deps, UNTIL, bundledCatalog("msc-machine-learning-po2021"), STORED);
+    expect(result.kind === "ok" ? result.value.timetable.series.map((s) => s.moduleCode) : result).toEqual(["ML-4103"]);
+  });
 });
 
 describe("ILIAS calendar feed", () => {

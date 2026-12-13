@@ -44,10 +44,11 @@ export interface WithdrawalRule extends Sourced {
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */
 export interface IllnessRule extends Sourced {
   /**
-   * A number of working days after the exam for the certificate, where a source gives one: only the Studienfachberatung's
-   * Bachelor FAQ does (3, for Klausuren), so it has its own source and never reads as the ordinance's.
+   * When the certificate must be in after the exam, where a source gives a number, never the ordinance: working days
+   * (Wirtschaftswissenschaft's Studienfachberatung, 3 for Klausuren) or calendar days (Psychologie's Klausuren page, "bis zum
+   * 3. Tag nach der verpassten Prüfung"). Its own source, so it never reads as the ordinance's.
    */
-  certificate: (Sourced & { workingDays: number }) | null;
+  certificate: (Sourced & ({ workingDays: number } | { calendarDays: number })) | null;
 }
 
 export interface RetakeRule extends Sourced {

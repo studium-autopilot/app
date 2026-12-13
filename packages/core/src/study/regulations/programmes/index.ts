@@ -12,12 +12,14 @@ import { GEOGRAPHIE_RULES } from "./geographie";
 import { INFORMATIK_RULES } from "./informatik";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
+import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
 export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...WIWI_BACHELOR_RULES,
   ...WIWI_MASTER_RULES,
+  ...PSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_RULES,

@@ -37,15 +37,29 @@ describe("studyRuleGroups: Zusatzleistungen", () => {
 });
 
 describe("studyRuleGroups: all exams by", () => {
-  // The Informatik department's Besondere Teile keep the Prüfungsanspruch where the student isn't at fault (§ 14 S. 2, KogWis § 12 S. 2).
-  it.each(["bsc-informatik-po2021", "bsc-medieninformatik-po2021", "bsc-bioinformatik-po2021", "bsc-kognitionswissenschaft-po2022"])(
-    "names the no-fault exception for %s",
-    (id) => {
-      replaced.additional = undefined;
-      const lines = studyRuleGroups({ catalog: { id, tracks: [] } } as unknown as StudyData, progress, (kind) => kind).flatMap((g) => g.lines);
-      expect(lines.map((line) => plain(line.text))).toContain(
-        "Alle Prüfungen bis zum Ende des 10. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch",
-      );
-    },
-  );
+  // The Informatik department's Besondere Teile keep the Prüfungsanspruch where the student isn't at fault (Bachelors § 14 S. 2,
+  // KogWis § 12 S. 2, Masters § 14 S. 2, Machine Learning § 13 S. 2), and so do Psychologie's (B.Sc. § 13 S. 2, polyvalent
+  // § 16 S. 2, M.Sc. § 14 S. 2, KliPP § 18 S. 2).
+  it.each([
+    ["bsc-informatik-po2021", 10],
+    ["bsc-medieninformatik-po2021", 10],
+    ["bsc-bioinformatik-po2021", 10],
+    ["bsc-kognitionswissenschaft-po2022", 10],
+    ["msc-informatik-po2021", 7],
+    ["msc-bioinformatik-po2021", 7],
+    ["msc-machine-learning-po2021", 7],
+    ["bsc-psychologie-po2026", 10],
+    ["bsc-psychologie-po2021", 10],
+    ["bsc-psychologie-polyvalent-po2026", 10],
+    ["bsc-psychologie-polyvalent-po2021", 10],
+    ["msc-psychologie-po2024", 8],
+    ["msc-psychologie-po2021", 8],
+    ["msc-klinische-psychologie-und-psychotherapie-po2023", 8],
+  ])("names the no-fault exception for %s", (id, semester) => {
+    replaced.additional = undefined;
+    const lines = studyRuleGroups({ catalog: { id, tracks: [] } } as unknown as StudyData, progress, (kind) => kind).flatMap((g) => g.lines);
+    expect(lines.map((line) => plain(line.text))).toContain(
+      `Alle Prüfungen bis zum Ende des ${semester}. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch`,
+    );
+  });
 });
