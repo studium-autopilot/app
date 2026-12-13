@@ -78,3 +78,5 @@ export { examProcedureOf, studyRulesOf } from "./regulations/registry";
 export type { ExamProcedure, RuleSource, SourceKind, Sourced, StudyRules, StudyWhen } from "./regulations/types";
 export { isWorkingDay, workingDaysFrom } from "./regulations/workingDays";
 export { widgetSnapshot, type WidgetDue, type WidgetSession, type WidgetSnapshot } from "./view/widget";
+export { listedProgramme, listedProgrammeOf, UNIVERSITY_PROGRAMMES, type UniversityProgramme } from "./catalog/universityProgrammes";
+export { searchProgrammes, type ProgrammeHits } from "./catalog/programmeSearch";
