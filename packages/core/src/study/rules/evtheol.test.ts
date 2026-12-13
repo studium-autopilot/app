@@ -1,10 +1,12 @@
 /**
  * Evangelische Theologie as a Lehramt subject (B.Ed. 2015 as amended 2018, M.Ed. 2018), each part on its own with invented
- * students: a complete plan passes, a typical mistake fails, and a small transcript gives the Fachnote worked out by hand.
+ * students: a complete plan passes, a typical mistake fails, and a small transcript gives the Fachnote worked out by hand; then a
+ * B.Ed. degree with a Gesamtnote across its parts.
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-evangelische-theologie-po2015.json";
 import medJson from "../../../data/catalogs/med-evangelische-theologie-po2018.json";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { studyRulesOf } from "../regulations/registry";
 import { overallGrade } from "./grade";
@@ -66,5 +68,33 @@ describe("M.Ed. Evangelische Theologie, PO 2018", () => {
     const transcript = [passed("EVTH-M1", 1.7), passed("EVTH-M2", 2.3), passed("EVTH-M3", 1.0), passed("EVTH-M4", 4.0)];
     // (10 · 1,7 + 10 · 2,3 + 8 · 1,0) / 28 = 48 / 28 = 1,714…, cut to 1,7.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("a B.Ed. degree with Evangelische Theologie", () => {
+  it("with Wirtschaftswissenschaft, thesis in Evangelische Theologie: 43 : 43 : 5, scaled while a part has no grades", () => {
+    const degree = catalogOf({ programme: "bed-evangelische-theologie-po2015", parts: ["bed-evangelische-theologie-po2015", "bed-wiwi-po2015"] });
+    const states = [
+      passed("EVTH-B1a", 1.3),
+      passed("EVTH-B2a", 2.0),
+      passed("EVTH-B3a", 1.7),
+      passed("EVTH-B4b", 2.3),
+      passed("EVTH-B5", 1.0),
+      passed("EVTH-B6d", 2.7),
+      passed("EVTH-B7", 1.3),
+      passed("EVTH-B8", 1.7),
+      passed("L100", 2.3),
+      passed("L101", 1.0),
+    ];
+    const grade = overallGrade(degree, states, "withThesis+withoutThesis");
+    // Evangelische Theologie 147,4 / 81 = 1,819… → 1,8; Wirtschaftswissenschaft (9 · 2,3 + 9 · 1,0) / 18 = 1,65 → 1,6; thesis 1,7.
+    // Without grades in the Bildungswissenschaften the weights scale to 0,91: (0,43 · 1,8 + 0,43 · 1,6 + 0,05 · 1,7) / 0,91
+    // = 1,700… → 1,7.
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.8],
+      [1, 1.6],
+      ["thesis", 1.7],
+    ]);
+    expect(grade.grade).toBe(1.7);
   });
 });
