@@ -254,7 +254,10 @@ describe("catalog check", () => {
       "standard: orientation group: its modules give 6 of 12 ECTS",
       "standard: orientation groups ask for 18 ECTS, more than the total",
     ]);
-    // A100 (6 ECTS) listed twice is still 6.
+    // A100 (6 ECTS) listed twice is still 6, and a module that doesn't count toward the degree gives none.
     expect(catalogIssues(at([{ modules: ["A100", "A100"], requiredEcts: 12 }]))).toEqual(["standard: orientation group: its modules give 6 of 12 ECTS"]);
+    const notCounting = at([{ modules: ["A100", "A110"], requiredEcts: 12 }]);
+    const modules = notCounting.modules.map((m) => (m.code === "A110" ? { ...m, countsTowardDegree: false } : m));
+    expect(catalogIssues({ ...notCounting, modules })).toEqual(["standard: orientation group: its modules give 6 of 12 ECTS"]);
   });
 });

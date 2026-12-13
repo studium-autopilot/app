@@ -54,8 +54,12 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   for (const group of rules.orientation?.groups ?? []) {
     const outside = group.modules.filter((code) => !rules.orientation?.modules.includes(code));
     if (outside.length > 0) at(`orientation group: ${outside.join(", ")} not among its modules`);
-    // Each module once, as `ectsSummary` counts it: a code listed twice must not fill the group on paper.
-    const ects = [...new Set(group.modules)].reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
+    // As `ectsSummary` counts them: each module once, and only one that counts toward the degree. Else a group is filled on
+    // paper and never at run time.
+    const ects = [...new Set(group.modules)].reduce((total, code) => {
+      const facts = catalog.modules.find((m) => m.code === code);
+      return total + (facts?.countsTowardDegree ? facts.ects : 0);
+    }, 0);
     if (ects < group.requiredEcts) at(`orientation group: its modules give ${ects} of ${group.requiredEcts} ECTS`);
   }
   const grouped = (rules.orientation?.groups ?? []).reduce((total, group) => total + group.requiredEcts, 0);
