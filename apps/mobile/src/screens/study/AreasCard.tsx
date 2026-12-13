@@ -4,10 +4,11 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
 import { decimal, ects, joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RangeBar } from "../../ui/RangeBar";
 import { Row } from "../../ui/Row";
 import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
+import { PRESSED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { RULE_WORD, ruleLines, span, TAG_LABEL } from "./areaRules";
@@ -28,7 +29,7 @@ function Chip({ code, look, onPress }: { code: ModuleCode; look: ChipLook; onPre
           : { borderColor: colors.border };
   const what = { done: "bestanden", here: "zählt hier", elsewhere: "zählt woanders", free: "nicht geplant" }[look];
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${code}, ${what}`} hitSlop={{ top: 11, bottom: 11, left: 3, right: 3 }} style={({ pressed }) => [styles.chip, style, { opacity: pressed ? 0.7 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${code}, ${what}`} hitSlop={{ top: 11, bottom: 11, left: 3, right: 3 }} style={({ pressed }) => [styles.chip, style, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
       <Txt variant="small" tone={look === "free" ? "muted" : "text"} tabular>
         {code}
       </Txt>
@@ -109,11 +110,11 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
           <View key={rule.text} style={styles.line} accessible accessibilityLabel={`${rule.text}, ${RULE_WORD[rule.state]}`}>
             <View style={styles.mark}>
               {rule.state === "met" ? (
-                <Icon name="checkmark" size={14} color={colors.good} weight="semibold" />
+                <Icon name="checkmark" size={ICON.symbol} color={colors.good} weight="semibold" />
               ) : rule.state === "over" ? (
-                <Icon name="exclamationmark.triangle.fill" size={13} color={colors.warn} />
+                <Icon name="exclamationmark.triangle" size={ICON.symbol} color={colors.warn} />
               ) : (
-                <Icon name="minus" size={14} color={colors.faint} weight="semibold" />
+                <Icon name="minus" size={ICON.symbol} color={colors.faint} weight="semibold" />
               )}
             </View>
             <Txt variant="meta" tone={rule.state === "met" ? "text" : rule.state === "over" ? "warn" : "muted"} style={styles.flex}>
@@ -126,7 +127,7 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
       <View style={[styles.fold, { borderColor: colors.border, marginHorizontal: -pad, marginBottom: all ? 0 : -pad }]}>
         <Row
           title="Alle Bereiche"
-          end={{ kind: "node", node: <Icon name={all ? "chevron.up" : "chevron.down"} size={13} color={colors.faint} weight="semibold" /> }}
+          end={{ kind: "node", node: <Icon name={all ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" /> }}
           onPress={() => setAll(!all)}
           accessibilityLabel={`Alle Bereiche, ${all ? "zuklappen" : "aufklappen"}`}
         />

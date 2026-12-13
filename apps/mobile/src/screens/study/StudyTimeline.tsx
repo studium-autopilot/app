@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
 import { decimal, ects, joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RangeBar } from "../../ui/RangeBar";
 import { DenseRow } from "../../ui/DenseRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { CellLegend, SemesterColumns, type CellLook } from "../../ui/SemesterColumns";
 import { SlotMeter } from "../../ui/SlotMeter";
 import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
+import { PRESSED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
 import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
@@ -148,12 +149,12 @@ export function StudyTimeline({
       onPress={() => router.push("/studium/musterplan")}
       accessibilityRole="button"
       hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-      style={({ pressed }) => [styles.link, styles.end, { opacity: pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.link, styles.end, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
     >
       <Txt variant="meta" tone="accentText" underline>
         Musterstudienplan
       </Txt>
-      <Icon name="chevron.right" size={11} color={colors.accentText} weight="semibold" />
+      <Icon name="chevron.right" size={ICON.inline} color={colors.accentText} weight="semibold" />
     </Pressable>
   );
   const shownKey = ahead?.entry.semester.name ?? semester?.entry.semester.name ?? null;
@@ -228,7 +229,7 @@ export function StudyTimeline({
               // In the swatch's place, so the titles line up with the modules'.
               leading={
                 <View style={styles.mark12}>
-                  <Icon name={milestone.done ? "checkmark.circle" : "flag"} size={13} color={milestone.done ? colors.good : colors.muted} />
+                  <Icon name={milestone.done ? "checkmark.circle" : "flag"} size={ICON.inline} color={milestone.done ? colors.good : colors.muted} />
                 </View>
               }
             />
@@ -249,12 +250,12 @@ function Toggle({ label, open, onPress }: { label: string; open: boolean; onPres
       accessibilityRole="button"
       hitSlop={TOGGLE_SLOP}
       accessibilityState={{ expanded: open }}
-      style={({ pressed }) => [styles.toggle, { opacity: pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.toggle, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
     >
       <Txt variant="meta" tone="accentText">
         {label}
       </Txt>
-      <Icon name={open ? "chevron.up" : "chevron.down"} size={12} color={colors.accentText} weight="semibold" />
+      <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.accentText} weight="semibold" />
     </Pressable>
   );
 }

@@ -3,6 +3,7 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -46,7 +47,7 @@ export function RelayCode({ code, expiresAt, now, today, joined, renewing, onRen
         </View>
       </Card>
       <View style={[styles.status, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
-        <Icon name={line.joined ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)} size={17} color={line.joined ? colors.good : colors.muted} />
+        <Icon name={line.joined ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)} size={ICON.row} color={line.joined ? colors.good : colors.muted} />
         <Txt variant="body" tone={line.joined ? "good" : "muted"} style={styles.statusText}>
           {line.text}
         </Txt>

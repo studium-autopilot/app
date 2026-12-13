@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
 import { count, decimal, joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RangeBar } from "../../ui/RangeBar";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
@@ -65,7 +66,7 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
                 <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
                   {numbers}
                 </Txt>
-                {modules.length ? <Icon name={expanded ? "chevron.up" : "chevron.down"} size={12} color={colors.faint} weight="semibold" /> : null}
+                {modules.length ? <Icon name={expanded ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
               </View>
               {block.range ? (
                 <RangeBar done={earned} planned={planned} min={block.range.min} max={block.range.max} warn={check?.state === "over"} height={6} />
