@@ -13,7 +13,7 @@ One calm design, light and dark, that looks like it was made together. Derived f
 8. **Symbols only when they add meaning** (SF Symbols line style; no emoji).
 9. **Tap targets ≥ 44 pt**, text inputs ≥ 16 pt, Dynamic Type respected.
 10. **Short German, du-form**, using the Words table below.
-11. **Nothing cut that isn't one tap away** (Philip, 09.11., 11.11.: "No '…'"). Titles and meta lines wrap in full; week boxes and calendar chips use shorter whole forms and leave details to their detail sheet.
+11. **Nothing cut that isn't one tap away** (Philip, 09.11., 11.11.: "No '…'"). Titles and meta lines wrap in full. Where a box is too narrow (week boxes, calendar chips), a shorter whole form or a break between syllables, never a piece of one or two letters alone; details stay in the box's sheet.
 
 ## Navigation and Layout
 - **Floating ≡ button** (bottom right, Liquid Glass, no bottom bar — Philip, 13.11.): opens a glass popover above ≡ on iPad, a height-fitted sheet on iPhone/narrow windows (never full-height opaque detent — Philip, 11.11.). Scrolling lists clipped to overflow end halfway through a line so overflow is obvious; pages pad cleanly above ≡ with no wasted band below.
@@ -39,21 +39,19 @@ All colours come from `useTheme()` (`ui/theme.ts`, `palette.ts`, `obsidianPalett
 
 - **Semantic rules:** categories map consistently (`exam`=`bad`, `deadline`=`warn`, `documents`=`info`, `teaching`/`learning`/`neutral`, never overlapping `accent`). Amber uses yellow fill in light and neutral slate fill + amber frame/ink in dark (avoids muddy brown). Words on tinted fills use `theme.ink` (≥ 4.5:1).
 - **Shapes reinforce colour:** calendar chips & mobile dots distinguish kinds by shape (exam = solid/dot, deadline = framed/ring, teaching = tinted+edge/square, event = soft+diamond). Semester phases sit on a dedicated rail above event lanes (exam period = faint band, dashed if estimated; lecture-free = hatched band).
-- **Module colours & Week grid:** 6 stable module colours (never amber, red, or event purple). Lecture = filled + left edge; exercise/tutorial/lab = outlined + kind pill; online = dashed + video icon; exception = `warn` fill (break cancellation = neutral muted); future start = dashed muted; never use opacity for state. Every box names its module (no module legend — Philip, 16.11.), prioritising name → change → room → code, breaking German words at ≥ 4-letter syllable joints (`boxLines`), keeping one room format and one hour scale per grid, and grouping ≥ 3 (or tight phone) concurrent sessions in a neutral `ParallelBox`. One neutral `StyleLegend` explains box styles.
-- **Semester strip & Window bars:** strip distinguishes lecture/exam (filled), break (hatched), lecture-free (midline), past (hollow outline), and current week (taller + ring) by shape/contrast. Window bars dim the past portion ≥ 3:1 behind today.
+- **Module colours & Week grid:** 6 stable module colours (never amber, red, or event purple). Lecture = filled + left edge; exercise/tutorial/lab = outlined + kind pill; online = dashed + video icon; exception = `warn` fill (break cancellation = neutral muted); future start = dashed muted; never use opacity for state. Every box names its module (no module legend — Philip, 16.11.), prioritising name → change → room → code, keeping one room format and one hour scale per grid, and grouping ≥ 3 (or tight phone) concurrent sessions in a neutral `ParallelBox`. One neutral `StyleLegend` explains box styles.
 - **Widgets:** colours travel in the widget snapshot so palette changes ship via OTA; lock-screen widgets are monochrome iOS-drawn.
 
 ## Type, Shape, Spacing and Components
 - **Three-level page hierarchy** (Philip, 12.11., 13.11.): (1) **Header** (`PageHead` display serif + full name + single standing headline/line + closing hairline); (2) **Area head** (`AreaHead` serif + optional tinted lead row `DenseRow lead`; wide screens use one unified two-column grid); (3) **Group label** (caps, omitted if redundant with area head or self-naming row). Sheets/details have **one** serif heading only (Philip, 18.11.).
-- **Typography:** **Vollkorn LF** (`assets/fonts`, weight 500, lining figures) for display headings/metrics; system font (SF Pro) with Dynamic Type and tabular numerals everywhere else. At AX1+ (`largeText`), remove line clamps, stack compact row states under titles, and widen tiles.
+- **Typography:** **Vollkorn LF** (`assets/fonts`, weight 500, lining figures) for display headings/metrics; system font (SF Pro) with Dynamic Type everywhere else; tabular numerals where numbers stand in columns. At AX1+ (`largeText`), remove line clamps, stack compact row states under titles, and widen tiles.
+- **Symbols:** sizes come from `ICON` (`ui/iconSize.ts`) by role; one meaning per symbol across screens.
 - **Cross-platform icons:** all screens reference SF Symbol names; `apps/mobile/web-shims/materialSymbols.js` maps every used name to bundled Material Symbols (outlined + filled fonts; verified by `expo-symbols.test.mjs`). Android uses platform idioms (`⋮` for `⋯`, `←` for back, Android share, hourglass for waiting).
-- **Line breaks & hyphenation (`ui/typeset.ts`):** `Txt` inserts German soft hyphens for words ≥ 12 chars, keeps module codes attached to the following word, and breaks long `_`/`/` filenames (`breakJoints`). Text must never clip, break mid-word unexpectedly, or overflow its frame.
 - **Corners (`ui/radius.ts`, AGENTS.md rule 13):** all radii come from `RADIUS`/`SYSTEM_RADIUS`; nested rounded shapes follow concentric curves via `concentric(outer, inset)` or `enclosing(inner, gap)` (Philip, 18.11.).
-- **Spacing:** 4 pt scale (`SPACE`) via `useLayout`; horizontal margins respect safe areas; group labels align with the rows' leading edge (`pad`, where a row's symbol or date block starts). A row's title and meta line sit `LINE_GAP` apart in every kind of row; pressed and disabled controls use `PRESSED_OPACITY` and `DISABLED_OPACITY`.
-- **Symbol sizes** come from `ICON` (`ui/iconSize.ts`) by role: inline marks, chevrons, symbols in a disc, bare row symbols, header actions, check circles. No shadows on page cards; soft shadows only on floating chrome (sheets, ≡, sync note).
+- **Spacing:** 4 pt scale (`SPACE`) via `useLayout`; horizontal margins respect safe areas; group labels align with the rows' leading edge (`pad`, where a row's symbol or date block starts). No shadows on page cards; soft shadows only on floating chrome (sheets, ≡, sync note).
 - **Shared component rules:**
   - `DenseRow` (6 rows in half a phone screen): single meta line with coloured state words, folders bold (`600`), files regular (`400`).
-  - `Row` / `SettingRow`: one right-side affordance; disabled rows greyed whole and placed below the controlling setting (Philip, 18.11.).
+  - `Row` / `SettingRow`: one right-side affordance; a symbol at a row's start sits in a round disc (squares are for date and module-code blocks); disabled rows greyed whole and placed below the controlling setting (Philip, 18.11.).
   - `ExamSeasonTimeline`: headed by the next season action (never duplicating row 1 — Philip, 05.12.), inline registration checklist when active, non-overlapping lanes with shape-coded marks on card-coloured halos, dashed = estimated, single `heute` marker.
   - **Inoffiziell (`UnofficialMark` — Philip, 17.11.):** neutral `info` mark with `ⓘ` **only where tapping opens the explanation alert**; non-interactive surfaces (widgets, notifications) spell out `inoffiziell: …`.
   - **Buttons & feedback:** at most one main/recommended CTA per area; verb labels without full stops; empty states = one muted sentence + main button; lock cards show only on rejected password (paused/browser-wait keeps existing data); filters open via header icon sheet; toasts = one sentence for action replies/errors; pull-to-refresh folds into `SyncNoteView` beside ≡ once ILIAS/Alma answer (Windows puts an "Aktualisieren" button there).
@@ -84,6 +82,7 @@ Built from the same shared screens (`One app, one release train`, Philip, 07.12.
 | **inoffiziell** (cohort chat, with ⓘ where tappable) | "Gerücht", "laut WhatsApp", "unbestätigt?" |
 | **Deine Angaben** (empty: **Eintragen**) | "Profil", "Personalisieren" |
 | **Unterlagen**, **neu**, **neue Fassung**, **Text geändert** | "Dateien", "Materialien", "Update", "aktualisiert" |
+| **Eigene Dateien** (what the student added to a module, kept apart from ILIAS's Unterlagen) | |
 
 All date, number, count, and `" · "` formatting lives in `apps/mobile/src/ui/format.ts` (`count`, `plural`, `joinParts`, `partRuns`; AGENTS.md rule 12).
 
