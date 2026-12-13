@@ -62,6 +62,14 @@ describe("B.A. Geschichtswissenschaft, Hauptfach, PO 2012", () => {
     // = 0,742… + 0,66 + 0,26 = 1,662…, cut to 1,66.
     expect(overallGrade(hf, transcript, "standard", [keySkills]).grade).toBe(1.66);
   });
+
+  it("tells on GM_2 to GM_4 that one of them ends in an oral Vorlesungsprüfung (BT § 3 Abs. 2 and 3), in the Nebenfach too", () => {
+    for (const catalog of [hf, nf]) {
+      for (const code of ["Gesch_BA_GM_2", "Gesch_BA_GM_3", "Gesch_BA_GM_4"]) {
+        expect(catalog.modules.find((m) => m.code === code)?.assessment).toMatch(/mindestens einem von GM_2 bis GM_4 stattdessen eine mündliche Vorlesungsprüfung/);
+      }
+    }
+  });
 });
 
 describe("B.A. Geschichtswissenschaft, Nebenfach, PO 2012", () => {
