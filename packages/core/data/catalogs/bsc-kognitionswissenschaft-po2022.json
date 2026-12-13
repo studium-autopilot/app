@@ -511,19 +511,43 @@
           }
         },
         {
-          "id": "uebk",
-          "name": "Studienbereich überfachliche berufsfeldorientierte Kompetenzen",
+          "id": "teamprojekt",
+          "name": "Studienbereich überfachliche berufsfeldorientierte Kompetenzen – Teamprojekt",
           "ects": {
-            "min": 21,
-            "max": 21
+            "min": 9,
+            "max": 9
           },
           "pool": {
             "kind": "modules",
             "codes": [
-              "KOGM2110",
-              "KOGM3230",
-              "KOÜBK3610"
+              "KOGM2110"
             ]
+          }
+        },
+        {
+          "id": "kolloquium",
+          "name": "Studienbereich überfachliche berufsfeldorientierte Kompetenzen – Forschungskolloquium",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM3230"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Studienbereich überfachliche berufsfeldorientierte Kompetenzen – Überfachliche Kompetenzen",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own",
+            "module": "KOÜBK3610"
           }
         },
         {
@@ -551,7 +575,7 @@
               "informatik",
               "mathematik",
               "neuroLinguistikPhilosophie",
-              "uebk",
+              "teamprojekt",
               "thesis"
             ],
             "weight": 1
@@ -752,6 +776,15 @@
         "KOGM2510"
       ],
       "note": "BT § 4 names Computational Neuroscience KOGM3430 and Linguistik KOGM2570; the handbook (S. 8, 28, 29) and its overview use KOGM3410 and KOGM2510. The catalog follows the handbook."
+    },
+    {
+      "id": "uebkBlocks",
+      "modules": [
+        "KOGM2110",
+        "KOGM3230",
+        "KOÜBK3610"
+      ],
+      "note": "BT § 4 Abs. 2 has one Studienbereich übK of 21 CP: 9 in the Teamprojekt KOGM2110, 3 in the Forschungskolloquium KOGM3230 and 9 in KOÜBK3610. The catalog gives each its own block, so that only the graded Teamprojekt is in the Gesamtnote (BT § 13 S. 2 leaves out KOGM3230 and KOÜBK3610) and KOÜBK3610 takes the courses the student enters (MHB S. 33: any Bachelor course of the university listed in Alma, graded or not; a grade doesn't count) until the module itself is done."
     }
   ],
   "unchecked": [

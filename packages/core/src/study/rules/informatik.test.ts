@@ -158,6 +158,20 @@ describe("B.Sc. Kognitionswissenschaft", () => {
     expect(overallGrade(kogwis, transcript, "standard")).toMatchObject({ grade: 1.8, missing: [], invalid: [] });
   });
 
+  it("counts the student's TCP courses for KOÜBK3610 and keeps their grades out of the Gesamtnote (BT § 13 S. 2)", () => {
+    // MHB S. 33: any course of the university, graded or not; its grade doesn't count.
+    const tcp: OwnCourse = { id: "spanisch", title: "Spanisch A1", ects: 9, passed: true, grade: 1.0, block: "uebk" };
+    const data = { catalog: kogwis, calendar, profile: profile({ track: "standard" }), courses: [tcp] };
+    const summary = ectsSummary({ ...data, modules: [passed("KOGM2110", 2.0)] }, "2027-03-01");
+    expect(summary.courses).toEqual([{ block: "uebk", passed: 9, counted: 9, max: 9 }]);
+    expect(summary.earned).toBe(18);
+    // Once KOÜBK3610 itself is passed, it stands for the courses.
+    expect(ectsSummary({ ...data, modules: [passed("KOÜBK3610")] }, "2027-03-01").earned).toBe(9);
+    expect(overallGrade(kogwis, [passed("KOGM2110", 2.0), passed("KOGM3230")], "standard", [tcp]).grade).toBe(2.0);
+    // 180 − 3 (KOGM3230) − 9 (KOÜBK3610) = 168 CP still to be graded.
+    expect(gradeGroups(kogwis, [], "standard", [tcp])[0]).toMatchObject({ ects: 0, total: 168 });
+  });
+
   it("needs INFM1110 and KOGM1210 by the 3rd study semester (BT § 11)", () => {
     expect(orientation(kogwis, [passed("KOGM1210", 2.0)])).toMatchObject({ ects: 6, required: 15, met: false });
     expect(orientation(kogwis, [passed("KOGM1210", 2.0), passed("INFM1120", 1.3)])).toMatchObject({ ects: 6, met: false });
