@@ -70,7 +70,14 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
   const nothing = preview && preview.added + preview.updated === 0;
 
   return (
-    <SheetScreen title="Importieren" closeLabel="Abbrechen" keyboard gap={SPACE.l}>
+    <SheetScreen
+      title="Importieren"
+      closeLabel="Abbrechen"
+      // In the bar as every form's commit, visible above the keyboard and a long text.
+      action={{ label: "Übernehmen", onPress: () => void apply(), disabled: !preview || !!nothing || busy }}
+      keyboard
+      gap={SPACE.l}
+    >
       <View style={styles.row}>
         <Button label="Aus Dateien" icon="folder" onPress={() => void pick()} />
         {source ? (
@@ -90,7 +97,6 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
           {preview.warnings.length > 12 ? <Txt variant="meta" tone="muted">{moreWarnings(preview.warnings.length - 12)}</Txt> : null}
         </Card>
       ) : null}
-      <Button label="Übernehmen" variant="main" wide busy={busy} disabled={!preview || !!nothing} onPress={() => void apply()} />
     </SheetScreen>
   );
 }
