@@ -41,10 +41,10 @@ export function TopicSwitches() {
 }
 
 /**
- * Which optional dates the student sees: topics to hide and, with `groups`, the groups to follow. Stored at once, and it applies
- * everywhere dates show (Termine, Heute, reminders, widgets), so it says so.
+ * Which optional dates the student sees: topics to hide and the groups to follow. Stored at once, and it applies everywhere
+ * dates show (Termine, Heute, reminders, widgets), so it says so.
  */
-export function TopicSheet({ visible, onClose, groups = false }: { visible: boolean; onClose: () => void; groups?: boolean }) {
+export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { interests } = useSnapshot();
   const actions = useActions();
   // A route opened from here waits until the sheet has gone.
@@ -58,9 +58,9 @@ export function TopicSheet({ visible, onClose, groups = false }: { visible: bool
     setNext(null);
   };
   return (
-    <Sheet visible={visible} title={groups ? "Themen und Gruppen" : "Themen"} onClose={onClose} onDismissed={opened}>
+    <Sheet visible={visible} title="Themen und Gruppen" onClose={onClose} onDismissed={opened}>
       <TopicSwitches />
-      {groups && interests.groups.length ? (
+      {interests.groups.length ? (
         <RowGroup label="Gruppen, denen du folgst">
           {interests.groups.map((group) => (
             <SwitchRow
@@ -75,18 +75,14 @@ export function TopicSheet({ visible, onClose, groups = false }: { visible: bool
       <Txt variant="meta" tone="muted">
         {topicNote(deviceWord(), interests.inDepartment)}
       </Txt>
-      {groups ? (
-        // Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet.
-        <>
-          <RowGroup>
-            <CompactRow title="Quellen" onPress={() => open("/quellen")} />
-          </RowGroup>
-          {offersSuggestions(desktopScreens()) ? (
-            <View style={styles.start}>
-              <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })} />
-            </View>
-          ) : null}
-        </>
+      {/* Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet. */}
+      <RowGroup>
+        <CompactRow title="Quellen" onPress={() => open("/quellen")} />
+      </RowGroup>
+      {offersSuggestions(desktopScreens()) ? (
+        <View style={styles.start}>
+          <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })} />
+        </View>
       ) : null}
     </Sheet>
   );

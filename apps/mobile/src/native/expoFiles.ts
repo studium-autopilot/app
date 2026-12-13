@@ -9,8 +9,9 @@
  * keeps in place there (`adopt`); files the student puts there through the Files app stay in the backup, and iCloud Drive isn't part of the backup anyway. The database
  * is not affected: it lives in Library/Application Support and is backed up on purpose (`data/expoDb.ts`).
  */
-import { Directory, File, FileMode, Paths } from "expo-file-system";
+import { Paths } from "expo-file-system";
 import type { StudentFolder } from "./documentFiles";
+import { createTmpFiles, encodeSegments, withSlash } from "./expoTmpFiles";
 import { LOCAL_WAIT_MS, type AppFileSystem, type StorageRoot } from "./files";
 
 export interface ExpoFilesOptions {
@@ -26,12 +27,6 @@ export interface ContainerRoots {
   iCloud: string | null;
   cache: string;
 }
-
-function encodeSegments(path: string): string {
-  return path.split("/").map(encodeURIComponent).join("/");
-}
-
-const withSlash = (base: string) => (base.endsWith("/") ? base : `${base}/`);
 
 /** The root a path's first segment names; undefined for any other name (no lookup on an object, whose prototype has names too). */
 function rootOf(top: string, roots: ContainerRoots): string | null | undefined {
@@ -81,11 +76,8 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
     cache: Paths.cache.uri,
   });
   const uri = (path: string) => containerUri(path, roots());
+  const tmp = createTmpFiles(uri);
   const onDevice = (path: string) => path.startsWith("Device/") || (path.startsWith("Documents/") && roots().documents === Paths.document.uri);
-  const ensureParent = (path: string) => {
-    const parent = path.slice(0, Math.max(0, path.lastIndexOf("/")));
-    if (parent) new Directory(uri(parent)).create({ intermediates: true, idempotent: true });
-  };
   /** The item with its bytes on the device; an evicted iCloud file is downloaded first. */
   const localItem = async (path: string) => {
     const item = await folder.info(uri(path));
@@ -101,30 +93,20 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
       active = root;
       iCloud = iCloudUri;
     },
-    async ensureLocal(path, timeoutMs = LOCAL_WAIT_MS) {
-      return folder.ensureLocal(uri(path), timeoutMs);
-    },
-    async list(path) {
-      return folder.list(uri(path));
-    },
+    ensureLocal: (path, timeoutMs = LOCAL_WAIT_MS) => folder.ensureLocal(uri(path), timeoutMs),
+    list: (path) => folder.list(uri(path)),
     async addFile(fromUri, to) {
       if (!isStudentPath(to)) throw new Error("addFile outside the student's folder");
       // The check for a file there (an evicted iCloud file's placeholder too) and the move are one step in the module.
       await folder.placeNew(fromUri, uri(to));
     },
-    async exists(path) {
-      return isStudentPath(path) ? (await folder.info(uri(path))) !== null : Paths.info(uri(path)).exists;
-    },
+    exists: async (path) => (isStudentPath(path) ? (await folder.info(uri(path))) !== null : tmp.exists(path)),
     async mkdir(path) {
       if (isStudentPath(path)) await folder.makeDirectory(uri(path));
-      else new Directory(uri(path)).create({ intermediates: true, idempotent: true });
+      else tmp.mkdir(path);
     },
     async move(from, to) {
-      if (!isStudentPath(from) && !isStudentPath(to)) {
-        ensureParent(to);
-        await new File(uri(from)).move(new File(uri(to)), { overwrite: true });
-        return;
-      }
+      if (!isStudentPath(from) && !isStudentPath(to)) return tmp.move(from, to);
       if (isStudentPath(from)) await localItem(from);
       await folder.place(uri(from), uri(to));
       // A download, not a move inside the folder: those keep the flag, and the student's own files stay in the backup.
@@ -134,75 +116,37 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
       if (isStudentPath(path) && onDevice(path)) await options.excludeFromBackup?.([uri(path)]);
     },
     async remove(path) {
-      if (isStudentPath(path)) {
-        await folder.remove(uri(path));
-        return;
-      }
-      const file = new File(uri(path));
-      if (file.exists) file.delete();
+      if (isStudentPath(path)) await folder.remove(uri(path));
+      else tmp.remove(path);
     },
-    async size(path) {
-      if (!isStudentPath(path)) {
-        const file = new File(uri(path));
-        return file.exists ? file.size : null;
-      }
-      return (await localItem(path))?.size ?? null;
-    },
-    async modifiedAt(path) {
-      if (!isStudentPath(path)) {
-        const file = new File(uri(path));
-        return file.exists ? (file.modificationTime ?? null) : null;
-      }
-      return (await localItem(path))?.modifiedAt ?? null;
-    },
+    size: async (path) => (isStudentPath(path) ? ((await localItem(path))?.size ?? null) : tmp.size(path)),
+    modifiedAt: async (path) => (isStudentPath(path) ? ((await localItem(path))?.modifiedAt ?? null) : tmp.modifiedAt(path)),
     async hashFile(path) {
-      if (!isStudentPath(path)) return (await new File(uri(path)).digest("SHA-256")).toLowerCase();
+      if (!isStudentPath(path)) return tmp.hashFile(path);
       await localItem(path);
       return folder.sha256(uri(path));
     },
     async stat(path) {
-      if (!isStudentPath(path)) {
-        const file = new File(uri(path));
-        return file.exists ? { size: file.size, modifiedAt: file.modificationTime ?? null } : null;
-      }
+      if (!isStudentPath(path)) return tmp.stat(path);
       const item = await folder.info(uri(path));
       return item && !item.directory ? { size: item.size ?? null, modifiedAt: item.modifiedAt ?? null } : null;
     },
     async readBytes(path) {
       if (isStudentPath(path)) await localItem(path);
-      return new File(uri(path)).bytes();
+      return tmp.readBytes(path);
     },
     async writeBytes(path, bytes) {
       if (isStudentPath(path)) throw new Error("writeBytes outside tmp/");
-      ensureParent(path);
-      const file = new File(uri(path));
-      file.create({ overwrite: true });
-      await file.write(bytes);
+      await tmp.writeBytes(path, bytes);
     },
     async openWriter(path) {
       if (isStudentPath(path)) throw new Error("openWriter outside tmp/");
-      ensureParent(path);
-      const file = new File(uri(path));
-      file.create({ overwrite: true });
-      // One open handle for the whole download, not an open, seek and close per chunk; after close a late chunk throws.
-      const handle = file.open(FileMode.WriteOnly);
-      return {
-        write: (bytes) => handle.writeBytes(bytes),
-        close: async () => handle.close(),
-      };
+      return tmp.openWriter(path);
     },
     async removeEmptyDirectory(path) {
-      if (isStudentPath(path)) {
-        await folder.removeEmptyDirectory(uri(path));
-        return;
-      }
-      const directory = new Directory(uri(path));
-      if (directory.exists && directory.list().length === 0) directory.delete();
+      if (isStudentPath(path)) await folder.removeEmptyDirectory(uri(path));
+      else tmp.removeEmptyDirectory(path);
     },
-    async removeTree(path) {
-      if (!path.startsWith("tmp/")) throw new Error("removeTree outside tmp/");
-      const directory = new Directory(uri(path));
-      if (directory.exists) directory.delete();
-    },
+    removeTree: async (path) => tmp.removeTree(path),
   };
 }
