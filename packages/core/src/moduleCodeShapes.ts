@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { POLITIK_SHAPES } from "./codeShapes/politik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,13 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Politikwissenschaft, B.A. Hauptfach and Nebenfach and the Lehramt subject: the handbooks print bare numbers (M1 ...
-    // M18), so the catalogs put POL- before them; HF- and BED- where the Hauptfach's or the B.Ed.'s module has the number of
-    // another (POL-HF-M7, POL-BED-M17), MEDPOL- for the M.Ed.'s modules 1 ... 8.
-    department: "politikwissenschaft",
-    pattern: "POL-(?:(?:HF|BED)-)?M[0-9]{1,2}|MEDPOL-[1-8]",
-    inText: false,
-    examples: ["POL-M1", "POL-M16", "POL-HF-M7", "POL-BED-M17", "MEDPOL-8"],
-  },
+  ...POLITIK_SHAPES,
 ];
