@@ -27,7 +27,7 @@ import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
-import { poMeta, programmeGroups, rowNames, studyStartChoices, trackChoices } from "../settings/profileChoices";
+import { poLabel, poMeta, programmeGroups, renamedLine, rowNames, studyStartChoices, trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
 import { MissingProgramme, type MissingChoice } from "./MissingProgramme";
@@ -36,10 +36,12 @@ import { studyYears } from "./onboardingSteps";
 /**
  * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
  * with programmes of several faculties groups them under the faculty. Each programme stands once: the caller picks its PO by the
- * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" with its name
- * (`MissingProgramme`), which picks the app's restricted mode for a programme it doesn't have. A row leaves out the degree every
- * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. Also the Studiengang sheet of
- * Einstellungen.
+ * study start (`defaultPo`), and the PO step asks only where two fit. Under the list "Mein Studiengang fehlt" (`MissingProgramme`),
+ * where the student picks their programme from the university's list: one the app doesn't have picks the app's restricted mode,
+ * one it has picks its family, as a row of the list would. A row leaves out the degree every
+ * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
+ * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
+ * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
  */
 export function ProgrammeStep({ onPicked, missing }: { onPicked: (family: ProgrammeFamily) => void; missing: MissingChoice }) {
   const { study } = useSnapshot();
@@ -50,33 +52,55 @@ export function ProgrammeStep({ onPicked, missing }: { onPicked: (family: Progra
   const [degree, setDegree] = useState<Degree>(families.find((f) => f.family === current)?.degree ?? groups[0]?.degree ?? "bachelor");
   const shown = groups.find((g) => g.degree === degree) ?? groups[0];
   const sections = shown?.sections ?? [];
-  const names = rowNames(sections.flatMap((section) => section.families.map((family) => family.name)));
+  const names = rowNames(sections.flatMap((section) => section.rows.map((one) => one.name)));
   let row = 0;
   return (
     <View style={styles.stack}>
       <Segmented<Degree> options={groups.map((g) => ({ key: g.degree, label: g.label }))} value={degree} onChange={setDegree} />
       {sections.map((section) => (
         <RowGroup key={section.faculty} {...(section.label ? { label: section.label } : {})}>
-          {section.families.map((family) => (
-            <Row key={family.family} title={names[row++] ?? family.name} end={{ kind: "pick", picked: current === family.family }} onPress={() => onPicked(family)} />
-          ))}
+          {section.rows.map((one) => {
+            const renamed = renamedLine(one);
+            return (
+              <Row
+                key={`${one.family.family} ${one.name}`}
+                title={names[row++] ?? one.name}
+                {...(renamed ? { meta: renamed } : {})}
+                end={{ kind: "pick", picked: current === one.family.family }}
+                onPress={() => onPicked(one.family)}
+              />
+            );
+          })}
         </RowGroup>
       ))}
-      <MissingProgramme choice={missing} />
+      <MissingProgramme
+        choice={missing}
+        onInApp={(programme) => {
+          // A programme the app has, found in the university's list: its family, as a pick from the list above. Its tab, so the
+          // pick shows.
+          const family = familyOf(programme, families);
+          if (!family) return;
+          setDegree(family.degree);
+          onPicked(family);
+        }}
+      />
     </View>
   );
 }
 
 /**
  * The Prüfungsordnung, where the study start leaves two (`poChoices`): the start's own, preselected, and the newer one an earlier
- * student may have switched to. Under them what decides it, so the default doesn't read as a guess.
+ * student may have switched to. Under them what decides it, so the default doesn't read as a guess. A renamed programme's POs
+ * carry the name of each (`poLabel`).
  */
 export function PoStep({
+  family,
   choices,
   value,
   start,
   onChange,
 }: {
+  family: ProgrammeFamily;
   choices: readonly Programme[];
   value: ProgrammeId;
   start: SemesterName;
@@ -91,7 +115,7 @@ export function PoStep({
           return (
             <Row
               key={programme.id}
-              title={programme.po.name}
+              title={poLabel(family, programme)}
               {...(meta ? { meta } : {})}
               end={{ kind: "pick", picked: value === programme.id }}
               onPress={() => onChange(programme.id)}
@@ -101,7 +125,7 @@ export function PoStep({
       </RowGroup>
       {own ? (
         <Txt variant="meta" tone="muted">
-          {`Mit Studienbeginn ${start} studierst du nach der ${own.po.name}, außer du bist in eine neuere gewechselt.`}
+          {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(family, own)}, außer du bist in eine neuere gewechselt.`}
         </Txt>
       ) : null}
     </View>
