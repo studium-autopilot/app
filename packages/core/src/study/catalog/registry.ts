@@ -6,14 +6,25 @@
 import baErziehungswissenschaft from "../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
 import baSozialeArbeit from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
+import bscBiochemie2014 from "../../../data/catalogs/bsc-biochemie-po2014.json";
+import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
+import bscChemie2014 from "../../../data/catalogs/bsc-chemie-po2014.json";
+import bscChemie2025 from "../../../data/catalogs/bsc-chemie-po2025.json";
+import bscGeographie from "../../../data/catalogs/bsc-geographie-po2021.json";
 import bscIba from "../../../data/catalogs/bsc-iba-po2023.json";
 import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
+import bscPhysik2013 from "../../../data/catalogs/bsc-physik-po2013.json";
+import bscPhysik2022 from "../../../data/catalogs/bsc-physik-po2022.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
 import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
 import maPublicPolicy from "../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
+import mscAdvancedBiochemistry from "../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
+import mscBiochemistry2012 from "../../../data/catalogs/msc-biochemistry-po2012.json";
+import mscBee from "../../../data/catalogs/msc-biodiversity-ecology-and-evolution-po2024.json";
+import mscCib from "../../../data/catalogs/msc-cellular-and-immunological-biosciences-po2024.json";
 import mscDataScience from "../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
 import mscEconomicsFinance from "../../../data/catalogs/msc-economics-and-finance-po2023.json";
 import mscEconomics from "../../../data/catalogs/msc-economics-po2023.json";
@@ -22,6 +33,8 @@ import mscEuropeanManagement from "../../../data/catalogs/msc-european-managemen
 import mscGeneralManagement from "../../../data/catalogs/msc-general-management-po2023.json";
 import mscInternationalBusiness from "../../../data/catalogs/msc-international-business-po2023.json";
 import mscManagementEconomics from "../../../data/catalogs/msc-management-and-economics-po2023.json";
+import mscMib from "../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
+import mscPhysik from "../../../data/catalogs/msc-physik-po2025.json";
 import mscQds from "../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
 import nfBwl from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfVwl from "../../../data/catalogs/nf-vwl-po2023.json";
@@ -84,12 +97,24 @@ const BUNDLED = [
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", baSozialeArbeit),
+  programme("bachelor", bscBiochemie2014),
+  programme("bachelor", bscBiologie),
+  programme("bachelor", bscChemie2025),
+  programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
+  programme("bachelor", bscGeographie),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("bachelor", bscPhysik2022),
+  programme("bachelor", bscPhysik2013),
   programme("master", maEkw),
   programme("master", maPeaceResearch),
   programme("master", mscAccounting),
+  programme("master", mscAdvancedBiochemistry),
+  // Renamed with PO 2026, which keeps its students under PO 2012 until 31.03.2030 (BT Advanced Biochemistry § 15 S. 3).
+  programme("master", mscBiochemistry2012, "msc-advanced-biochemistry"),
+  programme("master", mscBee),
+  programme("master", mscCib),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
   programme("master", mscEconomicsFinance),
@@ -98,6 +123,8 @@ const BUNDLED = [
   programme("master", mscGeneralManagement),
   programme("master", mscInternationalBusiness),
   programme("master", mscManagementEconomics),
+  programme("master", mscMib),
+  programme("master", mscPhysik),
   programme("master", mscQds),
   programme("master", maPublicPolicy),
   programme("teaching", bedWiwi),

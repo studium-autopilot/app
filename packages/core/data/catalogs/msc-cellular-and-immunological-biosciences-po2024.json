@@ -1,0 +1,382 @@
+{
+  "id": "msc-cellular-and-immunological-biosciences-po2024",
+  "programme": "M.Sc. Cellular and Immunological Biosciences – From Single Cells to Plants, Animals, and Humans",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Cellular and Immunological Biosciences – From Single Cells to Plants, Animals, and Humans, Besonderer Teil (AmtlBek 2024 Nr. 3, S. 60-65)",
+      "url": "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/cellular-and-immunological-biosciences-from-single-cells-to-plants-animals-and-humans-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Cellular and Immunological Biosciences (valid from winter term 2024/25, 06.11.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/master-of-science/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "CIB-001",
+      "title": "Fundamentals of Cellular and Immunological Biosciences",
+      "titleEn": "Fundamentals of Cellular and Immunological Biosciences",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: written exam (graded); tutorial and exercise: attendance, presentation (ungraded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-002",
+      "title": "Methods in Cellular and Immunological Biosciences",
+      "titleEn": "Methods in Cellular and Immunological Biosciences",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: written exam (graded); practical courses: attendance, exercises (ungraded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-003",
+      "title": "Spotlights on Current Research Topics",
+      "titleEn": "Spotlights on Current Research Topics",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Ungraded coursework: regular attendance and active participation",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-004",
+      "title": "Advanced Elective Module",
+      "titleEn": "Advanced Elective Module",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Ungraded coursework depending on the selected courses (3 CP courses ~28 h block, 6 CP courses 4-week block)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-005",
+      "title": "Quantitative and Computational Biology",
+      "titleEn": "Quantitative and Computational Biology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam; ungraded coursework depending on the selected courses",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-006",
+      "title": "Scientific Communication",
+      "titleEn": "Scientific Communication",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Assignments (graded); attendance, exercises, participation (ungraded)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-007",
+      "title": "Research Module 1",
+      "titleEn": "Research Module 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Poster design and presentation (graded); exposé and mini project (ungraded); 8 weeks full-time",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-008",
+      "title": "Research Module 2",
+      "titleEn": "Research Module 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written or oral exam (graded); exposé and mini project (ungraded); 8 weeks full-time",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CIB-100",
+      "title": "Master's Thesis",
+      "titleEn": "Master's Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written thesis (graded); oral presentation of results (ungraded)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Cellular and Immunological Biosciences – From Single Cells to Plants, Animals, and Humans"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtbereich",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CIB-001",
+              "CIB-002",
+              "CIB-003",
+              "CIB-004",
+              "CIB-005",
+              "CIB-006",
+              "CIB-007",
+              "CIB-008"
+            ]
+          }
+        },
+        {
+          "id": "interdisciplinaryStudyArea",
+          "name": "Wahlpflichtbereich (Interdisciplinary Study Area)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bereich Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CIB-100"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "CIB-100",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "CIB-001"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "CIB-002"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "CIB-003"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "CIB-004"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "CIB-005"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "interdisciplinaryStudyArea"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "CIB-006"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "CIB-007"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "CIB-008"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "CIB-100"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "formative-exams",
+      "modules": [
+        "CIB-006",
+        "CIB-007"
+      ],
+      "note": "BT § 5 lists CIB-006 and CIB-007 with 'foP' (formative Prüfungsleistung), which neither the BT nor the MRPO defines; the handbook gives each a graded assessment (handbook PDF-S. 11-12). The catalog counts both as graded."
+    },
+    {
+      "id": "isa-courses",
+      "modules": [],
+      "note": "The Interdisciplinary Study Area has no module code in the BT or the handbook: the student enters the courses (any course of the university), which stay outside the grade (BT § 13 S. 2)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Thesis admission needs at least 60 CP and the CP of CIB-007 or CIB-008.",
+      "source": "BT § 11 (S. 64)"
+    },
+    {
+      "note": "Up to 30 additional CP can be listed on the transcript, outside the grade; courses already on the B.Sc. transcript can't be credited.",
+      "source": "BT § 3 Abs. 3; handbook PDF-S. 11-12"
+    },
+    {
+      "note": "CIB-004 is filled with block courses (3 CP ~28 h, 6 CP 4-week blocks) and CIB-007/CIB-008 are 8-week full-time lab blocks; block teaching is no rule the app checks.",
+      "source": "handbook PDF-S. 11-12"
+    },
+    {
+      "note": "The handbook asks CIB-001, CIB-002 and CIB-005 before the thesis (beside BT § 11's 60 CP and a research module).",
+      "source": "Handbook PDF-S. 14"
+    }
+  ]
+}

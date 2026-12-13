@@ -1,0 +1,447 @@
+{
+  "id": "msc-advanced-biochemistry-po2026",
+  "programme": "M.Sc. Advanced Biochemistry",
+  "university": "Universität Tübingen",
+  "department": "biochemie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Advanced Biochemistry M.Sc., Besonderer Teil (AmtlBek 16/2026, S. 338)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biochemistry-msc/"
+    },
+    {
+      "id": "guide",
+      "title": "Master Guide Advanced Biochemistry (master_guide_2026-08-06.pdf, the programme's module handbook)",
+      "url": "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/interfakultaere-einrichtungen/ifib/studium/master/links/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BCH-M-ABC",
+      "title": "Advanced Biochemistry",
+      "titleEn": "Advanced Biochemistry",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung 45 min nach den Vorlesungen Molecular Cell Biology und Signaling",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-CT",
+      "title": "Current Topics in Biochemistry",
+      "titleEn": "Current Topics in Biochemistry",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Teilnahme an Seminaren und Gastvorträgen, keine Prüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-EC-BCH",
+      "title": "Elective Course Biochemistry",
+      "titleEn": "Elective Course Biochemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Kurs von etwa vier Wochen (Protokoll, Prüfung, Mitarbeit; je nach Kurs), benotet (ein IFIB-Kurs)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-EC2",
+      "title": "Elective Course II",
+      "titleEn": "Elective Course II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Kurs von etwa vier Wochen (Protokoll, Prüfung, Mitarbeit; je nach Kurs), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-EC3",
+      "title": "Elective Course III",
+      "titleEn": "Elective Course III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Kurs von etwa vier Wochen (Protokoll, Prüfung, Mitarbeit; je nach Kurs), benotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-LABTUE",
+      "title": "Research Project in Tübingen",
+      "titleEn": "Research Project in Tübingen",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet (in einem akademischen Labor in Tübingen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-LAB2",
+      "title": "Research Project II",
+      "titleEn": "Research Project II",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-LAB3",
+      "title": "Research Project III",
+      "titleEn": "Research Project III",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-AQ",
+      "title": "Advanced Qualifications",
+      "titleEn": "Advanced Qualifications",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekte oder Kurse (mindestens 10 CP aus Naturwissenschaften oder Medizin), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCH-M-MSC",
+      "title": "Master Thesis Module",
+      "titleEn": "Master Thesis Module",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate, englisch), benotet; Präsentation der Ergebnisse unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Advanced Biochemistry"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "theoretical",
+          "name": "Advanced Theoretical Education",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCH-M-ABC",
+              "BCH-M-CT"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Elective Courses",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCH-M-EC-BCH",
+              "BCH-M-EC2",
+              "BCH-M-EC3"
+            ]
+          }
+        },
+        {
+          "id": "research",
+          "name": "Research Projects",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCH-M-LABTUE",
+              "BCH-M-LAB2",
+              "BCH-M-LAB3"
+            ]
+          }
+        },
+        {
+          "id": "qualifications",
+          "name": "Advanced Qualifications",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCH-M-AQ"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul / Master Thesis",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCH-M-MSC"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.34
+          },
+          {
+            "blocks": [
+              "theoretical"
+            ],
+            "weight": 0.34
+          },
+          {
+            "blocks": [
+              "electives"
+            ],
+            "weight": 0.32
+          }
+        ]
+      },
+      "thesis": "BCH-M-MSC",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BCH-M-CT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BCH-M-EC-BCH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BCH-M-EC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "BCH-M-LABTUE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "BCH-M-ABC"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BCH-M-EC3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "BCH-M-LAB2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "BCH-M-LAB3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "BCH-M-AQ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "BCH-M-MSC"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "ungradedModules",
+      "modules": [
+        "BCH-M-LABTUE",
+        "BCH-M-LAB2",
+        "BCH-M-LAB3",
+        "BCH-M-AQ"
+      ],
+      "note": "The BT's table names a written or oral exam for the Research Projects and Advanced Qualifications, but the guide says labs are not graded and § 12 builds the grade only from the thesis, ABC and the Elective Courses. The catalog marks them ungraded; they don't enter the grade either way."
+    },
+    {
+      "id": "planSemesters",
+      "modules": [
+        "BCH-M-ABC",
+        "BCH-M-AQ"
+      ],
+      "note": "The BT gives ranges (ABC FS 1–3, AQ FS 2–3); ABC's exam follows the two-semester lecture series, so the plan puts it in FS 2, AQ in FS 3."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Elective Courses: at least one IFIB course (Elective Course Biochemistry). Who takes a fourth course gets the best three counted.",
+      "source": "Master Guide Advanced Biochemistry (Stand 06.08.2026) PDF-S. 9, 27"
+    },
+    {
+      "note": "Research Projects: at least one in an academic lab in Tübingen; at most two labs with the same group.",
+      "source": "Master Guide Advanced Biochemistry (Stand 06.08.2026) PDF-S. 24"
+    },
+    {
+      "note": "Advanced Qualifications: at least 10 of the 15 CP from courses or lab work in natural sciences or medicine, at most 5 CP from other fields.",
+      "source": "Master Guide Advanced Biochemistry (Stand 06.08.2026) PDF-S. 25"
+    },
+    {
+      "note": "Thesis admission: the CP of all modules the table schedules up to FS 3; the guide asks for all other modules finished.",
+      "source": "BT Advanced Biochemistry M.Sc. 2026 (AmtlBek 16/2026) § 11, S. 342; Master Guide Advanced Biochemistry (Stand 06.08.2026) PDF-S. 26"
+    },
+    {
+      "note": "Retakes: the first within the semester after the failed attempt, the second at the latest one semester after the first retake.",
+      "source": "BT Advanced Biochemistry M.Sc. 2026 (AmtlBek 16/2026) § 9, S. 341"
+    },
+    {
+      "note": "The thesis takes six months and is written in English.",
+      "source": "BT Advanced Biochemistry M.Sc. 2026 (AmtlBek 16/2026) § 10 Abs. 2 und 3, S. 342"
+    }
+  ]
+}
