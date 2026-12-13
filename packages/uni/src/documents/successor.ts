@@ -7,7 +7,7 @@ import { titleKey } from "@studium-autopilot/core";
 import { DAY_MS } from "./schedule";
 import type { DocumentStore } from "./store";
 import { deleteDocument, documentsIn, insertDocument, takenNames, type DocumentTree } from "./tree";
-import { documentFileName, nameKey, uniqueName } from "./names";
+import { documentFileName, nameKey, uniqueName, type NamingCatalog } from "./names";
 import type { DocumentRow } from "./types";
 
 export const SUCCESSOR_WINDOW_MS = 14 * DAY_MS;
@@ -30,7 +30,7 @@ export function findPredecessor(tree: DocumentTree, containerId: string, row: Do
  * are deleted.
  */
 export async function adoptPredecessor(
-  deps: { store: DocumentStore; tree: DocumentTree; now: number },
+  deps: { store: DocumentStore; tree: DocumentTree; now: number; catalog: NamingCatalog },
   row: DocumentRow,
   predecessor: DocumentRow,
 ): Promise<void> {
@@ -39,7 +39,7 @@ export async function adoptPredecessor(
   const keepFile = predecessor.file === "local" && predecessor.sha256 !== null && !taken.has(nameKey(predecessor.name));
   await insertDocument(deps.store, deps.tree, {
     ...row,
-    name: keepFile ? predecessor.name : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id), taken),
+    name: keepFile ? predecessor.name : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id, deps.catalog), taken),
     deletedAt: predecessor.deletedAt,
     ...(keepFile
       ? {

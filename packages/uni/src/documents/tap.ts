@@ -8,6 +8,7 @@ import type { AbortSignalLike } from "../http/transport";
 import type { IliasClient } from "../ilias/client";
 import { downloadFile, TAP_DOWNLOAD_MAX_BYTES, type RunStop } from "./download";
 import type { FileSystem, PageTexts } from "./fileSystem";
+import type { NamingCatalog } from "./names";
 import { applyListing } from "./reconcile";
 import type { SyncStop } from "./report";
 import { recordUnavailable } from "./schedule";
@@ -21,6 +22,8 @@ export interface DownloadDocumentDeps {
   fs: FileSystem;
   pageTexts: PageTexts;
   clock: Clock;
+  /** The student's catalog, for the names of files the tap lists or downloads (`documentFileName`). */
+  catalog: NamingCatalog;
   signal?: AbortSignalLike | null;
 }
 
@@ -58,7 +61,7 @@ async function refreshVideo(deps: DownloadDocumentDeps, tree: DocumentTree, id: 
   if (read.kind === "login-failed") return { kind: "stopped", stop: { reason: "login", attempt: read.attempt } };
   if (read.kind === "unavailable") return stopped(deps, { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds });
   if (read.kind !== "ok") return { kind: "failed", problem: read.kind };
-  await applyListing({ fs: deps.fs, store: deps.store, tree, now: deps.clock.now() }, container, read.value.items);
+  await applyListing({ fs: deps.fs, store: deps.store, tree, now: deps.clock.now(), catalog: deps.catalog }, container, read.value.items);
   return tree.documents.get(id)?.removedAt === null ? null : { kind: "gone" };
 }
 

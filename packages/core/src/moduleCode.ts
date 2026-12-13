@@ -26,6 +26,11 @@ export function asWord(source: string): string {
   return `(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`;
 }
 
+/** The text begins with `code` as a word of its own (`asWord`): "B180-1 Übung" with B180, not "OC10" or "OC1a" with OC1. */
+export function startsWithCode(text: string, code: string): boolean {
+  return code !== "" && text.startsWith(code) && !/^[\p{L}\p{N}]/u.test(text.slice(code.length));
+}
+
 /**
  * The code without the prefix every module of its programme carries ("EC1a" for QDS-EC1a, "MA-01" for MEW-MA-01): the part
  * that tells a student's modules apart, for a place with no room for the whole code. A code without such a prefix stays whole.

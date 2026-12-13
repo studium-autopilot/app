@@ -90,7 +90,7 @@ const DEGREES = new Set(["BA", "MA"]);
  * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
  * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
  */
-function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix">, code: ModuleCode): string | null {
+export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix">, code: ModuleCode): string | null {
   const prefix = catalog.codePrefix;
   if (!prefix || !code.startsWith(prefix)) return null;
   const printed = code.slice(prefix.length);

@@ -253,7 +253,7 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
   await refreshDocumentsView(rt);
   rt.changed();
   try {
-    return outcomeOfDownload(await downloadDocument(id, { client, store: rt.documentStore, fs: rt.deps.files, pageTexts: pageTextsOf(rt), clock: rt.deps.clock }));
+    return outcomeOfDownload(await downloadDocument(id, { client, store: rt.documentStore, fs: rt.deps.files, pageTexts: pageTextsOf(rt), clock: rt.deps.clock, catalog: rt.catalog }));
   } finally {
     const rest = new Set(rt.downloading);
     rest.delete(id);
