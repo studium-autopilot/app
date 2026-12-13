@@ -33,7 +33,12 @@ does a single-subject programme of another department that fits it.
   A printed code that some catalog writes with a prefix names a different module per catalog, so it is never a distinctive form,
   however distinctive it looks (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026):
   found as distinctive, it would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed
-  code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
+  code itself names one module everywhere and may be distinctive. An older PO whose handbook prints a code the current PO prints
+  for another module writes it with a prefix of the programme and the PO's year, its `codePrefix` (Soziologie PO 2018's
+  `SOZ18-So-B1` beside PO 2023's `So-B1`): a title printing `So-B1` then names each student's own module, alone and in a degree
+  whichever part holds it, since each part keeps its prefix. A test asks every code that writes another catalog's code behind a
+  prefix for that `codePrefix`. Rejected: reading a distinctive code the catalog lacks as its prefixed form, which would put
+  another programme's code (a WiWi `B110` before an `XY-B110`) on a module of this one. A code counts in a title only as a word of its own (`asWord`):
   a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
   "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
