@@ -10,11 +10,12 @@ import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { count, inInterval, interval, joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RATING_LABEL } from "../../ui/labels";
 import { headTop } from "../../ui/layout";
 import { reviewKey } from "../../ui/pageKeys";
 import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE, TAP } from "../../ui/theme";
+import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS, SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { listenKeys } from "../../ui/usePageKeys";
 import { useTheme } from "../../ui/useTheme";
@@ -187,7 +188,7 @@ export function LearningSessionScreen() {
     <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: headTop(insets.top, regular), paddingBottom: insets.bottom + SPACE.m, paddingHorizontal: margin }]}>
       <View style={styles.bar}>
         <Pressable onPress={() => goBack("/karteikarten")} accessibilityRole="button" accessibilityLabel="Schließen" style={styles.barButton}>
-          <Icon name="xmark" size={20} color={colors.accentText} />
+          <Icon name="xmark" size={ICON.bar} color={colors.accentText} />
         </Pressable>
         <View style={styles.progress}>
           <Txt variant="meta" tone="muted" tabular>
@@ -200,11 +201,11 @@ export function LearningSessionScreen() {
             </Txt>
           ) : null}
         </View>
-        <Pressable onPress={() => session && void session.undo()} disabled={!snapshot.canUndo} accessibilityRole="button" accessibilityLabel="Rückgängig" style={[styles.barButton, { opacity: snapshot.canUndo ? 1 : 0.35 }]}>
-          <Icon name="arrow.uturn.backward" size={20} color={colors.accentText} />
+        <Pressable onPress={() => session && void session.undo()} disabled={!snapshot.canUndo} accessibilityRole="button" accessibilityLabel="Rückgängig" style={[styles.barButton, { opacity: snapshot.canUndo ? 1 : DISABLED_OPACITY }]}>
+          <Icon name="arrow.uturn.backward" size={ICON.bar} color={colors.accentText} />
         </Pressable>
-        <Pressable onPress={cardMenu} disabled={!snapshot.card} accessibilityRole="button" accessibilityLabel="Karte" style={[styles.barButton, { opacity: snapshot.card ? 1 : 0.35 }]}>
-          <Icon name="ellipsis.circle" size={20} color={colors.accentText} />
+        <Pressable onPress={cardMenu} disabled={!snapshot.card} accessibilityRole="button" accessibilityLabel="Karte" style={[styles.barButton, { opacity: snapshot.card ? 1 : DISABLED_OPACITY }]}>
+          <Icon name="ellipsis.circle" size={ICON.bar} color={colors.accentText} />
         </Pressable>
       </View>
       {!session ? null : snapshot.card ? (
@@ -228,7 +229,7 @@ export function LearningSessionScreen() {
                     onPress={() => rate(rating)}
                     accessibilityRole="button"
                     accessibilityLabel={state ? `${label}, ${nextLabel(state, now)}` : label}
-                    style={({ pressed }) => [styles.rating, { backgroundColor: main ? colors.accent : colors.card, borderColor: main ? colors.accent : colors.borderStrong, opacity: pressed ? 0.7 : 1 }]}
+                    style={({ pressed }) => [styles.rating, { backgroundColor: main ? colors.accent : colors.card, borderColor: main ? colors.accent : colors.borderStrong, opacity: pressed ? PRESSED_OPACITY : 1 }]}
                   >
                     {/* Four in a row on an iPhone: a large text size shrinks the word rather than cut it. */}
                     <Txt variant="rowTitle" tone={main ? "onAccent" : again ? "bad" : "text"} fit={0.6}>
@@ -249,7 +250,7 @@ export function LearningSessionScreen() {
         </>
       ) : snapshot.checkpoint && snapshot.goal ? (
         <View style={styles.done}>
-          <Icon name="flag.checkered" size={44} color={colors.good} />
+          <Icon name="flag.checkered" size={ICON.hero} color={colors.good} />
           <Txt variant="section" center>
             Tagesziel erreicht.
           </Txt>
@@ -263,7 +264,7 @@ export function LearningSessionScreen() {
         </View>
       ) : snapshot.mode === "check" ? (
         <View style={styles.done}>
-          <Icon name="checkmark.circle" size={44} color={colors.good} />
+          <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
           <Txt variant="section" center>
             {snapshot.done ? "Abfrage fertig." : "Gerade ist nichts abzufragen."}
           </Txt>
@@ -274,7 +275,7 @@ export function LearningSessionScreen() {
         </View>
       ) : (
         <View style={styles.done}>
-          <Icon name="checkmark.circle" size={44} color={colors.good} />
+          <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
           <Txt variant="section" center>
             {snapshot.waiting ? "Gleich geht es weiter." : snapshot.done ? "Für heute fertig." : "Gerade ist nichts fällig."}
           </Txt>

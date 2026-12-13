@@ -14,6 +14,7 @@ import { SwitchRow } from "../../ui/SwitchRow";
 import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
 import { useToast } from "../../ui/Toast";
+import { useLayout } from "../../ui/useLayout";
 import { hasExam, isThesis } from "./studyModel";
 
 const ATTEMPTS = ["1", "2", "3"] as const;
@@ -23,6 +24,7 @@ const ATTEMPTS = ["1", "2", "3"] as const;
  * stored grade and the input kind, so a grade saved elsewhere or a status change starts it afresh.
  */
 function GradeField({ input, stored, catalog, onSave }: { input: "steps" | "decimal"; stored: number | undefined; catalog: ProgrammeCatalog; onSave: (grade: number | undefined) => void }) {
+  const { pad } = useLayout();
   const shown = (value: number | undefined) => (value === undefined ? "" : input === "decimal" ? freeGrade(value) : formatGrade(value));
   const [text, setText] = useState(shown(stored));
   const parsed = input === "decimal" ? parseDecimalGrade(text, catalog.grades) : parseGrade(text, catalog.grades.steps);
@@ -33,7 +35,7 @@ function GradeField({ input, stored, catalog, onSave }: { input: "steps" | "deci
     if (value !== stored) onSave(value);
   };
   return (
-    <View style={[styles.inset, styles.grade]}>
+    <View style={[styles.inset, styles.grade, { paddingHorizontal: pad }]}>
       <View style={styles.flex}>
         <TextField
           label={input === "decimal" ? "Anerkannte Note (leer: bestanden)" : "Note"}
@@ -133,7 +135,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
 }
 
 const styles = StyleSheet.create({
-  inset: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
+  inset: { paddingVertical: SPACE.m },
   grade: { flexDirection: "row", gap: SPACE.s, alignItems: "flex-end" },
   flex: { flex: 1 },
 });

@@ -130,7 +130,7 @@ export const JOURNEYS = [
   {
     // The demo's S100 deck has 7 learnt cards: one forgotten goes back to Lernen, the six known ones stay learnt.
     id: "karten-check", area: "lernplan", covers: ["kk-check"],
-    args: [...monday("15:00"), ...IPHONE, "--route", "/karteikarten", ...expect("7 Karten gelernt", "Prüft, ob du sie noch weißt. Vergessene kommen zurück zu Lernen."), ...tap("Gelerntes abfragen"), ...expect("Abfragen · 0 / 7"), ...tap("Antwort zeigen", "Vergessen"), ...Array.from({ length: 6 }, () => tap("Antwort zeigen", "Gewusst")).flat(), ...expect("Abfrage fertig.", "7 Karten abgefragt · 1 vergessen, wieder bei Lernen"), ...tap("Schließen"), ...expect("6 Karten gelernt · heute alle abgefragt", "1 lernen")],
+    args: [...monday("15:00"), ...IPHONE, "--route", "/karteikarten", ...expect("7 Karten gelernt"), "--expect-not", "Prüft, ob du sie noch weißt.", ...tap("Gelerntes abfragen"), ...expect("Abfragen · 0 / 7"), ...tap("Antwort zeigen", "Vergessen"), ...Array.from({ length: 6 }, () => tap("Antwort zeigen", "Gewusst")).flat(), ...expect("Abfrage fertig.", "7 Karten abgefragt · 1 vergessen, wieder bei Lernen"), ...tap("Schließen"), ...expect("6 Karten gelernt · heute alle abgefragt", "1 lernen")],
   },
   {
     // The plan states' claude.ai was connected before this code, so the guide stays on its steps and the sheet closes with
