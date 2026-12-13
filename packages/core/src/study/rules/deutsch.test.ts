@@ -10,6 +10,7 @@ import medJson from "../../../data/catalogs/med-deutsch-po2022.json";
 import nfJson from "../../../data/catalogs/nf-germanistik-po2022.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
@@ -121,6 +122,12 @@ describe("Deutsch, B.Ed.", () => {
 
 describe("Deutsch, M.Ed.", () => {
   const modules = ["DEU-ME-1", "DEU-ME-2", "DEU-ME-3"];
+
+  it("admits to the Masterarbeit with the area's module and the Schulpraxissemester passed (AT M.Ed. § 15 S. 1 Nr. 4 and 5)", () => {
+    const admission = studyRulesOf("med-deutsch-po2022")?.thesis?.admission;
+    expect(admission?.wording).toMatch(/bestandene Schulpraxissemester$/);
+    expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+  });
 
   it("passes 28 CP, and 43 with the Masterarbeit in Deutsch", () => {
     expect(planCheck(med, modules.map(planned), [], "withoutThesis").ok).toBe(true);

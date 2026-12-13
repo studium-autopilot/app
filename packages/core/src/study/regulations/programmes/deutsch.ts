@@ -103,9 +103,9 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit",
+        wording: "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit, und das bestandene Schulpraxissemester",
         ects: null,
-        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
