@@ -10,7 +10,8 @@ export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): Modu
  * The catalog's module a title names (an ILIAS course, an Alma course), else null: the first code in it that names one of the
  * student's modules. A distinctive code (`moduleCodeInText`) counts where the catalog has it; any code of the catalog counts as a
  * whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix (`MA-01` for `MEW-MA-01`),
- * since among the student's own modules it names one, but never inside another module's distinctive code ("BCH-M-OC1"). So a code
+ * since among the student's own modules it names one, but never inside or running into another module's distinctive code ("OC1" in
+ * "BCH-M-OC1", "Bio-MIB" in "Bio-MIB-207", the M.Sc.'s MIB-207 as its handbook prints it). So a code
  * the catalog lacks doesn't hide a later one it has: a room ("OC1 Organische Chemie (Raum C102)", C102 has a WiWi code's form) or a
  * cross-listing ("B110 / QDS-ML3" for a QDS student).
  */
@@ -71,12 +72,15 @@ function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | 
 }
 
 /**
- * A word that starts inside a distinctive code, or at its start without running past it, is part of that code: "OC1" in
- * "BCH-M-OC1". One running past it is a longer code of its own ("GEO 21-1" past "GEO 21").
+ * A word that overlaps a distinctive code is part of that code: one inside it ("OC1" in "BCH-M-OC1") and one that runs into it
+ * ("Bio-MIB" in "Bio-MIB-207"). Only one that starts at or before the code and runs past its end is a longer code of its own
+ * ("GEO 21-1" past "GEO 21").
  */
 function within(code: { code: string; start: number }, start: number, length: number): boolean {
   const end = code.start + code.code.length;
-  return start === code.start ? start + length <= end : start > code.start && start < end;
+  const wordEnd = start + length;
+  if (wordEnd <= code.start || start >= end) return false;
+  return !(start <= code.start && wordEnd > end);
 }
 
 /**
