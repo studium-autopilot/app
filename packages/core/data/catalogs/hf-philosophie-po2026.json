@@ -27,7 +27,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90 ff.)",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
     },
     {
@@ -379,7 +379,7 @@
         },
         {
           "id": "keySkills",
-          "name": "PHIL-BA_übK: Überfachliche berufsfeldorientierte Kompetenzen (Studium Professionale)",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
             "max": 21
@@ -541,6 +541,13 @@
       "id": "keySkillsPlan",
       "modules": [],
       "note": "The handbook doesn't place the 21 CP überfachliche Kompetenzen in semesters; the model plan spreads them 4/3/4/3/4/3."
+    },
+    {
+      "id": "moduleDeadline",
+      "modules": [
+        "PHIL-BA 01"
+      ],
+      "note": "PHIL-BA 01 by the end of the 3rd semester is a KRPO deadline for a module (§ 32 KRPO: the right to examination is lost when missed), not an Orientierungsprüfung, which the KRPO doesn't have. The catalog writes it as the `orientation` rule until the shape has a module deadline of its own."
     }
   ],
   "unchecked": [

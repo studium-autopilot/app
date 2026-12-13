@@ -27,7 +27,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90 ff.)",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
     },
     {
@@ -374,7 +374,25 @@
     "passedUpTo": 4,
     "decimals": 2
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "moduleDeadline",
+      "modules": [
+        "PHIL-BA 01"
+      ],
+      "note": "PHIL-BA 01 by the end of the 3rd semester is a KRPO deadline for a module (§ 32 KRPO: the right to examination is lost when missed), not an Orientierungsprüfung, which the KRPO doesn't have. The catalog writes it as the `orientation` rule until the shape has a module deadline of its own."
+    },
+    {
+      "id": "recommendedSemester",
+      "modules": [
+        "PHIL-BA 02",
+        "PHIL-BA 03",
+        "PHIL-BA 04",
+        "PHIL-BA 05"
+      ],
+      "note": "A code is one module in every catalog, so the Grundlagenmodule carry the Hauptfach's recommended semesters (1 to 3); the Nebenfach's model plan places them in its 2nd and 3rd semester as its handbook does."
+    }
+  ],
   "unchecked": [
     {
       "note": "Fachgesamtnote: the CP-weighted mean of all graded modules. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",

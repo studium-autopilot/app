@@ -27,12 +27,17 @@
     },
     {
       "id": "krpo",
-      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90 ff.)",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
     },
     {
       "id": "mhb",
       "title": "Modulhandbuch B.A. Philosophie, Nebenfach (Stand 08.05.2024)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists this PO and its handbook next to the PO 2026 (read 13.12.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -368,6 +373,16 @@
     "decimals": 2
   },
   "gaps": [
+    {
+      "id": "recommendedSemester",
+      "modules": [
+        "PHIL-BA 02",
+        "PHIL-BA 03",
+        "PHIL-BA 04",
+        "PHIL-BA 05"
+      ],
+      "note": "A code is one module in every catalog, so the Grundlagenmodule carry the Hauptfach's recommended semesters (1 to 3); the Nebenfach's model plan places them in its 2nd and 3rd semester as its handbook does."
+    },
     {
       "id": "files",
       "modules": [],

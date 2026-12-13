@@ -27,12 +27,17 @@
     },
     {
       "id": "krpo",
-      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90 ff.)",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
     },
     {
       "id": "mhb",
       "title": "Modulhandbuch B.A. Philosophie, Hauptfach (Stand 08.05.2024)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists this PO and its handbook next to the PO 2026 (read 13.12.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -379,7 +384,7 @@
         },
         {
           "id": "keySkills",
-          "name": "PHIL-BA_übK: Überfachliche berufsfeldorientierte Kompetenzen (Studium Professionale)",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
             "max": 21

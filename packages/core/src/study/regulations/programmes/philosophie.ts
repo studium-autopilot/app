@@ -23,6 +23,8 @@ const BT_NF_21 = bt("BT B.A. Philosophie (Nebenfach) 2021");
 const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
 const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
+/** The office lists each older PO and its handbook next to the PO 2026 (read 13.12.2026): students still study under them. */
+const OFFICE = { doc: "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell)", kind: "office" as const, url: ORDINANCES };
 
 const bedExams: RuleSource[] = [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }];
 const medExams: RuleSource[] = [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }];
@@ -36,7 +38,7 @@ const nfExtension = "mit einem Hauptfach von 7 oder 8 Semestern 1 oder 2 Semeste
 export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bed-philosophie-ethik-po2015",
-    po: { name: "PO 2015", from: "WS 2015/16", until: "2031-09-30", sources: [{ ...BT_BED_15, ref: "§ 9 S. 2", page: "S. 571" }, { ...BT_BED_21, ref: "Art. 2", page: "S. 507" }, { ...BT_BED_26, ref: "§ 13 S. 3", page: "S. 227" }] },
+    po: { name: "PO 2015", from: "WS 2015/16", until: "2031-09-30", sources: [{ ...BT_BED_15, ref: "§ 9 S. 2", page: "S. 571" }, { ...BT_BED_21, ref: "Art. 2", page: "S. 507" }, { ...BT_BED_26, ref: "§ 13 S. 3", page: "S. 227" }, OFFICE] },
     procedure: "bed2015",
     allExamsBy: { studySemester: 12, sources: bedExams },
     trackChoice: null,
@@ -58,7 +60,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "hf-philosophie-po2021",
-    po: { name: "PO 2021", from: "SS 2021", until: "2032-03-31", sources: [{ ...BT_HF_21, ref: "§ 19 S. 2", page: "S. 229" }, { ...BT_HF_26, ref: "§ 19 S. 3", page: "S. 217" }] },
+    po: { name: "PO 2021", from: "SS 2021", until: "2032-03-31", sources: [{ ...BT_HF_21, ref: "§ 19 S. 2", page: "S. 229" }, { ...BT_HF_26, ref: "§ 19 S. 3", page: "S. 217" }, OFFICE] },
     procedure: "krpo2021-uni",
     allExamsBy: { studySemester: 15, sources: [{ ...BT_HF_21, ref: "§ 15", page: "S. 228" }] },
     trackChoice: null,
@@ -94,7 +96,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "med-philosophie-ethik-po2018",
-    po: { name: "PO 2018", from: "WS 2018/19", until: "2030-03-31", sources: [{ ...BT_MED_18, ref: "§ 9", page: "S. 924" }, { ...BT_MED_21, ref: "Art. 2", page: "S. 511" }, { ...BT_MED_26, ref: "§ 13 S. 3", page: "S. 250" }] },
+    po: { name: "PO 2018", from: "WS 2018/19", until: "2030-03-31", sources: [{ ...BT_MED_18, ref: "§ 9", page: "S. 924" }, { ...BT_MED_21, ref: "Art. 2", page: "S. 511" }, { ...BT_MED_26, ref: "§ 13 S. 3", page: "S. 250" }, OFFICE] },
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: medExams },
     trackChoice: null,
@@ -129,7 +131,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "nf-philosophie-po2021",
-    po: { name: "PO 2021", from: "SS 2021", until: "2032-03-31", sources: [{ ...BT_NF_21, ref: "§ 16 S. 2", page: "S. 235" }, { ...BT_NF_26, ref: "§ 16 S. 3", page: "S. 223" }] },
+    po: { name: "PO 2021", from: "SS 2021", until: "2032-03-31", sources: [{ ...BT_NF_21, ref: "§ 16 S. 2", page: "S. 235" }, { ...BT_NF_26, ref: "§ 16 S. 3", page: "S. 223" }, OFFICE] },
     procedure: "krpo2021-uni",
     allExamsBy: { studySemester: 15, wording: nfExtension, sources: [{ ...BT_NF_21, ref: "§ 12", page: "S. 234" }] },
     trackChoice: null,

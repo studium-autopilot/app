@@ -46,6 +46,11 @@
       "id": "mhb",
       "title": "Modulhandbuch M.Ed. Philosophie/Ethik (gültig ab SS 2023)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists this PO and its handbook next to the PO 2026 (read 13.12.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
   "modules": [
@@ -315,9 +320,10 @@
       "id": "modelPlan",
       "modules": [
         "PHIL-ME_01",
-        "PHIL-ME_02"
+        "PHIL-ME_02",
+        "PHIL-ME_03"
       ],
-      "note": "The handbook gives PHIL-ME_01 and PHIL-ME_02 3 or 8 CP in each of the 2nd and 3rd semesters (\"3/8\"); the catalog puts 8 + 3 of PHIL-ME_01 and 3 + 8 of PHIL-ME_02, 11 CP in each."
+      "note": "The handbook gives PHIL-ME_01 and PHIL-ME_02 3 or 8 CP in each of the 2nd and 3rd semesters (\"3/8\") and PHIL-ME_03 in the 4th; the catalog puts 8 + 3 of PHIL-ME_01 and 3 + 8 of PHIL-ME_02, 11 CP in each. PHIL-ME_01 and PHIL-ME_03 are the PO 2026's modules too, so they carry its recommended semester (1), which this plan doesn't follow."
     }
   ],
   "unchecked": [
