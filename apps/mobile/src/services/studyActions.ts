@@ -17,6 +17,7 @@ import {
   type ModuleState,
   type OwnCourse,
   type ProgrammeId,
+  type SemesterName,
   type StudyEvent,
   type StudyProfile,
   type Todo,
@@ -69,23 +70,43 @@ export type ProfileSource = "firstStart" | "edit";
  * stored profile still is what the caller's choice was made for.
  */
 export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean): Promise<void> {
+  await profileWrite(rt, patch, source, onlyIf);
+}
+
+/** A study start moving `from` one semester `to` another, for `poForStart`. */
+interface StartMove {
+  from: SemesterName | null;
+  to: SemesterName;
+}
+
+/**
+ * The first start's study start moved on the screen, which holds the start until the completion: the stored PO follows it inside
+ * the write (`poForStart`), so each tap moves the PO the tap before left, however fast they come, never one the screen still
+ * showed. Resolves to whether the PO moved, so the screen lets go of the old PO's Variante. Dropped once the profile is onboarded.
+ */
+export function followFirstStart(rt: Runtime, from: SemesterName, to: SemesterName): Promise<boolean> {
+  return profileWrite(rt, {}, "firstStart", undefined, { from, to });
+}
+
+/** `writeProfile`, also for a start that moves without being written (`move`); resolves to whether the PO moved. */
+async function profileWrite(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean, move?: StartMove): Promise<boolean> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
     const { profile, onboarded } = profileOf(held);
-    if (source === "firstStart" && onboarded) return { profile, onboarded };
-    if (onlyIf && !onlyIf(profile)) return { profile, onboarded };
+    if (source === "firstStart" && onboarded) return { profile, onboarded, moved: false };
+    if (onlyIf && !onlyIf(profile)) return { profile, onboarded, moved: false };
     const fields: ProfilePatch = { ...patch };
     const start = patch.studyStart;
     // An edit's PO moves from the stored start, also none (the newest PO is then the default, never a choice); a completion's is
     // checked against its own start; other first-start answers leave it.
-    const moves = source === "edit" || patch.onboarded === true;
-    const from = source === "edit" ? (profile.studyStart ?? null) : (start ?? null);
-    if (start && moves && !("programme" in patch) && profile.programme !== undefined) {
-      const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
+    const follows = move ?? (start && (source === "edit" || patch.onboarded === true) ? { from: source === "edit" ? (profile.studyStart ?? null) : start, to: start } : null);
+    if (follows && !("programme" in patch) && profile.programme !== undefined) {
+      const po = poForStart(profile.programme, follows.from, follows.to, berlinToday(rt.deps.clock));
       if (po !== profile.programme) fields.programme = po;
     }
+    if (move && Object.keys(fields).length === 0) return { profile, onboarded, moved: false };
     if ("programme" in fields || "track" in fields) {
       const programme = "programme" in fields ? fields.programme : profile.programme;
       const track = ("track" in fields ? fields.track : profile.track) ?? "open";
@@ -94,10 +115,11 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
     }
     await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
-    return profileOf(await profileRow(tx));
+    return { ...profileOf(await profileRow(tx)), moved: fields.programme !== profile.programme };
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
   rt.catalog = bundledCatalog(programmeOf(stored.profile));
+  return stored.moved;
 }
 
 /**

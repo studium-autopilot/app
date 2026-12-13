@@ -237,6 +237,11 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
    * Dropped once the stored profile is onboarded.
    */
   answerFirstStart(patch: Partial<StudyProfile>): Promise<void>;
+  /**
+   * The first start's study start moved on its screen from `from` to `to`: the stored PO follows inside the write (`poForStart`),
+   * from the PO the write before left. Resolves to whether it moved. Dropped once the stored profile is onboarded.
+   */
+  followFirstStart(from: SemesterName, to: SemesterName): Promise<boolean>;
   /** "Fehlt etwas?": sends one request with the app version; the sheet keeps the text unless it comes back `sent`. */
   sendSuggestion(input: Omit<SuggestionInput, "appVersion">): Promise<SuggestionResult>;
   /**

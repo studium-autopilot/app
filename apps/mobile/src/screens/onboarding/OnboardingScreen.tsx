@@ -4,7 +4,6 @@ import {
   OTHER_PROGRAMME,
   parseDecimalGrade,
   poChoices,
-  poForStart,
   poOfFamily,
   programmeOf,
   type SemesterName,
@@ -172,17 +171,23 @@ export function OnboardingScreen() {
     if (!steps.includes(next)) setOpened((before) => [...before, next]);
     goTo(next);
   };
-  const pickProgramme = (programme: string) => {
+  /** A Variante belongs to its programme: another one, also another PO, asks its own. */
+  const letGoOfTrack = () => {
     setTrack(null);
-    // The Variante from Obsidian belongs to the programme it came with: another one asks its own.
+    // The Variante from Obsidian belongs to the programme it came with.
     setFromObsidian((answers) => (answers ? { ...answers, track: undefined } : null));
+  };
+  const pickProgramme = (programme: string) => {
+    letGoOfTrack();
     void actions.answerFirstStart({ programme });
   };
-  /** The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`). */
+  /**
+   * The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`). The
+   * store moves it inside its write, from the PO the tap before left: this render's PO may be one a write still on its way replaces.
+   */
   const changeStart = (start: SemesterName) => {
     setStudyStart(start);
-    const po = family ? poForStart(programmeId, studyStart, start, today) : programmeId;
-    if (po !== programmeId) pickProgramme(po);
+    if (family) void actions.followFirstStart(studyStart, start).then((moved) => moved && letGoOfTrack());
   };
   const go = (by: 1 | -1) => {
     const next = neighbour(steps, step, by);

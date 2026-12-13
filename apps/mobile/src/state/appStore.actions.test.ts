@@ -117,6 +117,25 @@ describe("app store actions", () => {
     expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-biochemistry-po2012", studyStart: "WS 2025/26" });
   });
 
+  it("moves the first start's PO with each start tap from the PO the tap before left, however fast they come", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    const programme = () => store.getSnapshot().study.profile.programme;
+    // Start WS 2025/26 on the old PO (M.Sc. Biochemistry PO 2012), its default; PO 2026 runs from WS 2026/27.
+    await store.actions.answerFirstStart({ programme: "msc-biochemistry-po2012" });
+    // Two taps before the first one's write landed: WS 2026/27 moves to PO 2026, and WS 2024/25 moves that back to the old PO.
+    // Worked out from the PO the screen still showed (PO 2012), the second tap would keep it as a choice and leave PO 2026 standing.
+    const moved = await Promise.all([store.actions.followFirstStart("WS 2025/26", "WS 2026/27"), store.actions.followFirstStart("WS 2026/27", "WS 2024/25")]);
+    expect(moved).toEqual([true, true]);
+    expect(programme()).toBe("msc-biochemistry-po2012");
+    // A start that leaves the PO writes nothing; once onboarded, a tap of the first start is dropped.
+    expect(await store.actions.followFirstStart("WS 2024/25", "WS 2023/24")).toBe(false);
+    await store.actions.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    expect(await store.actions.followFirstStart("WS 2024/25", "WS 2027/28")).toBe(false);
+    expect(programme()).toBe("msc-biochemistry-po2012");
+  });
+
   it("writes the Prüfungsordnung row's choice only while the stored family and start still allow it", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
