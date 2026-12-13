@@ -715,8 +715,8 @@
   ],
   "unchecked": [
     {
-      "note": "This catalog's grade is the subject's Abschlussnote; GM_1 and the thesis are not in it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
-      "source": "BT § 8 (AmtlBek 18/2018, S. 713); AT § 21 Abs. 2"
+      "note": "This catalog's grade is the subject's Abschlussnote; GM_1 and the thesis are not in it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 8 (AmtlBek 18/2018, S. 713); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
     },
     {
       "note": "Aufbaumodul Antike: GM_1, GM_2 and GM_5 passed, Latinum or Graecum, English and one more modern language; Mittelalter: GM_1, GM_3, GM_5 and the Latinum; Neuzeit: GM_1, GM_4, GM_5, English and one more modern language.",

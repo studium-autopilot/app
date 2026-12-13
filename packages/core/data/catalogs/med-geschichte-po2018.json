@@ -436,8 +436,8 @@
   ],
   "unchecked": [
     {
-      "note": "This catalog's grade is the subject's Abschlussnote: AM_1, AM_2 and AM_3 20 % each, AM_4 40 %, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal.",
-      "source": "BT § 8 S. 3 (S. 873); AT § 21 Abs. 2"
+      "note": "This catalog's grade is the subject's Abschlussnote: AM_1, AM_2 and AM_3 20 % each, AM_4 40 %, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 8 S. 2 and 3 (S. 873); AT § 14 Abs. 3 S. 2 (S. 812), § 21 Abs. 2"
     },
     {
       "note": "All four modules need the Latinum, English and one more modern language (reading at B1); AM_1's seminar the Schulpraxissemester passed.",

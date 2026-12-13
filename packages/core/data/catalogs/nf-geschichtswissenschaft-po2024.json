@@ -312,6 +312,11 @@
   },
   "gaps": [
     {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
+    },
+    {
       "id": "codes",
       "modules": [
         "Gesch_BA_AM_1N",
@@ -331,8 +336,8 @@
   ],
   "unchecked": [
     {
-      "note": "Fachgesamtnote: 70 % the CP-weighted mean of the four Grundmodule, 30 % the mean of the two Aufbaumodule. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
-      "source": "BT § 11 (S. 277); KRPO § 35 Abs. 2"
+      "note": "Fachgesamtnote: 70 % the CP-weighted mean of the four Grundmodule, 30 % the mean of the two Aufbaumodule. Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 11 (S. 277); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
     },
     {
       "note": "All exams by the end of the 12th semester, the 13th or 14th with a Hauptfach of 7 or 8 semesters.",

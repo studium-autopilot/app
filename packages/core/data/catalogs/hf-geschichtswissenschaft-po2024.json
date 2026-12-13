@@ -527,6 +527,11 @@
   },
   "gaps": [
     {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
+    },
+    {
       "id": "codes",
       "modules": [
         "Gesch_BA_GM_1",
@@ -537,8 +542,8 @@
   ],
   "unchecked": [
     {
-      "note": "Fachgesamtnote: the Bachelorarbeit 20 %, GM_1 to GM_4 10 % each, the two Aufbaumodule 20 % each; the Wahlbereich and the überfachliche Kompetenzen are ungraded. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
-      "source": "BT § 15 (S. 272); KRPO § 35 Abs. 2"
+      "note": "Fachgesamtnote: the Bachelorarbeit 20 %, GM_1 to GM_4 10 % each, the two Aufbaumodule 20 % each; the Wahlbereich (no exam in the BT's table) and the überfachliche Kompetenzen are ungraded. Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 6 (S. 268), § 15 (S. 272); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
     },
     {
       "note": "Wahlbereich: courses of the student's choice, up to 6 CP from related subjects; required for the thesis.",

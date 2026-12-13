@@ -86,7 +86,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Gesch_ME_AM_1, AM_2 und AM_3 je 20 %, AM_4 40 %, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 8 S. 3", page: "S. 873" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED, ref: "§ 8 S. 2 und 3", page: "S. 873" }, { ...AT_MED, ref: "§ 14 Abs. 3 S. 2", page: "S. 812" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
     },
     additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
   },
