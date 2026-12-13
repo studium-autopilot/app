@@ -103,10 +103,13 @@ export function withPart(degree: DegreeParts, pick: ProgrammeId | null): readonl
 
 /**
  * The parts to store when the student picks `programme` in the programme picker: a degree headed by it, keeping the stored
- * degree's other parts where they still fit it; none for a programme that heads no degree, which clears them.
+ * degree's other parts where they still fit it; none for a programme that heads no degree, which clears them. The programme the
+ * student is already in as a single programme (a B.Ed. from before parts) stays one: only the part step's pick, or "Mein Fach
+ * fehlt", makes it a degree made of parts, so a sheet dismissed between the two steps changes nothing.
  */
 export function partsOfPick(stored: Pick<StudyProfile, "programme" | "parts">, programme: ProgrammeId): readonly ProgrammeId[] | undefined {
   if (!headedDegree({ programme })) return undefined;
+  if (programme === stored.programme && !degreeOf(stored)) return undefined;
   const kept = degreeOf(stored)?.parts.filter((id) => id !== programme && id !== stored.programme) ?? [];
   return degreeOf({ programme, parts: [programme, ...kept] })?.parts;
 }

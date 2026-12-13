@@ -97,7 +97,7 @@ export function AssistantSettings() {
         {connector.connections.map((connection) => (
           <SettingRow
             key={connection.id}
-            symbol={connection.ended !== null ? "exclamationmark.triangle.fill" : KIND_SYMBOL[connection.kind]}
+            symbol={connection.ended !== null ? "exclamationmark.triangle" : KIND_SYMBOL[connection.kind]}
             title={connectionName(connection)}
             detail={connectionDetail(connection, today)}
             {...(connection.new ? { state: "Neu", tone: "warn" as const } : {})}

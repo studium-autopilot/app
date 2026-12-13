@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { DenseRow } from "../../ui/DenseRow";
 import { count } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -74,14 +75,14 @@ export function SessionsRow({ folders, open, onPress }: { folders: readonly Fold
 }
 
 /** A row that leads to a page of its own: "Alle 14 Sitzungen", "Alle 28 neuen Unterlagen". */
-export function LinkRow({ title, symbol, onPress }: { title: string; symbol: "calendar" | "doc.on.doc"; onPress: () => void }) {
+export function LinkRow({ title, symbol, onPress }: { title: string; symbol: "calendar" | "doc.badge.plus"; onPress: () => void }) {
   const { colors } = useTheme();
   return (
     <DenseRow
       roomy={false}
       inline
       lightTitle
-      leading={<Icon name={symbol} size={16} color={colors.muted} />}
+      leading={<Icon name={symbol} size={ICON.row} color={colors.muted} />}
       title={title}
       end={{ kind: "chevron" }}
       onPress={onPress}
