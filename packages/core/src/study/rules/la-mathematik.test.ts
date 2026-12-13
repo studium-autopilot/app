@@ -11,6 +11,8 @@ import med2018Json from "../../../data/catalogs/med-mathematik-po2018.json";
 import med2026Json from "../../../data/catalogs/med-mathematik-po2026.json";
 import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText } from "../catalog/lookup";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
@@ -126,6 +128,16 @@ describe("M.Ed. Mathematik, PO 2018", () => {
     expect(catalogModuleInText(med2018, "MAT-40-53 Masterarbeit")?.code).toBe("MEDMAT-MAT-40-53");
     expect(catalogModuleInText(med2026, "MAT-40-53 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
     expect(catalogModuleInText(med2018, "MAT-40-52 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Mathematik", () => {
+  it("asks the Schulpraxissemester passed next to the BT's modules (AT M.Ed. § 15 S. 1 Nr. 4), in both POs", () => {
+    for (const id of ["med-mathematik-po2018", "med-mathematik-po2026"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/und das Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 

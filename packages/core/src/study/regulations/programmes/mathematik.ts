@@ -83,9 +83,9 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Mathematik: MAT-20-02 oder MEDMAT-MAT-40-51",
+        wording: "Bei einer Arbeit in Mathematik: MAT-20-02 oder MEDMAT-MAT-40-51 und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_2018, ref: "§ 6", page: "S. 913" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_2018, ref: "§ 6", page: "S. 913" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -106,9 +106,9 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Mathematik: MAT-40-51 oder MAT-40-52",
+        wording: "Bei einer Arbeit in Mathematik: MAT-40-51 oder MAT-40-52 und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_2026, ref: "§ 10", page: "S. 307" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_2026, ref: "§ 10", page: "S. 307" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
