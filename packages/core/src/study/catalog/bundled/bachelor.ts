@@ -23,6 +23,7 @@ import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
+import hfUfg2021 from "../../../../data/catalogs/hf-ufg-po2021.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
@@ -48,4 +49,5 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscPsy2021),
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
+  programme("bachelor", hfUfg2021),
 ];

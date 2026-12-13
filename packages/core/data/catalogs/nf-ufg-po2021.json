@@ -1,0 +1,350 @@
+{
+  "id": "nf-ufg-po2021",
+  "programme": "Nebenfach Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "ufg",
+  "faculty": "phil",
+  "part": {
+    "frame": "ufg2012",
+    "role": "minor",
+    "subject": "ufg",
+    "name": "Ur- und Frühgeschichtliche Archäologie",
+    "sources": [
+      {
+        "doc": "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
+        "ref": "§ 1 Abs. 5 S. 3, § 3 Abs. 1",
+        "page": "S. 930 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Ur- und Frühgeschichtliche Archäologie, Erste Änderungssatzung 2020",
+        "ref": "Art. 1 Nr. 1 (§ 3 Abs. 3)",
+        "page": "S. 793",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters, Besonderer Teil (AmtlBek 14/2012, S. 950–956)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "bt2020",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils (AmtlBek 28/2020, S. 792–794): § 3 neu, keine Orientierungs- und Zwischenprüfung, ab WS 2021/22",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters, Allgemeiner Teil (AmtlBek 14/2012, S. 929–949), geändert durch die Erste Änderungssatzung (AmtlBek 28/2020, S. 789–791)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters, Bachelor of Arts, ab WS 2021/22, Stand Februar 2021",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "UFGAM_BA_1",
+      "title": "Einführung in die Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters",
+      "titleEn": "Einführung in die Ur- und Frühgeschichtliche Archäologie und Archäologie des Mittelalters",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar 1.2; Studienleistungen in Vorlesung und Tutorium",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_3",
+      "title": "Paläolithikum und Mesolithikum",
+      "titleEn": "Paläolithikum und Mesolithikum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar 3.2; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_4",
+      "title": "Neolithikum",
+      "titleEn": "Neolithikum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar 4.2; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_5",
+      "title": "Bronze- und Eisenzeit",
+      "titleEn": "Bronze- und Eisenzeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar 5.2; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_6",
+      "title": "Mittelalter und Neuzeit",
+      "titleEn": "Mittelalter und Neuzeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar 6.2; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_7",
+      "title": "Ausgrabung archäologischer Denkmäler",
+      "titleEn": "Ausgrabung archäologischer Denkmäler",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat im Seminar 7.1; Lehrgrabung (7.2) und Praktikum (7.3) ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UFGAM_BA_8",
+      "title": "Theorien und Methoden",
+      "titleEn": "Theorien und Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat im Seminar 8.1; Studienleistung in der Übung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "UFGAM_BA_1",
+              "UFGAM_BA_3",
+              "UFGAM_BA_4",
+              "UFGAM_BA_5",
+              "UFGAM_BA_6",
+              "UFGAM_BA_7",
+              "UFGAM_BA_8"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "UFGAM_BA_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "UFGAM_BA_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "UFGAM_BA_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "UFGAM_BA_5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "UFGAM_BA_6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "UFGAM_BA_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "UFGAM_BA_7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sharedModules",
+      "modules": [
+        "UFGAM_BA_1",
+        "UFGAM_BA_3",
+        "UFGAM_BA_4",
+        "UFGAM_BA_5",
+        "UFGAM_BA_6",
+        "UFGAM_BA_7",
+        "UFGAM_BA_8"
+      ],
+      "note": "One handbook for Haupt- and Nebenfach: the Nebenfach's seven modules are the Hauptfach's, one code each."
+    },
+    {
+      "id": "planSemesters",
+      "modules": [
+        "UFGAM_BA_7",
+        "UFGAM_BA_8"
+      ],
+      "note": "The BT's table (as amended, S. 793) recommends UFGAM_BA_7 in FS 4 and _8 in FS 5; the handbook's plan (MHB 4.2.2) puts _7 in FS 6 and _8 in FS 5. The model plan follows the handbook."
+    },
+    {
+      "id": "offeredTerms",
+      "modules": [
+        "UFGAM_BA_3",
+        "UFGAM_BA_4",
+        "UFGAM_BA_5",
+        "UFGAM_BA_6"
+      ],
+      "note": "The handbook offers most modules once a year ('zweisemestrig') and UFGAM_BA_4 to 6 every second year ('viersemestrig'); the epoch modules alternate (BT § 3 as amended: UFGAM_BA_3 in FS 2 or 4, _4 in FS 3 or 5, _5 in FS 4 or 2, _6 in FS 5 or 3). `offered` is the term the model plan puts each module in, counted from a start in the winter semester."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "Since WS 2021/22 there is no Orientierungs- and no Zwischenprüfung (BT §§ 8 and 9 as amended 2020, S. 793), so the catalog has no orientation rule."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 Abs. 2: the CP-weighted mean of the graded exams. AT § 29 Abs. 2 S. 2 applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor grade; BT § 12 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29', read as cutting it the same way."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Bachelor-Prüfung in the Nebenfach needs regular and successful attendance of the modules up to FS 5.",
+      "source": "BT § 10 Abs. 2 as amended (S. 793)"
+    },
+    {
+      "note": "UFGAM_BA_3 to 8 need UFGAM_BA_1 passed; UFGAM_BA_9 and 10 need UFGAM_BA_1 and two of UFGAM_BA_3 to 6.",
+      "source": "MHB, Teilnahmevoraussetzungen"
+    },
+    {
+      "note": "With a Hauptfach of more than 99 CP from another faculty the examination board may drop one third-year module of the Nebenfach on application.",
+      "source": "AT § 1 Abs. 5 S. 5 (S. 930)"
+    },
+    {
+      "note": "Students who began before WS 2021/22 kept the unamended BT only until 31.03.2026 (or switched by 31.03.2022); since then this version applies to them, with their earlier work recognised.",
+      "source": "BT Änderungssatzung 2020 Art. 2 S. 3 bis 6 (S. 793 f.)"
+    }
+  ]
+}

@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Institut für Ur- und Frühgeschichte und Archäologie des Mittelalters, B.A.: "UFGAM_BA_" and the module's number, 1 to 11
+    // (UFGAM_BA_1, UFGAM_BA_11).
+    department: "ufg",
+    pattern: "UFGAM_BA_(?:1[01]|[1-9])",
+    inText: true,
+    examples: ["UFGAM_BA_1", "UFGAM_BA_7", "UFGAM_BA_11"],
+  },
 ];
