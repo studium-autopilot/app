@@ -8,6 +8,7 @@ import bed2018Json from "../../../data/catalogs/bed-mathematik-po2018.json";
 import bed2026Json from "../../../data/catalogs/bed-mathematik-po2026.json";
 import med2018Json from "../../../data/catalogs/med-mathematik-po2018.json";
 import med2026Json from "../../../data/catalogs/med-mathematik-po2026.json";
+import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
@@ -116,5 +117,22 @@ describe("M.Ed. Mathematik, PO 2018", () => {
     expect(catalogModuleInText(med2018, "MAT-40-53 Masterarbeit")?.code).toBe("MED-MAT-40-53");
     expect(catalogModuleInText(med2026, "MAT-40-53 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
     expect(catalogModuleInText(med2018, "MAT-40-52 Seminar")?.title).toBe("Seminar Vertiefung Mathematik");
+  });
+});
+
+describe("a B.Ed. of Mathematik and Wirtschaftswissenschaft, the Bachelorarbeit in Mathematik", () => {
+  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing", () => {
+    const degree = catalogOf({ programme: "bed-mathematik-po2026", parts: ["bed-mathematik-po2026", "bed-wiwi-po2015"] });
+    expect(degree.id.startsWith("bed2015:bed-mathematik-po2026+bed-wiwi-po2015")).toBe(true);
+    const states = [passed("MAT-10-10", 2.0), passed("MAT-20-12", 1.3), passed("MAT-30-40", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
+    const grade = overallGrade(degree, states, "withThesis+withoutThesis");
+    // Mathematik (27 · 2,0 + 9 · 1,3) / 36 = 1,825, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
+    // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.8],
+      [1, 2.3],
+      ["thesis", 1],
+    ]);
+    expect(grade.grade).toBe(1.9);
   });
 });
