@@ -41,6 +41,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
   {
+    // Computerlinguistik at the Seminar für Sprachwissenschaft: ISCL-BA-01, ISCL-MA-07, and the B.A.'s general linguistics
+    // modules ASW-BA-04.
+    department: "sprachwissenschaft",
+    pattern: "(?:ISCL-(?:BA|MA)|ASW-BA)-[0-9]{2}",
+    inText: true,
+    examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",
