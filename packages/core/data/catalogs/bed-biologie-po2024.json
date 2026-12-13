@@ -636,9 +636,10 @@
     {
       "id": "weightedParts",
       "modules": [
-        "Bio-EBL"
+        "Bio-EBL",
+        "Bio-TPH"
       ],
-      "note": "Bio-EBL's grade weights its two written part exams (Ökologie und Biodiversität, Mikrobielle Ökologie) 2:1 (MHB), each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+      "note": "These modules' grades weight their two written part exams, not by CP: Bio-EBL Ökologie und Biodiversität 2, Mikrobielle Ökologie 1; Bio-TPH the lecture's exam ⅔, the lab course's ⅓ (MHB, module pages); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
     },
     {
       "id": "planChoice",

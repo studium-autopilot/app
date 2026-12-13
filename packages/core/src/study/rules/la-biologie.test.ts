@@ -66,6 +66,12 @@ describe("B.Ed. Biologie, PO 2015", () => {
     expect(planCheck(bed2015, planned(...compulsory, "Bio106", "Bio143"), [], "withThesis").ok).toBe(true);
   });
 
+  it("plans Chemie or Biochemie in the 6th semester, as the 2015 handbook's plan does, and 15 CP in the 1st", () => {
+    const plan = bed2015.rules.withoutThesis?.modelPlan ?? [];
+    expect(plan.filter((e) => e.kind !== "module").map((e) => e.studySemester)).toEqual([6]);
+    expect(plan.filter((e) => e.studySemester === 1).reduce((sum, e) => sum + e.ects, 0)).toBe(15);
+  });
+
   it("gives the Fachnote by CP with one decimal (BT § 8)", () => {
     // (12 · 1,3 + 6 · 3,0) / 18 = 33,6 / 18 = 1,866…, cut to 1,8.
     expect(overallGrade(bed2015, [passed("Bio126", 1.3), passed("Bio140", 3.0)], "withoutThesis").grade).toBe(1.8);

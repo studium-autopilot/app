@@ -6,6 +6,7 @@
  * department page sets a thesis topic round or an exchange application date, so those are null. `cut` is null as for every
  * Rahmenordnung programme (§ 35 cites § 19 Abs. 3 Satz 2, not Satz 3).
  */
+import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
 const SATZUNGEN = "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
@@ -14,20 +15,18 @@ const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-univer
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
-const AT_BED = ordinance("AT B.Ed. 2015", 2015);
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
-const AT_MED = ordinance("AT M.Ed. 2018", 2018);
 const BT_BED_BIO = ordinance("BT B.Ed. Biologie 2015", 2015);
 const BT_BED_BIO_2020 = ordinance("BT B.Ed. Biologie (Änderung 2020)", 2020);
 const BT_BED_BIO_2024 = ordinance("BT B.Ed. Biologie (Änderung 2024)", 2024);
 const BT_MED_BIO = ordinance("BT M.Ed. Biologie 2018", 2018);
 const BT_MED_BIO_2024 = ordinance("BT M.Ed. Biologie (Änderung 2024)", 2024);
-const BED_EXAMS = { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] };
+const BED_EXAMS = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
 const BED_FACHNOTE = {
   wording: "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet, ohne die Bachelorarbeit",
   decimals: 1,
   cut: true as const,
-  sources: [{ ...BT_BED_BIO, ref: "§ 8", page: "S. 498" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+  sources: [{ ...BT_BED_BIO, ref: "§ 8", page: "S. 498" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
 };
 const BRPO = { doc: "BRPO 2021", kind: "ordinance" as const, url: AMTLBEK_2021 };
 const MRPO = { doc: "MRPO 2021", kind: "ordinance" as const, url: AMTLBEK_2021 };
@@ -132,7 +131,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Biologie: mindestens 10 Module der Tabelle",
         ects: null,
-        sources: [{ ...BT_BED_BIO_2024, ref: "Art. 4 (§ 6)", page: "S. 52" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_BED_BIO_2024, ref: "Art. 4 (§ 6)", page: "S. 52" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
@@ -159,7 +158,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Biologie: Bio101, Bio121, Bio104, Bio122, Bio111, Bio126, Bio125 und Bio127",
         ects: null,
-        sources: [{ ...BT_BED_BIO, ref: "§ 6", page: "S. 498" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_BED_BIO, ref: "§ 6", page: "S. 498" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
@@ -175,13 +174,13 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "med-biologie-po2024",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_MED_BIO_2024, ref: "Art. 3 S. 2", page: "S. 79" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
         wording: "Bei einer Arbeit in Biologie: mindestens 2 von Bio-EXL, Bio-BNE, Bio-VTM und Bio-FD3",
         ects: null,
-        sources: [{ ...BT_MED_BIO_2024, ref: "Art. 2 (§ 6)", page: "S. 78" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_MED_BIO_2024, ref: "Art. 2 (§ 6)", page: "S. 78" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -190,8 +189,8 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED_BIO, ref: "§ 8", page: "S. 828" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED_BIO, ref: "§ 8", page: "S. 828" }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")],
     },
-    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
+    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
 ];

@@ -37,7 +37,7 @@
     },
     {
       "id": "office",
-      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 1 Biologie“",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) lists „II 1 Biologie“ in its table of contents; that this module table still applies shows the 2024 amendment's transitional article (AmtlBek 3/2024, Art. 5 S. 3, S. 52: until 30.09.2029 for students who began before WS 2024/25) and the PO 2015 handbook still published",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -203,7 +203,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 5,
       "offered": [
         "winter"
       ],
@@ -220,7 +220,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 2,
+      "recommendedSemester": 6,
       "offered": [
         "summer"
       ],
@@ -358,14 +358,6 @@
           "code": "Bio139"
         },
         {
-          "kind": "block",
-          "studySemester": 1,
-          "ects": 9,
-          "blocks": [
-            "chemistry"
-          ]
-        },
-        {
           "kind": "module",
           "studySemester": 2,
           "ects": 6,
@@ -412,6 +404,14 @@
           "studySemester": 5,
           "ects": 3,
           "code": "Bio140"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
         },
         {
           "kind": "module",
@@ -514,14 +514,6 @@
           "code": "Bio139"
         },
         {
-          "kind": "block",
-          "studySemester": 1,
-          "ects": 9,
-          "blocks": [
-            "chemistry"
-          ]
-        },
-        {
           "kind": "module",
           "studySemester": 2,
           "ects": 6,
@@ -570,6 +562,14 @@
           "code": "Bio140"
         },
         {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
+        },
+        {
           "kind": "module",
           "studySemester": 6,
           "ects": 3,
@@ -612,9 +612,10 @@
     {
       "id": "planChoice",
       "modules": [
+        "Bio106",
         "Bio107"
       ],
-      "note": "The model plan puts the choice of Chemie or Biochemie in the 1st semester, where Bio106 lies (winter); Bio107, which students combining Biologie with Chemie must take, lies in the 2nd (summer)."
+      "note": "The handbook's plan puts the choice of Chemie or Biochemie in the 6th semester (summer), where Bio107 lies; Bio106 Chemie is offered only in winter, so the catalog recommends it for the 5th. The handbook lets both sit anywhere in semesters 1-6 (footnote 2); students combining Biologie with Chemie must take Bio107."
     }
   ],
   "unchecked": [
