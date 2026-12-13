@@ -1,5 +1,6 @@
 import { isOtherProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
 import type { DeviceSettings } from "../../state/store";
+import { count } from "../../ui/format";
 
 type Request = DeviceSettings["programmeRequest"];
 
@@ -43,4 +44,23 @@ export function missingProgrammeAction(sends: boolean): string {
 export function missingProgrammeNote(sends: boolean): string {
   const without = "Bis er in der App ist, hast du Unterlagen, Termine, Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
   return sends ? `Geht ohne deinen Namen an den Entwickler, sobald du online bist. ${without}` : without;
+}
+
+/** The programme picker (`ProgrammePicker`): its field, a programme the app has, and what it says when the list ends or is empty. */
+export const PROGRAMME_SEARCH_PLACEHOLDER = "Studiengang suchen";
+export const IN_APP_META = "Schon in der App";
+
+/** Under the matches the picker leaves out: typing more narrows them. */
+export function programmeMoreText(more: number): string {
+  return `Noch ${count(more, "Treffer", "Treffer")}: genauer suchen.`;
+}
+
+/** A programme picked as missing that the app has: no request, the student picks it in Studiengang. */
+export function inAppText(name: string): string {
+  return `${name} ist schon in der App.`;
+}
+
+/** Where nothing matches: the list has every programme of the university, so the name isn't one of them as typed. */
+export function noProgrammeText(query: string): string {
+  return `Kein Studiengang der Uni Tübingen passt zu „${query.trim()}“.`;
 }

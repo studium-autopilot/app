@@ -3,7 +3,7 @@
  * the shards a search needs or the parts a read needs, each a range of the stored object and opened under K. A piece that doesn't
  * open, or an object replaced between two reads (the app uploaded a new pack), makes the call `unreadable`, never a guess.
  */
-import { foldForSearch } from "@studium-autopilot/uni";
+import { foldForSearch } from "@studium-autopilot/core";
 import type { Platform } from "../crypto";
 import { MAX_SEALED_DIRECTORY_BYTES, openPiece, readHeader, TEXT_HEADER_BYTES, type PieceName } from "./textBlob";
 import { readDirectory, type DirectoryDocument, type Place, type TextDirectory } from "./textDirectory";

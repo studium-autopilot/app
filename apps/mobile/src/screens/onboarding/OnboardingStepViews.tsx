@@ -45,7 +45,14 @@ export function ProgrammeStep({ onPicked, missing }: { onPicked: (programme: Pro
           <Row key={programme.id} title={names[i] ?? programme.name} end={{ kind: "pick", picked: current === programme.id }} onPress={() => onPicked(programme.id)} />
         ))}
       </RowGroup>
-      <MissingProgramme choice={missing} />
+      <MissingProgramme
+        choice={missing}
+        onInApp={(programme) => {
+          // Its tab, so the pick shows.
+          setDegree((tab) => PROGRAMMES.find((p) => p.id === programme)?.degree ?? tab);
+          onPicked(programme);
+        }}
+      />
     </View>
   );
 }
