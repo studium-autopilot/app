@@ -142,10 +142,11 @@ describe("B.A. with Hauptfach Ethnologie and Nebenfach Erziehungswissenschaft (f
     expect(rules.totalEcts).toBe(180);
     expect(rules.grade.parts?.map((p) => p.weight)).toEqual([5, 3]);
     expect(catalogIssues(degree)).toEqual([]);
-    const grade = overallGrade(degree, [...hfEthTranscript, passed("EWNF-1", 2.0), passed("EWNF-3", 1.7)], "socialWork");
-    // Hauptfach 1,79 as above; Nebenfach (6 · 2,0 + 9 · 1,7) / 15 = 1,82. (5 · 1,79 + 3 · 1,82) / 8 = 14,41 / 8 = 1,8012… → 1,80.
-    expect(grade.parts?.map((p) => p.mean)).toEqual([1.79, 1.82]);
-    expect(grade.grade).toBe(1.8);
+    const grade = overallGrade(degree, [...hfEthTranscript, passed("EWNF-1", 2.3), passed("EWNF-3", 1.3)], "socialWork");
+    // Hauptfach 1,79 as above; Nebenfach (6 · 2,3 + 9 · 1,3) / 15 = 1,70. (5 · 1,79 + 3 · 1,70) / 8 = 14,05 / 8 = 1,75625, cut to
+    // 1,75 (one decimal would give 1,7; rounding 1,76).
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.79, 1.7]);
+    expect(grade.grade).toBe(1.75);
   });
 });
 
