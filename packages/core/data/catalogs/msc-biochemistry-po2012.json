@@ -1,0 +1,424 @@
+{
+  "id": "msc-biochemistry-po2012",
+  "programme": "M.Sc. Biochemistry",
+  "university": "Universität Tübingen",
+  "department": "biochemie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Biochemistry M.Sc., Besonderer Teil (AmtlBek 9/2012, S. 374)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biochemistry-msc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Biochemistry M.Sc., Allgemeiner Teil (AmtlBek 9/2012, S. 357)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/biochemistry-msc/"
+    },
+    {
+      "id": "bt2026",
+      "title": "Studien- und Prüfungsordnung Advanced Biochemistry M.Sc. 2026, § 15 Übergang (AmtlBek 16/2026, S. 343)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BCM12-1",
+      "title": "Advanced Biochemistry",
+      "titleEn": "Advanced Biochemistry",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-2",
+      "title": "Current Topics in Biochemistry",
+      "titleEn": "Current Topics in Biochemistry",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-3",
+      "title": "Elective Module Biochemistry",
+      "titleEn": "Elective Module Biochemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Wahlpflichtmodul des IFIB oder der Pflanzenbiochemie am ZMBP; Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-5",
+      "title": "Research Project in Biochemistry I",
+      "titleEn": "Research Project in Biochemistry I",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt (IFIB oder ZMBP); Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-6a",
+      "title": "Research Project in Biochemistry II",
+      "titleEn": "Research Project in Biochemistry II",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt; Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-6b",
+      "title": "Research Project in Biochemistry II",
+      "titleEn": "Research Project in Biochemistry II",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt; Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-6c",
+      "title": "Research Project in Biochemistry II",
+      "titleEn": "Research Project in Biochemistry II",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborprojekt; Prüfungsform laut Modulhandbuch (für PO 2012 nicht mehr veröffentlicht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BCM12-7",
+      "title": "Master Thesis Module",
+      "titleEn": "Master Thesis Module",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Biochemistry (PO 2012)"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "advanced",
+          "name": "Advanced Biochemistry",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCM12-1"
+            ]
+          }
+        },
+        {
+          "id": "currentTopics",
+          "name": "Current Topics in Biochemistry",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCM12-2"
+            ]
+          }
+        },
+        {
+          "id": "elective3",
+          "name": "Wahlpflichtmodul Biochemie (Modul 3)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCM12-3"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule (Module 4.1 und 4.2)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "research",
+          "name": "Research Projects (Module 5, 6a–6c)",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCM12-5",
+              "BCM12-6a",
+              "BCM12-6b",
+              "BCM12-6c"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis Module",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BCM12-7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.34
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.34
+          },
+          {
+            "blocks": [
+              "elective3",
+              "electives"
+            ],
+            "weight": 0.32
+          }
+        ]
+      },
+      "thesis": "BCM12-7",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "BCM12-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "BCM12-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "BCM12-3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "BCM12-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 15,
+          "code": "BCM12-6a"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "BCM12-6b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "BCM12-6c"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "BCM12-7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "BCM12-1",
+        "BCM12-2",
+        "BCM12-3",
+        "BCM12-5",
+        "BCM12-6a",
+        "BCM12-6b",
+        "BCM12-6c",
+        "BCM12-7"
+      ],
+      "note": "The BT numbers the modules 1–7; the codes carry the prefix BCM12-. Module 4 (4.1 and 4.2, 12 CP of electives from IFIB, ZMBP or other providers) is a block of the student's own courses, because the BT gives only the 12 CP together."
+    },
+    {
+      "id": "noHandbook",
+      "modules": [
+        "BCM12-1",
+        "BCM12-2",
+        "BCM12-3",
+        "BCM12-5",
+        "BCM12-6a",
+        "BCM12-6b",
+        "BCM12-6c"
+      ],
+      "note": "The exam forms are set by the handbook (BT § 6), and no handbook for PO 2012 is published any more (the department's Master Guide describes PO 2026). Which modules are graded follows from § 10: the grade uses modules 1, 3, 4 and 7; the catalog marks Current Topics and the research projects ungraded, as the 2026 guide does for the same elements."
+    },
+    {
+      "id": "maxSemester",
+      "modules": [],
+      "note": "Neither AT nor BT 2012 sets a Studienhöchstdauer; the transition ends PO 2012 on 31.03.2030."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Two of the modules 6a–6c may be done abroad; a research project with a supervisor outside the handbook's list needs a second supervisor from the IFIB or the ZMBP.",
+      "source": "BT Biochemistry M.Sc. 2012 (AmtlBek 9/2012) § 3 Abs. 2 (Fußnote), S. 376"
+    },
+    {
+      "note": "Thesis admission: regular and successful participation in the courses of modules 3–6 planned for semesters 1–3.",
+      "source": "BT Biochemistry M.Sc. 2012 (AmtlBek 9/2012) § 8, S. 377; AT Biochemistry M.Sc. 2012 (AmtlBek 9/2012) § 15"
+    },
+    {
+      "note": "Each failed exam can be retaken once, in the following semester or at the latest the one after; the thesis once.",
+      "source": "AT Biochemistry M.Sc. 2012 (AmtlBek 9/2012) §§ 19, 20, S. 368 f."
+    },
+    {
+      "note": "Students under PO 2012 study under it until 31.03.2030 at the latest; a switch to PO 2026 needs a written application by 31.03.2027.",
+      "source": "BT Advanced Biochemistry M.Sc. 2026 (AmtlBek 16/2026) § 15 S. 3–5"
+    }
+  ]
+}

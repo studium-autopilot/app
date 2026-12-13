@@ -48,4 +48,96 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
   },
+  {
+    // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
+    // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
+    // Arbeit und Weiterbildung). No title prints these.
+    department: "erziehungswissenschaft",
+    pattern: "(?:EWSA|SAW)-[0-9]{1,2}[a-z]?(?:\\.(?:I{1,2}[ab]|[0-9]{1,2}))?",
+    inText: false,
+    examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
+  },
+  {
+    // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
+    // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).
+    department: "politikwissenschaft",
+    pattern: "(?:PIR|MPPSC)-M[0-9]{1,2}",
+    inText: false,
+    examples: ["PIR-M1", "PIR-M16", "MPPSC-M8"],
+  },
+  {
+    // Empirische Kulturwissenschaft, M.A.: the core modules M 1 ... M 5 and the Profillinien's MA-MuSa-01, MA-Div-02, MA-Dig-03,
+    // with the programme before them (EKW-).
+    department: "ekw",
+    pattern: "EKW-(?:M [1-5]|MA-(?:MuSa|Div|Dig)-0[1-3])",
+    inText: false,
+    examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
+  },
+  {
+    // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
+    department: "physik",
+    pattern: "PGK[0-9]|PGK(?:AM|OP)|MP[0-9]|PP[0-9]|VF[0-9]|FSMA|MKPP",
+    inText: false,
+    examples: ["PGK1", "PGKAM", "MP4", "PP3", "VF7", "FSMA", "MKPP"],
+  },
+  {
+    // Physik's Bachelor modules of Experimental- and Theoretical Physics: BMEPAAP, BMEPPNK, BMTPQM.
+    department: "physik",
+    // Not searched in text: PO 2013's own modules (PHY-BMEPAAP) print the same letters as PO 2022's.
+    pattern: "BM[ET]P[A-Z]{2,4}",
+    inText: false,
+    examples: ["BMEPAAP", "BMEPPNK", "BMTPQM", "BMTPFQT"],
+  },
+  {
+    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP.
+    department: "physik",
+    pattern: "PHY-[A-Z][A-Z0-9]{1,8}",
+    inText: false,
+    examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
+  },
+  {
+    // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
+    // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
+    // (CHE14-SK), which differ from PO 2025's.
+    department: "chemie",
+    pattern: "(?:AL|AC|OC|PC|AN)[0-9]|CHE(?:14)?-[A-Z]{1,2}[0-9]?",
+    inText: false,
+    examples: ["AL1", "AC4", "OC5", "PC2", "AN3", "CHE-P", "CHE-TC", "CHE-BA", "CHE-OC1", "CHE-AL", "CHE14-SK"],
+  },
+  {
+    // Biochemie B.Sc. (BC-1, BC-8a) and M.Sc. Biochemistry PO 2012 (BCM12-6a): numbered modules.
+    department: "biochemie",
+    pattern: "BC-[0-9]{1,2}[a-z]?|BCM12-[0-9][a-z]?",
+    inText: false,
+    examples: ["BC-1", "BC-8a", "BC-17", "BCM12-1", "BCM12-6a"],
+  },
+  {
+    // M.Sc. Advanced Biochemistry: BCH-M-ABC, BCH-M-EC-BCH, BCH-M-LABTUE.
+    department: "biochemie",
+    pattern: "BCH-M-[A-Z][A-Z0-9]{1,5}(?:-[A-Z]{3})?",
+    inText: true,
+    examples: ["BCH-M-ABC", "BCH-M-EC-BCH", "BCH-M-EC2", "BCH-M-LABTUE", "BCH-M-MSC"],
+  },
+  {
+    // Fachbereich Biologie, B.Sc. PO 2024: "Bio-" and three capitals (Bio-BMZ, Bio-MTP), a Schwerpunktmodul with two digits more
+    // (Bio-FBB01, Bio-NEU05).
+    department: "biologie",
+    pattern: "Bio-[A-Z]{3}(?:[0-9]{2})?",
+    inText: true,
+    examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
+  },
+  {
+    // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
+    department: "biologie",
+    pattern: "(?:CIB|MIB|BEE)-[0-9]{3}",
+    inText: true,
+    examples: ["CIB-004", "MIB-100", "BEE-009"],
+  },
+  {
+    // Geographisches Institut, B.Sc. Geographie: "GEO", a space, and two digits or IMP (GEO 21, GEO IMP).
+    department: "geographie",
+    pattern: "GEO (?:[0-9]{2}|IMP)",
+    inText: true,
+    examples: ["GEO 11", "GEO 62", "GEO IMP"],
+  },
 ];
