@@ -1,0 +1,530 @@
+{
+  "id": "hf-allgemeine-sprachwissenschaft-po2013",
+  "programme": "B.A. Allgemeine Sprachwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "sprachwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "major",
+    "subject": "allgemeine-sprachwissenschaft",
+    "name": "Allgemeine Sprachwissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Allgemeine Sprachwissenschaft 2013",
+        "ref": "§ 1",
+        "page": "S. 185",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2013/"
+      },
+      {
+        "doc": "BT B.A. Allgemeine Sprachwissenschaft, Änderung 2016",
+        "ref": "Art. 1 Nr. 2 c (§ 3 Abs. 2)",
+        "page": "S. 428",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2016/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1 S. 2 Nr. 8",
+        "page": "S. 176 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Allgemeine Sprachwissenschaft, Besonderer Teil (AmtlBek 2013 Nr. 4, S. 185-192), geändert durch die Erste Änderungssatzung (AmtlBek 2016 Nr. 17, S. 427-431)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung des Fachbereichs Neuphilologie für die B.A.-Studiengänge, Allgemeiner Teil (AmtlBek 2017 Nr. 7, S. 175-196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Allgemeine Sprachwissenschaft Hauptfach (gültig ab SoSe 2023, verabschiedet 06.06.2023), deutsch und englisch",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ASW-BA-01",
+      "title": "Linguistic Fundamentals",
+      "titleEn": "Linguistic Fundamentals",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-02",
+      "title": "Methods 1",
+      "titleEn": "Methods 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) in Mathematical Methods: Logic; Programming and Data Analysis ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-03",
+      "title": "Methods 2",
+      "titleEn": "Methods 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-04",
+      "title": "Phonetik und Phonologie",
+      "titleEn": "Phonetics and Phonology",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-05",
+      "title": "Syntax und Semantik",
+      "titleEn": "Syntax and Semantics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-06",
+      "title": "Psycholinguistik",
+      "titleEn": "Psycholinguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-07",
+      "title": "Semantik und Pragmatik",
+      "titleEn": "Semantics and Pragmatics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-08",
+      "title": "Language & Cognition",
+      "titleEn": "Language & Cognition",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-09",
+      "title": "Variation, Evolution & Change",
+      "titleEn": "Variation, Evolution & Change",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-10",
+      "title": "Language Use",
+      "titleEn": "Language Use",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ASW-BA-11",
+      "title": "Prüfungsmodul",
+      "titleEn": "Exam Module",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Allgemeine Sprachwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Basis- und Methodenmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-01",
+              "ASW-BA-02",
+              "ASW-BA-03"
+            ]
+          }
+        },
+        {
+          "id": "core",
+          "name": "Grundmodule (Zwischenprüfung)",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-04",
+              "ASW-BA-05",
+              "ASW-BA-06",
+              "ASW-BA-07"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodule",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-08",
+              "ASW-BA-09",
+              "ASW-BA-10"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ASW-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "deepening"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ASW-BA-01",
+          "ASW-BA-02",
+          "ASW-BA-03"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "ASW-BA-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASW-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ASW-BA-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 8,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ASW-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "ASW-BA-04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ASW-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "ASW-BA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 2,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ASW-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "ASW-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "ASW-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ASW-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "ASW-BA-11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "uebk"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "ASW-BA-01",
+        "ASW-BA-02",
+        "ASW-BA-03"
+      ],
+      "note": "AT § 9: the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
+      "id": "uebkInModules",
+      "modules": [],
+      "note": "The handbook (5. Überfachliche Kompetenzen) says the modules hold the 21 CP of überfachliche Kompetenzen (Methods I and II, parts of ASW-BA-04, -06 and -08), but the BT's table (2016) adds 21 CP of them to the 99 and the AT (§ 1 Abs. 5 S. 4) counts them apart. The catalog follows the ordinances: an own block of 21 CP."
+    },
+    {
+      "id": "zpGrade",
+      "modules": [
+        "ASW-BA-04",
+        "ASW-BA-05",
+        "ASW-BA-06",
+        "ASW-BA-07"
+      ],
+      "note": "BT § 12 (1) weighs the Zwischenprüfung's grade 40 %, which § 9 (5) makes the CP-weighted mean of ASW-BA-04 to -07 with two decimals cut (AT § 22); the catalog weighs the four modules' mean uncut."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Zwischenprüfung (the Hauptfach's ASW-BA-04 to -07, the Nebenfach's ASW-BA-04, -05 and -07) by the end of the 4th semester, and its grade.",
+      "source": "BT § 9 (amended 2016, Art. 1 Nr. 6); AT §§ 12-14"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit: the CP of ASW-BA-08 to -10 and the Zwischenprüfung.",
+      "source": "BT § 10 (1) (amended 2016)"
+    },
+    {
+      "note": "English at B2 for the Orientierungsprüfung.",
+      "source": "BT § 8 (1) (amended 2016)"
+    },
+    {
+      "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen (Studium Professionale) are planned for semesters 1 to 6.",
+      "source": "AT § 3 (2)"
+    }
+  ]
+}

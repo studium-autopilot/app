@@ -1,7 +1,8 @@
 /**
- * The rules of the Seminar für Sprachwissenschaft's programmes over the whole study: B.A. and M.A. Computerlinguistik. Both keep
- * general parts of their own from before the Rahmenordnungen (the B.A. its 2014 one, the M.A. the Fachbereich Neuphilologie's
- * 2017 one), and neither sets a last study semester for all exams or a number of Zusatzleistungen. Taken from the Besondere Teile
+ * The rules of the Seminar für Sprachwissenschaft's programmes over the whole study: B.A. and M.A. Computerlinguistik, and B.A.
+ * Allgemeine Sprachwissenschaft as Hauptfach and Nebenfach. All keep general parts from before the Rahmenordnungen (the
+ * Computerlinguistik B.A. its 2014 one, the others the Fachbereich Neuphilologie's of 2017), and none sets a last study semester
+ * for all exams or a number of Zusatzleistungen. A part's `grade` is its Fachnote; the frame (`neuphil2017`) makes the Gesamtnote. Taken from the Besondere Teile
  * with their 2016 amendments, the general parts and the module handbooks (read 12.12.2026), each with its paragraph and page.
  */
 import type { StudyRules } from "../types";
@@ -14,6 +15,9 @@ const AT_CL_BA = { doc: "AT B.A. Computerlinguistik 2014", kind: "ordinance" as 
 const BT_CL_MA = { doc: "BT M.A. Computerlinguistik 2013", kind: "ordinance" as const, url: ORDINANCES };
 const BT_CL_MA_2016 = { doc: "BT M.A. Computerlinguistik, Änderung 2016", kind: "ordinance" as const, url: ORDINANCES };
 const AT_NEUPHIL_MA = { doc: "AT M.A. Neuphilologie 2017", kind: "ordinance" as const, url: ORDINANCES };
+const BT_ASW = { doc: "BT B.A. Allgemeine Sprachwissenschaft 2013", kind: "ordinance" as const, url: ORDINANCES };
+const BT_ASW_2016 = { doc: "BT B.A. Allgemeine Sprachwissenschaft, Änderung 2016", kind: "ordinance" as const, url: ORDINANCES };
+const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: ORDINANCES };
 const MHB_CL_MA = { doc: "Modulhandbuch M.A. Computerlinguistik", kind: "handbook" as const, url: ORDINANCES };
 
 export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
@@ -70,6 +74,55 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
       decimals: 2,
       cut: true,
       sources: [{ ...BT_CL_MA, ref: "§ 10", page: "S. 802" }, { ...AT_NEUPHIL_MA, ref: "§ 21 Abs. 2", page: "S. 210" }, { ...AT_NEUPHIL_MA, ref: "§ 14 Abs. 3 S. 2", page: "S. 206" }],
+    },
+    additional: null,
+  },
+  {
+    catalogId: "hf-allgemeine-sprachwissenschaft-po2013",
+    po: {
+      name: "PO 2013",
+      from: "WS 2013/14",
+      until: null,
+      sources: [{ ...BT_ASW, ref: "§ 13 S. 2", page: "S. 191" }, { ...BT_ASW_2016, ref: "Art. 2", page: "S. 430" }],
+    },
+    procedure: "at-neuphil-ba-2017",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: {
+      admission: {
+        wording: "Die ECTS der Vertiefungsmodule ASW-BA-08 bis -10 und die bestandene Zwischenprüfung",
+        ects: null,
+        sources: [{ ...BT_ASW_2016, ref: "Art. 1 Nr. 7 (§ 10 Abs. 1)", page: "S. 430" }, { ...AT_NEUPHIL_BA, ref: "§ 23", page: "S. 188" }],
+      },
+      allocation: null,
+    },
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: 40 % Zwischenprüfung (ASW-BA-04 bis -07), 40 % Vertiefungsmodule (ASW-BA-08 bis -10), je nach ECTS gewichtet, 20 % Bachelorarbeit",
+      decimals: 2,
+      cut: true,
+      sources: [{ ...BT_ASW_2016, ref: "Art. 1 Nr. 8 (§ 12 Abs. 1)", page: "S. 430" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
+    },
+    additional: null,
+  },
+  {
+    catalogId: "nf-allgemeine-sprachwissenschaft-po2013",
+    po: {
+      name: "PO 2013",
+      from: "WS 2013/14",
+      until: null,
+      sources: [{ ...BT_ASW, ref: "§ 13 S. 2", page: "S. 191" }, { ...BT_ASW_2016, ref: "Art. 2", page: "S. 430" }],
+    },
+    procedure: "at-neuphil-ba-2017",
+    allExamsBy: null,
+    trackChoice: null,
+    thesis: null,
+    abroadApplication: null,
+    grade: {
+      wording: "Fachnote: Schnitt aller benoteten Module nach ECTS gewichtet",
+      decimals: 2,
+      cut: true,
+      sources: [{ ...BT_ASW, ref: "§ 12 Abs. 2", page: "S. 191" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
   },
