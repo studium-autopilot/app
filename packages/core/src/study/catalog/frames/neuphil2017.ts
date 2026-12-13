@@ -18,7 +18,10 @@ export const NEUPHIL_2017: Frame = {
       { role: "major", count: 1 },
       { role: "minor", count: 1, accepts: ["krpo2021"] },
     ],
-    // § 1 (7): a Nebenfach of another faculty or Fachbereich follows its own ordinance.
+    // § 1 (7): a Nebenfach of another faculty or Fachbereich follows its own ordinance. § 3 (1) S. 5 limits the Nebenfach to
+    // those of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät (S. 7 allows other established
+    // Nebenfächer on application, at the risk of a longer study); `accepts` can't name faculties, so every KRPO 2021 Nebenfach
+    // is offered.
     sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 176"), at("§ 1 Abs. 7", "S. 177"), at("§ 3 Abs. 1 S. 5", "S. 177")],
   },
   thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 5 S. 3", "S. 176"), at("§ 25", "S. 188")] },

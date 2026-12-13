@@ -23,8 +23,8 @@ const passed = (code: string, grade?: number): ModuleState => ({ code, status: "
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
-  { id: "1", title: "Statistik mit R", ects: 9, passed: true, block: "uebk" },
-  { id: "2", title: "Praktikum Sprachtechnologie", ects: 12, passed: true, block: "uebk" },
+  { id: "1", title: "Statistik mit R", ects: 9, passed: true, block: "keySkills" },
+  { id: "2", title: "Praktikum Sprachtechnologie", ects: 12, passed: true, block: "keySkills" },
 ];
 const hfModules = Array.from({ length: 11 }, (_, i) => `ASW-BA-${String(i + 1).padStart(2, "0")}`);
 
@@ -33,7 +33,7 @@ describe("B.A. Allgemeine Sprachwissenschaft, Hauptfach", () => {
     const check = planCheck(hf, hfModules.map(planned), keySkills, "standard");
     expect(failing(check)).toEqual([]);
     expect(check.blocks.reduce((total, b) => total + b.ects, 0)).toBe(120);
-    expect(failing(planCheck(hf, hfModules.map(planned), [], "standard"))).toEqual(["uebk"]);
+    expect(failing(planCheck(hf, hfModules.map(planned), [], "standard"))).toEqual(["keySkills"]);
   });
 
   it("has the Orientierungsprüfung in ASW-BA-01 to -03", () => {

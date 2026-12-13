@@ -114,6 +114,7 @@
         "summer"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -131,6 +132,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -148,6 +150,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -165,6 +168,7 @@
         "summer"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -182,6 +186,7 @@
         "summer"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
@@ -199,6 +204,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
@@ -216,6 +222,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.), mündliche Prüfung, Projektarbeit oder Hausarbeit im Hauptseminar; Projekt ohne Prüfung",
@@ -320,7 +327,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -382,7 +389,7 @@
           "studySemester": 1,
           "ects": 8,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -402,7 +409,7 @@
           "studySemester": 2,
           "ects": 5,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -422,7 +429,7 @@
           "studySemester": 3,
           "ects": 2,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -460,7 +467,7 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         }
       ]
@@ -494,19 +501,33 @@
       "note": "AT § 9: the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
     },
     {
-      "id": "uebkInModules",
-      "modules": [],
-      "note": "The handbook (5. Überfachliche Kompetenzen) says the modules hold the 21 CP of überfachliche Kompetenzen (Methods I and II, parts of ASW-BA-04, -06 and -08), but the BT's table (2016) adds 21 CP of them to the 99 and the AT (§ 1 Abs. 5 S. 4) counts them apart. The catalog follows the ordinances: an own block of 21 CP."
+      "id": "orientationRetake",
+      "modules": [
+        "ASW-BA-01",
+        "ASW-BA-02",
+        "ASW-BA-03"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
     },
     {
-      "id": "zpGrade",
+      "id": "zwischenpruefungDeadline",
       "modules": [
         "ASW-BA-04",
         "ASW-BA-05",
         "ASW-BA-06",
         "ASW-BA-07"
       ],
-      "note": "BT § 12 (1) weighs the Zwischenprüfung's grade 40 %, which § 9 (5) makes the CP-weighted mean of ASW-BA-04 to -07 with two decimals cut (AT § 22); the catalog weighs the four modules' mean uncut."
+      "note": "The Zwischenprüfung is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
+    },
+    {
+      "id": "keySkillsInModules",
+      "modules": [],
+      "note": "The handbook (5. Überfachliche Kompetenzen) says the modules hold the 21 CP of überfachliche Kompetenzen (Methods I and II, parts of ASW-BA-04, -06 and -08), but the BT's table (2016) adds 21 CP of them to the 99 and the AT (§ 1 Abs. 5 S. 4) counts them apart. The catalog follows the ordinances: an own block of 21 CP."
+    },
+    {
+      "id": "cutEachStep",
+      "modules": [],
+      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals: the Zwischenprüfung's CP-weighted mean of ASW-BA-04 to -07 (BT § 9 (5)), the CP-weighted mean of ASW-BA-08 to -10, and each weighted share of the Fachnote. The catalog cuts only the Fachnote, so a Fachnote can come out 0.01 better than the office's."
     }
   ],
   "unchecked": [

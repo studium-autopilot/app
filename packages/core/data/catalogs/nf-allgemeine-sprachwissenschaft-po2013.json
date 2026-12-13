@@ -107,6 +107,7 @@
         "summer"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -124,6 +125,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -141,6 +143,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -158,6 +161,7 @@
         "summer"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur (90 Min.); Tutorium ohne Prüfung",
@@ -317,6 +321,29 @@
         "ASW-BA-03"
       ],
       "note": "AT § 9: the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "ASW-BA-01",
+        "ASW-BA-02",
+        "ASW-BA-03"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "zwischenpruefungDeadline",
+      "modules": [
+        "ASW-BA-04",
+        "ASW-BA-05",
+        "ASW-BA-07"
+      ],
+      "note": "The Zwischenprüfung is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
+    },
+    {
+      "id": "cutEachStep",
+      "modules": [],
+      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals; the Nebenfach's Fachnote is one CP-weighted mean, which the catalog cuts once, so it matches unless the office cuts sub-means first."
     }
   ],
   "unchecked": [
