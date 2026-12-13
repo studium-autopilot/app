@@ -15,7 +15,7 @@ import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { CardStats, useMaturityMarks } from "./CardStats";
 import { maturity, sessionMinutes, todayLine } from "./cardStatsModel";
-import { CHECK_EXPLAINED, CHECK_LABEL, checkLine, stageText } from "./checkText";
+import { CHECK_LABEL, checkLine, stageText } from "./checkText";
 import { learn, openCheckMenu } from "./deckMenus";
 import { DenseRow } from "../../ui/DenseRow";
 import { Txt } from "../../ui/Text";
@@ -67,7 +67,7 @@ export function DeckList({ onOpen }: DeckListProps) {
           <View style={[styles.part, regular ? styles.partWide : null]}>
             {checks.open ? <Button label={CHECK_LABEL} icon="checkmark.seal" variant={today ? "normal" : "main"} wide={!regular} onPress={() => openCheckMenu(learning)} /> : null}
             <Txt variant="meta" tone="muted">
-              {checks.open ? `${checkMeta}\n${CHECK_EXPLAINED}` : checkMeta}
+              {checkMeta}
             </Txt>
           </View>
         ) : null}

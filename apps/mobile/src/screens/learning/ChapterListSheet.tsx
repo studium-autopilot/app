@@ -21,7 +21,7 @@ const EXAMPLE = "1 Einführung · 28 S.\n  1.1 Grundbegriffe\n2 Märkte · 90 Mi
 /**
  * "Lernplan anlegen" and "Kapitel bearbeiten" (No. 16): one text field with the module's chapters, a line each, already filled
  * with the module's list (to edit) or the best one found (to make one: its lists of other semesters, then what the device has:
- * a contents page, the ILIAS week table, the slide sets, the sessions; "Andere" goes through them); under it the format and
+ * a contents page, the ILIAS week table, the slide sets, the sessions; "Andere" goes through them); under it
  * what the list adds up to. Saving asks first when ticked chapters would go, and says what it did with "Rückgängig". One sheet
  * for typing, pasting and taking a suggestion.
  */
@@ -101,9 +101,6 @@ export function ChapterListSheet() {
         accessibilityLabel="Kapitel, eine Zeile je Kapitel"
         problem={summary.problem}
       />
-      <Txt variant="small" tone="muted">
-        Eine Zeile je Kapitel · eingerückt oder „2.1“: Unterkapitel · „28 S.“ und „90 Min.“ wahlweise
-      </Txt>
       {summary.line ? <Txt variant="meta">{summary.line}</Txt> : null}
     </SheetScreen>
   );

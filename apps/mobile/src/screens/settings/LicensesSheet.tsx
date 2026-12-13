@@ -7,6 +7,7 @@ import { RowGroup } from "../../ui/RowGroup";
 import { SheetScreen } from "../../ui/SheetScreen";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
 import { joinLicences, licenceText, shownLicences } from "./licenceList";
 import { MAVEN_LICENCES } from "./mavenLicences";
 
@@ -19,6 +20,7 @@ const LIST = joinLicences(licenses, MAVEN_LICENCES);
  */
 export function LicensesSheet() {
   const [open, setOpen] = useState<string | null>(null);
+  const { pad } = useLayout();
   return (
     <SheetScreen title="Lizenzen">
       <RowGroup>
@@ -37,7 +39,7 @@ export function LicensesSheet() {
           if (open !== key) return [row];
           return [
             row,
-            <View key={`${key}:text`} style={styles.text}>
+            <View key={`${key}:text`} style={[styles.text, { paddingHorizontal: pad }]}>
               {/* English licence texts of many KB: German hyphenation patterns only slowed them down. */}
               <Txt variant="small" tone="muted" selectable hyphens={false}>
                 {licenceText(LIST, pkg)}
@@ -51,5 +53,5 @@ export function LicensesSheet() {
 }
 
 const styles = StyleSheet.create({
-  text: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
+  text: { paddingVertical: SPACE.s },
 });
