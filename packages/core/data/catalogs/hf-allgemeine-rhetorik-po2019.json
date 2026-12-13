@@ -543,9 +543,9 @@
       "note": "The BTs of 2023 let students who began before SS 2023 finish under this PO until \"31.09.2028\" (BT HF 2023 § 16 S. 3, S. 636; BT NF 2023 § 12 S. 3, S. 698), a date that doesn't exist; the catalog reads it as 30.09.2028, the end of the summer semester."
     },
     {
-      "id": "fachnoteDecimals",
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "BT 2019 § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note and says nothing on the Fachnote itself. The catalog keeps two decimals, cut, for the Fachnote too."
+      "note": "BT 2019 § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT 2012 § 29 (2) S. 2 (S. 1375) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     },
     {
       "id": "orientationRetake",

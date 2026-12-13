@@ -134,7 +134,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 30 % Bachelorarbeit, 15 % mündliche Bachelorprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_2019, ref: "§ 12 Abs. 1", page: "S. 177" }, { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" }],
     },
     additional: null,
@@ -155,7 +155,7 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 50 % RHT_BA-17, 10 % RHT_BA-16, je 20 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_2019, ref: "§ 12 Abs. 2", page: "S. 177" }, { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" }],
     },
     additional: null,
