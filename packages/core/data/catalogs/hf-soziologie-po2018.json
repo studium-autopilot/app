@@ -4,6 +4,7 @@
   "university": "Universität Tübingen",
   "department": "soziologie",
   "faculty": "wiso",
+  "codePrefix": "SOZ18-",
   "part": {
     "frame": "soz2018",
     "role": "major",
@@ -533,7 +534,7 @@
     {
       "id": "prefix",
       "modules": [],
-      "note": "So-B1 (here 12 CP and two Klausuren, in PO 2023 15 CP with a Hausarbeit) and So-B4.2 (here 9 CP, in PO 2023 6 CP) carry the prefix SOZ18-: PO 2023 prints the same codes for other modules. A course title naming So-B1 or So-B4.2 therefore finds no module of this catalog. Every other code names the same module as in PO 2023 (title, CP, grading, exams: BT 2018 § 3, MHB 2018 pp. 7–29) and is shared."
+      "note": "So-B1 (here 12 CP and two Klausuren, in PO 2023 15 CP with a Hausarbeit) and So-B4.2 (here 9 CP, in PO 2023 6 CP) carry the prefix SOZ18-: PO 2023 prints the same codes for other modules. The catalog's codePrefix SOZ18- lets a course title naming So-B1 or So-B4.2 find them among the student's own modules; for anyone else the printed code names no module. Every other code names the same module as in PO 2023 (title, CP, grading, exams: BT 2018 § 3, MHB 2018 pp. 7–29) and is shared."
     },
     {
       "id": "uebkInPraktikum",
