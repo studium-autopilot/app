@@ -103,6 +103,12 @@ describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
     expect(catalogModuleInText(med18, "MEDPHIL-PHIL-ME_04 Masterarbeit")).toBeNull();
     expect(moduleShortCode(med26, "MEDPHIL-PHIL-ME_04")).toBe("PHIL-ME_04");
   });
+
+  it("recommends PHIL-ME_01 and PHIL-ME_03 where both PO 2018 plans have them, before the thesis is chosen; PO 2026 in the 1st", () => {
+    const semester = (catalog: ProgrammeCatalog, code: string) => catalog.modules.find((m) => m.code === code)?.recommendedSemester;
+    expect([semester(med18, "PHIL-ME_01"), semester(med18, "PHIL-ME_03")]).toEqual([2, 4]);
+    expect([semester(med26, "PHIL-ME_01"), semester(med26, "PHIL-ME_03")]).toEqual([1, 1]);
+  });
 });
 
 describe("the M.Ed. Masterarbeit in Philosophie/Ethik", () => {

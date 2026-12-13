@@ -61,7 +61,7 @@
       "ects": 11,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 2,
       "offered": [
         "winter",
         "summer"
@@ -99,7 +99,7 @@
       "ects": 6,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 4,
       "offered": [
         "winter",
         "summer"
@@ -323,7 +323,7 @@
         "PHIL-ME_02",
         "PHIL-ME_03"
       ],
-      "note": "The handbook gives PHIL-ME_01 and PHIL-ME_02 3 or 8 CP in each of the 2nd and 3rd semesters (\"3/8\") and PHIL-ME_03 in the 4th; the catalog puts 8 + 3 of PHIL-ME_01 and 3 + 8 of PHIL-ME_02, 11 CP in each. PHIL-ME_01 and PHIL-ME_03 are the PO 2026's modules too, so they carry its recommended semester (1), which this plan doesn't follow."
+      "note": "The handbook gives PHIL-ME_01 and PHIL-ME_02 3 or 8 CP in each of the 2nd and 3rd semesters (\"3/8\") and PHIL-ME_03 in the 4th; the catalog puts 8 + 3 of PHIL-ME_01 and 3 + 8 of PHIL-ME_02, 11 CP in each. PHIL-ME_01 and PHIL-ME_03 are the PO 2026's modules too (same title, CP and grading); here they keep this plan's first semesters, 2 and 4, so they stand where the plan has them before the thesis is chosen."
     },
     {
       "id": "languageDeadline",
