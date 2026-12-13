@@ -8,6 +8,7 @@ import bedJson from "../../../data/catalogs/bed-evangelische-theologie-po2015.js
 import medJson from "../../../data/catalogs/med-evangelische-theologie-po2018.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
@@ -68,6 +69,16 @@ describe("M.Ed. Evangelische Theologie, PO 2018", () => {
     const transcript = [passed("EVTH-M1", 1.7), passed("EVTH-M2", 2.3), passed("EVTH-M3", 1.0), passed("EVTH-M4", 4.0)];
     // (10 · 1,7 + 10 · 2,3 + 8 · 1,0) / 28 = 48 / 28 = 1,714…, cut to 1,7.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Evangelischer Theologie", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), as the AT asks of every subject", () => {
+    for (const id of ["med-evangelische-theologie-po2018"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 

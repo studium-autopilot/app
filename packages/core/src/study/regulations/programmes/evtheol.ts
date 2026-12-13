@@ -45,9 +45,9 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Evangelischer Theologie: 8 CP aus M1, M2 oder M3, Latinum und Graecum",
+        wording: "Bei einer Arbeit in Evangelischer Theologie: 8 CP aus M1, M2 oder M3, Latinum und Graecum; das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 857" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 857" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
