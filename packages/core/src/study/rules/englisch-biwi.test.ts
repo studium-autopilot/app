@@ -11,7 +11,7 @@ import bed22Json from "../../../data/catalogs/bed-englisch-po2022.json";
 import medBiwiJson from "../../../data/catalogs/med-bildungswissenschaften-po2018.json";
 import medJson from "../../../data/catalogs/med-englisch-po2018.json";
 import { catalogOf } from "../catalog/degree";
-import { catalogModuleInText } from "../catalog/lookup";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import type { OwnCourse } from "./ects";
@@ -106,6 +106,10 @@ describe("B.Ed. Englisch, PO 2015", () => {
   it("finds a printed ENG_BE_7 or ENG_BE_10 as the module of the student's own PO", () => {
     expect(catalogModuleInText(bed15, "ENG_BE_7 Advanced Module Literary Studies")).toMatchObject({ code: "BEDENG-ENG_BE_7", ects: 9 });
     expect(catalogModuleInText(bed22, "ENG_BE_7 Advanced Module Literary Studies")).toMatchObject({ code: "ENG_BE_7", ects: 6 });
+    expect(catalogModuleInText(bed22, "BEDENG-ENG_BE_12")).toBeNull();
+    expect(catalogModuleInText(bed15, "BEDENG-ENG_BE_12")?.code).toBe("BEDENG-ENG_BE_12");
+    const degree = catalogOf({ programme: "bed-englisch-po2015", parts: ["bed-englisch-po2015", "bed-wiwi-po2015"] });
+    expect(titleModuleCode(degree, "ENG_BE_9 Advanced Module Cultural Studies (WS 2026/27)")).toBe("BEDENG-ENG_BE_9");
     expect(catalogModuleInText(bed15, "ENG_BE_10 Basic TEFL")?.code).toBe("BEDENG-ENG_BE_10");
     expect(catalogModuleInText(bed22, "ENG_BE_10 Focus Module")?.code).toBe("ENG_BE_10");
   });

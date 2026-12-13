@@ -171,9 +171,17 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     // modules than the PO 2022, which its catalog prefixes BEDENG-; so no ENG_BE_ code is looked for in a title without the
     // student's catalog.
     department: "anglistik",
-    pattern: "ENG_BE_(?:1[0-3]|[1-9])|BEDENG-ENG_BE_(?:7|9|1[0-2])",
+    pattern: "ENG_BE_(?:1[0-3]|[1-9])",
     inText: false,
-    examples: ["ENG_BE_1", "ENG_BE_13", "BEDENG-ENG_BE_7", "BEDENG-ENG_BE_12"],
+    examples: ["ENG_BE_1", "ENG_BE_13"],
+  },
+  {
+    // The PO 2015 catalog's prefixed codes name one module everywhere, so a title with BEDENG-ENG_BE_12 never counts as PO 2022's
+    // ENG_BE_12.
+    department: "anglistik",
+    pattern: "BEDENG-ENG_BE_(?:7|9|1[0-2])",
+    inText: true,
+    examples: ["BEDENG-ENG_BE_7", "BEDENG-ENG_BE_12"],
   },
   {
     department: "anglistik",
