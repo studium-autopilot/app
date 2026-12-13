@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,20 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // B.A. Anglistik/Amerikanistik (PO 2016): the handbooks print EAS_BA_01 to 13, partly for other modules than the PO 2022 of
-    // English and American Studies; those the catalogs prefix AAK-. So no EAS_BA_ code is looked for in a title without the
-    // student's catalog.
-    department: "anglistik",
-    pattern: "EAS_BA_(?:0[1-9]|1[0-3])",
-    inText: false,
-    examples: ["EAS_BA_01", "EAS_BA_13"],
-  },
-  {
-    // The PO 2016 catalogs' prefixed codes name one module everywhere: AAK-EAS_BA_04, 06, 07, 09 and 12.
-    department: "anglistik",
-    pattern: "AAK-EAS_BA_(?:0[4679]|12)",
-    inText: true,
-    examples: ["AAK-EAS_BA_04", "AAK-EAS_BA_07", "AAK-EAS_BA_12"],
-  },
+  ...ANGLISTIK_2016_SHAPES,
 ];
