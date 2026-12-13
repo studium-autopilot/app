@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { IsoDate } from "../../time/isoDate";
 import type { SemesterName } from "../semester/semesterName";
 import { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies } from "./poChoice";
-import { PROGRAMMES, type Programme } from "./registry";
+import { PICKABLE_PROGRAMMES, type Programme } from "./registry";
 
 // An invented programme with a new PO from WS 2026/27 and an old one its students may stay under until 30.09.2028.
 const po = (id: string, name: string, from: SemesterName | null, until: IsoDate | null): Programme => ({
@@ -23,7 +23,9 @@ const ids = (programmes: readonly Programme[]) => programmes.map((programme) => 
 describe("programmeFamilies", () => {
   it("lists a programme once, its POs newest first", () => {
     expect(family?.pos.map((p) => p.po.name)).toEqual(["PO 2026", "PO 2021"]);
-    expect(programmeFamilies().length).toBe(new Set(PROGRAMMES.map((p) => p.family)).size);
+    // The picker's: every catalog but the Bildungswissenschaften, which a Lehramt degree fills by itself.
+    expect(programmeFamilies().length).toBe(new Set(PICKABLE_PROGRAMMES.map((p) => p.family)).size);
+    expect(programmeFamilies().some((f) => f.pos.some((p) => p.part?.role === "education"))).toBe(false);
     expect(programmeFamilies().find((f) => f.pos.some((p) => p.id === "bsc-physik-po2013"))?.pos.map((p) => p.id)).toEqual(["bsc-physik-po2022", "bsc-physik-po2013"]);
   });
 });

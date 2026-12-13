@@ -1,4 +1,4 @@
-import { programmeFamilies, PROGRAMMES, type Degree, type Faculty, type Programme } from "@studium-autopilot/core";
+import { PICKABLE_PROGRAMMES, programmeFamilies, PROGRAMMES, type Degree, type Faculty, type Programme } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
@@ -60,8 +60,10 @@ describe("programmeGroups", () => {
     const groups = programmeGroups(programmeFamilies());
     const rows = groups.flatMap((g) => g.sections.flatMap((s) => s.rows));
     const ids = [...new Set(rows.map((r) => r.family))].flatMap((f) => f.pos.map((p) => p.id));
-    expect([...ids].sort()).toEqual(PROGRAMMES.map((p) => p.id).sort());
-    for (const programme of PROGRAMMES) {
+    // Every catalog the picker offers: all but the Bildungswissenschaften, which a Lehramt degree fills by itself.
+    expect([...ids].sort()).toEqual(PICKABLE_PROGRAMMES.map((p) => p.id).sort());
+    expect(PROGRAMMES.filter((p) => !ids.includes(p.id)).every((p) => p.part?.role === "education")).toBe(true);
+    for (const programme of PICKABLE_PROGRAMMES) {
       expect(rows.filter((r) => r.name === programme.name && r.family.pos.includes(programme)), programme.id).toHaveLength(1);
     }
     for (const group of groups) {
