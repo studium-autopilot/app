@@ -7,6 +7,7 @@ import { CopyButton } from "../../ui/CopyButton";
 import { Footnote } from "../../ui/Footnote";
 import { joinParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { concentric, RADIUS } from "../../ui/radius";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
@@ -72,7 +73,7 @@ export function AssistantCode({ choice, code, now, today, connections, before, r
         </Card>
       ) : null}
       <View style={[styles.status, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
-        <Icon name={line.connected ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)} size={17} color={line.connected ? colors.good : colors.muted} />
+        <Icon name={line.connected ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)} size={ICON.row} color={line.connected ? colors.good : colors.muted} />
         <Txt variant="body" tone={line.connected ? "good" : "muted"} style={styles.statusText}>
           {line.text}
         </Txt>

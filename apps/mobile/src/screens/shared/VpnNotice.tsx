@@ -37,7 +37,7 @@ export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "d
   return (
     <NoticeLine text={VPN_TEXT[closed]} tone="warn">
       {refresh}
-      <Button label={eduVpn.label} icon="arrow.up.forward.app" variant="quiet" small onPress={() => void Linking.openURL(eduVpn.url)} />
+      <Button label={eduVpn.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(eduVpn.url)} />
     </NoticeLine>
   );
 }
