@@ -3,7 +3,7 @@ import { trackRules } from "../rules/track";
 import type { ModuleFacts, ProgrammeCatalog, TrackId } from "../rules/types";
 import { catalog } from "../testFixtures";
 import { parseCatalog } from "./load";
-import { catalogModuleInText, chosenTrack, forTrack, moduleShortCode } from "./lookup";
+import { catalogModuleInText, chosenTrack, forTrack, moduleShortCode, titleModuleCode } from "./lookup";
 import { bundledCatalog, PROGRAMMES } from "./registry";
 
 const TRACKS: readonly TrackId[] = ["economics", "ba", "none"];
@@ -116,6 +116,38 @@ describe("catalogModuleInText", () => {
       }
     }
     expect(checked).toEqual(expect.arrayContaining(["AC1", "TC", "SK", "AL", "OP", "PGK3", "FINAL", "M 1", "MA-MuSa-01", "M13", "P", "BA", "MA"]));
+  });
+
+  it("finds an older PO's module whose code the current PO prints for another module, alone and as any part of a degree", () => {
+    // Invented after Soziologie: PO 2018 writes SOZ18-So-B1 where PO 2023 prints So-B1 for another module; So-B2 is one module.
+    const po2018 = ["SOZ18-So-B1", "SOZ18-So-B4.2", "So-B2"];
+    const old: ProgrammeCatalog = { ...catalog, id: "hf-test-po2018", department: "test", codePrefix: "SOZ18-", modules: po2018.map(facts) };
+    const current: ProgrammeCatalog = { ...catalog, id: "hf-test-po2023", department: "test", modules: ["So-B1", "So-B2"].map(facts) };
+    const part = (id: string, codePrefix?: string) => ({ id, role: "major" as const, name: id, department: "test", ...(codePrefix ? { codePrefix } : {}) });
+    const degree = (first: string, firstPrefix?: string, second?: string, secondPrefix?: string): ProgrammeCatalog => ({
+      ...catalog, id: `krpo2021:${first}+${second ?? ""}`, department: "test", ...(firstPrefix ? { codePrefix: firstPrefix } : {}),
+      modules: [...po2018, "B110"].map(facts),
+      composition: { frame: "krpo2021", parts: [part(first, firstPrefix), ...(second ? [part(second, secondPrefix)] : [])], missing: [] },
+    });
+    const title = "So-B1 Einführung in die Soziologie (Vorlesung)";
+    for (const c of [old, degree("hf-test-po2018", "SOZ18-", "nf-bwl-po2023"), degree("hf-bwl-po2023", undefined, "nf-test-po2018", "SOZ18-")]) {
+      expect(catalogModuleInText(c, title)?.code, c.id).toBe("SOZ18-So-B1");
+      expect(titleModuleCode(c, title), c.id).toBe("SOZ18-So-B1");
+      expect(catalogModuleInText(c, "Seminar zu So-B4.2, Gruppe 1")?.code, c.id).toBe("SOZ18-So-B4.2");
+      expect(catalogModuleInText(c, "So-B2 Methoden")?.code, c.id).toBe("So-B2");
+      // A WiWi code the catalog lacks hides no later printed code; one it has comes first; another department's or WiWi's
+      // code never lands on the prefixed module.
+      expect(catalogModuleInText(c, "B120 / So-B1 Einführung")?.code, c.id).toBe("SOZ18-So-B1");
+      expect(catalogModuleInText(c, "B110 Einführung in die Soziologie")?.code, c.id).toBe(c === old ? undefined : "B110");
+      expect(catalogModuleInText(c, "Klausur B120 Einführung in die Soziologie"), c.id).toBeNull();
+      expect(titleModuleCode(c, "Klausur B120 Einführung in die Soziologie"), c.id).toBe("B120");
+      expect(catalogModuleInText(c, "PSo-B1 Vorlesung"), c.id).toBeNull();
+      expect(moduleShortCode(c, "SOZ18-So-B1"), c.id).toBe("So-B1");
+    }
+    expect(catalogModuleInText(current, title)?.code).toBe("So-B1");
+    // The loader takes a prefix with the PO's year, but only after a letter.
+    expect(parseCatalog({ ...catalog, codePrefix: "SOZ18-" }).kind).toBe("ok");
+    expect(parseCatalog({ ...catalog, codePrefix: "18SOZ-" }).kind).toBe("invalid");
   });
 });
 
