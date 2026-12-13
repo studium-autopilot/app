@@ -89,7 +89,7 @@ export function ModuleDetail({
       {/* A hairline across the page closes where the module stands, the first level, before the parts begin. */}
       <View style={[styles.rule, { backgroundColor: colors.border }]} />
       {sideBySide ? (
-        <ModuleColumns left={overview} right={files} gap={area} />
+        <ModuleColumns left={overview} right={files} gap={gap} />
       ) : (
         <ModuleParts overview={overview} files={files} news={contents ? newCount(contents.folder) : 0} selecting={selection?.selecting ?? false} release={release} />
       )}
