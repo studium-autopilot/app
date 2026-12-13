@@ -23,6 +23,8 @@ import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
+import hfMedienwissenschaft2019 from "../../../../data/catalogs/hf-medienwissenschaft-po2019.json";
+import hfMedienwissenschaft2026 from "../../../../data/catalogs/hf-medienwissenschaft-po2026.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
@@ -42,6 +44,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscIe),
   programme("bachelor", bscKognitionswissenschaft),
   programme("bachelor", bscMedieninformatik),
+  programme("bachelor", hfMedienwissenschaft2026),
+  programme("bachelor", hfMedienwissenschaft2019),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
   programme("bachelor", bscPsy2026),
