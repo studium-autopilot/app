@@ -40,7 +40,7 @@ export const MODULE_STATUS_TONE: Readonly<Record<ModuleStatus, Tone>> = {
   open: "neutral",
   planned: "neutral",
   registered: "good",
-  running: "info",
+  running: "accent",
   passed: "good",
   failed: "bad",
   recognised: "good",
@@ -152,10 +152,10 @@ export const PLAN_STATUS_LABEL: Readonly<Record<PlanStatusKind, string>> = {
 
 export const PLAN_STATUS_TONE: Readonly<Record<PlanStatusKind, Tone>> = {
   examPast: "neutral",
-  preparation: "info",
+  preparation: "neutral",
   done: "good",
   behind: "warn",
-  preLearn: "info",
+  preLearn: "accent",
   waiting: "neutral",
   ahead: "good",
   onTrack: "good",
