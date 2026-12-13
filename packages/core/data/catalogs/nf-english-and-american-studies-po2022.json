@@ -4,11 +4,11 @@
   "university": "Universität Tübingen",
   "department": "anglistik",
   "faculty": "phil",
-  "codePrefix": "NF-",
+  "codePrefix": "EASNF-",
   "part": {
     "frame": "krpo2021",
     "role": "minor",
-    "subject": "english-and-american-studies",
+    "subject": "englisch",
     "name": "English and American Studies",
     "sources": [
       {
@@ -129,7 +129,7 @@
       "countsTowardDegree": true
     },
     {
-      "code": "NF-EAS_BA_06",
+      "code": "EASNF-EAS_BA_06",
       "title": "Advanced Module: Literary Studies",
       "titleEn": "Advanced Module: Literary Studies",
       "ects": 6,
@@ -147,7 +147,7 @@
       "countsTowardDegree": true
     },
     {
-      "code": "NF-EAS_BA_07",
+      "code": "EASNF-EAS_BA_07",
       "title": "Advanced Module: Cultural Studies",
       "titleEn": "Advanced Module: Cultural Studies",
       "ects": 6,
@@ -244,8 +244,8 @@
           "pool": {
             "kind": "modules",
             "codes": [
-              "NF-EAS_BA_06",
-              "NF-EAS_BA_07",
+              "EASNF-EAS_BA_06",
+              "EASNF-EAS_BA_07",
               "EAS_BA_08",
               "EAS_BA_09"
             ]
@@ -326,7 +326,7 @@
           "kind": "module",
           "studySemester": 4,
           "ects": 6,
-          "code": "NF-EAS_BA_06"
+          "code": "EASNF-EAS_BA_06"
         },
         {
           "kind": "module",
@@ -344,7 +344,7 @@
           "kind": "module",
           "studySemester": 5,
           "ects": 6,
-          "code": "NF-EAS_BA_07"
+          "code": "EASNF-EAS_BA_07"
         },
         {
           "kind": "module",
@@ -384,15 +384,20 @@
     {
       "id": "codes",
       "modules": [
-        "NF-EAS_BA_06",
-        "NF-EAS_BA_07"
+        "EASNF-EAS_BA_06",
+        "EASNF-EAS_BA_07"
       ],
-      "note": "The Nebenfach prints EAS_BA_06 and EAS_BA_07 for 6-CP modules (a seminar only), the Hauptfach the same codes for 9-CP modules (lecture and seminar). These two carry the prefix NF-; the Nebenfach's other codes are the Hauptfach's modules with the same facts. Hauptfach and Nebenfach never combine."
+      "note": "The Nebenfach's handbook and BT print EAS_BA_06 and EAS_BA_07 for 6-CP modules (a seminar only), the Hauptfach's the same codes for 9-CP modules (lecture and seminar). The catalog puts EASNF- (English and American Studies, Nebenfach) before these two, so a title printing EAS_BA_06 still finds the Nebenfach's module; the Nebenfach's other codes are the Hauptfach's modules with the same facts. Hauptfach and Nebenfach never combine."
     },
     {
       "id": "paragraphs",
       "modules": [],
       "note": "AmtlBek 7/2025 inserted a new § 2 and moved every later § up by one; the catalog and the rules cite the numbers of 2022."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
     }
   ],
   "unchecked": [
@@ -409,7 +414,7 @@
       "source": "BT HF § 3; KRPO § 3 (1)"
     },
     {
-      "note": "NF-EAS_BA_06 and NF-EAS_BA_07 end one with an oral exam and the other with a term paper.",
+      "note": "EASNF-EAS_BA_06 and EASNF-EAS_BA_07 end one with an oral exam and the other with a term paper.",
       "source": "MHB p. 9, p. 11"
     },
     {

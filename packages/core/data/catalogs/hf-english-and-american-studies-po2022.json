@@ -7,7 +7,7 @@
   "part": {
     "frame": "krpo2021",
     "role": "major",
-    "subject": "english-and-american-studies",
+    "subject": "englisch",
     "name": "English and American Studies",
     "sources": [
       {
@@ -453,7 +453,7 @@
         {
           "kind": "module",
           "studySemester": 2,
-          "ects": 9,
+          "ects": 3,
           "code": "EAS_BA_06"
         },
         {
@@ -469,6 +469,14 @@
           "code": "EAS_BA_05"
         },
         {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
           "kind": "module",
           "studySemester": 3,
           "ects": 6,
@@ -477,7 +485,13 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 9,
+          "ects": 6,
+          "code": "EAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
           "code": "EAS_BA_07"
         },
         {
@@ -493,9 +507,15 @@
           "code": "EAS_BA_08"
         },
         {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EAS_BA_07"
+        },
+        {
           "kind": "block",
           "studySemester": 4,
-          "ects": 9,
+          "ects": 6,
           "blocks": [
             "keySkills"
           ]
@@ -509,7 +529,7 @@
         {
           "kind": "module",
           "studySemester": 5,
-          "ects": 9,
+          "ects": 6,
           "code": "EAS_BA_11"
         },
         {
@@ -521,13 +541,19 @@
         {
           "kind": "module",
           "studySemester": 6,
+          "ects": 3,
+          "code": "EAS_BA_11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
           "ects": 12,
           "code": "EAS_BA_13"
         },
         {
           "kind": "block",
           "studySemester": 6,
-          "ects": 6,
+          "ects": 3,
           "blocks": [
             "keySkills"
           ]
@@ -554,15 +580,6 @@
   },
   "gaps": [
     {
-      "id": "planSums",
-      "modules": [
-        "EAS_BA_06",
-        "EAS_BA_08",
-        "EAS_BA_12"
-      ],
-      "note": "The handbook's plan (MHB p. 8) prints semester sums of 15/15/21/15/21/15 CP, but its module cells add up to 15/21/21/9/24/12 (EAS_BA_05 included). The catalog follows the cells."
-    },
-    {
       "id": "moduleDeadline",
       "modules": [
         "EAS_BA_01",
@@ -573,7 +590,7 @@
     {
       "id": "keySkillsPlan",
       "modules": [],
-      "note": "The handbook places the other 18 CP of überfachliche berufsfeldorientierte Kompetenzen in no semester ('in addition to these modules', MHB p. 8); the catalog's plan puts them in the lightest semesters (3 in FS 1, 9 in FS 4, 6 in FS 6)."
+      "note": "The handbook's plan (MHB p. 8) holds the 102 CP of the subject's modules (15/15/21/15/21/15 per semester, EAS_BA_03, 06, 07 and 11 each over two semesters as the BT's table prints them: 2-3, 2-3, 3-4, 5-6) and places the other 18 CP of überfachliche berufsfeldorientierte Kompetenzen in no semester ('in addition to these modules'); the catalog's plan puts them in the lighter semesters (3 in FS 1, 6 in FS 2, 6 in FS 4, 3 in FS 6)."
     },
     {
       "id": "oralCommunicationTitle",
@@ -586,6 +603,11 @@
       "id": "paragraphs",
       "modules": [],
       "note": "AmtlBek 7/2025 inserted a new § 2 and moved every later § up by one; the catalog and the rules cite the numbers of 2022 (e.g. § 12 for the deadline of EAS_BA_01 and 04, now § 13)."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals. BT § 14 doesn't say whether the two 40 % averages are cut before they are combined; the catalog combines them uncut, so a Fachgesamtnote can come out 0.01 better than with each average cut first."
     }
   ],
   "unchecked": [

@@ -35,7 +35,7 @@ export const ENGLISH_AMERICAN_STUDIES_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_HF, ref: "§ 14", page: "S. 761" }, { ...KRPO, ref: "§ 35 Abs. 2 S. 1", page: "S. 109" }, { ...KRPO, ref: "§ 35 Abs. 3", page: "S. 109" }],
     },
-    additional: { maxEcts: 30, sources: [{ ...BT_HF, ref: "§ 2 Abs. 3", page: "S. 757" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }] },
+    additional: { maxEcts: 30, sources: [{ ...BT_HF, ref: "§ 2 Abs. 3", page: "S. 758" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }] },
   },
   {
     catalogId: "nf-english-and-american-studies-po2022",
@@ -55,6 +55,6 @@ export const ENGLISH_AMERICAN_STUDIES_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_NF, ref: "§ 10", page: "S. 766" }, { ...KRPO, ref: "§ 35 Abs. 2 S. 1", page: "S. 109" }, { ...KRPO, ref: "§ 35 Abs. 3", page: "S. 109" }],
     },
-    additional: { maxEcts: 30, sources: [{ ...BT_NF, ref: "§ 2 Abs. 3", page: "S. 763" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }] },
+    additional: { maxEcts: 30, sources: [{ ...BT_NF, ref: "§ 2 Abs. 3", page: "S. 764" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }] },
   },
 ];

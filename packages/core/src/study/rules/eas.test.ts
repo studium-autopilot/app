@@ -1,12 +1,13 @@
 /**
  * English and American Studies as Hauptfach and Nebenfach with invented students: a complete plan passes, a typical mistake
  * fails, each Fachgesamtnote worked out by hand, the module deadline (EAS_BA_01 and 04 by the end of FS 3, KRPO § 32; kept as
- * `orientation` until the base has a module-deadline kind), and a Bachelorgesamtnote across both by the frame's 99 : 60. Also
- * the Nebenfach's own EAS_BA_06 and 07, which the Hauptfach prints for other modules.
+ * `orientation` until the base has a module-deadline kind), and a composed B.A. with the Nebenfach BWL whose Bachelorgesamtnote
+ * weighs the parts by the frame's 99 : 60. Also the Nebenfach's own EAS_BA_06 and 07, which the Hauptfach prints for other modules.
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-english-and-american-studies-po2022.json";
 import nfJson from "../../../data/catalogs/nf-english-and-american-studies-po2022.json";
+import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
@@ -71,8 +72,8 @@ describe("B.A. English and American Studies, Nebenfach", () => {
   it("forms the Fachgesamtnote from the Advanced Modules alone", () => {
     const transcript = [
       passed("EAS_BA_01", 1.0),
-      passed("NF-EAS_BA_06", 2.0),
-      passed("NF-EAS_BA_07", 1.7),
+      passed("EASNF-EAS_BA_06", 2.0),
+      passed("EASNF-EAS_BA_07", 1.7),
       passed("EAS_BA_08", 2.3),
       passed("EAS_BA_09", 1.0),
     ];
@@ -81,7 +82,7 @@ describe("B.A. English and American Studies, Nebenfach", () => {
   });
 
   it("finds a printed EAS_BA_06 as the Nebenfach's 6-CP module, the Hauptfach's as its 9-CP one", () => {
-    expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "NF-EAS_BA_06", ects: 6 });
+    expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EASNF-EAS_BA_06", ects: 6 });
     expect(catalogModuleInText(hf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EAS_BA_06", ects: 9 });
   });
 
@@ -92,11 +93,28 @@ describe("B.A. English and American Studies, Nebenfach", () => {
 
 describe("B.A. with English and American Studies", () => {
   it("weighs the Hauptfach by its 99 CP without the ÜK against a Nebenfach's 60, cut to one decimal", () => {
-    // One Fachgebiet key: a degree never holds both (KRPO § 3 (1) S. 2, BT § 3).
-    expect(hf.part?.subject).toBe(nf.part?.subject);
-    // This Hauptfach 1,76 (above) and this subject's Nebenfach grade 1,81 as another Nebenfach's:
-    // (99 · 1,76 + 60 · 1,81) / 159 = 282,84 / 159 = 1,778…, cut to 1,7.
-    const grade = (99 * 1.76 + 60 * 1.81) / 159;
-    expect(Math.floor(grade * 10 + 1e-9) / 10).toBe(1.7);
+    // One Fachgebiet key, the Lehramt subject's too: a degree never holds the Hauptfach and the Nebenfach (KRPO § 3 (1) S. 2, BT § 3).
+    expect([hf.part?.subject, nf.part?.subject]).toEqual(["englisch", "englisch"]);
+    const degree = catalogOf({ programme: hf.id, parts: [hf.id, "nf-bwl-po2023"] });
+    expect(degree.id).toBe("krpo2021:hf-english-and-american-studies-po2022+nf-bwl-po2023");
+    const transcript = [
+      passed("EAS_BA_06", 1.7),
+      passed("EAS_BA_07", 2.3),
+      passed("EAS_BA_08", 2.0),
+      passed("EAS_BA_09", 1.3),
+      passed("EAS_BA_10", 1.0),
+      passed("EAS_BA_11", 2.7),
+      passed("EAS_BA_12", 2.0),
+      passed("EAS_BA_13", 1.3),
+      passed("B110", 2.0),
+      passed("S100", 1.7),
+    ];
+    // Hauptfach 1,76 (above); Nebenfach BWL (6 · 2,0 + 6 · 1,7) / 12 = 1,85;
+    // (99 · 1,76 + 60 · 1,85) / 159 = 285,24 / 159 = 1,793…, cut to 1,7.
+    const grade = overallGrade(degree, transcript, degree.undecidedTrack);
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([[0, 1.76], [1, 1.85]]);
+    expect(grade.parts?.[0]?.weight).toBeCloseTo(99 / 159, 9);
+    expect(grade.parts?.[1]?.weight).toBeCloseTo(60 / 159, 9);
+    expect(grade.grade).toBe(1.7);
   });
 });
