@@ -118,6 +118,8 @@ describe("module codes", () => {
 
   it("reads a word after a code as a word, not as the Komplementärmodul's K (regression)", () => {
     expect(moduleCodeInText("FRA_BE_L III Kulturwissenschaft II")).toBe("FRA_BE_L III");
+    expect(moduleCodeInText("FRA_BE_L III K2")).toBeNull();
+    expect(moduleCodeInText("SPA_BE_S III K3 Sprachwissenschaft")).toBeNull();
     expect(moduleCodeInText("SPA_BE_S III Kurs")).toBe("SPA_BE_S III");
     expect(moduleCodeInText("FRA_BE_S Iberische Halbinsel")).toBeNull();
     expect(moduleCodeInText("FRA_MED_Literatur")).toBeNull();
