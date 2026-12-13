@@ -28,9 +28,6 @@ export interface FolderEntryRowProps {
   today: IsoDate;
   /** Instead of ILIAS's name (a course with its module's code). */
   title?: string;
-  selected?: boolean;
-  /** The tap shows the folder next to the list: no chevron, nothing opens. */
-  picks?: boolean;
   /**
    * Inside a folder's list: a folder without files says nothing beside its name, where the row's symbol says what it is
    * ("keine Unterlagen" six times on S110 said nothing, review 13.11.), unless it isn't read yet; Studium's list of courses keeps it.
@@ -52,7 +49,6 @@ export interface FolderEntryRowProps {
   loose?: boolean;
   /** None for a node the search holds open: it doesn't close, and VoiceOver offers nothing to do. */
   onPress: (() => void) | undefined;
-  accessibilityLabel?: string;
 }
 
 /**
@@ -79,7 +75,7 @@ export const DISCLOSURE = 18;
  * folder's list (`inList`) its name is semibold beside the files' regular weight: the folders are where a student goes on to
  * the sheets and slides (module page declutter, round 3); in Studium's list of courses it stays regular, under the modules. A session folder reads like the timetable: "Sitzung 1 · Vektoren und Matrizen" with "Mo 12.10. · 10:15–11:45".
  */
-export function FolderEntryRow({ folder, today, title, selected = false, picks = false, inList = false, roomy = true, news = true, open, loose = false, onPress, accessibilityLabel }: FolderEntryRowProps) {
+export function FolderEntryRow({ folder, today, title, inList = false, roomy = true, news = true, open, loose = false, onPress }: FolderEntryRowProps) {
   const { colors } = useTheme();
   const { largeText } = useLayout();
   const line = folderLine(folder, today);
@@ -99,10 +95,9 @@ export function FolderEntryRow({ folder, today, title, selected = false, picks =
       metaTone={folder.unreadable ? "warn" : "muted"}
       below={<Note text={folder.description} change={news ? folder.change : null} />}
       dimmed={folder.empty && (!news || folder.change === null)}
-      end={picks || node ? undefined : { kind: "chevron" }}
-      selected={selected}
+      end={node ? undefined : { kind: "chevron" }}
       onPress={onPress}
-      accessibilityLabel={accessibilityLabel ?? (node ? `${shown}, Ordner, ${open ? "zuklappen" : "aufklappen"}` : undefined)}
+      accessibilityLabel={node ? `${shown}, Ordner, ${open ? "zuklappen" : "aufklappen"}` : undefined}
     />
   );
 }

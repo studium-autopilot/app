@@ -161,13 +161,18 @@ function ComposeForm({ access }: { access: MailAccess }) {
             <TextField label="Blindkopie" value={bcc} onChangeText={setBcc} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
           </>
         ) : (
-          <Button label="Kopie und Blindkopie" variant="quiet" small onPress={() => setCopies(true)} />
+          <Button label="Kopie und Blindkopie" variant="quiet" small style={styles.flush} onPress={() => setCopies(true)} />
         )}
         <TextField label="Betreff" value={subject} onChangeText={setSubject} />
         <TextField label="Text" value={text} onChangeText={setText} multiline lines={10} autoFocus={mode === "antworten" || mode === "allen"} />
       </View>
-      <RowGroup label="Anhänge" framed={false}>
-        {attachments.map((draft, i) => {
+      {/* Labelled as the fields are, at the margin: a group's caps label stood a step in from them. */}
+      <View style={styles.attachments}>
+        <Txt variant="label" tone="muted">
+          Anhänge
+        </Txt>
+        <RowGroup framed={false}>
+          {attachments.map((draft, i) => {
           const name = draft.kind === "picked" ? draft.file.fileName : draft.fileName;
           const meta = draft.kind === "picked" ? attachmentMeta(name, draft.file.mimeType, Math.ceil((draft.file.bytes.length * 4) / 3)) : attachmentMeta(name, draft.mimeType, draft.encodedSize);
           return (
@@ -179,9 +184,10 @@ function ComposeForm({ access }: { access: MailAccess }) {
               end={{ kind: "node", node: <Button label="Entfernen" variant="quiet" small accessibilityLabel={`${name} entfernen`} onPress={() => setAttachments((all) => all.filter((_, j) => j !== i))} /> }}
             />
           );
-        })}
-      </RowGroup>
-      <Button label="Anhang hinzufügen" icon="paperclip" onPress={() => void add()} />
+          })}
+        </RowGroup>
+        <Button label="Anhang hinzufügen" icon="paperclip" onPress={() => void add()} />
+      </View>
     </SheetScreen>
   );
 }
@@ -213,4 +219,7 @@ function start(mode: Mode, original: MailMessage | null): { to: string; cc: stri
 
 const styles = StyleSheet.create({
   fields: { gap: SPACE.m },
+  attachments: { gap: SPACE.xs },
+  // A quiet button's text on the fields' edge, its touch area reaching past it.
+  flush: { marginLeft: -SPACE.s },
 });

@@ -3,8 +3,8 @@ import { useActions, useSnapshot } from "../../state/store";
 import { goBack } from "../../ui/navigation";
 import { SheetScreen } from "../../ui/SheetScreen";
 import { useNow } from "../model/useNow";
-import { PartStep, partInSlot } from "../onboarding/PartStep";
-import { PART_SLOT_LABEL } from "./profileChoices";
+import { PartStep } from "../onboarding/PartStep";
+import { PART_SLOT_LABEL, partInSlot } from "./profileChoices";
 
 /**
  * The degree's second part, the Nebenfach or second subject: from its row in Einstellungen, and as the Studiengang sheet's next

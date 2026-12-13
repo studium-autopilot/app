@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { lookStyle, type CellLook } from "./CellLegend";
+import { concentric } from "./radius";
 import { keepParts, partRuns } from "./format";
 import { Txt } from "./Text";
-import { RADIUS, SPACE } from "./theme";
+import { LINE_GAP, RADIUS, SPACE } from "./theme";
 import { typeset } from "./typeset";
 import { useTheme } from "./useTheme";
 
@@ -56,10 +57,13 @@ const ONE_LINE_HEAD = 140;
 /** A phone fits six semesters at this width: code only, the milestones named under the grid. */
 const COMPACT_WIDTH = 46;
 const SCROLL_WIDTH = 116;
-const GAP = 6;
-/** Between two columns: a page that sets columns side by side in parts keeps them equally wide with it. */
+/** Every space inside the grid (between columns, cells, a cell's parts); a page that sets columns side by side in parts keeps them equally wide with it. */
+const GAP = SPACE.xs;
 export const COLUMN_GAP = GAP;
-const COMPACT_GAP = 4;
+/** The phone's compact columns and the few nudges (a head's inset, a diamond row) that need less than `GAP`. */
+const TIGHT = 2;
+/** The current semester's column border. */
+const NOW_BORDER = 2;
 
 type Mode = "full" | "compact" | "scroll";
 
@@ -90,7 +94,7 @@ export function SemesterColumns({ columns, selected, onSelect, unit = 4, names =
   const scrollWidth = Math.round(SCROLL_WIDTH * grow);
   const n = columns.length;
   const mode: Mode =
-    n * MIN_WIDTH * grow + (n - 1) * GAP <= width ? "full" : n * COMPACT_WIDTH * grow + (n - 1) * COMPACT_GAP <= width ? "compact" : "scroll";
+    n * MIN_WIDTH * grow + (n - 1) * GAP <= width ? "full" : n * COMPACT_WIDTH * grow + (n - 1) * GAP <= width ? "compact" : "scroll";
   const body = (columnWidth: number) =>
     columns.map((column) => (
       <Column key={column.key} names={names} onPage={onPage} column={column} width={columnWidth} compact={mode === "compact"} selected={selected === column.key} onSelect={onSelect} unit={unit} />
@@ -104,8 +108,8 @@ export function SemesterColumns({ columns, selected, onSelect, unit = 4, names =
           {body(scrollWidth)}
         </ScrollView>
       ) : (
-        <View style={[styles.row, mode === "compact" ? styles.compactRow : null]}>
-          {body((width - (n - 1) * (mode === "compact" ? COMPACT_GAP : GAP)) / n)}
+        <View style={styles.row}>
+          {body((width - (n - 1) * GAP) / n)}
         </View>
       )}
       {mode === "compact" && named.length ? (
@@ -130,6 +134,8 @@ function Column({ column, width, compact, selected, onSelect, unit, names, onPag
   onPage: boolean;
 }) {
   const { colors } = useTheme();
+  // A cell follows the column's curve: inset by the column's padding and border (convention 13).
+  const corner = concentric(RADIUS.card, (compact ? TIGHT : GAP) + (column.now ? NOW_BORDER : StyleSheet.hairlineWidth));
   return (
     <View
       style={[
@@ -145,7 +151,7 @@ function Column({ column, width, compact, selected, onSelect, unit, names, onPag
         accessibilityRole={onSelect ? "button" : undefined}
         accessibilityState={onSelect ? { selected } : undefined}
         accessibilityLabel={column.accessibilityLabel}
-        style={[styles.head, onSelect ? styles.target : null, compact ? styles.compactHead : null]}
+        style={[styles.head, compact ? styles.compactHead : null, onSelect ? styles.target : null]}
       >
         {!compact && width >= ONE_LINE_HEAD ? (
           // Breaks only between the parts (`keepParts`).
@@ -184,7 +190,7 @@ function Column({ column, width, compact, selected, onSelect, unit, names, onPag
       ) : null}
       <View style={styles.cells}>
         {column.cells.map((cell) => (
-          <Cell key={cell.key} cell={cell} unit={unit} roomy={width >= 140} compact={compact} names={names} />
+          <Cell key={cell.key} cell={cell} unit={unit} roomy={width >= 140} compact={compact} names={names} corner={corner} />
         ))}
       </View>
     </View>
@@ -208,7 +214,7 @@ function Marker({ marker }: { marker: ColumnMarker }) {
   );
 }
 
-function Cell({ cell, unit, roomy, compact, names }: { cell: ColumnCell; unit: number; roomy: boolean; compact: boolean; names: boolean }) {
+function Cell({ cell, unit, roomy, compact, names, corner }: { cell: ColumnCell; unit: number; roomy: boolean; compact: boolean; names: boolean; corner: number }) {
   const theme = useTheme();
   const tall = cell.ects * unit >= 40;
   const look = lookStyle(theme, cell.look);
@@ -217,14 +223,14 @@ function Cell({ cell, unit, roomy, compact, names }: { cell: ColumnCell; unit: n
   const full = names && roomy ? (cell.name ?? cell.detail) : undefined;
   // A narrow column has room for the code alone; a gap of the plan says its ECTS.
   const content = compact ? (
-    <View style={[styles.cell, styles.compactCell, { minHeight: Math.max(20, cell.ects * unit) }, look]}>
+    <View style={[styles.cell, styles.compactCell, { minHeight: Math.max(20, cell.ects * unit), borderRadius: corner }, look]}>
       <Txt variant="small" tone={quiet ? "muted" : "text"} tabular fit={0.7}>
         {cell.look === "open" ? String(Math.round(cell.ects * 10) / 10).replace(".", ",") : cell.label}
       </Txt>
     </View>
   ) : (
     // A gap of the plan says its block in its middle, as Obsidian's: at the top of a tall dashed box it read as an empty frame.
-    <View style={[styles.cell, { minHeight: Math.max(22, cell.ects * unit) }, look, cell.look === "open" ? styles.middle : null]}>
+    <View style={[styles.cell, { minHeight: Math.max(22, cell.ects * unit), borderRadius: corner }, look, cell.look === "open" ? styles.middle : null]}>
       <View style={styles.cellLine}>
         <Txt variant={cell.look === "open" ? "small" : "label"} tone={quiet ? "muted" : "text"} style={styles.label}>
           {/* Set by hand: with the detail nested, Txt gets no plain string to hyphenate ("Schwerpun|ktbereiche" in a phone's cell). */}
@@ -264,24 +270,23 @@ function Cell({ cell, unit, roomy, compact, names }: { cell: ColumnCell; unit: n
 const styles = StyleSheet.create({
   stack: { gap: SPACE.s },
   row: { flexDirection: "row", gap: GAP, alignItems: "stretch" },
-  compactRow: { gap: COMPACT_GAP },
   named: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },
   flex: { flex: 1, minWidth: 0 },
-  column: { borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth, padding: SPACE.xs + 2, gap: SPACE.xs },
-  compactColumn: { padding: 3, gap: 3 },
-  now: { borderWidth: 2 },
-  head: { paddingHorizontal: 2, paddingBottom: 2, justifyContent: "center" },
-  // A head that selects its semester is a 44 pt target.
+  column: { borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth, padding: GAP, gap: GAP },
+  compactColumn: { padding: TIGHT, gap: TIGHT },
+  now: { borderWidth: NOW_BORDER },
+  head: { paddingHorizontal: TIGHT, paddingBottom: TIGHT, justifyContent: "center" },
+  // A head that selects its semester is a 44 pt target, the compact head's height included (it comes last).
   target: { minHeight: 44 },
   compactHead: { paddingHorizontal: 1, minHeight: 36, alignItems: "center" },
-  diamonds: { flexDirection: "row", justifyContent: "center", gap: 4, paddingVertical: 2 },
-  compactCell: { paddingHorizontal: 2, paddingVertical: 2, alignItems: "center", justifyContent: "center" },
-  marker: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 2 },
+  diamonds: { flexDirection: "row", justifyContent: "center", gap: GAP, paddingVertical: TIGHT },
+  compactCell: { paddingHorizontal: TIGHT, paddingVertical: TIGHT, alignItems: "center", justifyContent: "center" },
+  marker: { flexDirection: "row", alignItems: "center", gap: GAP, paddingHorizontal: TIGHT },
   diamond: { width: 9, height: 9, borderWidth: 1.5, transform: [{ rotate: "45deg" }], marginHorizontal: 1 },
-  cells: { gap: 3 },
-  cell: { borderRadius: RADIUS.box, borderWidth: 1, paddingHorizontal: 5, paddingVertical: 3, gap: 1 },
+  cells: { gap: GAP },
+  cell: { borderWidth: 1, paddingHorizontal: GAP, paddingVertical: GAP, gap: LINE_GAP },
   middle: { justifyContent: "center" },
   // The value sits at the right end, or under the label when both don't fit on one line.
-  cellLine: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", columnGap: 4 },
+  cellLine: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", columnGap: GAP },
   label: { flexShrink: 1 },
 });

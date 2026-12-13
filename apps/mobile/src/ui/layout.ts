@@ -66,11 +66,12 @@ export const BAND_FADE = 10;
 /**
  * Where a page's head begins, in points from the screen's top edge, for a safe area `insetTop` points high. A phone with the
  * Dynamic Island keeps a band of about 14 pt under the island inside its safe area; the head moves up into half of it (Philip,
- * 11.11.: "Header still has empty wasted space"). Other phones start at the safe area.
+ * 11.11.: "Header still has empty wasted space"). Other phones start at the safe area, and never closer than `SPACE.s` to the
+ * window's top: with no inset (the web export, a narrow Windows window) the serif title's ascenders were cut at the edge.
  */
 export function headTop(insetTop: number, regular: boolean): number {
   if (regular) return insetTop + SPACE.s;
-  return insetTop - Math.min(6, Math.max(0, insetTop - 54));
+  return Math.max(SPACE.s, insetTop - Math.min(6, Math.max(0, insetTop - 54)));
 }
 
 /**

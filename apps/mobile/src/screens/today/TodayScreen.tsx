@@ -285,6 +285,7 @@ function centralLine(central: ConnectionsSnapshot["central"]): string | null {
 }
 
 const styles = StyleSheet.create({
+  // 12 pt, not the other pages' 24: Heute fits an iPad landscape screen without scrolling (Philip, 13.12.).
   main: { flexDirection: "row", alignItems: "stretch", gap: SPACE.m },
   // The week keeps its own height when the opened lists make the row taller.
   week: { flex: WEEK_FLEX, minWidth: 0, alignSelf: "flex-start" },

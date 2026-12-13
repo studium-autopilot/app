@@ -11,6 +11,8 @@ import type { Category, EventKind, Palette, Scheme } from "./palette";
 
 /** `--eba-accent` (a main button's fill, a progress bar, light's switch) and `--eba-accent-text` (links, selected labels). */
 const ACCENT = { light: "#2c3440", dark: "#4b5566" } as const;
+/** Dark's accent lifted to 3:1 on every surface, for the marks that must be seen: an on switch, a progress bar. */
+const LIFTED_SLATE = "#656f81";
 const ACCENT_TEXT = { light: "#2c3440", dark: "#b9c3d3" } as const;
 const CARD = { light: "#fffdf8", dark: "#221e18" } as const;
 
@@ -82,16 +84,16 @@ const DARK: Palette = {
   selection: mix(ACCENT_TEXT.dark, CARD.dark, SELECTION_SHARE),
   onSelection: "#ece4d4",
   good: "#62bf8c",
-  // Adjusted: the accent stands 2.2:1 on the card (review 17.11.); a switch's track takes its slate lifted the least that
-  // stands 3:1 on every surface a switch lies on, the second surface the closest.
-  switchOn: "#656f81",
+  // Adjusted: the accent stands 2.2:1 on the card (review 17.11.); a switch's track and a progress bar's fill take its slate
+  // lifted the least that stands 3:1 on every surface they lie on, the second surface the closest.
+  switchOn: LIFTED_SLATE,
   warn: OBSIDIAN_AMBER.dark,
   warnBar: OBSIDIAN_AMBER.dark,
   bad: "#ec7468",
   info: "#8aa9d0",
   track: "#16130f",
   trackBorder: "#332e26",
-  progress: ACCENT.dark,
+  progress: LIFTED_SLATE,
 };
 
 export const OBSIDIAN_PALETTES: Readonly<Record<Scheme, Palette>> = { light: LIGHT, dark: DARK };

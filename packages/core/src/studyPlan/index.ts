@@ -10,7 +10,7 @@ export { DEFAULT_PLAN_SETTINGS, doneOn, minutesOn, normalizePlanDay, normalizePl
 export type { PlanDay, PlanSettings } from "./settings";
 export { chooseShare } from "./target";
 export { chapterIdOf, chapterKey, isChapterIdSegment } from "./keys";
-export { understoodChanges, understoodGroup, understoodWrites } from "./understood";
+export { understoodGroup } from "./understood";
 export type { TickWrite, UnderstoodChapter, UnderstoodWrites } from "./understood";
 export { checkKeys, fillToday, MAX_DAILY_MINUTES, todayCandidates } from "./today";
 export type { ChapterPick, Todo, TodayModule, TodayPick } from "./today";
