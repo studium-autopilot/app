@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundledCatalog, DEFAULT_PROGRAMME, encodeStateFile, PROGRAMMES, STATE_FILE, type Clock, type SyncRow } from "@studium-autopilot/core";
 import { markSeen, type DocumentRow } from "@studium-autopilot/uni";
 import { addDeck, addNote } from "../cardActions";
+import { refreshDocumentsView } from "../documents";
 import { rateCard, undoRating } from "../learningLog";
 import type { Runtime } from "../runtime";
 import * as study from "../studyActions";
@@ -14,6 +15,7 @@ const MIN = 60_000;
 
 const runtimes: Runtime[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   for (const rt of runtimes.splice(0)) await closeRuntime(rt);
 });
 
@@ -66,6 +68,25 @@ describe("what a merge leaves", () => {
     const later = await runSync(phone, cloud.backend());
     const onboarded = (outcome: typeof first) => (outcome.kind === "synced" ? outcome.merged.onboarded : null);
     expect([onboarded(first), onboarded(later), phone.user.todos.length]).toEqual([true, false, 1]);
+  });
+
+  it("still says what it merged when the documents view fails to build with the merged programme's catalog", async () => {
+    const cloud = memoryCloud();
+    const id = PROGRAMMES.find((programme) => programme.id === "ma-peace-research-and-international-relations-po2024")!.id;
+    const pir = bundledCatalog(id);
+    const pad = await device(29, { now: () => T0 });
+    await study.writeProfile(pad, { programme: id, onboarded: true }, "edit");
+    await runSync(pad, cloud.backend());
+    const phone = await device(11, { now: () => T0 });
+    await refreshDocumentsView(phone);
+    // The groups' read fails once, for the build with the merged programme's catalog.
+    const groups = phone.documentStore.groups.bind(phone.documentStore);
+    let failed = false;
+    vi.spyOn(phone.documentStore, "groups").mockImplementation(() =>
+      phone.catalog === pir && !failed ? ((failed = true), Promise.reject(new Error("disk I/O error"))) : groups(),
+    );
+    const outcome = await runSync(phone, cloud.backend());
+    expect([failed, outcome.kind === "synced" && outcome.merged.data, phone.catalog === pir]).toEqual([true, true, true]);
   });
 
   it("keeps acknowledgments out of the rows and shows them in the documents at once; another device's events stay its own", async () => {

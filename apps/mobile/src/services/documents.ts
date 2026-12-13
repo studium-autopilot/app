@@ -197,7 +197,10 @@ export async function searchFiles(rt: Runtime, query: string): Promise<DocumentS
   return { kind: "ok", hits, more: result.more, complete: result.complete, corrected: result.corrected, unindexed: result.unindexed };
 }
 
-/** Builds the documents view again with the current catalog; a build started after it replaces this one's. */
+/**
+ * Builds the documents view again with the current catalog. A build started after it replaces this one's, and one that
+ * lands after the profile's programme changed builds again instead: a landed view is always the current catalog's.
+ */
 export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   const build = ++rt.documentsBuild;
   const catalog = rt.catalog;
@@ -215,6 +218,10 @@ async function buildDocumentsView(rt: Runtime, build: number, catalog: Programme
     iliasMemberships(rt.documentStore, catalog),
   ]);
   if (build !== rt.documentsBuild) return;
+  if (catalog !== rt.catalog) {
+    await refreshDocumentsView(rt);
+    return;
+  }
   rt.documents = view.snapshot;
   rt.documentPaths = view.paths;
   // The same groups keep their identity, so the timetable isn't rebuilt on every view of a running sync.
@@ -229,14 +236,20 @@ async function buildDocumentsView(rt: Runtime, build: number, catalog: Programme
  * returns once a view built with that catalog has landed, so the action publishes and plans its reminders with it. A build
  * another action starts meanwhile (a sync's progress, a tap) replaces any started before it, so this waits for the newest
  * build when that one reads the catalog and starts one only when none does: two changes at once that each built until their
- * own build landed would replace each other's builds forever. A build that failed is tried again by the next follow. Before
- * the launch's first view there is nothing to build again: that one reads this catalog.
+ * own build landed would replace each other's builds forever. Before the launch's first view there is nothing to build
+ * again: that one builds again itself if it read another catalog. A build that fails is reported, not thrown: the profile is
+ * written by then, so the action still publishes, plans its reminders and widgets, refreshes after the first start, and a
+ * merge still says what it merged; the next follow, or any view build that lands, puts the groups right.
  */
 export async function followProgramme(rt: Runtime): Promise<void> {
   rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
-  while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
-    const newest = rt.documentsBuilding;
-    await (newest?.catalog === rt.catalog ? newest.done : refreshDocumentsView(rt));
+  try {
+    while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
+      const newest = rt.documentsBuilding;
+      await (newest?.catalog === rt.catalog ? newest.done : refreshDocumentsView(rt));
+    }
+  } catch (error) {
+    rt.deps.onError?.(error, "documents");
   }
 }
 

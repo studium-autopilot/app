@@ -14,13 +14,15 @@ const PIR = "ma-peace-research-and-international-relations-po2024";
 const GROUP = { refId: "9001", title: "M13 Peace Education, Tutorial 1", description: "", heading: "Wintersemester 2026/27" };
 
 const runtimes: Runtime[] = [];
+const reported: Array<[string, string]> = [];
 afterEach(async () => {
   vi.restoreAllMocks();
+  reported.splice(0);
   for (const rt of runtimes.splice(0)) await closeRuntime(rt);
 });
 
-/** A runtime on EcoBA whose ILIAS memberships page listed `GROUP`, with the launch's first documents view built. */
-async function runtimeWithGroup(): Promise<Runtime> {
+/** A runtime on EcoBA whose ILIAS memberships page listed `GROUP`, with the launch's first documents view built unless not. */
+async function runtimeWithGroup({ built = true } = {}): Promise<Runtime> {
   const env = createTestEnvironment();
   const deps = () => env.deps({ now: () => T0 });
   await closeRuntime(await openRuntime(deps(), publishedCalendar(), () => undefined));
@@ -30,9 +32,10 @@ async function runtimeWithGroup(): Promise<Runtime> {
   } finally {
     await db.close();
   }
-  const rt = await openRuntime(deps(), publishedCalendar(), () => undefined);
+  const onError = (error: unknown, step: string) => void reported.push([step, error instanceof Error ? error.message : String(error)]);
+  const rt = await openRuntime({ ...deps(), onError }, publishedCalendar(), () => undefined);
   runtimes.push(rt);
-  await refreshDocumentsView(rt);
+  if (built) await refreshDocumentsView(rt);
   return rt;
 }
 
@@ -57,14 +60,39 @@ describe("followProgramme", () => {
     expect(modules(rt)).toEqual(["PIR-M13"]);
   });
 
-  it("reads the groups again when the programme is followed once more after a build that failed", async () => {
+  it("reports a build that failed, and reads the groups again when the programme is followed once more", async () => {
     const rt = await runtimeWithGroup();
     vi.spyOn(rt.documentStore, "groups").mockRejectedValueOnce(new Error("disk I/O error"));
     rt.user = { ...rt.user, profile: { ...rt.user.profile, programme: PIR } };
-    await expect(followProgramme(rt)).rejects.toThrow("disk I/O error");
-    expect(modules(rt)).toEqual([]);
+    // The profile is written by then: the follow reports the failure instead of failing the action that wrote it.
+    await followProgramme(rt);
+    expect([modules(rt), reported]).toEqual([[], [["documents", "disk I/O error"]]]);
     // The catalog is PIR's already: the next follow (another write, a merge) still reads the groups with it.
     await followProgramme(rt);
+    expect(modules(rt)).toEqual(["PIR-M13"]);
+  });
+
+  it("builds again with the current catalog when the programme changed back while a build read the groups", async () => {
+    const rt = await runtimeWithGroup();
+    const ecoba = rt.user;
+    rt.user = { ...ecoba, profile: { ...ecoba.profile, programme: PIR } };
+    const toPir = followProgramme(rt);
+    const building = rt.documentsBuilding?.done;
+    // Back to EcoBA before PIR's build landed: the view on hand is EcoBA's, so this follow has nothing to wait for.
+    rt.user = ecoba;
+    await followProgramme(rt);
+    await building;
+    expect([rt.viewCatalog === rt.catalog, modules(rt)]).toEqual([true, []]);
+    await toPir;
+  });
+
+  it("builds the launch's first view again when a merge changed the programme while it read the groups", async () => {
+    const rt = await runtimeWithGroup({ built: false });
+    const first = refreshDocumentsView(rt);
+    rt.user = { ...rt.user, profile: { ...rt.user.profile, programme: PIR } };
+    // No view has landed yet, so the follow builds nothing: the launch's build is the one to read the new catalog.
+    await followProgramme(rt);
+    await first;
     expect(modules(rt)).toEqual(["PIR-M13"]);
   });
 });
