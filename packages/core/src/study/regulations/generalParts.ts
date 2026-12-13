@@ -126,7 +126,15 @@ const EW_BA_2012: ExamProcedure = {
   withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7, saturdayCounts: false, sources: [atEw("§ 30 Abs. 1 S. 3 und 4", "S. 22")] },
   illness: { sources: [atEw("§ 30 Abs. 2", "S. 22")], certificate: null },
   noShow: { sources: [atEw("§ 30 Abs. 1 und 3", "S. 22")] },
-  retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")] },
+  retake: {
+    maxAttempts: 3,
+    // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
+    withinSemesters: [2, 2],
+    fromPrevious: true,
+    graceWeeks: null,
+    passedRepeatable: false,
+    sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")],
+  },
   passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [atEw("§ 19 Abs. 3", "S. 16"), atEw2018("§ 23 Abs. 1", "S. 690")] },
   inspection: { withinWeeks: 4, sources: [atEw("§ 33 Abs. 2", "S. 23 f.")] },
   reconsideration: null,
