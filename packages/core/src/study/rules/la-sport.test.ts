@@ -114,13 +114,14 @@ describe("M.Ed. Sport, PO 2018", () => {
 });
 
 describe("module codes", () => {
-  it("knows every code of the three catalogs, and finds them in text", () => {
+  it("knows every code of the three catalogs, and finds only the printed M.Ed. codes in text", () => {
     for (const catalog of [bed2015, bed2026, med2018]) {
       for (const m of catalog.modules) expect(isModuleCode(m.code), m.code).toBe(true);
     }
-    expect(moduleCodeInText("Klausur SPW-BE-12 Bachelorarbeit")).toBe("SPW-BE-12");
     expect(moduleCodeInText("SPW-ME-5 Methodische Vertiefung")).toBe("SPW-ME-5");
-    expect(moduleCodeInText("Grundlagen I (SPW-BE15-1)")).toBe("SPW-BE15-1");
+    // The B.Ed. codes are the catalogs' own, printed nowhere: a title carrying one is no evidence of the module.
+    expect(moduleCodeInText("Klausur SPW-BE-12 Bachelorarbeit")).toBeNull();
+    expect(moduleCodeInText("Grundlagen I (SPW-BE15-1)")).toBeNull();
   });
 });
 
