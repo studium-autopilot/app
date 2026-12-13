@@ -28,7 +28,7 @@ export const MEW_2019: Frame = {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet",
     sources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 20"), at("§ 22 Abs. 3 S. 2", "S. 16")],
   },
   combination: { sources: [at("§ 3 Abs. 2 und 3", "S. 6")] },

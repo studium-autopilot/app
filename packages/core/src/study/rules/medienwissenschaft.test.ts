@@ -143,6 +143,15 @@ describe("Degrees with Hauptfach Medienwissenschaft and Nebenfach BWL", () => {
     expect(grade.grade).toBe(1.79);
   });
 
+  it("cuts the PO 2019's Fachnote to two decimals before weighting it, the reading its gradeTruncation gap names", () => {
+    const degree = catalogOf({ programme: "hf-medienwissenschaft-po2019", parts: ["hf-medienwissenschaft-po2019", "nf-bwl-po2023"] });
+    // HF (12 · 1,3 + 9 · 2,3) / 21 = 1,7285…, cut to 1,72; NF 2,0. (5 · 1,72 + 3 · 2,0) / 8 = 1,825, cut to 1,82.
+    // Uncut, (5 · 1,7285… + 3 · 2,0) / 8 = 1,8303… would give 1,83: the last decimal the gap says the reading can move.
+    const grade = overallGrade(degree, [passed("MEWB-G1", 1.3), passed("MEWB-G2", 2.3), passed("B110", 2.0)], "profil2");
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.72, 2.0]);
+    expect(grade.grade).toBe(1.82);
+  });
+
   it("finds the student's module from an ILIAS title that prints the handbook's code, MEW- for the PO 2026 and MEWB- for the PO 2019", () => {
     const krpo = catalogOf({ programme: "hf-medienwissenschaft-po2026", parts: ["hf-medienwissenschaft-po2026", "nf-bwl-po2023"] });
     expect(catalogModuleInText(krpo, "G2 Medientheorie (Vorlesung) WS 2026/27")?.code).toBe("MEW-G2");

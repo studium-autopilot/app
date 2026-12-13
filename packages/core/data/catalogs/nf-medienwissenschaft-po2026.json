@@ -303,7 +303,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "The Fachgesamtnote (BT § 9) follows KRPO § 35 Abs. 3 S. 2 (S. 109), which cites only § 19 Abs. 3 S. 2 (two decimals); the cut after them is § 19 Abs. 3 S. 3 (S. 101), which no sentence applies to the Fachgesamtnote. Read as cutting it after two decimals too (cut: null). What the reading changes: a Fachgesamtnote cut first can lower the Gesamtnote by a tenth."
+      "note": "The Fachgesamtnote (BT § 9) follows KRPO § 35 Abs. 3 S. 2 (S. 109), which cites only § 19 Abs. 3 S. 2 (two decimals); the cut after them is § 19 Abs. 3 S. 3 (S. 101), which no sentence applies to the Fachgesamtnote, so cut is null. The app still reads it as cut: it truncates the Fachgesamtnote to its two decimals (decimals: 2) before weighting it into the Gesamtnote. What the reading changes: a Fachgesamtnote cut first can lower the Gesamtnote by a tenth."
     }
   ],
   "unchecked": [
