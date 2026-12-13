@@ -61,4 +61,12 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(other, "Kolloquium MEW-MA-10")?.code).toBe("MEW-MA-10");
     expect(catalogModuleInText(other, "MA-010 und TOC1")).toBeNull();
   });
+
+  it("takes an own code only as a word of its own: an umlaut or a lowercase letter beside it makes it part of another word", () => {
+    expect(catalogModuleInText(other, "ÜOC1 Übersicht")).toBeNull();
+    expect(catalogModuleInText(other, "OC1a Vertiefung")).toBeNull();
+    expect(catalogModuleInText(other, "Seminar MA-01ä")).toBeNull();
+    expect(catalogModuleInText(other, "OC1-Übung, Gruppe 2")?.code).toBe("OC1");
+    expect(catalogModuleInText(other, "Folien (MA-01)")?.code).toBe("MEW-MA-01");
+  });
 });

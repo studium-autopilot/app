@@ -1,5 +1,5 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
-import { moduleCodeInText, type ModuleCode } from "../../moduleCode";
+import { asWord, moduleCodeInText, type ModuleCode } from "../../moduleCode";
 import type { ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): ModuleFacts | undefined {
@@ -38,7 +38,7 @@ function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts
   if (written.size === 0) return () => null;
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
   const words = [...written.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const pattern = new RegExp(`(?:^|[^A-Za-z0-9])(${words.join("|")})(?=[^A-Za-z0-9]|$)`);
+  const pattern = new RegExp(asWord(`(${words.join("|")})`), "u");
   return (text) => {
     const match = pattern.exec(text);
     return match ? (written.get(match[1] ?? "") ?? null) : null;

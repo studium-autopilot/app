@@ -8,12 +8,21 @@ import { CODE_SHAPES } from "./moduleCodeShapes";
 
 const union = (shapes: readonly { pattern: string }[]) => shapes.map((shape) => `(?:${shape.pattern})`).join("|");
 const EXACT = new RegExp(`^(?:${union(CODE_SHAPES)})$`);
-const IN_TEXT = new RegExp(`(?:^|[^A-Z0-9])(${union(CODE_SHAPES.filter((shape) => shape.inText))})(?=[^A-Z0-9]|$)`);
+const IN_TEXT = new RegExp(asWord(`(${union(CODE_SHAPES.filter((shape) => shape.inText))})`), "u");
 
 export type ModuleCode = string;
 
 export function isModuleCode(value: string): value is ModuleCode {
   return EXACT.test(value);
+}
+
+/**
+ * A regular expression source (for the `u` flag) that matches `source` only as a word of its own: no letter of any script
+ * (umlauts and ß too) and no digit right before or after it. A code runs on into a letter as much as into a digit: "B100a" and
+ * "ÜOC1" hold no code, while "SQ100-Kurs", "B180-1" and "Übung_B110" do.
+ */
+export function asWord(source: string): string {
+  return `(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`;
 }
 
 /**
