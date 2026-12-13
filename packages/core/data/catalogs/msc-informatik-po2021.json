@@ -1044,8 +1044,8 @@
     },
     {
       "code": "ML-4103",
-      "title": "Deep Learning (ehemals: Tiefe Neuronale Netze; INFO-4182)",
-      "titleEn": "Deep Learning (ehemals: Tiefe Neuronale Netze; INFO-4182)",
+      "title": "Deep Learning",
+      "titleEn": "Deep Learning",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -5204,6 +5204,13 @@
       "id": "moduleList",
       "modules": [],
       "note": "The study areas' modules come from the department's Veranstaltungsverzeichnis (the handbook's Anhang) as archived on 14.05.2026: the live courses.cs page was unreachable on 12.12.2026. Modules added later are missing until the list is read again; terms are the list's 'Häufigkeit des Angebots' ('Unregelmäßig' gives none). The department's Zuordnung page also lists INFO-4317a Advanced Computer Architecture (V, Ü, 6 CP, the same study areas as INFO-4317), which the list of 14.05.2026 doesn't have: it isn't in the catalog, and a title naming INFO-4317a finds no module rather than INFO-4317."
+    },
+    {
+      "id": "formerName",
+      "modules": [
+        "ML-4103"
+      ],
+      "note": "The Veranstaltungsverzeichnis titles ML-4103 \"Deep Learning (ehemals: Tiefe Neuronale Netze; INFO-4182)\". The catalog keeps \"Deep Learning\", so a course or event of that name finds the module; the former INFO-4182 is no code of this catalog."
     },
     {
       "id": "thesisCode",
