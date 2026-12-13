@@ -52,7 +52,7 @@ function ToastView({ message, onClose }: { message: ToastMessage; onClose: () =>
             }}
             hitSlop={8}
           >
-            <Txt variant="meta" style={{ color: colors.bg, fontWeight: "700" }}>
+            <Txt variant="meta" style={{ color: colors.bg, fontWeight: "600" }}>
               {message.action.label}
             </Txt>
           </Pressable>

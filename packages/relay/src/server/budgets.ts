@@ -47,8 +47,6 @@ const NAMES: readonly BudgetName[] = ["requests", "rowsWritten", "rowsRead", "cl
 
 /** Step 1 comes at this share of any budget but the creations, which stop new devices when used up. */
 export const NEW_DEVICES_AT = 0.8;
-/** The hourly check mails `relay_budget_half` at this share. */
-export const HALF = 0.5;
 
 /** The step the counts call for, and the budgets that call for it (the highest step's only). */
 export function brakeStep(counts: BudgetCounts): { step: Step; reasons: BudgetName[] } {
@@ -60,6 +58,3 @@ export function brakeStep(counts: BudgetCounts): { step: Step; reasons: BudgetNa
   const full = NAMES.filter((name) => share(name) >= (name === "creations" ? 1 : NEW_DEVICES_AT));
   return full.length > 0 ? { step: 1, reasons: full } : { step: 0, reasons: [] };
 }
-
-/** The budgets at half or more. */
-export const budgetsAtHalf = (counts: BudgetCounts): BudgetName[] => NAMES.filter((name) => counts[name] >= HALF * BUDGETS[name]);

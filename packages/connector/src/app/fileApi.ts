@@ -16,26 +16,14 @@ import { DEVICE_EVERY_MS, MAX_STORED, UPLOADS_PER_DAY } from "../file/fileRules"
 import { FILE_KINDS, FILE_UNAVAILABLE, type FileKind, type FileStore, type FileUnavailable } from "../file/fileStore";
 import { MAX_SEALED_PUSH_BYTES } from "../file/pushTarget";
 import { SEALED_JSON_OVERHEAD } from "../file/sealedJson";
-import { emptyResponse, jsonResponse, type HttpRequest, type HttpResponse } from "../http";
+import { emptyResponse, failResponse as fail, jsonResponse, lengthRefusal, readJsonBody as readJson, retryResponse as retryIn, type HttpRequest, type HttpResponse } from "../http";
 import { isId, randomId } from "../keys";
 import type { LinkRecord } from "../store";
 
 const DAY_MS = 86_400_000;
 const PATH = /^\/v1\/files(?:\/([^/]+)(\/unavailable)?)?$/;
 
-const fail = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
-  jsonResponse(status, { error, ...extra }, headers);
-const retryIn = (status: number, error: string, seconds: number) => fail(status, error, { retry_after: seconds }, { "retry-after": `${seconds}` });
 const unavailable = () => retryIn(503, "temporarily_unavailable", 60);
-
-function readJson(request: HttpRequest): Record<string, unknown> | null {
-  try {
-    const body: unknown = JSON.parse(request.body);
-    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** A route of this file's, by method and path. */
 export function isFileRoute(method: string, path: string): boolean {
@@ -82,16 +70,9 @@ async function list(deps: ServerDeps, files: FileStore, link: LinkRecord): Promi
   return jsonResponse(200, { requests: waiting.map((entry) => ({ id: entry.id, request: base64url(entry.sealed), expires: entry.expiresAt })) });
 }
 
-/** The declared length of a body the Worker didn't hand on, for the right refusal: none 411, too large 413, else 400. */
-function refusal(request: HttpRequest): HttpResponse {
-  const declared = request.header("content-length");
-  if (declared === null || !/^\d{1,12}$/.test(declared.trim())) return fail(411, "length_required");
-  return Number(declared) > MAX_SEALED_FILE_BYTES ? fail(413, "too_large") : fail(400, "invalid_request");
-}
-
 async function upload(deps: ServerDeps, files: FileStore, request: HttpRequest, id: string, link: LinkRecord): Promise<HttpResponse> {
   const body = request.passed;
-  if (body === undefined) return refusal(request);
+  if (body === undefined) return lengthRefusal(request, MAX_SEALED_FILE_BYTES);
   if (body.length > MAX_SEALED_FILE_BYTES) return fail(413, "too_large");
   if (body.length < MIN_SEALED_FILE_BYTES) return fail(400, "invalid_request");
   const now = deps.clock.now();

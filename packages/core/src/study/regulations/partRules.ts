@@ -21,6 +21,32 @@ export function moduleProcedureOf(catalog: Pick<ProgrammeCatalog, "id" | "compos
   return (part === null ? null : examProcedureOf(part)) ?? examProcedureOf(catalog.id);
 }
 
+/** A general part the degree's exams follow and the names of the parts studied under it; none named where there is only one. */
+export interface PartProcedure {
+  procedure: ExamProcedure;
+  parts: readonly string[];
+}
+
+/**
+ * Each distinct general part the degree's exams follow, in its parts' order, with the parts under it: a KRPO Hauptfach and a
+ * Nebenfach under an older Fachbereich's AT give two. Where every part shares one, or outside a degree made of parts, the one.
+ */
+export function partProcedures(catalog: Pick<ProgrammeCatalog, "id" | "composition">): PartProcedure[] {
+  const own = examProcedureOf(catalog.id);
+  const out: { procedure: ExamProcedure; parts: string[] }[] = [];
+  for (const part of catalog.composition?.parts ?? []) {
+    // As `moduleProcedureOf`: a part without its own general part follows the degree's.
+    const procedure = examProcedureOf(part.id) ?? own;
+    if (!procedure) continue;
+    const entry = out.find((e) => e.procedure.id === procedure.id);
+    if (entry) entry.parts.push(part.name);
+    else out.push({ procedure, parts: [part.name] });
+  }
+  if (out.length > 1) return out;
+  const one = out[0]?.procedure ?? own;
+  return one ? [{ procedure: one, parts: [] }] : [];
+}
+
 /** The thesis rules of the track: in a degree made of parts those of the part that holds its thesis, else the programme's. */
 export function thesisRulesOf(catalog: ProgrammeCatalog, track: TrackChoice): StudyRules["thesis"] {
   const thesis = trackRules(catalog, track).thesis;

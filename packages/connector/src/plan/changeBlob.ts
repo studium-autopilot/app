@@ -8,15 +8,12 @@
  * chapters' ids).
  */
 import { MAX_SEALED_PLAN_BYTES } from "../client/contract";
-import type { OpenPlatform } from "../inbox/deckBlob";
-import type { SealPlatform } from "../snapshotBlob";
+import { BLOB_OVERHEAD, openGzipBlob, packJson, sealGzipBlob, type OpenPlatform, type SealPlatform } from "../snapshotBlob";
 import { readPlanChange, type PlanChange } from "./planChange";
 
 export const PLAN_BLOB_VERSION = 1;
-const IV_BYTES = 12;
-const TAG_BYTES = 16;
 /** Version byte, IV and tag: what sealing adds to the gzipped JSON. */
-export const PLAN_OVERHEAD = 1 + IV_BYTES + TAG_BYTES;
+export const PLAN_OVERHEAD = BLOB_OVERHEAD;
 /** Far above what 200 ids become as JSON; a blob that inflates past it is not a change. */
 const MAX_PLAIN_BYTES = 64 * 1024;
 
@@ -24,20 +21,10 @@ const associatedData = (platform: Pick<SealPlatform, "utf8Encode">, linkId: stri
   platform.utf8Encode(`studium-autopilot plan v${PLAN_BLOB_VERSION}\n${linkId}\n${entryId}`);
 
 /** The change's JSON and its gzip: the JSON tells two changes apart, the gzip's length what sealing it will take. */
-export async function packPlanChange(platform: Pick<SealPlatform, "gzip" | "utf8Encode">, change: PlanChange): Promise<{ json: string; packed: Uint8Array }> {
-  const json = JSON.stringify(change);
-  return { json, packed: await platform.gzip(platform.utf8Encode(json)) };
-}
+export const packPlanChange = (platform: Pick<SealPlatform, "gzip" | "utf8Encode">, change: PlanChange) => packJson(platform, change);
 
-export async function sealPackedChange(platform: SealPlatform, key: Uint8Array, linkId: string, entryId: string, packed: Uint8Array): Promise<Uint8Array> {
-  const iv = platform.crypto.randomBytes(IV_BYTES);
-  const sealed = await platform.crypto.aesGcmEncrypt(key, iv, packed, associatedData(platform, linkId, entryId));
-  const blob = new Uint8Array(1 + IV_BYTES + sealed.length);
-  blob[0] = PLAN_BLOB_VERSION;
-  blob.set(iv, 1);
-  blob.set(sealed, 1 + IV_BYTES);
-  return blob;
-}
+export const sealPackedChange = (platform: SealPlatform, key: Uint8Array, linkId: string, entryId: string, packed: Uint8Array) =>
+  sealGzipBlob(platform, key, PLAN_BLOB_VERSION, packed, associatedData(platform, linkId, entryId));
 
 /** For the app's web stand-in and tests: the server seals with `packPlanChange` and `sealPackedChange`. */
 export async function sealPlanChange(platform: SealPlatform, key: Uint8Array, linkId: string, entryId: string, change: PlanChange): Promise<Uint8Array> {
@@ -48,17 +35,12 @@ export type PlanChangeOpen = { kind: "ok"; change: PlanChange; json: string } | 
 
 /** `json`: the change as `packPlanChange` serialises it, so the server compares a resend with what waits. */
 export async function openPlanChange(platform: OpenPlatform, key: Uint8Array, linkId: string, entryId: string, blob: Uint8Array): Promise<PlanChangeOpen> {
-  if (blob.length <= PLAN_OVERHEAD || blob.length > MAX_SEALED_PLAN_BYTES || blob[0] !== PLAN_BLOB_VERSION) return { kind: "undecryptable" };
-  const plain = await platform.crypto.aesGcmDecrypt(key, blob.subarray(1, 1 + IV_BYTES), blob.subarray(1 + IV_BYTES), associatedData(platform, linkId, entryId));
-  if (plain === null) return { kind: "undecryptable" };
-  let json: unknown;
-  try {
-    const packed = await platform.gunzip(plain, MAX_PLAIN_BYTES);
-    if (packed === null) return { kind: "too-large" };
-    json = JSON.parse(platform.utf8Decode(packed));
-  } catch {
-    return { kind: "invalid" };
-  }
-  const change = readPlanChange(json);
+  const opened = await openGzipBlob(platform, key, blob, () => associatedData(platform, linkId, entryId), {
+    version: PLAN_BLOB_VERSION,
+    maxBlobBytes: MAX_SEALED_PLAN_BYTES,
+    maxPlainBytes: MAX_PLAIN_BYTES,
+  });
+  if (opened.kind !== "ok") return opened;
+  const change = readPlanChange(opened.json);
   return change === null ? { kind: "invalid" } : { kind: "ok", change, json: JSON.stringify(change) };
 }

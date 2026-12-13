@@ -62,6 +62,15 @@ describe("B.Ed. Geschichte, PO 2015 as amended 2018", () => {
     expect(bed.rules.withoutThesis?.orientation).toBeUndefined();
     expect(studyRulesOf("bed-geschichte-po2015")).toMatchObject({ allExamsBy: { studySemester: 12 }, additional: { maxEcts: 0 } });
   });
+
+  it("names the later deadline for an ancient language the Abitur doesn't show (AT B.Ed. § 1 Abs. 8)", () => {
+    const deadline = studyRulesOf("bed-geschichte-po2015")?.allExamsBy;
+    expect(deadline?.wording).toContain("Latinum oder Graecum");
+    expect(deadline?.sources.map((source) => source.ref)).toContain("§ 1 Abs. 8 S. 1, 3 und 4");
+    const master = studyRulesOf("med-geschichte-po2018")?.allExamsBy;
+    expect(master).toMatchObject({ studySemester: 8 });
+    expect(master?.wording).toContain("Latinum");
+  });
 });
 
 describe("M.Ed. Geschichte, PO 2018", () => {

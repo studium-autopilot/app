@@ -4,7 +4,7 @@
  * the Fachbereich's own general part of 2012 until 31.03.2029. Taken from the Besondere Teile (the B.Ed.'s with its 2018 amendment),
  * the general parts, the KRPO 2021 and the module handbooks (read 13.12.2026), each with its paragraph and page.
  */
-import { AT_BED, atBed, atMed } from "../lehramtSources";
+import { AT_BED, AT_MED, atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
 
 /** The examinations office's page with the faculty's current ordinances and handbooks. */
@@ -29,15 +29,18 @@ const OFFICE: RuleSource = {
 /** AT 2012 § 29 Abs. 2 with § 22 Abs. 3 S. 2: two decimals, the rest cut, for the Bachelor-Note; the Fachnote is read the same way. */
 const AT_2012_CUT: RuleSource[] = [{ ...AT_BA_2012, ref: "§ 22 Abs. 3 S. 2", page: "S. 552" }, { ...AT_BA_2012, ref: "§ 29 Abs. 2", page: "S. 556 f." }];
 
-const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")];
-const medExams: RuleSource[] = [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")];
+const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2"), { ...AT_BED, ref: "§ 1 Abs. 8 S. 1, 3 und 4", page: "S. 472" }];
+const medExams: RuleSource[] = [atMed("§ 8a S. 1"), atMed("§ 8a S. 2"), { ...AT_MED, ref: "§ 1 Abs. 8 S. 1, 3 und 4", page: "S. 797" }];
+/** AT § 1 Abs. 8: an ancient language the subject requires and the Abitur certificate doesn't show extends the deadline. */
+const LANGUAGE_EXTENSION = "wer Latinum oder Graecum nicht mit dem Reifezeugnis nachweist, bis zu 2 Semester je Sprache später; darüber entscheidet der Allgemeine Prüfungsausschuss";
+const LATINUM_EXTENSION = "wer das Latinum nicht mit dem Reifezeugnis nachweist, bis zu 2 Semester später; darüber entscheidet der Allgemeine Prüfungsausschuss";
 
 export const GESCHICHTE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bed-geschichte-po2015",
     po: { name: "PO 2015", from: "WS 2015/16", until: null, sources: [{ ...BT_BED, ref: "§ 9 S. 2", page: "S. 530" }, { ...BT_BED_2018, ref: "Art. 5", page: "S. 714" }] },
     procedure: "bed2015",
-    allExamsBy: { studySemester: 12, sources: bedExams },
+    allExamsBy: { studySemester: 12, wording: LANGUAGE_EXTENSION, sources: bedExams },
     trackChoice: null,
     thesis: {
       admission: {
@@ -83,7 +86,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     catalogId: "med-geschichte-po2018",
     po: { name: "PO 2018", from: "WS 2018/19", until: null, sources: [{ ...BT_MED, ref: "§ 9", page: "S. 873" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: medExams },
+    allExamsBy: { studySemester: 8, wording: LATINUM_EXTENSION, sources: medExams },
     trackChoice: null,
     thesis: {
       admission: {
