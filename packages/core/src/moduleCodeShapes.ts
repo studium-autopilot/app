@@ -86,6 +86,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // B.A. Internationale Literaturen: IL_BA_01 to IL_BA_10, the Wahlpflichtmodul printed only in its two forms IL_BA_04_a and
+    // IL_BA_04_b.
+    department: "germanistik",
+    pattern: "IL_BA_(?:0[1-35-9]|10|04_[ab])",
+    inText: true,
+    examples: ["IL_BA_01", "IL_BA_10", "IL_BA_04_a", "IL_BA_04_b"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",

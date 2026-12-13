@@ -1,0 +1,529 @@
+{
+  "id": "hf-internationale-literaturen-po2022",
+  "programme": "B.A. Internationale Literaturen",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "internationale-literaturen",
+    "name": "Internationale Literaturen",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Internationale Literaturen 2022",
+        "ref": "§ 1",
+        "page": "S. 122",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Internationale Literaturen 2022",
+        "ref": "§ 2 Abs. 2",
+        "page": "S. 123",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Hauptfach Internationale Literaturen 2022",
+        "ref": "§ 3",
+        "page": "S. 123",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Hauptfach Internationale Literaturen B.A., Besonderer Teil (AmtlBek 2022 Nr. 4, S. 122-125)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Internationale Literaturen Hauptfach (2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IL_BA_01",
+      "title": "Grundlagen der Internationalen Literaturen I",
+      "titleEn": "Grundlagen der Internationalen Literaturen I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_02",
+      "title": "Grundlagen der Internationalen Literaturen II",
+      "titleEn": "Grundlagen der Internationalen Literaturen II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_03",
+      "title": "Aufbaumodul Internationale Literaturen",
+      "titleEn": "Aufbaumodul Internationale Literaturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_04_a",
+      "title": "Importmodul Literatur interdisziplinär",
+      "titleEn": "Importmodul Literatur interdisziplinär",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, Hausarbeit oder mündliche Prüfung (nach den Regeln des Fachs, aus dem das Modul stammt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_04_b",
+      "title": "Mobilität international & interkulturell",
+      "titleEn": "Mobilität international & interkulturell",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Leistungen im Auslandsstudium, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_05",
+      "title": "Schlüsseltexte der Weltliteratur I",
+      "titleEn": "Schlüsseltexte der Weltliteratur I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_06",
+      "title": "Schlüsseltexte der Weltliteratur II",
+      "titleEn": "Schlüsseltexte der Weltliteratur II",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_07",
+      "title": "Schlüsseltexte der Weltliteratur III",
+      "titleEn": "Schlüsseltexte der Weltliteratur III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_08",
+      "title": "Spezialisierung: Literatur intermedial & interkulturell",
+      "titleEn": "Spezialisierung: Literatur intermedial & interkulturell",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_09",
+      "title": "Literatur- und Kulturtheorie",
+      "titleEn": "Literatur- und Kulturtheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_10",
+      "title": "Bachelorarbeit (Abschlussmodul)",
+      "titleEn": "Bachelor's Thesis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Internationale Literaturen"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IL_BA_01",
+              "IL_BA_02",
+              "IL_BA_03",
+              "IL_BA_05",
+              "IL_BA_06",
+              "IL_BA_07",
+              "IL_BA_08",
+              "IL_BA_09"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflicht: Importmodul oder Mobilität",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "IL_BA_04_a",
+              "IL_BA_04_b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IL_BA_10"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective"
+            ],
+            "weight": 0.8
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          }
+        ]
+      },
+      "thesis": "IL_BA_10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "IL_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IL_BA_05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 2,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "IL_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "IL_BA_03"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 2,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 5,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IL_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "IL_BA_08"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 2,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "IL_BA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "IL_BA_07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "IL_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "IL_BA_10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "uebk"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "fachnoteDecimals",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 applies § 19 (2) and § 19 (3) S. 2 to the Fachgesamtnote, and the BT says nothing else; the cut after two decimals is § 19 (3) S. 3, which § 35 (3) doesn't name. The catalog keeps two decimals, cut, as a module grade."
+    },
+    {
+      "id": "modelPlanSplit",
+      "modules": [
+        "IL_BA_07"
+      ],
+      "note": "The handbook places IL_BA_07 in FS 5 and 6 without a split (MHB p. 5); the catalog plans 5 LP in FS 5 and 4 in FS 6."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "IL_BA_04_b Mobilität is earned in a semester abroad, ungraded; IL_BA_04_a takes modules or courses of other subjects under their rules.",
+      "source": "BT § 5 (1), § 6 S. 3; MHB pp. 10-11"
+    },
+    {
+      "note": "IL_BA_05 is a prerequisite of the Bachelorarbeit (IL_BA_10).",
+      "source": "MHB p. 12"
+    },
+    {
+      "note": "Admission requires English at B2 and a further foreign language at A2.",
+      "source": "MHB p. 3"
+    },
+    {
+      "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen are courses of the university's offer (Studium Professionale) the student enters; the BT plans them in FS 1-6.",
+      "source": "BT § 2 (2), § 5 (2)"
+    }
+  ]
+}
