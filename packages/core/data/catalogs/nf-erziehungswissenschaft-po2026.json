@@ -1,0 +1,491 @@
+{
+  "id": "nf-erziehungswissenschaft-po2026",
+  "programme": "Nebenfach Erziehungswissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "erziehungswissenschaft",
+    "name": "Erziehungswissenschaft",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Erziehungswissenschaft 2026",
+        "ref": "§ 1, § 2 Abs. 2",
+        "page": "S. 137 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Erziehungswissenschaft, Besonderer Teil (AmtlBek 10/2026, S. 137–140)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EWNF-1",
+      "title": "Erziehungswissenschaftliche Grundfragen und Grundbegriffe",
+      "titleEn": "Basic Questions and Concepts of Educational Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-2",
+      "title": "Fachwissenschaftliche Grundlagen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Disciplinary Foundations of Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (Einführung in die Sozialpädagogik/Soziale Arbeit und in die Erwachsenenbildung/Weiterbildung, je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-3",
+      "title": "Adressat:innen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Addressees of Social Work and Adult/Further Education",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-4",
+      "title": "Handlungsfelder/-formen der Sozialen Arbeit und der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Fields and Forms of Practice in Social Work and Adult/Further Education",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (Studienleistungen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-4",
+      "title": "Theoretische Forschung in der Erziehungswissenschaft",
+      "titleEn": "Theoretical Research in Educational Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-6",
+      "title": "Grundlagen der Schulpädagogik",
+      "titleEn": "Foundations of School Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-7a",
+      "title": "Professionelles Handeln in der Sozialen Arbeit: Konzepte, Methoden und institutionelle Rahmenbedingungen",
+      "titleEn": "Professional Practice in Social Work: Concepts, Methods and Institutional Conditions",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-7b",
+      "title": "Professionelles Handeln in Interaktionen der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Professional Practice in Interactions of Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EWNF-8b",
+      "title": "Professionelles Handeln in Organisationen der Erwachsenenbildung/Weiterbildung",
+      "titleEn": "Professional Practice in Organizations of Adult/Further Education",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SAW-14",
+      "title": "Differenzierung erziehungswissenschaftlicher Analyse- und Reflexionsperspektiven",
+      "titleEn": "Advanced Analytical and Reflective Perspectives of Educational Science",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Keine Prüfungsleistung (Studienleistungen nach Angebot)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "socialWork",
+      "name": "Profilbereich Sozialpädagogik/Soziale Arbeit"
+    },
+    {
+      "id": "adultEducation",
+      "name": "Profilbereich Erwachsenenbildung/Weiterbildung"
+    }
+  ],
+  "undecidedTrack": "socialWork",
+  "rules": {
+    "socialWork": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 10,
+      "blocks": [
+        {
+          "id": "grundlagen",
+          "name": "Gemeinsame Module",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWNF-1",
+              "EWNF-2",
+              "EWNF-3",
+              "EWNF-4",
+              "SAW-4",
+              "EWNF-6",
+              "SAW-14"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Module des Profilbereichs",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWNF-7a"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "grundlagen",
+              "profil"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWNF-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWNF-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWNF-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EWNF-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SAW-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EWNF-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EWNF-7a"
+        }
+      ]
+    },
+    "adultEducation": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 10,
+      "blocks": [
+        {
+          "id": "grundlagen",
+          "name": "Gemeinsame Module",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWNF-1",
+              "EWNF-2",
+              "EWNF-3",
+              "EWNF-4",
+              "SAW-4",
+              "EWNF-6",
+              "SAW-14"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Module des Profilbereichs",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EWNF-7b",
+              "EWNF-8b"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "grundlagen",
+              "profil"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWNF-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EWNF-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EWNF-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EWNF-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SAW-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EWNF-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "SAW-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWNF-7b"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EWNF-8b"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sharedWithSaw",
+      "modules": [
+        "SAW-4",
+        "SAW-14"
+      ],
+      "note": "The BT's module 5 (Theoretische Forschung in der Erziehungswissenschaft, 6 CP, mündliche Prüfung) and module 9 (Differenzierung erziehungswissenschaftlicher Analyse- und Reflexionsperspektiven, 9 CP, no Prüfungsleistung) match the B.A. Soziale Arbeit und Weiterbildung's modules 4 and 14 in title, CP and exam form, so the catalog uses their codes. The Nebenfach's other modules differ from the B.A.'s in CP or content and get EWNF- codes; the Nebenfach's handbook wasn't available to confirm the match."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "Neither the BT nor the KRPO sets an Orientierungsprüfung or module deadlines for the Nebenfach; § 8 sets only the deadline for the whole part."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021. Read as cutting the Fachgesamtnote after two decimals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Profilbereich is chosen after the first semester (Tabelle A Sozialpädagogik/Soziale Arbeit, Tabelle B Erwachsenenbildung/Weiterbildung).",
+      "source": "BT § 3 Abs. 1 S. 2–4 (S. 139)"
+    },
+    {
+      "note": "Modulnote of module 2: 50 % each of its two Klausuren.",
+      "source": "BT § 6 (S. 139)"
+    },
+    {
+      "note": "All exams by the end of FS 10; with a Hauptfach of 7 or 8 semesters 1 or 2 semesters later, as is the Regelstudienzeit.",
+      "source": "BT § 8, § 2 Abs. 2 (S. 138, 140)"
+    },
+    {
+      "note": "Zusatzleistungen: at most 10 additional CP, only from the modules of § 3 (1).",
+      "source": "BT § 2 Abs. 3 (S. 138)"
+    }
+  ]
+}

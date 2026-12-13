@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Institut für Erziehungswissenschaft, Nebenfach (PO 2026): its own modules with EWNF- before the BT's bare number (EWNF-1,
+    // EWNF-7a); the modules it shares with the B.A. Soziale Arbeit und Weiterbildung keep their SAW- codes.
+    department: "erziehungswissenschaft",
+    pattern: "EWNF-[1-9][ab]?",
+    inText: false,
+    examples: ["EWNF-1", "EWNF-7a", "EWNF-8b"],
+  },
 ];
