@@ -69,19 +69,19 @@ describe("B.A. Politikwissenschaft Hauptfach, PO 2018", () => {
 });
 
 describe("B.A. Politikwissenschaft Nebenfach, PO 2018", () => {
-  const all = ["APOL-NF-M1", "POL-M2", "POL-M3", "POL-M6", "POL-HF-M7", "POL-M4", "APOL-M7"];
+  const all = ["APOL-NF-M1", "POL-M2", "POL-M3", "POL-M6", "POL-HF-M7", "APOL-BED-M4", "APOL-M7"];
 
   it("passes a complete plan of its seven compulsory modules", () => {
     expect(planCheck(nf, all.map(planned), [], "standard").ok).toBe(true);
   });
 
   it("fails a plan that takes module 4 as a Zusatzleistung", () => {
-    expect(failing(planCheck(nf, asAdditional(all.map(planned), "POL-M4"), [], "standard"))).toEqual([["pflicht", "under"]]);
+    expect(failing(planCheck(nf, asAdditional(all.map(planned), "APOL-BED-M4"), [], "standard"))).toEqual([["pflicht", "under"]]);
   });
 
   it("takes the CP-weighted mean of the graded modules, two decimals (BT § 12 Abs. 2)", () => {
     const transcript = [
-      passed("APOL-NF-M1", 1.7), passed("POL-M2", 2.0), passed("POL-M3", 2.3), passed("POL-M6", 1.0), passed("POL-HF-M7", 2.7), passed("POL-M4", 3.0),
+      passed("APOL-NF-M1", 1.7), passed("POL-M2", 2.0), passed("POL-M3", 2.3), passed("POL-M6", 1.0), passed("POL-HF-M7", 2.7), passed("APOL-BED-M4", 3.0),
       passed("APOL-M7", 1.3),
     ];
     // 6 · 1,7 + 9 · (2,0 + 2,3 + 1,0 + 2,7 + 3,0 + 1,3) = 10,2 + 110,7 = 120,9; 120,9 / 60 = 2,015, cut to 2,01.

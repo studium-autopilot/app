@@ -162,9 +162,9 @@
       "countsTowardDegree": true
     },
     {
-      "code": "POL-M4",
-      "title": "Comparative Public Policy",
-      "titleEn": "Comparative Public Policy",
+      "code": "APOL-BED-M4",
+      "title": "Politikfelder",
+      "titleEn": "Policy Fields",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -173,6 +173,7 @@
         "winter"
       ],
       "languages": [
+        "de",
         "en"
       ],
       "assessment": "Klausur 90 Min.",
@@ -227,7 +228,7 @@
               "POL-M3",
               "POL-M6",
               "POL-HF-M7",
-              "POL-M4",
+              "APOL-BED-M4",
               "APOL-M7"
             ]
           }
@@ -312,13 +313,13 @@
           "kind": "module",
           "studySemester": 4,
           "ects": 4,
-          "code": "POL-M4"
+          "code": "APOL-BED-M4"
         },
         {
           "kind": "module",
           "studySemester": 5,
           "ects": 5,
-          "code": "POL-M4"
+          "code": "APOL-BED-M4"
         },
         {
           "kind": "module",
@@ -356,9 +357,16 @@
     {
       "id": "codes",
       "modules": [
-        "POL-M4"
+        "APOL-BED-M4"
       ],
-      "note": "The 2018 handbook numbers the modules 1 to 7. They keep the codes of the same modules in the PO 2019: 1 → APOL-NF-M1, 2 → POL-M2, 3 → POL-M3, 5 Politische Theorie → POL-M6, 6 Methoden → POL-HF-M7, 7 → APOL-M7. Module 4, printed \"Comparative Public Policy (Politikfelder)\" and compulsory, is the PO 2019's 4a Comparative Public Policy (POL-M4) word for word but for the title's addition, its length (1–2 semesters) and its language (German/English, 2019: English): it keeps POL-M4."
+      "note": "The 2018 handbook numbers the modules 1 to 7. They keep the codes of the same modules in the other catalogs: 1 → APOL-NF-M1, 2 → POL-M2, 3 → POL-M3, 4 Politikfelder → APOL-BED-M4, 5 Politische Theorie → POL-M6, 6 Methoden → POL-HF-M7, 7 → APOL-M7. Module 4 is \"Politikfelder\" in BT § 3 (3) (S. 373), as the Hauptfach's module 4 (§ 3 (2), S. 372) and the B.Ed.'s M4 (APOL-BED-M4): 9 CP, graded by a Klausur of 90 minutes, the same contents, and in both B.A. handbooks the same choice of seminar (MHB HF p. 15, MHB NF p. 13, each \"Modul 4 im B.Ed. Politikwissenschaft\"), so it shares that code. It is not the PO 2019's 4a Comparative Public Policy (POL-M4): that module is Wahlpflicht and has no Politische Wirtschaftslehre seminar, which the PO 2019 puts into its own 4b Politik und Ökonomie."
+    },
+    {
+      "id": "module4",
+      "modules": [
+        "APOL-BED-M4"
+      ],
+      "note": "The Nebenfach handbook (p. 13) titles module 4 \"Comparative Public Policy (Politikfelder)\", lasting 1–2 semesters and starting in winter; the BT calls it \"Politikfelder\" (§ 3 (3), S. 373), and the Hauptfach handbook (p. 15) starts it in summer over two semesters. The app uses the BT's title and the Nebenfach handbook's term. Its seminar is either one on Comparative Public Policy or one on Politische Wirtschaftslehre (MHB NF p. 13): both count for the module."
     },
     {
       "id": "planSplit",
@@ -367,7 +375,7 @@
         "POL-M3",
         "POL-M6",
         "POL-HF-M7",
-        "POL-M4",
+        "APOL-BED-M4",
         "APOL-M7"
       ],
       "note": "BT § 3 (3) recommends two-semester modules (FS 1+2, 2+3, 3+4, 4+5, 5+6) without a split of their CP; the model plan splits them roughly in half."
