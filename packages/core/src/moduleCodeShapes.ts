@@ -76,4 +76,162 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["MA-DiHu-01", "MA-DiHu-03"],
   },
+  {
+    // Computerlinguistik at the Seminar für Sprachwissenschaft: ISCL-BA-01, ISCL-MA-07, and the B.A.'s general linguistics
+    // modules ASW-BA-04.
+    department: "sprachwissenschaft",
+    pattern: "(?:ISCL-(?:BA|MA)|ASW-BA)-[0-9]{2}",
+    inText: true,
+    examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
+  },
+  {
+    // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
+    // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
+    department: "psychologie",
+    pattern:
+      "PSY(?:ALG[12]|BIO|SOZ|ENTW|PERS|VERT[12]?|WISS[12]|STA[12]|EXP[12]|MET|VDIAG|PAED|WIRT|WKM|V(?:WKM|WIRT|PAED)|DIG[12]|THEO|LABPRAK|WAHL|PRAK|THES)|PPSY(?:VERT[12]|EXP|DIAG|ANW|VERF|MED|THRP|PRAK[12]|THES)",
+    inText: true,
+    examples: ["PSYALG1", "PSYWISS2", "PSYVWKM", "PSYLABPRAK", "PPSYPRAK1", "PPSYTHRP"],
+  },
+  {
+    // Three printed codes the 2026 amendments gave another module (PSYDIAG with 3 instead of 6 ECTS, PSYEINF, PSYKLIN): the PO
+    // 2021 catalogs keep the printed code, the PO 2026 ones write it with their prefix. Not in text: a title printing PSYDIAG
+    // names whichever module the student's own catalog has (`catalogModuleInText`).
+    department: "psychologie",
+    pattern: "PSY(?:DIAG|EINF|KLIN)",
+    inText: false,
+    examples: ["PSYDIAG", "PSYEINF", "PSYKLIN"],
+  },
+  {
+    // The PO 2026 catalogs' prefixed forms of those three (BPSY-PSYDIAG, PPSY-PSYKLIN): each names one module in every catalog,
+    // so a title that prints one finds it only in the catalog that has it, never the other PO's module of the same printed code.
+    department: "psychologie",
+    pattern: "(?:BPSY|PPSY)-PSY(?:DIAG|EINF|KLIN)",
+    inText: true,
+    examples: ["BPSY-PSYDIAG", "PPSY-PSYEINF", "PPSY-PSYKLIN"],
+  },
+  {
+    // M.Sc. Psychologie (MPSYMETH, MPSYELC4) and M.Sc. Klinische Psychologie und Psychotherapie (M_KliPP_BQTIII).
+    department: "psychologie",
+    pattern: "MPSY(?:METH|KOGP|ELC[1-4]|SCI[1-3]|PRAK|DIAG|THES)|M_KliPP_[A-Z]+",
+    inText: true,
+    examples: ["MPSYMETH", "MPSYELC4", "MPSYSCI3", "MPSYTHES", "M_KliPP_BQTIII", "M_KliPP_S", "M_KliPP_MA"],
+  },
+  {
+    // Informatik's Bachelor modules: the programme's letters and four digits (INFM1110, MEINFM3164, BIOINFM2021, KOINFM3110,
+    // KOGM1210) and Kognitionswissenschaft's überfachliche Kompetenzen (KOÜBK3610).
+    department: "informatik",
+    pattern: "(?:INFM|MEINFM|BIOINFM|KOINFM|KOGM)[0-9]{4}|KOÜBK[0-9]{4}",
+    inText: true,
+    examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
+  },
+  {
+    // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
+    // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V).
+    department: "informatik",
+    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:-[VS])?",
+    inText: true,
+    examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V"],
+  },
+  {
+    // The few modules the Veranstaltungsverzeichnis prints only without a dash (BIOINF4270, MEDZ4610). The list prints most
+    // Bioinformatik modules as "BIOINF4110 (entspricht BIO-4110)" too, and the catalog keeps the ordinance's BIO-4110, so these
+    // forms count in a title only among the student's own codes, never hiding a BIO- code later in it.
+    department: "informatik",
+    pattern: "BIOINF[0-9]{4}|MEDZ[0-9]{4}",
+    inText: false,
+    examples: ["BIOINF4270", "MEDZ4610"],
+  },
+  {
+    // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
+    // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
+    // Arbeit und Weiterbildung). No title prints these.
+    department: "erziehungswissenschaft",
+    pattern: "(?:EWSA|SAW)-[0-9]{1,2}[a-z]?(?:\\.(?:I{1,2}[ab]|[0-9]{1,2}))?",
+    inText: false,
+    examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
+  },
+  {
+    // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
+    // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).
+    department: "politikwissenschaft",
+    pattern: "(?:PIR|MPPSC)-M[0-9]{1,2}",
+    inText: false,
+    examples: ["PIR-M1", "PIR-M16", "MPPSC-M8"],
+  },
+  {
+    // Empirische Kulturwissenschaft, M.A.: the core modules M 1 ... M 5 and the Profillinien's MA-MuSa-01, MA-Div-02, MA-Dig-03,
+    // with the programme before them (EKW-).
+    department: "ekw",
+    pattern: "EKW-(?:M [1-5]|MA-(?:MuSa|Div|Dig)-0[1-3])",
+    inText: false,
+    examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
+  },
+  {
+    // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
+    department: "physik",
+    pattern: "PGK[0-9]|PGK(?:AM|OP)|MP[0-9]|PP[0-9]|VF[0-9]|FSMA|MKPP",
+    inText: false,
+    examples: ["PGK1", "PGKAM", "MP4", "PP3", "VF7", "FSMA", "MKPP"],
+  },
+  {
+    // Physik's Bachelor modules of Experimental- and Theoretical Physics: BMEPAAP, BMEPPNK, BMTPQM.
+    department: "physik",
+    // Not searched in text: PO 2013's own modules (PHY-BMEPAAP) print the same letters as PO 2022's.
+    pattern: "BM[ET]P[A-Z]{2,4}",
+    inText: false,
+    examples: ["BMEPAAP", "BMEPPNK", "BMTPQM", "BMTPFQT"],
+  },
+  {
+    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP.
+    department: "physik",
+    pattern: "PHY-[A-Z][A-Z0-9]{1,8}",
+    inText: false,
+    examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
+  },
+  {
+    // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
+    // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
+    // (CHE14-SK), which differ from PO 2025's.
+    department: "chemie",
+    pattern: "(?:AL|AC|OC|PC|AN)[0-9]|CHE(?:14)?-[A-Z]{1,2}[0-9]?",
+    inText: false,
+    examples: ["AL1", "AC4", "OC5", "PC2", "AN3", "CHE-P", "CHE-TC", "CHE-BA", "CHE-OC1", "CHE-AL", "CHE14-SK"],
+  },
+  {
+    // Biochemie B.Sc. (BC-1, BC-8a) and M.Sc. Biochemistry PO 2012 (BCM12-6a): numbered modules.
+    department: "biochemie",
+    pattern: "BC-[0-9]{1,2}[a-z]?|BCM12-[0-9][a-z]?",
+    inText: false,
+    examples: ["BC-1", "BC-8a", "BC-17", "BCM12-1", "BCM12-6a"],
+  },
+  {
+    // M.Sc. Advanced Biochemistry: BCH-M-ABC, BCH-M-EC-BCH, BCH-M-LABTUE.
+    department: "biochemie",
+    pattern: "BCH-M-[A-Z][A-Z0-9]{1,5}(?:-[A-Z]{3})?",
+    inText: true,
+    examples: ["BCH-M-ABC", "BCH-M-EC-BCH", "BCH-M-EC2", "BCH-M-LABTUE", "BCH-M-MSC"],
+  },
+  {
+    // Fachbereich Biologie, B.Sc. PO 2024: "Bio-" and three capitals (Bio-BMZ, Bio-MTP), a Schwerpunktmodul with two digits more
+    // (Bio-FBB01, Bio-NEU05).
+    department: "biologie",
+    pattern: "Bio-[A-Z]{3}(?:[0-9]{2})?",
+    inText: true,
+    examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
+  },
+  {
+    // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
+    department: "biologie",
+    pattern: "(?:CIB|MIB|BEE)-[0-9]{3}",
+    inText: true,
+    examples: ["CIB-004", "MIB-100", "BEE-009"],
+  },
+  {
+    // Geographisches Institut, B.Sc. Geographie: "GEO", a space, and two digits or IMP (GEO 21, GEO IMP).
+    department: "geographie",
+    pattern: "GEO (?:[0-9]{2}|IMP)",
+    inText: true,
+    examples: ["GEO 11", "GEO 62", "GEO IMP"],
+  },
 ];

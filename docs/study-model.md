@@ -16,10 +16,15 @@ does a single-subject programme of another department that fits it.
   rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
   (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
-  part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
+  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
-  (`catalogModuleInText`), after the first distinctive code, which decides as before.
+  (`catalogModuleInText`), after the first distinctive code, which decides as before. A printed code that some catalog writes
+  with a prefix names a different module per catalog, so it is never a distinctive form, however distinctive it looks
+  (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026): found as distinctive, it
+  would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed code itself names one
+  module everywhere and may be distinctive.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
@@ -49,6 +54,8 @@ does a single-subject programme of another department that fits it.
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
   the student hasn't chosen a track, the rules are `undecidedTrack`'s, the track that keeps every choice possible. `chosenTrack`
   is the one place that reads the profile's choice: a track of this catalog, a single-track programme's only track, else open.
+  A Gesamtnote from only the better of two modules (B.Sc. Physik: one of PGK1/PGK2, two of MP1–MP3) counts them all, as the
+  shape can't pick grades; the catalog's `gaps` says so.
 - **Notes**, each with its source, for maintainers only (the app shows neither): `gaps` lists what the sources leave open or
   contradict, with the reading the catalog uses; `unchecked` the rules the shape can't express, kept so nothing gets lost and
   never checked.
@@ -76,10 +83,18 @@ What no source says is null, never another programme's value.
   one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
-- **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
-  and Master FAQs, a rule with its own source, none for the Lehramt.
-- **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
-  first retake.
+- **Certificate after illness:** the ordinances say "unverzüglich"; a number of days comes only from a department, a rule with
+  its own source: Wirtschaftswissenschaft's Studienfachberatung gives three working days (Bachelor and Master FAQs, none for the
+  Lehramt), Psychologie's Klausuren page the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
+  day stays itself on a weekend, the earlier reading, so a student who keeps to it is never late.
+- **Retakes:** only the first retake is dated: most general parts don't say whether the second counts from the first attempt or
+  the first retake. Some older ones count each from the attempt before it (`fromPrevious`), and the rules say so.
+  Where a programme's deadlines don't fit semester counts (M.Sc. Physik: six months, or by the student's Bachelor), the rule
+  gives them in words and dates none.
+- **General part:** a programme follows the one its Besonderer Teil names: a 2021 Rahmenordnung, or a general part of its own from
+  before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where the examinations
+  office's page still links an older one next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part:
+  2017, not 2013).
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
@@ -120,11 +135,15 @@ What no source says is null, never another programme's value.
   since students stay members of old courses. Never done modules.
 - **ECTS:** passed own courses count per `own` block up to its maximum, and nothing once the block's module is done (SQ courses
   up to SQ100's 9 ECTS while SQ100 is open). The Orientierungsprüfung is due at the end of its study semester plus the four
-  weeks of resits that still count to it (BRPO § 26 (6)).
+  weeks of resits that still count to it (BRPO § 26 (6)). Where its ordinance asks for modules from several lists ("INFM1110
+  oder INFM1120 und INFM1010 oder INFM1020"), the rule's `groups` hold each list's share, and what a group lacks stays open in
+  the total, so ECTS from one list never make it "bestanden".
 - **Areas:** every module in the plan counts, whatever its status, so a grade imported as "passed" counts here as it does in
   ECTS and the grade. The areas section matters from FS 2, or once the student takes on a module the track doesn't require.
 - **Gesamtnote:** ECTS-weighted means per group of blocks, combined with the groups' weights. While only some groups have
-  grades, their weights are scaled up, so the grade is the provisional mean of what is there. The group means stay uncut; the
+  grades, their weights are scaled up, so the grade is the provisional mean of what is there. Where an ordinance weights CP
+  rather than parts ("die Masterarbeit zählt doppelt", Biologie's half-weighted Chemie), the weights are factors on each group's
+  graded CP (`weighting: "factor"`), so a missing or ungraded module never shifts the others' weight. The group means stay uncut; the
   Gesamtnote keeps the scale's decimals and cuts the rest, never rounding (see Open). A pass without grade is valid; graded
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.

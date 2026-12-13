@@ -1,0 +1,49 @@
+import { examProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { examRuleGroups, illnessLine } from "./examRules";
+
+const procedureOf = (catalogId: string) => examProcedureOf(catalogId) as ExamProcedure;
+const plain = (text: string) => text.replace(/\u00a0/g, " ");
+
+// Rule lines keep "2. Semester" together with a no-break space (`ruleLine`); the tests read them with plain spaces.
+const retakeTexts = (catalogId: string) => {
+  const procedure = examProcedureOf(catalogId);
+  if (!procedure) throw new Error(`no procedure for ${catalogId}`);
+  return examRuleGroups(procedure).find((group) => group.title === "Wiederholen")?.lines.map((line) => line.text.replace(/\xa0/g, " ")) ?? [];
+};
+
+describe("retake lines", () => {
+  it("count each retake from the attempt before it where the general part says so (AT Physik B.Sc. 2013 § 27 Abs. 2)", () => {
+    expect(retakeTexts("bsc-physik-po2013")).toContain("Jede Wiederholung spätestens im 2. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+  });
+
+  it("give M.Sc. Physik's own deadlines and both cases in words (BT 2025 § 8)", () => {
+    const texts = retakeTexts("msc-physik-po2025");
+    expect(texts.some((text) => text.startsWith("1. Wiederholung spätestens im folgenden Semester, die 2. innerhalb von 6 Monaten"))).toBe(true);
+    expect(texts.some((text) => text.includes("sonst 5,0"))).toBe(false);
+  });
+
+  it("count from the attempt before it for Chemie (AT 2014 § 24 Abs. 2), from the first failure for Biochemie (AT 2014 § 24 Abs. 2)", () => {
+    expect(retakeTexts("bsc-chemie-po2014")).toContain("Jede Wiederholung spätestens im 2. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+    expect(retakeTexts("bsc-biochemie-po2014").some((text) => text.includes("vorangegangenen"))).toBe(false);
+  });
+
+  it("keep counting from the exam for the Rahmenordnungen", () => {
+    expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
+  });
+});
+
+describe("illnessLine", () => {
+  it("gives the certificate's days as the department counts them, on its basis, else the ordinance's word", () => {
+    const ecoba = illnessLine(procedureOf("ecoba-po2023"));
+    expect(plain(ecoba.text)).toBe("Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen");
+    expect(ecoba.basis).toBe("laut FAQ der Studienfachberatung");
+    const psychologie = illnessLine(procedureOf("bsc-psychologie-po2026"));
+    expect(plain(psychologie.text)).toBe("Krank: sofort zurücktreten, Attest bis zum 3. Tag nach der Prüfung");
+    expect(psychologie.text).toContain("3.\u00a0Tag");
+    expect(psychologie.basis).toBe("laut Website des Fachbereichs");
+    expect(psychologie.sources).toContain("§\u00a022 Abs.\u00a02 und 4 BRPO\u00a02021");
+    expect(plain(illnessLine(procedureOf("msc-psychologie-po2024")).text)).toBe("Krank: sofort zurücktreten, Attest bis zum 3. Tag nach der Prüfung");
+    expect(illnessLine(procedureOf("med-wirtschaftswissenschaft-po2018")).text).toBe("Krank: unverzüglich zurücktreten, mit ärztlichem Attest");
+  });
+});

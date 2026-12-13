@@ -11,15 +11,16 @@ import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine 
 const days = (n: number) => count(n, "Werktag", "Werktagen");
 const before = (n: number) => `${count(n, "Werktag", "Werktage")} vorher`;
 /**
- * Before a period's exams: "Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen" where the Studienfachberatung gives the
- * days (its basis then; it cites the ordinance's paragraph as well), else the ordinance's "unverzüglich, mit ärztlichem Attest".
+ * Before a period's exams: "Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen" where a department gives working days,
+ * "… Attest bis zum 3. Tag nach der Prüfung" where it gives calendar days (its basis then; it cites the ordinance's paragraph as
+ * well), else the ordinance's "unverzüglich, mit ärztlichem Attest".
  */
 export function illnessLine(procedure: ExamProcedure): RuleLine {
   const { illness } = procedure;
   const { certificate } = illness;
-  return certificate
-    ? line(`Krank: sofort zurücktreten, Attest innerhalb von ${days(certificate.workingDays)}`, certificate, merged(illness, certificate))
-    : line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+  if (!certificate) return line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+  const due = "calendarDays" in certificate ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung` : `innerhalb von ${days(certificate.workingDays)}`;
+  return line(`Krank: sofort zurücktreten, Attest ${due}`, certificate, merged(illness, certificate));
 }
 
 /** After them: "Einsicht in der Regel innerhalb von 4 Wochen nach dem Ergebnis"; null where the ordinance sets no time. */
@@ -35,7 +36,11 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const lines: RuleLine[] = [
     line(`Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`, retake),
   ];
-  if (first !== undefined && rest.every((within) => within === first)) {
+  if (retake.wording !== undefined) {
+    lines.push(line(retake.wording, retake));
+  } else if (first !== undefined && retake.fromPrevious) {
+    lines.push(line(`Jede Wiederholung spätestens im ${first}. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
+  } else if (first !== undefined && rest.every((within) => within === first)) {
     lines.push(line(`Wiederholungen spätestens im ${first}. Semester nach dem ersten Fehlversuch, sonst 5,0`, retake));
   } else if (first !== undefined) {
     const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");

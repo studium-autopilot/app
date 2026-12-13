@@ -11,14 +11,14 @@ const T0 = Date.UTC(2026, 11, 12, 10, 0);
 
 describe("requestableProgramme", () => {
   it("sends only a programme of the university's list that the app doesn't have", () => {
-    expect(requestableProgramme("B.Sc. Psychologie")).toBe("B.Sc. Psychologie");
+    expect(requestableProgramme("M.Sc. Schulpsychologie")).toBe("M.Sc. Schulpsychologie");
     // The app has it: picking it leads to its setup, never to a request.
     expect(requestableProgramme("B.Sc. Economics and Business Administration")).toBeNull();
   });
 
   it("refuses a typed name, as the first versions sent them (11.12.: a request named a programme Tübingen doesn't have)", () => {
     expect(requestableProgramme("Biotechnologie")).toBeNull();
-    expect(requestableProgramme("b.sc. psychologie")).toBeNull();
+    expect(requestableProgramme("m.sc. schulpsychologie")).toBeNull();
     expect(requestableProgramme("")).toBeNull();
   });
 });
@@ -51,9 +51,9 @@ describe("sendProgrammeRequest", () => {
   });
 
   it("sends a waiting programme of the list", async () => {
-    const { rt, posted } = await updatedWith({ programme: "B.Sc. Psychologie", sentAt: null });
+    const { rt, posted } = await updatedWith({ programme: "M.Sc. Schulpsychologie", sentAt: null });
     await sendProgrammeRequest(rt);
-    expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual(["B.Sc. Psychologie"]);
-    expect(rt.device.programmeRequest).toEqual({ programme: "B.Sc. Psychologie", sentAt: T0 });
+    expect(posted.map((json) => JSON.parse(json).studiengang)).toEqual(["M.Sc. Schulpsychologie"]);
+    expect(rt.device.programmeRequest).toEqual({ programme: "M.Sc. Schulpsychologie", sentAt: T0 });
   });
 });

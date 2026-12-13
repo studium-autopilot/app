@@ -1,0 +1,513 @@
+{
+  "id": "bsc-chemie-po2014",
+  "programme": "B.Sc. Chemie",
+  "university": "Universität Tübingen",
+  "department": "chemie",
+  "faculty": "mathnat",
+  "codePrefix": "CHE-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Chemie B.Sc., Besonderer Teil (AmtlBek 3/2014, S. 71)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-bsc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Chemie B.Sc., Allgemeiner Teil (AmtlBek 3/2014, S. 51), 1. Änderung (AmtlBek 10/2019, S. 311)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-bsc/"
+    },
+    {
+      "id": "bt2025",
+      "title": "Studien- und Prüfungsordnung Chemie B.Sc. 2025, Besonderer Teil, § 15 Übergang (AmtlBek 2/2025, S. 24)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/chemie-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Chemie Bachelor of Science, alte PO (gültig ab Sommersemester 2024, Stand 29.04.2024)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/chemie/lehre/waehrend-des-studiums/studiengaenge/bachelor-of-science/modulhandbuch/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "CHE-AL",
+      "title": "Allgemeine Chemie",
+      "titleEn": "Allgemeine Chemie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min (7 CP) und Praktikum (8 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-AC1",
+      "title": "Anorganische Chemie 1",
+      "titleEn": "Anorganische Chemie 1",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min (7 CP), Praktika AC1P (5 CP) und AN1aP (3 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-AC2",
+      "title": "Anorganische Chemie 2",
+      "titleEn": "Anorganische Chemie 2",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 40 min (13 CP) und Praktikum AC2P (5 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-OC1",
+      "title": "Organische Chemie 1",
+      "titleEn": "Organische Chemie 1",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 3 h (21 CP) und Praktikum (6 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-OC2",
+      "title": "Organische Chemie 2",
+      "titleEn": "Organische Chemie 2",
+      "ects": 21,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 60 min (13 CP) und Praktikum OC2P (5 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-PC1",
+      "title": "Physikalische Chemie 1",
+      "titleEn": "Physikalische Chemie 1",
+      "ects": 33,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Testat 90–120 min (8 CP), Klausur 120 min (10 CP), Klausur 90–120 min (AN3, 5 CP) und Praktikum (9 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-PC2",
+      "title": "Physikalische Chemie 2",
+      "titleEn": "Physikalische Chemie 2",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung 30 min vor zwei Prüfenden (10 CP) und Praktikum (5 CP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-P",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren je 120 min (Pa, Pb); Praktikum unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-M",
+      "title": "Mathematik",
+      "titleEn": "Mathematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE14-SK",
+      "title": "Soft Skills",
+      "titleEn": "Soft Skills",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren je 45 min in Toxikologie und Rechtskunde (je 1 CP, benotet); Mathematische Hilfsmittel und 5 CP Studium Professionale unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CHE-BA",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Chemie (PO 2014)"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 159,
+            "max": 159
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE-AL",
+              "CHE-AC1",
+              "CHE-AC2",
+              "CHE-OC1",
+              "CHE-OC2",
+              "CHE-PC1",
+              "CHE-PC2",
+              "CHE-P",
+              "CHE-M"
+            ]
+          }
+        },
+        {
+          "id": "softSkills",
+          "name": "Soft Skills",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE14-SK"
+            ]
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelor-Arbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CHE-BA"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht",
+              "abschluss"
+            ],
+            "weight": 0.9884393063583815
+          },
+          {
+            "blocks": [
+              "softSkills"
+            ],
+            "weight": 0.011560693641618497
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "CHE-AL"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "CHE-BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "CHE-AL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "CHE-AC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "CHE-M"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "CHE-P"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "CHE-AC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "CHE-OC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "CHE-PC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "CHE-P"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "CHE14-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 22,
+          "code": "CHE-OC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "CHE-PC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "CHE-AC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "CHE-OC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 24,
+          "code": "CHE-PC1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "CHE14-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 13,
+          "code": "CHE-AC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 14,
+          "code": "CHE-OC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 8,
+          "code": "CHE-PC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 2,
+          "code": "CHE-AC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "CHE-OC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 7,
+          "code": "CHE-PC2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "CHE14-SK"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "CHE-BA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codePrefix",
+      "modules": [
+        "CHE-AL",
+        "CHE-AC1",
+        "CHE14-SK"
+      ],
+      "note": "The handbook prints AL, AC1, AC2, OC1, OC2, PC1, PC2, P, M, SK and BA. PO 2025 prints AC1, AC2, OC1, OC2, PC1 and PC2 for different, smaller modules (stored there without a prefix), so PO 2014's carry the catalog's prefix CHE- (CHE-AC1); a title saying AC1 still finds them through the prefix. P, M and the Bachelorarbeit are the same modules in both POs (same title, CP, grading) and share PO 2025's codes CHE-P, CHE-M and CHE-BA. Soft Skills is CHE14-SK because PO 2025's CHE-SK is another module (12 CP, ungraded), so a title saying only SK finds no module in this catalog."
+    },
+    {
+      "id": "gradeWeights",
+      "modules": [
+        "CHE14-SK"
+      ],
+      "note": "§ 12 S. 3 counts Soft Skills with 2 CP instead of 9. The catalog's two grade groups (171 : 2) give exactly that once every module has its grade; while only some have grades, the groups are scaled as everywhere."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Orientierungsprüfung: Allgemeine Chemie by the end of FS 2, one retake in the next semester; lost if not passed by the end of FS 3.",
+      "source": "AT Chemie B.Sc. 2014 (AmtlBek 3/2014) § 9"
+    },
+    {
+      "note": "Thesis admission: Orientierungsprüfung, 12 CP überfachliche Kompetenzen, and modules 1, 2, 4, 6, 8 and 9 (Allgemeine Chemie, Anorganische Chemie 1, Organische Chemie 1, Physikalische Chemie 1, Physik, Mathematik).",
+      "source": "AT Chemie B.Sc. 2014 (AmtlBek 3/2014) § 20; BT Chemie B.Sc. 2014 (AmtlBek 3/2014) § 10"
+    },
+    {
+      "note": "21 CP überfachliche Kompetenzen: 6 CP each inside Physik and Mathematik, 9 CP in Soft Skills.",
+      "source": "BT Chemie B.Sc. 2014 (AmtlBek 3/2014) § 3 Abs. 3"
+    },
+    {
+      "note": "Students under PO 2014 study under it until 31.03.2029 at the latest; then PO 2025 applies with credit for what they passed.",
+      "source": "BT 2025 § 15 S. 3 und 5"
+    }
+  ]
+}

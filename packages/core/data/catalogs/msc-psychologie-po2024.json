@@ -1,0 +1,489 @@
+{
+  "id": "msc-psychologie-po2024",
+  "programme": "M.Sc. Psychologie",
+  "university": "Universität Tübingen",
+  "department": "psychologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Psychologie, Besonderer Teil (AmtlBek 10/2021, S. 287–292), in der Fassung der Ersten Änderungssatzung (AmtlBek 5/2024, S. 130–132)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "amtlBek",
+      "title": "Amtliche Bekanntmachungen der Universität Tübingen 2024, Nr. 5",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021, S. 113 ff.)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Psychologie, PO 2024 (Stand 07.05.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "modelPlans",
+      "title": "Studienverlaufsplan M.Sc. Psychologie (neu)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/modulhandbuecher-pruefungsordnungen-und-studienplaene/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Master Psychologie (Seite des Fachbereichs)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/studiengaenge/master-psychologie-allgemein/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MPSYMETH",
+      "title": "Vertiefung Quantitative Methoden",
+      "titleEn": "Vertiefung Quantitative Methoden",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Statistik III; Klausur Psychometrische Theorien und Testentwicklung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYKOGP",
+      "title": "Aktuelle Themen und Methoden der kognitionspsychologischen Forschung",
+      "titleEn": "Aktuelle Themen und Methoden der kognitionspsychologischen Forschung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesungen); Programmierung I und II: Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYELC1",
+      "title": "Kognitive Neurowissenschaft",
+      "titleEn": "Kognitive Neurowissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung); Portfolio (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYELC2",
+      "title": "Computational Psychology",
+      "titleEn": "Computational Psychology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung); Portfolio (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYELC3",
+      "title": "Wissensmedien in Bildung, Arbeit und Freizeit",
+      "titleEn": "Wissensmedien in Bildung, Arbeit und Freizeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung); Portfolio (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYSCI1",
+      "title": "Forschungsvertiefung Grundlagen",
+      "titleEn": "Forschungsvertiefung Grundlagen",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsseminar: Portfolio; Forschungspraktikum: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYSCI2",
+      "title": "Forschungsvertiefung Anwendung",
+      "titleEn": "Forschungsvertiefung Anwendung",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsseminar: Portfolio; Forschungspraktikum: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYSCI3",
+      "title": "Spezifische Forschungsvertiefung",
+      "titleEn": "Spezifische Forschungsvertiefung",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Forschungsseminar: Portfolio; Forschungspraktikum: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYPRAK",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYDIAG",
+      "title": "Vertiefung Diagnostik",
+      "titleEn": "Vertiefung Diagnostik",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Forschungsseminar Diagnostik: Portfolio; Forschungspraktikum Diagnostik: Projekt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPSYTHES",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit: Bericht; Kolloquium: Projekt",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Psychologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "methods",
+          "name": "Studienbereich Methoden",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MPSYMETH"
+            ]
+          }
+        },
+        {
+          "id": "research",
+          "name": "Studienbereiche Grundlagen und Anwendung",
+          "ects": {
+            "min": 57,
+            "max": 57
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MPSYKOGP",
+              "MPSYSCI1",
+              "MPSYSCI2",
+              "MPSYSCI3"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule (2 aus 3)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MPSYELC1",
+              "MPSYELC2",
+              "MPSYELC3"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MPSYPRAK",
+              "MPSYDIAG"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MPSYTHES"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "methods",
+              "research",
+              "electives",
+              "practice",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MPSYTHES",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MPSYMETH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPSYKOGP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPSYSCI1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPSYSCI2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MPSYMETH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MPSYKOGP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MPSYSCI1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MPSYSCI2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "MPSYSCI3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "practice"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MPSYTHES"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "electiveCode",
+      "modules": [
+        "MPSYELC1"
+      ],
+      "note": "The handbook's module description prints \"MPSCYELC1\"; the PO and the handbook's tables say MPSYELC1, which the catalog uses."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "MPSYDIAG instead of MPSYPRAK only for graduates of the Tübingen B.Sc. Psychologie under the PO 2018; everyone else takes the external Praktikum MPSYPRAK (400 hours), exceptions on application.",
+      "source": "BT M.Sc. Psychologie 2021 i. d. F. der 1. Änderung (AmtlBek 5/2024) § 5 (S. 131); Fachbereich, Praktikum"
+    },
+    {
+      "note": "A passed exam in the electives MPSYELC1–3 may be repeated once to improve the grade; the better grade counts.",
+      "source": "BT M.Sc. Psychologie 2021 (AmtlBek 10/2021) § 12 (S. 291)"
+    },
+    {
+      "note": "Masterarbeit: six months from the topic's issue; optional oral exam (colloquium, 30–60 minutes).",
+      "source": "BT M.Sc. Psychologie 2021 (AmtlBek 10/2021) § 10 Abs. 2–4 (S. 291)"
+    }
+  ]
+}

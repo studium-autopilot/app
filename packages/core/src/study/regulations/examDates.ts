@@ -3,7 +3,7 @@
  * for the certificate after falling ill and the latest semester of the first retake. Berlin wall time;
  * a date the rules don't give, or give unconfirmed, is null, never a guess.
  */
-import type { IsoDate } from "../../time/isoDate";
+import { addDays, type IsoDate } from "../../time/isoDate";
 import { nextSemester, type SemesterName } from "../semester/semesterName";
 import type { ExamProcedure } from "./types";
 import { workingDaysFrom } from "./workingDays";
@@ -29,10 +29,16 @@ export function withdrawalDeadline(procedure: ExamProcedure, date: IsoDate, form
   return days === null ? null : workingDaysFrom(date, days, saturdayCounts);
 }
 
-/** The last day the certificate may come in after falling ill on the exam day, null where only "unverzüglich" applies. */
+/**
+ * The last day the certificate may come in after falling ill on the exam day, null where only "unverzüglich" applies. Calendar
+ * days end on the day itself, also on a weekend: the earlier reading, so a student who keeps to it is never late.
+ */
 export function certificateDeadline(procedure: ExamProcedure, date: IsoDate): IsoDate | null {
   const certificate = procedure.illness.certificate;
-  return certificate ? workingDaysFrom(date, -certificate.workingDays, procedure.withdrawal.saturdayCounts) : null;
+  if (!certificate) return null;
+  return "calendarDays" in certificate
+    ? addDays(date, certificate.calendarDays)
+    : workingDaysFrom(date, -certificate.workingDays, procedure.withdrawal.saturdayCounts);
 }
 
 /**

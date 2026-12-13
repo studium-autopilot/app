@@ -62,6 +62,23 @@ describe("Orientierungsprüfung", () => {
     expect(all).toMatchObject({ ects: 24, met: true });
   });
 
+  it("needs each group's share where the rule has groups; without groups the total alone decides, as before", () => {
+    const four = ["B110", "S100", "S110", "E101"].map((code) => state(code, { status: "passed" }));
+    expect(orientation(four)).toMatchObject({ ects: 24, met: true });
+    // Invented groups on EcoBA's rule: 6 ECTS from the first three modules, 12 from the other three.
+    const groups = [
+      { modules: ["B110", "S100", "S110"], requiredEcts: 6 },
+      { modules: ["E101", "S111", "B200"], requiredEcts: 12 },
+    ];
+    const rules = Object.fromEntries(
+      Object.entries(catalog.rules).map(([id, r]) => [id, r.orientation ? { ...r, orientation: { ...r.orientation, groups } } : r]),
+    );
+    const grouped = (modules: ModuleState[]) => ectsSummary(studyData({ catalog: { ...catalog, rules }, modules }), today).orientation;
+    // 24 ECTS, but the second group has 6 of its 12: 18 count until it has them.
+    expect(grouped(four)).toMatchObject({ ects: 18, required: 24, met: false });
+    expect(grouped([...four, state("S111", { status: "passed" })])).toMatchObject({ ects: 24, met: true });
+  });
+
   it("is due at the end of the 4th study semester, with the four-week resit grace (BRPO § 26 (6))", () => {
     expect(orientation([])).toMatchObject({ deadline: "2028-09-30", resitGraceUntil: "2028-10-28" });
     expect(orientation([], profile({ studyStart: "SS 2027" })).deadline).toBe("2029-03-31");
