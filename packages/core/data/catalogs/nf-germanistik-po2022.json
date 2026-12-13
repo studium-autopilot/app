@@ -319,6 +319,7 @@
         ]
       },
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "GER-BA-01",
           "GER-BA-02",
@@ -415,15 +416,6 @@
       "id": "fachnoteDecimals",
       "modules": [],
       "note": "KRPO § 35 (3) S. 2 applies § 19 (2) and § 19 (3) S. 2 to the Fachgesamtnote, and the BT says nothing else; the cut after two decimals is § 19 (3) S. 3, which § 35 (3) doesn't name. Reading A: two decimals, cut, as a module grade. Reading B: uncut until the Bachelorgesamtnote. The catalog uses reading A."
-    },
-    {
-      "id": "deadlineNotOrientation",
-      "modules": [
-        "GER-BA-01",
-        "GER-BA-02",
-        "GER-BA-03"
-      ],
-      "note": "KRPO has no Orientierungsprüfung; BT § 7 sets a deadline (two of GER-BA-01 to -03 by the end of the 3rd Fachsemester, else the Prüfungsanspruch in the Nebenfach is lost). The catalog keeps it as the orientation rule."
     }
   ],
   "unchecked": [

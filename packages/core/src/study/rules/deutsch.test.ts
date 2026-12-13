@@ -1,7 +1,7 @@
 /**
  * B.A. Germanistik (Hauptfach, Nebenfach) and Deutsch in the B.Ed. and M.Ed. with invented students: a complete plan passes, a
- * typical mistake fails, the Fristen that stand in for an Orientierungsprüfung, each part's Fachnote and two composed degrees'
- * Gesamtnoten worked out by hand.
+ * typical mistake fails, the Fristmodule (a BT module deadline, no Orientierungsprüfung), each part's Fachnote and two composed
+ * degrees' Gesamtnoten worked out by hand.
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-deutsch-po2022.json";
@@ -47,8 +47,8 @@ describe("B.A. Germanistik, Hauptfach", () => {
     expect(failing(check)).toEqual(["specialisation", "keySkills"]);
   });
 
-  it("keeps the BT's Frist as its Orientierungsprüfung: two of the three Grundlagenmodule", () => {
-    expect(orientationOf(hf, [passed("GER-BA-01", 2.0)])).toMatchObject({ ects: 6, met: false });
+  it("keeps the BT's Frist as a module deadline, no Orientierungsprüfung: two of the three Grundlagenmodule", () => {
+    expect(orientationOf(hf, [passed("GER-BA-01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, met: false });
     expect(orientationOf(hf, [passed("GER-BA-01", 2.0), passed("GER-BA-03", 3.0)])).toMatchObject({ ects: 12, met: true });
   });
 
@@ -80,7 +80,7 @@ describe("B.A. Germanistik, Nebenfach", () => {
   });
 
   it("has the Hauptfach's Frist: two Grundlagenmodule by the end of the third semester", () => {
-    expect(orientationOf(nf, [passed("GER-BA-02", 1.7), passed("GER-BA-03", 2.3)])).toMatchObject({ ects: 12, met: true });
+    expect(orientationOf(nf, [passed("GER-BA-02", 1.7), passed("GER-BA-03", 2.3)])).toMatchObject({ kind: "moduleDeadline", ects: 12, met: true });
   });
 
   it("averages the graded modules by CP without the Grundlagenmodule", () => {
