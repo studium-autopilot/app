@@ -33,7 +33,9 @@ const medSpa2022 = medSpa2022Json as unknown as ProgrammeCatalog;
 const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
 const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
-const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
+// The subjects' blocks only: the Bildungswissenschaften' blocks, once bundled, are empty in these plans.
+const total = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => !b.block.startsWith("bed-bildungswissenschaften")).reduce((sum, b) => sum + b.ects, 0);
 const bed2022Subject = (lang: "FRA" | "SPA") => ["L I", "L II", "S I", "S II", "P I", "P II", "P III", "FD"].map((m) => `${lang}_BE_${m}`);
 
 describe("B.Ed. Französisch and Spanisch, PO 2022", () => {
