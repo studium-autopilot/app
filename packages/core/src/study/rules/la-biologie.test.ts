@@ -9,6 +9,8 @@ import bed2024Json from "../../../data/catalogs/bed-biologie-po2024.json";
 import medJson from "../../../data/catalogs/med-biologie-po2024.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -90,6 +92,16 @@ describe("M.Ed. Biologie, PO 2024", () => {
     const states = [passed("Bio-EXL"), passed("Bio-FD3"), passed("Bio-BNE", 2.0), passed("Bio-VTM", 1.3), passed("Bio-MED", 1.0)];
     // Bio-EXL and Bio-FD3 are ungraded: (3 · 2,0 + 15 · 1,3) / 18 = 25,5 / 18 = 1,416…, cut to 1,4.
     expect(overallGrade(med, states, "withThesis").grade).toBe(1.4);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Biologie", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), as the AT asks of every subject", () => {
+    for (const id of ["med-biologie-po2024"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 
