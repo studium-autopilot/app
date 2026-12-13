@@ -29,6 +29,9 @@ export function inspectionLine(procedure: ExamProcedure): RuleLine | null {
   return weeks === null ? null : line(`Einsicht in der Regel innerhalb von ${count(weeks, "Woche", "Wochen")} nach dem Ergebnis`, procedure.inspection);
 }
 
+/** "im 2. Semester"; the first one after is "im Semester" ("im Semester nach dem vorangegangenen Fehlversuch"). */
+const inSemester = (n: number) => (n === 1 ? "im Semester" : `im ${n}. Semester`);
+
 /** The retakes as the ordinance counts them: per retake after the exam (Rahmenordnungen), or all from the first failure (Lehramt). */
 function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const { retake } = procedure;
@@ -38,13 +41,15 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   ];
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
+  } else if (first !== undefined && rest.length === 0) {
+    lines.push(line(`Die Wiederholung spätestens ${inSemester(first)} nach der Prüfung, sonst 5,0`, retake));
   } else if (first !== undefined && retake.fromPrevious) {
-    lines.push(line(`Jede Wiederholung spätestens im ${first}. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
+    lines.push(line(`Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
   } else if (first !== undefined && rest.every((within) => within === first)) {
-    lines.push(line(`Wiederholungen spätestens im ${first}. Semester nach dem ersten Fehlversuch, sonst 5,0`, retake));
+    lines.push(line(`Wiederholungen spätestens ${inSemester(first)} nach dem ersten Fehlversuch, sonst 5,0`, retake));
   } else if (first !== undefined) {
     const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");
-    lines.push(line(`1. Wiederholung spätestens im ${first}. Semester nach der Prüfung, ${later}; sonst 5,0`, retake));
+    lines.push(line(`1. Wiederholung spätestens ${inSemester(first)} nach der Prüfung, ${later}; sonst 5,0`, retake));
   }
   if (retake.graceWeeks !== null) {
     const weeks = count(retake.graceWeeks, "Woche", "Wochen");
