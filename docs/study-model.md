@@ -104,7 +104,8 @@ its own Besonderer Teil.
   programme with another one's Nebenfach; its whole-row write drops `parts` (docs/sync.md). Programme, parts and track are one
   choice, written together. A profile without `parts` is a single programme exactly as before: that is the migration, nothing is
   rewritten. A B.Ed./M.Ed. Wirtschaftswissenschaft student from before parts stays a single programme until they choose the
-  second subject; Einstellungen offers it ("Wählen").
+  second subject or "Mein Fach fehlt"; Einstellungen offers it ("Wählen"), and picking the same Studiengang again there, then
+  leaving its part step, changes nothing.
 - **One seam:** `catalogOf(profile)` returns the single catalog or the composed one, and `studyRulesOf` answers the composed id, so
   every consumer keeps one catalog. The composed id is the frame and the parts (`bed2015:bed-wiwi-po2015+…`), never a part's own.
   The first part keeps its block and area ids and every later part's are prefixed with its id, so the stored `countsIn` of a
