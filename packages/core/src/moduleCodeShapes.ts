@@ -96,7 +96,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GER-BA-01", "GER-BA-16", "DEU-BE-1", "DEU-BE-11"],
   },
   {
-    // The M.Ed.'s DEU-ME-1 to DEU-ME-4, one module set since 2022.
+    // The M.Ed.'s DEU-ME-1 to DEU-ME-4; the expired 2018 BT printed the same codes.
     department: "germanistik",
     pattern: "DEU-ME-[1-4]",
     inText: true,

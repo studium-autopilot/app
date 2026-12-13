@@ -69,7 +69,7 @@
       "ects": 6,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 2,
       "offered": [
         "winter",
         "summer"
@@ -636,16 +636,20 @@
   ],
   "unchecked": [
     {
-      "note": "The subject grade: CP-weighted mean of the graded modules without DEU-BE-1, -2 and -3, with DEU-BE-8 and DEU-BE-9 counted twice. The B.Ed. grade weights each subject 43 %, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %.",
-      "source": "BT § 8; AT § 21 (2)"
-    },
-    {
       "note": "Admission to the Bachelorarbeit in Deutsch: the CP of DEU-BE-1 to DEU-BE-6.",
       "source": "BT § 6"
     },
     {
       "note": "Up to 22 CP Vorleistungen Masterstudium in Deutsch: DEU-ME-1 (13 CP) and DEU-ME-2 (9 CP) of the M.Ed., once at least 150 CP of the B.Ed. are done (24 CP across both subjects).",
       "source": "BT § 3 (3); AT § 3c; MHB p. 21"
+    },
+    {
+      "note": "The Bachelorarbeit is written in German unless the Prüfungsausschuss allows another language.",
+      "source": "BT § 7 S. 2, S. 91"
+    },
+    {
+      "note": "A module exam taken ahead as a Vorleistung for the M.Ed. may be retaken only once.",
+      "source": "MHB p. 21"
     }
   ]
 }

@@ -17,7 +17,8 @@ const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLB
 const AT_BED_2020 = { doc: "AT B.Ed. 2015, Änderung 2020", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
 const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 
-/** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade, two decimals kept, the rest cut. */
+/** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade; the cut after two decimals is the
+ * catalogs' reading (gap `fachnoteDecimals`). */
 const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 
 export const DEUTSCH_RULES: readonly StudyRules[] = [
@@ -78,7 +79,7 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Deutsch: die CP von DEU-BE-1 bis DEU-BE-6",
         ects: null,
-        sources: [{ ...BT_DEU_BED, ref: "§ 6", page: "S. 91" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_DEU_BED, ref: "§ 6", page: "S. 91" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -105,7 +106,7 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit",
         ects: null,
-        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
@@ -114,7 +115,12 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module nach CP gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_DEU_MED, ref: "§ 8", page: "S. 96" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [
+        { ...BT_DEU_MED, ref: "§ 8", page: "S. 96" },
+        { ...AT_MED, ref: "§ 14 Abs. 3 S. 2", page: "S. 811" },
+        { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" },
+        { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" },
+      ],
     },
     additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
   },

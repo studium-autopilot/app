@@ -7,7 +7,7 @@
   "part": {
     "frame": "krpo2021",
     "role": "major",
-    "subject": "germanistik",
+    "subject": "deutsch",
     "name": "Germanistik",
     "sources": [
       {
@@ -46,7 +46,7 @@
     },
     {
       "id": "krpo",
-      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     }
   ],
@@ -349,7 +349,7 @@
           }
         },
         {
-          "id": "uebk",
+          "id": "keySkills",
           "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
@@ -406,7 +406,7 @@
           "studySemester": 1,
           "ects": 6,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -444,7 +444,7 @@
           "studySemester": 3,
           "ects": 6,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -464,7 +464,7 @@
           "studySemester": 4,
           "ects": 6,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -486,7 +486,7 @@
           "studySemester": 5,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {

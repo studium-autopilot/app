@@ -305,11 +305,6 @@
   },
   "gaps": [
     {
-      "id": "subjectDecimals",
-      "modules": [],
-      "note": "BT § 8 S. 2 applies AT § 14 (2) and (3) S. 2 to the subject grade. The catalog keeps one decimal, cut, as med-wirtschaftswissenschaft-po2018."
-    },
-    {
       "id": "modelPlan",
       "modules": [
         "DEU-ME-1",

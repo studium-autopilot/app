@@ -27,8 +27,8 @@ const passed = (code: string, grade?: number): ModuleState => ({ code, status: "
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
-  { id: "1", title: "Rhetorik für Studierende", ects: 9, passed: true, block: "uebk" },
-  { id: "2", title: "Praktikum Verlag", ects: 12, passed: true, block: "uebk" },
+  { id: "1", title: "Rhetorik für Studierende", ects: 9, passed: true, block: "keySkills" },
+  { id: "2", title: "Praktikum Verlag", ects: 12, passed: true, block: "keySkills" },
 ];
 const orientationOf = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
@@ -44,7 +44,7 @@ describe("B.A. Germanistik, Hauptfach", () => {
 
   it("fails with two Spezialisierungsmodule and no überfachliche Kompetenzen", () => {
     const check = planCheck(hf, [...compulsory, "GER-BA-09", "GER-BA-11"].map(planned), [], "standard");
-    expect(failing(check)).toEqual(["specialisation", "uebk"]);
+    expect(failing(check)).toEqual(["specialisation", "keySkills"]);
   });
 
   it("keeps the BT's Frist as its Orientierungsprüfung: two of the three Grundlagenmodule", () => {
