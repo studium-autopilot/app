@@ -9,7 +9,7 @@ import { AENDS_PHYSIK_2025, AT_PHYSIK_2013, BRPO, BT_PHYSIK_2013, BT_PHYSIK_2022
 export const PHYSIK_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-physik-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_PHYSIK_2022, ref: "§ 15 S. 2", page: "S. 455" }, { ...AENDS_PHYSIK_2025, ref: "Art. 2", page: "S. 190 f." }] },
+    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_PHYSIK_2022, ref: "§ 15 S. 2", page: "S. 455" }, { ...AENDS_PHYSIK_2025, ref: "Art. 2", page: "S. 191" }] },
     procedure: "brpo2021-uni",
     allExamsBy: { studySemester: 14, sources: [{ ...BT_PHYSIK_2022, ref: "§ 12", page: "S. 454" }] },
     trackChoice: null,
@@ -22,7 +22,7 @@ export const PHYSIK_RULES: readonly StudyRules[] = [
       wording: "Schnitt nach CP: die bessere Note aus PGK1 und PGK2 und aus PGKAM und PGKOP, die zwei besten aus MP1–MP3, BMEPAAPK oder BMEPPNK, BMTPQM, 15 CP Ergänzungsmodule, Vertiefungsfach, Abschlussmodul doppelt",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_PHYSIK_2022, ref: "§ 13", page: "S. 455" }, { ...AENDS_PHYSIK_2025, ref: "Art. 1 Nr. 3", page: "S. 190" }, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
+      sources: [{ ...BT_PHYSIK_2022, ref: "§ 13", page: "S. 455" }, { ...AENDS_PHYSIK_2025, ref: "Art. 1 Nr. 3", page: "S. 190 f." }, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
     },
     additional: {
       maxEcts: null,
