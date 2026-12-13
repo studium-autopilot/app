@@ -1,6 +1,7 @@
 import { boxLines, compareScores, linesFit, MIN_PIECE, nameForms, nameHead, roomFit, roomSet, type RoomStyle } from "./boxLines";
 import { SHRINK, textWidth, UNSEEN, type Face } from "./textWidth";
 import { partRuns } from "./format";
+import { TYPE } from "./theme";
 
 export interface BoxInput {
   /** The module code, shown where it fits; null where the box shows none (an iPhone's week) or the session has no module. */
@@ -79,10 +80,10 @@ export interface BoxContent {
 
 /**
  * Room a pill takes beside the code: its padding and frame, the gap before it. Measured at the box's text size these keep their
- * points while the pill's 10 pt word grows with the text, so at a larger size they count a little wide.
+ * points while the pill's word (the caps size, `GridBox`) grows with the text, so at a larger size they count a little wide.
  */
-const PILL_CHROME = 9 + 3;
-const pillWidth = (label: string) => PILL_CHROME + textWidth(label, "regular", 10);
+const PILL_CHROME = 9 + 4;
+const pillWidth = (label: string) => PILL_CHROME + textWidth(label, "regular", TYPE.caps);
 
 /**
  * What a week box says, chosen by what matters most where its lines run out (Philip, 16.11.: every box names its module, no

@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   openStart: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0, borderLeftWidth: 0 },
   openEnd: { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 },
   now: { position: "absolute", top: 0, bottom: 0, width: 2, marginLeft: -1, borderRadius: RADIUS.pill },
-  legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 16, rowGap: 4 },
-  legendEntry: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.m, rowGap: SPACE.xs },
+  legendEntry: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   swatch: { width: 28 },
 });

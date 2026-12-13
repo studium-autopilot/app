@@ -11,13 +11,17 @@ export type TextTone = keyof Pick<Palette, "text" | "muted" | "faint" | "accentT
 
 const display = (fontSize: number): TextStyle => ({ fontSize, fontFamily: DISPLAY_FONT, fontWeight: "500", lineHeight: displayLineHeight(fontSize) });
 
+/**
+ * Each variant names its weight, the regular ones too: a nested run takes its own variant's weight, not the bold of the text
+ * around it (" 6 ECTS" after a semester's label).
+ */
 const VARIANTS: Readonly<Record<TextVariant, TextStyle>> = {
-  body: { fontSize: TYPE.body, lineHeight: 22 },
+  body: { fontSize: TYPE.body, fontWeight: "400", lineHeight: 22 },
   rowTitle: { fontSize: TYPE.body, fontWeight: "600", lineHeight: 22 },
   title500: { fontSize: TYPE.body, fontWeight: "500", lineHeight: 22 },
   denseTitle: { fontSize: TYPE.dense, fontWeight: "600", lineHeight: 19 },
-  meta: { fontSize: TYPE.meta, lineHeight: 18 },
-  small: { fontSize: TYPE.small, lineHeight: 16 },
+  meta: { fontSize: TYPE.meta, fontWeight: "400", lineHeight: 18 },
+  small: { fontSize: TYPE.small, fontWeight: "400", lineHeight: 16 },
   label: { fontSize: TYPE.small, fontWeight: "600", lineHeight: 16 },
   caps: { fontSize: TYPE.caps, fontWeight: "600", lineHeight: 14, letterSpacing: 0.7, textTransform: "uppercase" },
   section: display(TYPE.section),
@@ -67,7 +71,7 @@ export interface TxtProps {
   center?: boolean;
   style?: StyleProp<TextStyle>;
   selectable?: boolean;
-  /** One line that shrinks instead of being cut (segment labels): `true` down to 80 %, a number down to that share. */
+  /** One line that shrinks instead of being cut (segment labels): `true` down to 80 %, a number down to that share. On web too (`web-shims/react-native/fitText.js`). */
   fit?: boolean | number;
   /** `false`: no soft hyphens, lines break only between words; for a box sized so its longest word fits (Kontakte's tiles). */
   hyphens?: boolean;

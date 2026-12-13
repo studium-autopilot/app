@@ -8,6 +8,7 @@
  * springs back with what it had; the sync note says why in words.
  */
 import type { RefreshOutcome } from "../state/connections";
+import { ICON } from "./iconSize";
 
 export type PullPhase = "idle" | "spinning" | "failed" | "closing";
 
@@ -30,8 +31,8 @@ export const PULL_FAILED_TEXT = "Aktualisieren fehlgeschlagen";
  */
 export const PULL_BAND = 60;
 
-/** The cross's size: the system spinner's (20 pt). */
-export const PULL_MARK = 20;
+/** The cross's size: the system spinner's (20 pt), a header action's. */
+export const PULL_MARK = ICON.bar;
 
 export function nextPullPhase(phase: PullPhase, event: PullEvent): PullPhase {
   switch (event.kind) {
