@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,13 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Medienwissenschaft, B.A. Haupt- and Nebenfach: the handbooks print generic numbers (G1, F2, L1, S1 I, S1a II,
-    // P2), which the catalogs prefix, MEW- for the PO 2026 and MEWB- for the PO 2019, whose same numbers name partly other modules.
-    // The prefixed form appears in no title, and the printed one only counts among the student's own codes.
-    department: "medienwissenschaft",
-    pattern: "MEWB?-(?:G[1-3]|F[12]|L1|S1 I|S2 II?|S1[ab] II|P[12])",
-    inText: false,
-    examples: ["MEW-G1", "MEW-S1 I", "MEW-S1a II", "MEW-S2 II", "MEWB-L1", "MEWB-P2"],
-  },
+  ...MEDIENWISSENSCHAFT_SHAPES,
 ];
