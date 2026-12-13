@@ -1,0 +1,375 @@
+{
+  "id": "nf-koreanistik-po2019",
+  "programme": "Nebenfach Koreanistik/Korean Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "koreanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow2012",
+    "role": "minor",
+    "subject": "koreanistik",
+    "name": "Koreanistik",
+    "sources": [
+      {
+        "doc": "AT B.A. Asien- und Orientwissenschaften 2012",
+        "ref": "§ 3 Abs. 1",
+        "page": "S. 1090",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Koreanistik/Korean Studies, Zweite Änderungssatzung 2019",
+        "ref": "Art. 1 Nr. 2 (§ 3 Abs. 3)",
+        "page": "S. 502",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Koreanistik/Korean Studies, Besonderer Teil (AmtlBek 15/2012, S. 1177–1182), mit Erster Änderungssatzung (AmtlBek 16/2013, S. 761–763) und Berichtigung (AmtlBek 20/2013, S. 954)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "bt2019",
+      "title": "Zweite Satzung zur Änderung des Besonderen Teils (AmtlBek 17/2019, S. 501–504): § 3 neu, ab WS 2019/20",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die dreijährigen Studiengänge des Fachbereichs Asien- und Orientwissenschaften mit Abschluss B.A., Allgemeiner Teil ohne Flexibilitätsfenster (AmtlBek 15/2012, S. 1088–1108), geändert AmtlBek 14/2019, S. 374–376",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Koreanistik, Haupt- und Nebenfach, Stand Juli 2019",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KOR-BA-13",
+      "title": "Koreanisch Grundstufe I (Nebenfach)",
+      "titleEn": "Koreanisch Grundstufe I (Nebenfach)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-14",
+      "title": "Koreanisch Grundstufe II (Nebenfach)",
+      "titleEn": "Koreanisch Grundstufe II (Nebenfach)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-15",
+      "title": "Koreanisch Grundstufe III (Nebenfach)",
+      "titleEn": "Koreanisch Grundstufe III (Nebenfach)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-16",
+      "title": "Koreanisch Grundstufe IV",
+      "titleEn": "Koreanisch Grundstufe IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-17",
+      "title": "Einführung in die Koreanistik",
+      "titleEn": "Einführung in die Koreanistik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-18",
+      "title": "Basismodul (Nebenfach)",
+      "titleEn": "Basismodul (Nebenfach)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (4000 Wörter) zu einem der zwei Proseminare",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-19",
+      "title": "Aufbaumodul (Nebenfach)",
+      "titleEn": "Aufbaumodul (Nebenfach)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit (4000 Wörter) zu einem der zwei Proseminare",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-20",
+      "title": "Vertiefungsmodul (Nebenfach)",
+      "titleEn": "Vertiefungsmodul (Nebenfach)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (4000 Wörter) zu einem der zwei Proseminare",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-BA-13",
+              "KOR-BA-14",
+              "KOR-BA-15",
+              "KOR-BA-16",
+              "KOR-BA-17",
+              "KOR-BA-18",
+              "KOR-BA-19",
+              "KOR-BA-20"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "KOR-BA-14"
+        ],
+        "requiredEcts": 6,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KOR-BA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KOR-BA-17"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "KOR-BA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KOR-BA-18"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KOR-BA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "KOR-BA-16"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "KOR-BA-19"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "KOR-BA-20"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "moduleNames",
+      "modules": [
+        "KOR-BA-13",
+        "KOR-BA-14",
+        "KOR-BA-15",
+        "KOR-BA-18",
+        "KOR-BA-19",
+        "KOR-BA-20"
+      ],
+      "note": "The handbook gives the Nebenfach's language and subject modules the Hauptfach's titles (Koreanisch Grundstufe I–III, Basismodul, Aufbaumodul, Vertiefungsmodul) under their own codes and CP; the catalog adds '(Nebenfach)' where a title would otherwise name two modules, as one code is one module."
+    },
+    {
+      "id": "planSemesters",
+      "modules": [
+        "KOR-BA-17",
+        "KOR-BA-18",
+        "KOR-BA-19",
+        "KOR-BA-20"
+      ],
+      "note": "The handbook's table (S. 31) spreads KOR-BA-17 to 20 over six semesters at 4,5 CP each in FS 1–4 and 9 in FS 5–6, and says they can also be done in four. KOR-BA-17 and 19 run only in winter, 18 only in summer, 20 can be done in one summer (MHB S. 31). The model plan keeps whole modules: 17 in FS 1, 18 in FS 2, 19 in FS 5 and 20 in FS 6 (BT § 3 Abs. 3 as amended: 17 in FS 1 or 3, 18 in 2 or 4, 19 in 3 or 6, 20 in 4–6)."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "KOR-BA-14"
+      ],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9, S. 1094). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for these modules the app counts one attempt more than the student has."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 Abs. 2: the CP-weighted mean of the graded exams. AT § 29 Abs. 2 S. 2 applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor grade; BT § 12 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29', read as cutting it the same way."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: KOR-BA-16 and 18, by the end of FS 4, lost after FS 6.",
+      "source": "BT § 9 Abs. 4 as amended 2019 (S. 503), AT § 13"
+    },
+    {
+      "note": "The Bachelor-Prüfung in the Nebenfach needs regular and successful attendance of the courses of FS 5 and the Zwischenprüfung.",
+      "source": "BT § 10 Abs. 2 (S. 1182)"
+    },
+    {
+      "note": "Each language module's exam is a Klausur and an oral exam, both of which must pass.",
+      "source": "MHB KOR-BA-13 to 16"
+    },
+    {
+      "note": "Students who began before WS 2019/20 may finish under the earlier version (BT 2012 as amended 2013) without a deadline, or switched by 31.03.2021; that version is not in the app (see the PR).",
+      "source": "BT Zweite Änderungssatzung 2019 Art. 2 S. 3 und 4 (S. 503)"
+    }
+  ]
+}
