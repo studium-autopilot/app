@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -85,15 +87,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
-  {
-    // The Deutsches Seminar's older POs, whose printed codes name other modules than PO 2022's: B.A. Germanistik PO 2012 as
-    // Hauptfach (GERHF-GER-BA-01) and Nebenfach (GERNF-GER-BA-01, other CP for -07 and -09 to -11), B.Ed. Deutsch mit DaZ 2015
-    // (DEUDAZ-DEU-BE-1).
-    department: "germanistik",
-    pattern: "GER(?:HF|NF)-GER-BA-(?:0[1-9]|1[0-2])|DEUDAZ-DEU-BE-(?:1[01]|[1-9])",
-    inText: true,
-    examples: ["GERHF-GER-BA-01", "GERHF-GER-BA-12", "GERNF-GER-BA-11", "DEUDAZ-DEU-BE-1", "DEUDAZ-DEU-BE-11"],
-  },
+  ...DEUTSCH_OLD_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
