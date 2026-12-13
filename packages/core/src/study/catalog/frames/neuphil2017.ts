@@ -2,7 +2,8 @@
  * The Fachbereich Neuphilologie's general part for its B.A. programmes of 2017 (AmtlBek 2017 Nr. 7, S. 175-196), whose
  * Hauptfächer from before the KRPO keep it (Allgemeine Sprachwissenschaft): one Hauptfach of 99 CP with the Bachelorarbeit, one
  * Nebenfach of 60 CP, which may be any Nebenfach of the Philosophische or the Wirtschafts- und Sozialwissenschaftliche Fakultät,
- * so today the KRPO 2021 ones, and 21 CP überfachliche Kompetenzen the Hauptfach's catalog holds. Read 13.12.2026.
+ * the KRPO 2021 ones and those of older frames, and 21 CP überfachliche Kompetenzen the Hauptfach's catalog holds. Read
+ * 13.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
@@ -16,12 +17,12 @@ export const NEUPHIL_2017: Frame = {
   slots: {
     roles: [
       { role: "major", count: 1 },
-      { role: "minor", count: 1, accepts: ["krpo2021"] },
+      { role: "minor", count: 1, accepts: "any" },
     ],
     // § 1 (7): a Nebenfach of another faculty or Fachbereich follows its own ordinance. § 3 (1) S. 5 limits the Nebenfach to
     // those of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät (S. 7 allows other established
-    // Nebenfächer on application, at the risk of a longer study); `accepts` can't name faculties, so every KRPO 2021 Nebenfach
-    // is offered.
+    // Nebenfächer on application, at the risk of a longer study); `accepts` can't name faculties, so every Nebenfach of any
+    // frame is offered.
     sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 176"), at("§ 1 Abs. 7", "S. 177"), at("§ 3 Abs. 1 S. 5", "S. 177")],
   },
   thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 5 S. 3", "S. 176"), at("§ 25", "S. 188")] },
