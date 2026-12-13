@@ -12,7 +12,7 @@
  * Measured on a semester of real slides (3,343 pages, 1 KB of text each): the index is 1.8 times the text, a query takes
  * 20–50 ms on a PC, a typo fallback about 0.3 s.
  */
-import type { Clock } from "@studium-autopilot/core";
+import { foldForSearch, type Clock } from "@studium-autopilot/core";
 import type { PageTexts } from "./fileSystem";
 import type { DocumentStore } from "./store";
 import { documentPath, loadTree } from "./tree";
@@ -83,12 +83,6 @@ const MAX_PAGES = 300;
 const MAX_HITS = 50;
 const PAGES_PER_HIT = 5;
 const TYPO_CANDIDATES = 20_000;
-
-/** Lower case without diacritics, as the index folds words ("Übung" → "ubung"). */
-export function foldForSearch(text: string): string {
-  const decomposed = typeof text.normalize === "function" ? text.normalize("NFD") : text;
-  return decomposed.replace(/\p{M}/gu, "").toLowerCase();
-}
 
 /** The distinct words of a query, folded; the index splits text the same way, at everything but letters and digits. */
 function queryTerms(query: string): string[] {

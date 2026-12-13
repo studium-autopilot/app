@@ -24,11 +24,13 @@ const [SHY, JOINER, NBSP] = [0xad, 0x2060, 0xa0].map((code) => String.fromCharCo
 const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOINER).join("").split(NBSP).join(" ");
 
 describe("studyRuleGroups: Zusatzleistungen", () => {
-  it("names the ordinance's limit, says where it sets none, and leaves the line out where no source says", () => {
+  it("names the ordinance's limit, says where it sets none or allows none, and leaves the line out where no source says", () => {
     replaced.additional = undefined;
     expect(plain(additionalLine())).toBe("Bis zu 30 ECTS über den Abschluss hinaus; sie zählen nicht in die Note");
     replaced.additional = { maxEcts: null, sources: [{ doc: "AT 2013", ref: "§ 2 Abs. 3", kind: "ordinance" }] };
     expect(plain(additionalLine())).toBe("Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze; sie zählen nicht in die Note");
+    replaced.additional = { maxEcts: 0, sources: [{ doc: "MRPO 2021", ref: "§ 2 Abs. 5 S. 1", kind: "ordinance" }] };
+    expect(plain(additionalLine())).toBe("Keine über den Abschluss hinaus vorgesehen");
     replaced.additional = null;
     expect(additionalLine()).toBeUndefined();
   });
