@@ -57,8 +57,8 @@ export function ExamPeriodCard({
   unregistered: boolean;
   /** The window has closed and an exam still to write isn't marked registered. */
   late: boolean;
-  /** One line of what the rules say for the period's exams, with its source. */
-  rules: { text: string; basis: string | null } | null;
+  /** What the rules say for the period's exams, with its source: one line, or one per general part where they differ. */
+  rules: readonly { text: string; basis: string | null }[];
   children: ReactNode;
 }) {
   const { period } = entry;
@@ -82,7 +82,6 @@ export function ExamPeriodCard({
     return { code, line: soon ? distance(exam.date, today) : day, tone: "text", label: `${exam.interimTest ? exam.event.title : name}, ${day}, ${distance(exam.date, today)}` };
   };
   const [periodLine, estimatedRun, sharedRun] = partRuns([keepParts(joinParts(dateRange(period.start, period.end, today), when)), period.estimated && "geschätzt", !entry.registration && shared?.label]);
-  const [ruleText, basisRun] = partRuns([rules?.text, rules?.basis]);
   return (
     <Card flush>
       <View style={{ padding: pad, gap: regular ? SPACE.m : SPACE.s }}>
@@ -103,15 +102,13 @@ export function ExamPeriodCard({
         </View>
         {entry.registration ? <RegistrationLine window={entry.registration} today={today} shared={shared} offerAlma={unregistered} /> : null}
         {late ? <LateLine /> : null}
-        {rules ? (
-          <Txt variant="meta" tone="muted">
-            {ruleText}
-            {basisRun ? (
-              <Txt variant="meta" tone="muted">
-                {basisRun}
-              </Txt>
-            ) : null}
-          </Txt>
+        {rules.length ? (
+          // One general part's lines sit together, as one paragraph would.
+          <View style={styles.rules}>
+            {rules.map((rule) => (
+              <RuleText key={rule.text} rule={rule} />
+            ))}
+          </View>
         ) : null}
         {strip.pins.length ? (
           <ExamDayStrip strip={strip} colourOf={colourOf} text={pinText} compact={!regular} onPress={(exam: Exam) => router.push(eventHref(exam.event.id))} />
@@ -119,6 +116,21 @@ export function ExamPeriodCard({
       </View>
       {children}
     </Card>
+  );
+}
+
+/** A rule's line, its basis after it ("Krank: … · laut § 22 KRPO 2021"). */
+function RuleText({ rule }: { rule: { text: string; basis: string | null } }) {
+  const [text, basis] = partRuns([rule.text, rule.basis]);
+  return (
+    <Txt variant="meta" tone="muted">
+      {text}
+      {basis ? (
+        <Txt variant="meta" tone="muted">
+          {basis}
+        </Txt>
+      ) : null}
+    </Txt>
   );
 }
 
@@ -191,6 +203,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   registration: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },
   word: { fontWeight: "600" },
+  rules: { gap: SPACE.xs },
   registrationText: { flexShrink: 1 },
   window: { width: 96, marginTop: -4 },
   windowWide: { width: 140 },
