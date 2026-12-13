@@ -1,4 +1,4 @@
-import { semesterOfDate, weekGrid, type GridItem, type IsoDate } from "@studium-autopilot/core";
+import { semesterOfDate, weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -54,7 +54,10 @@ export interface WeekCardProps {
 export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, compact, gridWidth, onShowWeek }: WeekCardProps) {
   const { timetable, study, courseGroups } = useSnapshot();
   const { today, now } = useNow();
-  const grid = useMemo(() => weekGrid(timetable, study.calendar, monday, now), [timetable, study.calendar, monday, now]);
+  const grid = useMemo(
+    () => withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog),
+    [timetable, study.calendar, study.catalog, monday, now],
+  );
   const usual = useMemo(() => {
     const map = new Map<string, NonNullable<(typeof timetable.sessions)[number]["usual"]>>();
     for (const session of timetable.sessions) if (session.usual && session.date >= monday) map.set(`${session.seriesId}|${session.date}`, session.usual);

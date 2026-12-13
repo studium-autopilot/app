@@ -2,7 +2,7 @@
  * Module codes as the departments' handbooks print them (`moduleCodeShapes.ts`): WiWi's B110, SQ100, B3X1, E371A, CM5_02, WE4_01,
  * QDS-EC1a, and the forms other departments add. A code is one module in every catalog; where two departments print the same
  * code for different modules, or a printed code is too generic to name one module, the catalog writes it with its programme's
- * prefix (`MEW-MA-01`), which `shortModuleCode` drops where room is short.
+ * prefix (`MEW-MA-01`), which `moduleShortCode` drops where room is short and the rest still names one of the student's modules.
  */
 import { CODE_SHAPES } from "./moduleCodeShapes";
 
@@ -29,15 +29,6 @@ export function asWord(source: string): string {
 /** The text begins with `code` as a word of its own (`asWord`): "B180-1 Übung" with B180, not "OC10" or "OC1a" with OC1. */
 export function startsWithCode(text: string, code: string): boolean {
   return code !== "" && text.startsWith(code) && !/^[\p{L}\p{N}]/u.test(text.slice(code.length));
-}
-
-/**
- * The code without the prefix every module of its programme carries ("EC1a" for QDS-EC1a, "MA-01" for MEW-MA-01): the part
- * that tells a student's modules apart, for a place with no room for the whole code. A code without such a prefix stays whole.
- */
-export function shortModuleCode(code: ModuleCode): string {
-  const dash = code.indexOf("-");
-  return dash > 0 ? code.slice(dash + 1) : code;
 }
 
 /**

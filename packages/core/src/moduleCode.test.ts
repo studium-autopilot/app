@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModuleCode, moduleCodeInText, shortModuleCode } from "./moduleCode";
+import { isModuleCode, moduleCodeInText } from "./moduleCode";
 import { CODE_SHAPES } from "./moduleCodeShapes";
 
 describe("isModuleCode", () => {
@@ -45,15 +45,6 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("Gruppe (SQ100), Raum 2")).toBe("SQ100");
     expect(moduleCodeInText("Klausur: E371A.")).toBe("E371A");
     expect(moduleCodeInText("Bio-BMZ: Zellbiologie")).toBe("Bio-BMZ");
-  });
-});
-
-describe("shortModuleCode", () => {
-  it("drops the prefix a programme's codes share, and keeps every other code whole", () => {
-    expect(shortModuleCode("QDS-EC1a")).toBe("EC1a");
-    expect(shortModuleCode("QDS-FO10")).toBe("FO10");
-    expect(shortModuleCode("QDS-MT")).toBe("MT");
-    for (const code of ["B180", "SQ100", "E371A", "CM5_02", "WE4_01"]) expect(shortModuleCode(code), code).toBe(code);
   });
 });
 

@@ -29,6 +29,8 @@ const ROOM_LINES = 2;
 export interface ParallelEntry {
   /** The module code; null where the week shows names without codes (an iPhone). */
   code: string | null;
+  /** The code where a line has no room for the whole (`GridItem.shortCode`); null: it stays whole. */
+  shortCode?: string | null;
   /**
    * What heads the session's lines: the module's short name, else the session's title; for a second session of a module
    * already named in the box, its kind ("Tutorium", `parallelEntries`).
@@ -271,7 +273,7 @@ function headOf(first: ParallelEntry, code: string | null, text: number, style: 
     return { code: false, head: null, name, kind: null, note, room: null, roomInline: null, used: name.length + (note?.length ?? 0) };
   }
   for (let lines = 1; lines <= SHARED_NAME_LINES + 1 + ROOM_LINES; lines++) {
-    const content = boxContent({ code, name: first.name, room: null, style, note: first.note ? [first.note.text] : [], noteFace: first.note?.face ?? "regular", kind: null, width: text, lines });
+    const content = boxContent({ code, shortCode: code ? (first.shortCode ?? null) : null, name: first.name, room: null, style, note: first.note ? [first.note.text] : [], noteFace: first.note?.face ?? "regular", kind: null, width: text, lines });
     if (whole(content, first.name) && (!code || content.code) && (!note || content.note)) return content;
   }
   return null;

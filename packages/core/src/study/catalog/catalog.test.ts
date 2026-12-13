@@ -3,7 +3,7 @@ import { trackRules } from "../rules/track";
 import type { ModuleFacts, ProgrammeCatalog, TrackId } from "../rules/types";
 import { catalog } from "../testFixtures";
 import { parseCatalog } from "./load";
-import { catalogModuleInText, chosenTrack, forTrack } from "./lookup";
+import { catalogModuleInText, chosenTrack, forTrack, moduleShortCode } from "./lookup";
 import { bundledCatalog, PROGRAMMES } from "./registry";
 
 const TRACKS: readonly TrackId[] = ["economics", "ba", "none"];
@@ -107,5 +107,38 @@ describe("catalogModuleInText", () => {
       }
     }
     expect(checked).toEqual(expect.arrayContaining(["AC1", "TC", "SK", "AL", "OP", "PGK3", "FINAL", "M 1", "MA-MuSa-01", "M13", "P", "BA", "MA"]));
+  });
+});
+
+describe("moduleShortCode", () => {
+  const facts = (code: string): ModuleFacts => ({ ...catalog.modules[0]!, code });
+  const invented = (codes: readonly string[], codePrefix?: string): ProgrammeCatalog => ({
+    ...catalog, id: "ma-test-po2026", department: "test", ...(codePrefix ? { codePrefix } : {}), modules: codes.map(facts),
+  });
+
+  it("drops the catalog's prefix, or the prefix all its codes share, where the rest names one module and starts with a letter", () => {
+    const short = (id: string, code: string) => moduleShortCode(bundledCatalog(id), code);
+    expect(["QDS-EC1a", "QDS-FO10", "QDS-MT"].map((code) => short("msc-quantitative-data-science-methods-po2023", code))).toEqual(["EC1a", "FO10", "MT"]);
+    expect(short("ma-peace-research-and-international-relations-po2024", "PIR-M13")).toBe("M13");
+    expect(short("ma-empirische-kulturwissenschaft-po2024", "EKW-MA-MuSa-01")).toBe("MA-MuSa-01");
+    expect(short("bsc-chemie-po2025", "CHE-TC")).toBe("TC");
+    expect(short("bsc-biologie-po2024", "Bio-BMZ")).toBe("BMZ");
+    // A number alone reads as a group's or a room's.
+    expect(short("ba-erziehungswissenschaft-po2018", "EWSA-7a")).toBe("EWSA-7a");
+    expect(short("msc-biodiversity-ecology-and-evolution-po2024", "BEE-009")).toBe("BEE-009");
+    // Wirtschaftswissenschaft's codes have no such prefix.
+    for (const code of ["B180", "SQ100", "E371A", "CM5_02"]) expect(moduleShortCode(catalog, code), code).toBe(code);
+  });
+
+  it("keeps the whole code where the rest would name another module too, or where the codes share no prefix", () => {
+    // Two programmes' modules side by side (Computerlinguistik's ASW-BA-01, ISCL-BA-01; the Informatik Masters' BIO-, INFO-, ML-4210).
+    const cl = invented(["ASW-BA-01", "ISCL-BA-01", "ISCL-BA-02"]);
+    expect(["ASW-BA-01", "ISCL-BA-01"].map((code) => moduleShortCode(cl, code))).toEqual(["ASW-BA-01", "ISCL-BA-01"]);
+    const masters = invented(["BIO-4210", "INFO-4210", "ML-4210"]);
+    expect(masters.modules.map((m) => moduleShortCode(masters, m.code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210"]);
+    expect(moduleShortCode(invented(["GEO 21-1", "GEO 22-1"]), "GEO 21-1")).toBe("GEO 21-1");
+    // The rest is another module's code, or another prefixed code's rest.
+    const clash = invented(["X-AB1", "AB1", "X-CD2"], "X-");
+    expect(["X-AB1", "X-CD2"].map((code) => moduleShortCode(clash, code))).toEqual(["X-AB1", "CD2"]);
   });
 });

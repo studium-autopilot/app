@@ -98,6 +98,44 @@ export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix">,
 }
 
 /**
+ * A module's code where a place has no room for the whole (a narrow box of the week, a widget's), shortened only where the short
+ * form still names one module of the student's catalog: without the catalog's `codePrefix` (its printed code, "M13" for PIR-M13) or
+ * the prefix every code of the catalog shares ("EC1a" for QDS-EC1a), and only where the rest begins with a letter, since a number
+ * alone reads as a group's or a room's ("7a" of EWSA-7a, "009" of BEE-009). Else the whole code: programmes side by side in one
+ * catalog share no prefix (the Informatik Masters' BIO-4210, INFO-4210 and ML-4210 would all read "4210").
+ */
+export function moduleShortCode(catalog: ProgrammeCatalog, code: ModuleCode): string {
+  let shorts = shortCodes.get(catalog);
+  if (!shorts) {
+    shorts = shortCodesOf(catalog);
+    shortCodes.set(catalog, shorts);
+  }
+  return shorts.get(code) ?? code;
+}
+
+const shortCodes = new WeakMap<ProgrammeCatalog, ReadonlyMap<ModuleCode, string>>();
+
+function shortCodesOf(catalog: ProgrammeCatalog): ReadonlyMap<ModuleCode, string> {
+  const codes = catalog.modules.map((module) => module.code);
+  const first = codes[0] ?? "";
+  const dash = first.indexOf("-");
+  const head = dash > 0 ? first.slice(0, dash + 1) : "";
+  const shared = head && codes.every((code) => code.startsWith(head)) ? head : "";
+  const restOf = (code: ModuleCode): string | null => {
+    const prefix = catalog.codePrefix && code.startsWith(catalog.codePrefix) ? catalog.codePrefix : shared;
+    const rest = prefix && code.startsWith(prefix) ? code.slice(prefix.length) : "";
+    return /^\p{L}/u.test(rest) ? rest : null;
+  };
+  const rests = new Map(codes.map((code) => [code, restOf(code)]));
+  // How many modules a text could stand for: its own code, and the short form of another.
+  const shown = new Map<string, number>();
+  for (const [code, rest] of rests) for (const text of rest === null ? [code] : [code, rest]) shown.set(text, (shown.get(text) ?? 0) + 1);
+  const shorts = new Map<ModuleCode, string>();
+  for (const [code, rest] of rests) if (rest !== null && shown.get(rest) === 1) shorts.set(code, rest);
+  return shorts;
+}
+
+/**
  * A module's name where space is tight (the week's boxes, the widgets): its short name, else its title; the code for a module
  * the catalog doesn't have.
  */

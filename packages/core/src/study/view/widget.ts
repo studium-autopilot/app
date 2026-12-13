@@ -14,7 +14,7 @@ import { deadlines } from "../exams/deadlines";
 import { examsInChosenSitting } from "../exams/exams";
 import { planWeek } from "../semester/weeks";
 import type { Timetable } from "../timetable/sessions";
-import { weekGrid, type CancelReason, type EmptyWeek } from "../timetable/weekGrid";
+import { weekGrid, withShortCodes, type CancelReason, type EmptyWeek } from "../timetable/weekGrid";
 
 const WEEKS = 3;
 
@@ -28,6 +28,8 @@ export interface WidgetSession {
    * none: its course title stays off the widgets.
    */
   moduleName?: string;
+  /** The code where a box has no room for the whole, as the week's boxes shorten it (`GridItem.shortCode`); absent: the whole. */
+  shortCode?: string;
   kind: CourseKind;
   room?: string;
   colour: number;
@@ -92,13 +94,14 @@ export function widgetSnapshot(data: StudyData, timetable: Timetable, clock: Clo
   const today = now.date;
   const first = planWeek(today).monday;
   const weeks = Array.from({ length: WEEKS }, (_, i) => {
-    const grid = weekGrid(timetable, data.calendar, addDays(first, 7 * i), now);
+    const grid = withShortCodes(weekGrid(timetable, data.calendar, addDays(first, 7 * i), now), data.catalog);
     const sessions = grid.items.map(
       (item): WidgetSession => ({
         date: item.date,
         startMinute: item.startMinute,
         endMinute: item.endMinute,
         ...(item.moduleCode !== undefined ? { moduleCode: item.moduleCode, moduleName: moduleShortName(data.catalog, item.moduleCode) } : {}),
+        ...(item.shortCode !== undefined ? { shortCode: item.shortCode } : {}),
         kind: item.kind,
         ...(item.room !== undefined ? { room: item.room } : {}),
         colour: item.colour,

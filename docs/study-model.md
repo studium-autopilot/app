@@ -15,8 +15,10 @@ does a single-subject programme of another department that fits it.
   compare title, English title, ECTS and grading across all of them): stored module states, document folders, short names, synced
   rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
-  (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
-  part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
+  (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`). Where room is short (a narrow box of the week,
+  a widget's) the app shows a code without that prefix, or without a prefix every code of the catalog shares (`QDS-`), only where
+  the rest still names one module of the student's catalog and begins with a letter (`moduleShortCode`); else the whole code, as
+  for programmes side by side in one catalog (`ASW-BA-01`, `ISCL-BA-01`) and for a rest that is a number (`EWSA-7a`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
   no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). For the same reason a printed part finds
   its module in a title only where a word can stand for it (`printedModuleCode`): two characters at least, a letter among them,
   and not BA or MA, which name the degrees. `CHE-P`, `CHE-M` ("(P) Grundpraktikum", "Prof. M. Maier", "M.Sc."), `CHE-BA`,

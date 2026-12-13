@@ -7,6 +7,8 @@ import type { CourseKind, Session, UnofficialHint } from "../../events/types";
 import type { ModuleCode } from "../../moduleCode";
 import type { BerlinTime } from "../../time/berlin";
 import { addDays, isoWeek, mondayOf, weekday, type IsoDate } from "../../time/isoDate";
+import { moduleShortCode } from "../catalog/lookup";
+import type { ProgrammeCatalog } from "../rules/types";
 import { semesterDates, type LectureBreak, type SemesterCalendar, type SemesterDates } from "../semester/calendar";
 import { semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { weeksBetween } from "../semester/teachingDays";
@@ -18,6 +20,11 @@ export type CancelReason = "break" | "dayOff" | "cancelled";
 export interface GridItem extends LaneLayout {
   seriesId: string;
   moduleCode?: ModuleCode;
+  /**
+   * The code as a box with no room for the whole shows it, where the student's catalog shortens it (`withShortCodes`,
+   * `moduleShortCode`: "EC1a" for QDS-EC1a). Absent: the whole code.
+   */
+  shortCode?: string;
   kind: CourseKind;
   title: string;
   group?: string;
@@ -168,4 +175,13 @@ export function weekGrid(timetable: Timetable, calendar: SemesterCalendar, monda
     };
   });
   return { ...base, days, startMinute: bounds.start, endMinute: bounds.end, items, hasOnline: items.some((i) => i.online), empty: null };
+}
+
+/** The grid with each item's `shortCode` where the student's catalog shortens its code (`moduleShortCode`). */
+export function withShortCodes(grid: WeekGrid, catalog: ProgrammeCatalog): WeekGrid {
+  const items = grid.items.map((item) => {
+    const short = item.moduleCode === undefined ? item.moduleCode : moduleShortCode(catalog, item.moduleCode);
+    return short !== undefined && short !== item.moduleCode ? { ...item, shortCode: short } : item;
+  });
+  return { ...grid, items };
 }
