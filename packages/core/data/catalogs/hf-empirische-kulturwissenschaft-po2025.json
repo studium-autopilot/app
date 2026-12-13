@@ -284,8 +284,8 @@
           }
         },
         {
-          "id": "uebk",
-          "name": "Überfachliche berufsfeldorientierte Kompetenzen (Transdisciplinary Course Program)",
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
             "max": 21
@@ -352,7 +352,7 @@
           "studySemester": 1,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -378,7 +378,7 @@
           "studySemester": 2,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -404,7 +404,7 @@
           "studySemester": 3,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -430,7 +430,7 @@
           "studySemester": 4,
           "ects": 4,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -450,7 +450,7 @@
           "studySemester": 5,
           "ects": 4,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -464,7 +464,7 @@
           "studySemester": 6,
           "ects": 4,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         }
       ]
