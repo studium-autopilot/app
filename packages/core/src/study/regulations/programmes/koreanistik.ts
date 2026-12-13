@@ -3,7 +3,8 @@
  * the Besonderer Teil of 2012 as amended from WS 2019/20, under the Fachbereich Asien- und Orientwissenschaften' general part
  * (AT 2012 ohne Flexibilitätsfenster, amended 2019). Each rule with its paragraph and the page of the Amtliche Bekanntmachungen
  * (read 13.12.2026); what no source says is null, never another programme's value. No ordinance sets a semester for all exams or
- * a limit for Zusatzleistungen.
+ * a limit for Zusatzleistungen. A Fachnote's `cut` is null: AT § 29 Abs. 2 S. 2 states the cut for the Bachelor-Note only (the
+ * catalogs' gap `gradeTruncation`).
  */
 import type { StudyRules } from "../types";
 
@@ -33,7 +34,7 @@ export const KOREANISTIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 20 % Prüfungsmodul Bachelor-Arbeit, 80 % Schnitt der übrigen benoteten Module nach LP, ohne überfachliche Kompetenzen",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 1", page: "S. 1182" }, ...AT_GRADE],
     },
     additional: null,
@@ -49,7 +50,7 @@ export const KOREANISTIK_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt der benoteten Prüfungsleistungen nach LP",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 2", page: "S. 1182" }, ...AT_GRADE],
     },
     additional: null,

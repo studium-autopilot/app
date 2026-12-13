@@ -2,13 +2,16 @@
  * B.A. Koreanistik/Korean Studies as Hauptfach and Nebenfach (BT 2012 as amended from WS 2019/20, under the Fachbereich Asien- und
  * Orientwissenschaften' AT 2012), with invented students: a complete plan passes, a typical mistake fails, the Fachnoten are
  * worked out by hand from BT § 12, and the Orientierungsprüfung counts its modules. Composed with the Nebenfach BWL, the degree
- * weighs the Fachnoten five to three (AT § 29 Abs. 2); the Nebenfach composes with Ethnologie and with a KRPO Hauptfach.
+ * weighs the Fachnoten five to three (AT § 29 Abs. 2); the Nebenfach composes with Ethnologie, and the KRPO frame offers it to its
+ * Hauptfächer. An ILIAS title that prints a code finds the student's module.
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-koreanistik-po2019.json";
 import nfJson from "../../../data/catalogs/nf-koreanistik-po2019.json";
 import { catalogOf, partOptions } from "../catalog/degree";
 import { AOW_2012 } from "../catalog/frames/aow2012";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -102,5 +105,23 @@ describe("Degrees with Koreanistik", () => {
     expect(partOptions(AOW_2012, minor, ["hf-koreanistik-po2019"]).map((p) => p.id)).not.toContain("nf-koreanistik-po2019");
     const degree = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"] });
     expect(catalogIssues(degree)).toEqual([]);
+  });
+
+  it("is offered to a KRPO Hauptfach (KRPO § 3 Abs. 1: a Nebenfach of any frame)", () => {
+    const minor = KRPO_2021.slots.roles.find((slot) => slot.role === "minor");
+    if (!minor) throw new Error("krpo2021 has a minor slot");
+    expect(partOptions(KRPO_2021, minor, []).map((p) => p.id)).toContain("nf-koreanistik-po2019");
+  });
+
+  it("finds the student's module from an ILIAS title that prints its code, in the Hauptfach's degree and as Nebenfach", () => {
+    const major = catalogOf({ programme: "hf-koreanistik-po2019", parts: ["hf-koreanistik-po2019", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(major, "KOR-BA-09 Aufbaumodul: Proseminar Geschichte Koreas")?.code).toBe("KOR-BA-09");
+    expect(catalogModuleInText(major, "Koreanisch Grundstufe II (KOR-BA-02), Übung")?.code).toBe("KOR-BA-02");
+    const minor = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"] });
+    expect(catalogModuleInText(minor, "KOR-BA-14 Koreanisch Grundstufe II")?.code).toBe("KOR-BA-14");
+    expect(catalogModuleInText(minor, "KOR-BA-20 Vertiefungsmodul: Proseminar")?.code).toBe("KOR-BA-20");
+    // A Hauptfach module isn't the Nebenfach student's, though its code is still read for the central data.
+    expect(catalogModuleInText(minor, "KOR-BA-02 Koreanisch Grundstufe II")).toBeNull();
+    expect(titleModuleCode(minor, "KOR-BA-02 Koreanisch Grundstufe II")).toBe("KOR-BA-02");
   });
 });

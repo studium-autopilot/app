@@ -51,8 +51,8 @@
   "modules": [
     {
       "code": "KOR-BA-13",
-      "title": "Koreanisch Grundstufe I (Nebenfach)",
-      "titleEn": "Koreanisch Grundstufe I (Nebenfach)",
+      "title": "Koreanisch Grundstufe I",
+      "titleEn": "Koreanisch Grundstufe I",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -69,8 +69,8 @@
     },
     {
       "code": "KOR-BA-14",
-      "title": "Koreanisch Grundstufe II (Nebenfach)",
-      "titleEn": "Koreanisch Grundstufe II (Nebenfach)",
+      "title": "Koreanisch Grundstufe II",
+      "titleEn": "Koreanisch Grundstufe II",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -87,8 +87,8 @@
     },
     {
       "code": "KOR-BA-15",
-      "title": "Koreanisch Grundstufe III (Nebenfach)",
-      "titleEn": "Koreanisch Grundstufe III (Nebenfach)",
+      "title": "Koreanisch Grundstufe III",
+      "titleEn": "Koreanisch Grundstufe III",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -141,8 +141,8 @@
     },
     {
       "code": "KOR-BA-18",
-      "title": "Basismodul (Nebenfach)",
-      "titleEn": "Basismodul (Nebenfach)",
+      "title": "Basismodul",
+      "titleEn": "Basismodul",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -159,8 +159,8 @@
     },
     {
       "code": "KOR-BA-19",
-      "title": "Aufbaumodul (Nebenfach)",
-      "titleEn": "Aufbaumodul (Nebenfach)",
+      "title": "Aufbaumodul",
+      "titleEn": "Aufbaumodul",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -177,8 +177,8 @@
     },
     {
       "code": "KOR-BA-20",
-      "title": "Vertiefungsmodul (Nebenfach)",
-      "titleEn": "Vertiefungsmodul (Nebenfach)",
+      "title": "Vertiefungsmodul",
+      "titleEn": "Vertiefungsmodul",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -282,19 +282,19 @@
         },
         {
           "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "KOR-BA-19"
+        },
+        {
+          "kind": "module",
           "studySemester": 4,
           "ects": 6,
           "code": "KOR-BA-16"
         },
         {
           "kind": "module",
-          "studySemester": 5,
-          "ects": 9,
-          "code": "KOR-BA-19"
-        },
-        {
-          "kind": "module",
-          "studySemester": 6,
+          "studySemester": 4,
           "ects": 9,
           "code": "KOR-BA-20"
         }
@@ -320,18 +320,6 @@
   },
   "gaps": [
     {
-      "id": "moduleNames",
-      "modules": [
-        "KOR-BA-13",
-        "KOR-BA-14",
-        "KOR-BA-15",
-        "KOR-BA-18",
-        "KOR-BA-19",
-        "KOR-BA-20"
-      ],
-      "note": "The handbook gives the Nebenfach's language and subject modules the Hauptfach's titles (Koreanisch Grundstufe I–III, Basismodul, Aufbaumodul, Vertiefungsmodul) under their own codes and CP; the catalog adds '(Nebenfach)' where a title would otherwise name two modules, as one code is one module."
-    },
-    {
       "id": "planSemesters",
       "modules": [
         "KOR-BA-17",
@@ -339,7 +327,7 @@
         "KOR-BA-19",
         "KOR-BA-20"
       ],
-      "note": "The handbook's table (S. 31) spreads KOR-BA-17 to 20 over six semesters at 4,5 CP each in FS 1–4 and 9 in FS 5–6, and says they can also be done in four. KOR-BA-17 and 19 run only in winter, 18 only in summer, 20 can be done in one summer (MHB S. 31). The model plan keeps whole modules: 17 in FS 1, 18 in FS 2, 19 in FS 5 and 20 in FS 6 (BT § 3 Abs. 3 as amended: 17 in FS 1 or 3, 18 in 2 or 4, 19 in 3 or 6, 20 in 4–6)."
+      "note": "The handbook's table (S. 31) spreads KOR-BA-17 to 20 over six semesters at 4,5 CP each in FS 1–4 and 9 in FS 5–6, and says they can also be done in four. KOR-BA-17 and 19 run only in winter, 18 only in summer, 20 can be done in one summer (MHB S. 31). The model plan follows BT § 3 Abs. 3 as amended (S. 502) with whole modules: 17 in FS 1 (BT '1 oder 3'), 18 in FS 2 ('2 oder 4'), 19 in FS 3 ('3 oder 6'; FS 3 is the winter of the two for a start in the winter) and 20 in FS 4 ('4-6'), so the Nebenfach's plan ends after FS 4. The handbook's six-semester spread is the other way the BT allows."
     },
     {
       "id": "orientationRetake",
@@ -351,7 +339,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "BT § 12 Abs. 2: the CP-weighted mean of the graded exams. AT § 29 Abs. 2 S. 2 applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor grade; BT § 12 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29', read as cutting it the same way."
+      "note": "BT § 12 Abs. 2 forms the Fachnote, the CP-weighted mean of the graded exams, 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 1104) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01."
     }
   ],
   "unchecked": [
