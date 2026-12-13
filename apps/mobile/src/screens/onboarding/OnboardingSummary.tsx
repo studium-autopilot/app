@@ -105,6 +105,10 @@ function entriesOf(
     }
     case "start":
       return [{ key: step, step, symbol: "calendar", title: "Studienbeginn", state: draft.studyStart }];
+    case "po": {
+      const po = PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.po.name;
+      return [{ key: step, step, symbol: "doc.text", title: "Prüfungsordnung", ...(po ? { state: po } : {}) }];
+    }
     case "track":
       return [{ key: step, step, symbol: "arrow.triangle.branch", title: "Variante", state: trackLabel(study.catalog, draft.track) }];
     case "about": {

@@ -23,6 +23,27 @@ does a single-subject programme of another department that fits it.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
+- **Two POs of one programme** (Philip, 12.12.): an older PO gets a catalog only while students still study under it and its
+  transition deadline lies well beyond the next semester; one that ends sooner isn't built. The picker lists a programme once
+  (`family`: the id without `-po<year>`), by degree and, in a tab with several, by faculty (`faculty`), and asks for the PO only
+  where the study start leaves two (`poChoices`): the start's own PO, the default, and every newer one still running, since the
+  usual Übergangsbestimmungen let a student switch to the new PO on application, never back. After its `until` an old PO's
+  students are under the next one by rule, so it is neither offered nor the default; a profile already on it keeps it until the
+  student chooses, as ids are never removed. On a change of start (`poForStart`), a PO other than the one the old start put the
+  student under is their choice (a switch, or an old PO kept past its deadline) and stays while the new start allows it; one the
+  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field; the price: a choice
+  that a passing start made the default reads as the start's (choose PO 2026 at WS 2024/25, move the start to WS 2027/28 and
+  back, and PO 2021 returns), and sync merges the start and the programme separately, so a start written on one device and a
+  PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The PO moves
+  inside the write that stores the start, from the row as it stands then (`writeProfile`), never from what a screen showed:
+  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
+  PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
+  written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
+  back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
+  its PO (`poOfFamily`); a change of PO is a change of programme. A programme renamed with its new PO, whose Besonderer Teil
+  keeps the old name's students under the old PO until a deadline (Erziehungswissenschaft → Soziale Arbeit und Weiterbildung),
+  is one family (`renamedTo`; Philip, 12.12.). The picker lists it under each name, so a student finds it by the one they know.
+  Both rows are the same programme and carry its mark, and the PO step's labels carry the names (`poLabel`).
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
@@ -50,6 +71,9 @@ The rules a student meets by a date, next to the catalogs. Every rule names its 
 kind, so the app never passes off what only the examinations office's FAQ, a leaflet, the handbook or the model plan says as
 the ordinance's. `unconfirmed` marks a value its source doesn't settle; the app says "geschätzt" there and dates nothing from it.
 What no source says is null, never another programme's value.
+- **Which PO** a catalog is (`po`): its name, the first semester it applies to and the last day its students may stay under it,
+  from the Besonderer Teil's paragraph on Inkrafttreten and Übergang. `from` is null where the PO in force is the programme's only
+  one and no source in the app dates it (B.Ed., M.Ed.); `until` is null while the ordinance sets no end.
 - **Working days** for withdrawals and certificates: Monday to Friday without Baden-Württemberg's statutory holidays (Saturdays
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
 - **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
@@ -63,7 +87,9 @@ What no source says is null, never another programme's value.
 - **Exam form:** written unless the assessment names only an oral exam, since the exam plan the dates come from lists written
   exams.
 - **Per programme:** EcoBA's track choice by the 3rd study semester is said only by the model plan, and is sourced so. The last
-  study semester for all exams equals the catalog's `maxStudySemesters` and Zusatzleistungen its `additionalMaxEcts` (tested).
+  study semester for all exams equals the catalog's `maxStudySemesters` and Zusatzleistungen its `additionalMaxEcts` (tested); both
+  are null where the ordinance sets none (several general parts before 2021): then no station dates the last semester, and the
+  model plan's semesters stay within the regular study time.
   `cut` is null where the ordinance doesn't say whether the Gesamtnote is cut (see Open).
 
 ## Semesters

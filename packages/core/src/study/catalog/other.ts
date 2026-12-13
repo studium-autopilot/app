@@ -18,6 +18,7 @@ export const OTHER_CATALOG_SOURCE = {
   programme: "Other programme (not in the app yet)",
   university: "Universität Tübingen",
   department: null,
+  faculty: null,
   sources: [],
   modules: [],
   areas: [],

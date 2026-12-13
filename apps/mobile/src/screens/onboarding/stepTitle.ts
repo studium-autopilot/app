@@ -5,6 +5,7 @@ const TITLE: Readonly<Record<OnboardingStep, string | null>> = {
   welcome: null,
   programme: "Was studierst du?",
   start: "Wann hast du angefangen?",
+  po: "Welche Prüfungsordnung?",
   track: "Welche Variante?",
   about: "Über dich",
   interests: "Was interessiert dich?",

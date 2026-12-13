@@ -222,6 +222,12 @@ export const JOURNEYS = [
     id: "einrichtung-missing-programme", area: "einrichtung", covers: ["einr-missing-programme"],
     args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Psychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
   },
+  {
+    // A programme the app has, found under "Mein Studiengang fehlt", picks its programme as the row above would: the row's tab
+    // opens with it picked, and "Mein Studiengang fehlt" lets go.
+    id: "einrichtung-missing-programme-in-app", area: "einrichtung", covers: ["einr-missing-programme"],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), "--field", "Studiengang suchen", "--type", "economics", ...expect("Schon in der App"), "--tap-exact", "M.Sc. European Economics", ...aria('tab "Master" [selected]', 'button "European Economics" [pressed]'), "--expect-aria-not", 'button "Mein Studiengang fehlt" [pressed]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
+  },
   // Navigation
   {
     id: "nav", area: "navigation", covers: ["nav-list", "nav-active"],

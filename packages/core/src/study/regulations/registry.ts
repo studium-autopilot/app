@@ -3,7 +3,7 @@
  * an entry has no rules shown, never another programme's.
  */
 import { GENERAL_PARTS } from "./generalParts";
-import { PROGRAMME_RULES } from "./programmes";
+import { PROGRAMME_RULES } from "./programmes/index";
 import type { ExamProcedure, StudyRules } from "./types";
 
 export function studyRulesOf(catalogId: string): StudyRules | null {
