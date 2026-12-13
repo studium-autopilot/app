@@ -98,6 +98,17 @@ describe("B.A. Politikwissenschaft Nebenfach, PO 2024", () => {
   });
 });
 
+describe("B.A. Politikwissenschaft PO 2024, recommended semesters", () => {
+  it("recommends a module offered once a year in a semester of that term, for a winter start", () => {
+    for (const catalog of [hf, nf]) {
+      for (const module of catalog.modules) {
+        if (module.offered.length !== 1) continue;
+        expect([module.code, module.recommendedSemester % 2 === 1 ? "winter" : "summer"]).toEqual([module.code, module.offered[0]]);
+      }
+    }
+  });
+});
+
 describe("B.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (from WS 2024/25)", () => {
   const modules = ["POL-M1", "POL-M2", "POL-M3", "POL-M4", "POL-M5", "POL-M6", "POL-M7", "POL-M8", "POL-M18"];
 
