@@ -88,6 +88,28 @@ function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirm
 }
 
 /**
+ * The B.A. Erziehungswissenschaft's own general part (AmtlBek 1/2013, S. 7–24), as its Erste Änderungssatzung (AmtlBek 17/2018,
+ * S. 690–694) left it: seven working days to withdraw, retakes in the next two semesters, no grace weeks, no Überdenkung and no
+ * deadline for a Nachteilsausgleich. None of it comes from the Rahmenordnungen.
+ */
+const EW_ORDINANCES =
+  "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/downloads/pruefungsordnungen/";
+const atEw = at("AT B.A. Erziehungswissenschaft 2012", EW_ORDINANCES);
+const atEw2018 = at("AT B.A. Erziehungswissenschaft 2012, Änderung 2018", EW_ORDINANCES);
+const EW_BA_2012: ExamProcedure = {
+  id: "ew-ba2012",
+  name: "AT B.A. Erziehungswissenschaft 2012",
+  withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7, saturdayCounts: false, sources: [atEw("§ 30 Abs. 1 S. 3 und 4", "S. 22")] },
+  illness: { sources: [atEw("§ 30 Abs. 2", "S. 22")], certificate: null },
+  noShow: { sources: [atEw("§ 30 Abs. 1 und 3", "S. 22")] },
+  retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")] },
+  passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [atEw("§ 19 Abs. 3", "S. 16"), atEw2018("§ 23 Abs. 1", "S. 690")] },
+  inspection: { withinWeeks: 4, sources: [atEw("§ 33 Abs. 2", "S. 23 f.")] },
+  reconsideration: null,
+  disadvantage: { weeksBefore: null, sources: [atEw("§ 15 Abs. 4", "S. 14")] },
+};
+
+/**
  * MRPO 2021 with M.Sc. Physik PO 2025 § 8 (AmtlBek 9/2025 S. 164): the first retake by the next semester, the second within six
  * months of the first retake's result, except for students with a six-semester Bachelor, who keep MRPO § 26. The app doesn't know
  * which Bachelor a student has, so it dates no retake and gives both cases.
@@ -143,5 +165,6 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   }),
   physikMaster(),
   // Programmes with an Allgemeiner Teil of their own.
+  EW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
 ];

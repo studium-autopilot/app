@@ -3,6 +3,8 @@
  * one (every profile from before the choice existed) is EcoBA, the programme the app started with. Ids name the version of the
  * regulations (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one.
  */
+import baErziehungswissenschaft from "../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
+import baSozialeArbeit from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
 import bedWiwi from "../../../data/catalogs/bed-wiwi-po2015.json";
 import bscBiochemie2014 from "../../../data/catalogs/bsc-biochemie-po2014.json";
 import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
@@ -14,6 +16,9 @@ import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
 import bscPhysik2013 from "../../../data/catalogs/bsc-physik-po2013.json";
 import bscPhysik2022 from "../../../data/catalogs/bsc-physik-po2022.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
+import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
+import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
+import maPublicPolicy from "../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import mscAccounting from "../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscAdvancedBiochemistry from "../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
@@ -89,6 +94,9 @@ const isFaculty = (value: string): value is Faculty => (FACULTIES as readonly st
 
 // In picker order: by degree, then by name.
 const BUNDLED = [
+  // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
+  programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
+  programme("bachelor", baSozialeArbeit),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBiologie),
   programme("bachelor", bscChemie2025),
@@ -99,6 +107,8 @@ const BUNDLED = [
   programme("bachelor", bscIe),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
+  programme("master", maEkw),
+  programme("master", maPeaceResearch),
   programme("master", mscAccounting),
   programme("master", mscAdvancedBiochemistry),
   // Renamed with PO 2026, which keeps its students under PO 2012 until 31.03.2030 (BT Advanced Biochemistry § 15 S. 3).
@@ -116,6 +126,7 @@ const BUNDLED = [
   programme("master", mscMib),
   programme("master", mscPhysik),
   programme("master", mscQds),
+  programme("master", maPublicPolicy),
   programme("teaching", bedWiwi),
   programme("teaching", medWiwi),
   programme("minor", nfBwl),

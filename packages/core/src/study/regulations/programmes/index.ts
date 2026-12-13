@@ -6,14 +6,20 @@ import type { StudyRules } from "../types";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
+import { EKW_RULES } from "./ekw";
+import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { PHYSIK_RULES } from "./physik";
+import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
 export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...WIWI_BACHELOR_RULES,
   ...WIWI_MASTER_RULES,
+  ...ERZIEHUNGSWISSENSCHAFT_RULES,
+  ...POLITIKWISSENSCHAFT_RULES,
+  ...EKW_RULES,
   ...PHYSIK_RULES,
   ...CHEMIE_RULES,
   ...BIOCHEMIE_RULES,
