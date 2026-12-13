@@ -1,7 +1,8 @@
 /**
  * Philosophie/Ethik as a Lehramt subject (B.Ed. 2015 and 2026, M.Ed. 2018 and 2026) and Philosophie as Hauptfach and Nebenfach of
  * the B.A. (2021 and 2026), each part on its own with invented students: a complete plan passes, a typical mistake fails, the
- * PHIL-BA 01 deadline of the PO 2026, and a small transcript gives the Fachnote worked out by hand from the Besonderer Teil.
+ * PHIL-BA 01 deadline of the PO 2026, and a small transcript gives the Fachnote worked out by hand from the Besonderer Teil; then
+ * a B.A., a B.Ed. and an M.Ed. degree with a Gesamtnote across their parts.
  */
 import { describe, expect, it } from "vitest";
 import bed15Json from "../../../data/catalogs/bed-philosophie-ethik-po2015.json";
@@ -11,6 +12,7 @@ import hf26Json from "../../../data/catalogs/hf-philosophie-po2026.json";
 import med18Json from "../../../data/catalogs/med-philosophie-ethik-po2018.json";
 import med26Json from "../../../data/catalogs/med-philosophie-ethik-po2026.json";
 import nf26Json from "../../../data/catalogs/nf-philosophie-po2026.json";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -153,5 +155,54 @@ describe("B.A. Philosophie, Nebenfach, PO 2026", () => {
     ];
     // (15 · 2,0 + 9 · (1,0 + 1,7 + 2,3 + 1,3 + 2,0)) / 60 = 104,7 / 60 = 1,745, cut to 1,74.
     expect(overallGrade(nf26, transcript, "standard").grade).toBe(1.74);
+  });
+});
+
+describe("degrees with Philosophie", () => {
+  it("B.A. Philosophie with Nebenfach BWL: Hauptfach 99 : Nebenfach 60, cut to one decimal", () => {
+    const degree = catalogOf({ programme: "hf-philosophie-po2026", parts: ["hf-philosophie-po2026", "nf-bwl-po2023"] });
+    expect(degree.id).toBe("krpo2021:hf-philosophie-po2026+nf-bwl-po2023");
+    const states = [
+      passed("PHIL-BA 01", 2.0),
+      passed("PHIL-BA 02", 1.0),
+      passed("PHIL-BA 03", 1.7),
+      passed("PHIL-BA 04", 2.3),
+      passed("PHIL-BA 05", 1.3),
+      passed("PHIL-BA 06", 2.0),
+      passed("PHIL-BA 07", 1.7),
+      passed("PHIL-BA 08", 1.0),
+      passed("PHIL-BA_HF 11"),
+      passed("PHIL-BA_HF 12", 1.3),
+      passed("B110", 2.0),
+      passed("S100", 1.0),
+    ];
+    const grade = overallGrade(degree, states, degree.undecidedTrack);
+    // Hauptfach 1,54 (as above); Nebenfach (6 · 2,0 + 6 · 1,0) / 12 = 1,5; (99 · 1,54 + 60 · 1,5) / 159 = 1,524… → 1,5.
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.54],
+      [1, 1.5],
+    ]);
+    expect(grade.grade).toBe(1.5);
+  });
+
+  it("M.Ed. Philosophie/Ethik with Wirtschaftswissenschaft, thesis module in Philosophie: its grade is the thesis's 14 %", () => {
+    const degree = catalogOf({ programme: "med-philosophie-ethik-po2026", parts: ["med-philosophie-ethik-po2026", "med-wirtschaftswissenschaft-po2018"] });
+    const states = [
+      passed("PHIL-ME_01", 1.3),
+      passed("PHIL-ME_03", 2.0),
+      passed("PHIL-ME_02a", 2.3),
+      passed("MEDPHIL-PHIL-ME_04", 1.0),
+      passed("L401", 2.0),
+      passed("L402", 1.0),
+    ];
+    const grade = overallGrade(degree, states, "withThesis+withoutThesis");
+    // Philosophie/Ethik 44,7 / 25 = 1,788 → 1,7; Wirtschaftswissenschaft (6 · 2,0 + 6 · 1,0) / 12 = 1,5; thesis module 1,0. Without
+    // grades in the Bildungswissenschaften the weights scale to 0,68: (0,27 · 1,7 + 0,27 · 1,5 + 0,14 · 1,0) / 0,68 = 1,476… → 1,4.
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.7],
+      [1, 1.5],
+      ["thesis", 1],
+    ]);
+    expect(grade.grade).toBe(1.4);
   });
 });
