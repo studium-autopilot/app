@@ -27,7 +27,7 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import { berlinToday, bundledCatalog, programmeOf, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
 import type { AppFileSystem } from "../native/files";
 import type { ChangeEntry, CoursePage, DocumentSearch, DocumentsSnapshot, DownloadOutcome, FileRow, FolderContents, FolderRow, ItemEntry, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
@@ -210,6 +210,17 @@ export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   // The same groups keep their identity, so the timetable isn't rebuilt on every view of a running sync.
   if (JSON.stringify(groups) !== JSON.stringify(rt.iliasGroups)) rt.iliasGroups = groups;
   if (JSON.stringify(memberships) !== JSON.stringify(rt.iliasMemberships)) rt.iliasMemberships = memberships;
+}
+
+/**
+ * The catalog of the profile's programme, after a write here or a merge from another device: a new one reads the ILIAS groups'
+ * modules again (`myIliasGroups` reads titles with it), so a group "M13 …" a WiWi catalog left without one gets PIR-M13.
+ */
+export async function followProgramme(rt: Runtime): Promise<void> {
+  const catalog = bundledCatalog(programmeOf(rt.user.profile));
+  if (catalog === rt.catalog) return;
+  rt.catalog = catalog;
+  await refreshDocumentsView(rt);
 }
 
 /**

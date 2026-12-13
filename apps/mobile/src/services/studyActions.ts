@@ -38,6 +38,7 @@ import {
   loadUserState,
 } from "../data/userRepo";
 import { profileOf, profileRow, provisionalHeld, writeProfileFields, type ProfilePatch } from "../data/profileRow";
+import { followProgramme } from "./documents";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
 import type { OwnEventInput } from "../state/store";
@@ -93,7 +94,7 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
     return profileOf(await profileRow(tx));
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
-  rt.catalog = bundledCatalog(programmeOf(stored.profile));
+  await followProgramme(rt);
 }
 
 /**
