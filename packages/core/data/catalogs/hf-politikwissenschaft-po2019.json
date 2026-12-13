@@ -687,6 +687,11 @@
       "id": "fachnoteDecimals",
       "modules": [],
       "note": "BT § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 (S. 298) applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note and says nothing of the Fachnote itself. The catalog keeps two decimals, cut, for the Fachnote too."
+    },
+    {
+      "id": "nebenfachList",
+      "modules": [],
+      "note": "AT § 3 (1) S. 2 (S. 284 f.) allows as Nebenfach, if it can be studied at Tübingen with 60 CP: from the WiSo faculty Empirische Kulturwissenschaft, Erziehungswissenschaft, Soziologie, VWL and BWL; Öffentliches Recht; Geographie; from the Philosophische Fakultät every B.A.-Nebenfach of the former Fakultät für Kulturwissenschaften, Geschichte, Allgemeine Rhetorik, Allgemeine Sprachwissenschaft, Anglistik/Amerikanistik, Computerlinguistik, Germanistik, Internationale Literaturen, Medienwissenschaft, Französisch, Italienisch, Spanisch, Portugiesisch, Skandinavistik, Slavistik; and (Nr. 5) others on application with the faculty's consent. Since Nr. 5 opens the list to any Nebenfach, the frame's minor slot accepts every Nebenfach and the app doesn't check whether one off the list was approved; only Politikwissenschaft itself is left out (it is not on the list, and the app never pairs a subject with itself)."
     }
   ],
   "unchecked": [
