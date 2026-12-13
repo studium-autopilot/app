@@ -5,6 +5,7 @@ import type { ChangeInfo } from "../../state/documents";
 import { DenseRow } from "../../ui/DenseRow";
 import { count, shortDate } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -48,7 +49,7 @@ export function TreePage({
         roomy={false}
         inline
         lightTitle
-        leading={<Icon name="doc.richtext" size={16} color={colors.muted} />}
+        leading={<Icon name="doc.richtext" size={ICON.row} color={colors.muted} />}
         title={title}
         // Open, the page marks its edits itself at its top (`PageSections`).
         states={change && !open ? [{ label: "Text geändert", tone: "info" }] : undefined}

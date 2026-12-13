@@ -116,5 +116,5 @@ export function useReading(list: Literature | null): { rows: ReactElement[]; sou
 
 const styles = StyleSheet.create({
   stack: { gap: SPACE.m },
-  noteRow: { paddingVertical: SPACE.s + 2 },
+  noteRow: { paddingVertical: SPACE.s },
 });

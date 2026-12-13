@@ -1,10 +1,10 @@
 /**
  * A degree made of parts through the store (docs/study-model.md › Degrees made of parts): programme, parts and track written
- * together, the composed catalog loaded from them, a part step's pick dropped once the stored first part changed, and another
- * programme written alone leaving a single programme.
+ * together, the composed catalog loaded from them, a part step's pick dropped once the stored first part changed, another
+ * programme written alone leaving a single programme, and a B.Ed. from before parts picked again staying one.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import type { Clock } from "@studium-autopilot/core";
+import { familyOf, type Clock } from "@studium-autopilot/core";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 
@@ -59,5 +59,23 @@ describe("a degree made of parts in the store", () => {
     expect(profile.parts).toBeUndefined();
     expect(profile.track).toBe("open");
     expect(catalog.id).toBe("ecoba-po2023");
+  });
+
+  it("keeps a B.Ed. from before parts a single programme when Einstellungen picks it again, until the part step's pick", async () => {
+    const app = store();
+    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.updateProfile({ programme: BED });
+    const family = familyOf(BED);
+    if (!family) throw new Error("B.Ed. is pickable");
+    // The Studiengang sheet stores the pick, then opens its part step; the student dismisses it there.
+    await app.actions.chooseFamily(family);
+    expect(app.getSnapshot().study.profile.parts).toBeUndefined();
+    expect(app.getSnapshot().study.catalog.id).toBe(BED);
+    // "Mein Fach fehlt" is the student's choice of the degree made of parts.
+    await app.actions.chooseParts(BED, [BED]);
+    expect(app.getSnapshot().study.catalog.composition?.missing).toContain("subject");
+    // Picked again once it is one, it keeps its parts.
+    await app.actions.chooseFamily(family);
+    expect(app.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
   });
 });

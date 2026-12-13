@@ -4,6 +4,7 @@ import type { ChangeInfo, FolderRow, ItemEntry } from "../../state/documents";
 import { useActions } from "../../state/store";
 import { DenseRow } from "../../ui/DenseRow";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { itemTypeLabel } from "../../ui/labels";
 import { Txt } from "../../ui/Text";
 import { useLayout } from "../../ui/useLayout";
@@ -11,6 +12,7 @@ import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { DiffText } from "./DiffText";
 import { changePills, folderLine, folderPills, itemMeta, itemSymbol, looseTitle } from "./folderText";
+import { dueSoon } from "./iliasDates";
 
 /** What ILIAS writes under a row, or, when it was edited, the edit itself. */
 function Note({ text, change }: { text: string; change?: ChangeInfo | null }) {
@@ -60,9 +62,9 @@ export function Disclosure({ open, symbol }: { open: boolean; symbol: "folder" |
   return (
     <View style={styles.disclosure}>
       <View style={styles.chevron}>
-        <Icon name={open ? "chevron.down" : "chevron.right"} size={11} color={colors.faint} weight="semibold" />
+        <Icon name={open ? "chevron.down" : "chevron.right"} size={ICON.chevron} color={colors.faint} weight="semibold" />
       </View>
-      <Icon name={symbol} size={16} color={colors.muted} />
+      <Icon name={symbol} size={ICON.row} color={colors.muted} />
     </View>
   );
 }
@@ -88,7 +90,7 @@ export function FolderEntryRow({ folder, today, title, inList = false, roomy = t
       roomy={roomy}
       inline
       lightTitle={!inList}
-      leading={node ? <Disclosure open={open} symbol="folder" /> : <Icon name="folder" size={16} color={colors.muted} />}
+      leading={node ? <Disclosure open={open} symbol="folder" /> : <Icon name="folder" size={ICON.row} color={colors.muted} />}
       title={shown}
       states={news ? folderPills(folder) : undefined}
       meta={meta}
@@ -117,10 +119,11 @@ export function ItemRow({ item, roomy = true, kindNamed = false }: { item: ItemE
       roomy={roomy}
       inline
       lightTitle
-      leading={<Icon name={itemSymbol(item.type)} size={16} color={colors.muted} />}
+      leading={<Icon name={itemSymbol(item.type)} size={ICON.row} color={colors.muted} />}
       title={item.title}
       states={changePills(change)}
       meta={itemMeta(item, today, !kindNamed) || undefined}
+      metaTone={dueSoon(item.facts.dueOn, today) ? "warn" : "muted"}
       below={<Note text={item.description} change={change} />}
       end={url ? { kind: "safari" } : undefined}
       onPress={

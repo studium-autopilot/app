@@ -14,9 +14,6 @@ export function checkLine(check: CheckOverview): string {
 /** The button that starts a check: it names what it asks, since "Abfragen" alone beside Lernen said nothing of the learnt cards. */
 export const CHECK_LABEL = "Gelerntes abfragen";
 
-/** Under the button and its counts: what a check does, so the student needn't try it to find out. */
-export const CHECK_EXPLAINED = "Prüft, ob du sie noch weißt. Vergessene kommen zurück zu Lernen.";
-
 /** A deck's way to learnt as a row's word: "gelernt", or "12 von 40 gelernt" while it is learnt in part. */
 export function stageText(stage: DeckStage, learnt: number, cards: number): string | null {
   if (stage === "learnt") return "gelernt";
