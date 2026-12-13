@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { TAP } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
@@ -20,17 +21,20 @@ export function WeekSwitch({ range, away, onStep, onHome }: { range?: string; aw
         </Txt>
       ) : null}
       <Pressable onPress={() => onStep(-1)} accessibilityRole="button" accessibilityLabel="Vorige Woche" style={styles.step}>
-        <Icon name="chevron.left" size={18} color={colors.accentText} />
+        <Icon name="chevron.left" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
       <Pressable onPress={() => onStep(1)} accessibilityRole="button" accessibilityLabel="Nächste Woche" style={styles.step}>
-        <Icon name="chevron.right" size={18} color={colors.accentText} />
+        <Icon name="chevron.right" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
     </View>
   );
 }
 
+/** What a 44 pt touch square reaches past its symbol on each side. */
+const STEP_INSET = (TAP - ICON.bar) / 2;
+
 const styles = StyleSheet.create({
-  // The chevrons keep a 44 pt square to tap but do not make the card's label line taller.
-  row: { flexDirection: "row", alignItems: "center", marginVertical: -12, marginRight: -12 },
+  // The chevrons keep a 44 pt square to tap but do not make the card's label line taller; the last one's glyph ends at the edge.
+  row: { flexDirection: "row", alignItems: "center", marginVertical: -STEP_INSET, marginRight: -STEP_INSET },
   step: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
 });

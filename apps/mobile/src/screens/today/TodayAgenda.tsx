@@ -10,6 +10,7 @@ import { RowGroup } from "../../ui/RowGroup";
 import { Segmented } from "../../ui/Segmented";
 import { heldHeight, releasedHeight } from "../../ui/layout";
 import { SPACE } from "../../ui/theme";
+import { useLayout } from "../../ui/useLayout";
 import { useHeldHeight } from "../../ui/useHeldHeight";
 import { agendaEvent } from "../model/events";
 import { CompactAgendaRow } from "../shared/CompactAgendaRow";
@@ -53,6 +54,7 @@ export interface TodayAgendaProps {
  */
 export function TodayAgenda({ today, panel = false, footer, endInset = 0, release, onExpanded }: TodayAgendaProps) {
   const { study, todos } = useSnapshot();
+  const { pad } = useLayout();
   const [tab, setTab] = useState<Tab>("deadlines");
   const [expanded, setExpanded] = useState(false);
   useEffect(() => onExpanded?.(expanded), [expanded, onExpanded]);
@@ -91,7 +93,7 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
       ]}
     />
   );
-  const empty = (text: string) => (panel ? <View style={styles.panelEmpty}><EmptyState text={text} /></View> : <EmptyState text={text} />);
+  const empty = (text: string) => (panel ? <View style={{ paddingHorizontal: pad }}><EmptyState text={text} /></View> : <EmptyState text={text} />);
   const rows = (items: readonly { key: string; node: ReactNode }[], more: (hidden: number) => string, limit: number, end: readonly string[]) =>
     panel ? (
       <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={more} height={listRoom} endNote={end} />
@@ -154,7 +156,7 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
       onLayout={expanded ? hold.onLayout : (e) => setArea(e.nativeEvent.layout.height)}
     >
       <Card flush style={expanded ? null : styles.fill}>
-        <View style={styles.panelHead} onLayout={(e) => setHead(e.nativeEvent.layout.height)}>
+        <View style={{ padding: pad }} onLayout={(e) => setHead(e.nativeEvent.layout.height)}>
           {control}
         </View>
         {list}
@@ -165,7 +167,5 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
 
 const styles = StyleSheet.create({
   stack: { gap: SPACE.m },
-  panelHead: { padding: SPACE.m },
-  panelEmpty: { paddingHorizontal: SPACE.l },
   fill: { flex: 1 },
 });

@@ -210,7 +210,11 @@ export function gradeGroups(
   }));
 }
 
-/** The mean the grades still to come need for the Zielnote. The cut of the Gesamtnote is ignored, so it errs on the safe side. */
+/**
+ * The mean the grades still to come need for the Zielnote. The cuts are ignored, the Gesamtnote's and in a degree made of parts
+ * each Fachnote's: it may ask for a better mean than the target needs, or call it unreachable where the cuts would still reach it,
+ * but never names a mean that misses it.
+ */
 export function targetOutlook(
   catalog: ProgrammeCatalog,
   states: readonly ModuleState[],

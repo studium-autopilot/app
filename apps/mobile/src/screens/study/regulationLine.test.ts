@@ -1,4 +1,4 @@
-import { bundledCatalog, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { bundledCatalog, catalogOf, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeWeightPart, regulationLine } from "./regulationLine";
 
@@ -42,5 +42,12 @@ describe("regulationLine: the Gesamtnote's weight", () => {
 
   it("keeps the share of a share-weighted catalog", () => {
     expect(lineOf(bundledCatalog("ecoba-po2023"), "BA302", "economics")).toMatch(/66 % der Gesamtnote$/);
+  });
+
+  it("names no share in a degree made of parts, where a group's weight is its share of one part's Fachnote", () => {
+    // Before the fix both read "100 % der Gesamtnote": the subject's one group and the thesis's, each of weight 1.
+    const bed = catalogOf({ programme: "bed-wiwi-po2015", parts: ["bed-wiwi-po2015"] });
+    expect(lineOf(bed, "L100", "withThesis")).not.toMatch(/Gesamtnote|%/);
+    expect(lineOf(bed, "L302", "withThesis")).not.toMatch(/Gesamtnote|%/);
   });
 });

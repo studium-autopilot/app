@@ -6,11 +6,12 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { CompactRow } from "../../ui/CompactRow";
+import { Footnote } from "../../ui/Footnote";
 import { RowGroup } from "../../ui/RowGroup";
 import { Sheet } from "../../ui/Sheet";
 import { SwitchRow } from "../../ui/SwitchRow";
-import { Txt } from "../../ui/Text";
 import { deviceWord } from "../settings/deviceWord";
+import { GroupRows } from "../settings/GroupRows";
 import { topicNote } from "../settings/sourceText";
 import { offersSuggestions } from "../settings/suggestionText";
 
@@ -41,10 +42,10 @@ export function TopicSwitches() {
 }
 
 /**
- * Which optional dates the student sees: topics to hide and, with `groups`, the groups to follow. Stored at once, and it applies
- * everywhere dates show (Termine, Heute, reminders, widgets), so it says so.
+ * Which optional dates the student sees: topics to hide and the groups to follow. Stored at once, and it applies everywhere
+ * dates show (Termine, Heute, reminders, widgets), so it says so.
  */
-export function TopicSheet({ visible, onClose, groups = false }: { visible: boolean; onClose: () => void; groups?: boolean }) {
+export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { interests } = useSnapshot();
   const actions = useActions();
   // A route opened from here waits until the sheet has gone.
@@ -58,35 +59,21 @@ export function TopicSheet({ visible, onClose, groups = false }: { visible: bool
     setNext(null);
   };
   return (
-    <Sheet visible={visible} title={groups ? "Themen und Gruppen" : "Themen"} onClose={onClose} onDismissed={opened}>
+    <Sheet visible={visible} title="Themen und Gruppen" onClose={onClose} onDismissed={opened}>
       <TopicSwitches />
-      {groups && interests.groups.length ? (
-        <RowGroup label="Gruppen, denen du folgst">
-          {interests.groups.map((group) => (
-            <SwitchRow
-              key={group.id}
-              title={group.name}
-              value={interests.followedGroups.has(group.id)}
-              onChange={(follows) => void actions.followGroup(group.id, follows)}
-            />
-          ))}
-        </RowGroup>
+      {/* A group is followed with its circle, as in Quellen: one control for one choice in both places. */}
+      {interests.groups.length ? (
+        <GroupRows groups={interests.groups} followed={interests.followedGroups} onFollow={(id, follows) => void actions.followGroup(id, follows)} />
       ) : null}
-      <Txt variant="meta" tone="muted">
-        {topicNote(deviceWord(), interests.inDepartment)}
-      </Txt>
-      {groups ? (
-        // Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet.
-        <>
-          <RowGroup>
-            <CompactRow title="Quellen" onPress={() => open("/quellen")} />
-          </RowGroup>
-          {offersSuggestions(desktopScreens()) ? (
-            <View style={styles.start}>
-              <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })} />
-            </View>
-          ) : null}
-        </>
+      <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
+      {/* Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet. */}
+      <RowGroup>
+        <CompactRow title="Quellen" onPress={() => open("/quellen")} />
+      </RowGroup>
+      {offersSuggestions(desktopScreens()) ? (
+        <View style={styles.start}>
+          <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })} />
+        </View>
       ) : null}
     </Sheet>
   );

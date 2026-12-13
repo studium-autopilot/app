@@ -46,6 +46,24 @@ describe("a degree made of parts and an older app on another device", () => {
     expect(catalogOf(profile).tracks.some((t) => t.id === profile.track)).toBe(true);
   });
 
+  it("keeps one device's whole degree where the held programme and parts carry different stamps", () => {
+    // An older app on a device whose clock ran a day ahead left programme and track at F, the parts at an earlier stamp.
+    const [t, f] = [1_000_000, 1_000_000 + 86_400_000];
+    const before = write(null, degree, t - 1_000, "dNew");
+    const held = write(before, { programme: "ecoba-po2023", track: "open" }, f, "dOld");
+    const edit = (on: SyncRow, fields: Record<string, unknown>, at: number, device: string, together: string[][]) =>
+      writeFields(on, "profile", "profile", fields, { t: at, device }, true, together);
+    const med = { programme: "med-wirtschaftswissenschaft-po2018", parts: ["med-wirtschaftswissenschaft-po2018"], track: "withThesis" };
+    const choice = [["programme", "parts", "track"]];
+    // X, holding that, picks the B.Ed. at t + 600 001 (its clock capped); Y, offline since before it, the M.Ed. at t + 660 000.
+    const profile = merged(held, edit(held, degree, t + 600_001, "dX", choice), edit(before, med, t + 660_000, "dY", choice));
+    expect(profile).toMatchObject({ programme: BED, parts: [BED], track: "withThesis" });
+    expect(catalogOf(profile).id).toBe(COMPOSED);
+    // Stamped field by field, X's programme (F + 1) met Y's parts (t + 660 000, later than X's t + 600 001): the degree fell apart.
+    const apart = merged(held, edit(held, degree, t + 600_001, "dX", []), edit(before, med, t + 660_000, "dY", []));
+    expect(apart.parts?.[0]).not.toBe(apart.programme);
+  });
+
   it("lets the newer app's later degree win over an older write", () => {
     const older = write(null, { programme: "ecoba-po2023", track: "open" }, 1_000, "dOld");
     const later = write(older, degree, 2_000, "dNew");

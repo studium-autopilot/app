@@ -18,7 +18,7 @@ import { OPEN_KIND } from "../attest/work";
 import { readKey } from "../bytes";
 import { DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
 import type { ServerDeps } from "../deps";
-import { emptyResponse, jsonResponse, type HttpRequest, type HttpResponse } from "../http";
+import { emptyResponse, failResponse as fail, jsonResponse, readJsonBody as readJson, retryResponse, type HttpRequest, type HttpResponse } from "../http";
 import { hashSecret, isId, KEY_BYTES, randomId, tokenOwner, wrapKey } from "../keys";
 import { LIFETIMES } from "../oauth/grantTokens";
 import { serverOf } from "../oauth/params";
@@ -46,18 +46,7 @@ const CODE_EVERY_MS = 30_000;
 const CODES_PER_DAY = 20;
 const DAY_MS = 86_400_000;
 
-const fail = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
-  jsonResponse(status, { error, ...extra }, headers);
-const rateLimited = (seconds: number) => fail(429, "rate_limited", { retry_after: seconds }, { "retry-after": `${seconds}` });
-
-function readJson(request: HttpRequest): Record<string, unknown> | null {
-  try {
-    const body: unknown = JSON.parse(request.body);
-    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
+const rateLimited = (seconds: number) => retryResponse(429, "rate_limited", seconds);
 
 /** The link whose credential the request carries: 401 for a wrong secret, 404 for a link that is gone (deleted or expired). */
 async function linkOf(deps: ServerDeps, request: HttpRequest): Promise<{ ok: true; link: LinkRecord } | { ok: false; response: HttpResponse }> {

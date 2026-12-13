@@ -1,19 +1,22 @@
 import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { selectionColours } from "./selectionColours";
-import { RADIUS, SPACE, TAP } from "./theme";
+import { RADIUS, SPACE, TAP, TYPE } from "./theme";
 import { useTheme } from "./useTheme";
 
 /**
  * A page's search field under its title (`PageHead`'s `below`), as iOS draws one: a magnifier, the text, a clear button while
  * something is typed. In the page rather than the native bar, which the pages no longer have. Opt-in `autoFocus`: a search
- * page opened from a magnifier starts with the keyboard up.
+ * page opened from a magnifier starts with the keyboard up. On the web it is a `search` landmark, whose keyboard focus ring
+ * follows the field's rounded edge rather than the text's square box (`webChromeCss`), as a `TextField`'s does.
  */
 export function SearchField({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (text: string) => void; placeholder: string; autoFocus?: boolean }) {
   const { colors, scheme } = useTheme();
   return (
-    <View style={[styles.field, { backgroundColor: colors.surface2 }]}>
-      <Icon name="magnifyingglass" size={16} color={colors.muted} />
+    // React Native's `Role` has no "search"; react-native-web writes it to the page as it is.
+    <View {...(Platform.OS === "web" ? ({ role: "search" } as object) : null)} style={[styles.field, { backgroundColor: colors.surface2 }]}>
+      <Icon name="magnifyingglass" size={ICON.row} color={colors.muted} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -32,7 +35,7 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
       />
       {value ? (
         <Pressable onPress={() => onChange("")} accessibilityRole="button" accessibilityLabel="Suche leeren" hitSlop={SPACE.s} style={styles.clear}>
-          <Icon name="xmark.circle.fill" size={17} color={colors.faint} />
+          <Icon name="xmark.circle.fill" size={ICON.row} color={colors.faint} />
         </Pressable>
       ) : null}
     </View>
@@ -40,8 +43,8 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", alignItems: "center", gap: SPACE.s - 2, minHeight: TAP, borderRadius: RADIUS.control, paddingLeft: SPACE.m - 2 },
-  // 17 pt: iOS zooms into a field set smaller.
-  input: { flex: 1, fontSize: 17, paddingVertical: SPACE.s },
+  field: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP, borderRadius: RADIUS.control, paddingLeft: SPACE.m },
+  // The body size: iOS zooms into a field set smaller than 16 pt.
+  input: { flex: 1, fontSize: TYPE.body, paddingVertical: SPACE.s },
   clear: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
 });

@@ -5,10 +5,11 @@ import type { BoxContent } from "./boxContent";
 import type { RoomStyle } from "./boxLines";
 import { dayMonth, time } from "./format";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import { COURSE_KIND_LABEL } from "./labels";
 import { textScale, Txt } from "./Text";
 import { SHRINK } from "./textWidth";
-import { TYPE } from "./theme";
+import { SPACE, TYPE } from "./theme";
 import { useTheme } from "./useTheme";
 import { boxFrame, gridBoxContent } from "./weekBoxes";
 import { TINY } from "./weekPlacement";
@@ -123,7 +124,7 @@ function Lines({ item, content, headColour, lineHeight, size, roomColour }: { it
             {content.head ? ` ${content.head}` : ""}
             {content.head ? inline : null}
           </Txt>
-          {item.online ? <Icon name="video" size={11} color={colors.muted} /> : null}
+          {item.online ? <Icon name="video" size={ICON.inline} color={colors.muted} /> : null}
           {content.kind && !content.kind.ownLine ? <KindLabel label={content.kind.label} /> : null}
         </View>
       ) : null}
@@ -178,10 +179,11 @@ function KindLabel({ label, ownLine }: { label: string; ownLine?: boolean }) {
 
 const styles = StyleSheet.create({
   box: { position: "absolute", borderRadius: RADIUS.box, overflow: "hidden" },
-  head: { flexDirection: "row", alignItems: "center", gap: 3 },
+  head: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   code: { flexShrink: 1 },
   kind: { marginLeft: "auto", borderRadius: RADIUS.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
-  kindText: { fontSize: 10, lineHeight: 13 },
+  // The caps size, the app's smallest; `boxContent` measures the pill at it.
+  kindText: { fontSize: TYPE.caps, lineHeight: 14 },
   kindLine: { flexDirection: "row" },
   kindOwnLine: { marginLeft: 0 },
   bold: { fontWeight: "600" },

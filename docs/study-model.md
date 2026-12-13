@@ -33,7 +33,12 @@ does a single-subject programme of another department that fits it.
   A printed code that some catalog writes with a prefix names a different module per catalog, so it is never a distinctive form,
   however distinctive it looks (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026):
   found as distinctive, it would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed
-  code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
+  code itself names one module everywhere and may be distinctive. An older PO whose handbook prints a code the current PO prints
+  for another module writes it with a prefix of the programme and the PO's year, its `codePrefix` (Soziologie PO 2018's
+  `SOZ18-So-B1` beside PO 2023's `So-B1`): a title printing `So-B1` then names each student's own module, alone and in a degree
+  whichever part holds it, since each part keeps its prefix. A test asks every code that writes another catalog's code behind a
+  prefix for that `codePrefix`. Rejected: reading a distinctive code the catalog lacks as its prefixed form, which would put
+  another programme's code (a WiWi `B110` before an `XY-B110`) on a module of this one. A code counts in a title only as a word of its own (`asWord`):
   a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
   "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
@@ -80,20 +85,16 @@ does a single-subject programme of another department that fits it.
   plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
 - **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
   each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog); a module
-  without an entry keeps its catalog name. The app's generator computes that file (`shortNameMap` in
-  `apps/mobile/src/screens/model/shortNames.ts`), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
-  iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
-  reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
+  without an entry keeps its catalog name. Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
 ## Degrees made of parts (`catalog/degree.ts`, `catalog/compose*.ts`, `catalog/frames/`; Philip, 13.12.)
 A B.A. Kombinationsstudiengang (KRPO 2021: a Hauptfach with its überfachliche Kompetenzen, and a Nebenfach) and Lehramt Gymnasium
 (B.Ed. AT 2015, M.Ed. AT 2018: two subjects and the Bildungswissenschaften) are one degree made of parts, each part studied under
 its own Besonderer Teil.
-- **A part is an ordinary catalog** with a `part` (its frame, role, Fachgebiet key, short name, the Fachgebiete it never combines
-  with, sources), so each part is checked, sourced and looked up like any programme. What the parts share lives in the **frame**,
-  one per framework ordinance, in code: the slots by role and count, which roles may carry the thesis, the Gesamtnote's weights,
-  decimals and cut, and the combination rules, each value sourced. A slot may take parts of another frame (`accepts`: a
+- **A part is an ordinary catalog** with a `part` that places it in its frame, so each part is checked, sourced and looked up like
+  any programme. What the parts share (slots, thesis, Gesamtnote, combination) lives in the **frame**, one per framework
+  ordinance, in code, each value sourced. A slot may take parts of another frame (`accepts`: a
   Nebenfach built for KRPO 2021 under an older Fachbereich's Hauptfach), or of any frame where the ordinance restricts them by
   subject alone (KRPO 2021 § 3 (1): every Nebenfach but those of the Hauptfach's negative list and of its own Fachgebiet); the
   degree's Gesamtnote, thesis and combination stay its first part's frame's.
@@ -161,7 +162,10 @@ What no source says is null, never another programme's value.
   gives them in words and dates none.
 - **General part:** a programme follows the one its Besonderer Teil names: a 2021 Rahmenordnung, or a general part of its own from
   before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where an older one is
-  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013).
+  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013). In a degree made of
+  parts each part keeps its own (a KRPO Hauptfach beside a Nebenfach under an older Fachbereich's AT): a module's exams, its
+  Fristen and the thesis follow its part's, never the first part's for all, and Prüfungen shows the rules once per general part,
+  named by its parts, or once without names where every part shares one.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before

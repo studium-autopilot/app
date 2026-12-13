@@ -6,6 +6,7 @@ import { useActions, useSnapshot } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { textScale, Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
@@ -53,7 +54,7 @@ export function AssistantReminder() {
     <Card label="KI-Assistent">
       <View style={regular ? styles.across : styles.down}>
         <View style={[styles.lead, regular ? styles.part : null]}>
-          <Icon name="doc.text.magnifyingglass" size={22} color={categories.documents} weight="medium" />
+          <Icon name="doc.text.magnifyingglass" size={ICON.bar} color={categories.documents} weight="medium" />
           <View style={styles.leadText}>
             <Txt variant="rowTitle">Frag Claude oder ChatGPT zu deinen ILIAS-Unterlagen</Txt>
             <Txt variant="meta" tone="muted">
@@ -64,7 +65,7 @@ export function AssistantReminder() {
         <View style={[styles.more, regular ? styles.part : null]}>
           {MORE.map((item) => (
             <View key={item.symbol} style={styles.item}>
-              <Icon name={item.symbol} size={15} />
+              <Icon name={item.symbol} size={ICON.symbol} />
               <Txt variant="meta" style={styles.itemText}>
                 {item.text}
               </Txt>
