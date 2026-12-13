@@ -100,13 +100,15 @@ export interface AlmaTimetableRead {
 
 /**
  * Everything in the ILIAS calendar: deadlines, group sign-up windows and the other dates (`iliasDateEvents`). `modules`: each
- * ILIAS object's module from the crawl (`objectModules`); a deadline the crawl hasn't seen falls back to a code in its title.
+ * ILIAS object's module from the crawl (`objectModules`); a deadline the crawl hasn't seen falls back to a code in its title,
+ * read with the student's `catalog`.
  * `timetables` (Alma and central): an ILIAS session one of them has only names it. Given as a promise (the Alma read still
  * running), the feed is fetched at once and read once they are there; a renewal's login waits for them too.
  */
 export function refreshIliasCalendar(
   deps: FeedDeps,
   until: IsoDate,
+  catalog: ProgrammeCatalog,
   modules: ReadonlyMap<string, ModuleCode>,
   timetables: readonly Timetable[] | Promise<readonly Timetable[]>,
 ): Promise<FeedResult<IliasDeadlinesRead>> {
@@ -118,7 +120,7 @@ export function refreshIliasCalendar(
     const { deadlines, unknownKind, windows, entries } = result.counts;
     const log = { deadlines, unknownKind, dates: windows + entries, warnings: result.warnings.length };
     const dates = iliasDateEvents(result.windows, result.entries, { moduleCodeOf, isTimetabled: timetableSessions(await ready) });
-    const events = [...iliasDeadlineEvents(result.deadlines, { moduleCodeOf }), ...dates];
+    const events = [...iliasDeadlineEvents(result.deadlines, { moduleCodeOf, catalog }), ...dates];
     return { value: { events, complete: result.complete, log }, empty: false };
   };
   return readFeed(deps, "ilias-calendar", read, false, ready);

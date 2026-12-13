@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../study/catalog/registry";
 import { iliasDeadlineEvents, isPeerFeedback, submissionNumber, type IliasDeadline } from "./iliasDeadlines";
 import { lockScreenTitle } from "./lockScreen";
 
@@ -20,6 +21,24 @@ describe("iliasDeadlineEvents", () => {
     expect(ids([dl("Blatt 3 (Passwort: Igel42)", "2026-11-03")])).toEqual(ids([dl("Blatt 3", "2026-11-03")]));
     const sameDay = ids([dl("Kurzaufgabe", "2026-11-03", 720), dl("Kurzaufgabe", "2026-11-03", 1435), dl("Kurzaufgabe", "2026-11-03", 1435)]);
     expect(sameDay).toHaveLength(2);
+  });
+
+  it("names an exercise's module by the crawl first, then by the student's catalog in its title, then by a distinctive code", () => {
+    const chemie = bundledCatalog("bsc-chemie-po2025");
+    const codes = (list: IliasDeadline[], options: Parameters<typeof iliasDeadlineEvents>[1]) => iliasDeadlineEvents(list, options).map((e) => e.moduleCode ?? null);
+    const list = [
+      dl("Übungsblatt 3 OC1", "2026-11-03", 1435, { ref: "1" }),
+      dl("Blatt 4 (Abgabe Raum C102), AC1", "2026-11-04", 1435, { ref: "2" }),
+      dl("Hausaufgabe B110", "2026-11-05", 1435, { ref: "3" }),
+      dl("Protokoll", "2026-11-06", 1435, { ref: "4" }),
+    ];
+    expect(codes(list, { catalog: chemie })).toEqual(["OC1", "AC1", "B110", null]);
+    expect(codes(list, { catalog: chemie, moduleCodeOf: (ref) => (ref === "1" || ref === "4" ? "PC1" : null) })).toEqual(["PC1", "AC1", "B110", "PC1"]);
+    // Without the catalog only the distinctive code counts, as before: a room in a WiWi code's form too, which only the catalog
+    // tells apart from the student's module.
+    expect(codes(list, {})).toEqual([null, "C102", "B110", null]);
+    const pir = bundledCatalog("ma-peace-research-and-international-relations-po2024");
+    expect(codes([dl("M13 Response Paper", "2026-11-07")], { catalog: pir })).toEqual(["PIR-M13"]);
   });
 
   it("identifies peer-feedback deadlines and extracts submission numbers", () => {

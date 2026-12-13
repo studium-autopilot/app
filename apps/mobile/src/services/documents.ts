@@ -201,8 +201,8 @@ export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   const build = ++rt.documentsBuild;
   const [view, groups, memberships] = await Promise.all([
     buildDocumentsSnapshot(rt.documentStore, rt.deps.files, rt.downloading, berlinToday(rt.deps.clock)),
-    myIliasGroups(rt.documentStore),
-    iliasMemberships(rt.documentStore),
+    myIliasGroups(rt.documentStore, rt.catalog),
+    iliasMemberships(rt.documentStore, rt.catalog),
   ]);
   if (build !== rt.documentsBuild) return;
   rt.documents = view.snapshot;

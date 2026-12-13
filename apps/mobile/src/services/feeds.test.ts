@@ -51,7 +51,7 @@ describe("a feed outside the university network", () => {
   it("reports vpn-required when the renewal's login can't reach ILIAS or Alma, instead of failing the refresh", async () => {
     // No link stored yet, so the refresh asks the login for one, and that request never got an answer while the website did.
     const ilias = setup({}, {}, new UniError("vpn-required", { host: "ovidius.uni-tuebingen.de" }));
-    expect(await refreshIliasCalendar(ilias.deps, UNTIL, new Map(), [])).toEqual({ kind: "problem", problem: "vpn-required" });
+    expect(await refreshIliasCalendar(ilias.deps, UNTIL, bundledCatalog(), new Map(), [])).toEqual({ kind: "problem", problem: "vpn-required" });
     const alma = setup({}, {}, new UniError("timeout", { host: "alma.uni-tuebingen.de" }));
     expect(await refreshAlmaTimetable(alma.deps, UNTIL, bundledCatalog(), STORED)).toEqual({ kind: "problem", problem: "offline" });
   });
@@ -133,7 +133,7 @@ describe("Alma timetable feed", () => {
 describe("ILIAS calendar feed", () => {
   it("renews a dead token, which ILIAS answers with an empty page", async () => {
     const { deps, renewals, fetched } = setup({ [`${ILIAS}old`]: { status: 200, body: "" }, [`${ILIAS}new`]: { status: 200, body: calendar() } }, { "ilias-calendar": `${ILIAS}old` }, { kind: "renewed", url: `${ILIAS}new` });
-    expect(await refreshIliasCalendar(deps, UNTIL, new Map(), [])).toEqual({
+    expect(await refreshIliasCalendar(deps, UNTIL, bundledCatalog(), new Map(), [])).toEqual({
       kind: "ok",
       value: { events: [], complete: true, log: { deadlines: 0, unknownKind: 0, dates: 0, warnings: 0 } },
     });
@@ -143,7 +143,7 @@ describe("ILIAS calendar feed", () => {
 
   it("reports a link that stays dead after the day's renewal", async () => {
     const { deps } = setup({ [`${ILIAS}old`]: { status: 200, body: "" } }, { "ilias-calendar": `${ILIAS}old` }, { kind: "skipped", nextAttemptAt: 0 });
-    expect(await refreshIliasCalendar(deps, UNTIL, new Map(), [])).toEqual({ kind: "problem", problem: "ilias-changed" });
+    expect(await refreshIliasCalendar(deps, UNTIL, bundledCatalog(), new Map(), [])).toEqual({ kind: "problem", problem: "ilias-changed" });
   });
 
   it("says what the feed held for the refresh log, an unknown kind and the other dates included", async () => {
@@ -151,7 +151,7 @@ describe("ILIAS calendar feed", () => {
       "DTEND;TZID=Europe/Berlin:20261112T120000", `URL;VALUE=URI:https://ovidius.uni-tuebingen.de/goto.php/${url}`];
     const feed = calendar(entry("1", "Blatt 1 (Abgabetermin)", "exc/9001"), entry("2", "Blatt 2 (Abgabe bis)", "exc/9002"), entry("3", "Vorlesung 1", "sess/7101"));
     const { deps } = setup({ [`${ILIAS}t`]: { status: 200, body: feed } }, { "ilias-calendar": `${ILIAS}t` });
-    const result = await refreshIliasCalendar(deps, UNTIL, new Map(), []);
+    const result = await refreshIliasCalendar(deps, UNTIL, bundledCatalog(), new Map(), []);
     expect(result.kind === "ok" ? result.value.log : result).toEqual({ deadlines: 2, unknownKind: 1, dates: 1, warnings: 0 });
   });
 
@@ -160,7 +160,7 @@ describe("ILIAS calendar feed", () => {
       "DTEND;TZID=Europe/Berlin:20261112T235500", `URL;VALUE=URI:https://ovidius.uni-tuebingen.de/goto.php/exc/${ref}`];
     const feed = calendar(deadline("9001", "Übungsblatt 4"), deadline("9002", "S100 Blatt 2"), deadline("9003", "Blatt 1"));
     const { deps } = setup({ [`${ILIAS}t`]: { status: 200, body: feed } }, { "ilias-calendar": `${ILIAS}t` });
-    const result = await refreshIliasCalendar(deps, UNTIL, new Map([["9001", "B110"]]), []);
+    const result = await refreshIliasCalendar(deps, UNTIL, bundledCatalog(), new Map([["9001", "B110"]]), []);
     expect(result.kind === "ok" ? result.value.events.map((e) => [e.title, e.moduleCode]) : result).toEqual([
       ["Übungsblatt 4", "B110"],
       ["S100 Blatt 2", "S100"],

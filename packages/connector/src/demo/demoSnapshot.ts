@@ -82,7 +82,7 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
   const moduleCodeOf = (ref: string) => university.modules.get(ref) ?? null;
   const { deadlines, windows, entries } = university.calendar;
   const ilias = [
-    ...iliasDeadlineEvents(deadlines, { moduleCodeOf }),
+    ...iliasDeadlineEvents(deadlines, { moduleCodeOf, catalog }),
     ...iliasDateEvents(windows, entries, { moduleCodeOf, isTimetabled: timetableSessions([university.alma, centralTimetable]) }),
   ];
   const interests = { followedGroups: followedGroups(new Map(), inDepartment), hiddenTopics: new Set<EventTopic>(), inDepartment };
