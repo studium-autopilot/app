@@ -340,6 +340,16 @@
   },
   "gaps": [
     {
+      "id": "weightedParts",
+      "modules": [
+        "GEO 79",
+        "GEO 80",
+        "GEO 34",
+        "GEO 43"
+      ],
+      "note": "These modules' grades weight their graded parts by the handbook's percentages, not by CP: GEO 79 and GEO 80 Referat and Hausarbeit 50 % each; GEO 34 Klausur 70 %, Übungsaufgaben 30 %; GEO 43 Klausur and Portfolioprüfung 50 % each; each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
       "id": "fachdidaktik2Code",
       "modules": [
         "GEO 80"

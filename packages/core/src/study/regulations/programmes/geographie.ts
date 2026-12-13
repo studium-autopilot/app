@@ -62,7 +62,7 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 5. Fachsemester vorsieht",
         ects: null,
-        sources: [{ ...BT_BED_GEO, ref: "§ 6", page: "S. 157" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_BED_GEO, ref: "§ 6", page: "S. 157" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -94,7 +94,7 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 3. Fachsemester vorsieht",
         ects: null,
-        sources: [{ ...BT_MED_GEO, ref: "§ 6", page: "S. 867" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED_GEO, ref: "§ 6", page: "S. 867" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },

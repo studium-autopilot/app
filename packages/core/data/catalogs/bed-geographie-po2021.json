@@ -596,6 +596,15 @@
   },
   "gaps": [
     {
+      "id": "weightedParts",
+      "modules": [
+        "GEO 13",
+        "GEO 21",
+        "GEO 33"
+      ],
+      "note": "These modules' grades weight their graded parts by the handbook's percentages, not by CP: GEO 13 Klausur 70 %, Übungsaufgaben 30 %; GEO 21 and GEO 33 Klausur and Portfolioprüfung 50 % each; each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
       "id": "geo21Semester",
       "modules": [
         "GEO 21"
