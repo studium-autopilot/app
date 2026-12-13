@@ -14,7 +14,7 @@ const NO_ADDITIONAL = "Zusätzliche CP nur, wo der Besondere Teil sie zulässt; 
 export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-soziologie-po2023",
-    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_HF, ref: "§ 13 S. 2", page: "S. 269" }] },
+    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_HF, ref: "§ 13 S. 2", page: "S. 270" }] },
     procedure: "krpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
@@ -22,7 +22,7 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "CP der Module So-B1, So-B2, So-B3.1, So-B3.2, So-B4.1, So-B4.2, So-B4.3, So-B5.1 und So-B5.2",
         ects: null,
-        sources: [{ ...BT_HF, ref: "§ 11", page: "S. 268" }],
+        sources: [{ ...BT_HF, ref: "§ 11", page: "S. 269" }],
       },
       allocation: null,
     },
@@ -31,13 +31,13 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: 25 % Abschlussmodul (Bachelorarbeit), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 268 f." }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 269" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
   {
     catalogId: "nf-soziologie-po2023",
-    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_NF, ref: "§ 8 S. 2", page: "S. 272" }] },
+    po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_NF, ref: "§ 8 S. 2", page: "S. 273" }] },
     procedure: "krpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
@@ -47,7 +47,7 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_NF, ref: "§ 7", page: "S. 272" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [{ ...BT_NF, ref: "§ 7", page: "S. 273" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
