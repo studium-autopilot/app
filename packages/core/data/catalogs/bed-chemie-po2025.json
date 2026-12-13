@@ -566,6 +566,15 @@
   },
   "gaps": [
     {
+      "id": "weightedParts",
+      "modules": [
+        "PCLA1",
+        "OCLA2",
+        "PCLA2"
+      ],
+      "note": "The grade of PCLA1 and PCLA2 (written lab protocols and an exam) and of OCLA2 (an exam on Instrumentelle Analytik and one on the other parts) weights its two graded parts 1:2, each step cut to one decimal (MHB; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
       "id": "alapGraded",
       "modules": [
         "ALAP"

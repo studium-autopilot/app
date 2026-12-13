@@ -34,6 +34,11 @@
       "id": "at",
       "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 2 Chemie (auslaufend)“",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
   "modules": [
@@ -522,6 +527,15 @@
     "decimals": 1
   },
   "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "PCLA1",
+        "OCLA2",
+        "PCLA2"
+      ],
+      "note": "The grade of PCLA1 and PCLA2 (written lab protocols and an exam) and of OCLA2 (an exam on Instrumentelle Analytik and one on the other parts) weights its two graded parts 1:2, each step cut to one decimal (MHB; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
     {
       "id": "noHandbook",
       "modules": [

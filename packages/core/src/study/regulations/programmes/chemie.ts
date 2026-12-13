@@ -125,7 +125,7 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Chemie: FDCM und IMC",
         ects: null,
-        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
