@@ -32,7 +32,7 @@ describe("two devices of one student", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.ready;
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "economics" });
+    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: { id: "economics", of: "ecoba-po2023" } });
     await phone.store.actions.addTodo({ text: "Übungsblatt 3 abgeben" });
     await phone.store.actions.setModuleState("B110", { status: "passed", grade: 1.7 });
     const deck = await phone.store.actions.addDeck({ title: "Makro", moduleCode: null });
