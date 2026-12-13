@@ -196,6 +196,12 @@ export const JOURNEYS = [
     args: [...monday("10:00"), ...IPHONE, ...LINK_CLAUDE, ...aria('alertdialog "Neue Verbindung: claude.ai"'), "--tap-exact", "Ja", ...expect("Verbunden", "claude.ai"), "--expect-aria-not", "alertdialog"],
   },
   {
+    // "Fehlt etwas?" sends the student's own programme unless they leave it out: it and "Nicht mitsenden" stay in sight while
+    // they search for another.
+    id: "wunsch-own-programme", area: "einstellungen", covers: ["einst-wunsch-programme"],
+    args: [...monday("14:00"), ...IPHONE, "--route", "/wunsch?kind=feature", ...aria('button "B.Sc. Economics and Business Administration" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Economics and Business Administration" [pressed]'), ...tap("Nicht mitsenden"), "--expect-aria-not", 'button "B.Sc. Economics and Business Administration"'],
+  },
+  {
     // Without the demo (the relay never runs in it); right after Einrichten the sheet shows the code at once.
     id: "relay-setup", area: "einstellungen", covers: ["einst-relay"],
     args: [...monday("14:00"), ...IPHONE, "--no-demo", "--relay", "empty", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter", "Später", "Seiten und Einstellungen"), "--tap-exact", "Einstellungen", ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"), "--scroll", "4000", ...tap("Zustimmen und einrichten"), "--wait", "2500", ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"), ...aria('button "Neuer Code"')],
@@ -208,6 +214,13 @@ export const JOURNEYS = [
   {
     id: "einrichtung-demo-login", area: "einrichtung", covers: ["einr-login"],
     args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter"), ...expect("Mit der Uni verbinden"), "--field", "Benutzername", "--type", "demo", "--field", "Passwort", "--type", "x", "--tap-exact", "Verbinden", ...expect("Guten Tag", "Abgabe Übungsblatt 4")],
+  },
+  {
+    // "Mein Studiengang fehlt": the programme comes from the university's list, never typed, and Weiter waits for the pick. A
+    // search after the pick leaves it picked and in sight. The web harness has no "Fehlt etwas?" receiver, so going on sends
+    // nothing.
+    id: "einrichtung-missing-programme", area: "einrichtung", covers: ["einr-missing-programme"],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Psychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
   },
   // Navigation
   {
