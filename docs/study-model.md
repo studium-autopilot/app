@@ -31,9 +31,19 @@ does a single-subject programme of another department that fits it.
   students are under the next one by rule, so it is neither offered nor the default; a profile already on it keeps it until the
   student chooses, as ids are never removed. On a change of start (`poForStart`), a PO other than the one the old start put the
   student under is their choice (a switch, or an old PO kept past its deadline) and stays while the new start allows it; one the
-  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field and survives sync. The
-  first start checks its PO against the final start too, since a PO from Obsidian or from before the screen was left may not
-  fit it. Picking the same programme again keeps its PO (`poOfFamily`); a change of PO is a change of programme.
+  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field; the price: a choice
+  that a passing start made the default reads as the start's (choose PO 2026 at WS 2024/25, move the start to WS 2027/28 and
+  back, and PO 2021 returns), and sync merges the start and the programme separately, so a start written on one device and a
+  PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The PO moves
+  inside the write that stores the start, from the row as it stands then (`writeProfile`), never from what a screen showed:
+  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
+  PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
+  written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
+  back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
+  its PO (`poOfFamily`); a change of PO is a change of programme. A programme renamed with its new PO, whose Besonderer Teil
+  keeps the old name's students under the old PO until a deadline (Erziehungswissenschaft → Soziale Arbeit und Weiterbildung),
+  is one family (`renamedTo`; Philip, 12.12.). The picker lists it under each name, so a student finds it by the one they know.
+  Both rows are the same programme and carry its mark, and the PO step's labels carry the names (`poLabel`).
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
