@@ -81,10 +81,10 @@ describe("B.Ed. Sport, PO 2015", () => {
     expect(overallGrade(bed2015, states, "withThesis").grade).toBe(2);
   });
 
-  it("shares modules 3 to 12 with the PO 2026, with the same title, CP and grading", () => {
+  it("shares modules 3 to 12 with the PO 2026, with the same title, CP, grading and terms offered", () => {
     const facts = (catalog: ProgrammeCatalog, code: string) => {
       const m = catalog.modules.find((module) => module.code === code);
-      return m && [m.title, m.ects, m.graded];
+      return m && [m.title, m.ects, m.graded, m.offered];
     };
     for (const code of [...shared, "SPW-BE-12"]) expect(facts(bed2015, code), code).toEqual(facts(bed2026, code));
   });

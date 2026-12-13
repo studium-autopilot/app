@@ -105,7 +105,8 @@
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
-        "winter"
+        "winter",
+        "summer"
       ],
       "languages": [
         "de"
