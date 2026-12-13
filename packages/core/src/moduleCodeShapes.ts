@@ -237,4 +237,13 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // B.A. Anglistik/Amerikanistik (PO 2016): the handbooks print EAS_BA_01 to 13, partly for other modules than the PO 2022 of
+    // English and American Studies; those the catalogs prefix AAK-. So no EAS_BA_ code is looked for in a title without the
+    // student's catalog.
+    department: "anglistik",
+    pattern: "(?:AAK-)?EAS_BA_(?:0[1-9]|1[0-3])",
+    inText: false,
+    examples: ["EAS_BA_01", "EAS_BA_13", "AAK-EAS_BA_04", "AAK-EAS_BA_12"],
+  },
 ];

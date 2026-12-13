@@ -1,0 +1,471 @@
+{
+  "id": "nf-anglistik-amerikanistik-po2016",
+  "programme": "Nebenfach Anglistik / Amerikanistik (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "codePrefix": "AAK-",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "minor",
+    "subject": "englisch",
+    "name": "Anglistik/Amerikanistik",
+    "sources": [
+      {
+        "doc": "BT B.A. Anglistik/Amerikanistik, Änderung 2016",
+        "ref": "Art. 1 Nr. 2 (§ 3 Abs. 3)",
+        "page": "S. 9",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2016/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1 S. 2 Nr. 7",
+        "page": "S. 176 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      },
+      {
+        "doc": "BT English and American Studies 2022",
+        "ref": "HF § 15 S. 3, NF § 11 S. 3",
+        "page": "S. 761, 766",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, aktuelle Prüfungsordnungen: Anglistik / Amerikanistik B.A.",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      },
+      {
+        "doc": "Studierendenstatistik WS 2026/27",
+        "ref": "41 Hauptfach, 40 Nebenfach",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/studierendenabteilung/statistiken/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Anglistik/Amerikanistik, Besonderer Teil (AmtlBek 17/2012, S. 1381-1386), geändert AmtlBek 7/2014, S. 234, AmtlBek 1/2016, S. 8-11 (gilt ab WS 2016/17) und AmtlBek 3/2018, S. 47",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung des Fachbereichs Neuphilologie für die B.A.-Studiengänge, Allgemeiner Teil (AmtlBek 7/2017, S. 175-196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2022",
+      "title": "Studien- und Prüfungsordnungen Teilstudiengang Hauptfach (AmtlBek 29/2022, S. 757, § 15) und Nebenfach (S. 763, § 11) English and American Studies: Übergang bis 31.03.2028",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Geisteswissenschaftliche Fächer: aktuelle Prüfungsordnungen und Modulhandbücher (führt Anglistik / Amerikanistik B.A. mit diesem Besonderen Teil, dem Allgemeinen Teil und den Modulhandbüchern 2016)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "statistics",
+      "title": "Studierendenstatistik Wintersemester 2026/2027: 41 Studierende im Hauptfach, 40 im Nebenfach Anglistik / Amerikanistik",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/studierendenabteilung/statistiken/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook B.A. English and American Studies, Minor, WS 2016/17 (Stand 24.07.2017)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EAS_BA_01",
+      "title": "Basic Module: Literary Studies",
+      "titleEn": "Basic Module: Literary Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Take-Home Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_02",
+      "title": "Basic Module: Cultural Studies",
+      "titleEn": "Basic Module: Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_03",
+      "title": "Basic Module: Linguistics",
+      "titleEn": "Basic Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AAK-EAS_BA_04",
+      "title": "Language and Use",
+      "titleEn": "Language and Use",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90-105 Min.) oder Hausarbeit, nach Wahl der Lehrperson",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_05",
+      "title": "Oral Communication",
+      "titleEn": "Oral Communication",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Keine Prüfung (Oral Communication I, unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AAK-EAS_BA_06",
+      "title": "Advanced Module: Literary Studies",
+      "titleEn": "Advanced Module: Literary Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in AAK-EAS_BA_07",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AAK-EAS_BA_07",
+      "title": "Advanced Module: Cultural Studies",
+      "titleEn": "Advanced Module: Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in AAK-EAS_BA_06",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EAS_BA_08",
+      "title": "Advanced Module: Linguistics",
+      "titleEn": "Advanced Module: Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "AAK-EAS_BA_09",
+      "title": "Advanced Module: Written Communication/Translation",
+      "titleEn": "Advanced Module: Written Communication/Translation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.) in Written Communication I oder Translation I",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Anglistik/Amerikanistik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basic",
+          "name": "Basic Modules und Oral Communication",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EAS_BA_01",
+              "EAS_BA_02",
+              "EAS_BA_03",
+              "AAK-EAS_BA_04",
+              "EAS_BA_05"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Advanced Modules",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "AAK-EAS_BA_06",
+              "AAK-EAS_BA_07",
+              "EAS_BA_08",
+              "AAK-EAS_BA_09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EAS_BA_01",
+          "AAK-EAS_BA_04"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "EAS_BA_01"
+            ],
+            "requiredEcts": 9
+          },
+          {
+            "modules": [
+              "AAK-EAS_BA_04"
+            ],
+            "requiredEcts": 6
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EAS_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "AAK-EAS_BA_04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EAS_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "AAK-EAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "AAK-EAS_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "EAS_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "EAS_BA_08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "AAK-EAS_BA_09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "AAK-EAS_BA_04",
+        "AAK-EAS_BA_06",
+        "AAK-EAS_BA_07",
+        "AAK-EAS_BA_09"
+      ],
+      "note": "The 2016 handbooks print the codes of the PO 2022 (EAS_BA_01 to 13), partly for other modules: EAS_BA_04 is Language and Use (2022: Basic Module: Academic English), EAS_BA_09 Advanced Module: Written Communication/Translation (2022: Advanced Module: Academic English); and the Nebenfach prints EAS_BA_06 and 07 for 6-CP seminars, the Hauptfach the same codes for its 9-CP modules (the PO 2022's Nebenfach has the same two as EASNF-EAS_BA_06 and 07). These carry the prefix AAK- (Anglistik/Amerikanistik, the BT's own abbreviation of 2012), so a title printing EAS_BA_04 still finds the student's module; the other codes are the PO 2022's modules with the same title, CP and grading."
+    },
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "EAS_BA_01",
+        "AAK-EAS_BA_04"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 181): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "EAS_BA_01",
+        "AAK-EAS_BA_04"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "planPairs",
+      "modules": [
+        "EAS_BA_03",
+        "AAK-EAS_BA_06",
+        "AAK-EAS_BA_07",
+        "EAS_BA_05",
+        "EAS_BA_08",
+        "AAK-EAS_BA_09"
+      ],
+      "note": "The handbook's plan (MHB p. 6) prints semesters 3 and 4 as one row (21 CP: the rest of EAS_BA_03, EAS_BA_06, 07 and 05) and 5 and 6 as one (15 CP: EAS_BA_08 and 09); the catalog puts EAS_BA_03 and 06 in FS 3, 07 and 05 in FS 4, 08 in FS 5 and 09 in FS 6."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is the Nebenfach's Fachnote, the CP-weighted mean of EAS_BA_06 to 09, two decimals, cut; the Bachelorgesamtnote weighs Hauptfach and Nebenfach 5 : 3. With a Hauptfach of another faculty, that Hauptfach's ordinance forms the Gesamtnote.",
+      "source": "BT § 12 (2) (amended 2016); AT § 29 (2), § 22 (3) S. 2"
+    },
+    {
+      "note": "The Nebenfach has no Zwischenprüfung.",
+      "source": "BT § 9 (3) (amended 2016)"
+    },
+    {
+      "note": "AAK-EAS_BA_06 and AAK-EAS_BA_07 end one with an oral exam and the other with a term paper.",
+      "source": "MHB p. 8, p. 10"
+    },
+    {
+      "note": "English at B2 and a second modern or classical foreign language at A2 (German counts for non-native speakers), shown by the Orientierungsprüfung.",
+      "source": "BT § 2 (3), § 8 (1) (amended 2016, Art. 1 Nr. 1 and 3)"
+    },
+    {
+      "note": "Students who started before WS 2022/23 finish under these rules until 31.03.2028 (switching needed an application by 31.03.2023); after that the PO 2022 applies, with their credits transferred.",
+      "source": "BT English and American Studies 2022, HF § 15 S. 3-6, NF § 11 S. 3-6"
+    }
+  ]
+}

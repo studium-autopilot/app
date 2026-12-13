@@ -24,10 +24,13 @@ import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
 import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprachwissenschaft-po2013.json";
+import hfAnglistik from "../../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", hfSprachwissenschaft),
+  // Renamed English and American Studies with PO 2022, which keeps its students under PO 2016 until 31.03.2028 (BT § 15 S. 3).
+  programme("bachelor", hfAnglistik, "hf-english-and-american-studies"),
   programme("bachelor", baComputerlinguistik),
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
