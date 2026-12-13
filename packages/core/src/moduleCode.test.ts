@@ -34,6 +34,9 @@ describe("moduleCodeInText", () => {
     // A dash and a number that isn't a Master's three digits keeps the B.Sc. code (a course's group, say).
     expect(moduleCodeInText("Bio-FBB01-2 Kurs")).toBe("Bio-FBB01");
     expect(moduleCodeInText("Bio-MIB-2 Übung")).toBe("Bio-MIB");
+    expect(moduleCodeInText("Bio-FBB01-2026 Kurs")).toBe("Bio-FBB01");
+    expect(moduleCodeInText("Bio-MIB-2026 Kurs")).toBe("Bio-MIB");
+    expect(moduleCodeInText("Bio-FBB01-207 Kurs")).toBe("Bio-FBB01");
   });
 
   it("ignores codes inside longer tokens and semester names", () => {
