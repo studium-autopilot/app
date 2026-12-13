@@ -2,8 +2,9 @@
  * Politikwissenschaft as Hauptfach and Nebenfach of the Kombinationsstudiengang B.A. (KRPO 2021) and as Lehramt subject in the B.Ed.
  * and M.Ed., all in the versions from WS 2024/25, with invented students: a complete plan passes, a typical mistake fails, each
  * part's Fachnote is worked out by hand from its Besonderer Teil, and the B.A. parts' first module deadline (M1 and M2 by the end
- * of FS 3) is their orientation rule. Composed degrees: the Hauptfach with the Nebenfach BWL (KRPO, 99 : 60) and the B.Ed. subject
- * with Wirtschaftswissenschaft (AT B.Ed. 2015, 43 % each and the thesis 5 %).
+ * of FS 3) is their rule of Fristmodule (`moduleDeadline`, KRPO § 32), no Orientierungsprüfung. Composed degrees: the Hauptfach
+ * with the Nebenfach BWL (KRPO, 99 : 60) and the B.Ed. subject with Wirtschaftswissenschaft (AT B.Ed. 2015, 43 % each and the
+ * thesis 5 %).
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-politikwissenschaft-po2024.json";
@@ -63,7 +64,7 @@ describe("B.A. Politikwissenschaft Hauptfach, PO 2024", () => {
   });
 
   it("needs M1 and M2 by the end of FS 3 (BT § 14 S. 1) and follows the KRPO", () => {
-    expect(summary(hf, [passed("POL-M1")]).orientation).toMatchObject({ ects: 9, required: 18, met: false });
+    expect(summary(hf, [passed("POL-M1")]).orientation).toMatchObject({ kind: "moduleDeadline", ects: 9, required: 18, met: false });
     expect(summary(hf, [passed("POL-M1"), passed("POL-M2", 2.3)]).orientation).toMatchObject({ ects: 18, met: true });
     expect(examProcedureOf("hf-politikwissenschaft-po2024")?.id).toBe("krpo2021-uni");
   });
@@ -93,7 +94,7 @@ describe("B.A. Politikwissenschaft Nebenfach, PO 2024", () => {
   });
 
   it("needs M1 and M2 by the end of FS 3 (BT § 10 S. 1)", () => {
-    expect(summary(nf, [passed("POL-M1"), passed("POL-M2", 2.0)]).orientation).toMatchObject({ ects: 18, required: 18, met: true });
+    expect(summary(nf, [passed("POL-M1"), passed("POL-M2", 2.0)]).orientation).toMatchObject({ kind: "moduleDeadline", ects: 18, required: 18, met: true });
   });
 });
 

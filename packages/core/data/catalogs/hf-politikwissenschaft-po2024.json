@@ -471,6 +471,7 @@
         ]
       },
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "POL-M1",
           "POL-M2"
@@ -623,14 +624,6 @@
       "id": "uebkModules",
       "modules": [],
       "note": "BT § 6 (2) puts the 21 CP übK into M18a (Praktika), M18b (Sprachkurse) and M18c (the university's übK courses) in any combination; their CP vary (MHB HF pp. 31–33: M18a 3–12, M18b up to 12, M18c up to 21), so the catalog has no modules for them but an own block of 21 CP that takes the student's courses. They are ungraded and outside the Fachgesamtnote."
-    },
-    {
-      "id": "deadlineAsOrientation",
-      "modules": [
-        "POL-M1",
-        "POL-M2"
-      ],
-      "note": "The KRPO has no Orientierungsprüfung; the BT sets module deadlines under KRPO § 32 instead, which cost the Prüfungsanspruch when missed. The catalog shows the first, M1 and M2 by the end of FS 3, as the part's orientation rule (as nf-bwl-po2023 does with its BT's deadline); the later ones are unchecked. The rule becomes kind \"moduleDeadline\" once the contract has it."
     },
     {
       "id": "planSplit",
