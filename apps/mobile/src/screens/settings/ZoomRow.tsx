@@ -4,7 +4,7 @@ import { windowZoom } from "../../native/desktopPlatform";
 import { RowGroup } from "../../ui/RowGroup";
 import { StepButton } from "../../ui/StepButton";
 import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
+import { LINE_GAP, SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { SettingSymbol } from "./SettingRow";
 
@@ -52,7 +52,7 @@ export function ZoomRow() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: 8 },
-  body: { flex: 1, gap: 2 },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s },
+  body: { flex: 1, gap: LINE_GAP },
   stepper: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
 });

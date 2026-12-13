@@ -14,7 +14,8 @@ import { PartSheet } from "./PartSheet";
 /**
  * Studiengang, from Einstellungen: the first start's picker; a pick is stored and closes the sheet, as iOS lists of choices do.
  * A programme that heads a degree made of parts is stored with the degree's other parts that still fit it, and the sheet goes on
- * to its second part (`PartSheet`), as the first start's next step does; a single programme clears them.
+ * to its second part (`PartSheet`), as the first start's next step does; a single programme clears them. The programme the student
+ * is in as a single programme (a B.Ed. from before parts) stays one until the part step's pick (`partsOfPick`).
  * "Mein Studiengang fehlt" first asks for the name, so it changes nothing until "Senden" ("Übernehmen" in the Windows app, which sends
  * no "Fehlt etwas?"), which stores the programme `other` and asks for it (`askForProgramme`), as the first start does.
  */

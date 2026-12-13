@@ -3,6 +3,7 @@ import { Animated, Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../../ui/colour";
 import { Icon } from "../../ui/Icon";
+import { ICON as SYMBOL } from "../../ui/iconSize";
 import { appIconRadius } from "../../ui/radius";
 import { Txt } from "../../ui/Text";
 import { SPACE, TAP } from "../../ui/theme";
@@ -13,8 +14,8 @@ import { CENTRED_SCROLL } from "../../ui/WebChrome";
 
 import ICON from "../../../assets/icon.png";
 
-/** The back chevron's size: its box sits (44 − 20) / 2 pt inside its 44 pt target on each side. */
-const BACK_SIZE = 20;
+/** The back chevron's size (a header action's): its box sits (44 − 20) / 2 pt inside its 44 pt target on each side. */
+const BACK_SIZE = SYMBOL.bar;
 /** The chevron's inset in its target: where its stroke begins, and where a bar across from it ends on the other side. */
 const BACK_INSET = (TAP - BACK_SIZE) / 2;
 /** Between "Deine Angaben" and the step on a wide iPad: a step further apart than a page's sections, so they read as two. */
