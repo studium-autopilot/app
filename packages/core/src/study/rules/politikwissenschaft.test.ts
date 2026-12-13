@@ -2,21 +2,28 @@
  * Politikwissenschaft as Hauptfach and Nebenfach of the Kombinationsstudiengang B.A. (KRPO 2021) and as Lehramt subject in the B.Ed.
  * and M.Ed., all in the versions from WS 2024/25, with invented students: a complete plan passes, a typical mistake fails, each
  * part's Fachnote is worked out by hand from its Besonderer Teil, and the B.A. parts' first module deadline (M1 and M2 by the end
- * of FS 3) is their orientation rule.
+ * of FS 3) is their orientation rule. Composed degrees: the Hauptfach with the Nebenfach BWL (KRPO, 99 : 60) and the B.Ed. subject
+ * with Wirtschaftswissenschaft (AT B.Ed. 2015, 43 % each and the thesis 5 %).
  */
 import { describe, expect, it } from "vitest";
 import bedJson from "../../../data/catalogs/bed-politikwissenschaft-po2024.json";
+import bedWiwiJson from "../../../data/catalogs/bed-wiwi-po2015.json";
 import hfJson from "../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import medJson from "../../../data/catalogs/med-politikwissenschaft-po2024.json";
+import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-politikwissenschaft-po2024.json";
+import { composedCatalog } from "../catalog/compose";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
+import { BED_2015 } from "../catalog/frames/lehramt";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
+import { catalogIssues } from "./check";
 import type { OwnCourse } from "./ects";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
-import type { ProgrammeCatalog } from "./types";
+import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
@@ -138,5 +145,37 @@ describe("M.Ed. Lehramt Gymnasium, Fach Politikwissenschaft (from WS 2024/25)", 
     // (9 · 1,7 + 9 · 2,3 + 6 · 1,0) / 24 = 42 / 24 = 1,75, cut to 1,7.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.7);
     expect(examProcedureOf("med-politikwissenschaft-po2024")?.id).toBe("med2018");
+  });
+});
+
+describe("composed degrees with Politikwissenschaft", () => {
+  it("B.A. with Hauptfach Politikwissenschaft and Nebenfach BWL: the Fachnoten 99 : 60, cut to one decimal", () => {
+    const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+    expect((degree.rules.standard as TrackRules).totalEcts).toBe(180);
+    expect(catalogIssues(degree)).toEqual([]);
+    const transcript = [passed("POL-M2", 2.0), passed("POL-M3", 1.7), passed("POL-HF-M17", 1.3), passed("B110", 2.3), passed("S100", 1.7)];
+    const grade = overallGrade(degree, transcript, "standard");
+    // Hauptfach: 0,8 · (9 · 2,0 + 9 · 1,7) / 18 + 0,2 · 1,3 = 1,48 + 0,26 = 1,74; Nebenfach BWL (2,3 + 1,7) / 2 = 2,00.
+    // (99 · 1,74 + 60 · 2,00) / 159 = 292,26 / 159 = 1,838… → 1,8.
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.74, 2]);
+    expect(grade.grade).toBe(1.8);
+  });
+
+  it("B.Ed. with Politikwissenschaft and Wirtschaftswissenschaft: the thesis in Politik, weights scaled while the Bildungswissenschaften are missing", () => {
+    const degree = composedCatalog(BED_2015, [bed, bedWiwiJson as unknown as ProgrammeCatalog], ["education"]);
+    expect(degree.tracks.map((t) => t.name)).toEqual(["Bachelorarbeit in Politikwissenschaft", "Bachelorarbeit in Wirtschaftswissenschaft"]);
+    expect(catalogIssues(degree)).toEqual([]);
+    const transcript = [
+      passed("POL-M2", 2.0), passed("POL-M3", 1.7), passed("POL-M6", 1.0), passed("POL-BED-M17", 1.3), passed("L100", 2.3), passed("L101", 2.7),
+    ];
+    const grade = overallGrade(degree, transcript, "withThesis+withoutThesis");
+    // Politik (9 · 2,0 + 9 · 1,7) / 18 = 1,85 → 1,8 (M6 doesn't count); WiWi (9 · 2,3 + 9 · 2,7) / 18 = 2,5.
+    // (0,43 · 1,8 + 0,43 · 2,5 + 0,05 · 1,3) / 0,91 = 1,914 / 0,91 = 2,103… → 2,1.
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.8],
+      [1, 2.5],
+      ["thesis", 1.3],
+    ]);
+    expect(grade.grade).toBe(2.1);
   });
 });
