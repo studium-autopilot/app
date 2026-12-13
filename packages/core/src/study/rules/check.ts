@@ -41,9 +41,24 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   if (min > rules.totalEcts || max < rules.totalEcts) at(`blocks give ${min}–${max} ECTS, not ${rules.totalEcts}`);
   for (const sum of rules.sums) sum.blocks.forEach((id) => known(id, "sum"));
   rules.grade.groups.forEach((group) => group.blocks.forEach((id) => known(id, "grade")));
+  // A block in two groups would get its grade in the first and its ECTS in both (`groupTotals`).
+  const graded = rules.grade.groups.flatMap((group) => group.blocks);
+  graded.filter((id, index) => graded.indexOf(id) !== index).forEach((id) => at(`grade: block ${id} in more than one group`));
   const weights = rules.grade.groups.reduce((total, group) => total + group.weight, 0);
-  if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  if (rules.grade.weighting === "factor") {
+    // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
+    if (rules.grade.groups.length === 0) at("grade: no groups");
+    if (rules.grade.groups.some((group) => !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
+  } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
+  for (const group of rules.orientation?.groups ?? []) {
+    const outside = group.modules.filter((code) => !rules.orientation?.modules.includes(code));
+    if (outside.length > 0) at(`orientation group: ${outside.join(", ")} not among its modules`);
+    const ects = group.modules.reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
+    if (ects < group.requiredEcts) at(`orientation group: its modules give ${ects} of ${group.requiredEcts} ECTS`);
+  }
+  const grouped = (rules.orientation?.groups ?? []).reduce((total, group) => total + group.requiredEcts, 0);
+  if (rules.orientation && grouped > rules.orientation.requiredEcts) at(`orientation groups ask for ${grouped} ECTS, more than the total`);
   if (rules.thesis) module(rules.thesis, "thesis");
   // Without a last study semester in the ordinance, the regular ones bound what the plan dates.
   const last = rules.maxStudySemesters ?? rules.regularStudySemesters;

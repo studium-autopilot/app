@@ -92,6 +92,18 @@ export interface TrackMilestone {
   studySemester: number;
 }
 
+/**
+ * The Orientierungsprüfung: `requiredEcts` from `modules` by the end of a study semester. `groups`, where the ordinance asks for
+ * some from each of several lists ("INFM1110 oder INFM1120 und INFM1010 oder INFM1020"): each group's ECTS from its modules
+ * too, so the total alone never reads as met.
+ */
+export interface OrientationRule {
+  modules: readonly ModuleCode[];
+  requiredEcts: number;
+  deadlineStudySemester: number;
+  groups?: readonly { modules: readonly ModuleCode[]; requiredEcts: number }[];
+}
+
 export interface TrackRules {
   totalEcts: number;
   regularStudySemesters: number;
@@ -102,9 +114,13 @@ export interface TrackRules {
   blocks: readonly Block[];
   /** Sums across blocks, e.g. IE's Schwerpunkte plus International Profile = 87. */
   sums: readonly { blocks: readonly BlockId[]; min: number; max: number }[];
-  /** The Gesamtnote: ECTS-weighted means per group of blocks, weighted; a plain average is one group with weight 1. */
-  grade: { groups: readonly { blocks: readonly BlockId[]; weight: number }[] };
-  orientation?: { modules: readonly ModuleCode[]; requiredEcts: number; deadlineStudySemester: number };
+  /**
+   * The Gesamtnote: ECTS-weighted means per group of blocks, weighted; a plain average is one group with weight 1. `weighting`
+   * `factor`: each weight multiplies its group's graded ECTS in one ECTS-weighted mean instead of being the group's share
+   * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing.
+   */
+  grade: { groups: readonly { blocks: readonly BlockId[]; weight: number }[]; weighting?: "share" | "factor" };
+  orientation?: OrientationRule;
   /** The thesis module; the Studienverlauf shows it in its planned semester, else in the last regular one. */
   thesis?: ModuleCode;
   modelPlan: readonly ModelPlanEntry[];
