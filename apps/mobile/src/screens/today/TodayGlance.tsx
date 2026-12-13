@@ -15,6 +15,7 @@ import { useTheme } from "../../ui/useTheme";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
+import { learnTileText } from "./learnTileText";
 import { eventHref, eventTitle } from "../model/events";
 import { guessWord } from "../../ui/unofficial";
 
@@ -106,26 +107,11 @@ function CardsTile() {
   return <MiniTile label="Karteikarten" category="learning" title={cards.value} sub={cards.sub} onPress={() => openPage("/karteikarten")} />;
 }
 
-/**
- * What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan. A time or a count is a value in the serif
- * as ECTS's ("2 Std. 35 Min." stood in the sans while "25 Min." stood in the serif); words ("nichts eingeplant") are a title.
- */
+/** What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan: a value or a title (`learnTileText`). */
 function LearnTile() {
   const { learning, plan } = useSnapshot();
   const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
-  const metric = /^\d/.test(learn.value);
-  return (
-    <MiniTile
-      label="Lernen"
-      category="learning"
-      half
-      title={metric ? undefined : learn.value}
-      // A number stays with its unit: "2 Std." and "35 Min." each on one line.
-      value={metric ? learn.value.replace(/(\d) /g, "$1 ") : undefined}
-      sub={learn.sub}
-      onPress={() => openPage("/lernplan")}
-    />
-  );
+  return <MiniTile label="Lernen" category="learning" half {...learnTileText(learn.value)} sub={learn.sub} onPress={() => openPage("/lernplan")} />;
 }
 
 interface MiniTileProps {
