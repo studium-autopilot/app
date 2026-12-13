@@ -57,7 +57,7 @@
     {
       "code": "AEWNF-1",
       "title": "Grundfragen und Grundbegriffe der Erziehungswissenschaft",
-      "titleEn": "Fundamental Questions and Concepts of Educational Science",
+      "titleEn": "Grundfragen und Grundbegriffe der Erziehungswissenschaft",
       "ects": 6,
       "graded": false,
       "areas": [],
@@ -74,7 +74,7 @@
     {
       "code": "AEWNF-2",
       "title": "Einführung in die Studienschwerpunkte Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Introduction to the Fields of Study Social Pedagogy/Social Work and Adult/Further Education",
+      "titleEn": "Einführung in die Studienschwerpunkte Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -91,7 +91,7 @@
     {
       "code": "AEWNF-3",
       "title": "Einführung in das Handlungsfeld Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Introduction to the Field of Practice Social Pedagogy/Social Work and Adult/Further Education",
+      "titleEn": "Einführung in das Handlungsfeld Sozialpädagogik/Soziale Arbeit und Erwachsenenbildung/Weiterbildung",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -124,8 +124,8 @@
     },
     {
       "code": "AEWNF-5",
-      "title": "Grundlagen der Schulpädagogik",
-      "titleEn": "Foundations of School Pedagogy",
+      "title": "Einführung in die Schulpädagogik",
+      "titleEn": "Einführung in die Schulpädagogik",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -143,7 +143,7 @@
     {
       "code": "AEWNF-6",
       "title": "Grundlagen der Empirischen Bildungsforschung",
-      "titleEn": "Foundations of Empirical Educational Research",
+      "titleEn": "Grundlagen der Empirischen Bildungsforschung",
       "ects": 6,
       "graded": true,
       "areas": [],
@@ -194,7 +194,7 @@
     {
       "code": "AEWNF-8a",
       "title": "Organisationsbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
-      "titleEn": "Organisational Competences in Social Pedagogy/Social Work",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen in der Sozialpädagogik/Sozialen Arbeit",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -211,7 +211,7 @@
     {
       "code": "AEWNF-8b",
       "title": "Organisationsbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
-      "titleEn": "Organisational Competences in Adult/Further Education",
+      "titleEn": "Organisationsbezogene Handlungskompetenzen in der Erwachsenenbildung/Weiterbildung",
       "ects": 9,
       "graded": true,
       "areas": [],
@@ -474,7 +474,14 @@
     {
       "id": "codes",
       "modules": [],
-      "note": "The BT and the handbook number the modules 1 to 8, 7a/7b and 8a/8b. Modules 4 (Bildung und Erziehung: Theorien und Kontexte, 9 CP), 7a and 7b (Personenbezogene Handlungskompetenzen, 12 CP each) are the B.A. Erziehungswissenschaft PO 2018's modules 4, 7a and 7b: same title, CP, graded Hausarbeit and term, and the handbook names both uses (MHB pp. 12, 17 f.), so the catalog uses their codes EWSA-4, EWSA-7a and EWSA-7b. The others get AEWNF- and their number, because EWNF-1 to EWNF-8b are modules of the PO 2026 with other titles or CP. Module 8a may be the B.A.'s 8.IIa (9 CP too) under another title; kept apart. Module 5 (Grundlagen der Schulpädagogik, 6 CP) has the title and CP of the PO 2026's EWNF-6 but is offered every semester, EWNF-6 in the summer only; kept apart."
+      "note": "The BT and the handbook number the modules 1 to 8, 7a/7b and 8a/8b. Modules 4 (Bildung und Erziehung: Theorien und Kontexte, 9 CP), 7a and 7b (Personenbezogene Handlungskompetenzen, 12 CP each) are the B.A. Erziehungswissenschaft PO 2018's modules 4, 7a and 7b: same title, CP, graded Hausarbeit and term, and the handbook names both uses (MHB pp. 12, 17 f.), so the catalog uses their codes EWSA-4, EWSA-7a and EWSA-7b. The others get AEWNF- and their number, because EWNF-1 to EWNF-8b are modules of the PO 2026 with other titles or CP. Module 8a may be the B.A.'s 8.IIa (9 CP too) under another title; kept apart. Module 5 (6 CP) is the PO 2026's EWNF-6 Grundlagen der Schulpädagogik in CP and, by the handbook's module page, in title, but its ordinance calls it Einführung in die Schulpädagogik and it is offered every semester, EWNF-6 in the summer only; kept apart."
+    },
+    {
+      "id": "module5Title",
+      "modules": [
+        "AEWNF-5"
+      ],
+      "note": "Module 5 is \"Einführung in die Schulpädagogik\" in the BT's table (Änderung 2018 Nr. 6, AmtlBek 17/2018 S. 696) and in the handbook's overview (MHB p. 6), but \"Grundlagen der Schulpädagogik\" on its module page (MHB p. 13). The catalog uses the ordinance's title."
     },
     {
       "id": "undecided",
