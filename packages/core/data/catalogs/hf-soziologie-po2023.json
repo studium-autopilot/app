@@ -228,8 +228,8 @@
     },
     {
       "code": "So-B7",
-      "title": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
-      "titleEn": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
       "ects": 16,
       "graded": false,
       "areas": [],
@@ -317,8 +317,8 @@
           }
         },
         {
-          "id": "uebk",
-          "name": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 16,
             "max": 16
@@ -379,7 +379,7 @@
           "studySemester": 1,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -405,7 +405,7 @@
           "studySemester": 2,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -431,7 +431,7 @@
           "studySemester": 3,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -451,7 +451,7 @@
           "studySemester": 4,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -477,7 +477,7 @@
           "studySemester": 6,
           "ects": 4,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         }
       ]
