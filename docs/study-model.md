@@ -92,9 +92,8 @@ What no source says is null, never another programme's value.
   Where a programme's deadlines don't fit semester counts (M.Sc. Physik: six months, or by the student's Bachelor), the rule
   gives them in words and dates none.
 - **General part:** a programme follows the one its Besonderer Teil names: a 2021 Rahmenordnung, or a general part of its own from
-  before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where the examinations
-  office's page still links an older one next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part:
-  2017, not 2013).
+  before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where an older one is
+  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013).
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
