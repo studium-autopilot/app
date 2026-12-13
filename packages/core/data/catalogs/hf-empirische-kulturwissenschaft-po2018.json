@@ -1,0 +1,666 @@
+{
+  "id": "hf-empirische-kulturwissenschaft-po2018",
+  "programme": "B.A. Empirische Kulturwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "ekw",
+  "faculty": "wiso",
+  "codePrefix": "EKW18-",
+  "part": {
+    "frame": "ekw2018",
+    "role": "major",
+    "subject": "empirische-kulturwissenschaft",
+    "name": "Empirische Kulturwissenschaft",
+    "sources": [
+      {
+        "doc": "PO B.A. Empirische Kulturwissenschaft 2018 (Lesefassung)",
+        "ref": "§ 3 Abs. 5, § 17 Abs. 1",
+        "page": "S. 4, 12",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+      },
+      {
+        "doc": "Fünfte Änderung PO B.A. EKW 2018",
+        "ref": "Art. 1 (§ 18 Nr. 1)",
+        "page": "S. 238 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT Hauptfach Empirische Kulturwissenschaft 2025",
+        "ref": "§ 13 S. 3",
+        "page": "S. 56",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+      },
+      {
+        "doc": "Ludwig-Uhland-Institut, Studienaufbau Hauptfach, read 14.12.2026",
+        "ref": "lists the Studien- und Prüfungsordnung 2018 and the Modulhandbuch BA Hauptfach 2018 beside those of 2025",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "po",
+      "title": "Studien- und Prüfungsordnung der Universität Tübingen für den Bachelor-Studiengang Empirische Kulturwissenschaft (PO 2018), Lesefassung des Ludwig-Uhland-Instituts mit allen Änderungen",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+    },
+    {
+      "id": "a2018",
+      "title": "Fünfte Satzung zur Änderung der Studien- und Prüfungsordnung B.A. Empirische Kulturwissenschaft (AmtlBek 7/2018, S. 238–241): §§ 8, 9, 11, 18, 21, 22, 25, from WS 2018/19",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor Hauptfach Empirische Kulturwissenschaft, PO 2018",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+    },
+    {
+      "id": "office",
+      "title": "Ludwig-Uhland-Institut, Studienaufbau Hauptfach (read 14.12.2026): lists the Studien- und Prüfungsordnung 2018 and the Modulhandbuch BA Hauptfach 2018 beside those of 2025",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+    },
+    {
+      "id": "bt2025",
+      "title": "Besonderer Teil Hauptfach Empirische Kulturwissenschaft 2025, § 13 S. 3 (AmtlBek 5/2025, S. 56): students who began before WS 2025/26 finish under this PO until 30.09.2028",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EKW18-B 1",
+      "title": "Einführung in die Empirische Kulturwissenschaft (EKW)",
+      "titleEn": "Einführung in die Empirische Kulturwissenschaft (EKW)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Vorlesung) und Portfolio oder Hausarbeit (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 2",
+      "title": "Einführung in ethnographische Methoden und Techniken der EKW",
+      "titleEn": "Einführung in ethnographische Methoden und Techniken der EKW",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Feldforschungsportfolio; Übungsaufgaben im Propädeutikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 3",
+      "title": "Historische Perspektiven auf Alltagskultur",
+      "titleEn": "Historische Perspektiven auf Alltagskultur",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Übungsaufgaben im Tutorium",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 4",
+      "title": "Einführung in Kulturtheorien und historische Methoden",
+      "titleEn": "Einführung in Kulturtheorien und historische Methoden",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lektüreportfolio und Forschungsportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 5",
+      "title": "Berufsfelder der EKW",
+      "titleEn": "Berufsfelder der EKW",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Sechswöchiges Praktikum (9 LP) und Praktikumskolloquium (3 LP), Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 6",
+      "title": "Region",
+      "titleEn": "Region",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Hausarbeit oder Referat mit Verschriftlichung (Seminar) und Exkursionsportfolio (Exkursionsseminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 7",
+      "title": "Sammeln und Präsentieren",
+      "titleEn": "Sammeln und Präsentieren",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur und Exkursionsportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 8",
+      "title": "Kultur und Gesellschaft",
+      "titleEn": "Kultur und Gesellschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (Vorlesung Kultur und Gesellschaft); Studienleistungen in den Kolloquien und der Importvorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 9",
+      "title": "Jüdische Lebenswelten",
+      "titleEn": "Jüdische Lebenswelten",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Hausarbeit oder Referat mit Verschriftlichung (Seminar) und Exkursionsportfolio (Exkursionsseminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 10",
+      "title": "Europa und Vielfältigkeit",
+      "titleEn": "Europa und Vielfältigkeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Hausarbeit oder Referat mit Verschriftlichung (Seminar) und Exkursionsportfolio (Exkursionsseminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 11",
+      "title": "Materielle und Visuelle Kultur",
+      "titleEn": "Materielle und Visuelle Kultur",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Hausarbeit oder Referat mit Verschriftlichung zur Ding- bzw. Medienanalyse und zur Bildanalyse",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 12",
+      "title": "Freies Schwerpunktmodul",
+      "titleEn": "Freies Schwerpunktmodul",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Exkursionsportfolio, Portfolio, Hausarbeit oder Referat mit Verschriftlichung in zwei (Exkursions-)Seminaren; Essay oder Testat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 13",
+      "title": "Bachelor-Abschluss",
+      "titleEn": "Bachelor-Abschluss",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (10 LP, 30 Seiten, zehn Wochen) und angeleitete BA-Studiengruppen (2 LP, Studienleistung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW18-B 15",
+      "title": "Überfachlicher berufsorientierter Ergänzungsbereich (Schlüsselqualifikationen)",
+      "titleEn": "Überfachlicher berufsorientierter Ergänzungsbereich (Schlüsselqualifikationen)",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Veranstaltungen und Tätigkeiten im Umfang von 21 LP, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Empirische Kulturwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Studienbereich Pflicht",
+          "ects": {
+            "min": 63,
+            "max": 63
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW18-B 1",
+              "EKW18-B 2",
+              "EKW18-B 3",
+              "EKW18-B 4",
+              "EKW18-B 5",
+              "EKW18-B 12"
+            ]
+          }
+        },
+        {
+          "id": "wahlpflicht",
+          "name": "Studienbereich Wahlpflicht",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EKW18-B 6",
+              "EKW18-B 7",
+              "EKW18-B 8",
+              "EKW18-B 9",
+              "EKW18-B 10",
+              "EKW18-B 11"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachlicher berufsorientierter Ergänzungsbereich",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "EKW18-B 15"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelor-Abschluss",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW18-B 13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "pflicht",
+              "wahlpflicht"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EKW18-B 1",
+          "EKW18-B 2"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "EKW18-B 13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EKW18-B 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EKW18-B 2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EKW18-B 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "EKW18-B 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EKW18-B 5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EKW18-B 5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "EKW18-B 12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EKW18-B 12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "EKW18-B 13"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "Every module of PO 2018 carries the prefix EKW18-: PO 2025 numbers its modules EKW-B 1 to EKW-B 11 and EKW-BN 1 to EKW-BN 6 with other titles, CP and exams, and the ordinance and handbooks print the bare numbers (B 1, B NF 1), which name no module on their own. The catalog's codePrefix EKW18- lets a course title printing B 1 or B NF 1 find the module among the student's own; for anyone else the bare number names no module."
+    },
+    {
+      "id": "keySkillsNumber",
+      "modules": [
+        "EKW18-B 15"
+      ],
+      "note": "The handbook calls the 21 LP of überfachliche Kompetenzen 'Modul B 15' (S. 3) and describes them without a number (S. 24); § 25 (2) counts '89 LP aus den Modulen B 1 bis B 14 sowie die Bachelorarbeit', though no B 14 exists. The catalog names the ÜK EKW18-B 15."
+    },
+    {
+      "id": "thesisModule",
+      "modules": [
+        "EKW18-B 13"
+      ],
+      "note": "B 13 is the Bachelorarbeit (10 LP, graded) with the BA-Studiengruppen (2 LP, Studienleistung), so its grade is the thesis grade, which § 25 (4) weighs 20 % against 80 % for the CP-weighted mean of the other exams. B 5 and the ÜK are ungraded."
+    },
+    {
+      "id": "planUebk",
+      "modules": [
+        "EKW18-B 15"
+      ],
+      "note": "The study plan (handbook S. 7) places the ÜK 'ab 1' without a split, and the model plan (S. 8) lists only the 99 subject LP (18, 21, 21, 15, 12, 12); the catalog spreads the 21 LP over all six semesters."
+    },
+    {
+      "id": "nebenfachList",
+      "modules": [],
+      "note": "§ 2 (1) lists the Nebenfächer for the Hauptfach EKW: Allgemeine Rhetorik, Allgemeine Sprachwissenschaft, Anglistik/Amerikanistik, Archäologie des Mittelalters, BWL, Erziehungswissenschaft, Ethnologie, Französisch, Geographie, Germanistik, Geschichte, Internationale Literaturen, Italienisch, Japanologie, Judaistik, Klassische Archäologie, Kunstgeschichte, Medienwissenschaften, Musikwissenschaft, Politikwissenschaft, Portugiesisch, Rechtswissenschaft, Sinologie, Skandinavistik, Slavistik, Soziologie and Spanisch; others on application. The app offers every Nebenfach and doesn't check the list or an approval."
+    },
+    {
+      "id": "orientation",
+      "modules": [
+        "EKW18-B 1",
+        "EKW18-B 2"
+      ],
+      "note": "Orientierungsprüfung by the end of FS 2; the claim is lost if it isn't passed by the end of FS 3, retakes included (§ 7 (1), Lesefassung S. 6). Each exam may be retaken once, in the following semester (§ 21 (5), S. 14), as § 12 says for every exam."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "EKW18-B 7",
+        "EKW18-B 8",
+        "EKW18-B 11"
+      ],
+      "note": "The study plan as amended in AmtlBek 7/2018 (S. 239) offers B 7 and B 8 in the summer and B 11 in the winter; the Institut's Lesefassung, corrected on 09.08.2019 for 'redaktionelle Fehler', gives B 7 and B 8 'SoSe/WiSe' and B 11 'SoSe', and the handbook (S. 7, 17, 18, 21) 'einmal im Studienjahr' for B 7 and B 8 and the summer for B 11. The catalog follows the handbook."
+    },
+    {
+      "id": "noFinalDeadline",
+      "modules": [],
+      "note": "The PO sets a deadline only for the Orientierungsprüfung (§ 7 (1)), none by which every exam must be passed, so the catalog has no maximum study duration."
+    },
+    {
+      "id": "transition",
+      "modules": [],
+      "note": "Students who began before WS 2025/26 finish under this PO until 30.09.2028 (BT Hauptfach 2025 § 13 S. 3, S. 56); then their remaining modules follow PO 2025, which counts the modules passed so far (S. 6), unless they switched by application by 30.09.2027 (S. 4)."
+    },
+    {
+      "id": "noAdditionalRule",
+      "modules": [],
+      "note": "The PO says nothing about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."
+    },
+    {
+      "id": "lesefassung",
+      "modules": [],
+      "note": "The PO's base text predates the Amtliche Bekanntmachungen archive online; the catalog cites the Institut's Lesefassung with its own page numbers for the paragraphs no amendment since 2018 touched, and AmtlBek 7/2018 and 17/2019 for those they did."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission to the Bachelorprüfung needs the 21 LP of überfachliche, berufsfeldorientierte Kompetenzen.",
+      "source": "§ 23 Nr. 2 (Lesefassung S. 14)"
+    },
+    {
+      "note": "The Bachelorarbeit: 30 pages (60,000 to 70,000 characters), due ten weeks after registration; the supervisor may extend this on a reasoned application.",
+      "source": "§ 25 Abs. 3 (Lesefassung S. 15); MHB HF S. 23"
+    },
+    {
+      "note": "B 5: a practicum of at least six weeks (240 hours) in Kulturvermittlung, any time between FS 2 and the degree, with the Praktikumskolloquium.",
+      "source": "MHB HF S. 15"
+    },
+    {
+      "note": "B 6 to B 12 build on B 1 to B 4; B 3, B 4 and B 6 to B 12 need English reading at B2.",
+      "source": "MHB HF S. 13–22"
+    },
+    {
+      "note": "Within the ÜK count at most 6 LP from the Studium Generale, 10 LP of internships beyond the Pflichtpraktikum and 15 LP of a stay abroad.",
+      "source": "MHB HF S. 24"
+    },
+    {
+      "note": "A module made of several graded exams passes only if each of them is at least 4,0.",
+      "source": "§ 11 Abs. 1 (AmtlBek 7/2018 S. 238)"
+    }
+  ]
+}
