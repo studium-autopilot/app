@@ -7,8 +7,9 @@
  */
 import { DEFAULT_PLAN_SETTINGS, normalizePlanSettings, planLists, type PlanSettings } from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
-import { byStudent, loadUserState, putTick, putUserSetting, storedPlanSettings, storedTicks, weighed, type TickRow, type TickWrite, type Written } from "../data/userRepo";
+import { byStudent, loadUserState, putTick, putUserSetting, storedPlanSettings, storedTicks, weighed, type TickWrite, type Written } from "../data/userRepo";
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
 import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
@@ -26,13 +27,6 @@ async function storedState(tx: Runtime["db"]): Promise<StoredPlan> {
     settings: plan.settings ?? (await loadUserState(tx)).planSettings ?? DEFAULT_PLAN_SETTINGS,
     settingsWritten: plan.written,
   };
-}
-
-/** Puts written ticks into the copy in memory, by key. */
-function mergeTicks(rt: Runtime, rows: readonly TickRow[]): void {
-  if (!rows.length) return;
-  const keys = new Set(rows.map((row) => row.key));
-  rt.user = { ...rt.user, ticks: [...rt.user.ticks.filter((t) => !keys.has(t.key)), ...rows] };
 }
 
 /**
@@ -70,7 +64,7 @@ export async function applyPlanChange(
     await saveDeviceValues(tx, { connector, assistantChanges });
     return { changed, ticks, settings, assistantChanges, at, assistant };
   });
-  mergeTicks(rt, written.ticks.map((tick) => ({ ...tick, updatedAt: written.at.at, origin: written.assistant.origin, effectiveAt: written.assistant.at })));
+  keepTicks(rt, written.ticks.map((tick) => ({ ...tick, updatedAt: written.at.at, origin: written.assistant.origin, effectiveAt: written.assistant.at })));
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
   rt.device = { ...rt.device, assistantChanges: written.assistantChanges };
   return written.changed;
@@ -117,7 +111,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     await saveDeviceValues(tx, { assistantChanges });
     return { writes: [...writes.values()], settings, assistantChanges, kept: [...kept].filter((key) => !writes.has(key)).length, shareKept, at };
   });
-  mergeTicks(rt, done.writes.map((write) => ({ ...write, updatedAt: done.at.at, origin: "student" as const, effectiveAt: done.at.at })));
+  keepTicks(rt, done.writes.map((write) => ({ ...write, updatedAt: done.at.at, origin: "student" as const, effectiveAt: done.at.at })));
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
   return { undone: done.writes.length + (done.settings ? 1 : 0), kept: done.kept, shareKept: done.shareKept && !done.settings };

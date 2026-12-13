@@ -37,12 +37,6 @@ export function withAlpha(colour: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-/** A `withAlpha` colour laid over `base` as the opaque colour it gives there (today's cell: `todaySoft` on the card). */
-export function over(rgba: string, base: string): string {
-  const [r = 0, g = 0, b = 0, alpha = 0] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
-  return mix(toHex({ r, g, b }), base, alpha);
-}
-
 function linear(value: number): number {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -81,13 +75,6 @@ export function toOkLab(hex: string): OkLab {
   };
 }
 
-/** Euclidean distance in OKLab: about 0.02 is barely visible, 0.1 clearly different, 0.2 different at a glance. */
-export function okLabDistance(x: string, y: string): number {
-  const a = toOkLab(x);
-  const b = toOkLab(y);
-  return Math.hypot(a.l - b.l, a.a - b.a, a.b - b.b);
-}
-
 const gamma = (value: number) => 255 * (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055);
 
 /** OKLab to sRGB channels, 0–255 where the colour exists in sRGB and outside that range where it doesn't. */
@@ -100,18 +87,6 @@ function fromOkLab({ l, a, b }: OkLab): Rgb {
     g: gamma(-1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc),
     b: gamma(-0.0041960863 * lc - 0.7034186147 * mc + 1.707614701 * sc),
   };
-}
-
-/** OKLCH chroma: how colourful a colour is, whatever its hue. */
-export function chroma(hex: string): number {
-  const { a, b } = toOkLab(hex);
-  return Math.hypot(a, b);
-}
-
-/** OKLCH hue in degrees: 30 red, 90 yellow, 145 green, 200 teal, 260 blue, 330 pink. */
-export function hue(hex: string): number {
-  const { a, b } = toOkLab(hex);
-  return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
 }
 
 /**

@@ -22,7 +22,7 @@ export function TodoList({ todos, today, fit }: { todos: readonly Todo[]; today:
   const actions = useActions();
   const toast = useToast();
   const { study } = useSnapshot();
-  const { regular } = useLayout();
+  const { regular, pad } = useLayout();
   const [text, setText] = useState("");
   const [fieldHeight, setFieldHeight] = useState(0);
   const open = todos.filter((t) => !t.done).sort((a, b) => (a.due ?? "9999") < (b.due ?? "9999") ? -1 : 1);
@@ -50,7 +50,7 @@ export function TodoList({ todos, today, fit }: { todos: readonly Todo[]; today:
     ),
   }));
   const field = (
-    <View style={[styles.add, fit ? styles.addBare : null]}>
+    <View style={[styles.add, fit ? [styles.addBare, { paddingHorizontal: pad }] : null]}>
       <View style={styles.field}>
         <TextField value={text} onChangeText={setText} placeholder="Neues To-do" returnKeyType="done" onSubmitEditing={add} accessibilityLabel="Neues To-do" />
       </View>
@@ -78,6 +78,6 @@ export function TodoList({ todos, today, fit }: { todos: readonly Todo[]; today:
 const styles = StyleSheet.create({
   list: { gap: SPACE.m },
   add: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.s },
-  addBare: { paddingHorizontal: SPACE.l, paddingBottom: SPACE.m },
+  addBare: { paddingBottom: SPACE.m },
   field: { flex: 1 },
 });

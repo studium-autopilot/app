@@ -1,7 +1,8 @@
 /**
  * The rules of a degree made of parts, under its composed catalog's id (`frame:part+part`): the PO and exam procedure of its first
- * part, the grade from the frame, the thesis rules of the first part that has them (a Lehramt subject's say for which subject
- * they hold), the earliest last semester for all exams and the frame's or the parts' Zusatzleistungen.
+ * part, the grade from the frame, the thesis rules of the first part that has them, the earliest last semester for all exams and
+ * the frame's or the parts' Zusatzleistungen. A module's exam rules and the thesis's are its own part's (`partRules.ts`); these
+ * stand for the degree as a whole.
  */
 import { frameOf } from "../catalog/frames/index";
 import type { StudyRules } from "./types";

@@ -53,7 +53,7 @@ export const JOURNEYS = [
   // Termine, Prüfungen, Anmeldungen
   {
     id: "termine-day", area: "termine", covers: ["termine-month", "termine-day"],
-    args: [...monday("10:00"), ...IPHONE, "--route", "/termine", ...expect("November 2026", "HEUTE · MONTAG, 16. NOVEMBER"), ...tap("Mi 18., 2"), ...expect("MITTWOCH, 18. NOVEMBER", "Abgabe Übungsblatt 4")],
+    args: [...monday("10:00"), ...IPHONE, "--route", "/termine", ...expect("November 2026", "HEUTE · MO 16.11."), ...tap("Mi 18., 2"), ...expect("MI 18.11.", "Abgabe Übungsblatt 4")],
   },
   {
     id: "termine-done", area: "termine", covers: ["termine-open", "detail-head", "detail-done"],
@@ -75,7 +75,7 @@ export const JOURNEYS = [
   {
     // "+2" lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more", area: "termine", covers: ["termine-more"],
-    args: [...monday("10:00"), "--viewport", "ipad", "--route", "/termine", ...expect("November 2026"), ...tap("+2"), ...expect("DONNERSTAG, 29. OKTOBER"), ...aria('button "Do 29., 3 Termine" [pressed]')],
+    args: [...monday("10:00"), "--viewport", "ipad", "--route", "/termine", ...expect("November 2026"), ...tap("+2"), ...expect("DO 29.10."), ...aria('button "Do 29., 3 Termine" [pressed]')],
   },
   {
     id: "termine-new-time", area: "termine", covers: ["neu-time-error"],
