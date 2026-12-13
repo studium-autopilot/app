@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-anglistik-amerikanistik-po2016.json";
 import nfJson from "../../../data/catalogs/nf-anglistik-amerikanistik-po2016.json";
 import { catalogOf } from "../catalog/degree";
-import { catalogModuleInText } from "../catalog/lookup";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import { familyOf } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
@@ -127,5 +127,14 @@ describe("B.A. degrees with Anglistik/Amerikanistik (AT Neuphilologie 2017)", ()
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
     expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([[0, 1.68], [1, 1.81]]);
     expect(grade.grade).toBe(1.72);
+  });
+});
+
+describe("ILIAS titles in a degree with Anglistik/Amerikanistik 2016", () => {
+  it("find the prefixed module by the bare EAS_BA code the handbook prints", () => {
+    const degree = catalogOf({ programme: hf.id, parts: [hf.id, "nf-bwl-po2023"] });
+    expect(titleModuleCode(degree, "EAS_BA_04 Language and Use (WS 2026/27)")).toBe("AAK-EAS_BA_04");
+    expect(titleModuleCode(degree, "EAS_BA_09 Focus Module")).toBe("AAK-EAS_BA_09");
+    expect(titleModuleCode(degree, "EAS_BA_06 Advanced Module: Literary Studies")).toBe("EAS_BA_06");
   });
 });
