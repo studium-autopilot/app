@@ -134,9 +134,9 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Chemie: FDCM und IMC",
+        wording: "Bei einer Arbeit in Chemie: FDCM und IMC und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },

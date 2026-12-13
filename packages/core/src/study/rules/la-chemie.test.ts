@@ -9,6 +9,7 @@ import bed2025Json from "../../../data/catalogs/bed-chemie-po2025.json";
 import medJson from "../../../data/catalogs/med-chemie-po2018.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
@@ -96,6 +97,16 @@ describe("M.Ed. Chemie, PO 2018", () => {
     const states = [passed("FDCM", 1.3), passed("CLAM", 2.0), passed("IMC", 1.7), passed("MALA", 1.0)];
     // (6 · 1,3 + 9 · 2,0 + 13 · 1,7) / 28 = 47,9 / 28 = 1,710…, cut to 1,7.
     expect(overallGrade(med, states, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Chemie", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), as the AT asks of every subject", () => {
+    for (const id of ["med-chemie-po2018"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 
