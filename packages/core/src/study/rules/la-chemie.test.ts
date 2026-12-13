@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import bed2015Json from "../../../data/catalogs/bed-chemie-po2015.json";
 import bed2025Json from "../../../data/catalogs/bed-chemie-po2025.json";
 import medJson from "../../../data/catalogs/med-chemie-po2018.json";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
@@ -77,5 +78,22 @@ describe("M.Ed. Chemie, PO 2018", () => {
     const states = [passed("FDCM", 1.3), passed("CLAM", 2.0), passed("IMC", 1.7), passed("MALA", 1.0)];
     // (6 · 1,3 + 9 · 2,0 + 13 · 1,7) / 28 = 47,9 / 28 = 1,710…, cut to 1,7.
     expect(overallGrade(med, states, "withThesis").grade).toBe(1.7);
+  });
+});
+
+describe("a B.Ed. of Chemie and Wirtschaftswissenschaft, the Bachelorarbeit in Chemie", () => {
+  it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing", () => {
+    const degree = catalogOf({ programme: "bed-chemie-po2025", parts: ["bed-chemie-po2025", "bed-wiwi-po2015"] });
+    expect(degree.id.startsWith("bed2015:bed-chemie-po2025+bed-wiwi-po2015")).toBe(true);
+    const states = [passed("ACLA1", 2.0), passed("OCLA1", 1.7), passed("BALA", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
+    const grade = overallGrade(degree, states, "withThesis+withoutThesis");
+    // Chemie (15 · 2,0 + 12 · 1,7) / 27 = 1,866…, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
+    // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.8],
+      [1, 2.3],
+      ["thesis", 1],
+    ]);
+    expect(grade.grade).toBe(1.9);
   });
 });
