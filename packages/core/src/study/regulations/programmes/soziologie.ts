@@ -31,7 +31,7 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: 25 % Abschlussmodul (Bachelorarbeit), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 269" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 269 f." }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },

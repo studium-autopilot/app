@@ -317,7 +317,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+      "note": "KRPO § 35 (3) S. 2 applies to the Fachgesamtnote § 19 (2) and (3) S. 2, the CP-weighted mean, but not S. 3, the cut after two decimals. The catalog keeps two decimals and cuts the rest, as S. 3 does for module grades; the rules leave the cut open (cut: null), since the KRPO doesn't state it for the Fachgesamtnote."
     }
   ],
   "unchecked": [
@@ -336,6 +336,10 @@
     {
       "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't.",
       "source": "KRPO § 2 Abs. 5 S. 1"
+    },
+    {
+      "note": "The Regelstudienzeit is 6 semesters, 7 or 8 with a Hauptfach whose Regelstudienzeit is 7 or 8 semesters; the catalog keeps 6.",
+      "source": "BT Nebenfach § 2 (2) (S. 271 f.)"
     }
   ]
 }

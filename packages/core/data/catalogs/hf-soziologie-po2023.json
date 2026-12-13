@@ -228,8 +228,8 @@
     },
     {
       "code": "So-B7",
-      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
-      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "title": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
+      "titleEn": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
       "ects": 16,
       "graded": false,
       "areas": [],
@@ -524,7 +524,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+      "note": "KRPO § 35 (3) S. 2 applies to the Fachgesamtnote § 19 (2) and (3) S. 2, the CP-weighted mean, but not S. 3, the cut after two decimals. The catalog keeps two decimals and cuts the rest, as S. 3 does for module grades; the rules leave the cut open (cut: null), since the KRPO doesn't state it for the Fachgesamtnote."
     }
   ],
   "unchecked": [
