@@ -2,9 +2,10 @@ import { GROUP_LINK_DOMAINS, isAllowedLink, type IsoDate, type SourceChannel, ty
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
-import { Row } from "../../ui/Row";
+import { ICON } from "../../ui/iconSize";
+import { Row, SYMBOL_DISC } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
-import { RADIUS, SPACE } from "../../ui/theme";
+import { DISABLED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { ChannelIcon, ChannelStrip } from "./ChannelIcon";
@@ -40,7 +41,7 @@ export function GroupRows({ groups, followed, onFollow }: { groups: readonly Sou
                 accessibilityLabel={`${group.name}, ${channelsSpoken(group.channels)}`}
                 expanded={expanded}
                 onPress={() => fold(group.id)}
-                end={{ kind: "check", checked: on, onToggle: () => onFollow(group.id, !on), label: `${group.name} folgen` }}
+                end={{ kind: "select", checked: on, onToggle: () => onFollow(group.id, !on), label: `${group.name} folgen` }}
               />
             );
             if (!expanded) return [row];
@@ -70,7 +71,7 @@ function ChannelRow({ channel, today }: { channel: SourceChannel; today: IsoDate
       metaTone={state.tone}
       leading={
         <View style={[styles.indent, styles.disc, { backgroundColor: theme.tint(colour, "soft", theme.colors.card) }, state.dim ? styles.dim : null]}>
-          <ChannelIcon kind={channel.kind} size={15} color={colour} />
+          <ChannelIcon kind={channel.kind} size={ICON.symbol} color={colour} />
         </View>
       }
       inline
@@ -91,7 +92,7 @@ function WebsiteRow({ website }: { website: SourceWebsite }) {
       meta={websiteHostLine(website.url)}
       leading={
         <View style={[styles.indent, styles.disc, { backgroundColor: theme.tint(colors.muted, "soft", colors.card) }]}>
-          <Icon name="safari" size={15} color={colors.muted} />
+          <Icon name="safari" size={ICON.symbol} color={colors.muted} />
         </View>
       }
       end={{ kind: "chevron" }}
@@ -109,7 +110,7 @@ function openGroupWebsite(url: string): void {
 
 const styles = StyleSheet.create({
   indent: { marginLeft: SPACE.l },
-  slot: { width: 30 },
-  disc: { width: 30, height: 30, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
-  dim: { opacity: 0.4 },
+  slot: { width: SYMBOL_DISC },
+  disc: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  dim: { opacity: DISABLED_OPACITY },
 });

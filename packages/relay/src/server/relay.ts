@@ -44,9 +44,6 @@ const ROUTES: Record<string, Record<string, [string, Handler]>> = {
 export const relayRoutes = (): string[] =>
   Object.entries(ROUTES).flatMap(([path, methods]) => Object.keys(methods).map((method) => `${method} ${SYNC_PREFIX}${path}`));
 
-/** Every route's name, as the log and the brake's tests name it. */
-export const relayRouteNames = (): string[] => Object.values(ROUTES).flatMap((methods) => Object.values(methods).map(([name]) => name));
-
 function routeOf(path: string): { methods: Record<string, [string, Handler]>; part: string } | null {
   if (!path.startsWith(SYNC_PREFIX)) return null;
   const rest = path.slice(SYNC_PREFIX.length);

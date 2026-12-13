@@ -7,7 +7,7 @@
 import { openDeck, type DeckPayload, type SentDeckEntry } from "@studium-autopilot/connector/client";
 import type { ConnectorValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
-import { clientOf, doneFromNow, forgetLink, keychainOf, setConnector } from "./common";
+import { clientOf, deleteInboxEntry, doneFromNow, forgetLink, keychainOf, setConnector } from "./common";
 import { refreshConnections } from "./link";
 
 /**
@@ -76,21 +76,11 @@ export async function finishDeck(rt: Runtime, id: string): Promise<void> {
     await setConnector(rt, { decksDone: [...decksDone, id] });
   }
   withoutHeld(rt, new Set([id]));
-  await deleteOnServer(rt, id);
+  await deleteInboxEntry(rt, id, "decks", (client, link, entryId) => client.deleteDeck(link, entryId));
 }
 
 /** The `DELETE`s that waited: each deck done that the last listing still names. */
 export async function settleDecks(rt: Runtime): Promise<void> {
   const { decks, decksDone } = rt.device.connector;
-  for (const id of decksDone) if (decks.some((deck) => deck.id === id)) await deleteOnServer(rt, id);
-}
-
-async function deleteOnServer(rt: Runtime, id: string): Promise<void> {
-  const client = clientOf(rt);
-  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
-  if (!client || !link) return;
-  const answer = await client.deleteDeck(link, id);
-  if (answer.kind === "gone") return forgetLink(rt);
-  // The id stays done until a listing asked for after it was done no longer names it (`heard`): one asked before may still list it.
-  if (answer.kind === "ok") await setConnector(rt, { decks: rt.device.connector.decks.filter((deck) => deck.id !== id) });
+  for (const id of decksDone) if (decks.some((deck) => deck.id === id)) await deleteInboxEntry(rt, id, "decks", (client, link, entryId) => client.deleteDeck(link, entryId));
 }

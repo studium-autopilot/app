@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { showActionSheet } from "./actionSheet";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import type { MenuRowProps } from "./MenuRow";
 import { Txt } from "./Text";
-import { SPACE, TAP } from "./theme";
+import { LINE_GAP, SPACE, TAP } from "./theme";
 import { useLayout } from "./useLayout";
 
 export type { MenuRowProps } from "./MenuRow";
@@ -21,7 +22,7 @@ export function choose<K extends string>(title: string, value: K | null, options
  * Android's stand-in for `MenuRow` (SwiftUI's pull-down menu as a row): title, the choice under it and the detail; a tap lists the
  * choices in the app's bottom sheet. Plain until Android's own look; the round symbol as iOS draws it, on its tint.
  */
-export function MenuRow<K extends string>({ title, value, placeholder = "Wählen", options, onChange, detail, detailWarn, symbol }: MenuRowProps<K>) {
+export function MenuRow<K extends string>({ title, value, placeholder = "Wählen", options, onChange, detail, symbol }: MenuRowProps<K>) {
   const { pad } = useLayout();
   const current = options.find((option) => option.key === value)?.label;
   return (
@@ -33,14 +34,14 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
     >
       {symbol ? (
         <View style={[styles.disc, { width: symbol.size, height: symbol.size, borderRadius: symbol.size / 2, backgroundColor: symbol.tint }]}>
-          <Icon name={symbol.name} size={14} color={symbol.color} />
+          <Icon name={symbol.name} size={ICON.symbol} color={symbol.color} />
         </View>
       ) : null}
       <View style={styles.text}>
-        <Txt variant="title500">{title}</Txt>
+        <Txt variant="rowTitle">{title}</Txt>
         <Txt tone={current ? "muted" : "accentText"}>{`${current ?? placeholder} ▾`}</Txt>
         {detail ? (
-          <Txt variant="meta" tone={detailWarn ? "warn" : "muted"}>
+          <Txt variant="meta" tone="muted">
             {detail}
           </Txt>
         ) : null}
@@ -50,7 +51,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: 10, alignSelf: "stretch" },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s, alignSelf: "stretch" },
   disc: { marginTop: 2, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: LINE_GAP },
 });
