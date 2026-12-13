@@ -114,6 +114,14 @@ describe("module codes", () => {
     expect(moduleCodeInText("SPA_BE_L III Literatur- und Kulturwissenschaft III")).toBe("SPA_BE_L III");
     expect(moduleCodeInText("Übung Diachronie (SPA_BE_SW IIIb)")).toBe("SPA_BE_SW IIIb");
   });
+
+  it("reads a word after a code as a word, not as the Komplementärmodul's K (regression)", () => {
+    expect(moduleCodeInText("FRA_BE_L III Kulturwissenschaft II")).toBe("FRA_BE_L III");
+    expect(moduleCodeInText("SPA_BE_S III Kurs")).toBe("SPA_BE_S III");
+    expect(moduleCodeInText("FRA_BE_S Iberische Halbinsel")).toBeNull();
+    expect(moduleCodeInText("FRA_MED_Literatur")).toBeNull();
+    expect(isModuleCode("FRA_BE_L III Ku")).toBe(false);
+  });
 });
 
 describe("composed B.Ed. Französisch and Spanisch", () => {
