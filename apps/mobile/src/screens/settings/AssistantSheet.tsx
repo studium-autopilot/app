@@ -179,7 +179,7 @@ export function AssistantSheet() {
         <>
           <RowGroup label="Beendet, bevor du es gesehen hast">
             {ended.map((connection) => (
-              <SettingRow key={connection.id} symbol="exclamationmark.triangle.fill" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
+              <SettingRow key={connection.id} symbol="exclamationmark.triangle" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
             ))}
           </RowGroup>
           <Note text="Wenn du das nicht warst, hat jemand deinen Code benutzt. Gib Codes nie weiter." pad={pad} />
