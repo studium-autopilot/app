@@ -2,14 +2,18 @@ import {
   compareSemesters,
   compareText,
   nextSemester,
+  partSlot,
   programmeFamilies,
+  PROGRAMMES,
   semesterOfDate,
   type Degree,
+  type DegreeParts,
   type Faculty,
   type IsoDate,
   type PartRole,
   type PoValidity,
   type Programme,
+  type ProgrammeId,
   type ProgrammeCatalog,
   type ProgrammeFamily,
   type SemesterName,
@@ -119,6 +123,12 @@ export const PART_SLOT_LABEL: Readonly<Record<PartRole, string>> = {
 
 /** A degree's slot with no catalog yet, where its part's name would stand. */
 export const PART_MISSING = "Noch nicht in der App";
+
+/** The degree's part in the part step's slot, the first part aside (a Lehramt subject's slot is its own); undefined while missing. */
+export function partInSlot(degree: DegreeParts): ProgrammeId | undefined {
+  const slot = partSlot(degree.frame);
+  return degree.parts.slice(1).find((id) => PROGRAMMES.find((p) => p.id === id)?.part?.role === slot?.role);
+}
 
 /**
  * The part step's rows: the catalogs that may fill the slot (`partOptions`) as one row per subject under its short name

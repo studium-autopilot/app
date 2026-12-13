@@ -1,4 +1,4 @@
-import { stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
+import { moduleProcedureOf, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
@@ -86,7 +86,7 @@ export function ExamsScreen() {
       grade: state?.grade,
       pills: examPills(exam, title, registration, result, exam.interimTest ? undefined : state?.attempt),
       inResitGroup: period?.sitting === "resit",
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(moduleProcedureOf(study.catalog, exam.moduleCode), study.catalog, exam, registration.registered, today),
       retakeBy: (!exam.interimTest && exam.moduleCode && (exam.open || result === "failed") && model.retakeBy.get(exam.moduleCode)) || null,
     };
   };

@@ -25,10 +25,23 @@ const LONG_WORD = new RegExp(`[A-Za-zÄÖÜäöüß]{${MIN_WORD},}(?![A-Za-zÄÖ
 const NO_BREAK_SPACE = String.fromCharCode(0xa0);
 /** A module code (capitals, then a digit: "B180", "SQ100", "E371A") and the space after it. */
 const CODE_SPACE = /(^|[^A-Za-z0-9])([A-Z]{1,4}[0-9][0-9A-Za-z_]{0,5}) (?=[^ ])/g;
+/**
+ * The space before a short number or letter that ends a name ("Übungsblatt 4", "Problem Set 3", "Teil B"), at the text's end or
+ * before " · ": a line never starts with the "4" alone. Not before ":" or ",": "Faktor 14: Exposé einreichen" goes on after it, and
+ * a month chip counts lines at its spaces, so a bound "Faktor 14:" made it fall back to a shorter name.
+ */
+const SHORT_END = / (?=(?:[0-9][0-9A-Za-z]?|[A-Z]{1,2})(?:$|[ ]·))/g;
+
+/** The fewest letters a break leaves on either side: "Bu-/chungssätze", "Gleichungssyste-/me" read as a stray syllable. */
+const MIN_SIDE = 3;
 
 function hyphenateWord(word: string): string {
   longWords ??= createHyphenator(GERMAN, { minWordLength: MIN_WORD });
-  return longWords(word);
+  const pieces = longWords(word).split(SOFT_HYPHEN);
+  // The patterns allow two letters at either end; merge such an end piece into its neighbour.
+  while (pieces.length > 1 && (pieces[0] ?? "").length < MIN_SIDE) pieces.splice(0, 2, `${pieces[0] ?? ""}${pieces[1] ?? ""}`);
+  while (pieces.length > 1 && (pieces[pieces.length - 1] ?? "").length < MIN_SIDE) pieces.splice(-2, 2, `${pieces[pieces.length - 2] ?? ""}${pieces[pieces.length - 1] ?? ""}`);
+  return pieces.join(SOFT_HYPHEN);
 }
 
 /**
@@ -38,11 +51,12 @@ function hyphenateWord(word: string): string {
 const setTexts = lruCache<string>(500);
 
 /**
- * Text as the app sets it: soft hyphens in long words, and a module code bound to the word after it, so a line never ends
- * on "B180" with "Jahresabschluss" on the next. Nothing else changes.
+ * Text as the app sets it: soft hyphens in long words, a module code bound to the word after it, so a line never ends on
+ * "B180" with "Jahresabschluss" on the next, and a short closing number bound to the word before it ("Übungsblatt 4").
+ * Nothing else changes.
  */
 export function typeset(text: string): string {
-  return setTexts.get(text, (raw) => raw.replace(LONG_WORD, hyphenateWord).replace(CODE_SPACE, `$1$2${NO_BREAK_SPACE}`));
+  return setTexts.get(text, (raw) => raw.replace(LONG_WORD, hyphenateWord).replace(CODE_SPACE, `$1$2${NO_BREAK_SPACE}`).replace(SHORT_END, NO_BREAK_SPACE));
 }
 
 /**
