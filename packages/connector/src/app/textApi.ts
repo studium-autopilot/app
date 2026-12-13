@@ -7,7 +7,7 @@
  */
 import { berlinToday } from "@studium-autopilot/core";
 import type { ServerDeps } from "../deps";
-import { emptyResponse, jsonResponse, type HttpRequest, type HttpResponse } from "../http";
+import { emptyResponse, failResponse as fail, jsonResponse, lengthRefusal, retryResponse, type HttpRequest, type HttpResponse } from "../http";
 import type { LinkRecord, TextStore } from "../store";
 import { MAX_TEXT_PACK_BYTES, TEXT_HEADER_BYTES } from "../text/textBlob";
 
@@ -15,11 +15,9 @@ import { MAX_TEXT_PACK_BYTES, TEXT_HEADER_BYTES } from "../text/textBlob";
 export const TEXT_EVERY_MS = 10 * 60_000;
 export const TEXTS_PER_DAY = 6;
 
-const fail = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
-  jsonResponse(status, { error, ...extra }, headers);
-const rateLimited = (seconds: number) => fail(429, "rate_limited", { retry_after: seconds }, { "retry-after": `${seconds}` });
+const rateLimited = (seconds: number) => retryResponse(429, "rate_limited", seconds);
 const textOff = () => fail(503, "text_off");
-const unavailable = () => fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
+const unavailable = () => retryResponse(503, "temporarily_unavailable", 60);
 
 /** A 429 while the link may not upload another pack yet, else null. */
 function textLimit(link: LinkRecord, now: number, day: string): HttpResponse | null {
@@ -28,16 +26,9 @@ function textLimit(link: LinkRecord, now: number, day: string): HttpResponse | n
   return link.textDay === day && (link.textsToday ?? 0) >= TEXTS_PER_DAY ? rateLimited(3600) : null;
 }
 
-/** The declared length of a body the Worker didn't hand on, for the right refusal: none 411, too large 413, else 400. */
-function refusal(request: HttpRequest): HttpResponse {
-  const declared = request.header("content-length");
-  if (declared === null || !/^\d{1,12}$/.test(declared.trim())) return fail(411, "length_required");
-  return Number(declared) > MAX_TEXT_PACK_BYTES ? fail(413, "too_large") : fail(400, "invalid_request");
-}
-
 async function put(deps: ServerDeps, text: TextStore, request: HttpRequest, link: LinkRecord): Promise<HttpResponse> {
   const body = request.passed;
-  if (body === undefined) return refusal(request);
+  if (body === undefined) return lengthRefusal(request, MAX_TEXT_PACK_BYTES);
   if (body.length > MAX_TEXT_PACK_BYTES) return fail(413, "too_large");
   if (body.length <= TEXT_HEADER_BYTES) return fail(400, "invalid_request");
   const now = deps.clock.now();

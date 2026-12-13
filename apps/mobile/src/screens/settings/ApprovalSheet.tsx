@@ -15,7 +15,7 @@ import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { AssistantConsent } from "./AssistantConsent";
-import { Privacy } from "./AssistantSheet";
+import { Note, Privacy } from "./AssistantSheet";
 import { approvalFull, approvalGives, approvalHead, approvalRetries, approvalStopText, APPROVAL_FIRST_LINK, APPROVAL_WARNING, APPROVED, DECLINED } from "./approvalText";
 import { connectionDetail, connectionName, failureText, pairingLine } from "./assistantText";
 import { watchCode } from "./codeWatch";
@@ -205,17 +205,6 @@ function Outcome({ icon, good = false, title, text, line, pad, onDone }: { icon:
       </View>
       <Button label="Fertig" variant="main" wide onPress={onDone} />
     </>
-  );
-}
-
-/** One sentence where the sheet tells or can't go on. */
-function Note({ text, pad, warn = false }: { text: string; pad: number; warn?: boolean }) {
-  return (
-    <View style={{ paddingHorizontal: pad }}>
-      <Txt variant="body" tone={warn ? "warn" : "muted"}>
-        {text}
-      </Txt>
-    </View>
   );
 }
 

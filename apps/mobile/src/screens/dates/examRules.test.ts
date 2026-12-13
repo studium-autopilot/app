@@ -1,6 +1,6 @@
 import { examProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { examRuleGroups, illnessLine } from "./examRules";
+import { examRuleGroups, illnessLine, inspectionLine, partRuleLines } from "./examRules";
 
 const procedureOf = (catalogId: string) => examProcedureOf(catalogId) as ExamProcedure;
 const plain = (text: string) => text.replace(/\u00a0/g, " ");
@@ -58,5 +58,48 @@ describe("illnessLine", () => {
     expect(psychologie.sources).toContain("§\u00a022 Abs.\u00a02 und 4 BRPO\u00a02021");
     expect(plain(illnessLine(procedureOf("msc-psychologie-po2024")).text)).toBe("Krank: sofort zurücktreten, Attest bis zum 3. Tag nach der Prüfung");
     expect(illnessLine(procedureOf("med-wirtschaftswissenschaft-po2018")).text).toBe("Krank: unverzüglich zurücktreten, mit ärztlichem Attest");
+  });
+});
+
+describe("partRuleLines: a degree whose parts follow different general parts", () => {
+  // Invented: an EcoBA Hauptfach (BRPO 2021, the FAQ's 3 Werktage) beside a Physik Nebenfach under the M.Sc. Physik's MRPO.
+  const brpo = procedureOf("ecoba-po2023");
+  const mrpo = procedureOf("msc-physik-po2025");
+  const both = [
+    { procedure: brpo, parts: ["EcoBA"] },
+    { procedure: mrpo, parts: ["Physik"] },
+  ];
+
+  it("gives each part's own illness rule, led by its name, where they differ", () => {
+    const lines = partRuleLines(both, [brpo, mrpo, brpo], illnessLine);
+    expect(lines.map((line) => plain(line.text))).toEqual([
+      "EcoBA · Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen",
+      "Physik · Krank: unverzüglich zurücktreten, mit ärztlichem Attest",
+    ]);
+    expect(lines[1]?.basis).toBe(illnessLine(mrpo).basis);
+  });
+
+  it("says a rule both parts share once, on both bases", () => {
+    const krpo = { ...mrpo, id: "other-at", name: "AT 2017", illness: { ...mrpo.illness, sources: [{ kind: "ordinance" as const, doc: "AT 2017", ref: "§ 25 Abs. 2" }] } };
+    const lines = partRuleLines([both[1]!, { procedure: krpo, parts: ["Anglistik"] }], [mrpo, krpo], illnessLine);
+    expect(lines).toHaveLength(1);
+    expect(plain(lines[0]!.text)).toBe("Krank: unverzüglich zurücktreten, mit ärztlichem Attest");
+    expect(plain(lines[0]!.basis ?? "")).toBe(`${plain(illnessLine(mrpo).basis ?? "")} und § 25 Abs. 2 AT 2017`);
+  });
+
+  it("shows only the rules of the period's own exams, unnamed where those follow one general part", () => {
+    expect(partRuleLines(both, [mrpo], illnessLine)).toEqual([illnessLine(mrpo)]);
+    expect(partRuleLines(both, [null], illnessLine)).toEqual([]);
+  });
+
+  it("names the part whose inspection time it gives where the other part's rules set none", () => {
+    const none = { ...mrpo, id: "no-time", inspection: { ...mrpo.inspection, withinWeeks: null } };
+    const timed = { ...brpo, inspection: { ...brpo.inspection, withinWeeks: 4 } };
+    const lines = partRuleLines([{ procedure: timed, parts: ["EcoBA"] }, { procedure: none, parts: ["Physik"] }], [timed, none], inspectionLine);
+    expect(lines.map((line) => plain(line.text))).toEqual(["EcoBA · Einsicht in der Regel innerhalb von 4 Wochen nach dem Ergebnis"]);
+  });
+
+  it("leaves a single programme's line as it is", () => {
+    expect(partRuleLines([{ procedure: brpo, parts: [] }], [brpo], illnessLine)).toEqual([illnessLine(brpo)]);
   });
 });

@@ -1,19 +1,24 @@
 import type { SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { endAction, endState } from "./endAction";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import type { Tone } from "./labels";
 import { keepParts } from "./format";
 import { Pill } from "./Pill";
 import { Txt, type TextTone } from "./Text";
-import { RADIUS, SPACE, TAP } from "./theme";
+import { LINE_GAP, RADIUS, SPACE, TAP } from "./theme";
 import { useLayout } from "./useLayout";
 import { useTheme } from "./useTheme";
 
 export type RowEnd =
   | { kind: "chevron" }
   | { kind: "value"; text: string; tone?: TextTone }
+  /** Done or not (a passed course, a ticked to-do): the check circle in `good`. */
   | { kind: "check"; checked: boolean; onToggle: () => void; label: string }
+  /** Chosen or not (a group followed, a leave semester, a file picked for an action): the circle in the accent, not done's green. */
+  | { kind: "select"; checked: boolean; onToggle: () => void; label: string }
   /** One of several (iOS single choice): a checkmark on the chosen row only; pressing the row picks. */
   | { kind: "pick"; picked: boolean }
   | { kind: "node"; node: ReactNode };
@@ -27,7 +32,7 @@ export interface RowProps {
   metaTone?: TextTone;
   /** Under the meta line: the text a search found. */
   below?: ReactNode;
-  /** Round 30 pt symbol on the left. */
+  /** A round symbol on the left (`SYMBOL_DISC`). */
   symbol?: { name: SFSymbol; color?: string };
   /** Anything else on the left (module swatch, date block). */
   leading?: ReactNode;
@@ -56,6 +61,9 @@ export interface RowProps {
 /** Narrower screens (a phone) put the meta line under the title. */
 const INLINE_MIN = 560;
 
+/** The round symbol at a row's start, in every kind of row that has one (`Row`, `SettingRow`, `MenuRow`, a group's channels). */
+export const SYMBOL_DISC = 28;
+
 /** The main list row: symbol, title with pills, one meta line; on the right one chevron, value, check or button. */
 export function Row({ title, pills, meta, metaTone = "muted", below, symbol, leading, end, onPress, onLongPress, strike, titleLines, accessibilityLabel, selected, dimmed, inline, dense, expanded }: RowProps) {
   const theme = useTheme();
@@ -81,7 +89,7 @@ export function Row({ title, pills, meta, metaTone = "muted", below, symbol, lea
       {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
       {symbol ? (
         <View style={[styles.symbol, { backgroundColor: theme.tint(symbol.color ?? colors.muted, "soft", colors.card) }]}>
-          <Icon name={symbol.name} size={15} color={symbol.color ?? colors.muted} />
+          <Icon name={symbol.name} size={ICON.symbol} color={symbol.color ?? colors.muted} />
         </View>
       ) : null}
       {leading}
@@ -97,18 +105,21 @@ export function Row({ title, pills, meta, metaTone = "muted", below, symbol, lea
         {below}
       </View>
       {oneLine ? metaView : null}
-      {expanded === undefined ? null : <Icon name={expanded ? "chevron.up" : "chevron.down"} size={13} color={colors.faint} weight="semibold" />}
+      {expanded === undefined ? null : <Icon name={expanded ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" />}
       {end ? <RowEndView end={end} /> : null}
     </View>
   );
   if (!onPress && !onLongPress) return content;
+  const toggle = end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null;
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ ...(selected || (end?.kind === "pick" && end.picked) ? { selected: true } : null), ...(expanded === undefined ? null : { expanded }) }}
+      accessibilityState={{ ...endState(end, selected), ...(expanded === undefined ? null : { expanded }) }}
+      accessibilityActions={toggle?.accessibilityActions}
+      onAccessibilityAction={toggle?.onAccessibilityAction}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null)}
     >
       {content}
@@ -120,7 +131,7 @@ function RowEndView({ end }: { end: RowEnd }) {
   const { colors } = useTheme();
   switch (end.kind) {
     case "chevron":
-      return <Icon name="chevron.right" size={13} color={colors.faint} weight="semibold" />;
+      return <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />;
     case "value":
       return (
         <Txt variant="body" tone={end.tone ?? "muted"} tabular numberOfLines={1} style={styles.value}>
@@ -128,13 +139,14 @@ function RowEndView({ end }: { end: RowEnd }) {
         </Txt>
       );
     case "check":
+    case "select":
       return (
         <Pressable onPress={end.onToggle} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: end.checked }} accessibilityLabel={end.label} style={styles.check}>
-          <Icon name={end.checked ? "checkmark.circle.fill" : "circle"} size={24} color={end.checked ? colors.good : colors.faint} />
+          <Icon name={end.checked ? "checkmark.circle.fill" : "circle"} size={ICON.check} color={!end.checked ? colors.faint : end.kind === "check" ? colors.good : colors.accentText} />
         </Pressable>
       );
     case "pick":
-      return <View style={styles.pick}>{end.picked ? <Icon name="checkmark" size={17} color={colors.accentText} weight="semibold" /> : null}</View>;
+      return <View style={styles.pick}>{end.picked ? <Icon name="checkmark" size={ICON.row} color={colors.accentText} weight="semibold" /> : null}</View>;
     case "node":
       return <>{end.node}</>;
   }
@@ -145,13 +157,13 @@ const styles = StyleSheet.create({
   dimmed: { paddingVertical: SPACE.s, minHeight: TAP },
   dense: { paddingVertical: 6, minHeight: TAP },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
-  symbol: { width: 30, height: 30, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
-  body: { flex: 1, gap: 3 },
+  symbol: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  body: { flex: 1, gap: LINE_GAP },
   titleLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.s, rowGap: 3 },
   title: { flexShrink: 1 },
   inlineMeta: { maxWidth: "40%", textAlign: "right" },
   pills: { flexDirection: "row", gap: SPACE.xs, flexWrap: "wrap" },
   value: { maxWidth: 160 },
   check: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center", marginRight: -SPACE.s },
-  pick: { width: 24, alignItems: "center" },
+  pick: { width: ICON.check, alignItems: "center" },
 });
