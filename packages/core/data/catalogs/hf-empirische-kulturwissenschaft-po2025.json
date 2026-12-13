@@ -142,8 +142,7 @@
       "areas": [],
       "recommendedSemester": 3,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de",
@@ -344,7 +343,7 @@
         {
           "kind": "module",
           "studySemester": 1,
-          "ects": 8,
+          "ects": 6,
           "code": "EKW-B 3"
         },
         {
@@ -364,7 +363,7 @@
         {
           "kind": "module",
           "studySemester": 2,
-          "ects": 7,
+          "ects": 9,
           "code": "EKW-B 3"
         },
         {
@@ -390,7 +389,7 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 6,
+          "ects": 3,
           "code": "EKW-B 6"
         },
         {
@@ -410,7 +409,7 @@
         {
           "kind": "module",
           "studySemester": 4,
-          "ects": 6,
+          "ects": 9,
           "code": "EKW-B 6"
         },
         {
@@ -499,14 +498,9 @@
     {
       "id": "planSplit",
       "modules": [
-        "EKW-B 1",
-        "EKW-B 3",
-        "EKW-B 6",
-        "EKW-B 7",
-        "EKW-B 8",
         "EKW-B 10"
       ],
-      "note": "BT § 6 (1) gives modules over two semesters (B 1 and B 3 FS 1–2, B 6 and B 7 FS 3–4, B 8 FS 4–5) and B 10 over FS 1–6 without a split of their CP; the model plan splits them."
+      "note": "The model plan splits the modules over semesters as the handbook's Modell-Studienverlaufsplan does (MHB HF S. 9; MHB NF S. 8 for the Nebenfach); it gives the 21 CP of B 10 (überfachliche berufsfeldorientierte Kompetenzen) no semesters, and the BT places them in FS 1–6, so the plan spreads them over all six."
     },
     {
       "id": "noOrientation",
@@ -516,7 +510,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+      "note": "KRPO § 35 (3) S. 2 applies to the Fachgesamtnote § 19 (2) and (3) S. 2, the CP-weighted mean, but not S. 3, the cut after two decimals. The catalog keeps two decimals and cuts the rest, as S. 3 does for module grades; the rules leave the cut open (cut: null), since the KRPO doesn't state it for the Fachgesamtnote."
     }
   ],
   "unchecked": [
@@ -533,8 +527,12 @@
       "source": "BT § 2 (S. 52)"
     },
     {
+      "note": "Within B 10 count at most 6 CP from the Studium Generale, 10 CP of internships beyond the Pflichtpraktikum and 15 CP of a stay abroad.",
+      "source": "MHB HF S. 21 (Modul B 11, ÜK)"
+    },
+    {
       "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't, so the catalog allows none.",
-      "source": "KRPO § 2 Abs. 5 S. 1"
+      "source": "KRPO § 2 Abs. 5 S. 1 (S. 92)"
     }
   ]
 }

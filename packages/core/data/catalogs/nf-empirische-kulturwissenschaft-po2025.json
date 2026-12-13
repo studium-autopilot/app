@@ -104,7 +104,8 @@
         "summer"
       ],
       "languages": [
-        "de"
+        "de",
+        "en"
       ],
       "assessment": "Zwei Klausuren und Prüfungsleistung je nach Lehrveranstaltung",
       "countsTowardDegree": true
@@ -204,7 +205,7 @@
         {
           "kind": "module",
           "studySemester": 1,
-          "ects": 5,
+          "ects": 6,
           "code": "EKW-BN 2"
         },
         {
@@ -222,7 +223,7 @@
         {
           "kind": "module",
           "studySemester": 2,
-          "ects": 4,
+          "ects": 3,
           "code": "EKW-BN 2"
         },
         {
@@ -234,13 +235,13 @@
         {
           "kind": "module",
           "studySemester": 3,
-          "ects": 5,
+          "ects": 6,
           "code": "EKW-BN 4"
         },
         {
           "kind": "module",
           "studySemester": 4,
-          "ects": 4,
+          "ects": 3,
           "code": "EKW-BN 4"
         },
         {
@@ -296,18 +297,6 @@
       "note": "The BT's table printed BN 6 with 6 CP, which leaves the Nebenfach at 54 CP; the Berichtigung in AmtlBek 8/2025 S. 137 gives 12 CP. The catalog follows the Berichtigung."
     },
     {
-      "id": "planSplit",
-      "modules": [
-        "EKW-BN 1",
-        "EKW-BN 2",
-        "EKW-BN 3",
-        "EKW-BN 4",
-        "EKW-BN 5",
-        "EKW-BN 6"
-      ],
-      "note": "BT § 4 (1) gives every module over two semesters without a split of its CP; the model plan splits them."
-    },
-    {
       "id": "noOrientation",
       "modules": [],
       "note": "Neither the BT nor the KRPO sets an Orientierungsprüfung, and the BT sets no module deadlines under KRPO §§ 32, 33."
@@ -315,7 +304,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "KRPO § 35 (3) S. 2 cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 since 2021 (the same stale reference as the BRPO). Read as cutting the Fachgesamtnote after two decimals."
+      "note": "KRPO § 35 (3) S. 2 applies to the Fachgesamtnote § 19 (2) and (3) S. 2, the CP-weighted mean, but not S. 3, the cut after two decimals. The catalog keeps two decimals and cuts the rest, as S. 3 does for module grades; the rules leave the cut open (cut: null), since the KRPO doesn't state it for the Fachgesamtnote."
     }
   ],
   "unchecked": [
@@ -325,7 +314,7 @@
     },
     {
       "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't, so the catalog allows none.",
-      "source": "KRPO § 2 Abs. 5 S. 1"
+      "source": "KRPO § 2 Abs. 5 S. 1 (S. 92)"
     }
   ]
 }
