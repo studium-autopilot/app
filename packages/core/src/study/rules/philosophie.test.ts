@@ -13,6 +13,7 @@ import med18Json from "../../../data/catalogs/med-philosophie-ethik-po2018.json"
 import med26Json from "../../../data/catalogs/med-philosophie-ethik-po2026.json";
 import nf26Json from "../../../data/catalogs/nf-philosophie-po2026.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText, moduleShortCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -93,6 +94,13 @@ describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
     expect(planCheck(med18, ["PHIL-ME_01", "PHIL-ME_02", "PHIL-ME_03", "PHIL-ME_04"].map(planned), [], "withThesis").ok).toBe(true);
     expect(med18.modules.find((m) => m.code === "PHIL-ME_04")?.ects).toBe(15);
     expect(studyRulesOf("med-philosophie-ethik-po2018")?.po.until).toBe("2030-03-31");
+  });
+
+  it("a title printing PHIL-ME_04 finds each PO's own thesis module, the PO 2026's under its prefix", () => {
+    expect(catalogModuleInText(med26, "PHIL-ME_04 Masterarbeit in Philosophie/Ethik")?.code).toBe("MEDPHIL-PHIL-ME_04");
+    expect(catalogModuleInText(med18, "PHIL-ME_04 Masterarbeit")?.code).toBe("PHIL-ME_04");
+    expect(catalogModuleInText(med18, "MEDPHIL-PHIL-ME_04 Masterarbeit")).toBeNull();
+    expect(moduleShortCode(med26, "MEDPHIL-PHIL-ME_04")).toBe("PHIL-ME_04");
   });
 });
 
