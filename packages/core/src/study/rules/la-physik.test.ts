@@ -11,6 +11,8 @@ import med2025Json from "../../../data/catalogs/med-physik-po2025.json";
 import { moduleCodeInText } from "../../moduleCode";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -79,6 +81,16 @@ describe("M.Ed. Physik", () => {
     const states = [passed("PHY-MLP110", 1.3), passed("PHY-MLP111", 2.0), passed("PHY-MLP112", 1.7), passed("PHY-MLP113", 1.0)];
     // (12 · 1,3 + 10 · 2,0 + 6 · 1,7) / 28 = 45,8 / 28 = 1,635…, cut to 1,6.
     expect(overallGrade(med2025, states, "withThesis").grade).toBe(1.6);
+  });
+});
+
+describe("the M.Ed. Masterarbeit in Physik", () => {
+  it("asks the Schulpraxissemester passed next to the BT's own condition (AT M.Ed. § 15 S. 1 Nr. 4), in both POs", () => {
+    for (const id of ["med-physik-po2018", "med-physik-po2025"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/Schulpraxissemester bestanden$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 

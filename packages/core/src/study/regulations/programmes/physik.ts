@@ -84,9 +84,9 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Physik: die CP von MLP110",
+        wording: "Bei einer Arbeit in Physik: die CP von MLP110 und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_PHYSIK_2025, ref: "BT § 6", page: "S. 160" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_PHYSIK_2025, ref: "BT § 6", page: "S. 160" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -107,9 +107,9 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Physik: die CP von MLP10",
+        wording: "Bei einer Arbeit in Physik: die CP von MLP10 und das Schulpraxissemester bestanden",
         ects: null,
-        sources: [{ ...BT_MED_PHYSIK, ref: "§ 6", page: "S. 928" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED_PHYSIK, ref: "§ 6", page: "S. 928" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
