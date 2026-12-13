@@ -10,8 +10,7 @@ import hfEthJson from "../../../data/catalogs/hf-ethnologie-po2020.json";
 import ezwJson from "../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
 import nfEthJson from "../../../data/catalogs/nf-ethnologie-po2020.json";
 import sawJson from "../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
-import { composedCatalog } from "../catalog/compose";
-import { AOW_2012 } from "../catalog/frames/aow2012";
+import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -135,7 +134,8 @@ describe("Nebenfach Ethnologie/Social and Cultural Anthropology, PO 2020", () =>
 
 describe("B.A. with Hauptfach Ethnologie and Nebenfach Erziehungswissenschaft (frame aow2012 with a KRPO Nebenfach)", () => {
   it("composes into 180 CP and weighs the Fachnoten five to three, cut to two decimals (AT § 29 Abs. 2)", () => {
-    const degree = composedCatalog(AOW_2012, [hfEth, ezw], []);
+    const degree = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-erziehungswissenschaft-po2026"] });
+    expect(degree.id).toBe("aow2012:hf-ethnologie-po2020+nf-erziehungswissenschaft-po2026");
     const rules = degree.rules.socialWork as TrackRules;
     expect(rules.totalEcts).toBe(180);
     expect(rules.grade.parts?.map((p) => p.weight)).toEqual([5, 3]);
