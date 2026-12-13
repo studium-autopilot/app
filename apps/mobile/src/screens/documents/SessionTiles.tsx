@@ -85,7 +85,7 @@ function SessionTile({ cell, today, palette, onPress }: { cell: SessionCell; tod
           {keepParts(when)}
         </Txt>
       </View>
-      <Txt variant="rowTitle" tone={state === "empty" ? "muted" : "text"} style={[styles.title, state === "new" ? null : styles.light]}>
+      <Txt variant="denseTitle" tone={state === "empty" ? "muted" : "text"} style={state === "new" ? null : styles.light}>
         {title}
       </Txt>
       <Txt variant="meta" tone="muted" tabular>
@@ -139,6 +139,5 @@ const styles = StyleSheet.create({
   dot: { minWidth: 12, width: 12, minHeight: 12, height: 12, paddingHorizontal: 0 },
   flex: { flex: 1 },
   strong: { fontWeight: "600" },
-  title: { fontSize: 15, lineHeight: 20 },
   light: { fontWeight: "400" },
 });

@@ -8,6 +8,7 @@ import { Columns } from "../../ui/Columns";
 import { DenseRow } from "../../ui/DenseRow";
 import { EmptyState } from "../../ui/EmptyState";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen } from "../../ui/Screen";
 import { useLayout } from "../../ui/useLayout";
@@ -51,7 +52,8 @@ export function OwnFilesScreen() {
         title: "Eigene Dateien",
         back: true,
         below: <ModuleLine code={module.code} text={module.label} />,
-        actions: [{ icon: "plus", label: "Datei hinzufügen", onPress: () => void add() }],
+        // While empty, the empty state's main button is the page's one way to add (as an empty Lernplan's).
+        actions: own.files.length ? [{ icon: "plus", label: "Datei hinzufügen", onPress: () => void add() }] : [],
       }}
     >
       {own.files.length ? (
@@ -86,7 +88,7 @@ function OwnGroup({ label, files }: { label: string | null; files: readonly OwnF
           <DenseRow
             key={file.path}
             inline
-            leading={<Icon name={fileSymbol(extension)} size={16} color={colors.muted} />}
+            leading={<Icon name={fileSymbol(extension)} size={ICON.row} color={colors.muted} />}
             title={title}
             meta={type && type !== "PDF" ? type : undefined}
             end={{ kind: "chevron" }}

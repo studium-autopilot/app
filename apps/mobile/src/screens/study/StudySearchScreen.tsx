@@ -2,8 +2,8 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useSnapshot } from "../../state/store";
 import { count } from "../../ui/format";
+import { EmptyState } from "../../ui/EmptyState";
 import { loginLock } from "../../ui/loginLock";
-import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen, Section } from "../../ui/Screen";
 import { SearchField } from "../../ui/SearchField";
@@ -42,11 +42,15 @@ export function StudySearchScreen() {
     >
       {searching ? (
         <Section sections>
-          {found.length || !withDocuments ? (
+          {found.length ? (
             <RowGroup label={count(found.length, "Modul", "Module")}>
-              {found.length ? found.map((item) => <ModuleRow key={item.module.code} item={item} onPress={() => open(item.module.code)} />) : <Row title="Kein Modul gefunden" />}
+              {found.map((item) => (
+                <ModuleRow key={item.module.code} item={item} onPress={() => open(item.module.code)} />
+              ))}
             </RowGroup>
-          ) : null}
+          ) : withDocuments ? null : (
+            <EmptyState text="Kein Modul gefunden." />
+          )}
           {withDocuments ? <SearchResults search={search} withModules={found.length > 0} /> : null}
         </Section>
       ) : null}
