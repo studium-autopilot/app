@@ -27,8 +27,8 @@ export function withRhetorikRetakes(krpo: ExamProcedure): ExamProcedure {
 const rhetorikBa = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Allgemeine Rhetorik 2012", ref, page, kind: "ordinance", url: PHIL_ORDINANCES });
 
 export const RHETORIK_GENERAL_PARTS: readonly ExamProcedure[] = [
-  // Allgemeine Rhetorik's B.A. general part of 2012 (BT 2019): two retakes, each by the semester after next counted from the failed
-  // exam, one working day's withdrawal before a written exam and three before an oral one. The Orientierungsprüfung's exams have
+  // Allgemeine Rhetorik's B.A. general part of 2012 (BT 2019): two retakes, each by the semester after next counted from the attempt
+  // before it, one working day's withdrawal before a written exam and three before an oral one. The Orientierungsprüfung's exams have
   // one retake only (§ 9), which the part's catalog notes.
   {
     id: "rhetorik-ba2012",
@@ -36,7 +36,15 @@ export const RHETORIK_GENERAL_PARTS: readonly ExamProcedure[] = [
     withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [rhetorikBa("§ 33 Abs. 1 S. 3 und 4", "S. 1377")] },
     illness: { sources: [rhetorikBa("§ 33 Abs. 2", "S. 1377")], certificate: null },
     noShow: { sources: [rhetorikBa("§ 33 Abs. 1 und 3", "S. 1377")] },
-    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [rhetorikBa("§ 27 Abs. 1, 2 und 6", "S. 1374 f.")] },
+    retake: {
+      maxAttempts: 3,
+      // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
+      withinSemesters: [2, 2],
+      fromPrevious: true,
+      graceWeeks: null,
+      passedRepeatable: false,
+      sources: [rhetorikBa("§ 27 Abs. 1, 2 und 6", "S. 1374 f.")],
+    },
     passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [rhetorikBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 1371, 1373, 1375")] },
     inspection: { withinWeeks: 4, sources: [rhetorikBa("§ 36 Abs. 2", "S. 1379")] },
     reconsideration: null,

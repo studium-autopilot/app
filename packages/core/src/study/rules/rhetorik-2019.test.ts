@@ -44,7 +44,8 @@ describe("B.A. Allgemeine Rhetorik PO 2019, Hauptfach", () => {
     expect(hf19.part?.frame).toBe("rhetorik2012");
     const procedure = examProcedureOf("hf-allgemeine-rhetorik-po2019");
     expect(procedure?.name).toBe("AT B.A. Allgemeine Rhetorik 2012");
-    expect(procedure?.retake).toMatchObject({ maxAttempts: 3, withinSemesters: [2, 2] });
+    // Each retake by the semester after next, counted from the attempt before it (AT § 27 Abs. 2 S. 1).
+    expect(procedure?.retake).toMatchObject({ maxAttempts: 3, withinSemesters: [2, 2], fromPrevious: true });
     expect(procedure?.withdrawal).toMatchObject({ writtenWorkingDays: 1, oralWorkingDays: 3 });
   });
 
