@@ -7,6 +7,7 @@ import {
   type Faculty,
   type IsoDate,
   type PoValidity,
+  type Programme,
   type ProgrammeCatalog,
   type ProgrammeFamily,
   type SemesterName,
@@ -62,16 +63,28 @@ const FACULTY_LABEL: Readonly<Record<Faculty, string>> = {
 };
 const FACULTY_ORDER = Object.keys(FACULTY_LABEL) as Faculty[];
 
+/** A row of the picker: a programme under one of its names. */
+export interface PickerRow {
+  name: string;
+  family: ProgrammeFamily;
+}
+
 export interface PickerGroup {
   degree: Degree;
   label: string;
-  /** The tab's programmes by faculty, each by name; `label` only where the tab holds more than one faculty. */
-  sections: { faculty: Faculty; label: string | null; families: ProgrammeFamily[] }[];
+  /** The tab's programmes by faculty, by name; `label` only where the tab holds more than one faculty. */
+  sections: { faculty: Faculty; label: string | null; rows: PickerRow[] }[];
+}
+
+/** A programme's names, the current one first: two for a renamed programme, whose POs carry both (`renamedTo`). */
+function familyNames(family: ProgrammeFamily): string[] {
+  return [...new Set([family.name, ...family.pos.map((programme) => programme.name)])];
 }
 
 /**
  * The picker's tabs, Bachelor · Master · Lehramt · Nebenfach, in the order the list has them: each programme once (its POs are
- * asked for later where two fit), under its faculty where a tab has several, so a student finds theirs among sixty.
+ * asked for later where two fit), under its faculty where a tab has several, so a student finds theirs among sixty. A renamed
+ * programme stands under each of its names, so a student finds it by the one they know (Philip, 12.12.).
  */
 export function programmeGroups(families: readonly ProgrammeFamily[]): PickerGroup[] {
   const groups: { degree: Degree; label: string; families: ProgrammeFamily[] }[] = [];
@@ -85,10 +98,32 @@ export function programmeGroups(families: readonly ProgrammeFamily[]): PickerGro
     const sections = faculties.map((faculty) => ({
       faculty,
       label: faculties.length > 1 ? FACULTY_LABEL[faculty] : null,
-      families: inTab.filter((family) => family.faculty === faculty).sort((a, b) => compareText(a.name, b.name)),
+      rows: inTab
+        .filter((family) => family.faculty === faculty)
+        .flatMap((family) => familyNames(family).map((name) => ({ name, family })))
+        .sort((a, b) => compareText(a.name, b.name)),
     }));
     return { degree, label, sections };
   });
+}
+
+/**
+ * Under a programme's former name, what it is called now: "Heißt seit WS 2026/27 Soziale Arbeit und Weiterbildung" (the degree
+ * left out where both names carry it), so the two rows read as one programme; null under its current name.
+ */
+export function renamedLine({ name, family }: PickerRow): string | null {
+  if (name === family.name) return null;
+  const since = family.pos.filter((programme) => programme.name === family.name).at(-1)?.po.from;
+  const now = rowNames([name, family.name])[1] ?? family.name;
+  return since ? `Heißt seit ${since} ${now}` : `Heißt jetzt ${now}`;
+}
+
+/**
+ * A PO as the PO step and the Prüfungsordnung row name it: "PO 2018", for a renamed programme with the name it carries under
+ * that PO ("PO 2018 (B.A. Erziehungswissenschaft)"), so the student sees which one was theirs.
+ */
+export function poLabel(family: ProgrammeFamily, programme: Programme): string {
+  return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
 }
 
 /** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
