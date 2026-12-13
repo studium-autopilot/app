@@ -86,6 +86,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // The Deutsches Seminar's B.A. Germanistik (GER-BA-01 to GER-BA-16) and Deutsch in the Lehramt (DEU-BE-1 to DEU-BE-11 in the
+    // B.Ed., DEU-ME-1 to DEU-ME-4 in the M.Ed.); the Lehramt handbooks print the numbers without a leading zero.
+    department: "germanistik",
+    pattern: "GER-BA-(?:0[1-9]|1[0-6])|DEU-(?:BE-(?:1[01]|[1-9])|ME-[1-4])",
+    inText: true,
+    examples: ["GER-BA-01", "GER-BA-16", "DEU-BE-1", "DEU-BE-11", "DEU-ME-4"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",
