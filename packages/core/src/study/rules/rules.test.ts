@@ -241,4 +241,23 @@ describe("catalog check", () => {
     expect(catalogIssues(at(4))).toEqual([]);
     expect(catalogIssues(at(5))).toEqual(["standard: studyAbroad: study semester 5"]);
   });
+
+  it("checks an Orientierungsprüfung's groups against its modules and its total", () => {
+    const rules = programme.rules.standard as TrackRules;
+    const at = (groups: { modules: string[]; requiredEcts: number }[]): ProgrammeCatalog => ({
+      ...programme,
+      rules: { standard: { ...rules, orientation: { modules: ["A100", "A110", "B200"], requiredEcts: 12, deadlineStudySemester: 2, groups } } },
+    });
+    expect(catalogIssues(at([{ modules: ["A100", "A110"], requiredEcts: 6 }, { modules: ["B200"], requiredEcts: 6 }]))).toEqual([]);
+    expect(catalogIssues(at([{ modules: ["A100", "B210"], requiredEcts: 6 }, { modules: ["B200"], requiredEcts: 12 }]))).toEqual([
+      "standard: orientation group: B210 not among its modules",
+      "standard: orientation group: its modules give 6 of 12 ECTS",
+      "standard: orientation groups ask for 18 ECTS, more than the total",
+    ]);
+    // A100 (6 ECTS) listed twice is still 6, and a module that doesn't count toward the degree gives none.
+    expect(catalogIssues(at([{ modules: ["A100", "A100"], requiredEcts: 12 }]))).toEqual(["standard: orientation group: its modules give 6 of 12 ECTS"]);
+    const notCounting = at([{ modules: ["A100", "A110"], requiredEcts: 12 }]);
+    const modules = notCounting.modules.map((m) => (m.code === "A110" ? { ...m, countsTowardDegree: false } : m));
+    expect(catalogIssues({ ...notCounting, modules })).toEqual(["standard: orientation group: its modules give 6 of 12 ECTS"]);
+  });
 });

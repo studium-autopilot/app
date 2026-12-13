@@ -41,6 +41,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
   {
+    // Informatik's Bachelor modules: the programme's letters and four digits (INFM1110, MEINFM3164, BIOINFM2021, KOINFM3110,
+    // KOGM1210) and Kognitionswissenschaft's überfachliche Kompetenzen (KOÜBK3610).
+    department: "informatik",
+    pattern: "(?:INFM|MEINFM|BIOINFM|KOINFM|KOGM)[0-9]{4}|KOÜBK[0-9]{4}",
+    inText: true,
+    examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
+  },
+  {
     // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
     // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
     // Arbeit und Weiterbildung). No title prints these.

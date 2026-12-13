@@ -9,6 +9,7 @@ import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
+import { INFORMATIK_RULES } from "./informatik";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
@@ -17,6 +18,7 @@ import { WIWI_MASTER_RULES } from "./wiwiMasters";
 export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...WIWI_BACHELOR_RULES,
   ...WIWI_MASTER_RULES,
+  ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...EKW_RULES,
