@@ -26,7 +26,7 @@ const OFFICE: RuleSource = {
   kind: "office",
   url: ORDINANCES,
 };
-/** AT 2012 § 22 Abs. 3 S. 2 and § 29 Abs. 2: two decimals, the rest cut, for module grades and the Fachnoten alike. */
+/** AT 2012 § 29 Abs. 2 with § 22 Abs. 3 S. 2: two decimals, the rest cut, for the Bachelor-Note; the Fachnote is read the same way. */
 const AT_2012_CUT: RuleSource[] = [{ ...AT_BA_2012, ref: "§ 22 Abs. 3 S. 2", page: "S. 552" }, { ...AT_BA_2012, ref: "§ 29 Abs. 2", page: "S. 556 f." }];
 
 const bedExams: RuleSource[] = [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")];
@@ -141,7 +141,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Note der Zwischenprüfung (Gesch_BA_GM_1 bis GM_4 nach CP) 40 %, die beiden Aufbaumodule je 20 %, Bachelorarbeit 20 %",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_BA_2012, ref: "§ 12 Abs. 1", page: "S. 567" }, { ...BT_BA_2012, ref: "§ 9 Abs. 5", page: "S. 566" }, ...AT_2012_CUT],
     },
     additional: null,
@@ -162,7 +162,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Note der Zwischenprüfung (Gesch_BA_GM_1 bis GM_4 nach CP) 70 %, die beiden Teil-Aufbaumodule je 15 %",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_BA_2012, ref: "§ 12 Abs. 2", page: "S. 567" }, { ...BT_BA_2012, ref: "§ 9 Abs. 5", page: "S. 566" }, ...AT_2012_CUT],
     },
     additional: null,

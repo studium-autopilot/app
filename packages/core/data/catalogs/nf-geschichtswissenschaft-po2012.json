@@ -402,11 +402,16 @@
         "Gesch_BA_GM_4"
       ],
       "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester; the general part's procedure gives every module two retakes. For these modules (42 of the Nebenfach's 60 CP) the app shows one retake too many."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 (S. 556 f.) applies § 22 Abs. 2 and Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only, and BT § 12 (S. 567) forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" without a word on decimals, so no text states that the Fachnote is cut. The catalog reads it as cut after two decimals, as the Bachelor-Note is; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [
     {
-      "note": "Fachnote: the Zwischenprüfung's grade (GM_1 to GM_4 by their CP) 70 %, the two Teil-Aufbaumodule 15 % each. Two decimals, cut. The Hauptfach's general part weights it in the Bachelor-Gesamtnote.",
+      "note": "Fachnote: the Zwischenprüfung's grade (GM_1 to GM_4 by their CP) 70 %, the two Teil-Aufbaumodule 15 % each. Two decimals, cut (see gaps). The Hauptfach's general part weights it in the Bachelor-Gesamtnote.",
       "source": "BT § 12 Abs. 2 (S. 567); AT § 22 Abs. 3 S. 2 (S. 552), § 29 Abs. 2 (S. 556 f.)"
     },
     {

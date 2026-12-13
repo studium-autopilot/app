@@ -597,11 +597,16 @@
         "Gesch_BA_PM"
       ],
       "note": "These codes are the PO 2024 Hauptfach's too, the same modules by title, CP and grading; each catalog keeps its own PO's exam forms. Under this PO an Aufbaumodul is an oral exam or Klausur on the lecture (50 %) plus the Hauptseminar's Hausarbeit (50 %), under PO 2024 the Hausarbeit alone; GM_1 is a Klausur or oral exam here, an essay in PO 2024."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 (S. 556 f.) applies § 22 Abs. 2 and Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only, and BT § 12 (S. 567) forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" without a word on decimals, so no text states that the Fachnote is cut. The catalog reads it as cut after two decimals, as the Bachelor-Note is; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [
     {
-      "note": "Fachnote: the Zwischenprüfung's grade (GM_1 to GM_4 by their CP) 40 %, the two Aufbaumodule 20 % each, the Bachelorarbeit 20 %; the Wahlbereich and the überfachliche Kompetenzen don't count. Two decimals, cut. The Bachelor-Gesamtnote weights the Hauptfach five and the Nebenfach three times, two decimals, cut.",
+      "note": "Fachnote: the Zwischenprüfung's grade (GM_1 to GM_4 by their CP) 40 %, the two Aufbaumodule 20 % each, the Bachelorarbeit 20 %; the Wahlbereich and the überfachliche Kompetenzen don't count. Two decimals, cut (see gaps). The Bachelor-Gesamtnote weights the Hauptfach five and the Nebenfach three times, two decimals, cut.",
       "source": "BT § 3 Abs. 2 B. und C. (S. 563 f.), § 12 Abs. 1 (S. 567); AT § 22 Abs. 3 S. 2 (S. 552), § 29 Abs. 2 (S. 556 f.)"
     },
     {
