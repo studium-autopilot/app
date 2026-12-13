@@ -23,6 +23,7 @@ import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
 import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
+import hfPolitik2018 from "../../../../data/catalogs/hf-politikwissenschaft-po2018.json";
 import hfPolitik2019 from "../../../../data/catalogs/hf-politikwissenschaft-po2019.json";
 import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import { programme, type Bundled } from "./entry";
@@ -33,6 +34,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", hfPolitik),
   programme("bachelor", hfPolitik2019),
+  programme("bachelor", hfPolitik2018),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),

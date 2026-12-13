@@ -254,4 +254,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["APOL-M1", "APOL-M16", "APOL-NF-M1", "APOL-BED-M4", "APOL-BED-M10"],
   },
+  {
+    // The B.A. PO 2018's Vertiefungen 9 to 13, which the later POs don't have: POL18- before the 2018 handbook's number.
+    department: "politikwissenschaft",
+    pattern: "POL18-M(?:9|1[0-3])",
+    inText: false,
+    examples: ["POL18-M9", "POL18-M13"],
+  },
 ];
