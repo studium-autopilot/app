@@ -1,4 +1,4 @@
-import { examOf, type IsoDate, type MilestoneKind, type ProgressSemester, type StudyData, type StudyProgress } from "@studium-autopilot/core";
+import { examOf, type IsoDate, type ProgressSemester, type StudyData, type StudyProgress } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -16,7 +16,8 @@ import { useTheme } from "../../ui/useTheme";
 import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
 import { JourneyPath } from "./JourneyPath";
-import { forecastMilestones, journeyView, milestoneMeta } from "./journeyModel";
+import { forecastMilestones, journeyView, milestoneMeta, type MilestoneName } from "./journeyModel";
+import { DegreeBalance } from "./DegreeBalance";
 import { ModuleRow } from "./ModuleRow";
 import { planColumns, planLooks } from "./semesterPlan";
 import { studyRuleGroups } from "./studyRules";
@@ -42,9 +43,14 @@ function semesterLabel(semester: ProgressSemester): string {
   return joinParts(name, semester.when === "future" ? ects(semester.plannedEcts) : `${decimal(semester.earnedEcts)} / ${ects(semester.plannedEcts)}`);
 }
 
-/** ECTS done and planned on one bar and the Orientierungsprüfung in slots, a line each, as in Obsidian's balance. */
+/**
+ * ECTS done and planned on one bar and the Orientierungsprüfung in slots, a line each, as in Obsidian's balance; a degree made of
+ * parts has each part's ECTS and Orientierungsprüfung under the degree's ECTS instead (`DegreeBalance`).
+ */
 function Balance({ study, progress, plannedEcts }: { study: StudyData; progress: StudyProgress; plannedEcts: number }) {
-  const { earned, total, additional, orientation } = progress.ects;
+  const { earned, total, additional } = progress.ects;
+  const composed = study.catalog.composition !== undefined && progress.ects.parts !== undefined;
+  const orientation = composed ? null : progress.ects.orientation;
   const slots = orientation ? orientationSlots(study, orientation.passed) : null;
   const planned = Math.min(total, Math.max(earned, plannedEcts));
   const ectsText = joinParts(`${decimal(earned)} / ${total}`, planned > earned ? `${decimal(planned)} geplant` : null, additional ? `+ ${decimal(additional)} Zusatz` : null);
@@ -77,6 +83,7 @@ function Balance({ study, progress, plannedEcts }: { study: StudyData; progress:
           </Txt>
         </View>
       ) : null}
+      {composed ? <DegreeBalance study={study} ects={progress.ects} /> : null}
     </>
   );
 }
@@ -105,7 +112,7 @@ export function StudyTimeline({
   today: IsoDate;
   plannedEcts: number;
   items: readonly ModuleItem[];
-  milestoneName: (kind: MilestoneKind) => string;
+  milestoneName: MilestoneName;
   selected: string | null;
   onOpen: (code: string) => void;
 }) {
@@ -225,8 +232,8 @@ export function StudyTimeline({
         <RowGroup label="Meilensteine">
           {milestones.map((milestone) => (
             <DenseRow
-              key={milestone.kind}
-              title={milestoneName(milestone.kind)}
+              key={`${milestone.kind}${milestone.part ?? ""}`}
+              title={milestoneName(milestone.kind, milestone.part)}
               meta={milestoneMeta(milestone)}
               // In the swatch's place, so the titles line up with the modules'.
               leading={

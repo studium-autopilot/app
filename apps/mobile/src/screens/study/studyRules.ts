@@ -6,6 +6,7 @@
 import { studyRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/format";
 import { ruleLine, type RuleGroup } from "../model/rules";
+import type { MilestoneName } from "./journeyModel";
 
 /** "(2028)" or "(31.03.2031)" from the milestone the path shows, nothing where it has none (a summer start). */
 function when(milestone: Milestone | undefined, asYear: boolean): string {
@@ -13,7 +14,7 @@ function when(milestone: Milestone | undefined, asYear: boolean): string {
   return ` (${asYear ? milestone.date.slice(0, 4) : fullDate(milestone.date)})`;
 }
 
-export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: (kind: MilestoneKind) => string): RuleGroup[] {
+export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): RuleGroup[] {
   const rules = studyRulesOf(study.catalog.id);
   if (!rules) return [];
   const milestone = (kind: MilestoneKind) => progress.milestones.find((m) => m.kind === kind);

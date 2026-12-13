@@ -1,8 +1,8 @@
 /** The module list of Studium (which modules show, by Teil or as the Studienverlauf, the search) and the module page's agenda. Pure, on core's study rules. */
 import {
-  addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, isDone, lastDay, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
+  addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
   visibleEvents, type CourseSeries, type EventData, type IsoDate, type Milestone, type ModuleCode, type ModuleFacts, type ModuleState, type ModuleStatus,
-  type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
+  type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
   type StudyProgress, type StudyTimeline, type Timetable,
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/labels";
@@ -43,9 +43,28 @@ export interface GradePart {
   total: number;
 }
 
-/** The weighted groups of the Gesamtnote with the names of their blocks, the smaller share first (a plain average: one group). */
+/** The thesis where the frame weighs it on its own, as Einstellungen' row asks for its subject. */
+const THESIS_PART = "Abschlussarbeit";
+
+/**
+ * The weighted groups of the Gesamtnote with the names of their blocks, the smaller share first (a plain average: one group). A
+ * degree made of parts has its parts instead, in the frame's order: each part's Fachnote by its name, and the thesis where the
+ * frame weighs it on its own (Lehramt).
+ */
 export function gradeParts(study: StudyData): GradePart[] {
   const rules = trackRules(study.catalog, study.profile.track);
+  const parts = rules.grade.parts;
+  if (parts) {
+    const groups = gradeGroups(study.catalog, study.modules, study.profile.track, study.courses);
+    const grades = overallGrade(study.catalog, study.modules, study.profile.track, study.courses).parts ?? [];
+    return grades.map((grade, index) => ({
+      name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
+      weight: grade.weight,
+      mean: grade.mean,
+      graded: grade.ects,
+      total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
+    }));
+  }
   const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
   const names = (ids: readonly string[]) => {
     const all = ids.map(blockName);
@@ -58,10 +77,14 @@ export function gradeParts(study: StudyData): GradePart[] {
 
 /**
  * The Orientierungsprüfung as slots of its smallest module (EcoBA: 24 ECTS = four 6-ECTS slots): each passed module fills as
- * many as its ECTS make, named by its code; the rest stay empty. Null where the track has none.
+ * many as its ECTS make, named by its code; the rest stay empty. Null where the track has none. `rule`: one part's own, in a
+ * degree made of parts.
  */
-export function orientationSlots(study: StudyData, passed: readonly ModuleCode[]): (ModuleCode | null)[] | null {
-  const rule = trackRules(study.catalog, study.profile.track).orientation;
+export function orientationSlots(
+  study: StudyData,
+  passed: readonly ModuleCode[],
+  rule: OrientationRule | undefined = trackRules(study.catalog, study.profile.track).orientation,
+): (ModuleCode | null)[] | null {
   if (!rule) return null;
   const sizes = rule.modules.map((code) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0).filter((n) => n > 0);
   const slot = sizes.length ? Math.min(...sizes) : rule.requiredEcts;

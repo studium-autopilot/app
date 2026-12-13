@@ -9,6 +9,7 @@ import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
+import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts } from "./studyModel";
 
 const OUTLOOK: Readonly<Record<TargetOutlook["kind"], string>> = {
@@ -45,7 +46,9 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
 /**
  * Gesamtnote: the grade in the display serif, then on the scale from the best grade to the pass limit, with its weighted parts, the Zielnote and the mean
  * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
- * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote.
+ * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote. A degree
+ * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
+ * Gesamtnote stays provisional until every part is there.
  */
 export function GradeCard({ study }: { study: StudyData }) {
   const { catalog, modules, profile, courses } = study;
@@ -58,7 +61,8 @@ export function GradeCard({ study }: { study: StudyData }) {
   const decimals = catalog.grades.decimals;
   const parts = gradeParts(study);
   const weighted = parts.length > 1;
-  const provisional = weighted && parts.some((part) => part.mean === null);
+  const missing = catalog.composition?.missing ?? [];
+  const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
   const marks: GradeMark[] = [
     ...(weighted ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }])) : []),
     ...(target !== undefined ? [{ value: target, kind: "target" as const }] : []),
@@ -69,7 +73,7 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(overall.grade !== null ? [{ kind: "overall" as const, text: "Gesamtnote" }] : []),
     ...(target !== undefined ? [{ kind: "target" as const, text: `Zielnote ${freeGrade(target)}` }] : []),
     ...(outlook.kind === "needs" ? [{ kind: "needed" as const, text: `nötig ${averageGrade(outlook.average, decimals)}` }] : []),
-    ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: "Teilnoten" }] : []),
+    ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }] : []),
   ];
   const partLabel = (part: (typeof parts)[number]) =>
     `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${part.mean === null ? "noch keine Note" : averageGrade(part.mean, decimals)}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
@@ -114,6 +118,16 @@ export function GradeCard({ study }: { study: StudyData }) {
               <ProgressBar share={part.total ? part.graded / part.total : 0} />
               <Txt variant="small" tone="muted" tabular>
                 {`${decimal(part.graded)} / ${decimal(part.total)} ECTS benotet`}
+              </Txt>
+            </View>
+          ))}
+          {missing.map((role, index) => (
+            <View key={`${role}-${index}`} style={styles.line}>
+              <Txt variant="meta" tone="text" style={styles.flex}>
+                {PART_SLOT_LABEL[role]}
+              </Txt>
+              <Txt variant="meta" tone="muted">
+                {PART_MISSING}
               </Txt>
             </View>
           ))}

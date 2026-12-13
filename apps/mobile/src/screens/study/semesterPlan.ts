@@ -4,13 +4,13 @@
  * diamonds. Pure; the screen adds the taps.
  */
 import {
-  catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type MilestoneKind, type ModuleCode, type ModuleStatus, type ProgressModule,
+  catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type ModuleCode, type ModuleStatus, type ProgressModule,
   type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
 } from "@studium-autopilot/core";
 import { decimal, ects, grade } from "../../ui/format";
 import { MODULE_STATUS_LABEL } from "../../ui/labels";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/SemesterColumns";
-import { milestoneSemester } from "./journeyModel";
+import { milestoneSemester, type MilestoneName } from "./journeyModel";
 
 export interface PlanCell {
   key: string;
@@ -92,7 +92,7 @@ function columnMetaShort(semester: ProgressSemester): string {
   return `${decimal(semester.earnedEcts)}/${decimal(semester.plannedEcts)}`;
 }
 
-export function planColumns(study: StudyData, progress: StudyProgress, milestoneName: (kind: MilestoneKind) => string): PlanColumn[] {
+export function planColumns(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): PlanColumn[] {
   const blocks = trackRules(study.catalog, study.profile.track).blocks;
   const blockNames = (ids: readonly string[]) => ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   const thesis = trackRules(study.catalog, study.profile.track).thesis;
@@ -123,9 +123,9 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       meta: columnMeta(semester),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
-      markers: milestones.map((m) => ({ key: m.kind, label: milestoneName(m.kind), state: markerState(m) })),
+      markers: milestones.map((m) => ({ key: `${m.kind}${m.part ?? ""}`, label: milestoneName(m.kind, m.part), state: markerState(m) })),
       cells,
-      accessibilityLabel: [title, entry.studySemester || entry.leave ? name : null, columnMeta(semester), ...milestones.map((m) => milestoneName(m.kind))].filter(Boolean).join(", "),
+      accessibilityLabel: [title, entry.studySemester || entry.leave ? name : null, columnMeta(semester), ...milestones.map((m) => milestoneName(m.kind, m.part))].filter(Boolean).join(", "),
     };
   });
 }

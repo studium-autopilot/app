@@ -55,6 +55,9 @@ export interface MilestoneView {
   semester: string | null;
 }
 
+/** A milestone's name; with `part`, one part's own (a degree made of parts: "Orientierungsprüfung Englisch"). */
+export type MilestoneName = (kind: MilestoneKind, part?: number) => string;
+
 export interface JourneyView {
   stations: readonly StationView[];
   goal: { lines: readonly [string, string]; reached: boolean; late: boolean; accessibilityLabel: string };
@@ -144,7 +147,7 @@ function diamondState(milestone: Milestone): DiamondState {
   return milestone.past ? "missed" : "open";
 }
 
-export function journeyView(study: StudyData, progress: StudyProgress, today: IsoDate, milestoneName: (kind: MilestoneKind) => string): JourneyView {
+export function journeyView(study: StudyData, progress: StudyProgress, today: IsoDate, milestoneName: MilestoneName): JourneyView {
   const { journey, ects, timeline } = progress;
   const regular = trackRules(study.catalog, study.profile.track).regularStudySemesters;
   const target = Math.max(1, Math.round(ects.total / regular));
@@ -195,21 +198,22 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
 
   // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
   const pathEnd = journey.stations[journey.stations.length - 1]?.entry.semester.end ?? "";
-  const milestones = progress.milestones
-    .filter((m) => m.kind !== "degree" && m.date <= pathEnd)
-    .map((m): MilestoneView => ({
+  const milestones = onePerDay(progress.milestones.filter((m) => m.kind !== "degree" && m.date <= pathEnd)).map((m): MilestoneView => {
+    const orientation = m.part === undefined ? ects.orientation : ects.parts?.[m.part]?.orientation;
+    return {
       kind: m.kind,
       date: m.date,
       at: m.reached ?? m.date,
       behind: m.done === true || m.past,
       label: SHORT_LABEL[m.kind] ?? milestoneName(m.kind),
-      title: milestoneName(m.kind),
-      detail: m.kind === "orientation" && ects.orientation && !m.done
-        ? joinParts(milestoneMeta(m), `${decimal(ects.orientation.ects)} / ${ects.orientation.required} ECTS`)
+      title: milestoneName(m.kind, m.part),
+      detail: m.kind === "orientation" && orientation && !m.done
+        ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
         : milestoneMeta(m),
       state: diamondState(m),
       semester: milestoneSemester(progress, m),
-    }));
+    };
+  });
 
   // Short, so it shares the line with the day; the goal on the path carries the date.
   const lateText = forecast.kind !== "behind" ? null : `Prognose: ${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`;
@@ -224,8 +228,25 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
         : { day, rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`), late: false };
 
   const upcoming = progress.milestones.find((m) => m.kind !== "degree" && !OPTIONAL.has(m.kind) && m.done !== true && m.date >= today);
-  const next = upcoming ? `${milestoneName(upcoming.kind)} ${distance(upcoming.date, today)}` : null;
+  const next = upcoming ? `${milestoneName(upcoming.kind, upcoming.part)} ${distance(upcoming.date, today)}` : null;
   const forecastLine = forecast.kind === "onTrack" ? { text: "Prognose: in der Regelstudienzeit", late: false } : null;
 
   return { stations, goal, milestones, head, next, forecast: forecastLine };
+}
+
+/**
+ * The parts' milestones of one kind due on one day (two subjects' Orientierungsprüfungen) as one diamond on the path: done once
+ * every part's is, reached when the last was. Apart, each keeps its part.
+ */
+function onePerDay(milestones: readonly Milestone[]): Milestone[] {
+  const sameDay = (a: Milestone, b: Milestone) => a.kind === b.kind && a.date === b.date;
+  return milestones.flatMap((m, index) => {
+    const same = milestones.filter((other) => sameDay(other, m));
+    if (same.length < 2) return [m];
+    if (milestones.findIndex((other) => sameDay(other, m)) !== index) return [];
+    const { part: _part, reached: _reached, ...rest } = m;
+    const done = same.every((other) => other.done === true);
+    const reached = done ? same.map((other) => other.reached ?? other.date).sort().at(-1) : undefined;
+    return [{ ...rest, done, ...(reached ? { reached } : {}) }];
+  });
 }
