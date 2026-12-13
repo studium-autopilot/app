@@ -1,0 +1,56 @@
+/**
+ * `adjustsFontSizeToFit` for the web export (the harness and the Windows app): react-native-web ignores it, so a one-line text
+ * that iOS draws smaller showed cut with "…" ("Quant. Method…" in a week box). `FitText` draws the text at its own size, and
+ * where that runs past its box, at the size that fits, down to `minimumFontScale`, as a UILabel does. The line height stays, so
+ * the box keeps the height the caller planned (`boxContent` plans the week's lines with that shrink).
+ */
+import React from "react";
+import WebText from "react-native-web/dist/exports/Text";
+
+/** Steps at most: each sets the size the last one's overflow asks for; widths are whole pixels, so one more settles it. */
+const STEPS = 4;
+
+/**
+ * The share of `size` at which the text in `node` fits its box, at least `least`: 1 where it fits as it is. Reads the layout at
+ * each size it tries and leaves the node's own size as it found it.
+ */
+export function fitScale(node, size, least) {
+  const before = node.style.fontSize;
+  let scale = 1;
+  node.style.fontSize = `${size}px`;
+  for (let i = 0; i < STEPS && node.clientWidth > 0 && node.scrollWidth > node.clientWidth && scale > least; i++) {
+    scale = Math.max(least, scale * (node.clientWidth / node.scrollWidth) * 0.995);
+    node.style.fontSize = `${size * scale}px`;
+  }
+  node.style.fontSize = before;
+  return scale;
+}
+
+/** A react-native-web `Text` of one line that shrinks to fit (`style` already flat and at its Dynamic Type size). */
+export const FitText = React.forwardRef(function FitText({ style, minimumFontScale, ...props }, ref) {
+  const node = React.useRef(null);
+  const [scale, setScale] = React.useState(1);
+  const size = typeof style?.fontSize === "number" ? style.fontSize : null;
+  const least = minimumFontScale > 0 && minimumFontScale < 1 ? minimumFontScale : 0.5;
+  const setRef = React.useCallback(
+    (element) => {
+      node.current = element;
+      if (typeof ref === "function") ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
+  React.useLayoutEffect(() => {
+    const element = node.current;
+    if (!element || size === null) return undefined;
+    const fit = () => setScale(fitScale(element, size, least));
+    fit();
+    // The box's width follows the window and its neighbours: measure again when it changes.
+    const Observer = globalThis.ResizeObserver;
+    const observer = typeof Observer === "function" ? new Observer(fit) : null;
+    observer?.observe(element.parentElement ?? element);
+    return () => observer?.disconnect();
+  }, [size, least, props.children]);
+  const fitted = size !== null && scale < 1 ? { ...style, fontSize: size * scale } : style;
+  return React.createElement(WebText, { ...props, numberOfLines: 1, style: fitted, ref: setRef });
+});
