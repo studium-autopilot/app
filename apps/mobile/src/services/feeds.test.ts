@@ -98,6 +98,36 @@ describe("Alma timetable feed", () => {
     const result = await refreshAlmaTimetable(deps, UNTIL, bundledCatalog(), STORED);
     expect(result.kind === "ok" ? result.value.timetable.series.map((s) => [s.moduleCode, s.kind]) : result).toEqual([["S100", "lecture"]]);
   });
+
+  it("leaves a course title without a code unlinked where its best title match names two modules", async () => {
+    // EcoBA's S311 and S312 share their title; an invented catalog gives two modules one German and one English title.
+    const ecoba = bundledCatalog();
+    const shared = ecoba.modules.filter((m) => m.code === "S311" || m.code === "S312");
+    expect(shared.map((m) => m.title)).toEqual([shared[0]?.title, shared[0]?.title]);
+    const twins = {
+      ...ecoba,
+      modules: [
+        ...ecoba.modules,
+        { ...ecoba.modules[0], code: "X901", title: "Parametrisierte Algorithmen", titleEn: "Parameterized Algorithms" },
+        { ...ecoba.modules[0], code: "X902", title: "Parametrisierte Algorithmen", titleEn: "Parameterized Algorithms (Seminar)" },
+      ],
+    } as typeof ecoba;
+    const feed = calendar(
+      ["UID:1", `SUMMARY:${shared[0]?.title ?? ""}`, "DTSTART;TZID=Europe/Berlin:20261109T100000", "DTEND;TZID=Europe/Berlin:20261109T120000"],
+      ["UID:2", "SUMMARY:Parametrisierte Algorithmen", "DTSTART;TZID=Europe/Berlin:20261110T100000", "DTEND;TZID=Europe/Berlin:20261110T120000"],
+      ["UID:3", "SUMMARY:Parameterized Algorithms (Seminar)", "DTSTART;TZID=Europe/Berlin:20261111T100000", "DTEND;TZID=Europe/Berlin:20261111T120000"],
+      ["UID:4", "SUMMARY:S312 Topics", "DTSTART;TZID=Europe/Berlin:20261112T100000", "DTEND;TZID=Europe/Berlin:20261112T120000"],
+    );
+    const { deps } = setup({ [`${ALMA}old`]: { status: 200, body: feed } }, { "alma-timetable": `${ALMA}old` });
+    const result = await refreshAlmaTimetable(deps, UNTIL, twins, STORED);
+    expect(result.kind === "ok" ? result.value.timetable.series.map((s) => [s.title, s.moduleCode ?? null]) : result).toEqual([
+      [shared[0]?.title, null],
+      ["Parametrisierte Algorithmen", null],
+      // The longest match names one module; an explicit code is checked first, as before.
+      ["Parameterized Algorithms (Seminar)", "X902"],
+      ["S312 Topics", "S312"],
+    ]);
+  });
 });
 
 describe("ILIAS calendar feed", () => {

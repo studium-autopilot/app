@@ -141,8 +141,9 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
 }
 
 /**
- * For a title without a code (the reader tried the catalog's and the distinctive ones first): a catalog module whose German or
- * English title the course title contains (the longest wins).
+ * For a title without a code (the reader tried the catalog's and the distinctive ones first): the catalog module whose German or
+ * English title the course title contains, the longest such title winning. Where the longest names more than one module (EcoBA's
+ * S311 and S312 share theirs), the course stays without one: a guess would give one module's sessions to the other.
  */
 function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode | null {
   const keys = catalog.modules
@@ -151,6 +152,9 @@ function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode
     .sort((a, b) => b.key.length - a.key.length);
   return (title) => {
     const key = titleKey(title);
-    return keys.find((entry) => key.includes(entry.key))?.code ?? null;
+    const best = keys.find((entry) => key.includes(entry.key));
+    if (!best) return null;
+    const tied = keys.filter((entry) => entry.key.length === best.key.length && key.includes(entry.key));
+    return tied.every((entry) => entry.code === best.code) ? best.code : null;
   };
 }
