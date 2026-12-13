@@ -24,6 +24,8 @@ const BT_MSC = ordinance("BT M.Sc. Psychologie 2021");
 const BT_MSC_2024 = ordinance("1. Änderung BT M.Sc. Psychologie 2024", AMTLBEK_2024);
 const BT_KLIPP = ordinance("BT M.Sc. Klinische Psychologie und Psychotherapie 2023");
 const BRPO = ordinance("BRPO 2021");
+/** Each Besonderer Teil's deadline keeps the Prüfungsanspruch where the student isn't at fault (its S. 2). */
+const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
 const MRPO = ordinance("MRPO 2021");
 const THESES_PAGE = { doc: "Website des Fachbereichs", ref: "Bachelorarbeiten/Masterarbeiten", kind: "website" as const, url: THESES };
 const OUTGOINGS_PAGE = { doc: "Website des Fachbereichs", ref: "Infos für Outgoings", kind: "website" as const, url: OUTGOINGS };
@@ -61,7 +63,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "bsc-psychologie-po2026",
     procedure: "brpo2021-psychologie",
     po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_BSC_2026, ref: "Art. 2 S. 2", page: "S. 71" }] },
-    allExamsBy: { studySemester: 10, sources: [{ ...BT_BSC, ref: "§ 13 S. 1", page: "S. 285" }] },
+    allExamsBy: { studySemester: 10, wording: NO_FAULT, sources: [{ ...BT_BSC, ref: "§ 13 S. 1", page: "S. 285" }, { ...BT_BSC, ref: "§ 13 S. 2", page: "S. 285" }] },
     trackChoice: null,
     thesis: {
       admission: {
@@ -84,7 +86,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
       until: "2031-03-31",
       sources: [{ ...BT_BSC, ref: "§ 16 S. 2", page: "S. 286" }, { ...BT_BSC_2026, ref: "Art. 2 S. 3", page: "S. 71" }],
     },
-    allExamsBy: { studySemester: 10, sources: [{ ...BT_BSC, ref: "§ 13 S. 1", page: "S. 285" }] },
+    allExamsBy: { studySemester: 10, wording: NO_FAULT, sources: [{ ...BT_BSC, ref: "§ 13 S. 1", page: "S. 285" }, { ...BT_BSC, ref: "§ 13 S. 2", page: "S. 285" }] },
     trackChoice: null,
     thesis: {
       admission: {
@@ -102,7 +104,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "bsc-psychologie-polyvalent-po2026",
     procedure: "brpo2021-psychologie",
     po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_POLY_2026, ref: "Art. 2 S. 2", page: "S. 75" }] },
-    allExamsBy: { studySemester: 10, sources: [{ ...BT_POLY, ref: "§ 16 S. 1", page: "S. 77" }] },
+    allExamsBy: { studySemester: 10, wording: NO_FAULT, sources: [{ ...BT_POLY, ref: "§ 16 S. 1", page: "S. 77" }, { ...BT_POLY, ref: "§ 16 S. 2", page: "S. 77" }] },
     trackChoice: null,
     thesis: {
       admission: {
@@ -125,7 +127,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
       until: "2031-03-31",
       sources: [{ ...BT_POLY, ref: "§ 20 S. 2", page: "S. 78" }, { ...BT_POLY_2026, ref: "Art. 2 S. 3", page: "S. 75" }],
     },
-    allExamsBy: { studySemester: 10, sources: [{ ...BT_POLY, ref: "§ 16 S. 1", page: "S. 77" }] },
+    allExamsBy: { studySemester: 10, wording: NO_FAULT, sources: [{ ...BT_POLY, ref: "§ 16 S. 1", page: "S. 77" }, { ...BT_POLY, ref: "§ 16 S. 2", page: "S. 77" }] },
     trackChoice: null,
     thesis: {
       admission: {
@@ -143,7 +145,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "msc-psychologie-po2024",
     procedure: "mrpo2021-psychologie",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_MSC_2024, ref: "Art. 2 S. 2", page: "S. 132" }] },
-    allExamsBy: { studySemester: 8, sources: [{ ...BT_MSC, ref: "§ 14 S. 1", page: "S. 291" }] },
+    allExamsBy: { studySemester: 8, wording: NO_FAULT, sources: [{ ...BT_MSC, ref: "§ 14 S. 1", page: "S. 291" }, { ...BT_MSC, ref: "§ 14 S. 2", page: "S. 291" }] },
     trackChoice: null,
     thesis: {
       admission: { wording: "Module im Umfang von mindestens 60 CP bestanden", ects: 60, sources: [{ ...BT_MSC, ref: "§ 11", page: "S. 291" }] },
@@ -167,7 +169,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
       until: "2028-03-31",
       sources: [{ ...BT_MSC, ref: "§ 18 S. 2", page: "S. 292" }, { ...BT_MSC_2024, ref: "Art. 2 S. 3", page: "S. 132" }],
     },
-    allExamsBy: { studySemester: 8, sources: [{ ...BT_MSC, ref: "§ 14 S. 1", page: "S. 291" }] },
+    allExamsBy: { studySemester: 8, wording: NO_FAULT, sources: [{ ...BT_MSC, ref: "§ 14 S. 1", page: "S. 291" }, { ...BT_MSC, ref: "§ 14 S. 2", page: "S. 291" }] },
     trackChoice: null,
     thesis: {
       admission: { wording: "Module im Umfang von mindestens 60 CP bestanden", ects: 60, sources: [{ ...BT_MSC, ref: "§ 11", page: "S. 291" }] },
@@ -186,7 +188,7 @@ export const PSYCHOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "msc-klinische-psychologie-und-psychotherapie-po2023",
     procedure: "mrpo2021-psychologie",
     po: { name: "PO 2023", from: "WS 2023/24", until: null, sources: [{ ...BT_KLIPP, ref: "§ 24 S. 2", page: "S. 241" }] },
-    allExamsBy: { studySemester: 8, sources: [{ ...BT_KLIPP, ref: "§ 18 S. 1", page: "S. 240" }] },
+    allExamsBy: { studySemester: 8, wording: NO_FAULT, sources: [{ ...BT_KLIPP, ref: "§ 18 S. 1", page: "S. 240" }, { ...BT_KLIPP, ref: "§ 18 S. 2", page: "S. 240" }] },
     trackChoice: null,
     thesis: {
       admission: {
