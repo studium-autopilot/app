@@ -2,10 +2,12 @@ import type { SFSymbol } from "expo-symbols";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Switch, useWindowDimensions, View } from "react-native";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
+import { SYMBOL_DISC } from "../../ui/Row";
 import { switchNames } from "../../ui/switchNames";
 import { Txt } from "../../ui/Text";
 import { stateBeside } from "../../ui/textRoom";
-import { SPACE, TAP } from "../../ui/theme";
+import { DISABLED_OPACITY, LINE_GAP, SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 
@@ -17,8 +19,8 @@ function symbolTone(active: boolean, tone: SettingTone): SettingTone {
   return tone === "warn" ? "warn" : active ? "accent" : "muted";
 }
 
-/** Diameter of the round symbol; `MenuRow`'s symbol matches it. */
-export const SETTING_SYMBOL = 28;
+/** Diameter of the round symbol: every row's (`SYMBOL_DISC`); `MenuRow`'s symbol matches it. */
+export const SETTING_SYMBOL = SYMBOL_DISC;
 
 export interface SettingRowProps {
   symbol: SFSymbol;
@@ -67,7 +69,7 @@ export function SettingSymbol({ name, tone }: { name: SFSymbol; tone: SettingTon
   const colour = useSettingColour(tone);
   return (
     <View style={[styles.symbol, { backgroundColor: theme.tint(colour, "soft", theme.colors.card) }]}>
-      <Icon name={name} size={14} color={colour} weight="medium" />
+      <Icon name={name} size={ICON.symbol} color={colour} />
     </View>
   );
 }
@@ -108,7 +110,7 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
       <SettingSymbol name={symbol} tone={symbolTone(active, tone)} />
       <View style={styles.body} onLayout={(e) => setColumn(e.nativeEvent.layout.width)}>
         <View style={styles.line}>
-          <Txt variant="title500" style={styles.title}>
+          <Txt variant="rowTitle" style={styles.title}>
             {title}
           </Txt>
           {under ? null : stateView}
@@ -126,7 +128,7 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
           {choice ? (
             <View style={styles.check}>{picked ? <Icon name="checkmark" size={CHECK} color={colors.accentText} weight="semibold" /> : null}</View>
           ) : onPress && chevron && !toggle ? (
-            <Icon name="chevron.right" size={13} color={colors.faint} weight="semibold" />
+            <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
           ) : chevron === "room" ? (
             <View style={styles.chevronRoom} />
           ) : null}
@@ -143,19 +145,19 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
 }
 
 /** The chevron's, the checkmark's and iOS's switch's widths at the end of the title's line. */
-const CHEVRON = 13;
-const CHECK = 17;
+const CHEVRON = ICON.chevron;
+const CHECK = ICON.row;
 const SWITCH_WIDTH = 51;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: 8 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s },
   symbol: { width: SETTING_SYMBOL, height: SETTING_SYMBOL, borderRadius: SETTING_SYMBOL / 2, alignItems: "center", justifyContent: "center" },
-  body: { flex: 1, gap: 2, minHeight: SETTING_SYMBOL, justifyContent: "center" },
+  body: { flex: 1, gap: LINE_GAP, minHeight: SETTING_SYMBOL, justifyContent: "center" },
   line: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: SETTING_SYMBOL },
   title: { flexShrink: 1, flexGrow: 1 },
   state: { flexShrink: 0, maxWidth: "60%", textAlign: "right" },
   // iOS's greyed rows: the text about as light as its tertiary label.
-  blocked: { opacity: 0.4 },
+  blocked: { opacity: DISABLED_OPACITY },
   // The unchosen rows keep the checkmark's room, so the titles of a list of choices end alike.
   check: { width: CHECK, alignItems: "center" },
   chevronRoom: { width: CHEVRON },

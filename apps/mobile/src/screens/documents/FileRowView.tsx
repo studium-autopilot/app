@@ -6,6 +6,7 @@ import { showActionSheet } from "../../ui/actionSheet";
 import { joinParts, pageRanges } from "../../ui/format";
 import type { Tone } from "../../ui/labels";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { useTheme } from "../../ui/useTheme";
 import { DiffText } from "./DiffText";
@@ -48,8 +49,6 @@ export interface FileRowViewProps {
   found?: { module: string | null; pages: string | null; snippet: ReactNode };
   /** 17 pt titles on an iPad (`DenseRow roomy`); the module page sets its documents at the rows' 15 pt, under its dates. */
   roomy?: boolean;
-  /** False under a head that says the rows are new ("Neu und geändert"): a new file's row then leaves out its "neu". */
-  tagNew?: boolean;
 }
 
 /**
@@ -57,7 +56,7 @@ export interface FileRowViewProps {
  * S. 5–7" as coloured words before its date (and its type when it isn't a PDF); long press for its type, pages and size, Teilen,
  * Als gelesen, In ILIAS.
  */
-export function FileRowView({ file, today, selecting, selected, onOpen, onToggle, onShare, onSeen, found, roomy = true, tagNew = true }: FileRowViewProps) {
+export function FileRowView({ file, today, selecting, selected, onOpen, onToggle, onShare, onSeen, found, roomy = true }: FileRowViewProps) {
   const { colors } = useTheme();
   const meta = joinParts(found?.module ?? null, fileMeta(file, today, found?.pages ?? null));
   const iliasUrl = file.iliasUrl;
@@ -75,16 +74,16 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
   return (
     <DenseRow
       roomy={roomy}
-      leading={<Icon name={fileSymbol(file.extension)} size={16} color={colors.muted} />}
+      leading={<Icon name={fileSymbol(file.extension)} size={ICON.row} color={colors.muted} />}
       title={plainFileTitle(file)}
-      states={[...filePills(file).filter((pill) => tagNew || pill.label !== "neu"), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
+      states={[...filePills(file), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
       meta={meta}
       below={found ? found.snippet : <FileNote file={file} />}
       inline={!found}
       // A file's name in the regular weight beside the folders' semibold; a search's hit keeps the weight of what was found.
       lightTitle={!found}
       // A file opens (QuickLook): the chevron says so, as on every row that opens (review o1).
-      end={selecting ? { kind: "check", checked: selected, onToggle: () => onToggle(file) } : { kind: "chevron" }}
+      end={selecting ? { kind: "select", checked: selected, onToggle: () => onToggle(file) } : { kind: "chevron" }}
       onPress={() => (selecting ? onToggle(file) : onOpen(file))}
       onLongPress={selecting ? undefined : longPress}
     />

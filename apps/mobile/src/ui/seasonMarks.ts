@@ -36,11 +36,6 @@ export function markLook(mark: { state: MarkState; interim: boolean }, c: ExamCo
   return { size: dot, square: false, fill: c.exam, edge: c.exam, edgeWidth: 0 };
 }
 
-/** The colour a mark is seen by: its ring where it has one, else its fill. */
-export function markInk(look: MarkLook): string {
-  return look.edgeWidth > 0 ? look.edge : look.fill;
-}
-
 export type LegendKind = "window" | "exam" | "interim" | "past" | "missed" | "other" | "estimated";
 
 /**
