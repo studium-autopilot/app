@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { KUNSTGESCHICHTE_SHAPES } from "./codeShapes/kunstgeschichte";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,12 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Kunsthistorisches Institut, B.A. Kunstgeschichte: "KUG-BA-" and two digits, 01 to 09 for the Hauptfach, 10 and 11 for the
-    // Nebenfach (KUG-BA-04, KUG-BA-11).
-    department: "kunstgeschichte",
-    pattern: "KUG-BA-(?:0[1-9]|1[01])",
-    inText: true,
-    examples: ["KUG-BA-01", "KUG-BA-09", "KUG-BA-11"],
-  },
+  ...KUNSTGESCHICHTE_SHAPES,
 ];
