@@ -10,11 +10,10 @@ import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { deviceWord } from "../settings/deviceWord";
 import { SettingRow } from "../settings/SettingRow";
-import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
+import { PART_MISSING, PART_SLOT_LABEL, partInSlot } from "../settings/profileChoices";
 import { OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
 import type { OnboardingStep } from "./onboardingSteps";
-import { partInSlot } from "./PartStep";
 
 /** The answers of the first start so far, as the screen holds them until the start completes. */
 export interface OnboardingDraft {

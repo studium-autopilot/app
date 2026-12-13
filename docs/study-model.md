@@ -85,20 +85,16 @@ does a single-subject programme of another department that fits it.
   plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
 - **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
   each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog); a module
-  without an entry keeps its catalog name. The app's generator computes that file (`shortNameMap` in
-  `apps/mobile/src/screens/model/shortNames.ts`), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
-  iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
-  reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
+  without an entry keeps its catalog name. Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
 ## Degrees made of parts (`catalog/degree.ts`, `catalog/compose*.ts`, `catalog/frames/`; Philip, 13.12.)
 A B.A. Kombinationsstudiengang (KRPO 2021: a Hauptfach with its überfachliche Kompetenzen, and a Nebenfach) and Lehramt Gymnasium
 (B.Ed. AT 2015, M.Ed. AT 2018: two subjects and the Bildungswissenschaften) are one degree made of parts, each part studied under
 its own Besonderer Teil.
-- **A part is an ordinary catalog** with a `part` (its frame, role, Fachgebiet key, short name, the Fachgebiete it never combines
-  with, sources), so each part is checked, sourced and looked up like any programme. What the parts share lives in the **frame**,
-  one per framework ordinance, in code: the slots by role and count, which roles may carry the thesis, the Gesamtnote's weights,
-  decimals and cut, and the combination rules, each value sourced. A slot may take parts of another frame (`accepts`: a
+- **A part is an ordinary catalog** with a `part` that places it in its frame, so each part is checked, sourced and looked up like
+  any programme. What the parts share (slots, thesis, Gesamtnote, combination) lives in the **frame**, one per framework
+  ordinance, in code, each value sourced. A slot may take parts of another frame (`accepts`: a
   Nebenfach built for KRPO 2021 under an older Fachbereich's Hauptfach), or of any frame where the ordinance restricts them by
   subject alone (KRPO 2021 § 3 (1): every Nebenfach but those of the Hauptfach's negative list and of its own Fachgebiet); the
   degree's Gesamtnote, thesis and combination stay its first part's frame's.
