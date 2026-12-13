@@ -6,6 +6,7 @@ import { showActionSheet } from "../../ui/actionSheet";
 import { joinParts, pageRanges } from "../../ui/format";
 import type { Tone } from "../../ui/labels";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { useTheme } from "../../ui/useTheme";
 import { DiffText } from "./DiffText";
@@ -73,7 +74,7 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
   return (
     <DenseRow
       roomy={roomy}
-      leading={<Icon name={fileSymbol(file.extension)} size={16} color={colors.muted} />}
+      leading={<Icon name={fileSymbol(file.extension)} size={ICON.row} color={colors.muted} />}
       title={plainFileTitle(file)}
       states={[...filePills(file), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
       meta={meta}
@@ -82,7 +83,7 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
       // A file's name in the regular weight beside the folders' semibold; a search's hit keeps the weight of what was found.
       lightTitle={!found}
       // A file opens (QuickLook): the chevron says so, as on every row that opens (review o1).
-      end={selecting ? { kind: "check", checked: selected, onToggle: () => onToggle(file) } : { kind: "chevron" }}
+      end={selecting ? { kind: "select", checked: selected, onToggle: () => onToggle(file) } : { kind: "chevron" }}
       onPress={() => (selecting ? onToggle(file) : onOpen(file))}
       onLongPress={selecting ? undefined : longPress}
     />
