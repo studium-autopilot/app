@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { FileRow, FolderRow } from "../../state/documents";
 import { DenseRow } from "../../ui/DenseRow";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
@@ -49,7 +50,7 @@ export function useRareRows({
       roomy={roomy}
       lightTitle
       key="rare"
-      leading={<Icon name="tray" size={16} color={colors.muted} />}
+      leading={<Icon name="tray" size={ICON.row} color={colors.muted} />}
       title="Weiteres"
       states={[...(fresh ? [{ label: `${fresh} neu`, tone: "info" as const }] : []), ...(edited ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
       meta={largeText ? undefined : rareSummary(rare)}

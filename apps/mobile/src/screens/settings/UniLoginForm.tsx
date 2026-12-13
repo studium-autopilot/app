@@ -95,7 +95,7 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
       ) : problem === "pick-folder" && folderChoice ? (
         <Button label="Ordner wählen" icon="folder" wide onPress={() => void pickFolder()} />
       ) : problem === "vpn-required" ? (
-        <Button label={eduVpnLink(desktopScreens(), Platform.OS).label} icon="arrow.up.forward.app" wide onPress={() => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url)} />
+        <Button label={eduVpnLink(desktopScreens(), Platform.OS).label} icon="safari" wide onPress={() => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url)} />
       ) : null,
     connect: { busy, disabled: !userName.trim() || !password, onPress: () => void submit() },
     prefill: setUserName,

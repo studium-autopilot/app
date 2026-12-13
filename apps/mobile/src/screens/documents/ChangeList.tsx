@@ -5,6 +5,7 @@ import type { ChangeEntry, FileRow, FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { count, joinParts, shortDate } from "../../ui/format";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
@@ -84,7 +85,7 @@ export function ChangeList({ changes, files, today, onFolder, label = "Neu und g
         inline
         lightTitle
         key="files"
-        leading={<Icon name="doc.on.doc" size={16} color={colors.muted} />}
+        leading={<Icon name="doc.badge.plus" size={ICON.row} color={colors.muted} />}
         title={`Alle ${count(all, "neue Unterlage", "neuen Unterlagen")}`}
         end={{ kind: "chevron" }}
         onPress={onMore}
@@ -112,7 +113,7 @@ function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
   const title = !entry ? "Kursseite" : entry.kind === "folder" ? folderLine(entry.row, today).title : entry.kind === "file" ? plainFileTitle(entry.row) : entry.row.title;
   const openPlace = entry?.kind === "folder" ? () => onFolder(entry.row) : entry?.kind === "file" ? () => void files.open(entry.row) : url ? () => void Linking.openURL(url) : null;
   // Every row leads with what it is, as a file's row does beside it.
-  const leading = <Icon name={changeSymbol(entry)} size={16} color={colors.muted} />;
+  const leading = <Icon name={changeSymbol(entry)} size={ICON.row} color={colors.muted} />;
   if (change.kind === "new") {
     return (
       <DenseRow

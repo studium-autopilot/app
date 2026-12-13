@@ -5,7 +5,7 @@ import { useSnapshot } from "../../state/store";
 import { Card } from "../../ui/Card";
 import { Swatch } from "../../ui/ModuleTag";
 import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { PRESSED_OPACITY, SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -96,9 +96,9 @@ function TargetLine({ target, total, gap, color }: { target: number; total: numb
 
 const styles = StyleSheet.create({
   bars: { gap: SPACE.m },
-  bar: { gap: SPACE.xs + 2 },
-  pressed: { opacity: 0.6 },
-  head: { flexDirection: "row", alignItems: "center", gap: 6 },
+  bar: { gap: SPACE.xs },
+  pressed: { opacity: PRESSED_OPACITY },
+  head: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   name: { flex: 1 },
   track: { paddingVertical: REACH },
   overlay: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, flexDirection: "row" },
