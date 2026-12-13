@@ -91,7 +91,7 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
     "msc-machine-learning-po2021",
     BT_ML,
     { s3: "§ 3 Abs. 3", s11: "§ 10", s14: "§ 13", s16: "§ 15", s17: "§ 16 S. 2" },
-    { s3: "S. 349", s11: "S. 352", s14: "S. 352", s16: "S. 352", s17: "S. 353" },
+    { s3: "S. 349", s11: "S. 352", s14: "S. 352", s16: "S. 352 f.", s17: "S. 353" },
     30,
     `${GRADE}; der Studienbereich Expanded Perspectives zählt nicht`,
   ),
