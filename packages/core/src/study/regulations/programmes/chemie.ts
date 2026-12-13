@@ -4,14 +4,13 @@
  * general part of its degree). Each with its paragraph and page of the Amtliche Bekanntmachungen (read 12.12.2026); what no
  * source says is null.
  */
+import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 import { AT_CHEMIE_2014, BRPO, BT_CHEMIE_2014, BT_CHEMIE_2025 } from "./mathnatSources";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
-const AT_BED = ordinance("AT B.Ed. 2015", 2015);
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
-const AT_MED = ordinance("AT M.Ed. 2018", 2018);
 const BT_BED_CHEMIE_2015 = ordinance("BT B.Ed. Chemie 2015", 2015);
 const BT_BED_CHEMIE_2020 = ordinance("BT B.Ed. Chemie (Änderung 2020)", 2020);
 const BT_BED_CHEMIE_2025 = ordinance("BT B.Ed. Chemie 2025", 2025);
@@ -21,7 +20,7 @@ const MHB_BED_CHEMIE = {
   kind: "handbook" as const,
   url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/chemie/lehre/waehrend-des-studiums/studiengaenge/lehramt/",
 };
-const BED_EXAMS = { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] };
+const BED_EXAMS = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
 const BALA_ADMISSION =
   "Bei einer Arbeit in Chemie: ACLA1, OCLA1, PCLA1 und PLA (oder ALAP) abgeschlossen, die Praktika von zwei der Module ACLA2, OCLA2, PCLA2 und FDCB2, darunter das des Fachgebiets der Arbeit";
 const BALA_ADMISSION_2015 =
@@ -86,12 +85,12 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: BALA_ADMISSION,
         ects: null,
-        sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
@@ -113,12 +112,12 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: BALA_ADMISSION_2015,
         ects: null,
-        sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, { ...AT_BED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 482" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
@@ -129,18 +128,18 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
     catalogId: "med-chemie-po2018",
     po: { name: "PO 2018", from: "WS 2018/19", until: null, sources: [{ ...BT_MED_CHEMIE, ref: "§ 9 S. 2", page: "S. 838" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
         wording: "Bei einer Arbeit in Chemie: FDCM und IMC",
         ects: null,
-        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_MED_CHEMIE, ref: "§ 6", page: "S. 837" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, { ...AT_MED, ref: "§ 14 Abs. 2, Abs. 3 S. 2", page: "S. 811 f." }] },
-    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
+    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")] },
+    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
 ];
