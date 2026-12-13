@@ -232,6 +232,8 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
    * allows it.
    */
   choosePo(po: ProgrammeId): Promise<void>;
+  /** The picker's part step (Einstellungen): the degree's parts, dropped when the stored programme is no longer `head`. */
+  chooseParts(head: ProgrammeId, parts: readonly ProgrammeId[]): Promise<void>;
   /**
    * An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md).
    * Dropped once the stored profile is onboarded.

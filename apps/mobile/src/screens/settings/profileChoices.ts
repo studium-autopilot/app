@@ -2,10 +2,12 @@ import {
   compareSemesters,
   compareText,
   nextSemester,
+  programmeFamilies,
   semesterOfDate,
   type Degree,
   type Faculty,
   type IsoDate,
+  type PartRole,
   type PoValidity,
   type Programme,
   type ProgrammeCatalog,
@@ -105,6 +107,35 @@ export function programmeGroups(families: readonly ProgrammeFamily[]): PickerGro
     }));
     return { degree, label, sections };
   });
+}
+
+/** The slot of a degree's part as students say it, the part step's and its row's title. */
+export const PART_SLOT_LABEL: Readonly<Record<PartRole, string>> = {
+  major: "Hauptfach",
+  minor: "Nebenfach",
+  subject: "Zweites Fach",
+  education: "Bildungswissenschaften",
+};
+
+/** A degree's slot with no catalog yet, where its part's name would stand. */
+export const PART_MISSING = "Noch nicht in der App";
+
+/**
+ * The part step's rows: the catalogs that may fill the slot (`partOptions`) as one row per subject under its short name
+ * ("Betriebswirtschaftslehre", not "Nebenfach Betriebswirtschaftslehre (Bachelor)": the step says which slot), its POs left to
+ * the study start as the programme step leaves them; under its faculty where the list holds several, as the programme picker.
+ */
+export function partSections(options: readonly Programme[]): { faculty: Faculty; label: string | null; rows: PickerRow[] }[] {
+  const families = programmeFamilies(options);
+  const faculties = FACULTY_ORDER.filter((faculty) => families.some((family) => family.faculty === faculty));
+  return faculties.map((faculty) => ({
+    faculty,
+    label: faculties.length > 1 ? FACULTY_LABEL[faculty] : null,
+    rows: families
+      .filter((family) => family.faculty === faculty)
+      .map((family) => ({ family, name: family.pos[0]?.part?.name ?? family.name }))
+      .sort((a, b) => compareText(a.name, b.name)),
+  }));
 }
 
 /**

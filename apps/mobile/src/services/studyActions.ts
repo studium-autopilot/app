@@ -6,7 +6,9 @@
 import {
   berlinToday,
   catalogOf,
+  degreeOf,
   familyOf,
+  partsForStart,
   partsWith,
   poChoices,
   poForStart,
@@ -80,7 +82,11 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
     const start = patch.studyStart;
     const from = source === "edit" ? (profile.studyStart ?? start) : patch.onboarded === true ? start : null;
     if (start && from && !("programme" in patch) && profile.programme !== undefined) {
-      const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
+      const today = berlinToday(rt.deps.clock);
+      // A degree made of parts moves every part's PO with the start, each as a single programme's moves.
+      const parts = degreeOf(profile) && profile.parts ? partsForStart(profile.parts, from, start, today) : null;
+      const po = parts?.[0] ?? poForStart(profile.programme, from, start, today);
+      if (parts && parts.some((id, i) => id !== profile.parts?.[i])) fields.parts = parts;
       if (po !== profile.programme) fields.programme = po;
     }
     // Programme, parts and track are one choice: written together, so no merge pairs one device's parts with another's programme.
@@ -98,6 +104,14 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
   rt.catalog = catalogOf(stored.profile);
+}
+
+/**
+ * The picker's part step: the degree's parts with the student's pick (`withPart`), written only while the stored programme still is
+ * the first part the step showed, so a programme another device chose meanwhile is never paired with this pick.
+ */
+export async function chooseParts(rt: Runtime, head: ProgrammeId, parts: readonly ProgrammeId[]): Promise<void> {
+  await writeProfile(rt, { programme: head, parts }, "edit", (stored) => programmeOf(stored) === head);
 }
 
 /**

@@ -188,6 +188,7 @@ function AppStack() {
           <Stack.Screen name="modulstatus" options={{ ...sheet, title: "Status" }} />
           <Stack.Screen name="lernsitzung" options={{ presentation: "fullScreenModal", headerShown: false }} />
           <Stack.Screen name="studiengang" options={{ ...sheet, title: "Studiengang" }} />
+          <Stack.Screen name="teilfach" options={{ ...sheet, title: "Nebenfach" }} />
           <Stack.Screen name="urlaubssemester" options={{ ...sheet, title: "Urlaubssemester" }} />
           <Stack.Screen name="zielnote" options={{ ...sheet, title: "Zielnote" }} />
           <Stack.Screen name="vorname" options={{ ...sheet, title: "Vorname" }} />

@@ -1,0 +1,63 @@
+/**
+ * A degree made of parts through the store (docs/study-model.md › Degrees made of parts): programme, parts and track written
+ * together, the composed catalog loaded from them, a part step's pick dropped once the stored first part changed, and another
+ * programme written alone leaving a single programme.
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import type { Clock } from "@studium-autopilot/core";
+import { createTestEnvironment } from "../services/testing/nodeDeps";
+import { createAppStore, type AppStoreHandle } from "./appStore";
+
+const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
+const BED = "bed-wiwi-po2015";
+
+const stores: AppStoreHandle[] = [];
+afterEach(async () => {
+  while (stores.length) await stores.pop()?.close();
+});
+
+function store(): AppStoreHandle {
+  const handle = createAppStore(createTestEnvironment().deps(MONDAY));
+  stores.push(handle);
+  return handle;
+}
+
+describe("a degree made of parts in the store", () => {
+  it("stores the first start's degree with its parts and loads the composed catalog, through the completion's start", async () => {
+    const app = store();
+    await app.actions.answerFirstStart({ programme: BED, parts: [BED] });
+    expect(app.getSnapshot().study.catalog.id.startsWith("bed2015:bed-wiwi-po2015")).toBe(true);
+    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    const { profile, catalog } = app.getSnapshot().study;
+    expect(profile.programme).toBe(BED);
+    expect(profile.parts?.[0]).toBe(BED);
+    expect(catalog.composition?.parts[0]?.id).toBe(BED);
+    expect(catalog.composition?.missing).toContain("subject");
+  });
+
+  it("drops a part step's pick once the stored first part is another programme", async () => {
+    const app = store();
+    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.updateProfile({ programme: "ecoba-po2023" });
+    // The sheet showed the B.Ed.; another device's programme arrived meanwhile.
+    await app.actions.chooseParts(BED, [BED]);
+    expect(app.getSnapshot().study.profile.programme).toBe("ecoba-po2023");
+    expect(app.getSnapshot().study.profile.parts).toBeUndefined();
+  });
+
+  it("leaves a single programme when another programme is written without parts, and a Variante it lacks open", async () => {
+    const app = store();
+    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    // As the Studiengang sheet stores a picked first part; the part step's pick then goes through `chooseParts`.
+    await app.actions.updateProfile({ programme: BED, parts: [BED] });
+    await app.actions.chooseParts(BED, [BED]);
+    expect(app.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
+    await app.actions.updateProfile({ track: "withThesis" });
+    expect(app.getSnapshot().study.profile.track).toBe("withThesis");
+    await app.actions.updateProfile({ programme: "ecoba-po2023" });
+    const { profile, catalog } = app.getSnapshot().study;
+    expect(profile.parts).toBeUndefined();
+    expect(profile.track).toBe("open");
+    expect(catalog.id).toBe("ecoba-po2023");
+  });
+});
