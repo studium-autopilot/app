@@ -24,6 +24,7 @@ import type {
   OwnCourse,
   OwnList,
   PlanSettings,
+  ProgrammeFamily,
   ProgrammeId,
   SemesterName,
   SessionChange,
@@ -232,6 +233,11 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
    * allows it.
    */
   choosePo(po: ProgrammeId): Promise<void>;
+  /**
+   * Einstellungen › Studiengang: a programme family picked. The student's own family keeps its PO; another one takes the PO the
+   * stored study start puts the student under, read inside the write.
+   */
+  chooseFamily(family: ProgrammeFamily): Promise<void>;
   /**
    * An answer of the first start: as `updateProfile`, but a profile the student's other devices hold wins over it (docs/sync.md).
    * Dropped once the stored profile is onboarded.

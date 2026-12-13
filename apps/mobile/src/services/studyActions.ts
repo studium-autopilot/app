@@ -9,6 +9,7 @@ import {
   familyOf,
   poChoices,
   poForStart,
+  poOfFamily,
   programmeOf,
   type EventState,
   type EventTopic,
@@ -16,6 +17,7 @@ import {
   type ModuleCode,
   type ModuleState,
   type OwnCourse,
+  type ProgrammeFamily,
   type ProgrammeId,
   type SemesterName,
   type StudyEvent,
@@ -88,8 +90,26 @@ export function followFirstStart(rt: Runtime, from: SemesterName, to: SemesterNa
   return profileWrite(rt, {}, "firstStart", undefined, { from, to });
 }
 
-/** `writeProfile`, also for a start that moves without being written (`move`); resolves to whether the PO moved. */
-async function profileWrite(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean, move?: StartMove): Promise<boolean> {
+/**
+ * Einstellungen › Studiengang: a programme family picked. The family the student is in keeps its PO; another one takes the PO
+ * the stored study start puts the student under, read in this write, so a start that sync brought since the sheet showed it
+ * picks the PO, as it would for a start edit.
+ */
+export async function chooseFamily(rt: Runtime, family: ProgrammeFamily): Promise<void> {
+  await profileWrite(rt, (stored) => ({ programme: poOfFamily(family, programmeOf(stored), stored.studyStart, berlinToday(rt.deps.clock)) }), "edit");
+}
+
+/**
+ * `writeProfile`, also for a patch worked out from the stored profile inside the write and for a start that moves without being
+ * written (`move`); resolves to whether the PO moved.
+ */
+async function profileWrite(
+  rt: Runtime,
+  patch: ProfilePatch | ((stored: StudyProfile) => ProfilePatch),
+  source: ProfileSource,
+  onlyIf?: (stored: StudyProfile) => boolean,
+  move?: StartMove,
+): Promise<boolean> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
@@ -97,12 +117,13 @@ async function profileWrite(rt: Runtime, patch: ProfilePatch, source: ProfileSou
     const { profile, onboarded } = profileOf(held);
     if (source === "firstStart" && onboarded) return { profile, onboarded, moved: false };
     if (onlyIf && !onlyIf(profile)) return { profile, onboarded, moved: false };
-    const fields: ProfilePatch = { ...patch };
-    const start = patch.studyStart;
+    const asked = typeof patch === "function" ? patch(profile) : patch;
+    const fields: ProfilePatch = { ...asked };
+    const start = asked.studyStart;
     // An edit's PO moves from the stored start, also none (the newest PO is then the default, never a choice); a completion's is
     // checked against its own start; other first-start answers leave it.
-    const follows = move ?? (start && (source === "edit" || patch.onboarded === true) ? { from: source === "edit" ? (profile.studyStart ?? null) : start, to: start } : null);
-    if (follows && !("programme" in patch) && profile.programme !== undefined) {
+    const follows = move ?? (start && (source === "edit" || asked.onboarded === true) ? { from: source === "edit" ? (profile.studyStart ?? null) : start, to: start } : null);
+    if (follows && !("programme" in asked) && profile.programme !== undefined) {
       const po = poForStart(profile.programme, follows.from, follows.to, berlinToday(rt.deps.clock));
       if (po !== profile.programme) fields.programme = po;
     }

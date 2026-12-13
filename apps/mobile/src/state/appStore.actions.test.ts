@@ -2,15 +2,15 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CENTRAL_BASE_URL, CENTRAL_FILE_NAMES, type Clock } from "@studium-autopilot/core";
+import { CENTRAL_BASE_URL, CENTRAL_FILE_NAMES, familyOf, type Clock } from "@studium-autopilot/core";
 import type * as Core from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import { createCredentials } from "../native/credentials";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 
-// The PO checks the store asks for. No bundled programme has two POs yet, so Economics and European Economics stand in for two
-// POs of one family: the start leaves European Economics where Economics is held, and the row's choices are those in `allowed`.
+// The PO checks the store asks for. Economics and European Economics stand in for two POs of one family whose answers the test
+// sets: the start leaves European Economics where Economics is held, and the row's choices are those in `allowed`.
 const po = vi.hoisted(() => ({ checked: [] as unknown[][], two: ["msc-economics-po2023", "msc-european-economics-po2023"], allowed: [] as string[] }));
 vi.mock("@studium-autopilot/core", async (importOriginal) => {
   const core = await importOriginal<typeof Core>();
@@ -134,6 +134,18 @@ describe("app store actions", () => {
     await store.actions.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
     expect(await store.actions.followFirstStart("WS 2024/25", "WS 2027/28")).toBe(false);
     expect(programme()).toBe("msc-biochemistry-po2012");
+  });
+
+  it("takes a picked family's PO from the study start stored when the pick is written, not the one the sheet showed", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    const biochemistry = familyOf("msc-advanced-biochemistry-po2026");
+    if (!biochemistry) throw new Error("no Biochemistry family");
+    // The sheet showed WS 2024/25, which falls under PO 2012; a start that sync brought (WS 2026/27, PO 2026) lands first.
+    await Promise.all([store.actions.updateProfile({ studyStart: "WS 2026/27" }), store.actions.chooseFamily(biochemistry)]);
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-advanced-biochemistry-po2026", studyStart: "WS 2026/27" });
   });
 
   it("writes the Prüfungsordnung row's choice only while the stored family and start still allow it", async () => {
