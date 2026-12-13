@@ -86,6 +86,22 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // B.A. Allgemeine Rhetorik: PO 2026's Hauptfach RHT_BA-01 to -08 and Nebenfach RHT_BA-11 to -16, PO 2023's RHT_BA-1 to -10
+    // and RHT_BA-12 to -17. The two POs print the same codes for different modules (RHT_BA-01: 12 CP in 2026, 9 in 2023;
+    // RHT_BA-12), so none is distinctive: a title's code counts only where the student's own catalog has it.
+    department: "rhetorik",
+    pattern: "RHT_BA-(?:0[1-8]|1[0-7]|[1-9])",
+    inText: false,
+    examples: ["RHT_BA-01", "RHT_BA-08", "RHT_BA-1", "RHT_BA-10", "RHT_BA-16"],
+  },
+  {
+    // PO 2023's catalogs write their codes with ARHT-: ARHT-RHT_BA-1, ARHT-RHT_BA-17.
+    department: "rhetorik",
+    pattern: "ARHT-RHT_BA-(?:[1-9]|10|1[2-7])",
+    inText: true,
+    examples: ["ARHT-RHT_BA-1", "ARHT-RHT_BA-10", "ARHT-RHT_BA-12", "ARHT-RHT_BA-17"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",

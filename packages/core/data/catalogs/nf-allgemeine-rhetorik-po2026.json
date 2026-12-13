@@ -1,0 +1,287 @@
+{
+  "id": "nf-allgemeine-rhetorik-po2026",
+  "programme": "Nebenfach Allgemeine Rhetorik (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "rhetorik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "allgemeine-rhetorik",
+    "name": "Allgemeine Rhetorik",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Allgemeine Rhetorik 2026",
+        "ref": "§ 1",
+        "page": "S. 15",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      },
+      {
+        "doc": "BT Nebenfach Allgemeine Rhetorik 2026",
+        "ref": "§ 2 Abs. 2",
+        "page": "S. 16",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Allgemeine Rhetorik B.A., Besonderer Teil (AmtlBek 2026 Nr. 2, S. 15-18)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Allgemeine Rhetorik Nebenfach, gültig ab WiSe 2026/27 (Stand Januar 2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 89-114)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "RHT_BA-11",
+      "title": "Grundlagenmodul: Einführung in die Rhetorik I",
+      "titleEn": "Grundlagenmodul: Einführung in die Rhetorik I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfungsleistungen (Hausarbeit, Klausur)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RHT_BA-12",
+      "title": "Grundlagenmodul: Einführung in die Rhetorik II",
+      "titleEn": "Grundlagenmodul: Einführung in die Rhetorik II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RHT_BA-13",
+      "title": "Aufbaumodul: Rhetorische Textanalyse",
+      "titleEn": "Aufbaumodul: Rhetorische Textanalyse",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfungsleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RHT_BA-14",
+      "title": "Aufbaumodul: Moderne Rhetorik",
+      "titleEn": "Aufbaumodul: Moderne Rhetorik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RHT_BA-15",
+      "title": "Wahlpflichtmodul",
+      "titleEn": "Wahlpflichtmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche Prüfungsleistung (Seminar oder Praktikum)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RHT_BA-16",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Spezialisierungsmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "schriftliche und/oder mündliche Prüfungsleistung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Allgemeine Rhetorik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module des Nebenfachs",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RHT_BA-11",
+              "RHT_BA-12",
+              "RHT_BA-13",
+              "RHT_BA-14",
+              "RHT_BA-15",
+              "RHT_BA-16"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "RHT_BA-11",
+          "RHT_BA-12"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "RHT_BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "RHT_BA-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "RHT_BA-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "RHT_BA-14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "RHT_BA-15"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "RHT_BA-16"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "fachnoteDecimals",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 applies § 19 (2) and § 19 (3) S. 2 to the Fachgesamtnote, and the BT says nothing else; the cut after two decimals is § 19 (3) S. 3, which § 35 (3) doesn't name. The catalog keeps two decimals, cut, as a module grade."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [],
+      "note": "The handbook's semester table (MHB p. 7) is unreadable in the published file; the catalog plans each module in the semester the BT's table recommends (FS 1 to 6)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "A second deadline: RHT_BA-13 and RHT_BA-14 by the end of the 6th Fachsemester, else the Prüfungsanspruch in the Nebenfach is lost.",
+      "source": "BT § 8 S. 2, 3"
+    },
+    {
+      "note": "RHT_BA-15: a 6-CP internship outside the university should be done there, or a seminar instead.",
+      "source": "BT § 3 (2)"
+    }
+  ]
+}

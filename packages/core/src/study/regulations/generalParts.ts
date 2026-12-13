@@ -169,6 +169,23 @@ function advancedBiochemistryMaster(): ExamProcedure {
 
 const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
 const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
+/**
+ * Allgemeine Rhetorik's Besondere Teile (PO 2023 and 2026, Hauptfach and Nebenfach) move the KRPO's retake deadlines forward,
+ * "abweichend von § 26 Abs. 2": the first retake by the first semester after the failed attempt, the second by the second.
+ */
+const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const RHETORIK_RETAKES: readonly RuleSource[] = [
+  { doc: "BT Hauptfach Allgemeine Rhetorik 2026", ref: "§ 8", page: "S. 13", kind: "ordinance", url: `${AMTLBEK}2026/` },
+  { doc: "BT Nebenfach Allgemeine Rhetorik 2026", ref: "§ 7", page: "S. 17", kind: "ordinance", url: `${AMTLBEK}2026/` },
+  { doc: "BT Hauptfach Allgemeine Rhetorik 2023", ref: "§ 8", page: "S. 634", kind: "ordinance", url: `${AMTLBEK}2022/` },
+  { doc: "BT Nebenfach Allgemeine Rhetorik 2023", ref: "§ 6", page: "S. 696", kind: "ordinance", url: `${AMTLBEK}2022/` },
+];
+
+function krpoRhetorik(pages: Record<string, string>): ExamProcedure {
+  const krpo = rahmenordnung("krpo2021-rhetorik", "KRPO 2021", pages, null, AMTLBEK_2021);
+  return { ...krpo, retake: { ...krpo.retake, withinSemesters: [1, 2], sources: [...krpo.retake.sources, ...RHETORIK_RETAKES] } };
+}
+
 const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
 
 export const GENERAL_PARTS: readonly ExamProcedure[] = [
@@ -183,6 +200,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // names one gets an entry of its own with that source).
   rahmenordnung("brpo2021-uni", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
+  krpoRhetorik(KRPO_PAGES),
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
