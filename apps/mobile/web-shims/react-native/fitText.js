@@ -26,12 +26,17 @@ export function fitScale(node, size, least) {
   return scale;
 }
 
+/** The least share a text shrinks to: the caller's `minimumFontScale` (1 keeps its size), else half, as a UILabel without one. */
+export function fitFloor(minimumFontScale) {
+  return minimumFontScale > 0 && minimumFontScale <= 1 ? minimumFontScale : 0.5;
+}
+
 /** A react-native-web `Text` of one line that shrinks to fit (`style` already flat and at its Dynamic Type size). */
 export const FitText = React.forwardRef(function FitText({ style, minimumFontScale, ...props }, ref) {
   const node = React.useRef(null);
   const [scale, setScale] = React.useState(1);
   const size = typeof style?.fontSize === "number" ? style.fontSize : null;
-  const least = minimumFontScale > 0 && minimumFontScale < 1 ? minimumFontScale : 0.5;
+  const least = fitFloor(minimumFontScale);
   const setRef = React.useCallback(
     (element) => {
       node.current = element;
@@ -45,10 +50,12 @@ export const FitText = React.forwardRef(function FitText({ style, minimumFontSca
     if (!element || size === null) return undefined;
     const fit = () => setScale(fitScale(element, size, least));
     fit();
-    // The box's width follows the window and its neighbours: measure again when it changes.
+    // The box's width follows the window and its neighbours: measure again when it or the text's own width changes (a parent of
+    // the same size can narrow the text beside a neighbour that grew).
     const Observer = globalThis.ResizeObserver;
     const observer = typeof Observer === "function" ? new Observer(fit) : null;
-    observer?.observe(element.parentElement ?? element);
+    observer?.observe(element);
+    if (element.parentElement) observer?.observe(element.parentElement);
     return () => observer?.disconnect();
   }, [size, least, props.children]);
   const fitted = size !== null && scale < 1 ? { ...style, fontSize: size * scale } : style;
