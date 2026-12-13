@@ -1,18 +1,23 @@
 /**
  * B.A. Soziologie (PO 2023) as Hauptfach and Nebenfach of the Kombinationsstudiengang, with invented students: a complete plan
  * passes, a typical mistake fails, and each part's Fachgesamtnote is worked out by hand from its Besonderer Teil (Hauptfach § 12,
- * Nebenfach § 7). Neither part has an Orientierungsprüfung.
+ * Nebenfach § 7). Neither part has an Orientierungsprüfung. Composed with the Nebenfach BWL, the degree weighs the Fachnoten
+ * 99 : 60 (KRPO § 35 (2)).
  */
 import { describe, expect, it } from "vitest";
 import hfJson from "../../../data/catalogs/hf-soziologie-po2023.json";
+import nfBwlJson from "../../../data/catalogs/nf-bwl-po2023.json";
 import nfJson from "../../../data/catalogs/nf-soziologie-po2023.json";
+import { composedCatalog } from "../catalog/compose";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
+import { catalogIssues } from "./check";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
-import type { ProgrammeCatalog } from "./types";
+import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
@@ -85,5 +90,25 @@ describe("B.A. Soziologie Nebenfach, PO 2023", () => {
     const data = { catalog: nf, calendar, profile: profile({ track: "standard" }), modules: [passed("So-B1", 2.0)], courses: [] };
     expect(ectsSummary(data, "2027-03-01").orientation).toBeNull();
     expect(examProcedureOf("nf-soziologie-po2023")?.id).toBe("krpo2021-uni");
+  });
+});
+
+describe("B.A. with Hauptfach Soziologie and Nebenfach BWL", () => {
+  const degree = composedCatalog(KRPO_2021, [hf, nfBwlJson as unknown as ProgrammeCatalog], []);
+
+  it("composes into one 180-CP degree whose Hauptfach weighs 99 against the Nebenfach's 60", () => {
+    const rules = degree.rules.standard as TrackRules;
+    expect(rules.totalEcts).toBe(180);
+    expect(rules.grade.parts?.map((p) => p.weight)).toEqual([99, 60]);
+    expect(catalogIssues(degree)).toEqual([]);
+  });
+
+  it("forms the Gesamtnote from both Fachnoten, cut to one decimal", () => {
+    const transcript = [passed("So-B1", 2.0), passed("So-B2", 1.7), passed("So-B8", 1.3), passed("B110", 2.3), passed("S100", 1.7)];
+    const grade = overallGrade(degree, transcript, "standard");
+    // Hauptfach: (15 · 2,0 + 12 · 1,7) / 27 = 1,8666…; 0,75 · 1,8666… + 0,25 · 1,3 = 1,725 → 1,72.
+    // Nebenfach BWL: (6 · 2,3 + 6 · 1,7) / 12 = 2,00. (99 · 1,72 + 60 · 2,00) / 159 = 290,28 / 159 = 1,8256… → 1,8.
+    expect(grade.parts?.map((p) => p.mean)).toEqual([1.72, 2]);
+    expect(grade.grade).toBe(1.8);
   });
 });
