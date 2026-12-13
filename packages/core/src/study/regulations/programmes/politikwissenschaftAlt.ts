@@ -34,7 +34,7 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 25 % Bachelorarbeit, 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne die Schlüsselqualifikationen",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_BA, ref: "§ 12 Abs. 1", page: "S. 309" }, BA_GRADE_RULE],
     },
     additional: null,
@@ -50,7 +50,7 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_BA, ref: "§ 12 Abs. 2", page: "S. 309" }, BA_GRADE_RULE],
     },
     additional: null,
