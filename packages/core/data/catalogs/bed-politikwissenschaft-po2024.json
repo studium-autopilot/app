@@ -240,8 +240,8 @@
           "id": "benotet",
           "name": "Fachwissenschaft, in der Abschlussnote",
           "ects": {
-            "min": 54,
-            "max": 54
+            "min": 51,
+            "max": 51
           },
           "pool": {
             "kind": "modules",
@@ -399,8 +399,8 @@
           "id": "benotet",
           "name": "Fachwissenschaft, in der Abschlussnote",
           "ects": {
-            "min": 54,
-            "max": 54
+            "min": 51,
+            "max": 51
           },
           "pool": {
             "kind": "modules",
