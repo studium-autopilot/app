@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { mix } from "./colour";
 import { Txt } from "./Text";
-import { RADIUS, SPACE } from "./theme";
+import { RADIUS, SPACE, TYPE } from "./theme";
 import { useScrub } from "./useScrub";
 import { useTheme } from "./useTheme";
 
@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
   readout: { flexGrow: 1, flexShrink: 1, textAlign: "right" },
   body: { flexDirection: "row" },
   rowLabel: { justifyContent: "center", overflow: "visible" },
-  weekday: { fontSize: 10, lineHeight: 12 },
-  key: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
+  weekday: { fontSize: TYPE.caps, lineHeight: 14 },
+  key: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginTop: 2 },
   keyCell: { width: 10, height: 10, borderRadius: RADIUS.mark },
   grid: { flexDirection: "row", gap: GAP },
   column: { gap: GAP },

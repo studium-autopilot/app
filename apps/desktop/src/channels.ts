@@ -72,8 +72,6 @@ export const CHANNELS = {
   relayQuitting: "relay:quitting",
 } as const;
 
-export type Channel = (typeof CHANNELS)[keyof typeof CHANNELS];
-
 /** What the preload learns once, synchronously, before the page runs. */
 export interface DesktopInfo {
   documentsFolder: string;

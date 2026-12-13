@@ -29,10 +29,6 @@ export interface ChangeListProps {
   onFolder: (folder: FolderRow) => void;
   /** The group's label: "Neu und geändert" on a module's page, the module's name on Änderungen; null under a head naming it. */
   label?: string | null;
-  /** 17 pt titles on an iPad (`DenseRow roomy`); the module page sets its documents at the rows' 15 pt, under its dates. */
-  roomy?: boolean;
-  /** False under a head that names the list ("Neu und geändert"): its rows then leave out "neu" and keep what differs ("Text geändert", "neue Fassung"). */
-  tagNew?: boolean;
   /** Opens the page with every new file of the course, by folder; without it all of them are rows here. */
   onMore?: () => void;
   /** How many new files that page lists, the course's (`files` leaves out what the course's own page shows as rows). */
@@ -55,7 +51,7 @@ export interface ChangeListProps {
  */
 const DIRECT_FILES = { regular: 3, compact: 2 } as const;
 
-export function ChangeList({ changes, files, today, onFolder, label = "Neu und geändert", roomy = true, tagNew = true, onMore, total = files.length }: ChangeListProps) {
+export function ChangeList({ changes, files, today, onFolder, label = "Neu und geändert", onMore, total = files.length }: ChangeListProps) {
   const { colors } = useTheme();
   const fileActions = useFileActions();
   const see = useSeenOnLeave();
@@ -72,12 +68,11 @@ export function ChangeList({ changes, files, today, onFolder, label = "Neu und g
       onToggle={() => undefined}
       onShare={(f) => void fileActions.share([f])}
       onSeen={(f) => void fileActions.seen([f])}
-      roomy={roomy}
-      tagNew={tagNew}
+      roomy
     />
   );
   const rows: ReactElement[] = changesByNeed(changes).map((change) => (
-    <ChangeRow key={change.id} change={change} today={today} onFolder={onFolder} onExpand={() => see([change.id])} roomy={roomy} tagNew={tagNew} />
+    <ChangeRow key={change.id} change={change} today={today} onFolder={onFolder} onExpand={() => see([change.id])} />
   ));
   // By name (a row "25 neue Unterlagen" with one file's name beside it told nothing, module page declutter 30.11.).
   const { direct, all } = newsFileRows(files, onMore ? (regular ? DIRECT_FILES.regular : DIRECT_FILES.compact) : null, total);
@@ -85,7 +80,7 @@ export function ChangeList({ changes, files, today, onFolder, label = "Neu und g
   if (all !== null && onMore) {
     rows.push(
       <DenseRow
-        roomy={roomy}
+        roomy
         inline
         lightTitle
         key="files"
@@ -104,11 +99,9 @@ interface ChangeRowProps {
   today: IsoDate;
   onFolder: (folder: FolderRow) => void;
   onExpand: () => void;
-  roomy: boolean;
-  tagNew: boolean;
 }
 
-function ChangeRow({ change, today, onFolder, onExpand, roomy, tagNew }: ChangeRowProps) {
+function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
   const { colors } = useTheme();
   const actions = useActions();
   const files = useFileActions();
@@ -123,11 +116,11 @@ function ChangeRow({ change, today, onFolder, onExpand, roomy, tagNew }: ChangeR
   if (change.kind === "new") {
     return (
       <DenseRow
-        roomy={roomy}
+        roomy
         inline
         leading={leading}
         title={title}
-        states={tagNew ? [{ label: "neu", tone: "info" }] : undefined}
+        states={[{ label: "neu", tone: "info" }]}
         meta={joinParts(entry?.kind === "item" ? itemMeta(entry.row, today) : entry?.kind === "folder" ? folderLine(entry.row, today).meta : null, day)}
         end={entry?.kind === "folder" ? { kind: "chevron" } : url ? { kind: "safari" } : undefined}
         onPress={() => {
@@ -143,7 +136,7 @@ function ChangeRow({ change, today, onFolder, onExpand, roomy, tagNew }: ChangeR
   const where = change.kind === "page" ? (entry ? "Seitentext" : null) : "Beschreibung";
   return (
     <DenseRow
-      roomy={roomy}
+      roomy
       inline
       leading={leading}
       title={title}

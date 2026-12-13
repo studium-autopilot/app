@@ -211,7 +211,8 @@ export interface ProgrammeCatalog {
   faculty: Faculty | null;
   /**
    * The prefix the catalog put before its handbook's codes because they are generic or another programme prints them too
-   * (`MEW-` for `MA-01`): a title naming the printed code still finds the module (`catalogModuleInText`).
+   * (`MEW-` for `MA-01`, an older PO's `SOZ18-` for a `So-B1` the current PO prints for another module): a title naming the
+   * printed code still finds the module (`catalogModuleInText`).
    */
   codePrefix?: string;
   /** Where the catalog is one part of a degree made of parts (a Hauptfach, a Lehramt subject); absent for a whole programme. */

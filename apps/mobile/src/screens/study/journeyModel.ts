@@ -18,6 +18,7 @@ import {
 } from "@studium-autopilot/core";
 import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
 import { ORIENTATION_LABEL } from "../../ui/labels";
+import { onePerDay } from "./milestoneDays";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {
@@ -234,21 +235,4 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
   const forecastLine = forecast.kind === "onTrack" ? { text: "Prognose: in der Regelstudienzeit", late: false } : null;
 
   return { stations, goal, milestones, head, next, forecast: forecastLine };
-}
-
-/**
- * The parts' milestones of one kind due on one day (two subjects' Orientierungsprüfungen) as one diamond on the path: done once
- * every part's is, reached when the last was. Apart, each keeps its part.
- */
-function onePerDay(milestones: readonly Milestone[]): Milestone[] {
-  const sameDay = (a: Milestone, b: Milestone) => a.kind === b.kind && a.date === b.date;
-  return milestones.flatMap((m, index) => {
-    const same = milestones.filter((other) => sameDay(other, m));
-    if (same.length < 2) return [m];
-    if (milestones.findIndex((other) => sameDay(other, m)) !== index) return [];
-    const { part: _part, reached: _reached, ...rest } = m;
-    const done = same.every((other) => other.done === true);
-    const reached = done ? same.map((other) => other.reached ?? other.date).sort().at(-1) : undefined;
-    return [{ ...rest, done, ...(reached ? { reached } : {}) }];
-  });
 }

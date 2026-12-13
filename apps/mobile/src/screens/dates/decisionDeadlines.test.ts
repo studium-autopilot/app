@@ -1,4 +1,4 @@
-import { bundledCatalog, examOverview, examProcedureOf, publishedCalendar, type Exam, type ModuleState, type StudyData, type StudyEvent } from "@studium-autopilot/core";
+import { bundledCatalog, examOverview, moduleProcedureOf, publishedCalendar, type Exam, type ModuleState, type StudyData, type StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { withdrawDay } from "./withdrawal";
@@ -16,7 +16,7 @@ const exam = (code: string, start: string): StudyEvent =>
 const window = (id: string, from: string, until: string, patch: Partial<StudyEvent> = {}): StudyEvent =>
   ({ ...BASE, id, title: "Prüfungsanmeldung", category: "deadline", start: from, end: until, registration: { kind: "exam", from, until }, ...patch }) as StudyEvent;
 
-const deadlines = (modules: ModuleState[], today: string) => {
+const deadlines = (modules: ModuleState[], today: string, without: string | null = null) => {
   const data = {
     catalog: bundledCatalog(),
     profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
@@ -30,14 +30,18 @@ const deadlines = (modules: ModuleState[], today: string) => {
     ],
     eventStates: [],
   } as unknown as StudyData;
-  const procedure = examProcedureOf(data.catalog.id);
+  // `without`: a module whose part's general part dates no Nachteilsausgleich (a degree made of parts).
+  const procedureOf = (e: Exam) => {
+    const procedure = moduleProcedureOf(data.catalog, e.moduleCode);
+    return procedure && e.moduleCode === without ? { ...procedure, disadvantage: null } : procedure;
+  };
   const registered = (e: Exam) => e.moduleStatus === "registered";
   return decisionDeadlines({
     overview: examOverview(data, today),
-    procedure,
+    procedureOf,
     today,
     registered,
-    withdrawBy: (e) => withdrawDay(procedure, data.catalog, e, registered(e), today),
+    withdrawBy: (e) => withdrawDay(procedureOf(e), data.catalog, e, registered(e), today),
   }).map((d) => `${d.date} ${d.kind}${"exam" in d && d.exam ? ` ${d.exam.moduleCode}` : ""}`);
 };
 
@@ -53,6 +57,15 @@ describe("decisionDeadlines", () => {
 
   it("drops what has passed: the Nachteilsausgleich goes to the next exam it is still ahead for", () => {
     expect(deadlines([{ code: "B180", status: "running" }, { code: "S100", status: "registered" }], "2027-01-05")).toEqual([
+      "2027-01-11 disadvantage S100",
+      "2027-01-18 registration",
+      "2027-02-05 withdrawal S100",
+      "2027-03-15 registration",
+    ]);
+  });
+
+  it("dates the Nachteilsausgleich by each exam's own general part: one whose part dates none gets none", () => {
+    expect(deadlines([{ code: "B180", status: "running" }, { code: "S100", status: "registered" }], "2026-12-10", "B180")).toEqual([
       "2027-01-11 disadvantage S100",
       "2027-01-18 registration",
       "2027-02-05 withdrawal S100",

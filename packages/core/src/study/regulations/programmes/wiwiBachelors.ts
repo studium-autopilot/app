@@ -74,7 +74,7 @@ export const WIWI_BACHELOR_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Fachsemester", ects: null, sources: [{ ...BT_MED, ref: "BT § 6", page: "S. 953" }, atMed("§ 15 Nr. 5")] },
+      admission: { wording: "Bei einer Arbeit in Wirtschaftswissenschaft: alle Module des Fachs bis einschließlich zum 3. Fachsemester und das Schulpraxissemester bestanden", ects: null, sources: [{ ...BT_MED, ref: "BT § 6", page: "S. 953" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")] },
       allocation: null,
     },
     abroadApplication: null,
