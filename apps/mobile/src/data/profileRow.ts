@@ -33,6 +33,7 @@ export function decodeProfile(stored: Record<string, unknown> | undefined): { pr
       leaveSemesters: Array.isArray(stored.leaveSemesters) ? (stored.leaveSemesters as string[]) : [],
       ...optional("targetGrade", typeof stored.targetGrade === "number" ? stored.targetGrade : null),
       ...optional("programme", typeof stored.programme === "string" ? stored.programme : null),
+      ...optional("parts", Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") ? (stored.parts as string[]) : null),
       ...optional("firstName", typeof stored.firstName === "string" && stored.firstName.trim() ? stored.firstName.trim() : null),
     },
     onboarded: stored.onboarded === true,
@@ -62,8 +63,8 @@ export async function writeProfileFields(db: SyncedTx, patch: ProfilePatch, stam
 
 /** Every field of the profile at `at`, an absent optional one cleared: the demo's student. */
 export async function saveProfile(db: SyncedTx, profile: StudyProfile, onboarded: boolean, at: Stamp): Promise<void> {
-  const { programme, targetGrade, firstName, ...required } = profile;
-  await writeProfileFields(db, { ...required, programme, targetGrade, firstName, onboarded }, at);
+  const { programme, parts, targetGrade, firstName, ...required } = profile;
+  await writeProfileFields(db, { ...required, programme, parts, targetGrade, firstName, onboarded }, at);
 }
 
 /**

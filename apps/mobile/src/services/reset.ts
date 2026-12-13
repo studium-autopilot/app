@@ -3,7 +3,7 @@
  * emptied, device values except appearance and colour set reset under a new device id, Keychain entries and downloaded files
  * deleted.
  */
-import { bundledCatalog, programmeOf } from "@studium-autopilot/core";
+import { catalogOf } from "@studium-autopilot/core";
 import { INITIAL_LOGIN_STATE } from "@studium-autopilot/uni";
 import { loadDeviceValues, resetDeviceValues } from "../data/deviceRepo";
 import { loadLearning } from "../data/learningRepo";
@@ -22,7 +22,7 @@ import { newDeviceId } from "./sync/deviceId";
 export async function reloadAll(rt: Runtime): Promise<void> {
   rt.device = await loadDeviceValues(rt.db, () => rt.device.deviceId);
   rt.user = await loadUserState(rt.db);
-  rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
+  rt.catalog = catalogOf(rt.user.profile);
   rt.reference = await loadReference(rt.db);
   rt.learning = await loadLearning(rt.db, rt.device.deviceId);
   // What this run held in memory of the data before: the decks an assistant sent, the done marks, the ILIAS groups.

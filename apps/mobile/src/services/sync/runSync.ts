@@ -3,7 +3,7 @@
  * learning events into this device's database, then write this device's own files, then the other devices' month files this
  * backend lacks events of that this device holds (`carry.ts`). Never in demo mode, never with the switch off. Every step can run again: a sync killed on the way reads the same files at the next one and comes to the same rows.
  */
-import { bundledCatalog, latestStamp, mergeRows, programmeOf, rowId, rowsToApply, SYNC_FORMAT, type SyncRow } from "@studium-autopilot/core";
+import { catalogOf, latestStamp, mergeRows, rowId, rowsToApply, SYNC_FORMAT, type SyncRow } from "@studium-autopilot/core";
 import { NO_CARRIED, NO_OWN_FILES, saveDeviceValues, type SyncKey, type SyncValues } from "../../data/deviceRepo";
 import { SEEN_KIND } from "../../data/documentRepo";
 import { loadLearning, loadOptionVersions } from "../../data/learningRepo";
@@ -212,7 +212,7 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
   if (reloaded.renamed) rt.device = { ...rt.device, ...renamedValues(rt, reloaded.renamed) };
   if (reloaded.state) {
     rt.user = reloaded.state.user;
-    rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
+    rt.catalog = catalogOf(rt.user.profile);
     rt.learning = reloaded.state.learning;
   }
   const seen: SyncRow[] = [];

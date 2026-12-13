@@ -11,7 +11,7 @@ import {
   addDays,
   agentSnapshot,
   berlinToday,
-  bundledCatalog,
+  catalogOf,
   courseGroups,
   courseRegistrationEvents,
   followedGroups,
@@ -21,7 +21,6 @@ import {
   isFollowed,
   isRelevantSeries,
   mergeTimetables,
-  programmeOf,
   publishedCalendar,
   readCentralFile,
   semesterOfDate,
@@ -63,7 +62,7 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
   };
   const centralTimetable = read("veranstaltungen.json");
   const profile = user.profile;
-  const catalog = bundledCatalog(programmeOf(profile));
+  const catalog = catalogOf(profile);
   // The Prüfungsphasen and the department's dates are the Fachbereich's, as in the app (`services/snapshot.ts`).
   const inDepartment = inCentralDepartment(catalog);
   const examPeriods = inDepartment ? read("semester.json") : [];

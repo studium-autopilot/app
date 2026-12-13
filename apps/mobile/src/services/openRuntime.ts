@@ -3,7 +3,7 @@
  * install left in the Keychain cleared before anything reads it. `createAppStore` takes the runtime from here, then puts right
  * what the launch finds (the documents' folder, interrupted downloads, cached attachments).
  */
-import { bundledCatalog, programmeOf, type SemesterCalendar } from "@studium-autopilot/core";
+import { catalogOf, type SemesterCalendar } from "@studium-autopilot/core";
 import { loadDeviceValues } from "../data/deviceRepo";
 import { openDocumentStore } from "../data/documentRepo";
 import { settleOlderFirstStart } from "../data/profileRow";
@@ -57,7 +57,7 @@ export async function openRuntime(deps: AppStoreDeps, published: SemesterCalenda
   const stamper = createStamper(deps.clock, device.deviceId, await lastStamp(db, device.deviceId, deps.clock.now()), wrote);
   return {
     deps,
-    catalog: bundledCatalog(programmeOf(user.profile)),
+    catalog: catalogOf(user.profile),
     published,
     db,
     stamper,

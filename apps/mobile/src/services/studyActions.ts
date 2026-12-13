@@ -5,8 +5,9 @@
  */
 import {
   berlinToday,
-  bundledCatalog,
+  catalogOf,
   familyOf,
+  partsWith,
   poChoices,
   poForStart,
   programmeOf,
@@ -82,18 +83,21 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
       const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
       if (po !== profile.programme) fields.programme = po;
     }
-    if ("programme" in fields || "track" in fields) {
+    // Programme, parts and track are one choice: written together, so no merge pairs one device's parts with another's programme.
+    if ("programme" in fields || "track" in fields || "parts" in fields) {
       const programme = "programme" in fields ? fields.programme : profile.programme;
+      const parts = "parts" in fields ? fields.parts : partsWith(profile, programme);
       const track = ("track" in fields ? fields.track : profile.track) ?? "open";
-      const catalog = bundledCatalog(programmeOf(programme === undefined ? {} : { programme }));
+      const catalog = catalogOf({ ...(programme === undefined ? {} : { programme }), ...(parts ? { parts } : {}) });
       fields.programme = programme;
+      fields.parts = parts;
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
     }
     await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
     return profileOf(await profileRow(tx));
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
-  rt.catalog = bundledCatalog(programmeOf(stored.profile));
+  rt.catalog = catalogOf(stored.profile);
 }
 
 /**
