@@ -43,7 +43,7 @@ import {
 import { profileOf, profileRow, provisionalHeld, writeProfileFields, type ProfilePatch } from "../data/profileRow";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
-import type { OwnEventInput } from "../state/store";
+import type { AnsweredTrack, OwnEventInput } from "../state/store";
 import { randomId } from "./randomId";
 import { syncedWrite, writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
@@ -64,8 +64,9 @@ export type ProfileSource = "firstStart" | "edit";
  * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
  * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
  * an edit moves it from the stored start to the new one (from none where no start was stored, so the newest PO, the default
- * without a start, follows the start the student sets later); the first start's completion checks it against its final start alone,
- * since the screen held the start until then. A first start's answer, its completion included, that reaches the write once the
+ * without a start, follows the start the student sets later), and so does each start tap of the first start (`followFirstStart`);
+ * its completion checks it against its final start alone (`completeFirstStart`). A first start's answer, its completion included,
+ * that reaches the write once the
  * stored profile is onboarded is dropped: that first start is over (its completion ran, or another device's finished profile
  * synced in), and its answer would undo the completion's check. The store drops a completion once it shows the profile
  * onboarded; this check covers the merge that commits between that look and the write. `onlyIf` drops the write unless the
@@ -84,10 +85,29 @@ interface StartMove {
 /**
  * The first start's study start moved on the screen, which holds the start until the completion: the stored PO follows it inside
  * the write (`poForStart`), so each tap moves the PO the tap before left, however fast they come, never one the screen still
- * showed. Resolves to whether the PO moved, so the screen lets go of the old PO's Variante. Dropped once the profile is onboarded.
+ * showed. The screen's Variante belongs to the PO it was answered for, so the screen needs no word of the move. Dropped once the
+ * profile is onboarded.
  */
-export function followFirstStart(rt: Runtime, from: SemesterName, to: SemesterName): Promise<boolean> {
-  return profileWrite(rt, {}, "firstStart", undefined, { from, to });
+export async function followFirstStart(rt: Runtime, from: SemesterName, to: SemesterName): Promise<void> {
+  await profileWrite(rt, {}, "firstStart", undefined, { from, to });
+}
+
+/**
+ * The first start completes with the study start the screen held: the stored PO is checked against that start alone, and the
+ * Variante is kept only under the PO it was answered for. A PO that moved since (a start tap's write still on its way when the
+ * student finished, sync, Obsidian, or this check) asks for its own, also where the two POs share track ids (B.A.
+ * Erziehungswissenschaft PO 2018 and Soziale Arbeit und Weiterbildung PO 2026): the same id needn't be the same answer.
+ */
+export async function completeFirstStart(rt: Runtime, studyStart: SemesterName, track: "open" | AnsweredTrack): Promise<void> {
+  await profileWrite(
+    rt,
+    (stored) => {
+      const programme = stored.programme === undefined ? undefined : poForStart(stored.programme, studyStart, studyStart, berlinToday(rt.deps.clock));
+      const kept = track !== "open" && track.of === programmeOf({ programme }) ? track.id : "open";
+      return { studyStart, onboarded: true, ...(programme !== stored.programme ? { programme } : {}), track: kept };
+    },
+    "firstStart",
+  );
 }
 
 /**
@@ -101,7 +121,7 @@ export async function chooseFamily(rt: Runtime, family: ProgrammeFamily): Promis
 
 /**
  * `writeProfile`, also for a patch worked out from the stored profile inside the write and for a start that moves without being
- * written (`move`); resolves to whether the PO moved.
+ * written (`move`).
  */
 async function profileWrite(
   rt: Runtime,
@@ -109,25 +129,25 @@ async function profileWrite(
   source: ProfileSource,
   onlyIf?: (stored: StudyProfile) => boolean,
   move?: StartMove,
-): Promise<boolean> {
+): Promise<void> {
   const { stamper } = rt;
   const device = rt.device.deviceId;
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
     const { profile, onboarded } = profileOf(held);
-    if (source === "firstStart" && onboarded) return { profile, onboarded, moved: false };
-    if (onlyIf && !onlyIf(profile)) return { profile, onboarded, moved: false };
+    if (source === "firstStart" && onboarded) return { profile, onboarded };
+    if (onlyIf && !onlyIf(profile)) return { profile, onboarded };
     const asked = typeof patch === "function" ? patch(profile) : patch;
     const fields: ProfilePatch = { ...asked };
     const start = asked.studyStart;
-    // An edit's PO moves from the stored start, also none (the newest PO is then the default, never a choice); a completion's is
-    // checked against its own start; other first-start answers leave it.
-    const follows = move ?? (start && (source === "edit" || asked.onboarded === true) ? { from: source === "edit" ? (profile.studyStart ?? null) : start, to: start } : null);
+    // An edit's PO moves from the stored start, also none (the newest PO is then the default, never a choice); first-start answers
+    // leave it (a start tap moves it, `move`, and the completion checks it, `completeFirstStart`).
+    const follows = move ?? (start && source === "edit" ? { from: profile.studyStart ?? null, to: start } : null);
     if (follows && !("programme" in asked) && profile.programme !== undefined) {
       const po = poForStart(profile.programme, follows.from, follows.to, berlinToday(rt.deps.clock));
       if (po !== profile.programme) fields.programme = po;
     }
-    if (move && Object.keys(fields).length === 0) return { profile, onboarded, moved: false };
+    if (move && Object.keys(fields).length === 0) return { profile, onboarded };
     if ("programme" in fields || "track" in fields) {
       const programme = "programme" in fields ? fields.programme : profile.programme;
       const track = ("track" in fields ? fields.track : profile.track) ?? "open";
@@ -136,11 +156,10 @@ async function profileWrite(
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
     }
     await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
-    return { ...profileOf(await profileRow(tx)), moved: fields.programme !== profile.programme };
+    return profileOf(await profileRow(tx));
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
   rt.catalog = bundledCatalog(programmeOf(stored.profile));
-  return stored.moved;
 }
 
 /**
