@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,12 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Institut für Ur- und Frühgeschichte und Archäologie des Mittelalters, B.A.: "UFGAM_BA_" and the module's number, 1 to 11
-    // (UFGAM_BA_1, UFGAM_BA_11).
-    department: "ufg",
-    pattern: "UFGAM_BA_(?:1[01]|[1-9])",
-    inText: true,
-    examples: ["UFGAM_BA_1", "UFGAM_BA_7", "UFGAM_BA_11"],
-  },
+  ...UFG_SHAPES,
 ];
