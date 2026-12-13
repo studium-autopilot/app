@@ -1,6 +1,7 @@
 /**
  * The Lehramt's Englisch and Bildungswissenschaften parts with invented students: a complete plan passes, a typical mistake fails,
- * each part's grade worked out by hand, and the B.Ed. and M.Ed. Gesamtnote across parts by the frame's weights. Also the PO 2015's
+ * each part's grade worked out by hand, and a composed B.Ed. and M.Ed. with Wirtschaftswissenschaft whose Gesamtnote weighs the
+ * parts and the thesis by the frame. Also the PO 2015's
  * printed codes another module took in 2022: a title printing them lands on the module of the student's own PO.
  */
 import { describe, expect, it } from "vitest";
@@ -9,7 +10,7 @@ import bed15Json from "../../../data/catalogs/bed-englisch-po2015.json";
 import bed22Json from "../../../data/catalogs/bed-englisch-po2022.json";
 import medBiwiJson from "../../../data/catalogs/med-bildungswissenschaften-po2018.json";
 import medJson from "../../../data/catalogs/med-englisch-po2018.json";
-import { BED_2015, MED_2018 } from "../catalog/frames/lehramt";
+import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText } from "../catalog/lookup";
 import { defaultPo, familyOf, poChoices } from "../catalog/poChoice";
 import type { ModuleState } from "../plan/status";
@@ -33,7 +34,6 @@ const failing = (catalog: ProgrammeCatalog, states: readonly ModuleState[], trac
 /** The plan with a module marked as a Zusatzleistung: it no longer counts toward the degree. */
 const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
 const placement: OwnCourse = { id: "sps", title: "Schulpraxissemester", ects: 16, passed: true, block: "schoolPlacement" };
-const cut1 = (value: number) => Math.floor(value * 10 + 1e-9) / 10;
 
 describe("B.Ed. Bildungswissenschaften", () => {
   it("passes with Bildungswissenschaft I and II and misses II marked as a Zusatzleistung", () => {
@@ -143,18 +143,59 @@ describe("Lehramt degrees of Englisch and Bildungswissenschaften", () => {
     expect(total(med, "withoutThesis") + 28 + total(medBiwi, "withThesis")).toBe(120);
   });
 
-  it("weigh the B.Ed. Gesamtnote 43/43/9/5 and the M.Ed. 27/27/32/14, cut to one decimal", () => {
-    expect(BED_2015.grade.weights).toEqual({ subject: 43, education: 9 });
-    expect(BED_2015.thesis.weight).toBe(5);
-    expect(MED_2018.grade.weights).toEqual({ subject: 27, education: 32 });
-    expect(MED_2018.thesis.weight).toBe(14);
-    // B.Ed.: Englisch 2,1 (above), an invented other subject 1,8, Bildungswissenschaften 2,0 (above), the Bachelorarbeit in
-    // Englisch 1,0: (43 · 2,1 + 43 · 1,8 + 9 · 2,0 + 5 · 1,0) / 100 = 1,907, cut to 1,9.
-    const bed = (43 * 2.1 + 43 * 1.8 + 9 * 2.0 + 5 * 1.0) / 100;
-    expect(cut1(bed)).toBe(1.9);
-    // M.Ed.: Englisch 1,7, another subject 2,4, Bildungswissenschaften 1,8 (above), the Masterarbeit 1,3:
-    // (27 · 1,7 + 27 · 2,4 + 32 · 1,8 + 14 · 1,3) / 100 = 1,865, cut to 1,8.
-    const medGrade = (27 * 1.7 + 27 * 2.4 + 32 * 1.8 + 14 * 1.3) / 100;
-    expect(cut1(medGrade)).toBe(1.8);
+  it("compose a B.Ed. with the Bachelorarbeit in Englisch and weigh it 43/43/9/5, cut to one decimal", () => {
+    const degree = catalogOf({ programme: bed22.id, parts: [bed22.id, "bed-wiwi-po2015"] });
+    expect(degree.id).toBe("bed2015:bed-englisch-po2022+bed-wiwi-po2015+bed-bildungswissenschaften-po2015");
+    const track = "withThesis+withoutThesis";
+    expect(degree.tracks.find((t) => t.id === track)?.name).toBe("Bachelorarbeit in Englisch");
+    const transcript = [
+      passed("ENG_BE_2", 2.0),
+      passed("ENG_BE_5", 1.7),
+      passed("ENG_BE_7", 2.3),
+      passed("ENG_BE_9", 1.3),
+      passed("ENG_BE_10", 3.0),
+      passed("ENG_BE_11", 2.7),
+      passed("ENG_BE_13", 1.0),
+      passed("L100", 1.7),
+      passed("L101", 2.0),
+      passed("BWS 1", 2.3),
+      passed("BWS 2", 1.7),
+    ];
+    // Englisch 2,1 (above); Wirtschaftswissenschaft (9 · 1,7 + 9 · 2,0) / 18 = 1,85, cut to 1,8; Bildungswissenschaften 2,0
+    // (above); the Bachelorarbeit 1,0: (43 · 2,1 + 43 · 1,8 + 9 · 2,0 + 5 · 1,0) / 100 = 1,907, cut to 1,9.
+    const grade = overallGrade(degree, transcript, track);
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([[0, 2.1], [1, 1.8], [2, 2.0], ["thesis", 1.0]]);
+    expect(grade.parts?.map((p) => Math.round(p.weight * 100))).toEqual([43, 43, 9, 5]);
+    expect(grade.grade).toBe(1.9);
+  });
+
+  it("compose an M.Ed. with the Masterarbeit in Bildungswissenschaften and weigh it 27/27/32/14, cut to one decimal", () => {
+    const degree = catalogOf({ programme: med.id, parts: [med.id, "med-wirtschaftswissenschaft-po2018"] });
+    expect(degree.id).toBe("med2018:med-englisch-po2018+med-wirtschaftswissenschaft-po2018+med-bildungswissenschaften-po2018");
+    const track = "withoutThesis+withoutThesis+withThesis";
+    expect(degree.tracks.find((t) => t.id === track)?.name).toBe("Masterarbeit in Bildungswissenschaften");
+    const transcript = [
+      passed("ENG_ME_1", 1.7),
+      passed("ENG_ME_2", 2.0),
+      passed("ENG_ME_3", 1.0),
+      passed("ENG_ME_4", 2.3),
+      passed("L500", 2.3),
+      passed("L401", 2.3),
+      passed("L402", 2.7),
+      passed("BWS-ME 1"),
+      passed("BWS-ME 2", 1.3),
+      passed("BWS-ME 3", 2.0),
+      passed("BWS-ME 4", 2.7),
+      passed("BWS-ME 5", 1.0),
+      passed("BWS-ME 6"),
+      passed("BWS-ME 7", 1.3),
+    ];
+    // Englisch 1,7 (above); Wirtschaftswissenschaft (6 · 2,3 + 6 · 2,3 + 6 · 2,7) / 18 = 2,433…, cut to 2,4; Bildungswissenschaften
+    // 1,8 (above, without the Masterarbeit); the Masterarbeit 1,3: (27 · 1,7 + 27 · 2,4 + 32 · 1,8 + 14 · 1,3) / 100 = 1,865, cut
+    // to 1,8.
+    const grade = overallGrade(degree, transcript, track);
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([[0, 1.7], [1, 2.4], [2, 1.8], ["thesis", 1.3]]);
+    expect(grade.parts?.map((p) => Math.round(p.weight * 100))).toEqual([27, 27, 32, 14]);
+    expect(grade.grade).toBe(1.8);
   });
 });

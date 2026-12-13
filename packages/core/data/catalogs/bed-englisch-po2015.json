@@ -614,11 +614,6 @@
       "note": "The PO 2015 prints ENG_BE_7 to ENG_BE_12 for other modules than the PO 2022 (catalog bed-englisch-po2022: ENG_BE_7 and 9 with 9 instead of 6 CP; ENG_BE_10 to 12 are Basic and Advanced TEFL and the thesis, in 2022 the Focus Module, Basic and Advanced TEFL). These five carry the prefix BEDENG- (B.Ed. Englisch, PO 2015); ENG_BE_1 to 6 and 8 are the same modules in both POs."
     },
     {
-      "id": "subjectDecimals",
-      "modules": [],
-      "note": "BT § 8 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 21' of the AT, which with § 14 (3) S. 2 keeps one decimal, cut, for the B.Ed. grade; whether the Fachnote itself is cut before the B.Ed. grade is formed is not said. Reading A: cut after one decimal. Reading B: unrounded until the B.Ed. grade. The catalog uses reading A; the two can part by 0.1 in the B.Ed. grade."
-    },
-    {
       "id": "tableColumns",
       "modules": [],
       "note": "The BT's module table (AmtlBek 14/2015, S. 509) is printed with its columns shifted; titles, CP and semesters are read from the handbook (MHB p. 4), whose CP add up to 81 and whose graded modules match BT § 8."

@@ -44,9 +44,19 @@ export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "med-bildungswissenschaften-po2018",
-    po: { name: "PO 2018", from: "WS 2018/19", until: null, sources: [{ ...BT_MED, ref: "§ 9 S. 2", page: "S. 833" }] },
+    // The 2020 amendment's table holds for every student since 30.09.2023 (its Art. 2 S. 3 and 5).
+    po: {
+      name: "PO 2018",
+      from: "WS 2018/19",
+      until: null,
+      sources: [{ ...BT_MED, ref: "§ 9 S. 2", page: "S. 833" }, { ...BT_MED_2020, ref: "Art. 2 S. 2 bis 5", page: "S. 111 f." }],
+    },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: {
+      studySemester: 8,
+      wording: "Ohne das Schulpraxissemester; wer die Frist in den Bildungswissenschaften überschreitet, verliert den Prüfungsanspruch für den ganzen M.Ed.",
+      sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }],
+    },
     trackChoice: null,
     thesis: {
       admission: {

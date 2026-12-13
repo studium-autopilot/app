@@ -58,7 +58,7 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt von ENG_BE_2, 5, 7, 9 und 10 nach ECTS gewichtet",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_2015, ref: "§ 8", page: "S. 511" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_BED_2015, ref: "§ 8 S. 1", page: "S. 511" }, { ...BT_BED_2015, ref: "§ 8 S. 3", page: "S. 511" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
     },
     additional: { maxEcts: 16, wording: "nur ENG_ME_1 und ENG_ME_2 des M.Ed. vorab, ab 150 CP", sources: [{ ...BT_BED_2015_2020, ref: "§ 3 Abs. 3", page: "S. 329" }] },
   },
