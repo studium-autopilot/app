@@ -31,6 +31,9 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("Bio-MIB-207 Microbiome Study")).toBe("MIB-207");
     expect(moduleCodeInText("Bio-MIB Mikrobiologie")).toBe("Bio-MIB");
     expect(moduleCodeInText("Bio-FBB01 Schwerpunktmodul")).toBe("Bio-FBB01");
+    // A dash and a number that isn't a Master's three digits keeps the B.Sc. code (a course's group, say).
+    expect(moduleCodeInText("Bio-FBB01-2 Kurs")).toBe("Bio-FBB01");
+    expect(moduleCodeInText("Bio-MIB-2 Übung")).toBe("Bio-MIB");
   });
 
   it("ignores codes inside longer tokens and semester names", () => {
