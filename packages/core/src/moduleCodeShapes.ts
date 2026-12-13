@@ -240,4 +240,11 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
   ...SOZIOLOGIE_SHAPES,
+  {
+    // PO 2018's modules whose printed code PO 2023 prints for another module, with SOZ18- before it: one module everywhere.
+    department: "soziologie",
+    pattern: "SOZ18-So-BN?[0-9](?:\\.[0-9])?",
+    inText: true,
+    examples: ["SOZ18-So-B1", "SOZ18-So-B4.2"],
+  },
 ];
