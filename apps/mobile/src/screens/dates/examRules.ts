@@ -40,6 +40,8 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   ];
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
+  } else if (first !== undefined && rest.length === 0) {
+    lines.push(line(`Die Wiederholung spätestens ${inSemester(first)} nach der Prüfung, sonst 5,0`, retake));
   } else if (first !== undefined && retake.fromPrevious) {
     lines.push(line(`Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst 5,0`, retake));
   } else if (first !== undefined && rest.every((within) => within === first)) {
