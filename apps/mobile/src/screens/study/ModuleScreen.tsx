@@ -26,7 +26,8 @@ function ModuleName({ code, title }: { code: string; title: string }) {
       <View style={[styles.swatch, regular ? null : styles.compactSwatch]}>
         <Swatch color={colourOf(code)} size={10} />
       </View>
-      <Txt tone="muted" style={[styles.flex, regular ? null : styles.compact]}>
+      {/* A phone's at the meta size: one line under the title, not two grey lines between title and exam (review 13.11.). */}
+      <Txt variant={regular ? "body" : "meta"} tone="muted" style={styles.flex}>
         {title}
       </Txt>
     </View>
@@ -82,10 +83,8 @@ export function ModuleScreen() {
 
 const styles = StyleSheet.create({
   name: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.s },
-  // On the name's first line (22 pt, 17 on a phone) when it wraps.
+  // On the name's first line (22 pt, the meta line's 18 on a phone) when it wraps.
   swatch: { height: 22, justifyContent: "center" },
-  compactSwatch: { height: 17 },
+  compactSwatch: { height: 18 },
   flex: { flex: 1 },
-  // A phone's full name at the meta size: one line under the title, not two grey lines between title and exam (review 13.11.).
-  compact: { fontSize: 13, lineHeight: 17 },
 });

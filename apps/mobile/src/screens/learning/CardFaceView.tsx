@@ -18,7 +18,7 @@ export function CardFaceView({ face, revealed, size = "large" }: { face: CardFac
         {revealed ? (
           <>
             <View style={[styles.rule, { backgroundColor: colors.border }]} />
-            <Txt variant={size === "large" ? "body" : "meta"} center={size === "large"} selectable style={size === "large" ? styles.answer : null}>
+            <Txt variant={size === "large" ? "body" : "meta"} center={size === "large"} selectable>
               {face.answer}
             </Txt>
           </>
@@ -58,6 +58,5 @@ export function CardFaceView({ face, revealed, size = "large" }: { face: CardFac
 const styles = StyleSheet.create({
   face: { gap: SPACE.m },
   rule: { height: StyleSheet.hairlineWidth, marginVertical: SPACE.s },
-  answer: { fontSize: 19, lineHeight: 26 },
-  bold: { fontWeight: "700" },
+  bold: { fontWeight: "600" },
 });
