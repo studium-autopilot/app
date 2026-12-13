@@ -60,7 +60,8 @@ export type ProfileSource = "firstStart" | "edit";
  *
  * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
  * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
- * an edit moves it from the stored start to the new one; the first start's completion checks it against its final start alone,
+ * an edit moves it from the stored start to the new one (from none where no start was stored, so the newest PO, the default
+ * without a start, follows the start the student sets later); the first start's completion checks it against its final start alone,
  * since the screen held the start until then. A first start's answer, its completion included, that reaches the write once the
  * stored profile is onboarded is dropped: that first start is over (its completion ran, or another device's finished profile
  * synced in), and its answer would undo the completion's check. The store drops a completion once it shows the profile
@@ -77,8 +78,11 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
     if (onlyIf && !onlyIf(profile)) return { profile, onboarded };
     const fields: ProfilePatch = { ...patch };
     const start = patch.studyStart;
-    const from = source === "edit" ? (profile.studyStart ?? start) : patch.onboarded === true ? start : null;
-    if (start && from && !("programme" in patch) && profile.programme !== undefined) {
+    // An edit's PO moves from the stored start, also none (the newest PO is then the default, never a choice); a completion's is
+    // checked against its own start; other first-start answers leave it.
+    const moves = source === "edit" || patch.onboarded === true;
+    const from = source === "edit" ? (profile.studyStart ?? null) : (start ?? null);
+    if (start && moves && !("programme" in patch) && profile.programme !== undefined) {
       const po = poForStart(profile.programme, from, start, berlinToday(rt.deps.clock));
       if (po !== profile.programme) fields.programme = po;
     }

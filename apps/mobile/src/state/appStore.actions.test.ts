@@ -102,6 +102,21 @@ describe("app store actions", () => {
     expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-european-economics-po2023", studyStart: "WS 2024/25" });
   });
 
+  it("moves the newest PO, held without a study start, to the one the first start set in Einstellungen falls under", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore(env.deps(MONDAY));
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    // A profile without a start holds the newest PO by default (M.Sc. Advanced Biochemistry PO 2026, from WS 2026/27).
+    await store.actions.updateProfile({ programme: "msc-advanced-biochemistry-po2026", studyStart: null });
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-advanced-biochemistry-po2026", studyStart: null });
+    po.checked = [];
+    await store.actions.updateProfile({ studyStart: "WS 2025/26" });
+    expect(po.checked).toEqual([["msc-advanced-biochemistry-po2026", null, "WS 2025/26", "2026-11-09"]]);
+    // The start falls under the old PO, which still runs; the newest was no choice of the student's.
+    expect(store.getSnapshot().study.profile).toMatchObject({ programme: "msc-biochemistry-po2012", studyStart: "WS 2025/26" });
+  });
+
   it("writes the Prüfungsordnung row's choice only while the stored family and start still allow it", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
