@@ -37,11 +37,13 @@ describe("B.A. Geschichtswissenschaft, Hauptfach, PO 2012", () => {
     expect(failing(planCheck(hf, states, [wahlbereich, keySkills], "standard"))).toEqual([["advanced", "over"]]);
   });
 
-  it("has an Orientierungsprüfung of 18 CP of the Grundmodule by the 3rd semester, under the general part's own procedure", () => {
+  it("has an Orientierungsprüfung of GM_1 and one of GM_2 to GM_4 (18 CP), shown by the 3rd semester, under the general part's own procedure", () => {
     const data = (modules: ModuleState[]) => ({ catalog: hf, calendar, profile: profile({ track: "standard" }), modules, courses: [] });
     expect(hf.rules.standard?.orientation?.kind ?? "orientationExam").toBe("orientationExam");
     expect(ectsSummary(data([passed("Gesch_BA_GM_1", 2.0)]), "2027-03-01").orientation).toMatchObject({ ects: 6, met: false });
     expect(ectsSummary(data([passed("Gesch_BA_GM_1", 2.0), passed("Gesch_BA_GM_4", 1.7)]), "2027-03-01").orientation).toMatchObject({ ects: 18, met: true });
+    // Two of GM_2 to GM_4 are 24 CP, but without GM_1 (BT § 8 Abs. 1) the Orientierungsprüfung isn't passed.
+    expect(ectsSummary(data([passed("Gesch_BA_GM_2", 2.0), passed("Gesch_BA_GM_3", 1.7)]), "2027-03-01").orientation).toMatchObject({ ects: 12, met: false });
     expect(studyRulesOf("hf-geschichtswissenschaft-po2012")).toMatchObject({ procedure: "geschichte-ba2012", po: { until: "2029-03-31" }, additional: null });
     expect(hf.part).toMatchObject({ frame: "geschichte2012", role: "major", subject: "geschichte" });
   });

@@ -396,7 +396,23 @@
           "Gesch_BA_GM_4"
         ],
         "requiredEcts": 18,
-        "deadlineStudySemester": 3
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "Gesch_BA_GM_1"
+            ],
+            "requiredEcts": 6
+          },
+          {
+            "modules": [
+              "Gesch_BA_GM_2",
+              "Gesch_BA_GM_3",
+              "Gesch_BA_GM_4"
+            ],
+            "requiredEcts": 12
+          }
+        ]
       },
       "thesis": "Gesch_BA_PM",
       "modelPlan": [
@@ -549,16 +565,6 @@
     "decimals": 2
   },
   "gaps": [
-    {
-      "id": "orientationModules",
-      "modules": [
-        "Gesch_BA_GM_1",
-        "Gesch_BA_GM_2",
-        "Gesch_BA_GM_3",
-        "Gesch_BA_GM_4"
-      ],
-      "note": "The Orientierungsprüfung is GM_1 and one of GM_2 to GM_4 (18 CP); the catalog counts 18 CP of the four Grundmodule, so two of GM_2 to GM_4 without GM_1 meet it too."
-    },
     {
       "id": "zwischenpruefungGrade",
       "modules": [
