@@ -11,6 +11,8 @@ import med2018Json from "../../../data/catalogs/med-sport-po2018.json";
 import { isModuleCode, moduleCodeInText } from "../../moduleCode";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -111,6 +113,12 @@ describe("M.Ed. Sport, PO 2018", () => {
     const states = [passed("SPW-ME-1", 1.0), passed("SPW-ME-4", 2.3), passed("SPW-ME-5", 3.0), passed("SPW-ME-6", 1.0)];
     // (5 · 1,0 + 6 · 2,3 + 6 · 3,0) / 17 = 36,8 / 17 = 2,164…, cut to 2,1.
     expect(overallGrade(med2018, states, "withThesis").grade).toBe(2.1);
+  });
+
+  it("admits to the Masterarbeit with SPW-ME-5 and the Schulpraxissemester passed (AT M.Ed. § 15 S. 1 Nr. 4 and 5)", () => {
+    const admission = studyRulesOf("med-sport-po2018")?.thesis?.admission;
+    expect(admission?.wording).toMatch(/bestandene Schulpraxissemester$/);
+    expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
   });
 });
 

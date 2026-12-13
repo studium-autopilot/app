@@ -74,9 +74,9 @@ export const SPORTWISSENSCHAFT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Sport: SPW-ME-5",
+        wording: "Bei einer Arbeit in Sport: SPW-ME-5 und das bestandene Schulpraxissemester",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 948" }, atMed("§ 15 Nr. 5")],
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 948" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
