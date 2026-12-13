@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { EAS_SHAPES } from "./codeShapes/eas";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -153,21 +155,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
-  {
-    // B.A. English and American Studies: EAS_BA_01 to 13. The Nebenfach prints EAS_BA_06 and 07 for other modules than the
-    // Hauptfach, which its catalog prefixes EASNF-; so no EAS_BA_ code is looked for in a title without the student's catalog.
-    department: "anglistik",
-    pattern: "EAS_BA_(?:0[1-9]|1[0-3])",
-    inText: false,
-    examples: ["EAS_BA_01", "EAS_BA_13"],
-  },
-  {
-    // The Nebenfach catalog's prefixed EASNF-EAS_BA_06 and 07 name one module everywhere.
-    department: "anglistik",
-    pattern: "EASNF-EAS_BA_0[67]",
-    inText: true,
-    examples: ["EASNF-EAS_BA_06", "EASNF-EAS_BA_07"],
-  },
+  ...EAS_SHAPES,
   {
     // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
     // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).
