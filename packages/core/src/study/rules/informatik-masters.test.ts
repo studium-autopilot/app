@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import bioJson from "../../../data/catalogs/msc-bioinformatik-po2021.json";
 import infoJson from "../../../data/catalogs/msc-informatik-po2021.json";
 import mlJson from "../../../data/catalogs/msc-machine-learning-po2021.json";
+import { moduleCodeInText } from "../../moduleCode";
 import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { OwnCourse } from "./ects";
@@ -97,6 +98,14 @@ describe("M.Sc. Bioinformatik", () => {
     expect(catalogModuleInText(bio, "BIOINF4110 / BIO-4110 Sequence Bioinformatics")?.code).toBe("BIO-4110");
     expect(catalogModuleInText(bio, "BIOINF4270 Computational Workflows for Biomedical Data")?.code).toBe("BIOINF4270");
     expect(catalogModuleInText(ml, "BIOINF4270 Computational Workflows for Biomedical Data")).toBeNull();
+  });
+
+  it("reads INFO-4317a as a module of its own, not as INFO-4317 (the catalogs have no INFO-4317a)", () => {
+    expect(moduleCodeInText("INFO-4317a Advanced Computer Architecture")).toBe("INFO-4317a");
+    for (const catalog of [info, bio, ml]) {
+      expect(catalogModuleInText(catalog, "INFO-4317a Advanced Computer Architecture")).toBeNull();
+      expect(catalogModuleInText(catalog, "INFO-4317 Parallele Rechnerarchitekturen")?.code).toBe("INFO-4317");
+    }
   });
 
   it("averages by CP and cuts after one decimal (BT § 16)", () => {
