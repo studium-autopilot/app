@@ -14,6 +14,8 @@ import medSpa2022Json from "../../../data/catalogs/med-spanisch-po2022.json";
 import { isModuleCode, moduleCodeInText } from "../../moduleCode";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { atMed } from "../regulations/lehramtSources";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -103,6 +105,14 @@ describe("M.Ed. Französisch and Spanisch, PO 2022", () => {
     const states = [passed("FRA_MED_FD", 2.0), passed("FRA_MED_S", 1.0), passed("FRA_MED_LK", 2.7), passed("FRA_MED_WV", 1.7), passed("FRA_MED_MA", 1.0)];
     // (6 · 2,0 + 2 · 9 · 1,0 + 6 · 2,7 + 3 · 7 · 1,7) / (6 + 18 + 6 + 21) = 81,9 / 51 = 1,605…, cut to 1,6.
     expect(overallGrade(medFra2022, states, "withThesis").grade).toBe(1.6);
+  });
+
+  it("admits to the Masterarbeit with the BT's modules and the Schulpraxissemester passed (AT M.Ed. § 15 S. 1 Nr. 4 and 5)", () => {
+    for (const id of ["med-franzoesisch-po2022", "med-spanisch-po2022"]) {
+      const admission = studyRulesOf(id)?.thesis?.admission;
+      expect(admission?.wording).toMatch(/bestandene Schulpraxissemester$/);
+      expect(admission?.sources).toEqual(expect.arrayContaining([atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")]));
+    }
   });
 });
 

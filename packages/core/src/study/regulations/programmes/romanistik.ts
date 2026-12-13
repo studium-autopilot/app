@@ -134,9 +134,9 @@ function rulesOf(lang: Pages): StudyRules[] {
       trackChoice: null,
       thesis: {
         admission: {
-          wording: `Bei einer Arbeit in ${lang.name}: ${c("MED_FD")} und ${c("MED_L")} oder ${c("MED_S")}`,
+          wording: `Bei einer Arbeit in ${lang.name}: ${c("MED_FD")} und ${c("MED_L")} oder ${c("MED_S")}, dazu das bestandene Schulpraxissemester`,
           ects: null,
-          sources: [{ ...btMed, ref: "§ 6", page: lang.med2022.p6 }, atMed("§ 15 Nr. 5")],
+          sources: [{ ...btMed, ref: "§ 6", page: lang.med2022.p6 }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
         },
         allocation: null,
       },
