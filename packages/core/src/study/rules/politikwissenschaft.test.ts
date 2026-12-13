@@ -184,7 +184,7 @@ describe("composed degrees with Politikwissenschaft", () => {
     expect(grade.grade).toBe(1.8);
   });
 
-  it("B.Ed. with Politikwissenschaft and Wirtschaftswissenschaft: the thesis in Politik, weights scaled while the Bildungswissenschaften are missing", () => {
+  it("B.Ed. with Politikwissenschaft and Wirtschaftswissenschaft: the thesis in Politik, weights scaled while the Bildungswissenschaften are missing or have no grade", () => {
     const degree = catalogOf({ programme: "bed-politikwissenschaft-po2024", parts: ["bed-politikwissenschaft-po2024", "bed-wiwi-po2015"] });
     expect(degree.tracks.map((t) => t.name)).toEqual(["Bachelorarbeit in Politikwissenschaft", "Bachelorarbeit in Wirtschaftswissenschaft"]);
     expect(catalogIssues(degree)).toEqual([]);
@@ -194,7 +194,7 @@ describe("composed degrees with Politikwissenschaft", () => {
     const grade = overallGrade(degree, transcript, "withThesis+withoutThesis");
     // Politik (9 · 2,0 + 9 · 1,7) / 18 = 1,85 → 1,8 (M6 doesn't count); WiWi (9 · 2,3 + 9 · 2,7) / 18 = 2,5.
     // (0,43 · 1,8 + 0,43 · 2,5 + 0,05 · 1,3) / 0,91 = 1,914 / 0,91 = 2,103… → 2,1.
-    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+    expect(grade.parts?.filter((p) => p.mean !== null).map((p) => [p.part, p.mean])).toEqual([
       [0, 1.8],
       [1, 2.5],
       ["thesis", 1.3],
