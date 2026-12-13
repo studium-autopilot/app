@@ -51,7 +51,7 @@ function Swatch({ kind, sizes }: { kind: LegendKind; sizes: LaneSizes }) {
 
 const styles = StyleSheet.create({
   legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.m, rowGap: SPACE.xs },
-  entry: { flexDirection: "row", alignItems: "center", gap: 5 },
+  entry: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   swatchBar: { width: 14 },
   swatchDashed: { borderWidth: 1, borderStyle: "dashed", borderRadius: RADIUS.cell },
 });

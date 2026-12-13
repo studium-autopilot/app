@@ -55,6 +55,6 @@ export function StyleSample({ style, colour }: { style: BoxStyle; colour: string
 const styles = StyleSheet.create({
   // The spacing of the semester strip's legend above it.
   legend: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.m, rowGap: SPACE.xs },
-  entry: { flexDirection: "row", alignItems: "center", gap: 6 },
+  entry: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   sample: { width: 16, height: 11, borderRadius: RADIUS.mark },
 });

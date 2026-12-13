@@ -17,12 +17,12 @@ const LABEL_MAX = 1.6;
  * Whether a row's state ("WS 2025/26", "Auf meinem iPhone") stands on its title's line, both in body text at `fontScale`, in
  * `room` points (the line less the row's symbol and chevron); else it goes under the title, as iOS Settings does at large text
  * sizes. Beside a title that doesn't fit, the state wrapped into a narrow column at the right ("WS" over "2025/26", 17.11.). The
- * regular estimate runs about as much wide of SF Pro as the title's medium weight adds. `cap`: how far the row's body text grows,
+ * title is measured at its weight (600, as every row's title), the state at regular. `cap`: how far the row's body text grows,
  * `Txt`'s 2× by default; SwiftUI's text (`MenuRow`) has no cap and reaches 53 pt at the largest size.
  */
 export function stateBeside(title: string, state: string, room: number, fontScale: number, cap = BODY_MAX): boolean {
   const size = TYPE.body * Math.min(cap, fontScale);
-  return textWidth(title, "regular", size) + SPACE.s + textWidth(state, "regular", size) <= room;
+  return textWidth(title, "semibold", size) + SPACE.s + textWidth(state, "regular", size) <= room;
 }
 
 /** How far body text grows (`Txt`'s default limit). */
