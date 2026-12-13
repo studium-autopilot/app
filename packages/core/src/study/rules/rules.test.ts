@@ -254,5 +254,7 @@ describe("catalog check", () => {
       "standard: orientation group: its modules give 6 of 12 ECTS",
       "standard: orientation groups ask for 18 ECTS, more than the total",
     ]);
+    // A100 (6 ECTS) listed twice is still 6.
+    expect(catalogIssues(at([{ modules: ["A100", "A100"], requiredEcts: 12 }]))).toEqual(["standard: orientation group: its modules give 6 of 12 ECTS"]);
   });
 });
