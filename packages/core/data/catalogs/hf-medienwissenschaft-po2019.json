@@ -847,7 +847,7 @@
     {
       "id": "gradeTruncation",
       "modules": [],
-      "note": "The Fachnote (BT § 12 Abs. 1) follows AT § 29 and § 22 Abs. 3 S. 2: two decimals, the rest cut."
+      "note": "BT § 12 Abs. 1 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 20) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelornote only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01 (HF 1,456 and NF 2,0 give 1,65 cut first, 1,66 uncut)."
     }
   ],
   "unchecked": [

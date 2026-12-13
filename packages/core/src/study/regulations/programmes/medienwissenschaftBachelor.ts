@@ -2,7 +2,8 @@
  * The rules of the B.A. Medienwissenschaft as Hauptfach and Nebenfach over the whole study, next to its four part catalogs: PO 2026
  * under the KRPO 2021, and PO 2019 under the programme's own general part of 2019, which its students keep until 30.09.2033. Each
  * rule with its paragraph and the page of the Amtliche Bekanntmachungen (read 13.12.2026); what no source says is null, never
- * another programme's value. No ordinance sets a semester for all exams.
+ * another programme's value. No ordinance sets a semester for all exams. Every Fachnote's `cut` is null: KRPO § 35 Abs. 3 S. 2
+ * cites only § 19 Abs. 3 S. 2, and AT 2019 § 29 Abs. 2 S. 2 states the cut for the Bachelornote only (gap `gradeTruncation`).
  */
 import type { StudyRules } from "../types";
 
@@ -48,7 +49,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 20 % Bachelorarbeit, 80 % Schnitt der übrigen benoteten Module nach CP, ohne P1 und ÜbK",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...HF_2026, ref: "§ 13", page: "S. 89 f." }, KRPO_GRADE],
     },
     additional: {
@@ -68,7 +69,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: Schnitt aller benoteten Module nach CP",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...NF_2026, ref: "§ 9", page: "S. 99" }, KRPO_GRADE],
     },
     additional: {
@@ -99,7 +100,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 20 % Modul Bachelorarbeit, 80 % Schnitt der übrigen benoteten Module nach ECTS, ohne überfachliche Kompetenzen",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_2019, ref: "§ 12 Abs. 1", page: "S. 30" }, ...AT_2019_GRADE],
     },
     additional: null,
@@ -115,7 +116,7 @@ export const MEDIENWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt der benoteten Prüfungsleistungen nach ECTS",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_2019, ref: "§ 12 Abs. 2", page: "S. 30" }, ...AT_2019_GRADE],
     },
     additional: null,

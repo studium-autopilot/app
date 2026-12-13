@@ -11,6 +11,7 @@ import nf2019Json from "../../../data/catalogs/nf-medienwissenschaft-po2019.json
 import nf2026Json from "../../../data/catalogs/nf-medienwissenschaft-po2026.json";
 import { catalogOf } from "../catalog/degree";
 import { MEW_2019 } from "../catalog/frames/mew2019";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -140,5 +141,18 @@ describe("Degrees with Hauptfach Medienwissenschaft and Nebenfach BWL", () => {
     const grade = overallGrade(degree, [...transcript, ...bwl], "profil2");
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.88, 1.65]);
     expect(grade.grade).toBe(1.79);
+  });
+
+  it("finds the student's module from an ILIAS title that prints the handbook's code, MEW- for the PO 2026 and MEWB- for the PO 2019", () => {
+    const krpo = catalogOf({ programme: "hf-medienwissenschaft-po2026", parts: ["hf-medienwissenschaft-po2026", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(krpo, "G2 Medientheorie (Vorlesung) WS 2026/27")?.code).toBe("MEW-G2");
+    expect(catalogModuleInText(krpo, "S1a II: Seminar Journalismusforschung")?.code).toBe("MEW-S1a II");
+    expect(catalogModuleInText(krpo, "S2 II Forschungsprojekt")?.code).toBe("MEW-S2 II");
+    const old = catalogOf({ programme: "hf-medienwissenschaft-po2019", parts: ["hf-medienwissenschaft-po2019", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(old, "G2 Einführung in die Methoden der Medienforschung")?.code).toBe("MEWB-G2");
+    expect(catalogModuleInText(old, "Lehrredaktion Radio (L1)")?.code).toBe("MEWB-L1");
+    expect(catalogModuleInText(old, "S1 I Medienkultur und Ästhetik")?.code).toBe("MEWB-S1 I");
+    expect(catalogModuleInText(nf2019, "F1 Medientheorie, Übung")?.code).toBe("MEWB-F1");
+    expect(catalogModuleInText(nf2019, "P2 Kolloquium")).toBeNull();
   });
 });
