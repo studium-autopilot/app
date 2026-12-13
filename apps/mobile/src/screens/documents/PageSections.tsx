@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { ChangeInfo } from "../../state/documents";
 import { shortDate } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Pill } from "../../ui/Pill";
 import { Section } from "../../ui/Screen";
 import { Txt } from "../../ui/Text";
@@ -109,7 +110,7 @@ function SectionRow({ section, open, onPress }: { section: SectionView; open: bo
           </Txt>
         ) : null}
       </View>
-      <Icon name={open ? "chevron.up" : "chevron.down"} size={13} color={colors.faint} weight="semibold" />
+      <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" />
     </Pressable>
   );
 }
@@ -134,7 +135,7 @@ function EditRow({ units, head, onExpand }: { units: readonly UnitChange[]; head
           {head}
           {!open && first ? <DiffText parts={diffPreview(first.parts)} variant="meta" /> : null}
         </View>
-        <Icon name={open ? "chevron.up" : "chevron.down"} size={13} color={colors.faint} weight="semibold" />
+        <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" />
       </Pressable>
       {open ? <ChangeBox units={units} /> : null}
     </View>

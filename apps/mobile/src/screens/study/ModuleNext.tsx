@@ -9,6 +9,7 @@ import { DenseRow, leadStacks, leadTextStart } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { distance, joinParts, partRuns, time, timeRange } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { withCourseLanguage } from "../../ui/courseLanguage";
 import { COURSE_KIND_LABEL, eventKindOf, type DateKind } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
@@ -131,7 +132,7 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
         { marginLeft: leadTextStart(layout.pad, fontScale, leadStacks(layout)), marginRight: layout.pad, backgroundColor: pressed ? colors.border : colors.surface2 },
       ]}
     >
-      <Icon name="folder" size={16} color={colors.muted} />
+      <Icon name="folder" size={ICON.row} color={colors.muted} />
       <View style={styles.flex}>
         <Txt variant="meta" tone="text" style={styles.strong}>
           {title}
@@ -145,7 +146,7 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
           {rest}
         </Txt>
       </View>
-      <Icon name="chevron.right" size={12} color={colors.faint} weight="semibold" />
+      <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
     </Pressable>
   );
 }
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
   wayIn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: SPACE.s + 2,
+    gap: SPACE.m,
     minHeight: 44,
     paddingVertical: SPACE.s,
     paddingHorizontal: SPACE.m,
