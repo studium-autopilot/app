@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -20,7 +21,7 @@ export function GuideHead({ index, count, title, onBack }: { index: number; coun
         <View style={styles.back}>
           {onBack ? (
             <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Zurück" hitSlop={8} style={styles.backHit}>
-              <Icon name="chevron.backward" size={BACK} color={colors.accentText} weight="semibold" />
+              <Icon name="chevron.backward" size={ICON.bar} color={colors.accentText} weight="semibold" />
             </Pressable>
           ) : null}
         </View>
@@ -39,8 +40,6 @@ export function GuideHead({ index, count, title, onBack }: { index: number; coun
     </View>
   );
 }
-
-const BACK = 20;
 
 const styles = StyleSheet.create({
   head: { gap: SPACE.xs },

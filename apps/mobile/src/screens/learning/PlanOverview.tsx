@@ -75,12 +75,12 @@ export function PlanOverview() {
 function Standing() {
   const { plan } = useSnapshot();
   const { today } = useNow();
-  const { pad, wide } = useLayout();
+  const { wide } = useLayout();
   if (!plan.modules.length) return null;
   const state = plan.chart ? standing(plan.modules, plan.chart, today) : null;
   if (!state && !plan.askStart) return null;
   return (
-    <View style={[wide ? styles.headWide : styles.head, { paddingHorizontal: pad }]}>
+    <View style={wide ? styles.headWide : styles.head}>
       {state ? <PlanHeadline state={state} /> : null}
       {plan.askStart ? <StartButtons semester={plan.askStart} modules={plan.modules} /> : null}
     </View>
