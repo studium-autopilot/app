@@ -24,6 +24,7 @@ import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent
 import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
 import hfSprachwissenschaft from "../../../../data/catalogs/hf-allgemeine-sprachwissenschaft-po2013.json";
+import hfGermanistik2012 from "../../../../data/catalogs/hf-germanistik-po2012.json";
 import { programme, type Bundled } from "./entry";
 
 export const BACHELOR: readonly Bundled[] = [
@@ -31,6 +32,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baComputerlinguistik),
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
+  programme("bachelor", hfGermanistik2012),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),

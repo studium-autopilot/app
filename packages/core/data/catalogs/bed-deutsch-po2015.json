@@ -1,0 +1,652 @@
+{
+  "id": "bed-deutsch-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Deutsch",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "codePrefix": "DEUDAZ-",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "deutsch",
+    "name": "Deutsch",
+    "sources": [
+      {
+        "doc": "BT B.Ed. Deutsch mit Studienanteilen DaZ 2015",
+        "ref": "§ 1, § 3 Abs. 2",
+        "page": "S. 504 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "BT B.Ed. Deutsch 2022",
+        "ref": "§ 9 S. 3",
+        "page": "S. 91",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 4 Deutsch mit Studienanteilen Deutsch als Zweitsprache (AmtlBek 2015 Nr. 14, S. 504-507), geändert AmtlBek 2020 Nr. 19, S. 327-328",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Deutsch (Fassung 15.07.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 2015 Nr. 14, S. 470 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "DEUDAZ-DEU-BE-1",
+      "title": "Methodische Grundlagen der Neueren Deutschen Literaturwissenschaft",
+      "titleEn": "Methodische Grundlagen der Neueren Deutschen Literaturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-2",
+      "title": "Methodische Grundlagen der Germanistischen Mediävistik",
+      "titleEn": "Methodische Grundlagen der Germanistischen Mediävistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-3",
+      "title": "Methodische und fachwissenschaftliche Grundlagen der modernen Sprachwissenschaft",
+      "titleEn": "Methodische und fachwissenschaftliche Grundlagen der modernen Sprachwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-4",
+      "title": "Literatur- und Kulturgeschichte des deutschsprachigen Raumes im europäischen Kontext",
+      "titleEn": "Literatur- und Kulturgeschichte des deutschsprachigen Raumes im europäischen Kontext",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-5",
+      "title": "Sprachwissenschaft: Deutsche Grammatik",
+      "titleEn": "Sprachwissenschaft: Deutsche Grammatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-6",
+      "title": "Professionsorientierung",
+      "titleEn": "Professionsorientierung",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-7",
+      "title": "Neuere Deutsche Literatur: Literaturtheorie, Medien, Ästhetik",
+      "titleEn": "Neuere Deutsche Literatur: Literaturtheorie, Medien, Ästhetik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-8",
+      "title": "Historisches Modul: Ältere Deutsche Literatur – Texte, Kontexte, Strukturen",
+      "titleEn": "Historisches Modul: Ältere Deutsche Literatur – Texte, Kontexte, Strukturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-9",
+      "title": "Sprachwissenschaft: Struktur, Bedeutung, Verwendung",
+      "titleEn": "Sprachwissenschaft: Struktur, Bedeutung, Verwendung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-10",
+      "title": "Fachdidaktik",
+      "titleEn": "Fachdidaktik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEUDAZ-DEU-BE-11",
+      "title": "Bachelor-Arbeit",
+      "titleEn": "Bachelor's Thesis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Deutsch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Methodische Grundlagen",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-1",
+              "DEUDAZ-DEU-BE-2",
+              "DEUDAZ-DEU-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-4",
+              "DEUDAZ-DEU-BE-5",
+              "DEUDAZ-DEU-BE-6",
+              "DEUDAZ-DEU-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Module mit doppeltem Gewicht",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-7",
+              "DEUDAZ-DEU-BE-8",
+              "DEUDAZ-DEU-BE-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "DEUDAZ-DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "DEUDAZ-DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-9"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Methodische Grundlagen",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-1",
+              "DEUDAZ-DEU-BE-2",
+              "DEUDAZ-DEU-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-4",
+              "DEUDAZ-DEU-BE-5",
+              "DEUDAZ-DEU-BE-6",
+              "DEUDAZ-DEU-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Module mit doppeltem Gewicht",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-7",
+              "DEUDAZ-DEU-BE-8",
+              "DEUDAZ-DEU-BE-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelor-Arbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEUDAZ-DEU-BE-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "DEUDAZ-DEU-BE-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "DEUDAZ-DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "DEUDAZ-DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "DEUDAZ-DEU-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "DEUDAZ-DEU-BE-11"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "The BT and handbook print DEU-BE-1 to DEU-BE-11; PO 2022 prints the same codes for other modules (DEU-BE-3: \"Grundlagen der Germanistischen Linguistik\", DEU-BE-4 with 9 instead of 12 CP). So this catalog writes them with DEUDAZ-."
+    },
+    {
+      "id": "modelPlanSplits",
+      "modules": [
+        "DEUDAZ-DEU-BE-4",
+        "DEUDAZ-DEU-BE-7",
+        "DEUDAZ-DEU-BE-9",
+        "DEUDAZ-DEU-BE-10"
+      ],
+      "note": "The handbook's plan by semester (MHB 2.2) splits these modules by course; the catalog follows it."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission to the Bachelorarbeit in Deutsch: the CP of DEU-BE-1 to DEU-BE-5.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "The Bachelorarbeit is written in German unless the Prüfungsausschuss allows another language.",
+      "source": "BT § 7 S. 2"
+    },
+    {
+      "note": "The Studienberatung invites students with fewer than 12 CP by the end of the 3rd semester.",
+      "source": "BT § 5a"
+    }
+  ]
+}

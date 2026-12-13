@@ -86,6 +86,15 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
   {
+    // The Deutsches Seminar's older POs, whose printed codes name other modules than PO 2022's: B.A. Germanistik PO 2012 as
+    // Hauptfach (GERHF-GER-BA-01) and Nebenfach (GERNF-GER-BA-01, other CP for -07 and -09 to -11), B.Ed. Deutsch mit DaZ 2015
+    // (DEUDAZ-DEU-BE-1).
+    department: "germanistik",
+    pattern: "GER(?:HF|NF)-GER-BA-(?:0[1-9]|1[0-2])|DEUDAZ-DEU-BE-(?:1[01]|[1-9])",
+    inText: true,
+    examples: ["GERHF-GER-BA-01", "GERHF-GER-BA-12", "GERNF-GER-BA-11", "DEUDAZ-DEU-BE-1", "DEUDAZ-DEU-BE-11"],
+  },
+  {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
     department: "psychologie",
