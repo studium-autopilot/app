@@ -110,7 +110,7 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
       <SettingSymbol name={symbol} tone={symbolTone(active, tone)} />
       <View style={styles.body} onLayout={(e) => setColumn(e.nativeEvent.layout.width)}>
         <View style={styles.line}>
-          <Txt variant="title500" style={styles.title}>
+          <Txt variant="rowTitle" style={styles.title}>
             {title}
           </Txt>
           {under ? null : stateView}

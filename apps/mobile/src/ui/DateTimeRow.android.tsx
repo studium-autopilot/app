@@ -37,7 +37,7 @@ function PickerRow({ label, shown, dialog }: { label: string; shown: string; dia
   return (
     <View>
       <Pressable style={[styles.row, { paddingHorizontal: pad }]} accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} android_ripple={{ color: colors.border }} onPress={() => setOpen(true)}>
-        <Txt variant="title500" style={styles.label} numberOfLines={1}>
+        <Txt variant="rowTitle" style={styles.label} numberOfLines={1}>
           {label}
         </Txt>
         <View style={[styles.chip, { backgroundColor: colors.accentSoft }]}>

@@ -26,7 +26,7 @@ function PickerRow({ label, selection, time, onChange }: { label: string; select
   const { pad } = useLayout();
   return (
     <View style={[styles.row, { paddingHorizontal: pad }]}>
-      <Txt variant="title500" style={styles.label} numberOfLines={1}>
+      <Txt variant="rowTitle" style={styles.label} numberOfLines={1}>
         {label}
       </Txt>
       <Host matchContents colorScheme={scheme} seedColor={colors.accentText} alignment="trailing">

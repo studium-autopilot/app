@@ -31,7 +31,7 @@ export function CompactRow({ title, detail, state, onPress, chevron = true }: Co
   const { fontScale } = useWindowDimensions();
   // The row's text column, measured; until then a card across the page.
   const [column, setColumn] = useState(width - 2 * margin - 2 * pad);
-  const titleRoom = useLineRoom([{ text: title }], TYPE.body * textScale("title500", fontScale), breakJoints);
+  const titleRoom = useLineRoom([{ text: title, face: "semibold" }], TYPE.body * textScale("rowTitle", fontScale), breakJoints);
   const ends = onPress && chevron ? ICON.chevron + SPACE.s : 0;
   const under = Boolean(state) && (largeText || !stateBeside(title, state ?? "", column - ends, fontScale));
   const stateView = state ? (
@@ -49,8 +49,8 @@ export function CompactRow({ title, detail, state, onPress, chevron = true }: Co
     >
       <View style={styles.body} onLayout={titleRoom.onLayout}>
         {/* A name, not a German word: no soft hyphens, it breaks at its own joints ("-", "/"). */}
-        <Txt variant="title500" hyphens={false}>
-          {breakJoints(title, titleRoom.room())}
+        <Txt variant="rowTitle" hyphens={false}>
+          {breakJoints(title, titleRoom.room("semibold"))}
         </Txt>
         {under ? stateView : null}
         {detail ? (

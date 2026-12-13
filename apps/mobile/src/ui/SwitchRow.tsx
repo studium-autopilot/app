@@ -14,7 +14,7 @@ export function SwitchRow({ title, detail, value, onChange }: { title: string; d
   return (
     <Pressable onPress={() => onChange(!value)} accessibilityLabel={names.row} accessibilityRole="switch" accessibilityState={{ checked: value }} style={[styles.row, { paddingHorizontal: pad }]}>
       <View style={styles.body}>
-        <Txt variant="title500">{title}</Txt>
+        <Txt variant="rowTitle">{title}</Txt>
         {detail ? (
           <Txt variant="meta" tone="muted">
             {detail}

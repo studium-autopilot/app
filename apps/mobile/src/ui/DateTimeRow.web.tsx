@@ -41,7 +41,7 @@ function FieldRow({ label, type, value, read }: { label: string; type: "date" | 
   } as const;
   return (
     <View style={[styles.row, { paddingHorizontal: pad }]}>
-      <Txt variant="title500" style={styles.label} numberOfLines={1}>
+      <Txt variant="rowTitle" style={styles.label} numberOfLines={1}>
         {label}
       </Txt>
       <input

@@ -40,7 +40,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
   // Beside the title: the gaps around the spacer (at least one gap long itself) and the chevron's.
   // SwiftUI's text grows without a cap; at the accessibility sizes the choice always goes under, as in `SettingRow`.
   const under = largeText || !stateBeside(title, current ?? placeholder, row - 2 * pad - lead - 3 * SPACE.s - CHEVRON, fontScale, Infinity);
-  const name = <Text modifiers={[font({ textStyle: "body", weight: "medium" }), foregroundStyle(colors.text), layoutPriority(1)]}>{title}</Text>;
+  const name = <Text modifiers={[font({ textStyle: "body", weight: "semibold" }), foregroundStyle(colors.text), layoutPriority(1)]}>{title}</Text>;
   // Semibold as every chevron of the app (`font` sets the symbol's weight; `size` is what the web's stand-in reads).
   const chevron = <Image systemName="chevron.up.chevron.down" size={CHEVRON} color={colors.faint} modifiers={[font({ size: CHEVRON, weight: "semibold" })]} />;
   const choiceText = (

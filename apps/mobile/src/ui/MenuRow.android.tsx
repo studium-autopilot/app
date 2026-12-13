@@ -38,7 +38,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
         </View>
       ) : null}
       <View style={styles.text}>
-        <Txt variant="title500">{title}</Txt>
+        <Txt variant="rowTitle">{title}</Txt>
         <Txt tone={current ? "muted" : "accentText"}>{`${current ?? placeholder} ▾`}</Txt>
         {detail ? (
           <Txt variant="meta" tone="muted">

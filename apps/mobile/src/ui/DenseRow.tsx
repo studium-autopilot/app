@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 import { ICON } from "./iconSize";
 import { TONE_TEXT, type Tone } from "./labels";
 import { textScale, Txt, type TextTone } from "./Text";
+import { SYMBOL_DISC } from "./Row";
 import { grownWidth } from "./textRoom";
 import { typeset } from "./typeset";
 import { LINE_GAP, RADIUS, SPACE, TAP, TYPE, TYPE_COMPACT } from "./theme";
@@ -64,7 +65,7 @@ export interface DenseRowProps {
    * stays a block.
    */
   date?: { date: IsoDate; color: string; fill?: string };
-  /** A slim block in front: a module's code in its colour, or a symbol. */
+  /** A slim block in front: a module's code in its colour, or a symbol on a round disc. */
   block?: { code: string; color: string } | { symbol: SFSymbol; color: string };
   /** Anything else in front (a kind symbol), 44 pt wide at most. */
   leading?: ReactNode;
@@ -230,15 +231,19 @@ export const DenseRow = memo(function DenseRow({
     <View style={[styles.row, { paddingHorizontal: pad }, large ? styles.large : null, lead ? styles.lead : null]}>
       {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
       {stacked ? null : dateBlock}
-      {block ? (
+      {block && "code" in block ? (
         <View style={[styles.block, styles.codeBlock, blockWidth, { backgroundColor: blockFill(block.color) }]} accessible={false}>
-          {"code" in block ? (
-            <Txt variant="label" tabular fit style={[styles.blockText, { color: blockInk(block.color) }]}>
-              {block.code}
-            </Txt>
-          ) : (
+          <Txt variant="label" tabular fit style={[styles.blockText, { color: blockInk(block.color) }]}>
+            {block.code}
+          </Txt>
+        </View>
+      ) : null}
+      {block && "symbol" in block ? (
+        // A symbol on a round disc, as every row's symbol (`Row`, `SettingRow`); square blocks are for dates and module codes.
+        <View style={[styles.symbolSlot, blockWidth]} accessible={false}>
+          <View style={[styles.disc, { backgroundColor: blockFill(block.color) }]}>
             <Icon name={block.symbol} size={ICON.symbol} color={block.color} />
-          )}
+          </View>
         </View>
       ) : null}
       {leading}
@@ -342,6 +347,8 @@ const styles = StyleSheet.create({
   // Over the block, not a border of it: the block keeps its size with and without the line.
   blockFrame: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1, borderRadius: RADIUS.control },
   codeBlock: { minHeight: 30, paddingHorizontal: 3, justifyContent: "center" },
+  symbolSlot: { alignItems: "center" },
+  disc: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
   // The capitals' size: a block's two short lines.
   blockText: { fontSize: TYPE.caps, lineHeight: 14 },
   body: { flex: 1, minWidth: 0, gap: LINE_GAP },
