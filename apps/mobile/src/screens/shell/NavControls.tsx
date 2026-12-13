@@ -200,7 +200,7 @@ function PageMenu({ onOpen, measured, onClose, window, reduceMotion = false }: {
   // Einstellungen has no symbol (Philip, 11.11.: "no gear icon"); its title keeps the pages' left edge.
   const pageRow = (page: (typeof PAGES)[number] | typeof SETTINGS_PAGE) => (
     <MenuRow key={page.href} label={page.label} text={rowLabel(page.label, pageRoom(listWidth), screen.fontScale)} active={open.page === page.href} onPress={() => onOpen(page.href)} container={container} measure={drawn.measure(page.href)} measureText={drawn.measureText(page.href)}>
-      {"symbol" in page && page.href !== SETTINGS_PAGE.href ? (
+      {"symbol" in page ? (
         <Image systemName={page.symbol} size={ICON.row} color={open.page === page.href ? colors.accentText : colors.muted} modifiers={[frame({ width: LEAD })]} />
       ) : (
         <RoundedRectangle cornerRadius={0} modifiers={[foregroundStyle(CLEAR), frame({ width: LEAD, height: 1 })]} />

@@ -26,8 +26,6 @@ export interface PageHeadProps {
   /** Where the chevron leads instead of back through the history (a topic of Einstellungen back to its list in place). */
   onBack?: () => void;
   actions?: readonly PageAction[];
-  /** A line over the title (an event's kind and module). */
-  above?: ReactNode;
   /** Under the title: the page's search field, a module's full name. */
   below?: ReactNode;
   selectable?: boolean;
@@ -45,7 +43,7 @@ const PHONE_LINE = 32;
  * divides doesn't fit between the chevron and the actions (large text sizes on a phone: "Übungsblätter" beside "Auswählen"
  * broke "Üb|ung|sbl|ätter"), the title takes a line of its own under them, as a sheet's bar does (`SheetBar`).
  */
-export function PageHead({ title, back = false, onBack, actions, above, below, selectable }: PageHeadProps) {
+export function PageHead({ title, back = false, onBack, actions, below, selectable }: PageHeadProps) {
   const { colors } = useTheme();
   const { regular } = useLayout();
   const { fontScale } = useWindowDimensions();
@@ -70,7 +68,6 @@ export function PageHead({ title, back = false, onBack, actions, above, below, s
   );
   return (
     <View style={styles.head}>
-      {above}
       <View style={styles.line} onLayout={(event) => setUnder(piece > event.nativeEvent.layout.width - beside)}>
         {back ? (
           <Pressable
