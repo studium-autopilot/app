@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { EKW_SHAPES } from "./codeShapes/ekw";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,13 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Empirische Kulturwissenschaft, B.A. Hauptfach (B 1 ... B 11) and Nebenfach (BN 1 ... BN 6), with EKW- before them as the M.A.'s
-    // (codePrefix EKW-). The prefixed code names one module everywhere, so it is looked for in any title: a PO 2018 student's own
-    // "B 1" inside "EKW-B 1" then never counts.
-    department: "ekw",
-    pattern: "EKW-BN? (?:1[01]|[1-9])",
-    inText: true,
-    examples: ["EKW-B 1", "EKW-B 11", "EKW-BN 6"],
-  },
+  ...EKW_SHAPES,
 ];
