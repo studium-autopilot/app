@@ -74,13 +74,28 @@ function frameStyle(modifiers, only) {
   return style;
 }
 
+/** The direction of the stack a view lies in, null outside any. */
+const Axis = React.createContext(null);
+
 const stack = (direction) =>
   function Stack({ children, style, spacing, modifiers }) {
     const surface = surfaceOf(modifiers, React.useContext(Scheme));
-    // Shrinks to the room it has, so its text wraps as SwiftUI's does instead of running past the row.
-    const layout = { flexDirection: direction, gap: spacing ?? 0, alignItems: direction === "row" ? "center" : "stretch", flexShrink: 1 };
-    return h(View, { style: [layout, frameStyle(modifiers), surface, style] }, children);
+    // Shrinks to the room it has, so its text wraps as SwiftUI's does instead of running past the row; with a Spacer in it
+    // (or in a stack in it) it takes the width a row offers, as SwiftUI's does, so the Spacer pushes what follows it to the
+    // end (a `MenuRow`'s choice at the row's right edge, as `SettingRow` has its state). In a column it is stretched already.
+    const grows = React.useContext(Axis) === "row" && holdsSpacer(children);
+    const layout = { flexDirection: direction, gap: spacing ?? 0, alignItems: direction === "row" ? "center" : "stretch", flexShrink: 1, flexGrow: grows ? 1 : 0 };
+    return h(View, { style: [layout, frameStyle(modifiers), surface, style] }, h(Axis.Provider, { value: direction }, children));
   };
+
+/** Whether a Spacer lies among `children`, through fragments and nested stacks. */
+function holdsSpacer(children) {
+  return React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement(child) &&
+      (child.type === Spacer || ((child.type === React.Fragment || child.type === HStack || child.type === VStack) && holdsSpacer(child.props.children))),
+  );
+}
 
 /** A glass or material surface (`glassEffect`, a material `background`) as its tint or the system's surface, in its shape. */
 function surfaceOf(modifiers, scheme) {
@@ -145,16 +160,21 @@ export const Text = ({ children, modifiers }) => {
   return h(View, { style: [{ flexShrink: 1, justifyContent: place }, box], onLayout: geometryOf(modifiers) }, text);
 };
 
-/** A symbol through the app's own stand-in (`expo-symbols.js`), on its `frame` and on a `background` circle where it has one. */
+/**
+ * A symbol through the app's own stand-in (`expo-symbols.js`), on its `frame` and on a `background` circle where it has one, with
+ * its `padding` outside both, as SwiftUI applies them in that order (a `MenuRow`'s disc keeps its gap to the title).
+ */
 export const Image = ({ systemName, size = 17, color, modifiers }) => {
   const backing = (modifiers ?? []).find((m) => m?.modifier === "background")?.args;
   const round = typeof backing?.[0] === "string" && backing[1]?.modifier === "shape.circle";
   const disc = round ? { backgroundColor: backing[0], borderRadius: 999 } : null;
-  return h(
+  const symbol = h(
     View,
     { "aria-hidden": true, style: [{ width: size + 4, alignItems: "center", justifyContent: "center" }, frameStyle(modifiers, "frame"), disc] },
     h(SymbolView, { name: systemName, size, tintColor: color }),
   );
+  const inset = frameStyle(modifiers, "padding");
+  return Object.keys(inset).length > 0 ? h(View, { "aria-hidden": true, style: inset }, symbol) : symbol;
 };
 
 export const RoundedRectangle = ({ cornerRadius = 3, modifiers }) =>

@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../catalog/registry";
+import type { ProgrammeCatalog, TrackRules } from "../rules/types";
+import { moduleProcedureOf, partProcedures, thesisRulesOf } from "./partRules";
+import { examProcedureOf, studyRulesOf } from "./registry";
+
+// An invented degree of two bundled programmes under different general parts (BRPO 2021 and the M.Sc. Physik's MRPO), as a KRPO
+// Hauptfach beside a Nebenfach under an older Fachbereich's AT would be: the composed id gives the first part's for all.
+const ecoba = bundledCatalog("ecoba-po2023");
+const physik = bundledCatalog("msc-physik-po2025");
+const degree = (thesis: string): ProgrammeCatalog => ({
+  ...ecoba,
+  id: "krpo2021:ecoba-po2023+msc-physik-po2025",
+  rules: { ...ecoba.rules, economics: { ...(ecoba.rules.economics as TrackRules), thesis } },
+  composition: {
+    frame: "krpo2021",
+    parts: [
+      { id: ecoba.id, role: "major", name: "EcoBA", department: "wiwi" },
+      { id: physik.id, role: "minor", name: "Physik", department: "physik" },
+    ],
+    missing: [],
+  },
+});
+
+describe("a degree made of parts: each module and the thesis follow their own part's rules", () => {
+  it("gives a module the exam rules of its part's general part, not the first part's", () => {
+    const both = degree("BA302");
+    expect(examProcedureOf(both.id)?.id).toBe("brpo2021");
+    expect(moduleProcedureOf(both, "B110")?.id).toBe("brpo2021");
+    expect(moduleProcedureOf(both, "FSMA")?.id).toBe("mrpo2021-physik-msc");
+    // An exam without a module, or a module no part lists, keeps the degree's.
+    expect(moduleProcedureOf(both, null)?.id).toBe("brpo2021");
+    expect(moduleProcedureOf(both, "XYZ999")?.id).toBe("brpo2021");
+  });
+
+  it("gives the thesis the admission of the part that holds it", () => {
+    expect(thesisRulesOf(degree("BA302"), "economics")).toEqual(studyRulesOf(ecoba.id)?.thesis);
+    expect(thesisRulesOf(degree("PHY-MA"), "economics")).toEqual(studyRulesOf(physik.id)?.thesis);
+    expect(thesisRulesOf(degree("PHY-MA"), "economics")).not.toEqual(studyRulesOf(ecoba.id)?.thesis);
+  });
+
+  it("lists each distinct general part with the parts under it, for the Prüfungsregeln card", () => {
+    expect(partProcedures(degree("BA302")).map(({ procedure, parts }) => [procedure.id, parts])).toEqual([
+      ["brpo2021", ["EcoBA"]],
+      ["mrpo2021-physik-msc", ["Physik"]],
+    ]);
+  });
+
+  it("gives one general part, without names, where every part shares it", () => {
+    const shared = degree("BA302");
+    const same = { ...shared, composition: { ...shared.composition!, parts: [shared.composition!.parts[0]!, { ...shared.composition!.parts[0]!, role: "minor" as const, name: "EcoBA NF" }] } };
+    expect(partProcedures(same)).toEqual([{ procedure: examProcedureOf(ecoba.id), parts: [] }]);
+  });
+
+  it("leaves a single programme's rules as they are", () => {
+    expect(partProcedures(physik)).toEqual([{ procedure: examProcedureOf(physik.id), parts: [] }]);
+    expect(moduleProcedureOf(physik, "FSMA")).toBe(examProcedureOf(physik.id));
+    expect(thesisRulesOf(ecoba, "economics")).toBe(studyRulesOf(ecoba.id)?.thesis);
+  });
+});

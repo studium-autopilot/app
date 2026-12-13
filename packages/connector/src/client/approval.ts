@@ -60,10 +60,3 @@ export function approvalRequestOf(body: unknown): ApprovalRequest | null {
   if (typeof max_connections !== "number" || !Number.isInteger(max_connections) || max_connections < 1 || max_connections > 10) return null;
   return { client, kind, to, expiresAt: expires_at, maxConnections: max_connections, full };
 }
-
-/**
- * Why the server refused a request or an answer, as `Call`'s `error` names it: `expired` (410, the sign-in's 10 minutes are over),
- * `answered` (409, it was answered already, in this app or another), `full` (409, every place of the link is taken),
- * `invalid_request` (400, no token this server made).
- */
-export type ApprovalRefusal = "expired" | "answered" | "full" | "invalid_request";
