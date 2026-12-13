@@ -4,9 +4,19 @@
  */
 import type { StudyRules } from "../types";
 import { BIOCHEMIE_RULES } from "./biochemie";
+import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
+import { GEOGRAPHIE_RULES } from "./geographie";
 import { PHYSIK_RULES } from "./physik";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
-export const PROGRAMME_RULES: readonly StudyRules[] = [...WIWI_BACHELOR_RULES, ...WIWI_MASTER_RULES, ...PHYSIK_RULES, ...CHEMIE_RULES, ...BIOCHEMIE_RULES];
+export const PROGRAMME_RULES: readonly StudyRules[] = [
+  ...WIWI_BACHELOR_RULES,
+  ...WIWI_MASTER_RULES,
+  ...PHYSIK_RULES,
+  ...CHEMIE_RULES,
+  ...BIOCHEMIE_RULES,
+  ...BIOLOGIE_RULES,
+  ...GEOGRAPHIE_RULES,
+];
