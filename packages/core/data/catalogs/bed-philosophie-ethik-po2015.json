@@ -1,0 +1,622 @@
+{
+  "id": "bed-philosophie-ethik-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Philosophie/Ethik",
+  "university": "Universität Tübingen",
+  "department": "philosophie",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "philosophie",
+    "name": "Philosophie/Ethik",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 18",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "BT B.Ed. Philosophie/Ethik 2015, Änderung 2021",
+        "ref": "Art. 1 Nr. 1 (§ 3 Abs. 2)",
+        "page": "S. 505",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 18 Philosophie/Ethik (AmtlBek 15/2015, S. 568–571)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2020",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 18 Philosophie/Ethik, Vorleistungen Masterstudium (AmtlBek 19/2020, S. 352–354)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2021",
+      "title": "Zweite Satzung zur Änderung des Besonderen Teils II 18 Philosophie/Ethik, neue Modultabelle ab WS 2021/22 (AmtlBek 17/2021, S. 505–507)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/de/232760"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Philosophie/Ethik (2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHIL-BE 01",
+      "title": "Einführung in die Philosophie",
+      "titleEn": "Einführung in die Philosophie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (je 90 Min., je 50 %): Einführung in die formale Logik und Einführung in die Philosophie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 02",
+      "title": "Grundlagenmodul Theoretische Philosophie",
+      "titleEn": "Grundlagenmodul Theoretische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 03",
+      "title": "Grundlagenmodul Praktische Philosophie",
+      "titleEn": "Grundlagenmodul Praktische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 04",
+      "title": "Grundlagenmodul Antike Philosophie und Philosophie des Mittelalters",
+      "titleEn": "Grundlagenmodul Antike Philosophie und Philosophie des Mittelalters",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 05",
+      "title": "Grundlagenmodul Philosophie der Neuzeit",
+      "titleEn": "Grundlagenmodul Philosophie der Neuzeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 06",
+      "title": "Modul Fachdidaktik",
+      "titleEn": "Modul Fachdidaktik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 07",
+      "title": "Aufbaumodul Inter- und transdisziplinäre Problemstellungen",
+      "titleEn": "Aufbaumodul Inter- und transdisziplinäre Problemstellungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 08",
+      "title": "Aufbaumodul Individuelle Vertiefung",
+      "titleEn": "Aufbaumodul Individuelle Vertiefung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BE 09",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (ca. 20 S., 5 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Philosophie/Ethik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "introduction",
+              "basics",
+              "didactics",
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "PHIL-BE 01: Einführung in die Philosophie",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 01"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule PHIL-BE 02 bis 05",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 02",
+              "PHIL-BE 03",
+              "PHIL-BE 04",
+              "PHIL-BE 05"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "PHIL-BE 06: Modul Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 06"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule PHIL-BE 07 und 08",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 07",
+              "PHIL-BE 08"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "PHIL-BE 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "PHIL-BE 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PHIL-BE 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-BE 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHIL-BE 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-BE 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-BE 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-BE 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PHIL-BE 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "PHIL-BE 08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "PHIL-BE 07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "PHIL-BE 08"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "introduction",
+              "basics",
+              "didactics",
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "PHIL-BE 01: Einführung in die Philosophie",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 01"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule PHIL-BE 02 bis 05",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 02",
+              "PHIL-BE 03",
+              "PHIL-BE 04",
+              "PHIL-BE 05"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "PHIL-BE 06: Modul Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 06"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule PHIL-BE 07 und 08",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 07",
+              "PHIL-BE 08"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "PHIL-BE 09: Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BE 09"
+            ]
+          }
+        }
+      ],
+      "thesis": "PHIL-BE 09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "PHIL-BE 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "PHIL-BE 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PHIL-BE 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-BE 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHIL-BE 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-BE 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-BE 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-BE 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PHIL-BE 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "PHIL-BE 08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "PHIL-BE 07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "PHIL-BE 08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "PHIL-BE 09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of all graded modules, the thesis outside it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 Abs. 2"
+    },
+    {
+      "note": "Thesis in Philosophie/Ethik: PHIL-BE 01, PHIL-BE 06 and two of PHIL-BE 02 to 05 passed.",
+      "source": "BT § 10 (2026) / § 6 (2015 as amended 2021)"
+    },
+    {
+      "note": "Latinum or Graecum by the last of the Grundlagenmodule; learnt during the study, up to two semesters don't count toward the Regelstudienzeit.",
+      "source": "BT § 6 (2026) / § 5a (2015 as amended 2021); MHB S. 4"
+    },
+    {
+      "note": "The handbook asks for PHIL-BE 01 with all retakes by the end of the 3rd semester; the ordinance only invites students without it to the Studienberatung.",
+      "source": "MHB S. 11; BT § 9 (2026) / § 5d (2015 as amended 2021)"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: PHIL-ME_01 and PHIL-ME_02 (11 CP each) of the M.Ed. may be taken in advance.",
+      "source": "BT § 3 Abs. 3 as amended 2021 (S. 506); AT § 3c"
+    },
+    {
+      "note": "The 2021 table holds for everyone under this PO: the 2015 table ran out on 30.09.2026. Students under this PO may finish until 30.09.2031, and switch to the PO 2026 on application by 31.03.2027.",
+      "source": "Änderung 2021 Art. 2 (S. 507); BT 2026 § 13 S. 3 (S. 227)"
+    }
+  ]
+}

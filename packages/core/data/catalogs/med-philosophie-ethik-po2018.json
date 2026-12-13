@@ -1,0 +1,345 @@
+{
+  "id": "med-philosophie-ethik-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Philosophie/Ethik",
+  "university": "Universität Tübingen",
+  "department": "philosophie",
+  "faculty": "phil",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "philosophie",
+    "name": "Philosophie/Ethik",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 18",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT M.Ed. Philosophie/Ethik 2018, Änderung 2021",
+        "ref": "Art. 1 Nr. 1 (§ 3 Abs. 2)",
+        "page": "S. 510",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 18 Philosophie/Ethik (AmtlBek 21/2018, S. 920–924)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2021",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 18 Philosophie/Ethik, neue Modultabelle ab WS 2021/22 (AmtlBek 17/2021, S. 509–511)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795–824; Lesefassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Philosophie/Ethik (gültig ab SS 2023)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHIL-ME_01",
+      "title": "Mastermodul: individuelle Vertiefung 1",
+      "titleEn": "Mastermodul: individuelle Vertiefung 1",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-ME_02",
+      "title": "Mastermodul: individuelle Vertiefung 2",
+      "titleEn": "Mastermodul: individuelle Vertiefung 2",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-ME_03",
+      "title": "Vertiefungsmodul Fachdidaktik",
+      "titleEn": "Vertiefungsmodul Fachdidaktik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-ME_04",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Philosophie/Ethik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "PHIL-ME_01 bis PHIL-ME_03",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-ME_01",
+              "PHIL-ME_02",
+              "PHIL-ME_03"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "PHIL-ME_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PHIL-ME_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-ME_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "PHIL-ME_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-ME_03"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "PHIL-ME_01 bis PHIL-ME_03",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-ME_01",
+              "PHIL-ME_02",
+              "PHIL-ME_03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "PHIL-ME_04: Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-ME_04"
+            ]
+          }
+        }
+      ],
+      "thesis": "PHIL-ME_04",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "PHIL-ME_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "PHIL-ME_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "PHIL-ME_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "PHIL-ME_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PHIL-ME_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "PHIL-ME_04"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "modelPlan",
+      "modules": [
+        "PHIL-ME_01",
+        "PHIL-ME_02"
+      ],
+      "note": "The handbook gives PHIL-ME_01 and PHIL-ME_02 3 or 8 CP in each of the 2nd and 3rd semesters (\"3/8\"); the catalog puts 8 + 3 of PHIL-ME_01 and 3 + 8 of PHIL-ME_02, 11 CP in each."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Latinum or Graecum for the modules of the subject.",
+      "source": "BT § 7 (2026) / § 5a as amended 2021 (2018)"
+    },
+    {
+      "note": "Combinations with Bildende Kunst or Musik follow their own Besonderer Teil.",
+      "source": "BT § 1a"
+    },
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of the modules, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal.",
+      "source": "BT § 8 (S. 923); AT § 21 Abs. 2"
+    },
+    {
+      "note": "Masterarbeit in Philosophie/Ethik: the CP of two modules of the table.",
+      "source": "BT § 6 (S. 923)"
+    },
+    {
+      "note": "Students under this PO may finish until 31.03.2030, and switch to the PO 2026 on application by 31.03.2027.",
+      "source": "BT 2026 § 13 S. 3 (S. 250)"
+    }
+  ]
+}
