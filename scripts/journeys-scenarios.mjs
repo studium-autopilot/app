@@ -3,7 +3,7 @@
  * one journey per switch value, since each is a page load of its own. The rules of `journeys.mjs` hold; each check here fails
  * without its switch (the map's lines say how).
  */
-import { aria, expect, IPHONE, monday, tap } from "./journeys-args.mjs";
+import { aria, expect, IPHONE, monday, next, tap } from "./journeys-args.mjs";
 
 const MENSA = [...monday("12:00"), ...IPHONE, "--route", "/mensa"];
 const MAIL = [...monday("10:00"), ...IPHONE];
@@ -24,7 +24,7 @@ export const SCENARIO_JOURNEYS = [
   {
     // The first start with central data: seven steps, the fifth the interests with the groups.
     id: "scenario-interests", area: "einrichtung", covers: ["einr-interests"],
-    args: ["--no-demo", "--central", "bundled", ...monday("14:00"), ...IPHONE, ...tap("Los geht"), ...aria('progressbar "Schritt 1 von 7"'), ...tap("Weiter", "Weiter", "Weiter", "Weiter"), ...aria('heading "Was interessiert dich?" [level=1]', 'checkbox "Fachbereich Wirtschaftswissenschaft" [checked]')],
+    args: ["--no-demo", "--central", "bundled", ...monday("14:00"), ...IPHONE, ...tap("Los geht"), ...aria('progressbar "Schritt 1 von 7"'), ...next(4), ...aria('heading "Was interessiert dich?" [level=1]', 'checkbox "Fachbereich Wirtschaftswissenschaft" [checked]')],
   },
   {
     id: "scenario-mensa-down", area: "mensa", covers: ["mensa-offline"],
