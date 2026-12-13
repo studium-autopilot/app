@@ -6,10 +6,11 @@ import { useSnapshot } from "../../state/store";
 import { Card } from "../../ui/Card";
 import { DenseRow } from "../../ui/DenseRow";
 import { EmptyState } from "../../ui/EmptyState";
-import { count, dayMonth, joinParts, longDay, monthYear } from "../../ui/format";
+import { count, dayMonth, joinParts, monthYear, shortDate } from "../../ui/format";
 import { LockCard } from "../../ui/LockCard";
 import { loginLock } from "../../ui/loginLock";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { EVENT_KIND_LABEL } from "../../ui/labels";
 import { KindLegend, MonthGrid } from "../../ui/MonthGrid";
 import { kindsBetween, monthWeeks } from "../../ui/monthLanes";
@@ -47,7 +48,7 @@ export function CalendarScreen() {
   const { study, connections, interests } = useSnapshot();
   const { today } = useNow();
   const { colors } = useTheme();
-  const { regular, wide, gap } = useLayout();
+  const { regular, wide, gap, pad } = useLayout();
   // A phone's rows: about 48 pt, states as coloured words, so the day's list starts on the first screen under the month.
   const compact = !regular;
   const refresh = useRefresh();
@@ -138,11 +139,12 @@ export function CalendarScreen() {
   );
 
   const day = (
-    <RowGroup label={joinParts(selected === today && "Heute", longDay(selected), lectureFreeWord(selected, ofDay, phases))}>
+    // The day as Mensa's and the lists' heads write it ("Heute · Mo 16.11."): the long form stood alone among them.
+    <RowGroup label={joinParts(selected === today && "Heute", shortDate(selected, today), lectureFreeWord(selected, ofDay, phases))}>
       {ofDay.length ? (
         ofDay.map((event) => <EventRow key={event.id} event={event} today={today} done={done(event)} compact={compact} underDay={selected} />)
       ) : (
-        <View style={styles.emptyRow}>
+        <View style={{ paddingHorizontal: pad }}>
           <EmptyState text="Keine Termine an diesem Tag." />
         </View>
       )}
@@ -204,18 +206,21 @@ function HeaderIcon({ name, label, onPress, color }: { name: "chevron.left" | "c
   const { colors } = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={styles.headerButton}>
-      <Icon name={name} size={20} color={color ?? colors.accentText} />
+      <Icon name={name} size={ICON.bar} color={color ?? colors.accentText} weight={name.startsWith("chevron") ? "semibold" : "regular"} />
     </Pressable>
   );
 }
 
+/** What a header button's 44 pt square reaches past its symbol on each side. */
+const BUTTON_INSET = (TAP - ICON.bar) / 2;
+
 const styles = StyleSheet.create({
   monthHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   monthName: { flex: 1, minWidth: 0 },
-  headerButtons: { flexDirection: "row", alignItems: "center", marginVertical: -10, marginRight: -10 },
+  // The buttons keep their 44 pt squares without making the head taller; the last glyph ends at the card's padding.
+  headerButtons: { flexDirection: "row", alignItems: "center", marginVertical: -BUTTON_INSET, marginRight: -BUTTON_INSET },
   headerButton: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
   headLegend: { marginRight: SPACE.l },
   todayButton: { height: TAP, paddingHorizontal: SPACE.s, justifyContent: "center" },
   todayLabel: { fontWeight: "600" },
-  emptyRow: { paddingHorizontal: SPACE.l },
 });

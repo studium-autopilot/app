@@ -2,6 +2,7 @@ import type { ExamProcedure } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { Txt } from "../../ui/Text";
 import { RADIUS, SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -38,7 +39,7 @@ export function ExamRulesCard({ procedure }: { procedure: ExamProcedure }) {
             {joinParts(contents, tie(procedure.name))}
           </Txt>
         </View>
-        <Icon name={open ? "chevron.up" : "chevron.down"} size={13} color={colors.faint} weight="semibold" />
+        <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" />
       </Pressable>
       {open ? (
         <View style={[styles.body, { borderTopColor: colors.border }]}>

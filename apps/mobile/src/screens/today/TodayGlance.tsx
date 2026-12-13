@@ -8,7 +8,7 @@ import { endsSoon } from "../../ui/labels";
 import { openPage } from "../../ui/navigation";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { Txt } from "../../ui/Text";
-import { CATEGORY_EDGE, RADIUS, SPACE, type Category } from "../../ui/theme";
+import { CATEGORY_EDGE, LINE_GAP, PRESSED_OPACITY, RADIUS, SPACE, type Category } from "../../ui/theme";
 import { CategoryEdge } from "../../ui/Tile";
 import { tileColours } from "../../ui/tileColours";
 import { useTheme } from "../../ui/useTheme";
@@ -25,8 +25,8 @@ const GAP = SPACE.s;
  * Heute on an iPhone, at a glance, at Obsidian's density (Philip, 11.11., his iPhone's Obsidian dashboard beside the app: "Bei
  * Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then two tiles a row, the
  * next exam and Lernen, ECTS with the Orientierungsprüfung and the Gesamtnote. The semester is in the title line and the
- * strip. Small capitals, the bar beside the label, values in the serif at section size, titles in 15 pt and at most two lines
- * (each tile opens the whole).
+ * strip. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
+ * where it must: "2 Std. / 35 Min."), words in the dense rows' title at most two lines (each tile opens the whole).
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
   const { study } = useSnapshot();
@@ -106,18 +106,22 @@ function CardsTile() {
   return <MiniTile label="Karteikarten" category="learning" title={cards.value} sub={cards.sub} onPress={() => openPage("/karteikarten")} />;
 }
 
-/** What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan; a long value as a title. */
+/**
+ * What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan. A time or a count is a value in the serif
+ * as ECTS's ("2 Std. 35 Min." stood in the sans while "25 Min." stood in the serif); words ("nichts eingeplant") are a title.
+ */
 function LearnTile() {
   const { learning, plan } = useSnapshot();
   const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
-  const long = learn.value.length > 10;
+  const metric = /^\d/.test(learn.value);
   return (
     <MiniTile
       label="Lernen"
       category="learning"
       half
-      title={long ? learn.value : undefined}
-      value={long ? undefined : learn.value}
+      title={metric ? undefined : learn.value}
+      // A number stays with its unit: "2 Std." and "35 Min." each on one line.
+      value={metric ? learn.value.replace(/(\d) /g, "$1 ") : undefined}
       sub={learn.sub}
       onPress={() => openPage("/lernplan")}
     />
@@ -170,13 +174,13 @@ function MiniTile({ label, category = "neutral", warn, title, value, unit, sub, 
         ) : null}
       </View>
       {title !== undefined ? (
-        <Txt variant="rowTitle" style={styles.title}>
+        <Txt variant="denseTitle">
           {title}
         </Txt>
       ) : null}
       {value !== undefined ? (
         <View style={styles.value}>
-          <Txt variant="section" tabular numberOfLines={1}>
+          <Txt variant="section" tabular numberOfLines={2}>
             {value}
           </Txt>
           {unit ? (
@@ -196,7 +200,7 @@ function MiniTile({ label, category = "neutral", warn, title, value, unit, sub, 
   );
   if (!onPress) return <View style={half ? styles.half : null}>{body}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [half ? styles.half : null, { opacity: pressed ? 0.75 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [half ? styles.half : null, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
       {body}
     </Pressable>
   );
@@ -207,12 +211,10 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", gap: GAP },
   // Only across a row: in the page's column a flex basis of 0 would take the full-width tile's height.
   half: { flex: 1, minWidth: 0 },
-  tile: { flexGrow: 1, borderRadius: RADIUS.card, paddingHorizontal: SPACE.m, paddingBottom: SPACE.s, gap: 2, overflow: "hidden" },
+  tile: { flexGrow: 1, borderRadius: RADIUS.card, paddingHorizontal: SPACE.m, paddingBottom: SPACE.s, gap: LINE_GAP, overflow: "hidden" },
   head: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 16 },
   // The bar sits on the label's line, as in Obsidian's tiles; its own top margin is dropped there.
   bar: { flex: 1, marginTop: -4 },
   value: { flexDirection: "row", alignItems: "baseline", gap: 5, flexWrap: "wrap" },
-  // Obsidian's tiles set their titles a size below the lists'.
-  title: { fontSize: 15, lineHeight: 19 },
   unit: { flexShrink: 1 },
 });

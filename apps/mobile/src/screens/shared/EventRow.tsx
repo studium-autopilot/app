@@ -7,6 +7,7 @@ import { DenseRow } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { joinParts, keepParts } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { eventKindOf, type DateKind } from "../../ui/labels";
 import { Row } from "../../ui/Row";
 import { grownWidth } from "../../ui/textRoom";
@@ -74,7 +75,7 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   const size = compact ? 26 : 30;
   const round = (
     <View style={[styles.symbol, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.tint(colour, "soft", theme.colors.card) }]} accessible={false}>
-      <Icon name={symbol} size={compact ? 13 : 15} color={colour} />
+      <Icon name={symbol} size={ICON.symbol} color={colour} />
     </View>
   );
   const leading = dayColumn ? (
