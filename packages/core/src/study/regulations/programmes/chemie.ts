@@ -113,6 +113,8 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
         wording: BALA_ADMISSION_2015,
         ects: null,
         sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, atBed("§ 15 Nr. 3")],
+        // The BT 2015 leaves it to a handbook the department never published for PO 2015: read from the 2025 handbook.
+        unconfirmed: true,
       },
       allocation: null,
     },

@@ -9,6 +9,7 @@ import bed2025Json from "../../../data/catalogs/bed-chemie-po2025.json";
 import medJson from "../../../data/catalogs/med-chemie-po2018.json";
 import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
+import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
@@ -72,6 +73,11 @@ describe("B.Ed. Chemie, PO 2015", () => {
     const check = planCheck(bed2015, planned("ACLA1", "OCLA1", "PCLA1", "ACLA2", "OCLA2", "PCLA2", "FDCB", "PLA"), [], "withoutThesis");
     expect(check.ok).toBe(true);
     expect(total(check)).toBe(81);
+  });
+
+  it("marks the thesis admission unconfirmed: read from the 2025 handbook, none published for PO 2015", () => {
+    expect(studyRulesOf("bed-chemie-po2015")?.thesis?.admission?.unconfirmed).toBe(true);
+    expect(studyRulesOf("bed-chemie-po2025")?.thesis?.admission?.unconfirmed).toBeUndefined();
   });
 });
 
