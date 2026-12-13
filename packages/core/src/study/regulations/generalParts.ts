@@ -42,6 +42,8 @@ const clBa = at("AT B.A. Computerlinguistik 2014", PHIL_ORDINANCES);
 const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCES);
 /** AT for the Fachbereich Neuphilologie's M.A. programmes, AmtlBek 2017 Nr. 7 S. 197-214 (§ 1 Abs. 1 Nr. 11: Computerlinguistik). */
 const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
+/** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
+const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `certificate`: the days for the
@@ -219,5 +221,19 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: { withinWeeks: 4, sources: [neuphilMa("§ 28 Abs. 2", "S. 214")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [neuphilMa("§ 10 Abs. 4", "S. 203")] },
+  },
+  // The M.A. Medienwissenschaft's own general part of 2019, for its PO 2019 (the PO 2026 follows the MRPO): each retake by the
+  // semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
+  {
+    id: "at-mew-ma-2019",
+    name: "AT M.A. Medienwissenschaft 2019",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [mewMa("§ 25 Abs. 1 S. 3 und 4", "S. 46")] },
+    illness: { sources: [mewMa("§ 25 Abs. 2", "S. 46")], certificate: null },
+    noShow: { sources: [mewMa("§ 25 Abs. 1 und 3", "S. 46")] },
+    retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [mewMa("§ 19 Abs. 1, 2 und 6", "S. 43 f.")] },
+    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [mewMa("§ 14 Abs. 3 S. 2, § 18 Abs. 1, § 21 Abs. 2", "S. 40, 43, 45")] },
+    inspection: { withinWeeks: 4, sources: [mewMa("§ 28 Abs. 2", "S. 48")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [mewMa("§ 10 Abs. 4", "S. 38")] },
   },
 ];

@@ -26,7 +26,12 @@ import bscPsyPoly2021 from "../../../data/catalogs/bsc-psychologie-polyvalent-po
 import bscPsyPoly2026 from "../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
 import ecoba from "../../../data/catalogs/ecoba-po2023.json";
 import maComputerlinguistik from "../../../data/catalogs/ma-computerlinguistik-po2013.json";
+import maDeutscheLiteratur from "../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import maEkw from "../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
+import maEnglishLiteratures from "../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maLiteraturKulturtheorie from "../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
+import maMedienwissenschaft2019 from "../../../data/catalogs/ma-medienwissenschaft-po2019.json";
+import maMedienwissenschaft2026 from "../../../data/catalogs/ma-medienwissenschaft-po2026.json";
 import maPeaceResearch from "../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
 import maPublicPolicy from "../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
 import medWiwi from "../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
@@ -133,7 +138,12 @@ const BUNDLED = [
   programme("bachelor", bscPsyPoly2026),
   programme("bachelor", bscPsyPoly2021),
   programme("master", maComputerlinguistik),
+  programme("master", maDeutscheLiteratur),
   programme("master", maEkw),
+  programme("master", maEnglishLiteratures),
+  programme("master", maLiteraturKulturtheorie),
+  programme("master", maMedienwissenschaft2026),
+  programme("master", maMedienwissenschaft2019),
   programme("master", maPeaceResearch),
   programme("master", mscAccounting),
   programme("master", mscAdvancedBiochemistry),
