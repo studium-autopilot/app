@@ -11,7 +11,7 @@ const BT_NF = { doc: "BT Nebenfach Internationale Literaturen 2022", kind: "ordi
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 
 /** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade; the cut after two decimals is the
- * catalogs' reading (gap `fachnoteDecimals`). */
+ * catalogs' reading (gap `gradeTruncation`), so `cut` is null. */
 const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 
 export const INTERNATIONALE_LITERATUREN_RULES: readonly StudyRules[] = [
@@ -37,7 +37,7 @@ export const INTERNATIONALE_LITERATUREN_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: 20 % Bachelorarbeit, 80 % Schnitt der übrigen benoteten Module nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_HF, ref: "§ 9", page: "S. 124" }, KRPO_FACHNOTE],
     },
     additional: {
@@ -57,7 +57,7 @@ export const INTERNATIONALE_LITERATUREN_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachgesamtnote: Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_NF, ref: "§ 6", page: "S. 127" }, KRPO_FACHNOTE],
     },
     additional: {
