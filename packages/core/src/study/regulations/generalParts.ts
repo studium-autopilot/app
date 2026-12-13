@@ -6,9 +6,10 @@
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
  * deadline (`-psychologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
- * other departments that keep a general part of their own from before 2021 have it here too, with its own name (a Fachbereich's,
- * such as Asien- und Orientwissenschaften', under that Fachbereich's name).
+ * other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
+ * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
+import { AOW_BA_2012 } from "./generalPartsAow";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
@@ -46,14 +47,6 @@ const clBa2016 = at("AT B.A. Computerlinguistik, Änderung 2016", PHIL_ORDINANCE
 const neuphilMa = at("AT M.A. Neuphilologie 2017", PHIL_ORDINANCES);
 /** AT M.A. Medienwissenschaft, AmtlBek 2019 Nr. 1 S. 31-49. */
 const mewMa = at("AT M.A. Medienwissenschaft 2019", PHIL_ORDINANCES);
-
-/**
- * AT B.A. Asien- und Orientwissenschaften ohne Flexibilitätsfenster, AmtlBek 2012 Nr. 15 S. 1088-1108, amended AmtlBek 2019 Nr. 14
- * S. 374-376 (Koreanistik, Ethnologie, Indologie).
- */
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const aowBa = at("AT B.A. Asien- und Orientwissenschaften 2012", `${AMTLBEK}2012/`);
-const aowBa2019 = at("AT B.A. Asien- und Orientwissenschaften, Änderung 2019", `${AMTLBEK}2019/`);
 
 /**
  * BRPO, KRPO and MRPO 2021 share their exam paragraphs word for word; only the pages differ. `certificate`: the days for the
@@ -202,6 +195,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
+  AOW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
@@ -248,32 +242,5 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     inspection: { withinWeeks: 4, sources: [mewMa("§ 28 Abs. 2", "S. 48")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [mewMa("§ 10 Abs. 4", "S. 38")] },
-  },
-  // The FB Asien- und Orientwissenschaften' B.A. general part: three working days' withdrawal before an oral exam, each retake by
-  // the semester after next counted from the failed one, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich. The
-  // Orientierungsprüfung's exams have one retake only (§ 9), which the part's catalog notes.
-  {
-    id: "aow-ba2012",
-    name: "AT B.A. Asien- und Orientwissenschaften 2012",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [aowBa("§ 33 Abs. 1 S. 3 und 4", "S. 1105")] },
-    illness: { sources: [aowBa("§ 33 Abs. 2", "S. 1106")], certificate: null },
-    noShow: { sources: [aowBa("§ 33 Abs. 1 und 3", "S. 1105 f.")] },
-    retake: {
-      maxAttempts: 3,
-      withinSemesters: [2, 2],
-      fromPrevious: true,
-      graceWeeks: null,
-      passedRepeatable: false,
-      sources: [aowBa("§ 27 Abs. 1, 2 und 6", "S. 1103")],
-    },
-    passing: {
-      passedUpTo: 4,
-      averageDecimals: 2,
-      averageCut: true,
-      sources: [aowBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1", "S. 1100, 1102"), aowBa2019("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 375")],
-    },
-    inspection: { withinWeeks: 4, sources: [aowBa("§ 36 Abs. 2", "S. 1107")] },
-    reconsideration: null,
-    disadvantage: { weeksBefore: null, sources: [aowBa("§ 18 Abs. 4", "S. 1097 f.")] },
   },
 ];
