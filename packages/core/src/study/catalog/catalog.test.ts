@@ -65,6 +65,11 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(catalog, "QDS-ML3 / B110 Daten")?.code).toBe("B110");
     const qds = bundledCatalog("msc-quantitative-data-science-methods-po2023");
     expect(catalogModuleInText(qds, "B110 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
+    expect(catalogModuleInText(qds, "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
+    expect(catalogModuleInText(bundledCatalog("msc-machine-learning-po2021"), "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("ML-4102");
+    // A PO 2021 Psychologie student's own PSYDIAG inside the PO 2026's BPSY-PSYDIAG is that other module.
+    expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2021"), "BPSY-PSYDIAG Diagnostik")).toBeNull();
+    expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2026"), "PSYDIAG Diagnostik")?.code).toBe("BPSY-PSYDIAG");
     // The student's code comes first.
     expect(catalogModuleInText(qds, "QDS-ML3 / B110 Machine Learning")?.code).toBe("QDS-ML3");
     expect(catalogModuleInText(other, "OC1 mit Übung B110")?.code).toBe("OC1");
@@ -136,6 +141,9 @@ describe("moduleShortCode", () => {
     expect(["ASW-BA-01", "ISCL-BA-01"].map((code) => moduleShortCode(cl, code))).toEqual(["ASW-BA-01", "ISCL-BA-01"]);
     const masters = invented(["BIO-4210", "INFO-4210", "ML-4210"]);
     expect(masters.modules.map((m) => moduleShortCode(masters, m.code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210"]);
+    const informatik = bundledCatalog("msc-informatik-po2021");
+    expect(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"].map((code) => moduleShortCode(informatik, code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"]);
+    expect(moduleShortCode(bundledCatalog("bsc-psychologie-po2026"), "BPSY-PSYDIAG")).toBe("PSYDIAG");
     expect(moduleShortCode(invented(["GEO 21-1", "GEO 22-1"]), "GEO 21-1")).toBe("GEO 21-1");
     // The rest is another module's code, or another prefixed code's rest.
     const clash = invented(["X-AB1", "AB1", "X-CD2"], "X-");

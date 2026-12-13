@@ -37,6 +37,12 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("ÜB110 Einführung")).toBeNull();
     expect(moduleCodeInText("Klausur B110ß")).toBeNull();
     expect(moduleCodeInText("Tutoriumb110 und SQ100x")).toBeNull();
+    // M.Sc. KliPP's codes end in capitals (M_KliPP_S); a title's word running on from one is another word.
+    expect(moduleCodeInText("M_KliPP_Seminar Psychotherapie")).toBeNull();
+    expect(moduleCodeInText("M_KliPP_S: Seminar Psychotherapie")).toBe("M_KliPP_S");
+    // The Informatik Masters' small letter makes another module; a second one makes no code.
+    expect(moduleCodeInText("INFO-4317a Advanced Computer Architecture")).toBe("INFO-4317a");
+    expect(moduleCodeInText("INFO-4317ab Übung")).toBeNull();
   });
 
   it("still finds codes between punctuation, as WiWi's titles write them", () => {
