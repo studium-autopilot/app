@@ -13,6 +13,16 @@ The UI is German; code uses these English names.
 | Pause, freier Tag | `break`, `dayOff` | |
 | Prüfungsphase | `examPeriod` | |
 | Variante: Economics, Business Administration, ohne Spezialisierung | `track`: `economics`, `ba`, `none` | `open` until chosen |
+| Abschluss aus Teilen (Kombinationsstudiengang, Lehramt) | degree made of parts (`DegreeParts`, `catalogOf`, `Composition`) | `docs/study-model.md` › Degrees made of parts |
+| Teil (eines Abschlusses) | part (`CatalogPart`, profile `parts`) | a catalog with a `part`; never "Teil" in the UI, which names the slot |
+| Hauptfach, Nebenfach | role `major`, `minor` | KRPO 2021; the Hauptfach holds its überfachliche Kompetenzen |
+| Fach (Lehramt), zweites Fach | role `subject` | B.Ed., M.Ed. |
+| Bildungswissenschaften | role `education` | a Studienbereich: fills its slot by itself, in no picker list |
+| Fachgebiet | `subject` (`CatalogPart.subject`) | a key one degree holds once (`combines`) |
+| Rahmenordnung (KRPO, AT B.Ed./M.Ed.) | frame (`Frame`, `catalog/frames/`) | slots, thesis, Gesamtnote weights, combination rules |
+| Fachnote | part grade (`PartGrade`, `GradePart`) | a part's grade, cut to its decimals before the frame weighs it |
+| Abschlussarbeit (in welchem Fach) | the part that carries the thesis (`thesisPart`, the composed track) | Lehramt's only track choice |
+| Noch nicht in der App | missing slot (`Composition.missing`) | "Mein Fach fehlt" in the picker |
 | Pflicht, Wahlpflicht | `compulsory`, `elective` | |
 | Profilbildung | `profile` | |
 | Schwerpunktbereich | area (`Area`, `areas` pool) | |

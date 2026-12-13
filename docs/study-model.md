@@ -73,6 +73,52 @@ does a single-subject programme of another department that fits it.
   reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
+## Degrees made of parts (`catalog/degree.ts`, `catalog/compose*.ts`, `catalog/frames/`; Philip, 13.12.)
+A B.A. Kombinationsstudiengang (KRPO 2021: a Hauptfach with its überfachliche Kompetenzen, and a Nebenfach) and Lehramt Gymnasium
+(B.Ed. AT 2015, M.Ed. AT 2018: two subjects and the Bildungswissenschaften) are one degree made of parts, each part studied under
+its own Besonderer Teil.
+- **A part is an ordinary catalog** with a `part` (its frame, role, Fachgebiet key, short name, the Fachgebiete it never combines
+  with, sources), so each part is checked, sourced and looked up like any programme. What the parts share lives in the **frame**,
+  one per framework ordinance, in code: the slots by role and count, which roles may carry the thesis, the Gesamtnote's weights,
+  decimals and cut, and the combination rules, each value sourced. A slot may take parts of another frame (`accepts`: a
+  Nebenfach built for KRPO 2021 under an older Fachbereich's Hauptfach); the degree's Gesamtnote, thesis and combination stay its
+  first part's frame's.
+- **Profile:** `programme` stays the first part (the Hauptfach, the first subject), so an older app keeps reading a programme it
+  knows. `parts` lists every part, starting with `programme`, and counts only while it does: an older app that picks another
+  programme writes `programme` and `track` without `parts`, and the mismatch reads as the single programme it chose, never as that
+  programme with another one's Nebenfach; its whole-row write drops `parts` (docs/sync.md). Programme, parts and track are one
+  choice, written together. A profile without `parts` is a single programme exactly as before: that is the migration, nothing is
+  rewritten. A B.Ed./M.Ed. Wirtschaftswissenschaft student from before parts stays a single programme until they choose the
+  second subject; Einstellungen offers it ("Wählen").
+- **One seam:** `catalogOf(profile)` returns the single catalog or the composed one, and `studyRulesOf` answers the composed id, so
+  every consumer keeps one catalog. The composed id is the frame and the parts (`bed2015:bed-wiwi-po2015+…`), never a part's own.
+  The first part keeps its block and area ids and every later part's are prefixed with its id, so the stored `countsIn` of a
+  student who had the first part alone still matches. A module two parts list counts once, in the first part that lists it
+  (AT B.Ed./M.Ed. § 3 (3)); an `any` pool takes only its part's own modules, never the partner's. ECTS add up; the latest study
+  semester for all exams is the strictest part's (a Nebenfach BT that extends it beside a longer Hauptfach isn't modelled).
+- **Tracks:** one per part, joined, only where exactly one part carries the thesis, of a role the frame lets carry it; none only
+  while a part that could carry it is missing, since the thesis may be written there. The id joins only the tracks of parts with
+  a choice, so a part with one track bundled later (the Bildungswissenschaften) changes no stored choice, and a degree whose only
+  choice is one part's reads that part's own track id, as an older app reads it. In Lehramt the only choice is which part carries
+  the thesis: Einstellungen asks it as "Abschlussarbeit", not the first start, since few know it in their first semester; until
+  then the plan has it in the first subject.
+- **Gesamtnote in two steps:** each part's Fachnote from its own groups by its own weighting, cut to its own decimals; then the
+  parts by the frame's weights, scaled to the parts that have grades, as groups are within a programme; the thesis a part of its
+  own where the frame weighs it so (B.Ed. 43/43/9 and thesis 5, M.Ed. 27/27/32 and thesis 14). KRPO weighs by CP, the Hauptfach's
+  less its ungraded überfachliche Kompetenzen (99 : 60 at 180 CP; see Open). While a part is missing the Gesamtnote is
+  provisional.
+- **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
+  as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
+  by the earliest deadline (the safe side).
+- **Picker:** one step per part. After a programme that heads a degree (a Hauptfach, a Lehramt subject) the step for the slot
+  after it offers only the parts that may fill it: its role, its frame or one the slot accepts, never one Fachgebiet twice,
+  neither side's exclusions. "Mein Fach fehlt" keeps the degree with the parts it has; the missing slot shows as "Noch nicht in
+  der App" in Einstellungen and Studium. A slot the frame fills with its only catalog (the Bildungswissenschaften) is no step,
+  and that catalog is in no picker list nor the university's list: a Studienbereich, not a Studiengang. A Nebenfach picked on its
+  own stays a single programme, for a student whose Hauptfach the app lacks. Picking a single programme clears `parts`; picking
+  another first part keeps the parts that still fit it. Each part's PO follows the study start as a single programme's does
+  (`partsForStart`); only the first part's PO is asked where two fit, a later part takes its start's.
+
 ## Regulations (`regulations/`)
 The rules a student meets by a date, next to the catalogs. Every rule names its sources (document, paragraph, page) and their
 kind, so the app never passes off what only the examinations office's FAQ, a leaflet, the handbook or the model plan says as
@@ -230,7 +276,7 @@ AmtlBek 21/2021, which changes only § 28 (6); nothing later); MHB = Modulhandbu
 (24.03.2026); ZIO = Zulassungs- und Immatrikulationsordnung (17.12.2025).
 
 ## Open
-Two readings the Prüfungsamt hasn't confirmed. They aren't asked: they change at most the second decimal of an unofficial figure,
+Three readings the Prüfungsamt hasn't confirmed. They aren't asked: they change at most the second decimal of an unofficial figure,
 or one module almost nobody takes.
 - **Cutting the Gesamtnote.** § 35 (2) S. 2 BRPO refers to "§ 19 Abs. 3 Satz 2", but since the 2021 BRPO inserted a new S. 1 the
   cut after two decimals is S. 3. The cut is the most likely meaning: the PO 2018 general part had the cut as S. 2 under the same
@@ -238,6 +284,10 @@ or one module almost nobody takes.
   No sentence states it outright. Decision (Philip, 12.11.): cut, never round. The app cuts the Gesamtnote after two decimals
   (the 66/34 block means stay uncut in the sum, and are cut where they are shown), and the rules line says the ordinance
   doesn't state it outright.
+- **The Hauptfach's weight in a KRPO Gesamtnote.** § 35 (2) S. 2 KRPO weighs the Fachgesamtnoten by "the CP for each subject
+  under § 2 (3)", which counts the überfachliche Kompetenzen apart ("die übrigen CP werden im Hauptfach erworben"): 99 : 60 at
+  180 CP, the app's reading (`unconfirmed`, so the rules line says so). The Besondere Teile's "120 CP auf das Hauptfach" would
+  give 2 : 1, as the superseded Soziologie AT 2018 did. The two differ at most in the second decimal before the cut to one.
 - **S312 in Data Science.** The module description (MHB p. 158) names Data Science and Elective Studies; the area lists (pp. 29,
   31) name only S311 with the same title, and BT § 4 (5) defers to the MHB. The entry looks copied from S311, and the offering
   chair uses the code S312 for a Bachelor thesis in empirical economics (SS 2026, WS 2026/27). The app keeps both areas and
