@@ -113,8 +113,10 @@ export const pageQuery = (settings, scale) =>
 
 /**
  * Opens the app in a fresh context of `browser` at a viewport and text size (`scale`) with the page options (`settings` from
- * `web-options.mjs`) and waits for `html[data-sa-ready]`. Resolves to `{ page, ready, close }`; `close()` writes the page's
- * errors to `errorsPath` when it logged any, closes the context and resolves to `{ errors, path }` (path null without errors).
+ * `web-options.mjs`) and waits for `html[data-sa-ready]`. Resolves to `{ page, ready, close, start }` (`start`: the instant the
+ * app's clock started at, or null); `close(at)` writes the page's errors to `at` (default `errorsPath`; the shot server's warm
+ * pages learn theirs only when taken) when it logged any, closes the context and resolves to `{ errors, path }` (path null
+ * without errors).
  */
 export async function openPage(browser, settings, { base, viewport, scale, errorsPath, log = console.log }) {
   const { safeArea, ...device } = VIEWPORTS[viewport];
@@ -143,13 +145,13 @@ export async function openPage(browser, settings, { base, viewport, scale, error
   } catch {
     ready = false;
   }
-  const close = async () => {
-    const path = errors.length > 0 ? errorsPath : null;
+  const close = async (errorsAt = errorsPath) => {
+    const path = errors.length > 0 ? errorsAt : null;
     if (path) writeFileSync(path, errors.join("\n"));
     await context.close();
     return { errors, path };
   };
-  return { page, ready, close };
+  return { page, ready, close, start };
 }
 
 /**
