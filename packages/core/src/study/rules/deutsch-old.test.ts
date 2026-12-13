@@ -8,6 +8,7 @@ import dazJson from "../../../data/catalogs/bed-deutsch-po2015.json";
 import hfJson from "../../../data/catalogs/hf-germanistik-po2012.json";
 import nfJson from "../../../data/catalogs/nf-germanistik-po2012.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText, titleModuleCode } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -105,5 +106,18 @@ describe("composed degrees", () => {
     const grade = overallGrade(degree, [passed(D(4), 2.0), passed(D(7), 1.0), passed("L100", 1.3), passed(D(11), 1.0)], track);
     // Deutsch 1,4 (above), Wirtschaftswissenschaft 1,3; (43 · 1,4 + 43 · 1,3 + 5 · 1,0) / 91 = 121,1 / 91 = 1,330…, cut to 1,3.
     expect(grade.grade).toBe(1.3);
+  });
+});
+
+describe("ILIAS titles print the bare codes of the older POs", () => {
+  it("finds the prefixed module of the student's own catalog, alone and in a composed degree", () => {
+    expect(catalogModuleInText(hf, "GER-BA-01 Einführung in die Neuere deutsche Literaturwissenschaft (WS 2026/27)")?.code).toBe(H("01"));
+    expect(catalogModuleInText(nf, "GER-BA-11 Erweiterungsmodul")?.code).toBe(N("11"));
+    expect(catalogModuleInText(daz, "DEU-BE-1 Methodische Grundlagen")?.code).toBe(D(1));
+    expect(catalogModuleInText(daz, "DEU-BE-11")?.code).toBe(D(11));
+    const ba = catalogOf({ programme: "hf-germanistik-po2012", parts: ["hf-germanistik-po2012", "nf-bwl-po2023"] });
+    expect(titleModuleCode(ba, "GER-BA-12 Prüfungsmodul")).toBe(H("12"));
+    const bed = catalogOf({ programme: "bed-deutsch-po2015", parts: ["bed-deutsch-po2015", "bed-wiwi-po2015"] });
+    expect(titleModuleCode(bed, "DEU-BE-3 Grundlagen der Sprachwissenschaft")).toBe(D(3));
   });
 });
