@@ -1,0 +1,458 @@
+{
+  "id": "med-sport-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Sport",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "sport",
+    "name": "Sport",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 23",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 23 Sport (AmtlBek 21/2018, S. 945)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Lehramt Gymnasium, Hauptfach Sportwissenschaft, WS 2018/19 (Stand 27.02.2018)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/lehramt-bed-med/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-ME-1",
+      "title": "Vertiefung der Lehr- und Eigenrealisationskompetenz 1 – Fachdidaktik Sport",
+      "titleEn": "Vertiefung der Lehr- und Eigenrealisationskompetenz 1 – Fachdidaktik Sport",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur und praktische Prüfung oder Lehrprobe, Theorie und Praxis 1 : 1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-ME-2",
+      "title": "Vertiefung der Lehr- und Eigenrealisationskompetenz 2 – Fachdidaktik Sport",
+      "titleEn": "Vertiefung der Lehr- und Eigenrealisationskompetenz 2 – Fachdidaktik Sport",
+      "ects": 5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur und praktische Prüfung oder Lehrprobe, Theorie und Praxis 1 : 1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-ME-3",
+      "title": "Disziplinübergreifende Zusammenhänge sportwissenschaftlicher Theorien und Forschungsbefunde aus sozial-geisteswissenschaftlichen Bereichen",
+      "titleEn": "Disziplinübergreifende Zusammenhänge sportwissenschaftlicher Theorien und Forschungsbefunde aus sozial-geisteswissenschaftlichen Bereichen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.), Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-ME-4",
+      "title": "Disziplinübergreifende Zusammenhänge sportwissenschaftlicher Theorien und Forschungsbefunde aus naturwissenschaftlichen Bereichen",
+      "titleEn": "Disziplinübergreifende Zusammenhänge sportwissenschaftlicher Theorien und Forschungsbefunde aus naturwissenschaftlichen Bereichen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.), Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-ME-5",
+      "title": "Methodische Vertiefung",
+      "titleEn": "Methodische Vertiefung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-ME-6",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (auf Deutsch)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Sport"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "science"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Vertiefung der Lehr- und Eigenrealisationskompetenz – Fachdidaktik Sport",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-ME-1",
+              "SPW-ME-2"
+            ]
+          }
+        },
+        {
+          "id": "science",
+          "name": "Disziplinübergreifende Zusammenhänge und Methodische Vertiefung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-ME-3",
+              "SPW-ME-4",
+              "SPW-ME-5"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-ME-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-ME-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPW-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SPW-ME-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "SPW-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-ME-3"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "didactics",
+              "science"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "didactics",
+          "name": "Vertiefung der Lehr- und Eigenrealisationskompetenz – Fachdidaktik Sport",
+          "ects": {
+            "min": 10,
+            "max": 10
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-ME-1",
+              "SPW-ME-2"
+            ]
+          }
+        },
+        {
+          "id": "science",
+          "name": "Disziplinübergreifende Zusammenhänge und Methodische Vertiefung",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-ME-3",
+              "SPW-ME-4",
+              "SPW-ME-5"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-ME-6"
+            ]
+          }
+        }
+      ],
+      "thesis": "SPW-ME-6",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-ME-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-ME-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-ME-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPW-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SPW-ME-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "SPW-ME-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-ME-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "SPW-ME-6"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "subExamWeights",
+      "modules": [
+        "SPW-ME-1",
+        "SPW-ME-2"
+      ],
+      "note": "The exams of SPW-ME-1 and SPW-ME-2 have a theoretical and a practical part, counted 1 : 1 (MHB 3.2). The catalog takes the module grade the Prüfungsamt reports and does not compute it from the parts."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the Masterarbeit in Sport needs the CP of SPW-ME-5.",
+      "source": "BT M.Ed. Sport 2018 § 6"
+    },
+    {
+      "note": "The exams of SPW-ME-1 and SPW-ME-2 need both of the module's courses passed; their advanced (IIer) courses need the matching basic (Ier) course, and a Schwerpunktfach needs that sport's Grund- or Wahlfach of the B.Ed.",
+      "source": "BT M.Ed. Sport 2018 § 5a, § 5b; MHB 3.2"
+    },
+    {
+      "note": "The Masterarbeit in Sport is written in German unless the Prüfungsausschuss allows another language.",
+      "source": "BT M.Ed. Sport 2018 § 7 S. 2"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    },
+    {
+      "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

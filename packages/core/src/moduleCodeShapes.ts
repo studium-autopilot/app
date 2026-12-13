@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Institut für Sportwissenschaft, Lehramt: the M.Ed. handbook's SPW-ME-1 to SPW-ME-6, and for the B.Ed., whose handbooks number
+    // the modules 0 to 12 without a code, SPW-BE-<number> (SPW-BE15-1 and -2 for the two modules only the PO 2015 has).
+    department: "sportwissenschaft",
+    pattern: "SPW-(?:BE-(?:1[0-2]|[0-9])|BE15-[12]|ME-[1-6])",
+    inText: true,
+    examples: ["SPW-BE-0", "SPW-BE-12", "SPW-BE15-2", "SPW-ME-1", "SPW-ME-6"],
+  },
 ];
