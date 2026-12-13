@@ -525,9 +525,19 @@
       "note": "The handbook (5. Überfachliche Kompetenzen) says the modules hold the 21 CP of überfachliche Kompetenzen (Methods I and II, parts of ASW-BA-04, -06 and -08), but the BT's table (2016) adds 21 CP of them to the 99 and the AT (§ 1 Abs. 5 S. 4) counts them apart. The catalog follows the ordinances: an own block of 21 CP."
     },
     {
-      "id": "cutEachStep",
+      "id": "zwischenpruefungCut",
+      "modules": [
+        "ASW-BA-04",
+        "ASW-BA-05",
+        "ASW-BA-06",
+        "ASW-BA-07"
+      ],
+      "note": "The Zwischenprüfung's grade, 40 % of the Fachnote, is the CP-weighted mean of ASW-BA-04 to -07 cut to two decimals (BT § 9 (5) with AT § 22 (3) S. 2, S. 187). The app weighs that mean uncut, so its Fachnote can come out up to 0.004 higher (worse) before its own cut, which can move its last decimal by 0.01."
+    },
+    {
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals: the Zwischenprüfung's CP-weighted mean of ASW-BA-04 to -07 (BT § 9 (5)), the CP-weighted mean of ASW-BA-08 to -10, and each weighted share of the Fachnote. The catalog cuts only the Fachnote, so the app's Fachnote can come out 0.01 higher (worse) than the office's."
+      "note": "BT § 12 (1) forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT § 29 (2) S. 2 (S. 192) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote or the Vertiefungsmodule's mean (ASW-BA-08 to -10). Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     },
     {
       "id": "nebenfachFaculty",

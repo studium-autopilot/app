@@ -100,7 +100,7 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 40 % Zwischenprüfung (ASW-BA-04 bis -07), 40 % Vertiefungsmodule (ASW-BA-08 bis -10), je nach ECTS gewichtet, 20 % Bachelorarbeit",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_ASW_2016, ref: "Art. 1 Nr. 8 (§ 12 Abs. 1)", page: "S. 430" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
@@ -121,7 +121,7 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt aller benoteten Module nach ECTS gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_ASW, ref: "§ 12 Abs. 2", page: "S. 191" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
