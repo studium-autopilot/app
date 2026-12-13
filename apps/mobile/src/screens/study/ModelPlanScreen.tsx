@@ -6,6 +6,7 @@ import { useSnapshot } from "../../state/store";
 import { DenseRow } from "../../ui/DenseRow";
 import { EmptyState } from "../../ui/EmptyState";
 import { ects, joinParts } from "../../ui/format";
+import { ORIENTATION_LABEL } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen } from "../../ui/Screen";
 import { CellLegend, COLUMN_GAP, SemesterColumns, type CellLook, type SemesterColumn } from "../../ui/SemesterColumns";
@@ -70,7 +71,10 @@ export function ModelPlanScreen() {
   const first = planned[0];
   const all = planned.flatMap((track) => track.columns);
   const total = first ? first.columns.reduce((sum, column) => sum + column.cells.reduce((cells, cell) => cells + cell.ects, 0), 0) : 0;
-  const orientation = all.some((column) => column.cells.some((cell) => cell.value === "OP"));
+  // The short forms on the cells, each explained once: "OP: Orientierungsprüfung", "Frist: Fristmodule".
+  const legend = Object.values(ORIENTATION_LABEL)
+    .filter((label) => all.some((column) => column.cells.some((cell) => cell.value === label.short)))
+    .map((label) => `${label.short}: ${label.name}`);
   const source = catalog.sources.find((s) => s.id === "modelPlans") ?? catalog.sources.find((s) => s.id === "bt");
   // "jetzt" rings the semester only in the student's own plan: in every Variante open it framed three columns at once.
   const tappable = (columns: readonly PlanColumn[], mine: boolean): SemesterColumn[] =>
@@ -149,7 +153,7 @@ export function ModelPlanScreen() {
           <View style={styles.key}>
             <CellLegend items={planLooks(all).map((look) => ({ look, label: LOOK_LABEL[look] }))} />
             <Txt variant="meta" tone="muted" tabular>
-              {joinParts(`Zusammen ${ects(total)}`, orientation ? "OP: Orientierungsprüfung" : null)}
+              {joinParts(`Zusammen ${ects(total)}`, ...legend)}
             </Txt>
           </View>
           {side && lead ? (

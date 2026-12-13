@@ -148,11 +148,21 @@ export interface TrackMilestone {
 }
 
 /**
+ * What an `OrientationRule` is. `orientationExam`: the Orientierungsprüfung of a Prüfungsordnung. `moduleDeadline`: deadlines a
+ * Besonderer Teil sets for single module exams without one (KRPO 2021 has no Orientierungsprüfung; its § 32 lets a part's BT
+ * set such deadlines, and a missed one ends the Prüfungsanspruch in that part): the same arithmetic, never called an
+ * Orientierungsprüfung, and never given the central department's Orientierungsprüfung dates.
+ */
+export const ORIENTATION_KINDS = ["orientationExam", "moduleDeadline"] as const;
+export type OrientationKind = (typeof ORIENTATION_KINDS)[number];
+
+/**
  * The Orientierungsprüfung: `requiredEcts` from `modules` by the end of a study semester. `groups`, where the ordinance asks for
  * some from each of several lists ("INFM1110 oder INFM1120 und INFM1010 oder INFM1020"): each group's ECTS from its modules
- * too, so the total alone never reads as met.
+ * too, so the total alone never reads as met. `kind`: `orientationExam` where absent.
  */
 export interface OrientationRule {
+  kind?: OrientationKind;
   modules: readonly ModuleCode[];
   requiredEcts: number;
   deadlineStudySemester: number;

@@ -52,4 +52,15 @@ describe("part catalogs", () => {
     );
     expect(parseCatalog({ ...nf, rules }).kind).toBe("invalid");
   });
+
+  it("reads an Orientierungsprüfung rule's kind, and refuses an unknown one", () => {
+    const nf = bundledCatalog("nf-vwl-po2023");
+    const withKind = (kind: string) => ({
+      ...nf,
+      rules: Object.fromEntries(Object.entries(nf.rules).map(([track, r]) => [track, r.orientation ? { ...r, orientation: { ...r.orientation, kind } } : r])),
+    });
+    const read = parseCatalog(withKind("moduleDeadline"));
+    expect(read.kind === "ok" && Object.values(read.catalog.rules).some((r) => r.orientation?.kind === "moduleDeadline")).toBe(true);
+    expect(parseCatalog(withKind("orientation")).kind).toBe("invalid");
+  });
 });

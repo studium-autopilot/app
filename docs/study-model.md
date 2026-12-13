@@ -111,6 +111,12 @@ its own Besonderer Teil.
 - **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
   as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
   by the earliest deadline (the safe side).
+- **Module deadlines are no Orientierungsprüfung** (coordinator, 13.12.). KRPO 2021 has none; its § 32 (AmtlBek 4/2021 S. 107 f.)
+  lets a part's Besonderer Teil set deadlines for single module exams, a missed one ending the Prüfungsanspruch in that part. They
+  are the same rule with `kind: "moduleDeadline"`: the app names them "Fristmodule" ("Frist" where room is short, "erfüllt" once
+  met), never "Orientierungsprüfung", the connector's snapshot carries the kind, and the central department's
+  Orientierungsprüfung dates attach only to a part of the department whose rule is one. Several parts' together are an
+  Orientierungsprüfung only where each part's is.
 - **Picker:** one step per part. After a programme that heads a degree (a Hauptfach, a Lehramt subject) the step for the slot
   after it offers only the parts that may fill it: its role, its frame or one the slot accepts, never one Fachgebiet twice,
   neither side's exclusions. "Mein Fach fehlt" keeps the degree with the parts it has; the missing slot shows as "Noch nicht in

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { dateWithDistance, distance, joinParts, keepParts, shortDate, time } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
+import { endsSoon, orientationLine } from "../../ui/labels";
 import { openPage } from "../../ui/navigation";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { Txt } from "../../ui/Text";
@@ -83,7 +83,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           value={String(tiles.ects.earned)}
           unit={`/ ${tiles.ects.total}`}
           // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
-          sub={!orientation ? undefined : orientation.met ? "OP bestanden" : `OP ${orientation.ects} / ${orientation.required}`}
+          sub={!orientation ? undefined : orientationLine(orientation)}
           onPress={() => openPage("/studium")}
         />
         <MiniTile

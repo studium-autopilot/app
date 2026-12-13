@@ -6,7 +6,8 @@
 import type { ModuleCode } from "../../moduleCode";
 import { chosenTrack } from "../catalog/lookup";
 import { stateOf, type ModuleState, type ModuleStatus } from "../plan/status";
-import type { BlockId, ModelPlanEntry, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
+import { orientationKind, orientationRuleOf } from "../rules/track";
+import type { BlockId, ModelPlanEntry, OrientationKind, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 const entryKey = (entry: ModelPlanEntry) =>
   entry.kind === "module" ? `m ${entry.code} ${entry.ects}` : `b ${[...entry.blocks].sort().join(",")} ${entry.ects}`;
@@ -69,7 +70,7 @@ export function openEcts(entries: readonly ModelPlanEntry[], studySemester: numb
 }
 
 export type ModelPlanCell =
-  | { kind: "module"; code: ModuleCode; ects: number; status: ModuleStatus; orientation: boolean }
+  | { kind: "module"; code: ModuleCode; ects: number; status: ModuleStatus; orientation: OrientationKind | null }
   | { kind: "block"; blocks: readonly BlockId[]; ects: number };
 
 export interface ModelPlanColumn {
@@ -82,7 +83,11 @@ export interface ModelPlanColumn {
 export function modelPlanColumns(catalog: ProgrammeCatalog, track: TrackId, states: readonly ModuleState[]): ModelPlanColumn[] {
   const rules = catalog.rules[track];
   if (!rules) return [];
-  const orientation = new Set(rules.orientation?.modules ?? []);
+  // Each module's own rule: in a degree made of parts its part's, whose kind may differ from the other parts'.
+  const orientation = (code: ModuleCode) => {
+    const rule = orientationRuleOf(rules, code);
+    return rule ? orientationKind(rule) : null;
+  };
   const last = Math.max(0, ...rules.modelPlan.map((entry) => entry.studySemester));
   const columns: ModelPlanColumn[] = [];
   for (let n = 1; n <= last; n++) {
@@ -90,7 +95,7 @@ export function modelPlanColumns(catalog: ProgrammeCatalog, track: TrackId, stat
       .filter((entry) => entry.studySemester === n)
       .map((entry): ModelPlanCell =>
         entry.kind === "module"
-          ? { kind: "module", code: entry.code, ects: entry.ects, status: stateOf(states, entry.code)?.status ?? "open", orientation: orientation.has(entry.code) }
+          ? { kind: "module", code: entry.code, ects: entry.ects, status: stateOf(states, entry.code)?.status ?? "open", orientation: orientation(entry.code) }
           : { kind: "block", blocks: entry.blocks, ects: entry.ects },
       );
     columns.push({ studySemester: n, cells, ects: cells.reduce((total, cell) => total + cell.ects, 0) });

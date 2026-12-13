@@ -1,4 +1,4 @@
-import { trackRules, type Exam, type IsoDate } from "@studium-autopilot/core";
+import { orientationKind, orientationRuleOf, trackRules, type Exam, type IsoDate } from "@studium-autopilot/core";
 import { useSnapshot } from "../../state/store";
 import { Swatch } from "../../ui/ModuleTag";
 import { DenseRow } from "../../ui/DenseRow";
@@ -30,7 +30,8 @@ export function ModuleRow({
   const colourOf = useModuleColour();
   const { study } = useSnapshot();
   const { largeText } = useLayout();
-  const orientation = trackRules(study.catalog, study.profile.track).orientation?.modules.includes(item.module.code) ?? false;
+  const rule = orientationRuleOf(trackRules(study.catalog, study.profile.track), item.module.code);
+  const orientation = rule ? orientationKind(rule) : null;
   const parts = moduleRowParts(item, { choosable, exam, orientation, largeText });
   return (
     <DenseRow

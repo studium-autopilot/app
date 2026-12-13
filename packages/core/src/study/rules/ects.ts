@@ -5,8 +5,8 @@ import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
 import { nthStudySemester } from "../semester/studySemesters";
-import { assignment, trackRules } from "./track";
-import type { BlockId, OrientationRule, ProgrammeCatalog } from "./types";
+import { assignment, orientationKind, trackRules } from "./track";
+import type { BlockId, OrientationKind, OrientationRule, ProgrammeCatalog } from "./types";
 
 /** A course the student enters (SQ course, language course, credits from abroad); only passed ones count. */
 export interface OwnCourse {
@@ -21,6 +21,8 @@ export interface OwnCourse {
 }
 
 export interface OrientationStatus {
+  /** An Orientierungsprüfung, or module deadlines a Besonderer Teil sets (`OrientationKind`); several parts' together: see `together`. */
+  kind: OrientationKind;
   /** ECTS from passed orientation modules, capped at `required`, less what a group of the rule still lacks. */
   ects: number;
   required: number;
@@ -126,13 +128,17 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   };
 }
 
-/** The parts' Orientierungsprüfungen as one: met once every part's is, by the earliest deadline (the safe side). */
+/**
+ * The parts' Orientierungsprüfungen as one: met once every part's is, by the earliest deadline (the safe side); an
+ * Orientierungsprüfung only where every part's is one.
+ */
 function together(parts: readonly OrientationStatus[]): OrientationStatus | null {
   const [first, ...more] = parts;
   if (!first) return null;
   if (more.length === 0) return first;
   const earliest = parts.reduce((a, b) => (b.deadline < a.deadline ? b : a));
   return {
+    kind: parts.every((p) => p.kind === "orientationExam") ? "orientationExam" : "moduleDeadline",
     ects: sum(parts.map((p) => p.ects)),
     required: sum(parts.map((p) => p.required)),
     passed: [...new Set(parts.flatMap((p) => p.passed))],
@@ -155,6 +161,7 @@ function orientation(
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
   return {
+    kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,

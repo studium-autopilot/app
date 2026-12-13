@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import { isModuleCode } from "../../moduleCode";
 import { catalogIssues } from "../rules/check";
-import { FACULTIES, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
+import { FACULTIES, ORIENTATION_KINDS, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
 import { FRAME_IDS } from "./frames/index";
 
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
@@ -63,6 +63,7 @@ const TrackRulesSchema = v.object({
   }),
   orientation: v.optional(
     v.object({
+      kind: v.optional(v.picklist(ORIENTATION_KINDS)),
       modules: v.array(code),
       requiredEcts: ects,
       deadlineStudySemester: count,

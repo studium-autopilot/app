@@ -85,7 +85,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       ...outlookOf(data),
     },
     orientation: orientation
-      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline }
+      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline, kind: orientation.kind }
       : null,
     areas: areas
       ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))

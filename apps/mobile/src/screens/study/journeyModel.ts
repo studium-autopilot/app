@@ -12,10 +12,12 @@ import {
   type IsoDate,
   type Milestone,
   type MilestoneKind,
+  type OrientationKind,
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
+import { ORIENTATION_LABEL } from "../../ui/labels";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {
@@ -93,14 +95,14 @@ export function degreeShort(programme: string): string {
 }
 
 /** What a milestone is waiting for, or that it's done ("bis 30.09.2028", "gewählt"), and where the regulations set it. */
-export function milestoneMeta(milestone: Milestone): string {
+export function milestoneMeta(milestone: Milestone, orientation: OrientationKind = "orientationExam"): string {
   const date = `${milestone.estimated ? "voraussichtlich " : ""}${fullDate(milestone.date)}`;
   const when = (() => {
     switch (milestone.kind) {
       case "chooseTrack":
         return milestone.done ? "gewählt" : `bis ${date}`;
       case "orientation":
-        return milestone.done ? "bestanden" : `bis ${date}`;
+        return milestone.done ? ORIENTATION_LABEL[orientation].done : `bis ${date}`;
       case "abroadApplication":
       case "thesisAllocation":
         return milestone.done ? "erledigt" : monthsText(milestone.months ?? [], milestone.date);
@@ -205,11 +207,11 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
       date: m.date,
       at: m.reached ?? m.date,
       behind: m.done === true || m.past,
-      label: SHORT_LABEL[m.kind] ?? milestoneName(m.kind),
+      label: orientation?.kind === "moduleDeadline" && m.kind === "orientation" ? ORIENTATION_LABEL.moduleDeadline.name : (SHORT_LABEL[m.kind] ?? milestoneName(m.kind)),
       title: milestoneName(m.kind, m.part),
       detail: m.kind === "orientation" && orientation && !m.done
         ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
-        : milestoneMeta(m),
+        : milestoneMeta(m, orientation?.kind),
       state: diamondState(m),
       semester: milestoneSemester(progress, m),
     };

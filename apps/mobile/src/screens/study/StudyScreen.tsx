@@ -1,10 +1,10 @@
-import { areasRelevant, isOtherProgramme, planCheck, studyProgress, trackRules } from "@studium-autopilot/core";
+import { areasRelevant, isOtherProgramme, orientationKind, planCheck, studyProgress, trackRules } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { DenseRow } from "../../ui/DenseRow";
-import { milestoneLabel } from "../../ui/labels";
+import { milestoneLabel, ORIENTATION_LABEL } from "../../ui/labels";
 import { loginLock } from "../../ui/loginLock";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen, Section } from "../../ui/Screen";
@@ -62,7 +62,8 @@ function ProgrammeStudy() {
   // A part's own milestone (each part's Orientierungsprüfung) carries the part's name: "Orientierungsprüfung Englisch".
   const milestoneName = useCallback<MilestoneName>(
     (kind, part) => {
-      const label = milestoneLabel(study.catalog, study.profile.track, kind);
+      const own = kind === "orientation" && part !== undefined ? trackRules(study.catalog, study.profile.track).parts?.[part]?.orientation : undefined;
+      const label = own ? ORIENTATION_LABEL[orientationKind(own)].name : milestoneLabel(study.catalog, study.profile.track, kind);
       const name = part === undefined ? undefined : study.catalog.composition?.parts[part]?.name;
       return name ? `${label} ${name}` : label;
     },

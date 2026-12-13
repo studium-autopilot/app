@@ -10,6 +10,7 @@ import type { CourseKind, EventSource, SessionSource } from "../events/types";
 import type { ModuleCode } from "../moduleCode";
 import type { SessionChangeKind } from "../sources/timetableChanges";
 import type { ModuleStatus } from "../study/plan/status";
+import type { OrientationKind } from "../study/rules/types";
 import type { SemesterName } from "../study/semester/semesterName";
 import type { IsoDate } from "../time/isoDate";
 
@@ -149,7 +150,8 @@ export interface AgentProgress {
     outlook: "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
     needs?: number;
   };
-  orientation: { met: boolean; ects: number; required: number; deadline: IsoDate } | null;
+  /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
+  orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;
   areas: readonly { name: string; ects: number; min: number; max: number; state: "empty" | "ok" | "outOfRange" }[] | null;
   milestones: readonly { kind: string; date: IsoDate; done: boolean | null; past: boolean; estimated: boolean }[];
 }

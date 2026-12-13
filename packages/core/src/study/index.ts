@@ -1,6 +1,6 @@
 /** Public API of the study model: programme catalog, semesters, study rules, exams and deadlines, timetable and view models. */
 export type * from "./rules/types";
-export { FACULTIES } from "./rules/types";
+export { FACULTIES, ORIENTATION_KINDS } from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PICKABLE_PROGRAMMES, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
 export {
@@ -51,6 +51,8 @@ export {
   countsInChoice,
   inPlan,
   mayBeAdditional,
+  orientationKind,
+  orientationRuleOf,
   placement,
   trackRules,
   type Assignment,

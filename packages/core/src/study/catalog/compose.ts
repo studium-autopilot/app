@@ -11,6 +11,7 @@ import type { Block, BlockId, GradePart, ModelPlanEntry, OrientationRule, PartRo
 import { composedTracks, type ComposedTrack } from "./composeTracks";
 import type { Frame } from "./frames/types";
 import { forTrack } from "./lookup";
+import { orientationKind } from "../rules/track";
 
 /** The id of a composed catalog: the frame and the parts' ids, never a catalog's own id. */
 export function composedId(frame: string, parts: readonly string[]): string {
@@ -35,11 +36,16 @@ function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool, prefix: st
 const thesisBlock = (rules: TrackRules): Block | undefined =>
   rules.thesis === undefined ? undefined : rules.blocks.find(({ pool: p }) => (p.kind === "modules" || p.kind === "choose") && p.codes.includes(rules.thesis as ModuleCode));
 
-/** The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, a group per part. */
+/**
+ * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, a group per part; an
+ * Orientierungsprüfung only where every part's is one, else module deadlines (the neutral reading).
+ */
 function orientation(rules: readonly (OrientationRule | undefined)[]): OrientationRule | undefined {
   const own = rules.filter((rule): rule is OrientationRule => rule !== undefined);
   if (own.length <= 1) return own[0];
+  const exams = own.every((rule) => orientationKind(rule) === "orientationExam");
   return {
+    ...(exams ? {} : { kind: "moduleDeadline" as const }),
     modules: [...new Set(own.flatMap((rule) => rule.modules))],
     requiredEcts: own.reduce((total, rule) => total + rule.requiredEcts, 0),
     deadlineStudySemester: Math.min(...own.map((rule) => rule.deadlineStudySemester)),

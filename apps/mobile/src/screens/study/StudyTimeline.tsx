@@ -17,6 +17,7 @@ import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
 import { JourneyPath } from "./JourneyPath";
 import { forecastMilestones, journeyView, milestoneMeta, type MilestoneName } from "./journeyModel";
+import { ORIENTATION_LABEL } from "../../ui/labels";
 import { DegreeBalance } from "./DegreeBalance";
 import { ModuleRow } from "./ModuleRow";
 import { planColumns, planLooks } from "./semesterPlan";
@@ -71,15 +72,15 @@ function Balance({ study, progress, plannedEcts }: { study: StudyData; progress:
         <View
           style={styles.measure}
           accessible
-          accessibilityLabel={`Orientierungsprüfung: ${decimal(orientation.ects)} von ${orientation.required} ECTS${orientation.passed.length ? `, ${orientation.passed.join(", ")}` : ""}`}
+          accessibilityLabel={`${ORIENTATION_LABEL[orientation.kind].name}: ${decimal(orientation.ects)} von ${orientation.required} ECTS${orientation.passed.length ? `, ${orientation.passed.join(", ")}` : ""}`}
         >
           <Txt variant="label" tone="muted">
-            Orientierungsprüfung
+            {ORIENTATION_LABEL[orientation.kind].name}
           </Txt>
           <SlotMeter slots={slots} accessibilityLabel="" />
           <View style={styles.flex} />
           <Txt variant="meta" tone={orientation.met ? "good" : "text"} tabular>
-            {orientation.met ? "bestanden" : `${decimal(orientation.ects)} / ${orientation.required}`}
+            {orientation.met ? ORIENTATION_LABEL[orientation.kind].done : `${decimal(orientation.ects)} / ${orientation.required}`}
           </Txt>
         </View>
       ) : null}

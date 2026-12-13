@@ -7,7 +7,7 @@ import type { ModuleState } from "../plan/status";
 import { catalogIssues } from "../rules/check";
 import { ectsSummary } from "../rules/ects";
 import { overallGrade } from "../rules/grade";
-import type { CatalogPart, ModuleFacts, ProgrammeCatalog, TrackRules } from "../rules/types";
+import type { CatalogPart, ModuleFacts, OrientationRule, ProgrammeCatalog, TrackRules } from "../rules/types";
 import { profile, studyData } from "../testFixtures";
 import { studyProgress } from "../view/progress";
 import { composedCatalog } from "./compose";
@@ -187,5 +187,17 @@ describe("a Kombinationsstudiengang", () => {
       [0, 2, true],
       [1, 4, false],
     ]);
+  });
+
+  it("keeps each part's kind: module deadlines of a Hauptfach's BT stay apart from the Nebenfach's Orientierungsprüfung", () => {
+    const rules = hf.rules.standard as TrackRules;
+    const deadlines = { ...hf, rules: { standard: { ...rules, orientation: { ...(rules.orientation as OrientationRule), kind: "moduleDeadline" as const } } } };
+    const mixed = composedCatalog(KRPO_2021, [deadlines, nf], []);
+    expect(mixed.rules.standard?.orientation?.kind).toBe("moduleDeadline");
+    const ects = ectsSummary(studyData({ catalog: mixed, profile: profile({ track: "standard" }), modules: [] }), "2027-03-01");
+    expect(ects.parts?.map((p) => p.orientation?.kind)).toEqual(["moduleDeadline", "orientationExam"]);
+    // Together they are no Orientierungsprüfung; a degree whose parts both have one is.
+    expect(ects.orientation?.kind).toBe("moduleDeadline");
+    expect(composedCatalog(KRPO_2021, [hf, nf], []).rules.standard?.orientation?.kind).toBeUndefined();
   });
 });

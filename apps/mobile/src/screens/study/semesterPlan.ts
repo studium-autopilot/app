@@ -8,7 +8,7 @@ import {
   type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
 } from "@studium-autopilot/core";
 import { decimal, ects, grade } from "../../ui/format";
-import { MODULE_STATUS_LABEL } from "../../ui/labels";
+import { MODULE_STATUS_LABEL, ORIENTATION_LABEL } from "../../ui/labels";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/SemesterColumns";
 import { milestoneSemester, type MilestoneName } from "./journeyModel";
 
@@ -161,10 +161,10 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         label: cell.code,
         detail: facts?.short ?? facts?.title,
         name: facts?.title,
-        value: graded ?? (cell.orientation ? "OP" : undefined),
+        value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : undefined),
         ects: cell.ects,
         look: LOOK[cell.status],
-        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? "Orientierungsprüfung" : null, graded ? `Note ${graded}` : null]
+        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null, graded ? `Note ${graded}` : null]
           .filter(Boolean)
           .join(", "),
       };

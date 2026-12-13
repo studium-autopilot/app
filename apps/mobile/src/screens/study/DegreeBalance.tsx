@@ -1,6 +1,7 @@
 import { trackRules, type EctsSummary, type StudyData } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { decimal } from "../../ui/format";
+import { ORIENTATION_LABEL } from "../../ui/labels";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { SlotMeter } from "../../ui/SlotMeter";
 import { Txt } from "../../ui/Text";
@@ -10,8 +11,9 @@ import { orientationSlots } from "./studyModel";
 
 /**
  * A degree made of parts in the Studienverlauf's balance, under the degree's ECTS: each part's own, its name over a bar as the
- * Gesamtnote's parts stand, and its own Orientierungsprüfung by its own rule and deadline (one part's done never reads as the
- * other's, docs/study-model.md › Degrees made of parts). A slot the app has no catalog for stands under them, saying so.
+ * Gesamtnote's parts stand, and its own Orientierungsprüfung (or Fristmodule, `ORIENTATION_LABEL`) by its own rule and deadline
+ * (one part's done never reads as the other's, docs/study-model.md › Degrees made of parts). A slot the app has no catalog for
+ * stands under them, saying so.
  */
 export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSummary }) {
   const composition = study.catalog.composition;
@@ -40,15 +42,15 @@ export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSum
               <View
                 style={styles.line}
                 accessible
-                accessibilityLabel={`Orientierungsprüfung ${part.name}: ${op.met ? "bestanden" : `${decimal(op.ects)} von ${op.required} ECTS`}`}
+                accessibilityLabel={`${ORIENTATION_LABEL[op.kind].name} ${part.name}: ${op.met ? ORIENTATION_LABEL[op.kind].done : `${decimal(op.ects)} von ${op.required} ECTS`}`}
               >
                 <Txt variant="small" tone="muted">
-                  Orientierungsprüfung
+                  {ORIENTATION_LABEL[op.kind].name}
                 </Txt>
                 <SlotMeter slots={slots} accessibilityLabel="" />
                 <View style={styles.flex} />
                 <Txt variant="small" tone={op.met ? "good" : "text"} tabular>
-                  {op.met ? "bestanden" : `${decimal(op.ects)} / ${op.required}`}
+                  {op.met ? ORIENTATION_LABEL[op.kind].done : `${decimal(op.ects)} / ${op.required}`}
                 </Txt>
               </View>
             ) : null}
