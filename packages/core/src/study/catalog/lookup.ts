@@ -1,5 +1,5 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
-import { moduleCodeInText, type ModuleCode } from "../../moduleCode";
+import { asWord, moduleCodeInText, moduleCodesInText, type ModuleCode } from "../../moduleCode";
 import type { ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
 export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): ModuleFacts | undefined {
@@ -7,44 +7,141 @@ export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): Modu
 }
 
 /**
- * The catalog's module a title names (an ILIAS course, an Alma course), else null. The first distinctive code in it decides
- * (`moduleCodeInText`), so a title with another programme's code never lands on a module of this one. Without one, any code of
- * the catalog counts as a whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix
- * (`MA-01` for `MEW-MA-01`), since among the student's own modules it names one.
+ * The catalog's module a title names (an ILIAS course, an Alma course), else null: the first code in it that names one of the
+ * student's modules. A distinctive code (`moduleCodeInText`) counts where the catalog has it; any code of the catalog counts as a
+ * whole word, a generic form (`OC1`) or a code as its handbook prints it without the catalog's prefix (`MA-01` for `MEW-MA-01`),
+ * since among the student's own modules it names one, but never inside or running into another module's distinctive code ("OC1" in
+ * "BCH-M-OC1", "Bio-MIB" in "Bio-MIB-207", the M.Sc.'s MIB-207 as its handbook prints it). So a code
+ * the catalog lacks doesn't hide a later one it has: a room ("OC1 Organische Chemie (Raum C102)", C102 has a WiWi code's form) or a
+ * cross-listing ("B110 / QDS-ML3" for a QDS student).
  */
 export function catalogModuleInText(catalog: ProgrammeCatalog, text: string): ModuleFacts | null {
-  const code = moduleCodeInText(text);
-  if (code !== null) return catalogModule(catalog, code) ?? null;
   let find = finders.get(catalog);
   if (!find) {
-    find = ownCodeFinder(catalog);
+    find = codeFinder(catalog);
     finders.set(catalog, find);
   }
   return find(text);
 }
 
+/**
+ * The module code a title names for the student: their catalog's module (`catalogModuleInText`), else the first distinctive code
+ * (`moduleCodeInText`), whose module the central data or a later change of programme may know. Null without either.
+ */
+export function titleModuleCode(catalog: ProgrammeCatalog, text: string): ModuleCode | null {
+  return catalogModuleInText(catalog, text)?.code ?? moduleCodeInText(text);
+}
+
 const finders = new WeakMap<ProgrammeCatalog, (text: string) => ModuleFacts | null>();
 
-function ownCodeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
+interface Found {
+  start: number;
+  length: number;
+  module: ModuleFacts;
+}
+
+function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
   const written = new Map<string, ModuleFacts>();
   for (const module of catalog.modules) written.set(module.code, module);
-  // A degree made of parts keeps each part's prefix.
-  const prefixes = new Set([catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])]);
-  for (const prefix of prefixes) {
-    if (!prefix) continue;
-    for (const module of catalog.modules) {
-      const printed = module.code.startsWith(prefix) ? module.code.slice(prefix.length) : "";
-      if (printed && !written.has(printed)) written.set(printed, module);
-    }
+  for (const module of catalog.modules) {
+    const printed = printedModuleCode(catalog, module.code);
+    if (printed !== null && !written.has(printed)) written.set(printed, module);
   }
-  if (written.size === 0) return () => null;
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
   const words = [...written.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const pattern = new RegExp(`(?:^|[^A-Za-z0-9])(${words.join("|")})(?=[^A-Za-z0-9]|$)`);
+  const own = words.length ? new RegExp(asWord(`(${words.join("|")})`), "gu") : null;
   return (text) => {
-    const match = pattern.exec(text);
-    return match ? (written.get(match[1] ?? "") ?? null) : null;
+    const distinctive = moduleCodesInText(text);
+    let found: Found | null = null;
+    for (const { code, start } of distinctive) {
+      const module = catalogModule(catalog, code);
+      if (!module) continue;
+      found = { start, length: code.length, module };
+      break;
+    }
+    for (const match of own ? text.matchAll(own) : []) {
+      const word = match[1] ?? "";
+      const start = match.index ?? 0;
+      if (found && start > found.start) break;
+      const module = written.get(word);
+      if (!module || distinctive.some((code) => within(code, start, word.length))) continue;
+      if (!found || start < found.start || word.length > found.length) found = { start, length: word.length, module };
+    }
+    return found?.module ?? null;
   };
+}
+
+/**
+ * A word that overlaps a distinctive code is part of that code: one inside it ("OC1" in "BCH-M-OC1") and one that runs into it
+ * ("Bio-MIB" in "Bio-MIB-207"). Only one that starts at or before the code and runs past its end is a longer code of its own
+ * ("GEO 21-1" past "GEO 21").
+ */
+function within(code: { code: string; start: number }, start: number, length: number): boolean {
+  const end = code.start + code.code.length;
+  const wordEnd = start + length;
+  if (wordEnd <= code.start || start >= end) return false;
+  return !(start <= code.start && wordEnd > end);
+}
+
+/**
+ * Printed codes titles use for other things: a letter alone is an initial or a mark ("Prof. M. Maier", "(P) Grundpraktikum"), BA
+ * and MA name the degrees ("Infotag BA/MA", "M.A."). Chemie's CHE-P, CHE-M and CHE-BA and Physik's PHY-BA and PHY-MA count in a
+ * title only by their whole code.
+ */
+const DEGREES = new Set(["BA", "MA"]);
+
+/** The catalog's `codePrefix` a code starts with; a degree made of parts keeps each part's. */
+function prefixOf(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | undefined {
+  return [catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])].find((prefix) => prefix && code.startsWith(prefix));
+}
+
+/**
+ * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
+ * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
+ */
+export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | null {
+  const prefix = prefixOf(catalog, code);
+  if (!prefix) return null;
+  const printed = code.slice(prefix.length);
+  return printed.length >= 2 && /\p{L}/u.test(printed) && !DEGREES.has(printed) ? printed : null;
+}
+
+/**
+ * A module's code where a place has no room for the whole (a narrow box of the week, a widget's), shortened only where the short
+ * form still names one module of the student's catalog: without the catalog's `codePrefix` (its printed code, "M13" for PIR-M13) or
+ * the prefix every code of the catalog shares ("EC1a" for QDS-EC1a), and only where the rest begins with a letter, since a number
+ * alone reads as a group's or a room's ("7a" of EWSA-7a, "009" of BEE-009). Else the whole code: programmes side by side in one
+ * catalog share no prefix (the Informatik Masters' BIO-4210, INFO-4210 and ML-4210 would all read "4210").
+ */
+export function moduleShortCode(catalog: ProgrammeCatalog, code: ModuleCode): string {
+  let shorts = shortCodes.get(catalog);
+  if (!shorts) {
+    shorts = shortCodesOf(catalog);
+    shortCodes.set(catalog, shorts);
+  }
+  return shorts.get(code) ?? code;
+}
+
+const shortCodes = new WeakMap<ProgrammeCatalog, ReadonlyMap<ModuleCode, string>>();
+
+function shortCodesOf(catalog: ProgrammeCatalog): ReadonlyMap<ModuleCode, string> {
+  const codes = catalog.modules.map((module) => module.code);
+  const first = codes[0] ?? "";
+  const dash = first.indexOf("-");
+  const head = dash > 0 ? first.slice(0, dash + 1) : "";
+  const shared = head && codes.every((code) => code.startsWith(head)) ? head : "";
+  const restOf = (code: ModuleCode): string | null => {
+    const prefix = prefixOf(catalog, code) ?? shared;
+    const rest = prefix && code.startsWith(prefix) ? code.slice(prefix.length) : "";
+    return /^\p{L}/u.test(rest) ? rest : null;
+  };
+  const rests = new Map(codes.map((code) => [code, restOf(code)]));
+  // How many modules a text could stand for: its own code, and the short form of another.
+  const shown = new Map<string, number>();
+  for (const [code, rest] of rests) for (const text of rest === null ? [code] : [code, rest]) shown.set(text, (shown.get(text) ?? 0) + 1);
+  const shorts = new Map<ModuleCode, string>();
+  for (const [code, rest] of rests) if (rest !== null && shown.get(rest) === 1) shorts.set(code, rest);
+  return shorts;
 }
 
 /**

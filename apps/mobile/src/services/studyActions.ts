@@ -45,6 +45,7 @@ import {
   loadUserState,
 } from "../data/userRepo";
 import { profileOf, profileRow, provisionalHeld, writeProfileFields, type ProfilePatch } from "../data/profileRow";
+import { followProgramme } from "./documents";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
 import type { AnsweredTrack, OwnEventInput } from "../state/store";
@@ -190,7 +191,7 @@ async function profileWrite(
     return profileOf(await profileRow(tx));
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
-  rt.catalog = catalogOf(stored.profile);
+  await followProgramme(rt);
 }
 
 /**

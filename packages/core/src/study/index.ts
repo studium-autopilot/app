@@ -19,7 +19,7 @@ export {
   type DegreeParts,
 } from "./catalog/degree";
 export { FRAMES, frameOf, type Frame, type Slot } from "./catalog/frames/index";
-export { catalogModule, catalogModuleInText, chosenTrack, moduleShortName } from "./catalog/lookup";
+export { catalogModule, catalogModuleInText, chosenTrack, moduleShortCode, moduleShortName, printedModuleCode, titleModuleCode } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
 export { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";
 
@@ -76,7 +76,7 @@ export { closingDay, phaseOf, registrationRow, registrations, type Registration,
 export { entriesBetween, moduleColours, type Timetable, type TimetableEntry } from "./timetable/sessions";
 export { sessionRoom, type IliasSession } from "./timetable/sessionRoom";
 export type { LaneLayout } from "./timetable/lanes";
-export { weekGrid, type CancelReason, type EmptyWeek, type GridItem, type WeekGrid } from "./timetable/weekGrid";
+export { weekGrid, withShortCodes, type CancelReason, type EmptyWeek, type GridItem, type WeekGrid } from "./timetable/weekGrid";
 export { quietWeek, type QuietWeek } from "./timetable/quietWeek";
 
 export { dashboardTiles, type DashboardTiles } from "./view/dashboard";

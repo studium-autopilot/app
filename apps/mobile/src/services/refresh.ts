@@ -120,7 +120,7 @@ async function calendarStep(rt: Runtime, deps: FeedDeps, until: IsoDate, timetab
   let done = false;
   void Promise.resolve(timetables).then(() => done || step(rt, "calendar"), () => undefined);
   try {
-    const calendar = await refreshIliasCalendar(deps, until, modules, timetables);
+    const calendar = await refreshIliasCalendar(deps, until, rt.catalog, modules, timetables);
     if (calendar.kind !== "ok") return { problem: calendar.kind === "problem" ? calendar.problem : null };
     const { events, complete } = calendar.value;
     reach(rt);

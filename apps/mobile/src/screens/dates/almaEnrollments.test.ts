@@ -1,4 +1,4 @@
-import type { ExamPeriod } from "@studium-autopilot/core";
+import { bundledCatalog, type ExamPeriod } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
 import type { EnrollmentCheck } from "../../state/connections";
@@ -14,30 +14,51 @@ const entry = (overrides: Partial<AlmaExamEntry> = {}): AlmaExamEntry => ({
 const page = (exams: AlmaExamEntry[], others: { title: string }[] = []): EnrollmentCheck => ({
   on: ON, state: "entries", semester: "WS 2026/27", exams, others,
 });
+const ecoba = bundledCatalog();
 const b180: AlmaTarget = { code: "B180", semester: "WS 2026/27", date: "2027-01-30", period: MAIN };
 
 describe("almaEnrollments", () => {
   it("matches registration by day or period, isolates sittings, and ignores other semesters or unknown pages", () => {
-    expect(almaExamState(b180, page([entry()]))).toEqual({ kind: "registered", on: ON });
-    expect(almaExamState(b180, page([entry({ status: "other", statusText: "nicht zugelassen" })]))).toEqual({ kind: "status", text: "nicht zugelassen", on: ON });
-    expect(almaExamState({ ...b180, date: "2027-04-01", period: RESIT }, page([entry()]))).toBeNull();
-    expect(almaExamState({ ...b180, semester: "SS 2027" }, page([entry()]))).toBeNull();
-    expect(almaExamState(b180, { on: ON, state: "unknown", semester: null })).toBeNull();
-    expect(almaRegisteredIn("B180", MAIN, page([entry()]))).toBe(true);
-    expect(almaRegisteredIn("B180", RESIT, page([entry()]))).toBe(false);
+    expect(almaExamState(b180, page([entry()]), ecoba)).toEqual({ kind: "registered", on: ON });
+    expect(almaExamState(b180, page([entry({ status: "other", statusText: "nicht zugelassen" })]), ecoba)).toEqual({ kind: "status", text: "nicht zugelassen", on: ON });
+    expect(almaExamState({ ...b180, date: "2027-04-01", period: RESIT }, page([entry()]), ecoba)).toBeNull();
+    expect(almaExamState({ ...b180, semester: "SS 2027" }, page([entry()]), ecoba)).toBeNull();
+    expect(almaExamState(b180, { on: ON, state: "unknown", semester: null }, ecoba)).toBeNull();
+    expect(almaRegisteredIn("B180", MAIN, page([entry()]), ecoba)).toBe(true);
+    expect(almaRegisteredIn("B180", RESIT, page([entry()]), ecoba)).toBe(false);
   });
 
   it("reports absent only when Alma returned no unrecognised entries or other units", () => {
     const b110: AlmaTarget = { code: "B110", semester: "WS 2026/27", date: "2027-02-06", period: MAIN };
-    expect(almaExamState(b110, page([entry()]))).toEqual({ kind: "absent", on: ON });
-    expect(almaExamState(b110, { on: ON, state: "none", semester: "WS 2026/27" })).toEqual({ kind: "absent", on: ON });
-    expect(almaExamState(b110, page([entry(), entry({ moduleCode: null, title: "Klausur ohne Code" })]))).toBeNull();
-    expect(almaExamState(b110, page([entry()], [{ title: "Veranstaltung: Kolloquium" }]))).toBeNull();
+    expect(almaExamState(b110, page([entry()]), ecoba)).toEqual({ kind: "absent", on: ON });
+    expect(almaExamState(b110, { on: ON, state: "none", semester: "WS 2026/27" }, ecoba)).toEqual({ kind: "absent", on: ON });
+    expect(almaExamState(b110, page([entry(), entry({ moduleCode: null, title: "Klausur ohne Code" })]), ecoba)).toBeNull();
+    expect(almaExamState(b110, page([entry()], [{ title: "Veranstaltung: Kolloquium" }]), ecoba)).toBeNull();
+  });
+
+  it("reads an entry's module with the student's catalog: generic codes, printed codes and codes behind a room", () => {
+    const chemie = bundledCatalog("bsc-chemie-po2025");
+    const oc1: AlmaTarget = { code: "OC1", semester: "WS 2026/27", date: "2027-02-03", period: MAIN };
+    const ac1: AlmaTarget = { code: "AC1", semester: "WS 2026/27", date: "2027-02-10", period: MAIN };
+    // OC1's form counts only among the student's own codes, so the reader found none; C102 is a room in a WiWi code's form.
+    const organic = entry({ title: "OC1 Organische Chemie I", moduleCode: null, dates: ["2027-02-03"] });
+    const roomed = entry({ title: "OC1 Organische Chemie I (Raum C102)", moduleCode: "C102", dates: ["2027-02-03"] });
+    expect(almaExamState(oc1, page([organic]), chemie)).toEqual({ kind: "registered", on: ON });
+    expect(almaExamState(oc1, page([roomed]), chemie)).toEqual({ kind: "registered", on: ON });
+    expect(almaExamState(ac1, page([organic]), chemie)).toEqual({ kind: "absent", on: ON });
+    expect(almaLeftOver([oc1], page([organic]), chemie)).toEqual([]);
+
+    const pir = bundledCatalog("ma-peace-research-and-international-relations-po2024");
+    const m13: AlmaTarget = { code: "PIR-M13", semester: "WS 2026/27", date: "2027-02-05", period: MAIN };
+    const peace = entry({ title: "M13 Peace Education", moduleCode: null, dates: ["2027-02-05"] });
+    expect(almaExamState(m13, page([peace]), pir)).toEqual({ kind: "registered", on: ON });
+    expect(almaRegisteredIn("PIR-M13", MAIN, page([peace]), pir)).toBe(true);
+    expect(almaLeftOver([m13], page([peace]), pir)).toEqual([]);
   });
 
   it("preserves unmatched Alma exams and unknown units in almaLeftOver", () => {
     const other = entry({ title: "S220-1 Ökonometrie", moduleCode: "S220", dates: ["2027-02-12"] });
-    expect(almaLeftOver([b180], page([entry(), other], [{ title: "Veranstaltung: Kolloquium" }]))).toEqual([
+    expect(almaLeftOver([b180], page([entry(), other], [{ title: "Veranstaltung: Kolloquium" }]), ecoba)).toEqual([
       { title: "S220-1 Ökonometrie", status: "zugelassen", date: "2027-02-12" },
       { title: "Veranstaltung: Kolloquium", status: null, date: null },
     ]);

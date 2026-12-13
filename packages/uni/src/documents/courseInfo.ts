@@ -3,7 +3,16 @@
  * (`objectModules`), and the student's groups from the memberships page, which the timetable's "my group" matches
  * (`myIliasGroups`). Titles and descriptions stay on the device, never on the lock screen.
  */
-import { formatSemesterName, moduleCodeInText, type CourseMembership, type IsoDate, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
+import {
+  catalogModuleInText,
+  formatSemesterName,
+  moduleCodeInText,
+  type CourseMembership,
+  type IsoDate,
+  type ModuleCode,
+  type ProgrammeCatalog,
+  type SemesterName,
+} from "@studium-autopilot/core";
 import type { Membership } from "../ilias/memberships";
 import type { DocumentStore } from "./store";
 import type { GroupRow } from "./types";
@@ -40,15 +49,17 @@ export interface IliasGroup {
 
 /**
  * The student's ILIAS groups, as listed on the memberships page. The module code comes from the course the crawl found the group
- * in, else from the title or the heading (usually the group's course); the semester from the heading, title or description.
+ * in, else from the title or the heading (usually the group's course): a code the student's catalog has in either
+ * (`catalogModuleInText`), else the first distinctive code in either. The semester from the heading, title or description.
  */
-export async function myIliasGroups(store: DocumentStore): Promise<IliasGroup[]> {
+export async function myIliasGroups(store: DocumentStore, catalog: ProgrammeCatalog): Promise<IliasGroup[]> {
   const [groups, containers, courses] = await Promise.all([store.groups(), store.containers(), store.courses()]);
   const courseOf = new Map(containers.map((container) => [container.id, container.courseId]));
   const codes = new Map(courses.map((course) => [course.refId, course.moduleCode]));
+  const own = (text: string) => catalogModuleInText(catalog, text)?.code ?? null;
   return groups.map(({ refId, title, description, heading, period }) => ({
     refId, title, description,
-    moduleCode: codes.get(courseOf.get(refId) ?? "") ?? moduleCodeInText(title) ?? moduleCodeInText(heading),
+    moduleCode: codes.get(courseOf.get(refId) ?? "") ?? own(title) ?? own(heading) ?? moduleCodeInText(title) ?? moduleCodeInText(heading),
     semester: semesterOfHeading(heading) ?? semesterOfHeading(title) ?? semesterOfHeading(description),
     period: period ?? null,
   }));
@@ -59,9 +70,9 @@ export async function myIliasGroups(store: DocumentStore): Promise<IliasGroup[]>
  * the semester their title names and their period, and the groups as `myIliasGroups` reads them. Which semester they count in
  * is the study rules' call (`semesterModules`): students stay members of old courses.
  */
-export async function iliasMemberships(store: DocumentStore): Promise<CourseMembership[]> {
+export async function iliasMemberships(store: DocumentStore, catalog: ProgrammeCatalog): Promise<CourseMembership[]> {
   const courses = (await store.courses()).filter((course) => course.type === "crs" && course.removedAt === null);
-  const groups = await myIliasGroups(store);
+  const groups = await myIliasGroups(store, catalog);
   return [
     ...courses.flatMap((course) =>
       course.moduleCode ? [{ moduleCode: course.moduleCode, semester: semesterOfHeading(course.title), period: course.period ?? null }] : [],

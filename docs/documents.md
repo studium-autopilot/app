@@ -9,7 +9,7 @@ Documents/<course title>/…   (course without a catalog module code)
 ```
 - Top folder uses the catalog title (course titles may contain join passwords). Multiple courses/groups for one module get course subfolders.
 - Containers: folders (`fold`), joined groups (`grp`), sessions (`sess`), content pages (`copa`), media pools (`mep`/`mepfold`, no local files/folders). Non-file objects (links, forums, tests, exercises, videos, unjoined groups, unknown types) store as `ItemRow` so nothing on ILIAS is lost.
-- File names: `<Code> <ILIAS title>.<ext>` (code not doubled), passwords stripped (`withoutPassword`), sanitised (`safeFileName`, ≤ 120 chars / 240 B), APFS-style case/normalisation-insensitive deduplication (` (2)`, ` (3)`).
+- File names: `<Code> <ILIAS title>.<ext>` (code not doubled: a title that starts with the code as a word of its own, whole or as its handbook prints it, `MA-01` for `MEW-MA-01` (`printedModuleCode`), keeps it once), passwords stripped (`withoutPassword`), sanitised (`safeFileName`, ≤ 120 chars / 240 B), APFS-style case/normalisation-insensitive deduplication (` (2)`, ` (3)`).
 
 ## Sync Schedule, Changes and Downloads
 - **Budgeted incremental runs (`syncDocuments`):** persists as it goes; prioritises never-listed containers over downloads (so large files never hide the tree) and visits due containers by staleness, not course order. Adaptive revisit interval: 1 h after a change, doubling up to 1 d (active course, activity < 60 d) or 7 d (quiet course).

@@ -6,7 +6,7 @@ import { typeset } from "./typeset";
 import { REGULAR_WIDTH } from "./useLayout";
 import { useTheme } from "./useTheme";
 
-export type TextVariant = "body" | "rowTitle" | "title500" | "meta" | "small" | "label" | "caps" | "section" | "area" | "metric" | "display" | "title" | "hero";
+export type TextVariant = "body" | "rowTitle" | "title500" | "denseTitle" | "meta" | "small" | "label" | "caps" | "section" | "area" | "metric" | "display" | "title" | "hero";
 export type TextTone = keyof Pick<Palette, "text" | "muted" | "faint" | "accentText" | "onAccent" | "onSelection" | "good" | "warn" | "bad" | "info">;
 
 const display = (fontSize: number): TextStyle => ({ fontSize, fontFamily: DISPLAY_FONT, fontWeight: "500", lineHeight: displayLineHeight(fontSize) });
@@ -15,6 +15,7 @@ const VARIANTS: Readonly<Record<TextVariant, TextStyle>> = {
   body: { fontSize: TYPE.body, lineHeight: 22 },
   rowTitle: { fontSize: TYPE.body, fontWeight: "600", lineHeight: 22 },
   title500: { fontSize: TYPE.body, fontWeight: "500", lineHeight: 22 },
+  denseTitle: { fontSize: TYPE.dense, fontWeight: "600", lineHeight: 19 },
   meta: { fontSize: TYPE.meta, lineHeight: 18 },
   small: { fontSize: TYPE.small, lineHeight: 16 },
   label: { fontSize: TYPE.small, fontWeight: "600", lineHeight: 16 },

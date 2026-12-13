@@ -10,7 +10,7 @@
 import type { ContainerItem } from "../ilias/items";
 import { fullDescription } from "./description";
 import { markItemsRemoved, upsertItem } from "./itemRows";
-import { documentFileName, folderName, isVariantOf, nameKey, uniqueName } from "./names";
+import { documentFileName, folderName, isVariantOf, nameKey, uniqueName, type NamingCatalog } from "./names";
 import { relocateContainer, relocateDocument, type RelocateDeps } from "./relocate";
 import { HOUR_MS } from "./schedule";
 import { adoptPredecessor, findPredecessor } from "./successor";
@@ -27,7 +27,12 @@ import {
 } from "./tree";
 import type { ContainerRow, ContainerType, DocumentRow } from "./types";
 
-export interface ListingDeps extends RelocateDeps {
+/** What naming a file needs beside moving it: the student's catalog (`documentFileName`). */
+export interface NamingDeps extends RelocateDeps {
+  catalog: NamingCatalog;
+}
+
+export interface ListingDeps extends NamingDeps {
   now: number;
 }
 
@@ -120,14 +125,14 @@ export function newDocumentRow(container: ContainerRow, item: LinkedItem, id: st
 }
 
 /** A subtree that moved to another course (a group root found inside a course): its files take that course's module code. */
-async function moveToCourse(deps: RelocateDeps, containerId: string, courseId: string): Promise<void> {
+async function moveToCourse(deps: NamingDeps, containerId: string, courseId: string): Promise<void> {
   const moduleCode = deps.tree.courses.get(courseId)?.moduleCode ?? null;
   for (const child of containersIn(deps.tree, containerId)) {
     await saveContainer(deps.store, deps.tree, { ...child, courseId });
     await moveToCourse(deps, child.id, courseId);
   }
   for (const document of documentsIn(deps.tree, containerId)) {
-    const desired = documentFileName(moduleCode, document.title, document.extension, document.id);
+    const desired = documentFileName(moduleCode, document.title, document.extension, document.id, deps.catalog);
     if (!holdsName(document) || isVariantOf(document.name, desired)) {
       await patchDocument(deps.store, deps.tree, document.id, { courseId });
       continue;
@@ -142,7 +147,7 @@ async function moveToCourse(deps: RelocateDeps, containerId: string, courseId: s
  * `upsertContainer`'s last steps. Their subtree takes the new course and the row goes, as that run would have done. A root of a
  * course has no parent, so a course whose root has one is such a leftover. True when any was settled (the layout runs again).
  */
-export async function settleFormerRoots(deps: RelocateDeps): Promise<boolean> {
+export async function settleFormerRoots(deps: NamingDeps): Promise<boolean> {
   let settled = false;
   for (const course of [...deps.tree.courses.values()]) {
     const root = deps.tree.containers.get(course.refId);
@@ -210,7 +215,7 @@ async function updateDocument(deps: ListingDeps, note: ChangeNote | null, contai
   let name = existing.name;
   if (moved || renamed || reappeared) {
     const taken = takenNames(deps.tree, container.id, existing.id);
-    const desired = documentFileName(deps.tree.courses.get(container.courseId)?.moduleCode ?? null, item.title, extension, existing.id);
+    const desired = documentFileName(deps.tree.courses.get(container.courseId)?.moduleCode ?? null, item.title, extension, existing.id, deps.catalog);
     if (renamed || taken.has(nameKey(name))) name = uniqueName(desired, taken);
   }
   if (moved || name !== existing.name) {
@@ -294,7 +299,7 @@ export async function applyListing(deps: ListingDeps, container: ContainerRow, i
       await adoptPredecessor(deps, row, predecessor);
     } else {
       const moduleCode = deps.tree.courses.get(container.courseId)?.moduleCode ?? null;
-      row.name = uniqueName(documentFileName(moduleCode, item.title, item.extension, id), takenNames(deps.tree, container.id));
+      row.name = uniqueName(documentFileName(moduleCode, item.title, item.extension, id, deps.catalog), takenNames(deps.tree, container.id));
       await insertDocument(deps.store, deps.tree, row);
       result.added.push(id);
     }

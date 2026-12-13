@@ -85,7 +85,7 @@ export function frameLines(frame: BoxFrame, height: number, scale = 1): number {
 }
 
 /** What `parallelEntries` reads of a session: a week's `GridItem`, or a widget's session (`widgets/weekShared.ts`). */
-export type EntryItem = Pick<GridItem, "moduleCode" | "title" | "kind" | "room" | "cancelReason" | "exception" | "unofficial" | "placeholder" | "startsOn">;
+export type EntryItem = Pick<GridItem, "moduleCode" | "shortCode" | "title" | "kind" | "room" | "cancelReason" | "exception" | "unofficial" | "placeholder" | "startsOn">;
 
 /** The most lines an hour grows for a name: a title longer than that shows its first words (`nameHead`). */
 const MOST_NAME_LINES = 5;
@@ -117,6 +117,7 @@ export function parallelEntries<T extends EntryItem>(items: readonly T[], nameOf
     if (!keys.has(module)) keys.set(module, key);
     return {
       code: named ? null : (item.moduleCode ?? null),
+      shortCode: named ? null : (item.shortCode ?? null),
       name: twin ? COURSE_KIND_LABEL[item.kind] : nameOf(item),
       key,
       room: note ? null : (item.room ?? null),
@@ -236,6 +237,7 @@ function boxContentAt(item: GridItem, name: string, usual: UsualSlot, width: num
   return boxContent({
     code: named ? null : (item.moduleCode ?? null),
     lastCode: item.moduleCode ?? null,
+    shortCode: item.shortCode ?? null,
     brief: item.blockEnd - item.blockStart < 60,
     name,
     room: item.room ?? (item.online ? "online" : null),

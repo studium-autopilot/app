@@ -7,7 +7,6 @@
  * Each read also says what the feed held (`FeedLog`) for the refresh log.
  */
 import {
-  catalogModuleInText,
   iliasDateEvents,
   iliasDeadlineEvents,
   timetableSessions,
@@ -101,13 +100,15 @@ export interface AlmaTimetableRead {
 
 /**
  * Everything in the ILIAS calendar: deadlines, group sign-up windows and the other dates (`iliasDateEvents`). `modules`: each
- * ILIAS object's module from the crawl (`objectModules`); a deadline the crawl hasn't seen falls back to a code in its title.
+ * ILIAS object's module from the crawl (`objectModules`); a deadline the crawl hasn't seen falls back to a code in its title,
+ * read with the student's `catalog`.
  * `timetables` (Alma and central): an ILIAS session one of them has only names it. Given as a promise (the Alma read still
  * running), the feed is fetched at once and read once they are there; a renewal's login waits for them too.
  */
 export function refreshIliasCalendar(
   deps: FeedDeps,
   until: IsoDate,
+  catalog: ProgrammeCatalog,
   modules: ReadonlyMap<string, ModuleCode>,
   timetables: readonly Timetable[] | Promise<readonly Timetable[]>,
 ): Promise<FeedResult<IliasDeadlinesRead>> {
@@ -119,7 +120,7 @@ export function refreshIliasCalendar(
     const { deadlines, unknownKind, windows, entries } = result.counts;
     const log = { deadlines, unknownKind, dates: windows + entries, warnings: result.warnings.length };
     const dates = iliasDateEvents(result.windows, result.entries, { moduleCodeOf, isTimetabled: timetableSessions(await ready) });
-    const events = [...iliasDeadlineEvents(result.deadlines, { moduleCodeOf }), ...dates];
+    const events = [...iliasDeadlineEvents(result.deadlines, { moduleCodeOf, catalog }), ...dates];
     return { value: { events, complete: result.complete, log }, empty: false };
   };
   return readFeed(deps, "ilias-calendar", read, false, ready);
@@ -132,7 +133,7 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
     deps,
     "alma-timetable",
     (text) => {
-      const result = almaTimetable(text, { until, moduleCodeOf });
+      const result = almaTimetable(text, { until, catalog, moduleCodeOf });
       if (result.kind !== "timetable") return null;
       const log = { sessions: result.timetable.sessions.length, allDaySkipped: result.allDaySkipped, warnings: result.warnings.length };
       return { value: { timetable: result.timetable, log }, empty: result.timetable.sessions.length === 0 };
@@ -142,8 +143,9 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
 }
 
 /**
- * For a title without a distinctive code: a code of the catalog's own in it (`catalogModuleInText`), else a catalog module whose
- * German or English title the course title contains (the longest wins).
+ * For a title without a code (the reader tried the catalog's and the distinctive ones first): the catalog module whose German or
+ * English title the course title contains, the longest such title winning. Where the longest names more than one module (EcoBA's
+ * S311 and S312 share theirs), the course stays without one: a guess would give one module's sessions to the other.
  */
 function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode | null {
   const keys = catalog.modules
@@ -151,9 +153,10 @@ function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode
     .filter((entry) => entry.key.length >= 8)
     .sort((a, b) => b.key.length - a.key.length);
   return (title) => {
-    const own = catalogModuleInText(catalog, title);
-    if (own) return own.code;
     const key = titleKey(title);
-    return keys.find((entry) => key.includes(entry.key))?.code ?? null;
+    const best = keys.find((entry) => key.includes(entry.key));
+    if (!best) return null;
+    const tied = keys.filter((entry) => entry.key.length === best.key.length && key.includes(entry.key));
+    return tied.every((entry) => entry.code === best.code) ? best.code : null;
   };
 }

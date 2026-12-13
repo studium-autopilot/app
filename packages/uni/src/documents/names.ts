@@ -4,7 +4,7 @@
  * and goes through `safeFileName`: no "/", ":" or control characters, no leading dot, at most 120 characters and 240 bytes.
  * Siblings never share a name; APFS compares names case- and normalisation-insensitively, so `nameKey` does too.
  */
-import { moduleCodeInText, nfc, withoutPassword, type ModuleCode } from "@studium-autopilot/core";
+import { nfc, printedModuleCode, startsWithCode, withoutPassword, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { safeFileName } from "../ilias/fileName";
 
 const MAX_CHARS = 120;
@@ -12,11 +12,17 @@ const MAX_BYTES = 240;
 
 const idFallback = (id: string) => `ILIAS ${id.replace(/[^A-Za-z0-9._-]/g, "-")}`;
 
-/** `<Code> <title>.<ext>`; the code isn't doubled when the title already starts with it. */
-export function documentFileName(moduleCode: ModuleCode | null, title: string, extension: string | null, id: string): string {
+/** What a file's name needs of the student's catalog: how its handbook prints a prefixed code (`printedModuleCode`). */
+export type NamingCatalog = Pick<ProgrammeCatalog, "codePrefix">;
+
+/**
+ * `<Code> <title>.<ext>`; the code isn't doubled when the title already starts with it as a word of its own, whole or as its
+ * handbook prints it ("MA-01 Folien" for MEW-MA-01).
+ */
+export function documentFileName(moduleCode: ModuleCode | null, title: string, extension: string | null, id: string, catalog: NamingCatalog): string {
   const clean = withoutPassword(title);
   const base = clean || idFallback(id);
-  const prefixed = moduleCode && !startsWithCode(base, moduleCode) ? `${moduleCode} ${base}` : base;
+  const prefixed = moduleCode && !namesModule(base, moduleCode, catalog) ? `${moduleCode} ${base}` : base;
   return safeFileName(prefixed, extension, idFallback(id));
 }
 
@@ -28,8 +34,9 @@ export function moduleFolderName(moduleCode: ModuleCode, moduleTitle: string): s
   return safeFileName(`${moduleCode} ${moduleTitle}`, null, moduleCode);
 }
 
-function startsWithCode(title: string, moduleCode: ModuleCode): boolean {
-  return title.startsWith(moduleCode) && moduleCodeInText(title) === moduleCode;
+function namesModule(title: string, moduleCode: ModuleCode, catalog: NamingCatalog): boolean {
+  const printed = printedModuleCode(catalog, moduleCode);
+  return startsWithCode(title, moduleCode) || (printed !== null && startsWithCode(title, printed));
 }
 
 /** Comparison key of a name on a case-insensitive file system. */

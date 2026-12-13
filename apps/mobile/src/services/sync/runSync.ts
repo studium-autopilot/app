@@ -3,13 +3,13 @@
  * learning events into this device's database, then write this device's own files, then the other devices' month files this
  * backend lacks events of that this device holds (`carry.ts`). Never in demo mode, never with the switch off. Every step can run again: a sync killed on the way reads the same files at the next one and comes to the same rows.
  */
-import { catalogOf, latestStamp, mergeRows, rowId, rowsToApply, SYNC_FORMAT, type SyncRow } from "@studium-autopilot/core";
+import { latestStamp, mergeRows, rowId, rowsToApply, SYNC_FORMAT, type SyncRow } from "@studium-autopilot/core";
 import { NO_CARRIED, NO_OWN_FILES, saveDeviceValues, type SyncKey, type SyncValues } from "../../data/deviceRepo";
 import { SEEN_KIND } from "../../data/documentRepo";
 import { loadLearning, loadOptionVersions } from "../../data/learningRepo";
 import { loadUserState } from "../../data/userRepo";
 import { allRows, isRecord, putSyncedRows } from "../../data/userRows";
-import { refreshDocumentsView } from "../documents";
+import { followProgramme, refreshDocumentsView } from "../documents";
 import { mergeWrite } from "../rowWrite";
 import { setDevice, type Runtime } from "../runtime";
 import type { SyncBackend, SyncListing } from "./backend";
@@ -212,8 +212,8 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
   if (reloaded.renamed) rt.device = { ...rt.device, ...renamedValues(rt, reloaded.renamed) };
   if (reloaded.state) {
     rt.user = reloaded.state.user;
-    rt.catalog = catalogOf(rt.user.profile);
     rt.learning = reloaded.state.learning;
+    await followProgramme(rt);
   }
   const seen: SyncRow[] = [];
   for (const row of mergeRows(incoming.rows.filter((one) => one.kind === SEEN_KIND)).values()) {

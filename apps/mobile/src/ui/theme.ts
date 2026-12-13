@@ -187,6 +187,13 @@ export const MARK_COLOURS = perLook(markColours);
 
 export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
+/** The gap between a row's title and its meta line, in every kind of row. */
+export const LINE_GAP = 2;
+
+/** How a control shows that it is pressed or can't be used now: one value each, on every screen. */
+export const PRESSED_OPACITY = 0.6;
+export const DISABLED_OPACITY = 0.4;
+
 export { RADIUS } from "./radius";
 
 /**
@@ -205,6 +212,8 @@ export const TYPE = {
   area: 22,
   metric: 28,
   body: 17,
+  /** The title of a dense list's row (`DenseRow`, the tiles of Heute and Kontakte): six rows fit half a phone screen. */
+  dense: 15,
   meta: 13,
   small: 12,
   /** Tracked capitals of tile and group labels; capitals read about a point larger than lower case. */

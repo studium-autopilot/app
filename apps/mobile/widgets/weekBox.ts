@@ -9,7 +9,7 @@
  * The extension can't measure text, so the app sets the lines for the boxes the widget has on this device (`size.ts`), from the
  * layout's numbers below. `WeekWidget.tsx` draws with the same numbers but can't import them: change both together.
  */
-import { shortModuleCode, type WidgetSession } from "@studium-autopilot/core";
+import type { WidgetSession } from "@studium-autopilot/core";
 import { boxContent } from "../src/ui/boxContent";
 import { roomForm } from "../src/ui/boxLines";
 import { COURSE_KIND_LABEL } from "../src/ui/labels";
@@ -102,6 +102,7 @@ export function boxText(session: WidgetSession, width: number, lines: number, co
   const content = boxContent({
     code: null,
     lastCode: code,
+    shortCode: session.shortCode ?? null,
     // Words break into pieces of four letters only, else the box says its code, as a 45-minute box of the app's week: "Ma- /
     // the" in half a column read as fragments.
     brief: true,
@@ -120,6 +121,7 @@ export function boxText(session: WidgetSession, width: number, lines: number, co
   if (content.code) name.unshift(line(content.shortCode ?? code ?? "", "name"));
   const said = [...name, ...(content.note ?? []).map((text) => line(text, "note")), ...(content.room ?? []).map((text) => line(text, "room"))];
   if (said.length || !code) return said;
-  // Not even the code fits whole: it shrinks to fit (`minScale`), without its programme's prefix where the whole would need more.
-  return [line(textWidth(code, "semibold") * WEEK_LAYOUT.minScale <= measured ? code : shortModuleCode(code), "name")];
+  // Not even the code fits whole: it shrinks to fit (`minScale`), without its programme's prefix where the whole would need more
+  // and the catalog shortens it (`WidgetSession.shortCode`).
+  return [line(textWidth(code, "semibold") * WEEK_LAYOUT.minScale <= measured ? code : (session.shortCode ?? code), "name")];
 }

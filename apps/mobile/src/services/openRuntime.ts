@@ -73,6 +73,8 @@ export async function openRuntime(deps: AppStoreDeps, published: SemesterCalenda
     learning,
     documents: EMPTY_DOCUMENTS,
     documentsBuild: 0,
+    viewCatalog: null,
+    documentsBuilding: null,
     documentPaths: new Map(),
     iliasGroups: [],
     iliasMemberships: [],

@@ -1,4 +1,3 @@
-import { shortModuleCode } from "@studium-autopilot/core";
 import { boxLines, compareScores, linesFit, MIN_PIECE, nameForms, nameHead, roomFit, roomSet, type RoomStyle } from "./boxLines";
 import { SHRINK, textWidth, UNSEEN, type Face } from "./textWidth";
 import { partRuns } from "./format";
@@ -11,6 +10,11 @@ export interface BoxInput {
    * ("B180" where "Jahresab-" stood alone in a 45-minute box, a fragment, review 17.11.).
    */
   lastCode?: string | null;
+  /**
+   * The code as the student's catalog shortens it where the whole is too wide (`GridItem.shortCode`, `moduleShortCode`: "EC1a"
+   * for QDS-EC1a); absent where it stays whole.
+   */
+  shortCode?: string | null;
   /**
    * The box is shorter than an hour, which grows no hour (`crowdedScale`): its words break into pieces of four letters only,
    * else it says its code. A longer box breaks a word that has no such pieces within its line at shorter ones first ("Sus-",
@@ -90,10 +94,11 @@ const pillWidth = (label: string) => PILL_CHROME + textWidth(label, "regular", 1
  * whole beside it ("B180 Jahresabschluss"). Only where no form of the name fits whole in all the box's lines does it show the
  * name's first whole words, and nothing else (`nameHead`: "Global" for "Global Strategy" in a 45-minute box's one line); where
  * not even the first word fits whole, the module's code alone (`lastCode`: "B180" for "Jahresabschluss" in a 45-minute box's
- * one line), without its programme's prefix where the whole code is too wide ("EC1a", `shortModuleCode`). Never half a word.
+ * one line), without its programme's prefix where the whole code is too wide and the catalog shortens it ("EC1a", `shortCode`).
+ * Never half a word.
  */
 export function boxContent(input: BoxInput): BoxContent {
-  const { code, lastCode = null, brief = false, name, room, style, note, noteFace, roomAfterNote = false, kind, width, lines, twin = false, roomKind = null } = input;
+  const { code, lastCode = null, shortCode = null, brief = false, name, room, style, note, noteFace, roomAfterNote = false, kind, width, lines, twin = false, roomKind = null } = input;
   const wide = width / SHRINK;
   const forms = nameForms(name);
   // Each form set at the box's width and at the width a line may shrink to; the second often saves a line ("Jahresab-"). A set
@@ -193,8 +198,7 @@ export function boxContent(input: BoxInput): BoxContent {
   if (textWidth(last, "semibold") <= wide) return { ...words([]), code: true, used: 1 };
   // A prefix every module of the programme shares says nothing in the student's week: "QDS-EC1a", "QDS-EC1b" and "QDS-FO10"
   // fit no line of an iPhone SE's 45-minute box, which then named nothing (review 17.11.); "EC1a" does.
-  const short = shortModuleCode(last);
-  return short !== last && textWidth(short, "semibold") <= wide ? { ...words([]), code: true, shortCode: short, used: 1 } : words([]);
+  return shortCode && shortCode !== last && textWidth(shortCode, "semibold") <= wide ? { ...words([]), code: true, shortCode, used: 1 } : words([]);
 }
 
 /**

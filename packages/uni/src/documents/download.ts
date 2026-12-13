@@ -12,7 +12,7 @@ import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
 import type { LoginAttempt } from "../login/attempt";
 import { joinPath, parentPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
-import { documentFileName, downloadExtension, extensionOf, nameKey, newVersionName, uniqueName } from "./names";
+import { documentFileName, downloadExtension, extensionOf, nameKey, newVersionName, uniqueName, type NamingCatalog } from "./names";
 import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
 import { freeName, type RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
@@ -31,6 +31,8 @@ export interface DownloadDeps extends RelocateDeps {
   pageTexts: PageTexts;
   clock: Clock;
   signal: AbortSignalLike | null;
+  /** The student's catalog, for a name that follows the download's extension (`documentFileName`). */
+  catalog: NamingCatalog;
 }
 
 /** Reasons that end a whole run, not just this file. */
@@ -134,7 +136,7 @@ async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { s
   let name = current.name;
   if (extension && extensionOf(name) !== extension) {
     const moduleCode = deps.tree.courses.get(current.courseId)?.moduleCode ?? null;
-    name = uniqueName(documentFileName(moduleCode, current.title, extension, current.id), taken);
+    name = uniqueName(documentFileName(moduleCode, current.title, extension, current.id, deps.catalog), taken);
   }
   let replaced: string | null = null;
   let held = false;

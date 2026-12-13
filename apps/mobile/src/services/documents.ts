@@ -27,7 +27,7 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import { berlinToday, catalogOf, type IsoDate, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { AppFileSystem } from "../native/files";
 import type { ChangeEntry, CoursePage, DocumentSearch, DocumentsSnapshot, DownloadOutcome, FileRow, FolderContents, FolderRow, ItemEntry, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
@@ -197,19 +197,60 @@ export async function searchFiles(rt: Runtime, query: string): Promise<DocumentS
   return { kind: "ok", hits, more: result.more, complete: result.complete, corrected: result.corrected, unindexed: result.unindexed };
 }
 
+/**
+ * Builds the documents view again with the current catalog. A build started after it replaces this one's, and one that
+ * lands after the profile's programme changed builds again instead: a landed view is always the current catalog's.
+ */
 export async function refreshDocumentsView(rt: Runtime): Promise<void> {
   const build = ++rt.documentsBuild;
+  const catalog = rt.catalog;
+  const done = buildDocumentsView(rt, build, catalog).finally(() => {
+    if (rt.documentsBuilding?.build === build) rt.documentsBuilding = null;
+  });
+  rt.documentsBuilding = { build, catalog, done };
+  await done;
+}
+
+async function buildDocumentsView(rt: Runtime, build: number, catalog: ProgrammeCatalog): Promise<void> {
   const [view, groups, memberships] = await Promise.all([
     buildDocumentsSnapshot(rt.documentStore, rt.deps.files, rt.downloading, berlinToday(rt.deps.clock)),
-    myIliasGroups(rt.documentStore),
-    iliasMemberships(rt.documentStore),
+    myIliasGroups(rt.documentStore, catalog),
+    iliasMemberships(rt.documentStore, catalog),
   ]);
   if (build !== rt.documentsBuild) return;
+  if (catalog !== rt.catalog) {
+    await refreshDocumentsView(rt);
+    return;
+  }
   rt.documents = view.snapshot;
   rt.documentPaths = view.paths;
   // The same groups keep their identity, so the timetable isn't rebuilt on every view of a running sync.
   if (JSON.stringify(groups) !== JSON.stringify(rt.iliasGroups)) rt.iliasGroups = groups;
   if (JSON.stringify(memberships) !== JSON.stringify(rt.iliasMemberships)) rt.iliasMemberships = memberships;
+  rt.viewCatalog = catalog;
+}
+
+/**
+ * The catalog of the profile's programme or degree made of parts (`catalogOf`), after a write here or a merge from another device: a new one reads the ILIAS groups'
+ * modules again (`myIliasGroups` reads titles with it), so a group "M13 …" a WiWi catalog left without one gets PIR-M13. It
+ * returns once a view built with that catalog has landed, so the action publishes and plans its reminders with it. A build
+ * another action starts meanwhile (a sync's progress, a tap) replaces any started before it, so this waits for the newest
+ * build when that one reads the catalog and starts one only when none does: two changes at once that each built until their
+ * own build landed would replace each other's builds forever. Before the launch's first view there is nothing to build
+ * again: that one builds again itself if it read another catalog. A build that fails is reported, not thrown: the profile is
+ * written by then, so the action still publishes, plans its reminders and widgets, refreshes after the first start, and a
+ * merge still says what it merged; the next follow, or any view build that lands, puts the groups right.
+ */
+export async function followProgramme(rt: Runtime): Promise<void> {
+  rt.catalog = catalogOf(rt.user.profile);
+  try {
+    while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
+      const newest = rt.documentsBuilding;
+      await (newest?.catalog === rt.catalog ? newest.done : refreshDocumentsView(rt));
+    }
+  } catch (error) {
+    rt.deps.onError?.(error, "documents");
+  }
 }
 
 /**
@@ -253,7 +294,7 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
   await refreshDocumentsView(rt);
   rt.changed();
   try {
-    return outcomeOfDownload(await downloadDocument(id, { client, store: rt.documentStore, fs: rt.deps.files, pageTexts: pageTextsOf(rt), clock: rt.deps.clock }));
+    return outcomeOfDownload(await downloadDocument(id, { client, store: rt.documentStore, fs: rt.deps.files, pageTexts: pageTextsOf(rt), clock: rt.deps.clock, catalog: rt.catalog }));
   } finally {
     const rest = new Set(rt.downloading);
     rest.delete(id);

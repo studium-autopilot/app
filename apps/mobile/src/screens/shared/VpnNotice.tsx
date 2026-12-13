@@ -8,9 +8,9 @@ import { vpnClosed } from "./vpnClosed";
 
 /**
  * Why ILIAS or Alma stay at their last state: the last refresh found them closed to this network (outside the university without
- * eduVPN), and the sentence names only the ones it found closed (`vpnClosed`, which also hides it once a running refresh got
- * through). A page's quiet line, as the refresh line words a problem: the sentence in warn, then "Aktualisieren" (busy while a
- * refresh runs, so the line stays put under the finger) and the App Store page of eduVPN, both quiet. Beside each other on an
+ * eduVPN), and the sentence names only the ones it found closed (`vpnClosed`, which hides it while a refresh runs: the pull's
+ * spinner or the refresh line shows that one). A page's quiet line, as the refresh line words a problem: the sentence in warn,
+ * then "Aktualisieren" and the App Store page of eduVPN, both quiet. Beside each other on an
  * iPad, the buttons under the sentence on a phone; the Windows app links eduVPN's Windows client instead (`eduVpnLink`). Nothing
  * while the problem is another one or there is no login.
  * `short` (the module page's Unterlagen; module page declutter, 30.11.: two sentences of instruction were the longest and most
@@ -23,7 +23,7 @@ export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "d
   const closed = vpnClosed(connections);
   if (!closed) return null;
   const eduVpn = eduVpnLink(desktopScreens(), Platform.OS);
-  const refresh = <Button label="Aktualisieren" icon="arrow.clockwise" variant="quiet" small busy={connections.refresh.running} onPress={() => void actions.refresh(scope)} />;
+  const refresh = <Button label="Aktualisieren" icon="arrow.clockwise" variant="quiet" small onPress={() => void actions.refresh(scope)} />;
   if (short) {
     const explain = () =>
       Alert.alert("eduVPN", VPN_TEXT[closed], [{ text: eduVpn.label, onPress: () => void Linking.openURL(eduVpn.url) }, { text: "OK", style: "cancel" }]);

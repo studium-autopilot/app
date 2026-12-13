@@ -117,7 +117,7 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
 
   // Decided before the listing changes anything: whether this container is past its baseline.
   const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
-  const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now }, container, read.value.items);
+  const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, read.value.items);
   const fresh = run.tree.containers.get(container.id) ?? container;
   const maxMs = run.active.has(fresh.courseId) ? REVISIT.activeMaxMs : REVISIT.quietMaxMs;
   const schedule = nextRevisit(fresh.listedAt === null ? null : fresh.intervalMs, result.changed, now, maxMs);
@@ -353,7 +353,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   // A move a killed run left and the layout come first, so the missing-file check looks where the files are now. The move first:
   // the layout's own moves would take its place in the sync state.
   await finishMove(local);
-  await settleFormerRoots(local);
+  await settleFormerRoots({ ...local, catalog: deps.catalog });
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
