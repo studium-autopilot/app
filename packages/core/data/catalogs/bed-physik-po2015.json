@@ -37,7 +37,7 @@
     },
     {
       "id": "office",
-      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 19 Physik“",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) lists „II 19 Physik“ in its table of contents; that this module table still applies shows the 2025 amendment's transitional article (AmtlBek 9/2025, Art. 2 S. 3, S. 187: until 30.09.2031 for students who began before WS 2025/26) and the 2023 handbook still published",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -57,7 +57,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur",
       "countsTowardDegree": true
     },
     {
@@ -75,7 +75,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur",
       "countsTowardDegree": true
     },
     {
@@ -93,7 +93,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Mündliche Prüfung (Synopsis klassische Physik, 60 Min.)",
       "countsTowardDegree": true
     },
     {
@@ -110,7 +110,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur",
       "countsTowardDegree": true
     },
     {
@@ -162,7 +162,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur",
       "countsTowardDegree": true
     },
     {
@@ -179,7 +179,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur",
       "countsTowardDegree": true
     },
     {
@@ -545,7 +545,7 @@
     },
     {
       "note": "In the combination with Mathematik, BLP07 and BLP08 drop out; their 12 CP are replaced by Elektronik (NWT06E, 6 CP) and 6 CP from the handbook's list.",
-      "source": "BT § 3 (2) S. 4, (3); AT § 3 (3)"
+      "source": "BT § 3 (1) S. 4, (3); AT § 3 (3)"
     },
     {
       "note": "Admission to the Bachelorarbeit in Physik needs the CP of all modules the BT table schedules up to the 5th semester.",

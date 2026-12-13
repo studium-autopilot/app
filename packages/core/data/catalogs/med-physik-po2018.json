@@ -32,12 +32,12 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     },
     {
       "id": "office",
-      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated M.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 19 Physik (mit zusätzlicher Satzungsänderung)“",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated M.Ed. ordinance (Stand 05.08.2026) lists „II 19 Physik (mit zusätzlicher Satzungsänderung)“ in its table of contents; that this module table still applies shows the 2025 amendment's transitional article (AmtlBek 9/2025, Art. 2 S. 3, S. 160: until 30.09.2029 for students who began before WS 2025/26) and the 2023 handbook still published",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -57,7 +57,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur (Moderne Physik B)",
       "countsTowardDegree": true
     },
     {
@@ -75,7 +75,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Mündliche Prüfung (Synopsis moderne Physik, 60 Min.)",
       "countsTowardDegree": true
     },
     {
@@ -93,7 +93,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Mündliche oder schriftliche Prüfung",
+      "assessment": "Klausur oder mündliche Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -325,7 +325,7 @@
     },
     {
       "note": "Students are invited to the subject's Studienberatung with fewer than 11 CP in Physik by the end of the 4th Fachsemester.",
-      "source": "BT § 5b"
+      "source": "BT § 5a"
     },
     {
       "note": "Exams under this PO may be taken until 30.09.2029.",

@@ -513,7 +513,7 @@
         "PHY-BLP108",
         "PHY-BLP109"
       ],
-      "note": "The handbook prints BLP101 to BLP109, which have the shape of Wirtschaftswissenschaft's codes; the catalog writes them PHY-BLP101 to PHY-BLP109 without a codePrefix, so a title printing BLP101 doesn't find the module (a codePrefix would make the printed code count in any title)."
+      "note": "The handbook prints BLP101 to BLP109, which have the shape of Wirtschaftswissenschaft's codes. The catalog writes them PHY-BLP101 to PHY-BLP109 without a codePrefix: the bare codes fail the check that keeps Wirtschaftswissenschaft's code forms to its modules, and with the codePrefix PHY- the printed form, a distinctive code in any title, fails the check that no prefixed catalog's printed code is one (both rules/catalogs.test.ts). So a title printing BLP101 doesn't find the module."
     }
   ],
   "unchecked": [
@@ -523,7 +523,7 @@
     },
     {
       "note": "In the combination with Mathematik, PHY-BLP107 and PHY-BLP108 drop out; their 12 CP are replaced by Elektronik (BNWT11, 6 CP) and 6 CP from the handbook's list.",
-      "source": "BT § 3 (2) S. 4, (3) (AmtlBek 9/2025); AT § 3 (3)"
+      "source": "BT § 3 (1) S. 4, (3) (AmtlBek 9/2025); AT § 3 (3)"
     },
     {
       "note": "Admission to the Bachelorarbeit in Physik needs the CP of all modules the BT table schedules up to the 5th semester.",

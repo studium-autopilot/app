@@ -4,35 +4,34 @@
  * subject Physik (B.Ed. PO 2025 and PO 2015, M.Ed. PO 2025 and PO 2018, each under the general part of its degree). Each with its
  * paragraph and page of the Amtliche Bekanntmachungen (read 12.12.2026, the Lehramt 13.12.2026); what no source says is null.
  */
+import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 import { AENDS_PHYSIK_2025, AT_PHYSIK_2013, BRPO, BT_PHYSIK_2013, BT_PHYSIK_2022, BT_PHYSIK_MSC_2025, MRPO } from "./mathnatSources";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
-const AT_BED = ordinance("AT B.Ed. 2015", 2015);
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
-const AT_MED = ordinance("AT M.Ed. 2018", 2018);
 const BT_BED_PHYSIK = ordinance("BT B.Ed. Physik 2015", 2015);
 const BT_BED_PHYSIK_2020 = ordinance("BT B.Ed. Physik (Änderung 2020)", 2020);
 const BT_BED_PHYSIK_2025 = ordinance("BT B.Ed. Physik (Änderung 2025)", 2025);
 const BT_MED_PHYSIK = ordinance("BT M.Ed. Physik 2018", 2018);
 const BT_MED_PHYSIK_2025 = ordinance("BT M.Ed. Physik (Änderung 2025)", 2025);
-const BED_EXAMS = { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] };
-const MED_EXAMS = { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] };
-const MED_ADDITIONAL = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] };
+const BED_EXAMS = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
+const MED_EXAMS = { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] };
+const MED_ADDITIONAL = { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] };
 const BED_THESIS = "Bei einer Arbeit in Physik: die CP aller Module, die die Modultabelle bis zum 5. Fachsemester vorsieht";
 const FACHNOTE = "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet, ohne die Abschlussarbeit";
 const BED_GRADE = {
   wording: FACHNOTE,
   decimals: 1,
   cut: true as const,
-  sources: [{ ...BT_BED_PHYSIK, ref: "§ 8", page: "S. 575" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+  sources: [{ ...BT_BED_PHYSIK, ref: "§ 8", page: "S. 575" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
 };
 const MED_GRADE = {
   wording: FACHNOTE,
   decimals: 1,
   cut: true as const,
-  sources: [{ ...BT_MED_PHYSIK, ref: "§ 8", page: "S. 928" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+  sources: [{ ...BT_MED_PHYSIK, ref: "§ 8", page: "S. 928" }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")],
 };
 
 const LEHRAMT_RULES: readonly StudyRules[] = [
@@ -43,7 +42,7 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
-      admission: { wording: BED_THESIS, ects: null, sources: [{ ...BT_BED_PHYSIK, ref: "§ 6", page: "S. 575" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }] },
+      admission: { wording: BED_THESIS, ects: null, sources: [{ ...BT_BED_PHYSIK, ref: "§ 6", page: "S. 575" }, atBed("§ 15 Nr. 3")] },
       allocation: null,
     },
     abroadApplication: null,
@@ -66,7 +65,7 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
-      admission: { wording: BED_THESIS, ects: null, sources: [{ ...BT_BED_PHYSIK, ref: "§ 6", page: "S. 575" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }] },
+      admission: { wording: BED_THESIS, ects: null, sources: [{ ...BT_BED_PHYSIK, ref: "§ 6", page: "S. 575" }, atBed("§ 15 Nr. 3")] },
       allocation: null,
     },
     abroadApplication: null,
@@ -87,7 +86,7 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Physik: die CP von MLP110",
         ects: null,
-        sources: [{ ...BT_MED_PHYSIK_2025, ref: "BT § 6", page: "S. 160" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_MED_PHYSIK_2025, ref: "BT § 6", page: "S. 160" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -110,7 +109,7 @@ const LEHRAMT_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Physik: die CP von MLP10",
         ects: null,
-        sources: [{ ...BT_MED_PHYSIK, ref: "§ 6", page: "S. 928" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_MED_PHYSIK, ref: "§ 6", page: "S. 928" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },

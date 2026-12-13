@@ -37,7 +37,7 @@
     },
     {
       "id": "at",
-      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 796; kumulierte Fassung Stand 05.08.2026)",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     }
   ],
@@ -297,7 +297,7 @@
         "PHY-MLP112",
         "PHY-MLP113"
       ],
-      "note": "The handbook prints MLP110 to MLP113, which have the shape of Wirtschaftswissenschaft's codes; the catalog writes them PHY-MLP110 to PHY-MLP113 without a codePrefix, so a title printing MLP110 doesn't find the module."
+      "note": "The handbook prints MLP110 to MLP113, which have the shape of Wirtschaftswissenschaft's codes. The catalog writes them PHY-MLP110 to PHY-MLP113 without a codePrefix, for the two checks of rules/catalogs.test.ts that bed-physik-po2025's gap names. So a title printing MLP110 doesn't find the module."
     }
   ],
   "unchecked": [
@@ -310,8 +310,12 @@
       "source": "BT § 6 (AmtlBek 9/2025); AT § 15"
     },
     {
-      "note": "Students who started before WS 2025/26 may take their exams under PO 2018 until 30.09.2029.",
-      "source": "AmtlBek 9/2025 (M.Ed.) Art. 2"
+      "note": "Students are invited to the subject's Studienberatung with fewer than 11 CP in Physik by the end of the 4th Fachsemester.",
+      "source": "BT § 5a (the 2025 amendment changes only § 3 and § 6)"
+    },
+    {
+      "note": "Students who started before WS 2025/26 may take their exams under PO 2018 until 30.09.2029, or switch to this PO by written application received by 31.03.2026; without one they take their exams under this PO after 30.09.2029, their results transferred.",
+      "source": "AmtlBek 9/2025 (M.Ed.) Art. 2 S. 3-6"
     },
     {
       "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
