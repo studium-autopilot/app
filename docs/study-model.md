@@ -220,7 +220,9 @@ What no source says is null, never another programme's value.
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.
 - **Zielnote** (`targetOutlook`): the mean the grades still to come need. It ignores the cut of the Gesamtnote, so it errs on
-  the safe side.
+  the safe side. It counts only the parts the app has: while a part of a degree is missing, the app says every outlook
+  ("erreicht", "nicht mehr erreichbar", the mean needed) only for those parts ("Ohne Zweites Fach gerechnet: …"), never for the
+  degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71).
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
 
