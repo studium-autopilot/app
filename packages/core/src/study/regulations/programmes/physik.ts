@@ -25,13 +25,13 @@ const FACHNOTE = "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS g
 const BED_GRADE = {
   wording: FACHNOTE,
   decimals: 1,
-  cut: true,
+  cut: true as const,
   sources: [{ ...BT_BED_PHYSIK, ref: "§ 8", page: "S. 575" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
 };
 const MED_GRADE = {
   wording: FACHNOTE,
   decimals: 1,
-  cut: true,
+  cut: true as const,
   sources: [{ ...BT_MED_PHYSIK, ref: "§ 8", page: "S. 928" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
 };
 
