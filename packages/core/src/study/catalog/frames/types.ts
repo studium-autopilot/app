@@ -12,7 +12,7 @@ export interface Frame {
   name: string;
   /**
    * The parts of a degree, in the order the picker asks for them and the profile keeps them; the first is the profile's
-   * programme. A role with a single bundled catalog is filled without asking (the ÜK, the Bildungswissenschaften).
+   * programme. The Bildungswissenschaften, with a single catalog per frame, are filled without asking.
    */
   slots: Sourced & { roles: readonly { role: PartRole; count: number }[] };
   /**
@@ -22,9 +22,16 @@ export interface Frame {
   thesis: Sourced & { roles: readonly PartRole[]; weight: number | null };
   /**
    * The Gesamtnote from the parts' grades: per role its weight, or `ects` for the part's ECTS (KRPO: Hauptfach and Nebenfach by
-   * CP); a role without a weight is ungraded (the ÜK). `decimals` kept, the rest cut where `cut`.
+   * CP); a role without a weight doesn't count. `unweighed`: ECTS of a part that its `ects` weight leaves out, by the part's
+   * total (KRPO: the 21 or 24 CP of überfachliche Kompetenzen inside the Hauptfach). `decimals` kept, the rest cut where `cut`.
    */
-  grade: Sourced & { weights: Readonly<Partial<Record<PartRole, number | "ects">>>; decimals: number; cut: true | null; wording: string };
+  grade: Sourced & {
+    weights: Readonly<Partial<Record<PartRole, number | "ects">>>;
+    unweighed?: { role: PartRole; ects: readonly { partEcts: number; ects: number }[] };
+    decimals: number;
+    cut: true | null;
+    wording: string;
+  };
   /** Zusatzleistungen for the whole degree where the frame caps them together; absent: each part's own. */
   additional?: Sourced & { maxEcts: number; wording?: string };
   /** No two parts share a Fachgebiet, and a part's `excludes` rule out more: where the frame says so. */

@@ -8,7 +8,7 @@ import { FRAMES, frameOf } from "./frames/index";
 import { parseCatalog } from "./load";
 import { bundledCatalog, PROGRAMMES, type Degree } from "./registry";
 
-const DEGREE: Record<PartRole, Degree> = { major: "bachelor", minor: "minor", keySkills: "bachelor", subject: "teaching", education: "teaching" };
+const DEGREE: Record<PartRole, Degree> = { major: "bachelor", minor: "minor", subject: "teaching", education: "teaching" };
 
 describe("part catalogs", () => {
   const parts = PROGRAMMES.filter((programme) => programme.part !== undefined);

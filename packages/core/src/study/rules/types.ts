@@ -12,11 +12,11 @@ export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso",
 export type Faculty = (typeof FACULTIES)[number];
 
 /**
- * What a part of a degree made of parts is (docs/study-model.md › Degrees made of parts): `major` Hauptfach, `minor` Nebenfach,
- * `keySkills` the überfachliche berufsfeldorientierte Kompetenzen, `subject` a Lehramt subject, `education` the
- * Bildungswissenschaften.
+ * What a part of a degree made of parts is (docs/study-model.md › Degrees made of parts): `major` Hauptfach (with its
+ * überfachliche berufsfeldorientierte Kompetenzen, as its Besonderer Teil counts them), `minor` Nebenfach, `subject` a Lehramt
+ * subject, `education` the Bildungswissenschaften.
  */
-export const PART_ROLES = ["major", "minor", "keySkills", "subject", "education"] as const;
+export const PART_ROLES = ["major", "minor", "subject", "education"] as const;
 export type PartRole = (typeof PART_ROLES)[number];
 
 /** A catalog that is one part of a degree made of parts: its frame (the framework ordinance) and its place in it. */
@@ -38,7 +38,7 @@ export interface CatalogPart {
  */
 export interface Composition {
   frame: string;
-  parts: readonly { id: string; role: PartRole; name: string }[];
+  parts: readonly { id: string; role: PartRole; name: string; department: string | null; codePrefix?: string }[];
   missing: readonly PartRole[];
 }
 
