@@ -61,8 +61,10 @@ export type ProfileSource = "firstStart" | "edit";
  * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
  * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
  * an edit moves it from the stored start to the new one; the first start's completion checks it against its final start alone,
- * since the screen held the start until then. A first start's answer that arrives once the stored profile is onboarded is
- * dropped: that first start is over, and its answer would undo the completion's check. `onlyIf` drops the write unless the
+ * since the screen held the start until then. A first start's answer, its completion included, that reaches the write once the
+ * stored profile is onboarded is dropped: that first start is over (its completion ran, or another device's finished profile
+ * synced in), and its answer would undo the completion's check. The store drops a completion once it shows the profile
+ * onboarded; this check covers the merge that commits between that look and the write. `onlyIf` drops the write unless the
  * stored profile still is what the caller's choice was made for.
  */
 export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean): Promise<void> {
@@ -71,7 +73,7 @@ export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: Pro
   const stored = await syncedWrite(rt, async (tx) => {
     const held = await profileRow(tx);
     const { profile, onboarded } = profileOf(held);
-    if (source === "firstStart" && onboarded && !("onboarded" in patch)) return { profile, onboarded };
+    if (source === "firstStart" && onboarded) return { profile, onboarded };
     if (onlyIf && !onlyIf(profile)) return { profile, onboarded };
     const fields: ProfilePatch = { ...patch };
     const start = patch.studyStart;

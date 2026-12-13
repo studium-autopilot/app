@@ -52,6 +52,36 @@ describe("a first-start answer while the first sync merges the student's profile
     expect([phone.rt.user.profile, ipad.rt.user.profile]).toMatchObject([kept, kept]);
     expect([phone.rt.user.onboarded, ipad.rt.user.onboarded]).toEqual([true, true]);
   });
+
+  it("drops a completion queued behind the merge of another device's finished first start, though its own began first", async () => {
+    let now = T0;
+    const clock: Clock = { now: () => now };
+    const cloud = memoryCloud();
+    const phone = await raceDevice(11, clock);
+    runtimes.push(phone.rt);
+    const ipad = await raceDevice(29, clock);
+    runtimes.push(ipad.rt);
+    // The iPad's first start began first, so its answers outrank the phone's; the phone's ran to its end meanwhile.
+    await study.writeProfile(ipad.rt, { firstName: "A." }, "firstStart");
+    now += MIN;
+    await study.writeProfile(phone.rt, { studyStart: "WS 2025/26", track: "economics", onboarded: true }, "firstStart");
+    await runSync(phone.rt, cloud.backend());
+
+    now += MIN;
+    // The iPad's completion, admitted while its screen still showed the first start, reaches the write behind the merge. That
+    // first start is over: as when the merge had shown first, the phone's start and Variante stay, and the PO checked with them.
+    let step: Promise<void> | null = null;
+    ipad.hooks.onTransaction = () => void (step = study.writeProfile(ipad.rt, { studyStart: "WS 2026/27", track: "open", onboarded: true }, "firstStart"));
+    await runSync(ipad.rt, cloud.backend());
+    await step;
+    expect(step).not.toBeNull();
+    now += MIN;
+    await runSync(ipad.rt, cloud.backend());
+    await runSync(phone.rt, cloud.backend());
+    const kept = { studyStart: "WS 2025/26", track: "economics", firstName: "A." };
+    expect([phone.rt.user.profile, ipad.rt.user.profile]).toMatchObject([kept, kept]);
+    expect([phone.rt.user.onboarded, ipad.rt.user.onboarded]).toEqual([true, true]);
+  });
 });
 
 describe("an options change while a sync merges another device's", () => {
