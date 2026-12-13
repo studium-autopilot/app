@@ -19,6 +19,7 @@
       }
     ]
   },
+  "codePrefix": "HFPHIL-",
   "sources": [
     {
       "id": "bt",
@@ -228,25 +229,6 @@
       "countsTowardDegree": true
     },
     {
-      "code": "PHIL-BA_HF 11",
-      "title": "Spezialisierungsmodul",
-      "titleEn": "Spezialisierungsmodul",
-      "ects": 9,
-      "graded": false,
-      "areas": [],
-      "recommendedSemester": 5,
-      "offered": [
-        "winter",
-        "summer"
-      ],
-      "languages": [
-        "de",
-        "en"
-      ],
-      "assessment": "Drei Lehrveranstaltungen nach Wahl, je schriftlich oder mündlich, unbenotet",
-      "countsTowardDegree": true
-    },
-    {
       "code": "PHIL-BA_HF 12",
       "title": "BA-Arbeit",
       "titleEn": "BA-Arbeit",
@@ -262,6 +244,25 @@
         "de"
       ],
       "assessment": "Bachelorarbeit (ca. 25 S., 9 CP, 75 %) und mündliche Prüfung (45 Min., 3 CP, 25 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "HFPHIL-PHIL-BA_HF 11",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Spezialisierungsmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Drei Lehrveranstaltungen nach Wahl, schriftlich oder mündlich",
       "countsTowardDegree": true
     }
   ],
@@ -286,7 +287,8 @@
             "blocks": [
               "introduction",
               "basics",
-              "advanced"
+              "advanced",
+              "specialisation"
             ],
             "weight": 0.7
           },
@@ -359,7 +361,7 @@
           "pool": {
             "kind": "modules",
             "codes": [
-              "PHIL-BA_HF 11"
+              "HFPHIL-PHIL-BA_HF 11"
             ]
           }
         },
@@ -390,6 +392,7 @@
         }
       ],
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "PHIL-BA 01"
         ],
@@ -486,7 +489,7 @@
           "kind": "module",
           "studySemester": 5,
           "ects": 6,
-          "code": "PHIL-BA_HF 11"
+          "code": "HFPHIL-PHIL-BA_HF 11"
         },
         {
           "kind": "block",
@@ -500,7 +503,7 @@
           "kind": "module",
           "studySemester": 6,
           "ects": 3,
-          "code": "PHIL-BA_HF 11"
+          "code": "HFPHIL-PHIL-BA_HF 11"
         },
         {
           "kind": "module",
@@ -543,18 +546,26 @@
       "note": "The handbook doesn't place the 21 CP überfachliche Kompetenzen in semesters; the model plan spreads them 4/3/4/3/4/3."
     },
     {
-      "id": "moduleDeadline",
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
+    },
+    {
+      "id": "graded",
       "modules": [
-        "PHIL-BA 01"
+        "HFPHIL-PHIL-BA_HF 11"
       ],
-      "note": "PHIL-BA 01 by the end of the 3rd semester is a KRPO deadline for a module (§ 32 KRPO: the right to examination is lost when missed), not an Orientierungsprüfung, which the KRPO doesn't have. The catalog writes it as the `orientation` rule until the shape has a module deadline of its own."
+      "note": "The BT's table gives PHIL-BA_HF 11 \"schriftlich oder mündlich\" without the \"ub\" (unbenotet) the PO 2021 printed, and § 17 counts all graded modules but PHIL-BA_übK; the handbook of 28.01.2026 still marks its three courses \"ub\". The catalog follows the BT: graded, in the 70 % by its 9 CP. Neither says how the three courses' grades make the module grade."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "HFPHIL-PHIL-BA_HF 11"
+      ],
+      "note": "The module carries the prefix HFPHIL-: the BT prints PHIL-BA_HF 11, which in the PO 2021 is the same module ungraded."
     }
   ],
   "unchecked": [
-    {
-      "note": "Fachgesamtnote: 30 % the Abschlussmodul (thesis 75 %, oral exam 25 %), 70 % the CP-weighted mean of the other graded modules; PHIL-BA_HF 11 and PHIL-BA_übK are ungraded. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
-      "source": "BT § 12 Abs. 4, § 17; KRPO § 35 Abs. 2"
-    },
     {
       "note": "PHIL-BA 06 to 09 need their Grundlagenmodul, PHIL-BA 10 PHIL-BA 01 and two Grundlagenmodule, PHIL-BA_HF 11 all Grundlagenmodule and two Aufbaumodule.",
       "source": "BT § 9"
@@ -570,6 +581,10 @@
     {
       "note": "All exams by the end of the 15th semester.",
       "source": "BT § 15"
+    },
+    {
+      "note": "Fachgesamtnote: 30 % the Abschlussmodul (thesis 75 %, oral exam 25 %), 70 % the CP-weighted mean of the other graded modules, PHIL-BA_HF 11 among them; PHIL-BA_übK has no exam and doesn't count. Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 6 Abs. 1 (S. 214), § 12 Abs. 4, § 17 (S. 217); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
     },
     {
       "note": "Bachelorarbeit: a Studienberatung with a lecturer (by the end of the 4th semester) and the CP of all modules the table schedules up to the 5th semester.",

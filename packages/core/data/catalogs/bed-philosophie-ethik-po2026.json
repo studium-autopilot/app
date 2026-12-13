@@ -581,8 +581,8 @@
   "gaps": [],
   "unchecked": [
     {
-      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of all graded modules, the thesis outside it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
-      "source": "AT § 21 Abs. 2"
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of all graded modules, the thesis outside it, with one decimal, cut (the BT applies AT § 14 Abs. 2 and Abs. 3 S. 2). The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "BT § 12 (S. 227); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
     },
     {
       "note": "Thesis in Philosophie/Ethik: PHIL-BE 01, PHIL-BE 06 and two of PHIL-BE 02 to 05 passed.",

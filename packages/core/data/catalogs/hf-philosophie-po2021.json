@@ -541,16 +541,17 @@
       "note": "The handbook doesn't place the 21 CP überfachliche Kompetenzen in semesters; the model plan spreads them 4/3/4/3/4/3."
     },
     {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
+    },
+    {
       "id": "files",
       "modules": [],
       "note": "The examinations office's page links this BT as PO_PHI_BA-NF.pdf and the Nebenfach's as PO_PHI_BA-HF.pdf; the documents' headings say which is which."
     }
   ],
   "unchecked": [
-    {
-      "note": "Fachgesamtnote: 30 % the Abschlussmodul (thesis 75 %, oral exam 25 %), 70 % the CP-weighted mean of the other graded modules; PHIL-BA_HF 11 and PHIL-BA_übK are ungraded. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
-      "source": "BT § 12 Abs. 4, § 17; KRPO § 35 Abs. 2"
-    },
     {
       "note": "PHIL-BA 06 to 09 need their Grundlagenmodul, PHIL-BA 10 PHIL-BA 01 and two Grundlagenmodule, PHIL-BA_HF 11 all Grundlagenmodule and two Aufbaumodule.",
       "source": "BT § 9"
@@ -566,6 +567,10 @@
     {
       "note": "All exams by the end of the 15th semester.",
       "source": "BT § 15"
+    },
+    {
+      "note": "Fachgesamtnote: 30 % the Abschlussmodul (thesis 75 %, oral exam 25 %), 70 % the CP-weighted mean of the other graded modules; PHIL-BA_HF 11 and PHIL-BA_übK are ungraded (\"ub\"). Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 6 (S. 226), § 12 Abs. 4, § 17 (S. 229); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
     },
     {
       "note": "Bachelorarbeit: a Studienberatung with a lecturer, the CP of all modules the table schedules up to the 5th semester, and the Graecum or Latinum (learnable within PHIL-BA_übK).",

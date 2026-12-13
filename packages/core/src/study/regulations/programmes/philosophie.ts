@@ -91,7 +91,7 @@ export const PHILOSOPHIE_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: hfGrade, decimals: 2, cut: true, sources: [{ ...BT_HF_26, ref: "§ 17", page: "S. 217" }, { ...BT_HF_26, ref: "§ 12 Abs. 4", page: "S. 216" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
+    grade: { wording: hfGrade, decimals: 2, cut: true, sources: [{ ...BT_HF_26, ref: "§ 17", page: "S. 217" }, { ...BT_HF_26, ref: "§ 12 Abs. 4", page: "S. 216" }, { ...BT_HF_26, ref: "§ 6 Abs. 1", page: "S. 214" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }] },
     additional: { maxEcts: 30, sources: [{ ...BT_HF_26, ref: "§ 4 Abs. 3", page: "S. 213" }, { ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
   {

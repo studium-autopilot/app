@@ -309,6 +309,7 @@
         }
       ],
       "orientation": {
+        "kind": "moduleDeadline",
         "modules": [
           "PHIL-BA 01"
         ],
@@ -376,11 +377,9 @@
   },
   "gaps": [
     {
-      "id": "moduleDeadline",
-      "modules": [
-        "PHIL-BA 01"
-      ],
-      "note": "PHIL-BA 01 by the end of the 3rd semester is a KRPO deadline for a module (§ 32 KRPO: the right to examination is lost when missed), not an Orientierungsprüfung, which the KRPO doesn't have. The catalog writes it as the `orientation` rule until the shape has a module deadline of its own."
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101); this BT says nothing on decimals. Read as cutting the Fachgesamtnote after two decimals."
     },
     {
       "id": "recommendedSemester",
@@ -395,8 +394,8 @@
   ],
   "unchecked": [
     {
-      "note": "Fachgesamtnote: the CP-weighted mean of all graded modules. The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal.",
-      "source": "BT § 14; KRPO § 35 Abs. 2"
+      "note": "Fachgesamtnote: the CP-weighted mean of all graded modules (two decimals, cut: see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 14; KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
     },
     {
       "note": "All exams by the end of the 15th semester, one or two later with a Hauptfach of 7 or 8 semesters.",
