@@ -29,18 +29,21 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
   const toast = useToast();
   const [text, setText] = useState("");
   const [source, setSource] = useState<string | null>(null);
-  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  // With the text it was read from: an edit makes it stale until the next preview arrives.
+  const [shown, setShown] = useState<{ text: string; preview: ImportPreview } | null>(null);
+  const preview = shown?.preview ?? null;
+  const current = shown && shown.text === text ? shown.preview : null;
   const { busy: running, run, alive } = useAsyncAction();
   const busy = running !== null;
 
   useEffect(() => {
     if (!deckId || !text.trim()) {
-      setPreview(null);
+      setShown(null);
       return;
     }
     let live = true;
     const id = setTimeout(() => {
-      void actions.previewImport(deckId, text).then((p) => live && setPreview(p));
+      void actions.previewImport(deckId, text).then((p) => live && setShown({ text, preview: p }));
     }, 250);
     return () => {
       live = false;
@@ -59,22 +62,22 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
     }
   };
   const apply = async () => {
-    if (!preview) return;
+    if (!current) return;
     // Once: a second tap while it runs would import the cards twice.
-    const done = await run("run", () => preview.apply()).catch(() => null);
+    const done = await run("run", () => current.apply()).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     if (!done) return toast({ text: "Das ließ sich nicht übernehmen. Versuch es noch einmal." });
-    toast({ text: `${preview.added} neu, ${preview.updated} aktualisiert.` });
+    toast({ text: `${current.added} neu, ${current.updated} aktualisiert.` });
     goBack("/karteikarten");
   };
-  const nothing = preview && preview.added + preview.updated === 0;
+  const nothing = current && current.added + current.updated === 0;
 
   return (
     <SheetScreen
       title="Importieren"
       closeLabel="Abbrechen"
       // In the bar as every form's commit, visible above the keyboard and a long text.
-      action={{ label: busy ? "Wird übernommen …" : "Übernehmen", onPress: () => void apply(), disabled: !preview || !!nothing || busy }}
+      action={{ label: busy ? "Wird übernommen …" : "Übernehmen", onPress: () => void apply(), disabled: !current || !!nothing || busy }}
       keyboard
       gap={SPACE.l}
     >
