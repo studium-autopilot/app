@@ -12,7 +12,7 @@
  * journeys (`--demo edge`) are in `journeys-edge.mjs`, the finished student's (`--demo done`) in `journeys-done.mjs`, the
  * scenarios' (`--central`, `--mensa`, `--mail`) in `journeys-scenarios.mjs`, last in the suite.
  */
-import { aria, expect, IPHONE, MENU, monday, tap } from "./journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, next, tap } from "./journeys-args.mjs";
 import { DONE_JOURNEYS } from "./journeys-done.mjs";
 import { EDGE_JOURNEYS } from "./journeys-edge.mjs";
 import { SCENARIO_JOURNEYS } from "./journeys-scenarios.mjs";
@@ -70,7 +70,7 @@ export const JOURNEYS = [
   {
     // Without the Uni-Login: the first start skipped at its last step.
     id: "termine-lock", area: "termine", covers: ["termine-lock"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter", "Später"), ...expect("1. FS · WS 2026/27"), ...MENU, "--tap-exact", "Termine", ...expect("Abgaben aus ILIAS", "Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."), ...aria('button "Uni-Login eintragen"')],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht"), ...next(5), ...tap("Später"), ...expect("1. FS · WS 2026/27"), ...MENU, "--tap-exact", "Termine", ...expect("Abgaben aus ILIAS", "Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."), ...aria('button "Uni-Login eintragen"')],
   },
   {
     // "+2" lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
@@ -204,29 +204,29 @@ export const JOURNEYS = [
   {
     // Without the demo (the relay never runs in it); right after Einrichten the sheet shows the code at once.
     id: "relay-setup", area: "einstellungen", covers: ["einst-relay"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", "--relay", "empty", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter", "Später", "Seiten und Einstellungen"), "--tap-exact", "Einstellungen", ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"), "--scroll", "4000", ...tap("Zustimmen und einrichten"), "--wait", "2500", ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"), ...aria('button "Neuer Code"')],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", "--relay", "empty", ...tap("Los geht"), ...next(5), ...tap("Später", "Seiten und Einstellungen"), "--tap-exact", "Einstellungen", ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"), "--scroll", "4000", ...tap("Zustimmen und einrichten"), "--wait", "2500", ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"), ...aria('button "Neuer Code"')],
   },
   // Erster Start
   {
     id: "einrichtung", area: "einrichtung", covers: ["einr-welcome", "einr-programme", "einr-finish"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...expect("Studium Autopilot"), ...tap("Los geht"), ...expect("Was studierst du?"), ...tap("Weiter", "Weiter", "Weiter", "Weiter", "Weiter"), ...expect("Mit der Uni verbinden"), ...tap("Später"), ...expect("1. FS · WS 2026/27", "Keine Lehrveranstaltungen")],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...expect("Studium Autopilot"), ...tap("Los geht"), ...expect("Was studierst du?"), ...next(5), ...expect("Mit der Uni verbinden"), ...tap("Später"), ...expect("1. FS · WS 2026/27", "Keine Lehrveranstaltungen")],
   },
   {
     id: "einrichtung-demo-login", area: "einrichtung", covers: ["einr-login"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Weiter", "Weiter", "Weiter", "Weiter", "Weiter"), ...expect("Mit der Uni verbinden"), "--field", "Benutzername", "--type", "demo", "--field", "Passwort", "--type", "x", "--tap-exact", "Verbinden", ...expect("Guten Tag", "Abgabe Übungsblatt 4")],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht"), ...next(5), ...expect("Mit der Uni verbinden"), "--field", "Benutzername", "--type", "demo", "--field", "Passwort", "--type", "x", "--tap-exact", "Verbinden", ...expect("Guten Tag", "Abgabe Übungsblatt 4")],
   },
   {
     // "Mein Studiengang fehlt": the programme comes from the university's list, never typed, and Weiter waits for the pick. A
     // search after the pick leaves it picked and in sight. The web harness has no "Fehlt etwas?" receiver, so going on sends
     // nothing.
     id: "einrichtung-missing-programme", area: "einrichtung", covers: ["einr-missing-programme"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Psychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), ...aria('button "Weiter" [disabled]'), "--field", "Studiengang suchen", "--type", "psych", "--tap-exact", "B.Sc. Psychologie", ...aria('button "B.Sc. Psychologie" [pressed]'), "--field", "Studiengang suchen", "--type", "Ozeanographie", ...expect("passt zu „Ozeanographie“"), ...aria('button "B.Sc. Psychologie" [pressed]'), "--expect-aria-not", 'button "Weiter" [disabled]', ...next(), ...expect("Wann hast du angefangen?")],
   },
   {
     // A programme the app has, found under "Mein Studiengang fehlt", picks its programme as the row above would: the row's tab
     // opens with it picked, and "Mein Studiengang fehlt" lets go.
     id: "einrichtung-missing-programme-in-app", area: "einrichtung", covers: ["einr-missing-programme"],
-    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), "--field", "Studiengang suchen", "--type", "economics", ...expect("Schon in der App"), "--tap-exact", "M.Sc. European Economics", ...aria('tab "Master" [selected]', 'button "European Economics" [pressed]'), "--expect-aria-not", 'button "Mein Studiengang fehlt" [pressed]', ...tap("Weiter"), ...expect("Wann hast du angefangen?")],
+    args: [...monday("14:00"), ...IPHONE, "--no-demo", ...tap("Los geht", "Mein Studiengang fehlt"), "--field", "Studiengang suchen", "--type", "economics", ...expect("Schon in der App"), "--tap-exact", "M.Sc. European Economics", ...aria('tab "Master" [selected]', 'button "M.Sc. European Economics" [pressed]'), "--expect-aria-not", 'button "Mein Studiengang fehlt" [pressed]', ...next(), ...expect("Wann hast du angefangen?")],
   },
   // Navigation
   {
