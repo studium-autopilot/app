@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import list from "../../../data/tuebingen-programmes.json";
 import { SUGGESTION_LIMITS } from "../../suggestion";
 import { cleanLine } from "../../text";
-import { PROGRAMMES } from "./registry";
+import { PICKABLE_PROGRAMMES } from "./registry";
 import { listedProgramme, listedProgrammeOf, UNIVERSITY_PROGRAMMES } from "./universityProgrammes";
 
 /** The forms a name takes: a degree and the name, the Nebenfach, Lehramt and the other degrees as the directory has them. */
@@ -38,7 +38,7 @@ describe("the university's programme list", () => {
 
   it("finds every programme the app has a catalog for, and only those count as in the app", () => {
     const listed = new Set(list.programmes.map((programme) => programme.name));
-    for (const programme of PROGRAMMES) {
+    for (const programme of PICKABLE_PROGRAMMES) {
       const entry = listedProgrammeOf(programme.id);
       expect(entry && listed.has(entry.name), `${programme.name} is not in tuebingen-programmes.json`).toBe(true);
       expect(entry?.inApp).not.toBeNull();
