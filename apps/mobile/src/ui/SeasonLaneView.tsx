@@ -3,7 +3,6 @@ import type { ExamColours } from "./examSeason";
 import { markLook, type MarkLook } from "./seasonMarks";
 import type { LaneMark, LaneSizes, LaneWindow, SeasonLane } from "./seasonLanes";
 
-export type { LaneSizes } from "./seasonLanes";
 import { RADIUS } from "./theme";
 import { useTheme } from "./useTheme";
 

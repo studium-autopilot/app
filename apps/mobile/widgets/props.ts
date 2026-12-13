@@ -104,7 +104,7 @@ export interface ClassItem {
   room: string;
   /** Room or time differ from the series: shown as "geändert", the one-colour lock screen can't flag it otherwise. */
   changed: boolean;
-  /** One line above the clock: "10:15 B110 · Kupferbau HS 25", "morgen 08:15 B110". */
+  /** One line above the clock, the room in its shortest form: "10:15 B110 · HS 21", "morgen 08:15 B110". */
   inline: string;
 }
 
@@ -125,6 +125,8 @@ export interface LearnProps {
   progress: string;
   /** Lock screen: "25 Min. · 16 Karten", else the value. */
   line: string;
+  /** One line above the clock, whole within ~25 characters: "Lernen: 2:35 · 13 Karten" (`clockMinutes`). */
+  inline: string;
   /** Cards due, for the round lock-screen widget. */
   count: string;
 }

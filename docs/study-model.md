@@ -85,10 +85,7 @@ does a single-subject programme of another department that fits it.
   plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
 - **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
   each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog); a module
-  without an entry keeps its catalog name. The app's generator computes that file (`shortNameMap` in
-  `apps/mobile/src/screens/model/shortNames.ts`), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
-  iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
-  reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
+  without an entry keeps its catalog name. Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
 ## Degrees made of parts (`catalog/degree.ts`, `catalog/compose*.ts`, `catalog/frames/`; Philip, 13.12.)
@@ -165,7 +162,10 @@ What no source says is null, never another programme's value.
   gives them in words and dates none.
 - **General part:** a programme follows the one its Besonderer Teil names: a 2021 Rahmenordnung, or a general part of its own from
   before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where an older one is
-  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013).
+  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013). In a degree made of
+  parts each part keeps its own (a KRPO Hauptfach beside a Nebenfach under an older Fachbereich's AT): a module's exams, its
+  Fristen and the thesis follow its part's, never the first part's for all, and Prüfungen shows the rules once per general part,
+  named by its parts, or once without names where every part shares one.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
