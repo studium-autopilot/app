@@ -1,4 +1,4 @@
-import { overallGrade, targetOutlook, type StudyData, type TargetOutlook } from "@studium-autopilot/core";
+import { overallGrade, targetOutlook, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
@@ -11,20 +11,7 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts } from "./studyModel";
-
-const OUTLOOK: Readonly<Record<TargetOutlook["kind"], string>> = {
-  none: "Ab der ersten Note steht hier der nötige Schnitt",
-  needs: "",
-  safe: "Sicher: Bestehen reicht",
-  unreachable: "Nicht mehr erreichbar, auch nicht mit lauter 1,0",
-  done: "",
-};
-
-function outlookText(outlook: TargetOutlook, decimals: number): string {
-  if (outlook.kind === "needs") return `Im Schnitt ${averageGrade(outlook.average, decimals)} in den übrigen Modulen nötig`;
-  if (outlook.kind === "done") return outlook.reached ? "Erreicht" : "Nicht erreicht";
-  return OUTLOOK[outlook.kind];
-}
+import { outlookText } from "./targetText";
 
 function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string }[] }) {
   return (
@@ -48,7 +35,8 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
  * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
  * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote. A degree
  * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
- * Gesamtnote stays provisional until every part is there.
+ * Gesamtnote stays provisional until every part is there, and what the Zielnote needs is said for the parts in the app alone
+ * (`outlookText`).
  */
 export function GradeCard({ study }: { study: StudyData }) {
   const { catalog, modules, profile, courses } = study;
@@ -98,7 +86,7 @@ export function GradeCard({ study }: { study: StudyData }) {
           accessibilityLabel={[
             overall.grade !== null ? `Gesamtnote ${averageGrade(overall.grade, decimals)}${provisional ? " vorläufig" : ""}` : null,
             ...legend.filter((item) => item.kind !== "overall").map((item) => item.text),
-            outlook.kind === "none" ? null : outlookText(outlook, decimals),
+            outlook.kind === "none" ? null : outlookText(outlook, decimals, missing),
           ]
             .filter(Boolean)
             .join(", ")}
@@ -135,7 +123,7 @@ export function GradeCard({ study }: { study: StudyData }) {
       </Card>
       <RowGroup>
         {target !== undefined ? (
-          <Row title={`Zielnote ${freeGrade(target)}`} meta={outlookText(outlook, decimals)} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
+          <Row title={`Zielnote ${freeGrade(target)}`} meta={outlookText(outlook, decimals, missing)} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
         ) : (
           <Row title="Zielnote" end={{ kind: "value", text: "Eintragen", tone: "accentText" }} onPress={() => router.push("/zielnote")} />
         )}

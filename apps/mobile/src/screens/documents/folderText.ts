@@ -238,10 +238,10 @@ export function fileSymbol(extension: string): "doc.text" | "rectangle.on.rectan
 type ItemSymbol =
   | "bubble.left.and.bubble.right"
   | "checklist"
-  | "square.and.pencil"
+  | "pencil.and.list.clipboard"
   | "link"
   | "play.rectangle"
-  | "person.2"
+  | "person.3"
   | "book"
   | "book.closed"
   | "list.bullet"
@@ -254,11 +254,11 @@ const ITEM_SYMBOL = new Map<string, ItemSymbol>([
   ["frm", "bubble.left.and.bubble.right"],
   ["chtr", "bubble.left"],
   ["tst", "checklist"],
-  ["exc", "square.and.pencil"],
+  ["exc", "pencil.and.list.clipboard"],
   ["webr", "link"],
   ["xvid", "play.rectangle"],
   ["mob", "play.rectangle"],
-  ["grp", "person.2"],
+  ["grp", "person.3"],
   ["wiki", "book"],
   ["lm", "book.closed"],
   ["htlm", "book.closed"],

@@ -4,13 +4,16 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { useSnapshot } from "../../state/store";
 import { Footnote } from "../../ui/Footnote";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE, TAP } from "../../ui/theme";
+import { LINE_GAP, RADIUS, SPACE, TAP } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
+import { chosenRowWarn } from "./chosenRowInk";
+import { SettingSymbol } from "./SettingRow";
 import { TOPIC_GROUPS, topicHref, topicState, TOPICS, type Topic, type TopicId } from "./topics";
 
 /** Shown under the list, where Einstellungen always ended. */
@@ -30,12 +33,14 @@ function useTopicPress(place: Place) {
 }
 
 /**
- * A topic as iOS's Settings lists it: its symbol in the line style, its name, a state only where it tells something
- * (`topicState`), and a chevron in the iPhone's list. In the sidebar the chosen one stands on `accentSoft` with its name in the
- * accent, as ≡ marks the open page. At the accessibility sizes the state goes under the name.
+ * A topic as iOS's Settings lists it: its symbol in the round disc its own page's rows have, its name, a state only where it
+ * tells something (`topicState`), and a chevron in the iPhone's list. In the sidebar the chosen one stands on `accentSoft` with
+ * the selected rows' accent edge and its name in the accent, as ≡ marks the open page. At the accessibility sizes the state goes
+ * under the name.
  */
 function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPress: () => void }) {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const { largeText, pad } = useLayout();
   const { connections, interests, connector } = useSnapshot();
   const { ms } = useNow();
@@ -44,7 +49,12 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
   const state = topicState(topic.id, { login: connections.uniLogin.state, notifications: connections.notifications, central: connections.central.state, followedGroups, assistant, desktop: desktopScreens() });
   const selected = place.kind === "sidebar" && place.selected === topic.id;
   const stateView = state ? (
-    <Txt variant="body" tone={state.tone === "accent" ? "accentText" : state.tone === "warn" ? "warn" : "muted"}>
+    <Txt
+      variant="body"
+      tone={state.tone === "accent" ? "accentText" : state.tone === "warn" ? "warn" : "muted"}
+      // On the chosen row's tint the amber word is drawn darker, as on a tinted tile (≥ 4.5:1).
+      style={selected && state.tone === "warn" ? { color: chosenRowWarn(theme.ink, colors) } : null}
+    >
       {state.text}
     </Txt>
   ) : null;
@@ -60,9 +70,8 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
         selected ? { backgroundColor: colors.accentSoft } : pressed ? { backgroundColor: colors.surface2 } : null,
       ]}
     >
-      <View style={styles.symbol}>
-        <Icon name={topic.symbol} size={20} color={selected ? colors.accentText : colors.muted} />
-      </View>
+      {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
+      <SettingSymbol name={topic.symbol} tone={selected ? "accent" : state?.tone === "warn" ? "warn" : "muted"} />
       <View style={styles.name}>
         <Txt variant={selected ? "rowTitle" : "title500"} tone={selected ? "accentText" : "text"}>
           {topic.title}
@@ -70,7 +79,7 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
         {largeText ? stateView : null}
       </View>
       {largeText ? null : stateView}
-      {place.kind === "list" ? <Icon name="chevron.right" size={13} color={colors.faint} weight="semibold" /> : null}
+      {place.kind === "list" ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
     </Pressable>
   );
 }
@@ -99,13 +108,14 @@ function ProfileRow({ place, onPress }: { place: Place; onPress: () => void }) {
         selected ? { backgroundColor: colors.accentSoft } : pressed ? { backgroundColor: colors.surface2 } : null,
       ]}
     >
+      {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
       <View style={[styles.monogram, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: colors.surface2 }]}>
         {name ? (
           <Txt variant="area" hyphens={false}>
             {name.slice(0, 1).toUpperCase()}
           </Txt>
         ) : (
-          <Icon name="person" size={22} color={colors.muted} />
+          <Icon name={byId("angaben")?.symbol ?? "person"} size={ICON.bar} color={colors.muted} />
         )}
       </View>
       <View style={styles.name}>
@@ -116,7 +126,7 @@ function ProfileRow({ place, onPress }: { place: Place; onPress: () => void }) {
           {PROFILE_LINE}
         </Txt>
       </View>
-      {place.kind === "list" ? <Icon name="chevron.right" size={13} color={colors.faint} weight="semibold" /> : null}
+      {place.kind === "list" ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
     </Pressable>
   );
 }
@@ -178,13 +188,13 @@ export function TopicSidebar({ selected, onSelect, width }: { selected: TopicId;
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.xs },
-  sidebarRow: { borderRadius: RADIUS.control },
-  symbol: { width: 24, alignItems: "center" },
-  name: { flex: 1, minWidth: 0, gap: 2 },
+  sidebarRow: { borderRadius: RADIUS.control, overflow: "hidden" },
+  edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
+  name: { flex: 1, minWidth: 0, gap: LINE_GAP },
   profile: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: 64, paddingVertical: SPACE.s },
   monogram: { alignItems: "center", justifyContent: "center" },
   panel: { borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth, padding: SPACE.s, gap: SPACE.xs },
-  group: { gap: 2, paddingTop: SPACE.s },
+  group: { gap: SPACE.xs, paddingTop: SPACE.s },
   // The label starts where the rows' symbols do.
   label: { paddingHorizontal: SPACE.m, paddingBottom: SPACE.xs },
   foot: { marginTop: "auto", paddingTop: SPACE.l, paddingHorizontal: SPACE.m, paddingBottom: SPACE.s },
