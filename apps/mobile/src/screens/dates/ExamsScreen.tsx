@@ -54,14 +54,18 @@ export function ExamsScreen() {
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedure } = model;
   const checklist = useMemo(() => registrationChecklist(study, overview, today, enrollments), [study, overview, today, enrollments]);
-  const leftOver = useMemo(() => almaLeftOver(seasonTargets(overview, model.past), enrollments), [overview, model.past, enrollments]);
+  const leftOver = useMemo(
+    () => almaLeftOver(seasonTargets(overview, model.past), enrollments, study.catalog),
+    [overview, model.past, enrollments, study.catalog],
+  );
   /** What Alma's page "Belegungen" says about an exam, in its period where it has one. */
   const almaOf = (exam: Exam, period: ExamPeriod | null) => {
     const target = examTarget(exam, period);
-    return target ? almaExamState(target, enrollments) : null;
+    return target ? almaExamState(target, enrollments, study.catalog) : null;
   };
   /** "Termin folgt" is the Haupttermin's: registered where Alma lists the module in a main period. */
-  const toFollowAlma = (code: string) => overview.periods.some((p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments));
+  const toFollowAlma = (code: string) =>
+    overview.periods.some((p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments, study.catalog));
   const registeredNow = (exam: Exam) =>
     exam.moduleStatus === "registered" || almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
 
@@ -120,7 +124,7 @@ export function ExamsScreen() {
   const periods = overview.periods.map((entry) => {
       const rows = group(entry.exams, entry.period);
       const phase = entry.registration?.phase;
-      const almaOn = (code: string) => almaRegisteredIn(code, entry.period, enrollments);
+      const almaOn = (code: string) => almaRegisteredIn(code, entry.period, enrollments, study.catalog);
       const due = entry.due.length ? <DueRows codes={entry.due} period={entry.period} phase={phase} study={study} almaOn={almaOn} /> : null;
       const dueMissing = entry.due.some((code) => !isRegisteredFor(stateOf(study.modules, code), entry.period.sitting) && !almaOn(code));
       return (

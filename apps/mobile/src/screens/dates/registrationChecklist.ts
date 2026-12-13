@@ -15,6 +15,7 @@ import {
   type IsoDate,
   type ModuleCode,
   type OverviewPeriod,
+  type ProgrammeCatalog,
   type Registration,
   type StudyData,
 } from "@studium-autopilot/core";
@@ -47,17 +48,17 @@ export function registrationChecklist(study: StudyData, overview: ExamOverview, 
   for (const entry of overview.periods) {
     const window = entry.registration;
     if (!window || window.phase === "closed") continue;
-    const items = checklistItems(study, overview, entry, window, today).map((item) => withAlma(item, entry, enrollments));
+    const items = checklistItems(study, overview, entry, window, today).map((item) => withAlma(item, entry, enrollments, study.catalog));
     if (items.length) return { entry, window, items };
   }
   return null;
 }
 
 /** An exam inside the period is matched by its day or the period's days, one before it (its window is the period's) by its day. */
-function withAlma(item: ChecklistItem, entry: OverviewPeriod, enrollments: EnrollmentCheck | null): ChecklistItem {
+function withAlma(item: ChecklistItem, entry: OverviewPeriod, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): ChecklistItem {
   const inside = item.exam === null || entry.exams.includes(item.exam);
   const target = { code: item.code, semester: entry.period.semester, date: item.exam?.date ?? null, period: inside ? entry.period : null };
-  const alma = almaExamState(target, enrollments);
+  const alma = almaExamState(target, enrollments, catalog);
   return { ...item, alma, on: item.on || alma?.kind === "registered" };
 }
 
