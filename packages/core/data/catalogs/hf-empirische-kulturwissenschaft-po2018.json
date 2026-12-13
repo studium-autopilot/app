@@ -622,9 +622,14 @@
       "note": "The PO sets a deadline only for the Orientierungsprüfung (§ 7 (1)), none by which every exam must be passed, so the catalog has no maximum study duration."
     },
     {
+      "id": "gesamtnoteCut",
+      "modules": [],
+      "note": "§ 26 (1) (Lesefassung S. 15) forms the Gesamtnote from the Fachnoten 2 : 1 and says nothing of decimals. § 9 (6) (S. 8) applies § 9 (2) (one decimal, the rest cut) and (3) to \"die Gesamtnoten (§§ 22, 25, 30 u. 38)\", a list older than the paragraphs' numbering: § 26, the Bachelor's Gesamtnote, isn't named, § 30 is the Master's admission and there is no § 38. The app reads it as every Gesamtnote and cuts the Gesamtnote after one decimal. Rounding instead can move its last decimal: Fachnoten 1.7 and 2.2 give 1.866…, cut 1.8, rounded 1.9."
+    },
+    {
       "id": "transition",
       "modules": [],
-      "note": "Students who began before WS 2025/26 finish under this PO until 30.09.2028 (BT Hauptfach 2025 § 13 S. 3, S. 56); then their remaining modules follow PO 2025, which counts the modules passed so far (S. 6), unless they switched by application by 30.09.2027 (S. 4)."
+      "note": "Students who began before WS 2025/26 finish under this PO until 30.09.2028 (BT Hauptfach 2025 § 13 S. 3, S. 56); then their remaining modules follow PO 2025, which counts the modules passed so far (Satz 6), unless they switched by application by 30.09.2027 (Satz 4). Students who began before WS 2018/19 study under it too, unless they applied by 30.09.2019 to keep the earlier rules (§ 37, Lesefassung S. 16; Art. 2 Abs. 1 of the 5th amendment, AmtlBek 7/2018 S. 240 f.); the app has no catalog of those rules and puts a study start before WS 2018/19 under this PO."
     },
     {
       "id": "noAdditionalRule",

@@ -34,7 +34,9 @@ export const EKW_2018: Frame = {
     decimals: 1,
     cut: true,
     wording: "Fachnote des Hauptfachs zweifach, des Nebenfachs einfach gewichtet; eine Dezimalstelle, alle weiteren gestrichen",
-    // § 9 Abs. 6 applies Abs. 2 (one decimal, the rest cut) and Abs. 3 to the grades of §§ 22 and 25, the Fachnoten included.
+    // § 26 Abs. 1 says nothing of decimals. § 9 Abs. 6 applies Abs. 2 (one decimal, the rest cut) and Abs. 3 to "die Gesamtnoten
+    // (§§ 22, 25, 30 u. 38)", a list older than the numbering: § 26 isn't named, § 30 is the Master's admission, there is no § 38.
+    // Read as every Gesamtnote, § 26's included (gap `gesamtnoteCut` in the Hauptfach's catalog).
     sources: [po("§ 26 Abs. 1", "S. 15"), po("§ 9 Abs. 6", "S. 8"), a18("Art. 1 (§ 9 Abs. 2)", "S. 238")],
   },
   combination: { sources: [po("§ 2 Abs. 1", "S. 4"), po("§ 3 Abs. 2", "S. 4")] },
