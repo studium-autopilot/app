@@ -16,7 +16,7 @@ export const STUDY_PAGES = [
 /** Pages around the study, one per line under the study's pages, above the "Module" row. */
 export const CAMPUS_PAGES = [
   { href: "/mensa", label: "Mensa", symbol: "fork.knife" },
-  { href: "/kontakte", label: "Kontakte & Orte", symbol: "person.2" },
+  { href: "/kontakte", label: "Kontakte & Orte", symbol: "mappin.and.ellipse" },
 ] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
 
 /**
@@ -38,8 +38,11 @@ type CampusPage = (typeof CAMPUS_PAGES)[number];
 /** Every page of the app but Einstellungen, which closes the menu after a divider; each is one tap away. */
 export const PAGES = [...STUDY_PAGES, ...CAMPUS_PAGES] as const;
 
-/** Einstellungen, a page like the others since ≡ lists it (Obsidian's "Einstellungen & Hilfe" was a page in its sidebar). */
-export const SETTINGS_PAGE = { href: "/einstellungen", label: "Einstellungen", symbol: "gearshape" } as const satisfies { href: string; label: string; symbol: SFSymbol };
+/**
+ * Einstellungen, a page like the others since ≡ lists it (Obsidian's "Einstellungen & Hilfe" was a page in its sidebar), after a
+ * divider and without a symbol (Philip, 11.11.: "no gear icon").
+ */
+export const SETTINGS_PAGE = { href: "/einstellungen", label: "Einstellungen" } as const;
 
 export type PageHref = (typeof PAGES)[number]["href"] | typeof SETTINGS_PAGE.href;
 

@@ -30,7 +30,7 @@ export interface FileSelection {
  * what their symbols show (module page declutter, round 3). A folder ILIAS showed unexpectedly says so; one not read yet, or
  * empty, says that instead of its parts. `roomy`: 17 pt titles on an iPad.
  */
-export function FolderByKind({ contents, today, selection, roomy = true }: { contents: FolderContents; today: IsoDate; selection: FileSelection; roomy?: boolean }) {
+export function FolderByKind({ contents, today, selection }: { contents: FolderContents; today: IsoDate; selection: FileSelection }) {
   const { documents } = useSnapshot();
   const innerOf = (id: string) => documents.folder(id);
   const layout = folderLayout(contents, today, innerOf);
@@ -59,7 +59,7 @@ export function FolderByKind({ contents, today, selection, roomy = true }: { con
           rare={kinds.rare}
           today={today}
           onFolder={openFolder}
-          roomy={roomy}
+          roomy
           {...selection}
         />
       ) : null}

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
+import { ICON } from "./iconSize";
 import type { LoginLock } from "./loginLock";
 import { Txt } from "./Text";
 import { RADIUS, SPACE } from "./theme";
@@ -17,7 +18,7 @@ export function LockCard({ title, text, lock = "none" }: { title: string; text: 
   return (
     <View style={[styles.card, { borderColor: colors.borderStrong, backgroundColor: colors.card }]}>
       <View style={styles.titleLine}>
-        <Icon name="lock" size={17} color={colors.muted} />
+        <Icon name="lock" size={ICON.row} color={colors.muted} />
         <Txt variant="rowTitle" style={styles.title}>
           {title}
         </Txt>

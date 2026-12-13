@@ -8,9 +8,10 @@
  * `uri` gives a file's content URI in the picked tree (the counterpart of iOS's `file://` URI, for opening and sharing), or "" while
  * the folder isn't known yet.
  */
-import { Directory, File, FileMode, Paths } from "expo-file-system";
+import { Directory, Paths } from "expo-file-system";
 import type { AndroidStudentFolder } from "./documentFiles.android";
 import type { ExpoFilesOptions } from "./expoFiles";
+import { createTmpFiles, encodeSegments, withSlash } from "./expoTmpFiles";
 import { LOCAL_WAIT_MS, type AppFileSystem } from "./files";
 
 export type { ExpoFilesOptions } from "./expoFiles";
@@ -40,9 +41,6 @@ export function contentUri(treeUri: string, location: string): string {
   return `${treeUri}/document/${encodeURIComponent(id)}`;
 }
 
-const withSlash = (base: string) => (base.endsWith("/") ? base : `${base}/`);
-const encodeSegments = (path: string) => path.split("/").map(encodeURIComponent).join("/");
-
 function isAndroidFolder(folder: ExpoFilesOptions["folder"]): folder is AndroidStudentFolder {
   return "readBytes" in folder && "stat" in folder && "treeUri" in folder;
 }
@@ -56,13 +54,9 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
 /** `cacheUri`: the app's cache folder as a `file://` URI; `tmp/…` lives below it. */
 export function createAndroidFiles(folder: AndroidStudentFolder, cacheUri: string): AppFileSystem {
   const tmpUri = (path: string) => withSlash(cacheUri) + encodeSegments(path);
-  const ensureParent = (path: string) => {
-    const parent = path.slice(0, Math.max(0, path.lastIndexOf("/")));
-    if (parent) new Directory(tmpUri(parent)).create({ intermediates: true, idempotent: true });
-  };
-  const tmpOnly = (path: string, what: string) => {
+  const tmp = createTmpFiles(tmpUri);
+  const assertTmp = (path: string, what: string) => {
     if (folderLocation(path) !== null) throw new Error(`${what} outside tmp/`);
-    return tmpUri(path);
   };
 
   return {
@@ -77,7 +71,7 @@ export function createAndroidFiles(folder: AndroidStudentFolder, cacheUri: strin
     async ensureLocal(path, timeoutMs) {
       const location = folderLocation(path);
       if (location !== null) return folder.ensureLocal(location, timeoutMs ?? LOCAL_WAIT_MS);
-      return Paths.info(tmpUri(path)).exists ? "local" : "missing";
+      return tmp.exists(path) ? "local" : "missing";
     },
     async list(path) {
       const location = folderLocation(path);
@@ -98,21 +92,17 @@ export function createAndroidFiles(folder: AndroidStudentFolder, cacheUri: strin
     },
     async exists(path) {
       const location = folderLocation(path);
-      return location !== null ? (await folder.info(location)) !== null : Paths.info(tmpUri(path)).exists;
+      return location !== null ? (await folder.info(location)) !== null : tmp.exists(path);
     },
     async mkdir(path) {
       const location = folderLocation(path);
       if (location !== null) await folder.makeDirectory(location);
-      else new Directory(tmpUri(path)).create({ intermediates: true, idempotent: true });
+      else tmp.mkdir(path);
     },
     async move(from, to) {
       const source = folderLocation(from);
       const target = folderLocation(to);
-      if (source === null && target === null) {
-        ensureParent(to);
-        await new File(tmpUri(from)).move(new File(tmpUri(to)), { overwrite: true });
-        return;
-      }
+      if (source === null && target === null) return tmp.move(from, to);
       // The module moves inside the folder or copies a file of the app's storage in; nothing leaves the folder this way.
       if (target === null) throw new Error("move out of the student's folder");
       await folder.place(source ?? tmpUri(from), target);
@@ -122,72 +112,42 @@ export function createAndroidFiles(folder: AndroidStudentFolder, cacheUri: strin
     adopt: async () => undefined,
     async remove(path) {
       const location = folderLocation(path);
-      if (location !== null) {
-        await folder.remove(location);
-        return;
-      }
-      const file = new File(tmpUri(path));
-      if (file.exists) file.delete();
+      if (location !== null) await folder.remove(location);
+      else tmp.remove(path);
     },
     async size(path) {
       const location = folderLocation(path);
-      if (location !== null) return (await folder.info(location))?.size ?? null;
-      const file = new File(tmpUri(path));
-      return file.exists ? file.size : null;
+      return location !== null ? ((await folder.info(location))?.size ?? null) : tmp.size(path);
     },
     async modifiedAt(path) {
       const location = folderLocation(path);
-      if (location !== null) return (await folder.info(location))?.modifiedAt ?? null;
-      const file = new File(tmpUri(path));
-      return file.exists ? (file.modificationTime ?? null) : null;
+      return location !== null ? ((await folder.info(location))?.modifiedAt ?? null) : tmp.modifiedAt(path);
     },
     async hashFile(path) {
       const location = folderLocation(path);
-      if (location !== null) return folder.sha256(location);
-      return (await new File(tmpUri(path)).digest("SHA-256")).toLowerCase();
+      return location !== null ? folder.sha256(location) : tmp.hashFile(path);
     },
     async stat(path) {
       const location = folderLocation(path);
-      if (location !== null) return folder.stat(location);
-      const file = new File(tmpUri(path));
-      return file.exists ? { size: file.size, modifiedAt: file.modificationTime ?? null } : null;
+      return location !== null ? folder.stat(location) : tmp.stat(path);
     },
     async readBytes(path) {
       const location = folderLocation(path);
-      return location !== null ? folder.readBytes(location) : new File(tmpUri(path)).bytes();
+      return location !== null ? folder.readBytes(location) : tmp.readBytes(path);
     },
     async writeBytes(path, bytes) {
-      const uri = tmpOnly(path, "writeBytes");
-      ensureParent(path);
-      const file = new File(uri);
-      file.create({ overwrite: true });
-      await file.write(bytes);
+      assertTmp(path, "writeBytes");
+      await tmp.writeBytes(path, bytes);
     },
     async openWriter(path) {
-      const uri = tmpOnly(path, "openWriter");
-      ensureParent(path);
-      const file = new File(uri);
-      file.create({ overwrite: true });
-      // One open handle for the whole download, not an open, seek and close per chunk; after close a late chunk throws.
-      const handle = file.open(FileMode.WriteOnly);
-      return {
-        write: (bytes) => handle.writeBytes(bytes),
-        close: async () => handle.close(),
-      };
+      assertTmp(path, "openWriter");
+      return tmp.openWriter(path);
     },
     async removeEmptyDirectory(path) {
       const location = folderLocation(path);
-      if (location !== null) {
-        await folder.removeEmptyDirectory(location);
-        return;
-      }
-      const directory = new Directory(tmpUri(path));
-      if (directory.exists && directory.list().length === 0) directory.delete();
+      if (location !== null) await folder.removeEmptyDirectory(location);
+      else tmp.removeEmptyDirectory(path);
     },
-    async removeTree(path) {
-      if (!path.startsWith("tmp/")) throw new Error("removeTree outside tmp/");
-      const directory = new Directory(tmpUri(path));
-      if (directory.exists) directory.delete();
-    },
+    removeTree: async (path) => tmp.removeTree(path),
   };
 }

@@ -152,6 +152,8 @@ export function mergeFieldRows(a: SyncRow, b: SyncRow): SyncRow {
  * field another version wrote later stays as it is: a provisional stamp never replaces a real one. `edit`: the student's edit,
  * which ends with its fields: one whose held version is stamped as late or later (a device whose clock runs ahead wrote it) is
  * stamped just after that, so it wins on every device, while the row keeps `stamp` (the device's clock doesn't move for it).
+ * `together`: groups of fields that are one choice (a profile's programme, parts and track); a group's fields in this write take
+ * the latest stamp any of them got, so a merge keeps all of them or none, also where their held versions differ.
  */
 export function writeFields(
   held: SyncRow | null,
@@ -160,6 +162,7 @@ export function writeFields(
   fields: Readonly<Record<string, unknown>>,
   stamp: { t: number; device: string },
   edit = false,
+  together: readonly (readonly string[])[] = [],
 ): SyncRow {
   const before = held && edit ? fieldsOf(held) : null;
   const value: Record<string, unknown> = {};
@@ -169,6 +172,10 @@ export function writeFields(
     if (fields[field] !== undefined) value[field] = fields[field];
     const version = before && versionIn(before, field);
     stamps[field] = [version && version.t >= stamp.t ? version.t + 1 : stamp.t, stamp.device];
+  }
+  for (const group of together) {
+    const t = Math.max(...group.map((field) => stamps[field]?.[0] ?? stamp.t));
+    for (const field of group) if (stamps[field]) stamps[field] = [t, stamp.device];
   }
   const write: SyncRow = { kind, key, value: JSON.stringify({ ...value, [FIELD_STAMPS]: stamps }), t: stamp.t, device: stamp.device, deleted: false };
   return mergeFieldRows(held ?? write, write);

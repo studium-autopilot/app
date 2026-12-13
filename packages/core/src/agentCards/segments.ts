@@ -8,7 +8,7 @@
 import type { Note, NoteId, NoteKind } from "../learning/cards";
 import type { StateTuple } from "./stateTuple";
 import { AGENT_CARDS_SEGMENT_BYTES, AGENT_CARDS_VERSION, type AgentCardsSegmentInfo } from "./types";
-import { utf8Length } from "./utf8";
+import { utf8Length } from "../text";
 
 const KIND_CODE: Readonly<Record<NoteKind, number>> = { basic: 0, reversed: 1, cloze: 2 };
 

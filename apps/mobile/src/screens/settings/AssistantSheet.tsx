@@ -221,7 +221,7 @@ export function Privacy() {
 }
 
 /** One sentence where the sheet can't go on: why, and what to do. */
-function Note({ text, pad, warn = false }: { text: string; pad: number; warn?: boolean }) {
+export function Note({ text, pad, warn = false }: { text: string; pad: number; warn?: boolean }) {
   return (
     <View style={{ paddingHorizontal: pad, gap: SPACE.xs }}>
       <Txt variant="body" tone={warn ? "warn" : "muted"}>

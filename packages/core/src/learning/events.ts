@@ -28,8 +28,6 @@ export type LearningEvent = EventHeader & EventBody;
 /** An event that changes one card (everything but `undo`). */
 export type CardEvent = EventHeader & CardEventBody;
 
-export type EventKind = EventBody["kind"];
-
 export const CARD_ACTIONS: readonly CardAction[] = ["suspend", "unsuspend", "reset", "bury"];
 
 /** Answer times above a minute count as a minute, as in Anki. */

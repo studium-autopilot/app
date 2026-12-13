@@ -2,9 +2,9 @@ import { Host, Spacer, VStack } from "@expo/ui/swift-ui";
 import { background, frame as size, glassEffect, shapes } from "@expo/ui/swift-ui/modifiers";
 import { useEffect, useRef, useState, type ComponentRef, type ReactElement } from "react";
 import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, View } from "react-native";
-import { withAlpha } from "../../ui/colour";
 import { RADIUS } from "../../ui/radius";
 import { useTheme } from "../../ui/useTheme";
+import { floatShadow } from "./floatLook";
 import { GLASS, glassTint } from "./glass";
 import { fitRows, hidesRows, type RowSpan } from "./menuHeight";
 import type { MenuFrame } from "./menuPlacement";
@@ -105,8 +105,8 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   const glass = GLASS
     ? glassEffect({ glass: { variant: "regular", tint: glassTint(theme) }, shape: "roundedRectangle", cornerRadius: PANEL_RADIUS })
     : background({ type: "material", material: "regular" }, shapes.roundedRectangle({ cornerRadius: PANEL_RADIUS }));
-  // As ≡'s: in dark a deeper black, which the lighter cards and week boxes under the panel would otherwise swallow.
-  const shadow = scheme === "dark" ? `0 6px 28px ${withAlpha("#000000", 0.55)}` : `0 6px 24px ${withAlpha(colors.text, 0.18)}`;
+  // As ≡'s, lifted higher.
+  const shadow = floatShadow(theme, "panel");
   const closeOnTouch = () => {
     onClose();
     return true;
