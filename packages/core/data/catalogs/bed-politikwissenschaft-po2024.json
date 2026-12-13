@@ -96,7 +96,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 5,
       "offered": [
         "winter"
       ],
@@ -131,7 +131,7 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 3,
       "offered": [
         "winter"
       ],
@@ -149,7 +149,7 @@
       "ects": 6,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 2,
+      "recommendedSemester": 5,
       "offered": [
         "winter",
         "summer"

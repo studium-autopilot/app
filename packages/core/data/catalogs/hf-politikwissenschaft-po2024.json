@@ -426,8 +426,8 @@
           }
         },
         {
-          "id": "uebk",
-          "name": "Studienbereich Schlüsselqualifikationen (überfachliche berufsfeldorientierte Kompetenzen)",
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
           "ects": {
             "min": 21,
             "max": 21
@@ -541,7 +541,7 @@
           "studySemester": 3,
           "ects": 3,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -563,7 +563,7 @@
           "studySemester": 4,
           "ects": 6,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -583,7 +583,7 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "uebk"
+            "keySkills"
           ]
         },
         {
@@ -630,7 +630,7 @@
         "POL-M1",
         "POL-M2"
       ],
-      "note": "The KRPO has no Orientierungsprüfung; the BT sets module deadlines under KRPO § 32 instead, which cost the Prüfungsanspruch when missed. The catalog shows the first, M1 and M2 by the end of FS 3, as the part's orientation rule (as nf-bwl-po2023 does with its BT's deadline); the later ones are unchecked."
+      "note": "The KRPO has no Orientierungsprüfung; the BT sets module deadlines under KRPO § 32 instead, which cost the Prüfungsanspruch when missed. The catalog shows the first, M1 and M2 by the end of FS 3, as the part's orientation rule (as nf-bwl-po2023 does with its BT's deadline); the later ones are unchecked. The rule becomes kind \"moduleDeadline\" once the contract has it."
     },
     {
       "id": "planSplit",

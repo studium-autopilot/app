@@ -32,7 +32,7 @@ const med = medJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
 const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const course = (id: string, ects: number): OwnCourse => ({ id, title: `Kurs ${id}`, ects, passed: true, block: "uebk" });
+const course = (id: string, ects: number): OwnCourse => ({ id, title: `Kurs ${id}`, ects, passed: true, block: "keySkills" });
 const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
 const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const summary = (catalog: ProgrammeCatalog, modules: ModuleState[], track = "standard") =>
@@ -52,7 +52,7 @@ describe("B.A. Politikwissenschaft Hauptfach, PO 2024", () => {
     const check = planCheck(hf, [...compulsory, "POL-M4", "POL-M5", "POL-M10"].map(planned), uebk.slice(0, 2), "standard");
     expect(failing(check)).toEqual([
       ["staatstaetigkeit", "over"],
-      ["uebk", "under"],
+      ["keySkills", "under"],
     ]);
   });
 
