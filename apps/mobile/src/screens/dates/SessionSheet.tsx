@@ -192,7 +192,7 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
         </RowGroup>
       ) : null}
       <View style={styles.actions}>
-        {code ? <Button label="Zum Modul" onPress={() => { goBack(); router.push({ pathname: "/studium/[code]", params: { code } }); }} /> : null}
+        {code ? <Button label="Zum Modul" icon="graduationcap" onPress={() => { goBack(); router.push({ pathname: "/studium/[code]", params: { code } }); }} /> : null}
         {course && via && !groupFixed(course) ? (
           <Button label="Andere Gruppe wählen" icon="person.2" variant="quiet" onPress={() => { goBack(); router.push({ pathname: "/gruppe", params: { kurs: course.key } }); }} />
         ) : null}

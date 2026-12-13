@@ -2,7 +2,7 @@ import { berlinToUtc, type WidgetSession, type WidgetSnapshot } from "@studium-a
 import { describe, expect, it } from "vitest";
 import type { WidgetLearning } from "../src/services/widgetLearning";
 import { widgetColours } from "./colours";
-import { learnAt } from "./learn";
+import { clockMinutes, learnAt, learnProps } from "./learn";
 import { classProps } from "./nextClass";
 
 const colours = widgetColours();
@@ -46,6 +46,13 @@ describe("lock-screen next class (rule 10)", () => {
     expect(classProps(snapshot, at("2026-11-09", "18:00")).items[0]).toMatchObject({ title: "Seminar", room: "online" });
     expect(classProps(snapshot, at("2026-11-11", "08:00")).items).toEqual([]);
   });
+
+  it("writes the room above the clock in its shortest form, so the line stays whole (review 13.12.: \"Kupferbau, Hörsa…\")", () => {
+    const hall: WidgetSnapshot = { ...snapshot, weeks: [{ ...snapshot.weeks[0]!, sessions: [session("2026-11-09", "10:15", "11:45", { room: "Kupferbau, Hörsaal 21" })] }] };
+    const item = classProps(hall, at("2026-11-09", "09:30")).items[0];
+    expect(item).toMatchObject({ inline: "10:15 B110 · HS 21", room: "Kupferbau, Hörsaal 21" });
+    expect(item!.inline.length).toBeLessThanOrEqual(25);
+  });
 });
 
 describe("lock-screen Lernen", () => {
@@ -64,5 +71,15 @@ describe("lock-screen Lernen", () => {
     expect(learnAt(learning, ms("2026-11-09", "23:00"), colours)).toMatchObject({ value: "25 Min.", cards: "16 Karten" });
     expect(learnAt(learning, ms("2026-11-10", "01:00"), colours)).toMatchObject({ value: "1 Std.", cards: "16 Karten" });
     expect(learnAt(learning, ms("2026-11-10", "04:00"), colours)).toMatchObject({ value: "1 Std.", cards: "30 Karten" });
+  });
+
+  it("keeps the line above the clock whole: hours as h:mm (review 13.12.: \"13 Ka…\")", () => {
+    expect(clockMinutes(25)).toBe("25 Min.");
+    expect(clockMinutes(155)).toBe("2:35");
+    expect(clockMinutes(60)).toBe("1:00");
+    const props = learnProps({ today: [{ minutes: 155 }], spent: 0 }, 13, colours);
+    expect(props.inline).toBe("Lernen: 2:35 · 13 Karten");
+    expect(props.inline.length).toBeLessThanOrEqual(25);
+    expect(learnProps({ today: [], spent: 30 }, 0, colours).inline).toBe("Lernen: geschafft");
   });
 });

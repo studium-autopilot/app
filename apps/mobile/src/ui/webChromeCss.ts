@@ -20,6 +20,8 @@ const RING = 2;
  *   only where the keyboard moved it (`:focus-visible`): the browser's own ring came in the system's accent colour and stood
  *   outside a row, past its card's rounded edge.
  * - No ring round a container the app focuses itself (a sheet's panel, ≡'s list: `tabindex="-1"`), which no key reached.
+ * - A search field's ring round the field (`role="search"`, `SearchField`), along its rounded edge, not round the square text box
+ *   inside it; its clear button keeps a ring of its own.
  */
 export function webChromeCss({ thumb, focus, gap }: ChromeColours): string {
   return [
@@ -27,5 +29,7 @@ export function webChromeCss({ thumb, focus, gap }: ChromeColours): string {
     `:focus { outline: none; }`,
     `:focus-visible { outline: ${RING}px solid ${focus}; outline-offset: -${RING}px; box-shadow: inset 0 0 0 ${2 * RING}px ${gap}; }`,
     `[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }`,
+    `[role="search"] input:focus-visible { outline: none; box-shadow: none; }`,
+    `[role="search"]:has(input:focus-visible) { outline: ${RING}px solid ${focus}; outline-offset: -${RING}px; box-shadow: inset 0 0 0 ${2 * RING}px ${gap}; }`,
   ].join("\n");
 }
