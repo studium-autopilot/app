@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -237,15 +239,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
-  {
-    // Romanisches Seminar, Lehramt Französisch and Spanisch: the language, the degree and the module, Roman numerals after a
-    // space (FRA_BE_L III K, SPA_BE_LKW IIIa, FRA_MED_SK). " K" comes first so "FRA_BE_L III K" isn't read as FRA_BE_L III,
-    // and no letter may follow a code, so a title's next word ("FRA_BE_L III Kulturwissenschaft II") isn't read as part of it;
-    // nor " K" and a digit, so a malformed "FRA_BE_L III K2" isn't read as the Schwerpunkt FRA_BE_L III.
-    department: "romanistik",
-    pattern:
-      "(?:(?:FRA|SPA)_BE_(?:FWE|FD|BA|[LS] III K|[LSP] I{1,3}|(?:LKW|SW) (?:I{1,2}|III[ab])|SP I{1,3})|(?:FRA|SPA)_MED_(?:FD|LK?|SK?|WV|MA))(?![A-Za-zÄÖÜäöüß]| K[0-9])",
-    inText: true,
-    examples: ["FRA_BE_FWE", "FRA_BE_L III K", "SPA_BE_P II", "SPA_BE_LKW IIIa", "FRA_BE_SP III", "FRA_MED_SK", "SPA_MED_WV"],
-  },
+  ...LA_ROMANISTIK_SHAPES,
 ];
