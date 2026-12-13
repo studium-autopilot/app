@@ -58,7 +58,7 @@ export const EVTHEOL_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der Modulnoten nach CP gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 8", page: "S. 858" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED, ref: "§ 8", page: "S. 858" }, { ...AT_MED, ref: "§ 14 Abs. 3 S. 2", page: "S. 812" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" }, { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" }],
     },
     additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
   },

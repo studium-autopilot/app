@@ -335,8 +335,8 @@
   ],
   "unchecked": [
     {
-      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of the module grades, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal.",
-      "source": "BT § 8 (S. 858); AT § 21 Abs. 2"
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of the module grades, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 8 (S. 858); AT § 14 Abs. 3 S. 2 (S. 812), § 21 Abs. 2"
     },
     {
       "note": "Latinum and Graecum for M1 to M3.",
