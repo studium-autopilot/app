@@ -49,7 +49,7 @@ import type { Runtime } from "./runtime";
 import { keepTodo, writeTodoDone } from "./studyActions";
 
 /** Ticks just written replace the ones in memory with their keys. */
-function keepTicks(rt: Runtime, rows: readonly TickRow[]): void {
+export function keepTicks(rt: Runtime, rows: readonly TickRow[]): void {
   if (!rows.length) return;
   const keys = new Set(rows.map((row) => row.key));
   rt.user = { ...rt.user, ticks: [...rt.user.ticks.filter((t) => !keys.has(t.key)), ...rows] };

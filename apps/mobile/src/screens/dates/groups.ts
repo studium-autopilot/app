@@ -54,7 +54,7 @@ export function groupPills(course: CourseGroups, offer: GroupOffer): { label: st
   const pills: { label: string; tone: Tone }[] = [];
   if (offer.cancelled) pills.push({ label: "fällt aus", tone: "warn" });
   if (myGroupOf(course, offer.seriesId)?.via === "ilias") pills.push({ label: "laut ILIAS", tone: "good" });
-  if (!offer.cancelled && course.candidates.includes(offer.seriesId)) pills.push({ label: "eine von diesen", tone: "info" });
+  if (!offer.cancelled && course.candidates.includes(offer.seriesId)) pills.push({ label: "eine von diesen", tone: "neutral" });
   return pills;
 }
 

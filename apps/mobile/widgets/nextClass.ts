@@ -5,6 +5,7 @@
  */
 import { addDays, planWeek, type BerlinTime, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
 import { joinParts, shortDate, time, timeRange, weekdayShort } from "../src/ui/format";
+import { roomForm } from "../src/ui/boxLines";
 import { COURSE_KIND_LABEL } from "../src/ui/labels";
 import { unofficialLabel } from "../src/ui/unofficial";
 import type { ClassItem, ClassProps } from "./props";
@@ -41,8 +42,9 @@ function classItem(session: WidgetSession, at: BerlinTime): ClassItem {
     day,
     room: joinParts(room, unofficialLabel(session.unofficial)),
     changed: session.exception,
-    // The chat's word after the room, in words: the lock screen has no ⓘ to tap.
-    inline: joinParts(`${lead} ${code}`, room, unofficialLabel(session.unofficial)),
+    // The chat's word after the room, in words: the lock screen has no ⓘ to tap. The room in the week's shortest form ("HS 21"):
+    // the line above the clock ends at about 25 characters, and "Kupferbau, Hörsa…" named no room (review 13.12.).
+    inline: joinParts(`${lead} ${code}`, room && roomForm(room, "number"), unofficialLabel(session.unofficial)),
   };
 }
 

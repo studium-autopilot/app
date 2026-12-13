@@ -12,7 +12,7 @@ import { freeIn, nameAll, RING_CLEAR, square, textWidth, type Box, type DiamondL
 import { GOAL_RADIUS, labelHeight, LINE, pointAt, shape, STATION_RADIUS, type Point, type Track } from "./journeyTrack";
 
 export type { Point } from "./journeyTrack";
-export { RING_CLEAR, textWidth, type Box } from "./journeyNames";
+export { type Box } from "./journeyNames";
 
 export interface Segment {
   from: Point;

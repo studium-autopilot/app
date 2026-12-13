@@ -230,22 +230,3 @@ export function chapterCells(chapters: readonly PlanChapter[]): { key: string; s
 export function understoodOf({ understood, total }: { understood: number; total: number }): string {
   return `${understood} von ${count(total, "Kapitel", "Kapiteln")} verstanden`;
 }
-
-/**
- * The chapters a module's page names under its plan's state: the overdue ones not understood, in the order they fell due, then
- * those due this week (`chaptersDue`) not understood yet; each once, with why it is named.
- */
-export function chaptersNow(module: PlanModule, monday: IsoDate): { chapter: PlanChapter; overdue: boolean }[] {
-  const open = (c: PlanChapter) => c.share < 1 - 1e-6;
-  const overdue = module.chapters.filter((c) => open(c) && c.flags.overdue).sort((a, b) => a.due.localeCompare(b.due));
-  const week = (chaptersDue([module], monday)[0]?.chapters ?? []).map((i) => module.chapters[i]!).filter((c) => open(c) && !c.flags.overdue);
-  return [...overdue.map((chapter) => ({ chapter, overdue: true })), ...week.map((chapter) => ({ chapter, overdue: false }))];
-}
-
-/**
- * A plan with nothing overdue or due this week (ahead of it): its next open chapters by when they fall due, in list order on one
- * day, so the module page still names what comes next instead of a bare link to the plan.
- */
-export function nextChapters(module: PlanModule, limit: number): PlanChapter[] {
-  return module.chapters.filter((c) => c.share < 1 - 1e-6).sort((a, b) => a.due.localeCompare(b.due)).slice(0, limit);
-}
