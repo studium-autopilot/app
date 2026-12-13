@@ -5,6 +5,7 @@
  * weighs the parts by the frame's 99 : 60. Also the Nebenfach's own EAS_BA_06 and 07, which the Hauptfach prints for other modules.
  */
 import { describe, expect, it } from "vitest";
+import { moduleCodeInText } from "../../moduleCode";
 import hfJson from "../../../data/catalogs/hf-english-and-american-studies-po2022.json";
 import nfJson from "../../../data/catalogs/nf-english-and-american-studies-po2022.json";
 import { catalogOf } from "../catalog/degree";
@@ -83,6 +84,8 @@ describe("B.A. English and American Studies, Nebenfach", () => {
 
   it("finds a printed EAS_BA_06 as the Nebenfach's 6-CP module, the Hauptfach's as its 9-CP one", () => {
     expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EASNF-EAS_BA_06", ects: 6 });
+    expect(moduleCodeInText("Klausur EASNF-EAS_BA_07")).toBe("EASNF-EAS_BA_07");
+    expect(moduleCodeInText("EAS_BA_06 Advanced Module: Literary Studies")).toBeNull();
     expect(catalogModuleInText(hf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EAS_BA_06", ects: 9 });
   });
 

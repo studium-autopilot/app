@@ -157,9 +157,16 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     // B.A. English and American Studies: EAS_BA_01 to 13. The Nebenfach prints EAS_BA_06 and 07 for other modules than the
     // Hauptfach, which its catalog prefixes EASNF-; so no EAS_BA_ code is looked for in a title without the student's catalog.
     department: "anglistik",
-    pattern: "EAS_BA_(?:0[1-9]|1[0-3])|EASNF-EAS_BA_0[67]",
+    pattern: "EAS_BA_(?:0[1-9]|1[0-3])",
     inText: false,
-    examples: ["EAS_BA_01", "EAS_BA_13", "EASNF-EAS_BA_06", "EASNF-EAS_BA_07"],
+    examples: ["EAS_BA_01", "EAS_BA_13"],
+  },
+  {
+    // The Nebenfach catalog's prefixed EASNF-EAS_BA_06 and 07 name one module everywhere.
+    department: "anglistik",
+    pattern: "EASNF-EAS_BA_0[67]",
+    inText: true,
+    examples: ["EASNF-EAS_BA_06", "EASNF-EAS_BA_07"],
   },
   {
     // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
