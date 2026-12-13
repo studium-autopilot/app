@@ -1,0 +1,361 @@
+{
+  "id": "ma-public-policy-and-social-change-po2022",
+  "programme": "Master of Public Policy and Social Change (M.A.)",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "codePrefix": "MPPSC-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Master of Public Policy and Social Change, Besonderer Teil vom 22.07.2022 (AmtlBek 2022 Nr. 22, S. 602–606)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook Master of Public Policy and Social Change, WS 2023/24 (revised June 2022)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/studium/studium/master/master-of-public-policy-and-social-change-ma/"
+    },
+    {
+      "id": "programmePage",
+      "title": "Programme page Master of Public Policy and Social Change",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/master-of-public-policy-and-social-change-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MPPSC-M1",
+      "title": "Public Policy",
+      "titleEn": "Public Policy",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M2",
+      "title": "Social Stratification and Change",
+      "titleEn": "Social Stratification and Change",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Written exam (90 min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M3",
+      "title": "Methodological Foundations and Reflections",
+      "titleEn": "Methodological Foundations and Reflections",
+      "ects": 11,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Two written exams (60 and 90 min., 50 % each)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M4",
+      "title": "Qualitative Research Methods and Ethics",
+      "titleEn": "Qualitative Research Methods and Ethics",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Term paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M5",
+      "title": "Quantitative Research Methods",
+      "titleEn": "Quantitative Research Methods",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Term papers or presentations in Quantitative Methods I and II (50 % each)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M6",
+      "title": "Interdisciplinary Electives",
+      "titleEn": "Interdisciplinary Electives",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "One exam per elective (presentation, term paper or written exam; 50 % each)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M7",
+      "title": "Specialisation Electives",
+      "titleEn": "Specialisation Electives",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "One exam per elective (presentation, term paper or written exam; 50 % each)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MPPSC-M8",
+      "title": "Thesis Module",
+      "titleEn": "Thesis Module",
+      "ects": 28,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Master's thesis (75 %) and oral examination (30–60 min., 25 %); colloquium",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Master of Public Policy and Social Change"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 15,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule M1–M7",
+          "ects": {
+            "min": 92,
+            "max": 92
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MPPSC-M1",
+              "MPPSC-M2",
+              "MPPSC-M3",
+              "MPPSC-M4",
+              "MPPSC-M5",
+              "MPPSC-M6",
+              "MPPSC-M7"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MPPSC-M8"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "thesis": "MPPSC-M8",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPPSC-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPPSC-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 11,
+          "code": "MPPSC-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MPPSC-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MPPSC-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MPPSC-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MPPSC-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MPPSC-M5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MPPSC-M5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MPPSC-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MPPSC-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 28,
+          "code": "MPPSC-M8"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix MPPSC-; the ordinance and the handbook print M1 ... M8."
+    },
+    {
+      "id": "m5Exam",
+      "modules": [
+        "MPPSC-M5"
+      ],
+      "note": "BT § 5 names a written and an oral exam for M5, M6 and M7; the handbook (pp. 11–14) names term papers, presentations or written exams per course. The catalog words the handbook's forms."
+    },
+    {
+      "id": "programmePagePo",
+      "modules": [],
+      "note": "The department's English page still links the PO 2019 (English translation) next to the 2022 handbook; the PO 2022 (AmtlBek 2022 Nr. 22) applies from WS 2023/24."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An internship of 6 CP outside the university may be taken within M6.",
+      "source": "BT § 5 Abs. 2 (AmtlBek 2022 Nr. 22, S. 604)"
+    },
+    {
+      "note": "M6 and M7 are each two electives chosen from political science, sociology and other subjects (M6) or the specialisation courses (M7).",
+      "source": "MHB pp. 13 f."
+    }
+  ]
+}

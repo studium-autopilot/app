@@ -1,0 +1,560 @@
+{
+  "id": "ma-empirische-kulturwissenschaft-po2024",
+  "programme": "M.A. Empirische Kulturwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "ekw",
+  "faculty": "wiso",
+  "codePrefix": "EKW-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Empirische Kulturwissenschaft, Besonderer Teil vom 26.03.2024 (AmtlBek 2024 Nr. 10, S. 203–209)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Empirische Kulturwissenschaft mit Profillinien (PO 2024, Stand 2026-07)",
+      "url": "https://uni-tuebingen.de/de/243046"
+    },
+    {
+      "id": "programmePage",
+      "title": "Studiengangsseite M.A. Empirische Kulturwissenschaft",
+      "url": "https://uni-tuebingen.de/studium/studienangebot/verzeichnis-der-studiengaenge/detail/course/empirische-kulturwissenschaft-master/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EKW-M 1",
+      "title": "Grundlagen der Empirischen Kulturwissenschaft",
+      "titleEn": "Grundlagen der Empirischen Kulturwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Essay; Referat mit Verschriftlichung, Portfolio oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-M 2",
+      "title": "Studienprojekt",
+      "titleEn": "Studienprojekt",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-M 3",
+      "title": "Themenfelder der Empirischen Kulturwissenschaft",
+      "titleEn": "Themenfelder der Empirischen Kulturwissenschaft",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat mit Verschriftlichung, (Exkursions-)Portfolio oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-M 4",
+      "title": "Aktuelle Forschung und Berufsperspektiven",
+      "titleEn": "Aktuelle Forschung und Berufsperspektiven",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Prüfungsleistung (Studienleistungen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-M 5",
+      "title": "Masterprüfung",
+      "titleEn": "Masterprüfung",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (60 %) und mündliche Prüfung (60 Min., 40 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-MuSa-01",
+      "title": "Museumsgeschichte und -theorie",
+      "titleEn": "Museumsgeschichte und -theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "museum"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %); Hausarbeit, Referat, mündliche Prüfung, Dokumentation, Portfolio oder Präsentation (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-MuSa-02",
+      "title": "Studienprojekt Museum & Sammlungen",
+      "titleEn": "Studienprojekt Museum & Sammlungen",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "museum"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-MuSa-03",
+      "title": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "titleEn": "Ausstellung und Sammlungen im disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "museum"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Präsentation, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Div-01",
+      "title": "Kulturelle Diversität und gesellschaftliche Vielfalt",
+      "titleEn": "Kulturelle Diversität und gesellschaftliche Vielfalt",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "diversity"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Prüfungen (Vorlesung: Klausur o. a., Seminar: Hausarbeit o. a.; je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Div-02",
+      "title": "Studienprojektanteil aus Profillinie Diversität und Alltag",
+      "titleEn": "Studienprojektanteil aus Profillinie Diversität und Alltag",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "diversity"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Div-03",
+      "title": "Diversität im (inter-)disziplinären Kontext",
+      "titleEn": "Diversität im (inter-)disziplinären Kontext",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "diversity"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Dig-01",
+      "title": "Digitalität und Technik",
+      "titleEn": "Digitalität und Technik",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "digital"
+      ],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Prüfungen (Seminar: Hausarbeit o. a., Übung: Präsentation o. a.; je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Dig-02",
+      "title": "Studienprojektanteil Digitalität und Technik",
+      "titleEn": "Studienprojektanteil Digitalität und Technik",
+      "ects": 12,
+      "graded": true,
+      "areas": [
+        "digital"
+      ],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio, Forschungsbeitrag, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-MA-Dig-03",
+      "title": "Digitalität und Technik an Schnittstellen",
+      "titleEn": "Digitalität und Technik an Schnittstellen",
+      "ects": 9,
+      "graded": true,
+      "areas": [
+        "digital"
+      ],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat, mündliche Prüfung, Portfolio, Essay, Dokumentation oder multimediale Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "museum",
+      "name": "Profillinie Museum und Sammlungen",
+      "tags": []
+    },
+    {
+      "id": "diversity",
+      "name": "Profillinie Diversität",
+      "tags": []
+    },
+    {
+      "id": "digital",
+      "name": "Profillinie Digitalität und Technik",
+      "tags": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Empirische Kulturwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Studienbereich EKW",
+          "ects": {
+            "min": 63,
+            "max": 63
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW-M 1",
+              "EKW-M 2",
+              "EKW-M 3",
+              "EKW-M 4"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Studienbereich Profillinie",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "areas",
+            "count": {
+              "min": 1,
+              "max": 1
+            },
+            "perArea": {
+              "min": 30,
+              "max": 30
+            }
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterprüfung",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW-M 5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.6
+          },
+          {
+            "blocks": [
+              "profile"
+            ],
+            "weight": 0.13333333333333333
+          },
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 0.26666666666666666
+          }
+        ]
+      },
+      "thesis": "EKW-M 5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "EKW-M 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "EKW-M 2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EKW-M 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EKW-M 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EKW-M 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 9,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EKW-M 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EKW-M 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EKW-M 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 15,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "EKW-M 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "EKW-M 5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix EKW-; the ordinance prints M 1 ... M 5 and MA-MuSa-01 ... MA-Dig-03 (the handbook's profile descriptions print Div-01, Dig-01 ...). The Museum profile is shared with Masters of the Philosophische Fakultät; its codes here are this programme's."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "EKW-M 3",
+        "EKW-MA-MuSa-02",
+        "EKW-MA-MuSa-03",
+        "EKW-MA-Div-01",
+        "EKW-MA-Div-02",
+        "EKW-MA-Dig-02",
+        "EKW-MA-Dig-03"
+      ],
+      "note": "BT § 5 and the handbook name some modules differently (M 3 'Arbeitsfelder' vs 'Themenfelder der EKW'; MA-Div-01 'Kulturforschung, Diversität und Vielfalt' vs 'Kulturelle Diversität und gesellschaftliche Vielfalt'; MA-Dig-03 '... im (inter-)disziplinären Kontext' vs '... an Schnittstellen'; the Studienprojekt shares 'Studienprojekt(anteil) aus Profillinie'). The catalog keeps the handbook's module descriptions."
+    },
+    {
+      "id": "deadline",
+      "modules": [],
+      "note": "Neither BT nor MRPO sets a last study semester for this programme (MRPO § 33 leaves it to the BT, which has none); the regulations say so (allExamsBy null)."
+    },
+    {
+      "id": "profileModelPlan",
+      "modules": [
+        "EKW-MA-MuSa-01"
+      ],
+      "note": "The model plans differ by profile: Museum puts 3 + 6 CP of its first module in FS 1/2, Diversität and Digitalität 6 + 3 (MHB S. 9 f.). The catalog's plan follows the latter two."
+    },
+    {
+      "id": "generalPart",
+      "modules": [],
+      "note": "The institute's page links the MRPO of 2019 (AmtlBek 2019 Nr. 26) as the general part; BT § 1 applies the MRPO 'in der jeweils geltenden Fassung', i.e. MRPO 2021."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Profillinie is entered on the certificate once its three modules are passed.",
+      "source": "BT § 13 (AmtlBek 2024 Nr. 10, S. 208)"
+    },
+    {
+      "note": "The courses of all modules need English at level B2.",
+      "source": "BT § 8 (AmtlBek 2024 Nr. 10, S. 206)"
+    }
+  ]
+}

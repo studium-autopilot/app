@@ -16,7 +16,8 @@ does a single-subject programme of another department that fits it.
   rows and the central data are keyed by the code alone, so a code that named two modules would carry one's state into the other
   on a change of programme. A printed code another programme uses for another module, or one too generic to stand for a module
   (`MA-01`), gets the programme's prefix (`MEW-MA-01`, the catalog's `codePrefix`); where room is short the app shows the printed
-  part (`shortModuleCode`). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
+  part (`shortModuleCode`). A handbook that prints bare numbers (Erziehungswissenschaft's `1`, `7a`, `14.3`) gets the prefix but
+  no `codePrefix`: its printed part would match any number in a title ("Tutorium 2"). Wirtschaftswissenschaft's forms are its own: another department's code in that form must be the WiWi
   module, since the central data are keyed by it. Each form is listed with its department in `moduleCodeShapes.ts`; only a
   distinctive one is looked for in any title (`moduleCodeInText`), a generic one only among the student's own catalog's codes
   (`catalogModuleInText`), after the first distinctive code, which decides as before.
@@ -31,14 +32,26 @@ does a single-subject programme of another department that fits it.
   students are under the next one by rule, so it is neither offered nor the default; a profile already on it keeps it until the
   student chooses, as ids are never removed. On a change of start (`poForStart`), a PO other than the one the old start put the
   student under is their choice (a switch, or an old PO kept past its deadline) and stays while the new start allows it; one the
-  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field and survives sync. The
-  first start checks its PO against the final start too, since a PO from Obsidian or from before the screen was left may not
-  fit it. Picking the same programme again keeps its PO (`poOfFamily`); a change of PO is a change of programme.
+  start put them under follows the new start. Without a stored "chosen" flag this needs no profile field; the price: a choice
+  that a passing start made the default reads as the start's (choose PO 2026 at WS 2024/25, move the start to WS 2027/28 and
+  back, and PO 2021 returns), and sync merges the start and the programme separately, so a start written on one device and a
+  PO on another can meet as a pair neither chose. Both show in the Prüfungsordnung row, which one tap corrects. The PO moves
+  inside the write that stores the start, from the row as it stands then (`writeProfile`), never from what a screen showed:
+  sync, an Obsidian link or a pending sign-in may have changed the programme meanwhile. The first start's completion checks the
+  PO against its final start alone, and a first-start answer arriving after it is dropped. The Prüfungsordnung row's choice is
+  written only while the stored programme is still of its family and the stored start allows it (`choosePo`), so it never puts
+  back a family that sync replaced meanwhile, nor a PO the stored start doesn't allow. Picking the same programme again keeps
+  its PO (`poOfFamily`); a change of PO is a change of programme. A programme renamed with its new PO, whose Besonderer Teil
+  keeps the old name's students under the old PO until a deadline (Erziehungswissenschaft → Soziale Arbeit und Weiterbildung),
+  is one family (`renamedTo`; Philip, 12.12.). The picker lists it under each name, so a student finds it by the one they know.
+  Both rows are the same programme and carry its mark, and the PO step's labels carry the names (`poLabel`).
 - **How the shape reads the regulations:** an unused area is fine, which is how "0 or at least 6" reads; with `module`, an `own`
   pool's module stands for the student's courses once done (SQ100) and the courses count only until then; a course outside the
   regulations (the maths preparatory course SQ888) has `countsTowardDegree: false` and is never in a plan, ECTS or grade. While
   the student hasn't chosen a track, the rules are `undecidedTrack`'s, the track that keeps every choice possible. `chosenTrack`
   is the one place that reads the profile's choice: a track of this catalog, a single-track programme's only track, else open.
+  A Gesamtnote from only the better of two modules (B.Sc. Physik: one of PGK1/PGK2, two of MP1–MP3) counts them all, as the
+  shape can't pick grades; the catalog's `gaps` says so.
 - **Notes**, each with its source, for maintainers only (the app shows neither): `gaps` lists what the sources leave open or
   contradict, with the reading the catalog uses; `unchecked` the rules the shape can't express, kept so nothing gets lost and
   never checked.
@@ -68,8 +81,10 @@ What no source says is null, never another programme's value.
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
 - **Certificate after illness:** the ordinances say "unverzüglich"; the three working days are the Studienfachberatung's Bachelor
   and Master FAQs, a rule with its own source, none for the Lehramt.
-- **Retakes:** only the first retake is dated, as no general part says whether the second counts from the first attempt or the
-  first retake.
+- **Retakes:** only the first retake is dated: most general parts don't say whether the second counts from the first attempt or
+  the first retake. Some older ones count each from the attempt before it (`fromPrevious`), and the rules say so.
+  Where a programme's deadlines don't fit semester counts (M.Sc. Physik: six months, or by the student's Bachelor), the rule
+  gives them in words and dates none.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
@@ -116,7 +131,9 @@ What no source says is null, never another programme's value.
 - **Areas:** every module in the plan counts, whatever its status, so a grade imported as "passed" counts here as it does in
   ECTS and the grade. The areas section matters from FS 2, or once the student takes on a module the track doesn't require.
 - **Gesamtnote:** ECTS-weighted means per group of blocks, combined with the groups' weights. While only some groups have
-  grades, their weights are scaled up, so the grade is the provisional mean of what is there. The group means stay uncut; the
+  grades, their weights are scaled up, so the grade is the provisional mean of what is there. Where an ordinance weights CP
+  rather than parts ("die Masterarbeit zählt doppelt", Biologie's half-weighted Chemie), the weights are factors on each group's
+  graded CP (`weighting: "factor"`), so a missing or ungraded module never shifts the others' weight. The group means stay uncut; the
   Gesamtnote keeps the scale's decimals and cuts the rest, never rounding (see Open). A pass without grade is valid; graded
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.
