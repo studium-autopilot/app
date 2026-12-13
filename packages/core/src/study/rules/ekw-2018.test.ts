@@ -194,3 +194,16 @@ describe("course titles of a PO 2018 student", () => {
     expect(catalogModuleInText(minor, "Vorlesung Kulturgeschichte (B 3)")?.code).toBe("EKW18-B 3");
   });
 });
+
+describe("B.A. Empirische Kulturwissenschaft PO 2018, recommended semesters", () => {
+  // The study plans (§ 18: Hauptfach "3 bis 6", Nebenfach "ab 3") offer B 4, B 10, B 11 and B NF 4 in the summer only, so a
+  // student who starts in the winter takes them in the fourth semester at the earliest.
+  it("recommends a module offered once a year in a semester of that term, for a winter start", () => {
+    for (const catalog of [hf, nf]) {
+      for (const module of catalog.modules) {
+        if (module.offered.length !== 1) continue;
+        expect([module.code, module.recommendedSemester % 2 === 1 ? "winter" : "summer"], catalog.id).toEqual([module.code, module.offered[0]]);
+      }
+    }
+  });
+});
