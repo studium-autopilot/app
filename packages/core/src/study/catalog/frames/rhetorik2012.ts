@@ -3,7 +3,7 @@
  * AmtlBek indexes up to 2025), which the BT of 2019 keeps until the KRPO BTs of 2023 take over (31.09.2028, read as 30.09.2028):
  * one Hauptfach of 99 CP with the Bachelorarbeit plus the 21 CP of überfachliche Kompetenzen, one Nebenfach of 60 CP. With
  * Rhetorik as Hauptfach the Nebenfach may be any of the Philosophische or the Wirtschafts- und Sozialwissenschaftliche Fakultät
- * (others on application), under its own ordinance, so the minor slot takes KRPO 2021 Nebenfächer. Read 13.12.2026.
+ * (others on application), under its own ordinance, so the minor slot takes a Nebenfach of any frame. Read 13.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
@@ -17,10 +17,10 @@ export const RHETORIK_2012: Frame = {
   slots: {
     roles: [
       { role: "major", count: 1 },
-      { role: "minor", count: 1, accepts: ["krpo2021"] },
+      { role: "minor", count: 1, accepts: "any" },
     ],
     // § 3 (1) S. 3 and 4 limit the Nebenfach to those of the two faculties (others on application); `accepts` can't name
-    // faculties, so every KRPO 2021 Nebenfach is offered.
+    // faculties, so every Nebenfach of any frame is offered.
     sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 1360"), at("§ 1 Abs. 7", "S. 1360"), at("§ 3 Abs. 1 S. 2 bis 5", "S. 1360")],
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; the BT weighs the thesis inside

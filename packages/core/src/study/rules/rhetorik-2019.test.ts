@@ -49,7 +49,7 @@ describe("B.A. Allgemeine Rhetorik PO 2019, Hauptfach", () => {
 
   it("wants the Orientierungsprüfung by the end of the third semester", () => {
     expect(hf19.rules.standard?.orientation?.deadlineStudySemester).toBe(3);
-    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0)]).orientation).toMatchObject({ ects: 9, met: false });
+    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0)]).orientation).toMatchObject({ kind: "orientationExam", ects: 9, met: false });
     expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0), passed("ARHT-RHT_BA-2", 1.7)]).orientation).toMatchObject({ ects: 21, met: true });
   });
 
