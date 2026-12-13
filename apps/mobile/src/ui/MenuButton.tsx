@@ -1,6 +1,5 @@
 import { Host, HStack, Image, Menu, Picker, Text } from "@expo/ui/swift-ui";
 import { contentShape, font, foregroundStyle, frame, lineLimit, pickerStyle, shapes, tag } from "@expo/ui/swift-ui/modifiers";
-import type { SFSymbol } from "expo-symbols";
 import { SPACE, TAP } from "./theme";
 import { useTheme } from "./useTheme";
 
@@ -15,14 +14,12 @@ export function MenuButton<K extends string>({
   onChange,
   label,
   quiet,
-  quietSymbol = "clock",
 }: {
   value: K;
   options: readonly { key: K; label: string }[];
   onChange: (key: K) => void;
   label: string;
   quiet?: K;
-  quietSymbol?: SFSymbol;
 }) {
   const { colors, scheme } = useTheme();
   const current = options.find((option) => option.key === value)?.label ?? "";
@@ -33,7 +30,7 @@ export function MenuButton<K extends string>({
         label={
           hushed ? (
             <HStack spacing={2} modifiers={[frame({ minWidth: TAP, minHeight: TAP }), contentShape(shapes.rectangle())]}>
-              <Image systemName={quietSymbol} size={13} color={colors.faint} />
+              <Image systemName="clock" size={13} color={colors.faint} />
               <Image systemName="chevron.up.chevron.down" size={9} color={colors.faint} />
             </HStack>
           ) : (

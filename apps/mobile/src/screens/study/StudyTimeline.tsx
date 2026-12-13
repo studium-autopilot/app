@@ -97,7 +97,6 @@ export function StudyTimeline({
   plannedEcts,
   items,
   milestoneName,
-  selected,
   onOpen,
 }: {
   study: StudyData;
@@ -106,7 +105,6 @@ export function StudyTimeline({
   plannedEcts: number;
   items: readonly ModuleItem[];
   milestoneName: (kind: MilestoneKind) => string;
-  selected: string | null;
   onOpen: (code: string) => void;
 }) {
   const { colors } = useTheme();
@@ -142,7 +140,6 @@ export function StudyTimeline({
         item={item}
         choosable={choosable}
         exam={choosable || !inSemester ? null : examOfRow(item)}
-        selected={selected === item.module.code}
         onPress={() => onOpen(item.module.code)}
       />
     ));

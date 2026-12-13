@@ -45,10 +45,6 @@ export interface Relative {
   minute: number;
 }
 
-export function at(day: DemoDay, relative: Relative): { date: IsoDate; minute: number } {
-  return { date: addDays(day.today, relative.days), minute: relative.minute };
-}
-
 /** Lecture week of a date (1 = the week lectures start), or null outside the lecture period. */
 export function lectureWeek(date: IsoDate): number | null {
   const dates = semesterDates(publishedCalendar(), semesterOfDate(date));

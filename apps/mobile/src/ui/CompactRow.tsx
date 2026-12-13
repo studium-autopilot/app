@@ -11,8 +11,6 @@ export interface CompactRowProps {
   detail?: string;
   /** The state as one word. */
   state?: string;
-  /** `accent` when something waits for the student, `warn` on a problem. */
-  stateTone?: "muted" | "accent" | "warn";
   onPress?: () => void;
   chevron?: boolean;
 }
@@ -21,12 +19,11 @@ export interface CompactRowProps {
  * Settings and connections: 44 pt, title, the state as one word and a chevron; the whole row opens the detail. At accessibility
  * text sizes the title wraps and the state moves under it, as in iOS Settings ("Studi… WS 2025/26" before).
  */
-export function CompactRow({ title, detail, state, stateTone = "muted", onPress, chevron = true }: CompactRowProps) {
+export function CompactRow({ title, detail, state, onPress, chevron = true }: CompactRowProps) {
   const { colors } = useTheme();
   const { largeText, pad } = useLayout();
-  const tone = stateTone === "accent" ? "accentText" : stateTone === "warn" ? "warn" : "muted";
   const stateView = state ? (
-    <Txt variant="body" tone={tone} numberOfLines={largeText ? undefined : 1}>
+    <Txt variant="body" tone="muted" numberOfLines={largeText ? undefined : 1}>
       {state}
     </Txt>
   ) : null;
@@ -42,7 +39,7 @@ export function CompactRow({ title, detail, state, stateTone = "muted", onPress,
           {title}
         </Txt>
         {detail ? (
-          <Txt variant="meta" tone={stateTone === "warn" ? "warn" : "muted"}>
+          <Txt variant="meta" tone="muted">
             {detail}
           </Txt>
         ) : null}

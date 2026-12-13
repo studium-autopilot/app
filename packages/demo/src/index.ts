@@ -4,16 +4,14 @@
  */
 import { DEMO_USERNAME } from "./http";
 
-export { createDemoTransport, type DemoNetwork, type DemoTransport, type DemoTransportOptions } from "./transport";
-export type { DocumentRevision } from "./documents/files";
-export { demoUserData, type DemoUserData } from "./student/userData";
-export type { DemoDeck } from "./student/decks";
+export { createDemoTransport, type DemoNetwork, type DemoTransport } from "./transport";
+export { demoUserData } from "./student/userData";
 export { createDemoMailbox } from "./mail/mailbox";
-export { demoScenariosOf, type CentralScenario, type DemoScenarios, type MailScenario, type MensaScenario } from "./scenario";
-export { demoVariantOf, EDGE_DEMO, LARGE_DEMO, NORMAL_DEMO, type DemoVariant } from "./variant";
-export { WORST_FIRST_NAMES, worstCalendar, worstCentralFile } from "./worst";
+export { demoScenariosOf, type CentralScenario, type DemoScenarios } from "./scenario";
+export { demoVariantOf, type DemoVariant } from "./variant";
+export { worstCalendar, worstCentralFile } from "./worst";
 export { EDGE_NOTICE, edgeCentralFile } from "./edge/central";
-export { demoOwnFiles, type DemoOwnFile } from "./large/ownFiles";
+export { demoOwnFiles } from "./large/ownFiles";
 export { DEMO_USERNAME };
 
 /** True for the user name that switches the app to demo mode ("demo", any case, surrounding spaces ignored). */

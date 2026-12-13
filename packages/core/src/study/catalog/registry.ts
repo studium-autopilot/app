@@ -216,9 +216,7 @@ const SHORT_NAMES: Readonly<Record<string, string>> = shortNames;
 
 /**
  * The catalog with the short names that make each module fit a week box (`data/short-names.json`, keyed by module code, which
- * names one module in every catalog), in place of its own short name or none. The app's generator writes that file
- * (`apps/mobile/src/screens/model/shortNames.ts`), measuring the names against the narrowest iPhone's box, which only the app
- * knows; the catalog files stay as their sources give them.
+ * names one module in every catalog), in place of its own short name or none; the catalog files stay as their sources give them.
  */
 function withShortNames(catalog: ProgrammeCatalog): ProgrammeCatalog {
   const modules = catalog.modules.map((module) => {

@@ -80,10 +80,7 @@ does a single-subject programme of another department that fits it.
   plan sums); the app checks a catalog again when it first loads it, and a failure there is a programming error.
 - **Short names** (Philip, 17.11.: a week box names its module readably, not by the title's first words): `bundledCatalog` sets
   each module's `short` from `data/short-names.json`, keyed by module code (a code is one module in every catalog); a module
-  without an entry keeps its catalog name. The app's generator computes that file (`shortNameMap` in
-  `apps/mobile/src/screens/model/shortNames.ts`), because only the app knows a box: a module whose own name doesn't stand whole in two lines of the narrowest
-  iPhone's 45-minute box gets the first rule form that does, else the curated table's (`shortNameTable.ts`, each entry with its
-  reason). Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
+  without an entry keeps its catalog name. Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
 ## Regulations (`regulations/`)

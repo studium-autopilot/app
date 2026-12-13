@@ -17,13 +17,11 @@ import type { ModuleItem } from "./studyModel";
 export function ModuleRow({
   item,
   onPress,
-  selected,
   choosable,
   exam,
 }: {
   item: ModuleItem;
   onPress: () => void;
-  selected?: boolean;
   choosable?: boolean;
   exam?: { exam: Exam; today: IsoDate } | null;
 }) {
@@ -41,7 +39,6 @@ export function ModuleRow({
       inline
       value={parts.value}
       onPress={onPress}
-      selected={selected}
       accessibilityLabel={parts.accessibilityLabel}
     />
   );

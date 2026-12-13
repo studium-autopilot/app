@@ -15,9 +15,8 @@ export interface MenuRowProps<K extends string> {
   placeholder?: string;
   options: readonly { key: K; label: string }[];
   onChange: (key: K) => void;
-  /** A second line under the title: what the choice means, or a problem (`detailWarn`). */
+  /** A second line under the title: what the choice means. */
   detail?: string;
-  detailWarn?: boolean;
   /** A round symbol on the left, as the rows of Einstellungen have: the colour on its soft tint, `size` across. */
   symbol?: { name: SFSymbol; color: string; tint: string; size: number };
 }
@@ -29,7 +28,7 @@ export interface MenuRowProps<K extends string> {
  * sizes, `stateBeside`), the choice moves under the title instead of wrapping into a narrow column ("WS" over "2025/26"). A
  * `detail` runs under the title and the choice.
  */
-export function MenuRow<K extends string>({ title, value, placeholder = "Wählen", options, onChange, detail, detailWarn, symbol }: MenuRowProps<K>) {
+export function MenuRow<K extends string>({ title, value, placeholder = "Wählen", options, onChange, detail, symbol }: MenuRowProps<K>) {
   const { colors, scheme } = useTheme();
   const { pad, width, margin, largeText } = useLayout();
   const { fontScale } = useWindowDimensions();
@@ -54,7 +53,7 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
       {chevron}
     </>
   );
-  const detailText = detail ? <Text modifiers={[font({ textStyle: "footnote" }), foregroundStyle(detailWarn ? colors.warn : colors.muted)]}>{detail}</Text> : null;
+  const detailText = detail ? <Text modifiers={[font({ textStyle: "footnote" }), foregroundStyle(colors.muted)]}>{detail}</Text> : null;
   return (
     <View style={styles.measure} onLayout={(e) => setRow(e.nativeEvent.layout.width)}>
       <Host matchContents={{ vertical: true }} style={styles.host} colorScheme={scheme} seedColor={colors.accentText}>
