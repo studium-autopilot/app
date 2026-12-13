@@ -31,7 +31,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geschichte: die CP von Gesch_BE_GM_1 bis GM_5 und des Aufbaumoduls der Epoche, in der die Arbeit geschrieben wird",
         ects: null,
-        sources: [{ ...BT_BED_2018, ref: "Art. 1 Nr. 3 (§ 6)", page: "S. 713" }, { ...AT_BED, ref: "§ 15 Nr. 2", page: "S. 483" }],
+        sources: [{ ...BT_BED_2018, ref: "Art. 3 (§ 6)", page: "S. 713" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
       },
       allocation: null,
     },
@@ -40,9 +40,9 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Gesch_BE_GM_2 bis GM_5 einfach, die beiden Aufbaumodule doppelt; GM_1 und die Bachelorarbeit zählen nicht",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_2018, ref: "Art. 1 Nr. 4 (§ 8)", page: "S. 713" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_BED_2018, ref: "Art. 4 (§ 8)", page: "S. 713" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
     },
-    additional: { maxEcts: 0, wording: "der Besondere Teil sieht keine Vorleistungen Masterstudium vor", sources: [{ ...AT_BED, ref: "§ 3c" }, { ...BT_BED_2018, ref: "Art. 1 Nr. 1 (§ 3 Abs. 2)", page: "S. 712" }] },
+    additional: { maxEcts: 0, wording: "der Besondere Teil sieht keine Vorleistungen Masterstudium vor", sources: [{ ...AT_BED, ref: "§ 3c" }, { ...BT_BED_2018, ref: "Art. 1 (§ 3 Abs. 2)", page: "S. 712" }] },
   },
   {
     catalogId: "hf-geschichtswissenschaft-po2024",
@@ -77,7 +77,7 @@ export const GESCHICHTE_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Bei einer Arbeit in Geschichte: das Aufbaumodul der Epoche (oder Geschichtsdidaktik), Latinum, Englisch und eine weitere moderne Fremdsprache",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 872" }, { ...AT_MED, ref: "§ 15 Nr. 4", page: "S. 812" }],
+        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 872" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
       },
       allocation: null,
     },
