@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "../rules/check";
+import { trackRules } from "../rules/track";
 import { catalogOf, choosesThesisPart, degreeOf, headedDegree, partOptions, partsForStart, partSlot, partsOfPick, partsWith, withPart } from "./degree";
 import { FRAMES } from "./frames/index";
 import { KRPO_2021 } from "./frames/krpo2021";
@@ -42,6 +43,14 @@ describe("degreeOf", () => {
       ["withThesis", "Bachelorarbeit in Wirtschaftswissenschaft"],
       ["withoutThesis", "Bachelorarbeit in einem anderen Fach"],
     ]);
+  });
+
+  it("caps a Lehramt degree's additional CP for the degree as a whole, never as the sum of its parts' caps", () => {
+    // B.Ed. BT IV § 1 Abs. 2 S. 1: 24 CP in both subjects and the Bildungswissenschaften together; M.Ed. AT § 1 Abs. 4 S. 4: 21.
+    for (const [programme, cap] of [[BED, 24], [MED, 21]] as const) {
+      const catalog = catalogOf({ programme, parts: [programme] });
+      expect(catalog.tracks.map((t) => trackRules(catalog, t.id).additionalMaxEcts), programme).toEqual(catalog.tracks.map(() => cap));
+    }
   });
 
   it("leaves a slot missing for a part this version lacks, of another frame, or twice", () => {

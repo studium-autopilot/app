@@ -98,7 +98,9 @@ its own Besonderer Teil.
   The first part keeps its block and area ids and every later part's are prefixed with its id, so the stored `countsIn` of a
   student who had the first part alone still matches. A module two parts list counts once, in the first part that lists it
   (AT B.Ed./M.Ed. § 3 (3)); an `any` pool takes only its part's own modules, never the partner's. ECTS add up; the latest study
-  semester for all exams is the strictest part's (a Nebenfach BT that extends it beside a longer Hauptfach isn't modelled).
+  semester for all exams is the strictest part's (a Nebenfach BT that extends it beside a longer Hauptfach isn't modelled). The
+  CP of Zusatzleistungen are capped for the degree as a whole where the frame says so (B.Ed.: 24 CP of Vorleistungen Masterstudium
+  across both subjects and the Bildungswissenschaften, BT IV § 1 (2); M.Ed.: 21, AT § 1 (4)), never as the sum of the parts' caps.
 - **Tracks:** one per part, joined, only where exactly one part carries the thesis, of a role the frame lets carry it; none only
   while a part that could carry it is missing, since the thesis may be written there. The id joins only the tracks of parts with
   a choice, so a part with one track bundled later (the Bildungswissenschaften) changes no stored choice, and a degree whose only

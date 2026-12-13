@@ -9,6 +9,7 @@ const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitae
 const bed = (ref: string, page: string): RuleSource => ({ doc: "AT B.Ed. 2015", ref, page, kind: "ordinance", url: `${AMTLBEK}2015/` });
 const med = (ref: string, page: string): RuleSource => ({ doc: "AT M.Ed. 2018", ref, page, kind: "ordinance", url: `${AMTLBEK}2018/` });
 const BT_BIWI_BED: RuleSource = { doc: "BT B.Ed. Bildungswissenschaften", ref: "§ 6", page: "S. 494", kind: "ordinance", url: `${AMTLBEK}2015/` };
+const BT_IV_BED: RuleSource = { doc: "BT IV B.Ed. Vorleistungen Masterstudium", ref: "§ 1 Abs. 2 S. 1", page: "S. 366", kind: "ordinance", url: `${AMTLBEK}2020/` };
 
 const SUBJECTS = [
   { role: "subject", count: 2 },
@@ -28,6 +29,12 @@ export const BED_2015: Frame = {
     cut: true,
     wording: "Fächer je 43 %, Bildungswissenschaften 9 %, Bachelorarbeit 5 %; eine Dezimalstelle, ohne Rundung",
     sources: [bed("§ 21 Abs. 2 S. 1", "S. 486 f."), bed("§ 21 Abs. 2 S. 2", "S. 487"), bed("§ 14 Abs. 3 S. 2", "S. 482")],
+  },
+  // The Vorleistungen Masterstudium, each subject's own modules of the M.Ed. (its BT), up to 24 CP for the degree as a whole.
+  additional: {
+    maxEcts: 24,
+    wording: "Vorleistungen Masterstudium, in beiden Fächern und den Bildungswissenschaften zusammen",
+    sources: [BT_IV_BED],
   },
   combination: { sources: [bed("§ 3 Abs. 2", "S. 472")] },
 };
