@@ -7,6 +7,7 @@ import { useActions, useSnapshot } from "../../state/store";
 import { DenseRow } from "../../ui/DenseRow";
 import { count } from "../../ui/format";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { RowGroup } from "../../ui/RowGroup";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -134,7 +135,7 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
         roomy={roomy}
         inline
         key="sessions"
-        leading={<Icon name="calendar" size={16} color={colors.muted} />}
+        leading={<Icon name="calendar" size={ICON.row} color={colors.muted} />}
         title={`Alle ${count(sessions.all, "Sitzung", "Sitzungen")}`}
         states={sessions.news ? [{ label: "neu", tone: "info" }] : undefined}
         end={{ kind: "chevron" }}

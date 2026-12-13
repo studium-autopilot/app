@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { useActions, useSnapshot } from "../../state/store";
+import { useSnapshot } from "../../state/store";
 import { LOGIN_STATE_WORD, consentDetailText } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { SettingRow } from "./SettingRow";
+import { SignOutButton } from "./SignOutButton";
 
 /** The login row's second line: what it does, or what is wrong with the stored login. */
 function loginDetail(login: ConnectionsSnapshot["uniLogin"]): string {
@@ -21,11 +22,10 @@ function loginDetail(login: ConnectionsSnapshot["uniLogin"]): string {
 
 /**
  * Uni-Login: the account (its user name once stored), its state and what it does or what is wrong, opening the sheet with the
- * form or "Abmelden"; in the demo also "Demo beenden", which signs the demo student out.
+ * form or "Abmelden"; in the demo also "Demo beenden" under it, the sheet's own button with its alert.
  */
 export function LoginSettings() {
   const { connections, demo } = useSnapshot();
-  const actions = useActions();
   const login = connections.uniLogin;
   const problem = login.state === "rejected" || login.state === "interactive" || login.state === "paused";
   return (
@@ -42,9 +42,7 @@ export function LoginSettings() {
         />
       </RowGroup>
       {demo ? (
-        <RowGroup>
-          <SettingRow symbol="xmark.circle" title="Demo beenden" detail="Löscht die Daten der Demo" onPress={() => void actions.removeUniLogin()} chevron={false} />
-        </RowGroup>
+        <SignOutButton />
       ) : null}
     </>
   );

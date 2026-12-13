@@ -1,5 +1,6 @@
-import { isIsoDate, type IsoDate } from "@studium-autopilot/core";
+import { daysBetween, isIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { shortDate } from "../../ui/format";
+import { endsSoon } from "../../ui/labels";
 
 const MONTHS = ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"];
 /** "2. Dez 2026", "13. Okt. 2026", also with "Mrz" for March. */
@@ -13,8 +14,21 @@ const ILIAS_DATE = /\b(\d{1,2})\.\s?(Jan|Feb|Mär|Mrz|Apr|Mai|Jun|Jul|Aug|Sep|Ok
  */
 export function iliasDates(text: string, today: IsoDate): string {
   return text.replace(ILIAS_DATE, (whole, day: string, name: string, year: string) => {
-    const month = name.toLowerCase() === "mrz" ? 3 : MONTHS.indexOf(name.toLowerCase()) + 1;
-    const date = `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
-    return isIsoDate(date) ? shortDate(date, today) : whole;
+    const date = isoOf(day, name, year);
+    return date ? shortDate(date, today) : whole;
   });
+}
+
+/**
+ * Whether an item's submission deadline (`ItemFacts.dueOn`, ILIAS's "Heute" and "Morgen" read against the day of the listing) is
+ * from today to a week ahead: its row's line is amber then, as the same deadline is in Termine and on Heute.
+ */
+export function dueSoon(dueOn: IsoDate | null, today: IsoDate): boolean {
+  return dueOn !== null && daysBetween(today, dueOn) >= 0 && endsSoon(dueOn, today);
+}
+
+function isoOf(day: string, name: string, year: string): IsoDate | null {
+  const month = name.toLowerCase() === "mrz" ? 3 : MONTHS.indexOf(name.toLowerCase()) + 1;
+  const date = `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
+  return isIsoDate(date) ? date : null;
 }

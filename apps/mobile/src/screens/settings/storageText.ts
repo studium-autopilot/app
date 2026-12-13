@@ -1,5 +1,6 @@
 import type { PreparedFile } from "../../state/documents";
 import type { DocumentStorageStatus } from "../../state/store";
+import { joinParts } from "../../ui/format";
 
 export type StorageRoot = DocumentStorageStatus["active"];
 /** "PC": the Windows app; "Android": a phone or tablet with Android (`deviceWord`). */
@@ -22,7 +23,7 @@ export function storageChoices(device: DeviceWord): { key: StorageRoot; label: s
   if (device === "PC") return [{ key: "device", label: "Auf diesem PC", meta: `In ${DESKTOP_FOLDER}, zu öffnen im Explorer und mit deinen Standard-Apps` }];
   if (device === "Android") return [{ key: "device", label: "Auf diesem Gerät", meta: "In deinem Ordner, zu öffnen mit deinen anderen Apps" }];
   return [
-    { key: "icloud", label: "iCloud Drive", meta: "Auf iPhone, iPad und Mac · belegt iCloud-Speicher" },
+    { key: "icloud", label: "iCloud Drive", meta: joinParts("Auf iPhone, iPad und Mac", "belegt iCloud-Speicher") },
     // The Files app's own name for the place, so the folder is easy to find there.
     { key: "device", label: `Auf meinem ${device}`, meta: "Nur auf diesem Gerät" },
   ];
