@@ -534,7 +534,7 @@
     {
       "id": "prefix",
       "modules": [],
-      "note": "Codes carry the prefix ARHT-: the PO 2023 handbooks and BTs print RHT_BA-01, -02 (also -1, -2) to RHT_BA-17, and the PO 2026 ones print RHT_BA-01 to -08 and RHT_BA-11 to -16 for other modules (RHT_BA-01: 12 instead of 9 CP; RHT_BA-12: another module)."
+      "note": "Codes carry the prefix ARHT-: the PO 2023 handbooks and BTs print RHT_BA-01, -02 (also -1, -2) to RHT_BA-17, and the PO 2026 ones print RHT_BA-01 to -08 and RHT_BA-11 to -16 for other modules (RHT_BA-01: 12 instead of 9 CP; RHT_BA-12: another module). The lookup knows only the printed form the catalog writes (RHT_BA-1), so an ILIAS or Alma title with the zero-padded RHT_BA-01 names no module of this catalog."
     },
     {
       "id": "subExamGrades",

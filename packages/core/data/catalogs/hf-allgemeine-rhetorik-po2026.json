@@ -468,7 +468,7 @@
     {
       "id": "codeSpelling",
       "modules": [],
-      "note": "The BT writes RHT_BA-1 to RHT_BA-8 (and RHT_BA-01, RHT_BA-08 in §§ 11-12), the handbook RHT_BA-01 to RHT_BA-08; the catalog uses the handbook's."
+      "note": "The BT writes RHT_BA-1 to RHT_BA-8 (and RHT_BA-01, RHT_BA-08 in §§ 11-12), the handbook RHT_BA-01 to RHT_BA-08; the catalog uses the handbook's. The lookup knows only that form, so an ILIAS or Alma title with the BT's RHT_BA-1 names no module of this catalog."
     },
     {
       "id": "keySkillsPlan",
