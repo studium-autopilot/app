@@ -12,6 +12,7 @@ import hfJson from "../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import medJson from "../../../data/catalogs/med-politikwissenschaft-po2024.json";
 import nfJson from "../../../data/catalogs/nf-politikwissenschaft-po2024.json";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
@@ -106,6 +107,19 @@ describe("B.A. Politikwissenschaft PO 2024, recommended semesters", () => {
         expect([module.code, module.recommendedSemester % 2 === 1 ? "winter" : "summer"]).toEqual([module.code, module.offered[0]]);
       }
     }
+  });
+});
+
+describe("Politikwissenschaft PO 2024, module codes in titles", () => {
+  // The handbooks print M1 ... M18; the catalogs write POL- before them (codePrefix), as the Peace Research M.A. writes PIR-.
+  it("finds the student's module by the handbook's printed code, alone and in a degree", () => {
+    expect(catalogModuleInText(hf, "M2 Deutschland und die Europäische Union (Vorlesung)")?.code).toBe("POL-M2");
+    expect(catalogModuleInText(nf, "Seminar zu M7, Gruppe 2")?.code).toBe("POL-M7");
+    expect(catalogModuleInText(bed, "M18 Fachdidaktik (WiSe 2026/27)")?.code).toBe("POL-M18");
+    const degree = catalogOf({ programme: "hf-politikwissenschaft-po2024", parts: ["hf-politikwissenschaft-po2024", "nf-bwl-po2023"] });
+    expect(catalogModuleInText(degree, "M3 Comparative Politics")?.code).toBe("POL-M3");
+    // A number the catalog writes under another prefix (the Hauptfach's own module 7) isn't found by the printed M7.
+    expect(catalogModuleInText(hf, "M7 Methoden der Politikwissenschaft")).toBeNull();
   });
 });
 
