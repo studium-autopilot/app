@@ -24,12 +24,12 @@ export interface SheetAction {
  */
 export function SheetBar({ title, closeLabel, onClose, action }: { title: string; closeLabel: string; onClose: () => void; action?: SheetAction }) {
   const { colors } = useTheme();
-  const { margin } = useLayout();
+  const { side } = useLayout();
   const { fontScale } = useWindowDimensions();
   const [layout, setLayout] = useState<SheetBarLayout>("row");
   const cancels = action !== undefined || closeLabel !== "Fertig";
-  // The page's margin (at least the safe area's side), so the buttons line up with the sheet's content.
-  const inset = margin;
+  // 16 in, not the phone's 8 pt page margin: a sheet's corner is rounded (38 pt on iOS 26 phones), and the buttons sit in its curve.
+  const inset = Math.max(SPACE.l, side);
   // The ends as wide as their labels (at least `SIDE_MIN`), and the title's words, at the size `Txt` draws them.
   const size = TYPE.body * textScale("body", fontScale);
   const end = (label: string | null, face: "regular" | "semibold") => Math.max(SIDE_MIN, label ? textWidth(label, face, size) : 0);

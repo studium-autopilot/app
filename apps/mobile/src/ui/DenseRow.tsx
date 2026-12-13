@@ -95,8 +95,9 @@ export interface DenseRowProps {
 /** A block's width at the default text size (`grownWidth`), and the lead row's. A row without a block can keep its place. */
 export const BLOCK = 44;
 const LEAD_BLOCK = 60;
-/** Between a row's block and its text. */
+/** Between a row's block and its text, as `Row`'s; the other neighbours (text, value, end) keep `SPACE.s`, so the text keeps its room. */
 const ROW_GAP = SPACE.m;
+const SLOT_GAP = ROW_GAP - SPACE.s;
 /** A lead row's meta size (`leadMeta`): a dense row's title size. */
 const LEAD_META = TYPE.dense;
 
@@ -332,7 +333,7 @@ function EndView({ end }: { end: DenseRowEnd }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: ROW_GAP, paddingVertical: SPACE.s, minHeight: 48 },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.s, minHeight: 48 },
   large: { minHeight: 52 },
   lead: { paddingVertical: SPACE.m, minHeight: 76 },
   leadBlock: { paddingVertical: 7 },
@@ -343,11 +344,11 @@ const styles = StyleSheet.create({
   leadTitleCompact: { fontSize: TYPE_COMPACT.section, lineHeight: 23 },
   leadMeta: { fontSize: LEAD_META, lineHeight: 20 },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
-  block: { paddingVertical: 3, borderRadius: RADIUS.control, alignItems: "center" },
+  block: { paddingVertical: 3, borderRadius: RADIUS.control, alignItems: "center", marginRight: SLOT_GAP },
   // Over the block, not a border of it: the block keeps its size with and without the line.
   blockFrame: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1, borderRadius: RADIUS.control },
   codeBlock: { minHeight: 30, paddingHorizontal: 3, justifyContent: "center" },
-  symbolSlot: { alignItems: "center" },
+  symbolSlot: { alignItems: "center", marginRight: SLOT_GAP },
   disc: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
   // The capitals' size: a block's two short lines.
   blockText: { fontSize: TYPE.caps, lineHeight: 14 },
