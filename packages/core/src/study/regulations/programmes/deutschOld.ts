@@ -41,7 +41,7 @@ export const DEUTSCH_OLD_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: 20 % Bachelorarbeit, 80 % Schnitt von GER-BA-04 bis -06 und dem Spezialisierungsmodul nach ECTS gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_GER_2012, ref: "§ 12 Abs. 1", page: "S. 922" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,
@@ -62,7 +62,7 @@ export const DEUTSCH_OLD_RULES: readonly StudyRules[] = [
     grade: {
       wording: "Fachnote: Schnitt der beiden gewählten Module aus GER-BA-04 bis -06 und des Spezialisierungsmoduls nach ECTS gewichtet",
       decimals: 2,
-      cut: true,
+      cut: null,
       sources: [{ ...BT_GER_2012, ref: "§ 12 Abs. 2", page: "S. 923" }, { ...AT_NEUPHIL_BA, ref: "§ 29 Abs. 2", page: "S. 192" }],
     },
     additional: null,

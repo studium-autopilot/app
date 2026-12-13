@@ -461,9 +461,9 @@
       "note": "The handbook's module table (MHB 2.2) recommends GER-BA-04 for FS 2, its plan by semester (MHB 2.3) the two modules chosen from GER-BA-04 to -06 for FS 3 and 4; the catalog follows the plan, so GER-BA-04 is recommended for FS 3."
     },
     {
-      "id": "cutEachStep",
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "AT § 22 (3) S. 2 (S. 187) cuts the result of every calculation step to two decimals; the Nebenfach's Fachnote is one CP-weighted mean, which the catalog cuts once, so it matches unless the office cuts sub-means first."
+      "note": "BT 2012 § 12 (2) (S. 923) forms the Nebenfach's grade \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT § 29 (2) S. 2 (S. 192) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither text cuts the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
     }
   ],
   "unchecked": [
