@@ -684,9 +684,9 @@
       "note": "AT § 9 S. 2 (S. 288) allows the exams of the Orientierungsprüfung one retake only, in the following semester, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
     },
     {
-      "id": "fachnoteDecimals",
+      "id": "gradeTruncation",
       "modules": [],
-      "note": "BT § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 (S. 298) applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note and says nothing of the Fachnote itself. The catalog keeps two decimals, cut, for the Fachnote too."
+      "note": "BT § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 (S. 298) applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note only and says nothing outright of the Fachnote. Read as cutting the Fachnote after two decimals too. Cutting the Fachnote before it enters the Gesamtnote can move the Gesamtnote's last decimal."
     },
     {
       "id": "nebenfachList",
