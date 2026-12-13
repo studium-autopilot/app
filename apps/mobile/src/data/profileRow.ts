@@ -25,6 +25,24 @@ export const profileRow = (db: Db): Promise<SyncRow | null> => syncRow(db, KIND,
 const optional = <K extends string, V>(key: K, value: V | null): Partial<Record<K, V>> =>
   (value === null ? {} : { [key]: value }) as Partial<Record<K, V>>;
 
+/** A field's stamp time in a stored value's `~`, null where it has none (the whole-row form). */
+function stampTime(stored: Record<string, unknown>, field: string): number | null {
+  const stamps = stored["~"];
+  const stamp = isRecord(stamps) ? stamps[field] : undefined;
+  return Array.isArray(stamp) && typeof stamp[0] === "number" ? stamp[0] : null;
+}
+
+/**
+ * Whether the parts are a first start's beside a programme the student's edit wrote without them: an older app's edit, merged
+ * with a new device's answers given before its first sync. This app writes programme and parts together, so that edit chose the
+ * degree without parts, and as every edit it wins over the provisional answers (docs/sync.md › Merge). Parts the student chose in
+ * Einstellungen carry a real stamp and stay, also beside an older app's later programme.
+ */
+function partsGaveWay(stored: Record<string, unknown>): boolean {
+  const [parts, programme] = [stampTime(stored, "parts"), stampTime(stored, "programme")];
+  return parts !== null && programme !== null && parts < PROVISIONAL_BELOW && programme >= PROVISIONAL_BELOW;
+}
+
 /** The profile a stored value holds (the default where there is none, a damaged field left out), and whether the first start is done. */
 export function decodeProfile(stored: Record<string, unknown> | undefined): { profile: StudyProfile; onboarded: boolean } {
   if (!stored) return { profile: EMPTY_PROFILE, onboarded: false };
@@ -35,7 +53,10 @@ export function decodeProfile(stored: Record<string, unknown> | undefined): { pr
       leaveSemesters: Array.isArray(stored.leaveSemesters) ? (stored.leaveSemesters as string[]) : [],
       ...optional("targetGrade", typeof stored.targetGrade === "number" ? stored.targetGrade : null),
       ...optional("programme", typeof stored.programme === "string" ? stored.programme : null),
-      ...optional("parts", Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") ? (stored.parts as string[]) : null),
+      ...optional(
+        "parts",
+        Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") && !partsGaveWay(stored) ? (stored.parts as string[]) : null,
+      ),
       ...optional("firstName", typeof stored.firstName === "string" && stored.firstName.trim() ? stored.firstName.trim() : null),
     },
     onboarded: stored.onboarded === true,

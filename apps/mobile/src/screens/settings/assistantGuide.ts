@@ -10,7 +10,7 @@
  */
 
 import { CONNECTOR_NAME } from "./assistantShots";
-export { CONNECTOR_NAME, shotFor, type FormShot, type MenuShot, type MenuShotItem, type Shot, type ShotField } from "./assistantShots";
+export { shotFor } from "./assistantShots";
 
 /** The assistants the guide knows; `other` is any MCP client with OAuth (an IDE, …). */
 export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "antigravity" | "geminiCli" | "other";

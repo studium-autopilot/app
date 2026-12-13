@@ -169,11 +169,6 @@ export function deletionDay(deletedAfter: number, today: IsoDate): string {
   return shortDate(toBerlin(deletedAfter).date, today);
 }
 
-/** The connections that hold a place: live ones and those that ended unseen. */
-export function placesTaken(connector: Pick<ConnectorSnapshot, "connections">): number {
-  return connector.connections.length;
-}
-
 /** The topic's state in Einstellungen' list: off, a connection to confirm, a transfer that keeps failing, or how many. */
 export function assistantState(connector: ConnectorSnapshot, now: number): { text: string; tone: SettingTone } {
   if (!connector.linked) return { text: connector.deleting ? "Wird gelöscht" : "Aus", tone: "muted" };

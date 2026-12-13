@@ -15,7 +15,8 @@ export type DecisionDeadline =
 
 export interface DeadlineInput {
   overview: ExamOverview;
-  procedure: ExamProcedure | null;
+  /** The exam rules of the exam's module: its part's in a degree made of parts (`moduleProcedureOf`). */
+  procedureOf: (exam: Exam) => ExamProcedure | null;
   today: IsoDate;
   /** Whether the student said they registered for the exam (module "angemeldet"). */
   registered: (exam: Exam) => boolean;
@@ -25,7 +26,7 @@ export interface DeadlineInput {
 
 const lastDay = (window: Registration): IsoDate | undefined => window.closes ?? window.until;
 
-export function decisionDeadlines({ overview, procedure, today, registered, withdrawBy }: DeadlineInput): DecisionDeadline[] {
+export function decisionDeadlines({ overview, procedureOf, today, registered, withdrawBy }: DeadlineInput): DecisionDeadline[] {
   const out: DecisionDeadline[] = [];
   const periodWindows = new Set<Registration>();
   for (const entry of overview.periods) {
@@ -48,10 +49,14 @@ export function decisionDeadlines({ overview, procedure, today, registered, with
     const day = withdrawBy(exam);
     if (day) out.push({ kind: "withdrawal", date: day, exam });
   }
-  const weeks = procedure?.disadvantage?.weeksBefore;
-  // The next exam whose application day is still ahead: for one closer than that, the "soll" has passed.
-  const applyBy = (exam: Exam) => addDays(exam.date, -7 * (weeks ?? 0));
-  const next = weeks ? exams.filter((e) => !e.estimated && applyBy(e) >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0] : undefined;
-  if (weeks && next) out.push({ kind: "disadvantage", date: applyBy(next), exam: next, weeks });
+  // The next exam whose application day is still ahead: for one closer than that, the "soll" has passed. Each exam by its own
+  // general part's weeks, where it dates the application.
+  const applications = exams.flatMap((exam) => {
+    const weeks = procedureOf(exam)?.disadvantage?.weeksBefore;
+    const date = weeks ? addDays(exam.date, -7 * weeks) : null;
+    return weeks && date && !exam.estimated && date >= today ? [{ kind: "disadvantage" as const, date, exam, weeks }] : [];
+  });
+  const next = applications.sort((a, b) => (a.exam.date < b.exam.date ? -1 : a.exam.date > b.exam.date ? 1 : 0))[0];
+  if (next) out.push(next);
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

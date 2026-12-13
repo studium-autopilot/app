@@ -27,7 +27,7 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
     const clear = containerBackground("#00000000", "widget");
     const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
     if (family === "accessoryInline") {
-      return <Text modifiers={[clear]}>{ready ? "Lernen: " + props.line : "Lernen"}</Text>;
+      return <Text modifiers={[clear]}>{ready ? props.inline || "Lernen: " + props.line : "Lernen"}</Text>;
     }
     if (family === "accessoryCircular") {
       return (

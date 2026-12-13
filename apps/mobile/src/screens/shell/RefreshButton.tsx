@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
 import { Icon } from "../../ui/Icon";
+import { ICON } from "../../ui/iconSize";
 import { NAV_FOOTPRINT } from "../../ui/layout";
 import { RADIUS } from "../../ui/radius";
 import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { PRESSED_OPACITY, SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
 import { floatShadow, floatSurface } from "./floatLook";
 import { isRefreshKey } from "./refreshKeys";
@@ -43,10 +44,10 @@ export function RefreshButton({ right, bottom }: { right: number; bottom: number
         { right, bottom, minHeight: NAV_FOOTPRINT, backgroundColor: hovered ? colors.accentSoft : floatSurface(theme), boxShadow: floatShadow(theme) },
         // The keyboard's place, as the system draws it round a focused control: a ring outside the capsule.
         focused ? { outlineColor: colors.accentText, outlineStyle: "solid", outlineWidth: 2, outlineOffset: 2 } : null,
-        pressed ? { opacity: 0.7 } : null,
+        pressed ? { opacity: PRESSED_OPACITY } : null,
       ]}
     >
-      <View style={styles.mark}>{running ? <ActivityIndicator size="small" color={colors.muted} /> : <Icon name="arrow.clockwise" size={15} color={colors.text} weight="semibold" />}</View>
+      <View style={styles.mark}>{running ? <ActivityIndicator size="small" color={colors.muted} /> : <Icon name="arrow.clockwise" size={ICON.symbol} color={colors.text} weight="semibold" />}</View>
       <Txt variant="meta" style={styles.label}>
         Aktualisieren
       </Txt>

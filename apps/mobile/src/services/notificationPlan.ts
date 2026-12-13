@@ -23,7 +23,7 @@ import {
   daysBetween,
   deadlines,
   examForm,
-  examProcedureOf,
+  moduleProcedureOf,
   examsInChosenSitting,
   firstUnsure,
   lastDay,
@@ -131,7 +131,7 @@ export function remindedDates(data: StudyData, today: IsoDate): Reminded[] {
  * date, and none where the rules give no number for the form or aren't confirmed (`withdrawalDeadline`).
  */
 function withdrawDay(exam: Exam, data: StudyData): IsoDate | undefined {
-  const procedure = examProcedureOf(data.catalog.id);
+  const procedure = moduleProcedureOf(data.catalog, exam.moduleCode);
   if (!procedure || exam.moduleStatus !== "registered" || exam.interimTest || exam.estimated) return undefined;
   const form = examForm((exam.moduleCode && catalogModule(data.catalog, exam.moduleCode)?.assessment) || "");
   return withdrawalDeadline(procedure, exam.date, form) ?? undefined;
