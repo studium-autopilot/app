@@ -4,7 +4,10 @@ import { StyleSheet, View } from "react-native";
 import { Txt, type TextVariant } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useTheme } from "../../ui/useTheme";
-import { joinParts } from "../../ui/format";
+import { joinParts, partRuns } from "../../ui/format";
+
+/** The " · " `partRuns` sets between runs, no break before the "·": a table row's cells here are runs of their own. */
+const CELL_SEPARATOR = (partRuns(["-", "-"])[1] ?? "").slice(0, -1);
 
 /** VoiceOver reads neither bold nor a strike: it hears "neu: 21, entfernt: 9" around the words. */
 export function diffSpeech(parts: readonly (readonly DiffRun[])[]): string {
@@ -27,7 +30,7 @@ export function DiffText({ parts, variant = "body" }: { parts: readonly (readonl
       <Txt variant={variant}>
         {shown.map((runs, part) => (
           <Fragment key={part}>
-            {part > 0 ? " · " : null}
+            {part > 0 ? CELL_SEPARATOR : null}
             {runs.map((run, index) => (
               <Fragment key={index}>
                 {index > 0 ? " " : null}

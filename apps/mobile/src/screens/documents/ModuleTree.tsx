@@ -149,7 +149,7 @@ export function ModuleTree({
           <LinkRow title={`Alle ${count(row.count, "Sitzung", "Sitzungen")}`} symbol="calendar" onPress={() => router.push({ pathname: "/unterlagen/sitzungen", params: { ordner: row.parentId } })} />,
         );
       case "allNew":
-        return line(row, true, true, <LinkRow title={`Alle ${count(row.count, "neue Unterlage", "neuen Unterlagen")}`} symbol="doc.on.doc" onPress={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: id } })} />);
+        return line(row, true, true, <LinkRow title={`Alle ${count(row.count, "neue Unterlage", "neuen Unterlagen")}`} symbol="doc.badge.plus" onPress={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: id } })} />);
       case "file":
         return line(row, freshFile(row.file), true, fileRow(row.file));
       case "item":
