@@ -7,7 +7,7 @@
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle.
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
-import { BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
+import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, RuleSource } from "./types";
 
 const ORDINANCES =
@@ -128,6 +128,24 @@ function physikMaster(): ExamProcedure {
   };
 }
 
+/**
+ * MRPO 2021 with M.Sc. Advanced Biochemistry PO 2026 § 9 (AmtlBek 16/2026 S. 341): the first retake "spätestens im ersten Semester
+ * nach dem ersten, nichtbestandenen Versuch", the second "abweichend von § 26 Abs. 2 Sätze 1 und 2 MRPO, spätestens ein Semester
+ * nach der ersten Wiederholungsprüfung". The rest of § 26, its grace weeks too, stays.
+ */
+function advancedBiochemistryMaster(): ExamProcedure {
+  const mrpo = rahmenordnung("mrpo2021-advanced-biochemistry-msc", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021);
+  return {
+    ...mrpo,
+    retake: {
+      ...mrpo.retake,
+      withinSemesters: [1, 1],
+      fromPrevious: true,
+      sources: [{ ...BT_ADVANCED_BIOCHEMISTRY_2026, ref: "§ 9", page: "S. 341" }, ...mrpo.retake.sources],
+    },
+  };
+}
+
 const BRPO_PAGES = { withdrawal: "S. 79 f.", illness: "S. 80", noShow: "S. 80", retake: "S. 82", passing: "S. 79", inspection: "S. 81", reconsideration: "S. 79", disadvantage: "S. 78" };
 const KRPO_PAGES = { withdrawal: "S. 102", illness: "S. 102", noShow: "S. 102 f.", retake: "S. 104", passing: "S. 101 f.", inspection: "S. 104", reconsideration: "S. 101 f.", disadvantage: "S. 100" };
 const MRPO_PAGES = { withdrawal: "S. 124", illness: "S. 124", noShow: "S. 124 f.", retake: "S. 126", passing: "S. 123 f.", inspection: "S. 126", reconsideration: "S. 123 f.", disadvantage: "S. 123" };
@@ -164,6 +182,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
     disadvantage: "S. 808",
   }),
   physikMaster(),
+  advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
