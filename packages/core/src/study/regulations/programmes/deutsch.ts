@@ -4,6 +4,7 @@
  * 2022 Nr. 4 (read 13.12.2026), each with its paragraph and page. A part's `grade` is its Fachnote; the frame makes the
  * Gesamtnote. None of the four sets Zusatzleistungen as a number except the B.Ed.'s Vorleistungen for the M.Ed.
  */
+import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
@@ -12,10 +13,8 @@ const BT_GER_NF = { doc: "BT Nebenfach Germanistik 2022", kind: "ordinance" as c
 const BT_DEU_BED = { doc: "BT B.Ed. Deutsch 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const BT_DEU_MED = { doc: "BT M.Ed. Deutsch 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
-const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
 /** Its third amendment, which added the Vorleistungen for the M.Ed. (§ 3c). */
 const AT_BED_2020 = { doc: "AT B.Ed. 2015, Änderung 2020", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
-const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 
 /** KRPO § 35 (3) S. 2: the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade; the cut after two decimals is the
  * catalogs' reading (gap `fachnoteDecimals`). */
@@ -73,13 +72,13 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     catalogId: "bed-deutsch-po2022",
     po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_DEU_BED, ref: "§ 9 S. 2", page: "S. 91" }] },
     procedure: "bed2015",
-    allExamsBy: { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] },
+    allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
         wording: "Bei einer Arbeit in Deutsch: die CP von DEU-BE-1 bis DEU-BE-6",
         ects: null,
-        sources: [{ ...BT_DEU_BED, ref: "§ 6", page: "S. 91" }, { ...AT_BED, ref: "§ 15 Nr. 3", page: "S. 483" }],
+        sources: [{ ...BT_DEU_BED, ref: "§ 6", page: "S. 91" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
@@ -88,7 +87,7 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module nach CP gewichtet, ohne DEU-BE-1 bis -3, DEU-BE-8 und DEU-BE-9 doppelt; die Bachelorarbeit zählt in der Gesamtnote",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_DEU_BED, ref: "§ 8", page: "S. 91" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_DEU_BED, ref: "§ 8 S. 1 und 2", page: "S. 91" }, atBed("§ 14 Abs. 3 S. 2")],
     },
     additional: {
       maxEcts: 22,
@@ -100,13 +99,13 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     catalogId: "med-deutsch-po2022",
     po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_DEU_MED, ref: "§ 9 S. 2", page: "S. 96" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
         wording: "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit",
         ects: null,
-        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, { ...AT_MED, ref: "§ 15 S. 1 Nr. 5", page: "S. 812" }],
+        sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, atMed("§ 15 Nr. 5")],
       },
       allocation: null,
     },
@@ -116,12 +115,11 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       decimals: 1,
       cut: true,
       sources: [
-        { ...BT_DEU_MED, ref: "§ 8", page: "S. 96" },
-        { ...AT_MED, ref: "§ 14 Abs. 3 S. 2", page: "S. 811" },
-        { ...AT_MED, ref: "§ 21 Abs. 2 S. 1", page: "S. 817" },
-        { ...AT_MED, ref: "§ 21 Abs. 2 S. 2", page: "S. 817" },
+        { ...BT_DEU_MED, ref: "§ 8 S. 1 und 2", page: "S. 96" },
+        atMed("§ 14 Abs. 3 S. 2"),
+        atMed("§ 21 Abs. 2 S. 1"),
       ],
     },
-    additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
+    additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
 ];
