@@ -1,0 +1,289 @@
+{
+  "id": "nf-kunstgeschichte-po2020",
+  "programme": "Nebenfach Kunstgeschichte (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "kunstgeschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "aku2012",
+    "role": "minor",
+    "subject": "kunstgeschichte",
+    "name": "Kunstgeschichte",
+    "sources": [
+      {
+        "doc": "AT B.A. Altertums- und Kunstwissenschaften 2012",
+        "ref": "§ 1 Abs. 5 S. 3, § 3 Abs. 1",
+        "page": "S. 988 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Kunstgeschichte 2020",
+        "ref": "§ 3 Abs. 1 und 3",
+        "page": "S. 27 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Kunstgeschichte, Besonderer Teil (AmtlBek 2/2020, S. 26–30), ab WS 2020/21",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die Studiengänge des Fachbereichs Altertums- und Kunstwissenschaften mit Abschluss B.A., Allgemeiner Teil (AmtlBek 15/2012, S. 987–1007)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "at2020",
+      "title": "Erste Satzung zur Änderung des Allgemeinen Teils (AmtlBek 1/2020, S. 10–12), für Kunstgeschichte ab WS 2020/21",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Kunstgeschichte (Nebenfach) Bachelor of Arts, WS 2020/21, Stand 22.10.2019",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KUG-BA-01",
+      "title": "Einführung in die Bildkünste/Architektur I",
+      "titleEn": "Einführung in die Bildkünste/Architektur I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) oder Klausur (90 Min.) im Proseminar 01.2; Studienleistungen in Vorlesung, Tutorium und Vorträgen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-02",
+      "title": "Einführung in die Bildkünste/Architektur II",
+      "titleEn": "Einführung in die Bildkünste/Architektur II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Proseminar 02.2; Studienleistung in der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-03",
+      "title": "Einführung in Methoden, Theorien und Wissenschaftsgeschichte",
+      "titleEn": "Einführung in Methoden, Theorien und Wissenschaftsgeschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) oder Klausur (90 Min.) im Proseminar 03.1; Studienleistung in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-10",
+      "title": "Geschichte der Bildmedien und Raumkünste",
+      "titleEn": "Geschichte der Bildmedien und Raumkünste",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Proseminar 10.3; Studienleistungen in Vorlesungen, Tutorium und Vorträgen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-11",
+      "title": "Medialität und Kontext von Kunst",
+      "titleEn": "Medialität und Kontext von Kunst",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (25 S.) im Hauptseminar 11.1; Studienleistungen in der Vorlesung und auf der Exkursion (vier Tage)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-BA-01",
+              "KUG-BA-02",
+              "KUG-BA-03",
+              "KUG-BA-10",
+              "KUG-BA-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KUG-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KUG-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "KUG-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KUG-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "KUG-BA-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "KUG-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "KUG-BA-11"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "sharedModules",
+      "modules": [
+        "KUG-BA-01",
+        "KUG-BA-02",
+        "KUG-BA-03"
+      ],
+      "note": "KUG-BA-01 to 03 are the Hauptfach's modules, 'auch im B.A.-Studiengang Kunstgeschichte Hauptfach verwendbar' (MHB NF); one code each. The Nebenfach's model plan takes KUG-BA-03 in FS 3, the Hauptfach's in FS 2."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "BT section IV (S. 29): unlike AT §§ 7–14, Kunstgeschichte has no Orientierungsprüfung and no Zwischenprüfung, so the catalog has no orientation rule and no deadline for the first modules."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 10 Abs. 2: the CP-weighted mean of the graded exams. AT § 29 Abs. 2 S. 2 applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor grade; BT § 10 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29', read as cutting it the same way."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Bachelor-Prüfung in the Nebenfach needs regular and successful attendance of the courses of FS 5.",
+      "source": "BT § 8 Abs. 2 (S. 29)"
+    },
+    {
+      "note": "KUG-BA-11.1 needs KUG-BA-01 to 10 passed; the lecture and the excursion of KUG-BA-11 may come earlier.",
+      "source": "MHB NF, KUG-BA-11 Teilnahmevoraussetzungen"
+    },
+    {
+      "note": "With a Hauptfach of more than 99 CP from another faculty the examination board may drop one third-year module of the Nebenfach on application.",
+      "source": "AT § 1 Abs. 5 S. 5 (S. 988)"
+    },
+    {
+      "note": "Students who began before WS 2020/21 kept the PO 2012 only until 30.09.2024 (or switched by 31.03.2021); since then this PO applies to them, with their earlier work recognised.",
+      "source": "BT § 11 S. 3 bis 6 (S. 30)"
+    }
+  ]
+}

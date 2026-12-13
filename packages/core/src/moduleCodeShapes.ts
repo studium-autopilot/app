@@ -237,4 +237,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  {
+    // Kunsthistorisches Institut, B.A. Kunstgeschichte: "KUG-BA-" and two digits, 01 to 09 for the Hauptfach, 10 and 11 for the
+    // Nebenfach (KUG-BA-04, KUG-BA-11).
+    department: "kunstgeschichte",
+    pattern: "KUG-BA-(?:0[1-9]|1[01])",
+    inText: true,
+    examples: ["KUG-BA-01", "KUG-BA-09", "KUG-BA-11"],
+  },
 ];
