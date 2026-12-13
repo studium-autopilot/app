@@ -19,7 +19,8 @@ type Snippet = Extract<DocumentSearch, { kind: "ok" }>["hits"][number]["pages"][
 
 /**
  * The documents found by Studium's search, under the modules it found: the hits as file rows, with the pages found and the first
- * snippet. With modules above (`withModules`) "nothing" and "too short" are a quiet line about the documents, not the page's empty state.
+ * snippet. "Nothing found" is an empty state as on every search; with modules above (`withModules`) "too short" is a quiet line about
+ * the documents, not the page's empty state.
  */
 export function SearchResults({ search, withModules = false }: { search: SearchState | null; withModules?: boolean }) {
   const { documents, study } = useSnapshot();
@@ -66,7 +67,7 @@ export function SearchResults({ search, withModules = false }: { search: SearchS
           })}
         </RowGroup>
       ) : withModules ? (
-        <Quiet text="Keine Unterlage gefunden." />
+        <EmptyState text="Keine Unterlage gefunden." />
       ) : (
         <EmptyState text="Nichts gefunden." />
       )}
