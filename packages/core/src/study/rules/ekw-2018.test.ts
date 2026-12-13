@@ -183,6 +183,9 @@ describe("course titles of a PO 2018 student", () => {
     expect(catalogModuleInText(degree, "B 13 Angeleitete BA-Studiengruppe")?.code).toBe("EKW18-B 13");
     const po2025 = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025"] });
     expect(titleModuleCode(po2025, "B 1 Einführung in die EKW (Vorlesung)")).toBe("EKW-B 1");
+    // A PO 2025 code in a title is that module, never the PO 2018 student's own B 1 inside it.
+    expect(catalogModuleInText(degree, "EKW-B 1 Grundlagen der Empirischen Kulturwissenschaft I")).toBeNull();
+    expect(titleModuleCode(degree, "EKW-B 1 Grundlagen der Empirischen Kulturwissenschaft I")).toBe("EKW-B 1");
   });
 
   it("finds a Nebenfach module by B NF and its number, under a KRPO Hauptfach too", () => {
