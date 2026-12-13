@@ -603,6 +603,11 @@
   },
   "gaps": [
     {
+      "id": "terms",
+      "modules": ["POL18-M9", "POL18-M10", "POL18-M11", "POL18-M12", "POL18-M13"],
+      "note": "BT § 3 (2) (AmtlBek 9/2018, S. 373) recommends the Vertiefungen 9 to 13 for FS 4+5, but the handbook starts them in the winter only (MHB HF pp. 20–24): for a student who starts in the winter, FS 4 is a summer, so a Vertiefung can start in FS 5 at the earliest and runs into FS 6. The catalog keeps the BT's FS 4 and the handbook's term; the app may suggest a Vertiefung for a summer in which it isn't offered."
+    },
+    {
       "id": "codes",
       "modules": [],
       "note": "The 2018 handbook numbers the modules 1 to 15 (15a–c). Modules the later POs keep with the same title, CP, grading, exam and term keep their codes: 1 → APOL-M1, 2 → POL-M2, 3 → POL-M3, 4 Politikfelder → APOL-BED-M4 (\"Modul 4 im B.Ed.\", MHB p. 15), 5 Politische Theorie → POL-M6, 6 Methoden → POL-HF-M7, 7 Internationale Beziehungen → APOL-M7, 8 Lehrforschungsprojekt → POL-M9, 14 Bachelorthesis → APOL-M16. The Vertiefungen 9 to 13 carry POL18- and their 2018 number (POL18-M9 to POL18-M13): the PO 2019 has Profilbildungen under other titles instead."

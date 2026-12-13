@@ -355,6 +355,11 @@
   },
   "gaps": [
     {
+      "id": "terms",
+      "modules": ["APOL-BED-M4"],
+      "note": "BT § 3 (3) (AmtlBek 9/2018, S. 373) recommends module 4 Politikfelder for FS 4+5, but the Nebenfach handbook starts it in the winter only (MHB NF p. 13): for a student who starts in the winter, FS 4 is a summer. The catalog keeps the BT's FS 4 and the Nebenfach handbook's term (see module4: the Hauptfach handbook starts the same module in the summer); the app may suggest it for a summer in which the Nebenfach handbook doesn't offer it."
+    },
+    {
       "id": "codes",
       "modules": [
         "APOL-BED-M4"
