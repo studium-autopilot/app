@@ -130,7 +130,8 @@ fi
 say "App Store images"
 store_images="$(native "$artifacts/store")"
 node scripts/store-listing.mjs sync "$version" "$store_images" $dry ||
-  echo "train: the App Store images weren't synced (above); after fixing: node scripts/store-listing.mjs sync $version '$store_images' $dry" >&2
+  printf "train: the App Store images weren't synced (above); after fixing: node scripts/store-listing.mjs sync %q %q %s\n" \
+    "$version" "$store_images" "$dry" >&2
 
 say "for Philip"
 node scripts/release-train.mjs checklist "$(native "$records")" "$commit" "$(native "$appx")" $dry
