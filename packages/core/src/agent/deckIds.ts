@@ -20,11 +20,12 @@ export type DeckIdsRead =
   | { kind: "invalid"; token: string };
 
 export function parseDeckIds(text: string): DeckIdsRead {
-  const ids: string[] = [];
+  const ids = new Set<string>();
   for (const token of text.split(SEPARATORS)) {
     if (token === "") continue;
     if (!isAgentDeckId(token)) return { kind: "invalid", token: token.slice(0, 40) };
-    if (!ids.includes(token)) ids.push(token);
+    ids.add(token);
   }
-  return { kind: "ok", ids };
+  // A Set keeps the first occurrence's order, and a long list costs no quadratic scan before the cap refuses it.
+  return { kind: "ok", ids: [...ids] };
 }

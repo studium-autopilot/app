@@ -41,6 +41,16 @@ describe("delete_flashcards", () => {
     expect((await call({ decks: ["deck-test1", "deck-test0"] })).structuredContent).toMatchObject({ status: "unchanged", waiting: 1 });
   });
 
+  it("keeps its answers small whatever the decks' names", async () => {
+    const parts = await withDeckIds();
+    const name = "Ä".repeat(5_000);
+    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: parts.cards!.decks.map((deck) => ({ ...deck, name })) } });
+    const ok = await call({ decks: "deck-test0, deck-test1" });
+    const error = await call({ decks: "deck-test9" });
+    for (const res of [ok, error]) expect(new TextEncoder().encode(res.content[0]?.text ?? "").length).toBeLessThan(2_000);
+    expect(ok.structuredContent).toMatchObject({ status: "queued" });
+  });
+
   it("refuses names, ids the snapshot lacks and an upload without ids, storing nothing", async () => {
     expect(errorOf(await call({})).code).toBe("invalid_argument");
     expect(errorOf(await call({ decks: "Testdeck S100" })).code).toBe("invalid_argument");

@@ -5,7 +5,7 @@
  * it can't check stores nothing. The app deletes them as the student's own Löschen does (a tombstone each; the cards' history
  * stays) and shows them with Rückgängig (docs/connector.md › Inbox › plan).
  */
-import { MAX_DECK_IDS, isAgentDeckId, type AgentDeck } from "@studium-autopilot/core";
+import { MAX_DECK_IDS, isAgentDeckId, truncate, type AgentDeck } from "@studium-autopilot/core";
 import { instant } from "../format";
 import type { PlanWrite, SnapshotRecord } from "../store";
 import { ERRORS } from "../text";
@@ -19,10 +19,14 @@ import { PLAN_ERRORS } from "./planText";
 
 const invalid = (text: { message: string; hint: string }): ToolOutcome => ({ ok: false, error: toolError("invalid_argument", text) });
 
+/** A deck's name as an answer echoes it: the student's own text has no cap, the answer has (`MAX_RESULT_BYTES`). */
+const NAME_CHARS = 120;
+const nameOf = (deck: AgentDeck) => truncate(deck.name, NAME_CHARS);
+
 /** The deck as the answer names it: its name, module and cards, so the agent can tell the student what goes. */
 function deckRow(id: string, deck: AgentDeck) {
   const cards = deck.stats ? Object.values(deck.stats.cards).reduce((sum, count) => sum + count, 0) : undefined;
-  return compact({ id, name: deck.name, module: deck.module, cards });
+  return compact({ id, name: nameOf(deck), module: deck.module, cards });
 }
 
 function answer(written: PlanWrite, record: SnapshotRecord, now: number, decks: readonly Record<string, unknown>[]): ToolOutcome {
@@ -67,7 +71,7 @@ export const deleteFlashcards: ToolDefinition = {
     if (!known.size) return { ok: false, error: toolError("not_available", DELETE_ERRORS.noDeckIds) };
     const unknown = ids.filter((id) => !known.has(id));
     if (unknown.length) {
-      const listed: ListedDeck[] = [...known].map(([id, deck]) => ({ id, name: deck.name }));
+      const listed: ListedDeck[] = [...known].map(([id, deck]) => ({ id, name: nameOf(deck) }));
       return { ok: false, error: toolError("unknown_deck", DELETE_ERRORS.unknownDecks(unknown, listed)) };
     }
     const change = readPlanChange({ v: 1, deleteDecks: ids });

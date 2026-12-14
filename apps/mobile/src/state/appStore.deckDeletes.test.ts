@@ -17,16 +17,17 @@ type Store = Awaited<ReturnType<typeof open>>["store"];
 const deckIds = (store: Store) => store.getSnapshot().learning.decks.map((row) => row.deck.id);
 
 /**
- * As `linked("plan-decks")`, but the link is made three hours after the demo's decks came in (at noon), so the deletion, sent two
- * hours before the link, is newer than them; `meanwhile` runs just before the link, after the deletion was sent, as the student's
- * own edits.
+ * As `linked("plan-decks")`, but the student renames the deck after the deletion was sent and before the app applies it: the
+ * device's clock runs an hour ahead of the server's, so the link, made an hour (device time) after the rename, carries a deletion
+ * the server sent before it.
  */
-async function linkedLater(meanwhile: (store: Store) => Promise<void> = async () => undefined) {
+async function renamedFirst() {
   const opened = await open({ start: "plan-decks" });
   await opened.store.actions.saveUniLogin("demo", "x");
   await vi.waitFor(() => expect(opened.store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON }), { timeout: FIRST_REFRESH_MS });
-  opened.advance(3 * HOUR);
-  await meanwhile(opened.store);
+  opened.advance(2 * HOUR);
+  await opened.store.actions.updateDeck(WEB_DELETED_DECK, { title: "Mathe" });
+  opened.advance(-HOUR);
   const outcome = await opened.store.actions.connectAssistant();
   if (outcome.kind !== "code") throw new Error(`no code: ${JSON.stringify(outcome)}`);
   return opened;
@@ -34,7 +35,7 @@ async function linkedLater(meanwhile: (store: Store) => Promise<void> = async ()
 
 describe("decks an assistant deletes", () => {
   it("uploads the decks' ids, deletes the named deck with its cards, shows it and brings it all back with Rückgängig", async () => {
-    const { store, server, clock } = await linkedLater();
+    const { store, server, clock } = await linked("plan-decks");
     // A link made now announces that its plan changes may delete decks, and its snapshot names each deck's id.
     const upload = server.requests.find((request) => request.method === "PUT" && request.url.endsWith("/v1/snapshot"));
     expect(upload?.headers[PLAN_HEADER]).toBe("2");
@@ -63,8 +64,8 @@ describe("decks an assistant deletes", () => {
   });
 
   it("keeps a deck the student renamed after the deletion was sent, and says so", async () => {
-    // The deletion was sent at 13:00, the rename at 15:00: the student's later edit wins, as over an assistant's tick.
-    const { store, clock } = await linkedLater((own) => own.actions.updateDeck(WEB_DELETED_DECK, { title: "Mathe" }));
+    // Renamed at 14:00, the deletion sent at 13:00: the student's later edit wins, as over an assistant's tick.
+    const { store, clock } = await renamedFirst();
     await store.actions.checkPlanChanges();
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
     expect(assistantLine(store.getSnapshot().assistantChanges, clock.now())?.meta).toBe("1 Stapel hattest du seitdem selbst geändert, er bleibt");
@@ -74,6 +75,19 @@ describe("decks an assistant deletes", () => {
     const opened = await atConsent(await linked("connected"), 5);
     await opened.store.actions.refreshConnections();
     expect(opened.server.requests.at(-1)?.headers[PLAN_HEADER]).toBe("1");
+  });
+
+  it("deletes nothing on a device below consent 6, even when a deletion reaches it, and says it didn't open", async () => {
+    // chatgpt.com, new, sent the deletion: it waits until "Ja", by when the device reads as consent 5 (an older build over it).
+    const opened = await atConsent(await linked("plan-decks-new"), 5);
+    await opened.store.actions.confirmConnection("grant-chatgpt.com");
+    await opened.store.actions.checkPlanChanges();
+    expect(opened.server.routes()).toContain("GET /v1/plan/planWeb000000000000000");
+    expect(deckIds(opened.store)).toContain(WEB_DELETED_DECK);
+    expect(assistantLine(opened.store.getSnapshot().assistantChanges, opened.clock.now())?.title).toBe("Eine Änderung deines Assistenten ließ sich nicht öffnen.");
+  });
+
+  it("names deck deletion in the consent 5 notice", () => {
     expect(consentNotice(5).title).toBe("Neu: Kartenstapel löschen");
     expect(consentNotice(5).message).toContain("Was dein Assistent löschen kann:");
   });
