@@ -105,10 +105,11 @@ export function navBar(insetBottom: number, edge: number): { bottom: number; top
  * nothing more. ≡ floats over the content (Philip, 13.11.: "The hamburger menu can just hover above content"), so this is the
  * only room a page keeps for it. The safe area comes on top (UIKit's adjustment, or `Screen`'s own padding on a keyboard page);
  * Heute added more on top of that and ended 122 pt above an iPhone's edge (Philip's photo 12.11. 09:04, a zigzag across the
- * empty end), every other page 98 pt. `inside`: what of that room the page's last blocks keep themselves (`Screen.endInside`).
+ * empty end), every other page 98 pt. `inside`: what of that room the page's last blocks keep themselves (`Screen.endInside`);
+ * all of it, and the page ends at its last block (Heute's week in iPad landscape, which ends at the bottom margin itself).
  */
 export function pageEnd(insetBottom: number, edge: number, inside = 0): number {
-  return Math.max(SPACE.l, navBar(insetBottom, edge).clear - insetBottom - inside);
+  return Math.max(0, Math.max(SPACE.l, navBar(insetBottom, edge).clear - insetBottom) - inside);
 }
 
 /**
