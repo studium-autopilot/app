@@ -1,5 +1,5 @@
 /** `study_progress`'s result shape for what a degree's regulations set, on invented snapshots. */
-import type { AgentSnapshot } from "@studium-autopilot/core";
+import type { AgentSnapshot, PartRole } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
 import { NOTES } from "../text";
@@ -37,7 +37,7 @@ describe("study_progress grade", () => {
   });
 
   it("names each missing part once, however often a snapshot repeats it", async () => {
-    const repeated = Array.from({ length: 1200 }, (_, i) => (i % 2 === 0 ? "education" : "minor") as const);
+    const repeated = Array.from({ length: 1200 }, (_, i): PartRole => (i % 2 === 0 ? "education" : "minor"));
     const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, partsMissing: repeated } }));
     expect((out.grade as { parts_left_out: unknown }).parts_left_out).toEqual(["Bildungswissenschaften", "Nebenfach"]);
   });
