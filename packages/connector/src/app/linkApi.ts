@@ -16,7 +16,7 @@ import { berlinToday } from "@studium-autopilot/core";
 import { CHALLENGE_MS, issueChallenge } from "../attest/challenge";
 import { OPEN_KIND } from "../attest/work";
 import { readKey } from "../bytes";
-import { DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_DELETES_DECKS, PLAN_HEADER } from "../client/contract";
+import { DECK_DELETES_HEADER, DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
 import type { ServerDeps } from "../deps";
 import { emptyResponse, failResponse as fail, jsonResponse, readJsonBody as readJson, retryResponse, type HttpRequest, type HttpResponse } from "../http";
 import { hashSecret, isId, KEY_BYTES, randomId, tokenOwner, wrapKey } from "../keys";
@@ -95,10 +95,9 @@ const announcesDecks = (request: HttpRequest) => request.header(DECKS_HEADER) ==
  * Only a store that keeps the plan inbox takes the announcement, and only for a link whose app shows decks (the plan tier lists
  * `send_flashcards` too, `tools/registry.ts`): elsewhere the link stays as it was.
  */
-const announcesPlan = (deps: ServerDeps, request: HttpRequest, decks: boolean) =>
-  decks && deps.store.plans !== undefined && (request.header(PLAN_HEADER) === "1" || request.header(PLAN_HEADER) === PLAN_DELETES_DECKS);
-/** The plan's announcement says the app also deletes the decks a change names (`delete_flashcards`). */
-const announcesDeletes = (plan: boolean, request: HttpRequest) => plan && request.header(PLAN_HEADER) === PLAN_DELETES_DECKS;
+const announcesPlan = (deps: ServerDeps, request: HttpRequest, decks: boolean) => decks && deps.store.plans !== undefined && request.header(PLAN_HEADER) === "1";
+/** Beside the plan, the app announced that it also deletes the decks a change names (`delete_flashcards`). */
+const announcesDeletes = (plan: boolean, request: HttpRequest) => plan && request.header(DECK_DELETES_HEADER) === "1";
 
 /** A 429 while the link may not have another code yet, else null. */
 function codeLimit(link: LinkRecord, now: number, day: string): HttpResponse | null {

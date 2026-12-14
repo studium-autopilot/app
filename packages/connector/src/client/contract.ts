@@ -23,11 +23,16 @@ export const DECKS_HEADER = "studium-autopilot-decks";
 /**
  * The header with which the app announces that it applies Lernplan changes an assistant sends (`1`), on every call once its
  * student saw the consent that says so (consent 3, which includes decks'); the server keeps it for the link (`LinkRecord.plan`)
- * and lists `update_study_plan` only then. Apps before it never send it. `2` (`PLAN_DELETES_DECKS`): it also deletes the decks a
- * change names, once its student saw the consent say so (consent 6); only then does the server list `delete_flashcards`.
+ * and lists `update_study_plan` only then. Apps before it never send it.
  */
 export const PLAN_HEADER = "studium-autopilot-plan";
-export const PLAN_DELETES_DECKS = "2";
+
+/**
+ * The header with which the app announces, beside `PLAN_HEADER`, that the plan changes it applies may also delete decks (`1`), once
+ * its student saw the consent that says so (consent 6); only then does the server list `delete_flashcards`. A header of its own,
+ * not another value of `PLAN_HEADER`: a Worker that doesn't know it reads the plan as before, so a rollback keeps the Lernplan.
+ */
+export const DECK_DELETES_HEADER = "studium-autopilot-deck-deletes";
 
 /**
  * Plan changes that wait for one link at most, and the sealed bytes they may take together, which is also the most one may take

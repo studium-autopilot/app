@@ -22,7 +22,7 @@
  * attestation and refuses the work the server asks. A sign-in to approve in the app is answered by `webConnectorApproval.ts`.
  */
 import type { Clock } from "@studium-autopilot/core";
-import { base64url, DECKS_HEADER, fromBase64url, OPEN_KIND, PLAN_DELETES_DECKS, PLAN_HEADER, sealDeck, type AppHttp, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
+import { base64url, DECKS_HEADER, fromBase64url, OPEN_KIND, PLAN_HEADER, sealDeck, type AppHttp, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
 import type { CreationProof } from "@studium-autopilot/relay";
 import type { ConnectorDeps } from "../services/connector/deps";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
@@ -66,8 +66,8 @@ export const WEB_DECK: DeckPayload = {
 };
 export const WEB_DECK_ID = "deckWeb000000000000000";
 
-/** As the server: `2` announces plan changes too, which may also delete decks. */
-const planAnnounced = (headers: Record<string, string>) => headers[PLAN_HEADER] === "1" || headers[PLAN_HEADER] === PLAN_DELETES_DECKS;
+/** As the server: plan changes are announced with `1` (deletions in them by a header of their own, which the stand-in ignores). */
+const planAnnounced = (headers: Record<string, string>) => headers[PLAN_HEADER] === "1";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

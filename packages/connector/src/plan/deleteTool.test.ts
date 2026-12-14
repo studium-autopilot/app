@@ -43,13 +43,17 @@ describe("delete_flashcards", () => {
 
   it("keeps its answers small whatever the decks' names", async () => {
     const parts = await withDeckIds();
-    const name = "Ä".repeat(5_000);
-    const module = "X".repeat(25_000);
-    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: parts.cards!.decks.map((deck) => ({ ...deck, name, module })) } });
-    const ok = await call({ decks: "deck-test0, deck-test1" });
+    // The link-like end makes the name one the cleaning works on, and U+FDFA grows to 18 characters there (NFKC): cut before
+    // cleaning, 20 such names would pass 70 KB. A module that isn't a code is left out.
+    const name = "ﷺ".repeat(110) + "a.bc/x";
+    const decks = Array.from({ length: 20 }, (_, i) => ({ name, module: "X".repeat(25_000), due: 1, id: `deck-big${i}` }));
+    await handlerOn({ ...parts, cards: { ...parts.cards!, decks } });
+    const ok = await call({ decks: decks.map((deck) => deck.id) });
     const error = await call({ decks: "deck-test9" });
-    for (const res of [ok, error]) expect(new TextEncoder().encode(res.content[0]?.text ?? "").length).toBeLessThan(2_000);
+    const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+    for (const res of [ok, error]) expect([bytes(res.content), bytes(res.structuredContent ?? null)].map((n) => n < 12_000)).toEqual([true, true]);
     expect(ok.structuredContent).toMatchObject({ status: "queued" });
+    expect((ok.structuredContent as { decks: unknown[] }).decks).toHaveLength(20);
   });
 
   it("refuses names, ids the snapshot lacks and an upload without ids, storing nothing", async () => {

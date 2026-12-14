@@ -46,21 +46,22 @@ export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly De
       kept += 1;
       continue;
     }
-    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id) });
+    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id), at: at.at });
   }
   return { deleted, gone: ids.length - deleted.length - kept, kept };
 }
 
 /**
- * Rückgängig for `decks`: each deck still deleted comes back at its place, with the notes of its deletion that are still deleted
- * and still its own. A deck someone brought back meanwhile stays as it is. Resolves the decks and notes put back.
+ * Rückgängig for `decks`: each deck still deleted by that deletion (its tombstone's stamp) comes back at its place, with the notes
+ * of its deletion that are still deleted and still its own. A deck someone brought back meanwhile, or deleted again since (the
+ * student's own Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
  */
 export async function restoreDecks(tx: SyncedTx, at: Stamp, decks: readonly DeletedDeck[]): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
   const restored: Deck[] = [];
   const notes: StoredNote[] = [];
   for (const one of decks) {
     const held = await deletedDeck(tx, one.id);
-    if (!held) continue;
+    if (!held || (one.at !== undefined && held.at !== one.at)) continue;
     await putDeck(tx, held.deck, held.position, at);
     restored.push(held.deck);
     for (const id of one.notes) {

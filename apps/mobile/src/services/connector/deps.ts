@@ -67,6 +67,6 @@ export const TEXT_CONSENT_VERSION = 5;
 /**
  * The consent's version since it says that an assistant can delete decks, which the app does on its own from a confirmed
  * connection, with Rückgängig: from it on the snapshot carries each deck's id and the app announces that its plan changes may
- * delete decks (`PLAN_DELETES_DECKS`), so the server offers `delete_flashcards`.
+ * delete decks (`DECK_DELETES_HEADER`), so the server offers `delete_flashcards`.
  */
 export const DECK_DELETE_CONSENT_VERSION = 6;

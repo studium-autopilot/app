@@ -5,6 +5,7 @@
  */
 export { createLinkClient, type AppHttp, type AppHttpRequest, type Call, type Credential, type LinkClient } from "./linkClient";
 export {
+  DECK_DELETES_HEADER,
   DECKS_HEADER,
   DEFAULT_MAX_CONNECTIONS,
   FILES_HEADER,
@@ -13,7 +14,6 @@ export {
   linkClientData,
   MAX_PLAN_ENTRIES,
   MAX_SNAPSHOT_BYTES,
-  PLAN_DELETES_DECKS,
   PLAN_HEADER,
   type Connection,
   type LinkCreated,

@@ -5,7 +5,7 @@
  * (`chapterKey(module, semester, id)`). The share is one of the three the app's sheet offers ("Alles verstanden nach" 60, 70 or
  * 80 %); "from the target grade" is the student's own choice, never an assistant's. A change from `delete_flashcards` names decks
  * to delete instead: the snapshot's deck ids, checked against it when sent, which only an app that announced it deletes them
- * (`PLAN_HEADER` 2) is sent. The app reads it strictly (`readPlanChange`): it comes over the network, and the server that sealed
+ * (`DECK_DELETES_HEADER`) is sent. The app reads it strictly (`readPlanChange`): it comes over the network, and the server that sealed
  * it is not the student's.
  */
 import {

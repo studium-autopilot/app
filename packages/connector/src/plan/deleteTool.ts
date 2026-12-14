@@ -7,6 +7,7 @@
  */
 import { MAX_DECK_IDS, isAgentDeckId, isModuleCode, truncate, type AgentDeck } from "@studium-autopilot/core";
 import { instant } from "../format";
+import { cleanAgentText } from "../sanitize";
 import type { PlanWrite, SnapshotRecord } from "../store";
 import { ERRORS } from "../text";
 import { toolError, type ToolOutcome } from "../tools/result";
@@ -19,9 +20,12 @@ import { PLAN_ERRORS } from "./planText";
 
 const invalid = (text: { message: string; hint: string }): ToolOutcome => ({ ok: false, error: toolError("invalid_argument", text) });
 
-/** A deck's name as an answer echoes it: the student's own text has no cap, the answer has (`MAX_RESULT_BYTES`). */
+/**
+ * A deck's name as an answer echoes it: the student's own text has no cap, the answer has (`MAX_RESULT_BYTES`). Cut after cleaning,
+ * which can lengthen it (NFKC turns one character into up to 18), so the cleaning the answer gets again changes nothing.
+ */
 const NAME_CHARS = 120;
-const nameOf = (deck: AgentDeck) => truncate(deck.name, NAME_CHARS);
+const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(deck.name), NAME_CHARS);
 
 /** The deck as the answer names it: its name, module and cards, so the agent can tell the student what goes. */
 function deckRow(id: string, deck: AgentDeck) {

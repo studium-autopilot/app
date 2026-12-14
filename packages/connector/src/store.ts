@@ -43,7 +43,7 @@ export interface LinkRecord {
    */
   plan?: boolean;
   /**
-   * The app announced that the Lernplan changes it applies may also delete decks (`PLAN_HEADER` 2), once its student saw the
+   * The app announced that the Lernplan changes it applies may also delete decks (`DECK_DELETES_HEADER`), once its student saw the
    * consent that says so: only then does `/mcp` list `delete_flashcards`. Never without `plan`; it follows the app's last call.
    */
   deletes?: boolean;

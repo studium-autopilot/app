@@ -64,7 +64,8 @@ const linkFrom = (row: Row, prefix = ""): LinkRecord => ({
   lastUploadAt: maybe(row[`${prefix}last_upload_at`]),
   decks: row[`${prefix}decks`] === 1,
   plan: row[`${prefix}plan`] === 1 || row[`${prefix}plan`] === 2,
-  // 2: the app also deletes the decks a change names (`PLAN_HEADER` 2); one column, so no migration.
+  // 2: the app also deletes the decks a change names (`DECK_DELETES_HEADER`); one column, so no migration. A Worker before it
+  // reads 2 as no plan until the app's next call, which writes 1 back: a rollback loses only deletions, for a moment the plan.
   deletes: row[`${prefix}plan`] === 2,
   textAt: maybe(row[`${prefix}text_at`]),
   textBytes: maybe(row[`${prefix}text_bytes`]),
