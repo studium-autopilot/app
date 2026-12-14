@@ -113,6 +113,16 @@ export function noteAfter(was: Refresh | null, now: Refresh, shown: SyncNote | n
 }
 
 /**
+ * Whether the sync note tells the ending of a pull's refresh, from the refresh as the pull began (`at`) and as its promise settled
+ * (`end`): a run started since (also one that ended before a render, `runs`), or the pull joined one that ran and made it watched.
+ * Not for a pull that waited for a run that threw (its own never started) or joined one that had ended: the note shows neither,
+ * and the pull answers itself (the cross). One sign each time, never two.
+ */
+export function noteTells(at: Pick<Refresh, "runs" | "running">, end: Pick<Refresh, "runs" | "watched">): boolean {
+  return end.runs !== at.runs || (at.running && end.watched);
+}
+
+/**
  * An ending while the student's folder is lost (Android, `folderChoice`): the folder is the problem it names, also after a run
  * that says it is done, as the documents step can't tell a folder gone from one with nothing new. A loading note stays.
  */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ConnectionsSnapshot } from "../state/connections";
 import { refreshDoneText, refreshRunningText } from "./labels";
-import { noteAfter, refreshFiles, refreshShare, syncNoteOf, type SyncNote } from "./syncNote";
+import { noteAfter, noteTells, refreshFiles, refreshShare, syncNoteOf, type SyncNote } from "./syncNote";
 
 type Refresh = ConnectionsSnapshot["refresh"];
 
@@ -84,6 +84,17 @@ describe("sync note", () => {
     // The app's start, or a change that ended no run (a tap download's problem): no ending.
     expect(noteAfter(null, threw, null)).toBeNull();
     expect(noteAfter(threw, { ...threw, problem: "server" }, null)).toBeNull();
+  });
+
+  it("tells a pull's ending once, the note or the pull's cross, never both", () => {
+    // Its own run, also one that started and ended before a render (a storage error at its start): the note.
+    expect(noteTells({ runs: 3, running: false }, { runs: 4, watched: true })).toBe(true);
+    // Joined a running refresh and made it watched: the note.
+    expect(noteTells({ runs: 3, running: true }, { runs: 3, watched: true })).toBe(true);
+    // Waited for a background round that threw (unwatched, its own run never started): the pull's cross.
+    expect(noteTells({ runs: 3, running: true }, { runs: 3, watched: false })).toBe(false);
+    // Joined a refresh that had already ended: the pull's cross.
+    expect(noteTells({ runs: 3, running: false }, { runs: 3, watched: true })).toBe(false);
   });
 
   it("starts afresh with the next refresh", () => {

@@ -10,7 +10,12 @@ import { useTheme } from "./useTheme";
  * note (ILIAS and Alma; not the Mensa's or the Postfach's own), so the spinner only answers the pull; it folds `PULL_HOLD_MS`
  * after the note is up (`noteUp`), never leaving the student with no sign at all.
  */
-export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false, noteUp = false): { phase: PullPhase; start: () => void } {
+export function usePull(
+  onRefresh?: () => Promise<RefreshOutcome>,
+  noted = false,
+  noteUp = false,
+  noteTold: () => boolean = () => noted,
+): { phase: PullPhase; start: () => void } {
   const [phase, setPhase] = useState<PullPhase>("idle");
   const live = useRef(true);
   useEffect(() => {
@@ -20,12 +25,6 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
     };
   }, []);
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
-  // Whether the sync note showed this pull's refresh: one that waited for a run that threw, or joined one already ended, never
-  // got a note, and its ending is the pull's to show (the cross).
-  const seen = useRef(false);
-  useEffect(() => {
-    if (noted && noteUp && phase === "spinning") seen.current = true;
-  }, [noted, noteUp, phase]);
   useEffect(() => {
     if (!pullHolds(phase, noted, noteUp)) return;
     const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
@@ -42,11 +41,11 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
     phase,
     start: () => {
       if (!onRefresh) return;
-      seen.current = false;
       send({ kind: "pulled" });
+      // The note tells the ending only when it showed this pull's refresh (`noteTold`); else the pull answers it, as without one.
       onRefresh().then(
-        (outcome) => send({ kind: "ended", outcome, noted: noted && seen.current }),
-        () => send({ kind: "ended", outcome: "threw", noted: noted && seen.current }),
+        (outcome) => send({ kind: "ended", outcome, noted: noted && noteTold() }),
+        () => send({ kind: "ended", outcome: "threw", noted: noted && noteTold() }),
       );
     },
   };

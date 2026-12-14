@@ -26,6 +26,8 @@ export interface ScreenProps {
   noted?: boolean;
   /** The sync note is up for the refresh the student asked for: a `noted` page's spinner folds (`pullPhase.ts`). */
   noteUp?: boolean;
+  /** Read as the pull's refresh ended: the sync note told its ending (`noteTells`); else the pull shows it, the cross for a failure. */
+  noteTold?: () => boolean;
   /** Space between sections; the layout's `gap` by default (16 on an iPhone, 24 on an iPad). */
   gap?: number;
   /**
@@ -62,12 +64,12 @@ export interface ScreenProps {
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, noted, noteUp, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
+export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
   const sheetFloat = useSheetFloat();
-  const pull = usePull(onRefresh, noted, noteUp);
+  const pull = usePull(onRefresh, noted, noteUp, noteTold);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
   // Between the head and the content: 8 pt on a phone, 16 on an iPad.
