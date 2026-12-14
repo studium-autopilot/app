@@ -29,3 +29,16 @@ describe("study_progress orientation", () => {
     expect(out.orientation).toEqual({ kind: "orientierungspruefung", status: "met", ects: 6, required: 18, due: "2027-03-31" });
   });
 });
+
+describe("study_progress grade", () => {
+  it("names the parts a degree's Gesamtnote leaves out, with a note on what that means", async () => {
+    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: 2.3, partsMissing: ["minor", "subject"] } }));
+    expect(out.grade).toMatchObject({ current: 2.3, parts_left_out: ["Nebenfach", "Zweites Fach"], note: NOTES.partsLeftOut });
+  });
+
+  it("says nothing more for a snapshot without missing parts, an older app's too", async () => {
+    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: 2.3 } }));
+    expect(Object.keys(out.grade as object)).not.toContain("parts_left_out");
+    expect(Object.keys(out.grade as object)).not.toContain("note");
+  });
+});

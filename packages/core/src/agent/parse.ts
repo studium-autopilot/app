@@ -5,6 +5,7 @@
  * allocates only on failure (valibot took 2–7 ms on a 150 KB snapshot). Fields beyond the contract are left alone: readers pick
  * the fields they know, so a newer app adding one within v1 still reads.
  */
+import { PART_ROLES } from "../study/rules/types";
 import { isSemesterName } from "../study/semester/semesterName";
 import { isChapterIdSegment } from "../studyPlan/keys";
 import { isIsoDate } from "../time/isoDate";
@@ -138,6 +139,7 @@ const progress = shape({
     target: optional(number),
     outlook: oneOf("none", "needs", "safe", "unreachable", "reached", "missed"),
     needs: optional(number),
+    partsMissing: optional(list(oneOf(...PART_ROLES))),
   }),
   orientation: nullable(shape({ met: flag, ects: number, required: number, deadline: date, kind: optional(oneOf("orientationExam", "moduleDeadline")) })),
   areas: nullable(list(shape({ name: text, ects: number, min: number, max: number, state: oneOf("empty", "ok", "outOfRange") }))),

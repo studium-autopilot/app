@@ -67,6 +67,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const grade = overallGrade(catalog, data.modules, profile.track, data.courses);
   const areas = areaCheck(catalog, data.modules, profile.track);
   const orientation = ects.orientation;
+  const missing = [...new Set(catalog.composition?.missing ?? [])];
   return {
     ects: {
       earned: ects.earned,
@@ -83,6 +84,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       groups: grade.groups.map((group) => ({ weight: group.weight, ects: group.ects, mean: group.mean })),
       ...(profile.targetGrade !== undefined ? { target: profile.targetGrade } : {}),
       ...outlookOf(data),
+      ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },
     orientation: orientation
       ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline, kind: orientation.kind }

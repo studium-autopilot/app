@@ -48,6 +48,15 @@ function moduleDeadlines(snapshot: AgentSnapshot): AgentSnapshot {
   };
 }
 
+/** A B.A. whose Nebenfach the app has no catalog for: the Gesamtnote and Zielnote are the Hauptfach's alone. */
+function missingMinor(snapshot: AgentSnapshot): AgentSnapshot {
+  return {
+    ...snapshot,
+    profile: { ...snapshot.profile, programme: { id: "ba-soziologie-po2021", name: "B.A. Soziologie" } },
+    progress: { ...snapshot.progress, grade: { ...snapshot.progress.grade, current: 2.3, target: 2, outlook: "needs", needs: 1.8, partsMissing: ["minor"] } },
+  };
+}
+
 async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; checkedAgo: number }> {
   const demo = await demoSnapshotAt(clock.now());
   const parts = withPlanRows(demo);
@@ -69,6 +78,7 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
     };
   }
   if (name === "moduleDeadlines") return { snapshot: moduleDeadlines(parts), checkedAgo: 0 };
+  if (name === "missingMinor") return { snapshot: missingMinor(parts), checkedAgo: 0 };
   if (name === "documents" || name === "files" || name === "filesSilent") {
     const docs = parts.documents as NonNullable<AgentSnapshot["documents"]>;
     const files = DOCUMENT_SOURCES.slice(0, 3).map((s) => ({

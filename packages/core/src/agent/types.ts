@@ -10,7 +10,7 @@ import type { CourseKind, EventSource, SessionSource } from "../events/types";
 import type { ModuleCode } from "../moduleCode";
 import type { SessionChangeKind } from "../sources/timetableChanges";
 import type { ModuleStatus } from "../study/plan/status";
-import type { OrientationKind } from "../study/rules/types";
+import type { OrientationKind, PartRole } from "../study/rules/types";
 import type { SemesterName } from "../study/semester/semesterName";
 import type { IsoDate } from "../time/isoDate";
 
@@ -149,6 +149,11 @@ export interface AgentProgress {
     /** What the grades still to come need for the target (`targetOutlook`). */
     outlook: "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
     needs?: number;
+    /**
+     * The degree's parts the app has no catalog for yet (`Composition.missing`), once each: `current`, `outlook` and `needs` are
+     * the other parts' alone. Absent when none, and from older apps.
+     */
+    partsMissing?: readonly PartRole[];
   };
   /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
   orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;

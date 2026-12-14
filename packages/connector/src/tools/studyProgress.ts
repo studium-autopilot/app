@@ -4,7 +4,7 @@
  */
 import type { AgentModule, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
 import { clock } from "../format";
-import { FIELD_TEXT, NEXT, NOTES, TOOL_TEXT } from "../text";
+import { FIELD_TEXT, NEXT, NOTES, PART_ROLE_NAMES, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
 import { A, B, compact, dateTitle, O, output, personal, S } from "./rows";
@@ -68,7 +68,15 @@ export const studyProgress: ToolDefinition = {
     const value = personal(record, now.now(), compact({
       programme,
       ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
-      grade: compact({ current: grade.current ?? undefined, target: grade.target, outlook: grade.outlook, needs: grade.needs, groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })) }),
+      grade: compact({
+        current: grade.current ?? undefined,
+        target: grade.target,
+        outlook: grade.outlook,
+        needs: grade.needs,
+        groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })),
+        parts_left_out: grade.partsMissing?.map((role) => PART_ROLE_NAMES[role]),
+        note: grade.partsMissing?.length ? NOTES.partsLeftOut : undefined,
+      }),
       orientation: orientation
         ? compact({
             kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
