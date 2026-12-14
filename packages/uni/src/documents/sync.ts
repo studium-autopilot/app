@@ -5,8 +5,9 @@
  * downloads it found. Everything is written as it happens, so a run that is cut off loses nothing and the next one continues.
  *
  * Pages and files are fetched as many at once as the ILIAS throttle lets through (`THROTTLE.ilias.parallel`), each taken in that
- * order the moment a place is free (`crawlOrder.ts`); what a page says and where a file goes are worked in one at a time
- * (`Run.local`), so the tree, the files and the store never change under each other.
+ * order the moment a place is free (`crawlOrder.ts`). What the pages say is applied one at a time in the order they were asked
+ * for (`Run.listingTurns`), as one page after the other would, and where files go one at a time too (`Run.local`), so the tree,
+ * the files and the store never change under each other.
  *
  * A run ends early on 429/5xx (with a backoff), on a failed login, offline, outside the university network without eduVPN or
  * aborted; none of these, nor an unrecognised page, ever marks anything removed or a course complete.
@@ -20,7 +21,7 @@ import type { AbortSignalLike } from "../http/transport";
 import { containerTarget, type IliasClient } from "../ilias/client";
 import type { ContainerListing } from "../ilias/listing";
 import { isKnownItemType } from "../ilias/objectType";
-import { atOnce } from "./atOnce";
+import { atOnce, createTurns, type Turns } from "./atOnce";
 import { downloadQueue, dueContainers, PAGE_RESERVE_MS, remaining, take, type CrawlEnd, type CrawlState, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
 import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type RunStop } from "./download";
@@ -69,12 +70,17 @@ type Stop = RunStop | CrawlEnd;
 interface Run extends SyncDeps, CrawlState {
   signal: AbortSignalLike | null;
   report: SyncReport;
-  /** Changes to the tree, the files and the store, one at a time. */
+  /** The downloads' changes to the tree, the files and the store, one at a time. */
   local: RunQueue;
   /**
+   * What each page says, applied in the order the pages were asked for: a slower answer asked first (a parent, or the folder a
+   * file was just moved out of) is never overtaken by a newer answer about the same objects.
+   */
+  listingTurns: Turns;
+  /**
    * The 429/5xx answer any piece got whose backoff is the longest (by `unavailableDelay`, a missing Retry-After by its fallback):
-   * it ends the run and sets the backoff even when another piece stopped first (went offline, timed out), since pieces at once can
-   * each meet a different end.
+   * it sets the backoff even when another piece stopped first (went offline, timed out) or threw, since pieces at once can each
+   * meet a different end. The first stop is the one reported.
    */
   unavailable: Extract<RunStop, { reason: "unavailable" }> | null;
   /** 429/5xx runs in a row before this one, for the fallback without a Retry-After. */
@@ -101,27 +107,40 @@ async function listingFailed(run: Run, id: string, problem: ListingProblem): Pro
   return null;
 }
 
-/** Lists one container: its page at once with other work, what it says in its turn (`Run.local`). A returned stop ends the run. */
+/** Lists one container: its page at once with other work, what it says in its turn. A returned stop ends the run. */
 async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> {
   run.visited.add(container.id);
+  const turn = run.listingTurns();
+  const next = await readOne(run, container).catch((error: unknown) => () => Promise.reject(error));
+  return turn(next);
+}
+
+/** One container's page, and what to do with it in its turn. */
+async function readOne(run: Run, container: ContainerRow): Promise<() => Promise<Stop | null>> {
   let read: Awaited<ReturnType<IliasClient["container"]>>;
   try {
     const target = containerTarget(container);
     read = target ? await run.client.container(target, run.signal) : readFailed("unknown", "id");
   } catch (error) {
     const stop = thrownStop(error);
-    if (typeof stop !== "string") return stop;
-    return run.local(() => listingFailed(run, container.id, stop));
+    if (typeof stop !== "string") return async () => stop;
+    return () => listingFailed(run, container.id, stop);
   }
-  if (read.kind === "login") return { reason: "login", attempt: null };
-  if (read.kind === "login-failed") return { reason: "login", attempt: read.attempt };
-  if (read.kind === "unavailable") return { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds };
+  if (read.kind === "login") return async () => ({ reason: "login", attempt: null });
+  if (read.kind === "login-failed") {
+    const attempt = read.attempt;
+    return async () => ({ reason: "login", attempt });
+  }
+  if (read.kind === "unavailable") {
+    const stop: Stop = { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds };
+    return async () => stop;
+  }
   if (read.kind !== "ok") {
     const problem = read.kind;
-    return run.local(() => listingFailed(run, container.id, problem));
+    return () => listingFailed(run, container.id, problem);
   }
   const listing = read.value;
-  return run.local(() => applyRead(run, container.id, listing));
+  return () => applyRead(run, container.id, listing);
 }
 
 /** What one `ok` listing says, recorded. */
@@ -208,7 +227,7 @@ async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null>
     return work;
   };
   const stop = await atOnce<Work, Stop>(run.width, takeOne, (work) => doWork(run, work));
-  return run.unavailable ?? stop ?? run.ended;
+  return stop ?? run.ended;
 }
 
 async function crawl(run: Run): Promise<Stop | null> {
@@ -277,12 +296,16 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
     }
   }
   run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
-  if (stop?.reason === "unavailable") {
-    const until = await recordUnavailable(run.store, now, stop.retryAfterSeconds);
-    return { ...run.report, stop: { reason: "unavailable", status: stop.status, until }, finishedAt: now };
+  const unavailable = run.unavailable ?? (stop?.reason === "unavailable" ? stop : null);
+  if (unavailable) {
+    const until = await recordUnavailable(run.store, now, unavailable.retryAfterSeconds);
+    // A piece that found ILIAS out of reach (offline, eduVPN) beside it is told first: the app closes ILIAS for the run on it.
+    const reported: SyncStop = stop && stop.reason !== "unavailable" ? stop : { reason: "unavailable", status: unavailable.status, until };
+    return { ...run.report, stop: reported, finishedAt: now };
   }
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
-  const reported: SyncStop | null = stop ?? (left ? { reason: "budget" } : null);
+  const other = stop?.reason === "unavailable" ? null : stop;
+  const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
   await run.store.putSyncState({ ...(await run.store.syncState()), backoffUntil: null, unavailableRuns: 0 });
   return { ...run.report, stop: reported, finishedAt: now };
 }
@@ -297,7 +320,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(),
+    freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
     ended: null, unavailable: null, unavailableRuns: state.unavailableRuns,
   };
@@ -310,5 +333,13 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
-  return finish(run, await crawl(run));
+  let stop: Stop | null;
+  try {
+    stop = await crawl(run);
+  } catch (error) {
+    // A 429/5xx a piece got still holds the next run back when another piece failed beside it (a storage error).
+    if (run.unavailable) await recordUnavailable(run.store, run.clock.now(), run.unavailable.retryAfterSeconds).catch(() => undefined);
+    throw error;
+  }
+  return finish(run, stop);
 }

@@ -104,6 +104,68 @@ describe("syncDocuments at once", () => {
     expect((await h.sync()).deletedByStudent).toBe(0);
   });
 
+  it("applies what pages say in the order they were asked for: an older, slower answer never moves a file back", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    serve(h, "20", "fold", [{ ref: "31", type: "file", title: "Skript" }]);
+    serve(h, "21", "fold", []);
+    h.ilias.files.set("31", pdf("Skript"));
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    // A is asked first and still answers with the file; ILIAS moves it to B, whose newer answer comes back first.
+    h.clock.advance(2 * DAY);
+    serve(h, "21", "fold", [{ ref: "31", type: "file", title: "Skript" }]);
+    h.ilias.latencyMs = (request) => (/ref_id=20\b/.test(request.url) ? 3 * SECOND : SECOND);
+    await h.sync();
+    expect(h.store.dump().documents.find((row) => row.id === "31")?.parentId).toBe("21");
+    expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/B/B110 Skript.pdf`]);
+  });
+
+  it("reports the network a piece found out of reach first, and still records a sibling's 429", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    serve(h, "20", "fold", []);
+    serve(h, "21", "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    h.clock.advance(2 * DAY);
+    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
+    h.ilias.intercept = (request) => {
+      if (/ref_id=20\b/.test(request.url)) throw new Error("connection lost");
+      return /ref_id=21\b/.test(request.url) ? { status: 429, headers: { "retry-after": "600" }, body: "" } : null;
+    };
+    const report = await h.sync();
+    expect(report.stop).toEqual({ reason: "offline" });
+    expect((await h.store.syncState()).backoffUntil).toBe(report.finishedAt + 600_000);
+  });
+
+  it("records a 429/5xx a piece got also when another piece fails beside it", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    serve(h, "20", "fold", []);
+    serve(h, "21", "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    h.clock.advance(2 * DAY);
+    // B's listing, slower than A's 503, fails to be stored: the disk is full by then.
+    let full = false;
+    h.ilias.intercept = (request) => {
+      if (/ref_id=21\b/.test(request.url)) full = true;
+      return /ref_id=20\b/.test(request.url) ? { status: 503, body: "" } : null;
+    };
+    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
+    const put = h.store.putContainer.bind(h.store);
+    h.store.putContainer = async (row) => {
+      if (full && row.id === "21") throw new Error("disk full");
+      return put(row);
+    };
+    await expect(h.sync()).rejects.toThrow("disk full");
+    expect((await h.store.syncState()).backoffUntil).toBeGreaterThan(h.clock.now());
+  });
+
   /** Folder 20 answers first with a 503 and no Retry-After (15 min by the fallback); folder 21 later with a 429 of `seconds`. */
   async function twoStops(seconds: number) {
     const h = createHarness({ network: THROTTLE.ilias });
