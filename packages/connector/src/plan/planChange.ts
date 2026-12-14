@@ -6,7 +6,7 @@
  * 80 %); "from the target grade" is the student's own choice, never an assistant's. The app reads it strictly (`readPlanChange`):
  * it comes over the network, and the server that sealed it is not the student's.
  */
-import { isAgentChapterId, isModuleCode, isSemesterName, MAX_CHAPTER_IDS, type AgentShare, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
+import { isAgentChapterId, isSemesterName, isStoredModuleCode, MAX_CHAPTER_IDS, type AgentShare, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
 
 /** How long a change waits for the app before the server stops serving it; the app's consent names it. */
 export const PLAN_CHANGE_DAYS = 7;
@@ -47,7 +47,7 @@ export function readPlanChange(value: unknown): PlanChange | null {
   if (understood === null || notUnderstood === null || understood.length + notUnderstood.length > MAX_CHAPTER_IDS) return null;
   if (understood.some((id) => notUnderstood.includes(id))) return null;
   const ids = understood.length + notUnderstood.length > 0;
-  const placed = typeof raw.module === "string" && isModuleCode(raw.module) && isSemesterName(raw.semester);
+  const placed = isStoredModuleCode(raw.module) && isSemesterName(raw.semester);
   if (ids ? !placed : raw.module !== undefined || raw.semester !== undefined) return null;
   const share = raw.share;
   if (share !== undefined && !AGENT_SHARES.includes(share as AgentShare)) return null;
