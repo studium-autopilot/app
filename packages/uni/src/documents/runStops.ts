@@ -4,7 +4,6 @@
  * finish, so a run killed meanwhile still holds the next one back.
  */
 import type { Clock } from "@studium-autopilot/core";
-import type { RunQueue } from "../alma/session";
 import type { NoAnswer } from "../errors";
 import type { CrawlEnd } from "./crawlOrder";
 import type { RunStop } from "./download";
@@ -14,8 +13,6 @@ import type { DocumentStore } from "./store";
 export interface RunStops {
   store: DocumentStore;
   clock: Clock;
-  /** The run's queue for changes to the store: the backoff's write waits its turn there, so it never overwrites a move's state. */
-  local: RunQueue;
   /** The first stop a piece met (no login, a 429/5xx, no network), the moment it met it: nothing more is taken after it. */
   stopped: RunStop | null;
   /**
@@ -30,7 +27,10 @@ export interface RunStops {
   unreachable: Extract<RunStop, { reason: NoAnswer }> | null;
   /** The run's place among the 429/5xx runs in a row, from its first stored backoff: every later write counts it there, once. */
   registered: number | null;
-  /** The latest write of the backoff (`noteStop`): the piece that met it reports its stop once it is stored. */
+  /**
+   * The latest write of the backoff: the run's writes follow each other (the first registers the run, `registered`), never wait
+   * for a file's placement, and the piece that met a 429/5xx reports its stop once it is stored.
+   */
   holding: Promise<Held | null> | null;
 }
 
@@ -50,14 +50,19 @@ export function noteStop(run: RunStops, stop: RunStop | CrawlEnd): void {
   // A download's stop comes twice: when its transfer ends (`DownloadHalt`) and when the piece returns it.
   if (stop.reason !== "unavailable" || run.unavailable.includes(stop)) return;
   run.unavailable.push(stop);
-  const write = run.local(() => holdRunBack(run));
-  // Awaited by the piece that met it (`sync.ts` › doWork); until then a failed write is no unhandled rejection.
-  write.catch(() => undefined);
-  run.holding = write;
+  void holdRunBack(run);
 }
 
 /** The run's backoff, stored when a piece meets a 429/5xx and again when the run ends, counted as one run; null without any. */
-export async function holdRunBack(run: RunStops): Promise<Held | null> {
+export function holdRunBack(run: RunStops): Promise<Held | null> {
+  const write = (run.holding ?? Promise.resolve(null)).catch(() => null).then(() => storeBackoff(run));
+  // Awaited by the piece that met it (`sync.ts` › doWork) or the run's end; until then a failed write is no unhandled rejection.
+  write.catch(() => undefined);
+  run.holding = write;
+  return write;
+}
+
+async function storeBackoff(run: RunStops): Promise<Held | null> {
   const [first, ...rest] = run.unavailable;
   if (!first) return null;
   const held = await holdBack(run.store, run.clock.now(), [first, ...rest], run.registered);

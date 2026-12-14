@@ -90,14 +90,17 @@ export async function holdBack<A extends { retryAfterSeconds: number | null }>(
   answers: readonly [A, ...A[]],
   runs: number | null,
 ): Promise<{ until: number; longest: A; runs: number }> {
-  const state = await store.syncState();
-  const place = runs ?? state.unavailableRuns + 1;
-  const counted = Math.max(state.unavailableRuns, place);
-  let longest = answers[0];
-  for (const answer of answers) {
-    if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted)) longest = answer;
-  }
-  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(longest.retryAfterSeconds, counted));
-  await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: counted });
-  return { until, longest, runs: place };
+  let held = { until: 0, longest: answers[0], runs: 0 };
+  await store.updateSyncState((state) => {
+    const place = runs ?? state.unavailableRuns + 1;
+    const counted = Math.max(state.unavailableRuns, place);
+    let longest = answers[0];
+    for (const answer of answers) {
+      if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted)) longest = answer;
+    }
+    const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(longest.retryAfterSeconds, counted));
+    held = { until, longest, runs: place };
+    return { ...state, backoffUntil: until, unavailableRuns: counted };
+  });
+  return held;
 }

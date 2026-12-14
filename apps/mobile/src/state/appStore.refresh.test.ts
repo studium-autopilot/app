@@ -258,11 +258,15 @@ describe("Alma's page Belegungen", () => {
     let stored: () => void = () => undefined;
     let waitedOut = false;
     const enrolled = new Promise<void>((resolve) => {
-      stored = resolve;
-      setTimeout(() => {
+      const limit = setTimeout(() => {
         waitedOut = true;
         resolve();
       }, 3_000);
+      // Stored in time: the rest of the refresh may take as long as it takes.
+      stored = () => {
+        clearTimeout(limit);
+        resolve();
+      };
     });
     const note = (sql: string, params: SqlParams) => {
       if (sql.includes("INTO doc_course")) writes.push("documents");

@@ -288,10 +288,9 @@ const GIVE_UP_FAILURES = 3;
 
 /** Makes every container due once after `LISTING_VERSION` grew. */
 async function relistOnce(store: DocumentStore, tree: DocumentTree, now: number): Promise<void> {
-  const state = await store.syncState();
-  if (state.listingVersion >= LISTING_VERSION) return;
+  if ((await store.syncState()).listingVersion >= LISTING_VERSION) return;
   for (const row of [...tree.containers.values()]) if (row.nextVisitAt > now) await saveContainer(store, tree, { ...row, nextVisitAt: now });
-  await store.putSyncState({ ...state, listingVersion: LISTING_VERSION });
+  await store.updateSyncState((state) => ({ ...state, listingVersion: LISTING_VERSION }));
 }
 
 /** Every container the crawl would visit has been listed `ok` and isn't failing now, apart from those given up on. */
@@ -313,7 +312,8 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
   const end = run.clock.now();
   run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, end).length };
-  const told = run.unreachable ?? stop;
+  // Of the pieces' stops the first met, not the first returned (a 429's download may still clean up while a later login fails).
+  const told = run.unreachable ?? run.stopped ?? stop;
   // Met before any piece ran (the memberships page): counted here.
   if (stop?.reason === "unavailable" && !run.unavailable.includes(stop)) run.unavailable.push(stop);
   const held = await holdRunBack(run);
@@ -325,7 +325,7 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
   const other = told?.reason === "unavailable" ? null : told;
   const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
-  await run.store.putSyncState({ ...(await run.store.syncState()), backoffUntil: null, unavailableRuns: 0 });
+  await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
   return { ...run.report, stop: reported, finishedAt: now };
 }
 
