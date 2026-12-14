@@ -10,6 +10,7 @@
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
 import { AOW_BA_2012 } from "./generalPartsAow";
+import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
@@ -125,7 +126,15 @@ const EW_BA_2012: ExamProcedure = {
   withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7, saturdayCounts: false, sources: [atEw("§ 30 Abs. 1 S. 3 und 4", "S. 22")] },
   illness: { sources: [atEw("§ 30 Abs. 2", "S. 22")], certificate: null },
   noShow: { sources: [atEw("§ 30 Abs. 1 und 3", "S. 22")] },
-  retake: { maxAttempts: 3, withinSemesters: [2, 2], graceWeeks: null, passedRepeatable: false, sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")] },
+  retake: {
+    maxAttempts: 3,
+    // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
+    withinSemesters: [2, 2],
+    fromPrevious: true,
+    graceWeeks: null,
+    passedRepeatable: false,
+    sources: [atEw("§ 24 Abs. 1, 2 und 6", "S. 19 f.")],
+  },
   passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [atEw("§ 19 Abs. 3", "S. 16"), atEw2018("§ 23 Abs. 1", "S. 690")] },
   inspection: { withinWeeks: 4, sources: [atEw("§ 33 Abs. 2", "S. 23 f.")] },
   reconsideration: null,
@@ -197,6 +206,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   EW_BA_2012,
   AOW_BA_2012,
   ...MATHNAT_GENERAL_PARTS,
+  ...EW_NF_GENERAL_PARTS,
   // Computerlinguistik's own general parts, from before the Rahmenordnungen: ten working days' withdrawal in the B.A., each retake
   // by the semester after next counted from the first failure, no Überdenkung, no grace weeks, no deadline for a Nachteilsausgleich.
   {
