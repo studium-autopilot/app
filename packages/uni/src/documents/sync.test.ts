@@ -6,6 +6,7 @@ import groupFolder from "../../fixtures/ilias-pages/group-folder.html?raw";
 import snippetPool from "../../fixtures/ilias-pages/media-pool-snippet.html?raw";
 import memberships from "../../fixtures/ilias-pages/memberships.html?raw";
 import session from "../../fixtures/ilias-pages/session.html?raw";
+import type { SyncProgress } from "./sync";
 import { containerPage, createHarness, documentFiles, entryName, pdf, viewModules, viewRows, type Harness } from "./testing";
 
 const B110 = "Documents/B110 Einführung in die Betriebswirtschaftslehre";
@@ -90,5 +91,22 @@ describe("syncDocuments", () => {
     h.clock.advance(2 * 3_600_000);
     expect((await h.sync()).listed).toBe(14);
     expect(h.store.dump().containers.find((row) => row.id === "2000011")?.intervalMs).toBe(2 * 3_600_000);
+  });
+
+  it("tells how far it is: pages still to read until the listing ends, then a downloads' total that holds", async () => {
+    const h = createHarness();
+    fixtureWorld(h);
+    const told: SyncProgress[] = [];
+    const report = await h.sync(undefined, (progress) => told.push(progress));
+    expect(told[0]).toMatchObject({ listed: 1, downloaded: 0 });
+    expect(told[0]?.toList).toBeGreaterThan(0);
+    const listingEnds = told.findIndex((progress) => progress.toList === 0);
+    expect(listingEnds).toBeGreaterThan(0);
+    const after = told.slice(listingEnds);
+    expect(after.every((progress) => progress.toList === 0)).toBe(true);
+    const totals = after.map((progress) => progress.downloaded + progress.queued);
+    expect(new Set(totals).size).toBe(1);
+    expect(told.at(-1)).toMatchObject({ listed: report.listed, downloaded: report.downloaded, queued: 0, toList: 0 });
+    expect(told.map((progress) => progress.listed)).toEqual([...told.map((progress) => progress.listed)].sort((a, b) => a - b));
   });
 });

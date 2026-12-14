@@ -1,11 +1,15 @@
 /**
  * Pull to refresh's indicator, as phases (`usePull` drives them, `Screen` draws them). The spinner follows the student's pull, not
  * every refresh: a refresh that starts on its own (after sign-in, in the background) would otherwise push the page down and leave
- * it there. It spins until the refresh the pull started or joined has reached ILIAS or Alma (`connected`; the sync note at the
- * bottom then shows what still loads, `syncNote.ts`), or until it ends, whichever comes first: a catch-up of hundreds of files
- * no longer holds the page down for minutes (Philip, 24.11.). When nothing came (`RefreshOutcome` "failed": ILIAS and Alma out
- * of reach, offline, a refused login), it turns into a red cross where it spun, VoiceOver says so once, and after 2 s the page
- * springs back with what it had; the sync note says why in words.
+ * it there.
+ *
+ * A page whose refresh shows in the sync note (`noted`: ILIAS and Alma, `useRefresh`) only answers the finger: the note is up from
+ * the refresh's start, and the spinner folds after `PULL_HOLD_MS` or as the refresh ends. Its progress, its ending and a failure
+ * are the note's to show, in one place (Philip, 14.12.). A catch-up of hundreds of files never holds the page down (Philip, 24.11.).
+ *
+ * A page with a refresh of its own (the Mensa, the Postfach) has no note: the spinner runs until the refresh ends, and when nothing
+ * came (`RefreshOutcome` "failed") it turns into a red cross where it spun, VoiceOver says so once, and after 2 s the page springs
+ * back with what it had; the page says why in words.
  */
 import type { RefreshOutcome } from "../state/connections";
 import { ICON } from "./iconSize";
@@ -14,13 +18,20 @@ export type PullPhase = "idle" | "spinning" | "failed" | "closing";
 
 export type PullEvent =
   | { kind: "pulled" }
-  /** The refresh reached ILIAS or Alma: what it still loads is the sync note's to show. */
-  | { kind: "connected" }
-  | { kind: "ended"; outcome: RefreshOutcome | "threw" }
+  /** The spinner held long enough on a `noted` page: the sync note shows the rest. */
+  | { kind: "held" }
+  /** `noted`: the page's refresh shows in the sync note, which tells its ending, a failure too. */
+  | { kind: "ended"; outcome: RefreshOutcome | "threw"; noted: boolean }
   | { kind: "elapsed" };
 
 /** How long a phase lasts before `elapsed`: the cross 2 s; after the page sprang back the spinner stays clear a moment longer. */
 export const PULL_PHASE_MS: Readonly<Partial<Record<PullPhase, number>>> = { failed: 2000, closing: 600 };
+
+/**
+ * How long a `noted` page's spinner stays: long enough to be seen as the answer to the pull while the note rises beside the menu
+ * button, short enough that the page is back before the eye moves there.
+ */
+export const PULL_HOLD_MS = 600;
 
 /** What VoiceOver says when the cross comes; the cross itself is hidden from it. */
 export const PULL_FAILED_TEXT = "Aktualisieren fehlgeschlagen";
@@ -38,10 +49,11 @@ export function nextPullPhase(phase: PullPhase, event: PullEvent): PullPhase {
   switch (event.kind) {
     case "pulled":
       return "spinning";
-    case "connected":
+    case "held":
       return phase === "spinning" ? "idle" : phase;
     case "ended":
       if (phase !== "spinning") return phase;
+      if (event.noted) return "idle";
       // A refresh that threw left the old state too: nothing came.
       return event.outcome === "failed" || event.outcome === "threw" ? "failed" : "idle";
     case "elapsed":

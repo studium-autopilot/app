@@ -1,21 +1,29 @@
 /**
- * The sync note: what a refresh the student asked for (a pull, "Aktualisieren") is doing once a pull's spinner has folded, at the
- * bottom beside ≡, as Mail says "Lade 12 von 48" in its bar (Philip, 24.11.: after a long spinner the page sprang back while the
- * documents went on loading unseen, so he couldn't tell whether the refresh had worked, failed or still ran). While it loads: the
- * step, or the downloads done of those queued, with a bar. When it ends: "Aktualisiert" for a moment, or what stayed old in
- * words. A refresh that started on its own (app start, the background task, a sign-in) shows none: it loads silently as before.
+ * The sync note: a refresh the student asked for (a pull, "Aktualisieren", F5) from its start to its end, in one place at the
+ * bottom beside ≡, as Mail says "Lade 12 von 48" in its bar. The pull's spinner only answers the finger and folds (`pullPhase.ts`):
+ * a spinner that vanished, a gap and then a note that began without a count read as three different things (Philip, 14.12.).
+ * While it runs: "Suche nach Neuem …" with a bar that waits (a sweep) until ILIAS or Alma answered, then fills by how far the whole
+ * refresh is and never goes back; once the run knows every file it will load, "Lade 3 von 12 …", whose total doesn't move. When it
+ * ends: "Aktualisiert" with the files it loaded for a moment, or what stayed old in words. A refresh that started on its own (app
+ * start, the background task, a sign-in) shows none: it loads silently.
  */
 import type { ClosedServices, ConnectionsSnapshot, RefreshProblem, RefreshStep } from "../state/connections";
 
 type Refresh = ConnectionsSnapshot["refresh"];
 
+/** The downloads of a run that lists nothing more: their total holds. */
+export interface FileCount {
+  done: number;
+  total: number;
+}
+
 export type SyncNote =
-  /** Reached ILIAS or Alma and still loading: `progress` while documents download, else the step (an open bar). */
-  | { kind: "loading"; step: RefreshStep | null; progress: { done: number; total: number } | null }
-  | { kind: "done" }
+  /** Running: `share` of the whole refresh done (0–1), null while nothing answered yet; `files` once their total holds. */
+  | { kind: "loading"; share: number | null; files: FileCount | null }
+  | { kind: "done"; downloaded: number }
   /**
-   * Ended with a problem: `failed` when nothing came (the pull's cross), else some of it stayed old. `folderLost`: on Android the
-   * student's folder lost its grant, so the documents had nowhere to go, whatever else the run says (`withFolderLost`).
+   * Ended with a problem: `failed` when nothing came, else some of it stayed old. `folderLost`: on Android the student's folder
+   * lost its grant, so the documents had nowhere to go, whatever else the run says (`withFolderLost`).
    */
   | { kind: "problem"; failed: boolean; problem: RefreshProblem | null; closed: ClosedServices | null; folderLost?: true };
 
@@ -23,25 +31,65 @@ export type SyncNote =
 export const SYNC_NOTE_MS: Readonly<Record<"done" | "problem", number>> = { done: 2500, problem: 5000 };
 
 /**
- * The note for the refresh's state now; null for none. A running refresh shows one only once it reached ILIAS or Alma: until
- * then the pull's spinner or the button's own is the sign. An ending shows only right after the run (`noteAfter`).
+ * Where each step begins on the bar. The central data and the feeds are a few requests each; the documents, a page per folder and
+ * a request per file, take the rest. The weights only need to keep the bar moving at a steady pace, not to be exact.
+ */
+const STEP_FROM: Readonly<Record<RefreshStep, number>> = { central: 0.03, timetable: 0.08, calendar: 0.12, enrollments: 0.16, documents: 0.2 };
+
+/**
+ * How far the running refresh is, 0–1: where its step begins, and within the documents the pages read and files loaded of all it
+ * knows of. A listing that finds more folders or files holds the share back; `noteAfter` keeps it from going back.
+ */
+export function refreshShare(refresh: Refresh): number {
+  if (!refresh.step) return 0;
+  const from = STEP_FROM[refresh.step];
+  const progress = refresh.progress;
+  if (refresh.step !== "documents" || !progress) return from;
+  const done = progress.listed + progress.downloaded;
+  const all = done + progress.toList + progress.queued;
+  return all === 0 ? from : from + (1 - from) * (done / all);
+}
+
+/** The downloads' count once the run lists nothing more and has files to load (their total then holds); else null. */
+export function refreshFiles(refresh: Refresh): FileCount | null {
+  const progress = refresh.progress;
+  if (!refresh.running || refresh.step !== "documents" || !progress || progress.toList > 0) return null;
+  const total = progress.downloaded + progress.queued;
+  return total > 0 ? { done: progress.downloaded, total } : null;
+}
+
+/**
+ * The note for the refresh's state now; null for none. A running refresh the student asked for shows one from its start. An ending
+ * shows only right after the run (`noteAfter`).
  */
 export function syncNoteOf(refresh: Refresh): SyncNote | null {
   if (!refresh.watched) return null;
-  if (refresh.running) return refresh.connected ? { kind: "loading", step: refresh.step, progress: refresh.progress } : null;
+  if (refresh.running) return { kind: "loading", share: refresh.connected ? refreshShare(refresh) : null, files: refreshFiles(refresh) };
   if (refresh.outcome === null) return null;
-  if (refresh.outcome === "done") return { kind: "done" };
+  if (refresh.outcome === "done") return { kind: "done", downloaded: refresh.downloaded };
   return { kind: "problem", failed: refresh.outcome === "failed", problem: refresh.problem, closed: refresh.closed };
 }
 
 /**
- * The note to show after a change of the refresh: a loading note as it is; an ending only when this change ended the run (a
- * page opened later, a tap download's problem after it, the app's start with the last run's state never bring it back); else
- * the ending already shown stays till its time is up (`shown`), and nothing else.
+ * A loading note after the one shown: the bar never goes back, and the count, once shown, stays to the end of the downloads (the
+ * steps after them, a second read of the calendar, would drop it) with a total that never shrinks (a file skipped or failed). A
+ * waiting note (a new run) starts afresh.
+ */
+function held(shown: SyncNote | null, note: Extract<SyncNote, { kind: "loading" }>): SyncNote {
+  if (shown?.kind !== "loading" || shown.share === null || note.share === null) return note;
+  const before = shown.files;
+  const files = note.files && before ? { done: Math.max(before.done, note.files.done), total: Math.max(before.total, note.files.total) } : (note.files ?? before);
+  return { kind: "loading", share: Math.max(shown.share, note.share), files };
+}
+
+/**
+ * The note to show after a change of the refresh: a loading note held to what was shown (`held`); an ending only when this change
+ * ended the run (a page opened later, a tap download's problem after it, the app's start with the last run's state never bring it
+ * back); else the ending already shown stays till its time is up (`shown`), and nothing else.
  */
 export function noteAfter(was: Refresh | null, now: Refresh, shown: SyncNote | null): SyncNote | null {
   const note = syncNoteOf(now);
-  if (note?.kind === "loading") return note;
+  if (note?.kind === "loading") return held(shown, note);
   if (now.running) return null;
   if (was?.running && note) return note;
   return shown && shown.kind !== "loading" ? shown : null;
@@ -54,10 +102,4 @@ export function noteAfter(was: Refresh | null, now: Refresh, shown: SyncNote | n
 export function withFolderLost(note: SyncNote | null, folderLost: boolean): SyncNote | null {
   if (!folderLost || !note || note.kind === "loading") return note;
   return { kind: "problem", failed: note.kind === "problem" && note.failed, problem: null, closed: null, folderLost: true };
-}
-
-/** How full the bar is: the share of downloads done, or null for an open bar (no count yet). */
-export function noteShare(note: SyncNote): number | null {
-  if (note.kind !== "loading" || !note.progress || note.progress.total === 0) return null;
-  return Math.min(1, note.progress.done / note.progress.total);
 }

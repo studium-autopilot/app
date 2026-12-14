@@ -378,7 +378,7 @@ export async function runRefresh(rt: Runtime, request: RefreshRequest, study: ()
     // One write, kept in memory also when it fails (a full disk): the spinner ends and the reminders follow either way.
     const marks = { ...(problem === null ? { lastSuccessAt: clock.now() } : {}), lastProblem: problem, lastClosed: shut };
     await setDevices(rt, { ...marks, refreshRuns: runs }).catch((error: unknown) => rt.deps.onError?.(error, "refresh"));
-    rt.refresh = { ...rt.refresh, running: false, step: null, progress: null, outcome, lastSuccessAt: rt.device.lastSuccessAt, problem, closed: shut };
+    rt.refresh = { ...rt.refresh, running: false, step: null, progress: null, downloaded: downloads, outcome, lastSuccessAt: rt.device.lastSuccessAt, problem, closed: shut };
     await replanNotifications(rt, study()).catch(() => undefined);
     await tellDateChanges(rt, study()).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
     await tellChanges(rt, timetable(), startedAt).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));

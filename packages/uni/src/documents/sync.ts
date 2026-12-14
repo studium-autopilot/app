@@ -35,6 +35,11 @@ export interface SyncBudget {
 
 export interface SyncProgress {
   listed: number;
+  /**
+   * Pages this run still means to read, as far as it knows now: a listing can find folders it didn't know. With `listed`, how far
+   * the run is; 0 once it only downloads, so the downloads' total holds from then on.
+   */
+  toList: number;
   downloaded: number;
   /** Downloads waiting right now, for "Lade 3 von 12". */
   queued: number;
@@ -72,6 +77,10 @@ interface Run extends SyncDeps {
   /** Page videos listed in this run: only their URLs carry a valid token. */
   freshVideos: Set<string>;
   skippedRoots: number;
+  /** Roots `listRoots` still means to list in this pass (`toList`). */
+  rootsLeft: number;
+  /** The groups' roots are still to come and not counted yet: the run lists more than it knows (`toList` at least 1). */
+  groupsAhead: boolean;
   /** Courses with recent changes (`activeCourses`): roots every run, revisits at least daily. */
   active: Set<string>;
 }
@@ -118,6 +127,7 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
   // Decided before the listing changes anything: whether this container is past its baseline.
   const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
   const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, read.value.items);
+  tell(run);
   const fresh = run.tree.containers.get(container.id) ?? container;
   const maxMs = run.active.has(fresh.courseId) ? REVISIT.activeMaxMs : REVISIT.quietMaxMs;
   const schedule = nextRevisit(fresh.listedAt === null ? null : fresh.intervalMs, result.changed, now, maxMs);
@@ -154,16 +164,23 @@ async function listRoots(run: Run, type: "crs" | "grp"): Promise<Stop | null> {
     .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
       entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
     .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
-  for (const { root } of roots) {
-    if (run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
-      run.skippedRoots++;
-      continue;
+  run.rootsLeft = roots.length;
+  if (type === "grp") run.groupsAhead = false;
+  try {
+    for (const { root } of roots) {
+      run.rootsLeft--;
+      if (run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
+        run.skippedRoots++;
+        continue;
+      }
+      if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
+      const stop = await listOne(run, root);
+      if (stop) return stop;
     }
-    if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
-    const stop = await listOne(run, root);
-    if (stop) return stop;
+    return null;
+  } finally {
+    run.rootsLeft = 0;
   }
-  return null;
 }
 
 function wantsDownload(run: Run, document: DocumentRow, now: number): boolean {
@@ -207,7 +224,8 @@ async function drain(run: Run, only: ReadonlySet<string> | null = null): Promise
       run.report.downloaded++;
       if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
     }
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: queue.length - index - 1 });
+    // A drain of a listing's fresh videos alone tells the whole queue: its own rest would shrink the downloads' total.
+    tell(run, only ? undefined : queue.length - index - 1);
   }
   return null;
 }
@@ -228,14 +246,27 @@ function dueAt(run: Run, row: ContainerRow): number {
  * 12.11.2026).
  */
 function dueContainers(run: Run): ContainerRow[] {
-  const now = run.clock.now();
   const priority = byCoursePriority(run);
   const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
   return [...run.tree.containers.values()]
-    .filter((row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-      dueAt(run, row) <= now && !isGone(run.tree, row.id))
+    .filter(isDue(run))
     .sort((a, b) => rank(a) - rank(b) || dueAt(run, a) - dueAt(run, b) || priority(a.courseId) - priority(b.courseId) ||
       a.position - b.position);
+}
+
+function isDue(run: Run): (row: ContainerRow) => boolean {
+  const now = run.clock.now();
+  return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
+    dueAt(run, row) <= now && !isGone(run.tree, row.id);
+}
+
+/** Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. */
+function tell(run: Run, queued = downloadQueue(run).length): void {
+  if (!run.onProgress) return;
+  const due = isDue(run);
+  let toList = run.rootsLeft + (run.groupsAhead ? 1 : 0);
+  for (const row of run.tree.containers.values()) if (due(row)) toList++;
+  run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued });
 }
 
 /**
@@ -248,7 +279,6 @@ async function discover(run: Run): Promise<Stop | null> {
     if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
     const stop = await listOne(run, next);
     if (stop) return stop;
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: downloadQueue(run).length });
   }
   return null;
 }
@@ -272,12 +302,10 @@ async function crawl(run: Run): Promise<Stop | null> {
   }
   // Without an `ok` page the known courses are crawled as they are; none is marked as left.
   if (memberships.kind !== "ok") countProblem(run.report.problems.listings, memberships.kind);
-  else {
-    run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
-    // The first page read: ILIAS answers and the login holds, so a pull's spinner can give way to the progress (the app).
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: downloadQueue(run).length });
-  }
+  else run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
   run.active = activeCourses(run.tree, run.startedAt);
+  // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
+  if (memberships.kind === "ok") tell(run);
   const courseStop = await listRoots(run, "crs");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
@@ -346,7 +374,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, active: new Set(),
+    freshVideos: new Set(), skippedRoots: 0, rootsLeft: 0, groupsAhead: true, active: new Set(),
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);

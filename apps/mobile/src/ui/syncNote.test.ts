@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import type { ConnectionsSnapshot } from "../state/connections";
+import { refreshDoneText, refreshRunningText } from "./labels";
+import { noteAfter, refreshFiles, refreshShare, syncNoteOf, type SyncNote } from "./syncNote";
+
+type Refresh = ConnectionsSnapshot["refresh"];
+
+const IDLE: Refresh = {
+  running: false, step: null, progress: null, connected: false, downloaded: 0, watched: false, outcome: null, lastSuccessAt: null,
+  problem: null, closed: null,
+};
+const running = (over: Partial<Refresh> = {}): Refresh => ({ ...IDLE, running: true, watched: true, ...over });
+const documents = (listed: number, toList: number, downloaded: number, queued: number): Partial<Refresh> =>
+  ({ connected: true, step: "documents", progress: { listed, toList, downloaded, queued } });
+
+/** Feeds the snapshots through `noteAfter` one after another, as the note's hook does, and returns every note shown. */
+function shownFor(refreshes: readonly Refresh[]): (SyncNote | null)[] {
+  const shown: (SyncNote | null)[] = [];
+  let was: Refresh | null = null;
+  let note: SyncNote | null = null;
+  for (const now of refreshes) {
+    note = noteAfter(was, now, note);
+    shown.push(note);
+    was = now;
+  }
+  return shown;
+}
+
+describe("sync note", () => {
+  it("is up from the start of a refresh the student asked for, waiting until ILIAS or Alma answered", () => {
+    expect(syncNoteOf(running())).toEqual({ kind: "loading", share: null, files: null });
+    expect(syncNoteOf(running({ step: "central" }))).toEqual({ kind: "loading", share: null, files: null });
+    expect(syncNoteOf(running({ watched: false, step: "central" }))).toBeNull();
+    expect(refreshRunningText(null)).toBe("Suche nach Neuem …");
+  });
+
+  it("fills by how far the whole refresh is: the steps first, then the documents' pages and files", () => {
+    const feeds = refreshShare(running({ connected: true, step: "timetable" }));
+    const start = refreshShare(running(documents(1, 9, 0, 0)));
+    const half = refreshShare(running(documents(5, 0, 0, 5)));
+    const end = refreshShare(running(documents(5, 0, 5, 0)));
+    expect(feeds).toBeLessThan(start);
+    expect(start).toBeLessThan(half);
+    expect(half).toBeCloseTo(0.6);
+    expect(end).toBe(1);
+  });
+
+  it("counts the downloads only once the listing ended, so their total can't grow", () => {
+    expect(refreshFiles(running(documents(3, 4, 2, 5)))).toBeNull();
+    expect(refreshFiles(running(documents(7, 0, 2, 5)))).toEqual({ done: 2, total: 7 });
+    expect(refreshFiles(running(documents(7, 0, 0, 0)))).toBeNull();
+    expect(refreshRunningText({ done: 2, total: 7 })).toBe("Lade 2 von 7 …");
+  });
+
+  it("never goes back: a listing that finds more, a skipped file and the calendar read after the documents", () => {
+    const notes = shownFor([
+      running(),
+      running(documents(5, 3, 0, 0)),
+      // A listing found more folders: the share would drop.
+      running(documents(6, 4, 0, 0)),
+      running(documents(10, 0, 2, 3)),
+      // A file skipped: the total would shrink.
+      running(documents(10, 0, 4, 0)),
+      // The calendar read again after the documents: its step starts lower and has no count.
+      running({ connected: true, step: "calendar" }),
+    ]);
+    const shares = notes.map((note) => (note?.kind === "loading" ? note.share : undefined));
+    expect(shares[0]).toBeNull();
+    for (let i = 2; i < shares.length; i++) expect(shares[i]).toBeGreaterThanOrEqual(shares[i - 1] as number);
+    expect(notes.at(-1)).toMatchObject({ kind: "loading", share: 1, files: { done: 4, total: 5 } });
+  });
+
+  it("starts afresh with the next refresh", () => {
+    const notes = shownFor([running(documents(5, 0, 5, 0)), { ...IDLE, watched: true, outcome: "done", downloaded: 5 }, running()]);
+    expect(notes[1]).toEqual({ kind: "done", downloaded: 5 });
+    expect(notes[2]).toEqual({ kind: "loading", share: null, files: null });
+  });
+
+  it("ends with what it loaded, or a problem in words", () => {
+    const notes = shownFor([running(), { ...IDLE, watched: true, outcome: "failed", problem: "offline" }]);
+    expect(notes[1]).toEqual({ kind: "problem", failed: true, problem: "offline", closed: null });
+    expect(refreshDoneText(0)).toBe("Aktualisiert");
+    expect(refreshDoneText(1)).toBe("Aktualisiert · 1 Unterlage geladen");
+    expect(refreshDoneText(12)).toBe("Aktualisiert · 12 Unterlagen geladen");
+  });
+});

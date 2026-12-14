@@ -3,7 +3,7 @@
  * the central data and the notifications.
  */
 import type { IsoDate, SemesterName } from "@studium-autopilot/core";
-import type { AlmaExamEntry, AlmaOtherEntry } from "@studium-autopilot/uni";
+import type { AlmaExamEntry, AlmaOtherEntry, SyncProgress } from "@studium-autopilot/uni";
 
 export type LoginState = "none" | "checking" | "verified" | "rejected" | "paused" | "interactive";
 
@@ -108,13 +108,15 @@ export interface ConnectionsSnapshot {
   refresh: {
     running: boolean;
     step: RefreshStep | null;
-    /** Document downloads of the running refresh. */
-    progress: { done: number; total: number } | null;
+    /** The documents step of the running refresh: pages read and still to read, files downloaded and waiting (`SyncProgress`). */
+    progress: SyncProgress | null;
     /**
      * A step of the running refresh read something from ILIAS or Alma (a feed, Belegungen, ILIAS's memberships page): the
-     * connection works and the login holds, so a pull's spinner gives way to the sync note (`syncNote.ts`).
+     * connection works and the login holds, so the sync note's bar turns from waiting into how far the refresh is (`syncNote.ts`).
      */
     connected: boolean;
+    /** Files the last refresh downloaded, for its ending ("Aktualisiert · 12 Unterlagen geladen"); 0 while one runs. */
+    downloaded: number;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
     /** How the last refresh ended; null while one runs or before the first. */

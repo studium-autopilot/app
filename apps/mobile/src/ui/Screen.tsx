@@ -19,11 +19,11 @@ export interface ScreenProps {
   children: ReactNode;
   /**
    * Pull to refresh ("Aktualisieren"): resolves when the refresh the pull started or joined ended. The spinner shows for a pull
-   * only and runs until then, or until `connected`; "failed" turns it into a red cross for a moment (`pullPhase.ts`).
+   * only; without `noted` it runs until then, and "failed" turns it into a red cross for a moment (`pullPhase.ts`).
    */
   onRefresh?: () => Promise<RefreshOutcome>;
-  /** The refresh a pull runs reached ILIAS or Alma: the spinner folds and the sync note shows the rest (`useRefresh`). */
-  connected?: boolean;
+  /** The refresh a pull runs shows in the sync note from its start (`useRefresh`): the spinner only answers the pull. */
+  noted?: boolean;
   /** Space between sections; the layout's `gap` by default (16 on an iPhone, 24 on an iPad). */
   gap?: number;
   /**
@@ -60,12 +60,12 @@ export interface ScreenProps {
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, connected, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
+export function Screen({ children, onRefresh, noted, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
   const sheetFloat = useSheetFloat();
-  const pull = usePull(onRefresh, connected);
+  const pull = usePull(onRefresh, noted);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
   // Between the head and the content: 8 pt on a phone, 16 on an iPad.

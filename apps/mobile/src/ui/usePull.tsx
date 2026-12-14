@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import type { RefreshOutcome } from "../state/connections";
 import { Icon } from "./Icon";
-import { PULL_FAILED_TEXT, PULL_MARK, PULL_PHASE_MS, nextPullPhase, pullMarkCentre, type PullEvent, type PullPhase } from "./pullPhase";
+import { PULL_FAILED_TEXT, PULL_HOLD_MS, PULL_MARK, PULL_PHASE_MS, nextPullPhase, pullMarkCentre, type PullEvent, type PullPhase } from "./pullPhase";
 import { useTheme } from "./useTheme";
 
 /**
- * Pull to refresh's phases (`pullPhase.ts`): `start` is the control's `onRefresh`. `connected`: the refresh the page pulls has
- * reached ILIAS or Alma (always false for a page whose refresh can't tell, the Mensa and the Postfach).
+ * Pull to refresh's phases (`pullPhase.ts`): `start` is the control's `onRefresh`. `noted`: the page's refresh shows in the sync
+ * note (ILIAS and Alma; not the Mensa's or the Postfach's own), so the spinner only answers the pull.
  */
-export function usePull(onRefresh?: () => Promise<RefreshOutcome>, connected = false): { phase: PullPhase; start: () => void } {
+export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false): { phase: PullPhase; start: () => void } {
   const [phase, setPhase] = useState<PullPhase>("idle");
   const live = useRef(true);
   useEffect(() => {
@@ -19,10 +19,11 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, connected = f
     };
   }, []);
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
-  // Also when the pull joined a refresh that had reached them already: the spinner folds at once, the note is up.
   useEffect(() => {
-    if (connected && phase === "spinning") setPhase((current) => nextPullPhase(current, { kind: "connected" }));
-  }, [connected, phase]);
+    if (!noted || phase !== "spinning") return;
+    const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
+    return () => clearTimeout(id);
+  }, [noted, phase]);
   useEffect(() => {
     const ms = PULL_PHASE_MS[phase];
     if (ms === undefined) return;
@@ -36,8 +37,8 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, connected = f
       if (!onRefresh) return;
       send({ kind: "pulled" });
       onRefresh().then(
-        (outcome) => send({ kind: "ended", outcome }),
-        () => send({ kind: "ended", outcome: "threw" }),
+        (outcome) => send({ kind: "ended", outcome, noted }),
+        () => send({ kind: "ended", outcome: "threw", noted }),
       );
     },
   };

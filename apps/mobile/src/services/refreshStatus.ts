@@ -28,9 +28,9 @@ export function watch(rt: Runtime): void {
   rt.changed();
 }
 
-/** The sync's progress: its first page read is the reach; while it lists folders not read yet nothing loads, and the step's text stays. */
+/** The sync's progress as it is (the sync note makes its share and its count of it): its first page read is the reach. */
 export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0) reach(rt);
-  rt.refresh = { ...rt.refresh, progress: p.downloaded > 0 ? { done: p.downloaded, total: p.downloaded + p.queued } : null };
+  rt.refresh = { ...rt.refresh, progress: p };
   rt.changed();
 }
