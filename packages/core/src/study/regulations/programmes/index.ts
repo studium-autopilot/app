@@ -14,6 +14,7 @@ import { ETHNOLOGIE_RULES } from "./ethnologie";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { INFORMATIK_RULES } from "./informatik";
+import { KOREANISTIK_RULES } from "./koreanistik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHYSIK_RULES } from "./physik";
@@ -36,6 +37,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
   ...ETHNOLOGIE_RULES,
+  ...KOREANISTIK_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...EKW_RULES,
   ...PHYSIK_RULES,

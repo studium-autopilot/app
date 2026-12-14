@@ -5,6 +5,7 @@
 import nfBwl from "../../../../data/catalogs/nf-bwl-po2023.json";
 import nfErziehungswissenschaft from "../../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
 import nfEthnologie from "../../../../data/catalogs/nf-ethnologie-po2020.json";
+import nfKoreanistik2019 from "../../../../data/catalogs/nf-koreanistik-po2019.json";
 import nfVwl from "../../../../data/catalogs/nf-vwl-po2023.json";
 import { programme, type Bundled } from "./entry";
 
@@ -12,5 +13,6 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfBwl),
   programme("minor", nfErziehungswissenschaft),
   programme("minor", nfEthnologie),
+  programme("minor", nfKoreanistik2019),
   programme("minor", nfVwl),
 ];
