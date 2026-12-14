@@ -3,7 +3,8 @@ import { THROTTLE } from "../config";
 import { createHarness, documentFiles, oneCourse, pdf, serve, B110_FOLDER, type PageItem } from "./testing";
 
 const SECOND = 1_000;
-const DAY = 24 * 3_600_000;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 const files = (folder: number, count: number): PageItem[] =>
   Array.from({ length: count }, (_, index) => ({ ref: String(folder * 100 + index), type: "file" as const, title: `Blatt ${folder}-${index}` }));
@@ -71,6 +72,36 @@ describe("syncDocuments at once", () => {
     expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/Vorlesung/Neu/B110 Skript.pdf`]);
     // Memberships and the root, then the download alone, then the due folders.
     expect(h.requests.slice(from).map((request) => (sendsFile(request.url) ? "file" : "page"))).toEqual(["page", "page", "file", "page", "page"]);
+  });
+
+  it("keeps a local file renamed in the run that downloads the same bytes again where its row says", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "Vorlesung" }]);
+    serve(h, "20", "fold", [{ ref: "31", type: "file", title: "Skript" }]);
+    h.ilias.files.set("31", pdf("Skript"));
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+    expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/Vorlesung/B110 Skript.pdf`]);
+
+    // A new upload date: the file is outdated, and its download fails this time, so it waits in the queue for the next run.
+    h.clock.advance(2 * DAY);
+    serve(h, "20", "fold", [{ ref: "31", type: "file", title: "Skript", props: ["pdf", "1.2 MB", "13. Okt 2026, 10:00"] }]);
+    h.ilias.intercept = (request) => (/[?&]cmd=sendfile\b/.test(request.url) ? { status: 404, body: "" } : null);
+    await h.sync();
+    h.ilias.intercept = null;
+
+    // The same bytes again, slowly, and the folder due with the file renamed: a listing beside the download would rename it
+    // while it is in flight, when the move of a downloading file is left out.
+    h.clock.advance(2 * DAY);
+    serve(h, "20", "fold", [{ ref: "31", type: "file", title: "Skript neu", props: ["pdf", "1.2 MB", "13. Okt 2026, 10:00"] }]);
+    h.ilias.latencyMs = (request) => (/[?&]cmd=sendfile\b/.test(request.url) ? 5 * SECOND : SECOND);
+    const report = await h.sync();
+    expect(report.stop).toBeNull();
+    expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/Vorlesung/B110 Skript neu.pdf`]);
+    expect(h.store.dump().documents.find((row) => row.id === "31")).toMatchObject({ file: "local", deletedAt: null });
+    // The next run finds the file where its row says.
+    h.clock.advance(HOUR);
+    expect((await h.sync()).deletedByStudent).toBe(0);
   });
 
   /** Folder 20 answers first with a 503 and no Retry-After (15 min by the fallback); folder 21 later with a 429 of `seconds`. */
