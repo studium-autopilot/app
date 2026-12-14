@@ -1,6 +1,7 @@
 /**
- * The words of the line „Von deinem Assistenten …“ on Heute and in the Lernplan (`AssistantChangesLine`, docs/screens.md ›
- * Lernplan, Karteikarten): who sent the changes shown, then what they did, as one meta line. Several changes name every sending
+ * The words of the line „Von deinem Assistenten …“ on Heute, in the Lernplan and, when it deleted decks, under Karteikarten
+ * (`AssistantChangesLine`, docs/screens.md › Lernplan, Karteikarten): who sent the changes shown, then what they did, as one meta
+ * line. Several changes name every sending
  * connection, as the privacy policy promises; the share is „Alles verstanden nach“, as the settings sheet names it.
  */
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../../state/assistantChanges";
@@ -49,18 +50,25 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   const share = opened.find(moved)?.share;
   const missing = opened.reduce((sum, record) => sum + record.missing, 0);
   const kept = opened.reduce((sum, record) => sum + record.kept, 0);
+  const decks = opened.flatMap((record) => record.decks ?? []);
+  const decksGone = opened.reduce((sum, record) => sum + (record.decksGone ?? 0), 0);
   const meta = joinParts(
     shown.length > 1 ? count(shown.length, "Änderung", "Änderungen") : null,
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
+    decks.length === 1 ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht` : decks.length ? `${count(decks.length, "Stapel", "Stapel")} gelöscht` : null,
+    decksGone ? `${count(decksGone, "Stapel", "Stapel")} gab es schon nicht mehr` : null,
     missing ? `${count(missing, "Kapitel", "Kapitel")} nicht mehr in deiner Liste` : null,
     kept ? `${count(kept, "Kapitel", "Kapitel")} hattest du selbst geändert` : null,
     opened.some((record) => record.shareKept) ? "„Alles verstanden nach“ hattest du selbst geändert" : null,
     broken ? `${count(broken, "Änderung", "Änderungen")} ${plural(broken, "ließ", "ließen")} sich nicht öffnen` : null,
   );
-  return { title, meta, undoable: rows.length > 0 || opened.some(moved) };
+  return { title, meta, undoable: rows.length > 0 || opened.some(moved) || decks.length > 0 };
 }
+
+/** Whether the records shown at `now` deleted a deck: then the line shows under Karteikarten too. */
+export const deletedDecks = (records: readonly AssistantChange[], now: number): boolean => shownChanges(records, now).some((record) => (record.decks?.length ?? 0) > 0);
 
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
 export function undoToast({ undone, kept, shareKept }: UndoOutcome): string {

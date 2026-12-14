@@ -44,6 +44,7 @@ export const CONNECTOR_STATES = [
   "plan-new",
   "plan-broken",
   "plan-missing",
+  "plan-decks",
   "text-off",
   "link-off",
   "link-refused",

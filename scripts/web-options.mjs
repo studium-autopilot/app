@@ -17,7 +17,7 @@ export const PAGE_FLAGS = { dark: false, "no-demo": false, desktop: false, "assi
 
 const NETWORKS = ["outside", "offline", "slow"];
 const CONNECTOR_STARTS = [
-  "connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "text-off",
+  "connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "text-off",
   "link-off", "link-refused", "link-expired", "link-used", "link-full", "link-today", "link-open-today", "apple", "key-fails", "work-fails",
 ];
 const SYNC_STARTS = ["empty", "restore", "off", "full"];

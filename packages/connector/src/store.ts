@@ -43,6 +43,11 @@ export interface LinkRecord {
    */
   plan?: boolean;
   /**
+   * The app announced that the Lernplan changes it applies may also delete decks (`PLAN_HEADER` 2), once its student saw the
+   * consent that says so: only then does `/mcp` list `delete_flashcards`. Never without `plan`; it follows the app's last call.
+   */
+  deletes?: boolean;
+  /**
    * The text pack (docs/connector.md › Document text): when the last one was taken, null while none is stored; its bytes; and the
    * uploads on `textDay` (Berlin), for the limits. Absent: none (a store without text).
    */
@@ -245,7 +250,7 @@ export interface ConnectorStore {
    * id stays taken until then, also after the link is deleted (`used` when it was taken).
    */
   createLink(
-    link: { id: string; credentialHash: string; now: number; decks: boolean; plan?: boolean; challengeUntil?: number },
+    link: { id: string; credentialHash: string; now: number; decks: boolean; plan?: boolean; deletes?: boolean; challengeUntil?: number },
     caps: { max: number; day: number; perDay: number; openPerDay?: number },
   ): Promise<"created" | "full" | "today" | "open_today" | "used">;
   link(id: string): Promise<LinkRecord | null>;
@@ -255,8 +260,8 @@ export interface ConnectorStore {
   checked(linkId: string, now: number, every: number): Promise<void>;
   /** Sets the link's `decks` to `on`; writes only where it differs (checked as it writes). */
   announceDecks(linkId: string, on: boolean): Promise<void>;
-  /** Sets the link's `plan`, likewise; absent in a store without the plan inbox. */
-  announcePlan?(linkId: string, on: boolean): Promise<void>;
+  /** Sets the link's `plan` and `deletes` (only with `plan`), likewise; absent in a store without the plan inbox. */
+  announcePlan?(linkId: string, on: boolean, deletes: boolean): Promise<void>;
   /** The link, its grants and its pending codes. */
   deleteLink(linkId: string): Promise<void>;
 
@@ -514,6 +519,8 @@ export interface Access {
   snapshot(): Promise<SnapshotLoad>;
   deck?: DeckSender;
   plan?: PlanWriter;
+  /** With `plan`: its app deletes the decks a change names (`LinkRecord.deletes`), so `delete_flashcards` is offered. */
+  deletes?: true;
   /** The link's text pack, for a link that stored one on a store that keeps text; each call counts towards the link's day. */
   text?: () => Promise<TextLoad>;
   /** A file from the link's device, for a link whose app answers file requests and that has a text pack (`file/fileAccess.ts`). */

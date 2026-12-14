@@ -13,6 +13,7 @@ export {
   linkClientData,
   MAX_PLAN_ENTRIES,
   MAX_SNAPSHOT_BYTES,
+  PLAN_DELETES_DECKS,
   PLAN_HEADER,
   type Connection,
   type LinkCreated,

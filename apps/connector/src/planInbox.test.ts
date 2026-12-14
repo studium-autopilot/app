@@ -1,8 +1,8 @@
-/** Core D1 plan inbox invariants: sealing under K, acknowledge gate, cross-link isolation, caps, cleanup and D1 dump privacy. */
+/** Core D1 plan inbox invariants: sealing under K, acknowledge gate, cross-link isolation, caps, cleanup, D1 dump privacy and the deck-deletion tier. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { openPlanChange } from "@studium-autopilot/connector/client";
+import { openPlanChange, PLAN_DELETES_DECKS, PLAN_HEADER } from "@studium-autopilot/connector/client";
 import type { D1Database } from "./d1Store";
-import { appCall, connectedStudent, dumpOf, json, platform, secondConnection, testDatabase, testServer, type TestServer, type TestStudent } from "./testing";
+import { appCall, connectedStudent, dumpOf, json, mcpCall, platform, secondConnection, testDatabase, testServer, toolCall, type TestServer, type TestStudent } from "./testing";
 import { outcome, planShown, planStudent, tick, writePlan } from "./testingPlan";
 
 let raw: D1Database;
@@ -63,5 +63,23 @@ describe("D1 plan inbox", () => {
     for (const marker of ['"module":"B180"', '"semester":"WS 2026/27"', '"k7f3/p2x9"', '"notUnderstood":["t9w1"]', '"share":80']) {
       expect(dump).not.toContain(marker);
     }
+  });
+
+  it("lists delete_flashcards only while the app announces deck deletions, kept in the plan column", async () => {
+    const one = await student();
+    const tools = async () =>
+      ((json(await mcpCall(server, one.access, { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })).result as { tools: { name: string }[] }).tools).map((tool) => tool.name);
+    const level = async () => ((await raw.prepare("SELECT plan FROM links WHERE id = ?").bind(one.link.id).first()) as { plan: number }).plan;
+    expect([await level(), (await tools()).includes("delete_flashcards")]).toEqual([1, false]);
+    const deleting = { ...one.link, app: { ...one.link.app, [PLAN_HEADER]: PLAN_DELETES_DECKS } };
+    expect((await appCall(server, deleting, "GET", "/v1/link")).status).toBe(200);
+    expect([await level(), (await tools()).at(-1)]).toEqual([2, "delete_flashcards"]);
+    // The plan rows the test uploads carry no deck ids (an app before consent 6): nothing is queued.
+    const answer = json(await toolCall(server, one.access, "delete_flashcards", { decks: "deck-a1" })).result as { content: { text: string }[]; isError?: boolean };
+    expect([answer.isError, (JSON.parse(answer.content[0]!.text) as { error: { code: string } }).error.code]).toEqual([true, "not_available"]);
+    expect(await rowsOf(one.link.id)).toBe(0);
+    // An app that says 1 again (an older build installed over it) takes the tool back; the plan stays.
+    expect((await appCall(server, one.link, "GET", "/v1/link")).status).toBe(200);
+    expect([await level(), (await tools()).includes("delete_flashcards"), (await tools()).includes("update_study_plan")]).toEqual([1, false, true]);
   });
 });

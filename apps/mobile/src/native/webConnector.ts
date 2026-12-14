@@ -22,7 +22,7 @@
  * attestation and refuses the work the server asks. A sign-in to approve in the app is answered by `webConnectorApproval.ts`.
  */
 import type { Clock } from "@studium-autopilot/core";
-import { base64url, DECKS_HEADER, fromBase64url, OPEN_KIND, PLAN_HEADER, sealDeck, type AppHttp, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
+import { base64url, DECKS_HEADER, fromBase64url, OPEN_KIND, PLAN_DELETES_DECKS, PLAN_HEADER, sealDeck, type AppHttp, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
 import type { CreationProof } from "@studium-autopilot/relay";
 import type { ConnectorDeps } from "../services/connector/deps";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
@@ -66,6 +66,9 @@ export const WEB_DECK: DeckPayload = {
 };
 export const WEB_DECK_ID = "deckWeb000000000000000";
 
+/** As the server: `2` announces plan changes too, which may also delete decks. */
+const planAnnounced = (headers: Record<string, string>) => headers[PLAN_HEADER] === "1" || headers[PLAN_HEADER] === PLAN_DELETES_DECKS;
+
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const WEB_LINK = "webLink000000000000000";
@@ -87,6 +90,8 @@ interface Link {
   decks: boolean;
   /** The app announced that it applies plan changes; until then the answers carry none. */
   plan: boolean;
+  /** It announced that those may delete decks (`PLAN_DELETES_DECKS`). */
+  deletes: boolean;
   /** The documents' text pack the app put, sealed, and when (docs/connector.md › Document text). */
   text: { pack: Uint8Array; at: number } | null;
 }
@@ -113,7 +118,7 @@ const linkRefusal = (start: WebConnectorStart) => (start !== null && start in LI
 
 /** The states `saConnector` (web) and `-saConnector` (simulator screenshot builds, `expoDeps.ts`) may name. */
 export const WEB_CONNECTOR_STARTS: readonly string[] = [
-  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "text-off"],
+  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "text-off"],
   ...WEB_LINK_REFUSALS,
   "apple",
   "key-fails",
@@ -205,7 +210,8 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
         key,
         deck,
         decks: headers[DECKS_HEADER] === "1",
-        plan: headers[PLAN_HEADER] === "1",
+        plan: planAnnounced(headers),
+        deletes: headers[PLAN_HEADER] === PLAN_DELETES_DECKS,
         text: null,
       };
       inbox.linked();
@@ -215,7 +221,8 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
     lookAtLink();
     // As the server: the link follows what the app installed now announces on each call.
     link.decks = headers[DECKS_HEADER] === "1";
-    link.plan = link.decks && headers[PLAN_HEADER] === "1";
+    link.plan = link.decks && planAnnounced(headers);
+    link.deletes = link.plan && headers[PLAN_HEADER] === PLAN_DELETES_DECKS;
     const grant = /^\/v1\/link\/grant\/([^/]+)(\/acknowledge)?$/.exec(path);
     if (grant) {
       const id = decodeURIComponent(grant[1] ?? "");
