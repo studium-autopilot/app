@@ -52,6 +52,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   const kept = opened.reduce((sum, record) => sum + record.kept, 0);
   const decks = opened.flatMap((record) => record.decks ?? []);
   const decksGone = opened.reduce((sum, record) => sum + (record.decksGone ?? 0), 0);
+  const decksKept = opened.reduce((sum, record) => sum + (record.decksKept ?? 0), 0);
   const meta = joinParts(
     shown.length > 1 ? count(shown.length, "Änderung", "Änderungen") : null,
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
@@ -59,6 +60,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     share ? `Alles verstanden nach ${share[1]} %` : null,
     decks.length === 1 ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht` : decks.length ? `${count(decks.length, "Stapel", "Stapel")} gelöscht` : null,
     decksGone ? `${count(decksGone, "Stapel", "Stapel")} gab es schon nicht mehr` : null,
+    decksKept ? `${count(decksKept, "Stapel", "Stapel")} hattest du seitdem selbst geändert, ${plural(decksKept, "er bleibt", "sie bleiben")}` : null,
     missing ? `${count(missing, "Kapitel", "Kapitel")} nicht mehr in deiner Liste` : null,
     kept ? `${count(kept, "Kapitel", "Kapitel")} hattest du selbst geändert` : null,
     opened.some((record) => record.shareKept) ? "„Alles verstanden nach“ hattest du selbst geändert" : null,

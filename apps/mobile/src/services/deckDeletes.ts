@@ -18,16 +18,37 @@ export async function deleteDeckWithNotes(tx: SyncedTx, at: Stamp, deckId: DeckI
   return notes;
 }
 
-/** The decks of `ids` that are there, each with its notes, in the order named; `gone`: those that weren't (deleted already). */
-export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly DeckId[]): Promise<{ deleted: DeletedDeck[]; gone: number }> {
+/**
+ * Whether the student wrote the deck or a note of it after `sent` (here or on a device whose rows merged since): then a deletion
+ * sent before doesn't take it, as a later edit of theirs wins over an assistant's tick (`planOutcome.ts`).
+ */
+async function editedSince(tx: SyncedTx, deckId: DeckId, sent: number): Promise<boolean> {
+  const row = await tx.get<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM user_row WHERE origin = 'student' AND COALESCE(effective_at, updated_at) > ?
+       AND ((kind = 'deck' AND key = ?) OR (kind = 'note' AND json_extract(value, '$.deckId') = ?))`,
+    [sent, deckId, deckId],
+  );
+  return (row?.n ?? 0) > 0;
+}
+
+/**
+ * The decks of `ids` that are there, each with its notes, in the order named. `gone`: those that weren't (deleted already);
+ * `kept`: those the student changed after the deletion was `sent`, which stay.
+ */
+export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly DeckId[], sent: number): Promise<{ deleted: DeletedDeck[]; gone: number; kept: number }> {
   const live = new Map((await storedDecks(tx)).map((deck) => [deck.id, deck]));
   const deleted: DeletedDeck[] = [];
+  let kept = 0;
   for (const id of ids) {
     const deck = live.get(id);
     if (!deck) continue;
+    if (await editedSince(tx, id, sent)) {
+      kept += 1;
+      continue;
+    }
     deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id) });
   }
-  return { deleted, gone: ids.length - deleted.length };
+  return { deleted, gone: ids.length - deleted.length - kept, kept };
 }
 
 /**

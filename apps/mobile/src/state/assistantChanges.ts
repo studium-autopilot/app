@@ -47,21 +47,26 @@ export interface AssistantChange {
   decks?: readonly DeletedDeck[];
   /** Decks it named that were gone already (the student or another change deleted them since the assistant read them). */
   decksGone?: number;
+  /** Decks it named that the student changed (the deck or a card of it) after it was sent: the student's stay. */
+  decksKept?: number;
 }
 
 /** How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days. */
 export const ASSISTANT_CHANGE_DAYS = 7;
-/** Records kept at most, newest first. */
+/**
+ * Records kept at most, newest first; a record that deleted decks stays its 7 days beyond it, since only it can bring them back
+ * (the plan inbox's 50 writes a day bound them).
+ */
 export const MAX_ASSISTANT_CHANGES = 10;
 
 const DAY_MS = 86_400_000;
 
-/** The records still shown: of the last 7 days, newest first, at most 10. */
+/** The records still shown: of the last 7 days, newest first, at most 10 besides those that deleted decks. */
 export const shownChanges = (records: readonly AssistantChange[], now: number): AssistantChange[] =>
   [...records]
     .filter((record) => now - record.appliedAt < ASSISTANT_CHANGE_DAYS * DAY_MS)
     .sort((a, b) => b.appliedAt - a.appliedAt)
-    .slice(0, MAX_ASSISTANT_CHANGES);
+    .filter((record, i) => i < MAX_ASSISTANT_CHANGES || (record.decks?.length ?? 0) > 0);
 
 /** What Rückgängig did: ticks set back, decks brought back, and what the student had changed since, which stays. */
 export interface UndoOutcome {

@@ -61,7 +61,7 @@ export async function applyPlanChange(
     for (const tick of outcome.ticks) if (await putTick(tx, tick, at, weighed(assistant))) ticks.push(tick);
     const settings = outcome.settings && (await putUserSetting(tx, "studyPlan", outcome.settings, at, weighed(assistant))) ? outcome.settings : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
-    const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? []);
+    const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], received.sent);
     const changed = written.changed || decks.deleted.length > 0;
     const record = withDecks(written.record, received, now, decks);
     const kept = await records(tx);
@@ -85,9 +85,14 @@ export async function applyPlanChange(
  * for them (as a share-only change has no module).
  */
 function withDecks(record: AssistantChange | null, received: ReceivedChange, now: number, decks: Awaited<ReturnType<typeof deleteNamedDecks>>): AssistantChange | null {
-  if (!decks.deleted.length && !decks.gone) return record;
+  if (!decks.deleted.length && !decks.gone && !decks.kept) return record;
   const base: AssistantChange = record ?? { id: received.id, from: received.from, sent: received.sent, appliedAt: now, module: null, rows: [], missing: 0, kept: 0, shareKept: false, broken: false };
-  return { ...base, ...(decks.deleted.length ? { decks: decks.deleted } : {}), ...(decks.gone ? { decksGone: decks.gone } : {}) };
+  return {
+    ...base,
+    ...(decks.deleted.length ? { decks: decks.deleted } : {}),
+    ...(decks.gone ? { decksGone: decks.gone } : {}),
+    ...(decks.kept ? { decksKept: decks.kept } : {}),
+  };
 }
 
 /**
