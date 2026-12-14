@@ -26,7 +26,7 @@ import { refreshAlmaTimetable, refreshIliasCalendar, type AlmaTimetableRead, typ
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
 import { closedServices, mostUrgent, problemOfCentral, problemOfSync, type Service } from "./problems";
-import { reach, showProgress, step } from "./refreshStatus";
+import { chainedCounts, reach, showProgress, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
 export interface RefreshRequest {
@@ -249,15 +249,21 @@ async function documentStep(rt: Runtime, trigger: Trigger, budgetMs: number, sig
   if (!access || rt.device.documentStorage.moving) return { problem: null, report: null, downloads: 0, unknownItems: 0 };
   step(rt, "documents");
   let shownAt = rt.deps.clock.now();
+  // The demo's second sync (`publishDemoVersion`) counts on from the first.
+  const counts = chainedCounts();
   const onProgress = (p: SyncProgress) => {
-    showProgress(rt, p);
+    showProgress(rt, counts.of(p));
     // A long first sync shows its files as they arrive, not only at the end.
     if (rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
       shownAt = rt.deps.clock.now();
       void refreshDocumentsView(rt).then(() => rt.changed(), () => undefined);
     }
   };
-  const sync = () => runSync(rt, access.client, budgetMs, onProgress, signal);
+  const sync = async () => {
+    const report = await runSync(rt, access.client, budgetMs, onProgress, signal);
+    counts.ended(report);
+    return report;
+  };
   const report = await sync();
   const demoReport = await publishDemoVersion(rt, report, sync);
   await refreshDocumentsView(rt);
@@ -378,7 +384,7 @@ export async function runRefresh(rt: Runtime, request: RefreshRequest, study: ()
     // One write, kept in memory also when it fails (a full disk): the spinner ends and the reminders follow either way.
     const marks = { ...(problem === null ? { lastSuccessAt: clock.now() } : {}), lastProblem: problem, lastClosed: shut };
     await setDevices(rt, { ...marks, refreshRuns: runs }).catch((error: unknown) => rt.deps.onError?.(error, "refresh"));
-    rt.refresh = { ...rt.refresh, running: false, step: null, progress: null, outcome, lastSuccessAt: rt.device.lastSuccessAt, problem, closed: shut };
+    rt.refresh = { ...rt.refresh, running: false, step: null, progress: null, downloaded: downloads, outcome, lastSuccessAt: rt.device.lastSuccessAt, problem, closed: shut };
     await replanNotifications(rt, study()).catch(() => undefined);
     await tellDateChanges(rt, study()).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
     await tellChanges(rt, timetable(), startedAt).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));

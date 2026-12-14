@@ -35,6 +35,11 @@ export interface SyncBudget {
 
 export interface SyncProgress {
   listed: number;
+  /**
+   * Pages this run still means to read, as far as it knows now: a listing can find folders it didn't know. With `listed`, how far
+   * the run is; 0 once it only downloads, so the downloads' total holds from then on.
+   */
+  toList: number;
   downloaded: number;
   /** Downloads waiting right now, for "Lade 3 von 12". */
   queued: number;
@@ -72,6 +77,12 @@ interface Run extends SyncDeps {
   /** Page videos listed in this run: only their URLs carry a valid token. */
   freshVideos: Set<string>;
   skippedRoots: number;
+  /** Roots `listRoots` still means to list in this pass (`toList`). */
+  rootsLeft: number;
+  /** The groups' roots are still to come and not counted yet: the run lists more than it knows (`toList` at least 1). */
+  groupsAhead: boolean;
+  /** Each container's `nextVisitAt` as the crawl began (`isDue`). */
+  scheduled: Map<string, number>;
   /** Courses with recent changes (`activeCourses`): roots every run, revisits at least daily. */
   active: Set<string>;
 }
@@ -137,8 +148,10 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
   countAdded(run.report, run.tree, fresh.courseId, result.added.length, firstSync);
   countRemoved(run.report, run.tree, fresh.courseId, result.removed.length);
   if (result.layoutChanged) await applyLayout({ fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now });
-  if (result.freshVideos.length === 0) return null;
   for (const id of result.freshVideos) run.freshVideos.add(id);
+  // Told once its folders and files are known, the fresh videos too (they join the queue only now).
+  tell(run);
+  if (result.freshVideos.length === 0) return null;
   return drain(run, new Set(result.freshVideos));
 }
 
@@ -154,16 +167,23 @@ async function listRoots(run: Run, type: "crs" | "grp"): Promise<Stop | null> {
     .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
       entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
     .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
-  for (const { root } of roots) {
-    if (run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
-      run.skippedRoots++;
-      continue;
+  run.rootsLeft = roots.length;
+  if (type === "grp") run.groupsAhead = false;
+  try {
+    for (const { root } of roots) {
+      run.rootsLeft--;
+      if (run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
+        run.skippedRoots++;
+        continue;
+      }
+      if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
+      const stop = await listOne(run, root);
+      if (stop) return stop;
     }
-    if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
-    const stop = await listOne(run, root);
-    if (stop) return stop;
+    return null;
+  } finally {
+    run.rootsLeft = 0;
   }
-  return null;
 }
 
 function wantsDownload(run: Run, document: DocumentRow, now: number): boolean {
@@ -171,7 +191,9 @@ function wantsDownload(run: Run, document: DocumentRow, now: number): boolean {
   if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;
-  return (document.file === "remote" || outdated) && document.retryAt <= now && !isGone(run.tree, document.parentId);
+  // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
+  const retryBy = run.freshVideos.has(document.id) ? run.clock.now() : now;
+  return (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId);
 }
 
 /** Active courses first, then the memberships page order. */
@@ -182,8 +204,11 @@ function byCoursePriority(run: Run): (courseId: string) => number {
   };
 }
 
-function downloadQueue(run: Run): DocumentRow[] {
-  const now = run.clock.now();
+/**
+ * A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. What is
+ * left at the end counts as of then (`finish`).
+ */
+function downloadQueue(run: Run, now = run.startedAt): DocumentRow[] {
   const priority = byCoursePriority(run);
   return [...run.tree.documents.values()]
     .filter((document) => wantsDownload(run, document, now))
@@ -196,6 +221,8 @@ function downloadQueue(run: Run): DocumentRow[] {
  */
 async function drain(run: Run, only: ReadonlySet<string> | null = null): Promise<RunStop | null> {
   const queue = downloadQueue(run).filter((document) => !only || only.has(document.id));
+  // Told before the first download, so its count shows while it loads (after a listing that found nothing to list, for one).
+  if (queue.length > 0) tell(run, only ? undefined : queue.length);
   for (const [index, document] of queue.entries()) {
     if (run.signal?.aborted) return { reason: "aborted" };
     const expectedMs = DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
@@ -207,7 +234,8 @@ async function drain(run: Run, only: ReadonlySet<string> | null = null): Promise
       run.report.downloaded++;
       if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
     }
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: queue.length - index - 1 });
+    // A drain of a listing's fresh videos alone tells the whole queue: its own rest would shrink the downloads' total.
+    tell(run, only ? undefined : queue.length - index - 1);
   }
   return null;
 }
@@ -228,14 +256,35 @@ function dueAt(run: Run, row: ContainerRow): number {
  * 12.11.2026).
  */
 function dueContainers(run: Run): ContainerRow[] {
-  const now = run.clock.now();
   const priority = byCoursePriority(run);
   const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
   return [...run.tree.containers.values()]
-    .filter((row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-      dueAt(run, row) <= now && !isGone(run.tree, row.id))
+    .filter(isDue(run))
     .sort((a, b) => rank(a) - rank(b) || dueAt(run, a) - dueAt(run, b) || priority(a.courseId) - priority(b.courseId) ||
       a.position - b.position);
+}
+
+/**
+ * A schedule from before the crawl counts as it stood at the run's start: a revisit that comes due while the run goes waits for the
+ * next run, so a listing once done stays done and the downloads' total holds (`SyncProgress.toList`). A due time this run set (a
+ * folder it found, one that came back) counts as it comes.
+ */
+function isDue(run: Run, asOfNow = false): (row: ContainerRow) => boolean {
+  const now = run.clock.now();
+  return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
+    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) && !isGone(run.tree, row.id);
+}
+
+const dueCount = (run: Run, asOfNow = false) => [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
+
+/**
+ * Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. A long run can still
+ * find a folder due later (a revisit's or a retry's time passing), so `toList` 0 is what the run knows now, not a promise.
+ */
+function tell(run: Run, queued?: number): void {
+  if (!run.onProgress) return;
+  const toList = run.rootsLeft + (run.groupsAhead ? 1 : 0) + dueCount(run);
+  run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued: queued ?? downloadQueue(run).length });
 }
 
 /**
@@ -248,7 +297,6 @@ async function discover(run: Run): Promise<Stop | null> {
     if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
     const stop = await listOne(run, next);
     if (stop) return stop;
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: downloadQueue(run).length });
   }
   return null;
 }
@@ -272,12 +320,10 @@ async function crawl(run: Run): Promise<Stop | null> {
   }
   // Without an `ok` page the known courses are crawled as they are; none is marked as left.
   if (memberships.kind !== "ok") countProblem(run.report.problems.listings, memberships.kind);
-  else {
-    run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
-    // The first page read: ILIAS answers and the login holds, so a pull's spinner can give way to the progress (the app).
-    run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: downloadQueue(run).length });
-  }
+  else run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
   run.active = activeCourses(run.tree, run.startedAt);
+  // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
+  if (memberships.kind === "ok") tell(run);
   const courseStop = await listRoots(run, "crs");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
@@ -325,7 +371,8 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
       await saveCourse(run.store, run.tree, { ...course, completeAt: now });
     }
   }
-  run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
+  // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
+  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, run.clock.now()).length };
   if (stop?.reason === "unavailable") {
     const until = await recordUnavailable(run.store, now, stop.retryAfterSeconds);
     return { ...run.report, stop: { reason: "unavailable", status: stop.status, until }, finishedAt: now };
@@ -346,7 +393,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, active: new Set(),
+    freshVideos: new Set(), skippedRoots: 0, rootsLeft: 0, groupsAhead: true, scheduled: new Map(), active: new Set(),
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
@@ -357,5 +404,6 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
+  for (const row of tree.containers.values()) run.scheduled.set(row.id, row.nextVisitAt);
   return finish(run, await crawl(run));
 }

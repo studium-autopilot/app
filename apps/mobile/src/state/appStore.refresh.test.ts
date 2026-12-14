@@ -5,6 +5,7 @@ import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { idle } from "./testing/idle";
+import { syncNoteOf } from "../ui/syncNote";
 
 /** Monday 9 November 2026, 10:00 in Berlin. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);
@@ -134,6 +135,76 @@ describe("the 15 minutes", () => {
     await later.foreground();
     await idle(later);
     expect(kinds(later)).toEqual(["auto"]);
+  });
+
+  it("ends a refresh that threw before it began as failed, so the sync note says so", async () => {
+    const env = createTestEnvironment();
+    const startFails = (db: Db): Db => ({
+      ...db,
+      run: (sql, params) => (sql.includes("INTO device_value") && params?.[0] === "lastRefreshAt" ? Promise.reject(new Error("database or disk is full")) : db.run(sql, params)),
+      transaction: (work) => db.transaction((tx) => work(startFails(tx))),
+    });
+    const store = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false, openDb: async () => startFails(openNodeDb(env.dbPath)) });
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
+    await expect(store.actions.refresh()).rejects.toThrow("disk is full");
+    expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, watched: true, outcome: "threw" });
+  });
+
+  it("names no old cause for a refresh that threw at its start, and keeps Alma closed as the run before found it", async () => {
+    const env = createTestEnvironment();
+    let failStart = false;
+    const startFails = (db: Db): Db => ({
+      ...db,
+      run: (sql, params) =>
+        failStart && sql.includes("INTO device_value") && params?.[0] === "lastRefreshAt" ? Promise.reject(new Error("database or disk is full")) : db.run(sql, params),
+      transaction: (work) => db.transaction((tx) => work(startFails(tx))),
+    });
+    const store = createAppStore({
+      ...env.deps({ now: () => T0 }), demoNetwork: "outside", autoRefresh: false, openDb: async () => startFails(openNodeDb(env.dbPath)),
+    });
+    stores.push(store);
+    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.refresh();
+    // Off campus now (the demo moves there after its first sync): ILIAS and Alma need eduVPN.
+    await store.actions.refresh();
+    const outside = store.getSnapshot().connections.refresh;
+    expect(outside).toMatchObject({ problem: "vpn-required" });
+    expect(["alma", "both"]).toContain(outside.closed);
+    failStart = true;
+    await expect(store.actions.refresh()).rejects.toThrow("disk is full");
+    const threw = store.getSnapshot().connections.refresh;
+    expect(threw).toMatchObject({ running: false, outcome: "threw", problem: "vpn-required", closed: outside.closed });
+    expect(syncNoteOf(threw)).toEqual({ kind: "problem", failed: true, problem: null, closed: null });
+    // The next refresh of the documents alone asks ILIAS only: Alma stays as closed as the run before the failure found it.
+    failStart = false;
+    await store.actions.refresh("documents");
+    const closed = store.getSnapshot().connections.refresh.closed;
+    expect(closed === "alma" || closed === "both").toBe(true);
+  });
+
+  it("counts the demo's two syncs in one refresh as one: its counts never start again, and its ending names all it loaded", async () => {
+    const env = createTestEnvironment();
+    const store = open(env, { now: () => T0 });
+    // Per run (`runs`): the counts it told, and what its ending names.
+    const told = new Map<number, number[]>();
+    const ended = new Map<number, number>();
+    const unsubscribe = store.subscribe(() => {
+      const refresh = store.getSnapshot().connections.refresh;
+      if (refresh.running && refresh.progress) told.set(refresh.runs, [...(told.get(refresh.runs) ?? []), refresh.progress.downloaded]);
+      if (!refresh.running && refresh.outcome !== null) ended.set(refresh.runs, refresh.downloaded);
+    });
+    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.refresh();
+    unsubscribe();
+    // The run that loaded the demo: both syncs, the first version's files and the second's.
+    const all = store.getSnapshot().connections.refreshRuns.find((run) => run.downloads > 0)?.downloads ?? 0;
+    expect(all).toBeGreaterThan(20);
+    const run = [...ended].find(([, downloaded]) => downloaded === all)?.[0];
+    expect(run).toBeDefined();
+    const counts = told.get(run ?? -1) ?? [];
+    expect(counts.every((count, i) => i === 0 || count >= (counts[i - 1] as number))).toBe(true);
+    expect(Math.max(...counts)).toBe(all);
   });
 
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {
