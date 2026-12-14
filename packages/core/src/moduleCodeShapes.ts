@@ -4,6 +4,7 @@
  * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
@@ -240,4 +241,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
   ...POLITIK_SHAPES,
+  ...POLITIK_2019_SHAPES,
 ];

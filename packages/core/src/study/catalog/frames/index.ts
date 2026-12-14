@@ -4,9 +4,10 @@
  */
 import { KRPO_2021 } from "./krpo2021";
 import { BED_2015, MED_2018 } from "./lehramt";
+import { POL_2019 } from "./pol2019";
 import type { Frame } from "./types";
 
-export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018];
+export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, POL_2019];
 
 export const FRAME_IDS: readonly string[] = FRAMES.map((frame) => frame.id);
 
