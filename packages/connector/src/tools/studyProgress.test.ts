@@ -36,6 +36,12 @@ describe("study_progress grade", () => {
     expect(out.grade).toMatchObject({ current: 2.3, parts_left_out: ["Nebenfach", "Zweites Fach"], note: NOTES.partsLeftOut });
   });
 
+  it("names each missing part once, however often a snapshot repeats it", async () => {
+    const repeated = Array.from({ length: 1200 }, (_, i) => (i % 2 === 0 ? "education" : "minor") as const);
+    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, partsMissing: repeated } }));
+    expect((out.grade as { parts_left_out: unknown }).parts_left_out).toEqual(["Bildungswissenschaften", "Nebenfach"]);
+  });
+
   it("says nothing more for a snapshot without missing parts, an older app's too", async () => {
     const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: 2.3 } }));
     expect(Object.keys(out.grade as object)).not.toContain("parts_left_out");

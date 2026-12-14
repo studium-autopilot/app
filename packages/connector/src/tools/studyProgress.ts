@@ -74,7 +74,8 @@ export const studyProgress: ToolDefinition = {
         outlook: grade.outlook,
         needs: grade.needs,
         groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })),
-        parts_left_out: grade.partsMissing?.map((role) => PART_ROLE_NAMES[role]),
+        // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
+        parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
         note: grade.partsMissing?.length ? NOTES.partsLeftOut : undefined,
       }),
       orientation: orientation
