@@ -80,12 +80,14 @@ export async function recordUnavailable(store: DocumentStore, now: number, retry
 }
 
 /**
- * Stores the backoff of the `runs`-th 429/5xx run in a row, never shortening one already stored. A sync writes it the moment a
+ * Stores the backoff of the `runs`-th 429/5xx run in a row, never shortening one already stored nor lowering its count. A sync writes it the moment a
  * piece meets a 429/5xx (a run killed while the others finish keeps it) and again when it ends, and counts as one run.
  */
 export async function holdBack(store: DocumentStore, now: number, retryAfterSeconds: number | null, runs: number): Promise<number> {
   const state = await store.syncState();
-  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(retryAfterSeconds, runs));
-  await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: runs });
+  // A tap that met a 429/5xx while the sync ran counted one more already: never counted back.
+  const counted = Math.max(state.unavailableRuns, runs);
+  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(retryAfterSeconds, counted));
+  await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: counted });
   return until;
 }

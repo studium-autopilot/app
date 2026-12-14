@@ -15,7 +15,7 @@
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
 import { createRunQueue, type RunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
-import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
+import { isUniError, noAnswerOf } from "../errors";
 import { readFailed } from "../html/read";
 import type { AbortSignalLike } from "../http/transport";
 import { containerTarget, type IliasClient } from "../ilias/client";
@@ -34,7 +34,8 @@ import { ownListingDescription } from "./description";
 import { applyListing, CHANGES_COMPARABLE_SINCE, isVisitable, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, emptyReport, type SyncReport, type SyncStop } from "./report";
-import { activeCourses, holdBack, listingRetryDelay, nextRevisit, REVISIT, unavailableDelay } from "./schedule";
+import { holdRunBack, noteStop, type RunStops } from "./runStops";
+import { activeCourses, listingRetryDelay, nextRevisit, REVISIT } from "./schedule";
 import type { DocumentStore } from "./store";
 import { noteText, watchesChanges } from "./textChanges";
 import { isGone, loadTree, saveContainer, saveCourse, type DocumentTree } from "./tree";
@@ -74,7 +75,7 @@ export interface SyncDeps {
 /** Why a run ends early, before it becomes the report's `SyncStop`. */
 type Stop = RunStop | CrawlEnd;
 
-interface Run extends SyncDeps, CrawlState {
+interface Run extends SyncDeps, CrawlState, RunStops {
   signal: AbortSignalLike | null;
   report: SyncReport;
   /** The downloads' changes to the tree, the files and the store, one at a time. */
@@ -84,19 +85,6 @@ interface Run extends SyncDeps, CrawlState {
    * file was just moved out of) is never overtaken by a newer answer about the same objects.
    */
   listingTurns: Turns;
-  /**
-   * The 429/5xx answer any piece got whose backoff is the longest (by `unavailableDelay`, a missing Retry-After by its fallback):
-   * it sets the backoff even when another piece stopped first (went offline, timed out) or threw, since pieces at once can each
-   * meet a different end. The first stop is the one reported.
-   */
-  unavailable: Extract<RunStop, { reason: "unavailable" }> | null;
-  /**
-   * The first piece that found ILIAS out of reach (offline, eduVPN): reported over every other stop, whichever came first, since
-   * the app closes ILIAS for the run on it.
-   */
-  unreachable: Extract<RunStop, { reason: NoAnswer }> | null;
-  /** 429/5xx runs in a row before this one, for the fallback without a Retry-After. */
-  unavailableRuns: number;
 }
 
 /** Transport errors: some end the run, the rest count as a problem of this listing. */
@@ -221,27 +209,10 @@ async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | n
   return null;
 }
 
-/** A stop a piece met, the moment it met it: nothing more starts, and of the 429/5xx answers the one with the longest backoff counts. */
-function noteStop(run: Run, stop: Stop): void {
-  if (stop.reason === "budget") return;
-  run.stopped ??= stop;
-  if (stop.reason === "offline" || stop.reason === "vpn-required") run.unreachable ??= stop;
-  if (stop.reason !== "unavailable") return;
-  const delay = (answer: { retryAfterSeconds: number | null }) => unavailableDelay(answer.retryAfterSeconds, run.unavailableRuns + 1);
-  if (!run.unavailable || delay(stop) > delay(run.unavailable)) run.unavailable = stop;
-}
-
-/** The run's backoff, stored now and again when it ends (`finish`), counted as one run. */
-function holdRunBack(run: Run, unavailable: { retryAfterSeconds: number | null }): Promise<number> {
-  return holdBack(run.store, run.clock.now(), unavailable.retryAfterSeconds, run.unavailableRuns + 1);
-}
-
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
   if (stop) noteStop(run, stop);
-  // Stored before the pieces still running finish: a run killed meanwhile (the app sent away) still holds the next one back.
-  const unavailable = run.unavailable;
-  if (stop?.reason === "unavailable" && unavailable) await run.local(() => holdRunBack(run, unavailable));
+  if (stop?.reason === "unavailable") await run.holding;
   return stop;
 }
 
@@ -369,7 +340,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
     groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: null, unreachable: null,
-    unavailableRuns: state.unavailableRuns,
+    unavailableRuns: state.unavailableRuns, holding: null,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);

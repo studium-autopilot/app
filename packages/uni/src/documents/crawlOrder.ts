@@ -46,7 +46,7 @@ export interface CrawlState {
   /** Each container's `nextVisitAt` as the crawl began (`isDue`). */
   scheduled: Map<string, number>;
   ended: CrawlEnd | null;
-  /** The first stop a piece met (no login, a 429/5xx, no network), the moment it met it: nothing more is taken after it. */
+  /** The first stop a piece met (`runStops.ts`): nothing more is taken after it. */
   stopped: RunStop | null;
 }
 

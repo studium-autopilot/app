@@ -253,15 +253,35 @@ describe("Alma's page Belegungen", () => {
   it("is read while the documents sync: they don't wait for Alma's login at one request per 2 s", async () => {
     const env = createTestEnvironment();
     const writes: string[] = [];
+    // The documents' files wait for Belegungen to be stored: a refresh that reads them only after the documents never gets there,
+    // and the wait ends after 3 s instead.
+    let stored: () => void = () => undefined;
+    let waitedOut = false;
+    const enrolled = new Promise<void>((resolve) => {
+      stored = resolve;
+      setTimeout(() => {
+        waitedOut = true;
+        resolve();
+      }, 3_000);
+    });
     const note = (sql: string, params: SqlParams) => {
       if (sql.includes("INTO doc_course")) writes.push("documents");
-      if (sql.includes("INTO device_value") && params[0] === "enrollments") writes.push("enrollments");
+      if (sql.includes("INTO device_value") && params[0] === "enrollments") {
+        writes.push("enrollments");
+        stored();
+      }
       return true;
     };
-    const store = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false, openDb: async () => openNodeDb(env.dbPath, note) });
+    const deps = env.deps({ now: () => T0 });
+    const files = { ...deps.files, writeBytes: async (...args: Parameters<typeof deps.files.writeBytes>) => {
+      await enrolled;
+      return deps.files.writeBytes(...args);
+    } };
+    const store = createAppStore({ ...deps, files, autoRefresh: false, openDb: async () => openNodeDb(env.dbPath, note) });
     stores.push(store);
     await store.actions.saveUniLogin("demo", "x");
     await store.actions.refresh();
+    expect(waitedOut).toBe(false);
     expect(writes.indexOf("documents")).toBeGreaterThanOrEqual(0);
     expect(writes.indexOf("documents")).toBeLessThan(writes.indexOf("enrollments"));
   });
