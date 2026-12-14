@@ -1289,6 +1289,11 @@
       "note": "The BT's Studienverlaufstabelle (S. 57) gives only LP per semester. The model plan splits A over FS 1-2 in Zivilrecht (3 + 3: the Methoden lecture and one Grundlagen lecture, as the Modulhandbuch advises two semesters there and one in the other Profile), Z1 by its Grundkurse (8 + 10), and the other modules by the table's sums; the Wahlpflicht CP by the table's ranges."
     },
     {
+      "id": "weightsAsFactors",
+      "modules": [],
+      "note": "BT § 10 (S. 59) gives each module's share of the Nebenfach-Gesamtnote in percent. The catalog weighs by factors on CP (factor × CP = the percent, 100 on every path), so a Wahlpflicht alternative not taken drops out; plain shares would sum to 124 %. Picked on its own, the module page therefore says \"zählt 1,67-fach\" or \"doppelt\" where the BT says 10 % or 24 %: the line knows one module, and a module's final share depends on the Wahlpflicht path, which is open until planned (the Teilnoten scale the planned groups to 100 % meanwhile). The grade rule's wording names the BT's percentages."
+    },
+    {
       "id": "additional",
       "modules": [],
       "note": "Neither AT nor BT says anything about Zusatzleistungen beyond the 60 CP, and the KRPO doesn't govern this part: no cap (null)."
