@@ -53,7 +53,10 @@ export interface AgentModule {
   ects: number;
   status: ModuleStatus;
   inPlan: boolean;
+  /** A German grade only (1,0 best); a grade in juristischen Punkten is `points`, so a reader that knows no scale never sees one. */
   grade?: number;
+  /** A grade in juristischen Punkten (0–18, higher is better, passed from 4), for a module of a part graded so; absent from older apps. */
+  points?: number;
   attempt?: number;
   semester?: string;
   /** The block or area it counts in, by name. */
@@ -140,15 +143,28 @@ export interface AgentDate {
   link?: string;
 }
 
+export type AgentOutlook = "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
+
 export interface AgentProgress {
   ects: { earned: number; total: number; blocks: readonly { name: string; earned: number; min: number; max: number }[] };
+  /**
+   * Every value here is a German grade; one in juristischen Punkten goes to a `points` field (docs/connector.md › Snapshot), which
+   * older apps leave out and older servers don't read, so neither shows Punkte as a German grade.
+   */
   grade: {
     current: number | null;
-    groups: readonly { weight: number; ects: number; mean: number | null }[];
+    /** `points`: the mean of a group graded in Punkten, where `mean` is null. */
+    groups: readonly { weight: number; ects: number; mean: number | null; points?: number }[];
     target?: number;
     /** What the grades still to come need for the target (`targetOutlook`). */
-    outlook: "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
+    outlook: AgentOutlook;
     needs?: number;
+    /** A catalog on Punkte alone: its Gesamtnote, Zielnote and outlook in Punkten (`current` null, outlook `none` above). */
+    points?: { current: number | null; target?: number; outlook: AgentOutlook; needs?: number };
+    /** A degree whose parts grade on different scales: it has no Gesamtnote (`OverallGrade.mixedScales`). */
+    mixedScales?: true;
+    /** With `mixedScales`: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`. */
+    parts?: readonly { name: string; grade?: number; points?: number; weight: number; ects: number }[];
   };
   /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
   orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;

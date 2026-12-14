@@ -1,0 +1,82 @@
+/**
+ * `study_progress` gives a value in juristischen Punkten with its scale and a note on it, and a degree without a Gesamtnote its
+ * parts' Fachnoten and a note on why; a snapshot without those fields (an older app's) reads as before (docs/connector.md ›
+ * Snapshot). Invented snapshots in the contract's shape.
+ */
+import { parseAgentSnapshot, type AgentModule, type AgentProgress, type AgentSnapshot } from "@studium-autopilot/core";
+import { describe, expect, it } from "vitest";
+import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
+import { NEXT } from "../text";
+
+const module = (code: string, more: Partial<AgentModule>): AgentModule => ({ code, name: code, ects: 20, status: "passed", inPlan: true, ...more });
+
+async function snapshotWith(modules: AgentModule[], grade: AgentProgress["grade"]): Promise<AgentSnapshot> {
+  const demo = await demoSnapshotAt();
+  return { ...demo, modules, progress: { ...demo.progress, grade } };
+}
+
+const MIXED: AgentProgress["grade"] = {
+  current: null,
+  groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: null, points: 9 }],
+  outlook: "none",
+  mixedScales: true,
+  parts: [{ name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 }, { name: "Jura", points: 9, weight: 0.4, ects: 20 }],
+};
+
+async function progressOf(modules: AgentModule[], grade: AgentProgress["grade"], args: Record<string, unknown> = {}) {
+  const snapshot = await snapshotWith(modules, grade);
+  const { handle } = await testHandler({ load: { kind: "ok", record: recordOf(snapshot) } });
+  const result = await callTool(handle, "study_progress", args);
+  return JSON.parse(result.content[0]?.text ?? "{}") as Record<string, unknown>;
+}
+
+describe("study_progress in Punkten", () => {
+  it("gives a catalog on Punkte alone its grades, Gesamtnote and Zielnote with the scale and a note on it", async () => {
+    const body = await progressOf([module("J1", { points: 11.5 }), module("J2", { status: "registered" })], {
+      current: null,
+      groups: [{ weight: 1, ects: 20, mean: null, points: 11.5 }],
+      outlook: "none",
+      points: { current: 11.5, target: 10, outlook: "needs", needs: 8.5 },
+    });
+    expect(body.grade).toEqual({ scale: "punkte", current: 11.5, target: 10, outlook: "needs", needs: 8.5, groups: [{ weight: 1, ects: 20, mean: 11.5, scale: "punkte" }] });
+    expect((body.modules as unknown[])[0]).toMatchObject({ code: "J1", grade: 11.5, scale: "punkte" });
+    expect(body.note).toBe(NEXT.punkte);
+  });
+
+  it("gives a degree without a Gesamtnote each Fachnote on its own scale and says why there is none", async () => {
+    const body = await progressOf([module("H1", { grade: 1.7 }), module("J1", { points: 9 })], MIXED);
+    expect(body.grade).toEqual({
+      outlook: "none",
+      groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: 9, scale: "punkte" }],
+      parts: [{ name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 }, { name: "Jura", grade: 9, scale: "punkte", weight: 0.4, ects: 20 }],
+    });
+    expect(body.note).toBe(`${NEXT.noOverall} ${NEXT.punkte}`);
+  });
+
+  it("notes the scale for a module asked for by name, and only there", async () => {
+    const modules = [module("H1", { grade: 1.7 }), module("J1", { points: 9 })];
+    const grade: AgentProgress["grade"] = { current: null, groups: [], outlook: "none" };
+    expect(await progressOf(modules, grade, { module: "J1" })).toMatchObject({ modules: [{ grade: 9, scale: "punkte" }], note: NEXT.punkte });
+    expect(await progressOf(modules, grade, { module: "H1" })).not.toHaveProperty("note");
+  });
+
+  it("reads an older app's snapshot, which withholds Punkte, as before: no scale, no note", async () => {
+    const body = await progressOf([module("H1", { grade: 1.7 }), module("J1", {})], {
+      current: null,
+      groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: null }],
+      outlook: "none",
+    });
+    expect(body.grade).toEqual({ outlook: "none", groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20 }] });
+    expect(body).not.toHaveProperty("note");
+    expect(JSON.stringify(body)).not.toContain("punkte");
+  });
+
+  it("passes the server's parser, which refuses a malformed points field", async () => {
+    const json = JSON.parse(JSON.stringify(await snapshotWith([module("J1", { points: 9 })], MIXED))) as AgentSnapshot;
+    expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json });
+    const parts = [{ name: "Jura", points: "9", weight: 1, ects: 20 }];
+    const broken = { ...json, progress: { ...json.progress, grade: { ...json.progress.grade, parts } } };
+    expect(parseAgentSnapshot(broken)).toMatchObject({ kind: "invalid", path: "progress.grade.parts.0.points" });
+    expect(parseAgentSnapshot({ ...json, modules: [{ ...json.modules[0], points: null }] })).toMatchObject({ kind: "invalid", path: "modules.0.points" });
+  });
+});

@@ -55,7 +55,7 @@ export const TOOL_TEXT = {
     title: "Grades and study progress",
     description:
       "Grades (Noten), ECTS, overall grade (Schnitt) and target, the regulations' areas, Orientierungsprüfung and milestones. " +
-      "With module: that module's status, grade, attempt, exams and where it counts.",
+      "With module: its status, grade, attempt, exams and where it counts.",
   },
   study_plan: {
     title: "Study plan and flashcards",
@@ -313,6 +313,12 @@ export const NEXT = {
       .join(" "),
   known: (from: string, to: string) => `The app uploads lessons from ${from} to ${to}; other days are not known here.`,
   datesUntil: (date: string) => `The app uploads dates until ${date}; later ones are not known here.`,
+  punkte:
+    'scale "punkte": juristische Punkte, 0 to 18, higher is better, passed from 4. They are not German grades (1,0 to 5,0): give ' +
+    "them in Punkte and never convert them.",
+  noOverall:
+    "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
+    "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
   deckSent: (until: string) =>
     `Tell the student: it comes in as a new deck under Studium Autopilot › Karteikarten once the app is next online, on the one device ` +
     `whose app linked this assistant (it lists this connection under Einstellungen › KI-Assistenten; their other devices don't get it); an ` +

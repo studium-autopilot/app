@@ -1,5 +1,5 @@
 /** Eval case schema and NDJSON reader. */
-export const WORLDS = ["plan", "reading", "stale", "problem", "injection", "deckWaiting", "documents", "files", "filesSilent"] as const;
+export const WORLDS = ["plan", "reading", "stale", "problem", "injection", "deckWaiting", "documents", "files", "filesSilent", "pointsMinor", "pointsDegree"] as const;
 export type WorldName = (typeof WORLDS)[number];
 export type ArgsPattern = Readonly<Record<string, unknown>>;
 

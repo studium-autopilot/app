@@ -251,8 +251,9 @@ grade with up to two decimals since a module of several exams has their CP-weigh
 - **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
   a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
 - **Left out:** own courses (an `own` block) are graded on the degree's scale only, so a catalog on points can't have one
-  (`catalogIssues`). The connector's snapshot names no
-  scale, so it withholds every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval.
+  (`catalogIssues`).
+- **Assistants** get every value in Punkten with its scale, never converted, and a degree with a Fachnote in Punkten as having no
+  Gesamtnote (`docs/connector.md` › Snapshot).
 - **The table's one use:** the Lernplan's share by target grade reads a Zielnote in Punkten as the grade the table gives it
   (`targetAsGrade`). That picks a study effort, it states no grade, so the table may serve it; nothing else converts.
 
