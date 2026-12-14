@@ -1,4 +1,12 @@
-import { bundledCatalog, catalogOf, gradeGroups, type ModuleState, type ProgrammeCatalog, type StudyData } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  catalogOf,
+  gradeGroups,
+  type GradeScale,
+  type ModuleState,
+  type ProgrammeCatalog,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeParts, orientationSlots } from "./studyModel";
 
@@ -23,6 +31,49 @@ describe("gradeParts in a degree made of parts", () => {
 
   it("has no thesis row where the thesis is written in another subject", () => {
     expect(gradeParts(studyOf(bed, "withoutThesis", graded)).map((part) => part.name)).not.toContain("Abschlussarbeit");
+  });
+});
+
+describe("gradeParts with a part in Punkten", () => {
+  // No bundled degree has one yet, so the B.Ed.'s subject part is put on points here as `compose` marks a part on another scale
+  // than the degree's: on its `Composition` part (with the modules it counts) and on its `GradePart`.
+  const POINTS: GradeScale = {
+    kind: "points",
+    max: 18,
+    passedFrom: 4,
+    decimals: 2,
+    toGrade: [{ from: 14, grade: 1 }, { from: 10.5, grade: 1.7 }, { from: 4, grade: 4 }, { from: 0, grade: 5 }],
+  };
+  const BED = "bed-wiwi-po2015";
+  const bed = catalogOf({ programme: BED, parts: [BED] });
+  const rules = bed.rules.withThesis;
+  const composition = bed.composition;
+  if (!rules?.grade.parts || !composition) throw new Error("the B.Ed. is a degree made of parts");
+  const onPoints: ProgrammeCatalog = {
+    ...bed,
+    composition: {
+      ...composition,
+      parts: composition.parts.map((part, index) => (index === 0 ? { ...part, scale: { grades: POINTS, modules: ["L100"] } } : part)),
+    },
+    rules: {
+      ...bed.rules,
+      withThesis: { ...rules, grade: { ...rules.grade, parts: rules.grade.parts.map((part, index) => (index === 0 ? { ...part, scale: POINTS } : part)) } },
+    },
+  };
+
+  it("gives the part's Fachnote on its own scale and the German grade the Gesamtnote weighs", () => {
+    // 11 Punkte → 1,7 by the table.
+    const [part] = gradeParts(studyOf(onPoints, "withThesis", [{ code: "L100", status: "passed", grade: 11 }]));
+    expect(part).toMatchObject({ name: "Wirtschaftswissenschaft", mean: 1.7, own: { scale: POINTS, mean: 11 } });
+  });
+
+  it("keeps the scale while the part has no grade", () => {
+    const [part] = gradeParts(studyOf(onPoints, "withThesis"));
+    expect(part).toMatchObject({ mean: null, own: { scale: POINTS, mean: null } });
+  });
+
+  it("gives a part on the degree's scale no own scale", () => {
+    expect(gradeParts(studyOf(bed, "withThesis", [{ code: "L100", status: "passed", grade: 2 }]))[0]?.own).toBeUndefined();
   });
 });
 
