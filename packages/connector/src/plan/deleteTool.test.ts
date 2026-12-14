@@ -44,7 +44,8 @@ describe("delete_flashcards", () => {
   it("keeps its answers small whatever the decks' names", async () => {
     const parts = await withDeckIds();
     const name = "Ä".repeat(5_000);
-    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: parts.cards!.decks.map((deck) => ({ ...deck, name })) } });
+    const module = "X".repeat(25_000);
+    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: parts.cards!.decks.map((deck) => ({ ...deck, name, module })) } });
     const ok = await call({ decks: "deck-test0, deck-test1" });
     const error = await call({ decks: "deck-test9" });
     for (const res of [ok, error]) expect(new TextEncoder().encode(res.content[0]?.text ?? "").length).toBeLessThan(2_000);
