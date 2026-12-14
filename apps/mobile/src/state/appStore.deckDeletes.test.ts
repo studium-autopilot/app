@@ -79,20 +79,26 @@ describe("decks an assistant deletes", () => {
     await vi.waitFor(() => expect(total()).toBe(before));
   });
 
-  it("brings a deck back only from its own deletion, never from a later one", async () => {
-    const opened = await linked("plan-decks");
-    await opened.store.actions.checkPlanChanges();
-    expect(deckIds(opened.store)).not.toContain(WEB_DELETED_DECK);
-    // A later tombstone of the same deck, as the student's own Löschen synced from another device writes it.
-    await closeStore(opened.store);
-    const db = openNodeDb(opened.env.dbPath);
-    await db.run("UPDATE user_row SET updated_at = updated_at + 60000 WHERE kind = 'deck' AND key = ?", [WEB_DELETED_DECK]);
-    await db.close();
-    const again = await open({ env: opened.env, server: opened.server });
-    expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
-    expect(await again.store.actions.undoAssistantChanges()).toMatchObject({ undone: 0 });
-    expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
-  });
+  // Another tombstone of the same deck, as the student's own Löschen synced from another device writes it: later, or in the same
+  // millisecond from another device (which sync orders after this one's).
+  for (const [other, change] of [
+    ["a later one", "updated_at = updated_at + 60000"],
+    ["another device's of the same millisecond", "updated_by = 'zz-other-device'"],
+  ] as const) {
+    it(`brings a deck back only from its own deletion, never from ${other}`, async () => {
+      const opened = await linked("plan-decks");
+      await opened.store.actions.checkPlanChanges();
+      expect(deckIds(opened.store)).not.toContain(WEB_DELETED_DECK);
+      await closeStore(opened.store);
+      const db = openNodeDb(opened.env.dbPath);
+      await db.run(`UPDATE user_row SET ${change} WHERE kind = 'deck' AND key = ?`, [WEB_DELETED_DECK]);
+      await db.close();
+      const again = await open({ env: opened.env, server: opened.server });
+      expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
+      expect(await again.store.actions.undoAssistantChanges()).toMatchObject({ undone: 0 });
+      expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
+    });
+  }
 
   it("brings back the deck but not a card the student deleted later on its own", async () => {
     const opened = await linked("plan-decks");
