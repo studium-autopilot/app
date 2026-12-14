@@ -59,20 +59,21 @@ function token(config, keyId) {
 
 /**
  * The raw response, for bodies that aren't JSON (the sales reports come gzipped). `route` goes without its leading slash; `key`
- * is which of the two keys signs it, "agent" or "sales".
+ * is which of the two keys signs it, "agent" or "sales"; `signal` can end the request and the reading of its body.
  */
-export function ascFetch(method, route, { body, key = "agent" } = {}) {
+export function ascFetch(method, route, { body, key = "agent", signal } = {}) {
   const config = ascConfig();
   return fetch(`https://api.appstoreconnect.apple.com/${route.replace(/^\/+/, "")}`, {
     method,
     headers: { Authorization: `Bearer ${token(config, config.keyIds[key])}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body,
+    signal,
   });
 }
 
 /** One request with the agent's key; returns the status and the parsed body, if any. */
-export async function ascRequest(method, route, body) {
-  const response = await ascFetch(method, route, { body });
+export async function ascRequest(method, route, body, { signal } = {}) {
+  const response = await ascFetch(method, route, { body, signal });
   const text = await response.text();
   let json;
   try {

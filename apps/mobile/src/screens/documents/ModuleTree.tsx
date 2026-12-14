@@ -13,7 +13,7 @@ import { PageText, CoursePages } from "./CoursePage";
 import { FolderEntryRow, ItemRow } from "./EntryRows";
 import type { FileSelection } from "./FolderByKind";
 import { FileRowView } from "./FileRowView";
-import { autoOpen, chosenFiles, fileFolders, flattenTree, freshFolder, hiddenNew, seenChanges, type TreeInput, type TreeRow } from "./treeModel";
+import { chosenFiles, flattenTree, freshFolder, hiddenNew, seenChanges, type TreeInput, type TreeRow } from "./treeModel";
 import { openFolder } from "./openFolder";
 import { useRareRows } from "./RareRows";
 import { SelectionBar } from "./SelectionBar";
@@ -29,9 +29,9 @@ const freshFile = (file: FileRow) => file.state === "new" || file.newVersion !==
 /**
  * The module's Unterlagen as ILIAS's folder tree (Philip, 06.12.: students who only know ILIAS find their files there), one list:
  * the Kursseite on top, then the folders, sessions, files and ILIAS objects in ILIAS's order (`treeModel`), folders opening in
- * place, the student's own files (`own`) and "Weiteres" last. What is new or changed is tinted where it lies, and the folders
- * that hold it open by themselves within a budget (`autoOpen`); while any new file isn't in sight, "Alle 28 neuen Unterlagen"
- * leads the tree and opens the course's page of them. A file's row works as everywhere (tap, long press, "Auswählen"). The field
+ * place, the student's own files (`own`) and "Weiteres" last. What is new or changed is tinted where it lies, folders open only
+ * by hand (`useTreeOpen`), and while any new file isn't in sight, "Alle 28 neuen Unterlagen" leads the tree and opens the
+ * course's page of them. A file's row works as everywhere (tap, long press, "Auswählen"). The field
  * above it, "In S100 suchen", narrows the tree to the titles that hold what is typed, under their folders (`searchTree`). What is
  * open and the search are the page's (`memory`), so they outlast a switch of its parts.
  */
@@ -56,28 +56,20 @@ export function ModuleTree({
   const kept = memory ?? fallback;
   const id = contents.folder.id;
   const pages = documents.coursePages.filter((page) => page.folderId === id);
-  // On the data only: `own` is a new element each render, and the tree, its news and what opens by itself would be worked out
-  // again at every key typed in the search.
+  // On the data only: `own` is a new element each render, and the tree and its news would be worked out again at every key
+  // typed in the search.
   const hasOwn = own !== null;
   const input: TreeInput = useMemo(
     () => ({ root: contents, today, innerOf: (folder: string) => documents.folder(folder), coursePage: pages.length > 0, own: hasOwn }),
     [contents, today, documents, pages.length, hasOwn],
   );
   const fresh = useMemo(() => documents.newFiles.filter((file) => file.topFolderId === id), [documents, id]);
-  const auto = useMemo(() => {
-    const where = fileFolders(contents, input.innerOf);
-    const files = fresh.flatMap((file) => {
-      const folderId = where.get(file.id);
-      return folderId ? [{ file, folderId }] : [];
-    });
-    return autoOpen(input, { files, changes: documents.changes.filter((change) => change.moduleId === id && change.entry !== null) });
-  }, [contents, input, fresh, documents, id]);
-  const { isOpen, toggle } = useTreeOpen(auto, kept);
+  const { isOpen, toggle } = useTreeOpen(kept);
   const { query, setQuery } = kept;
   const searching = searchWords(query).length > 0;
   const rows = useMemo(() => (searching ? searchTree(input, query, isOpen) : flattenTree(input, isOpen)), [searching, input, query, isOpen]);
   const { selecting, selected, onSelected } = selection;
-  // A folder standing open, by hand or by itself, shows what it holds: its own "neu" or edit goes when the page is left.
+  // A folder standing open shows what it holds: its own "neu" or edit goes when the page is left.
   const seen = JSON.stringify(seenChanges(rows));
   useEffect(() => {
     see(JSON.parse(seen) as string[]);

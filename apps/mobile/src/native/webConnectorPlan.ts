@@ -3,16 +3,22 @@
  * in the Lernplan can be shot in every state. With `saConnector` `plan` claude.ai, connected nine days ago, sent a change two
  * hours ago: chapters 3, 4 and 5 of the demo's S100 understood and „Alles verstanden nach“ 60 %. `plan-new`: chatgpt.com, still
  * new, sent it, so it is listed only once "Neue Verbindung" is answered "Ja" (and „Nein, trennen“ deletes it); `plan-broken`: it is
- * sealed under another key, so it doesn't open; `plan-missing`: it names chapter 3 and a chapter 9 the list doesn't have. As the
- * server, it lists a change only to an app that announced plan changes (`PLAN_HEADER`), from a confirmed connection, and seals
- * it with `sealPlanChange` and the K the app linked with.
+ * sealed under another key, so it doesn't open; `plan-missing`: it names chapter 3 and a chapter 9 the list doesn't have;
+ * `plan-decks`: it deletes the demo's S100 deck, sent as the link was made (the demo's decks come in just before, and a deck the
+ * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that. As the server, it lists a
+ * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
+ * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
 import { base64url, sealPlanChange, type Connection, type PlanChange, type PlanEntry } from "@studium-autopilot/connector/client";
 import { berlinToday, semesterOfDate, type Clock } from "@studium-autopilot/core";
 import type { ConnectorDeps } from "../services/connector/deps";
 
-export type WebPlanStart = "plan" | "plan-new" | "plan-broken" | "plan-missing";
-export const WEB_PLAN_STARTS: readonly WebPlanStart[] = ["plan", "plan-new", "plan-broken", "plan-missing"];
+export type WebPlanStart = "plan" | "plan-new" | "plan-broken" | "plan-missing" | "plan-decks" | "plan-decks-new";
+export const WEB_PLAN_STARTS: readonly WebPlanStart[] = ["plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "plan-decks-new"];
+/** The states whose change a new connection sent. */
+export const WEB_PLAN_NEW: readonly WebPlanStart[] = ["plan-new", "plan-decks-new"];
+/** The demo's S100 deck (`packages/demo`), which `plan-decks` deletes. */
+export const WEB_DELETED_DECK = "demo-deck-s100";
 export const WEB_PLAN_ID = "planWeb000000000000000";
 
 const HOUR = 3_600_000;
@@ -22,6 +28,7 @@ const DAY = 24 * HOUR;
 export function webPlanChange(start: WebPlanStart, clock: Clock): PlanChange {
   const semester = semesterOfDate(berlinToday(clock));
   if (start === "plan-missing") return { v: 1, module: "S100", semester, understood: ["3", "9"] };
+  if (start === "plan-decks" || start === "plan-decks-new") return { v: 1, deleteDecks: [WEB_DELETED_DECK] };
   return { v: 1, module: "S100", semester, understood: ["3", "4", "5"], share: 60 };
 }
 
@@ -45,7 +52,8 @@ export function webPlanInbox(start: WebPlanStart | null, clock: Clock, seal: Con
   return {
     /** A link made: the change waits from the state's sender. */
     linked() {
-      if (start) waiting = { connection: start === "plan-new" ? "grant-chatgpt.com" : "grant-claude.ai", sent: clock.now() - 2 * HOUR, sealed: null };
+      const fresh = start === "plan-decks" || start === "plan-decks-new";
+      if (start) waiting = { connection: WEB_PLAN_NEW.includes(start) ? "grant-chatgpt.com" : "grant-claude.ai", sent: clock.now() - (fresh ? 0 : 2 * HOUR), sealed: null };
     },
     /** What the listings carry for this link: `plan` only for one whose app announced it, as the server answers. */
     listing: (link: PlanLink) => (link.plan ? { plan: listed(link) } : {}),

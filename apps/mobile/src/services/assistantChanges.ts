@@ -1,14 +1,17 @@
 /**
  * A Lernplan change a linked assistant sent, applied on this device, and the way back (docs/learning.md › Changes from an AI
  * assistant). One transaction reads the ticks and the settings as stored, writes what the change makes of them (`planOutcome.ts`),
- * keeps a record for the line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it
- * or none and a change is applied once. What it writes counts from when it was sent (`Written`). Heute's record (`planDay`) is
- * never touched: an assistant's tick is not "learnt today".
+ * deletes the decks it names as the student's Löschen does (`deckDeletes.ts`), keeps a record for the line with Rückgängig, and
+ * marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it
+ * writes counts from when it was sent (`Written`). Heute's record (`planDay`) is never touched: an assistant's tick is not
+ * "learnt today".
  */
 import { DEFAULT_PLAN_SETTINGS, normalizePlanSettings, planLists, type PlanSettings } from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
 import { byStudent, loadUserState, putTick, putUserSetting, storedPlanSettings, storedTicks, weighed, type TickWrite, type Written } from "../data/userRepo";
+import { storedDecks, storedNotes } from "../data/learningRepo";
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
 import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
 import { writeRows } from "./rowWrite";
@@ -57,24 +60,49 @@ export async function applyPlanChange(
     const ticks: TickWrite[] = [];
     for (const tick of outcome.ticks) if (await putTick(tx, tick, at, weighed(assistant))) ticks.push(tick);
     const settings = outcome.settings && (await putUserSetting(tx, "studyPlan", outcome.settings, at, weighed(assistant))) ? outcome.settings : null;
-    const { changed, record } = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
+    const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
+    const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], received.sent);
+    const changed = written.changed || decks.deleted.length > 0;
+    const record = withDecks(written.record, received, now, decks);
     const kept = await records(tx);
     const assistantChanges = record ? shownChanges([record, ...kept], now) : kept;
     const connector = mark({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
     await saveDeviceValues(tx, { connector, assistantChanges });
-    return { changed, ticks, settings, assistantChanges, at, assistant };
+    return { changed, ticks, settings, assistantChanges, at, assistant, deleted: decks.deleted };
   });
   keepTicks(rt, written.ticks.map((tick) => ({ ...tick, updatedAt: written.at.at, origin: written.assistant.origin, effectiveAt: written.assistant.at })));
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
+  if (written.deleted.length) {
+    const gone = new Set(written.deleted.map((deck) => deck.id));
+    rt.learning = { ...rt.learning, decks: rt.learning.decks.filter((d) => !gone.has(d.id)), notes: rt.learning.notes.filter((n) => !gone.has(n.deckId)) };
+    // An open session plans again without the deleted cards, as after an import.
+    for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+  }
   rt.device = { ...rt.device, assistantChanges: written.assistantChanges };
   return written.changed;
 }
 
 /**
+ * The record with the decks a change deleted and those it found gone; a change that did nothing else gets a record of its own
+ * for them (as a share-only change has no module).
+ */
+function withDecks(record: AssistantChange | null, received: ReceivedChange, now: number, decks: Awaited<ReturnType<typeof deleteNamedDecks>>): AssistantChange | null {
+  if (!decks.deleted.length && !decks.gone && !decks.kept) return record;
+  const base: AssistantChange = record ?? { id: received.id, from: received.from, sent: received.sent, appliedAt: now, module: null, rows: [], missing: 0, kept: 0, shareKept: false, broken: false };
+  return {
+    ...base,
+    ...(decks.deleted.length ? { decks: decks.deleted } : {}),
+    ...(decks.gone ? { decksGone: decks.gone } : {}),
+    ...(decks.kept ? { decksKept: decks.kept } : {}),
+  };
+}
+
+/**
  * Rückgängig: every record shown, newest first, sets back what the line showed where it still holds the change's value. What
  * the student changed since stays and is named; what a newer change wrote stays without a word; a row a change wrote as it was
- * (before = after) keeps its writer and time. What it writes is the student's, counting from now: a change sent before the undo
- * that still waits doesn't overrule it. The records go, as with OK.
+ * (before = after) keeps its writer and time. A deck a change deleted comes back with its notes, unless it is back already.
+ * What it writes is the student's, counting from now: a change sent before the undo that still waits doesn't overrule it. The
+ * records go, as with OK.
  */
 export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
   const now = rt.deps.clock.now();
@@ -106,15 +134,22 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     }
     for (const write of writes.values()) await putTick(tx, write, at, byStudent(at));
     if (settings) await putUserSetting(tx, "studyPlan", settings, at, byStudent(at));
+    const restored = await restoreDecks(tx, at, shown.flatMap((record) => record.decks ?? []));
+    const learning = restored.decks.length ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
     const ids = new Set(shown.map((record) => record.id));
     const assistantChanges = all.filter((record) => !ids.has(record.id));
     await saveDeviceValues(tx, { assistantChanges });
-    return { writes: [...writes.values()], settings, assistantChanges, kept: [...kept].filter((key) => !writes.has(key)).length, shareKept, at };
+    const keptCount = [...kept].filter((key) => !writes.has(key)).length;
+    return { writes: [...writes.values()], settings, assistantChanges, kept: keptCount, shareKept, at, decks: restored.decks.length, learning };
   });
   keepTicks(rt, done.writes.map((write) => ({ ...write, updatedAt: done.at.at, origin: "student" as const, effectiveAt: done.at.at })));
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
+  if (done.learning) {
+    rt.learning = { ...rt.learning, ...done.learning };
+    for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+  }
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
-  return { undone: done.writes.length + (done.settings ? 1 : 0), kept: done.kept, shareKept: done.shareKept && !done.settings };
+  return { undone: done.writes.length + (done.settings ? 1 : 0) + done.decks, kept: done.kept, shareKept: done.shareKept && !done.settings };
 }
 
 /** OK: the records shown go; what they changed stays. */

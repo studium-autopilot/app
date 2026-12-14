@@ -8,7 +8,7 @@ function state(refresh: Partial<Refresh>, stored = true): Pick<ConnectionsSnapsh
   return {
     uniLogin: { state: stored ? "verified" : "none", stored, userName: null, pausedUntil: null, interactive: null },
     refresh: {
-      running: false, step: null, progress: null, connected: false, watched: false, outcome: "failed", lastSuccessAt: null,
+      running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: "failed", lastSuccessAt: null,
       problem: "vpn-required", closed: "ilias", ...refresh,
     },
   };

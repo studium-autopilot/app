@@ -10,6 +10,7 @@ export {
   type ChapterIdResolution,
   type ChapterIdsRead,
 } from "./chapterIds";
+export { isAgentDeckId, MAX_DECK_IDS, parseDeckIds, type DeckIdsRead } from "./deckIds";
 export {
   AGENT_PLAN_ROW_LADDER,
   agentChapterRows,

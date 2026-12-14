@@ -11,6 +11,11 @@ export const VIEWPORTS = {
   iphone: { viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   ipad: { viewport: { width: 1366, height: 1024 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   "ipad-portrait": { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  // A 13" iPad Pro and an 11" iPad Air in landscape with the home indicator's 20 pt, which decides where a page ends above the
+  // screen's bottom edge (Heute's cards, Philip 14.12.). The status bar's 24 pt stay out: the web page has no UIKit inset to
+  // keep the page under it, and the band over it would cover the head.
+  "ipad-13": { viewport: { width: 1376, height: 1032 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, safeArea: { top: 0, left: 0, right: 0, bottom: 20 } },
+  "ipad-11": { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, safeArea: { top: 0, left: 0, right: 0, bottom: 20 } },
   // The app in a narrow Stage Manager window, as Philip had it on 18.11.: about 400 × 640 pt.
   "ipad-narrow": { viewport: { width: 400, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   // An iPhone turned, the Dynamic Island at one side: the page must keep clear of its safe area (simulator, 23.11.).

@@ -75,9 +75,32 @@ export function unavailableDelay(retryAfterSeconds: number | null, runsInARow: n
 
 /** Stores the backoff after 429/5xx (shared by sync runs and taps) and returns until when it holds. */
 export async function recordUnavailable(store: DocumentStore, now: number, retryAfterSeconds: number | null): Promise<number> {
-  const state = await store.syncState();
-  const runs = state.unavailableRuns + 1;
-  const until = now + unavailableDelay(retryAfterSeconds, runs);
-  await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: runs });
-  return until;
+  return (await holdBack(store, now, [{ retryAfterSeconds }], null)).until;
+}
+
+/**
+ * Stores the backoff after 429/5xx `answers`, never shortening one already stored nor lowering the count of such runs in a row.
+ * `runs`: the run's place in that count, null for one not counted yet (it takes the next). A sync writes it the moment a piece meets
+ * a 429/5xx and again when it ends, each time with the place its first write got, so it counts once; a tap that counted one more
+ * meanwhile is never counted back, and every answer is measured by the count stored, so the longest backoff is the one kept.
+ */
+export async function holdBack<A extends { retryAfterSeconds: number | null }>(
+  store: DocumentStore,
+  now: number,
+  answers: readonly [A, ...A[]],
+  runs: number | null,
+): Promise<{ until: number; longest: A; runs: number }> {
+  let held = { until: 0, longest: answers[0], runs: 0 };
+  await store.updateSyncState((state) => {
+    const place = runs ?? state.unavailableRuns + 1;
+    const counted = Math.max(state.unavailableRuns, place);
+    let longest = answers[0];
+    for (const answer of answers) {
+      if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted)) longest = answer;
+    }
+    const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(longest.retryAfterSeconds, counted));
+    held = { until, longest, runs: place };
+    return { ...state, backoffUntil: until, unavailableRuns: counted };
+  });
+  return held;
 }

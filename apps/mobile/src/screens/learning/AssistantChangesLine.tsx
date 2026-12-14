@@ -6,16 +6,16 @@ import { keepParts } from "../../ui/format";
 import { NoticeLine } from "../../ui/NoticeLine";
 import { useToast } from "../../ui/Toast";
 import { useNow } from "../model/useNow";
-import { assistantLine, undoToast } from "./assistantLine";
+import { assistantLine, deletedDecks, undoToast } from "./assistantLine";
 
 /**
  * What a linked assistant changed in the Lernplan, atop Heute and the Lernplan for 7 days or until OK (docs/screens.md › Lernplan,
  * Karteikarten): „Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt · Alles verstanden nach 60 %“, then Rückgängig and OK.
  * A page's quiet line (`NoticeLine`). `inset`: on a page whose blocks bring no side padding of their own (the Lernplan), the line
- * takes the page's. With a link, the
- * page asks the server for changes when it gets focus and its last word is a minute old (`checkPlanChanges`).
+ * takes the page's. `decks`: under Karteikarten, only while a change shown deleted decks. With a link, the page asks the server
+ * for changes when it gets focus and its last word is a minute old (`checkPlanChanges`).
  */
-export function AssistantChangesLine({ inset = false }: { inset?: boolean }) {
+export function AssistantChangesLine({ inset = false, decks = false }: { inset?: boolean; decks?: boolean }) {
   const { assistantChanges, connector } = useSnapshot();
   const actions = useActions();
   const toast = useToast();
@@ -24,7 +24,7 @@ export function AssistantChangesLine({ inset = false }: { inset?: boolean }) {
   const linked = connector.linked;
   useFocusEffect(useCallback(() => void (linked && actions.checkPlanChanges()), [actions, linked]));
   const line = assistantLine(assistantChanges, ms);
-  if (!line) return null;
+  if (!line || (decks && !deletedDecks(assistantChanges, ms))) return null;
   const undo = () => {
     setBusy(true);
     void actions
