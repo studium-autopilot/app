@@ -86,7 +86,7 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   }, [ready, shown]);
   const fitted = drawnRows(rows, measured);
   const frame = place(fitted);
-  const height = usePanelHeight(frame.height, MOVES && grown && !reduceMotion);
+  const height = usePanelHeight(frame.height, MOVES && grown && !reduceMotion, measured?.rows === rows.length);
   const scrolls = hidesRows(fitted, frame.height);
   // With the half line at the foot, the second sign that more follows: the indicator shows for a moment once the panel has grown
   // (while it grows it would flash on a moving panel), and again should unfolding the modules make the list scroll.

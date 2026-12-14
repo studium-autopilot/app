@@ -23,6 +23,15 @@ describe("heightMotion", () => {
     expect(heightMotion({ target: 664, moving: true }, 671, true)).toEqual({ target: 671, moving: true });
   });
 
+  it("waits for the list as drawn to hold the new rows before it moves", () => {
+    expect(heightMotion(rest, 664, true, false)).toBe(rest);
+    expect(heightMotion(rest, 664, true, true)).toEqual({ target: 664, moving: true });
+  });
+
+  it("doesn't wait without animating: the new height comes with the rows", () => {
+    expect(heightMotion(rest, 664, false, false)).toEqual({ target: 664, moving: false });
+  });
+
   it("stops a move at its target once it may no longer animate", () => {
     expect(heightMotion({ target: 664, moving: true }, 664, false)).toEqual({ target: 664, moving: false });
   });
