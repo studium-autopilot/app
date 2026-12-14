@@ -46,27 +46,34 @@ export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly De
       kept += 1;
       continue;
     }
-    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id), at: at.at });
+    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id), at: at.at, by: at.by });
   }
   return { deleted, gone: ids.length - deleted.length - kept, kept };
 }
 
+/** Whether the row's tombstone is still the one `deletion` wrote (its stamp, time and device); true for a record without one. */
+async function sameTombstone(tx: SyncedTx, kind: "deck" | "note", key: string, deletion: DeletedDeck): Promise<boolean> {
+  if (deletion.at === undefined) return true;
+  const row = await tx.get<{ updated_at: number; updated_by: string }>("SELECT updated_at, updated_by FROM user_row WHERE kind = ? AND key = ? AND deleted = 1", [kind, key]);
+  return row !== undefined && row !== null && row.updated_at === deletion.at && (deletion.by === undefined || row.updated_by === deletion.by);
+}
+
 /**
  * Rückgängig for `decks`: each deck still deleted by that deletion (its tombstone's stamp) comes back at its place, with the notes
- * of its deletion that are still deleted and still its own. A deck someone brought back meanwhile, or deleted again since (the
- * student's own Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
+ * still deleted by it and still its own. A deck or card someone brought back meanwhile, or deleted again since (the student's own
+ * Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
  */
 export async function restoreDecks(tx: SyncedTx, at: Stamp, decks: readonly DeletedDeck[]): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
   const restored: Deck[] = [];
   const notes: StoredNote[] = [];
   for (const one of decks) {
     const held = await deletedDeck(tx, one.id);
-    if (!held || (one.at !== undefined && held.at !== one.at)) continue;
+    if (!held || !(await sameTombstone(tx, "deck", one.id, one))) continue;
     await putDeck(tx, held.deck, held.position, at);
     restored.push(held.deck);
     for (const id of one.notes) {
       const note = await deletedNote(tx, id);
-      if (!note || note.deckId !== one.id) continue;
+      if (!note || note.deckId !== one.id || !(await sameTombstone(tx, "note", id, one))) continue;
       await putNote(tx, note, at);
       notes.push(note);
     }

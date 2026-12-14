@@ -25,7 +25,12 @@ const invalid = (text: { message: string; hint: string }): ToolOutcome => ({ ok:
  * which can lengthen it (NFKC turns one character into up to 18), so the cleaning the answer gets again changes nothing.
  */
 const NAME_CHARS = 120;
-const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(deck.name), NAME_CHARS);
+/**
+ * Cut first to a bound well past what the answer shows, so cleaning (whose markup patterns can rescan the rest of a text at each
+ * `<`) costs no more for a name of any length; a name within it cleans exactly as before.
+ */
+const CLEANED_CHARS = 4 * NAME_CHARS;
+const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(truncate(deck.name, CLEANED_CHARS)), NAME_CHARS);
 
 /** The deck as the answer names it: its name, module and cards, so the agent can tell the student what goes. */
 function deckRow(id: string, deck: AgentDeck) {

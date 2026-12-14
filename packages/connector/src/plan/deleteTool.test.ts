@@ -54,6 +54,13 @@ describe("delete_flashcards", () => {
     for (const res of [ok, error]) expect([bytes(res.content), bytes(res.structuredContent ?? null)].map((n) => n < 12_000)).toEqual([true, true]);
     expect(ok.structuredContent).toMatchObject({ status: "queued" });
     expect((ok.structuredContent as { decks: unknown[] }).decks).toHaveLength(20);
+
+    // Unclosed markup the length of a long text costs no quadratic cleaning: cut to a bound first.
+    const tags = "<a".repeat(100_000);
+    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: [{ name: tags, due: 1, id: "deck-tags" }] } });
+    const started = performance.now();
+    expect((await call({ decks: "deck-tags" })).structuredContent).toMatchObject({ status: "queued" });
+    expect(performance.now() - started).toBeLessThan(2_000);
   });
 
   it("refuses names, ids the snapshot lacks and an upload without ids, storing nothing", async () => {

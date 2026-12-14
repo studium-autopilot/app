@@ -14,8 +14,12 @@ export interface DeletedDeck {
   title: string;
   /** The notes that went with it. */
   notes: readonly string[];
-  /** The stamp of its tombstone: Rückgängig takes back that deletion only, never a later one (the student's own Löschen). */
+  /**
+   * The stamp of its tombstones (time and device), the deck's and each note's alike: Rückgängig takes back that deletion only, never
+   * a later one (the student's own Löschen of the deck or of one card, here or synced in).
+   */
   at?: number;
+  by?: string;
 }
 
 /** A tick as the change found it and left it: the key, then 1 for ticked and 0 for not (no row reads as not). */

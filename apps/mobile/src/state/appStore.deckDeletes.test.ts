@@ -94,6 +94,23 @@ describe("decks an assistant deletes", () => {
     expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
   });
 
+  it("brings back the deck but not a card the student deleted later on its own", async () => {
+    const opened = await linked("plan-decks");
+    await opened.store.actions.checkPlanChanges();
+    await closeStore(opened.store);
+    const db = openNodeDb(opened.env.dbPath);
+    const notes = await db.all<{ key: string }>("SELECT key FROM user_row WHERE kind = 'note' AND deleted = 1 AND json_extract(value, '$.deckId') = ? ORDER BY key", [WEB_DELETED_DECK]);
+    const later = notes[0]?.key as string;
+    // A later tombstone of one card: the student's Löschen of that card on another device, synced in.
+    await db.run("UPDATE user_row SET updated_at = updated_at + 60000, updated_by = 'other-device' WHERE kind = 'note' AND key = ?", [later]);
+    await db.close();
+    const again = await open({ env: opened.env, server: opened.server });
+    await again.store.actions.undoAssistantChanges();
+    expect(deckIds(again.store)).toContain(WEB_DELETED_DECK);
+    const back = again.store.getSnapshot().learning.notes(WEB_DELETED_DECK).map((note) => note.id);
+    expect([back.length, back.includes(later)]).toEqual([notes.length - 1, false]);
+  });
+
   it("keeps a deck the student renamed after the deletion was sent, and says so", async () => {
     // Renamed at 14:00, the deletion sent at 13:00: the student's later edit wins, as over an assistant's tick.
     const { store, clock } = await renamedFirst();
