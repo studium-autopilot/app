@@ -1,7 +1,8 @@
 /**
  * The Bachelor-Nebenfach Rechtswissenschaft PO 2020 with invented students: a complete plan per Profil passes, a typical
  * Wahlpflicht mistake fails, the Fachnote in Punkten by BT § 10 worked out by hand (two decimals, cut: AT § 23 (2), § 18 (3) S. 2),
- * and a degree with a Hauptfach in German grades whose Gesamtnote takes the Fachnote by the table of AT § 18 (5). No
+ * and a degree with a Hauptfach in German grades, which forms no Gesamtnote beside the Fachnote in Punkten (AT § 23 (1) S. 2,
+ * § 18 (5): docs/study-model.md › Grade scales). No
  * Orientierungsprüfung (AT § 7, BT § 8).
  */
 import { describe, expect, it } from "vitest";
@@ -121,12 +122,19 @@ describe("a KRPO Hauptfach with the Nebenfach Rechtswissenschaft (99 : 60)", () 
     expect(partProcedures(degree).map((part) => part.procedure.id)).toContain("jura-nf2020");
   });
 
-  it("takes the Fachnote in Punkten by the table into the Gesamtnote, cut to one decimal", () => {
+  it("forms no Gesamtnote and keeps the Fachnote in Punkten, cut to two decimals", () => {
     const criminal = [passed("A", 6), passed("St1", 7.5), passed("St2", 9), passed("St3.4", 8), passed("G", 12), passed("St4", 11)];
     const grade = overallGrade(degree, [...hfDone, ...criminal], "criminal");
-    // Hauptfach (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 1,851… → 1,85. Nebenfach 9,22 Punkte → 2,3 (8,5 bis 9,49).
-    expect(grade.parts?.map((part) => [part.mean, part.own])).toEqual([[1.85, undefined], [2.3, 9.22]]);
-    // (99 · 1,85 + 60 · 2,3) / 159 = 321,15 / 159 = 2,0198… → 2,0
-    expect(grade.grade).toBe(2.0);
+    // Hauptfach (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 1,851… → 1,85; Nebenfach 9,22 Punkte, as on its own above.
+    expect(grade.parts?.map((part) => part.mean)).toEqual([1.85, 9.22]);
+    expect(grade).toMatchObject({ grade: null, mixedScales: true });
+    expect(targetOutlook(degree, [...hfDone, ...criminal], "criminal", 2.0)).toEqual({ kind: "none" });
+  });
+
+  it("names where the AT leaves the Gesamtnote, for the line that says why there is none", () => {
+    expect(studyRulesOf(jura.id)?.grade.inDegree?.sources.map((source) => [source.ref, source.page])).toEqual([
+      ["§ 23 Abs. 1 S. 2", "S. 49"],
+      ["§ 18 Abs. 5", "S. 47"],
+    ]);
   });
 });

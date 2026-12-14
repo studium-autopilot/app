@@ -1259,7 +1259,7 @@
     {
       "id": "pointsInDegree",
       "modules": [],
-      "note": "The Bachelor-Nebenfach-Gesamtnote is in Punkten (AT § 23 (1), (2) with § 18 (2), (3) S. 2: two decimals, cut). How it enters the Bachelor-Gesamtnote AT § 23 (1) S. 2 leaves to the Hauptfach's ordinance, and KRPO § 35 (2) S. 2 weighs the Fachgesamtnoten by CP without saying how a Punkte one enters. The only Punkte-to-Note table is AT § 18 (5) (S. 47), \"in die Notenskala der anderen Fakultäten\". Reading: the Nebenfach-Gesamtnote, cut, is converted with that table and then weighed. Converting each module first would give another Gesamtnote; unconfirmed by the Prüfungsamt."
+      "note": "The Bachelor-Nebenfach-Gesamtnote is in Punkten (AT § 23 (1), (2) with § 18 (2), (3) S. 2: two decimals, cut). How it enters the Bachelor-Gesamtnote AT § 23 (1) S. 2 leaves to the Hauptfach's ordinance, and KRPO § 35 (2) S. 2 weighs the Fachgesamtnoten by CP without saying how a Punkte one enters. The only Punkte-to-Note table, AT § 18 (5) (S. 47), \"in die Notenskala der anderen Fakultäten\", doesn't say when it applies: converting the Nebenfach-Gesamtnote once or each module first give different Gesamtnoten. So a degree with this part forms no Gesamtnote and says why (Philip, 14.12.: no assumption); the Prüfungsamt decides."
     },
     {
       "id": "undecidedProfile",
