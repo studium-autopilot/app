@@ -79,6 +79,7 @@ describe("sign-in page script", () => {
     wait.show("hidden");
     expect(wait.went).toEqual([]);
     wait.show("visible");
+    expect(wait.went).toEqual([`replace ${WAIT}`]);
     wait.timers.forEach((timer) => timer());
     expect(wait.went).toEqual([`replace ${WAIT}`]);
   });
