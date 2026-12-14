@@ -22,9 +22,11 @@ import { containerTarget, type IliasClient } from "../ilias/client";
 import type { ContainerListing } from "../ilias/listing";
 import { isKnownItemType } from "../ilias/objectType";
 import { atOnce, createTurns, type Turns } from "./atOnce";
-import { downloadQueue, dueContainers, PAGE_RESERVE_MS, remaining, take, type CrawlEnd, type CrawlState, type Work } from "./crawlOrder";
+import {
+  downloadQueue, downloadsLeft, dueCount, PAGE_RESERVE_MS, pagesToList, remaining, take, type CrawlEnd, type CrawlState, type Work,
+} from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
-import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type RunStop } from "./download";
+import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type DownloadResult, type RunStop } from "./download";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
@@ -45,8 +47,13 @@ export interface SyncBudget {
 
 export interface SyncProgress {
   listed: number;
+  /**
+   * Pages this run still means to read, as far as it knows now: a listing can find folders it didn't know. With `listed`, how far
+   * the run is; 0 once it only downloads, so the downloads' total holds from then on.
+   */
+  toList: number;
   downloaded: number;
-  /** Downloads waiting right now, for "Lade 3 von 12". */
+  /** Downloads loading or waiting right now, for "Lade 3 von 12". */
   queued: number;
 }
 
@@ -192,24 +199,26 @@ async function applyRead(run: Run, id: string, listing: ContainerListing): Promi
   return null;
 }
 
-const progress = (run: Run) =>
-  run.onProgress?.({ listed: run.report.listed, downloaded: run.report.downloaded, queued: downloadQueue(run).length });
+/** Tells the app how far the run is (`SyncProgress`); without a listener nothing is counted (`?.()` skips the arguments). */
+const tell = (run: Run): void =>
+  run.onProgress?.({ listed: run.report.listed, toList: pagesToList(run), downloaded: run.report.downloaded, queued: downloadsLeft(run) });
 
 async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | null> {
+  let result: DownloadResult;
   try {
     const halt = { note: (stop: RunStop) => noteStop(run, stop), stopped: () => run.stopped };
-    const result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
-    if (result.kind === "stopped") return result.stop;
-    if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
-    if (result.kind === "downloaded") {
-      run.report.downloaded++;
-      if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
-    }
-    progress(run);
-    return null;
+    result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
   } finally {
     run.downloading.delete(document.id);
   }
+  if (result.kind === "stopped") return result.stop;
+  if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
+  if (result.kind === "downloaded") {
+    run.report.downloaded++;
+    if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
+  }
+  tell(run);
+  return null;
 }
 
 /** A stop a piece met, the moment it met it: nothing more starts, and of the 429/5xx answers the one with the longest backoff counts. */
@@ -238,14 +247,16 @@ async function doWork(run: Run, work: Work): Promise<Stop | null> {
 
 async function doPiece(run: Run, work: Work): Promise<Stop | null> {
   if (work.kind === "download") return downloadOne(run, work.document);
+  let stop: Stop | null;
   try {
-    const stop = await listOne(run, work.row);
-    // A stop is no progress: `doWork` records it and the run ends, as one page after the other did.
-    if (!stop) progress(run);
-    return stop;
+    stop = await listOne(run, work.row);
   } finally {
     run.listing--;
   }
+  // Told once its folders and files are known, its fresh videos too, and before a download takes its place (the count shows while
+  // the first file loads). A stop is no progress: `doWork` records it and the run ends, as one page after the other did.
+  if (!stop) tell(run);
+  return stop;
 }
 
 async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null> {
@@ -281,12 +292,10 @@ async function crawl(run: Run): Promise<Stop | null> {
   }
   // Without an `ok` page the known courses are crawled as they are; none is marked as left.
   if (memberships.kind !== "ok") countProblem(run.report.problems.listings, memberships.kind);
-  else {
-    run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
-    // The first page read: ILIAS answers and the login holds, so a pull's spinner can give way to the progress (the app).
-    progress(run);
-  }
+  else run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
   run.active = activeCourses(run.tree, run.startedAt);
+  // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
+  if (memberships.kind === "ok") tell(run);
   const courseStop = await inTurn(run, "courses");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
@@ -294,6 +303,9 @@ async function crawl(run: Run): Promise<Stop | null> {
     await saveGroups(run.store, memberships.value.groups);
     run.active = activeCourses(run.tree, run.startedAt);
   }
+  run.groupsAhead = false;
+  // The groups are counted now: told before the next piece starts, so a download that comes next shows its count while it loads.
+  tell(run);
   return inTurn(run, "rest");
 }
 
@@ -327,7 +339,9 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
       await saveCourse(run.store, run.tree, { ...course, completeAt: now });
     }
   }
-  run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
+  // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
+  const end = run.clock.now();
+  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, end).length };
   const told = run.unreachable ?? stop;
   const unavailable = run.unavailable ?? (told?.reason === "unavailable" ? told : null);
   if (unavailable) {
@@ -354,7 +368,8 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    ended: null, stopped: null, unavailable: null, unreachable: null, unavailableRuns: state.unavailableRuns,
+    groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: null, unreachable: null,
+    unavailableRuns: state.unavailableRuns,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
@@ -365,6 +380,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
+  for (const row of tree.containers.values()) run.scheduled.set(row.id, row.nextVisitAt);
   let stop: Stop | null;
   try {
     stop = await crawl(run);

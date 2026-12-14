@@ -41,6 +41,10 @@ export interface CrawlState {
   listing: number;
   /** Root types past `ROOTS_SHARE`: their remaining roots wait for the next run. */
   rootsClosed: Set<"crs" | "grp">;
+  /** The groups' roots are still to come and not counted yet: the run lists more than it knows (`toList` at least 1). */
+  groupsAhead: boolean;
+  /** Each container's `nextVisitAt` as the crawl began (`isDue`). */
+  scheduled: Map<string, number>;
   ended: CrawlEnd | null;
   /** The first stop a piece met (no login, a 429/5xx, no network), the moment it met it: nothing more is taken after it. */
   stopped: RunStop | null;
@@ -62,13 +66,7 @@ export const remaining = (run: CrawlState) => run.deadline - run.clock.now();
  * are due.
  */
 function nextRoot(run: CrawlState, type: "crs" | "grp"): ContainerRow | null {
-  if (run.rootsClosed.has(type)) return null;
-  const roots = [...run.tree.courses.values()]
-    .filter((course) => course.type === type && course.removedAt === null && run.active.has(course.refId))
-    .map((course) => ({ course, root: run.tree.containers.get(course.refId) }))
-    .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
-      entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
-    .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
+  const roots = rootsToList(run, type);
   if (roots.length > 0 && run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
     run.skippedRoots += roots.length;
     run.rootsClosed.add(type);
@@ -77,12 +75,25 @@ function nextRoot(run: CrawlState, type: "crs" | "grp"): ContainerRow | null {
   return roots[0]?.root ?? null;
 }
 
+/** Active courses' roots of `type` this run still means to list, least recently listed first. */
+function rootsToList(run: CrawlState, type: "crs" | "grp"): { course: CourseRow; root: ContainerRow }[] {
+  if (run.rootsClosed.has(type)) return [];
+  return [...run.tree.courses.values()]
+    .filter((course) => course.type === type && course.removedAt === null && run.active.has(course.refId))
+    .map((course) => ({ course, root: run.tree.containers.get(course.refId) }))
+    .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
+      entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
+    .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
+}
+
 function wantsDownload(run: CrawlState, document: DocumentRow, now: number): boolean {
   if (document.removedAt !== null || document.deletedAt !== null || document.oversize) return false;
   if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;
-  return (document.file === "remote" || outdated) && document.retryAt <= now && !isGone(run.tree, document.parentId);
+  // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
+  const retryBy = run.freshVideos.has(document.id) ? run.clock.now() : now;
+  return (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId);
 }
 
 /** Active courses first, then the memberships page order. */
@@ -93,8 +104,11 @@ function byCoursePriority(run: CrawlState): (courseId: string) => number {
   };
 }
 
-export function downloadQueue(run: CrawlState): DocumentRow[] {
-  const now = run.clock.now();
+/**
+ * A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. What is
+ * left at the end counts as of then (`sync.ts` › finish).
+ */
+export function downloadQueue(run: CrawlState, now = run.startedAt): DocumentRow[] {
   const priority = byCoursePriority(run);
   return [...run.tree.documents.values()]
     .filter((document) => wantsDownload(run, document, now))
@@ -130,14 +144,40 @@ function dueAt(run: CrawlState, row: ContainerRow): number {
  * 12.11.2026).
  */
 export function dueContainers(run: CrawlState): ContainerRow[] {
-  const now = run.clock.now();
   const priority = byCoursePriority(run);
   const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
   return [...run.tree.containers.values()]
-    .filter((row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-      dueAt(run, row) <= now && !isGone(run.tree, row.id))
+    .filter(isDue(run))
     .sort((a, b) => rank(a) - rank(b) || dueAt(run, a) - dueAt(run, b) || priority(a.courseId) - priority(b.courseId) ||
       a.position - b.position);
+}
+
+/**
+ * A schedule from before the crawl counts as it stood at the run's start: a revisit that comes due while the run goes waits for the
+ * next run, so a listing once done stays done and the downloads' total holds (`SyncProgress.toList`). A due time this run set (a
+ * folder it found, one that came back) counts as it comes.
+ */
+function isDue(run: CrawlState, asOfNow = false): (row: ContainerRow) => boolean {
+  const now = run.clock.now();
+  return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
+    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) && !isGone(run.tree, row.id);
+}
+
+export const dueCount = (run: CrawlState, asOfNow = false) => [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
+
+/**
+ * Pages the run still means to read, as far as it knows now (`SyncProgress.toList`): listings in flight, the active roots and the
+ * due containers. A long run can still find a folder due later (a revisit's or a retry's time passing), so 0 is what the run knows
+ * now, not a promise.
+ */
+export function pagesToList(run: CrawlState): number {
+  const groups = run.groupsAhead ? 1 : rootsToList(run, "grp").length;
+  return run.listing + rootsToList(run, "crs").length + groups + dueCount(run);
+}
+
+/** Downloads running or waiting (`SyncProgress.queued`): with `downloaded`, a total that holds while files load at once. */
+export function downloadsLeft(run: CrawlState): number {
+  return downloadQueue(run).filter((document) => !run.downloading.has(document.id)).length + run.downloading.size;
 }
 
 export type Work = { kind: "list"; row: ContainerRow } | { kind: "download"; document: DocumentRow };

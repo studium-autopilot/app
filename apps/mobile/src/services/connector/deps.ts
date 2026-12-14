@@ -38,7 +38,7 @@ export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;
  * gets a one-time notice of what is new; raise it with a part such a student must be told of. 4 since the app adds a sent deck on
  * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026).
  */
-export const CONSENT_VERSION = 5;
+export const CONSENT_VERSION = 6;
 
 /**
  * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only
@@ -63,3 +63,10 @@ export const ARRIVING_DECKS_CONSENT_VERSION = 4;
  * text pack, and the server offers `search_documents` and `read_document` once one is stored.
  */
 export const TEXT_CONSENT_VERSION = 5;
+
+/**
+ * The consent's version since it says that an assistant can delete decks, which the app does on its own from a confirmed
+ * connection, with Rückgängig: from it on the snapshot carries each deck's id and the app announces that its plan changes may
+ * delete decks (`DECK_DELETES_HEADER`), so the server offers `delete_flashcards`.
+ */
+export const DECK_DELETE_CONSENT_VERSION = 6;

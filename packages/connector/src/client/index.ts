@@ -5,6 +5,7 @@
  */
 export { createLinkClient, type AppHttp, type AppHttpRequest, type Call, type Credential, type LinkClient } from "./linkClient";
 export {
+  DECK_DELETES_HEADER,
   DECKS_HEADER,
   DEFAULT_MAX_CONNECTIONS,
   FILES_HEADER,

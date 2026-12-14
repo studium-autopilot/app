@@ -6,7 +6,7 @@
  *                                                     Metro cache and a busy PC the upper end)
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
  *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied] [--network outside|offline|slow]
- *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|text-off|
+ *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|text-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
@@ -52,7 +52,8 @@
  * "Neue Verbindung" is answered "Ja" (`deck-new`), or the deck doesn't open (`deck-broken`); or claude.ai sent a Lernplan change
  * (S100's chapters 3 to 5 understood, „Alles verstanden nach“ 60 %) that the app applies once the page linked and shows on Heute
  * and in the Lernplan (`plan`), chatgpt.com, new, sent it and it applies only after "Ja" (`plan-new`), it doesn't open
- * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`); or the server keeps no document text yet
+ * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`), or it deletes the demo's S100 deck, shown under
+ * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`); or the server keeps no document text yet
  * (`text-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
  * none and refuses the server's work (`work-fails`). --sync (`saSync`) gives the page a stand-in for
  * iCloud (apps/mobile/src/native/webSync.ts), which only a page without the demo syncs with (`--no-demo`): empty (`empty`),
