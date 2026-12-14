@@ -9,8 +9,6 @@ import type { StudyRules } from "../types";
 
 const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
-const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
-const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 const BT_HF = { doc: "BT Hauptfach Politikwissenschaft 2024", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
 const BT_NF = { doc: "BT Nebenfach Politikwissenschaft 2024", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
 const BT_BED = { doc: "BT II 20 B.Ed. Politikwissenschaft 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
@@ -71,7 +69,7 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
     catalogId: "bed-politikwissenschaft-po2024",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_BED_2024, ref: "Art. 3 S. 2", page: "S. 99" }] },
     procedure: "bed2015",
-    allExamsBy: { studySemester: 12, sources: [{ ...AT_BED, ref: "§ 8a S. 1", page: "S. 478" }, { ...AT_BED, ref: "§ 8a S. 2", page: "S. 478" }] },
+    allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: { wording: "Bei einer Arbeit in Politikwissenschaft: die CP der Module M1 bis M8", ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 380" }, atBed("§ 15 Nr. 3")] },
@@ -82,7 +80,7 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module M2, M3, M4, M5, M7 und M8 nach CP gewichtet; M1, M6 und M18 zählen nicht",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_2024, ref: "Art. 2 (§ 8 neu)", page: "S. 98" }, { ...AT_BED, ref: "§ 14 Abs. 3 S. 2", page: "S. 482" }],
+      sources: [{ ...BT_BED_2024, ref: "Art. 2 (§ 8 neu)", page: "S. 98" }, atBed("§ 14 Abs. 3 S. 2")],
     },
     additional: {
       maxEcts: 36,
@@ -94,7 +92,7 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
     catalogId: "med-politikwissenschaft-po2024",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_MED_2024, ref: "Art. 4 S. 2", page: "S. 124" }] },
     procedure: "med2018",
-    allExamsBy: { studySemester: 8, sources: [{ ...AT_MED, ref: "§ 8a S. 1", page: "S. 807" }, { ...AT_MED, ref: "§ 8a S. 2", page: "S. 807" }] },
+    allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
@@ -109,8 +107,8 @@ export const POLITIKWISSENSCHAFT_PART_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt der benoteten Module nach CP gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 7", page: "S. 933" }, { ...AT_MED, ref: "§ 21 Abs. 2", page: "S. 817" }],
+      sources: [{ ...BT_MED, ref: "§ 7 S. 1 und 2", page: "S. 933" }, atMed("§ 14 Abs. 3 S. 2"), atMed("§ 21 Abs. 2 S. 3")],
     },
-    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [{ ...AT_MED, ref: "§ 1 Abs. 4 S. 4", page: "S. 797" }] },
+    additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
 ];
