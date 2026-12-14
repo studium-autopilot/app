@@ -6,6 +6,7 @@ import { SheetScreen } from "../../ui/SheetScreen";
 import { TextField } from "../../ui/TextField";
 import { useToast } from "../../ui/Toast";
 import { goBack } from "../../ui/navigation";
+import { targetEdit } from "./targetEdit";
 
 /**
  * Zielnote, from Einstellungen and Studium's grades: a grade on the degree's scale from the best to the pass limit (Punkte for a
@@ -22,10 +23,10 @@ export function TargetGradeSheet() {
   const hint = targetHint(scale);
   const save = () => {
     if (parsed.kind === "invalid") return;
-    const value = parsed.kind === "grade" ? parsed.value : undefined;
-    if (value !== study.profile.targetGrade) {
-      void actions.updateProfile({ targetGrade: value });
-      toast({ text: value === undefined ? "Zielnote entfernt." : `Zielnote ${typedGrade(value, scale)} gesichert.` });
+    const edit = targetEdit(stored, parsed);
+    if (edit) {
+      void actions.updateProfile({ targetGrade: edit.value });
+      toast({ text: edit.value === undefined ? "Zielnote entfernt." : `Zielnote ${typedGrade(edit.value, scale)} gesichert.` });
     }
     goBack("/einstellungen");
   };
