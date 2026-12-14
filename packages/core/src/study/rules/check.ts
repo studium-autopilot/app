@@ -122,7 +122,7 @@ function scaleIssues(catalog: ProgrammeCatalog): string[] {
   if (!(scale.passedFrom > 0 && scale.passedFrom <= scale.max)) issues.push("points: passedFrom off the scale");
   if (table.length === 0 || table[table.length - 1]?.from !== 0 || (table[0]?.from ?? 0) > scale.max) issues.push("points: toGrade must run from max down to 0");
   table.forEach((entry, index) => {
-    // The degree weighs the converted grade as a German one, so each must be one: 1,0 to 5,0.
+    // The Lernplan reads the converted Zielnote as a German grade (`targetAsGrade`), so each must be one: 1,0 to 5,0.
     if (!(entry.grade >= GERMAN_BEST && entry.grade <= GERMAN_FAILED)) issues.push(`points: toGrade entry ${index} is no German grade`);
     const before = table[index - 1];
     if (before && !(entry.from < before.from && entry.grade > before.grade)) issues.push(`points: toGrade entry ${index} out of order`);

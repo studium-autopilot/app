@@ -5,7 +5,7 @@
  * matching. Per composed track: the parts' blocks, sums and model plans together, their ECTS summed, the strictest last
  * semester, the grade as the frame weighs the parts (`GradePart`), each part's Orientierungsprüfung, and the thesis of the part
  * that carries it. A part's `any` pool takes only that part's modules. The degree grades on the first part's scale; a part on
- * another (a Nebenfach in Punkten) keeps its own for its modules and its Fachnote, which the grade converts.
+ * another (a Nebenfach in Punkten) keeps its own for its modules and its Fachnote, and the degree then has no Gesamtnote.
  */
 import type { ModuleCode } from "../../moduleCode";
 import type { Block, BlockId, GradePart, GradeScale, ModelPlanEntry, OrientationRule, PartRole, Pool, ProgrammeCatalog, TrackPart, TrackRules } from "../rules/types";

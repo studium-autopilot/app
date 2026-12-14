@@ -37,10 +37,10 @@ export interface GradePart {
   /** The blocks of the group as the regulations name them: "Schwerpunktbereiche und Bachelorarbeit". */
   name: string;
   weight: number;
-  /** As the Gesamtnote weighs it: a part on another scale converted. */
+  /** On the part's own scale where it has one (`scale`), else the degree's. */
   mean: number | null;
-  /** A part on its own scale (a Nebenfach in Punkten): that scale and its Fachnote on it. */
-  own?: { scale: GradeScale; mean: number | null };
+  /** A part on its own scale (a Nebenfach in Punkten); its degree has no Gesamtnote. */
+  scale?: GradeScale;
   /** ECTS graded so far, and the ECTS the group ends with. */
   graded: number;
   total: number;
@@ -66,7 +66,7 @@ export function gradeParts(study: StudyData): GradePart[] {
         name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
         weight: grade.weight,
         mean: grade.mean,
-        ...(scale ? { own: { scale, mean: grade.own ?? null } } : {}),
+        ...(scale ? { scale } : {}),
         graded: grade.ects,
         total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
       };

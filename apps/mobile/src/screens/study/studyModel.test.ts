@@ -61,19 +61,18 @@ describe("gradeParts with a part in Punkten", () => {
     },
   };
 
-  it("gives the part's Fachnote on its own scale and the German grade the Gesamtnote weighs", () => {
-    // 11 Punkte → 1,7 by the table.
+  it("gives the part's Fachnote on its own scale, never converted", () => {
     const [part] = gradeParts(studyOf(onPoints, "withThesis", [{ code: "L100", status: "passed", grade: 11 }]));
-    expect(part).toMatchObject({ name: "Wirtschaftswissenschaft", mean: 1.7, own: { scale: POINTS, mean: 11 } });
+    expect(part).toMatchObject({ name: "Wirtschaftswissenschaft", mean: 11, scale: POINTS });
   });
 
   it("keeps the scale while the part has no grade", () => {
     const [part] = gradeParts(studyOf(onPoints, "withThesis"));
-    expect(part).toMatchObject({ mean: null, own: { scale: POINTS, mean: null } });
+    expect(part).toMatchObject({ mean: null, scale: POINTS });
   });
 
   it("gives a part on the degree's scale no own scale", () => {
-    expect(gradeParts(studyOf(bed, "withThesis", [{ code: "L100", status: "passed", grade: 2 }]))[0]?.own).toBeUndefined();
+    expect(gradeParts(studyOf(bed, "withThesis", [{ code: "L100", status: "passed", grade: 2 }]))[0]?.scale).toBeUndefined();
   });
 });
 

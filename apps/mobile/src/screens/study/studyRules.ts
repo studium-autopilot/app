@@ -6,6 +6,7 @@
 import { studyRulesOf, thesisRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/format";
 import { ruleLine, type RuleGroup } from "../model/rules";
+import { NO_GESAMTNOTE, noGesamtnoteRule } from "./gradeScalesNote";
 import type { MilestoneName } from "./journeyModel";
 
 /** "(2028)" or "(31.03.2031)" from the milestone the path shows, nothing where it has none (a summer start). */
@@ -52,7 +53,10 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const decimals = grade.decimals === 1 ? "eine Nachkommastelle" : count(grade.decimals, "Nachkommastelle", "Nachkommastellen");
   // The app cuts every average (Philip, 12.11., as § 19 Abs. 3 Satz 3 BRPO 2021 does for module grades); where the ordinance
   // doesn't say so for the Gesamtnote (`cut` null: § 35 cites Satz 2), the line says that too.
-  add("Gesamtnote", `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`, grade);
+  const gradeLine = ruleLine(`${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`, grade);
+  // A degree with a Fachnote in Punkten forms none (`OverallGrade.mixedScales`): the reason beside the frame's rule.
+  const apart = study.catalog.composition?.parts.some((part) => part.scale) ? [ruleLine(NO_GESAMTNOTE, noGesamtnoteRule(study.catalog))] : [];
+  groups.push({ title: "Gesamtnote", lines: [gradeLine, ...apart] });
   if (additional) {
     const wording = additional.wording ? ` (${additional.wording})` : "";
     const amount = additional.maxEcts === null ? "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze" : `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus`;

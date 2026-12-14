@@ -12,7 +12,7 @@ import { catalog, POINTS } from "../testFixtures";
 import { chooseShare } from "../../studyPlan/target";
 import { catalogIssues } from "./check";
 import type { TrackRules } from "./types";
-import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetAsGrade, targetOn, type PointsScale } from "./gradeScale";
+import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, targetAsGrade, targetOn, type PointsScale } from "./gradeScale";
 
 /** Catalogs on points, which the test of the German scale below leaves out. */
 const ON_POINTS: readonly string[] = [];
@@ -55,14 +55,6 @@ describe("the points' table (AT § 18 (5))", () => {
 
   it("leaves a German grade as it is", () => {
     expect(asGrade(catalog.grades, 2.3)).toBe(2.3);
-  });
-
-  it("names the fewest points that reach a grade, none for one better than 1,0", () => {
-    expect(pointsFor(POINTS, 2.0)).toBe(9.5);
-    expect(pointsFor(POINTS, 2.245)).toBe(9.5);
-    expect(pointsFor(POINTS, 1.0)).toBe(14);
-    expect(pointsFor(POINTS, 4.0)).toBe(4);
-    expect(pointsFor(POINTS, 0.9)).toBeNull();
   });
 });
 

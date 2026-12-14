@@ -37,17 +37,11 @@ export function withinScale(scale: GradeScale, value: number): boolean {
   return value >= Math.min(...scale.steps) - EPSILON && value <= Math.max(...scale.steps) + EPSILON;
 }
 
-/** A grade as a German grade: itself, or the points' entry of `toGrade`. */
+/** A grade as a German grade: itself, or the points' entry of `toGrade`; only for `targetAsGrade`. */
 export function asGrade(scale: GradeScale, value: number): number {
   if (!isPoints(scale)) return value;
   const entry = scale.toGrade.find((e) => value >= e.from - EPSILON) ?? scale.toGrade[scale.toGrade.length - 1];
   return entry?.grade ?? value;
-}
-
-/** The fewest points that `asGrade` turns into `grade` or better; null where none do (better than the table's best). */
-export function pointsFor(scale: PointsScale, grade: number): number | null {
-  const reaching = scale.toGrade.filter((e) => e.grade <= grade + EPSILON);
-  return reaching.length > 0 ? Math.min(...reaching.map((e) => e.from)) : null;
 }
 
 /** The scale a module's grade is on: its part's in a degree whose parts grade on different scales, else the catalog's. */
@@ -58,7 +52,7 @@ export function moduleScale(catalog: Pick<ProgrammeCatalog, "grades" | "composit
 /**
  * The Zielnote where it lies on the degree's scale, from the best grade to the pass limit; none outside that range, as one typed
  * while the student studied a programme on the other scale (a Nebenfach Rechtswissenschaft on its own, then a degree in German
- * grades). The Zielnote carries no scale: only 4 lies on both, "pass" on both, and 4 Punkte convert to 4,0.
+ * grades). The Zielnote carries no scale: only 4 lies on both, "pass" on both.
  */
 export function targetOn(scale: GradeScale, target: number | undefined): number | undefined {
   if (target === undefined) return undefined;

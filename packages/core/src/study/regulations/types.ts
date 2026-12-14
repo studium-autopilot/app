@@ -138,7 +138,12 @@ export interface StudyRules {
   /** Applying for a semester abroad: when and through what (Erasmus in November of the 3rd study semester). */
   abroadApplication: (Sourced & StudyWhen & { wording: string }) | null;
   /** How the Gesamtnote is formed; `cut` null where the ordinance doesn't say whether it is cut or rounded. */
-  grade: Sourced & { wording: string; decimals: number; cut: true | null };
+  /**
+   * `inDegree`: what a part's own ordinance says of the Gesamtnote of a degree it is part of, where its Fachnote is on another
+   * scale (AT Nebenfach Rechtswissenschaft § 23 (1) S. 2 leaves it to the Hauptfach's ordinance): the sources of why such a
+   * degree has no Gesamtnote (`OverallGrade.mixedScales`).
+   */
+  grade: Sourced & { wording: string; decimals: number; cut: true | null; inDegree?: Sourced };
   /**
    * Zusatzleistungen beyond the degree (the catalog's `additionalMaxEcts`): `maxEcts` null where the ordinance allows them without
    * a limit; the rule null where no source says.

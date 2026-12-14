@@ -1,8 +1,8 @@
 /**
  * The study part of the agent snapshot: programme, the catalog's modules with the student's state, ECTS, grade and milestones.
  * The snapshot names no grade scale, so an assistant reads every grade in it as a German grade: values in juristischen Punkten (a
- * Nebenfach Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) stay out of it
- * (docs/connector.md › Snapshot).
+ * Nebenfach Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) stay out of it. A degree with
+ * such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook either (docs/connector.md › Snapshot).
  */
 import { chosenTrack } from "../study/catalog/lookup";
 import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
@@ -63,11 +63,8 @@ export function agentModules(data: StudyData): AgentModule[] {
 function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "needs"> {
   if (isPoints(data.catalog.grades)) return { outlook: "none" };
   const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, data.profile.targetGrade, data.courses);
-  // `part`: a mean in Punkten for a points part's open modules.
-  if (outlook.kind === "needs") return outlook.part === undefined ? { outlook: "needs", needs: outlook.average } : { outlook: "none" };
+  if (outlook.kind === "needs") return { outlook: "needs", needs: outlook.average };
   if (outlook.kind === "done") return { outlook: outlook.reached ? "reached" : "missed" };
-  // A degree whose parts grade on different scales and both still open has no single mean.
-  if (outlook.kind === "mixed") return { outlook: "none" };
   return { outlook: outlook.kind };
 }
 
@@ -87,7 +84,8 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const orientation = ects.orientation;
   const points = isPoints(catalog.grades);
   const inPoints = pointsGroups(catalog, profile.track);
-  const target = points ? undefined : targetOn(catalog.grades, profile.targetGrade);
+  // A Zielnote stands for a Gesamtnote: none on points alone, none where the parts' scales leave the degree without one.
+  const target = points || grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
   return {
     ects: {
       earned: ects.earned,

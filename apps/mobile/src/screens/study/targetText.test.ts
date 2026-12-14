@@ -4,7 +4,6 @@ import { outlookText } from "./targetText";
 
 const GRADES: GradeScale = { steps: [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 5], passedUpTo: 4, decimals: 1 };
 const POINTS: GradeScale = { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 14, grade: 1 }, { from: 4, grade: 4 }, { from: 0, grade: 5 }] };
-const part = (name: string, scale?: GradeScale) => ({ name, weight: 0.5, mean: null, graded: 0, total: 60, ...(scale ? { own: { scale, mean: null } } : {}) });
 
 describe("outlookText", () => {
   it("says the Zielnote's outlook as before for a single programme or a degree with every part", () => {
@@ -33,14 +32,8 @@ describe("outlookText", () => {
     expect(outlookText({ kind: "none" }, GRADES, ["subject"])).toBe("Ab der ersten Note steht hier der nötige Schnitt");
   });
 
-  it("says a mean in Punkten on the points scale, and for the part in Punkten it is asked of", () => {
+  it("says a mean in Punkten on the points scale", () => {
     expect(outlookText({ kind: "needs", average: 10.09 }, POINTS)).toBe("Im Schnitt 10,09 Punkte in den übrigen Modulen nötig");
     expect(outlookText({ kind: "unreachable" }, POINTS)).toBe("Nicht mehr erreichbar, auch nicht mit lauter 18 Punkten");
-    const parts = [part("Erfunden"), part("Rechtswissenschaft", POINTS)];
-    expect(outlookText({ kind: "needs", average: 8.75, part: 1 }, GRADES, [], parts)).toBe(
-      "Im Schnitt 8,75 Punkte in den übrigen Modulen von Rechtswissenschaft nötig",
-    );
-    expect(outlookText({ kind: "unreachable" }, GRADES, [], parts)).toBe("Nicht mehr erreichbar");
-    expect(outlookText({ kind: "mixed" }, GRADES, [], parts)).toBe("Der nötige Schnitt steht hier, sobald ein Fach fertig benotet ist");
   });
 });

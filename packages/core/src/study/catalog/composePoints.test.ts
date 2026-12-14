@@ -1,7 +1,7 @@
 /**
  * A Nebenfach in juristischen Punkten, invented: on its own (its Gesamtnote and Zielnote in Punkten) and beside a Hauptfach in
- * German grades, where its Fachnote is cut on points and enters the Gesamtnote by the table (AT Nebenfach Rechtswissenschaft
- * § 18 (5)). Every number below is worked out by hand in the comments.
+ * German grades, where its Fachnote is cut on points and the degree forms no Gesamtnote: no ordinance says at which step Punkte
+ * become a German grade (docs/study-model.md › Grade scales). Every number below is worked out by hand in the comments.
  */
 import { describe, expect, it } from "vitest";
 import type { ModuleState } from "../plan/status";
@@ -62,65 +62,40 @@ describe("a Hauptfach in German grades with a Nebenfach in Punkten (KRPO 2021: 9
     expect(degree.composition?.parts.map((part) => part.scale?.modules ?? null)).toEqual([null, ["J1", "J2"]]);
   });
 
-  it("weighs the Nebenfach's Fachnote by the grade its points convert to", () => {
+  it("forms no Gesamtnote and keeps each Fachnote on its own scale", () => {
     const grade = overallGrade(degree, [...HF_DONE, passed("J1", 11), passed("J2", 9.25)], "standard");
-    // HF: (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 183,3 / 99 = 1,851… → 1,85. NF: 9,83 Punkte → 2,0 (9,5 bis 10,49).
-    expect(grade.parts?.map((part) => [part.mean, part.own])).toEqual([[1.85, undefined], [2.0, 9.83]]);
-    // (99 · 1,85 + 60 · 2,0) / 159 = 303,15 / 159 = 1,906… → 1,9
-    expect(grade.grade).toBe(1.9);
+    // HF: (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 183,3 / 99 = 1,851… → 1,85. NF: (20 · 11 + 40 · 9,25) / 60 = 9,833… → 9,83 Punkte.
+    expect(grade.parts?.map((part) => part.mean)).toEqual([1.85, 9.83]);
+    expect(grade.grade).toBeNull();
+    expect(grade.mixedScales).toBe(true);
+    // Nor while only the Hauptfach has grades: the Nebenfach's Fachnote would still enter it.
+    expect(overallGrade(degree, HF_DONE, "standard")).toMatchObject({ grade: null, mixedScales: true });
   });
 
   it("refuses a points grade on a Hauptfach module and a German grade's limit on a Nebenfach module", () => {
     expect(overallGrade(degree, [passed("H1", 11), passed("J1", 3.5)], "standard").invalid).toEqual(["H1", "J1"]);
   });
 
-  it("names no single mean while both parts have grades to come", () => {
-    expect(targetOutlook(degree, [passed("H1", 1.7), passed("J1", 11)], "standard", 2.0)).toEqual({ kind: "mixed" });
+  it("has no Zielnote outlook, however far either part is graded", () => {
+    for (const states of [[passed("H1", 1.7), passed("J1", 11)], [passed("H1", 1.7), passed("J1", 11), passed("J2", 9.25)], [...HF_DONE, passed("J1", 11)], [...HF_DONE, passed("J1", 11), passed("J2", 9.25)]]) {
+      expect(targetOutlook(degree, states, "standard", 2.0)).toEqual({ kind: "none" });
+    }
   });
+});
 
-  it("asks the Hauptfach's open modules for a German mean once the Nebenfach is graded", () => {
-    // Fixed: (54 · 1,7 + 60 · 2,0) / 159; open 45 / 159: (2,0 · 159 − 211,8) / 45 = 2,36 → 2,3 (the degree's one decimal).
-    const states = [passed("H1", 1.7), passed("J1", 11), passed("J2", 9.25)];
-    expect(targetOutlook(degree, states, "standard", 2.0)).toEqual({ kind: "needs", average: 2.3 });
-  });
-
-  it("asks the Nebenfach's open modules for the points that reach the grade it needs once the Hauptfach is graded", () => {
-    const states = [...HF_DONE, passed("J1", 11)];
-    // The Nebenfach needs (2,0 · 159 − 183,3) / 60 = 2,245, so 2,0: from 9,5 Punkte; J2 (9,5 · 60 − 220) / 40 = 8,75.
-    expect(targetOutlook(degree, states, "standard", 2.0)).toEqual({ kind: "needs", average: 8.75, part: 1 });
-    // Check: J2 8,75 → (220 + 350) / 60 = 9,5 → 2,0 → (183,15 + 120) / 159 → 1,9.
-    expect(overallGrade(degree, [...states, passed("J2", 8.75)], "standard").grade).toBe(1.9);
-    // 3,0 needs 4,895 from the Nebenfach: passing gives at worst 4,0; 1,0 would need better than 1,0.
-    expect(targetOutlook(degree, states, "standard", 3.0)).toEqual({ kind: "safe" });
-    expect(targetOutlook(degree, states, "standard", 1.0)).toEqual({ kind: "unreachable" });
-  });
+describe("a degree all in German grades", () => {
+  const hfRules = hf.rules.standard as TrackRules;
+  const halves = { ...hf, rules: { standard: { ...hfRules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
 
   it("leaves a thesis recognised without a grade out of the Hauptfach alone, not out of the degree", () => {
     // The Hauptfach's core and thesis weigh 1 : 1 in its Fachnote; HBA recognised without a grade leaves its half to core.
-    const rules = hf.rules.standard as TrackRules;
-    const halves = { ...hf, rules: { standard: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
-    const split = composedCatalog(KRPO_2021, [halves, nf], []);
-    const states: ModuleState[] = [{ code: "HBA", status: "recognised" }, passed("H1", 1.7), passed("J1", 14), passed("J2", 14)];
-    // NF 14 → 1,0. HF core alone: (1,8 · 159 − 60 · 1,0) / 99 = 2,2848 from (54 · 1,7 + 33 · m) / 87, so m = 3,24… → 3,2.
-    expect(targetOutlook(split, states, "standard", 1.8)).toEqual({ kind: "needs", average: 3.2 });
-    // Check: H2 3,0 → HF 190,8 / 87 = 2,193… → 2,19 → (216,81 + 60) / 159 = 1,74… → 1,7. H2 4,0 → 2,57 → 1,9, which misses 1,8.
-    expect(overallGrade(split, [...states, passed("H2", 3.0)], "standard").grade).toBe(1.7);
-    expect(overallGrade(split, [...states, passed("H2", 4)], "standard").grade).toBe(1.9);
-  });
-
-  it("does the same in a degree all in German grades", () => {
-    const rules = hf.rules.standard as TrackRules;
-    const halves = { ...hf, rules: { standard: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
     const german = composedCatalog(KRPO_2021, [halves, { ...nf, grades: hf.grades }], []);
     const states: ModuleState[] = [{ code: "HBA", status: "recognised" }, passed("H1", 1.7), passed("J1", 1.0), passed("J2", 1.0)];
-    // As above with the Nebenfach at 1,0: H2 needs 3,24… → 3,2. Spread over the whole degree, the half left by HBA made it safe.
+    // NF 1,0. HF core alone: (1,8 · 159 − 60 · 1,0) / 99 = 2,2848 from (54 · 1,7 + 33 · m) / 87, so m = 3,24… → 3,2. Spread
+    // over the whole degree, the half left by HBA made it safe.
     expect(targetOutlook(german, states, "standard", 1.8)).toEqual({ kind: "needs", average: 3.2 });
+    // Check: H2 3,0 → HF 190,8 / 87 = 2,193… → 2,19 → (216,81 + 60) / 159 = 1,74… → 1,7. H2 4,0 → 2,57 → 1,9, which misses 1,8.
+    expect(overallGrade(german, [...states, passed("H2", 3.0)], "standard").grade).toBe(1.7);
     expect(overallGrade(german, [...states, passed("H2", 4)], "standard").grade).toBe(1.9);
-  });
-
-  it("says done once everything is graded", () => {
-    const all = [...HF_DONE, passed("J1", 11), passed("J2", 9.25)];
-    expect(targetOutlook(degree, all, "standard", 1.9)).toEqual({ kind: "done", reached: true });
-    expect(targetOutlook(degree, all, "standard", 1.8)).toEqual({ kind: "done", reached: false });
   });
 });

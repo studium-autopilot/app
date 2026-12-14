@@ -6,8 +6,8 @@
  * its group's factor, and each group's `weight` reported is the share its ECTS will carry at the end. The result keeps the scale's
  * decimals and cuts the rest, never rounding: BRPO 2021 § 19 Abs. 3 Satz 3, "alle weiteren Stellen werden ohne Rundung
  * gestrichen", for the Gesamtnote with § 35 Abs. 2 (Philip, 12.11.). Each module's grade is checked on its own scale
- * (`moduleScale`): a Nebenfach in Punkten keeps its points up to its Fachnote (`partsGrade`). The Zielnote outlook is
- * `targetOutlook`.
+ * (`moduleScale`): a Nebenfach in Punkten keeps its points up to its Fachnote, and its degree has no Gesamtnote (`partsGrade`,
+ * `mixedScales`). The Zielnote outlook is `targetOutlook`.
  */
 import type { ModuleCode } from "../../moduleCode";
 import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
@@ -32,6 +32,11 @@ export interface OverallGrade {
   groups: readonly GroupMean[];
   /** A degree made of parts: each part's Fachnote and share, the thesis's where the frame weighs it on its own. */
   parts?: readonly PartGrade[];
+  /**
+   * A degree whose parts grade on different scales (a Nebenfach in Punkten): `grade` is null, since no ordinance sets how a
+   * Fachnote in Punkten counts in the Gesamtnote; each part's Fachnote stays on its own scale.
+   */
+  mixedScales?: true;
   /** Passed modules whose grade is not a grade step, or any done module with a grade outside the scale. */
   invalid: readonly ModuleCode[];
   /** Passed graded modules without a grade yet. */
@@ -115,7 +120,9 @@ export function overallGrade(
     const totals = groupTotals(catalog, states, choice, courses);
     const combined = partsGrade(rule.parts, means.map((m, index) => ({ ...m, total: totals[index] ?? 0 })));
     const groups = means.map((m, index) => ({ ...m, weight: combined.groupWeights[index] ?? 0 }));
-    return { grade: combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals), groups, parts: combined.parts, invalid, missing };
+    const grade = combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals);
+    const mixed = rule.parts.some((part) => part.scale) ? { mixedScales: true as const } : {};
+    return { grade, groups, parts: combined.parts, ...mixed, invalid, missing };
   }
   const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
   const groups = means.map((m, index): GroupMean => ({ ...m, weight: shares?.[index] ?? m.weight }));

@@ -1,8 +1,8 @@
-import { bestGrade, overallGrade, passLimit, targetOn, targetOutlook, type GradeScale as Scale, type StudyData } from "@studium-autopilot/core";
+import { bestGrade, overallGrade, passLimit, targetOn, targetOutlook, type GradeScale as Scale, type PartRole, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
-import { averageGrade, decimal, joinParts, percent } from "../../ui/format";
+import { decimal, joinParts, percent } from "../../ui/format";
 import { averageOn, typedGrade } from "../../ui/gradeText";
 import { GradeScale, Mark, type GradeMark, type GradeMarkKind } from "../../ui/GradeScale";
 import { ProgressBar } from "../../ui/ProgressBar";
@@ -12,7 +12,8 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts, type GradePart } from "./studyModel";
-import { outlookText } from "./targetText";
+import { NO_GESAMTNOTE, noGesamtnoteBasis } from "./gradeScalesNote";
+import { NO_OUTLOOK, outlookText } from "./targetText";
 
 /**
  * The scale bar's ticks: the whole German grades; on the points scale where the Notenstufen of a single exam begin (sehr gut
@@ -42,6 +43,45 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
   );
 }
 
+/** Each part's Fachnote with how much of it is graded; `shares` with its share of the Gesamtnote. */
+function PartRows({ parts, shares, value }: { parts: readonly GradePart[]; shares: boolean; value: (part: GradePart) => string | null }) {
+  return parts.map((part) => (
+    <View
+      key={part.name}
+      style={styles.part}
+      accessible
+      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`}
+    >
+      <View style={styles.line}>
+        <Txt variant="meta" tone="text" style={styles.flex}>
+          {shares ? joinParts(part.name, percent(part.weight)) : part.name}
+        </Txt>
+        <Txt variant="meta" tone={part.mean === null ? "muted" : "text"} tabular>
+          {value(part) ?? "–"}
+        </Txt>
+      </View>
+      <ProgressBar share={part.total ? part.graded / part.total : 0} />
+      <Txt variant="small" tone="muted" tabular>
+        {`${decimal(part.graded)} / ${decimal(part.total)} ECTS benotet`}
+      </Txt>
+    </View>
+  ));
+}
+
+/** The slots the app has no catalog for, under the parts. */
+function MissingParts({ missing }: { missing: readonly PartRole[] }) {
+  return missing.map((role, index) => (
+    <View key={`${role}-${index}`} style={styles.line}>
+      <Txt variant="meta" tone="text" style={styles.flex}>
+        {PART_SLOT_LABEL[role]}
+      </Txt>
+      <Txt variant="meta" tone="muted">
+        {PART_MISSING}
+      </Txt>
+    </View>
+  ));
+}
+
 /**
  * Gesamtnote: the grade in the display serif, then on the scale from the best grade to the pass limit, with its weighted parts, the Zielnote and the mean
  * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
@@ -49,26 +89,62 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
  * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
  * Gesamtnote stays provisional until every part is there, and what the Zielnote needs is said for the parts in the app alone
  * (`outlookText`). Everything is on the degree's scale (Punkte from 18 down to 4 for a Nebenfach Rechtswissenschaft on its
- * own); a part on its own scale shows its Fachnote in Punkten and the grade it counts as.
+ * own). A degree with a Fachnote in Punkten has no Gesamtnote (`mixedScales`): the card says why and where that stands, and lists
+ * each Fachnote on its own scale without a share or a bar, since no one scale holds them all.
  */
 export function GradeCard({ study }: { study: StudyData }) {
   const { catalog, modules, profile, courses } = study;
   const overall = overallGrade(catalog, modules, profile.track, courses);
   const scale = catalog.grades;
   const target = targetOn(scale, profile.targetGrade);
-  if (overall.grade === null && target === undefined) return null;
+  const parts = gradeParts(study);
+  const apart = overall.mixedScales === true;
+  if (overall.grade === null && target === undefined && !(apart && parts.some((part) => part.mean !== null))) return null;
   const outlook = targetOutlook(catalog, modules, profile.track, target, courses);
   // Every average here cut after the scale's decimals, never rounded (BRPO 2021 § 19 Abs. 3 Satz 3): the parts' means stay
   // uncut in the sum (BT § 13), so `grade` would show 1,77 beside a Gesamtnote of 1,76.
   const decimals = scale.decimals;
-  const parts = gradeParts(study);
   const average = (value: number) => averageOn(value, scale, decimals);
-  // A mean on a part's own scale has no place on the degree's bar.
-  const needed = outlook.kind === "needs" && outlook.part === undefined ? outlook.average : null;
+  const needed = outlook.kind === "needs" ? outlook.average : null;
   const missing = catalog.composition?.missing ?? [];
-  const said = outlookText(outlook, scale, missing, parts);
+  const said = apart ? NO_OUTLOOK : outlookText(outlook, scale, missing);
   const weighted = parts.length > 1;
   const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
+  // A part on its own scale (`GradePart.scale`): its Fachnote as its ordinance writes it.
+  const partValue = (part: GradePart) => (part.mean === null ? null : part.scale ? averageOn(part.mean, part.scale) : average(part.mean));
+  const zielnote = (
+    <RowGroup>
+      {target !== undefined ? (
+        <Row title={`Zielnote ${typedGrade(target, scale)}`} meta={said} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
+      ) : (
+        <Row title="Zielnote" end={{ kind: "value", text: "Eintragen", tone: "accentText" }} onPress={() => router.push("/zielnote")} />
+      )}
+    </RowGroup>
+  );
+  if (apart) {
+    const basis = noGesamtnoteBasis(catalog);
+    return (
+      <View style={styles.stack}>
+        <Card label="Gesamtnote">
+          <View style={styles.note} accessible accessibilityLabel={basis ? `${NO_GESAMTNOTE} ${basis}` : NO_GESAMTNOTE}>
+            <Txt variant="body" tone="text">
+              {NO_GESAMTNOTE}
+            </Txt>
+            {basis ? (
+              <Txt variant="small" tone="muted">
+                {basis}
+              </Txt>
+            ) : null}
+          </View>
+          <View style={styles.parts}>
+            <PartRows parts={parts} shares={false} value={partValue} />
+            <MissingParts missing={missing} />
+          </View>
+        </Card>
+        {zielnote}
+      </View>
+    );
+  }
   const marks: GradeMark[] = [
     ...(weighted ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }])) : []),
     ...(target !== undefined ? [{ value: target, kind: "target" as const }] : []),
@@ -81,12 +157,6 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(needed !== null ? [{ kind: "needed" as const, text: `nötig ${average(needed)}` }] : []),
     ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }] : []),
   ];
-  // A part in Punkten: its Fachnote as its ordinance writes it, two decimals cut, and the grade the table gives it.
-  const partValue = (part: GradePart) =>
-    part.own ? (part.own.mean === null ? null : averageOn(part.own.mean, part.own.scale)) : part.mean === null ? null : average(part.mean);
-  const counted = (part: GradePart) => (part.own && part.mean !== null ? `zählt als ${averageGrade(part.mean, 1)}` : null);
-  const partLabel = (part: GradePart) =>
-    `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${joinParts(partValue(part) ?? "noch keine Note", counted(part))}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
   return (
     <View style={styles.stack}>
       <Card label="Gesamtnote">
@@ -116,41 +186,11 @@ export function GradeCard({ study }: { study: StudyData }) {
         />
         <Legend items={legend} />
         <View style={styles.parts}>
-          {parts.map((part) => (
-            <View key={part.name} style={styles.part} accessible accessibilityLabel={partLabel(part)}>
-              <View style={styles.line}>
-                <Txt variant="meta" tone="text" style={styles.flex}>
-                  {weighted ? joinParts(part.name, percent(part.weight)) : "Benotet"}
-                </Txt>
-                <Txt variant="meta" tone={part.mean === null ? "muted" : "text"} tabular>
-                  {partValue(part) ?? "–"}
-                </Txt>
-              </View>
-              <ProgressBar share={part.total ? part.graded / part.total : 0} />
-              <Txt variant="small" tone="muted" tabular>
-                {joinParts(`${decimal(part.graded)} / ${decimal(part.total)} ECTS benotet`, counted(part))}
-              </Txt>
-            </View>
-          ))}
-          {missing.map((role, index) => (
-            <View key={`${role}-${index}`} style={styles.line}>
-              <Txt variant="meta" tone="text" style={styles.flex}>
-                {PART_SLOT_LABEL[role]}
-              </Txt>
-              <Txt variant="meta" tone="muted">
-                {PART_MISSING}
-              </Txt>
-            </View>
-          ))}
+          <PartRows parts={weighted ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))} shares={weighted} value={partValue} />
+          <MissingParts missing={missing} />
         </View>
       </Card>
-      <RowGroup>
-        {target !== undefined ? (
-          <Row title={`Zielnote ${typedGrade(target, scale)}`} meta={said} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
-        ) : (
-          <Row title="Zielnote" end={{ kind: "value", text: "Eintragen", tone: "accentText" }} onPress={() => router.push("/zielnote")} />
-        )}
-      </RowGroup>
+      {zielnote}
     </View>
   );
 }
@@ -162,6 +202,7 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendMark: { width: 16, height: 22, alignItems: "center", justifyContent: "center" },
   parts: { gap: SPACE.m, marginTop: SPACE.s },
+  note: { gap: SPACE.xs },
   part: { gap: 2 },
   line: { flexDirection: "row", alignItems: "baseline", gap: SPACE.s },
   flex: { flex: 1 },

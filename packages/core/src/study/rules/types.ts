@@ -35,9 +35,9 @@ export interface CatalogPart {
 /**
  * A grade scale (docs/study-model.md › Grade scales). `grade`, where `kind` is absent: the German grades, lower is better, valid
  * `steps` (1,0, 1,3 … 5,0) up to the pass limit `passedUpTo`. `points`: the juristische Punkte, higher is better, a grade from 0 to
- * `max` with up to two decimals (a module of several exams is their CP-weighted mean), passed from `passedFrom`; `toGrade` turns a
- * points grade into a German one where a degree weighs it with grades of the other scale: the first entry whose `from` it reaches,
- * highest `from` first. `decimals`: those the scale's Gesamtnote (a part's Fachnote) keeps, cut.
+ * `max` with up to two decimals (a module of several exams is their CP-weighted mean), passed from `passedFrom`; `toGrade` is the
+ * ordinance's table from Punkte to German grades, the first entry whose `from` a value reaches, highest `from` first: read only
+ * for the Lernplan's share by target grade (`targetAsGrade`), never for a grade. `decimals`: those the scale's Gesamtnote (a part's Fachnote) keeps, cut.
  */
 export type GradeScale =
   | { kind?: "grade"; steps: readonly number[]; passedUpTo: number; decimals: number }
@@ -65,7 +65,8 @@ export interface Composition {
  * One part of a composed Gesamtnote: its Fachnote from its own `groups` (indices into the grade's groups) by its own weighting,
  * cut to its own decimals, weighted with the others by `weight` (scaled to the parts that have grades, as groups are).
  * `part`: the index in `Composition.parts`, or `thesis` where the frame weighs the thesis on its own (Lehramt). `scale`: the
- * part's own where it isn't the degree's; the Fachnote is formed and cut on it, then converted (`GradeScale` `toGrade`).
+ * part's own where it isn't the degree's; the Fachnote is formed and cut on it, and the degree has no Gesamtnote
+ * (`OverallGrade.mixedScales`).
  */
 export interface GradePart {
   part: number | "thesis";

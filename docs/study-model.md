@@ -126,7 +126,7 @@ its own Besonderer Teil.
   less its ungraded überfachliche Kompetenzen (99 : 60 at 180 CP; see Open). While a part is missing the Gesamtnote is
   provisional.
 - **A part on another scale** (a Nebenfach in juristischen Punkten): see Grade scales. Its modules keep their grades in Punkten,
-  its Fachnote is formed and cut in Punkten, and the Gesamtnote weighs the German grade the part's table turns it into.
+  its Fachnote is formed and cut in Punkten, and the degree has no Gesamtnote.
 - **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
   as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
   by the earliest deadline (the safe side).
@@ -238,21 +238,23 @@ grade with up to two decimals since a module of several exams has their CP-weigh
 - **On its own** (a Nebenfach picked alone): the Gesamtnote, the Zielnote and the mean it needs are in Punkten, the mean raised to
   its two decimals rather than cut, so it never names one that falls short.
 - **In a degree:** the degree grades on its first part's scale, so a part on points never heads one (`catalogIssues`). Each module
-  of a part on another scale is entered, checked and shown on that scale (`moduleScale`), its Fachnote is cut in Punkten, and the
-  Gesamtnote weighs the German grade the table turns it into. Studium shows that Fachnote in Punkten with the grade it counts as.
-- **Zielnote in a degree with a points part:** the table is a step function, so no single mean exists while both scales still
-  have grades to come; the outlook says so (`mixed`) instead of guessing. Once the Nebenfach is graded its converted Fachnote is
-  fixed and the other parts' modules get a German mean; once only the Nebenfach is open, the outlook takes the German grade it
-  needs, the fewest Punkte that reach it (`pointsFor`) and the mean its open modules need for those, in Punkten. A Zielnote off
-  the degree's scale counts as none (`targetOn`): it carries no scale, so this is a range check, and only 4 lies on both ("pass",
-  4 Punkte convert to 4,0).
+  of a part on another scale is entered, checked and shown on that scale (`moduleScale`), and its Fachnote is cut in Punkten
+  (AT § 23 (2) S. 2 with § 18 (3) S. 2) and shown in Punkten.
+- **No Gesamtnote beside a Fachnote in Punkten** (Philip, 14.12.: no assumption). No ordinance says at which step Punkte become a
+  German grade: AT § 23 (1) S. 2 leaves the Bachelor-Gesamtnote to the Hauptfach's ordinance, KRPO § 35 (2) weighs the
+  Fachgesamtnoten by CP without a word on Punkte, and the table of AT § 18 (5) doesn't say when it applies. Converting the
+  Fachnote once or each module first give different Gesamtnoten, so the app forms none (`OverallGrade.mixedScales`), and nothing
+  derived from one: no Zielnote outlook, no mean needed across parts, nothing in the snapshot. Studium says why, with those
+  sources (`StudyRules.grade.inDegree` for the part's own), and that the Prüfungsamt decides.
+- **Zielnote:** one off the degree's scale counts as none (`targetOn`): it carries no scale, so this is a range check, and only 4
+  lies on both ("pass" on both).
 - **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
   a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
 - **Left out:** own courses (an `own` block) are graded on the degree's scale only, so a catalog on points can't have one
-  (`catalogIssues`). A points Hauptfach would
-  need the other direction of the table, which no ordinance gives. The connector's snapshot names no scale, so it withholds
-  every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval. The Lernplan's share by
-  target grade reads a Zielnote in Punkten as the grade it converts to (`targetAsGrade`).
+  (`catalogIssues`). The connector's snapshot names no
+  scale, so it withholds every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval.
+- **The table's one use:** the Lernplan's share by target grade reads a Zielnote in Punkten as the grade the table gives it
+  (`targetAsGrade`). That picks a study effort, it states no grade, so the table may serve it; nothing else converts.
 
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an
