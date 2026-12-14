@@ -54,12 +54,11 @@ const GLYPH = {
 };
 export const svg = (name, size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${GLYPH[name]}</svg>`;
 
-/** The helpers for one device and one layout; `screens` is the folder of the simulator shots. */
-export function frameFor(deviceName, layoutName, screens) {
+/** The helpers for one device and one layout; `src` gives a screen's file URL by its route name. */
+export function frameFor(deviceName, layoutName, src) {
   const d = DEVICES[deviceName], lay = d.layouts[layoutName];
   const left = (d.width - d.frame) / 2, scrW = d.frame - 2 * d.bezel, pt = scrW / d.screen.w, scrH = Math.round(d.screen.h * pt);
   const frameH = scrH + 2 * d.bezel, cardW = Math.round(d.frame * 1.09), cardL = (d.width - cardW) / 2;
-  const src = (name) => `${screens}/${name}.png`;
   /** Where a screen point lands on the canvas. */
   const y = (p) => Math.round(lay.device + d.bezel + p * pt);
 

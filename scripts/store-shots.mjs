@@ -6,14 +6,15 @@
 //   (the same with -f device='iPad Pro 13-inch (M5)'), then gh run download <id> -n sim-shots -D <dir>
 //   node scripts/store-shots.mjs --screens <dir> --device iphone|ipad [--out <dir>] [<image id>…]
 //
-// <dir> holds one light PNG per route name (heute.png, ki.png, …). Writes <out>/<id>.png (default artifacts/store/<device>/)
+// <dir> holds the light shots as the run names them (iPhone-18-Pro-light-heute.png, …; or heute.png). A route without its shot
+// stops the run. Writes <out>/<id>.png (default artifacts/store/<device>/)
 // at the store's size: iPhone 6.9" 1320 × 2868, iPad 13" 2064 × 2752. Uploading them to App Store Connect needs Philip's OK.
 //
 // MEASURED holds, per device, the row borders (in points) where the lifted cards start and end. They come from the shots and
 // change with the screens: after a layout change, open the new shot, read the borders off, and check that no card cuts a row.
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { DEVICES, frameFor, page, svg } from "./store-frame.mjs";
 
@@ -92,7 +93,10 @@ function args(argv) {
   const o = { ids: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--screens" || a === "--device" || a === "--out") o[a.slice(2)] = argv[++i];
+    if (a === "--screens" || a === "--device" || a === "--out") {
+      if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
+      o[a.slice(2)] = argv[++i];
+    }
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else o.ids.push(a);
   }
@@ -101,10 +105,27 @@ function args(argv) {
   return o;
 }
 
+/**
+ * The light shots in `dir` by route name: as sim-shots.yml names them (`<device>-light-<route>.png`, only this device's) or
+ * plain `<route>.png`. Asking for a route without a shot throws, so no image is written without its screen.
+ */
+function shotsIn(dir, device) {
+  const prefix = device === "ipad" ? "iPad-" : "iPhone-", found = new Map();
+  for (const file of fs.readdirSync(dir)) {
+    const run = /^(.+)-light-(\w+)\.png$/.exec(file), plain = /^(\w+)\.png$/.exec(file);
+    if (run && run[1].startsWith(prefix)) found.set(run[2], file);
+    else if (plain && !found.has(plain[1])) found.set(plain[1], file);
+  }
+  return (route) => {
+    if (!found.has(route)) throw new Error(`no light ${device} shot of "${route}" in ${dir}`);
+    return pathToFileURL(path.join(dir, found.get(route))).href;
+  };
+}
+
 const o = args(process.argv.slice(2));
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.resolve(o.out ?? path.join(root, "artifacts", "store", o.device));
-const screens = pathToFileURL(path.resolve(o.screens)).href;
+const screens = shotsIn(path.resolve(o.screens), o.device);
 const fonts = pathToFileURL(path.join(root, "apps", "mobile", "assets", "fonts")).href;
 const d = DEVICES[o.device];
 fs.mkdirSync(out, { recursive: true });
