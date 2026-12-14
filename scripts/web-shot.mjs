@@ -27,9 +27,10 @@
  * that.
  * Without --build it shoots the last export. It serves the export, opens `/?saDemo=1&saRoute=<route>[&saDate=<day>]` per viewport
  * (iPhone 393×852 @3x, iPad landscape 1366×1024 @2x, and on request `ipad-portrait` 820×1180 @2x, an 11" iPad Air, and
- * `ipad-narrow` 400×640 @2x, an iPad app in a narrow Stage Manager window, and `iphone-landscape` 874×402 @3x, an iPhone 18 Pro
- * turned, the only one with a safe area: 62 pt at either side, 21 at the bottom, as iOS reports it (CSS `env()` through Chromium's
- * DevTools); de-DE,
+ * `ipad-narrow` 400×640 @2x, an iPad app in a narrow Stage Manager window; with a safe area as iOS reports it (CSS `env()` through
+ * Chromium's DevTools): `iphone-landscape` 874×402 @3x, an iPhone 18 Pro turned, 62 pt at either side and 21 at the bottom, and
+ * `ipad-13` 1376×1032 @2x and `ipad-11` 1180×820 @2x, a 13" iPad Pro and an 11" iPad Air in landscape, 20 pt at the bottom (the
+ * status bar's 24 at the top left out, as on every viewport)); de-DE,
  * Europe/Berlin) and waits for `html[data-sa-ready]`. Each viewport
  * writes `<viewport>[_<route>].png`, `.aria.txt` (accessibility tree) and `.txt` (scroll offsets, then the page text) into
  * artifacts/web/<run>/ (run: --name, else the time), and `.errors.txt` when the page logged errors. Steps run in the order
