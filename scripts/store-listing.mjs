@@ -8,9 +8,12 @@
  *
  * <dir> holds `iphone/NN-*.png` (1320 × 2868) and `ipad/NN-*.png` (2064 × 2752), in the order they show; the train passes the
  * main checkout's `artifacts/store`. Without images it leaves the listing alone. A set whose files and checksums already match
- * is left as it is, so running it twice changes nothing. A set is replaced new-first: the new screenshots are uploaded and
- * processed before the old ones are deleted, so a failure leaves the old set in place. Apple takes screenshots only while the
- * version can be edited (not in review); then it says why and changes nothing. --dry-run reads and says what it would do.
+ * is left as it is, so running it twice changes nothing. Otherwise screenshots Apple already processed with the same file and
+ * checksum stay, and the others are uploaded and processed before the old ones are deleted, so a failure keeps the old images;
+ * only as many old ones go first as Apple's limit of ten per set needs. Unprocessed or failed screenshots never count as done:
+ * a rerun deletes them and uploads again. One writer at a time (the train, or a rerun of the command it prints). Apple takes
+ * screenshots only while the version can be edited (not in review); then it says why and changes nothing. --dry-run reads and
+ * says what it would do.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -57,9 +60,32 @@ export function localShots(dir, device) {
   });
 }
 
-/** Whether the set already shows exactly these images in this order. */
+const done = (r) => r.state === "COMPLETE";
+const same = (r, shot) => done(r) && r.fileName === shot.name && r.checksum === shot.checksum;
+
+/** Whether the set already shows exactly these images, all processed, in this order. */
 export function sameShots(remote, local) {
-  return remote.length === local.length && remote.every((r, i) => r.fileName === local[i].name && r.checksum === local[i].checksum);
+  return remote.length === local.length && remote.every((r, i) => same(r, local[i]));
+}
+
+/**
+ * How to turn `remote` into `local` without the set ever holding more than `max`: `keep[i]` is the remote id reused for local
+ * shot i (or undefined), `upload` the local shots to send, `before` the remote ones to delete first (unprocessed ones, then old
+ * ones from the end as far as the limit needs), `after` the rest to delete once the uploads are processed.
+ */
+export function plan(remote, local, max = MAX_SHOTS) {
+  const unused = new Set(remote);
+  const keep = local.map((shot) => {
+    const r = [...unused].find((x) => same(x, shot));
+    unused.delete(r);
+    return r?.id;
+  });
+  const upload = local.filter((_, i) => !keep[i]);
+  const stale = remote.filter((r) => unused.has(r));
+  const before = stale.filter((r) => !done(r));
+  const old = stale.filter(done);
+  while (remote.length - before.length + upload.length > max) before.push(old.pop());
+  return { keep, upload, before, after: old };
 }
 
 async function must(method, route, body) {
@@ -87,6 +113,7 @@ async function screenshotSet(localization, displayType) {
   const byId = new Map((sets.included ?? []).map((x) => [x.id, x]));
   const remote = (set?.relationships.appScreenshots.data ?? []).map(({ id }) => ({
     id, fileName: byId.get(id)?.attributes.fileName, checksum: byId.get(id)?.attributes.sourceFileChecksum,
+    state: byId.get(id)?.attributes.assetDeliveryState?.state,
   }));
   return { set, remote };
 }
@@ -117,7 +144,14 @@ async function processed(ids) {
   }
 }
 
-/** Replaces one device's set new-first; returns what it did. */
+async function remove(shots) {
+  for (const old of shots) {
+    const r = await ascRequest("DELETE", `v1/appScreenshots/${old.id}`);
+    if (!r.ok) throw new Error(`deleting the old screenshot ${old.fileName}: HTTP ${r.status}`);
+  }
+}
+
+/** Turns one device's set into `local` (see `plan`); returns what it did. */
 async function replace(localization, device, local) {
   let { set, remote } = await screenshotSet(localization, device.displayType);
   if (!set) {
@@ -126,15 +160,15 @@ async function replace(localization, device, local) {
         relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: localization } } } },
     })).data;
   }
-  const fresh = [];
-  for (const shot of local) fresh.push(await upload(set.id, shot));
-  await processed(fresh);
-  for (const old of remote) {
-    const r = await ascRequest("DELETE", `v1/appScreenshots/${old.id}`);
-    if (!r.ok) throw new Error(`deleting the old screenshot ${old.fileName}: HTTP ${r.status}`);
-  }
-  await must("PATCH", `v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: fresh.map((id) => ({ type: "appScreenshots", id })) });
-  return `${remote.length} replaced by ${local.length}`;
+  const { keep, upload: send, before, after } = plan(remote, local);
+  await remove(before);
+  const fresh = new Map();
+  for (const shot of send) fresh.set(shot, await upload(set.id, shot));
+  await processed([...fresh.values()]);
+  await remove(after);
+  const order = local.map((shot, i) => keep[i] ?? fresh.get(shot));
+  await must("PATCH", `v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: order.map((id) => ({ type: "appScreenshots", id })) });
+  return `${send.length} uploaded, ${local.length - send.length} kept, ${before.length + after.length} deleted`;
 }
 
 export async function sync(version, dir, dry) {

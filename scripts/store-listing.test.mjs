@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEVICES, localShots, pngSize, sameShots, stateProblem } from "./store-listing.mjs";
+import { DEVICES, localShots, plan, pngSize, sameShots, stateProblem } from "./store-listing.mjs";
 
 /** The first bytes of a PNG of that size: signature, then the IHDR chunk's length, type, width and height. */
 function png(width, height, tail = "x") {
@@ -70,12 +70,46 @@ describe("localShots", () => {
   });
 });
 
+const done = (id, fileName, checksum) => ({ id, fileName, checksum, state: "COMPLETE" });
+const shot = (name, checksum) => ({ name, checksum });
+
 describe("sameShots", () => {
-  const local = [{ name: "01-a.png", checksum: "aa" }, { name: "02-b.png", checksum: "bb" }];
+  const local = [shot("01-a.png", "aa"), shot("02-b.png", "bb")];
   it("matches the same files in the same order only", () => {
-    expect(sameShots([{ fileName: "01-a.png", checksum: "aa" }, { fileName: "02-b.png", checksum: "bb" }], local)).toBe(true);
-    expect(sameShots([{ fileName: "02-b.png", checksum: "bb" }, { fileName: "01-a.png", checksum: "aa" }], local)).toBe(false);
-    expect(sameShots([{ fileName: "01-a.png", checksum: "zz" }, { fileName: "02-b.png", checksum: "bb" }], local)).toBe(false);
-    expect(sameShots([{ fileName: "01-a.png", checksum: "aa" }], local)).toBe(false);
+    expect(sameShots([done("1", "01-a.png", "aa"), done("2", "02-b.png", "bb")], local)).toBe(true);
+    expect(sameShots([done("2", "02-b.png", "bb"), done("1", "01-a.png", "aa")], local)).toBe(false);
+    expect(sameShots([done("1", "01-a.png", "zz"), done("2", "02-b.png", "bb")], local)).toBe(false);
+    expect(sameShots([done("1", "01-a.png", "aa")], local)).toBe(false);
+  });
+
+  it("doesn't count a screenshot Apple hasn't processed", () => {
+    expect(sameShots([done("1", "01-a.png", "aa"), { ...done("2", "02-b.png", "bb"), state: "UPLOAD_COMPLETE" }], local)).toBe(false);
+  });
+});
+
+describe("plan", () => {
+  const six = (prefix) => Array.from({ length: 6 }, (_, i) => `0${i + 1}-${prefix}.png`);
+
+  it("frees only as many slots first as the limit of ten needs, and deletes the rest after the uploads", () => {
+    const remote = six("old").map((name, i) => done(`o${i}`, name, "old"));
+    const p = plan(remote, six("new").map((name) => shot(name, "new")));
+    expect(p.upload).toHaveLength(6);
+    expect(p.before.map((r) => r.id)).toEqual(["o5", "o4"]);
+    expect(p.after.map((r) => r.id)).toEqual(["o0", "o1", "o2", "o3"]);
+    expect(remote.length - p.before.length + p.upload.length).toBe(10);
+  });
+
+  it("picks up a half-finished run: keeps processed matches, deletes unprocessed ones first", () => {
+    const remote = [done("o1", "01-old.png", "old"), done("n1", "01-a.png", "aa"), { ...done("n2", "02-b.png", "bb"), state: "FAILED" }];
+    const p = plan(remote, [shot("01-a.png", "aa"), shot("02-b.png", "bb")]);
+    expect(p.keep).toEqual(["n1", undefined]);
+    expect(p.upload.map((s) => s.name)).toEqual(["02-b.png"]);
+    expect(p.before.map((r) => r.id)).toEqual(["n2"]);
+    expect(p.after.map((r) => r.id)).toEqual(["o1"]);
+  });
+
+  it("only reorders a set that has every image", () => {
+    const p = plan([done("2", "02-b.png", "bb"), done("1", "01-a.png", "aa")], [shot("01-a.png", "aa"), shot("02-b.png", "bb")]);
+    expect(p).toEqual({ keep: ["1", "2"], upload: [], before: [], after: [] });
   });
 });
