@@ -4,8 +4,9 @@
  * version gets a free name next to it. A new version is compared page by page with the version the student acknowledged; its
  * page keys are read from the old file right before it is replaced, so only documents that change cost a PDF text pass.
  *
- * With `local`, only the transfer runs outside it: what comes before and after (the row, the folders, the move into place) waits
- * its turn, so downloads at once never pick the same free name or move files under each other. A sync never lists while it
+ * With `local`, what comes before and after the transfer (the row, the folders, the move into place) waits its turn, so downloads
+ * at once never pick the same free name or move files under each other; only the transfer and a failure's cleanup of its own row
+ * and temporary file run outside it. A sync never lists while it
  * downloads (`crawlOrder.ts`), so the row a download started from is still the row when it is placed.
  */
 import type { Clock } from "@studium-autopilot/core";
@@ -40,6 +41,18 @@ export interface DownloadDeps extends RelocateDeps {
   catalog: NamingCatalog;
   /** Runs the steps that touch the tree, the files and the store one at a time with the rest of a sync; without it they just run. */
   local?: RunQueue;
+  /** Downloads at once in one run: see `DownloadHalt`. */
+  halt?: DownloadHalt;
+}
+
+/**
+ * A run's stop, shared by the downloads it runs at once. A transfer that stops the run (no login, a 429/5xx, no network) says so
+ * the moment it ends, before its own cleanup, so no other download starts after it; and a download whose turn comes after that
+ * starts no transfer.
+ */
+export interface DownloadHalt {
+  note(stop: RunStop): void;
+  stopped(): RunStop | null;
 }
 
 /** Reasons that end a whole run, not just this file. */
@@ -211,21 +224,25 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
 export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
   const local: RunQueue = deps.local ?? ((work) => work());
   const now = deps.clock.now();
-  const begun = await local(() => begin(deps, id, now));
+  const begun = await local(async (): Promise<Begun> => {
+    const stop = deps.halt?.stopped() ?? null;
+    return stop ? { kind: "done", result: { kind: "stopped", stop } } : begin(deps, id, now);
+  });
   if (begun.kind === "done") return begun.result;
   const { started } = begun;
   const fail = (result: DownloadResult) => failed(deps, started, now, result);
+  // A failure touches only this row and its temporary file, so it doesn't wait for `local`: a stop holds the next start at once.
+  const endWith = (result: DownloadResult) => {
+    if (result.kind === "stopped") deps.halt?.note(result.stop);
+    return fail(result);
+  };
   let outcome: DownloadOutcome;
   try {
     outcome = await deps.client.download(itemOf(started), { destination: tempPathOf(id), maxBytes, signal: deps.signal });
   } catch (error) {
-    const result = thrownFailure(error);
-    return local(() => fail(result));
+    return endWith(thrownFailure(error));
   }
-  if (outcome.kind !== "ok") {
-    const result = outcomeFailure(outcome);
-    return local(() => fail(result));
-  }
+  if (outcome.kind !== "ok") return endWith(outcomeFailure(outcome));
   const file = outcome;
   return local(() => place(deps, started, file, fail));
 }

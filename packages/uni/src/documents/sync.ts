@@ -32,7 +32,7 @@ import { ownListingDescription } from "./description";
 import { applyListing, CHANGES_COMPARABLE_SINCE, isVisitable, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, emptyReport, type SyncReport, type SyncStop } from "./report";
-import { activeCourses, listingRetryDelay, nextRevisit, recordUnavailable, REVISIT, unavailableDelay } from "./schedule";
+import { activeCourses, holdBack, listingRetryDelay, nextRevisit, REVISIT, unavailableDelay } from "./schedule";
 import type { DocumentStore } from "./store";
 import { noteText, watchesChanges } from "./textChanges";
 import { isGone, loadTree, saveContainer, saveCourse, type DocumentTree } from "./tree";
@@ -125,7 +125,8 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
     void turn(async () => null);
     return next.stop;
   }
-  return turn(next.apply);
+  // In `local` too, with the backoff a stop writes at once (`doWork`), so neither overwrites the other's sync state.
+  return turn(() => run.local(next.apply));
 }
 
 /** A page's outcome: a stop that ends the run, or what to do with the page in its turn. */
@@ -191,7 +192,8 @@ const progress = (run: Run) =>
 
 async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | null> {
   try {
-    const result = await downloadFile(run, document.id, AUTO_DOWNLOAD_MAX_BYTES);
+    const halt = { note: (stop: RunStop) => noteStop(run, stop), stopped: () => run.stopped };
+    const result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
     if (result.kind === "stopped") return result.stop;
     if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
     if (result.kind === "downloaded") {
@@ -205,12 +207,26 @@ async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | n
   }
 }
 
+/** A stop a piece met, the moment it met it: nothing more starts, and of the 429/5xx answers the one with the longest backoff counts. */
+function noteStop(run: Run, stop: Stop): void {
+  if (stop.reason === "budget") return;
+  run.stopped ??= stop;
+  if (stop.reason !== "unavailable") return;
+  const delay = (answer: { retryAfterSeconds: number | null }) => unavailableDelay(answer.retryAfterSeconds, run.unavailableRuns + 1);
+  if (!run.unavailable || delay(stop) > delay(run.unavailable)) run.unavailable = stop;
+}
+
+/** The run's backoff, stored now and again when it ends (`finish`), counted as one run. */
+function holdRunBack(run: Run, unavailable: { retryAfterSeconds: number | null }): Promise<number> {
+  return holdBack(run.store, run.clock.now(), unavailable.retryAfterSeconds, run.unavailableRuns + 1);
+}
+
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
-  if (stop?.reason === "unavailable") {
-    const delay = (answer: { retryAfterSeconds: number | null }) => unavailableDelay(answer.retryAfterSeconds, run.unavailableRuns + 1);
-    if (!run.unavailable || delay(stop) > delay(run.unavailable)) run.unavailable = stop;
-  }
+  if (stop) noteStop(run, stop);
+  // Stored before the pieces still running finish: a run killed meanwhile (the app sent away) still holds the next one back.
+  const unavailable = run.unavailable;
+  if (stop?.reason === "unavailable" && unavailable) await run.local(() => holdRunBack(run, unavailable));
   return stop;
 }
 
@@ -308,7 +324,7 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
   const unavailable = run.unavailable ?? (stop?.reason === "unavailable" ? stop : null);
   if (unavailable) {
-    const until = await recordUnavailable(run.store, now, unavailable.retryAfterSeconds);
+    const until = await holdRunBack(run, unavailable);
     // A piece that found ILIAS out of reach (offline, eduVPN) beside it is told first: the app closes ILIAS for the run on it.
     const reported: SyncStop = stop && stop.reason !== "unavailable" ? stop : { reason: "unavailable", status: unavailable.status, until };
     return { ...run.report, stop: reported, finishedAt: now };
@@ -332,7 +348,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    ended: null, unavailable: null, unavailableRuns: state.unavailableRuns,
+    ended: null, stopped: null, unavailable: null, unavailableRuns: state.unavailableRuns,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
@@ -348,7 +364,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     stop = await crawl(run);
   } catch (error) {
     // A 429/5xx a piece got still holds the next run back when another piece failed beside it (a storage error).
-    if (run.unavailable) await recordUnavailable(run.store, run.clock.now(), run.unavailable.retryAfterSeconds).catch(() => undefined);
+    if (run.unavailable) await holdRunBack(run, run.unavailable).catch(() => undefined);
     throw error;
   }
   return finish(run, stop);

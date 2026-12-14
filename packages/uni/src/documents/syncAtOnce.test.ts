@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { THROTTLE } from "../config";
+import { TEMP_DIR } from "./fileSystem";
 import { createHarness, documentFiles, oneCourse, pdf, serve, B110_FOLDER, type PageItem } from "./testing";
 
 const SECOND = 1_000;
@@ -182,6 +183,96 @@ describe("syncDocuments at once", () => {
     };
     await expect(h.sync()).rejects.toThrow("disk full");
     expect((await h.store.syncState()).backoffUntil).toBeGreaterThan(h.clock.now());
+  });
+
+  it("stores a 429/5xx's backoff the moment a piece gets it, before the others finish, and counts the run once", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    serve(h, "20", "fold", []);
+    serve(h, "21", "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    h.clock.advance(2 * DAY);
+    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 10 * SECOND : SECOND);
+    h.ilias.intercept = (request) => (/ref_id=20\b/.test(request.url) ? { status: 503, body: "" } : null);
+    const writes: { at: number; backoffUntil: number | null }[] = [];
+    const put = h.store.putSyncState.bind(h.store);
+    h.store.putSyncState = async (row) => {
+      writes.push({ at: h.clock.now(), backoffUntil: row.backoffUntil });
+      return put(row);
+    };
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 503 });
+    // Held back while B's page is still on its way (a run killed then keeps it), not only when the run ends.
+    expect(writes.some((write) => write.backoffUntil !== null && write.at < report.finishedAt - 5 * SECOND)).toBe(true);
+    const state = await h.store.syncState();
+    expect([state.unavailableRuns, state.backoffUntil]).toEqual([1, report.finishedAt + 15 * 60_000]);
+  });
+
+  /**
+   * Six files in one folder, four fetched at once; `answer` gets each file request's number in the order they start. `answered`:
+   * the numbers whose answer came.
+   */
+  function sixFiles(answer: (index: number) => { latencyMs: number; reply: { status: number; body: string } | null }) {
+    const h = createHarness({ network: THROTTLE.ilias });
+    const items = files(20, 6);
+    oneCourse(h, [{ ref: "20", type: "fold", title: "Vorlesung" }]);
+    serve(h, "20", "fold", items);
+    for (const item of items) h.ilias.files.set(item.ref, pdf(item.title));
+    const sendsFile = (url: string) => /[?&]cmd=sendfile\b/.test(url);
+    const numbers = new Map<object, number>();
+    h.ilias.latencyMs = (request) => {
+      if (!sendsFile(request.url)) return SECOND;
+      numbers.set(request, numbers.size);
+      return answer(numbers.size - 1).latencyMs;
+    };
+    const answered = new Set<number>();
+    h.ilias.intercept = (request) => {
+      const index = numbers.get(request);
+      if (index === undefined) return null;
+      answered.add(index);
+      return answer(index).reply;
+    };
+    const fileRequests = () => h.requests.filter((request) => sendsFile(request.url)).length;
+    return { h, answered, fileRequests };
+  }
+
+  it("starts no download after a 429, also while the download that got it still cleans up", async () => {
+    const { h, answered, fileRequests } = sixFiles((index) =>
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+    // Its temporary file takes long to go: the other three finish meanwhile, and their places must stay empty.
+    const remove = h.fs.remove.bind(h.fs);
+    h.fs.remove = async (path) => {
+      if (answered.has(0) && path.startsWith(TEMP_DIR)) await h.sleep(5 * SECOND);
+      return remove(path);
+    };
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 429 });
+    expect(fileRequests()).toBe(4);
+  });
+
+  it("starts no download whose turn comes after a 429, though it was taken before", async () => {
+    // 0: a 429 after 4 s. 1: done after 1 s, then placed slowly. 2: a 404 after 1.5 s: its place goes to a fifth download, which
+    // waits behind 1's placement for its start and gets it only after the 429. 3: slow.
+    const { h, fileRequests } = sixFiles((index) => {
+      if (index === 0) return { latencyMs: 4 * SECOND, reply: { status: 429, body: "" } };
+      if (index === 1) return { latencyMs: SECOND, reply: null };
+      if (index === 2) return { latencyMs: 1.5 * SECOND, reply: { status: 404, body: "" } };
+      return { latencyMs: 10 * SECOND, reply: null };
+    });
+    let placed = false;
+    const move = h.fs.move.bind(h.fs);
+    h.fs.move = async (from, to) => {
+      if (!placed && from.startsWith(TEMP_DIR)) {
+        placed = true;
+        await h.sleep(5 * SECOND);
+      }
+      return move(from, to);
+    };
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 429 });
+    expect(fileRequests()).toBe(4);
   });
 
   /** Folder 20 answers first with a 503 and no Retry-After (15 min by the fallback); folder 21 later with a 429 of `seconds`. */

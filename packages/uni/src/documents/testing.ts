@@ -218,6 +218,8 @@ export interface Harness {
   logins: LoginAttempt[];
   /** With `network`: requests in flight at most, and every request's start on the test clock. */
   load: { peak: number; starts: number[] };
+  /** Waits on the test clock: with `network`, other requests and steps go on meanwhile. */
+  sleep(ms: number): Promise<void>;
   /** One run with the given budget (default 10 minutes). */
   sync(budgetMs?: number, onProgress?: SyncDeps["onProgress"]): ReturnType<typeof syncDocuments>;
 }
@@ -260,7 +262,7 @@ export function createHarness(options: { loginResult?: LoginAttempt; network?: T
   const pageTexts = pageTextsOf(transport.files);
   const catalog = bundledCatalog();
   return {
-    ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins, load,
+    ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins, load, sleep,
     sync: (budgetMs = 600_000, onProgress) => {
       const run = syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, onProgress });
       return options.network ? time.run(run) : run;

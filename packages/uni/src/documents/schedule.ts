@@ -75,9 +75,17 @@ export function unavailableDelay(retryAfterSeconds: number | null, runsInARow: n
 
 /** Stores the backoff after 429/5xx (shared by sync runs and taps) and returns until when it holds. */
 export async function recordUnavailable(store: DocumentStore, now: number, retryAfterSeconds: number | null): Promise<number> {
+  const runs = (await store.syncState()).unavailableRuns + 1;
+  return holdBack(store, now, retryAfterSeconds, runs);
+}
+
+/**
+ * Stores the backoff of the `runs`-th 429/5xx run in a row, never shortening one already stored. A sync writes it the moment a
+ * piece meets a 429/5xx (a run killed while the others finish keeps it) and again when it ends, and counts as one run.
+ */
+export async function holdBack(store: DocumentStore, now: number, retryAfterSeconds: number | null, runs: number): Promise<number> {
   const state = await store.syncState();
-  const runs = state.unavailableRuns + 1;
-  const until = now + unavailableDelay(retryAfterSeconds, runs);
+  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(retryAfterSeconds, runs));
   await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: runs });
   return until;
 }

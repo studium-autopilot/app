@@ -10,7 +10,7 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { AbortSignalLike } from "../http/transport";
-import { AUTO_DOWNLOAD_MAX_BYTES } from "./download";
+import { AUTO_DOWNLOAD_MAX_BYTES, type RunStop } from "./download";
 import { isVisitable } from "./reconcile";
 import { REVISIT } from "./schedule";
 import { isGone, type DocumentTree } from "./tree";
@@ -42,6 +42,8 @@ export interface CrawlState {
   /** Root types past `ROOTS_SHARE`: their remaining roots wait for the next run. */
   rootsClosed: Set<"crs" | "grp">;
   ended: CrawlEnd | null;
+  /** The first stop a piece met (no login, a 429/5xx, no network), the moment it met it: nothing more is taken after it. */
+  stopped: RunStop | null;
 }
 
 /** Room left for one listing (a page plus at most two content-tab hops). */
@@ -155,7 +157,7 @@ function listingOf(run: CrawlState, row: ContainerRow | null): Work | null {
  * must not keep the rest of the tree unread. A first sync lists the tree, then downloads.
  */
 export function take(run: CrawlState, phase: "courses" | "rest"): Work | null {
-  if (run.ended) return null;
+  if (run.ended || run.stopped) return null;
   if (run.signal?.aborted) {
     run.ended = { reason: "aborted" };
     return null;
