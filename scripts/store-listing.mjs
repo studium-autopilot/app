@@ -9,8 +9,9 @@
  * <dir> holds `iphone/NN-*.png` (1320 × 2868) and `ipad/NN-*.png` (2064 × 2752), in the order they show; the train passes the
  * main checkout's `artifacts/store`. Without images it leaves the listing alone. A set whose files and checksums already match
  * is left as it is, so running it twice changes nothing. Otherwise screenshots Apple already processed with the same file and
- * checksum stay, and the others are uploaded and processed before the old ones are deleted, so a failure keeps the old images;
- * only as many old ones go first as Apple's limit of ten per set needs. Unprocessed or failed screenshots never count as done:
+ * checksum stay, and the others are uploaded and processed before the old ones are deleted, except as many old ones as Apple's
+ * limit of ten per set needs, which go first. A failure can leave a set partly replaced (Apple has no transaction across
+ * screenshots); a rerun completes it. Unprocessed or failed screenshots never count as done:
  * a rerun deletes them and uploads again. One writer at a time (the train, or a rerun of the command it prints). Apple takes
  * screenshots only while the version can be edited (not in review); then it says why and changes nothing. --dry-run reads and
  * says what it would do.
