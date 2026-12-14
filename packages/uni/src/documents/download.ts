@@ -236,6 +236,9 @@ export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: num
     if (result.kind === "stopped") deps.halt?.note(result.stop);
     return fail(result);
   };
+  // Asked again: a stop can come while the lease and the temporary file are set up.
+  const stop = deps.halt?.stopped() ?? null;
+  if (stop) return fail({ kind: "stopped", stop });
   let outcome: DownloadOutcome;
   try {
     outcome = await deps.client.download(itemOf(started), { destination: tempPathOf(id), maxBytes, signal: deps.signal });

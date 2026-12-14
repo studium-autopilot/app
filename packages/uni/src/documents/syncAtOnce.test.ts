@@ -257,6 +257,23 @@ describe("syncDocuments at once", () => {
     expect(fileRequests()).toBe(4);
   });
 
+  it("starts no transfer when a 429 comes while a download sets up its temporary file", async () => {
+    const { h, fileRequests } = sixFiles((index) =>
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+    // The fourth download's set-up (clearing its temporary file) takes 2 s: the first file's 429 comes in the middle of it.
+    let removes = 0;
+    const remove = h.fs.remove.bind(h.fs);
+    h.fs.remove = async (path) => {
+      if (path.startsWith(TEMP_DIR) && ++removes === 4) await h.sleep(2 * SECOND);
+      return remove(path);
+    };
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 429 });
+    expect(fileRequests()).toBe(3);
+    // Its lease is given back: the file waits for the next run, not for a crashed download's lease to run out.
+    expect(h.store.dump().documents.filter((row) => row.file === "downloading")).toEqual([]);
+  });
+
   it("starts no download whose turn comes after a 429, though it was taken before", async () => {
     // 0: a 429 after 4 s. 1: done after 1 s, then placed slowly. 2: a 404 after 1.5 s: its place goes to a fifth download, which
     // waits behind 1's placement for its start and gets it only after the 429. 3: slow.
