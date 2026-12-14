@@ -60,7 +60,8 @@ function outcome(scale: GradeScale, target: number, slices: readonly Slice[], cu
   const average = (target * weight - fixed) / open;
   const points = isPoints(scale);
   if (points ? average <= passLimit(scale) : average >= passLimit(scale)) return { kind: "safe" };
-  if (points ? average > bestGrade(scale) : average < bestGrade(scale)) return { kind: "unreachable" };
+  // Floating-point slack: a mean of 18,000…04 is 18.
+  if (points ? average > bestGrade(scale) + EPSILON : average < bestGrade(scale) - EPSILON) return { kind: "unreachable" };
   const needed = points ? ceilDecimals(average, scale.decimals) : truncateDecimals(average, scale.decimals);
   return { kind: "needs", average: needed, ...(part !== undefined ? { part } : {}) };
 }
@@ -79,12 +80,24 @@ export function targetOutlook(
   const totals = groupTotals(catalog, states, choice, courses);
   const slices = grade.groups.map((group, index) => ({ weight: group.weight, total: totals[index] ?? 0, graded: group.ects, mean: group.mean ?? 0 }));
   const parts = trackRules(catalog, choice).grade.parts;
-  if (!parts?.some((part) => part.scale)) return outcome(catalog.grades, aim, slices, grade.grade);
-  return mixedOutlook(catalog, grade, grade.grade, slices, parts, aim);
+  if (!parts) return outcome(catalog.grades, aim, slices, grade.grade);
+  return partsOutlook(catalog, grade, grade.grade, slices, parts, aim);
 }
 
-/** A degree with a part on its own scale (`GradePart.scale`): see the file's comment. */
-function mixedOutlook(
+/**
+ * A part's groups carrying its whole share: its Fachnote averages only the groups that end with ECTS (`partMean`), so one that
+ * ends with none (a thesis recognised without a grade) leaves its weight to the part's other groups, not to the other parts.
+ */
+function ownShare(groups: readonly Slice[], share: number): Slice[] {
+  const active = groups.reduce((total, s) => total + (s.total > 0 ? s.weight : 0), 0);
+  return active > EPSILON ? groups.map((s) => ({ ...s, weight: (s.weight * share) / active })) : [];
+}
+
+/**
+ * A degree made of parts: each part's groups weighed with its whole share (`ownShare`), and a part on its own scale
+ * (`GradePart.scale`) as the file's comment says.
+ */
+function partsOutlook(
   catalog: ProgrammeCatalog,
   grade: OverallGrade,
   current: number,
@@ -103,7 +116,7 @@ function mixedOutlook(
   const asDegree = (except: (typeof parts)[number] | undefined) =>
     parts.flatMap((part, index): Slice[] => {
       if (part === except) return [];
-      if (!part.scale) return part.groups.flatMap((g) => (slices[g] ? [slices[g] as Slice] : []));
+      if (!part.scale) return ownShare(part.groups.flatMap((g) => (slices[g] ? [slices[g] as Slice] : [])), grade.parts?.[index]?.weight ?? 0);
       const mean = grade.parts?.[index]?.mean;
       const weight = grade.parts?.[index]?.weight ?? 0;
       return mean === null || mean === undefined ? [] : [{ weight, total: 1, graded: 1, mean }];

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { ModuleState } from "../plan/status";
+import type { TrackRules } from "../rules/types";
 import { catalogIssues } from "../rules/check";
 import { overallGrade } from "../rules/grade";
 import { moduleScale } from "../rules/gradeScale";
@@ -36,6 +37,9 @@ describe("a Nebenfach in Punkten on its own", () => {
     expect(targetOutlook(nf, half, "standard", 18)).toEqual({ kind: "unreachable" });
     expect(targetOutlook(nf, [...half, passed("J2", 9.25)], "standard", 9.8)).toEqual({ kind: "done", reached: true });
     expect(targetOutlook(nf, [...half, passed("J2", 9.25)], "standard", 9.9)).toEqual({ kind: "done", reached: false });
+    // At the best grade: (16,01 − 20 · 12,03 / 60) · 60 / 40 = 18,000…04 in floating point, and J2 at 18 reaches 16,01.
+    expect(targetOutlook(nf, [passed("J1", 12.03)], "standard", 16.01)).toEqual({ kind: "needs", average: 18 });
+    expect(overallGrade(nf, [passed("J1", 12.03), passed("J2", 18)], "standard").grade).toBe(16.01);
     // A German Zielnote from before is off this scale.
     expect(targetOutlook(nf, half, "standard", 2.0)).toEqual({ kind: "none" });
   });
@@ -89,6 +93,29 @@ describe("a Hauptfach in German grades with a Nebenfach in Punkten (KRPO 2021: 9
     // 3,0 needs 4,895 from the Nebenfach: passing gives at worst 4,0; 1,0 would need better than 1,0.
     expect(targetOutlook(degree, states, "standard", 3.0)).toEqual({ kind: "safe" });
     expect(targetOutlook(degree, states, "standard", 1.0)).toEqual({ kind: "unreachable" });
+  });
+
+  it("leaves a thesis recognised without a grade out of the Hauptfach alone, not out of the degree", () => {
+    // The Hauptfach's core and thesis weigh 1 : 1 in its Fachnote; HBA recognised without a grade leaves its half to core.
+    const rules = hf.rules.standard as TrackRules;
+    const halves = { ...hf, rules: { standard: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
+    const split = composedCatalog(KRPO_2021, [halves, nf], []);
+    const states: ModuleState[] = [{ code: "HBA", status: "recognised" }, passed("H1", 1.7), passed("J1", 14), passed("J2", 14)];
+    // NF 14 → 1,0. HF core alone: (1,8 · 159 − 60 · 1,0) / 99 = 2,2848 from (54 · 1,7 + 33 · m) / 87, so m = 3,24… → 3,2.
+    expect(targetOutlook(split, states, "standard", 1.8)).toEqual({ kind: "needs", average: 3.2 });
+    // Check: H2 3,0 → HF 190,8 / 87 = 2,193… → 2,19 → (216,81 + 60) / 159 = 1,74… → 1,7. H2 4,0 → 2,57 → 1,9, which misses 1,8.
+    expect(overallGrade(split, [...states, passed("H2", 3.0)], "standard").grade).toBe(1.7);
+    expect(overallGrade(split, [...states, passed("H2", 4)], "standard").grade).toBe(1.9);
+  });
+
+  it("does the same in a degree all in German grades", () => {
+    const rules = hf.rules.standard as TrackRules;
+    const halves = { ...hf, rules: { standard: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
+    const german = composedCatalog(KRPO_2021, [halves, { ...nf, grades: hf.grades }], []);
+    const states: ModuleState[] = [{ code: "HBA", status: "recognised" }, passed("H1", 1.7), passed("J1", 1.0), passed("J2", 1.0)];
+    // As above with the Nebenfach at 1,0: H2 needs 3,24… → 3,2. Spread over the whole degree, the half left by HBA made it safe.
+    expect(targetOutlook(german, states, "standard", 1.8)).toEqual({ kind: "needs", average: 3.2 });
+    expect(overallGrade(german, [...states, passed("H2", 4)], "standard").grade).toBe(1.9);
   });
 
   it("says done once everything is graded", () => {
