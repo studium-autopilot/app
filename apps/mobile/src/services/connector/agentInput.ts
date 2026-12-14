@@ -20,6 +20,7 @@ import {
   type IsoDate,
   learningDay,
   type PlanStatusKind,
+  targetAsGrade,
   toBerlin,
 } from "@studium-autopilot/core";
 import type { PageBlock, PageLines } from "@studium-autopilot/uni";
@@ -203,7 +204,7 @@ export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows:
       changes: snapshot.timetableChanges,
       todos: snapshot.todos,
       status: { lastRefreshAt: connections.refresh.lastSuccessAt, problem: connections.refresh.problem, uniLogin: login.state },
-      plan: agentPlan(snapshot.plan, snapshot.todos, today, rows === null ? null : { rows, targetGrade: snapshot.study.profile.targetGrade ?? null }),
+      plan: agentPlan(snapshot.plan, snapshot.todos, today, rows === null ? null : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) }),
       cards: agentCards(snapshot.learning, snapshot.clock.now(), deckStats),
       documents: agentDocuments(snapshot.documents, login.stored, today),
     },

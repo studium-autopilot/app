@@ -8,7 +8,8 @@ import { FRAMES } from "../catalog/frames/index";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { parseDecimalGrade, parseGrade } from "../plan/gradeInput";
 import { catalog, POINTS } from "../testFixtures";
-import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetOn } from "./gradeScale";
+import { chooseShare } from "../../studyPlan/target";
+import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetAsGrade, targetOn } from "./gradeScale";
 
 /** Catalogs on points, which the test of the German scale below leaves out. */
 const ON_POINTS: readonly string[] = [];
@@ -91,5 +92,20 @@ describe("every bundled catalog and degree not on points", () => {
         }
       }
     }
+  });
+});
+
+describe("the Lernplan's share from a Zielnote in Punkten", () => {
+  it("reads the Zielnote as the German grade it converts to", () => {
+    // 14 Punkte → 1,0 → 60 %; 10 → 1,7 → 70 %; 4 → 4,0 → 80 %. Read as a German grade, 4 gave 80 % and 10 the default.
+    expect(chooseShare(null, targetAsGrade(POINTS, 14))).toEqual({ share: 0.6, source: "targetGrade" });
+    expect(chooseShare(null, targetAsGrade(POINTS, 10))).toEqual({ share: 0.7, source: "targetGrade" });
+    expect(chooseShare(null, targetAsGrade(POINTS, 4))).toEqual({ share: 0.8, source: "targetGrade" });
+  });
+
+  it("takes no Zielnote typed on the other scale", () => {
+    expect(chooseShare(null, targetAsGrade(POINTS, 1.3))).toEqual({ share: 0.7, source: "default" });
+    expect(chooseShare(null, targetAsGrade(catalog.grades, 12))).toEqual({ share: 0.7, source: "default" });
+    expect(chooseShare(null, targetAsGrade(catalog.grades, 1.3))).toEqual({ share: 0.6, source: "targetGrade" });
   });
 });

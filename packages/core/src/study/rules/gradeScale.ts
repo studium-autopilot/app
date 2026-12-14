@@ -64,3 +64,12 @@ export function targetOn(scale: GradeScale, target: number | undefined): number 
   const [low, high] = [bestGrade(scale), passLimit(scale)].sort((a, b) => a - b) as [number, number];
   return target >= low - EPSILON && target <= high + EPSILON ? target : undefined;
 }
+
+/**
+ * The Zielnote as a German grade, for what reads one (the Lernplan's share by target grade): `targetOn`, then `asGrade`, so a
+ * Zielnote of 14 Punkte counts as 1,0 and one typed on the other scale as none.
+ */
+export function targetAsGrade(scale: GradeScale, target: number | undefined): number | null {
+  const aim = targetOn(scale, target);
+  return aim === undefined ? null : asGrade(scale, aim);
+}
