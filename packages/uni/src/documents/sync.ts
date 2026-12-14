@@ -15,7 +15,7 @@
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
 import { createRunQueue, type RunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
-import { isUniError, noAnswerOf } from "../errors";
+import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
 import { readFailed } from "../html/read";
 import type { AbortSignalLike } from "../http/transport";
 import { containerTarget, type IliasClient } from "../ilias/client";
@@ -83,6 +83,11 @@ interface Run extends SyncDeps, CrawlState {
    * meet a different end. The first stop is the one reported.
    */
   unavailable: Extract<RunStop, { reason: "unavailable" }> | null;
+  /**
+   * The first piece that found ILIAS out of reach (offline, eduVPN): reported over every other stop, whichever came first, since
+   * the app closes ILIAS for the run on it.
+   */
+  unreachable: Extract<RunStop, { reason: NoAnswer }> | null;
   /** 429/5xx runs in a row before this one, for the fallback without a Retry-After. */
   unavailableRuns: number;
 }
@@ -211,6 +216,7 @@ async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | n
 function noteStop(run: Run, stop: Stop): void {
   if (stop.reason === "budget") return;
   run.stopped ??= stop;
+  if (stop.reason === "offline" || stop.reason === "vpn-required") run.unreachable ??= stop;
   if (stop.reason !== "unavailable") return;
   const delay = (answer: { retryAfterSeconds: number | null }) => unavailableDelay(answer.retryAfterSeconds, run.unavailableRuns + 1);
   if (!run.unavailable || delay(stop) > delay(run.unavailable)) run.unavailable = stop;
@@ -322,15 +328,15 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
     }
   }
   run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
-  const unavailable = run.unavailable ?? (stop?.reason === "unavailable" ? stop : null);
+  const told = run.unreachable ?? stop;
+  const unavailable = run.unavailable ?? (told?.reason === "unavailable" ? told : null);
   if (unavailable) {
     const until = await holdRunBack(run, unavailable);
-    // A piece that found ILIAS out of reach (offline, eduVPN) beside it is told first: the app closes ILIAS for the run on it.
-    const reported: SyncStop = stop && stop.reason !== "unavailable" ? stop : { reason: "unavailable", status: unavailable.status, until };
+    const reported: SyncStop = told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: unavailable.status, until };
     return { ...run.report, stop: reported, finishedAt: now };
   }
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
-  const other = stop?.reason === "unavailable" ? null : stop;
+  const other = told?.reason === "unavailable" ? null : told;
   const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
   await run.store.putSyncState({ ...(await run.store.syncState()), backoffUntil: null, unavailableRuns: 0 });
   return { ...run.report, stop: reported, finishedAt: now };
@@ -348,7 +354,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    ended: null, stopped: null, unavailable: null, unavailableRuns: state.unavailableRuns,
+    ended: null, stopped: null, unavailable: null, unreachable: null, unavailableRuns: state.unavailableRuns,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);

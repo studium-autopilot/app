@@ -141,7 +141,13 @@ describe("syncDocuments at once", () => {
     expect(h.requests.slice(from).some((request) => /ref_id=24\b/.test(request.url))).toBe(false);
   });
 
-  it("reports the network a piece found out of reach first, and still records a sibling's 429", async () => {
+  it("reports the network a piece found out of reach, also after a sibling's 429, and still records the 429", async () => {
+    expect(await reachAnd429(SECOND, 3 * SECOND)).toEqual({ stop: { reason: "offline" }, backoffMs: 600_000 });
+    expect(await reachAnd429(3 * SECOND, SECOND)).toEqual({ stop: { reason: "offline" }, backoffMs: 600_000 });
+  });
+
+  /** Folder 20 loses the connection after `lostMs`, folder 21 gets a 429 of 10 minutes after `refusedMs`. */
+  async function reachAnd429(lostMs: number, refusedMs: number) {
     const h = createHarness({ network: THROTTLE.ilias });
     oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
     serve(h, "20", "fold", []);
@@ -150,15 +156,14 @@ describe("syncDocuments at once", () => {
     await h.sync();
 
     h.clock.advance(2 * DAY);
-    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
+    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? refusedMs : lostMs);
     h.ilias.intercept = (request) => {
       if (/ref_id=20\b/.test(request.url)) throw new Error("connection lost");
       return /ref_id=21\b/.test(request.url) ? { status: 429, headers: { "retry-after": "600" }, body: "" } : null;
     };
     const report = await h.sync();
-    expect(report.stop).toEqual({ reason: "offline" });
-    expect((await h.store.syncState()).backoffUntil).toBe(report.finishedAt + 600_000);
-  });
+    return { stop: report.stop, backoffMs: ((await h.store.syncState()).backoffUntil ?? 0) - report.finishedAt };
+  }
 
   it("records a 429/5xx a piece got also when another piece fails beside it", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
