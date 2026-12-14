@@ -45,6 +45,51 @@ describe("the SQLite document store", () => {
     expect(await store.state("1001")).toMatchObject({ seenAt: 1, seenSha: "a" });
   });
 
+  it("changes the sync-state row one change at a time: a change while another is written keeps both", async () => {
+    const db = openNodeDb();
+    await migrate(db);
+    // The first write of the row waits until released: a sync's backoff and a pending move's state written at once.
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let first = true;
+    const slow = { ...db, run: async (sql: string, params?: SqlParams) => {
+      if (sql.includes("doc_sync_state") && first) {
+        first = false;
+        await held;
+      }
+      return db.run(sql, params);
+    } };
+    const store = await openDocumentStore(slow);
+    const backoff = store.updateSyncState((state) => ({ ...state, backoffUntil: 5 }));
+    const version = store.updateSyncState((state) => ({ ...state, listingVersion: 7 }));
+    release();
+    await Promise.all([backoff, version]);
+    for (const current of [store, await openDocumentStore(db)]) {
+      expect(await current.syncState()).toMatchObject({ backoffUntil: 5, listingVersion: 7 });
+    }
+  });
+
+  it("goes on with the next change of the sync-state row after the database refused one", async () => {
+    const db = openNodeDb();
+    await migrate(db);
+    let refuse = true;
+    const failing = { ...db, run: (sql: string, params?: SqlParams) => {
+      if (sql.includes("doc_sync_state") && refuse) {
+        refuse = false;
+        return Promise.reject(new Error("disk full"));
+      }
+      return db.run(sql, params);
+    } };
+    const store = await openDocumentStore(failing);
+    const refused = store.updateSyncState((state) => ({ ...state, backoffUntil: 5 }));
+    const next = store.updateSyncState((state) => ({ ...state, listingVersion: 7 }));
+    await expect(refused).rejects.toThrow("disk full");
+    await next;
+    for (const current of [store, await openDocumentStore(db)]) {
+      expect(await current.syncState()).toMatchObject({ backoffUntil: null, listingVersion: 7 });
+    }
+  });
+
   it("stamps acknowledgments only on student changes and accepts only newer remote acknowledgments", async () => {
     const db = openNodeDb();
     await migrate(db);
