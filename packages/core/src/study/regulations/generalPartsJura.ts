@@ -1,7 +1,7 @@
 /**
- * The Juristische Fakultät's own general part for the Bachelor-Nebenfach Rechtswissenschaft (AT 2020, AmtlBek 2020 Nr. 3, S. 38–53;
- * read 14.12.2026): juristische Punkte, passed from 4, one retake by the semester after next, no Überdenkung, no Nachteilsausgleich
- * deadline. None of it comes from the KRPO, which governs the Hauptfach beside it.
+ * The Juristische Fakultät's own general part for the Bachelor-Nebenfach Rechtswissenschaft (AT 2020, AmtlBek 2020 Nr. 3, S. 38–53):
+ * juristische Punkte, passed from 4, one retake by the semester after next, no Überdenkung, no Nachteilsausgleich deadline. None of
+ * it comes from the KRPO, which governs the Hauptfach beside it.
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
@@ -22,6 +22,7 @@ export const JURA_NF_2020: ExamProcedure = {
   passing: { passedFrom: 4, averageDecimals: 2, averageCut: true, sources: [at("§ 18 Abs. 2 und 3, § 21 Abs. 1", "S. 47 f.")] },
   inspection: { withinWeeks: 4, sources: [at("§ 30 Abs. 1", "S. 52")] },
   reconsideration: null,
-  // § 28 (2): longer retake deadlines on application for a long illness or a disability; no time before the exam.
-  disadvantage: { weeksBefore: null, sources: [at("§ 28 Abs. 2", "S. 51")] },
+  // § 14 (4): longer time or another form on application, with a medical certificate; § 28 (2): longer retake deadlines for a long
+  // illness or a disability. Neither sets a time before the exam.
+  disadvantage: { weeksBefore: null, sources: [at("§ 14 Abs. 4", "S. 44"), at("§ 28 Abs. 2", "S. 51")] },
 };

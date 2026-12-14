@@ -1,7 +1,7 @@
 /**
  * The rules of the Juristische Fakultät's Bachelor-Nebenfach Rechtswissenschaft over the whole study, next to its catalog, under
  * its own general part (`generalPartsJura.ts`). Each rule with its paragraph and the page of AmtlBek 2020 Nr. 3 (AT S. 38–53, BT
- * S. 54–59; read 14.12.2026); what no source says is null.
+ * S. 54–59); what no source says is null.
  */
 import { AMTLBEK_2020 } from "../generalPartsJura";
 import type { StudyRules } from "../types";
@@ -12,7 +12,8 @@ const BT = { doc: "BT Nebenfach Rechtswissenschaft 2020", kind: "ordinance" as c
 export const JURA_RULES: readonly StudyRules[] = [
   {
     catalogId: "nf-rechtswissenschaft-po2020",
-    // Students who began before SS 2020 may switch to it; the 2007 ordinance names no end date and isn't bundled.
+    // The 2007 ordinance names no end date but isn't bundled: no source shows students still under it, anyone who began before SS 2020
+    // is at least in their 15th Fachsemester in WS 2026/27, and AT § 31 S. 3–6 / BT § 11 S. 3–6 say of them only how they switch.
     po: { name: "PO 2020", from: "SS 2020", until: null, sources: [{ ...BT, ref: "§ 11 S. 2", page: "S. 59" }, { ...AT, ref: "§ 31 S. 2", page: "S. 52" }] },
     procedure: "jura-nf2020",
     allExamsBy: {
