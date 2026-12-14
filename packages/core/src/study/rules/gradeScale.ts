@@ -56,8 +56,9 @@ export function moduleScale(catalog: Pick<ProgrammeCatalog, "grades" | "composit
 }
 
 /**
- * The Zielnote where it lies on the degree's scale, from the best grade to the pass limit; none for one typed while the student
- * studied a programme on the other scale (a Nebenfach Rechtswissenschaft on its own, then a degree in German grades).
+ * The Zielnote where it lies on the degree's scale, from the best grade to the pass limit; none outside that range, as one typed
+ * while the student studied a programme on the other scale (a Nebenfach Rechtswissenschaft on its own, then a degree in German
+ * grades). The Zielnote carries no scale: only 4 lies on both, "pass" on both, and 4 Punkte convert to 4,0.
  */
 export function targetOn(scale: GradeScale, target: number | undefined): number | undefined {
   if (target === undefined) return undefined;

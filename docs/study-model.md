@@ -244,7 +244,8 @@ grade with up to two decimals since a module of several exams has their CP-weigh
   have grades to come; the outlook says so (`mixed`) instead of guessing. Once the Nebenfach is graded its converted Fachnote is
   fixed and the other parts' modules get a German mean; once only the Nebenfach is open, the outlook takes the German grade it
   needs, the fewest Punkte that reach it (`pointsFor`) and the mean its open modules need for those, in Punkten. A Zielnote off
-  the degree's scale (typed while the student studied a programme on the other) counts as none (`targetOn`).
+  the degree's scale counts as none (`targetOn`): it carries no scale, so this is a range check, and only 4 lies on both ("pass",
+  4 Punkte convert to 4,0).
 - **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
   a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
 - **Left out:** own courses (an `own` block) are graded on the degree's scale only, so a catalog on points can't have one
