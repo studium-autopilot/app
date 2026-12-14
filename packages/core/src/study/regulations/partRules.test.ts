@@ -52,6 +52,12 @@ describe("a degree made of parts: each module and the thesis follow their own pa
     expect(partProcedures(same)).toEqual([{ procedure: examProcedureOf(ecoba.id), parts: [] }]);
   });
 
+  it("states the KRPO Gesamtnote's CP weights as § 35 (2) with § 2 (3) give them, not as a guess", () => {
+    const grade = studyRulesOf(degree("BA302").id)?.grade;
+    expect(grade?.wording).toContain("99 : 60");
+    expect(grade?.unconfirmed).toBeUndefined();
+  });
+
   it("leaves a single programme's rules as they are", () => {
     expect(partProcedures(physik)).toEqual([{ procedure: examProcedureOf(physik.id), parts: [] }]);
     expect(moduleProcedureOf(physik, "FSMA")).toBe(examProcedureOf(physik.id));

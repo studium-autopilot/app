@@ -123,7 +123,8 @@ its own Besonderer Teil.
 - **Gesamtnote in two steps:** each part's Fachnote from its own groups by its own weighting, cut to its own decimals; then the
   parts by the frame's weights, scaled to the parts that have grades, as groups are within a programme; the thesis a part of its
   own where the frame weighs it so (B.Ed. 43/43/9 and thesis 5, M.Ed. 27/27/32 and thesis 14). KRPO weighs by CP, the Hauptfach's
-  less its ungraded überfachliche Kompetenzen (99 : 60 at 180 CP; see Open). While a part is missing the Gesamtnote is
+  less its ungraded überfachliche Kompetenzen: § 35 (2) S. 2 weighs by "the CP for each subject under § 2 (3)", which gives the
+  Nebenfach 60 and the überfachliche Kompetenzen theirs apart, 99 : 60 at 180 CP. While a part is missing the Gesamtnote is
   provisional.
 - **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
   as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
@@ -305,19 +306,14 @@ AmtlBek 21/2021, which changes only § 28 (6); nothing later); MHB = Modulhandbu
 (24.03.2026); ZIO = Zulassungs- und Immatrikulationsordnung (17.12.2025).
 
 ## Open
-Three readings the Prüfungsamt hasn't confirmed. The other two aren't asked: they change at most the second decimal of an unofficial
-figure, or one module almost nobody takes. The KRPO weight can move a Gesamtnote by a tenth, so it stays marked unconfirmed.
+Two readings the Prüfungsamt hasn't confirmed. Neither is asked: they change at most the second decimal of an unofficial figure, or
+one module almost nobody takes.
 - **Cutting the Gesamtnote.** § 35 (2) S. 2 BRPO refers to "§ 19 Abs. 3 Satz 2", but since the 2021 BRPO inserted a new S. 1 the
   cut after two decimals is S. 3. The cut is the most likely meaning: the PO 2018 general part had the cut as S. 2 under the same
   reference, § 19 (4) was updated to the new numbering and § 35 (2) wasn't, and the grade bands of § 19 (2) assume two decimals.
   No sentence states it outright. Decision (Philip, 12.11.): cut, never round. The app cuts the Gesamtnote after two decimals
   (the 66/34 block means stay uncut in the sum, and are cut where they are shown), and the rules line says the ordinance
   doesn't state it outright.
-- **The Hauptfach's weight in a KRPO Gesamtnote.** § 35 (2) S. 2 KRPO weighs the Fachgesamtnoten by "the CP for each subject
-  under § 2 (3)", which counts the überfachliche Kompetenzen apart ("die übrigen CP werden im Hauptfach erworben"): 99 : 60 at
-  180 CP, the app's reading (`unconfirmed`, so the rules line says so). The Besondere Teile's "120 CP auf das Hauptfach" would
-  give 2 : 1, as the superseded Soziologie AT 2018 did. The two can move the Gesamtnote by a tenth after its cut to one decimal
-  (a Hauptfach of 1,3 and a Nebenfach of 2,7: 1,8 against 1,7).
 - **S312 in Data Science.** The module description (MHB p. 158) names Data Science and Elective Studies; the area lists (pp. 29,
   31) name only S311 with the same title, and BT § 4 (5) defers to the MHB. The entry looks copied from S311, and the offering
   chair uses the code S312 for a Bachelor thesis in empirical economics (SS 2026, WS 2026/27). The app keeps both areas and
