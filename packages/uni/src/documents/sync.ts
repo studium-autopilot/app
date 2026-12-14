@@ -81,6 +81,8 @@ interface Run extends SyncDeps {
   rootsLeft: number;
   /** The groups' roots are still to come and not counted yet: the run lists more than it knows (`toList` at least 1). */
   groupsAhead: boolean;
+  /** Each container's `nextVisitAt` as the crawl began (`isDue`). */
+  scheduled: Map<string, number>;
   /** Courses with recent changes (`activeCourses`): roots every run, revisits at least daily. */
   active: Set<string>;
 }
@@ -127,7 +129,6 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
   // Decided before the listing changes anything: whether this container is past its baseline.
   const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
   const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, read.value.items);
-  tell(run);
   const fresh = run.tree.containers.get(container.id) ?? container;
   const maxMs = run.active.has(fresh.courseId) ? REVISIT.activeMaxMs : REVISIT.quietMaxMs;
   const schedule = nextRevisit(fresh.listedAt === null ? null : fresh.intervalMs, result.changed, now, maxMs);
@@ -147,8 +148,10 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
   countAdded(run.report, run.tree, fresh.courseId, result.added.length, firstSync);
   countRemoved(run.report, run.tree, fresh.courseId, result.removed.length);
   if (result.layoutChanged) await applyLayout({ fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now });
-  if (result.freshVideos.length === 0) return null;
   for (const id of result.freshVideos) run.freshVideos.add(id);
+  // Told once its folders and files are known, the fresh videos too (they join the queue only now).
+  tell(run);
+  if (result.freshVideos.length === 0) return null;
   return drain(run, new Set(result.freshVideos));
 }
 
@@ -199,8 +202,9 @@ function byCoursePriority(run: Run): (courseId: string) => number {
   };
 }
 
+/** A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. */
 function downloadQueue(run: Run): DocumentRow[] {
-  const now = run.clock.now();
+  const now = run.startedAt;
   const priority = byCoursePriority(run);
   return [...run.tree.documents.values()]
     .filter((document) => wantsDownload(run, document, now))
@@ -213,6 +217,8 @@ function downloadQueue(run: Run): DocumentRow[] {
  */
 async function drain(run: Run, only: ReadonlySet<string> | null = null): Promise<RunStop | null> {
   const queue = downloadQueue(run).filter((document) => !only || only.has(document.id));
+  // Told before the first download, so its count shows while it loads (after a listing that found nothing to list, for one).
+  if (queue.length > 0) tell(run, only ? undefined : queue.length);
   for (const [index, document] of queue.entries()) {
     if (run.signal?.aborted) return { reason: "aborted" };
     const expectedMs = DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
@@ -254,19 +260,27 @@ function dueContainers(run: Run): ContainerRow[] {
       a.position - b.position);
 }
 
+/**
+ * A schedule from before the crawl counts as it stood at the run's start: a revisit that comes due while the run goes waits for the
+ * next run, so a listing once done stays done and the downloads' total holds (`SyncProgress.toList`). A due time this run set (a
+ * folder it found, one that came back) counts as it comes.
+ */
 function isDue(run: Run): (row: ContainerRow) => boolean {
   const now = run.clock.now();
   return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-    dueAt(run, row) <= now && !isGone(run.tree, row.id);
+    dueAt(run, row) <= (run.scheduled.get(row.id) === row.nextVisitAt ? run.startedAt : now) && !isGone(run.tree, row.id);
 }
 
-/** Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. */
-function tell(run: Run, queued = downloadQueue(run).length): void {
+/**
+ * Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. A long run can still
+ * find a folder due later (a revisit's or a retry's time passing), so `toList` 0 is what the run knows now, not a promise.
+ */
+function tell(run: Run, queued?: number): void {
   if (!run.onProgress) return;
   const due = isDue(run);
   let toList = run.rootsLeft + (run.groupsAhead ? 1 : 0);
   for (const row of run.tree.containers.values()) if (due(row)) toList++;
-  run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued });
+  run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued: queued ?? downloadQueue(run).length });
 }
 
 /**
@@ -374,7 +388,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, rootsLeft: 0, groupsAhead: true, active: new Set(),
+    freshVideos: new Set(), skippedRoots: 0, rootsLeft: 0, groupsAhead: true, scheduled: new Map(), active: new Set(),
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
@@ -385,5 +399,6 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
+  for (const row of tree.containers.values()) run.scheduled.set(row.id, row.nextVisitAt);
   return finish(run, await crawl(run));
 }

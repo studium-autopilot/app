@@ -136,6 +136,20 @@ describe("the 15 minutes", () => {
     expect(kinds(later)).toEqual(["auto"]);
   });
 
+  it("ends a refresh that threw before it began as failed, so the sync note says so", async () => {
+    const env = createTestEnvironment();
+    const startFails = (db: Db): Db => ({
+      ...db,
+      run: (sql, params) => (sql.includes("INTO device_value") && params?.[0] === "lastRefreshAt" ? Promise.reject(new Error("database or disk is full")) : db.run(sql, params)),
+      transaction: (work) => db.transaction((tx) => work(startFails(tx))),
+    });
+    const store = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false, openDb: async () => startFails(openNodeDb(env.dbPath)) });
+    stores.push(store);
+    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
+    await expect(store.actions.refresh()).rejects.toThrow("disk is full");
+    expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, watched: true, outcome: "failed" });
+  });
+
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {
     const env = createTestEnvironment();
     const first = dying(env, { now: () => T0 }, false);

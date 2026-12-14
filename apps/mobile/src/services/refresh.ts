@@ -249,15 +249,21 @@ async function documentStep(rt: Runtime, trigger: Trigger, budgetMs: number, sig
   if (!access || rt.device.documentStorage.moving) return { problem: null, report: null, downloads: 0, unknownItems: 0 };
   step(rt, "documents");
   let shownAt = rt.deps.clock.now();
+  // The demo's second sync (`publishDemoVersion`) counts on from the first: the note's counts never start again at 0.
+  let before = { listed: 0, downloaded: 0 };
   const onProgress = (p: SyncProgress) => {
-    showProgress(rt, p);
+    showProgress(rt, { ...p, listed: before.listed + p.listed, downloaded: before.downloaded + p.downloaded });
     // A long first sync shows its files as they arrive, not only at the end.
     if (rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
       shownAt = rt.deps.clock.now();
       void refreshDocumentsView(rt).then(() => rt.changed(), () => undefined);
     }
   };
-  const sync = () => runSync(rt, access.client, budgetMs, onProgress, signal);
+  const sync = async () => {
+    const report = await runSync(rt, access.client, budgetMs, onProgress, signal);
+    before = { listed: before.listed + report.listed, downloaded: before.downloaded + report.downloaded };
+    return report;
+  };
   const report = await sync();
   const demoReport = await publishDemoVersion(rt, report, sync);
   await refreshDocumentsView(rt);

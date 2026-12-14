@@ -4,7 +4,7 @@
  * it there.
  *
  * A page whose refresh shows in the sync note (`noted`: ILIAS and Alma, `useRefresh`) only answers the finger: the note is up from
- * the refresh's start, and the spinner folds after `PULL_HOLD_MS` or as the refresh ends. Its progress, its ending and a failure
+ * the refresh's start, and the spinner folds `PULL_HOLD_MS` after it came, or as the refresh ends. Its progress, its ending and a failure
  * are the note's to show, in one place (Philip, 14.12.). A catch-up of hundreds of files never holds the page down (Philip, 24.11.).
  *
  * A page with a refresh of its own (the Mensa, the Postfach) has no note: the spinner runs until the refresh ends, and when nothing

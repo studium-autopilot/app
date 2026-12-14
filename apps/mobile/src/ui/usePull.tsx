@@ -7,9 +7,10 @@ import { useTheme } from "./useTheme";
 
 /**
  * Pull to refresh's phases (`pullPhase.ts`): `start` is the control's `onRefresh`. `noted`: the page's refresh shows in the sync
- * note (ILIAS and Alma; not the Mensa's or the Postfach's own), so the spinner only answers the pull.
+ * note (ILIAS and Alma; not the Mensa's or the Postfach's own), so the spinner only answers the pull; it folds `PULL_HOLD_MS`
+ * after the note is up (`noteUp`), never leaving the student with no sign at all.
  */
-export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false): { phase: PullPhase; start: () => void } {
+export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false, noteUp = false): { phase: PullPhase; start: () => void } {
   const [phase, setPhase] = useState<PullPhase>("idle");
   const live = useRef(true);
   useEffect(() => {
@@ -20,10 +21,10 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
   }, []);
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
   useEffect(() => {
-    if (!noted || phase !== "spinning") return;
+    if (!noted || !noteUp || phase !== "spinning") return;
     const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
     return () => clearTimeout(id);
-  }, [noted, phase]);
+  }, [noted, noteUp, phase]);
   useEffect(() => {
     const ms = PULL_PHASE_MS[phase];
     if (ms === undefined) return;

@@ -93,6 +93,23 @@ describe("syncDocuments", () => {
     expect(h.store.dump().containers.find((row) => row.id === "2000011")?.intervalMs).toBe(2 * 3_600_000);
   });
 
+  it("leaves a revisit that comes due while it runs to the next run, so a listing once done stays done", async () => {
+    const h = createHarness();
+    fixtureWorld(h);
+    await h.sync();
+    // Every folder is due again an hour after the first sync; this run starts 2 s before and takes a second per request.
+    h.clock.advance(3_600_000 - 2_000);
+    h.ilias.latencyMs = 1_000;
+    const told: SyncProgress[] = [];
+    const quick = await h.sync(undefined, (progress) => told.push(progress));
+    const listingEnds = told.findIndex((progress) => progress.toList === 0);
+    expect(told.slice(listingEnds).every((progress) => progress.toList === 0)).toBe(true);
+    // Done with what was due as it began: the folders that came due since are the next run's, not left over.
+    expect([quick.stop, quick.listed]).toEqual([null, 5]);
+    h.ilias.latencyMs = 0;
+    expect((await h.sync()).listed).toBeGreaterThan(5);
+  });
+
   it("tells how far it is: pages still to read until the listing ends, then a downloads' total that holds", async () => {
     const h = createHarness();
     fixtureWorld(h);

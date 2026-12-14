@@ -199,8 +199,10 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       refreshing = null;
       runningScope = null;
       runningRound = false;
+      // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
+      // the only sign of a pulled refresh, says so.
       if (r.refresh.running) {
-        r.refresh = { ...r.refresh, running: false, step: null, progress: null };
+        r.refresh = { ...r.refresh, running: false, step: null, progress: null, outcome: r.refresh.outcome ?? "failed" };
         emit();
       }
     });
