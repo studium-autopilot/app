@@ -4,17 +4,29 @@
  * are due (the longest due first, active courses before quiet ones, quiet courses' roots included), each followed by the
  * downloads it found. Everything is written as it happens, so a run that is cut off loses nothing and the next one continues.
  *
+ * Pages and files are fetched as many at once as the ILIAS throttle lets through (`THROTTLE.ilias.parallel`), each taken in that
+ * order the moment a place is free (`crawlOrder.ts`). What the pages say is applied one at a time in the order they were asked
+ * for (`Run.listingTurns`), as one page after the other would, and where files go one at a time too (`Run.local`), so the tree,
+ * the files and the store never change under each other.
+ *
  * A run ends early on 429/5xx (with a backoff), on a failed login, offline, outside the university network without eduVPN or
  * aborted; none of these, nor an unrecognised page, ever marks anything removed or a course complete.
  */
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
+import { createRunQueue, type RunQueue } from "../alma/session";
+import { THROTTLE } from "../config";
 import { isUniError, noAnswerOf } from "../errors";
 import { readFailed } from "../html/read";
 import type { AbortSignalLike } from "../http/transport";
 import { containerTarget, type IliasClient } from "../ilias/client";
+import type { ContainerListing } from "../ilias/listing";
 import { isKnownItemType } from "../ilias/objectType";
+import { atOnce, createTurns, type Turns } from "./atOnce";
+import {
+  downloadQueue, downloadsLeft, dueCount, PAGE_RESERVE_MS, pagesToList, remaining, take, type CrawlEnd, type CrawlState, type Work,
+} from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
-import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type RunStop } from "./download";
+import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type DownloadResult, type RunStop } from "./download";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
@@ -22,11 +34,12 @@ import { ownListingDescription } from "./description";
 import { applyListing, CHANGES_COMPARABLE_SINCE, isVisitable, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, emptyReport, type SyncReport, type SyncStop } from "./report";
-import { activeCourses, listingRetryDelay, nextRevisit, recordUnavailable, REVISIT } from "./schedule";
+import { holdRunBack, noteStop, type RunStops } from "./runStops";
+import { activeCourses, listingRetryDelay, nextRevisit, REVISIT } from "./schedule";
 import type { DocumentStore } from "./store";
 import { noteText, watchesChanges } from "./textChanges";
 import { isGone, loadTree, saveContainer, saveCourse, type DocumentTree } from "./tree";
-import type { ContainerRow, CourseRow, DocumentRow, ListingProblem } from "./types";
+import type { ContainerRow, DocumentRow, ListingProblem } from "./types";
 
 export interface SyncBudget {
   /** Milliseconds this run may use, measured with `clock`. */
@@ -41,7 +54,7 @@ export interface SyncProgress {
    */
   toList: number;
   downloaded: number;
-  /** Downloads waiting right now, for "Lade 3 von 12". */
+  /** Downloads loading or waiting right now, for "Lade 3 von 12". */
   queued: number;
 }
 
@@ -55,39 +68,24 @@ export interface SyncDeps {
   budget: SyncBudget;
   signal?: AbortSignalLike | null;
   onProgress?: (progress: SyncProgress) => void;
+  /** Pages and files fetched at once; default the ILIAS throttle's `parallel`. */
+  parallel?: number;
 }
-
-/** Room left for one listing (a page plus at most two content-tab hops). */
-const PAGE_RESERVE_MS = 2_000;
-const DOWNLOAD_RESERVE_MS = 3_000;
-/** A cautious mobile rate, to start a download only when it can finish within the budget. */
-const ASSUMED_BYTES_PER_SECOND = 1_000_000;
-const ROOTS_SHARE = 0.6;
 
 /** Why a run ends early, before it becomes the report's `SyncStop`. */
-type Stop = RunStop | { reason: "budget" };
+type Stop = RunStop | CrawlEnd;
 
-interface Run extends SyncDeps {
-  tree: DocumentTree;
+interface Run extends SyncDeps, CrawlState, RunStops {
   signal: AbortSignalLike | null;
-  startedAt: number;
-  deadline: number;
   report: SyncReport;
-  visited: Set<string>;
-  /** Page videos listed in this run: only their URLs carry a valid token. */
-  freshVideos: Set<string>;
-  skippedRoots: number;
-  /** Roots `listRoots` still means to list in this pass (`toList`). */
-  rootsLeft: number;
-  /** The groups' roots are still to come and not counted yet: the run lists more than it knows (`toList` at least 1). */
-  groupsAhead: boolean;
-  /** Each container's `nextVisitAt` as the crawl began (`isDue`). */
-  scheduled: Map<string, number>;
-  /** Courses with recent changes (`activeCourses`): roots every run, revisits at least daily. */
-  active: Set<string>;
+  /** The downloads' changes to the tree, the files and the store, one at a time. */
+  local: RunQueue;
+  /**
+   * What each page says, applied in the order the pages were asked for: a slower answer asked first (a parent, or the folder a
+   * file was just moved out of) is never overtaken by a newer answer about the same objects.
+   */
+  listingTurns: Turns;
 }
-
-const remaining = (run: Run) => run.deadline - run.clock.now();
 
 /** Transport errors: some end the run, the rest count as a problem of this listing. */
 function thrownStop(error: unknown): RunStop | ListingProblem {
@@ -99,7 +97,9 @@ function thrownStop(error: unknown): RunStop | ListingProblem {
 }
 
 /** A failed listing keeps everything known and only delays the next visit. */
-async function listingFailed(run: Run, container: ContainerRow, problem: ListingProblem): Promise<null> {
+async function listingFailed(run: Run, id: string, problem: ListingProblem): Promise<null> {
+  const container = run.tree.containers.get(id);
+  if (!container) return null;
   const failures = container.failures + 1;
   const nextVisitAt = run.clock.now() + listingRetryDelay(failures);
   await saveContainer(run.store, run.tree, { ...container, failures, nextVisitAt, problem });
@@ -107,40 +107,75 @@ async function listingFailed(run: Run, container: ContainerRow, problem: Listing
   return null;
 }
 
-/** Lists one container and records the outcome; a returned stop ends the run. */
+/**
+ * Lists one container: its page at once with other work, what it says in its turn. A stop (no login, a 429/5xx, no network) is
+ * returned at once, not in its turn, so no new piece is taken after it; its turn passes empty.
+ */
 async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> {
   run.visited.add(container.id);
+  const turn = run.listingTurns();
+  let next: Read;
+  try {
+    next = await readOne(run, container);
+  } catch (error) {
+    void turn(async () => null);
+    throw error;
+  }
+  if ("stop" in next) {
+    void turn(async () => null);
+    return next.stop;
+  }
+  // In `local` too, with the backoff a stop writes at once (`doWork`), so neither overwrites the other's sync state.
+  return turn(() => run.local(next.apply));
+}
+
+/** A page's outcome: a stop that ends the run, or what to do with the page in its turn. */
+type Read = { stop: Stop } | { apply: () => Promise<null> };
+
+async function readOne(run: Run, container: ContainerRow): Promise<Read> {
   let read: Awaited<ReturnType<IliasClient["container"]>>;
   try {
     const target = containerTarget(container);
     read = target ? await run.client.container(target, run.signal) : readFailed("unknown", "id");
   } catch (error) {
     const stop = thrownStop(error);
-    if (typeof stop !== "string") return stop;
-    return listingFailed(run, container, stop);
+    if (typeof stop !== "string") return { stop };
+    return { apply: () => listingFailed(run, container.id, stop) };
   }
+  if (read.kind === "login") return { stop: { reason: "login", attempt: null } };
+  if (read.kind === "login-failed") return { stop: { reason: "login", attempt: read.attempt } };
+  if (read.kind === "unavailable") return { stop: { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds } };
+  if (read.kind !== "ok") {
+    const problem = read.kind;
+    return { apply: () => listingFailed(run, container.id, problem) };
+  }
+  const listing = read.value;
+  return { apply: () => applyRead(run, container.id, listing) };
+}
+
+/** What one `ok` listing says, recorded. */
+async function applyRead(run: Run, id: string, listing: ContainerListing): Promise<null> {
+  const container = run.tree.containers.get(id);
+  // Gone while its page was read (its parent's listing, read at the same time, no longer has it): nothing it says counts.
+  if (!container || isGone(run.tree, id)) return null;
   const now = run.clock.now();
-  if (read.kind === "login") return { reason: "login", attempt: null };
-  if (read.kind === "login-failed") return { reason: "login", attempt: read.attempt };
-  if (read.kind === "unavailable") return { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds };
-  if (read.kind !== "ok") return listingFailed(run, container, read.kind);
   run.report.listed++;
 
   // Decided before the listing changes anything: whether this container is past its baseline.
   const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
-  const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, read.value.items);
+  const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, listing.items);
   const fresh = run.tree.containers.get(container.id) ?? container;
   const maxMs = run.active.has(fresh.courseId) ? REVISIT.activeMaxMs : REVISIT.quietMaxMs;
   const schedule = nextRevisit(fresh.listedAt === null ? null : fresh.intervalMs, result.changed, now, maxMs);
-  for (const item of read.value.items) if (!isKnownItemType(item.type)) countUnknownType(run.report, item.type);
-  await noteText(note, "page", fresh.id, fresh.courseId, fresh.page, read.value.page);
+  for (const item of listing.items) if (!isKnownItemType(item.type)) countUnknownType(run.report, item.type);
+  await noteText(note, "page", fresh.id, fresh.courseId, fresh.page, listing.page);
   // A course root's description is its course row's; every other container keeps the full text its own page shows.
-  const pageDescription = read.value.description;
+  const pageDescription = listing.description;
   const description = fresh.parentId === null ? fresh.description : ownListingDescription(fresh, pageDescription);
   const describes = container.listingVersion >= PAGE_DESCRIPTIONS_SINCE ? note : null;
   await noteText(describes, "description", fresh.id, fresh.courseId, fresh.description, description);
   await saveContainer(run.store, run.tree, {
-    ...fresh, ...schedule, listedAt: now, changedAt: result.changed ? now : fresh.changedAt, failures: 0, problem: null, page: read.value.page,
+    ...fresh, ...schedule, listedAt: now, changedAt: result.changed ? now : fresh.changedAt, failures: 0, problem: null, page: listing.page,
     description, pageDescription, listingVersion: LISTING_VERSION,
   });
   // Until a course was crawled completely once, what it reveals is the first sync, not news.
@@ -148,157 +183,65 @@ async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> 
   countAdded(run.report, run.tree, fresh.courseId, result.added.length, firstSync);
   countRemoved(run.report, run.tree, fresh.courseId, result.removed.length);
   if (result.layoutChanged) await applyLayout({ fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now });
-  for (const id of result.freshVideos) run.freshVideos.add(id);
-  // Told once its folders and files are known, the fresh videos too (they join the queue only now).
-  tell(run);
-  if (result.freshVideos.length === 0) return null;
-  return drain(run, new Set(result.freshVideos));
+  for (const video of result.freshVideos) run.freshVideos.add(video);
+  return null;
 }
 
-/**
- * The roots of active courses, every run: one request finds new sessions' material, new folders and files at the top. When they
- * alone would eat the budget (many courses, a slow network), they stop at 60 % of it so the rest of the tree still makes progress;
- * the least recently listed come first, so the next run picks up the skipped ones. Quiet courses' roots wait until they are due.
- */
-async function listRoots(run: Run, type: "crs" | "grp"): Promise<Stop | null> {
-  const roots = [...run.tree.courses.values()]
-    .filter((course) => course.type === type && course.removedAt === null && run.active.has(course.refId))
-    .map((course) => ({ course, root: run.tree.containers.get(course.refId) }))
-    .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
-      entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
-    .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
-  run.rootsLeft = roots.length;
-  if (type === "grp") run.groupsAhead = false;
+/** Tells the app how far the run is (`SyncProgress`); without a listener nothing is counted (`?.()` skips the arguments). */
+const tell = (run: Run): void =>
+  run.onProgress?.({ listed: run.report.listed, toList: pagesToList(run), downloaded: run.report.downloaded, queued: downloadsLeft(run) });
+
+async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | null> {
+  let result: DownloadResult;
   try {
-    for (const { root } of roots) {
-      run.rootsLeft--;
-      if (run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
-        run.skippedRoots++;
-        continue;
-      }
-      if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
-      const stop = await listOne(run, root);
-      if (stop) return stop;
-    }
-    return null;
+    const halt = { note: (stop: RunStop) => noteStop(run, stop), stopped: () => run.stopped };
+    result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
   } finally {
-    run.rootsLeft = 0;
+    run.downloading.delete(document.id);
   }
+  if (result.kind === "stopped") return result.stop;
+  if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
+  if (result.kind === "downloaded") {
+    run.report.downloaded++;
+    if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
+  }
+  tell(run);
+  return null;
 }
 
-function wantsDownload(run: Run, document: DocumentRow, now: number): boolean {
-  if (document.removedAt !== null || document.deletedAt !== null || document.oversize) return false;
-  if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
-  if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
-  const outdated = document.file === "local" && document.fileListing !== document.listing;
-  // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
-  const retryBy = run.freshVideos.has(document.id) ? run.clock.now() : now;
-  return (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId);
+async function doWork(run: Run, work: Work): Promise<Stop | null> {
+  const stop = await doPiece(run, work);
+  if (stop) noteStop(run, stop);
+  if (stop?.reason === "unavailable") await run.holding;
+  return stop;
 }
 
-/** Active courses first, then the memberships page order. */
-function byCoursePriority(run: Run): (courseId: string) => number {
-  return (courseId) => {
-    const course = run.tree.courses.get(courseId);
-    return course ? (run.active.has(courseId) ? 0 : 1_000_000) + course.position : Number.MAX_SAFE_INTEGER;
-  };
+async function doPiece(run: Run, work: Work): Promise<Stop | null> {
+  if (work.kind === "download") return downloadOne(run, work.document);
+  let stop: Stop | null;
+  try {
+    stop = await listOne(run, work.row);
+  } finally {
+    run.listing--;
+  }
+  // Told once its folders and files are known, its fresh videos too, and before a download takes its place (the count shows while
+  // the first file loads). A stop is no progress: `doWork` records it and the run ends, as one page after the other did.
+  if (!stop) tell(run);
+  return stop;
 }
 
-/**
- * A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. What is
- * left at the end counts as of then (`finish`).
- */
-function downloadQueue(run: Run, now = run.startedAt): DocumentRow[] {
-  const priority = byCoursePriority(run);
-  return [...run.tree.documents.values()]
-    .filter((document) => wantsDownload(run, document, now))
-    .sort((a, b) => priority(a.courseId) - priority(b.courseId) || b.firstSeenAt - a.firstSeenAt || a.position - b.position);
-}
-
-/**
- * Downloads what is queued (or only `only`) and fits into the remaining budget; smaller files may still fit after a large one
- * didn't.
- */
-async function drain(run: Run, only: ReadonlySet<string> | null = null): Promise<RunStop | null> {
-  const queue = downloadQueue(run).filter((document) => !only || only.has(document.id));
-  // Told before the first download, so its count shows while it loads (after a listing that found nothing to list, for one).
-  if (queue.length > 0) tell(run, only ? undefined : queue.length);
-  for (const [index, document] of queue.entries()) {
-    if (run.signal?.aborted) return { reason: "aborted" };
-    const expectedMs = DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
-    if (remaining(run) < expectedMs) continue;
-    const result = await downloadFile(run, document.id, AUTO_DOWNLOAD_MAX_BYTES);
-    if (result.kind === "stopped") return result.stop;
-    if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
-    if (result.kind === "downloaded") {
-      run.report.downloaded++;
-      if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
+async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null> {
+  const takeOne = () => {
+    const work = take(run, phase);
+    if (work?.kind === "download") run.downloading.add(work.document.id);
+    if (work?.kind === "list") {
+      run.visited.add(work.row.id);
+      run.listing++;
     }
-    // A drain of a listing's fresh videos alone tells the whole queue: its own rest would shrink the downloads' total.
-    tell(run, only ? undefined : queue.length - index - 1);
-  }
-  return null;
-}
-
-/**
- * In an active course a container is due a day after its last listing at the latest, also with a longer interval stored earlier;
- * a failing one waits for its retry, or once its last good listing is a day old it would be asked on every run.
- */
-function dueAt(run: Run, row: ContainerRow): number {
-  const capped = run.active.has(row.courseId) && row.failures === 0;
-  return capped && row.listedAt !== null ? Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs) : row.nextVisitAt;
-}
-
-/**
- * Containers to list now; active courses' roots aren't among them, `listRoots` takes those every run. Never listed first, then
- * the longest due, active courses before quiet ones: ordered by course, the revisits of the courses higher up in "Meine Kurse
- * und Gruppen" take every short run, and a lower course's folders go unread for days (S110 showed 3 of its 58 files on
- * 12.11.2026).
- */
-function dueContainers(run: Run): ContainerRow[] {
-  const priority = byCoursePriority(run);
-  const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
-  return [...run.tree.containers.values()]
-    .filter(isDue(run))
-    .sort((a, b) => rank(a) - rank(b) || dueAt(run, a) - dueAt(run, b) || priority(a.courseId) - priority(b.courseId) ||
-      a.position - b.position);
-}
-
-/**
- * A schedule from before the crawl counts as it stood at the run's start: a revisit that comes due while the run goes waits for the
- * next run, so a listing once done stays done and the downloads' total holds (`SyncProgress.toList`). A due time this run set (a
- * folder it found, one that came back) counts as it comes.
- */
-function isDue(run: Run, asOfNow = false): (row: ContainerRow) => boolean {
-  const now = run.clock.now();
-  return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) && !isGone(run.tree, row.id);
-}
-
-const dueCount = (run: Run, asOfNow = false) => [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
-
-/**
- * Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. A long run can still
- * find a folder due later (a revisit's or a retry's time passing), so `toList` 0 is what the run knows now, not a promise.
- */
-function tell(run: Run, queued?: number): void {
-  if (!run.onProgress) return;
-  const toList = run.rootsLeft + (run.groupsAhead ? 1 : 0) + dueCount(run);
-  run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued: queued ?? downloadQueue(run).length });
-}
-
-/**
- * Containers never listed come before the download queue: a row for every file ILIAS has matters more than a download (a tap
- * fetches one), and a queue of lecture videos must not keep the rest of the tree unread. A first sync lists the tree, then
- * downloads.
- */
-async function discover(run: Run): Promise<Stop | null> {
-  for (let next = dueContainers(run)[0]; next && next.listedAt === null; next = dueContainers(run)[0]) {
-    if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
-    const stop = await listOne(run, next);
-    if (stop) return stop;
-  }
-  return null;
+    return work;
+  };
+  const stop = await atOnce<Work, Stop>(run.width, takeOne, (work) => doWork(run, work));
+  return stop ?? run.ended;
 }
 
 async function crawl(run: Run): Promise<Stop | null> {
@@ -324,21 +267,17 @@ async function crawl(run: Run): Promise<Stop | null> {
   run.active = activeCourses(run.tree, run.startedAt);
   // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
   if (memberships.kind === "ok") tell(run);
-  const courseStop = await listRoots(run, "crs");
+  const courseStop = await inTurn(run, "courses");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
     run.report.removedCourses += await placeGroups(layoutDeps, memberships.value.groups, memberships.value.courses.length);
     await saveGroups(run.store, memberships.value.groups);
     run.active = activeCourses(run.tree, run.startedAt);
   }
-  const groupStop = (await listRoots(run, "grp")) ?? (await discover(run)) ?? (await drain(run));
-  if (groupStop) return groupStop;
-  for (let next = dueContainers(run)[0]; next; next = dueContainers(run)[0]) {
-    if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
-    const stop = (await listOne(run, next)) ?? (await drain(run));
-    if (stop) return stop;
-  }
-  return null;
+  run.groupsAhead = false;
+  // The groups are counted now: told before the next piece starts, so a download that comes next shows its count while it loads.
+  tell(run);
+  return inTurn(run, "rest");
 }
 
 /**
@@ -349,10 +288,9 @@ const GIVE_UP_FAILURES = 3;
 
 /** Makes every container due once after `LISTING_VERSION` grew. */
 async function relistOnce(store: DocumentStore, tree: DocumentTree, now: number): Promise<void> {
-  const state = await store.syncState();
-  if (state.listingVersion >= LISTING_VERSION) return;
+  if ((await store.syncState()).listingVersion >= LISTING_VERSION) return;
   for (const row of [...tree.containers.values()]) if (row.nextVisitAt > now) await saveContainer(store, tree, { ...row, nextVisitAt: now });
-  await store.putSyncState({ ...state, listingVersion: LISTING_VERSION });
+  await store.updateSyncState((state) => ({ ...state, listingVersion: LISTING_VERSION }));
 }
 
 /** Every container the crawl would visit has been listed `ok` and isn't failing now, apart from those given up on. */
@@ -372,38 +310,57 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
     }
   }
   // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
-  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, run.clock.now()).length };
-  if (stop?.reason === "unavailable") {
-    const until = await recordUnavailable(run.store, now, stop.retryAfterSeconds);
-    return { ...run.report, stop: { reason: "unavailable", status: stop.status, until }, finishedAt: now };
+  const end = run.clock.now();
+  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, end).length };
+  // Of the pieces' stops the first met, not the first returned (a 429's download may still clean up while a later login fails).
+  const told = run.unreachable ?? run.stopped ?? stop;
+  // Met before any piece ran (the memberships page): counted here.
+  if (stop?.reason === "unavailable" && !run.unavailable.includes(stop)) run.unavailable.push(stop);
+  const held = await holdRunBack(run);
+  if (held) {
+    const { until, answer } = held;
+    const reported: SyncStop = told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: answer.status, until };
+    return { ...run.report, stop: reported, finishedAt: now };
   }
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
-  const reported: SyncStop | null = stop ?? (left ? { reason: "budget" } : null);
-  await run.store.putSyncState({ ...(await run.store.syncState()), backoffUntil: null, unavailableRuns: 0 });
+  const other = told?.reason === "unavailable" ? null : told;
+  const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
+  await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
   return { ...run.report, stop: reported, finishedAt: now };
 }
 
 export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const startedAt = deps.clock.now();
   const report = emptyReport(startedAt);
+  const tree = await loadTree(deps.store);
+  const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
+  // What a killed run left is put right also while ILIAS holds the app back: it touches only the student's files and rows. A move
+  // first, so the missing-file check looks where the files are now; and before the layout, whose own moves would take its place.
+  await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
+  await finishMove(local);
   const state = await deps.store.syncState();
   if (state.backoffUntil !== null && startedAt < state.backoffUntil) {
     return { ...report, stop: { reason: "backoff", until: state.backoffUntil } };
   }
-  const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, rootsLeft: 0, groupsAhead: true, scheduled: new Map(), active: new Set(),
+    freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
+    width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
+    groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: [], unreachable: null,
+    registered: null, holding: null,
   };
-  const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
-  await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
-  // A move a killed run left and the layout come first, so the missing-file check looks where the files are now. The move first:
-  // the layout's own moves would take its place in the sync state.
-  await finishMove(local);
   await settleFormerRoots({ ...local, catalog: deps.catalog });
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);
   await relistOnce(deps.store, tree, startedAt);
   for (const row of tree.containers.values()) run.scheduled.set(row.id, row.nextVisitAt);
-  return finish(run, await crawl(run));
+  let stop: Stop | null;
+  try {
+    stop = await crawl(run);
+  } catch (error) {
+    // A 429/5xx a piece got still holds the next run back when another piece failed beside it (a storage error).
+    await holdRunBack(run).catch(() => undefined);
+    throw error;
+  }
+  return finish(run, stop);
 }
