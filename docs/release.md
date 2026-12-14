@@ -8,7 +8,7 @@ exported outside the repo, never on a working tree (`scripts/README.md` › Upda
 
 | Channel | What reaches devices | Made by | Read live from |
 |---|---|---|---|
-| TestFlight (Philip) | iOS binary for Philip's one internal group (tested first) | `release.sh train` / `release.sh build`, EAS | App Store Connect |
+| TestFlight (Philip) | iOS binary for Philip's one internal group (tested first), and the one tester he chose | `release.sh train` / `release.sh build`, EAS | App Store Connect |
 | App Store | the same iOS binary, promoted after Philip tested it | App Store Connect (Philip) | App Store Connect |
 | Microsoft Store | the Windows app, JavaScript and Electron together | `release.sh train` / `npm run dist:store`; uploaded by Philip | the ledger |
 | Android APK | the universal Android APK, published by Philip | `release.sh train` / `release.sh build --platform android` | the ledger |
@@ -27,8 +27,11 @@ stays on one coherent version and Philip always gets new versions first on TestF
 - **Raise `runtimeVersion` when native code changed.** If native code changed since the current runtime's build, raise
   `RUNTIME_VERSION` (iOS) or `android.runtimeVersion` in `apps/mobile/app.config.ts` in that commit. The train refuses a commit
   whose fingerprint differs from an already-built runtime, and builds a new runtime automatically.
-- **TestFlight stays Philip-only.** The train and `release.sh build` refuse if TestFlight has any external group, public link,
-  or tester beyond Philip's one internal group (`scripts/testflight-check.mjs audience`).
+- **TestFlight is Philip and at most one tester** (Philip, 14.12.). The train and `release.sh build` refuse unless TestFlight has
+  Philip's one internal group with him alone and at most the external group "Tester" with one tester and no public link
+  (`scripts/testflight-check.mjs audience`). The train uploads to Philip's group only. A build reaches "Tester" when it is added
+  to that group and Apple's beta review approved it (once per version); inviting someone there reaches another person and
+  needs Philip's yes to that invitation.
 
 ## A release
 ```
@@ -41,7 +44,7 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
 `train` runs, stopping at the first failure:
 1. **Gates** (`scripts/release-train.mjs`, `scripts/testflight-check.mjs`, `scripts/build-order.mjs`): on `origin/main`; Checks
    passed on the commit; `version` higher than every other commit's release in the ledger; TestFlight has only Philip's one
-   internal group; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
+   internal group and at most the one tester; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
    changed native code on an already-built runtime.
 2. **Windows Store package**: built and checked (`npm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`)
    unless already built for this exact commit and version. `--dry-run` stops here: nothing is copied, built on Android/EAS,
