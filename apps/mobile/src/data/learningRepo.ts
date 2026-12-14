@@ -198,6 +198,15 @@ export async function deleteNote(db: SyncedTx, id: string, at: Stamp): Promise<v
   await deleteRow(db, "note", id, at);
 }
 
+/** A deleted deck as its tombstone keeps it, with its place in the list, for "Rückgängig"; null when the deck isn't deleted. */
+export async function deletedDeck(db: Db, id: string): Promise<{ deck: Deck; position: number } | null> {
+  const row = await db.get<{ value: string }>("SELECT value FROM user_row WHERE kind = 'deck' AND key = ? AND deleted = 1", [id]);
+  const value = row ? parseJson<unknown>(row.value, undefined) : undefined;
+  if (!isRecord(value) || typeof value.title !== "string") return null;
+  const deck: Deck = { id, moduleCode: typeof value.moduleCode === "string" ? value.moduleCode : null, title: value.title, paused: value.paused === true };
+  return { deck, position: Number(value.position) || 0 };
+}
+
 /** A deleted note as its tombstone keeps it, for "Rückgängig"; null when the note isn't deleted. */
 export async function deletedNote(db: Db, id: string): Promise<StoredNote | null> {
   const row = await db.get<{ value: string }>("SELECT value FROM user_row WHERE kind = 'note' AND key = ? AND deleted = 1", [id]);

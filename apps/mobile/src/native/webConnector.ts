@@ -66,6 +66,9 @@ export const WEB_DECK: DeckPayload = {
 };
 export const WEB_DECK_ID = "deckWeb000000000000000";
 
+/** As the server: plan changes are announced with `1` (deletions in them by a header of their own, which the stand-in ignores). */
+const planAnnounced = (headers: Record<string, string>) => headers[PLAN_HEADER] === "1";
+
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const WEB_LINK = "webLink000000000000000";
@@ -87,6 +90,7 @@ interface Link {
   decks: boolean;
   /** The app announced that it applies plan changes; until then the answers carry none. */
   plan: boolean;
+
   /** The documents' text pack the app put, sealed, and when (docs/connector.md › Document text). */
   text: { pack: Uint8Array; at: number } | null;
 }
@@ -113,7 +117,7 @@ const linkRefusal = (start: WebConnectorStart) => (start !== null && start in LI
 
 /** The states `saConnector` (web) and `-saConnector` (simulator screenshot builds, `expoDeps.ts`) may name. */
 export const WEB_CONNECTOR_STARTS: readonly string[] = [
-  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "text-off"],
+  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "plan-decks-new", "text-off"],
   ...WEB_LINK_REFUSALS,
   "apple",
   "key-fails",
@@ -145,7 +149,7 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
   const approvals = webApprovals();
   const known = (): Connection[] =>
     withDeck || planStart
-      ? [seen(now() - 9 * DAY, "claude.ai"), seen(now() - 3 * HOUR, "chatgpt.com", start === "deck-new" || start === "plan-new" ? { new: true, refreshed: null } : {})]
+      ? [seen(now() - 9 * DAY, "claude.ai"), seen(now() - 3 * HOUR, "chatgpt.com", start === "deck-new" || start === "plan-new" || start === "plan-decks-new" ? { new: true, refreshed: null } : {})]
       : start === "connected" || start === "ended"
       ? [
           seen(now() - 9 * DAY, "claude.ai"),
@@ -205,7 +209,7 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
         key,
         deck,
         decks: headers[DECKS_HEADER] === "1",
-        plan: headers[PLAN_HEADER] === "1",
+        plan: planAnnounced(headers),
         text: null,
       };
       inbox.linked();
@@ -215,7 +219,7 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
     lookAtLink();
     // As the server: the link follows what the app installed now announces on each call.
     link.decks = headers[DECKS_HEADER] === "1";
-    link.plan = link.decks && headers[PLAN_HEADER] === "1";
+    link.plan = link.decks && planAnnounced(headers);
     const grant = /^\/v1\/link\/grant\/([^/]+)(\/acknowledge)?$/.exec(path);
     if (grant) {
       const id = decodeURIComponent(grant[1] ?? "");

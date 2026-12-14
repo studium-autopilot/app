@@ -100,7 +100,7 @@ data. Reason from the published code and public data, not from Philip's own vaul
     notes, card text, document contents, the uni login or the matriculation number. The documents' text goes only in the text
     pack (`services/connector/documentText.ts`), sealed with K, from consent 5 on, and only the page text of downloaded ILIAS PDFs
     (never the files, the student's own files, mail or notes). A document's file itself goes only through `/v1/files`
-    (`get_document`, from consent 6 on): only downloaded ILIAS files (≤ 5 MB, never the student's own files, mail or notes), sealed
+    (`get_document`, from consent 7 on): only downloaded ILIAS files (≤ 5 MB, never the student's own files, mail or notes), sealed
     under K, and only for a request of a confirmed connection; the wake-up carries only the request's id and who asks (the
     assistant's kind and host), never a title, document, course or page, and no answer gives an ILIAS link in the file's place.
     **Mirror** (`docs/mirror.md`): off by default; nothing leaves before the student switched it on after the consent (what goes,

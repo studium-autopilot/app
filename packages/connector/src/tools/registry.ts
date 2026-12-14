@@ -5,12 +5,14 @@
  * `send_flashcards` is listed only for an access with an inbox, which a token has when its link's app announced it shows sent decks
  * (`access.ts`): a link of an app that doesn't (1.0.0) and the dev token get the reading tools and instructions, byte for byte as
  * before the tool existed. A link whose app also applies Lernplan changes gets `update_study_plan` tenth and `study_plan`'s variant
- * in its place; a deck link without that keeps its nine tools byte for byte (`golden/tools-list-with-decks.json`). A link with a
+ * in its place; a deck link without that keeps its nine tools byte for byte (`golden/tools-list-with-decks.json`). A plan link whose
+ * app also deletes decks gets `delete_flashcards` eleventh, the plan tier before it byte for byte. A link with a
  * text pack gets the two text tools last, whatever its tier (`golden/text-tools.json`), and one whose app also answers file
  * requests `get_document` after them (`golden/file-tool.json`).
  */
 import { getDocument } from "../file/fileTool";
 import { sendFlashcards } from "../inbox/sendTool";
+import { deleteFlashcards } from "../plan/deleteTool";
 import { updateStudyPlan } from "../plan/updateTool";
 import type { Access } from "../store";
 import { DECK_INSTRUCTIONS, INSTRUCTIONS } from "../text";
@@ -30,16 +32,18 @@ import { hintsOf, type Endpoint, type ToolDefinition } from "./types";
 export const READING_TOOLS: readonly ToolDefinition[] = [overview, timetable, dates, studyProgress, studyPlan, documents, todos, mensa];
 export const TOOLS: readonly ToolDefinition[] = [...READING_TOOLS, sendFlashcards];
 export const PLAN_TOOLS: readonly ToolDefinition[] = [...TOOLS.map((tool) => (tool === studyPlan ? studyPlanWithChapters : tool)), updateStudyPlan];
+export const DELETE_TOOLS: readonly ToolDefinition[] = [...PLAN_TOOLS, deleteFlashcards];
 
 export const TEXT_TOOLS: readonly ToolDefinition[] = [searchDocuments, readDocument];
 
 const READING: Endpoint = { tools: READING_TOOLS, instructions: INSTRUCTIONS, cacheScope: "private" };
 const SENDING: Endpoint = { tools: TOOLS, instructions: DECK_INSTRUCTIONS, cacheScope: "private" };
 const PLANNING: Endpoint = { tools: PLAN_TOOLS, instructions: DECK_INSTRUCTIONS, cacheScope: "private" };
+const DELETING: Endpoint = { tools: DELETE_TOOLS, instructions: DECK_INSTRUCTIONS, cacheScope: "private" };
 
 /** A tier with the text tools after its own and their sentence after its instructions; the tier itself stays byte for byte. */
 const withText = (tier: Endpoint): Endpoint => ({ ...tier, tools: [...tier.tools, ...TEXT_TOOLS], instructions: tier.instructions + TEXT_INSTRUCTIONS });
-const TIERS = new Map<Endpoint, Endpoint>([READING, SENDING, PLANNING].map((tier) => [tier, withText(tier)]));
+const TIERS = new Map<Endpoint, Endpoint>([READING, SENDING, PLANNING, DELETING].map((tier) => [tier, withText(tier)]));
 /** A text tier with `get_document` last; its instructions and other tools stay byte for byte (the tool's description says when). */
 const FILE_TIERS = new Map<Endpoint, Endpoint>([...TIERS.values()].map((tier) => [tier, { ...tier, tools: [...tier.tools, getDocument] }]));
 
@@ -51,7 +55,8 @@ const FILE_TIERS = new Map<Endpoint, Endpoint>([...TIERS.values()].map((tier) =>
  */
 export const PERSONAL = {
   endpoint: (access: Access | null): Endpoint => {
-    const tier = access?.deck ? (access.plan ? PLANNING : SENDING) : READING;
+    const planning = access?.deletes ? DELETING : PLANNING;
+    const tier = access?.deck ? (access.plan ? planning : SENDING) : READING;
     if (!access?.text) return tier;
     const text = TIERS.get(tier) as Endpoint;
     return access.file ? (FILE_TIERS.get(text) as Endpoint) : text;

@@ -154,7 +154,16 @@ export const testDeckSender = (clock: Clock, inbox: InboxStore = memoryInbox().s
  * apply Lernplan changes) and whose text pack is `text` (none by default) and whose file access is `file` (none by default); `logs` collects what it logs. `mensa` replaces the demo's Studierendenwerk.
  */
 export async function testHandler(
-  options: { load?: SnapshotLoad; clock?: Clock; mensa?: MensaSource; deck?: DeckSender | null; plan?: PlanWriter; text?: () => Promise<TextLoad>; file?: FileAccess } = {},
+  options: {
+    load?: SnapshotLoad;
+    clock?: Clock;
+    mensa?: MensaSource;
+    deck?: DeckSender | null;
+    plan?: PlanWriter;
+    deletes?: true;
+    text?: () => Promise<TextLoad>;
+    file?: FileAccess;
+  } = {},
 ) {
   const clock = options.clock ?? fixedClock();
   const load = options.load ?? { kind: "ok", record: recordOf(await demoSnapshotAt(clock.now())) };
@@ -171,6 +180,7 @@ export async function testHandler(
               snapshot: async () => load,
               ...(deck ? { deck } : {}),
               ...(options.plan ? { plan: options.plan } : {}),
+              ...(options.deletes ? { deletes: options.deletes } : {}),
               ...(options.text ? { text: options.text } : {}),
               ...(options.file ? { file: options.file } : {}),
             }

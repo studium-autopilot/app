@@ -5,7 +5,7 @@
  * for the app, and with `module` each named module's chapters with the ids `update_study_plan` takes. The other links' answers
  * stay as they were.
  */
-import type { AgentDeck, AgentPlan, AgentPlanChapter, AgentPlanModule, AgentPlanPart, AgentPlanSettings, ModuleCode } from "@studium-autopilot/core";
+import { isAgentDeckId, type AgentDeck, type AgentPlan, type AgentPlanChapter, type AgentPlanModule, type AgentPlanPart, type AgentPlanSettings, type ModuleCode } from "@studium-autopilot/core";
 import { PLAN_FIELD_TEXT, PLAN_NEXT, PLAN_TOOL_TEXT } from "../plan/planText";
 import { cleanAgentText } from "../sanitize";
 import type { SnapshotRecord } from "../store";
@@ -23,6 +23,8 @@ export const pickRow = (pick: AgentPlan["today"]["picks"][number]) =>
 function deckRow(deck: AgentDeck): Json {
   const stats = deck.stats;
   return compact({
+    // From an app that deletes decks an assistant names: the id `delete_flashcards` takes.
+    id: deck.id !== undefined && isAgentDeckId(deck.id) ? deck.id : undefined,
     name: deck.name,
     module: deck.module,
     paused: deck.paused,
