@@ -55,12 +55,12 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
    without repeating completed builds. No OTA update is published.
 4. **App Store images** (`scripts/store-listing.mjs`; Philip, 14.12.: the listing's images go with the release): creates the App
    Store version's record for `version` if Apple has none, and makes its screenshots the ones in the main checkout's
-   `artifacts/store/iphone` and `ipad`. Render both there before the train when the images change (`scripts/README.md` › App
-   Store images); a device without images keeps its set, and that is no failure. A set that already matches is left alone; in
-   one that differs the new images are processed before the old ones go, but for as many as Apple's limit of ten per set
-   needs, and a rerun picks up where a failed one stopped. Never a submission. Apple takes screenshots only before review, so
-   a version already in review keeps its images and the train says so. A failure here doesn't stop the train; it prints the
-   command to run again.
+   `artifacts/store/iphone` and `ipad`. Render both there before the train when the images change (the commands are in the
+   header of `scripts/store-shots.mjs`); a device without images keeps its set, and that is no failure. A set that already
+   matches is left alone; in one that differs the new images are processed before the old ones go, but for as many as Apple's
+   limit of ten per set needs, and a rerun picks up where a failed one stopped. Never a submission. Apple takes screenshots only
+   before review, so a version already in review keeps its images and the train says so. A failure here doesn't stop the train;
+   it prints the command to run again.
 5. **Philip's two-step checklist**:
    - First, test the new version on iPhone/iPad via TestFlight (Philip only).
    - Once tested, promote that same version to the App Store, Microsoft Partner Center and the public Android APK together, then

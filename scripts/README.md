@@ -48,5 +48,6 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
 - **App Store images:** `store-shots.mjs` builds the listing's images (the style of T3 Code's listing: headline, device frame,
   pieces of the screen lifted out) from light demo shots of `sim-shots.yml` on `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`, with
   `-f more='--wait 45'` (a runner's first launch is slow). The cards sit on row borders measured from those shots (`MEASURED`):
-  after a layout change, measure them again and check that no card cuts a row. Uploading the images needs Philip's OK.
+  after a layout change, measure them again and check that no card cuts a row. The commands are in its header. The images go to
+  App Store Connect with the next `release.sh train` (`docs/release.md`, step 4).
 - **Expo SDK upgrade:** (1) `npx expo install expo@^<new> --fix` in `apps/mobile`, then `npm test`, `npm run typecheck`, `npm run lint`; (2) `node scripts/licenses.mjs` and check `PODS` vs new `Podfile.lock`; (3) `scripts/mac-sim-run.sh --clean --demo` across all routes on iPhone & iPad; (4) bump `runtimeVersion`, run `scripts/release.sh build`, and verify a real Uni-Login + document sync on a device.
