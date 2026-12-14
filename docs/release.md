@@ -53,7 +53,12 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
    APK/AAB (`release.sh build --platform android`), and builds & uploads the iOS binary to Philip's internal TestFlight group
    (`release.sh build`). Any platform already built for this exact commit and version is reused, so a failed run can be resumed
    without repeating completed builds. No OTA update is published.
-4. **Philip's two-step checklist**:
+4. **App Store images** (`scripts/store-listing.mjs`; Philip, 14.12.: the listing's images go with the release): creates the App
+   Store version's record for `version` if Apple has none, and makes its screenshots the ones in the main checkout's
+   `artifacts/store/iphone` and `ipad` (rendered by `scripts/store-shots.mjs`). A set that already matches is left alone; one
+   that differs is replaced new-first. Never a submission. Apple takes screenshots only before review, so a version already in
+   review keeps its images and the train says so. A failure here doesn't stop the train; it prints the command to run again.
+5. **Philip's two-step checklist**:
    - First, test the new version on iPhone/iPad via TestFlight (Philip only).
    - Once tested, promote that same version to the App Store, Microsoft Partner Center and the public Android APK together, then
      record the Store upload and APK URL in the ledger. Once the new version is live in the App Store, freeze any older iOS
