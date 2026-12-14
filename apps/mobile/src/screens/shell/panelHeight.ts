@@ -22,3 +22,12 @@ export function heightMotion(was: HeightMotion, target: number, animate: boolean
   if (!animate) return was.target === target && !was.moving ? was : { target, moving: false };
   return was.target === target || !listed ? was : { target, moving: true };
 }
+
+/**
+ * The height the panel shows for `motion`: the moving value while it moves, else the height it stands at, which while it waits
+ * for the new rows is the old one, not the one asked for. Showing that one put the new height round the old rows for a frame,
+ * before the move started back from the old height (simulator, 14.12.).
+ */
+export function shownPanelHeight<Moving>(motion: HeightMotion, moving: Moving): number | Moving {
+  return motion.moving ? moving : motion.target;
+}

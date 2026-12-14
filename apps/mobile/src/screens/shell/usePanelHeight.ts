@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Animated, Easing } from "react-native";
-import { heightMotion, UNFOLD_MS, type HeightMotion } from "./panelHeight";
+import { heightMotion, shownPanelHeight, UNFOLD_MS, type HeightMotion } from "./panelHeight";
 
 /** SwiftUI's `.easeOut`, the curve the list's rows move on (`UNFOLD_MS`). */
 const UNFOLD_EASING = Easing.bezier(0, 0, 0.58, 1);
@@ -31,7 +31,5 @@ export function usePanelHeight(target: number, animate: boolean, listed: boolean
     // A new target while it moves: this move stops where it got to, and the next starts from there.
     return () => move.stop();
   }, [next.moving, next.target, value]);
-  // While it waits for the new rows, the height it stands at, not the one asked for: that one came a frame early, round the old
-  // rows (simulator, 14.12.).
-  return next.moving ? value : next.target;
+  return shownPanelHeight(next, value);
 }
