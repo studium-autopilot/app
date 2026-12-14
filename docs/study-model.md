@@ -131,7 +131,9 @@ its own Besonderer Teil.
 - **Module deadlines are no Orientierungsprüfung** (coordinator, 13.12.). KRPO 2021 has none; its § 32 (AmtlBek 4/2021 S. 107 f.)
   lets a part's Besonderer Teil set deadlines for single module exams, a missed one ending the Prüfungsanspruch in that part. They
   are the same rule with `kind: "moduleDeadline"`: the app names them "Fristmodule" ("Frist" where room is short, "erfüllt" once
-  met), never "Orientierungsprüfung", the connector's snapshot carries the kind, and the central department's
+  met), never "Orientierungsprüfung", the connector's snapshot carries the kind and `study_progress` tells an assistant they are
+  none (`orientation.kind` with a note: the kind alone, or a tool description naming Fristmodule, still read as one on the eval),
+  and the central department's
   Orientierungsprüfung dates attach only to a part of the department whose rule is one. Several parts' together are an
   Orientierungsprüfung only where each part's is.
 - **Picker:** one step per part. After a programme that heads a degree (a Hauptfach, a Lehramt subject) the step for the slot

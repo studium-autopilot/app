@@ -2,9 +2,9 @@
  * `study_progress`: grades, ECTS and the regulations' checks as the app computed them; the server adds no rule of its own. With
  * `module`, those modules with their exams; without, the student's planned and started modules.
  */
-import type { AgentModule, AgentSnapshot } from "@studium-autopilot/core";
+import type { AgentModule, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
 import { clock } from "../format";
-import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
+import { FIELD_TEXT, NEXT, NOTES, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
 import { A, B, compact, dateTitle, O, output, personal, S } from "./rows";
@@ -41,6 +41,11 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
   });
 }
 
+/**
+ * What the regulations' early deadline is. A part's Besonderer Teil may set deadlines for single modules instead of an
+ * Orientierungsprüfung (KRPO 2021 § 32), which an assistant must not call one; an app before kinds sent only the former.
+ */
+const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = { orientationExam: "orientierungspruefung", moduleDeadline: "module_deadlines" };
 
 export const studyProgress: ToolDefinition = {
   name: "study_progress",
@@ -64,7 +69,16 @@ export const studyProgress: ToolDefinition = {
       programme,
       ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
       grade: compact({ current: grade.current ?? undefined, target: grade.target, outlook: grade.outlook, needs: grade.needs, groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })) }),
-      orientation: orientation ? { status: orientation.met ? "met" : "open", ects: orientation.ects, required: orientation.required, due: orientation.deadline } : undefined,
+      orientation: orientation
+        ? compact({
+            kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
+            status: orientation.met ? "met" : "open",
+            ects: orientation.ects,
+            required: orientation.required,
+            due: orientation.deadline,
+            note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
+          })
+        : undefined,
       areas: areas?.map((area) => ({ name: area.name, ects: area.ects, min: area.min, max: area.max, state: area.state })),
       milestones: milestones.map((milestone) =>
         compact({ kind: milestone.kind, date: milestone.date, state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open", past: milestone.past, estimated: milestone.estimated }),

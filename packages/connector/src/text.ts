@@ -54,7 +54,8 @@ export const TOOL_TEXT = {
   study_progress: {
     title: "Grades and study progress",
     description:
-      "Grades (Noten), ECTS, overall grade (Schnitt) and target, the regulations' areas, Orientierungsprüfung and milestones. " +
+      "Grades (Noten), ECTS, overall grade (Schnitt) and target, the regulations' areas, Orientierungsprüfung or Fristmodule and " +
+      "milestones. " +
       "With module: that module's status, grade, attempt, exams and where it counts.",
   },
   study_plan: {
@@ -297,6 +298,11 @@ export const DECK_LINES: Readonly<Record<LostLineCode | KeptLineCode, string>> =
 };
 
 const PART_NAMES: Readonly<Record<AgentAppPart, string>> = { plan: "today's study plan", cards: "flashcards", documents: "new documents" };
+
+/** Sentences a result carries only where they apply, so that its numbers aren't read as more than they are. */
+export const NOTES = {
+  moduleDeadlines: "Not an Orientierungsprüfung: deadlines the regulations set for passing certain modules (Fristmodule).",
+} as const;
 
 export const NEXT = {
   rest: (tool: string, args: string) => `Call ${tool} again with the same other arguments and ${args} for the rest.`,
