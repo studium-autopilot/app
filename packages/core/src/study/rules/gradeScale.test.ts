@@ -7,9 +7,12 @@ import { catalogOf, partOptions, partSlot } from "../catalog/degree";
 import { FRAMES } from "../catalog/frames/index";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { parseDecimalGrade, parseGrade } from "../plan/gradeInput";
+import { NF_POINTS } from "../pointsFixtures";
 import { catalog, POINTS } from "../testFixtures";
 import { chooseShare } from "../../studyPlan/target";
-import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetAsGrade, targetOn } from "./gradeScale";
+import { catalogIssues } from "./check";
+import type { TrackRules } from "./types";
+import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, pointsFor, targetAsGrade, targetOn, type PointsScale } from "./gradeScale";
 
 /** Catalogs on points, which the test of the German scale below leaves out. */
 const ON_POINTS: readonly string[] = [];
@@ -33,6 +36,21 @@ describe("the points' table (AT § 18 (5))", () => {
   it("turns each range of points into its grade, the bounds included", () => {
     const pairs: [number, number][] = [[18, 1.0], [14, 1.0], [13.99, 1.3], [11.5, 1.3], [11.49, 1.7], [10.5, 1.7], [9.83, 2.0], [9.49, 2.3], [7.5, 2.7], [6.49, 3.3], [4.5, 3.7], [4, 4.0], [3.99, 5.0], [0, 5.0]];
     for (const [points, grade] of pairs) expect(asGrade(POINTS, points), String(points)).toBe(grade);
+  });
+
+  it("is a valid table only where it falls from the top to 0 and each entry is a German grade", () => {
+    const nf = NF_POINTS;
+    const withTable = (toGrade: PointsScale["toGrade"]) => ({ ...nf, grades: { ...POINTS, toGrade } });
+    expect(catalogIssues(nf)).toEqual([]);
+    expect(catalogIssues(withTable([{ from: 14, grade: -1 }, ...POINTS.toGrade.slice(1)]))).toEqual(["points: toGrade entry 0 is no German grade"]);
+    expect(catalogIssues(withTable([...POINTS.toGrade.slice(0, -1), { from: 0, grade: 6 }]))).toEqual([`points: toGrade entry ${POINTS.toGrade.length - 1} is no German grade`]);
+    expect(catalogIssues(withTable(POINTS.toGrade.slice(0, -1)))).toEqual(["points: toGrade must run from max down to 0"]);
+  });
+
+  it("refuses own courses on a catalog on points: they are graded on German grades", () => {
+    const rules = NF_POINTS.rules.standard as TrackRules;
+    const own = { ...rules, blocks: [...rules.blocks, { id: "own", name: "Eigene", ects: { min: 0, max: 6 }, pool: { kind: "own" as const } }] };
+    expect(catalogIssues({ ...NF_POINTS, rules: { standard: own } })).toContain("points: own courses are graded on German grades only");
   });
 
   it("leaves a German grade as it is", () => {

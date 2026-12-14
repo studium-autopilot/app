@@ -237,10 +237,9 @@ grade with up to two decimals since a module of several exams has their CP-weigh
   better" into Punkte. A catalog's scale never changes: stored grades carry no scale and are read on their module's.
 - **On its own** (a Nebenfach picked alone): the Gesamtnote, the Zielnote and the mean it needs are in Punkten, the mean raised to
   its two decimals rather than cut, so it never names one that falls short.
-- **In a degree:** the degree grades on its first part's scale, so a part on points never heads one (`catalogIssues`). A part on
-  another scale carries it on the composition (`Composition.parts[].scale`, with the modules counted in it) and on its
-  `GradePart`: each of its modules is entered, checked and shown in Punkten (`moduleScale`), its Fachnote is cut in Punkten, and
-  the Gesamtnote weighs `asGrade` of it. Studium shows that Fachnote in Punkten with the grade it counts as.
+- **In a degree:** the degree grades on its first part's scale, so a part on points never heads one (`catalogIssues`). Each module
+  of a part on another scale is entered, checked and shown on that scale (`moduleScale`), its Fachnote is cut in Punkten, and the
+  Gesamtnote weighs the German grade the table turns it into. Studium shows that Fachnote in Punkten with the grade it counts as.
 - **Zielnote in a degree with a points part:** the table is a step function, so no single mean exists while both scales still
   have grades to come; the outlook says so (`mixed`) instead of guessing. Once the Nebenfach is graded its converted Fachnote is
   fixed and the other parts' modules get a German mean; once only the Nebenfach is open, the outlook takes the German grade it
@@ -248,7 +247,8 @@ grade with up to two decimals since a module of several exams has their CP-weigh
   the degree's scale (typed while the student studied a programme on the other) counts as none (`targetOn`).
 - **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
   a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
-- **Left out:** own courses (an `own` block) stay on the degree's scale; no catalog on points has one. A points Hauptfach would
+- **Left out:** own courses (an `own` block) are graded on the degree's scale only, so a catalog on points can't have one
+  (`catalogIssues`). A points Hauptfach would
   need the other direction of the table, which no ordinance gives. The connector's snapshot names no scale, so it withholds
   every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval. The Lernplan's share by
   target grade reads a Zielnote in Punkten as the grade it converts to (`targetAsGrade`).
