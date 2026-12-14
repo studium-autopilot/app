@@ -76,6 +76,19 @@ describe("gradeParts with a part in Punkten", () => {
   });
 });
 
+describe("gradeParts in a single programme", () => {
+  const jura = bundledCatalog("nf-rechtswissenschaft-po2020");
+  const passed = (code: string, grade: number): ModuleState => ({ code: `JURNF-${code}`, status: "passed", grade });
+
+  it("leaves out a Wahlpflicht alternative not chosen, and shows it once a module of it is planned", () => {
+    const names = (modules: ModuleState[]) => gradeParts(studyOf(jura, "civil", modules)).map((part) => part.name);
+    const graded = [passed("A", 11), passed("Z1", 9)];
+    expect(names(graded)).not.toContain("Wahlpflicht: großes Modul");
+    expect(names([...graded, { code: "JURNF-Z3.1", status: "planned" }])).toContain("Wahlpflicht: großes Modul");
+    expect(names([...graded, { code: "JURNF-Z3.1", status: "planned" }])).not.toContain("Wahlpflicht: kleines Modul");
+  });
+});
+
 describe("orientationSlots", () => {
   const ecoba = bundledCatalog("ecoba-po2023");
 
