@@ -31,7 +31,7 @@ import { ownListingDescription } from "./description";
 import { applyListing, CHANGES_COMPARABLE_SINCE, isVisitable, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, emptyReport, type SyncReport, type SyncStop } from "./report";
-import { activeCourses, listingRetryDelay, nextRevisit, recordUnavailable, REVISIT } from "./schedule";
+import { activeCourses, listingRetryDelay, nextRevisit, recordUnavailable, REVISIT, unavailableDelay } from "./schedule";
 import type { DocumentStore } from "./store";
 import { noteText, watchesChanges } from "./textChanges";
 import { isGone, loadTree, saveContainer, saveCourse, type DocumentTree } from "./tree";
@@ -72,10 +72,13 @@ interface Run extends SyncDeps, CrawlState {
   /** Changes to the tree, the files and the store, one at a time. */
   local: RunQueue;
   /**
-   * The longest 429/5xx answer any piece got: it ends the run and sets the backoff even when another piece stopped first (went
-   * offline, timed out), since pieces at once can each meet a different end.
+   * The 429/5xx answer any piece got whose backoff is the longest (by `unavailableDelay`, a missing Retry-After by its fallback):
+   * it ends the run and sets the backoff even when another piece stopped first (went offline, timed out), since pieces at once can
+   * each meet a different end.
    */
   unavailable: Extract<RunStop, { reason: "unavailable" }> | null;
+  /** 429/5xx runs in a row before this one, for the fallback without a Retry-After. */
+  unavailableRuns: number;
 }
 
 /** Transport errors: some end the run, the rest count as a problem of this listing. */
@@ -176,7 +179,10 @@ async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | n
 
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
-  if (stop?.reason === "unavailable" && (stop.retryAfterSeconds ?? 0) >= (run.unavailable?.retryAfterSeconds ?? -1)) run.unavailable = stop;
+  if (stop?.reason === "unavailable") {
+    const delay = (answer: { retryAfterSeconds: number | null }) => unavailableDelay(answer.retryAfterSeconds, run.unavailableRuns + 1);
+    if (!run.unavailable || delay(stop) > delay(run.unavailable)) run.unavailable = stop;
+  }
   return stop;
 }
 
@@ -293,7 +299,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    ended: null, unavailable: null,
+    ended: null, unavailable: null, unavailableRuns: state.unavailableRuns,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);

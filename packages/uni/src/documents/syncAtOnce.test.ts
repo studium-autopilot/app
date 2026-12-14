@@ -73,7 +73,8 @@ describe("syncDocuments at once", () => {
     expect(h.requests.slice(from).map((request) => (sendsFile(request.url) ? "file" : "page"))).toEqual(["page", "page", "file", "page", "page"]);
   });
 
-  it("keeps the longest 429 of pieces that stopped at once, so its backoff holds", async () => {
+  /** Folder 20 answers first with a 503 and no Retry-After (15 min by the fallback); folder 21 later with a 429 of `seconds`. */
+  async function twoStops(seconds: number) {
     const h = createHarness({ network: THROTTLE.ilias });
     oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
     serve(h, "20", "fold", []);
@@ -82,15 +83,18 @@ describe("syncDocuments at once", () => {
     await h.sync();
 
     h.clock.advance(2 * DAY);
-    // Folder 20 answers first with a 503 and no Retry-After; folder 21 later with a 429 that asks for an hour.
     h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
     h.ilias.intercept = (request) => {
       if (/ref_id=20\b/.test(request.url)) return { status: 503, body: "" };
-      if (/ref_id=21\b/.test(request.url)) return { status: 429, headers: { "retry-after": "3600" }, body: "" };
+      if (/ref_id=21\b/.test(request.url)) return { status: 429, headers: { "retry-after": String(seconds) }, body: "" };
       return null;
     };
     const report = await h.sync();
-    expect(report.stop).toMatchObject({ reason: "unavailable", status: 429 });
-    expect(report.stop?.reason === "unavailable" ? report.stop.until - report.finishedAt : null).toBe(3_600_000);
+    return report.stop?.reason === "unavailable" ? { status: report.stop.status, backoffMs: report.stop.until - report.finishedAt } : report.stop;
+  }
+
+  it("keeps the longest backoff of pieces that stopped at once, a missing Retry-After by its fallback", async () => {
+    expect(await twoStops(3_600)).toEqual({ status: 429, backoffMs: 3_600_000 });
+    expect(await twoStops(60)).toEqual({ status: 503, backoffMs: 15 * 60_000 });
   });
 });
