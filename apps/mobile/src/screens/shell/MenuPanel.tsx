@@ -1,14 +1,15 @@
 import { Host, Spacer, VStack } from "@expo/ui/swift-ui";
 import { background, frame as size, glassEffect, shapes } from "@expo/ui/swift-ui/modifiers";
 import { useEffect, useRef, useState, type ComponentRef, type ReactElement } from "react";
-import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { RADIUS } from "../../ui/radius";
 import { useTheme } from "../../ui/useTheme";
 import { floatShadow } from "./floatLook";
 import { GLASS, glassTint } from "./glass";
-import { fitRows, hidesRows, type RowSpan } from "./menuHeight";
+import { drawnRows, hidesRows, type DrawnList, type RowSpan } from "./menuHeight";
 import type { MenuFrame } from "./menuPlacement";
 import { unfoldOffset } from "./menuUnfold";
+import { usePanelHeight } from "./usePanelHeight";
 
 /** Rounded as iPadOS 26 rounds a popover; the open page's highlight inside follows it (`concentric`). */
 const PANEL_RADIUS = RADIUS.menu;
@@ -21,6 +22,11 @@ const OPEN_SCALE = 0.86;
  * 719 pt at AX3, review 21.11.); the rows are drawn within those frames, long before this.
  */
 const DRAWN_MS = 100;
+/**
+ * Whether a new height is moved to: only where SwiftUI moves the rows with it. The web's stand-ins (the Windows app) set the rows
+ * at once, and a panel growing round rows already moved would only uncover them late.
+ */
+const MOVES = Platform.OS === "ios";
 
 /**
  * The iPad's ≡ list: a glass panel at the frame `place` gives for the list's rows (`rows`, as drawn or, until `drawn`,
@@ -29,7 +35,9 @@ const DRAWN_MS = 100;
  * ends halfway through a line of text and flashes its scroll indicator once it has grown (D120). It grows out of ≡'s corner as
  * a popover does, once its rows are drawn, and only fades in under Reduce Motion. Unfolding the modules where they would lie
  * under its foot scrolls the Module row to its top (`unfoldOffset`). Any touch beside it closes it and goes no further, as
- * beside a popover. VoiceOver starts in the list, on its first row (see the focus below).
+ * beside a popover. VoiceOver starts in the list, on its first row (see the focus below). Once grown, a new height (the modules
+ * unfolded or folded) is grown or shrunk to from its bottom, as the list moves its rows (`usePanelHeight`); under Reduce Motion it
+ * comes at once, with the rows.
  */
 export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMotion, children }: {
   place: (rows: readonly RowSpan[]) => MenuFrame;
@@ -46,7 +54,7 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
 }) {
   const theme = useTheme();
   const { colors, scheme } = theme;
-  const [measured, setMeasured] = useState<number | null>(null);
+  const [measured, setMeasured] = useState<DrawnList | null>(null);
   const [shown] = useState(() => new Animated.Value(0));
   const [grown, setGrown] = useState(false);
   const list = useRef<ComponentRef<typeof View>>(null);
@@ -76,8 +84,9 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
     });
     return () => opening.stop();
   }, [ready, shown]);
-  const fitted = measured ? fitRows(rows, measured) : rows;
+  const fitted = drawnRows(rows, measured);
   const frame = place(fitted);
+  const height = usePanelHeight(frame.height, MOVES && grown && !reduceMotion);
   const scrolls = hidesRows(fitted, frame.height);
   // With the half line at the foot, the second sign that more follows: the indicator shows for a moment once the panel has grown
   // (while it grows it would flash on a moving panel), and again should unfolding the modules make the list scroll.
@@ -93,10 +102,10 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   const [unfoldedFrom, setUnfoldedFrom] = useState<number | null>(null);
   if (open !== wasOpen) {
     setWasOpen(open);
-    setUnfoldedFrom(open ? (measured ?? 0) : null);
+    setUnfoldedFrom(open ? (measured?.height ?? 0) : null);
   }
   useEffect(() => {
-    if (unfoldedFrom === null || moduleRow === null || !drawn || measured === null || measured === unfoldedFrom) return;
+    if (unfoldedFrom === null || moduleRow === null || !drawn || measured === null || measured.height === unfoldedFrom) return;
     setUnfoldedFrom(null);
     const to = unfoldOffset(rows, moduleRow, line, { offset: offset.current, height: frame.height });
     if (to !== null) scroll.current?.scrollTo({ y: to, animated: !reduceMotion });
@@ -114,36 +123,41 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   return (
     <>
       <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={closeOnTouch} accessible={false} importantForAccessibility="no" />
-      <Animated.View style={[styles.panel, frame, { opacity: shown, transform: grow, boxShadow: shadow }]}>
-        <View style={styles.clip}>
-          <Host colorScheme={scheme} style={StyleSheet.absoluteFill}>
-            <VStack modifiers={[size({ width: frame.width, height: frame.height }), glass]}>
-              <Spacer />
-            </VStack>
-          </Host>
-          <ScrollView
-            ref={scroll}
-            alwaysBounceVertical={false}
-            onContentSizeChange={(_, height) => height > 0 && setMeasured(height)}
-            onScroll={(event) => {
-              offset.current = event.nativeEvent.contentOffset.y;
-            }}
-            scrollEventThrottle={16}
-          >
-            <View ref={list} collapsable={false}>
-              <Host matchContents={{ vertical: true }} colorScheme={scheme} seedColor={colors.accentText}>
-                {children}
-              </Host>
-            </View>
-          </ScrollView>
-        </View>
+      {/* Two views: the height runs on the JS driver, the opening's scale and fade on the native one, which can't share a view. */}
+      <Animated.View style={[styles.panel, { right: frame.right, bottom: frame.bottom, width: frame.width, height }]}>
+        <Animated.View style={[styles.look, { opacity: shown, transform: grow, boxShadow: shadow }]}>
+          <View style={styles.clip}>
+            {/* The glass fills the panel at every height it passes through while it grows or shrinks. */}
+            <Host colorScheme={scheme} style={StyleSheet.absoluteFill}>
+              <VStack modifiers={[size({ maxWidth: Infinity, maxHeight: Infinity }), glass]}>
+                <Spacer />
+              </VStack>
+            </Host>
+            <ScrollView
+              ref={scroll}
+              alwaysBounceVertical={false}
+              onContentSizeChange={(_, list) => list > 0 && setMeasured({ height: list, rows: rows.length })}
+              onScroll={(event) => {
+                offset.current = event.nativeEvent.contentOffset.y;
+              }}
+              scrollEventThrottle={16}
+            >
+              <View ref={list} collapsable={false}>
+                <Host matchContents={{ vertical: true }} colorScheme={scheme} seedColor={colors.accentText}>
+                  {children}
+                </Host>
+              </View>
+            </ScrollView>
+          </View>
+        </Animated.View>
       </Animated.View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { position: "absolute", borderRadius: PANEL_RADIUS, transformOrigin: "bottom right" },
+  panel: { position: "absolute" },
+  look: { flex: 1, borderRadius: PANEL_RADIUS, transformOrigin: "bottom right" },
   // Clipped to the panel's corner, so rows scrolled under it don't show past the glass; the shadow stays outside the clip.
   clip: { flex: 1, borderRadius: PANEL_RADIUS, overflow: "hidden" },
 });
