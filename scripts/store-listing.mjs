@@ -29,6 +29,9 @@ export const DEVICES = [
 ];
 const MAX_SHOTS = 10;
 const LOCALE = "de-DE";
+/** No single request may hold up the train for longer, the body included. */
+const REQUEST_MS = 60_000;
+const limit = () => ({ signal: AbortSignal.timeout(REQUEST_MS) });
 
 /** Version states in which Apple takes new screenshots. */
 const EDITABLE = new Set(["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"]);
@@ -90,7 +93,7 @@ export function plan(remote, local, max = MAX_SHOTS) {
 }
 
 async function must(method, route, body) {
-  const r = await ascRequest(method, route, body === undefined ? undefined : JSON.stringify(body));
+  const r = await ascRequest(method, route, body === undefined ? undefined : JSON.stringify(body), limit());
   if (!r.ok) throw new Error(`${method} ${route}: HTTP ${r.status} ${(r.json?.errors ?? []).map((e) => e.detail ?? e.title).join("; ")}`);
   return r.json;
 }
@@ -126,7 +129,7 @@ async function upload(setId, shot) {
   });
   for (const op of made.data.attributes.uploadOperations) {
     const headers = Object.fromEntries((op.requestHeaders ?? []).map((h) => [h.name, h.value]));
-    const res = await fetch(op.url, { method: op.method, headers, body: shot.bytes.subarray(op.offset, op.offset + op.length) });
+    const res = await fetch(op.url, { method: op.method, headers, body: shot.bytes.subarray(op.offset, op.offset + op.length), ...limit() });
     if (!res.ok) throw new Error(`uploading ${shot.name}: HTTP ${res.status}`);
   }
   const id = made.data.id;
@@ -147,7 +150,7 @@ async function processed(ids) {
 
 async function remove(shots) {
   for (const old of shots) {
-    const r = await ascRequest("DELETE", `v1/appScreenshots/${old.id}`);
+    const r = await ascRequest("DELETE", `v1/appScreenshots/${old.id}`, undefined, limit());
     if (!r.ok) throw new Error(`deleting the old screenshot ${old.fileName}: HTTP ${r.status}`);
   }
 }
