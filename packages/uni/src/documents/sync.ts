@@ -109,7 +109,7 @@ async function listingFailed(run: Run, id: string, problem: ListingProblem): Pro
 
 /**
  * Lists one container: its page at once with other work, what it says in its turn. A stop (no login, a 429/5xx, no network) is
- * returned at once, not in its turn, so no new request starts after it; its turn passes empty.
+ * returned at once, not in its turn, so no new piece is taken after it; its turn passes empty.
  */
 async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> {
   run.visited.add(container.id);
