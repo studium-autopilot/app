@@ -6,7 +6,7 @@
 #
 # Gates first, each refusing before anything is built or uploaded (scripts/release-train.mjs, scripts/testflight-check.mjs,
 # scripts/build-order.mjs): the commit is on origin/main, Checks passed on it, its version is higher than every other commit's
-# release in the ledger, TestFlight has only Philip's internal group (no external group, no public link, 1 tester), Apple hasn't
+# release in the ledger, TestFlight has only Philip's internal group (1 tester) and at most the external group "Tester" (1 tester, no public link), Apple hasn't
 # approved this version yet (when iOS needs a build), neither runtime is older than one already built, and neither platform changed
 # native code on an already-built runtime.
 #
@@ -62,7 +62,7 @@ while IFS='=' read -r k v; do
 done < "$plan_file"
 
 node scripts/testflight-check.mjs audience
-echo "ok: TestFlight has only Philip's internal group"
+echo "ok: TestFlight has only Philip's internal group and at most one tester"
 if [ -z "$ios_built" ]; then
   node scripts/testflight-check.mjs version "$version"
   echo "ok: App Store Connect accepts version $version"
