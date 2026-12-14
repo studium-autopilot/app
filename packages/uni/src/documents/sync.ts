@@ -107,40 +107,49 @@ async function listingFailed(run: Run, id: string, problem: ListingProblem): Pro
   return null;
 }
 
-/** Lists one container: its page at once with other work, what it says in its turn. A returned stop ends the run. */
+/**
+ * Lists one container: its page at once with other work, what it says in its turn. A stop (no login, a 429/5xx, no network) is
+ * returned at once, not in its turn, so no new request starts after it; its turn passes empty.
+ */
 async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> {
   run.visited.add(container.id);
   const turn = run.listingTurns();
-  const next = await readOne(run, container).catch((error: unknown) => () => Promise.reject(error));
-  return turn(next);
+  let next: Read;
+  try {
+    next = await readOne(run, container);
+  } catch (error) {
+    void turn(async () => null);
+    throw error;
+  }
+  if ("stop" in next) {
+    void turn(async () => null);
+    return next.stop;
+  }
+  return turn(next.apply);
 }
 
-/** One container's page, and what to do with it in its turn. */
-async function readOne(run: Run, container: ContainerRow): Promise<() => Promise<Stop | null>> {
+/** A page's outcome: a stop that ends the run, or what to do with the page in its turn. */
+type Read = { stop: Stop } | { apply: () => Promise<null> };
+
+async function readOne(run: Run, container: ContainerRow): Promise<Read> {
   let read: Awaited<ReturnType<IliasClient["container"]>>;
   try {
     const target = containerTarget(container);
     read = target ? await run.client.container(target, run.signal) : readFailed("unknown", "id");
   } catch (error) {
     const stop = thrownStop(error);
-    if (typeof stop !== "string") return async () => stop;
-    return () => listingFailed(run, container.id, stop);
+    if (typeof stop !== "string") return { stop };
+    return { apply: () => listingFailed(run, container.id, stop) };
   }
-  if (read.kind === "login") return async () => ({ reason: "login", attempt: null });
-  if (read.kind === "login-failed") {
-    const attempt = read.attempt;
-    return async () => ({ reason: "login", attempt });
-  }
-  if (read.kind === "unavailable") {
-    const stop: Stop = { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds };
-    return async () => stop;
-  }
+  if (read.kind === "login") return { stop: { reason: "login", attempt: null } };
+  if (read.kind === "login-failed") return { stop: { reason: "login", attempt: read.attempt } };
+  if (read.kind === "unavailable") return { stop: { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds } };
   if (read.kind !== "ok") {
     const problem = read.kind;
-    return () => listingFailed(run, container.id, problem);
+    return { apply: () => listingFailed(run, container.id, problem) };
   }
   const listing = read.value;
-  return () => applyRead(run, container.id, listing);
+  return { apply: () => applyRead(run, container.id, listing) };
 }
 
 /** What one `ok` listing says, recorded. */
@@ -209,7 +218,8 @@ async function doPiece(run: Run, work: Work): Promise<Stop | null> {
   if (work.kind === "download") return downloadOne(run, work.document);
   try {
     const stop = await listOne(run, work.row);
-    progress(run);
+    // A stop is no progress: `doWork` records it and the run ends, as one page after the other did.
+    if (!stop) progress(run);
     return stop;
   } finally {
     run.listing--;

@@ -122,6 +122,24 @@ describe("syncDocuments at once", () => {
     expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/B/B110 Skript.pdf`]);
   });
 
+  it("starts no request after a 503, also while earlier pages wait for their turn", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    const refs = ["20", "21", "22", "23", "24"];
+    oneCourse(h, refs.map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })));
+    for (const ref of refs) serve(h, ref, "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    // 20, 21 and 23 answer slowly; 22 answers first, with a 503. A place freed by 20 must not go to 24.
+    h.clock.advance(2 * DAY);
+    h.ilias.latencyMs = (request) => (/ref_id=22\b/.test(request.url) ? SECOND : 3 * SECOND);
+    h.ilias.intercept = (request) => (/ref_id=22\b/.test(request.url) ? { status: 503, body: "" } : null);
+    const from = h.requests.length;
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 503 });
+    expect(h.requests.slice(from).some((request) => /ref_id=24\b/.test(request.url))).toBe(false);
+  });
+
   it("reports the network a piece found out of reach first, and still records a sibling's 429", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
     oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
