@@ -49,7 +49,7 @@ describe("syncDocuments at once", () => {
     expect(documentFiles(h.fs)).toEqual([]);
   });
 
-  it("puts a file that was downloading while its folder was renamed into the renamed folder", async () => {
+  it("lists nothing while it downloads: a folder renamed in the run of a slow download ends up with the file in it", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
     oneCourse(h, [{ ref: "20", type: "fold", title: "Vorlesung" }]);
     serve(h, "20", "fold", [{ ref: "30", type: "fold", title: "Alt" }]);
@@ -62,10 +62,35 @@ describe("syncDocuments at once", () => {
     h.clock.advance(2 * DAY);
     h.ilias.files.set("31", pdf("Skript"));
     serve(h, "20", "fold", [{ ref: "30", type: "fold", title: "Neu" }]);
-    // The file takes longer than the listing that renames its folder.
-    h.ilias.latencyMs = (request) => (/[?&]cmd=sendfile\b/.test(request.url) ? 10 * SECOND : SECOND);
+    // The file takes longer than the listing that renames its folder would.
+    const sendsFile = (url: string) => /[?&]cmd=sendfile\b/.test(url);
+    h.ilias.latencyMs = (request) => (sendsFile(request.url) ? 10 * SECOND : SECOND);
+    const from = h.requests.length;
     const report = await h.sync();
     expect([report.stop, report.downloaded]).toEqual([null, 1]);
     expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/Vorlesung/Neu/B110 Skript.pdf`]);
+    // Memberships and the root, then the download alone, then the due folders.
+    expect(h.requests.slice(from).map((request) => (sendsFile(request.url) ? "file" : "page"))).toEqual(["page", "page", "file", "page", "page"]);
+  });
+
+  it("keeps the longest 429 of pieces that stopped at once, so its backoff holds", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    serve(h, "20", "fold", []);
+    serve(h, "21", "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    h.clock.advance(2 * DAY);
+    // Folder 20 answers first with a 503 and no Retry-After; folder 21 later with a 429 that asks for an hour.
+    h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
+    h.ilias.intercept = (request) => {
+      if (/ref_id=20\b/.test(request.url)) return { status: 503, body: "" };
+      if (/ref_id=21\b/.test(request.url)) return { status: 429, headers: { "retry-after": "3600" }, body: "" };
+      return null;
+    };
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "unavailable", status: 429 });
+    expect(report.stop?.reason === "unavailable" ? report.stop.until - report.finishedAt : null).toBe(3_600_000);
   });
 });

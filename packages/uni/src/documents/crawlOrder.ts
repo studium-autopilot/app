@@ -3,6 +3,10 @@
  * (within 60 % of the budget), then groups' roots, the containers never listed yet, the download queue, then containers that are
  * due (the longest due first, active courses before quiet ones, quiet courses' roots included). A listing's page videos come
  * first, while their token holds.
+ *
+ * Listings run at once with listings and downloads with downloads, never a listing beside a download: a listing can rename, move,
+ * replace or remove the very document a download is about to place, or take its folder away. When the next piece is of the other
+ * kind, no more is taken until the running ones are done.
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { AbortSignalLike } from "../http/transport";
@@ -97,11 +101,9 @@ export function downloadQueue(run: CrawlState): DocumentRow[] {
 
 /**
  * The next download that fits into the remaining budget (smaller files may still fit after a large one didn't); with `fresh`,
- * only page videos listed in this run. Unless `everyPlace` (nothing is left to list, and no listing runs that could find more),
- * a place stays free for a listing.
+ * only page videos listed in this run.
  */
-function nextDownload(run: CrawlState, fresh: boolean, everyPlace = false): DocumentRow | null {
-  if (run.downloading.size >= (everyPlace ? run.width : Math.max(1, run.width - 1))) return null;
+function nextDownload(run: CrawlState, fresh: boolean): DocumentRow | null {
   for (const document of downloadQueue(run)) {
     if (run.downloading.has(document.id) || (fresh && !run.freshVideos.has(document.id))) continue;
     const expectedMs = DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
@@ -158,13 +160,19 @@ export function take(run: CrawlState, phase: "courses" | "rest"): Work | null {
     run.ended = { reason: "aborted" };
     return null;
   }
+  const work = next(run, phase);
+  if (work && (work.kind === "list" ? run.downloading.size > 0 : run.listing > 0)) return null;
+  return work;
+}
+
+function next(run: CrawlState, phase: "courses" | "rest"): Work | null {
   const video = nextDownload(run, true);
   if (video) return { kind: "download", document: video };
   if (phase === "courses") return listingOf(run, nextRoot(run, "crs"));
   const first = dueContainers(run)[0] ?? null;
   const unlisted = nextRoot(run, "grp") ?? (first?.listedAt === null ? first : null);
   if (unlisted) return listingOf(run, unlisted);
-  const document = nextDownload(run, false, first === null && run.listing === 0);
+  const document = nextDownload(run, false);
   if (document) return { kind: "download", document };
   return listingOf(run, first);
 }

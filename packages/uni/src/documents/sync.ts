@@ -71,6 +71,11 @@ interface Run extends SyncDeps, CrawlState {
   report: SyncReport;
   /** Changes to the tree, the files and the store, one at a time. */
   local: RunQueue;
+  /**
+   * The longest 429/5xx answer any piece got: it ends the run and sets the backoff even when another piece stopped first (went
+   * offline, timed out), since pieces at once can each meet a different end.
+   */
+  unavailable: Extract<RunStop, { reason: "unavailable" }> | null;
 }
 
 /** Transport errors: some end the run, the rest count as a problem of this listing. */
@@ -170,6 +175,12 @@ async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | n
 }
 
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
+  const stop = await doPiece(run, work);
+  if (stop?.reason === "unavailable" && (stop.retryAfterSeconds ?? 0) >= (run.unavailable?.retryAfterSeconds ?? -1)) run.unavailable = stop;
+  return stop;
+}
+
+async function doPiece(run: Run, work: Work): Promise<Stop | null> {
   if (work.kind === "download") return downloadOne(run, work.document);
   try {
     const stop = await listOne(run, work.row);
@@ -190,7 +201,8 @@ async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null>
     }
     return work;
   };
-  return (await atOnce<Work, Stop>(run.width, takeOne, (work) => doWork(run, work))) ?? run.ended;
+  const stop = await atOnce<Work, Stop>(run.width, takeOne, (work) => doWork(run, work));
+  return run.unavailable ?? stop ?? run.ended;
 }
 
 async function crawl(run: Run): Promise<Stop | null> {
@@ -280,7 +292,8 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(),
-    width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(), ended: null,
+    width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
+    ended: null, unavailable: null,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);

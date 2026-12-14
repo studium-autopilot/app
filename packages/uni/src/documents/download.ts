@@ -5,7 +5,8 @@
  * page keys are read from the old file right before it is replaced, so only documents that change cost a PDF text pass.
  *
  * With `local`, only the transfer runs outside it: what comes before and after (the row, the folders, the move into place) waits
- * its turn, so downloads and listings at once never move files under each other.
+ * its turn, so downloads at once never pick the same free name or move files under each other. A sync never lists while it
+ * downloads (`crawlOrder.ts`), so the row a download started from is still the row when it is placed.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
@@ -21,7 +22,7 @@ import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
 import { freeName, type RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
 import { holdsContent, isSyncedFile } from "./syncedFile";
-import { documentPath, isGone, patchDocument, setDocument, takenNames } from "./tree";
+import { documentPath, patchDocument, setDocument, takenNames } from "./tree";
 import type { DocumentRow, DocumentStateRow, DownloadProblem, NewVersion } from "./types";
 
 /** Files up to this size download on their own; larger ones wait for a tap. ILIAS counts sizes in steps of 1000. */
@@ -188,7 +189,7 @@ async function failed(deps: DownloadDeps, started: DocumentRow, at: number, resu
   return result;
 }
 
-type Begun = { kind: "started"; started: DocumentRow; goneBefore: boolean } | { kind: "done"; result: DownloadResult };
+type Begun = { kind: "started"; started: DocumentRow } | { kind: "done"; result: DownloadResult };
 
 /** Takes the document for this download (its lease) and clears the temporary file. */
 async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun> {
@@ -196,7 +197,6 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
   if (!started) return { kind: "done", result: { kind: "failed", problem: "not-found" } };
   setDocument(deps.tree, started);
   if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "done", result: { kind: "busy" } };
-  const goneBefore = started.removedAt !== null || isGone(deps.tree, started.parentId);
   await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
   try {
     await deps.fs.mkdir(TEMP_DIR);
@@ -204,7 +204,7 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
   } catch (error) {
     return { kind: "done", result: await failed(deps, started, now, thrownFailure(error)) };
   }
-  return { kind: "started", started, goneBefore };
+  return { kind: "started", started };
 }
 
 /** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
@@ -227,35 +227,25 @@ export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: num
     return local(() => fail(result));
   }
   const file = outcome;
-  return local(() => place(deps, begun, file, fail));
+  return local(() => place(deps, started, file, fail));
 }
 
-/**
- * The downloaded file into place. A listing may have renamed or moved the document while it downloaded: where it goes follows the
- * row as it is now, and the bytes count for the listing the download started from (a newer one downloads again). A document that
- * left ILIAS, or whose folder did, while it downloaded isn't placed.
- */
+/** The downloaded file into place; `current` is the row the download started from. */
 async function place(
   deps: DownloadDeps,
-  { started, goneBefore }: { started: DocumentRow; goneBefore: boolean },
+  current: DocumentRow,
   outcome: Extract<DownloadOutcome, { kind: "ok" }>,
   fail: (result: DownloadResult) => Promise<DownloadResult>,
 ): Promise<DownloadResult> {
   const now = deps.clock.now();
-  const id = started.id;
+  const id = current.id;
   const temp = tempPathOf(id);
-  const current = deps.tree.documents.get(id) ?? started;
   const hadFile = current.sha256 !== null;
   try {
     const bytes = await deps.fs.size(temp);
     if (bytes === null || bytes !== outcome.bytes) return fail({ kind: "failed", problem: "incomplete" });
-    if (!goneBefore && (current.removedAt !== null || isGone(deps.tree, current.parentId))) {
-      await deps.fs.remove(temp);
-      await patchDocument(deps.store, deps.tree, id, { file: hadFile ? "local" : "remote", downloadStartedAt: null });
-      return { kind: "unchanged" };
-    }
     const sha = outcome.sha256 ?? (await deps.fs.hashFile(temp));
-    const settled = { downloadStartedAt: null, fileListing: started.listing, oversize: false, failures: 0, retryAt: 0 };
+    const settled = { downloadStartedAt: null, fileListing: current.listing, oversize: false, failures: 0, retryAt: 0 };
     if (hadFile && sha === current.sha256) {
       await deps.fs.remove(temp);
       await patchDocument(deps.store, deps.tree, id, { ...settled, file: "local" });
