@@ -11,8 +11,8 @@
 import {
   isAgentChapterId,
   isAgentDeckId,
-  isModuleCode,
   isSemesterName,
+  isStoredModuleCode,
   MAX_CHAPTER_IDS,
   MAX_DECK_IDS,
   type AgentShare,
@@ -62,7 +62,7 @@ export function readPlanChange(value: unknown): PlanChange | null {
   if (understood === null || notUnderstood === null || understood.length + notUnderstood.length > MAX_CHAPTER_IDS) return null;
   if (understood.some((id) => notUnderstood.includes(id))) return null;
   const ids = understood.length + notUnderstood.length > 0;
-  const placed = typeof raw.module === "string" && isModuleCode(raw.module) && isSemesterName(raw.semester);
+  const placed = isStoredModuleCode(raw.module) && isSemesterName(raw.semester);
   if (ids ? !placed : raw.module !== undefined || raw.semester !== undefined) return null;
   const share = raw.share;
   if (share !== undefined && !AGENT_SHARES.includes(share as AgentShare)) return null;

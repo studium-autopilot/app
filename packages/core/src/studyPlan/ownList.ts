@@ -10,7 +10,8 @@
  * (those begin with a digit or a capital); a list copied from the central one keeps the central numbers as ids (`ownFromCentral`),
  * so its ticks are the central list's.
  */
-import { isModuleCode, type ModuleCode } from "../moduleCode";
+import type { ModuleCode } from "../moduleCode";
+import { isStoredModuleCode } from "../storedModuleCode";
 import { isSemesterName, type SemesterName } from "../study/semester/semesterName";
 import { titleKey } from "../text";
 import { isIsoDate, type IsoDate } from "../time/isoDate";
@@ -306,7 +307,7 @@ const label = (value: unknown): string | null => (typeof value === "string" && v
 
 /** A stored own list, field by field; a damaged chapter or sub-chapter is left out, a list without chapters is none. */
 export function normalizeOwnList(raw: unknown): OwnList | null {
-  if (!isRecord(raw) || typeof raw.moduleCode !== "string" || !isModuleCode(raw.moduleCode) || !isSemesterName(raw.semester)) return null;
+  if (!isRecord(raw) || !isStoredModuleCode(raw.moduleCode) || !isSemesterName(raw.semester)) return null;
   const ids = new Set<string>();
   const chapters = (Array.isArray(raw.chapters) ? raw.chapters : []).flatMap((c): OwnChapter[] => {
     const name = isRecord(c) ? title(c.title) : null;

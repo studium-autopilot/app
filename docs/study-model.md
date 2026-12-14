@@ -36,6 +36,9 @@ does a single-subject programme of another department that fits it.
   code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
   a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
   "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
+  A reader of a stored or synced record (Lernplan settings, Heute's day, own lists, the connector's inbox items and text pack)
+  keeps any code that could be one (`isStoredModuleCode`), never only the forms this build knows: another device may run a newer
+  build, and a record read without its code is written back without it on the next edit.
 - **Ids carry the PO** (`-po2023`) and are never reused or removed: new regulations get a new id next to the old one. A profile
   without a programme, or with an id this version lacks, reads as EcoBA. A change of programme sets a track the new catalog lacks
   back to `open`; module states stay, and codes the catalog lacks don't count.
