@@ -6,7 +6,8 @@
 //   (the same with -f device='iPad Pro 13-inch (M5)'), then gh run download <id> -n sim-shots -D <dir>
 //   node scripts/store-shots.mjs --screens <dir> --device iphone|ipad [--out <dir>] [<image id>…]
 //
-// <dir> holds the light shots as the run names them (iPhone-18-Pro-light-heute.png, …; or heute.png). A route without its shot
+// <dir> holds the light shots as the run names them (iPhone-18-Pro-light-heute.png, …; or heute.png); a shot of another model
+// doesn't count, since the measurements fit only that one. A route without its shot
 // stops the run. Writes <out>/<id>.png (default artifacts/store/<device>/)
 // at the store's size: iPhone 6.9" 1320 × 2868, iPad 13" 2064 × 2752. Uploading them to App Store Connect needs Philip's OK.
 //
@@ -106,14 +107,14 @@ function args(argv) {
 }
 
 /**
- * The light shots in `dir` by route name: as sim-shots.yml names them (`<device>-light-<route>.png`, only this device's) or
+ * The light shots in `dir` by route name: as sim-shots.yml names them (`<model>-light-<route>.png`, only the model the measurements fit) or
  * plain `<route>.png`. Asking for a route without a shot throws, so no image is written without its screen.
  */
 function shotsIn(dir, device) {
-  const prefix = device === "ipad" ? "iPad-" : "iPhone-", found = new Map();
+  const model = DEVICES[device].shots, found = new Map();
   for (const file of fs.readdirSync(dir)) {
     const run = /^(.+)-light-(\w+)\.png$/.exec(file), plain = /^(\w+)\.png$/.exec(file);
-    if (run && run[1].startsWith(prefix)) found.set(run[2], file);
+    if (run && run[1] === model) found.set(run[2], file);
     else if (plain && !found.has(plain[1])) found.set(plain[1], file);
   }
   return (route) => {

@@ -13,11 +13,13 @@ export const TILE = { cobalt: "#2763BB", orange: "#F5A729", blue: "#1E88FF", gre
 /**
  * The store's sizes: iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752). `screen` is the device in points, `frame` the
  * frame's width on the canvas, `layouts` where headline, frame and fade sit when the headline is on top, below, or is the hero,
- * `cardScale` how much smaller our own cards' type is, so a card keeps its size against the device's own text.
+ * `cardScale` how much smaller our own cards' type is, so a card keeps its size against the device's own text, `shots` the
+ * simulator whose shots the measurements fit (sim-shots.yml's file prefix).
  */
 export const DEVICES = {
   iphone: {
     width: 1320, height: 2868, scale: 1, screen: { w: 402, h: 874 }, frame: 1044, bezel: 24, radius: 168, island: true, cardScale: 1,
+    shots: "iPhone-18-Pro",
     headline: { size: 124, line: 120, side: 96 },
     layouts: {
       top: { headline: 150, device: 640 },
@@ -27,6 +29,7 @@ export const DEVICES = {
   },
   ipad: {
     width: 1290, height: 1720, scale: 1.6, screen: { w: 1032, h: 1376 }, frame: 1080, bezel: 22, radius: 64, island: false, cardScale: 0.75,
+    shots: "iPad-Pro-13-inch-M5",
     headline: { size: 110, line: 106, side: 96 },
     layouts: {
       top: { headline: 96, device: 540, fade: [1480, 1700] },
