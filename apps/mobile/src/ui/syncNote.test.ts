@@ -6,7 +6,7 @@ import { noteAfter, refreshFiles, refreshShare, syncNoteOf, type SyncNote } from
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const IDLE: Refresh = {
-  running: false, step: null, progress: null, connected: false, downloaded: 0, watched: false, outcome: null, lastSuccessAt: null,
+  running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, watched: false, outcome: null, lastSuccessAt: null,
   problem: null, closed: null,
 };
 const running = (over: Partial<Refresh> = {}): Refresh => ({ ...IDLE, running: true, watched: true, ...over });
@@ -75,6 +75,15 @@ describe("sync note", () => {
     expect(notes.slice(1).map((note) => (note?.kind === "loading" ? note.files : undefined))).toEqual([
       { done: 5, total: 8 }, { done: 6, total: 8 }, { done: 7, total: 10 },
     ]);
+  });
+
+  it("ends with a run it never saw running (started and ended between two renders), but never brings back an old one", () => {
+    const before: Refresh = { ...IDLE, runs: 3, watched: true, outcome: "done" };
+    const threw: Refresh = { ...IDLE, runs: 4, watched: true, outcome: "threw", problem: "offline" };
+    expect(noteAfter(before, threw, null)).toEqual({ kind: "problem", failed: true, problem: null, closed: null });
+    // The app's start, or a change that ended no run (a tap download's problem): no ending.
+    expect(noteAfter(null, threw, null)).toBeNull();
+    expect(noteAfter(threw, { ...threw, problem: "server" }, null)).toBeNull();
   });
 
   it("starts afresh with the next refresh", () => {

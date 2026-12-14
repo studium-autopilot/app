@@ -53,10 +53,10 @@ export function refreshShare(refresh: Refresh): number {
   return all === 0 ? from : from + (1 - from) * (done / all);
 }
 
-/** The downloads' count while the documents load: those done of all known now; null before the first. */
+/** The downloads' count from the documents step on: those done of all known now; null before the first. */
 function downloadCount(refresh: Refresh): FileCount | null {
   const progress = refresh.progress;
-  if (!refresh.running || refresh.step !== "documents" || !progress) return null;
+  if (!refresh.running || !progress) return null;
   const total = progress.downloaded + progress.queued;
   return total > 0 ? { done: progress.downloaded, total } : null;
 }
@@ -100,14 +100,15 @@ function held(shown: SyncNote | null, note: Extract<SyncNote, { kind: "loading" 
 
 /**
  * The note to show after a change of the refresh: a loading note held to what was shown (`held`); an ending only when this change
- * ended the run (a page opened later, a tap download's problem after it, the app's start with the last run's state never bring it
- * back); else the ending already shown stays till its time is up (`shown`), and nothing else.
+ * ended a run, also one that started and ended between two renders (`runs`; a storage error at its start ends it at once). A page
+ * opened later, a tap download's problem after a run and the app's start with the last run's state never bring it back; else the
+ * ending already shown stays till its time is up (`shown`), and nothing else.
  */
 export function noteAfter(was: Refresh | null, now: Refresh, shown: SyncNote | null): SyncNote | null {
   const note = syncNoteOf(now);
   if (note?.kind === "loading") return held(shown, note);
   if (now.running) return null;
-  if (was?.running && note) return note;
+  if (was && (was.running || was.runs !== now.runs) && note) return note;
   return shown && shown.kind !== "loading" ? shown : null;
 }
 

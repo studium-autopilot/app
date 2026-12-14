@@ -111,6 +111,22 @@ describe("syncDocuments", () => {
     expect((await h.sync()).listed).toBeGreaterThan(5);
   });
 
+  it("retries a fresh page video whose retry time comes while it runs, as only this run's link loads it", async () => {
+    const h = createHarness();
+    fixtureWorld(h);
+    // The page video fails the first time: it waits an hour for its retry.
+    h.ilias.files.delete("video0000000001.mp4");
+    await h.sync();
+    const failed = h.store.dump().documents.find((row) => row.type === "mob" && row.file === "remote" && row.failures > 0);
+    if (!failed) throw new Error("fixture: the page video did not fail");
+    h.ilias.files.set("video0000000001.mp4", "page video bytes");
+    // The next run starts just before that retry and takes a second per request: the video's page is listed after it came due.
+    h.clock.set(failed.retryAt - 500);
+    h.ilias.latencyMs = 1_000;
+    await h.sync();
+    expect(h.store.dump().documents.find((row) => row.id === failed.id)?.file).toBe("local");
+  });
+
   it("tells the listing ended before its first download starts, so the count shows while that file loads", async () => {
     const h = createHarness();
     fixtureWorld(h);

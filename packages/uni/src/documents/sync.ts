@@ -191,7 +191,9 @@ function wantsDownload(run: Run, document: DocumentRow, now: number): boolean {
   if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;
-  return (document.file === "remote" || outdated) && document.retryAt <= now && !isGone(run.tree, document.parentId);
+  // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
+  const retryBy = run.freshVideos.has(document.id) ? run.clock.now() : now;
+  return (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId);
 }
 
 /** Active courses first, then the memberships page order. */

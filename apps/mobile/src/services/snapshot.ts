@@ -102,7 +102,7 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
     plan: EMPTY_PLAN,
     connections: {
       uniLogin: { state: "none", stored: false, userName: null, pausedUntil: null, interactive: null },
-      refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null },
+      refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null },
       central: { state: "stale", checkedAt: null, notice: null },
       notifications: "on",
       refreshRuns: [],

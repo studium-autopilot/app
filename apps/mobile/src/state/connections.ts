@@ -108,7 +108,10 @@ export interface ConnectionsSnapshot {
   refresh: {
     running: boolean;
     step: RefreshStep | null;
-    /** The documents step of the running refresh: pages read and still to read, files downloaded and waiting (`SyncProgress`). */
+    /**
+     * The documents step of the running refresh: pages read and still to read, files downloaded and waiting (`SyncProgress`). Kept
+     * through the steps after it; null before it.
+     */
     progress: SyncProgress | null;
     /**
      * A step of the running refresh read something from ILIAS or Alma (a feed, Belegungen, ILIAS's memberships page): the
@@ -117,6 +120,8 @@ export interface ConnectionsSnapshot {
     connected: boolean;
     /** Files the last refresh downloaded, for its ending ("Aktualisiert · 12 Unterlagen geladen"); 0 while one runs. */
     downloaded: number;
+    /** Refreshes started since launch: a run that started and ended between two renders still ends the sync note (`noteAfter`). */
+    runs: number;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
     /**

@@ -26,7 +26,7 @@ import { refreshAlmaTimetable, refreshIliasCalendar, type AlmaTimetableRead, typ
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
 import { closedServices, mostUrgent, problemOfCentral, problemOfSync, type Service } from "./problems";
-import { reach, showProgress, step } from "./refreshStatus";
+import { chainedCounts, reach, showProgress, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
 export interface RefreshRequest {
@@ -249,10 +249,10 @@ async function documentStep(rt: Runtime, trigger: Trigger, budgetMs: number, sig
   if (!access || rt.device.documentStorage.moving) return { problem: null, report: null, downloads: 0, unknownItems: 0 };
   step(rt, "documents");
   let shownAt = rt.deps.clock.now();
-  // The demo's second sync (`publishDemoVersion`) counts on from the first: the note's counts never start again at 0.
-  let before = { listed: 0, downloaded: 0 };
+  // The demo's second sync (`publishDemoVersion`) counts on from the first.
+  const counts = chainedCounts();
   const onProgress = (p: SyncProgress) => {
-    showProgress(rt, { ...p, listed: before.listed + p.listed, downloaded: before.downloaded + p.downloaded });
+    showProgress(rt, counts.of(p));
     // A long first sync shows its files as they arrive, not only at the end.
     if (rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
       shownAt = rt.deps.clock.now();
@@ -261,7 +261,7 @@ async function documentStep(rt: Runtime, trigger: Trigger, budgetMs: number, sig
   };
   const sync = async () => {
     const report = await runSync(rt, access.client, budgetMs, onProgress, signal);
-    before = { listed: before.listed + report.listed, downloaded: before.downloaded + report.downloaded };
+    counts.ended(report);
     return report;
   };
   const report = await sync();

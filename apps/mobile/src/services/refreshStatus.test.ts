@@ -3,12 +3,13 @@ import { refreshFact } from "../screens/documents/refreshFact";
 import type { ConnectionsSnapshot } from "../state/connections";
 import { refreshRunningText } from "../ui/labels";
 import { noteAfter, refreshFiles, type SyncNote } from "../ui/syncNote";
-import { heldProgress } from "./refreshStatus";
+import { chainedCounts, heldProgress, showProgress, step } from "./refreshStatus";
+import type { Runtime } from "./runtime";
 
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const running = (progress: Refresh["progress"]): Refresh => ({
-  running: true, step: "documents", progress, connected: true, downloaded: 0, watched: true, outcome: null, lastSuccessAt: null,
+  running: true, step: "documents", progress, connected: true, downloaded: 0, runs: 1, watched: true, outcome: null, lastSuccessAt: null,
   problem: null, closed: null,
 });
 
@@ -24,6 +25,31 @@ describe("the downloads' total", () => {
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
     const line = refreshFact({ refresh, uniLogin: { state: "verified", stored: true, userName: null, pausedUntil: null, interactive: null } }, "2026-12-14");
     expect([noteText, line, refreshRunningText(refreshFiles(refresh))]).toEqual(["Lade 0 von 2 …", "Lade 0 von 2 …", "Lade 0 von 2 …"]);
+  });
+
+  it("keeps the count through the calendar read after the documents, the same in the note, the documents line and the menu", () => {
+    // Only what `step` and `showProgress` touch: the refresh and its change signal.
+    const rt = { refresh: running(null), changed: () => undefined } as unknown as Runtime;
+    step(rt, "documents");
+    showProgress(rt, { listed: 4, toList: 0, downloaded: 0, queued: 2 });
+    let note = noteAfter(null, rt.refresh, null);
+    showProgress(rt, { listed: 4, toList: 0, downloaded: 0, queued: 1 });
+    note = noteAfter(null, rt.refresh, note);
+    // New modules found: the calendar is read again.
+    step(rt, "calendar");
+    note = noteAfter(null, rt.refresh, note);
+    const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
+    const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
+    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual(["Lade 0 von 2 …", "Lade 0 von 2 …"]);
+  });
+
+  it("counts the demo's second sync on from the first, once", () => {
+    const counts = chainedCounts();
+    expect(counts.of({ listed: 3, toList: 0, downloaded: 2, queued: 0 })).toEqual({ listed: 3, toList: 0, downloaded: 2, queued: 0 });
+    counts.ended({ listed: 3, downloaded: 2 });
+    expect(counts.of({ listed: 1, toList: 2, downloaded: 1, queued: 1 })).toEqual({ listed: 4, toList: 2, downloaded: 3, queued: 1 });
+    counts.ended({ listed: 2, downloaded: 2 });
+    expect(counts.of({ listed: 0, toList: 0, downloaded: 0, queued: 0 })).toMatchObject({ listed: 5, downloaded: 4 });
   });
 
   it("counts afresh while the listing still runs", () => {

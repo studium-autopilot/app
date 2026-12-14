@@ -82,7 +82,7 @@ export async function openRuntime(deps: AppStoreDeps, published: SemesterCalenda
     mensaLoading: new Set(),
     mensaLoads: new Map(),
     login: { userName, stored: userName !== null, checking: false },
-    refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, watched: false, outcome: null, lastSuccessAt: device.lastSuccessAt, problem: device.lastProblem, closed: device.lastClosed },
+    refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, watched: false, outcome: null, lastSuccessAt: device.lastSuccessAt, problem: device.lastProblem, closed: device.lastClosed },
     notifications: device.notificationsOn ? notificationState(await deps.notifier.permission()) : "off",
     demoTransport: null,
     throttles: null,

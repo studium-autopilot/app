@@ -6,8 +6,9 @@ import type { SyncProgress } from "@studium-autopilot/uni";
 import type { RefreshStep } from "../state/connections";
 import type { Runtime } from "./runtime";
 
+/** The run's step; the documents' progress stays through the steps after them (a second read of the calendar), so every place keeps the count. */
 export function step(rt: Runtime, current: RefreshStep): void {
-  rt.refresh = { ...rt.refresh, running: true, step: current, progress: null };
+  rt.refresh = { ...rt.refresh, running: true, step: current };
   rt.changed();
 }
 
@@ -33,6 +34,20 @@ export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0 || p.downloaded > 0) reach(rt);
   rt.refresh = { ...rt.refresh, progress: heldProgress(rt.refresh.progress, p) };
   rt.changed();
+}
+
+/**
+ * Several syncs in one documents step (the demo's second, `publishDemoVersion`) told as one: each counts on from those before, so
+ * the note's counts never start again at 0. `of` turns a sync's progress into the step's; `ended` adds a finished sync's report.
+ */
+export function chainedCounts(): { of: (p: SyncProgress) => SyncProgress; ended: (report: { listed: number; downloaded: number }) => void } {
+  let before = { listed: 0, downloaded: 0 };
+  return {
+    of: (p) => ({ ...p, listed: before.listed + p.listed, downloaded: before.downloaded + p.downloaded }),
+    ended: (report) => {
+      before = { listed: before.listed + report.listed, downloaded: before.downloaded + report.downloaded };
+    },
+  };
 }
 
 /**

@@ -167,7 +167,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     runningRound = request.round !== undefined;
     // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
     // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, downloaded: 0, watched, outcome: null };
+    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, downloaded: 0, runs: r.refresh.runs + 1, watched, outcome: null };
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a
