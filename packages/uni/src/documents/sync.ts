@@ -332,11 +332,16 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
 export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
   const startedAt = deps.clock.now();
   const report = emptyReport(startedAt);
+  const tree = await loadTree(deps.store);
+  const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
+  // What a killed run left is put right also while ILIAS holds the app back: it touches only the student's files and rows. A move
+  // first, so the missing-file check looks where the files are now; and before the layout, whose own moves would take its place.
+  await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
+  await finishMove(local);
   const state = await deps.store.syncState();
   if (state.backoffUntil !== null && startedAt < state.backoffUntil) {
     return { ...report, stop: { reason: "backoff", until: state.backoffUntil } };
   }
-  const tree = await loadTree(deps.store);
   const run: Run = {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
@@ -344,11 +349,6 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: [], unreachable: null,
     registered: null, holding: null,
   };
-  const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
-  await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
-  // A move a killed run left and the layout come first, so the missing-file check looks where the files are now. The move first:
-  // the layout's own moves would take its place in the sync state.
-  await finishMove(local);
   await settleFormerRoots({ ...local, catalog: deps.catalog });
   await applyLayout({ ...local, catalog: deps.catalog });
   report.deletedByStudent = await checkLocalFiles(local);

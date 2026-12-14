@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { THROTTLE } from "../config";
 import { DAY, filesAtOnce, SECOND } from "./atOnceTesting";
 import { TEMP_DIR } from "./fileSystem";
+import { relocateContainer } from "./relocate";
 import { recordUnavailable } from "./schedule";
-import { createHarness, oneCourse, serve, START } from "./testing";
+import { B110_FOLDER, createHarness, documentFiles, oneCourse, pdf, serve, START } from "./testing";
+import { loadTree } from "./tree";
+
+const HOUR = 3_600_000;
 
 /** How a run whose pieces go at once stores a 429/5xx backoff: at once, the longest, the run counted once. */
 describe("syncDocuments at once, backoff", () => {
@@ -106,8 +110,38 @@ describe("syncDocuments at once, backoff", () => {
       if (answered.has(0) && row.id === refs.get(0)) throw new Error("disk full");
       return put(row);
     };
+    // The 429's first write is slow (a busy database): the run's end writes again before it has registered the run.
+    let first = true;
+    const update = h.store.updateSyncState.bind(h.store);
+    h.store.updateSyncState = async (change) => {
+      if (first && answered.has(0)) {
+        first = false;
+        await h.sleep(5 * SECOND);
+      }
+      return update(change);
+    };
     await expect(h.sync()).rejects.toThrow("disk full");
+    await h.pass(10 * SECOND);
     expect((await h.store.syncState()).unavailableRuns).toBe(1);
+  });
+
+  it("finishes a move a killed run left also while ILIAS holds the app back", async () => {
+    const h = createHarness();
+    oneCourse(h, [{ ref: "20", type: "fold", title: "Folien" }]);
+    serve(h, "20", "fold", [{ ref: "31", type: "file", title: "Skript" }]);
+    h.ilias.files.set("31", pdf("Skript"));
+    await h.sync();
+    // A rename killed between its two hops (case only: Folien → folien), and a 429 stored by a sibling meanwhile.
+    const row = h.store.dump().containers.find((container) => container.id === "20");
+    if (!row) throw new Error("fixture: folder 20");
+    h.fs.failMove = (from) => from.endsWith(".renaming");
+    expect(await relocateContainer({ fs: h.fs, store: h.store, tree: await loadTree(h.store) }, row, { ...row, name: "folien" })).toBe(false);
+    h.fs.failMove = null;
+    await h.store.updateSyncState((state) => ({ ...state, backoffUntil: h.clock.now() + HOUR }));
+    const report = await h.sync();
+    expect(report.stop).toMatchObject({ reason: "backoff" });
+    expect((await h.store.syncState()).moving).toBeNull();
+    expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/folien/B110 Skript.pdf`]);
   });
 
   it("never counts back the 429/5xx runs a tap counted while the sync ran", async () => {
