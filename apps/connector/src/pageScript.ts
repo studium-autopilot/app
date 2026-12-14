@@ -23,8 +23,8 @@ export const PAGE_SCRIPT =
   "addEventListener('pageshow',(event)=>{if(!event.persisted)return;gone=false;tried=false;if(wait)go(wait.dataset.wait,true)});" +
   "if(wait){const url=wait.dataset.wait;setTimeout(()=>go(url,true),Number(wait.dataset.refresh)*1000);" +
   "d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='visible')go(url,true)})}" +
-  "if(open&&!computer)open.addEventListener('click',(event)=>{if(tried)return;tried=true;event.preventDefault();" +
+  "if(open&&!computer)open.addEventListener('click',(event)=>{event.preventDefault();if(tried)return go(open.href,false);tried=true;" +
   "location.href=open.dataset.open;d.addEventListener('visibilitychange',()=>go(open.href,false),{once:true})})})();";
 
 /** `PAGE_SCRIPT`'s SHA-256 as the CSP names it (`pageScript.test.ts` holds the two together). */
-export const PAGE_SCRIPT_HASH = "sha256-Gtz8q+M9Frpwc9uGWaPKa5oI8NmfoLKpsTWluaklk18=";
+export const PAGE_SCRIPT_HASH = "sha256-+wD3/49+sOX0PXf42BebCuuHlTwLwr4X3/c+6pI39Tk=";

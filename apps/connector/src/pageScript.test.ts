@@ -98,11 +98,14 @@ describe("sign-in page script", () => {
     expect(consent.went).toEqual([`href ${SCHEME}`, `assign ${WAIT}`]);
   });
 
-  it("follows the link to the wait page on a second tap when the app didn't open", () => {
+  it("goes to the wait page on a second tap when the app didn't open, and only once", () => {
     const consent = page({ open: true });
     consent.tap();
-    expect(consent.tap()).toBe(false);
-    expect(consent.went).toEqual([`href ${SCHEME}`]);
+    consent.tap();
+    expect(consent.went).toEqual([`href ${SCHEME}`, `assign ${WAIT}`]);
+    consent.show("hidden");
+    consent.tap();
+    expect(consent.went).toEqual([`href ${SCHEME}`, `assign ${WAIT}`]);
   });
 
   it("leaves the link to the wait page and its QR code alone on a computer", () => {
