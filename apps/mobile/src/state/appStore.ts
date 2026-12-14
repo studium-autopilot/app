@@ -154,14 +154,12 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    */
   function startRefresh(r: Runtime, request: RefreshRequest, watched = false): Promise<RefreshOutcome> {
     // The first start's central-only fetch must not swallow the full refresh that setup or the login asks for: that one waits.
-    // It runs also when the one before it threw: the student asked for it, and only its own run ends their note.
-    const after = () => startRefresh(r, request, watched);
-    if (refreshing && runningScope === "central" && request.scope !== "central") return refreshing.then(after, after);
+    if (refreshing && runningScope === "central" && request.scope !== "central") return refreshing.then(() => startRefresh(r, request, watched));
     // Nor a round of the background task, which reads the documents alone, any refresh but the next round: it waits, and the
     // rounds end (`ownRefreshes.ts`).
     if (refreshing && runningRound && !request.round) {
       waiting++;
-      return refreshing.finally(() => waiting--).then(after, after);
+      return refreshing.finally(() => waiting--).then(() => startRefresh(r, request, watched));
     }
     if (refreshing && watched) watch(r);
     if (refreshing) return refreshing;

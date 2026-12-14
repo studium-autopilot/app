@@ -12,6 +12,11 @@ describe("pull phases", () => {
     expect(run([{ kind: "pulled" }, { kind: "ended", outcome: "threw", noted: true }])).toBe("idle");
   });
 
+  it("shows the cross on a noted page when the note never came for the pull (its refresh waited for one that threw)", () => {
+    const failed = run([{ kind: "pulled" }, { kind: "ended", outcome: "threw", noted: false }]);
+    expect(pullControl(failed)).toEqual({ refreshing: true, spinnerClear: true, cross: true });
+  });
+
   it("holds the spinner only once the note is up, and never past the refresh's end", () => {
     // A pull that waits for a background round: no note yet, the spinner stays.
     expect(pullHolds("spinning", true, false)).toBe(false);

@@ -20,7 +20,10 @@ export type PullEvent =
   | { kind: "pulled" }
   /** The spinner held long enough on a `noted` page: the sync note shows the rest. */
   | { kind: "held" }
-  /** `noted`: the page's refresh shows in the sync note, which tells its ending, a failure too. */
+  /**
+   * `noted`: the sync note showed this pull's refresh and tells its ending, a failure too. A pull on a noted page whose note never
+   * came (it waited for a run that threw, or joined one that had ended) isn't: its spinner answers as on a page without a note.
+   */
   | { kind: "ended"; outcome: RefreshOutcome | "threw"; noted: boolean }
   | { kind: "elapsed" };
 

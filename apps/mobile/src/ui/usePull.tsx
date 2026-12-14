@@ -20,6 +20,12 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
     };
   }, []);
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
+  // Whether the sync note showed this pull's refresh: one that waited for a run that threw, or joined one already ended, never
+  // got a note, and its ending is the pull's to show (the cross).
+  const seen = useRef(false);
+  useEffect(() => {
+    if (noted && noteUp && phase === "spinning") seen.current = true;
+  }, [noted, noteUp, phase]);
   useEffect(() => {
     if (!pullHolds(phase, noted, noteUp)) return;
     const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
@@ -36,10 +42,11 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
     phase,
     start: () => {
       if (!onRefresh) return;
+      seen.current = false;
       send({ kind: "pulled" });
       onRefresh().then(
-        (outcome) => send({ kind: "ended", outcome, noted }),
-        () => send({ kind: "ended", outcome: "threw", noted }),
+        (outcome) => send({ kind: "ended", outcome, noted: noted && seen.current }),
+        () => send({ kind: "ended", outcome: "threw", noted: noted && seen.current }),
       );
     },
   };
