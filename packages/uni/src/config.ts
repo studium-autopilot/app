@@ -104,13 +104,14 @@ export interface ThrottleLimits {
 }
 
 /**
- * Load on the university's servers: ILIAS ≤ 2 parallel and ≥ 400 ms apart (≤ 2.5 requests/s), Alma one request per 2 s, mail
+ * Load on the university's servers: ILIAS ≤ 4 parallel and ≥ 250 ms apart (≤ 4 requests/s, about what PFERD does by default: one
+ * request after the other without a pause, measured at 3.5/s; Philip, 14.12.), Alma one request per 2 s, mail
  * one IMAP command (or one whole SMTP submission) at a time, starts ≥ 400 ms apart. The Studierendenwerk's site gets one
  * request at a time, a second apart (a page opens one canteen's plan), and so does the university's website (the probe, which
  * also reuses an answer for minutes: `http/timeoutProbe.ts`).
  */
 export const THROTTLE: Readonly<Record<SessionService, ThrottleLimits>> = {
-  ilias: { parallel: 2, spacingMs: 400 },
+  ilias: { parallel: 4, spacingMs: 250 },
   alma: { parallel: 1, spacingMs: 2000 },
   mensa: { parallel: 1, spacingMs: 1000 },
   mail: { parallel: 1, spacingMs: 400 },

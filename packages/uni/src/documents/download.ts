@@ -3,10 +3,14 @@
  * SHA-256 is known does it move into place. A file the student edited (its size no longer matches) is never replaced: the new
  * version gets a free name next to it. A new version is compared page by page with the version the student acknowledged; its
  * page keys are read from the old file right before it is replaced, so only documents that change cost a PDF text pass.
+ *
+ * With `local`, only the transfer runs outside it: what comes before and after (the row, the folders, the move into place) waits
+ * its turn, so downloads and listings at once never move files under each other.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
 import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
+import type { RunQueue } from "../alma/session";
 import type { AbortSignalLike } from "../http/transport";
 import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
@@ -17,7 +21,7 @@ import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
 import { freeName, type RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
 import { holdsContent, isSyncedFile } from "./syncedFile";
-import { documentPath, patchDocument, setDocument, takenNames } from "./tree";
+import { documentPath, isGone, patchDocument, setDocument, takenNames } from "./tree";
 import type { DocumentRow, DocumentStateRow, DownloadProblem, NewVersion } from "./types";
 
 /** Files up to this size download on their own; larger ones wait for a tap. ILIAS counts sizes in steps of 1000. */
@@ -33,6 +37,8 @@ export interface DownloadDeps extends RelocateDeps {
   signal: AbortSignalLike | null;
   /** The student's catalog, for a name that follows the download's extension (`documentFileName`). */
   catalog: NamingCatalog;
+  /** Runs the steps that touch the tree, the files and the store one at a time with the rest of a sync; without it they just run. */
+  local?: RunQueue;
 }
 
 /** Reasons that end a whole run, not just this file. */
@@ -169,43 +175,87 @@ async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { s
   return { name, dir, replaced, held };
 }
 
-/** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
-export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
-  const now = deps.clock.now();
-  const current = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
-  if (!current) return { kind: "failed", problem: "not-found" };
-  setDocument(deps.tree, current);
-  if (current.file === "downloading" && now - (current.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "busy" };
-  const hadFile = current.sha256 !== null;
-  const restore: Partial<DocumentRow> = { file: hadFile ? "local" : "remote", downloadStartedAt: null };
-  const temp = tempPathOf(id);
-  const fail = async (result: DownloadResult): Promise<DownloadResult> => {
-    await deps.fs.remove(temp).catch(() => undefined);
-    const patch: Partial<DocumentRow> = { ...restore };
-    if (result.kind === "oversize") patch.oversize = true;
-    if (result.kind === "failed") {
-      const failures = current.failures + 1;
-      Object.assign(patch, { failures, retryAt: now + downloadRetryDelay(failures) });
-    }
-    await patchDocument(deps.store, deps.tree, id, patch);
-    return result;
-  };
+/** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
+async function failed(deps: DownloadDeps, started: DocumentRow, at: number, result: DownloadResult): Promise<DownloadResult> {
+  await deps.fs.remove(tempPathOf(started.id)).catch(() => undefined);
+  const patch: Partial<DocumentRow> = { file: started.sha256 !== null ? "local" : "remote", downloadStartedAt: null };
+  if (result.kind === "oversize") patch.oversize = true;
+  if (result.kind === "failed") {
+    const failures = started.failures + 1;
+    Object.assign(patch, { failures, retryAt: at + downloadRetryDelay(failures) });
+  }
+  await patchDocument(deps.store, deps.tree, started.id, patch);
+  return result;
+}
 
+type Begun = { kind: "started"; started: DocumentRow; goneBefore: boolean } | { kind: "done"; result: DownloadResult };
+
+/** Takes the document for this download (its lease) and clears the temporary file. */
+async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun> {
+  const started = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
+  if (!started) return { kind: "done", result: { kind: "failed", problem: "not-found" } };
+  setDocument(deps.tree, started);
+  if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "done", result: { kind: "busy" } };
+  const goneBefore = started.removedAt !== null || isGone(deps.tree, started.parentId);
   await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
-  let outcome: DownloadOutcome;
   try {
     await deps.fs.mkdir(TEMP_DIR);
-    await deps.fs.remove(temp);
-    outcome = await deps.client.download(itemOf(current), { destination: temp, maxBytes, signal: deps.signal });
+    await deps.fs.remove(tempPathOf(id));
   } catch (error) {
-    return fail(thrownFailure(error));
+    return { kind: "done", result: await failed(deps, started, now, thrownFailure(error)) };
   }
-  if (outcome.kind !== "ok") return fail(outcomeFailure(outcome));
+  return { kind: "started", started, goneBefore };
+}
+
+/** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
+export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
+  const local: RunQueue = deps.local ?? ((work) => work());
+  const now = deps.clock.now();
+  const begun = await local(() => begin(deps, id, now));
+  if (begun.kind === "done") return begun.result;
+  const { started } = begun;
+  const fail = (result: DownloadResult) => failed(deps, started, now, result);
+  let outcome: DownloadOutcome;
+  try {
+    outcome = await deps.client.download(itemOf(started), { destination: tempPathOf(id), maxBytes, signal: deps.signal });
+  } catch (error) {
+    const result = thrownFailure(error);
+    return local(() => fail(result));
+  }
+  if (outcome.kind !== "ok") {
+    const result = outcomeFailure(outcome);
+    return local(() => fail(result));
+  }
+  const file = outcome;
+  return local(() => place(deps, begun, file, fail));
+}
+
+/**
+ * The downloaded file into place. A listing may have renamed or moved the document while it downloaded: where it goes follows the
+ * row as it is now, and the bytes count for the listing the download started from (a newer one downloads again). A document that
+ * left ILIAS, or whose folder did, while it downloaded isn't placed.
+ */
+async function place(
+  deps: DownloadDeps,
+  { started, goneBefore }: { started: DocumentRow; goneBefore: boolean },
+  outcome: Extract<DownloadOutcome, { kind: "ok" }>,
+  fail: (result: DownloadResult) => Promise<DownloadResult>,
+): Promise<DownloadResult> {
+  const now = deps.clock.now();
+  const id = started.id;
+  const temp = tempPathOf(id);
+  const current = deps.tree.documents.get(id) ?? started;
+  const hadFile = current.sha256 !== null;
   try {
     const bytes = await deps.fs.size(temp);
     if (bytes === null || bytes !== outcome.bytes) return fail({ kind: "failed", problem: "incomplete" });
+    if (!goneBefore && (current.removedAt !== null || isGone(deps.tree, current.parentId))) {
+      await deps.fs.remove(temp);
+      await patchDocument(deps.store, deps.tree, id, { file: hadFile ? "local" : "remote", downloadStartedAt: null });
+      return { kind: "unchanged" };
+    }
     const sha = outcome.sha256 ?? (await deps.fs.hashFile(temp));
-    const settled = { downloadStartedAt: null, fileListing: current.listing, oversize: false, failures: 0, retryAt: 0 };
+    const settled = { downloadStartedAt: null, fileListing: started.listing, oversize: false, failures: 0, retryAt: 0 };
     if (hadFile && sha === current.sha256) {
       await deps.fs.remove(temp);
       await patchDocument(deps.store, deps.tree, id, { ...settled, file: "local" });

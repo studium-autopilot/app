@@ -178,6 +178,22 @@ describe("Alma's page Belegungen", () => {
     expect(read()).toBe("none");
     expect(store.getSnapshot().enrollments?.on).toBe("2026-11-10");
   });
+
+  it("is read while the documents sync: they don't wait for Alma's login at one request per 2 s", async () => {
+    const env = createTestEnvironment();
+    const writes: string[] = [];
+    const note = (sql: string, params: SqlParams) => {
+      if (sql.includes("INTO doc_course")) writes.push("documents");
+      if (sql.includes("INTO device_value") && params[0] === "enrollments") writes.push("enrollments");
+      return true;
+    };
+    const store = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false, openDb: async () => openNodeDb(env.dbPath, note) });
+    stores.push(store);
+    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.refresh();
+    expect(writes.indexOf("documents")).toBeGreaterThanOrEqual(0);
+    expect(writes.indexOf("documents")).toBeLessThan(writes.indexOf("enrollments"));
+  });
 });
 
 describe("the ILIAS calendar on the first refresh", () => {

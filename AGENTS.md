@@ -86,7 +86,7 @@ data. Reason from the published code and public data, not from Philip's own vaul
 9. **Tests:** Vitest, colocated `*.test.ts`. New logic gets tests; every bug fix gets a regression test. Fixtures are invented or
    anonymised; never real names, matriculation numbers, grades or course passwords.
 10. **Safety rules for university access** (keep them): host allowlist per service (request and final URL), password only in the
-    login form POST (IdP or Alma) and read right before it, never auto-consent, throttle ILIAS ≤2 parallel requests and ≥400 ms
+    login form POST (IdP or Alma) and read right before it, never auto-consent, throttle ILIAS ≤4 parallel requests and ≥250 ms
     apart and Alma 1 request per 2 s, lock after a rejected password, 24 h pause after an unclear login result, never show course
     or assignment titles, mail subjects or senders on the lock screen.
     **Mail** (Philip, 11.11., as Apple Mail, Thunderbird and Outlook do): the password goes only to `mailserv.uni-tuebingen.de:993`

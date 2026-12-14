@@ -1,7 +1,8 @@
 /**
  * One refresh, in this order: central data → the Alma timetable feed and the ILIAS calendar feed, asked at once (its sessions are
- * matched against the fresh timetable, so it is read once that is there) → Alma's page "Belegungen" (once a day, not in the
- * background task) → documents → the ILIAS calendar again when the sync taught it new modules (not in the background task). Each
+ * matched against the fresh timetable, so it is read once that is there) → documents, and beside them Alma's page "Belegungen"
+ * (once a day, not in the background task; each service has its own throttle, and their logins take turns, `uniAccess.ts`) → the
+ * ILIAS calendar again when the sync taught it new modules (not in the background task). Each
  * step keeps the old state when it fails and reports a `RefreshProblem`; the most urgent one is shown. A service that answered
  * `vpn-required` (outside the university network without eduVPN) or `offline` is left out for the rest of the run, its next step
  * would only wait out the same limit, and the run notes the closed ones, so the hint names them (`ClosedServices`). The run
@@ -21,7 +22,7 @@ import { noteTimetableChanges, openChangesWith, tellChanges } from "./changes";
 import { demoCentralSourceOf } from "./demoCentral";
 import { publishDemoVersion } from "./demo";
 import { refreshDocumentsView, runSync } from "./documents";
-import { checkEnrollments, enrollmentLog } from "./enrollments";
+import { enrollmentStep, NO_ENROLLMENTS, type EnrollmentStep } from "./enrollments";
 import { refreshAlmaTimetable, refreshIliasCalendar, type AlmaTimetableRead, type FeedDeps, type FeedResult } from "./feeds";
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
@@ -85,8 +86,10 @@ interface FeedSteps {
   modules: number | null;
   /** Why the refresh leaves each service's later steps out, if it does. */
   closed: Closed;
-  /** Steps that read something new from ILIAS or Alma (a feed, Belegungen). */
+  /** Steps that read something new from ILIAS or Alma (a feed). */
   reached: number;
+  /** Alma's page "Belegungen", when it is due: read while the documents sync. */
+  enrollments: (() => Promise<EnrollmentStep>) | null;
 }
 
 /** Per service, the problem a step of it answered that its later steps would only answer again after the same wait; else null. */
@@ -193,7 +196,7 @@ async function almaStep(rt: Runtime, deps: FeedDeps, until: IsoDate): Promise<Fe
 
 async function feedSteps(rt: Runtime, trigger: Trigger, background: boolean): Promise<FeedSteps> {
   const access = accessOf(rt, trigger);
-  if (!access) return { problems: [], log: {}, modules: null, closed: OPEN, reached: 0 };
+  if (!access) return { problems: [], log: {}, modules: null, closed: OPEN, reached: 0, enrollments: null };
   const deps = { access, credentials: rt.credentials };
   const today = berlinToday(rt.deps.clock);
   const until = feedHorizon(today);
@@ -213,25 +216,13 @@ async function feedSteps(rt: Runtime, trigger: Trigger, background: boolean): Pr
   else if (timetable.kind === "problem") problems.push(timetable.problem);
   if (calendar.log) log.ilias = calendar.log;
   if (calendar.problem) problems.push(calendar.problem);
-  let reached = (timetable.kind === "ok" ? 1 : 0) + (calendar.log ? 1 : 0);
+  const reached = (timetable.kind === "ok" ? 1 : 0) + (calendar.log ? 1 : 0);
 
   if (calendar.log || timetable.kind === "ok") rt.reference = await loadReference(rt.db);
-  let closed = closing(closing(OPEN, "ilias", calendar.problem), "alma", timetable.kind === "problem" ? timetable.problem : null);
+  const closed = closing(closing(OPEN, "ilias", calendar.problem), "alma", timetable.kind === "problem" ? timetable.problem : null);
 
-  if (!background && !closed.alma && rt.device.enrollments?.on !== today) {
-    step(rt, "enrollments");
-    const enrollments = await checkEnrollments(access.alma, today);
-    if (enrollments.kind === "ok") {
-      reach(rt);
-      Object.assign(log, enrollmentLog(enrollments.value));
-      reached++;
-      await setDevice(rt, "enrollments", enrollments.value);
-    } else if (enrollments.kind === "problem") {
-      problems.push(enrollments.problem);
-      closed = closing(closed, "alma", enrollments.problem);
-    }
-  }
-  return { problems, log, modules: modules.size, closed, reached };
+  const due = !background && !closed.alma && rt.device.enrollments?.on !== today;
+  return { problems, log, modules: modules.size, closed, reached, enrollments: due ? () => enrollmentStep(rt, access, today) : null };
 }
 
 const unknownItemsOf = (report: SyncReport) => Object.values(report.unknownTypes).reduce((sum, count) => sum + count, 0);
@@ -310,6 +301,7 @@ export async function runRefresh(rt: Runtime, request: RefreshRequest, study: ()
   };
   // Steps that read something new from ILIAS or Alma: none, with a problem, is the outcome "failed".
   let reached = 0;
+  let enrolled: Promise<EnrollmentStep> | null = null;
   let outcome: RefreshOutcome;
   try {
     if (request.scope !== "documents") {
@@ -317,7 +309,8 @@ export async function runRefresh(rt: Runtime, request: RefreshRequest, study: ()
       problems.push(await guarded("central", () => centralStep(rt), null));
     }
     if (request.scope === "all") {
-      const fed = await guarded("feeds", () => feedSteps(rt, trigger, background), { problems: [], log: {}, modules: null, closed: OPEN, reached: 0 });
+      const fed = await guarded("feeds", () => feedSteps(rt, trigger, background), { problems: [], log: {}, modules: null, closed: OPEN, reached: 0, enrollments: null });
+      if (fed.enrollments) enrolled = guarded("feeds", fed.enrollments, NO_ENROLLMENTS);
       problems.push(...fed.problems);
       feeds = fed.log;
       knownModules = fed.modules;
@@ -341,6 +334,16 @@ export async function runRefresh(rt: Runtime, request: RefreshRequest, study: ()
       if (documents.report && documents.report.listed + documents.report.downloaded > 0) reached++;
       problems.push(documents.problem);
       closed = closing(closed, "ilias", documents.problem);
+      if (enrolled) {
+        // Shown only while the documents are done before Alma.
+        step(rt, "enrollments");
+        const read = await enrolled;
+        enrolled = null;
+        problems.push(read.problem);
+        feeds = { ...feeds, ...read.log };
+        reached += read.reached;
+        closed = closing(closed, "alma", read.problem);
+      }
       // Alma closed or out of reach in this run: asking again would only wait out the same limit.
       const demoAgain = closed.alma ? null : await guarded("feeds", () => demoTimetableAgain(rt, trigger), null);
       problems.push(demoAgain);
