@@ -31,5 +31,7 @@ export function usePanelHeight(target: number, animate: boolean, listed: boolean
     // A new target while it moves: this move stops where it got to, and the next starts from there.
     return () => move.stop();
   }, [next.moving, next.target, value]);
-  return next.moving ? value : target;
+  // While it waits for the new rows, the height it stands at, not the one asked for: that one came a frame early, round the old
+  // rows (simulator, 14.12.).
+  return next.moving ? value : next.target;
 }
