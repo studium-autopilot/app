@@ -1,6 +1,6 @@
 import {
-  countsInChoice, gradeInput, isDone, MODULE_STATUSES, mayBeAdditional, moduleScale, parseDecimalGrade, parseGrade,
-  type GradeScale, type ModuleFacts, type ModuleState, type ModuleStatus, type SemesterName, type TrackChoice, type ProgrammeCatalog,
+  countsInChoice, gradeInput, isDone, isPoints, MODULE_STATUSES, mayBeAdditional, moduleScale, parseDecimalGrade, parseGrade,
+  type GradeScale, type ModuleFacts, type PointsScale, type ModuleState, type ModuleStatus, type SemesterName, type TrackChoice, type ProgrammeCatalog,
 } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -26,12 +26,13 @@ const FIELD = {
     steps: { label: "Note", example: "z. B. 2,3", problem: "Nur Noten wie 1,0 · 1,3 · 1,7 … 4,0 oder 5,0." },
     decimal: { label: "Anerkannte Note (leer: bestanden)", example: "z. B. 2,4", problem: "Eine Note von 1,0 bis 4,0, z. B. 2,4." },
   },
-  // A module of several exams has their mean with two decimals (AT Nebenfach Rechtswissenschaft § 18 (3)).
-  points: {
-    steps: { label: "Punkte", example: "z. B. 11 oder 9,25", problem: "Punkte von 0 bis 18, höchstens zwei Nachkommastellen." },
-    decimal: { label: "Anerkannte Punkte (leer: bestanden)", example: "z. B. 9,5", problem: "Punkte von 4 bis 18, z. B. 9,5." },
-  },
 } as const;
+
+/** The same on the points scale, its bounds from the scale. A module of several exams has their mean with two decimals (AT Nebenfach Rechtswissenschaft § 18 (3)). */
+const pointsField = (scale: PointsScale) => ({
+  steps: { label: "Punkte", example: "z. B. 11 oder 9,25", problem: `Punkte von 0 bis ${scale.max}, höchstens zwei Nachkommastellen.` },
+  decimal: { label: "Anerkannte Punkte (leer: bestanden)", example: "z. B. 9,5", problem: `Punkte von ${scale.passedFrom} bis ${scale.max}, z. B. 9,5.` },
+});
 
 /**
  * The grade field on the module's scale: a grade of it after the module's own exam (grade steps; Punkte 0–18), any grade from
@@ -40,11 +41,11 @@ const FIELD = {
  */
 function GradeField({ input, stored, scale, onSave }: { input: "steps" | "decimal"; stored: number | undefined; scale: GradeScale; onSave: (grade: number | undefined) => void }) {
   const { pad } = useLayout();
-  const points = scale.kind === "points";
+  const points = isPoints(scale);
   const shown = (value: number | undefined) => (value === undefined ? "" : points ? gradeDraft(value, scale) : input === "decimal" ? freeGrade(value) : formatGrade(value));
   const [text, setText] = useState(shown(stored));
   const parsed = input === "decimal" ? parseDecimalGrade(text, scale) : parseGrade(text, scale);
-  const words = FIELD[points ? "points" : "grade"][input];
+  const words = (points ? pointsField(scale) : FIELD.grade)[input];
   const problem = parsed.kind !== "invalid" ? null : words.problem;
   const save = () => {
     if (parsed.kind === "invalid") return;

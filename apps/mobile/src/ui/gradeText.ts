@@ -3,11 +3,11 @@
  * Punkte with their word ("11 Punkte", "9,25 Punkte"), decimals only where there are some.
  */
 import type { GradeScale } from "@studium-autopilot/core";
-import { averageGrade, decimal, freeGrade, grade } from "./format";
+import { averageGrade, decimal, freeGrade, grade, plural } from "./format";
 
 /** Juristische Punkte as written, decimals only where there are some: "11", "9,25", "9,5". */
 const points = (value: number) => decimal(value, 2);
-const pointsWord = (value: number) => (value === 1 ? "Punkt" : "Punkte");
+const pointsWord = (value: number) => plural(value, "Punkt", "Punkte");
 
 /** A module's grade on its own (`moduleScale`): "Note 2,3", or "11 Punkte", "9,25 Punkte". */
 export function markLabel(value: number, scale: GradeScale): string {

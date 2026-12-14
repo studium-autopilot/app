@@ -228,7 +228,7 @@ What no source says is null, never another programme's value.
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
 
-## Grade scales (`rules/gradeScale.ts`; 14.12.)
+## Grade scales (`rules/gradeScale.ts`)
 A catalog's `grades` is one of two scales. **German grades** (no `kind`): steps 1,0 to 5,0, lower is better, passed up to
 `passedUpTo`. **Juristische Punkte** (`kind: "points"`): 0 to 18, higher is better, passed from `passedFrom` (4), a module's
 grade with up to two decimals since a module of several exams has their CP-weighted mean (AT Nebenfach Rechtswissenschaft
@@ -249,8 +249,9 @@ grade with up to two decimals since a module of several exams has their CP-weigh
 - **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
   a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
 - **Left out:** own courses (an `own` block) stay on the degree's scale; no catalog on points has one. A points Hauptfach would
-  need the other direction of the table, which no ordinance gives. The connector's snapshot is unchanged: it hands an assistant a
-  points grade and a points mean as bare numbers, and `mixed` as `none` (changing what it shows needs the eval).
+  need the other direction of the table, which no ordinance gives. The connector's snapshot names no scale, so it withholds
+  every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval. The Lernplan's share by
+  target grade reads a Zielnote in Punkten as the grade it converts to (`targetAsGrade`).
 
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an
