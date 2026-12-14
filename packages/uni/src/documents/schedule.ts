@@ -75,19 +75,29 @@ export function unavailableDelay(retryAfterSeconds: number | null, runsInARow: n
 
 /** Stores the backoff after 429/5xx (shared by sync runs and taps) and returns until when it holds. */
 export async function recordUnavailable(store: DocumentStore, now: number, retryAfterSeconds: number | null): Promise<number> {
-  const runs = (await store.syncState()).unavailableRuns + 1;
-  return holdBack(store, now, retryAfterSeconds, runs);
+  return (await holdBack(store, now, [{ retryAfterSeconds }], null)).until;
 }
 
 /**
- * Stores the backoff of the `runs`-th 429/5xx run in a row, never shortening one already stored nor lowering its count. A sync writes it the moment a
- * piece meets a 429/5xx (a run killed while the others finish keeps it) and again when it ends, and counts as one run.
+ * Stores the backoff after 429/5xx `answers`, never shortening one already stored nor lowering the count of such runs in a row.
+ * `runs`: the run's place in that count, null for one not counted yet (it takes the next). A sync writes it the moment a piece meets
+ * a 429/5xx and again when it ends, each time with the place its first write got, so it counts once; a tap that counted one more
+ * meanwhile is never counted back, and every answer is measured by the count stored, so the longest backoff is the one kept.
  */
-export async function holdBack(store: DocumentStore, now: number, retryAfterSeconds: number | null, runs: number): Promise<number> {
+export async function holdBack<A extends { retryAfterSeconds: number | null }>(
+  store: DocumentStore,
+  now: number,
+  answers: readonly [A, ...A[]],
+  runs: number | null,
+): Promise<{ until: number; longest: A; runs: number }> {
   const state = await store.syncState();
-  // A tap that met a 429/5xx while the sync ran counted one more already: never counted back.
-  const counted = Math.max(state.unavailableRuns, runs);
-  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(retryAfterSeconds, counted));
+  const place = runs ?? state.unavailableRuns + 1;
+  const counted = Math.max(state.unavailableRuns, place);
+  let longest = answers[0];
+  for (const answer of answers) {
+    if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted)) longest = answer;
+  }
+  const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(longest.retryAfterSeconds, counted));
   await store.putSyncState({ ...state, backoffUntil: until, unavailableRuns: counted });
-  return until;
+  return { until, longest, runs: place };
 }

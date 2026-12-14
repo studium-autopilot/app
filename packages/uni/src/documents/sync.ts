@@ -314,10 +314,12 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const end = run.clock.now();
   run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, end).length };
   const told = run.unreachable ?? stop;
-  const unavailable = run.unavailable ?? (told?.reason === "unavailable" ? told : null);
-  if (unavailable) {
-    const until = await holdRunBack(run, unavailable);
-    const reported: SyncStop = told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: unavailable.status, until };
+  // Met before any piece ran (the memberships page): counted here.
+  if (stop?.reason === "unavailable" && !run.unavailable.includes(stop)) run.unavailable.push(stop);
+  const held = await holdRunBack(run);
+  if (held) {
+    const { until, answer } = held;
+    const reported: SyncStop = told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: answer.status, until };
     return { ...run.report, stop: reported, finishedAt: now };
   }
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
@@ -339,8 +341,8 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
     freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: null, unreachable: null,
-    unavailableRuns: state.unavailableRuns, holding: null,
+    groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: [], unreachable: null,
+    registered: null, holding: null,
   };
   const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
   await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
@@ -357,7 +359,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     stop = await crawl(run);
   } catch (error) {
     // A 429/5xx a piece got still holds the next run back when another piece failed beside it (a storage error).
-    if (run.unavailable) await holdRunBack(run, run.unavailable).catch(() => undefined);
+    await holdRunBack(run).catch(() => undefined);
     throw error;
   }
   return finish(run, stop);

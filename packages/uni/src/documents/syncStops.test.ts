@@ -250,4 +250,46 @@ describe("syncDocuments at once, stopped", () => {
     expect(await twoStops(3_600)).toEqual({ status: 429, backoffMs: 3_600_000 });
     expect(await twoStops(60)).toEqual({ status: 503, backoffMs: 15 * 60_000 });
   });
+
+  /**
+   * Folders 20, 21 and 22 at once, a day after they were listed: `answer` gives each folder's latency and reply; the run's report,
+   * its backoff and the stored count of 429/5xx runs in a row come back. `tapAt`: the folder whose answer a tap's 503 comes with.
+   */
+  async function withTap(tapAt: string, answer: Record<string, [number, { status: number; headers?: Record<string, string>; body: string } | null]>) {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, ["20", "21", "22"].map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })));
+    for (const ref of ["20", "21", "22"]) serve(h, ref, "fold", []);
+    h.ilias.latencyMs = SECOND;
+    await h.sync();
+
+    h.clock.advance(2 * DAY);
+    const folderOf = (url: string) => /ref_id=(2[012])\b/.exec(url)?.[1] ?? "";
+    h.ilias.latencyMs = (request) => answer[folderOf(request.url)]?.[0] ?? SECOND;
+    let tapped: Promise<number> | null = null;
+    h.ilias.intercept = (request) => {
+      const folder = folderOf(request.url);
+      if (folder === tapAt) tapped = recordUnavailable(h.store, h.clock.now(), null);
+      return answer[folder]?.[1] ?? null;
+    };
+    const report = await h.sync();
+    await tapped;
+    const state = await h.store.syncState();
+    const status = report.stop?.reason === "unavailable" ? report.stop.status : null;
+    return { status, backoffMs: (state.backoffUntil ?? 0) - report.finishedAt, runs: state.unavailableRuns };
+  }
+
+  it("counts the run after a tap's 429/5xx that came before its own first one", async () => {
+    // The tap's 503 comes with 21 at 1 s (the first in a row); 22's 503 at 3 s is the second: 30 min by the fallback.
+    expect(await withTap("21", { 21: [SECOND, null], 22: [3 * SECOND, { status: 503, body: "" }] }))
+      .toEqual({ status: 503, backoffMs: 30 * 60_000, runs: 2 });
+  });
+
+  it("measures every answer by the count a tap raised: a missing Retry-After can then outlast one given", async () => {
+    // 20: a 429 for 20 min at 1 s (the run is the first in a row); a tap counts the second at 2 s; 22's 503 at 3 s: 30 min.
+    expect(await withTap("21", {
+      20: [SECOND, { status: 429, headers: { "retry-after": "1200" }, body: "" }],
+      21: [2 * SECOND, null],
+      22: [3 * SECOND, { status: 503, body: "" }],
+    })).toEqual({ status: 503, backoffMs: 30 * 60_000, runs: 2 });
+  });
 });
