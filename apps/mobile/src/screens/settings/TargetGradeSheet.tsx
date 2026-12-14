@@ -17,13 +17,15 @@ export function TargetGradeSheet() {
   const actions = useActions();
   const toast = useToast();
   const scale = study.catalog.grades;
-  const stored = targetOn(scale, study.profile.targetGrade);
-  const [target, setTarget] = useState(stored !== undefined ? gradeDraft(stored, scale) : "");
+  // What the sheet showed when it opened. A programme or Zielnote synced in while it is open (a Zielnote hidden by the other scale
+  // coming back) must not turn an untouched save into a write: the save compares with this, not with the live value.
+  const [shown] = useState(() => targetOn(scale, study.profile.targetGrade));
+  const [target, setTarget] = useState(shown !== undefined ? gradeDraft(shown, scale) : "");
   const parsed = parseDecimalGrade(target, scale);
   const hint = targetHint(scale);
   const save = () => {
     if (parsed.kind === "invalid") return;
-    const edit = targetEdit(stored, parsed);
+    const edit = targetEdit(shown, parsed);
     if (edit) {
       void actions.updateProfile({ targetGrade: edit.value });
       toast({ text: edit.value === undefined ? "Zielnote entfernt." : `Zielnote ${typedGrade(edit.value, scale)} gesichert.` });
