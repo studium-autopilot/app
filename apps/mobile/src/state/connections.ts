@@ -122,6 +122,8 @@ export interface ConnectionsSnapshot {
     downloaded: number;
     /** Refreshes started since launch: a run that started and ended between two renders still ends the sync note (`noteAfter`). */
     runs: number;
+    /** The downloads' count has shown in the running refresh: it stays to the run's end, also through a later listing (`refreshFiles`). */
+    counted: boolean;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
     /**

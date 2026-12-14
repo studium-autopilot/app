@@ -71,7 +71,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   rt.downloading = new Set();
   rt.mensaLoading = new Set();
   rt.mensaLoads = new Map();
-  rt.refresh = { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null };
+  rt.refresh = { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null };
   await reloadAll(rt);
   rt.device = { ...rt.device, loginState: INITIAL_LOGIN_STATE };
 }

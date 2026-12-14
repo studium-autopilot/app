@@ -183,6 +183,30 @@ describe("the 15 minutes", () => {
     expect(closed === "alma" || closed === "both").toBe(true);
   });
 
+  it("counts the demo's two syncs in one refresh as one: its counts never start again, and its ending names all it loaded", async () => {
+    const env = createTestEnvironment();
+    const store = open(env, { now: () => T0 });
+    // Per run (`runs`): the counts it told, and what its ending names.
+    const told = new Map<number, number[]>();
+    const ended = new Map<number, number>();
+    const unsubscribe = store.subscribe(() => {
+      const refresh = store.getSnapshot().connections.refresh;
+      if (refresh.running && refresh.progress) told.set(refresh.runs, [...(told.get(refresh.runs) ?? []), refresh.progress.downloaded]);
+      if (!refresh.running && refresh.outcome !== null) ended.set(refresh.runs, refresh.downloaded);
+    });
+    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.refresh();
+    unsubscribe();
+    // The run that loaded the demo: both syncs, the first version's files and the second's.
+    const all = store.getSnapshot().connections.refreshRuns.find((run) => run.downloads > 0)?.downloads ?? 0;
+    expect(all).toBeGreaterThan(20);
+    const run = [...ended].find(([, downloaded]) => downloaded === all)?.[0];
+    expect(run).toBeDefined();
+    const counts = told.get(run ?? -1) ?? [];
+    expect(counts.every((count, i) => i === 0 || count >= (counts[i - 1] as number))).toBe(true);
+    expect(Math.max(...counts)).toBe(all);
+  });
+
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {
     const env = createTestEnvironment();
     const first = dying(env, { now: () => T0 }, false);

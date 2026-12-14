@@ -371,8 +371,8 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
       await saveCourse(run.store, run.tree, { ...course, completeAt: now });
     }
   }
-  // As of now: what came due while the run went is left, and a background round goes on for it.
-  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, now).length };
+  // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
+  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, run.clock.now()).length };
   if (stop?.reason === "unavailable") {
     const until = await recordUnavailable(run.store, now, stop.retryAfterSeconds);
     return { ...run.report, stop: { reason: "unavailable", status: stop.status, until }, finishedAt: now };

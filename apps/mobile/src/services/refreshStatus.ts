@@ -32,7 +32,9 @@ export function watch(rt: Runtime): void {
 /** The sync's progress (the sync note makes its share and its count of it): its first page read or file loaded is the reach. */
 export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0 || p.downloaded > 0) reach(rt);
-  rt.refresh = { ...rt.refresh, progress: heldProgress(rt.refresh.progress, p) };
+  const progress = heldProgress(rt.refresh.progress, p, rt.refresh.counted);
+  const counted = rt.refresh.counted || (progress.toList === 0 && progress.downloaded + progress.queued > 0);
+  rt.refresh = { ...rt.refresh, progress, counted };
   rt.changed();
 }
 
@@ -51,11 +53,12 @@ export function chainedCounts(): { of: (p: SyncProgress) => SyncProgress; ended:
 }
 
 /**
- * Once the listing ended, the downloads' total holds for the run: a file that failed or didn't fit leaves the queue without being
- * loaded, and "Lade 1 von 2" must not turn into "von 1". Held here, so every place that shows the count reads the same.
+ * Once the listing ended (or the count has shown, `counted`), the downloads' total holds for the run: a file that failed or didn't
+ * fit leaves the queue without being loaded, and "Lade 1 von 2" must not turn into "von 1". Held here, so every place that shows
+ * the count reads the same.
  */
-export function heldProgress(before: SyncProgress | null, p: SyncProgress): SyncProgress {
-  if (!before || before.toList > 0 || p.toList > 0) return p;
+export function heldProgress(before: SyncProgress | null, p: SyncProgress, counted = false): SyncProgress {
+  if (!before || (!counted && (before.toList > 0 || p.toList > 0))) return p;
   const total = Math.max(p.downloaded + p.queued, before.downloaded + before.queued);
   return { ...p, queued: total - p.downloaded };
 }

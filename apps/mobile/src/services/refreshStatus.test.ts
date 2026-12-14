@@ -9,7 +9,7 @@ import type { Runtime } from "./runtime";
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const running = (progress: Refresh["progress"]): Refresh => ({
-  running: true, step: "documents", progress, connected: true, downloaded: 0, runs: 1, watched: true, outcome: null, lastSuccessAt: null,
+  running: true, step: "documents", progress, connected: true, downloaded: 0, runs: 1, counted: false, watched: true, outcome: null, lastSuccessAt: null,
   problem: null, closed: null,
 });
 
@@ -41,6 +41,19 @@ describe("the downloads' total", () => {
     const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
     expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual(["Lade 0 von 2 …", "Lade 0 von 2 …"]);
+  });
+
+  it("keeps the count through a listing after it showed, the same in the note, the documents line and the menu", () => {
+    const rt = { refresh: running(null), changed: () => undefined } as unknown as Runtime;
+    step(rt, "documents");
+    showProgress(rt, { listed: 4, toList: 0, downloaded: 1, queued: 2 });
+    let note = noteAfter(null, rt.refresh, null);
+    // A folder to read again after the count showed (the demo's second sync): the count stays, its total too.
+    showProgress(rt, { listed: 5, toList: 2, downloaded: 1, queued: 1 });
+    note = noteAfter(null, rt.refresh, note);
+    const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
+    const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
+    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual(["Lade 1 von 3 …", "Lade 1 von 3 …"]);
   });
 
   it("counts the demo's second sync on from the first, once", () => {

@@ -6,7 +6,7 @@ import { noteAfter, refreshFiles, refreshShare, syncNoteOf, type SyncNote } from
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const IDLE: Refresh = {
-  running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, watched: false, outcome: null, lastSuccessAt: null,
+  running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: null,
   problem: null, closed: null,
 };
 const running = (over: Partial<Refresh> = {}): Refresh => ({ ...IDLE, running: true, watched: true, ...over });

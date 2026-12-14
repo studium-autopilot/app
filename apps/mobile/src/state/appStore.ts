@@ -154,12 +154,14 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    */
   function startRefresh(r: Runtime, request: RefreshRequest, watched = false): Promise<RefreshOutcome> {
     // The first start's central-only fetch must not swallow the full refresh that setup or the login asks for: that one waits.
-    if (refreshing && runningScope === "central" && request.scope !== "central") return refreshing.then(() => startRefresh(r, request, watched));
+    // It runs also when the one before it threw: the student asked for it, and only its own run ends their note.
+    const after = () => startRefresh(r, request, watched);
+    if (refreshing && runningScope === "central" && request.scope !== "central") return refreshing.then(after, after);
     // Nor a round of the background task, which reads the documents alone, any refresh but the next round: it waits, and the
     // rounds end (`ownRefreshes.ts`).
     if (refreshing && runningRound && !request.round) {
       waiting++;
-      return refreshing.finally(() => waiting--).then(() => startRefresh(r, request, watched));
+      return refreshing.finally(() => waiting--).then(after, after);
     }
     if (refreshing && watched) watch(r);
     if (refreshing) return refreshing;
@@ -167,7 +169,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     runningRound = request.round !== undefined;
     // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
     // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, downloaded: 0, runs: r.refresh.runs + 1, watched, outcome: null };
+    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, downloaded: 0, runs: r.refresh.runs + 1, counted: false, watched, outcome: null };
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a

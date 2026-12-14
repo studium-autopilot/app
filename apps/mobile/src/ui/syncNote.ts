@@ -66,7 +66,7 @@ function downloadCount(refresh: Refresh): FileCount | null {
  * long run can still find a folder come due, `SyncProgress.toList`: the count shown then follows it, `held`.)
  */
 export function refreshFiles(refresh: Refresh): FileCount | null {
-  return refresh.progress?.toList === 0 ? downloadCount(refresh) : null;
+  return refresh.progress?.toList === 0 || refresh.counted ? downloadCount(refresh) : null;
 }
 
 /**

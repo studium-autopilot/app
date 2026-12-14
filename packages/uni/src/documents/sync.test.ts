@@ -127,6 +127,26 @@ describe("syncDocuments", () => {
     expect(h.store.dump().documents.find((row) => row.id === failed.id)?.file).toBe("local");
   });
 
+  it("counts as left what came due during its last writes, so a background round goes on for it", async () => {
+    const h = createHarness();
+    fixtureWorld(h);
+    // One file fails: it waits an hour for its retry.
+    h.ilias.files.delete("2000301");
+    // The run's last writes (marking the courses it read completely) take past that hour.
+    const putCourse = h.store.putCourse.bind(h.store);
+    let late = false;
+    h.store.putCourse = async (row) => {
+      if (row.completeAt !== null && !late) {
+        late = true;
+        h.clock.advance(2 * 3_600_000);
+      }
+      await putCourse(row);
+    };
+    const report = await h.sync();
+    expect(report.pending.downloads).toBe(1);
+    expect(report.stop).toEqual({ reason: "budget" });
+  });
+
   it("tells the listing ended before its first download starts, so the count shows while that file loads", async () => {
     const h = createHarness();
     fixtureWorld(h);
