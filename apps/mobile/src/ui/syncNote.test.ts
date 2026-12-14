@@ -86,6 +86,10 @@ describe("sync note", () => {
   it("ends with what it loaded, or a problem in words", () => {
     const notes = shownFor([running(), { ...IDLE, watched: true, outcome: "failed", problem: "offline" }]);
     expect(notes[1]).toEqual({ kind: "problem", failed: true, problem: "offline", closed: null });
+    // A refresh that threw before it asked anything names no cause, though the run before it was outside eduVPN; the state
+    // the next refreshes read (`problem`, `closed`) stays as that run left it.
+    const threw: Refresh = { ...IDLE, watched: true, outcome: "threw", problem: "vpn-required", closed: "alma" };
+    expect(shownFor([running(), threw])[1]).toEqual({ kind: "problem", failed: true, problem: null, closed: null });
     expect(refreshDoneText(0)).toBe("Aktualisiert");
     expect(refreshDoneText(1)).toBe("Aktualisiert · 1 Unterlage geladen");
     expect(refreshDoneText(12)).toBe("Aktualisiert · 12 Unterlagen geladen");

@@ -147,7 +147,7 @@ describe("the 15 minutes", () => {
     stores.push(store);
     await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: { id: "economics", of: "ecoba-po2023" } });
     await expect(store.actions.refresh()).rejects.toThrow("disk is full");
-    expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, watched: true, outcome: "failed" });
+    expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, watched: true, outcome: "threw" });
   });
 
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {

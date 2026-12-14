@@ -202,9 +202,11 @@ function byCoursePriority(run: Run): (courseId: string) => number {
   };
 }
 
-/** A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. */
-function downloadQueue(run: Run): DocumentRow[] {
-  const now = run.startedAt;
+/**
+ * A retry time passing while the run goes waits for the next run, as a revisit does (`isDue`): the downloads' total holds. What is
+ * left at the end counts as of then (`finish`).
+ */
+function downloadQueue(run: Run, now = run.startedAt): DocumentRow[] {
   const priority = byCoursePriority(run);
   return [...run.tree.documents.values()]
     .filter((document) => wantsDownload(run, document, now))
@@ -265,11 +267,13 @@ function dueContainers(run: Run): ContainerRow[] {
  * next run, so a listing once done stays done and the downloads' total holds (`SyncProgress.toList`). A due time this run set (a
  * folder it found, one that came back) counts as it comes.
  */
-function isDue(run: Run): (row: ContainerRow) => boolean {
+function isDue(run: Run, asOfNow = false): (row: ContainerRow) => boolean {
   const now = run.clock.now();
   return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-    dueAt(run, row) <= (run.scheduled.get(row.id) === row.nextVisitAt ? run.startedAt : now) && !isGone(run.tree, row.id);
+    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) && !isGone(run.tree, row.id);
 }
+
+const dueCount = (run: Run, asOfNow = false) => [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
 
 /**
  * Tells the app how far the run is (`SyncProgress`); `queued` is the download queue's rest while one drains. A long run can still
@@ -277,9 +281,7 @@ function isDue(run: Run): (row: ContainerRow) => boolean {
  */
 function tell(run: Run, queued?: number): void {
   if (!run.onProgress) return;
-  const due = isDue(run);
-  let toList = run.rootsLeft + (run.groupsAhead ? 1 : 0);
-  for (const row of run.tree.containers.values()) if (due(row)) toList++;
+  const toList = run.rootsLeft + (run.groupsAhead ? 1 : 0) + dueCount(run);
   run.onProgress({ listed: run.report.listed, toList, downloaded: run.report.downloaded, queued: queued ?? downloadQueue(run).length });
 }
 
@@ -367,7 +369,8 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
       await saveCourse(run.store, run.tree, { ...course, completeAt: now });
     }
   }
-  run.report.pending = { containers: dueContainers(run).length + run.skippedRoots, downloads: downloadQueue(run).length };
+  // As of now: what came due while the run went is left, and a background round goes on for it.
+  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, now).length };
   if (stop?.reason === "unavailable") {
     const until = await recordUnavailable(run.store, now, stop.retryAfterSeconds);
     return { ...run.report, stop: { reason: "unavailable", status: stop.status, until }, finishedAt: now };

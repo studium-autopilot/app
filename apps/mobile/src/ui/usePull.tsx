@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import type { RefreshOutcome } from "../state/connections";
 import { Icon } from "./Icon";
-import { PULL_FAILED_TEXT, PULL_HOLD_MS, PULL_MARK, PULL_PHASE_MS, nextPullPhase, pullMarkCentre, type PullEvent, type PullPhase } from "./pullPhase";
+import { PULL_FAILED_TEXT, PULL_HOLD_MS, PULL_MARK, PULL_PHASE_MS, nextPullPhase, pullHolds, pullMarkCentre, type PullEvent, type PullPhase } from "./pullPhase";
 import { useTheme } from "./useTheme";
 
 /**
@@ -21,7 +21,7 @@ export function usePull(onRefresh?: () => Promise<RefreshOutcome>, noted = false
   }, []);
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
   useEffect(() => {
-    if (!noted || !noteUp || phase !== "spinning") return;
+    if (!pullHolds(phase, noted, noteUp)) return;
     const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
     return () => clearTimeout(id);
   }, [noted, noteUp, phase]);

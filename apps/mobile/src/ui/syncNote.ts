@@ -80,6 +80,8 @@ export function syncNoteOf(refresh: Refresh): SyncNote | null {
   }
   if (refresh.outcome === null) return null;
   if (refresh.outcome === "done") return { kind: "done", downloaded: refresh.downloaded };
+  // It never asked ILIAS or Alma: the last run's problem isn't its cause.
+  if (refresh.outcome === "threw") return { kind: "problem", failed: true, problem: null, closed: null };
   return { kind: "problem", failed: refresh.outcome === "failed", problem: refresh.problem, closed: refresh.closed };
 }
 

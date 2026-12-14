@@ -28,9 +28,19 @@ export function watch(rt: Runtime): void {
   rt.changed();
 }
 
-/** The sync's progress as it is (the sync note makes its share and its count of it): its first page read or file loaded is the reach. */
+/** The sync's progress (the sync note makes its share and its count of it): its first page read or file loaded is the reach. */
 export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0 || p.downloaded > 0) reach(rt);
-  rt.refresh = { ...rt.refresh, progress: p };
+  rt.refresh = { ...rt.refresh, progress: heldProgress(rt.refresh.progress, p) };
   rt.changed();
+}
+
+/**
+ * Once the listing ended, the downloads' total holds for the run: a file that failed or didn't fit leaves the queue without being
+ * loaded, and "Lade 1 von 2" must not turn into "von 1". Held here, so every place that shows the count reads the same.
+ */
+export function heldProgress(before: SyncProgress | null, p: SyncProgress): SyncProgress {
+  if (!before || before.toList > 0 || p.toList > 0) return p;
+  const total = Math.max(p.downloaded + p.queued, before.downloaded + before.queued);
+  return { ...p, queued: total - p.downloaded };
 }

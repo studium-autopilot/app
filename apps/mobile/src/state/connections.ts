@@ -119,8 +119,11 @@ export interface ConnectionsSnapshot {
     downloaded: number;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
-    /** How the last refresh ended; null while one runs or before the first. */
-    outcome: RefreshOutcome | null;
+    /**
+     * How the last refresh ended; null while one runs or before the first. "threw": it ended before it asked anything (a storage
+     * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.
+     */
+    outcome: RefreshOutcome | "threw" | null;
     lastSuccessAt: number | null;
     problem: RefreshProblem | null;
     /** Set with the problem "vpn-required", else null. */

@@ -33,6 +33,14 @@ export const PULL_PHASE_MS: Readonly<Partial<Record<PullPhase, number>>> = { fai
  */
 export const PULL_HOLD_MS = 600;
 
+/**
+ * Whether a spinning pull starts its hold now (`PULL_HOLD_MS`, then `held`): only on a `noted` page and only once the note is up
+ * (`noteUp`), so a pull that waits for a run to end first keeps its spinner. Any other phase ends the hold.
+ */
+export function pullHolds(phase: PullPhase, noted: boolean, noteUp: boolean): boolean {
+  return noted && noteUp && phase === "spinning";
+}
+
 /** What VoiceOver says when the cross comes; the cross itself is hidden from it. */
 export const PULL_FAILED_TEXT = "Aktualisieren fehlgeschlagen";
 

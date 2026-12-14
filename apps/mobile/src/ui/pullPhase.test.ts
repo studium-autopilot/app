@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextPullPhase, pullControl, type PullEvent, type PullPhase } from "./pullPhase";
+import { nextPullPhase, pullControl, pullHolds, type PullEvent, type PullPhase } from "./pullPhase";
 
 const run = (events: readonly PullEvent[]): PullPhase => events.reduce<PullPhase>(nextPullPhase, "idle");
 
@@ -10,6 +10,16 @@ describe("pull phases", () => {
     // A failure is the note's to show: no cross where the spinner was.
     expect(run([{ kind: "pulled" }, { kind: "ended", outcome: "failed", noted: true }])).toBe("idle");
     expect(run([{ kind: "pulled" }, { kind: "ended", outcome: "threw", noted: true }])).toBe("idle");
+  });
+
+  it("holds the spinner only once the note is up, and never past the refresh's end", () => {
+    // A pull that waits for a background round: no note yet, the spinner stays.
+    expect(pullHolds("spinning", true, false)).toBe(false);
+    expect(pullHolds("spinning", true, true)).toBe(true);
+    // The refresh ended first: the phase is idle, the hold's timer goes with it.
+    expect(pullHolds(run([{ kind: "pulled" }, { kind: "ended", outcome: "done", noted: true }]), true, true)).toBe(false);
+    // A page with a refresh of its own never holds.
+    expect(pullHolds("spinning", false, true)).toBe(false);
   });
 
   it("on a page with a refresh of its own, the spinner runs to the end and turns into a cross when nothing came", () => {
