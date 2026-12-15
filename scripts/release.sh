@@ -105,6 +105,34 @@ short=$(git rev-parse --short "$commit")
 base=${SA_PC_CACHE:-$(cygpath -u "$LOCALAPPDATA")/studium-autopilot}
 mkdir -p "$base"
 keep= locked= record_locked=
+record_lock() { # The train builds both platforms at once, and a record is read, changed and written back: one writer at a time.
+  # It is taken after a build or upload finished, so a lock a killed run left must not stop this one from recording: the lock
+  # names its owner, and one whose owner is gone is removed. Both platforms may see the same dead owner, so removing is locked
+  # too and checks the owner again inside: the second must not remove the lock the first has taken since.
+  local lock="$records/.write.lock" tries=0 owner
+  mkdir -p "$records"
+  until mkdir "$lock" 2> /dev/null; do
+    owner=$(cat "$lock/owner" 2> /dev/null || true)
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mkdir "$lock.reclaim" 2> /dev/null; then
+      [ "$(cat "$lock/owner" 2> /dev/null || true)" != "$owner" ] || rm -rf "$lock"
+      rmdir "$lock.reclaim"
+      continue
+    fi
+    tries=$((tries + 1))
+    [ $tries -lt 600 ] || {
+      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): when no release.sh" \
+        "runs, delete both and run again. A $platform build this run finished, if any, isn't recorded." >&2
+      exit 1
+    }
+    sleep 1
+  done
+  echo $$ > "$lock/owner"
+  record_locked=1
+}
+record_unlock() { # Only while it is still this run's: another run may have taken it over.
+  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
+  record_locked=
+}
 if [ -n "${SA_RELEASE_EXPORT:-}" ]; then
   # The train's export: made once by `prepare`, used by this run, removed by its caller. Absolute only: this script has
   # already changed to the repo's top folder and changes again below, so a relative one would name another folder.
@@ -150,34 +178,6 @@ else
   [ "$(cat "$work.commit" 2> /dev/null)" = "$commit" ] || { echo "$work is no prepared export of $short (release.sh prepare)" >&2; exit 1; }
   echo "using the prepared export of $short in $work"
 fi
-record_lock() { # The train builds both platforms at once, and a record is read, changed and written back: one writer at a time.
-  # It is taken after a build or upload finished, so a lock a killed run left must not stop this one from recording: the lock
-  # names its owner, and one whose owner is gone is removed. Both platforms may see the same dead owner, so removing is locked
-  # too and checks the owner again inside: the second must not remove the lock the first has taken since.
-  local lock="$records/.write.lock" tries=0 owner
-  mkdir -p "$records"
-  until mkdir "$lock" 2> /dev/null; do
-    owner=$(cat "$lock/owner" 2> /dev/null || true)
-    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mkdir "$lock.reclaim" 2> /dev/null; then
-      [ "$(cat "$lock/owner" 2> /dev/null || true)" != "$owner" ] || rm -rf "$lock"
-      rmdir "$lock.reclaim"
-      continue
-    fi
-    tries=$((tries + 1))
-    [ $tries -lt 600 ] || {
-      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): when no release.sh" \
-        "runs, delete both and run again. A $platform build this run finished, if any, isn't recorded." >&2
-      exit 1
-    }
-    sleep 1
-  done
-  echo $$ > "$lock/owner"
-  record_locked=1
-}
-record_unlock() { # Only while it is still this run's: another run may have taken it over.
-  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
-  record_locked=
-}
 cd "$work/apps/mobile"
 unset EXPO_PUBLIC_SA_DEBUG SA_FINGERPRINT_PLATFORM
 # No .env file may change what a release holds (git ignores them, so a commit can't show one): as Checks' export.
