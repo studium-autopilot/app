@@ -106,7 +106,12 @@ base=${SA_PC_CACHE:-$(cygpath -u "$LOCALAPPDATA")/studium-autopilot}
 mkdir -p "$base"
 keep= locked= record_locked=
 if [ -n "${SA_RELEASE_EXPORT:-}" ]; then
-  # The train's export: made once by `prepare`, used by this run, removed by its caller.
+  # The train's export: made once by `prepare`, used by this run, removed by its caller. Absolute only: this script has
+  # already changed to the repo's top folder and changes again below, so a relative one would name another folder.
+  case "$SA_RELEASE_EXPORT" in
+  /* | [A-Za-z]:[/\\]*) ;;
+  *) echo "SA_RELEASE_EXPORT must be an absolute path, not $SA_RELEASE_EXPORT" >&2; exit 2 ;;
+  esac
   work=$SA_RELEASE_EXPORT keep=1
 else
   [ "$mode" != prepare ] || { echo "prepare needs SA_RELEASE_EXPORT, the folder to export into" >&2; exit 2; }
@@ -115,7 +120,8 @@ else
 fi
 finish() {
   if [ -n "$locked" ]; then rmdir "$base/deploy.lock" 2> /dev/null || true; fi
-  if [ -n "$record_locked" ]; then rm -rf "$records/.write.lock"; fi
+  # Only while it is still this run's: another run may have taken it over.
+  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
   if [ -z "$keep" ]; then rm -rf "$work"; fi
 }
 trap finish EXIT
@@ -145,13 +151,15 @@ else
 fi
 record_lock() { # The train builds both platforms at once, and a record is read, changed and written back: one writer at a time.
   # It is taken after a build or upload finished, so a lock a killed run left must not stop this one from recording: the lock
-  # names its owner, and one whose owner is gone is moved aside (by one taker only: mv is atomic) and taken.
+  # names its owner, and one whose owner is gone is removed. Both platforms may see the same dead owner, so removing is locked
+  # too and checks the owner again inside: the second must not remove the lock the first has taken since.
   local lock="$records/.write.lock" tries=0 owner
   mkdir -p "$records"
   until mkdir "$lock" 2> /dev/null; do
     owner=$(cat "$lock/owner" 2> /dev/null || true)
-    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mv "$lock" "$lock.stale.$$" 2> /dev/null; then
-      rm -rf "$lock.stale.$$"
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mkdir "$lock.reclaim" 2> /dev/null; then
+      [ "$(cat "$lock/owner" 2> /dev/null || true)" != "$owner" ] || rm -rf "$lock"
+      rmdir "$lock.reclaim"
       continue
     fi
     tries=$((tries + 1))

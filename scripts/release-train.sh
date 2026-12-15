@@ -122,7 +122,7 @@ start() { # <name> <command>...: runs it in the background, its output into logs
   # It notes when it ended: the train waits for the jobs in a fixed order, so a job may end long before its wait returns.
   # A trap, since a failing step ends the job through set -e.
   (
-    trap "date +%s > '$logs/$name.end'" EXIT
+    trap 'date +%s > "$logs/$name.end"' EXIT
     "$@"
   ) > "$logs/$name.log" 2>&1 &
   pid[$name]=$!
