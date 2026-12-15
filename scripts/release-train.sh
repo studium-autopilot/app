@@ -109,16 +109,21 @@ trap 'echo "train: stopped" >&2; exit 130' INT TERM
 start() { # <name> <command>...: runs it in the background, its output into logs/<name>.log
   local name=$1
   shift
-  "$@" > "$logs/$name.log" 2>&1 &
+  # It notes when it ended: the train waits for the jobs in a fixed order, so a job may end long before its wait returns.
+  # A trap, since a failing step ends the job through set -e.
+  (
+    trap "date +%s > '$logs/$name.end'" EXIT
+    "$@"
+  ) > "$logs/$name.log" 2>&1 &
   pid[$name]=$!
-  started[$name]=$SECONDS
+  started[$name]=$(date +%s)
   echo "started $name (log: $(native "$logs/$name.log"))"
 }
 finish() { # <name>: waits for it, prints one line, and for a failure the end of its log; fails when it did
   local name=$1 status=0
   wait "${pid[$name]}" || status=$?
   unset "pid[$name]"
-  local took=$((SECONDS - started[$name]))
+  local took=$(($(cat "$logs/$name.end" 2> /dev/null || date +%s) - started[$name]))
   if [ $status -eq 0 ]; then
     printf 'ok: %s (%dm%02ds)\n' "$name" $((took / 60)) $((took % 60))
   else
@@ -137,8 +142,10 @@ windows_job() {
   npm ci --no-audit --no-fund --loglevel=error
   npm run dist:store
 }
-android_job() { # Gradle and the NDK read the Android env (JDK 17, SDK, CMake), sourced for this job only.
-  if { [ -z "${ANDROID_HOME:-}" ] || [ -z "${JAVA_HOME:-}" ]; } && [ -f /d/android/env.sh ]; then
+android_job() { # Gradle and the NDK read the Android env (JDK 17, SDK, CMake, ccache), sourced for this job only.
+  # Always, where there is one: ANDROID_HOME and JAVA_HOME are also user variables on the PC, but ccache and the temp folders on
+  # D: come only from the file.
+  if [ -f /d/android/env.sh ]; then
     # shellcheck disable=SC1091
     . /d/android/env.sh
   fi
