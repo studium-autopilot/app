@@ -120,8 +120,7 @@ else
 fi
 finish() {
   if [ -n "$locked" ]; then rmdir "$base/deploy.lock" 2> /dev/null || true; fi
-  # Only while it is still this run's: another run may have taken it over.
-  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
+  record_unlock
   if [ -z "$keep" ]; then rm -rf "$work"; fi
 }
 trap finish EXIT
@@ -166,14 +165,18 @@ record_lock() { # The train builds both platforms at once, and a record is read,
     fi
     tries=$((tries + 1))
     [ $tries -lt 600 ] || {
-      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): this $platform build" \
-        "finished but isn't recorded. When no release.sh runs, delete both and run again." >&2
+      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): when no release.sh" \
+        "runs, delete both and run again. A $platform build this run finished, if any, isn't recorded." >&2
       exit 1
     }
     sleep 1
   done
   echo $$ > "$lock/owner"
   record_locked=1
+}
+record_unlock() { # Only while it is still this run's: another run may have taken it over.
+  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
+  record_locked=
 }
 cd "$work/apps/mobile"
 unset EXPO_PUBLIC_SA_DEBUG SA_FINGERPRINT_PLATFORM
@@ -236,7 +239,10 @@ if [ "$mode" = update ]; then
   (cd "$repo" && node scripts/frozen-runtime.mjs "$(cygpath -w "$record")" $platform)
   # Signed for another certificate than the binaries', an update is refused on the device without a word, and the fingerprint
   # doesn't see the certificate.
+  # Locked like a record write: a record from before `certificates` gets its certificate written in here.
+  record_lock
   (cd "$repo" && node scripts/build-record.mjs --check update "$(cygpath -w "$record")" $platform "$commit")
+  record_unlock
   if [ $platform = ios ]; then
     url=$(node -p 'require(process.argv[1]).updates.url' "$(cygpath -w "$work/config.json")")
   else
@@ -314,7 +320,11 @@ REMOTE
   done
 else
   [ -z "$recorded" ] || [ "$recorded" = "$fingerprint" ] || { echo "runtime $runtime was built with other native code: raise runtimeVersion" >&2; exit 1; }
+  # Locked like a record write: a record from before `certificates` gets its certificate written in here, while the other
+  # platform's build of the train may be recording.
+  record_lock
   (cd "$repo" && node scripts/build-record.mjs --check build "$(cygpath -w "$record")" $platform "$commit")
+  record_unlock
   if [ $platform = android ]; then
     code=$(node "$repo/scripts/build-order.mjs" "$(cygpath -w "$records")" android "$runtime" $older)
     # The address its binaries will ask, from the function the plugin writes into their manifest; the check reads it back.
