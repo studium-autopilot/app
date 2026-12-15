@@ -41,19 +41,19 @@ scripts/release.sh train <commit>                  # builds Windows, Android and
 scripts/release.sh record windows-store <appx>     # after Philip's upload in Partner Center
 scripts/release.sh record apk <versionCode> <url>  # after Philip published the APK
 ```
-`train` runs, stopping at the first failure:
+`train` runs:
 1. **Gates** (`scripts/release-train.mjs`, `scripts/testflight-check.mjs`, `scripts/build-order.mjs`): on `origin/main`; Checks
    passed on the commit; `version` higher than every other commit's release in the ledger; TestFlight has only Philip's one
    internal group and at most the one tester; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
-   changed native code on an already-built runtime.
-2. **Windows Store package**: built and checked (`npm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`)
-   unless already built for this exact commit and version. `--dry-run` stops here: nothing is copied, built on Android/EAS,
-   uploaded, or recorded.
-3. **Stage all three platforms for Philip**: copies and records the Windows `.appx` in `artifacts/desktop/`, builds the Android
-   APK/AAB (`release.sh build --platform android`), and builds & uploads the iOS binary to Philip's internal TestFlight group
-   (`release.sh build`). Any platform already built for this exact commit and version is reused, so a failed run can be resumed
-   without repeating completed builds. No OTA update is published.
-4. **App Store images** (`scripts/store-listing.mjs`; Philip, 14.12.: the listing's images go with the release): creates the App
+   changed native code on an already-built runtime (read from the iOS export of step 2, before any build starts). A failed gate
+   stops the train before anything is built.
+2. **All three platforms at once.** Each installs the commit once, in parallel: the Windows Store package is built and checked
+   (`npm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`), Android builds the APK/AAB (`release.sh build
+   --platform android`), and iOS builds on EAS and uploads to Philip's internal TestFlight group (`release.sh build`, on the
+   export the fingerprint gate read). The `.appx` is copied and recorded in `artifacts/desktop/`. A platform that fails doesn't
+   stop the others; what finished is recorded, and the next run of the same commit builds only what is missing. No OTA update is
+   published. `--dry-run` builds only the Windows package: nothing is copied, built on Android/EAS, uploaded, or recorded.
+3. **App Store images** (`scripts/store-listing.mjs`; Philip, 14.12.: the listing's images go with the release): creates the App
    Store version's record for `version` if Apple has none, and makes its screenshots the ones in the main checkout's
    `artifacts/store/iphone` and `ipad`. Render both there before the train when the images change (the commands are in the
    header of `scripts/store-shots.mjs`); a device without images keeps its set, and that is no failure. A set that already
@@ -61,13 +61,18 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
    limit of ten per set needs, and a rerun picks up where a failed one stopped. Never a submission. Apple takes screenshots only
    before review, so a version already in review keeps its images and the train says so. A failure here doesn't stop the train;
    it prints the command to run again.
-5. **Philip's two-step checklist**:
+4. **Philip's two-step checklist**:
    - First, test the new version on iPhone/iPad via TestFlight (Philip only).
    - Once tested, promote that same version to the App Store, Microsoft Partner Center and the public Android APK together, then
      record the Store upload and APK URL in the ledger. Once the new version is live in the App Store, freeze any older iOS
      runtime that no longer gets updates (`docs/device-setup.md` › Frozen runtimes).
 
 `SA_PC_CACHE` on D: keeps the exports and the Store clone off the small C: drive.
+
+**An agent runs the train in the background and waits once** (Philip, 15.12.: the agent's tokens are the train's real cost). Start
+it as a background command and wait for it to end, without polling, tailing the logs or sleeping in between. The train prints
+one line per step; for a failed platform it prints the end of that platform's log in `SA_PC_CACHE/train-<commit>/logs/`, so read
+a log only for a failure the tail doesn't explain.
 
 ## Status
 `release.sh status [<commit>]` prints an alignment summary across the three production channels (`App Store`, `Windows Store`,
