@@ -115,7 +115,7 @@ else
 fi
 finish() {
   if [ -n "$locked" ]; then rmdir "$base/deploy.lock" 2> /dev/null || true; fi
-  if [ -n "$record_locked" ]; then rmdir "$records/.write.lock" 2> /dev/null || true; fi
+  if [ -n "$record_locked" ]; then rm -rf "$records/.write.lock"; fi
   if [ -z "$keep" ]; then rm -rf "$work"; fi
 }
 trap finish EXIT
@@ -144,12 +144,21 @@ else
   echo "using the prepared export of $short in $work"
 fi
 record_lock() { # The train builds both platforms at once, and a record is read, changed and written back: one writer at a time.
-  local tries=0
-  until mkdir "$records/.write.lock" 2> /dev/null; do
+  # It is taken after a build or upload finished, so a lock a killed run left must not stop this one from recording: the lock
+  # names its owner, and one whose owner is gone is moved aside (by one taker only: mv is atomic) and taken.
+  local lock="$records/.write.lock" tries=0 owner
+  mkdir -p "$records"
+  until mkdir "$lock" 2> /dev/null; do
+    owner=$(cat "$lock/owner" 2> /dev/null || true)
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mv "$lock" "$lock.stale.$$" 2> /dev/null; then
+      rm -rf "$lock.stale.$$"
+      continue
+    fi
     tries=$((tries + 1))
-    [ $tries -lt 600 ] || { echo "$records/.write.lock stays: when no release.sh runs (a crash left it), delete it and run again" >&2; exit 1; }
+    [ $tries -lt 600 ] || { echo "$lock stays: when no release.sh runs, delete it and run again" >&2; exit 1; }
     sleep 1
   done
+  echo $$ > "$lock/owner"
   record_locked=1
 }
 cd "$work/apps/mobile"

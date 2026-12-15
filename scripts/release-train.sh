@@ -98,13 +98,23 @@ stop_jobs() {
     fi
   done
 }
+owns_lock=
 cleanup() {
   stop_jobs
+  rm -f "$runs" "$fingerprints" "$plan_file"
+  # Only the train that holds the lock touches the shared folders: a refused one would delete a running train's exports.
+  [ -n "$owns_lock" ] || return 0
   # The exports hold node_modules; the logs stay until the next train of this commit.
-  rm -rf "$runs" "$fingerprints" "$plan_file" "$here/ios" "$here/ios.commit" "$here/android" "$here/android.commit"
+  rm -rf "$here/ios" "$here/ios.commit" "$here/android" "$here/android.commit"
+  rmdir "$base/train.lock" 2> /dev/null || true
 }
 trap cleanup EXIT
 trap 'echo "train: stopped" >&2; exit 130' INT TERM
+# One train at a time on this PC, dry runs too: they share the Store clone and, for one commit, the exports and logs.
+mkdir -p "$base"
+mkdir "$base/train.lock" 2> /dev/null ||
+  { echo "train: another train is running ($base/train.lock); when none is (a killed one left it), delete it and run again" >&2; exit 1; }
+owns_lock=1
 
 start() { # <name> <command>...: runs it in the background, its output into logs/<name>.log
   local name=$1
@@ -155,7 +165,6 @@ android_job() { # Gradle and the NDK read the Android env (JDK 17, SDK, CMake, c
 rm -rf "$here"
 mkdir -p "$logs"
 say "builds start at once; logs in $(native "$logs")"
-[ -n "$windows_built" ] || start windows windows_job
 # The fingerprint gate needs an installed export, so iOS's is made even when its binary is built or this is a dry run.
 start ios-export env SA_RELEASE_EXPORT="$here/ios" bash scripts/release.sh prepare "$commit"
 [ -n "$dry" ] || [ -n "$android_built" ] || start android-export env SA_RELEASE_EXPORT="$here/android" bash scripts/release.sh prepare "$commit"
@@ -164,6 +173,8 @@ finish ios-export
 SA_RELEASE_EXPORT="$here/ios" bash scripts/release.sh fingerprint "$commit" | tee "$fingerprints"
 node scripts/release-train.mjs fingerprints "$(native "$fingerprints")" "$commit"
 
+# Every build only after every gate. Windows takes minutes and Android far longer, so starting it here costs the train nothing.
+[ -n "$windows_built" ] || start windows windows_job
 failed=
 if [ -z "$dry" ] && [ -z "$ios_built" ]; then
   start ios env SA_RELEASE_EXPORT="$here/ios" bash scripts/release.sh build "$commit"
@@ -179,11 +190,14 @@ elif finish windows; then
   built=("$store"/artifacts/desktop/Studium-Autopilot-*.appx)
   if [ ${#built[@]} -eq 1 ] && [ -f "${built[0]}" ]; then
     appx=${built[0]}
+    # Guarded, not left to set -e: a failure here must not end the mobile jobs still running.
     if [ -z "$dry" ]; then
-      mkdir -p "$artifacts/desktop"
-      cp "$appx" "$artifacts/desktop/"
-      appx="$artifacts/desktop/$(basename "$appx")"
-      node scripts/release-train.mjs package "$(native "$records")" "$commit" "$(native "$appx")"
+      if mkdir -p "$artifacts/desktop" && cp "$appx" "$artifacts/desktop/"; then
+        appx="$artifacts/desktop/$(basename "$appx")"
+        node scripts/release-train.mjs package "$(native "$records")" "$commit" "$(native "$appx")" || failed+=" windows"
+      else
+        failed+=" windows"
+      fi
     fi
   else
     echo "train: dist:store left no single package in $store/artifacts/desktop" >&2

@@ -56,4 +56,5 @@ mkdir -p "$out"
 cp "$aab" "$out/$name.aab"
 cp "$apk" "$out/$name.apk"
 echo "built $out/$name.aab and $name.apk"
-[ -z "${SA_CCACHE:-}" ] || "$SA_CCACHE" --print-stats | grep -E '^(direct_cache_hit|preprocessed_cache_hit|cache_miss)\s' | tr '\t' ' ' | tr '\n' ' ' | sed 's/^/ccache: /; s/$/\n/'
+# Only a report: the binaries are copied, and a failure here must not keep release.sh from recording them.
+[ -z "${SA_CCACHE:-}" ] || "$SA_CCACHE" --print-stats | grep -E '^(direct_cache_hit|preprocessed_cache_hit|cache_miss)\s' | tr '\t' ' ' | tr '\n' ' ' | sed 's/^/ccache: /; s/$/\n/' || true

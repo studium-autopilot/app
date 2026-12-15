@@ -67,7 +67,8 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
      record the Store upload and APK URL in the ledger. Once the new version is live in the App Store, freeze any older iOS
      runtime that no longer gets updates (`docs/device-setup.md` › Frozen runtimes).
 
-`SA_PC_CACHE` on D: keeps the exports and the Store clone off the small C: drive.
+`SA_PC_CACHE` on D: keeps the exports and the Store clone off the small C: drive. One train runs at a time on the PC
+(`SA_PC_CACHE/train.lock`, dry runs too): trains share the Store clone and, for one commit, the exports and logs.
 
 **An agent runs the train in the background and waits once** (Philip, 15.12.: the agent's tokens are the train's real cost). Start
 it as a background command and wait for it to end, without polling, tailing the logs or sleeping in between. The train prints
