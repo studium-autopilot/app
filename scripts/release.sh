@@ -128,6 +128,8 @@ trap finish EXIT
 if [ "$mode" = prepare ] || [ -z "${SA_RELEASE_EXPORT:-}" ]; then
   if [ "$mode" = prepare ]; then
     [ ! -e "$work" ] || { echo "prepare: $work exists; it exports only into a new folder" >&2; exit 1; }
+    # An earlier export's marker would vouch for this tree if this run stopped before writing its own.
+    rm -f "$work.commit"
     mkdir -p "$work"
   fi
   git archive "$commit" | tar -x -C "$work"
@@ -163,7 +165,11 @@ record_lock() { # The train builds both platforms at once, and a record is read,
       continue
     fi
     tries=$((tries + 1))
-    [ $tries -lt 600 ] || { echo "$lock stays: when no release.sh runs, delete it and run again" >&2; exit 1; }
+    [ $tries -lt 600 ] || {
+      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): this $platform build" \
+        "finished but isn't recorded. When no release.sh runs, delete both and run again." >&2
+      exit 1
+    }
     sleep 1
   done
   echo $$ > "$lock/owner"
