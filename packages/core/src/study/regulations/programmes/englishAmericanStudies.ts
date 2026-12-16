@@ -17,7 +17,7 @@ export const ENGLISH_AMERICAN_STUDIES_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-english-and-american-studies-po2022",
     po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_HF, ref: "§ 15 S. 2", page: "S. 761" }] },
-    procedure: "krpo2021",
+    procedure: "krpo2021-uni",
     allExamsBy: { studySemester: 12, sources: [{ ...BT_HF, ref: "§ 13 S. 1", page: "S. 761" }, { ...BT_HF, ref: "§ 13 S. 2", page: "S. 761" }] },
     trackChoice: null,
     thesis: {
@@ -40,7 +40,7 @@ export const ENGLISH_AMERICAN_STUDIES_RULES: readonly StudyRules[] = [
   {
     catalogId: "nf-english-and-american-studies-po2022",
     po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_NF, ref: "§ 11 S. 2", page: "S. 766" }] },
-    procedure: "krpo2021",
+    procedure: "krpo2021-uni",
     allExamsBy: {
       studySemester: 12,
       wording: "mit einem Hauptfach von 7 oder 8 Semestern 1 oder 2 Semester später",

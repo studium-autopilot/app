@@ -11,6 +11,7 @@ import nfJson from "../../../data/catalogs/nf-english-and-american-studies-po202
 import { catalogOf } from "../catalog/degree";
 import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
+import { examProcedureOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
@@ -91,6 +92,15 @@ describe("B.A. English and American Studies, Nebenfach", () => {
 
   it("has the Hauptfach's deadline for EAS_BA_01 and 04", () => {
     expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, required: 15, met: false });
+  });
+});
+
+describe("English and American Studies' general part", () => {
+  it("is the KRPO 2021 without Wirtschaftswissenschaft's FAQ deadline for a medical certificate, in both parts", () => {
+    for (const { id } of [hf, nf]) {
+      expect(examProcedureOf(id)?.id, id).toBe("krpo2021-uni");
+      expect(examProcedureOf(id)?.illness.certificate, id).toBeNull();
+    }
   });
 });
 
