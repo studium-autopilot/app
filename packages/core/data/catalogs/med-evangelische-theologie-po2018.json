@@ -1,0 +1,367 @@
+{
+  "id": "med-evangelische-theologie-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Evangelische Theologie",
+  "university": "Universität Tübingen",
+  "department": "evtheol",
+  "faculty": "evtheol",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "evangelische-theologie",
+    "name": "Evangelische Theologie",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 6",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT M.Ed. Evangelische Theologie 2018",
+        "ref": "§ 3 Abs. 2",
+        "page": "S. 855",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+      }
+    ]
+  },
+  "codePrefix": "EVTH-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 6 Evangelische Theologie (AmtlBek 20/2018, S. 854–858)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "bt2019",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 6 Evangelische Theologie, Beteiligung der Kirche an mündlichen Prüfungen (AmtlBek 20/2019, S. 554)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795–824; Lesefassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Evangelische Theologie (ab WS 2018/19, Stand 04.11.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EVTH-M1",
+      "title": "Altes und Neues Testament",
+      "titleEn": "Altes und Neues Testament",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-M2",
+      "title": "Kirchengeschichte und Systematische Theologie",
+      "titleEn": "Kirchengeschichte und Systematische Theologie",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-M3",
+      "title": "Religionspädagogik mit Fachdidaktik Evangelische Theologie und Praktische Theologie",
+      "titleEn": "Religionspädagogik mit Fachdidaktik Evangelische Theologie und Praktische Theologie",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Wissenschaftliche Ausarbeitung Fachdidaktik",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-M4",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit (in deutscher, englischer oder lateinischer Sprache)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Evangelische Theologie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "M1 bis M3",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-M1",
+              "EVTH-M2",
+              "EVTH-M3"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "EVTH-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "EVTH-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "EVTH-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EVTH-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "EVTH-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EVTH-M2"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "M1 bis M3",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-M1",
+              "EVTH-M2",
+              "EVTH-M3"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "M4: Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-M4"
+            ]
+          }
+        }
+      ],
+      "thesis": "EVTH-M4",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "EVTH-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "EVTH-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "EVTH-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "EVTH-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "EVTH-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EVTH-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-M4"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix EVTH-: the ordinances and handbooks print the bare B1a … B8 and M1 … M4, too short to stand for one module (the B.Ed.'s Vorleistungen M1 and M2 are the M.Ed.'s modules of those names)."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [],
+      "note": "The BT recommends M1 in semesters 2–3, M2 in 3–4 and M3 in 1–2; the catalog splits them 4 + 6, 4 + 6 and 4 + 4 CP so that the semesters carry 4/8/10/6 CP, as the handbook's plan."
+    },
+    {
+      "id": "languageDeadline",
+      "modules": [
+        "EVTH-M1",
+        "EVTH-M2",
+        "EVTH-M3"
+      ],
+      "note": "AT M.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 797): where the Latinum or Graecum the subject requires (BT § 5a, S. 857: both, for M1 to M3) is not shown by the Abitur certificate, up to two semesters per language are not counted against the B.Ed. and M.Ed.'s Regelstudienzeit together, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application). The app shows the end of the 8th semester and names the extension next to it; it doesn't add the semesters, which the committee decides."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of the module grades, the Masterarbeit outside it. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 8 (S. 858); AT § 14 Abs. 3 S. 2 (S. 812), § 21 Abs. 2"
+    },
+    {
+      "note": "Latinum and Graecum for M1 to M3.",
+      "source": "BT § 5a (S. 857)"
+    },
+    {
+      "note": "Thesis in Evangelische Theologie: 8 CP from M1, M2 or M3, Latinum and Graecum; written in German, English or Latin.",
+      "source": "BT § 6, § 7 (S. 857 f.)"
+    },
+    {
+      "note": "A representative of the Evangelische Landeskirche in Württemberg is invited to the oral exams of M1 and M2.",
+      "source": "BT § 5 as amended 2019 (AmtlBek 20/2019, S. 554)"
+    },
+    {
+      "note": "Combinations with Bildende Kunst or Musik follow their own Besonderer Teil.",
+      "source": "BT § 1a (S. 854)"
+    }
+  ]
+}
