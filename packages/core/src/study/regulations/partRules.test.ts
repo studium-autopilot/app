@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composedCatalog } from "../catalog/compose";
+import { catalogOf } from "../catalog/degree";
 import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import { bundledCatalog } from "../catalog/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
@@ -39,6 +40,14 @@ describe("a degree made of parts: each module and the thesis follow their own pa
     expect(thesisRulesOf(degree("BA302"), "economics")).toEqual(studyRulesOf(ecoba.id)?.thesis);
     expect(thesisRulesOf(degree("PHY-MA"), "economics")).toEqual(studyRulesOf(physik.id)?.thesis);
     expect(thesisRulesOf(degree("PHY-MA"), "economics")).not.toEqual(studyRulesOf(ecoba.id)?.thesis);
+  });
+
+  it("gives no thesis admission where the thesis sits in a part the degree lacks, never the first part's", () => {
+    // A B.Ed. whose second subject isn't chosen yet, the Bachelorarbeit written there.
+    const bed = catalogOf({ programme: "bed-wiwi-po2015", parts: ["bed-wiwi-po2015"] });
+    expect(studyRulesOf("bed-wiwi-po2015")?.thesis).not.toBeNull();
+    expect(thesisRulesOf(bed, "withoutThesis")).toBeNull();
+    expect(thesisRulesOf(bed, "withThesis")).toEqual(studyRulesOf("bed-wiwi-po2015")?.thesis);
   });
 
   it("lists each distinct general part with the parts under it, for the Prüfungsregeln card", () => {
