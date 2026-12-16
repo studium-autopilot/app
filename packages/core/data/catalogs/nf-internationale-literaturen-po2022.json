@@ -1,0 +1,285 @@
+{
+  "id": "nf-internationale-literaturen-po2022",
+  "programme": "Nebenfach Internationale Literaturen (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "internationale-literaturen",
+    "name": "Internationale Literaturen",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Internationale Literaturen 2022",
+        "ref": "§ 1",
+        "page": "S. 126",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT Nebenfach Internationale Literaturen 2022",
+        "ref": "§ 2 Abs. 2",
+        "page": "S. 126 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Nebenfach Internationale Literaturen B.A., Besonderer Teil (AmtlBek 2022 Nr. 4, S. 126-128)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Internationale Literaturen Nebenfach (2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung (KRPO), Allgemeiner Teil der Zwei-Fächer-Bachelorstudiengänge (AmtlBek 2021 Nr. 4, S. 90-112)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IL_BA_01",
+      "title": "Grundlagen der Internationalen Literaturen I",
+      "titleEn": "Grundlagen der Internationalen Literaturen I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_02",
+      "title": "Grundlagen der Internationalen Literaturen II",
+      "titleEn": "Grundlagen der Internationalen Literaturen II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_03",
+      "title": "Aufbaumodul Internationale Literaturen",
+      "titleEn": "Aufbaumodul Internationale Literaturen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_07",
+      "title": "Schlüsseltexte der Weltliteratur III",
+      "titleEn": "Schlüsseltexte der Weltliteratur III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_08",
+      "title": "Spezialisierung: Literatur intermedial & interkulturell",
+      "titleEn": "Spezialisierung: Literatur intermedial & interkulturell",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IL_BA_09",
+      "title": "Literatur- und Kulturtheorie",
+      "titleEn": "Literatur- und Kulturtheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung oder Hausarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Internationale Literaturen"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module des Nebenfachs",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IL_BA_01",
+              "IL_BA_02",
+              "IL_BA_03",
+              "IL_BA_07",
+              "IL_BA_08",
+              "IL_BA_09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "IL_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "IL_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "IL_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "IL_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "IL_BA_08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "IL_BA_09"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 forms the Fachgesamtnote as § 19 (2) and (3) S. 2 form a module grade, but the cut after two decimals is § 19 (3) S. 3, which it doesn't name, and the BT says nothing else. Read as cutting the Fachgesamtnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachgesamtnote can move the Gesamtnote's last decimal."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Module prerequisites: IL_BA_02 and IL_BA_03 need IL_BA_01; IL_BA_07, IL_BA_08 and IL_BA_09 need IL_BA_02 and IL_BA_03.",
+      "source": "MHB NF pp. 7-12 (Teilnahmevoraussetzungen)"
+    },
+    {
+      "note": "Admission requires English at B2 and a further foreign language at A2.",
+      "source": "MHB NF p. 3"
+    },
+    {
+      "note": "The older PO of B.A. Internationale Literaturen (before WS 2022/23) is not built: its students may take their module exams under it only until 30.09.2027.",
+      "source": "BT HF § 10 S. 3, S. 125; BT NF § 7 S. 3, S. 128"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { INFORMATIK_RULES } from "./informatik";
+import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHYSIK_RULES } from "./physik";
@@ -29,6 +30,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...NEUPHILOLOGIE_RULES,
   ...MEDIENWISSENSCHAFT_RULES,
   ...SPRACHWISSENSCHAFT_RULES,
+  ...INTERNATIONALE_LITERATUREN_RULES,
   ...PSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
