@@ -71,6 +71,16 @@ describe("study_progress in Punkten", () => {
     expect(JSON.stringify(body)).not.toContain("punkte");
   });
 
+  it("gives the value in Punkten wherever a snapshot holds one beside a German grade, so a scale never labels the wrong number", async () => {
+    const body = await progressOf([module("J1", { points: 9, grade: 1.7 })], {
+      ...MIXED,
+      groups: [{ weight: 1, ects: 20, mean: 1.7, points: 9 }],
+      parts: [{ name: "Jura", grade: 1.7, points: 9, ects: 20 }],
+    });
+    expect((body.modules as unknown[])[0]).toMatchObject({ grade: 9, scale: "punkte" });
+    expect(body.grade).toMatchObject({ groups: [{ mean: 9, scale: "punkte" }], parts: [{ name: "Jura", grade: 9, scale: "punkte" }] });
+  });
+
   it("gives no part a weight: without a Gesamtnote there is nothing to weigh the Fachnoten in", async () => {
     const body = await progressOf([module("H1", { grade: 1.7 })], MIXED);
     for (const part of (body.grade as { parts: object[] }).parts) expect(part).not.toHaveProperty("weight");

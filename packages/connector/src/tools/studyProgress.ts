@@ -35,7 +35,7 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
     name: module.name,
     ects: module.ects,
     status: module.status,
-    grade: module.grade ?? module.points,
+    grade: module.points ?? module.grade,
     scale: module.points === undefined ? undefined : PUNKTE,
     attempt: module.attempt,
     semester: module.semester,
@@ -49,12 +49,15 @@ const PUNKTE = "punkte";
 
 type Grade = AgentProgress["grade"];
 
-/** The grade as agents get it: on Punkte alone in Punkten, with `scale`; a degree without a Gesamtnote with its parts' Fachnoten. */
+/**
+ * The grade as agents get it: on Punkte alone in Punkten, with `scale`; a degree without a Gesamtnote with its parts' Fachnoten.
+ * Wherever a value comes in Punkten, `scale` says so and the value is the one in Punkten, whatever else a snapshot holds.
+ */
 function gradeRow(grade: Grade) {
   const groups = grade.groups.map((group) =>
-    compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? group.points, scale: group.points === undefined ? undefined : PUNKTE }),
+    compact({ weight: group.weight, ects: group.ects, mean: group.points ?? group.mean ?? undefined, scale: group.points === undefined ? undefined : PUNKTE }),
   );
-  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.grade ?? part.points, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
+  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.points ?? part.grade, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
   const own = grade.points ?? grade;
   return compact({ scale: grade.points ? PUNKTE : undefined, current: own.current ?? undefined, target: own.target, outlook: own.outlook, needs: own.needs, groups, parts });
 }
