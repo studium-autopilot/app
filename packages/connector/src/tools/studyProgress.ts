@@ -6,6 +6,7 @@
  */
 import type { AgentModule, AgentProgress, AgentSnapshot } from "@studium-autopilot/core";
 import { clock } from "../format";
+import { NOTES } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
@@ -61,7 +62,7 @@ function gradeRow(grade: Grade) {
 /** The notes a result needs: why there is no Gesamtnote, and what Punkte are, each only where it applies. */
 function gradeNote(grade: Grade | undefined, modules: readonly AgentModule[]): string | undefined {
   const punkte = modules.some((module) => module.points !== undefined) || (grade !== undefined && (grade.points !== undefined || grade.groups.some((g) => g.points !== undefined) || grade.parts?.some((p) => p.points !== undefined)));
-  const notes = [grade?.mixedScales ? NEXT.noOverall : "", punkte ? NEXT.punkte : ""].filter(Boolean);
+  const notes = [grade?.mixedScales ? NOTES.noOverall : "", punkte ? NOTES.punkte : ""].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }
 

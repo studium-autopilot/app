@@ -6,7 +6,7 @@
 import { parseAgentSnapshot, type AgentModule, type AgentProgress, type AgentSnapshot } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
-import { NEXT } from "../text";
+import { NOTES } from "../notes";
 
 const module = (code: string, more: Partial<AgentModule>): AgentModule => ({ code, name: code, ects: 20, status: "passed", inPlan: true, ...more });
 
@@ -40,7 +40,7 @@ describe("study_progress in Punkten", () => {
     });
     expect(body.grade).toEqual({ scale: "punkte", current: 11.5, target: 10, outlook: "needs", needs: 8.5, groups: [{ weight: 1, ects: 20, mean: 11.5, scale: "punkte" }] });
     expect((body.modules as unknown[])[0]).toMatchObject({ code: "J1", grade: 11.5, scale: "punkte" });
-    expect(body.note).toBe(NEXT.punkte);
+    expect(body.note).toBe(NOTES.punkte);
   });
 
   it("gives a degree without a Gesamtnote each Fachnote on its own scale and says why there is none", async () => {
@@ -50,13 +50,13 @@ describe("study_progress in Punkten", () => {
       groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: 9, scale: "punkte" }],
       parts: [{ name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 }, { name: "Jura", grade: 9, scale: "punkte", weight: 0.4, ects: 20 }],
     });
-    expect(body.note).toBe(`${NEXT.noOverall} ${NEXT.punkte}`);
+    expect(body.note).toBe(`${NOTES.noOverall} ${NOTES.punkte}`);
   });
 
   it("notes the scale for a module asked for by name, and only there", async () => {
     const modules = [module("H1", { grade: 1.7 }), module("J1", { points: 9 })];
     const grade: AgentProgress["grade"] = { current: null, groups: [], outlook: "none" };
-    expect(await progressOf(modules, grade, { module: "J1" })).toMatchObject({ modules: [{ grade: 9, scale: "punkte" }], note: NEXT.punkte });
+    expect(await progressOf(modules, grade, { module: "J1" })).toMatchObject({ modules: [{ grade: 9, scale: "punkte" }], note: NOTES.punkte });
     expect(await progressOf(modules, grade, { module: "H1" })).not.toHaveProperty("note");
   });
 
