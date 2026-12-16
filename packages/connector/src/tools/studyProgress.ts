@@ -48,6 +48,12 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
  */
 const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = { orientationExam: "orientierungspruefung", moduleDeadline: "module_deadlines" };
 
+/**
+ * Whether the grade shows a number the missing parts would change (`current`, an outlook): only then does `parts_left_out` need
+ * its note. A degree without any (one with a Fachnote in Punkten has no Gesamtnote) carries the list alone.
+ */
+const qualifies = (row: { current?: number; outlook?: string }) => row.current !== undefined || (row.outlook !== undefined && row.outlook !== "none");
+
 export const studyProgress: ToolDefinition = {
   name: "study_progress",
   ...TOOL_TEXT.study_progress,
@@ -66,18 +72,21 @@ export const studyProgress: ToolDefinition = {
       return { ok: true, value: fitList(personal(record, now.now(), { programme, modules }), "modules", () => NEXT.narrow("study_progress")) };
     }
     const { ects, grade, orientation, areas, milestones } = progress;
+    const row = compact({
+      current: grade.current ?? undefined,
+      target: grade.target,
+      outlook: grade.outlook,
+      needs: grade.needs,
+      groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })),
+    });
     const value = personal(record, now.now(), compact({
       programme,
       ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
       grade: compact({
-        current: grade.current ?? undefined,
-        target: grade.target,
-        outlook: grade.outlook,
-        needs: grade.needs,
-        groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })),
+        ...row,
         // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
         parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
-        note: grade.partsMissing?.length ? NOTES.partsLeftOut : undefined,
+        note: grade.partsMissing?.length && qualifies(row) ? NOTES.partsLeftOut : undefined,
       }),
       orientation: orientation
         ? compact({

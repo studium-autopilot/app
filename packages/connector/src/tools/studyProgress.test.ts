@@ -42,6 +42,14 @@ describe("study_progress grade", () => {
     expect((out.grade as { parts_left_out: unknown }).parts_left_out).toEqual(["Bildungswissenschaften", "Nebenfach"]);
   });
 
+  it("names the missing parts without the note where the grade shows no number they would change", async () => {
+    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: null, outlook: "none", partsMissing: ["minor"] } }));
+    expect(out.grade).toMatchObject({ parts_left_out: ["Nebenfach"] });
+    expect(Object.keys(out.grade as object)).not.toContain("note");
+    const outlook = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: null, outlook: "safe", partsMissing: ["minor"] } }));
+    expect(outlook.grade).toMatchObject({ note: NOTES.partsLeftOut });
+  });
+
   it("says nothing more for a snapshot without missing parts, an older app's too", async () => {
     const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: 2.3 } }));
     expect(Object.keys(out.grade as object)).not.toContain("parts_left_out");
