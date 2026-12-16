@@ -85,6 +85,21 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(other, "BCH-M-OC1 Praktikum, danach OC1")?.code).toBe("OC1");
   });
 
+  it("finds an own code that holds a distinctive code of another module whole, also where both end together", () => {
+    // Invented after Physik PO 2025: the catalog writes TST-BLP101, the handbook's BLP101 has a WiWi code's form.
+    const holding: ProgrammeCatalog = { ...catalog, id: "bed-test-po2026", department: "test", modules: ["TST-BLP101", "TST-BLP101-2", "B110"].map(facts) };
+    expect(catalogModuleInText(holding, "TST-BLP101 Seminar")?.code).toBe("TST-BLP101");
+    expect(catalogModuleInText(holding, "Seminar (TST-BLP101)")?.code).toBe("TST-BLP101");
+    expect(catalogModuleInText(holding, "TST-BLP101-2 Praktikum")?.code).toBe("TST-BLP101-2");
+    // The first code still decides, and the distinctive code alone is no own module.
+    expect(catalogModuleInText(holding, "B110 / TST-BLP101 Seminar")?.code).toBe("B110");
+    expect(catalogModuleInText(holding, "TST-BLP101 / B110 Seminar")?.code).toBe("TST-BLP101");
+    expect(catalogModuleInText(holding, "BLP101 Seminar")).toBeNull();
+    // A WiWi student's B110 inside another department's longer code is still found as before, and never by a longer own word.
+    expect(catalogModuleInText(catalog, "XYZ-B110 Seminar")?.code).toBe("B110");
+    expect(catalogModuleInText(holding, "XTST-BLP101 Seminar")).toBeNull();
+  });
+
   it("finds the catalog's own generic codes, and a prefixed code as its handbook prints it, as whole words", () => {
     expect(catalogModuleInText(other, "Übung OC1 (Gruppe 2)")?.code).toBe("OC1");
     expect(catalogModuleInText(other, "MA-01 Medientheorie")?.code).toBe("MEW-MA-01");

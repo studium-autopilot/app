@@ -10,6 +10,7 @@ import med2018Json from "../../../data/catalogs/med-physik-po2018.json";
 import med2025Json from "../../../data/catalogs/med-physik-po2025.json";
 import { moduleCodeInText } from "../../moduleCode";
 import { catalogOf } from "../catalog/degree";
+import { catalogModuleInText } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
@@ -50,6 +51,12 @@ describe("B.Ed. Physik, PO 2025", () => {
     const states = [passed("PHY-BLP104", 2.3), passed("PHY-BLP102", 1.3), passed("PHY-BLP109", 1.0)];
     // (12 · 2,3 + 6 · 1,3) / 18 = 35,4 / 18 = 1,966…, cut to 1,9.
     expect(overallGrade(bed2025, states, "withThesis").grade).toBe(1.9);
+  });
+
+  it("finds its modules in a course title by the catalog's code, PHY-BLP101 to PHY-BLP109 and PHY-MLP110 to PHY-MLP113", () => {
+    for (const c of [bed2025, med2025]) {
+      for (const { code } of c.modules) expect(catalogModuleInText(c, `${code} Seminar (WS 2026/27)`)?.code, code).toBe(code);
+    }
   });
 
   it("has no Orientierungsprüfung", () => {
