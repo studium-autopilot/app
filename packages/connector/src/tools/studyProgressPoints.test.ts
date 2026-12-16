@@ -86,6 +86,14 @@ describe("study_progress in Punkten", () => {
     for (const part of (body.grade as { parts: object[] }).parts) expect(part).not.toHaveProperty("weight");
   });
 
+  it("drops a Zielnote off the German scale from an app before Punkte, with the outlook computed on it", async () => {
+    // A Zielnote of 12 Punkte, synced to a device whose app sends it as a German one with "safe".
+    const old = await progressOf([module("H1", { grade: 1.7 })], { current: 1.7, groups: [{ weight: 1, ects: 20, mean: 1.7 }], target: 12, outlook: "safe" });
+    expect(old.grade).toEqual({ current: 1.7, outlook: "none", groups: [{ weight: 1, ects: 20, mean: 1.7 }] });
+    const german = await progressOf([module("H1", { grade: 1.7 })], { current: 1.7, groups: [{ weight: 1, ects: 20, mean: 1.7 }], target: 2, outlook: "needs", needs: 2.1 });
+    expect(german.grade).toMatchObject({ target: 2, outlook: "needs", needs: 2.1 });
+  });
+
   it("passes the server's parser, which refuses a malformed points field", async () => {
     const json = JSON.parse(JSON.stringify(await snapshotWith([module("J1", { points: 9 })], MIXED))) as AgentSnapshot;
     expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json });

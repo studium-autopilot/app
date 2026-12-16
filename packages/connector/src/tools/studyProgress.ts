@@ -58,9 +58,21 @@ function gradeRow(grade: Grade) {
     compact({ weight: group.weight, ects: group.ects, mean: group.points ?? group.mean ?? undefined, scale: group.points === undefined ? undefined : PUNKTE }),
   );
   const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.points ?? part.grade, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
-  const own = grade.points ?? grade;
+  const own = grade.points ?? onGermanScale(grade);
   return compact({ scale: grade.points ? PUNKTE : undefined, current: own.current ?? undefined, target: own.target, outlook: own.outlook, needs: own.needs, groups, parts });
 }
+
+/**
+ * The German grade fields where the Zielnote lies on the German scale. An app from before Punkte sends a Zielnote that a device on
+ * Punkte synced to it (12) as a German one, with an outlook computed on the German scale: neither means anything, so none.
+ */
+function onGermanScale(grade: Grade): Pick<Grade, "current" | "target" | "outlook" | "needs"> {
+  if (grade.target === undefined || (grade.target >= GERMAN_BEST && grade.target <= GERMAN_PASS)) return grade;
+  return { current: grade.current, outlook: "none" };
+}
+
+const GERMAN_BEST = 1;
+const GERMAN_PASS = 4;
 
 /** The notes a result needs: why there is no Gesamtnote, and what Punkte are, each only where it applies. */
 function gradeNote(grade: Grade | undefined, modules: readonly AgentModule[]): string | undefined {
