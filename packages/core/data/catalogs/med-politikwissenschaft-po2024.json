@@ -1,0 +1,462 @@
+{
+  "id": "med-politikwissenschaft-po2024",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Politikwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "politikwissenschaft",
+    "name": "Politikwissenschaft",
+    "sources": [
+      {
+        "doc": "BT II 20 M.Ed. Politikwissenschaft",
+        "ref": "§ 3 Abs. 2 (Tabelle neu gefasst)",
+        "page": "S. 123",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Lehramt Gymnasium (M.Ed.), Besonderer Teil II 20 Politikwissenschaft (AmtlBek 21/2018, S. 930–934), geändert AmtlBek 4/2024, S. 123 f.",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Lehramt Gymnasium (M.Ed.), Allgemeiner Teil (AmtlBek 21/2018)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Politikwissenschaft M.Ed. Gymnasiales Lehramt",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/studium/studium/lehramt-alle/lehramtsstudiengang-master-of-education-politikwissenschaft-2018ff/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEDPOL-1",
+      "title": "Vergleichende Analyse politischer Systeme",
+      "titleEn": "Comparative Analysis of Political Systems",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-2",
+      "title": "Europäische Politik und Internationale Beziehungen",
+      "titleEn": "European Politics and International Relations",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-3",
+      "title": "Politische Ökonomie und Politikfeldanalyse",
+      "titleEn": "Political Economy and Policy Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-4",
+      "title": "Friedens- und Konfliktforschung",
+      "titleEn": "Peace and Conflict Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit; Referat (Studienleistung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-5",
+      "title": "Politikwissenschaft im Kontext",
+      "titleEn": "Political Science in Context",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-6",
+      "title": "Vertiefungsbereich Politikwissenschaft",
+      "titleEn": "Political Science Advanced Studies",
+      "ects": 4,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (Studienleistung), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-7",
+      "title": "Fachdidaktik Politik",
+      "titleEn": "Didactics of Politics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEDPOL-8",
+      "title": "Masterarbeit",
+      "titleEn": "Master's Thesis",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Politikwissenschaft"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "wahlpflicht",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MEDPOL-1",
+              "MEDPOL-2",
+              "MEDPOL-3",
+              "MEDPOL-4"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 19,
+            "max": 19
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEDPOL-5",
+              "MEDPOL-6",
+              "MEDPOL-7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "wahlpflicht",
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MEDPOL-7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "MEDPOL-5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 4,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEDPOL-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEDPOL-6"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "wahlpflicht",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MEDPOL-1",
+              "MEDPOL-2",
+              "MEDPOL-3",
+              "MEDPOL-4"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 19,
+            "max": 19
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEDPOL-5",
+              "MEDPOL-6",
+              "MEDPOL-7"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEDPOL-8"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "wahlpflicht",
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MEDPOL-8",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MEDPOL-7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "MEDPOL-5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 4,
+          "blocks": [
+            "wahlpflicht"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEDPOL-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEDPOL-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "MEDPOL-8"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "vertiefungWithThesis",
+      "modules": [
+        "MEDPOL-6"
+      ],
+      "note": "The handbook (p. 5) describes module 6 Vertiefungsbereich for students writing the Masterarbeit elsewhere and a Forschungskolloquium for those writing it in Politik; the BT table lists module 6 with 4 CP for everyone. The catalog keeps module 6 in both tracks."
+    },
+    {
+      "id": "seminarPlan",
+      "modules": [
+        "MEDPOL-5"
+      ],
+      "note": "The table recommends modules 1, 2, 4 and 5 in FS 2+3 and module 3 in FS 2 without a split of their CP; the model plan splits them."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Masterarbeit is not part of the Abschlussnote im Fach; it counts in the Mastergesamtnote.",
+      "source": "BT § 7 S. 1 (21/2018, S. 933); AT § 21 Abs. 2"
+    },
+    {
+      "note": "Zusatzleistungen: at most 21 CP over all areas together.",
+      "source": "AT M.Ed. § 1 Abs. 4 S. 4"
+    }
+  ]
+}
