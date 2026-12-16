@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "./colour";
@@ -58,13 +58,15 @@ export interface ScreenProps {
    * the room again under it, the page that fits the screen scrolled by it (70 pt on the web's 1366×1024, review 17.11.).
    */
   endInside?: number;
+  /** The page's scroll view, for a page that scrolls to one of its rows itself (Prüfungen opening the exam a link named). */
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 }
 
 /**
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
+export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0, scrollRef }: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
@@ -93,9 +95,17 @@ export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyb
   // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
   const bottom = header && !sheetFloat ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0) : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
+  const barScroll = bar.scroll;
+  const scrollNode = useCallback(
+    (node: ScrollViewInstance | null) => {
+      barScroll.current = node;
+      if (scrollRef) scrollRef.current = node;
+    },
+    [barScroll, scrollRef],
+  );
   const page = (
     <ScrollView
-      ref={bar.scroll}
+      ref={scrollNode}
       style={[{ backgroundColor: colors.bg }, PAGE_SCROLL]}
       {...bar.props}
       contentInset={{ top: underBar ? insets.top : 0, bottom: room.bottom }}

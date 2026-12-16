@@ -1,6 +1,5 @@
 import { daysBetween, type Exam, type IsoDate, type OverviewPeriod, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
-import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button } from "../../ui/Button";
@@ -15,7 +14,6 @@ import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
 import { openPageLink } from "../../ui/navigation";
-import { eventHref } from "../model/events";
 import { moduleLabel, useModuleColour } from "../model/modules";
 import { guessWord } from "../../ui/unofficial";
 import { type StatePill } from "./examState";
@@ -44,6 +42,7 @@ export function ExamPeriodCard({
   unregistered,
   late,
   rules,
+  onOpenExam,
   children,
 }: {
   entry: OverviewPeriod;
@@ -59,6 +58,8 @@ export function ExamPeriodCard({
   late: boolean;
   /** One line of what the rules say for the period's exams, with its source. */
   rules: { text: string; basis: string | null } | null;
+  /** A pin opens its exam's row on the page (`useExamFocus`). */
+  onOpenExam: (eventId: string) => void;
   children: ReactNode;
 }) {
   const { period } = entry;
@@ -114,7 +115,7 @@ export function ExamPeriodCard({
           </Txt>
         ) : null}
         {strip.pins.length ? (
-          <ExamDayStrip strip={strip} colourOf={colourOf} text={pinText} compact={!regular} onPress={(exam: Exam) => router.push(eventHref(exam.event.id))} />
+          <ExamDayStrip strip={strip} colourOf={colourOf} text={pinText} compact={!regular} onPress={(exam: Exam) => onOpenExam(exam.event.id)} />
         ) : null}
       </View>
       {children}

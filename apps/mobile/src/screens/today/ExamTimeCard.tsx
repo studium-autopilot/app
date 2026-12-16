@@ -1,5 +1,4 @@
 import { examProcedureOf, stateOf, type IsoDate } from "@studium-autopilot/core";
-import { router } from "expo-router";
 import { useMemo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
@@ -14,7 +13,8 @@ import { useLayout } from "../../ui/useLayout";
 import { ExamRow, examTitle } from "../dates/ExamRow";
 import { examPills, examReadiness, examRegistration } from "../dates/examState";
 import { withdrawDay } from "../dates/withdrawal";
-import { eventHref } from "../model/events";
+import { examPath } from "../model/events";
+import { openPageLink } from "../../ui/navigation";
 import { moduleLabel, useModuleColour } from "../model/modules";
 import { cardShared, examPin, soonExams, type ExamTime } from "./examTime";
 
@@ -63,7 +63,7 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
       {/* With no row under it the strip ends the card, at the card's own inset. */}
       <View style={[styles.strip, { paddingHorizontal: pad }, rows.length ? null : { paddingBottom: pad }]}>
         {/* One-line pins only where every exam has a row with its day. */}
-        <ExamDayStrip strip={time.strip} colourOf={colourOf} text={pinText} compact={!regular && !compact} months estimate={stripWidth} onPress={(exam) => router.push(eventHref(exam.event.id))} />
+        <ExamDayStrip strip={time.strip} colourOf={colourOf} text={pinText} compact={!regular && !compact} months estimate={stripWidth} onPress={(exam) => openPageLink(examPath(exam.event.id))} />
       </View>
       {rows.length ? (
         <RowGroup bare>

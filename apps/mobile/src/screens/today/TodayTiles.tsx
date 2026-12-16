@@ -5,13 +5,13 @@ import { count, dateRange, dateWithDistance, distance, joinParts, shortDate, tim
 import { endsSoon } from "../../ui/labels";
 import { Tile } from "../../ui/Tile";
 import { TileGrid } from "../../ui/TileGrid";
-import { openPage } from "../../ui/navigation";
+import { openPage, openPageLink } from "../../ui/navigation";
 import { useLayout } from "../../ui/useLayout";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { breakName } from "../model/calendarNames";
-import { eventHref, eventTitle, examSittingLabel } from "../model/events";
+import { eventHref, eventTitle, examPath, examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
 
 /** The semester tile's value and sub-line; the semester strip's header says the same where the strip replaces the tile. */
@@ -93,7 +93,7 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
         value={exam ? shortDate(exam.date, today) : "Termin folgt"}
         valueSmall={!exam}
         sub={exam ? examTileSub(exam, exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : eventTitle(exam.event), examSittingLabel(exam.event), today) : undefined}
-        onPress={exam ? () => router.push(eventHref(exam.event.id)) : undefined}
+        onPress={exam ? () => openPageLink(examPath(exam.event.id)) : undefined}
       />
       {semesterTile}
       <Tile

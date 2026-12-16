@@ -10,6 +10,14 @@ export function eventHref(id: string) {
   return { pathname: "/termine/[id]", params: { id } } as const;
 }
 
+/**
+ * An exam Prüfungen lists, as a path: Prüfungen opens its row there and scrolls to it, as the exam has no page of its own
+ * (Philip, 16.12.: the page repeated the row and offered only a note and a switch Alma answers).
+ */
+export function examPath(id: string): string {
+  return `/pruefungen?pruefung=${encodeURIComponent(id)}`;
+}
+
 /** "Mo 19.10. · in 5 Tagen · 10:00–12:00" */
 export function eventWhen(event: StudyEvent, today: IsoDate): string {
   const end = lastDay(event);

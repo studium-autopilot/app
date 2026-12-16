@@ -70,6 +70,12 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
   };
 }
 
+/** Whether Prüfungen lists the event as an exam row (Demnächst, a period's card, Vergangen), where its details open. */
+export function listsExam(model: ExamsModel, eventId: string): boolean {
+  const { overview, past } = model;
+  return [overview.outsidePeriods, ...overview.periods.map((p) => p.exams), past].some((exams) => exams.some((e) => e.event.id === eventId));
+}
+
 /**
  * Registration windows of this semester (one window under two titles counts once, `registrations`), the closed ones too, as
  * Obsidian's table kept them greyed: which group one missed stays findable. Without a row that only says the student is in an
