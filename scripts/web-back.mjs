@@ -14,8 +14,9 @@
 /**
  * Runs in the page: the routing queue's `enqueue` and the navigation container's ref, found in React's fibers under `#root`;
  * then, without a `link`, `GO_BACK` when the container can go back, and with one (a path such as `/einrichtung?von=obsidian`)
- * the intent the native link listener queues. Self-contained (Playwright sends its source). Resolves to `went`, `nothing`
- * (nothing to go back to) or `unreachable` (no router found: the app's root changed).
+ * the intent the native link listener queues; with `{ push: href }` what `router.push(href)` queues (the shot server opening a
+ * route the way the app's `-saRoute` does, `shot-route.mjs`). Self-contained (Playwright sends its source). Resolves to `went`,
+ * `nothing` (nothing to go back to) or `unreachable` (no router found: the app's root changed).
  */
 export function routerInPage(link = null) {
   const container = globalThis.document.getElementById("root");
@@ -36,6 +37,11 @@ export function routerInPage(link = null) {
     pending.push(fiber.sibling, fiber.child);
   }
   if (!queue || !ref) return "unreachable";
+  if (link !== null && typeof link === "object") {
+    // Exactly expo-router's `pushImpl` → `linkToImpl` for a string href.
+    queue.enqueue({ type: "NAVIGATE_TO_HREF", payload: { href: link.push, options: { event: "PUSH" } } });
+    return "went";
+  }
   if (link !== null) {
     // Exactly what expo-router's native listener queues for a link while the app runs.
     queue.enqueue({ type: "NAVIGATE_TO_HREF", payload: { href: link, originalHref: link, options: { event: "NAVIGATE", __internal__popToNavigator: true } } });
