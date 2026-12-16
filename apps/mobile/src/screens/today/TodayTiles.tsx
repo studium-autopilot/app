@@ -12,6 +12,7 @@ import { examTileSub } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { breakName } from "../model/calendarNames";
 import { eventHref, eventTitle, examSittingLabel } from "../model/events";
+import { useOpenExam } from "../dates/useOpenExam";
 import { moduleLabel } from "../model/modules";
 
 /** The semester tile's value and sub-line; the semester strip's header says the same where the strip replaces the tile. */
@@ -38,6 +39,7 @@ export function semesterValue(position: WeekPosition, today: IsoDate): { value: 
  */
 export function TodayTiles({ tiles, today, columns, weights, semester = true }: { tiles: DashboardTiles; today: IsoDate; columns?: number; weights?: readonly number[]; semester?: boolean }) {
   const { learning, plan, study } = useSnapshot();
+  const openExam = useOpenExam();
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
@@ -93,7 +95,7 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
         value={exam ? shortDate(exam.date, today) : "Termin folgt"}
         valueSmall={!exam}
         sub={exam ? examTileSub(exam, exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : eventTitle(exam.event), examSittingLabel(exam.event), today) : undefined}
-        onPress={exam ? () => router.push(eventHref(exam.event.id)) : undefined}
+        onPress={exam ? () => openExam(exam.event.id) : undefined}
       />
       {semesterTile}
       <Tile

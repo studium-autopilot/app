@@ -17,6 +17,7 @@ import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { eventHref, eventTitle } from "../model/events";
+import { useOpenExam } from "../dates/useOpenExam";
 import { guessWord } from "../../ui/unofficial";
 
 /** Space between the tiles, and their inner padding: the first screen of a phone holds what Obsidian's dashboard holds. */
@@ -31,6 +32,7 @@ const GAP = SPACE.s;
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
   const { study } = useSnapshot();
+  const openExam = useOpenExam();
   const other = isOtherProgramme(study.profile);
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
@@ -70,7 +72,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           label="Nächste Prüfung"
           half
           category="exam"
-          onPress={exam ? () => router.push(eventHref(exam.event.id)) : () => openPage("/pruefungen")}
+          onPress={exam ? () => openExam(exam.event.id) : () => openPage("/pruefungen")}
           title={exam ? eventTitle(exam.event) : "Termin folgt"}
           sub={exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today), examTileTime(exam, today), guessWord(exam)) : undefined}
         />
