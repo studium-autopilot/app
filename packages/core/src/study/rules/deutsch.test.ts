@@ -14,7 +14,7 @@ import { atMed } from "../regulations/lehramtSources";
 import { examProcedureOf, studyRulesOf } from "../regulations/registry";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
-import { overallGrade } from "./grade";
+import { gradeGroups, overallGrade } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
@@ -88,6 +88,11 @@ describe("B.A. Germanistik, Nebenfach", () => {
     const transcript = [passed("GER-BA-04", 2.0), passed("GER-BA-05", 1.3), passed("GER-BA-14", 1.7), passed("GER-BA-01", 4.0)];
     // (9 · 2,0 + 9 · 1,3 + 12 · 1,7) / 30 = 50,1 / 30 = 1,67.
     expect(overallGrade(nf, transcript, "standard").grade).toBe(1.67);
+  });
+
+  it("ends the Fachgesamtnote with 30 graded CP: the ungraded Vertiefungsmodul is no part of it (BT § 8 S. 1)", () => {
+    expect(gradeGroups(nf, [], "standard")).toMatchObject([{ ects: 0, total: 30 }]);
+    expect(gradeGroups(nf, [passed("GER-BA-04", 2.0), passed("GER-BA-13")], "standard")).toMatchObject([{ ects: 9, total: 30 }]);
   });
 });
 
