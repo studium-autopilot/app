@@ -1,12 +1,13 @@
 /** The sources of the Fachbereich Wirtschaftswissenschaft's programme rules, as students cite them. */
 
+// The Lehramt's general parts are every subject's, with their pages in one place.
+export { AT_BED, AT_MED } from "../lehramtSources";
+
 /** The examinations office's downloads, where every ordinance of the department is. */
 export const ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/";
 export const BRPO = { doc: "BRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
 export const MRPO = { doc: "MRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
 export const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
-export const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: ORDINANCES };
-export const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_BED_2020 = { doc: "BT B.Ed. Wirtschaftswissenschaft (Änderung 2020)", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_BED = { doc: "BT B.Ed. Wirtschaftswissenschaft", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_MED = { doc: "BT M.Ed. Wirtschaftswissenschaft", kind: "ordinance" as const, url: ORDINANCES };

@@ -12,6 +12,7 @@ import type { ModuleCode } from "../../moduleCode";
 import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { OwnCourse } from "./ects";
+import { partsGrade, type PartGrade } from "./gradeParts";
 import { assignment, inPlan, trackRules } from "./track";
 import type { BlockId, ProgrammeCatalog, TrackChoice } from "./types";
 
@@ -27,6 +28,8 @@ export interface OverallGrade {
   grade: number | null;
   /** One per group of the track's grade rule, in its order. */
   groups: readonly GroupMean[];
+  /** A degree made of parts: each part's Fachnote and share, the thesis's where the frame weighs it on its own. */
+  parts?: readonly PartGrade[];
   /** Passed modules whose grade is not a grade step, or any done module with a grade outside the scale. */
   invalid: readonly ModuleCode[];
   /** Passed graded modules without a grade yet. */
@@ -102,13 +105,19 @@ export function overallGrade(
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
     if (group >= 0 && course.grade >= 1 && course.grade <= scale.passedUpTo) entries[group]?.push(course);
   }
-  const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
-  const groups = rule.groups.map((group, index): GroupMean => {
+  const means = rule.groups.map((group, index) => {
     const list = entries[index] ?? [];
     const ects = list.reduce((total, e) => total + e.ects, 0);
-    const weight = shares?.[index] ?? group.weight;
-    return { weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
+    return { weight: group.weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
   });
+  if (rule.parts) {
+    const totals = groupTotals(catalog, states, choice, courses);
+    const combined = partsGrade(rule.parts, means.map((m, index) => ({ ...m, total: totals[index] ?? 0 })));
+    const groups = means.map((m, index) => ({ ...m, weight: combined.groupWeights[index] ?? 0 }));
+    return { grade: combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals), groups, parts: combined.parts, invalid, missing };
+  }
+  const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
+  const groups = means.map((m, index): GroupMean => ({ ...m, weight: shares?.[index] ?? m.weight }));
   // Factors weigh the ECTS graded so far; shares weigh the groups that have grades.
   const weightOf = (g: GroupMean, index: number) => (shares ? (rule.groups[index]?.weight ?? 0) * g.ects : g.weight);
   let weight = 0;
@@ -201,7 +210,11 @@ export function gradeGroups(
   }));
 }
 
-/** The mean the grades still to come need for the Zielnote. The cut of the Gesamtnote is ignored, so it errs on the safe side. */
+/**
+ * The mean the grades still to come need for the Zielnote. The cuts are ignored, the Gesamtnote's and in a degree made of parts
+ * each Fachnote's: it may ask for a better mean than the target needs, or call it unreachable where the cuts would still reach it,
+ * but never names a mean that misses it.
+ */
 export function targetOutlook(
   catalog: ProgrammeCatalog,
   states: readonly ModuleState[],

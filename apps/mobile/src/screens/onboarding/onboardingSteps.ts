@@ -3,14 +3,15 @@ import type { ObsidianAnswers } from "./obsidianLink";
 
 /**
  * The first start as a sequence of screens, one decision each (Philip, 11.11.: "a real onboarding, consisting of several
- * screens"). A short welcome, then the steps that apply: the Prüfungsordnung only where the study start leaves two, the Variante
- * only for a programme with several, the groups only once
+ * screens"). A short welcome, then the steps that apply: the degree's second part only after a programme that heads a degree made
+ * of parts (the Nebenfach after a Hauptfach, the second Lehramt subject), the Prüfungsordnung only where the study start leaves
+ * two, the Variante only for a programme with several, the groups only once
  * the central data brought them (offline the step stays away; Einstellungen › Quellen und Interessen has them later). "Über
  * dich" asks the Vorname for Heute's greeting and the Zielnote, both optional, as Obsidian's Einrichtung did.
  */
-export type OnboardingStep = "welcome" | "programme" | "start" | "po" | "track" | "about" | "interests" | "storage" | "login";
+export type OnboardingStep = "welcome" | "programme" | "part" | "start" | "po" | "track" | "about" | "interests" | "storage" | "login";
 
-const ORDER: readonly OnboardingStep[] = ["welcome", "programme", "start", "po", "track", "about", "interests", "storage", "login"];
+const ORDER: readonly OnboardingStep[] = ["welcome", "programme", "part", "start", "po", "track", "about", "interests", "storage", "login"];
 
 /**
  * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
@@ -19,12 +20,15 @@ const ORDER: readonly OnboardingStep[] = ["welcome", "programme", "start", "po",
  * Einstellungen › Quellen und Interessen still has them).
  */
 export function onboardingSteps({
+  part = false,
   pos = 1,
   tracks,
   groups,
   leftOut = [],
   outside = false,
 }: {
+  /** The programme heads a degree made of parts with a slot to choose (`partSlot`). */
+  part?: boolean;
   /** The POs the study start leaves to choose from (`poChoices`). */
   pos?: number;
   tracks: number;
@@ -34,7 +38,7 @@ export function onboardingSteps({
 }): OnboardingStep[] {
   return ORDER.filter(
     (step) =>
-      (step === "po" ? pos > 1 : step === "track" ? tracks > 1 : step === "interests" ? groups > 0 && !outside : true) && (step === "welcome" || step === "login" || !leftOut.includes(step)),
+      (step === "part" ? part : step === "po" ? pos > 1 : step === "track" ? tracks > 1 : step === "interests" ? groups > 0 && !outside : true) && (step === "welcome" || step === "login" || !leftOut.includes(step)),
   );
 }
 
@@ -92,7 +96,7 @@ export function furthestOf(a: OnboardingStep, b: OnboardingStep): OnboardingStep
 }
 
 /** The steps whose answer "Deine Angaben" lists; the welcome asks nothing, and the login is the step it leads to. */
-const ANSWERS: readonly OnboardingStep[] = ["programme", "start", "po", "track", "about", "interests", "storage"];
+const ANSWERS: readonly OnboardingStep[] = ["programme", "part", "start", "po", "track", "about", "interests", "storage"];
 
 /**
  * The steps "Deine Angaben" lists: those the student has reached (up to `furthest`, also when they went back), in the sequence's

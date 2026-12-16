@@ -90,13 +90,18 @@ function within(code: { code: string; start: number }, start: number, length: nu
  */
 const DEGREES = new Set(["BA", "MA"]);
 
+/** The catalog's `codePrefix` a code starts with; a degree made of parts keeps each part's. */
+function prefixOf(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | undefined {
+  return [catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])].find((prefix) => prefix && code.startsWith(prefix));
+}
+
 /**
  * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
  * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
  */
-export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix">, code: ModuleCode): string | null {
-  const prefix = catalog.codePrefix;
-  if (!prefix || !code.startsWith(prefix)) return null;
+export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | null {
+  const prefix = prefixOf(catalog, code);
+  if (!prefix) return null;
   const printed = code.slice(prefix.length);
   return printed.length >= 2 && /\p{L}/u.test(printed) && !DEGREES.has(printed) ? printed : null;
 }
@@ -126,7 +131,7 @@ function shortCodesOf(catalog: ProgrammeCatalog): ReadonlyMap<ModuleCode, string
   const head = dash > 0 ? first.slice(0, dash + 1) : "";
   const shared = head && codes.every((code) => code.startsWith(head)) ? head : "";
   const restOf = (code: ModuleCode): string | null => {
-    const prefix = catalog.codePrefix && code.startsWith(catalog.codePrefix) ? catalog.codePrefix : shared;
+    const prefix = prefixOf(catalog, code) ?? shared;
     const rest = prefix && code.startsWith(prefix) ? code.slice(prefix.length) : "";
     return /^\p{L}/u.test(rest) ? rest : null;
   };

@@ -1,11 +1,17 @@
 import {
+  choosesThesisPart,
   familyOf,
+  headedDegree,
   isOtherProgramme,
   OTHER_PROGRAMME,
   parseDecimalGrade,
+  partSlot,
+  partsOfPick,
   poChoices,
   poOfFamily,
   programmeOf,
+  withPart,
+  type ProgrammeFamily,
   type SemesterName,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
@@ -21,7 +27,7 @@ import { freeGrade } from "../../ui/format";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
-import { defaultStudyStart } from "../settings/profileChoices";
+import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
 import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
 import { FolderStep, useFolderPick } from "./FolderStep";
@@ -33,6 +39,7 @@ import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
 import { furthestOf, neighbour, obsidianLeftOut, obsidianTaken, onboardingSteps, shownStep, stepCount, summarySteps, type OnboardingStep } from "./onboardingSteps";
 import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
 import { AboutStep, InterestsStep, LoginStep, PoStep, ProgrammeStep, StartStep, StorageStep, TrackStep } from "./OnboardingStepViews";
+import { PartStep } from "./PartStep";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
 import { useObsidianLink } from "./useObsidianLink";
@@ -45,12 +52,13 @@ const SLIDE_MS = 260;
 const REGULAR_BUTTON = 240;
 
 /**
- * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, Studienbeginn, Variante, Über dich (Vorname and
+ * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, the Nebenfach or second subject of a degree made
+ * of parts (`PartStep`), Studienbeginn, Variante, Über dich (Vorname and
  * Zielnote, optional), interests, where the documents live, Uni-Login with "Später". The progress bar and the way back at the
  * top; the answers so far as "Deine Angaben" (`OnboardingSummary`), above the step on a phone and beside it on a wide iPad, each
  * row a way back to its step. The step's button at the bottom on a phone, under the step on an iPad (`OnboardingFrame`); on the
  * last step "Verbinden" in that place, "Später" under it on a phone and beside it on an iPad, under it where it doesn't fit.
- * What is stored when: the programme and each followed group at once, the storage place before the login (so the first
+ * What is stored when: the programme with its parts and each followed group at once, the storage place before the login (so the first
  * documents land there), Vorname and Zielnote as their step is left, Studienbeginn and Variante when the start completes. The
  * central data is fetched as the screen opens; without it (offline) the interests step stays away and Einstellungen › Quellen
  * und Interessen has the groups.
@@ -101,9 +109,14 @@ export function OnboardingScreen() {
   const family = other ? undefined : familyOf(programmeId);
   // The POs the study start leaves open: the step asks only where there are two.
   const pos = family ? poChoices(family, studyStart, today) : [];
+  // A degree made of parts: its second part is a step of its own, where the thesis goes a choice for later (Einstellungen).
+  const degree = other ? null : headedDegree(study.profile);
+  const slot = degree && partSlot(degree.frame);
+  const thesisLater = degree !== null && choosesThesisPart(degree.frame);
   const steps = onboardingSteps({
+    part: slot !== null,
     pos: pos.length,
-    tracks: tracks.length,
+    tracks: thesisLater ? 1 : tracks.length,
     groups: interests.groups.length,
     leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
     outside: !interests.inDepartment,
@@ -177,11 +190,21 @@ export function OnboardingScreen() {
     if (!steps.includes(next)) setOpened((before) => [...before, next]);
     goTo(next);
   };
-  // Another programme, also another PO, asks its own Variante (`heldTrack`).
-  const pickProgramme = (programme: string) => void actions.answerFirstStart({ programme });
   /**
-   * The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`). The
-   * store moves it inside its write, from the PO the tap before left: this render's PO may be one a write still on its way replaces.
+   * The programme, with the parts of the degree it heads (the stored ones that still fit it kept, `partsOfPick`); a single
+   * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
+   */
+  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) => void actions.answerFirstStart({ programme, parts });
+  /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
+  const pickPart = (subject: ProgrammeFamily | null) => {
+    if (!degree) return;
+    const part = subject ? poOfFamily(subject, partInSlot(degree) ?? "", studyStart, today) : null;
+    pickProgramme(programmeId, withPart(degree, part));
+  };
+  /**
+   * The PO follows the study start, except one the student chose in the PO step while the new start allows it (`poForStart`); in
+   * a degree made of parts each part's. The store moves it inside its write, from the PO the tap before left: this render's PO may
+   * be one a write still on its way replaces.
    */
   const changeStart = (start: SemesterName) => {
     setStudyStart(start);
@@ -200,6 +223,8 @@ export function OnboardingScreen() {
         onPicked={(picked) => pickProgramme(poOfFamily(picked, programmeId, studyStart, today))}
         missing={{ picked: other, onPick: () => pickProgramme(OTHER_PROGRAMME), name: missingName, onName: setMissingName }}
       />
+    ) : step === "part" ? (
+      degree ? <PartStep degree={degree} onPicked={pickPart} /> : null
     ) : step === "start" ? (
       <StartStep value={studyStart} onChange={changeStart} />
     ) : step === "po" ? (
@@ -273,7 +298,7 @@ export function OnboardingScreen() {
   const parts: FrameParts = {
     onBack: step === "welcome" ? null : () => go(-1),
     progress: count ? <OnboardingProgress index={count.index} count={count.count} /> : null,
-    title: stepTitle(step, deviceWord() === "PC"),
+    title: stepTitle(step, deviceWord() === "PC", slot?.role),
     body,
     action,
     summary:
@@ -291,12 +316,13 @@ export function OnboardingScreen() {
 
 /**
  * Where a stacked step stands. On a phone at the bottom, over Weiter, except the Studiengang: its degrees switch lists of 2 to
- * 10 rows, and a list that grew upward would move the switch under the finger (design.md: switching never moves the control).
+ * 10 rows, and a list that grew upward would move the switch under the finger (design.md: switching never moves the control);
+ * and the part step, a list as long as the subjects that combine, read from the top as the Studiengang's.
  * On an iPad, whose button follows the step, from the top; the welcome in the middle.
  */
 function anchorOf(step: OnboardingStep, regular: boolean): Anchor {
   if (regular) return step === "welcome" ? "centre" : "top";
-  return step === "programme" ? "top" : "bottom";
+  return step === "programme" || step === "part" ? "top" : "bottom";
 }
 
 const styles = StyleSheet.create({

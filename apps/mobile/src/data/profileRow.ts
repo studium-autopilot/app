@@ -12,6 +12,8 @@ import { isRecord, putSyncedRows, syncRow } from "./userRows";
 
 const KIND = "profile";
 const KEY = "profile";
+/** One choice (`services/studyActions.ts` writes them together): a merge keeps all three of one write or none. */
+const DEGREE_CHOICE = ["programme", "parts", "track"] as const;
 
 export const EMPTY_PROFILE: StudyProfile = { studyStart: null, track: "open", leaveSemesters: [] };
 
@@ -23,6 +25,24 @@ export const profileRow = (db: Db): Promise<SyncRow | null> => syncRow(db, KIND,
 const optional = <K extends string, V>(key: K, value: V | null): Partial<Record<K, V>> =>
   (value === null ? {} : { [key]: value }) as Partial<Record<K, V>>;
 
+/** A field's stamp time in a stored value's `~`, null where it has none (the whole-row form). */
+function stampTime(stored: Record<string, unknown>, field: string): number | null {
+  const stamps = stored["~"];
+  const stamp = isRecord(stamps) ? stamps[field] : undefined;
+  return Array.isArray(stamp) && typeof stamp[0] === "number" ? stamp[0] : null;
+}
+
+/**
+ * Whether the parts are a first start's beside a programme the student's edit wrote without them: an older app's edit, merged
+ * with a new device's answers given before its first sync. This app writes programme and parts together, so that edit chose the
+ * degree without parts, and as every edit it wins over the provisional answers (docs/sync.md › Merge). Parts the student chose in
+ * Einstellungen carry a real stamp and stay, also beside an older app's later programme.
+ */
+function partsGaveWay(stored: Record<string, unknown>): boolean {
+  const [parts, programme] = [stampTime(stored, "parts"), stampTime(stored, "programme")];
+  return parts !== null && programme !== null && parts < PROVISIONAL_BELOW && programme >= PROVISIONAL_BELOW;
+}
+
 /** The profile a stored value holds (the default where there is none, a damaged field left out), and whether the first start is done. */
 export function decodeProfile(stored: Record<string, unknown> | undefined): { profile: StudyProfile; onboarded: boolean } {
   if (!stored) return { profile: EMPTY_PROFILE, onboarded: false };
@@ -33,6 +53,10 @@ export function decodeProfile(stored: Record<string, unknown> | undefined): { pr
       leaveSemesters: Array.isArray(stored.leaveSemesters) ? (stored.leaveSemesters as string[]) : [],
       ...optional("targetGrade", typeof stored.targetGrade === "number" ? stored.targetGrade : null),
       ...optional("programme", typeof stored.programme === "string" ? stored.programme : null),
+      ...optional(
+        "parts",
+        Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") && !partsGaveWay(stored) ? (stored.parts as string[]) : null,
+      ),
       ...optional("firstName", typeof stored.firstName === "string" && stored.firstName.trim() ? stored.firstName.trim() : null),
     },
     onboarded: stored.onboarded === true,
@@ -54,16 +78,17 @@ export function profileOf(row: SyncRow | null): { profile: StudyProfile; onboard
 /**
  * Writes the fields of `patch` at `stamp`, merged into the stored row field by field. In the caller's transaction. A real stamp is
  * the student's edit and wins over each field held (core `writeFields`); a provisional one gives way to every real field.
+ * Programme, parts and track are one choice and take one stamp (`DEGREE_CHOICE`).
  */
 export async function writeProfileFields(db: SyncedTx, patch: ProfilePatch, stamp: Stamp): Promise<void> {
   const edit = stamp.at >= PROVISIONAL_BELOW;
-  await putSyncedRows(db, [writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit)]);
+  await putSyncedRows(db, [writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit, [DEGREE_CHOICE])]);
 }
 
 /** Every field of the profile at `at`, an absent optional one cleared: the demo's student. */
 export async function saveProfile(db: SyncedTx, profile: StudyProfile, onboarded: boolean, at: Stamp): Promise<void> {
-  const { programme, targetGrade, firstName, ...required } = profile;
-  await writeProfileFields(db, { ...required, programme, targetGrade, firstName, onboarded }, at);
+  const { programme, parts, targetGrade, firstName, ...required } = profile;
+  await writeProfileFields(db, { ...required, programme, parts, targetGrade, firstName, onboarded }, at);
 }
 
 /**

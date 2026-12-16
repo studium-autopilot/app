@@ -2,7 +2,7 @@ import { daysBetween, isOtherProgramme, type DashboardTiles, type IsoDate, type 
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
 import { count, dateRange, dateWithDistance, distance, joinParts, shortDate, time } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
+import { endsSoon, orientationLine } from "../../ui/labels";
 import { Tile } from "../../ui/Tile";
 import { TileGrid } from "../../ui/TileGrid";
 import { openPage } from "../../ui/navigation";
@@ -103,7 +103,7 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
         value={`${tiles.ects.earned} / ${tiles.ects.total}`}
         bar={tiles.ects.earned / tiles.ects.total}
         // As on the iPhone: "Orientierungsprüfung bestanden" took two lines and made the row's tallest tile (review o3).
-        sub={!orientation ? undefined : orientation.met ? "OP bestanden" : `OP ${orientation.ects} / ${orientation.required}`}
+        sub={!orientation ? undefined : orientationLine(orientation)}
         onPress={() => openPage("/studium")}
       />
       <Tile label="Gesamtnote" value={overall.value} valueSmall={overall.words} sub={overall.sub} onPress={() => openPage("/studium")} />

@@ -3,6 +3,7 @@
  * plan, and ECTS that add up. The tests run it on every bundled catalog, and the app once per catalog when it first loads it
  * (`catalog/registry.ts`), so a failure there is a programming error.
  */
+import { frameOf } from "../catalog/frames/index";
 import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const EPSILON = 1e-9;
@@ -44,12 +45,16 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   // A block in two groups would get its grade in the first and its ECTS in both (`groupTotals`).
   const graded = rules.grade.groups.flatMap((group) => group.blocks);
   graded.filter((id, index) => graded.indexOf(id) !== index).forEach((id) => at(`grade: block ${id} in more than one group`));
-  const weights = rules.grade.groups.reduce((total, group) => total + group.weight, 0);
-  if (rules.grade.weighting === "factor") {
-    // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
-    if (rules.grade.groups.length === 0) at("grade: no groups");
-    if (rules.grade.groups.some((group) => !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
-  } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  // A degree made of parts weighs each part's groups within the part (`GradePart`).
+  const sets = rules.grade.parts?.map((part) => ({ groups: part.groups.map((i) => rules.grade.groups[i]), weighting: part.weighting })) ?? [rules.grade];
+  for (const { groups, weighting } of sets) {
+    const weights = groups.reduce((total, group) => total + (group?.weight ?? 0), 0);
+    if (weighting === "factor") {
+      // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
+      if (groups.length === 0) at("grade: no groups");
+      if (groups.some((group) => !group || !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
+    } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
+  }
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
   for (const group of rules.orientation?.groups ?? []) {
     const outside = group.modules.filter((code) => !rules.orientation?.modules.includes(code));
@@ -81,8 +86,28 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   return issues;
 }
 
-export function catalogIssues(catalog: ProgrammeCatalog): string[] {
+/**
+ * A part catalog's place in its frame, and what composing it with other parts needs (`composedCatalog`): ids free of the `:` and
+ * `+` composed ids use, and areas only in a Hauptfach, a degree's one part with Schwerpunkte, since a track has one areas block.
+ */
+function partIssues(catalog: ProgrammeCatalog): string[] {
+  const part = catalog.part;
+  if (!part) return [];
   const issues: string[] = [];
+  const frame = frameOf(part.frame);
+  if (!frame) issues.push(`part: unknown frame ${part.frame}`);
+  else if (!frame.slots.roles.some((slot) => slot.role === part.role)) issues.push(`part: ${part.frame} has no ${part.role}`);
+  if (part.excludes?.includes(part.subject)) issues.push("part: excludes its own Fachgebiet");
+  const ids = [catalog.id, ...catalog.areas.map((a) => a.id), ...Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((b) => b.id))];
+  for (const id of ids) if (/[:+]/.test(id)) issues.push(`part: id ${id} holds : or +`);
+  const areas = Object.values(catalog.rules).some((rules) => rules.blocks.some((block) => block.pool.kind === "areas"));
+  if ((areas || catalog.areas.length > 0) && part.role !== "major") issues.push(`part: areas in a ${part.role}`);
+  if (catalog.areas.some((area) => area.anyModule)) issues.push("part: an area taking any module would take the other parts' too");
+  return issues;
+}
+
+export function catalogIssues(catalog: ProgrammeCatalog): string[] {
+  const issues: string[] = [...partIssues(catalog)];
   const trackIds = catalog.tracks.map((t) => t.id);
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");

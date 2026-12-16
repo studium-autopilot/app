@@ -1,4 +1,17 @@
-import { chosenTrack, familyOf, isOtherProgramme, poChoices, programmeOf, type ProgrammeId, type TrackChoice } from "@studium-autopilot/core";
+import {
+  choosesThesisPart,
+  chosenTrack,
+  degreeOf,
+  familyOf,
+  headedDegree,
+  isOtherProgramme,
+  partSlot,
+  poChoices,
+  programmeOf,
+  PROGRAMMES,
+  type ProgrammeId,
+  type TrackChoice,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
 import { freeGrade } from "../../ui/format";
@@ -6,7 +19,7 @@ import { trackLabel } from "../../ui/labels";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
-import { poLabel, studyStartChoices, trackChoices } from "./profileChoices";
+import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
 import { SettingRow, useMenuSymbol } from "./SettingRow";
 
@@ -18,7 +31,10 @@ function leaveWord(leave: readonly string[]): string {
 
 /**
  * Deine Angaben: the Vorname on its own, then the study: Studiengang with its Prüfungsordnung (only where the study start leaves
- * a choice) and its Variante under it (a Variante the programme decides alone is greyed there), Studienbeginn, Urlaubssemester and
+ * a choice), the second part of a degree made of parts (Nebenfach, zweites Fach: its name, "Noch nicht in der App" where the app
+ * has none, "Wählen" for a profile from before parts, which stays a single programme until the student chooses), and its Variante
+ * under it (a Variante the programme decides alone is greyed there; where the Lehramt degree's only choice is the subject that
+ * carries the thesis, "Abschlussarbeit"), Studienbeginn, Urlaubssemester and
  * Zielnote; for a programme the app doesn't have yet its name in the student's words (`programmeName`), without Variante and
  * Zielnote. Each row changes only its own setting, in a pull-down where there are a few choices, else in a sheet with that one
  * field.
@@ -41,6 +57,12 @@ export function ProfileSettings() {
   const pos = family && family.pos.length > 1 ? poChoices(family, profile.studyStart, today) : [];
   const own = family?.pos.find((p) => p.id === programmeId);
   const poOptions = family ? (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: poLabel(family, p) })) : [];
+  const degree = other ? null : headedDegree(profile);
+  const slot = degree && partSlot(degree.frame);
+  const composed = degreeOf(profile);
+  const partner = composed ? partInSlot(composed) : undefined;
+  const partName = partner === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partner)?.part?.name ?? partner);
+  const thesis = composed !== null && choosesThesisPart(composed.frame);
   return (
     <>
       <RowGroup>
@@ -56,6 +78,15 @@ export function ProfileSettings() {
       </RowGroup>
       <RowGroup label="Studium">
         <SettingRow symbol="graduationcap" title="Studiengang" detail={programme} active={Boolean(programme)} onPress={() => router.push("/studiengang")} />
+        {slot ? (
+          <SettingRow
+            symbol="book.closed"
+            title={PART_SLOT_LABEL[slot.role]}
+            {...(composed ? { detail: partName } : { state: "Wählen", tone: "accent" as const })}
+            active={partner !== undefined}
+            onPress={() => router.push("/teilfach")}
+          />
+        ) : null}
         {poOptions.length > 1 ? (
           <MenuRow<ProgrammeId>
             symbol={poSymbol}
@@ -70,11 +101,11 @@ export function ProfileSettings() {
         {other ? null : tracks.length ? (
           <MenuRow<TrackChoice>
             symbol={trackSymbol}
-            title="Variante"
+            title={thesis ? "Abschlussarbeit" : "Variante"}
             value={track ?? "open"}
             options={tracks}
             onChange={(choice) => void actions.updateProfile({ track: choice })}
-            detail="Deine Spezialisierung im Studiengang"
+            detail={thesis ? "Das Fach, in dem du sie schreibst" : "Deine Spezialisierung im Studiengang"}
           />
         ) : (
           // The programme has one Variante: nothing to choose, so the row is greyed under the Studiengang that decides it.

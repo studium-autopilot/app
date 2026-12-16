@@ -4,6 +4,21 @@
   "university": "Universität Tübingen",
   "department": "wiwi",
   "faculty": "wiso",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "bwl",
+    "name": "Betriebswirtschaftslehre",
+    "sources": [
+      {
+        "doc": "BT Nebenfach BWL 2023",
+        "ref": "§ 1, § 2 Abs. 1 S. 1",
+        "page": "PDF-S. 1",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/"
+      }
+    ]
+  },
   "sources": [
     {
       "id": "bt",

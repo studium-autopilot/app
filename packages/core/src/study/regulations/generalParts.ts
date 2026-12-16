@@ -9,6 +9,7 @@
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
+import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 
@@ -80,8 +81,7 @@ function rahmenordnung(id: string, name: string, pages: Record<string, string>, 
 }
 
 /** The Lehramt's general parts: their own paragraphs, retakes counted from the first failure, no Überdenkung, no deadline for a Nachteilsausgleich. */
-function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirmed: boolean, pages: Record<string, string>): ExamProcedure {
-  const source = at(name);
+function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirmed: boolean, source: (ref: LehramtRef) => RuleSource): ExamProcedure {
   return {
     id,
     name,
@@ -89,22 +89,22 @@ function lehramt(id: string, name: string, writtenWorkingDays: number, unconfirm
       writtenWorkingDays,
       oralWorkingDays: id === "bed2015" ? 4 : 6,
       saturdayCounts: false,
-      sources: [source("§ 25 Abs. 2", pages.withdrawal as string)],
+      sources: [source("§ 25 Abs. 2")],
       ...(unconfirmed ? { unconfirmed: true as const } : {}),
     },
-    illness: { sources: [source("§ 25 Abs. 3", pages.illness as string)], certificate: null },
-    noShow: { sources: [source("§ 25 Abs. 1 und 4", pages.noShow as string)] },
+    illness: { sources: [source("§ 25 Abs. 3")], certificate: null },
+    noShow: { sources: [source("§ 25 Abs. 1 und 4")] },
     retake: {
       maxAttempts: 3,
       withinSemesters: [2, 2],
       graceWeeks: null,
       passedRepeatable: false,
-      sources: [source("§ 19 Abs. 1 und 2", pages.retake as string)],
+      sources: [source("§ 19 Abs. 1 und 2")],
     },
-    passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [source("§ 14 Abs. 3, § 18 Abs. 1", pages.passing as string)] },
-    inspection: { withinWeeks: 4, sources: [source("§ 28 Abs. 2 und 3", pages.inspection as string)] },
+    passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [source("§ 14 Abs. 3, § 18 Abs. 1")] },
+    inspection: { withinWeeks: 4, sources: [source("§ 28 Abs. 2 und 3")] },
     reconsideration: null,
-    disadvantage: { weeksBefore: null, sources: [source("§ 10 Abs. 4", pages.disadvantage as string)] },
+    disadvantage: { weeksBefore: null, sources: [source("§ 10 Abs. 4")] },
   };
 }
 
@@ -186,24 +186,9 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
-  lehramt("bed2015", "AT B.Ed. 2015", 12, true, {
-    withdrawal: "S. 488",
-    illness: "S. 489",
-    noShow: "S. 488 f.",
-    retake: "S. 485 f.",
-    passing: "S. 482, 485",
-    inspection: "S. 491",
-    disadvantage: "S. 479",
-  }),
-  lehramt("med2018", "AT M.Ed. 2018", 1, false, {
-    withdrawal: "S. 820",
-    illness: "S. 820",
-    noShow: "S. 820",
-    retake: "S. 815 f.",
-    passing: "S. 811 f., 815",
-    inspection: "S. 823",
-    disadvantage: "S. 808",
-  }),
+  // Their pages with every Lehramt subject's citations of the same general parts (`lehramtSources.ts`).
+  lehramt("bed2015", AT_BED.doc, 12, true, atBed),
+  lehramt("med2018", AT_MED.doc, 1, false, atMed),
   physikMaster(),
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.

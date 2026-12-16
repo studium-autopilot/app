@@ -1,0 +1,51 @@
+/**
+ * The Bachelor programmes: single-subject ones and the Hauptfächer of a B.A. Kombinationsstudiengang (role `major`). One line
+ * each, by name, as the picker lists them; a new catalog of this degree goes here.
+ */
+import baComputerlinguistik from "../../../../data/catalogs/ba-computerlinguistik-po2014.json";
+import baErziehungswissenschaft from "../../../../data/catalogs/ba-erziehungswissenschaft-po2018.json";
+import baSozialeArbeit from "../../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
+import bscBiochemie2014 from "../../../../data/catalogs/bsc-biochemie-po2014.json";
+import bscBioinformatik from "../../../../data/catalogs/bsc-bioinformatik-po2021.json";
+import bscBiologie from "../../../../data/catalogs/bsc-biologie-po2024.json";
+import bscChemie2014 from "../../../../data/catalogs/bsc-chemie-po2014.json";
+import bscChemie2025 from "../../../../data/catalogs/bsc-chemie-po2025.json";
+import bscGeographie from "../../../../data/catalogs/bsc-geographie-po2021.json";
+import bscIba from "../../../../data/catalogs/bsc-iba-po2023.json";
+import bscIe from "../../../../data/catalogs/bsc-ie-po2023.json";
+import bscInformatik from "../../../../data/catalogs/bsc-informatik-po2021.json";
+import bscKognitionswissenschaft from "../../../../data/catalogs/bsc-kognitionswissenschaft-po2022.json";
+import bscMedieninformatik from "../../../../data/catalogs/bsc-medieninformatik-po2021.json";
+import bscPhysik2013 from "../../../../data/catalogs/bsc-physik-po2013.json";
+import bscPhysik2022 from "../../../../data/catalogs/bsc-physik-po2022.json";
+import bscPsy2021 from "../../../../data/catalogs/bsc-psychologie-po2021.json";
+import bscPsy2026 from "../../../../data/catalogs/bsc-psychologie-po2026.json";
+import bscPsyPoly2021 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2021.json";
+import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent-po2026.json";
+import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
+import { programme, type Bundled } from "./entry";
+
+export const BACHELOR: readonly Bundled[] = [
+  programme("bachelor", baComputerlinguistik),
+  // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
+  programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
+  programme("bachelor", baSozialeArbeit),
+  programme("bachelor", bscBiochemie2014),
+  programme("bachelor", bscBioinformatik),
+  programme("bachelor", bscBiologie),
+  programme("bachelor", bscChemie2025),
+  programme("bachelor", bscChemie2014),
+  programme("bachelor", ecoba),
+  programme("bachelor", bscGeographie),
+  programme("bachelor", bscInformatik),
+  programme("bachelor", bscIba),
+  programme("bachelor", bscIe),
+  programme("bachelor", bscKognitionswissenschaft),
+  programme("bachelor", bscMedieninformatik),
+  programme("bachelor", bscPhysik2022),
+  programme("bachelor", bscPhysik2013),
+  programme("bachelor", bscPsy2026),
+  programme("bachelor", bscPsy2021),
+  programme("bachelor", bscPsyPoly2026),
+  programme("bachelor", bscPsyPoly2021),
+];

@@ -1,4 +1,4 @@
-import { overallGrade, targetOutlook, type StudyData, type TargetOutlook } from "@studium-autopilot/core";
+import { overallGrade, targetOutlook, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Card } from "../../ui/Card";
@@ -9,21 +9,9 @@ import { Row } from "../../ui/Row";
 import { RowGroup } from "../../ui/RowGroup";
 import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
+import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts } from "./studyModel";
-
-const OUTLOOK: Readonly<Record<TargetOutlook["kind"], string>> = {
-  none: "Ab der ersten Note steht hier der nötige Schnitt",
-  needs: "",
-  safe: "Sicher: Bestehen reicht",
-  unreachable: "Nicht mehr erreichbar, auch nicht mit lauter 1,0",
-  done: "",
-};
-
-function outlookText(outlook: TargetOutlook, decimals: number): string {
-  if (outlook.kind === "needs") return `Im Schnitt ${averageGrade(outlook.average, decimals)} in den übrigen Modulen nötig`;
-  if (outlook.kind === "done") return outlook.reached ? "Erreicht" : "Nicht erreicht";
-  return OUTLOOK[outlook.kind];
-}
+import { outlookText } from "./targetText";
 
 function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string }[] }) {
   return (
@@ -45,7 +33,10 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
 /**
  * Gesamtnote: the grade in the display serif, then on the scale from the best grade to the pass limit, with its weighted parts, the Zielnote and the mean
  * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
- * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote.
+ * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote. A degree
+ * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
+ * Gesamtnote stays provisional until every part is there, and what the Zielnote needs is said for the parts in the app alone
+ * (`outlookText`).
  */
 export function GradeCard({ study }: { study: StudyData }) {
   const { catalog, modules, profile, courses } = study;
@@ -58,7 +49,8 @@ export function GradeCard({ study }: { study: StudyData }) {
   const decimals = catalog.grades.decimals;
   const parts = gradeParts(study);
   const weighted = parts.length > 1;
-  const provisional = weighted && parts.some((part) => part.mean === null);
+  const missing = catalog.composition?.missing ?? [];
+  const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
   const marks: GradeMark[] = [
     ...(weighted ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }])) : []),
     ...(target !== undefined ? [{ value: target, kind: "target" as const }] : []),
@@ -69,10 +61,10 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(overall.grade !== null ? [{ kind: "overall" as const, text: "Gesamtnote" }] : []),
     ...(target !== undefined ? [{ kind: "target" as const, text: `Zielnote ${freeGrade(target)}` }] : []),
     ...(outlook.kind === "needs" ? [{ kind: "needed" as const, text: `nötig ${averageGrade(outlook.average, decimals)}` }] : []),
-    ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: "Teilnoten" }] : []),
+    ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }] : []),
   ];
   const partLabel = (part: (typeof parts)[number]) =>
-    `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${part.mean === null ? "noch keine Note" : averageGrade(part.mean, decimals)}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
+    `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${part.mean === null ? "noch keine Note" : averageGrade(part.mean, part.decimals)}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
   return (
     <View style={styles.stack}>
       <Card label="Gesamtnote">
@@ -94,7 +86,7 @@ export function GradeCard({ study }: { study: StudyData }) {
           accessibilityLabel={[
             overall.grade !== null ? `Gesamtnote ${averageGrade(overall.grade, decimals)}${provisional ? " vorläufig" : ""}` : null,
             ...legend.filter((item) => item.kind !== "overall").map((item) => item.text),
-            outlook.kind === "none" ? null : outlookText(outlook, decimals),
+            outlook.kind === "none" ? null : outlookText(outlook, decimals, missing),
           ]
             .filter(Boolean)
             .join(", ")}
@@ -108,7 +100,7 @@ export function GradeCard({ study }: { study: StudyData }) {
                   {weighted ? joinParts(part.name, percent(part.weight)) : "Benotet"}
                 </Txt>
                 <Txt variant="meta" tone={part.mean === null ? "muted" : "text"} tabular>
-                  {part.mean === null ? "–" : averageGrade(part.mean, decimals)}
+                  {part.mean === null ? "–" : averageGrade(part.mean, part.decimals)}
                 </Txt>
               </View>
               <ProgressBar share={part.total ? part.graded / part.total : 0} />
@@ -117,11 +109,21 @@ export function GradeCard({ study }: { study: StudyData }) {
               </Txt>
             </View>
           ))}
+          {missing.map((role, index) => (
+            <View key={`${role}-${index}`} style={styles.line}>
+              <Txt variant="meta" tone="text" style={styles.flex}>
+                {PART_SLOT_LABEL[role]}
+              </Txt>
+              <Txt variant="meta" tone="muted">
+                {PART_MISSING}
+              </Txt>
+            </View>
+          ))}
         </View>
       </Card>
       <RowGroup>
         {target !== undefined ? (
-          <Row title={`Zielnote ${freeGrade(target)}`} meta={outlookText(outlook, decimals)} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
+          <Row title={`Zielnote ${freeGrade(target)}`} meta={outlookText(outlook, decimals, missing)} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
         ) : (
           <Row title="Zielnote" end={{ kind: "value", text: "Eintragen", tone: "accentText" }} onPress={() => router.push("/zielnote")} />
         )}

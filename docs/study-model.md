@@ -33,7 +33,12 @@ does a single-subject programme of another department that fits it.
   A printed code that some catalog writes with a prefix names a different module per catalog, so it is never a distinctive form,
   however distinctive it looks (Psychologie's `PSYDIAG`, 6 ECTS under the PO 2021 and `BPSY-PSYDIAG` with 3 under the PO 2026):
   found as distinctive, it would name the unprefixed module to a student whose catalog has only the prefixed one. The prefixed
-  code itself names one module everywhere and may be distinctive. A code counts in a title only as a word of its own (`asWord`):
+  code itself names one module everywhere and may be distinctive. An older PO whose handbook prints a code the current PO prints
+  for another module writes it with a prefix of the programme and the PO's year, its `codePrefix` (Soziologie PO 2018's
+  `SOZ18-So-B1` beside PO 2023's `So-B1`): a title printing `So-B1` then names each student's own module, alone and in a degree
+  whichever part holds it, since each part keeps its prefix. A test asks every code that writes another catalog's code behind a
+  prefix for that `codePrefix`. Rejected: reading a distinctive code the catalog lacks as its prefixed form, which would put
+  another programme's code (a WiWi `B110` before an `XY-B110`) on a module of this one. A code counts in a title only as a word of its own (`asWord`):
   a letter of any case or script, umlauts and ß included, or a digit right beside it makes it part of another word ("B100a",
   "ÜOC1", "M_KliPP_Seminar"), while punctuation bounds it ("B180-1", "Übung_B110").
   A reader of a stored or synced record (Lernplan settings, Heute's day, own lists, the connector's inbox items and text pack)
@@ -86,6 +91,64 @@ does a single-subject programme of another department that fits it.
   without an entry keeps its catalog name. Two modules of a catalog read alike only where their titles do (B430A/B: 6 and 9 ECTS of one course). The catalog
   files keep their sources' names; the extracted handbooks hold no short names.
 
+## Degrees made of parts (`catalog/degree.ts`, `catalog/compose*.ts`, `catalog/frames/`; Philip, 13.12.)
+A B.A. Kombinationsstudiengang (KRPO 2021: a Hauptfach with its überfachliche Kompetenzen, and a Nebenfach) and Lehramt Gymnasium
+(B.Ed. AT 2015, M.Ed. AT 2018: two subjects and the Bildungswissenschaften) are one degree made of parts, each part studied under
+its own Besonderer Teil.
+- **A part is an ordinary catalog** with a `part` that places it in its frame, so each part is checked, sourced and looked up like
+  any programme. What the parts share (slots, thesis, Gesamtnote, combination) lives in the **frame**, one per framework
+  ordinance, in code, each value sourced. A slot may take parts of another frame (`accepts`: a
+  Nebenfach built for KRPO 2021 under an older Fachbereich's Hauptfach), or of any frame where the ordinance restricts them by
+  subject alone (KRPO 2021 § 3 (1): every Nebenfach but those of the Hauptfach's negative list and of its own Fachgebiet); the
+  degree's Gesamtnote, thesis and combination stay its first part's frame's.
+- **Profile:** `programme` stays the first part (the Hauptfach, the first subject), so an older app keeps reading a programme it
+  knows. `parts` lists every part, starting with `programme`, and counts only while it does: an older app that picks another
+  programme writes `programme` and `track` without `parts`, and the mismatch reads as the single programme it chose, never as that
+  programme with another one's Nebenfach; its whole-row write drops `parts` (docs/sync.md). Programme, parts and track are one
+  choice, written together. A profile without `parts` is a single programme exactly as before: that is the migration, nothing is
+  rewritten. A B.Ed./M.Ed. Wirtschaftswissenschaft student from before parts stays a single programme until they choose the
+  second subject or "Mein Fach fehlt"; Einstellungen offers it ("Wählen"), and picking the same Studiengang again there, then
+  leaving its part step, changes nothing.
+- **One seam:** `catalogOf(profile)` returns the single catalog or the composed one, and `studyRulesOf` answers the composed id, so
+  every consumer keeps one catalog. The composed id is the frame and the parts (`bed2015:bed-wiwi-po2015+…`), never a part's own.
+  The first part keeps its block and area ids and every later part's are prefixed with its id, so the stored `countsIn` of a
+  student who had the first part alone still matches. A module two parts list counts once, in the first part that lists it
+  (AT B.Ed./M.Ed. § 3 (3)); an `any` pool takes only its part's own modules, never the partner's. ECTS add up; the latest study
+  semester for all exams is the strictest part's (a Nebenfach BT that extends it beside a longer Hauptfach isn't modelled). The
+  CP of Zusatzleistungen are capped for the degree as a whole where the frame says so (B.Ed.: 24 CP of Vorleistungen Masterstudium
+  across both subjects and the Bildungswissenschaften, BT IV § 1 (2); M.Ed.: 21, AT § 1 (4)), never as the sum of the parts' caps.
+  Where the frame has no cap of its own, each part keeps its own (KRPO 2021 § 2 (5) S. 1: per Teilstudiengang, up to what its BT
+  allows), and the degree's are their sum, in the catalog and in Regeln alike.
+- **Tracks:** one per part, joined, only where exactly one part carries the thesis, of a role the frame lets carry it; none only
+  while a part that could carry it is missing, since the thesis may be written there. The id joins only the tracks of parts with
+  a choice, so a part with one track bundled later (the Bildungswissenschaften) changes no stored choice, and a degree whose only
+  choice is one part's reads that part's own track id, as an older app reads it. In Lehramt the only choice is which part carries
+  the thesis: Einstellungen asks it as "Abschlussarbeit", not the first start, since few know it in their first semester; until
+  then the plan has it in the first subject.
+- **Gesamtnote in two steps:** each part's Fachnote from its own groups by its own weighting, cut to its own decimals; then the
+  parts by the frame's weights, scaled to the parts that have grades, as groups are within a programme; the thesis a part of its
+  own where the frame weighs it so (B.Ed. 43/43/9 and thesis 5, M.Ed. 27/27/32 and thesis 14). KRPO weighs by CP, the Hauptfach's
+  less its ungraded überfachliche Kompetenzen: § 35 (2) S. 2 weighs by "the CP for each subject under § 2 (3)", which gives the
+  Nebenfach 60 and the überfachliche Kompetenzen theirs apart, 99 : 60 at 180 CP. While a part is missing the Gesamtnote is
+  provisional.
+- **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
+  as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
+  by the earliest deadline (the safe side).
+- **Module deadlines are no Orientierungsprüfung** (coordinator, 13.12.). KRPO 2021 has none; its § 32 (AmtlBek 4/2021 S. 107 f.)
+  lets a part's Besonderer Teil set deadlines for single module exams, a missed one ending the Prüfungsanspruch in that part. They
+  are the same rule with `kind: "moduleDeadline"`: the app names them "Fristmodule" ("Frist" where room is short, "erfüllt" once
+  met), never "Orientierungsprüfung", the connector's snapshot carries the kind, and the central department's
+  Orientierungsprüfung dates attach only to a part of the department whose rule is one. Several parts' together are an
+  Orientierungsprüfung only where each part's is.
+- **Picker:** one step per part. After a programme that heads a degree (a Hauptfach, a Lehramt subject) the step for the slot
+  after it offers only the parts that may fill it: its role, its frame or one the slot accepts, never one Fachgebiet twice,
+  neither side's exclusions. "Mein Fach fehlt" keeps the degree with the parts it has; the missing slot shows as "Noch nicht in
+  der App" in Einstellungen and Studium. A slot the frame fills with its only catalog (the Bildungswissenschaften) is no step,
+  and that catalog is in no picker list nor the university's list: a Studienbereich, not a Studiengang. A Nebenfach picked on its
+  own stays a single programme, for a student whose Hauptfach the app lacks. Picking a single programme clears `parts`; picking
+  another first part keeps the parts that still fit it. Each part's PO follows the study start as a single programme's does
+  (`partsForStart`); only the first part's PO is asked where two fit, a later part takes its start's.
+
 ## Regulations (`regulations/`)
 The rules a student meets by a date, next to the catalogs. Every rule names its sources (document, paragraph, page) and their
 kind, so the app never passes off what only the examinations office's FAQ, a leaflet, the handbook or the model plan says as
@@ -106,7 +169,10 @@ What no source says is null, never another programme's value.
   gives them in words and dates none.
 - **General part:** a programme follows the one its Besonderer Teil names: a 2021 Rahmenordnung, or a general part of its own from
   before (Computerlinguistik's). Named "in der jeweils geltenden Fassung", that is the latest version, even where an older one is
-  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013).
+  linked next to the Besonderer Teil (the M.A. Computerlinguistik's Neuphilologie general part: 2017, not 2013). In a degree made of
+  parts each part keeps its own (a KRPO Hauptfach beside a Nebenfach under an older Fachbereich's AT): a module's exams, its
+  Fristen and the thesis follow its part's, never the first part's for all, and Prüfungen shows the rules once per general part,
+  named by its parts, or once without names where every part shares one.
 - **Unconfirmed:** the B.Ed.'s withdrawal days, which may not cover Wiwi exams imported from a B.Sc. (§ 25 Abs. 6).
 - **M.Sc. withdrawal:** follows MRPO § 22 Abs. 1 as the B.Sc.'s does: the Master FAQ's "only during the registration window" is
   outdated, and for a written exam the Prüfungsamt's Fristen page for the whole Fachbereich also ends it the day before
@@ -160,7 +226,9 @@ What no source says is null, never another programme's value.
   modules passed without a grade are `missing`, off-step grades `invalid`; recognised grades may be converted values from 1.0
   to 4.0.
 - **Zielnote** (`targetOutlook`): the mean the grades still to come need. It ignores the cut of the Gesamtnote, so it errs on
-  the safe side.
+  the safe side. It counts only the parts the app has: while a part of a degree is missing, the app says every outlook
+  ("erreicht", "nicht mehr erreichbar", the mean needed) only for those parts ("Ohne Zweites Fach gerechnet: …"), never for the
+  degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71).
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
 
@@ -243,8 +311,8 @@ AmtlBek 21/2021, which changes only § 28 (6); nothing later); MHB = Modulhandbu
 (24.03.2026); ZIO = Zulassungs- und Immatrikulationsordnung (17.12.2025).
 
 ## Open
-Two readings the Prüfungsamt hasn't confirmed. They aren't asked: they change at most the second decimal of an unofficial figure,
-or one module almost nobody takes.
+Two readings the Prüfungsamt hasn't confirmed. Neither is asked: they change at most the second decimal of an unofficial figure, or
+one module almost nobody takes.
 - **Cutting the Gesamtnote.** § 35 (2) S. 2 BRPO refers to "§ 19 Abs. 3 Satz 2", but since the 2021 BRPO inserted a new S. 1 the
   cut after two decimals is S. 3. The cut is the most likely meaning: the PO 2018 general part had the cut as S. 2 under the same
   reference, § 19 (4) was updated to the new numbering and § 35 (2) wasn't, and the grade bands of § 19 (2) assume two decimals.

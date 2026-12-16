@@ -12,10 +12,14 @@ import {
   type IsoDate,
   type Milestone,
   type MilestoneKind,
+  type OrientationKind,
+  type OrientationStatus,
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
+import { ORIENTATION_LABEL } from "../../ui/labels";
+import { onePerDay } from "./milestoneDays";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {
@@ -55,6 +59,9 @@ export interface MilestoneView {
   semester: string | null;
 }
 
+/** A milestone's name; with `part`, one part's own (a degree made of parts: "Orientierungsprüfung Englisch"). */
+export type MilestoneName = (kind: MilestoneKind, part?: number) => string;
+
 export interface JourneyView {
   stations: readonly StationView[];
   goal: { lines: readonly [string, string]; reached: boolean; late: boolean; accessibilityLabel: string };
@@ -90,14 +97,14 @@ export function degreeShort(programme: string): string {
 }
 
 /** What a milestone is waiting for, or that it's done ("bis 30.09.2028", "gewählt"), and where the regulations set it. */
-export function milestoneMeta(milestone: Milestone): string {
+export function milestoneMeta(milestone: Milestone, orientation: OrientationKind = "orientationExam"): string {
   const date = `${milestone.estimated ? "voraussichtlich " : ""}${fullDate(milestone.date)}`;
   const when = (() => {
     switch (milestone.kind) {
       case "chooseTrack":
         return milestone.done ? "gewählt" : `bis ${date}`;
       case "orientation":
-        return milestone.done ? "bestanden" : `bis ${date}`;
+        return milestone.done ? ORIENTATION_LABEL[orientation].done : `bis ${date}`;
       case "abroadApplication":
       case "thesisAllocation":
         return milestone.done ? "erledigt" : monthsText(milestone.months ?? [], milestone.date);
@@ -113,6 +120,16 @@ export function milestoneMeta(milestone: Milestone): string {
   })();
   const basis = milestone.rule ? ruleBasis(milestone.rule) : null;
   return joinParts(when, basis);
+}
+
+/** The Orientierungsprüfung a milestone stands for: its own part's in a degree made of parts, else the track's. */
+export function milestoneOrientation(progress: StudyProgress, milestone: Milestone): OrientationStatus | null | undefined {
+  return milestone.part === undefined ? progress.ects.orientation : progress.ects.parts?.[milestone.part]?.orientation;
+}
+
+/** `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". */
+export function milestoneLine(progress: StudyProgress, milestone: Milestone): string {
+  return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
 }
 
 /** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
@@ -144,7 +161,7 @@ function diamondState(milestone: Milestone): DiamondState {
   return milestone.past ? "missed" : "open";
 }
 
-export function journeyView(study: StudyData, progress: StudyProgress, today: IsoDate, milestoneName: (kind: MilestoneKind) => string): JourneyView {
+export function journeyView(study: StudyData, progress: StudyProgress, today: IsoDate, milestoneName: MilestoneName): JourneyView {
   const { journey, ects, timeline } = progress;
   const regular = trackRules(study.catalog, study.profile.track).regularStudySemesters;
   const target = Math.max(1, Math.round(ects.total / regular));
@@ -195,21 +212,22 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
 
   // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
   const pathEnd = journey.stations[journey.stations.length - 1]?.entry.semester.end ?? "";
-  const milestones = progress.milestones
-    .filter((m) => m.kind !== "degree" && m.date <= pathEnd)
-    .map((m): MilestoneView => ({
+  const milestones = onePerDay(progress.milestones.filter((m) => m.kind !== "degree" && m.date <= pathEnd)).map((m): MilestoneView => {
+    const orientation = milestoneOrientation(progress, m);
+    return {
       kind: m.kind,
       date: m.date,
       at: m.reached ?? m.date,
       behind: m.done === true || m.past,
-      label: SHORT_LABEL[m.kind] ?? milestoneName(m.kind),
-      title: milestoneName(m.kind),
-      detail: m.kind === "orientation" && ects.orientation && !m.done
-        ? joinParts(milestoneMeta(m), `${decimal(ects.orientation.ects)} / ${ects.orientation.required} ECTS`)
-        : milestoneMeta(m),
+      label: orientation?.kind === "moduleDeadline" && m.kind === "orientation" ? ORIENTATION_LABEL.moduleDeadline.name : (SHORT_LABEL[m.kind] ?? milestoneName(m.kind)),
+      title: milestoneName(m.kind, m.part),
+      detail: m.kind === "orientation" && orientation && !m.done
+        ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
+        : milestoneLine(progress, m),
       state: diamondState(m),
       semester: milestoneSemester(progress, m),
-    }));
+    };
+  });
 
   // Short, so it shares the line with the day; the goal on the path carries the date.
   const lateText = forecast.kind !== "behind" ? null : `Prognose: ${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`;
@@ -224,7 +242,7 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
         : { day, rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`), late: false };
 
   const upcoming = progress.milestones.find((m) => m.kind !== "degree" && !OPTIONAL.has(m.kind) && m.done !== true && m.date >= today);
-  const next = upcoming ? `${milestoneName(upcoming.kind)} ${distance(upcoming.date, today)}` : null;
+  const next = upcoming ? `${milestoneName(upcoming.kind, upcoming.part)} ${distance(upcoming.date, today)}` : null;
   const forecastLine = forecast.kind === "onTrack" ? { text: "Prognose: in der Regelstudienzeit", late: false } : null;
 
   return { stations, goal, milestones, head, next, forecast: forecastLine };

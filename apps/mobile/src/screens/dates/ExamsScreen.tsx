@@ -1,4 +1,4 @@
-import { stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
+import { moduleProcedureOf, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
@@ -31,7 +31,7 @@ import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
 import { ExamRow, examTitle } from "./ExamRow";
 import { ExamRulesCard } from "./ExamRulesCard";
-import { illnessLine, inspectionLine } from "./examRules";
+import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
 import { examPills, examReadiness, examRegistration, sharedPill } from "./examState";
 import { RegistrationBlock } from "./RegistrationBlock";
 import { registrationChecklist } from "./registrationChecklist";
@@ -56,7 +56,7 @@ export function ExamsScreen() {
   const { colors, categories } = useTheme();
   const refresh = useRefresh();
   const model = useMemo(() => examsModel(study, today), [study, today]);
-  const { overview, season, procedure } = model;
+  const { overview, season, procedures } = model;
   const focus = useExamFocus();
   // A pin or a checklist row opens its exam's row; an exam the page doesn't list as a row keeps its page.
   const openExam = (id: string) => (listsExam(model, id) ? focus.show(id) : router.push(eventHref(id)));
@@ -76,6 +76,8 @@ export function ExamsScreen() {
   const registeredNow = (exam: Exam) =>
     exam.moduleStatus === "registered" || almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
 
+  /** The exam rules of an exam's module: its part's in a degree made of parts. */
+  const procedureOf = (exam: Exam) => moduleProcedureOf(study.catalog, exam.moduleCode);
   const rowOf = (exam: Exam, period: ExamPeriod | null) => {
     const state = exam.moduleCode ? stateOf(study.modules, exam.moduleCode) : undefined;
     const window = overview.registrationOf[exam.event.id] ?? null;
@@ -93,7 +95,7 @@ export function ExamsScreen() {
       grade: state?.grade,
       pills: examPills(exam, title, registration, result, exam.interimTest ? undefined : state?.attempt),
       inResitGroup: period?.sitting === "resit",
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(procedureOf(exam), study.catalog, exam, registration.registered, today),
       retakeBy: (!exam.interimTest && exam.moduleCode && (exam.open || result === "failed") && model.retakeBy.get(exam.moduleCode)) || null,
     };
   };
@@ -119,12 +121,12 @@ export function ExamsScreen() {
     const missing = rows.some((r) => r.exam.open && !r.exam.interimTest && !r.registration.registered);
     return { rows, views, shared, header, missing, unregistered: rows.length === 0 || missing };
   };
-  /** Before its exams what to do when ill, once they are written when the inspection comes. */
+  /** Before its exams what to do when ill, once they are written when the inspection comes: each exam by its own part's rules. */
   const periodRules = (entry: OverviewPeriod) => {
-    if (!procedure) return null;
     const exams = entry.exams.filter((e) => !e.interimTest);
-    if (exams.some((e) => e.open)) return illnessLine(procedure);
-    return exams.some((e) => e.date < today) ? inspectionLine(procedure) : null;
+    const open = exams.filter((e) => e.open);
+    if (open.length) return partRuleLines(procedures, open.map(procedureOf), illnessLine);
+    return partRuleLines(procedures, exams.filter((e) => e.date < today).map(procedureOf), inspectionLine);
   };
   const semesterList = [...new Set(overview.periods.map((p) => p.period.semester))];
 
@@ -168,19 +170,21 @@ export function ExamsScreen() {
       );
     });
   const written = group(model.past, null);
-  const inspection = procedure ? inspectionLine(procedure) : null;
-  const [inspectionText, inspectionBasis] = partRuns([inspection?.text, inspection?.basis]);
+  const inspections = partRuleLines(procedures, model.past.map(procedureOf), inspectionLine);
   const past = model.past.length ? (
     <View style={styles.cards}>
       <RowGroup label="Vergangen" accessory={written.header}>
         {written.views}
       </RowGroup>
-      {inspection ? (
-        <Txt variant="meta" tone="muted" style={{ paddingHorizontal: pad }}>
-          {inspectionText}
-          {inspectionBasis ? <Txt variant="meta" tone="muted">{inspectionBasis}</Txt> : null}
-        </Txt>
-      ) : null}
+      {inspections.map((inspection) => {
+        const [inspectionText, inspectionBasis] = partRuns([inspection.text, inspection.basis]);
+        return (
+          <Txt key={inspection.text} variant="meta" tone="muted" style={{ paddingHorizontal: pad }}>
+            {inspectionText}
+            {inspectionBasis ? <Txt variant="meta" tone="muted">{inspectionBasis}</Txt> : null}
+          </Txt>
+        );
+      })}
     </View>
   ) : null;
 
@@ -204,10 +208,10 @@ export function ExamsScreen() {
   const semesters = joinParts(...semesterList);
   const deadlines = decisionDeadlines({
     overview,
-    procedure,
+    procedureOf,
     today,
     registered: registeredNow,
-    withdrawBy: (exam) => withdrawDay(procedure, study.catalog, exam, registeredNow(exam), today),
+    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study.catalog, exam, registeredNow(exam), today),
   });
   // The checklist is the season card's own part (one card for what the season asks: never a second one saying the same).
   const timeline = season ? (
@@ -259,7 +263,10 @@ export function ExamsScreen() {
           />
         </RowGroup>
       )}
-      {procedure ? <ExamRulesCard procedure={procedure} /> : null}
+      {/* One card per general part: a degree's parts may follow different ones, each named by its parts. */}
+      {procedures.map((entry) => (
+        <ExamRulesCard key={entry.procedure.id} procedure={entry.procedure} parts={entry.parts} />
+      ))}
     </Screen>
   );
 }
