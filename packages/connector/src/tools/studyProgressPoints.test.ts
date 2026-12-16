@@ -20,7 +20,7 @@ const MIXED: AgentProgress["grade"] = {
   groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: null, points: 9 }],
   outlook: "none",
   mixedScales: true,
-  parts: [{ name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 }, { name: "Jura", points: 9, weight: 0.4, ects: 20 }],
+  parts: [{ name: "Hauptfach", grade: 1.7, ects: 20 }, { name: "Jura", points: 9, ects: 20 }],
 };
 
 async function progressOf(modules: AgentModule[], grade: AgentProgress["grade"], args: Record<string, unknown> = {}) {
@@ -48,7 +48,7 @@ describe("study_progress in Punkten", () => {
     expect(body.grade).toEqual({
       outlook: "none",
       groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: 9, scale: "punkte" }],
-      parts: [{ name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 }, { name: "Jura", grade: 9, scale: "punkte", weight: 0.4, ects: 20 }],
+      parts: [{ name: "Hauptfach", grade: 1.7, ects: 20 }, { name: "Jura", grade: 9, scale: "punkte", ects: 20 }],
     });
     expect(body.note).toBe(`${NOTES.noOverall} ${NOTES.punkte}`);
   });
@@ -71,10 +71,15 @@ describe("study_progress in Punkten", () => {
     expect(JSON.stringify(body)).not.toContain("punkte");
   });
 
+  it("gives no part a weight: without a Gesamtnote there is nothing to weigh the Fachnoten in", async () => {
+    const body = await progressOf([module("H1", { grade: 1.7 })], MIXED);
+    for (const part of (body.grade as { parts: object[] }).parts) expect(part).not.toHaveProperty("weight");
+  });
+
   it("passes the server's parser, which refuses a malformed points field", async () => {
     const json = JSON.parse(JSON.stringify(await snapshotWith([module("J1", { points: 9 })], MIXED))) as AgentSnapshot;
     expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json });
-    const parts = [{ name: "Jura", points: "9", weight: 1, ects: 20 }];
+    const parts = [{ name: "Jura", points: "9", ects: 20 }];
     const broken = { ...json, progress: { ...json.progress, grade: { ...json.progress.grade, parts } } };
     expect(parseAgentSnapshot(broken)).toMatchObject({ kind: "invalid", path: "progress.grade.parts.0.points" });
     expect(parseAgentSnapshot({ ...json, modules: [{ ...json.modules[0], points: null }] })).toMatchObject({ kind: "invalid", path: "modules.0.points" });

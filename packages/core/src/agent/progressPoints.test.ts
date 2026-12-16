@@ -50,8 +50,8 @@ describe("the snapshot of a Nebenfach in Punkten", () => {
       outlook: "none",
       mixedScales: true,
       parts: [
-        { name: "Hauptfach", grade: 1.85, weight: expect.closeTo(99 / 159, 6), ects: 99 },
-        { name: "Jura", points: 9.83, weight: expect.closeTo(60 / 159, 6), ects: 60 },
+        { name: "Hauptfach", grade: 1.85, ects: 99 },
+        { name: "Jura", points: 9.83, ects: 60 },
       ],
     });
   });

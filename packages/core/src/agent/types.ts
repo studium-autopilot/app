@@ -163,8 +163,11 @@ export interface AgentProgress {
     points?: { current: number | null; target?: number; outlook: AgentOutlook; needs?: number };
     /** A degree whose parts grade on different scales: it has no Gesamtnote (`OverallGrade.mixedScales`). */
     mixedScales?: true;
-    /** With `mixedScales`: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`. */
-    parts?: readonly { name: string; grade?: number; points?: number; weight: number; ects: number }[];
+    /**
+     * With `mixedScales`: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`. No weight:
+     * without a Gesamtnote there is nothing to weigh them in, and a weight invites an average.
+     */
+    parts?: readonly { name: string; grade?: number; points?: number; ects: number }[];
   };
   /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
   orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;

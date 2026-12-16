@@ -54,7 +54,7 @@ function gradeRow(grade: Grade) {
   const groups = grade.groups.map((group) =>
     compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? group.points, scale: group.points === undefined ? undefined : PUNKTE }),
   );
-  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.grade ?? part.points, scale: part.points === undefined ? undefined : PUNKTE, weight: part.weight, ects: part.ects }));
+  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.grade ?? part.points, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
   const own = grade.points ?? grade;
   return compact({ scale: grade.points ? PUNKTE : undefined, current: own.current ?? undefined, target: own.target, outlook: own.outlook, needs: own.needs, groups, parts });
 }

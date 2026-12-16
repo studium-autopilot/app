@@ -143,7 +143,7 @@ const progress = shape({
     needs: optional(number),
     points: optional(shape({ current: nullable(number), target: optional(number), outlook, needs: optional(number) })),
     mixedScales: optional(yes),
-    parts: optional(list(shape({ name: text, grade: optional(number), points: optional(number), weight: number, ects: number }))),
+    parts: optional(list(shape({ name: text, grade: optional(number), points: optional(number), ects: number }))),
   }),
   orientation: nullable(shape({ met: flag, ects: number, required: number, deadline: date, kind: optional(oneOf("orientationExam", "moduleDeadline")) })),
   areas: nullable(list(shape({ name: text, ects: number, min: number, max: number, state: oneOf("empty", "ok", "outOfRange") }))),
