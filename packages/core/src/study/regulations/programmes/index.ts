@@ -4,6 +4,7 @@
  */
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
+import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
@@ -39,4 +40,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...ANGLISTIK_AMERIKANISTIK_RULES,
 ];
