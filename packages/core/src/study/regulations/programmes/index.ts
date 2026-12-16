@@ -11,6 +11,7 @@ import { EKW_RULES } from "./ekw";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
+import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
@@ -39,4 +40,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...GESCHICHTE_RULES,
 ];

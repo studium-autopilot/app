@@ -1,0 +1,577 @@
+{
+  "id": "hf-geschichtswissenschaft-po2024",
+  "programme": "B.A. Geschichtswissenschaft",
+  "university": "Universität Tübingen",
+  "department": "geschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "geschichte",
+    "name": "Geschichtswissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Geschichtswissenschaft (Hauptfach) 2024",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/",
+        "ref": "§ 1, § 3 Abs. 2",
+        "page": "S. 266 f."
+      },
+      {
+        "doc": "Modulhandbuch B.A. Geschichtswissenschaft",
+        "ref": "1. (Kombination: keine Vorgaben)",
+        "page": "S. 3",
+        "kind": "handbook",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Hauptfach Geschichtswissenschaft B.A., Besonderer Teil (AmtlBek 14/2024, S. 266–273)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Geschichtswissenschaft, Haupt- und Nebenfach (Studienkommission 13.12.2023, Update 01.03.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Gesch_BA_GM_1",
+      "title": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "titleEn": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Essay, 5–7 S.) in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_2",
+      "title": "Einführung in die Geschichte der Antike",
+      "titleEn": "Einführung in die Geschichte der Antike",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_3",
+      "title": "Einführung in die Geschichte des Mittelalters",
+      "titleEn": "Einführung in die Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_4",
+      "title": "Einführung in die Geschichte der Neuzeit",
+      "titleEn": "Einführung in die Geschichte der Neuzeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_WB",
+      "title": "Wahlbereich Geschichtswissenschaft",
+      "titleEn": "Wahlbereich Geschichtswissenschaft",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Modulprüfung; Studienleistungen in den gewählten Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_1",
+      "title": "Vertiefung und Spezialisierung Geschichte der Antike",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Antike",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_2",
+      "title": "Vertiefung und Spezialisierung Geschichte des Mittelalters",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte des Mittelalters",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_3",
+      "title": "Vertiefung und Spezialisierung Geschichte der Neuzeit",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Neuzeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20–25 S.) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_PM",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 S.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Geschichtswissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "introduction"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "antiquity"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "middleAges"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "modernAge"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Gesch_BA_GM_1: Einführung in die Grundlagen der Geschichtswissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_1"
+            ]
+          }
+        },
+        {
+          "id": "antiquity",
+          "name": "Gesch_BA_GM_2: Einführung in die Geschichte der Antike",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_2"
+            ]
+          }
+        },
+        {
+          "id": "middleAges",
+          "name": "Gesch_BA_GM_3: Einführung in die Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_3"
+            ]
+          }
+        },
+        {
+          "id": "modernAge",
+          "name": "Gesch_BA_GM_4: Einführung in die Geschichte der Neuzeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_4"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Gesch_BA_WB: Wahlbereich Geschichtswissenschaft",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own",
+            "module": "Gesch_BA_WB"
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule (zwei von drei)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Gesch_BA_AM_1",
+              "Gesch_BA_AM_2",
+              "Gesch_BA_AM_3"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Gesch_BA_PM: Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_PM"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "thesis": "Gesch_BA_PM",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Gesch_BA_GM_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 11,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 15,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "Gesch_BA_PM"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101), and this BT says nothing on decimals, so no text states that the Fachgesamtnote is cut. The catalog reads it as cut after two decimals, as the cited sentence's place suggests; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_AM_1"
+      ],
+      "note": "The BT's table prints Gesch_BA_GM1 and Gesch_BA_AM1 (the Nebenfach's Gesch_BA_GM_1 and Gesch_BA_AM_1_N); the handbook's module descriptions print Gesch_BA_GM_1 … and Gesch_BA_AM_1N. The catalog uses the handbook's, one code per module for both parts."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Fachgesamtnote: the Bachelorarbeit 20 %, GM_1 to GM_4 10 % each, the two Aufbaumodule 20 % each; the Wahlbereich (no exam in the BT's table) and the überfachliche Kompetenzen are ungraded. Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 6 (S. 268), § 15 (S. 272); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
+    },
+    {
+      "note": "Wahlbereich: courses of the student's choice, up to 6 CP from related subjects; required for the thesis.",
+      "source": "MHB S. 18"
+    },
+    {
+      "note": "Überfachliche berufsfeldorientierte Kompetenzen: 21 CP; a semester abroad counts 6 CP. Language courses may count.",
+      "source": "BT § 5 Abs. 2 (S. 268); MHB S. 7"
+    },
+    {
+      "note": "Bachelorarbeit: all Grundmodule and the Aufbaumodul of the thesis's epoch passed; its topic not from an earlier Hausarbeit.",
+      "source": "BT § 14 (S. 272)"
+    },
+    {
+      "note": "Latin: the seminars of GM_2 and GM_3 need the Latinum or the Klausur \"Nachweis Lateinkenntnisse Geschichte\"; the Aufbaumodule English (B2) and one more language (B1).",
+      "source": "BT § 2, § 10 (S. 267, 271)"
+    },
+    {
+      "note": "Doppelabschlussoption TübAix (start in Tübingen or Aix-Marseille): its own selection, 60 CP at Aix-Marseille, GM_4 with 9 CP. The app models the variant without it (Tabelle A).",
+      "source": "BT §§ 6, 7 (S. 268–270)"
+    },
+    {
+      "note": "The BT sets no last semester for the Hauptfach's exams and allows no Zusatzleistungen.",
+      "source": "KRPO § 2 Abs. 5, § 33"
+    },
+    {
+      "note": "Students who started before WS 2024/25 may finish under the PO 2018 (Studiengang Geschichtswissenschaft B.A. under the Fachbereich's general part of 2012) until 31.03.2029; the app has no catalog for it.",
+      "source": "BT § 16 S. 3 (S. 272 f.)"
+    }
+  ]
+}
