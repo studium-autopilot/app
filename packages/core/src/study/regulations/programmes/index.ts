@@ -18,6 +18,7 @@ import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
+import { UFG_RULES } from "./ufg";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
@@ -39,4 +40,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...UFG_RULES,
 ];
