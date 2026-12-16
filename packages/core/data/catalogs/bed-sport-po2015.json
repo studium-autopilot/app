@@ -1,0 +1,758 @@
+{
+  "id": "bed-sport-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Sport",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "sport",
+    "name": "Sport",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 23",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 23 Sport (AmtlBek 15/2015, S. 590; geändert AmtlBek 19/2020, S. 362)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Lehramt Gymnasium Fach Sport, B.Ed. (Stand 30.01.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/lehramt-bed-med/"
+    },
+    {
+      "id": "department",
+      "title": "Institut für Sportwissenschaft, Lehramt (B.Ed./M.Ed.): lists the B.Ed. ordinance of 2015 and its handbook (2020) beside those of 2026 (read 13.12.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/lehramt-bed-med/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-BE15-1",
+      "title": "Einführung in die naturwissenschaftlichen Grundlagen I",
+      "titleEn": "Einführung in die naturwissenschaftlichen Grundlagen I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur in drei Teilen (je 60 Min.), nach CP gewichtet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE15-2",
+      "title": "Einführung in die naturwissenschaftlichen Grundlagen II",
+      "titleEn": "Einführung in die naturwissenschaftlichen Grundlagen II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur in drei Teilen (je 60 Min.), nach CP gewichtet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-3",
+      "title": "Sozial-geisteswissenschaftliche Grundlagen",
+      "titleEn": "Sozial-geisteswissenschaftliche Grundlagen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-4",
+      "title": "TuP 1 Grundlagen der Lehrkompetenz",
+      "titleEn": "TuP 1 Grundlagen der Lehrkompetenz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) und/oder Lehrprobe",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-5",
+      "title": "TuP 2 Grundlagen der Lehr- und Eigenrealisationskompetenz in kompositorischen Individualsportarten (Gymnastik/Tanz & Gerätturnen)",
+      "titleEn": "TuP 2 Grundlagen der Lehr- und Eigenrealisationskompetenz in kompositorischen Individualsportarten (Gymnastik/Tanz & Gerätturnen)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung; die Praxis zählt doppelt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-6",
+      "title": "TuP 3 Grundlagen der Lehr- und Eigenrealisationskompetenz in konditionell-koordinativ determinierten Individualsportarten (Schwimmen & Leichtathletik)",
+      "titleEn": "TuP 3 Grundlagen der Lehr- und Eigenrealisationskompetenz in konditionell-koordinativ determinierten Individualsportarten (Schwimmen & Leichtathletik)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung; die Praxis zählt doppelt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-7",
+      "title": "TuP 4 Grundlagen der Lehr- und Eigenrealisationskompetenz in Spielsportarten 1 / Torschuss (Fußball & Handball)",
+      "titleEn": "TuP 4 Grundlagen der Lehr- und Eigenrealisationskompetenz in Spielsportarten 1 / Torschuss (Fußball & Handball)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung; die Praxis zählt doppelt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-8",
+      "title": "TuP 5 Grundlagen der Lehr- und Eigenrealisationskompetenz in Spielsportarten 2 (Basketball & Volleyball)",
+      "titleEn": "TuP 5 Grundlagen der Lehr- und Eigenrealisationskompetenz in Spielsportarten 2 (Basketball & Volleyball)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung; die Praxis zählt doppelt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-9",
+      "title": "TuP 6 Vertiefung der Lehrkompetenz im Spielsportbereich",
+      "titleEn": "TuP 6 Vertiefung der Lehrkompetenz im Spielsportbereich",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrprobe (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-10",
+      "title": "TuP 7 Grundlagen der Lehr- und Eigenrealisationskompetenz in Wahlsportarten (Fahren, Rollen, Gleiten / Rückschlagspiele / Exkursionen)",
+      "titleEn": "TuP 7 Grundlagen der Lehr- und Eigenrealisationskompetenz in Wahlsportarten (Fahren, Rollen, Gleiten / Rückschlagspiele / Exkursionen)",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kurse mit Leistungsnachweis, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-11",
+      "title": "Fachdidaktik",
+      "titleEn": "Fachdidaktik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-12",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Sport"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "science",
+              "practice",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "science",
+          "name": "Sozial-, geistes- und naturwissenschaftliche Grundlagen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE15-1",
+              "SPW-BE15-2",
+              "SPW-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Theorie und Praxis des Sports",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE-4",
+              "SPW-BE-5",
+              "SPW-BE-6",
+              "SPW-BE-7",
+              "SPW-BE-8",
+              "SPW-BE-9",
+              "SPW-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE-11"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BE15-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BE15-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SPW-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-BE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BE15-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BE15-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-BE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SPW-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "SPW-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SPW-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "SPW-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "SPW-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BE-10"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "science",
+              "practice",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "science",
+          "name": "Sozial-, geistes- und naturwissenschaftliche Grundlagen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE15-1",
+              "SPW-BE15-2",
+              "SPW-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Theorie und Praxis des Sports",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE-4",
+              "SPW-BE-5",
+              "SPW-BE-6",
+              "SPW-BE-7",
+              "SPW-BE-8",
+              "SPW-BE-9",
+              "SPW-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE-11"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BE-12"
+            ]
+          }
+        }
+      ],
+      "thesis": "SPW-BE-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BE15-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BE15-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "SPW-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-BE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BE15-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-BE15-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-BE-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "SPW-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPW-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "SPW-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "SPW-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "SPW-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "SPW-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPW-BE-12"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "moduleCodes",
+      "modules": [
+        "SPW-BE15-1",
+        "SPW-BE15-2",
+        "SPW-BE-3",
+        "SPW-BE-4",
+        "SPW-BE-5",
+        "SPW-BE-6",
+        "SPW-BE-7",
+        "SPW-BE-8",
+        "SPW-BE-9",
+        "SPW-BE-10",
+        "SPW-BE-11",
+        "SPW-BE-12"
+      ],
+      "note": "The BT and the handbook number the modules 1 to 12 without a code. Modules 3 to 12 are those of the PO 2026 and share its codes SPW-BE-<number>; modules 1 and 2 exist only here and are SPW-BE15-1 and SPW-BE15-2."
+    },
+    {
+      "id": "subExamWeights",
+      "modules": [
+        "SPW-BE15-1",
+        "SPW-BE15-2",
+        "SPW-BE-5",
+        "SPW-BE-6",
+        "SPW-BE-7",
+        "SPW-BE-8"
+      ],
+      "note": "Modules 1 and 2 are three part exams weighted by CP that pass only in total (MHB 4.1); in TuP 2 to TuP 5 (modules 5 to 8) the practical part counts twice (BT B.Ed. Sport 2015 § 5d, § 5c before 2020). The catalog takes the module grade the Prüfungsamt reports, so a part's grade entered as the module grade gives a different Fachnote."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the subject needs a passed Sporteignungsprüfung (Eignungsfeststellungsverfahren) before enrolment. It lies outside the study and is not part of this catalog.",
+      "source": "MHB 1.2"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Sport needs the CP of modules 1, 2, 4 and 11 (SPW-BE15-1, SPW-BE15-2, SPW-BE-4, SPW-BE-11).",
+      "source": "BT B.Ed. Sport 2015 § 6"
+    },
+    {
+      "note": "Students may take the exams under this PO until 31.03.2031, or switch to the PO 2026 by an application that reaches the Prüfungsamt by 31.03.2027; earlier credits are then transferred.",
+      "source": "BT B.Ed. Sport 2026 § 10 S. 3-6"
+    },
+    {
+      "note": "Up to 24 additional CP as Vorleistungen Masterstudium, across both subjects and the Bildungswissenschaften together and only from 150 CP in the B.Ed.: in Sport from SPW-ME-1 to SPW-ME-5 of the M.Ed. (28 CP offered), outside every grade.",
+      "source": "BT B.Ed. Sport 2015 § 3 Abs. 3; BT IV (Vorleistungen Masterstudium) § 1 Abs. 2, 5"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
