@@ -1,9 +1,12 @@
 /**
  * `study_progress`: grades, ECTS and the regulations' checks as the app computed them; the server adds no rule of its own. With
- * `module`, those modules with their exams; without, the student's planned and started modules.
+ * `module`, those modules with their exams; without, the student's planned and started modules. A value in juristischen Punkten
+ * carries `scale: "punkte"` and the result a note on that scale, and a degree without a Gesamtnote (its parts grade on different
+ * scales) one on why: both only where they apply, so other students' results stay as they were (docs/connector.md › Snapshot).
  */
-import type { AgentModule, AgentSnapshot } from "@studium-autopilot/core";
+import type { AgentModule, AgentProgress, AgentSnapshot } from "@studium-autopilot/core";
 import { clock } from "../format";
+import { NOTES } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
@@ -32,7 +35,8 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
     name: module.name,
     ects: module.ects,
     status: module.status,
-    grade: module.grade,
+    grade: module.points ?? module.grade,
+    scale: module.points === undefined ? undefined : PUNKTE,
     attempt: module.attempt,
     semester: module.semester,
     counts_in: module.countsIn,
@@ -41,13 +45,48 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
   });
 }
 
+const PUNKTE = "punkte";
+
+type Grade = AgentProgress["grade"];
+
+/**
+ * The grade as agents get it: on Punkte alone in Punkten, with `scale`; a degree without a Gesamtnote with its parts' Fachnoten.
+ * Wherever a value comes in Punkten, `scale` says so and the value is the one in Punkten, whatever else a snapshot holds.
+ */
+function gradeRow(grade: Grade) {
+  const groups = grade.groups.map((group) =>
+    compact({ weight: group.weight, ects: group.ects, mean: group.points ?? group.mean ?? undefined, scale: group.points === undefined ? undefined : PUNKTE }),
+  );
+  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.points ?? part.grade, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
+  const own = grade.points ?? onGermanScale(grade);
+  return compact({ scale: grade.points ? PUNKTE : undefined, current: own.current ?? undefined, target: own.target, outlook: own.outlook, needs: own.needs, groups, parts });
+}
+
+/**
+ * The German grade fields where the Zielnote lies on the German scale. An app from before Punkte sends a Zielnote that a device on
+ * Punkte synced to it (12) as a German one, with an outlook computed on the German scale: neither means anything, so none.
+ */
+function onGermanScale(grade: Grade): Pick<Grade, "current" | "target" | "outlook" | "needs"> {
+  if (grade.target === undefined || (grade.target >= GERMAN_BEST && grade.target <= GERMAN_PASS)) return grade;
+  return { current: grade.current, outlook: "none" };
+}
+
+const GERMAN_BEST = 1;
+const GERMAN_PASS = 4;
+
+/** The notes a result needs: why there is no Gesamtnote, and what Punkte are, each only where it applies. */
+function gradeNote(grade: Grade | undefined, modules: readonly AgentModule[]): string | undefined {
+  const punkte = modules.some((module) => module.points !== undefined) || (grade !== undefined && (grade.points !== undefined || grade.groups.some((g) => g.points !== undefined) || grade.parts?.some((p) => p.points !== undefined)));
+  const notes = [grade?.mixedScales ? NOTES.noOverall : "", punkte ? NOTES.punkte : ""].filter(Boolean);
+  return notes.length ? notes.join(" ") : undefined;
+}
 
 export const studyProgress: ToolDefinition = {
   name: "study_progress",
   ...TOOL_TEXT.study_progress,
   personal: true,
   params: { module: { kind: "module", description: FIELD_TEXT.module } },
-  outputSchema: output({ as_of: O, programme: O, ects: O, grade: O, orientation: O, areas: A, milestones: A, modules: A, truncated: B, next: S }, ["as_of", "programme"]),
+  outputSchema: output({ as_of: O, programme: O, ects: O, grade: O, orientation: O, areas: A, milestones: A, modules: A, note: S, truncated: B, next: S }, ["as_of", "programme"]),
   run(args, { record, clock: now }) {
     const snapshot = record.snapshot;
     const words = args.modules("module");
@@ -56,20 +95,24 @@ export const studyProgress: ToolDefinition = {
     const { profile, progress } = snapshot;
     const programme = compact({ name: profile.programme.name, study_semester: profile.studySemester ?? undefined, track: profile.track ?? undefined });
     if (filter.codes !== null) {
-      const modules = snapshot.modules.filter((module) => matches(filter.codes, module.code)).map((module) => moduleRow(module, snapshot, true));
-      return { ok: true, value: fitList(personal(record, now.now(), { programme, modules }), "modules", () => NEXT.narrow("study_progress")) };
+      const picked = snapshot.modules.filter((module) => matches(filter.codes, module.code));
+      const modules = picked.map((module) => moduleRow(module, snapshot, true));
+      const body = compact({ programme, modules, note: gradeNote(undefined, picked) });
+      return { ok: true, value: fitList(personal(record, now.now(), body), "modules", () => NEXT.narrow("study_progress")) };
     }
     const { ects, grade, orientation, areas, milestones } = progress;
+    const listed = snapshot.modules.filter((module) => module.inPlan || module.status !== "open");
     const value = personal(record, now.now(), compact({
       programme,
       ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
-      grade: compact({ current: grade.current ?? undefined, target: grade.target, outlook: grade.outlook, needs: grade.needs, groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })) }),
+      grade: gradeRow(grade),
       orientation: orientation ? { status: orientation.met ? "met" : "open", ects: orientation.ects, required: orientation.required, due: orientation.deadline } : undefined,
       areas: areas?.map((area) => ({ name: area.name, ects: area.ects, min: area.min, max: area.max, state: area.state })),
       milestones: milestones.map((milestone) =>
         compact({ kind: milestone.kind, date: milestone.date, state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open", past: milestone.past, estimated: milestone.estimated }),
       ),
-      modules: snapshot.modules.filter((module) => module.inPlan || module.status !== "open").map((module) => moduleRow(module, snapshot, false)),
+      modules: listed.map((module) => moduleRow(module, snapshot, false)),
+      note: gradeNote(grade, listed),
     }));
     return { ok: true, value: fitList(value, "modules", () => NEXT.narrow("study_progress")) };
   },

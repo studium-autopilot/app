@@ -55,7 +55,7 @@ export const TOOL_TEXT = {
     title: "Grades and study progress",
     description:
       "Grades (Noten), ECTS, overall grade (Schnitt) and target, the regulations' areas, Orientierungsprüfung and milestones. " +
-      "With module: that module's status, grade, attempt, exams and where it counts.",
+      "With module: its status, grade, attempt, exams and where it counts.",
   },
   study_plan: {
     title: "Study plan and flashcards",

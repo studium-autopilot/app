@@ -6,6 +6,7 @@ import { callTool, demoSnapshotAt, fixedClock, recordOf, request, testHandler, w
 import type { WorldName } from "./case";
 import { DOCUMENT_SOURCES, documentsText, INJECTED } from "./documents";
 import { deviceFiles } from "./files";
+import { withPointsStudy } from "./points";
 
 export type Handle = (request: HttpRequest) => Promise<HttpResponse>;
 export interface World {
@@ -40,6 +41,7 @@ function withDeckIds(snapshot: AgentSnapshot): AgentSnapshot {
 async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; checkedAgo: number }> {
   const demo = await demoSnapshotAt(clock.now());
   const parts = withDeckIds(withPlanRows(demo));
+  if (name === "pointsMinor" || name === "pointsDegree") return { snapshot: withPointsStudy(parts, name, clock.now()), checkedAgo: 0 };
   if (name === "reading") return { snapshot: withAppParts(demo), checkedAgo: 0 };
   if (name === "stale") return { snapshot: parts, checkedAgo: 3 * DAY - 2 * 60 * 60_000 };
   if (name === "problem") return { snapshot: { ...parts, status: { ...demo.status, problem: "login-rejected", lastRefreshAt: clock.now() - 2 * DAY } }, checkedAgo: 0 };
