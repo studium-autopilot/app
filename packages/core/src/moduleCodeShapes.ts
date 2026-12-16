@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -85,6 +87,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
+  ...PHILOSOPHIE_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.

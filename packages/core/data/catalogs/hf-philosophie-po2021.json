@@ -1,0 +1,584 @@
+{
+  "id": "hf-philosophie-po2021",
+  "programme": "B.A. Philosophie",
+  "university": "Universität Tübingen",
+  "department": "philosophie",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "philosophie",
+    "name": "Philosophie",
+    "sources": [
+      {
+        "doc": "BT B.A. Philosophie (Hauptfach) 2021",
+        "ref": "§ 2, § 4 Abs. 2, § 6",
+        "page": "S. 225",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Hauptfach Philosophie B.A., Besonderer Teil (AmtlBek 7/2021, S. 224–230)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombinationsrahmenprüfungsordnung Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Philosophie, Hauptfach (Stand 08.05.2024)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists this PO and its handbook next to the PO 2026 (read 13.12.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHIL-BA 01",
+      "title": "Einführung in die Philosophie",
+      "titleEn": "Einführung in die Philosophie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (je 90 Min., je 50 %): Einführung in die formale Logik und Einführung in die Philosophie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 02",
+      "title": "Grundlagenmodul Theoretische Philosophie",
+      "titleEn": "Grundlagenmodul Theoretische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 03",
+      "title": "Grundlagenmodul Praktische Philosophie",
+      "titleEn": "Grundlagenmodul Praktische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 04",
+      "title": "Grundlagenmodul Antike Philosophie und Philosophie des Mittelalters",
+      "titleEn": "Grundlagenmodul Antike Philosophie und Philosophie des Mittelalters",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 05",
+      "title": "Grundlagenmodul Philosophie der Neuzeit",
+      "titleEn": "Grundlagenmodul Philosophie der Neuzeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 06",
+      "title": "Aufbaumodul Theoretische Philosophie",
+      "titleEn": "Aufbaumodul Theoretische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 07",
+      "title": "Aufbaumodul Praktische Philosophie",
+      "titleEn": "Aufbaumodul Praktische Philosophie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 08",
+      "title": "Aufbaumodul Antike Philosophie und Philosophie des Mittelalters",
+      "titleEn": "Aufbaumodul Antike Philosophie und Philosophie des Mittelalters",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 09",
+      "title": "Aufbaumodul Philosophie der Neuzeit",
+      "titleEn": "Aufbaumodul Philosophie der Neuzeit",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA 10",
+      "title": "Aufbaumodul Inter- und transdisziplinäre Problemstellungen",
+      "titleEn": "Aufbaumodul Inter- und transdisziplinäre Problemstellungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA_HF 11",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Spezialisierungsmodul",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Drei Lehrveranstaltungen nach Wahl, je schriftlich oder mündlich, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-BA_HF 12",
+      "title": "BA-Arbeit",
+      "titleEn": "BA-Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (ca. 25 S., 9 CP, 75 %) und mündliche Prüfung (45 Min., 3 CP, 25 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Philosophie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 15,
+      "additionalMaxEcts": 30,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "introduction",
+              "basics",
+              "advanced"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "PHIL-BA 01: Einführung in die Philosophie",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BA 01"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule PHIL-BA 02 bis 05",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BA 02",
+              "PHIL-BA 03",
+              "PHIL-BA 04",
+              "PHIL-BA 05"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Wahlpflichtbereich Individuelle Vertiefung (drei Aufbaumodule)",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PHIL-BA 06",
+              "PHIL-BA 07",
+              "PHIL-BA 08",
+              "PHIL-BA 09",
+              "PHIL-BA 10"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "PHIL-BA_HF 11: Spezialisierungsmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BA_HF 11"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "PHIL-BA_HF 12: BA-Arbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-BA_HF 12"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "thesis": "PHIL-BA_HF 12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "PHIL-BA 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "PHIL-BA 02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PHIL-BA 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "PHIL-BA 03"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHIL-BA 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "PHIL-BA 05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 18,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PHIL-BA_HF 11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "PHIL-BA_HF 11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "PHIL-BA_HF 12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "keySkillsPlan",
+      "modules": [],
+      "note": "The handbook doesn't place the 21 CP überfachliche Kompetenzen in semesters; the model plan spreads them 4/3/4/3/4/3."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 (S. 109) cites § 19 (3) S. 2 for the Fachgesamtnote, but the cut after two decimals is § 19 (3) S. 3 (S. 101), and this BT says nothing on decimals, so no text states that the Fachgesamtnote is cut. The catalog reads it as cut after two decimals, as the cited sentence's place suggests; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
+    },
+    {
+      "id": "files",
+      "modules": [],
+      "note": "The examinations office's page links this BT as PO_PHI_BA-NF.pdf and the Nebenfach's as PO_PHI_BA-HF.pdf; the documents' headings say which is which."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "PHIL-BA 06 to 09 need their Grundlagenmodul, PHIL-BA 10 PHIL-BA 01 and two Grundlagenmodule, PHIL-BA_HF 11 all Grundlagenmodule and two Aufbaumodule.",
+      "source": "BT § 9"
+    },
+    {
+      "note": "Latinum or Graecum learnt during the study count up to 9 CP toward PHIL-BA_übK.",
+      "source": "MHB S. 4"
+    },
+    {
+      "note": "No retake to improve a passed grade.",
+      "source": "BT § 13"
+    },
+    {
+      "note": "All exams by the end of the 15th semester.",
+      "source": "BT § 15"
+    },
+    {
+      "note": "Fachgesamtnote: 30 % the Abschlussmodul (thesis 75 %, oral exam 25 %), 70 % the CP-weighted mean of the other graded modules; PHIL-BA_HF 11 and PHIL-BA_übK are ungraded (\"ub\"). Two decimals, cut (see gaps). The degree's grade weights Hauptfach and Nebenfach by their CP and keeps one decimal, cut.",
+      "source": "BT § 6 (S. 226), § 12 Abs. 4, § 17 (S. 229); KRPO § 35 Abs. 2 S. 2 and 3, Abs. 3 (S. 109)"
+    },
+    {
+      "note": "Bachelorarbeit: a Studienberatung with a lecturer, the CP of all modules the table schedules up to the 5th semester, and the Graecum or Latinum (learnable within PHIL-BA_übK).",
+      "source": "BT § 12 Abs. 5 (S. 228)"
+    },
+    {
+      "note": "Students under this PO may finish until 31.03.2032, and switch to the PO 2026 on application.",
+      "source": "BT 2026 § 19 S. 3 (S. 217)"
+    }
+  ]
+}
