@@ -1,23 +1,26 @@
 /**
- * Test support, imported only by tests: an in-memory file system sharing its files with the fake transport, a fake ILIAS that
- * serves container pages by ref id, and container pages generated in the measured markup of `fixtures/ilias-pages/folder.html`.
+ * Test support, imported only by tests: an in-memory file system sharing its files with the fake transport, a harness around the
+ * fake ILIAS (`fakeIlias.ts`), and container pages generated in the measured markup of `fixtures/ilias-pages/folder.html`.
  * Not part of the package API.
  */
 import { berlinToday, bundledCatalog, foldForSearch, shortHash, type Clock, type ProgrammeCatalog } from "@studium-autopilot/core";
-import dashboard from "../../fixtures/ilias-pages/dashboard.html?raw";
-import { fakeSession, html, redirect, type FakeReply, type SentRequest } from "../http/fakeTransport";
-import { parseUrl, queryParam } from "../http/url";
+import type { ThrottleLimits } from "../config";
+import { createFakeTransport, type SentRequest } from "../http/fakeTransport";
+import { createSession } from "../http/session";
+import { createThrottle } from "../http/throttle";
+import { createVirtualTime } from "../http/virtualTime";
 import { createIliasClient, type IliasClient } from "../ilias/client";
 import { withPageHeader } from "../ilias/testing";
 import type { LoginAttempt } from "../login/attempt";
 import type { FileSystem, PageTexts } from "./fileSystem";
+import { I, route, type FakeIlias } from "./fakeIlias";
 import { MARK_END, MARK_START, type IndexedPage, type SearchIndex } from "./search";
 import { documentsView } from "./queries";
 import { createMemoryDocumentStore, type DocumentStore, type MemoryDocumentStore } from "./store";
 import { syncDocuments, type SyncDeps } from "./sync";
 import type { FolderEntry } from "./views";
 
-export const I = "https://ovidius.uni-tuebingen.de";
+export { I, type FakeIlias } from "./fakeIlias";
 /** 16 Oct 2026, 10:00 Berlin (summer time). */
 export const START = Date.UTC(2026, 9, 16, 8, 0);
 
@@ -203,51 +206,6 @@ ${entry.period ? `<hr class="il-item-divider" /><div class="row"><div class="col
 </div></div></div></main></div></body></html>`;
 }
 
-export interface FakeIlias {
-  /**
-   * Container pages by ref id (a media pool folder's by `mep:<pool ref>:<folder id>`), and "memberships". A string is served as
-   * an HTML page.
-   */
-  pages: Map<string, string | FakeReply>;
-  /** File bodies by ref id, "f<file id>" or the video's file name. */
-  files: Map<string, string>;
-  /** Answers instead of the tables when it returns a reply (errors mid-run). */
-  intercept: ((request: SentRequest) => FakeReply | null) | null;
-  /** Milliseconds every request takes on the test clock. */
-  latencyMs: number;
-}
-
-function route(ilias: FakeIlias, request: SentRequest): FakeReply {
-  const parsed = parseUrl(request.url);
-  const path = parsed?.path ?? "";
-  const reply = (key: string): FakeReply => {
-    const page = ilias.pages.get(key);
-    return page === undefined ? { status: 404, body: "" } : typeof page === "string" ? html(page) : page;
-  };
-  const file = (key: string): FakeReply => {
-    const body = ilias.files.get(key);
-    return body === undefined ? { status: 404, body: "" } : { status: 200, headers: { "content-type": "application/octet-stream" }, body };
-  };
-  if (path.startsWith("/deliver.php/")) return file(path.slice(path.lastIndexOf("/") + 1));
-  const fileId = queryParam(request.url, "file_id");
-  if (fileId) return file(`f${fileId.replace(/^\D+/, "")}`);
-  const copa = /^\/goto\.php\/copa\/(\d+)$/.exec(path);
-  if (copa) return reply(copa[1] ?? "");
-  // As measured: a pool's permalink redirects to its root folder's view; a folder's page names it by `mepitem_id`.
-  const pool = /^\/goto\.php\/mep\/(\d+)$/.exec(path);
-  if (pool) return redirect(`${I}/ilias.php?baseClass=ilmediapoolpresentationgui&cmdNode=l6:q9&cmdClass=ilObjMediaPoolGUI&ref_id=${pool[1] ?? ""}`);
-  const download = /^\/goto\.php\/file\/(\d+)\/download$/.exec(path);
-  if (download) return file(download[1] ?? "");
-  if (path !== "/ilias.php") return { status: 404, body: "" };
-  const baseClass = (queryParam(request.url, "baseClass") ?? "").toLowerCase();
-  if (baseClass === "ilmembershipoverviewgui") return reply("memberships");
-  if (baseClass === "ildashboardgui") return html(dashboard);
-  const ref = queryParam(request.url, "ref_id") ?? "";
-  const poolItem = baseClass === "ilmediapoolpresentationgui" ? queryParam(request.url, "mepitem_id") : null;
-  if (poolItem) return queryParam(request.url, "cmd") === "listMedia" ? reply(`mep:${ref}:${poolItem}`) : { status: 404, body: "" };
-  return queryParam(request.url, "cmd") === "sendfile" ? file(ref) : reply(ref);
-}
-
 export interface Harness {
   ilias: FakeIlias;
   client: IliasClient;
@@ -258,18 +216,39 @@ export interface Harness {
   catalog: ProgrammeCatalog;
   requests: SentRequest[];
   logins: LoginAttempt[];
+  /** With `network`: requests in flight at most, and every request's start on the test clock. */
+  load: { peak: number; starts: number[] };
+  /** Waits on the test clock: with `network`, other requests and steps go on meanwhile. */
+  sleep(ms: number): Promise<void>;
+  /** With `network`: lets `ms` pass on the test clock outside a sync, so what a run left waiting (a slow write) settles. */
+  pass(ms: number): Promise<void>;
   /** One run with the given budget (default 10 minutes). */
   sync(budgetMs?: number, onProgress?: SyncDeps["onProgress"]): ReturnType<typeof syncDocuments>;
 }
 
-export function createHarness(options: { loginResult?: LoginAttempt } = {}): Harness {
-  let now = START;
-  const clock = { now: () => now, set: (ms: number) => void (now = ms), advance: (ms: number) => void (now += ms) };
+/**
+ * Without `network`, every request answers at once and `ilias.latencyMs` only moves the clock. With it, requests go through a
+ * throttle of those limits and each takes `ilias.latencyMs` on virtual time, so requests at once overlap as on a phone.
+ */
+export function createHarness(options: { loginResult?: LoginAttempt; network?: ThrottleLimits } = {}): Harness {
+  const time = createVirtualTime(START);
+  const { clock, sleep } = time;
   const ilias: FakeIlias = { pages: new Map(), files: new Map(), intercept: null, latencyMs: 0 };
-  const { session, transport } = fakeSession((request) => {
-    now += ilias.latencyMs;
+  const load = { peak: 0, starts: [] as number[] };
+  let inFlight = 0;
+  const transport = createFakeTransport(async (request) => {
+    const latency = typeof ilias.latencyMs === "number" ? ilias.latencyMs : ilias.latencyMs(request);
+    if (!options.network) clock.advance(latency);
+    else {
+      load.starts.push(clock.now());
+      load.peak = Math.max(load.peak, ++inFlight);
+      await sleep(latency);
+      inFlight--;
+    }
     return ilias.intercept?.(request) ?? route(ilias, request);
   });
+  const throttle = options.network ? createThrottle(options.network, { clock, sleep }) : { acquire: async () => () => undefined };
+  const session = createSession({ service: "ilias", transport, throttle, userAgent: "test" });
   const logins: LoginAttempt[] = [];
   const client = createIliasClient({
     session,
@@ -285,8 +264,11 @@ export function createHarness(options: { loginResult?: LoginAttempt } = {}): Har
   const pageTexts = pageTextsOf(transport.files);
   const catalog = bundledCatalog();
   return {
-    ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins,
-    sync: (budgetMs = 600_000, onProgress) => syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, onProgress }),
+    ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins, load, sleep, pass: (ms) => time.run(sleep(ms)),
+    sync: (budgetMs = 600_000, onProgress) => {
+      const run = syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, onProgress });
+      return options.network ? time.run(run) : run;
+    },
   };
 }
 

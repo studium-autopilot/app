@@ -1,6 +1,6 @@
 import { BottomSheet, Button, Divider, Group, HStack, Host, Image, RoundedRectangle, ScrollView, Spacer, Text, VStack } from "@expo/ui/swift-ui";
 import {
-  accessibilityAddTraits, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, fixedSize, font, foregroundStyle, frame, glassEffect,
+  accessibilityAddTraits, accessibilityLabel, accessibilityValue, animation, Animation, background, buttonStyle, contentShape, fixedSize, font, foregroundStyle, frame, glassEffect,
   monospacedDigit, padding, presentationDetents, presentationDragIndicator, shapes,
 } from "@expo/ui/swift-ui/modifiers";
 import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
@@ -31,6 +31,7 @@ import { bodyLine, codeColumn, MENU_PADDING, menuRows, menuWidth, moduleRoom, pa
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
 import { MenuPanel } from "./MenuPanel";
 import { menuPlacement } from "./menuPlacement";
+import { UNFOLD_MS } from "./panelHeight";
 import { useMeasuredRows, type MeasuredRows, type MeasureModifiers } from "./useMeasuredRows";
 
 /** The ≡ button, inside a 2 pt rim of glass: 50 pt across. */
@@ -197,18 +198,16 @@ function PageMenu({ onOpen, measured, onClose, window, reduceMotion = false }: {
   const line = drawn.line ?? bodyLine(screen.fontScale);
   // The rows' highlight follows the curve of what the list lies in: the iPad's panel or the iPhone's sheet.
   const container = window ? RADIUS.menu : SYSTEM_RADIUS.sheet;
-  // Einstellungen has no symbol (Philip, 11.11.: "no gear icon"); its title keeps the pages' left edge.
+  // In the panel, the modules fade in or out while the rows under them move, in the time and on the curve the panel grows or
+  // shrinks by (`usePanelHeight`), so those rows stay where they stand while its top moves. The sheet keeps its own way.
+  const unfolding = window && !reduceMotion ? [animation(Animation.easeOut({ duration: UNFOLD_MS / 1000 }), unfolded)] : [];
   const pageRow = (page: (typeof PAGES)[number] | typeof SETTINGS_PAGE) => (
     <MenuRow key={page.href} label={page.label} text={rowLabel(page.label, pageRoom(listWidth), screen.fontScale)} active={open.page === page.href} onPress={() => onOpen(page.href)} container={container} measure={drawn.measure(page.href)} measureText={drawn.measureText(page.href)}>
-      {"symbol" in page ? (
-        <Image systemName={page.symbol} size={ICON.row} color={open.page === page.href ? colors.accentText : colors.muted} modifiers={[frame({ width: LEAD })]} />
-      ) : (
-        <RoundedRectangle cornerRadius={0} modifiers={[foregroundStyle(CLEAR), frame({ width: LEAD, height: 1 })]} />
-      )}
+      <Image systemName={page.symbol} size={ICON.row} color={open.page === page.href ? colors.accentText : colors.muted} modifiers={[frame({ width: LEAD })]} />
     </MenuRow>
   );
   const list = (
-    <VStack alignment="leading" spacing={0} modifiers={[padding({ all: MENU_PADDING })]}>
+    <VStack alignment="leading" spacing={0} modifiers={[padding({ all: MENU_PADDING }), ...unfolding]}>
       {pages.study.map(pageRow)}
       {pages.campus.map(pageRow)}
       {modules.length ? (

@@ -4,6 +4,7 @@ export * from "./time/hybridClock";
 export * from "./text";
 export * from "./hash";
 export * from "./moduleCode";
+export * from "./storedModuleCode";
 export * from "./suggestion";
 export * from "./events/types";
 export * from "./events/interests";

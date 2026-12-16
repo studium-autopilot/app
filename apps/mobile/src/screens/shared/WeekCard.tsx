@@ -36,6 +36,8 @@ export interface WeekCardProps {
   /** Height of the whole card (Heute in iPad landscape: the card reaches the bottom of the screen); a week without sessions is as
    * tall as what it says (`QuietWeek`). */
   cardHeight?: number;
+  /** The card grows to its column's height, the grid staying at its own (Heute's row in iPad landscape with the lists opened). */
+  fill?: boolean;
   /** Shows another week (a week without sessions leads to the next one with). */
   onShowWeek?: (monday: IsoDate) => void;
   compact?: boolean;
@@ -52,7 +54,7 @@ export interface WeekCardProps {
  * module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed boxes mean
  * (`StyleLegend`) stands in the card's head on an iPad and in the line under it on a phone, in sight with the week.
  */
-export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, compact, gridWidth, onShowWeek }: WeekCardProps) {
+export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fill, compact, gridWidth, onShowWeek }: WeekCardProps) {
   const { timetable, study, courseGroups } = useSnapshot();
   const { today, now } = useNow();
   const grid = useMemo(
@@ -133,7 +135,11 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, com
     </View>
   );
   return (
-    <Card label={compact ? label : undefined} accessory={compact ? switches : undefined} style={cardHeight !== undefined && !grid.empty ? { minHeight: cardHeight } : null}>
+    <Card
+      label={compact ? label : undefined}
+      accessory={compact ? switches : undefined}
+      style={[cardHeight !== undefined && !grid.empty ? { minHeight: cardHeight } : null, fill ? styles.fill : null]}
+    >
       {head}
       {compact ? null : missingView}
       {grid.empty ? (
@@ -177,6 +183,7 @@ const styles = StyleSheet.create({
   // As `Card`'s own label line, with the legend between the label and the switches.
   head: { flexDirection: "row", alignItems: "center", minHeight: 20, gap: SPACE.l },
   grow: { flex: 1, minWidth: 0 },
+  fill: { flexGrow: 1 },
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   // The whole line is the button, 44 pt high, without making the card taller than its text.
   missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },

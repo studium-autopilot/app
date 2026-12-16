@@ -5,8 +5,9 @@
  * clear meaning is refused by name: an unknown argument would otherwise drop a filter and answer with everything. A `text` is
  * the one kind that may be required, and its caps are checked here, before a tool parses it.
  */
-import { isModuleCode, parseChapterIds, utf8Length, type Clock, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import { isModuleCode, parseChapterIds, parseDeckIds, utf8Length, type Clock, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
 import { readDay } from "../format";
+import { DELETE_ERRORS } from "../plan/deleteText";
 import { PLAN_ERRORS } from "../plan/planText";
 import { ERRORS } from "../text";
 import { toolError, type ToolError } from "./result";
@@ -25,7 +26,9 @@ export type Param =
   /** One module code in any spelling (`b 110`, `B-110`), checked as a code: no snapshot is opened to look up a name. */
   | { kind: "moduleCode"; description: string }
   /** Chapter ids separated by commas or spaces (`parseChapterIds`), or a list of them; each once, in their order. */
-  | { kind: "chapterIds"; description: string };
+  | { kind: "chapterIds"; description: string }
+  /** Deck ids separated by commas or spaces (`parseDeckIds`), or a list of them; each once, in their order. */
+  | { kind: "deckIds"; description: string };
 
 export type Params = Readonly<Record<string, Param>>;
 
@@ -42,6 +45,8 @@ export interface Arguments {
   moduleCode(name: string): ModuleCode | null;
   /** Chapter ids as written (empty: left out). */
   chapterIds(name: string): readonly string[];
+  /** Deck ids as written (empty: left out). */
+  deckIds(name: string): readonly string[];
   /** A number was outside its range and was clamped. */
   clamped: boolean;
 }
@@ -127,6 +132,13 @@ function readChapterIds(name: string, raw: unknown): Read {
   return read.kind === "ok" ? { ok: true, value: read.ids } : fail(PLAN_ERRORS.badChapterId(name, read.token));
 }
 
+function readDeckIds(name: string, raw: unknown): Read {
+  const parts = typeof raw === "string" ? [raw] : Array.isArray(raw) && raw.every((item) => typeof item === "string") ? (raw as string[]) : null;
+  if (parts === null) return fail(ERRORS.wrongType(name, "deck ids separated by commas"));
+  const read = parseDeckIds(parts.join(","));
+  return read.kind === "ok" ? { ok: true, value: read.ids } : fail(DELETE_ERRORS.badDeckId(name, read.token));
+}
+
 function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read {
   switch (param.kind) {
     case "integer":
@@ -141,6 +153,8 @@ function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read
       return readModuleCode(name, raw);
     case "chapterIds":
       return readChapterIds(name, raw);
+    case "deckIds":
+      return readDeckIds(name, raw);
     case "day": {
       const day = typeof raw === "string" ? readDay(raw, clock) : null;
       return day === null ? fail(ERRORS.badDay(name, typeof raw === "string" ? raw : JSON.stringify(raw))) : { ok: true, value: day };
@@ -198,6 +212,7 @@ export function readArguments(params: Params, raw: unknown, clock: Clock): { ok:
       text: (name) => (spec(name).kind === "text" ? ((values.get(name) as string | undefined) ?? "") : ""),
       moduleCode: (name) => (values.get(name) as ModuleCode | null | undefined) ?? null,
       chapterIds: (name) => (values.get(name) as string[] | undefined) ?? [],
+      deckIds: (name) => (values.get(name) as string[] | undefined) ?? [],
     },
   };
 }

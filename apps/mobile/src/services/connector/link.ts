@@ -26,8 +26,8 @@ const connectorUrl = (rt: Runtime) => `${rt.deps.connector?.origin ?? ""}/mcp`;
 /** Consent given on the sheet: a new link and its first code, or a fresh code for the link this device has. */
 export async function connectAssistant(rt: Runtime, snapshot: AppSnapshot): Promise<CodeOutcome> {
   const deps = rt.deps.connector;
-  // A new link follows the consent in full, so it announces decks and plan changes as it is made.
-  const client = clientOf(rt, true, true);
+  // A new link follows the consent in full, so it announces decks, plan changes and deck deletions as it is made.
+  const client = clientOf(rt, true, true, true);
   if (!deps || !client || !canLink(deps)) return failed("unsupported");
   if (rt.connectorLinked) return newPairingCode(rt);
   const made = deps.proof ? await gatedLink(deps, client, deps.proof) : await appAttestLink(deps, client);

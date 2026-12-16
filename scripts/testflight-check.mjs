@@ -5,11 +5,11 @@
  * submission as finished, and the build only fails afterwards in Apple's processing. On 25.11.2026 build 7 (1.0.0) went that way
  * after 1.0.0 was released, and never showed in TestFlight.
  *
- * TestFlight is for Philip alone (one internal group, one tester, no public link, no external group) so Philip gets every new
- * version first while everyone else stays on the App Store's single version.
+ * TestFlight is for Philip and at most one tester he chose (Philip, 14.12.): his one internal group with him alone, and at most
+ * one external group "Tester" with one tester and no public link. Everyone else stays on the App Store's single version.
  *
  *   node scripts/testflight-check.mjs version <version>   exit 1 when Apple would refuse a build of <version>
- *   node scripts/testflight-check.mjs audience            exit 1 unless TestFlight has only Philip's one internal group
+ *   node scripts/testflight-check.mjs audience            exit 1 unless TestFlight has only Philip's group and 'Tester'
  *   node scripts/testflight-check.mjs upload <ISO time>   waits for the first upload since then; exit 1 unless Apple took it,
  *                                                         else prints the build number Apple gave it (the release ledger's)
  */
@@ -83,29 +83,47 @@ export function uploadProblem(uploads, since) {
   return `App Store Connect refused ${version} (${build}), so it won't show in TestFlight:\n${errors}`;
 }
 
+/** The one external group allowed, for Philip's chosen tester alongside him (Philip, 14.12.). */
+export const TESTER_GROUP = "Tester";
+
 /**
- * Null when TestFlight has only Philip's one internal group (no external group, no public link, 1 tester), else why not.
- * `groups` is `[{ name, isInternalGroup, publicLinkEnabled, testerCount }]`.
+ * Null when TestFlight has Philip's one internal group with him alone, and at most the external group `TESTER_GROUP` with at
+ * most one tester and no public link; else why not. `groups` is `[{ name, isInternalGroup, publicLinkEnabled, testerCount }]`.
  */
 export function audienceProblem(groups) {
-  const external = groups.filter((g) => !g.isInternalGroup);
-  if (external.length > 0) {
-    const names = external.map((g) => `"${g.name}"`).join(", ");
-    return `TestFlight has external group ${names}: only Philip's internal group is allowed so everyone else stays on the App Store version`;
-  }
   const publicLink = groups.find((g) => g.publicLinkEnabled);
   if (publicLink) {
-    return `TestFlight group "${publicLink.name}" has a public link enabled: disable it so only Philip tests pre-releases`;
+    return `TestFlight group "${publicLink.name}" has a public link enabled: disable it so only Philip and his one tester get pre-releases`;
   }
-  if (groups.length === 0) return "TestFlight has no internal group for Philip";
-  if (groups.length > 1) {
-    const names = groups.map((g) => `"${g.name}"`).join(", ");
-    return `TestFlight has ${groups.length} groups (${names}): keep only one internal group for Philip`;
+  const internal = groups.filter((g) => g.isInternalGroup);
+  const external = groups.filter((g) => !g.isInternalGroup);
+  if (internal.length === 0) return "TestFlight has no internal group for Philip";
+  if (internal.length > 1) {
+    const names = internal.map((g) => `"${g.name}"`).join(", ");
+    return `TestFlight has ${internal.length} internal groups (${names}): keep only one internal group for Philip`;
   }
-  if (groups[0].testerCount !== 1) {
-    return `TestFlight group "${groups[0].name}" has ${groups[0].testerCount} testers, expected only Philip (1)`;
+  if (internal[0].testerCount !== 1) {
+    return `TestFlight group "${internal[0].name}" has ${internal[0].testerCount} testers, expected only Philip (1)`;
+  }
+  const other = external.filter((g) => g.name !== TESTER_GROUP);
+  if (other.length > 0 || external.length > 1) {
+    const names = external.map((g) => `"${g.name}"`).join(", ");
+    return `TestFlight has external group ${names}: only one external group "${TESTER_GROUP}" is allowed`;
+  }
+  if (external.length === 1 && external[0].testerCount > 1) {
+    return `TestFlight group "${TESTER_GROUP}" has ${external[0].testerCount} testers, expected at most 1`;
   }
   return null;
+}
+
+/** What `audienceProblem` let through, for the status line: "1 internal group (1 tester), Tester (1 tester)". */
+export function audienceSummary(groups) {
+  const testers = (n) => `${n} tester${n === 1 ? "" : "s"}`;
+  const internal = groups.filter((g) => g.isInternalGroup);
+  const external = groups.filter((g) => !g.isInternalGroup);
+  const parts = [`${internal.length} internal group (${testers(internal.reduce((n, g) => n + g.testerCount, 0))})`];
+  for (const g of external) parts.push(`external "${g.name}" (${testers(g.testerCount)})`);
+  return parts.join(", ");
 }
 
 /** Reads every TestFlight beta group and its active tester count through `get(route)`. */

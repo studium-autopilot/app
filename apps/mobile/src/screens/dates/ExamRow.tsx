@@ -1,14 +1,18 @@
 import { type Exam, type IsoDate, type ProgrammeCatalog, type SemesterName } from "@studium-autopilot/core";
 import { router } from "expo-router";
+import { View, type HostInstance } from "react-native";
 import { DenseRow, type RowState } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { count, distance, grade, joinParts, percent, shortDate, timeRange } from "../../ui/format";
 import { endsSoon, PLAN_STATUS_LABEL, PLAN_STATUS_TONE } from "../../ui/labels";
-import { eventHref, examSittingLabel } from "../model/events";
+import { examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { guessState } from "../../ui/unofficial";
 import { semesterShort } from "../study/journeyModel";
+import { useOpenExam } from "./useOpenExam";
 import { withdrawText } from "./withdrawal";
+import { ExamDetails } from "./ExamDetails";
+import { examRowView } from "./examRowTap";
 import { examPlace, resultOpen, type ExamRegistration, type ExamResult, type Readiness, type StatePill } from "./examState";
 
 /**
@@ -38,6 +42,17 @@ export interface ExamRowProps {
   withdrawBy: IsoDate | null;
   /** A failed module's latest semester for the retake. */
   retakeBy: SemesterName | null;
+  /**
+   * On Prüfungen, the row opens in place (`useExamFocus`): whether it is open, the tap, and its view for the page to scroll to it.
+   * Elsewhere (Heute) a tap opens Prüfungen at the row.
+   */
+  focus?: { open: boolean; onToggle: (id: string) => void; place: ExamRowPlace };
+}
+
+/** A row's view as Prüfungen scrolls to it; laid out again whenever it opens or closes. */
+export interface ExamRowPlace {
+  ref: (id: string, view: HostInstance | null) => void;
+  laidOut: (id: string) => void;
 }
 
 /**
@@ -45,11 +60,13 @@ export interface ExamRowProps {
  * states as coloured words first: result or registration ("noch anmelden" while a window the card doesn't name is open, amber in
  * its last week), attempt, "geschätzt", the study plan's state; then distance · time · room · sitting where it differs from the
  * card · that window ("Anmeldung bis Mo 18.01.", "ab …", "vorbei") · the last day
- * to withdraw · a failed module's latest retake semester · share understood · cards due. Passed: the grade on the right. Opens
- * the event.
+ * to withdraw · a failed module's latest retake semester · share understood · cards due. Passed: the grade on the right. A tap
+ * opens the details under it (the exam has no page of its own, Philip, 16.12.); closed and written without a result, the
+ * module's status (`examRowView`).
  */
-export function ExamRow({ exam, title, today, pills, registration, showWindow, readiness, result, grade: mark, inResitGroup, withdrawBy, retakeBy }: ExamRowProps) {
+export function ExamRow({ exam, title, today, pills, registration, showWindow, readiness, result, grade: mark, inResitGroup, withdrawBy, retakeBy, focus }: ExamRowProps) {
   const kindColour = useKindColour();
+  const openExam = useOpenExam();
   const label = examSittingLabel(exam.event);
   const sitting = label && !exam.interimTest && (label === "Nachholtermin") !== inResitGroup ? label : null;
   const window = registration.window;
@@ -86,17 +103,29 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
     ready && ready.understood !== null ? `${percent(ready.understood)} verstanden` : null,
     ready?.cards ? `${count(ready.cards, "Karte", "Karten")} fällig` : null,
   );
+  const id = exam.event.id;
+  const view = examRowView({ gradeDue, onPage: focus !== undefined, open: Boolean(focus?.open) });
+  const enterGrade = () => router.push({ pathname: "/modulstatus", params: { code: exam.moduleCode ?? "" } });
+  const press = () => {
+    if (view.tap === "grade") enterGrade();
+    else if (view.tap === "link") openExam(id);
+    else focus?.onToggle(id);
+  };
   return (
-    <DenseRow
-      title={title}
-      titleLines={3}
-      date={{ date: exam.date, color: kindColour(exam.interimTest ? "uni" : "exam") }}
-      states={states}
-      // No cap on the meta's lines: readiness and the last day to withdraw live only here, not on the event the row opens.
-      meta={meta}
-      value={result === "passed" && mark !== undefined ? grade(mark) : undefined}
-      // Written without a result: the grade goes on the module's status, where "Note eintragen" leads.
-      onPress={() => router.push(gradeDue ? { pathname: "/modulstatus", params: { code: exam.moduleCode ?? "" } } : eventHref(exam.event.id))}
-    />
+    <View ref={focus ? (view) => focus.place.ref(id, view) : undefined} onLayout={focus ? () => focus.place.laidOut(id) : undefined}>
+      <DenseRow
+        title={title}
+        titleLines={view.details ? undefined : 3}
+        date={{ date: exam.date, color: kindColour(exam.interimTest ? "uni" : "exam") }}
+        states={states}
+        // No cap on the meta's lines: readiness and the last day to withdraw live only here.
+        meta={meta}
+        value={result === "passed" && mark !== undefined ? grade(mark) : undefined}
+        end={view.disclosure ? { kind: "disclosure", open: view.details } : undefined}
+        // Written without a result: the grade goes on the module's status, where "Note eintragen" leads.
+        onPress={press}
+      />
+      {view.details ? <ExamDetails event={exam.event} onGrade={gradeDue ? enterGrade : undefined} /> : null}
+    </View>
   );
 }

@@ -92,21 +92,20 @@ describe("createSession", () => {
 });
 
 describe("createThrottle", () => {
-  it("allows at most two ILIAS requests in parallel, >= 400 ms apart", async () => {
+  it("allows at most four ILIAS requests in parallel, >= 250 ms apart", async () => {
     const { clock, sleep } = testClock();
     const throttle = createThrottle(THROTTLE.ilias, { clock, sleep });
-    const first = await throttle.acquire();
-    const second = await throttle.acquire();
-    expect(clock.t).toBe(400);
-    let thirdStarted = false;
-    const third = throttle.acquire().then((release) => ((thirdStarted = true), release));
+    const held = [await throttle.acquire(), await throttle.acquire(), await throttle.acquire(), await throttle.acquire()];
+    expect(clock.t).toBe(750);
+    let fifthStarted = false;
+    const fifth = throttle.acquire().then((release) => ((fifthStarted = true), release));
     for (let i = 0; i < 10; i++) await Promise.resolve();
-    expect(thirdStarted).toBe(false);
-    first();
-    first();
-    (await third)();
-    expect(clock.t).toBe(800);
-    second();
+    expect(fifthStarted).toBe(false);
+    held[0]?.();
+    held[0]?.();
+    (await fifth)();
+    expect(clock.t).toBe(1000);
+    for (const release of held.slice(1)) release();
   });
 
   it("keeps Alma at one request per 2 s, holding the slot through redirects", async () => {

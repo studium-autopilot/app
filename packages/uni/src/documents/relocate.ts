@@ -86,7 +86,7 @@ export async function freeName(fs: FileSystem, dir: string, desired: string, tak
 }
 
 export async function setMoving(store: DocumentStore, moving: PendingMove | null): Promise<void> {
-  await store.putSyncState({ ...(await store.syncState()), moving });
+  await store.updateSyncState((state) => ({ ...state, moving }));
 }
 
 /** A move the last run made on disk without writing its row: the row is written when the disk shows the move happened. */

@@ -3,10 +3,16 @@
  * SHA-256 is known does it move into place. A file the student edited (its size no longer matches) is never replaced: the new
  * version gets a free name next to it. A new version is compared page by page with the version the student acknowledged; its
  * page keys are read from the old file right before it is replaced, so only documents that change cost a PDF text pass.
+ *
+ * With `local`, what comes before and after the transfer (the row, the folders, the move into place) waits its turn, so downloads
+ * at once never pick the same free name or move files under each other; only the transfer and a failure's cleanup of its own row
+ * and temporary file run outside it. A sync never lists while it
+ * downloads (`crawlOrder.ts`), so the row a download started from is still the row when it is placed.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
 import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
+import type { RunQueue } from "../alma/session";
 import type { AbortSignalLike } from "../http/transport";
 import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
@@ -33,6 +39,20 @@ export interface DownloadDeps extends RelocateDeps {
   signal: AbortSignalLike | null;
   /** The student's catalog, for a name that follows the download's extension (`documentFileName`). */
   catalog: NamingCatalog;
+  /** Runs the steps that touch the tree, the files and the store one at a time with the rest of a sync; without it they just run. */
+  local?: RunQueue;
+  /** Downloads at once in one run: see `DownloadHalt`. */
+  halt?: DownloadHalt;
+}
+
+/**
+ * A run's stop, shared by the downloads it runs at once. A transfer that stops the run (no login, a 429/5xx, no network) says so
+ * the moment it ends, before its own cleanup, so no other download starts after it; and a download whose turn comes after that
+ * starts no transfer.
+ */
+export interface DownloadHalt {
+  note(stop: RunStop): void;
+  stopped(): RunStop | null;
 }
 
 /** Reasons that end a whole run, not just this file. */
@@ -169,38 +189,78 @@ async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { s
   return { name, dir, replaced, held };
 }
 
-/** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
-export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
-  const now = deps.clock.now();
-  const current = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
-  if (!current) return { kind: "failed", problem: "not-found" };
-  setDocument(deps.tree, current);
-  if (current.file === "downloading" && now - (current.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "busy" };
-  const hadFile = current.sha256 !== null;
-  const restore: Partial<DocumentRow> = { file: hadFile ? "local" : "remote", downloadStartedAt: null };
-  const temp = tempPathOf(id);
-  const fail = async (result: DownloadResult): Promise<DownloadResult> => {
-    await deps.fs.remove(temp).catch(() => undefined);
-    const patch: Partial<DocumentRow> = { ...restore };
-    if (result.kind === "oversize") patch.oversize = true;
-    if (result.kind === "failed") {
-      const failures = current.failures + 1;
-      Object.assign(patch, { failures, retryAt: now + downloadRetryDelay(failures) });
-    }
-    await patchDocument(deps.store, deps.tree, id, patch);
-    return result;
-  };
+/** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
+async function failed(deps: DownloadDeps, started: DocumentRow, at: number, result: DownloadResult): Promise<DownloadResult> {
+  await deps.fs.remove(tempPathOf(started.id)).catch(() => undefined);
+  const patch: Partial<DocumentRow> = { file: started.sha256 !== null ? "local" : "remote", downloadStartedAt: null };
+  if (result.kind === "oversize") patch.oversize = true;
+  if (result.kind === "failed") {
+    const failures = started.failures + 1;
+    Object.assign(patch, { failures, retryAt: at + downloadRetryDelay(failures) });
+  }
+  await patchDocument(deps.store, deps.tree, started.id, patch);
+  return result;
+}
 
+type Begun = { kind: "started"; started: DocumentRow } | { kind: "done"; result: DownloadResult };
+
+/** Takes the document for this download (its lease) and clears the temporary file. */
+async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun> {
+  const started = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
+  if (!started) return { kind: "done", result: { kind: "failed", problem: "not-found" } };
+  setDocument(deps.tree, started);
+  if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "done", result: { kind: "busy" } };
   await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
-  let outcome: DownloadOutcome;
   try {
     await deps.fs.mkdir(TEMP_DIR);
-    await deps.fs.remove(temp);
-    outcome = await deps.client.download(itemOf(current), { destination: temp, maxBytes, signal: deps.signal });
+    await deps.fs.remove(tempPathOf(id));
   } catch (error) {
-    return fail(thrownFailure(error));
+    return { kind: "done", result: await failed(deps, started, now, thrownFailure(error)) };
   }
-  if (outcome.kind !== "ok") return fail(outcomeFailure(outcome));
+  return { kind: "started", started };
+}
+
+/** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
+export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
+  const local: RunQueue = deps.local ?? ((work) => work());
+  const now = deps.clock.now();
+  const begun = await local(async (): Promise<Begun> => {
+    const stop = deps.halt?.stopped() ?? null;
+    return stop ? { kind: "done", result: { kind: "stopped", stop } } : begin(deps, id, now);
+  });
+  if (begun.kind === "done") return begun.result;
+  const { started } = begun;
+  const fail = (result: DownloadResult) => failed(deps, started, now, result);
+  // A failure touches only this row and its temporary file, so it doesn't wait for `local`: a stop holds the next start at once.
+  const endWith = (result: DownloadResult) => {
+    if (result.kind === "stopped") deps.halt?.note(result.stop);
+    return fail(result);
+  };
+  // Asked again: a stop can come while the lease and the temporary file are set up.
+  const stop = deps.halt?.stopped() ?? null;
+  if (stop) return fail({ kind: "stopped", stop });
+  let outcome: DownloadOutcome;
+  try {
+    outcome = await deps.client.download(itemOf(started), { destination: tempPathOf(id), maxBytes, signal: deps.signal });
+  } catch (error) {
+    return endWith(thrownFailure(error));
+  }
+  if (outcome.kind !== "ok") return endWith(outcomeFailure(outcome));
+  const file = outcome;
+  return local(() => place(deps, started, file, fail));
+}
+
+/** The downloaded file into place; `current` is the row the download started from. */
+async function place(
+  deps: DownloadDeps,
+  current: DocumentRow,
+  outcome: Extract<DownloadOutcome, { kind: "ok" }>,
+  fail: (result: DownloadResult) => Promise<DownloadResult>,
+): Promise<DownloadResult> {
+  const now = deps.clock.now();
+  const id = current.id;
+  const temp = tempPathOf(id);
+  const hadFile = current.sha256 !== null;
   try {
     const bytes = await deps.fs.size(temp);
     if (bytes === null || bytes !== outcome.bytes) return fail({ kind: "failed", problem: "incomplete" });

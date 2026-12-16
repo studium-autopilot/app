@@ -4,7 +4,7 @@ import { useActions, useSnapshot } from "../../state/store";
 import { registerPatch, withdrawPatch } from "./almaRegistration";
 
 /**
- * "In Alma angemeldet" switched for a module and sitting (the exam page's switch, Prüfungen' checklist): on writes `registerPatch`,
+ * "in Alma angemeldet" switched for a module and sitting (Prüfungen' checklist): on writes `registerPatch`,
  * off `withdrawPatch`. What each module was before it went on is kept for the visit, so switching off again puts back exactly that.
  */
 export function useAlmaSwitch(): (code: ModuleCode, sitting: ExamSitting, on: boolean, mainExamAhead: boolean) => void {

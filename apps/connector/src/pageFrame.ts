@@ -1,10 +1,11 @@
 /**
  * What every sign-in page shares (`pages.ts`, `approvalPages.ts`): the frame, the style, the name a page gives the client, and
- * the strict headers. Plain HTML with no script, in German (du). Colours are the app's (docs/design.md › Colours), the client's
+ * the strict headers. Plain HTML in German (du), with one script allowed by its hash that no page needs (`pageScript.ts`). Colours are the app's (docs/design.md › Colours), the client's
  * host in the app's serif where installed. Nothing loads, nothing frames a page, and a form may send only to this server and on
  * to the client's own redirect.
  */
 import type { ClientInfo, HttpResponse } from "@studium-autopilot/connector";
+import { PAGE_SCRIPT, PAGE_SCRIPT_HASH } from "./pageScript";
 
 export const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
 
@@ -68,12 +69,12 @@ export function asking(client: Pick<ClientInfo, "kind" | "host">, redirectHost?:
 export const ownPage = (client: Pick<ClientInfo, "kind" | "host">) =>
   `<p class="small">Diese Seite gehört zu Studium Autopilot, nicht zu ${client.kind === "web" ? esc(clientName(client).name) : "diesem Programm"}.</p>`;
 
-/** The page; `head` adds to its head (the wait page's reload). */
+/** The page; `head` adds to its head (the wait page's reload for a browser without script). */
 export function html(title: string, body: string, head = ""): string {
   return (
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">${head}<title>${esc(title)}</title><style>${STYLE}</style></head>` +
-    `<body><main><p class="app">Studium Autopilot</p>${body}</main></body></html>`
+    `<body><main><p class="app">Studium Autopilot</p>${body}</main><script>${PAGE_SCRIPT}</script></body></html>`
   );
 }
 
@@ -87,7 +88,7 @@ export function respond(status: number, body: string, formAction = ""): HttpResp
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "no-referrer",
-      "content-security-policy": `default-src 'none'; style-src 'unsafe-inline'; form-action 'self'${form}; frame-ancestors 'none'; base-uri 'none'`,
+      "content-security-policy": `default-src 'none'; script-src '${PAGE_SCRIPT_HASH}'; style-src 'unsafe-inline'; form-action 'self'${form}; frame-ancestors 'none'; base-uri 'none'`,
     },
     body,
   };
