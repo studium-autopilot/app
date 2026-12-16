@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GradeScale } from "@studium-autopilot/core";
-import { outlookText } from "./targetText";
+import { catalogOf, type GradeScale } from "@studium-autopilot/core";
+import { NO_OUTLOOK, outlookText, targetRowDetail } from "./targetText";
 
 const GRADES: GradeScale = { steps: [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 5], passedUpTo: 4, decimals: 1 };
 const POINTS: GradeScale = { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 14, grade: 1 }, { from: 4, grade: 4 }, { from: 0, grade: 5 }] };
@@ -35,5 +35,15 @@ describe("outlookText", () => {
   it("says a mean in Punkten on the points scale", () => {
     expect(outlookText({ kind: "needs", average: 10.09 }, POINTS)).toBe("Im Schnitt 10,09 Punkte in den übrigen Modulen nötig");
     expect(outlookText({ kind: "unreachable" }, POINTS)).toBe("Nicht mehr erreichbar, auch nicht mit lauter 18 Punkten");
+  });
+});
+
+describe("targetRowDetail", () => {
+  it("promises Studium's Schnitt only where the degree has a Gesamtnote", () => {
+    const bed = catalogOf({ programme: "bed-wiwi-po2015", parts: ["bed-wiwi-po2015"] });
+    expect(targetRowDetail(bed)).toBe("Studium zeigt, welcher Schnitt dafür nötig ist");
+    // The subject part put on points, as `compose` marks one (no bundled degree has a part in Punkten).
+    const parts = bed.composition!.parts.map((part, index) => (index === 0 ? { ...part, scale: { grades: POINTS, modules: ["L100"] } } : part));
+    expect(targetRowDetail({ composition: { ...bed.composition!, parts } })).toBe(NO_OUTLOOK);
   });
 });

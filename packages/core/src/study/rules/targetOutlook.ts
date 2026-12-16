@@ -52,10 +52,13 @@ function outcome(scale: GradeScale, target: number, slices: readonly Slice[], cu
   if (open < EPSILON || weight < EPSILON) return { kind: "done", reached: asGoodAs(scale, current, target) };
   const average = (target * weight - fixed) / open;
   const points = isPoints(scale);
-  if (points ? average <= passLimit(scale) : average >= passLimit(scale)) return { kind: "safe" };
-  // Floating-point slack: a mean of 18,000…04 is 18.
-  if (points ? average > bestGrade(scale) + EPSILON : average < bestGrade(scale) - EPSILON) return { kind: "unreachable" };
-  return { kind: "needs", average: points ? ceilDecimals(average, scale.decimals) : truncateDecimals(average, scale.decimals) };
+  // Floating-point slack on both ends: a mean of 4,000…01 Punkte is 4, one of 18,000…04 is 18.
+  if (asGoodAs(scale, passLimit(scale), average)) return { kind: "safe" };
+  const best = bestGrade(scale);
+  if (!asGoodAs(scale, best, average)) return { kind: "unreachable" };
+  // The rounding's own slack is finer than this one, so a mean just past the best grade is held at it.
+  const needed = points ? Math.min(ceilDecimals(average, scale.decimals), best) : Math.max(truncateDecimals(average, scale.decimals), best);
+  return { kind: "needs", average: needed };
 }
 
 export function targetOutlook(

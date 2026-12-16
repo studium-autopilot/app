@@ -16,6 +16,7 @@ import {
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
 import { typedGrade } from "../../ui/gradeText";
+import { targetRowDetail } from "../study/targetText";
 import { trackLabel } from "../../ui/labels";
 import { MenuRow } from "../../ui/MenuRow";
 import { RowGroup } from "../../ui/RowGroup";
@@ -138,7 +139,7 @@ export function ProfileSettings() {
             symbol="target"
             title="Zielnote"
             state={target !== undefined ? typedGrade(target, study.catalog.grades) : "Eintragen"}
-            detail="Studium zeigt, welcher Schnitt dafür nötig ist"
+            detail={targetRowDetail(study.catalog)}
             tone={target !== undefined ? "muted" : "accent"}
             active={target !== undefined}
             onPress={() => router.push("/zielnote")}

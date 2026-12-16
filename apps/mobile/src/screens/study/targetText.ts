@@ -1,4 +1,5 @@
-import type { GradeScale, PartRole, TargetOutlook } from "@studium-autopilot/core";
+import type { GradeScale, PartRole, ProgrammeCatalog, TargetOutlook } from "@studium-autopilot/core";
+import { count } from "../../ui/format";
 import { averageOn } from "../../ui/gradeText";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
@@ -10,11 +11,16 @@ const OUTLOOK: Readonly<Record<Exclude<TargetOutlook["kind"], "needs" | "done" |
 /** Where the degree has no Gesamtnote (`OverallGrade.mixedScales`), the Zielnote has nothing to measure. */
 export const NO_OUTLOOK = "Ohne Gesamtnote kein nötiger Schnitt";
 
+/** The Zielnote row's line in Einstellungen, as Studium answers it: none in a degree with a Fachnote in Punkten. */
+export function targetRowDetail(catalog: Pick<ProgrammeCatalog, "composition">): string {
+  return catalog.composition?.parts.some((part) => part.scale) ? NO_OUTLOOK : "Studium zeigt, welcher Schnitt dafür nötig ist";
+}
+
 function sentence(outlook: TargetOutlook, scale: GradeScale): string {
   if (outlook.kind === "needs") return `Im Schnitt ${averageOn(outlook.average, scale)} in den übrigen Modulen nötig`;
   if (outlook.kind === "done") return outlook.reached ? "Erreicht" : "Nicht erreicht";
   if (outlook.kind === "unreachable") {
-    return scale.kind === "points" ? `Nicht mehr erreichbar, auch nicht mit lauter ${scale.max} Punkten` : "Nicht mehr erreichbar, auch nicht mit lauter 1,0";
+    return scale.kind === "points" ? `Nicht mehr erreichbar, auch nicht mit lauter ${count(scale.max, "Punkt", "Punkten")}` : "Nicht mehr erreichbar, auch nicht mit lauter 1,0";
   }
   return OUTLOOK[outlook.kind];
 }
