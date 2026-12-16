@@ -1,0 +1,600 @@
+{
+  "id": "hf-soziologie-po2018",
+  "programme": "B.A. Soziologie",
+  "university": "Universität Tübingen",
+  "department": "soziologie",
+  "faculty": "wiso",
+  "codePrefix": "SOZ18-",
+  "part": {
+    "frame": "soz2018",
+    "role": "major",
+    "subject": "soziologie",
+    "name": "Soziologie",
+    "sources": [
+      {
+        "doc": "AT B.A. Soziologie 2018",
+        "ref": "§ 1 Abs. 6 S. 1 bis 3 und 5",
+        "page": "S. 267",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT B.A. Soziologie 2018",
+        "ref": "§ 3 Abs. 1 und 2",
+        "page": "S. 288 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT Hauptfach Soziologie 2023",
+        "ref": "§ 13 S. 3",
+        "page": "S. 270",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      },
+      {
+        "doc": "Institut für Soziologie, Prüfungsordnungen, read 13.12.2026",
+        "ref": "lists the Prüfungsordnung and the Modulhandbuch B.A. Soziologie (2018/19) beside those of 2023/24",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Soziologie und Bachelor-Nebenfach Soziologie, Allgemeiner Teil (AmtlBek 7/2018, S. 265–286)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Soziologie Hauptfach und Teilstudiengang Nebenfach, Besonderer Teil (AmtlBek 7/2018, S. 287–293)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Soziologie, Bachelor of Arts Teilstudiengang Hauptfach und Nebenfach, ab WS 2018/19 (Fassung 20.02.2019)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Institut für Soziologie, Prüfungsordnungen (read 13.12.2026): lists the Prüfungsordnung and the Modulhandbuch Soziologie Bachelor of Arts (2018/19) beside those of 2023/24",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    },
+    {
+      "id": "bt2023",
+      "title": "Besonderer Teil Hauptfach Soziologie 2023, § 13 S. 3 (AmtlBek 18/2023, S. 270): students who began before WS 2023/24 finish under this PO until 30.09.2028",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SOZ18-So-B1",
+      "title": "Grundlagen der Soziologie",
+      "titleEn": "Grundlagen der Soziologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Einführung in die Soziologie und Einführung in die soziologische Theorie (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B2",
+      "title": "Sozialwissenschaftliche Methodenlehre",
+      "titleEn": "Sozialwissenschaftliche Methodenlehre",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Methoden der qualitativen und der quantitativen Sozialforschung (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B3.1",
+      "title": "Sozialwissenschaftliche Statistik 1",
+      "titleEn": "Sozialwissenschaftliche Statistik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B3.2",
+      "title": "Sozialwissenschaftliche Statistik 2",
+      "titleEn": "Sozialwissenschaftliche Statistik 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B4.1",
+      "title": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "titleEn": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SOZ18-So-B4.2",
+      "title": "Mikrosoziologie",
+      "titleEn": "Mikrosoziologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B4.3",
+      "title": "Methodenpraktisches Seminar",
+      "titleEn": "Methodenpraktisches Seminar",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.1",
+      "title": "Einführung in die Angewandte Soziologie",
+      "titleEn": "Einführung in die Angewandte Soziologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.2",
+      "title": "Weiterführende Angewandte Soziologie",
+      "titleEn": "Weiterführende Angewandte Soziologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Seminare, je Hausarbeit oder Portfolio (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B6",
+      "title": "Berufspraktikum",
+      "titleEn": "Berufspraktikum",
+      "ects": 14,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikum (mindestens 6 Wochen) und Praktikumskolloquium, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B7",
+      "title": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
+      "titleEn": "Überfachlicher, berufsfeldorientierender Ergänzungsbereich (Schlüsselqualifikationen)",
+      "ects": 16,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Lehrveranstaltungen nach Wahl mit ihren Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B8",
+      "title": "Prüfungsmodul Hauptfach (Abschlussmodul)",
+      "titleEn": "Prüfungsmodul Hauptfach (Abschlussmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (6 Wochen) und Abschlusskolloquium (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Soziologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SOZ18-So-B1",
+              "So-B2",
+              "So-B3.1",
+              "So-B3.2",
+              "So-B4.1",
+              "SOZ18-So-B4.2",
+              "So-B4.3",
+              "So-B5.1",
+              "So-B5.2"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Berufspraktikum",
+          "ects": {
+            "min": 14,
+            "max": 14
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "So-B6"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 16,
+            "max": 16
+          },
+          "pool": {
+            "kind": "own",
+            "module": "So-B7"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Prüfungsmodul Hauptfach",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "So-B8"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "SOZ18-So-B1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "So-B8",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SOZ18-So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SOZ18-So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B3.1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "So-B3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "So-B4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SOZ18-So-B4.2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "So-B4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "So-B5.1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "So-B5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 14,
+          "code": "So-B6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "So-B8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "So-B1 (here 12 CP and two Klausuren, in PO 2023 15 CP with a Hausarbeit) and So-B4.2 (here 9 CP, in PO 2023 6 CP) carry the prefix SOZ18-: PO 2023 prints the same codes for other modules. The catalog's codePrefix SOZ18- lets a course title naming So-B1 or So-B4.2 find them among the student's own modules; for anyone else the printed code names no module. Every other code names the same module as in PO 2023 (title, CP, grading, exams: BT 2018 § 3, MHB 2018 pp. 7–29) and is shared."
+    },
+    {
+      "id": "uebkInPraktikum",
+      "modules": [
+        "So-B6",
+        "So-B7"
+      ],
+      "note": "The 21 CP of the überfachliche berufsfeldorientierte Kompetenzen are So-B7 (16 CP) and 5 of So-B6's 14 CP (BT § 3 (2), note to the table, S. 289; MHB 2.3, p. 6); So-B6 is one ungraded module, so the catalog keeps it whole in its own block. Neither counts in the Fachnote (BT § 11 (1))."
+    },
+    {
+      "id": "planUebk",
+      "modules": [
+        "So-B7"
+      ],
+      "note": "BT § 3 (2) and MHB p. 7 place So-B7 in FS 1–6 without a split, and the handbook's plan (p. 9) lists it beside the semesters' 104 subject CP; the model plan spreads its 16 CP over the semesters with fewer subject CP."
+    },
+    {
+      "id": "nebenfachList",
+      "modules": [],
+      "note": "AT § 3 (1) S. 2 (S. 267 f.) lists the Nebenfächer for the Hauptfach Soziologie: EKW, Erziehungswissenschaft, Politikwissenschaft, VWL and BWL; Öffentliches Recht, Strafrecht, Zivilrecht; Geographie; the B.A. Nebenfächer of the former Fakultät für Kulturwissenschaften, Geschichte, Allgemeine Rhetorik, Allgemeine Sprachwissenschaft, Anglistik/Amerikanistik, Computerlinguistik, Germanistik, Internationale Literaturen, Medienwissenschaft, Französisch, Italienisch, Spanisch, Portugiesisch, Skandinavistik and Slavistik; others on application with the other faculty's consent. The app offers every Nebenfach and doesn't check the list or an approval."
+    },
+    {
+      "id": "orientationPartOfModule",
+      "modules": [
+        "SOZ18-So-B1"
+      ],
+      "note": "The Orientierungsprüfung is the exam of the lecture with tutorial Einführung in die Soziologie alone, one of So-B1's two Klausuren (BT § 8 (1)); it is due by the end of FS 2, may be retaken once, in the following semester, and the claim is lost after FS 3 (BT § 8 (4)). The app asks for all of So-B1 by the end of FS 3, so a student who passed that exam but not the theory one sees the Orientierungsprüfung open though it is passed; and it counts the AT's two retakes (§ 24 (1)) where the Orientierungsprüfung allows one: a failed retake of Einführung in die Soziologie is final."
+    },
+    {
+      "id": "gradeReference",
+      "modules": [],
+      "note": "AT § 33 (1) S. 3 applies § 18 (2) and (3) S. 2 to the Gesamtnote, but § 18 is the Antwort-Wahl-Verfahren; § 33 (2) S. 2 and BT § 11 (3) name § 17 (2) and (3) S. 2, two decimals with the rest cut, which the catalog applies to Fachnote and Gesamtnote."
+    },
+    {
+      "id": "noFinalDeadline",
+      "modules": [],
+      "note": "The AT lets the Besonderer Teil set a semester by which every exam must be passed (§ 31); this one sets none, so the catalog has no maximum study duration."
+    },
+    {
+      "id": "transition",
+      "modules": [],
+      "note": "Students who began before WS 2023/24 finish under this PO until 30.09.2028 (BT Hauptfach 2023 § 13 S. 3, S. 270); then their remaining modules follow PO 2023, which counts the modules passed so far (S. 4–6)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Modulnote So-B1 and So-B2: the better of the module's two lecture Klausuren, if the worse is at least 4,0. The app takes the module grade as entered.",
+      "source": "BT § 6 (2); MHB pp. 13, 15"
+    },
+    {
+      "note": "So-B8: the Bachelorarbeit (8 CP, six weeks, the module grade) and the ungraded Abschlusskolloquium (4 CP); admission after regular and successful participation in So-B1, So-B2, So-B3.1, So-B3.2, So-B4.1, So-B4.2, So-B4.3, So-B5.1 and So-B5.2.",
+      "source": "AT § 1 Abs. 6 S. 3, § 26 Abs. 3 (S. 267, 280); BT § 9 (1) (S. 292); MHB p. 28"
+    },
+    {
+      "note": "So-B4.2 and So-B4.3 need participation in So-B2 and So-B3.1; So-B5.1 and So-B5.2 recommend So-B1, So-B2, So-B3.1 and So-B3.2.",
+      "source": "MHB pp. 19–22"
+    },
+    {
+      "note": "Zusatzleistungen: the AT allows additional CP only where the Besonderer Teil provides for them; this one doesn't, so the catalog allows none.",
+      "source": "AT § 1 Abs. 6 S. 8 (S. 267)"
+    }
+  ]
+}

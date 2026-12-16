@@ -41,6 +41,14 @@ describe("retake lines", () => {
     expect(texts.some((text) => text.includes("Wiederholungen"))).toBe(false);
   });
 
+  it("give Soziologie 2018 the second retake by the 4th semester after the exam, two after the first's (AT 2018 § 24 Abs. 2)", () => {
+    for (const id of ["hf-soziologie-po2018", "nf-soziologie-po2018"]) {
+      const texts = retakeTexts(id);
+      expect(texts).toContain("1. Wiederholung spätestens im 2. Semester nach der Prüfung, die 2. im 4.; sonst 5,0");
+      expect(texts.some((text) => text.startsWith("Wiederholungen spätestens"))).toBe(false);
+    }
+  });
+
   it("keep counting from the exam for the Rahmenordnungen", () => {
     expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
   });
