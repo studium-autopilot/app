@@ -42,7 +42,7 @@ export const TOOL_TEXT = {
     title: "Timetable",
     description:
       "Lessons (Stundenplan: Vorlesung, Übung, Tutorium) in a date range with cancellations (Ausfall, fällt aus), room or time " +
-      "changes and extra dates. A lesson's unofficial field is what fellow students report and no official source confirms. " +
+      "changes and extra dates. unofficial: what fellow students report, not confirmed. " +
       "changes_only lists only the changes from today on.",
   },
   dates: {
@@ -54,7 +54,7 @@ export const TOOL_TEXT = {
   study_progress: {
     title: "Grades and study progress",
     description:
-      "Grades (Noten), ECTS, overall grade and target, the regulations' areas, Orientierungsprüfung or Fristmodule, milestones. " +
+      "Grades (Noten), ECTS, overall grade (Schnitt) and target, the regulations' areas, Orientierungsprüfung or Fristmodule, milestones. " +
       "With module: its status, grade, attempt, exams and where it counts.",
   },
   study_plan: {
