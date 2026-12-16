@@ -73,14 +73,14 @@ function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | 
 
 /**
  * A word that overlaps a distinctive code is part of that code: one inside it ("OC1" in "BCH-M-OC1") and one that runs into it
- * ("Bio-MIB" in "Bio-MIB-207"). Only one that starts at or before the code and runs past its end is a longer code of its own
- * ("GEO 21-1" past "GEO 21").
+ * ("Bio-MIB" in "Bio-MIB-207"). Only one that holds the whole code and more is a longer code of its own: past its end ("GEO 21-1"
+ * past "GEO 21") or before its start (Physik's "PHY-BLP101" round "BLP101", a WiWi code's form).
  */
 function within(code: { code: string; start: number }, start: number, length: number): boolean {
   const end = code.start + code.code.length;
   const wordEnd = start + length;
   if (wordEnd <= code.start || start >= end) return false;
-  return !(start <= code.start && wordEnd > end);
+  return !(start <= code.start && wordEnd >= end && length > code.code.length);
 }
 
 /**
