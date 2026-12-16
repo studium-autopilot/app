@@ -12,11 +12,11 @@ import { useEventActions } from "./useEventActions";
 
 /**
  * An exam's row opened on Prüfungen, in the row's text column: what the row shortens or leaves out (the day in full, the whole
- * place, the source's description, a note written before), "Erledigt", "Gruppe wählen", "Quelle öffnen", "Ausblenden" (an own
- * date: "Bearbeiten", "Löschen"), and where the date comes from. Nothing to switch for Alma: the row says the registration
+ * place, the source's description, a note written before), "Note eintragen" once written without a result, "Erledigt", "Gruppe
+ * wählen", "Quelle öffnen", "Ausblenden" (an own date: "Bearbeiten", "Löschen"), and where the date comes from. Nothing to switch for Alma: the row says the registration
  * Alma's page "Belegungen" reports, and the checklist over the season holds the switch while Alma can't be read (Philip, 16.12.).
  */
-export function ExamDetails({ event }: { event: StudyEvent }) {
+export function ExamDetails({ event, onGrade }: { event: StudyEvent; onGrade?: () => void }) {
   const { pad } = useLayout();
   const { fontScale } = useWindowDimensions();
   const { tick, setDone, hide, edit, remove, link, pickGroup, source, note } = useEventActions(event);
@@ -39,6 +39,8 @@ export function ExamDetails({ event }: { event: StudyEvent }) {
         </Txt>
       ) : null}
       <View style={styles.actions}>
+        {/* Written without a result: the row, closed, leads there too. */}
+        {onGrade ? <Button small label="Note eintragen" icon="pencil.line" onPress={onGrade} /> : null}
         {/* Ticked, it leaves Heute, the reminders, the widgets and the month, as on Termine. */}
         <Button
           small

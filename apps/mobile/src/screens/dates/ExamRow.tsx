@@ -5,13 +5,14 @@ import { DenseRow, type RowState } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
 import { count, distance, grade, joinParts, percent, shortDate, timeRange } from "../../ui/format";
 import { endsSoon, PLAN_STATUS_LABEL, PLAN_STATUS_TONE } from "../../ui/labels";
-import { examPath, examSittingLabel } from "../model/events";
-import { openPageLink } from "../../ui/navigation";
+import { examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { guessState } from "../../ui/unofficial";
 import { semesterShort } from "../study/journeyModel";
+import { useOpenExam } from "./useOpenExam";
 import { withdrawText } from "./withdrawal";
 import { ExamDetails } from "./ExamDetails";
+import { examRowTap } from "./examRowTap";
 import { examPlace, resultOpen, type ExamRegistration, type ExamResult, type Readiness, type StatePill } from "./examState";
 
 /**
@@ -60,10 +61,12 @@ export interface ExamRowPlace {
  * its last week), attempt, "geschätzt", the study plan's state; then distance · time · room · sitting where it differs from the
  * card · that window ("Anmeldung bis Mo 18.01.", "ab …", "vorbei") · the last day
  * to withdraw · a failed module's latest retake semester · share understood · cards due. Passed: the grade on the right. A tap
- * opens the details under it (the exam has no page of its own, Philip, 16.12.); written without a result, the module's status.
+ * opens the details under it (the exam has no page of its own, Philip, 16.12.); closed and written without a result, the
+ * module's status (`examRowTap`).
  */
 export function ExamRow({ exam, title, today, pills, registration, showWindow, readiness, result, grade: mark, inResitGroup, withdrawBy, retakeBy, focus }: ExamRowProps) {
   const kindColour = useKindColour();
+  const openExam = useOpenExam();
   const label = examSittingLabel(exam.event);
   const sitting = label && !exam.interimTest && (label === "Nachholtermin") !== inResitGroup ? label : null;
   const window = registration.window;
@@ -101,11 +104,13 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
     ready?.cards ? `${count(ready.cards, "Karte", "Karten")} fällig` : null,
   );
   const id = exam.event.id;
-  const open = Boolean(focus?.open) && !gradeDue;
+  const open = Boolean(focus?.open);
+  const enterGrade = () => router.push({ pathname: "/modulstatus", params: { code: exam.moduleCode ?? "" } });
   const press = () => {
-    if (gradeDue) router.push({ pathname: "/modulstatus", params: { code: exam.moduleCode ?? "" } });
-    else if (focus) focus.onToggle(id);
-    else openPageLink(examPath(id));
+    const tap = examRowTap({ gradeDue, onPage: focus !== undefined, open });
+    if (tap === "grade") enterGrade();
+    else if (tap === "link") openExam(id);
+    else focus?.onToggle(id);
   };
   return (
     <View ref={focus ? (view) => focus.place.ref(id, view) : undefined} onLayout={focus ? () => focus.place.laidOut(id) : undefined}>
@@ -117,11 +122,11 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
         // No cap on the meta's lines: readiness and the last day to withdraw live only here.
         meta={meta}
         value={result === "passed" && mark !== undefined ? grade(mark) : undefined}
-        end={focus && !gradeDue ? { kind: "disclosure", open } : undefined}
+        end={focus && (open || !gradeDue) ? { kind: "disclosure", open } : undefined}
         // Written without a result: the grade goes on the module's status, where "Note eintragen" leads.
         onPress={press}
       />
-      {open ? <ExamDetails event={exam.event} /> : null}
+      {open ? <ExamDetails event={exam.event} onGrade={gradeDue ? enterGrade : undefined} /> : null}
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { dateWithDistance, distance, joinParts, keepParts, shortDate, time } from "../../ui/format";
 import { endsSoon } from "../../ui/labels";
-import { openPage, openPageLink } from "../../ui/navigation";
+import { openPage } from "../../ui/navigation";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { Txt } from "../../ui/Text";
 import { CATEGORY_EDGE, LINE_GAP, PRESSED_OPACITY, RADIUS, SPACE, type Category } from "../../ui/theme";
@@ -16,7 +16,8 @@ import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
-import { eventHref, eventTitle, examPath } from "../model/events";
+import { eventHref, eventTitle } from "../model/events";
+import { useOpenExam } from "../dates/useOpenExam";
 import { guessWord } from "../../ui/unofficial";
 
 /** Space between the tiles, and their inner padding: the first screen of a phone holds what Obsidian's dashboard holds. */
@@ -31,6 +32,7 @@ const GAP = SPACE.s;
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
   const { study } = useSnapshot();
+  const openExam = useOpenExam();
   const other = isOtherProgramme(study.profile);
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
@@ -70,7 +72,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           label="Nächste Prüfung"
           half
           category="exam"
-          onPress={exam ? () => openPageLink(examPath(exam.event.id)) : () => openPage("/pruefungen")}
+          onPress={exam ? () => openExam(exam.event.id) : () => openPage("/pruefungen")}
           title={exam ? eventTitle(exam.event) : "Termin folgt"}
           sub={exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today), examTileTime(exam, today), guessWord(exam)) : undefined}
         />

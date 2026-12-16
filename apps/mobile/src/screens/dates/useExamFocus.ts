@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import type { HostInstance, ScrollViewInstance } from "react-native";
 import type { ExamRowPlace } from "./ExamRow";
+import { toggled, withOpen } from "./examRowTap";
 import { SPACE } from "../../ui/theme";
 
 /**
@@ -26,7 +27,7 @@ export function useExamFocus() {
   };
   const show = (id: string) => {
     target.current = id;
-    setOpen((was) => (was.has(id) ? was : new Set(was).add(id)));
+    setOpen((was) => withOpen(was, id));
     // An open row doesn't lay out again: it is measured on the next frame.
     requestAnimationFrame(() => bringIntoSight(id));
   };
@@ -36,12 +37,7 @@ export function useExamFocus() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new link moves the page
   }, [pruefung]);
 
-  const toggle = (id: string) =>
-    setOpen((was) => {
-      const next = new Set(was);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+  const toggle = (id: string) => setOpen((was) => toggled(was, id));
   const place: ExamRowPlace = {
     ref: (id, view) => {
       if (view) views.current.set(id, view);
