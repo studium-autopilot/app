@@ -158,6 +158,7 @@ export interface AgentProgress {
   /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
   orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;
   areas: readonly { name: string; ects: number; min: number; max: number; state: "empty" | "ok" | "outOfRange" }[] | null;
+  /** `kind`: the study's step (`MilestoneKind`); a part's Fristmodule are "moduleDeadlines", not "orientation". */
   milestones: readonly { kind: string; date: IsoDate; done: boolean | null; past: boolean; estimated: boolean }[];
 }
 

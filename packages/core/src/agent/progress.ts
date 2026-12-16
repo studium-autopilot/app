@@ -4,13 +4,13 @@ import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
 import type { StudyData } from "../study/data";
 import { stateOf } from "../study/plan/status";
 import { areaCheck } from "../study/rules/areas";
-import { ectsSummary } from "../study/rules/ects";
+import { ectsSummary, type EctsSummary } from "../study/rules/ects";
 import { overallGrade, targetOutlook } from "../study/rules/grade";
 import { assignment, inPlan, trackRules } from "../study/rules/track";
 import type { ProgrammeCatalog } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
 import { studySemesterNumber } from "../study/semester/studySemesters";
-import { studyProgress } from "../study/view/progress";
+import { studyProgress, type Milestone } from "../study/view/progress";
 import type { IsoDate } from "../time/isoDate";
 import type { AgentModule, AgentProfile, AgentProgress } from "./types";
 
@@ -60,6 +60,16 @@ function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "n
   return { outlook: outlook.kind };
 }
 
+/**
+ * A milestone's kind for an assistant: the step of a part whose Besonderer Teil sets Fristmodule instead of an
+ * Orientierungsprüfung (`OrientationKind`) is "moduleDeadlines", never "orientation", each part by its own kind.
+ */
+function milestoneKind(milestone: Milestone, ects: EctsSummary): string {
+  if (milestone.kind !== "orientation") return milestone.kind;
+  const status = milestone.part === undefined ? ects.orientation : ects.parts?.[milestone.part]?.orientation;
+  return status?.kind === "moduleDeadline" ? "moduleDeadlines" : milestone.kind;
+}
+
 export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const { catalog, profile } = data;
   const ects = ectsSummary(data, today);
@@ -93,7 +103,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))
       : null,
     milestones: studyProgress(data, today).milestones.map((milestone) => ({
-      kind: milestone.kind,
+      kind: milestoneKind(milestone, ects),
       date: milestone.date,
       done: milestone.done,
       past: milestone.past,

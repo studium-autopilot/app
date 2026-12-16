@@ -3,6 +3,7 @@
  * modules once, ECTS and the Orientierungsprüfung per part, and the Gesamtnote in two steps worked out by hand.
  */
 import { describe, expect, it } from "vitest";
+import { agentProgress } from "../../agent/progress";
 import type { ModuleState } from "../plan/status";
 import { catalogIssues } from "../rules/check";
 import { ectsSummary } from "../rules/ects";
@@ -199,5 +200,12 @@ describe("a Kombinationsstudiengang", () => {
     // Together they are no Orientierungsprüfung; a degree whose parts both have one is.
     expect(ects.orientation?.kind).toBe("moduleDeadline");
     expect(composedCatalog(KRPO_2021, [hf, nf], []).rules.standard?.orientation?.kind).toBeUndefined();
+    // An assistant reads the Hauptfach's step as Fristmodule and the Nebenfach's as an Orientierungsprüfung.
+    const data = studyData({ catalog: mixed, profile: profile({ track: "standard" }), modules: [] });
+    const steps = agentProgress(data, "2027-03-01").milestones.map((m) => m.kind).filter((kind) => kind === "orientation" || kind === "moduleDeadlines");
+    expect(steps).toEqual(["moduleDeadlines", "orientation"]);
+    const single = studyData({ catalog: deadlines, profile: profile({ track: "standard" }), modules: [] });
+    expect(agentProgress(single, "2027-03-01").milestones.map((m) => m.kind)).toContain("moduleDeadlines");
+    expect(agentProgress(single, "2027-03-01").milestones.map((m) => m.kind)).not.toContain("orientation");
   });
 });
