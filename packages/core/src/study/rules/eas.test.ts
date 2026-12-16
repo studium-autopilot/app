@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { moduleCodeInText } from "../../moduleCode";
+import { CODE_SHAPES } from "../../moduleCodeShapes";
 import hfJson from "../../../data/catalogs/hf-english-and-american-studies-po2022.json";
 import nfJson from "../../../data/catalogs/nf-english-and-american-studies-po2022.json";
 import { catalogOf } from "../catalog/degree";
@@ -92,6 +93,14 @@ describe("B.A. English and American Studies, Nebenfach", () => {
 
   it("has the Hauptfach's deadline for EAS_BA_01 and 04", () => {
     expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, required: 15, met: false });
+  });
+});
+
+describe("English and American Studies' code forms", () => {
+  it("has the EAS_BA_ code form once among all forms", () => {
+    // B.A. Anglistik/Amerikanistik PO 2016 (codeShapes/anglistik2016.ts) prints the same codes and adds the same form in its own
+    // pull request, so each one alone holds. With both on main, the one merged second drops its copy.
+    expect(CODE_SHAPES.filter((shape) => shape.pattern === "EAS_BA_(?:0[1-9]|1[0-3])"), "drop the second EAS_BA_ form").toHaveLength(1);
   });
 });
 
