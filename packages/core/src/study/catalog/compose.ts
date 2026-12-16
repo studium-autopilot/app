@@ -37,8 +37,8 @@ const thesisBlock = (rules: TrackRules): Block | undefined =>
   rules.thesis === undefined ? undefined : rules.blocks.find(({ pool: p }) => (p.kind === "modules" || p.kind === "choose") && p.codes.includes(rules.thesis as ModuleCode));
 
 /**
- * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, a group per part; an
- * Orientierungsprüfung only where every part's is one, else module deadlines (the neutral reading).
+ * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, each part's groups (a part without
+ * groups one of its own); an Orientierungsprüfung only where every part's is one, else module deadlines (the neutral reading).
  */
 function orientation(rules: readonly (OrientationRule | undefined)[]): OrientationRule | undefined {
   const own = rules.filter((rule): rule is OrientationRule => rule !== undefined);
@@ -49,7 +49,7 @@ function orientation(rules: readonly (OrientationRule | undefined)[]): Orientati
     modules: [...new Set(own.flatMap((rule) => rule.modules))],
     requiredEcts: own.reduce((total, rule) => total + rule.requiredEcts, 0),
     deadlineStudySemester: Math.min(...own.map((rule) => rule.deadlineStudySemester)),
-    groups: own.map((rule) => ({ modules: rule.modules, requiredEcts: rule.requiredEcts })),
+    groups: own.flatMap((rule) => rule.groups ?? [{ modules: rule.modules, requiredEcts: rule.requiredEcts }]),
   };
 }
 

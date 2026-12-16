@@ -200,4 +200,16 @@ describe("a Kombinationsstudiengang", () => {
     expect(ects.orientation?.kind).toBe("moduleDeadline");
     expect(composedCatalog(KRPO_2021, [hf, nf], []).rules.standard?.orientation?.kind).toBeUndefined();
   });
+
+  it("keeps a part's own orientation groups in the degree's rule, not one group of all its modules", () => {
+    const rules = hf.rules.standard as TrackRules;
+    const groups = [
+      { modules: ["H1"], requiredEcts: 27 },
+      { modules: ["H2"], requiredEcts: 27 },
+    ];
+    const grouped = { ...hf, rules: { standard: { ...rules, orientation: { modules: ["H1", "H2"], requiredEcts: 54, deadlineStudySemester: 2, groups } } } };
+    const degree = composedCatalog(KRPO_2021, [grouped, nf], []);
+    expect(degree.rules.standard?.orientation?.groups).toEqual([...groups, { modules: ["N1"], requiredEcts: 30 }]);
+    expect(catalogIssues(degree)).toEqual([]);
+  });
 });
