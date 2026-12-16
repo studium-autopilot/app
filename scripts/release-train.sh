@@ -6,7 +6,7 @@
 #
 # Gates first, each refusing before anything is built or uploaded (scripts/release-train.mjs, scripts/testflight-check.mjs,
 # scripts/build-order.mjs): the commit is on origin/main, Checks passed on it, its version is higher than every other commit's
-# release in the ledger, TestFlight has only Philip's internal group (no external group, no public link, 1 tester), Apple hasn't
+# release in the ledger, TestFlight has only Philip's internal group (1 tester) and at most the external group "Tester" (1 tester, no public link), Apple hasn't
 # approved this version yet (when iOS needs a build), neither runtime is older than one already built, and neither platform changed
 # native code on an already-built runtime.
 #
@@ -14,11 +14,12 @@
 #   1. Windows Store package (`npm run dist:store` in a clean commit clone).
 #   2. Android universal APK + AAB (`release.sh build --platform android`).
 #   3. iOS TestFlight build (`release.sh build`, internal group for Philip only).
+#   4. The App Store version's record and its screenshots from the main checkout's artifacts/store (scripts/store-listing.mjs).
 # No OTA update is published: Philip tests the version on TestFlight first, then promotes the same version to App Store,
 # Microsoft Partner Center and the public APK together.
 #
 # --dry-run runs all gates and builds & checks the Windows Store package in the scratch clone, without copying it, writing any
-# ledger line, or building Android/iOS binaries.
+# ledger line, building Android/iOS binaries, or changing App Store Connect (it says what the images step would do).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 repo=$PWD
@@ -62,7 +63,7 @@ while IFS='=' read -r k v; do
 done < "$plan_file"
 
 node scripts/testflight-check.mjs audience
-echo "ok: TestFlight has only Philip's internal group"
+echo "ok: TestFlight has only Philip's internal group and at most one tester"
 if [ -z "$ios_built" ]; then
   node scripts/testflight-check.mjs version "$version"
   echo "ok: App Store Connect accepts version $version"
@@ -123,6 +124,14 @@ else
     bash scripts/release.sh build "$commit"
   fi
 fi
+
+# The App Store images go with the release (scripts/store-listing.mjs): the version's record and its screenshots, never a
+# submission. Not syncing them doesn't undo the binaries, so it says so and the train goes on to the checklist.
+say "App Store images"
+store_images="$(native "$artifacts/store")"
+node scripts/store-listing.mjs sync "$version" "$store_images" $dry ||
+  printf "train: the App Store images weren't synced (above); after fixing: node scripts/store-listing.mjs sync %q %q %s\n" \
+    "$version" "$store_images" "$dry" >&2
 
 say "for Philip"
 node scripts/release-train.mjs checklist "$(native "$records")" "$commit" "$(native "$appx")" $dry

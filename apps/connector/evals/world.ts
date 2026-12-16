@@ -28,6 +28,15 @@ async function rpc(handle: Handle, method: string, params: Record<string, unknow
   return (JSON.parse(res.body) as { result: Record<string, unknown> }).result;
 }
 
+/** The test decks' ids as an app at consent 6 uploads them, which `delete_flashcards` takes. */
+const DECK_IDS: Readonly<Record<string, string>> = { S100: "deck-4kq9w2m7x1ab", B180: "deck-p8t3n6v0z5cd" };
+
+function withDeckIds(snapshot: AgentSnapshot): AgentSnapshot {
+  const cards = snapshot.cards;
+  if (!cards) return snapshot;
+  return { ...snapshot, cards: { ...cards, decks: cards.decks.map((deck) => ({ ...deck, ...(deck.module && DECK_IDS[deck.module] ? { id: DECK_IDS[deck.module] } : {}) })) } };
+}
+
 /**
  * A first-semester B.A. whose Hauptfach's Besonderer Teil sets deadlines for single modules (Fristmodule, KRPO 2021 § 32): no
  * bundled catalog has them yet, so the snapshot is invented on the demo's.
@@ -59,7 +68,7 @@ function missingMinor(snapshot: AgentSnapshot): AgentSnapshot {
 
 async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; checkedAgo: number }> {
   const demo = await demoSnapshotAt(clock.now());
-  const parts = withPlanRows(demo);
+  const parts = withDeckIds(withPlanRows(demo));
   if (name === "reading") return { snapshot: withAppParts(demo), checkedAgo: 0 };
   if (name === "stale") return { snapshot: parts, checkedAgo: 3 * DAY - 2 * 60 * 60_000 };
   if (name === "problem") return { snapshot: { ...parts, status: { ...demo.status, problem: "login-rejected", lastRefreshAt: clock.now() - 2 * DAY } }, checkedAgo: 0 };
@@ -96,7 +105,9 @@ export async function buildWorld(name: WorldName): Promise<World> {
   const plan = name === "reading" ? undefined : testPlanWriter(clock, memoryPlanInbox().store);
   const text = name === "documents" || name === "files" || name === "filesSilent" ? { text: await documentsText() } : {};
   const file = name === "files" ? { file: deviceFiles("file") } : name === "filesSilent" ? { file: deviceFiles("silent") } : {};
-  const { handle } = await testHandler({ clock, load: { kind: "ok", record }, ...(name === "reading" ? { deck: null } : {}), ...(plan ? { plan } : {}), ...text, ...file });
+  // A plan link at consent 6 also deletes decks, as every app since then announces.
+  const deletes = plan ? { deletes: true as const } : {};
+  const { handle } = await testHandler({ clock, load: { kind: "ok", record }, ...(name === "reading" ? { deck: null } : {}), ...(plan ? { plan } : {}), ...deletes, ...text, ...file });
   const init = await rpc(handle, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "eval", version: "0" } });
   if (name === "deckWaiting") {
     const seeded = await callTool(handle, "send_flashcards", { title: "Test vom PC", module: "B110", cards: "Haus :: house\n" });

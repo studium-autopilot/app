@@ -1,6 +1,6 @@
 /**
- * The exam page's "In Alma angemeldet": the student says they registered for this exam in Alma, which the app can't see, and the
- * module's status says it everywhere ("angemeldet" on Prüfungen, Heute, the module page and Termine). The app registers no one;
+ * The checklist's "in Alma angemeldet" (Prüfungen, while a registration window is coming up or open): the student says they
+ * registered for this exam in Alma where the app can't read Alma's page "Belegungen", and the module's status says it everywhere ("angemeldet" on Prüfungen, Heute, the module page and Termine). The app registers no one;
  * the switch only records what the student did. It writes the module's existing fields (status, attempt, sitting), nothing new.
  */
 import {
@@ -17,8 +17,7 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { MODULE_STATUS_LABEL } from "../../ui/labels";
-import { withdrawDay, withdrawText } from "./withdrawal";
+import { withdrawDay } from "./withdrawal";
 
 export type ModulePatch = Partial<Omit<ModuleState, "code">>;
 
@@ -39,7 +38,7 @@ export interface AlmaRegistration {
 }
 
 /**
- * Whether the exam's page offers the switch: an exam of a module (not an exam period, not an interim test, which the module's
+ * Whether the checklist offers the switch for an exam: an exam of a module (not an exam period, not an interim test, which the module's
  * registration doesn't cover) that is still ahead and not ticked as written, of the student's own (not another cohort's of a module
  * done, `notStudentsExam`, nor one of a passed or recognised module); an estimated or unofficial date too, since Alma registers
  * for the module's exam, whatever its date. A failed third attempt has no retake to register for.
@@ -99,16 +98,4 @@ export function withdrawPatch(state: ModuleState | undefined, before: ModuleStat
   const patch: ModulePatch = attempt >= 2 ? { status: "failed", attempt: attempt - 1 } : { status: "running" };
   if (state.examSitting === "resit" && mainExamAhead) patch.examSitting = undefined;
   return patch;
-}
-
-/**
- * What the switch's line says applies now: registered, the last day to withdraw in Alma (Prüfungen's row says it too); the other
- * sitting the module is registered for; else the module's status, which is what the switch changes.
- */
-export function almaRegistrationDetail(registration: AlmaRegistration, today: IsoDate): string {
-  const { withdrawBy } = registration;
-  if (registration.on && withdrawBy) return withdrawText(withdrawBy, today, true);
-  // Registered for the module's other sitting: this exam's switch is off, the module "angemeldet" all the same.
-  if (!registration.on && registration.status === "registered") return `Angemeldet zum ${registration.sitting === "main" ? "Nachholtermin" : "Haupttermin"}`;
-  return `Modulstatus: ${MODULE_STATUS_LABEL[registration.on ? "registered" : registration.status]}`;
 }

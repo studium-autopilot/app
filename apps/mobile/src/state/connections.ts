@@ -3,7 +3,7 @@
  * the central data and the notifications.
  */
 import type { IsoDate, SemesterName } from "@studium-autopilot/core";
-import type { AlmaExamEntry, AlmaOtherEntry } from "@studium-autopilot/uni";
+import type { AlmaExamEntry, AlmaOtherEntry, SyncProgress } from "@studium-autopilot/uni";
 
 export type LoginState = "none" | "checking" | "verified" | "rejected" | "paused" | "interactive";
 
@@ -108,17 +108,29 @@ export interface ConnectionsSnapshot {
   refresh: {
     running: boolean;
     step: RefreshStep | null;
-    /** Document downloads of the running refresh. */
-    progress: { done: number; total: number } | null;
+    /**
+     * The documents step of the running refresh: pages read and still to read, files downloaded and waiting (`SyncProgress`). Kept
+     * through the steps after it; null before it.
+     */
+    progress: SyncProgress | null;
     /**
      * A step of the running refresh read something from ILIAS or Alma (a feed, Belegungen, ILIAS's memberships page): the
-     * connection works and the login holds, so a pull's spinner gives way to the sync note (`syncNote.ts`).
+     * connection works and the login holds, so the sync note's bar turns from waiting into how far the refresh is (`syncNote.ts`).
      */
     connected: boolean;
+    /** Files the last refresh downloaded, for its ending ("Aktualisiert · 12 Unterlagen geladen"); 0 while one runs. */
+    downloaded: number;
+    /** Refreshes started since launch: a run that started and ended between two renders still ends the sync note (`noteAfter`). */
+    runs: number;
+    /** The downloads' count has shown in the running refresh: it stays to the run's end, also through a later listing (`refreshFiles`). */
+    counted: boolean;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
-    /** How the last refresh ended; null while one runs or before the first. */
-    outcome: RefreshOutcome | null;
+    /**
+     * How the last refresh ended; null while one runs or before the first. "threw": it ended before it asked anything (a storage
+     * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.
+     */
+    outcome: RefreshOutcome | "threw" | null;
     lastSuccessAt: number | null;
     problem: RefreshProblem | null;
     /** Set with the problem "vpn-required", else null. */

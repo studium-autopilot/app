@@ -63,7 +63,10 @@ const linkFrom = (row: Row, prefix = ""): LinkRecord => ({
   uploadsToday: count(row[`${prefix}uploads_today`]),
   lastUploadAt: maybe(row[`${prefix}last_upload_at`]),
   decks: row[`${prefix}decks`] === 1,
-  plan: row[`${prefix}plan`] === 1,
+  plan: row[`${prefix}plan`] === 1 || row[`${prefix}plan`] === 2,
+  // 2: the app also deletes the decks a change names (`DECK_DELETES_HEADER`); one column, so no migration. A Worker before it
+  // reads 2 as no plan until the app's next call, which writes 1 back: a rollback loses only deletions, for a moment the plan.
+  deletes: row[`${prefix}plan`] === 2,
   textAt: maybe(row[`${prefix}text_at`]),
   textBytes: maybe(row[`${prefix}text_bytes`]),
   textDay: (row[`${prefix}text_day`] as string | null | undefined) ?? null,
@@ -101,6 +104,9 @@ const grantFrom = (row: Row): GrantRecord => ({
   tokens: JSON.parse(text(row.tokens)) as GrantTokens,
 });
 
+/** The `plan` column: 0 none, 1 the app applies Lernplan changes, 2 those may also delete decks (`LinkRecord.deletes`). */
+const planLevel = (plan: boolean, deletes: boolean): number => (plan ? (deletes ? 2 : 1) : 0);
+
 const LINK_COLUMNS = ["id", "credential_hash", "created_at", "paired_at", "code_day", "codes_today", "seen_at", "snapshot", "uploaded_at", "checked_at", "upload_day", "uploads_today", "last_upload_at", "decks", "plan", "text_at", "text_bytes", "text_day", "texts_today", "max_grants", "file_kind", "file_push", "file_at", "file_day", "files_today"];
 
 
@@ -131,7 +137,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     // A link through `open` also counts, and stops at, its own day's cap on the same row (`openPerDay`; 0 for any other link). An
     // attested one's challenge is marked used (`d1Challenges.ts`). The count needs the link and no mark: the mark goes in after it,
     // so of requests racing with one body only the one whose link went in counts, the others' batches finding the mark it wrote.
-    async createLink({ id, credentialHash, now, decks, plan, challengeUntil }, caps) {
+    async createLink({ id, credentialHash, now, decks, plan, deletes, challengeUntil }, caps) {
       const open = caps.openPerDay === undefined ? 0 : 1;
       const [inserted] = await db.batch([
         db
@@ -140,7 +146,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
              WHERE links < ? AND (CASE WHEN link_day >= ? THEN links_today ELSE 0 END) < ?
                AND (? = 0 OR (CASE WHEN open_link_day >= ? THEN open_links_today ELSE 0 END) < ?) AND ${UNUSED}`,
           )
-          .bind(id, credentialHash, now, now, now, decks ? 1 : 0, plan ? 1 : 0, caps.max, caps.day, caps.perDay, open, caps.day, caps.openPerDay ?? 0, id),
+          .bind(id, credentialHash, now, now, now, decks ? 1 : 0, planLevel(plan ?? false, deletes ?? false), caps.max, caps.day, caps.perDay, open, caps.day, caps.openPerDay ?? 0, id),
         db
           .prepare(
             `UPDATE totals SET links = links + 1,
@@ -179,8 +185,9 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     async announceDecks(linkId, on) {
       await run("UPDATE links SET decks = ? WHERE id = ? AND decks != ?", on ? 1 : 0, linkId, on ? 1 : 0);
     },
-    async announcePlan(linkId, on) {
-      await run("UPDATE links SET plan = ? WHERE id = ? AND plan != ?", on ? 1 : 0, linkId, on ? 1 : 0);
+    async announcePlan(linkId, on, deletes) {
+      const level = planLevel(on, deletes);
+      await run("UPDATE links SET plan = ? WHERE id = ? AND plan != ?", level, linkId, level);
     },
     async deleteLink(linkId) {
       await db.batch([

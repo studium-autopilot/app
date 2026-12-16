@@ -17,7 +17,7 @@ import { useTheme } from "../../ui/useTheme";
 import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
 import { JourneyPath } from "./JourneyPath";
-import { forecastMilestones, journeyView, milestoneMeta, type MilestoneName } from "./journeyModel";
+import { forecastMilestones, journeyView, milestoneLine, type MilestoneName } from "./journeyModel";
 import { ORIENTATION_LABEL } from "../../ui/labels";
 import { DegreeBalance } from "./DegreeBalance";
 import { ModuleRow } from "./ModuleRow";
@@ -233,7 +233,7 @@ export function StudyTimeline({
             <DenseRow
               key={`${milestone.kind}${milestone.part ?? ""}`}
               title={milestoneName(milestone.kind, milestone.part)}
-              meta={milestoneMeta(milestone)}
+              meta={milestoneLine(progress, milestone)}
               // In the swatch's place, so the titles line up with the modules'.
               leading={
                 <View style={styles.mark12}>

@@ -1,6 +1,6 @@
 /** Plan change schema validation, sealing under K, cross-purpose isolation, and inflate cap. */
 import { describe, expect, it } from "vitest";
-import { readSentDeck } from "@studium-autopilot/core";
+import { isModuleCode, readSentDeck } from "@studium-autopilot/core";
 import { MAX_SEALED_PLAN_BYTES } from "../client/contract";
 import { openDeck, sealDeck } from "../inbox/deckBlob";
 import { deckPayload } from "../inbox/deckPayload";
@@ -21,6 +21,13 @@ describe("plan change sealing and validation", () => {
     for (const bad of [null, { v: 1 }, { ...TICKS, v: 2 }, { ...TICKS, extra: 1 }, { ...TICKS, understood: ["3", "3"] }, { ...TICKS, notUnderstood: ["3"] }, { v: 1, share: 75 }]) {
       expect(readPlanChange(bad)).toBeNull();
     }
+  });
+
+  it("takes a change for a module whose code is of a form the app's build doesn't know (a newer server or device)", () => {
+    const newer: PlanChange = { ...TICKS, module: "NEU-B 7.IIa" };
+    expect(isModuleCode("NEU-B 7.IIa")).toBe(false);
+    expect(readPlanChange(JSON.parse(JSON.stringify(newer)))).toEqual(newer);
+    expect(readPlanChange({ ...TICKS, module: "NEU-B\n7" })).toBeNull();
   });
 
   it("binds sealed blobs to key, link, entry and purpose, and enforces the 64 KB inflate cap", async () => {

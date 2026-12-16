@@ -4,7 +4,7 @@
  * read into a card with a remark as `[line, code]`. The app reads it strictly (`readDeckPayload`): it comes over the network, and
  * the server that sealed it is not the student's.
  */
-import { cleanLine, isModuleCode, SENT_DECK_CAPS, type KeptLineCode, type NoteKind, type ReportedLine, type SentNote } from "@studium-autopilot/core";
+import { cleanLine, isStoredModuleCode, SENT_DECK_CAPS, type KeptLineCode, type NoteKind, type ReportedLine, type SentNote } from "@studium-autopilot/core";
 
 /** A deck's name after cleaning, in characters (code points). */
 export const MAX_DECK_TITLE = 60;
@@ -77,7 +77,7 @@ export function readDeckPayload(value: unknown): DeckPayload | null {
   const raw = value as Record<string, unknown>;
   const { title, module, chapters, notes, lines } = raw;
   if (raw.v !== 1 || !isText(title, 4 * MAX_DECK_TITLE) || title === "" || cleanLine(title) !== title || [...title].length > MAX_DECK_TITLE) return null;
-  if (module !== null && (typeof module !== "string" || !isModuleCode(module))) return null;
+  if (module !== null && !isStoredModuleCode(module)) return null;
   if (!Array.isArray(chapters) || chapters.length > SENT_DECK_CAPS.lines || !chapters.every((name) => isText(name, SENT_DECK_CAPS.bytes))) return null;
   if (!Array.isArray(notes) || notes.length === 0 || notes.length > SENT_DECK_CAPS.cards) return null;
   const read = notes.map((note) => noteOf(note, chapters.length));

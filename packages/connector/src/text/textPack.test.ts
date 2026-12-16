@@ -81,6 +81,10 @@ describe("text pack sealing and integrity", () => {
     const dir = { v: 1, built: 1, documents: [{ id: "1", module: null, title: "", path: "", changed: null, pages: 1, parts: [[1, 1, 0, 100]] }], shards: [], common: [], left: 0 };
     expect(readDirectory(dir, 99)).toBeNull();
     expect(readDirectory(dir, 100)).not.toBeNull();
+    // A newer app may file a document under a code of a form this server's build doesn't know: it stays, damage doesn't.
+    const newer = (module: string) => ({ ...dir, documents: [{ ...dir.documents[0], module }] });
+    expect(readDirectory(newer("NEU-B 7.IIa"), 100)?.documents[0]?.module).toBe("NEU-B 7.IIa");
+    expect(readDirectory(newer("NEU-B\n7"), 100)).toBeNull();
     const bomb = await sealPiece(platform, TEST_KEY, TEST_LINK, packId, "part:0", "a".repeat(600_000));
     expect(await openPiece(platform, TEST_KEY, TEST_LINK, packId, "part:0", bomb)).toEqual({ kind: "too-large" });
   });

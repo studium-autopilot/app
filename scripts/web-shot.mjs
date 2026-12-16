@@ -6,7 +6,7 @@
  *                                                     Metro cache and a busy PC the upper end)
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
  *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied] [--network outside|offline|slow]
- *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|text-off|
+ *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|text-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
@@ -27,9 +27,10 @@
  * that.
  * Without --build it shoots the last export. It serves the export, opens `/?saDemo=1&saRoute=<route>[&saDate=<day>]` per viewport
  * (iPhone 393×852 @3x, iPad landscape 1366×1024 @2x, and on request `ipad-portrait` 820×1180 @2x, an 11" iPad Air, and
- * `ipad-narrow` 400×640 @2x, an iPad app in a narrow Stage Manager window, and `iphone-landscape` 874×402 @3x, an iPhone 18 Pro
- * turned, the only one with a safe area: 62 pt at either side, 21 at the bottom, as iOS reports it (CSS `env()` through Chromium's
- * DevTools); de-DE,
+ * `ipad-narrow` 400×640 @2x, an iPad app in a narrow Stage Manager window; with a safe area as iOS reports it (CSS `env()` through
+ * Chromium's DevTools): `iphone-landscape` 874×402 @3x, an iPhone 18 Pro turned, 62 pt at either side and 21 at the bottom, and
+ * `ipad-13` 1376×1032 @2x and `ipad-11` 1180×820 @2x, a 13" iPad Pro and an 11" iPad Air in landscape, 20 pt at the bottom (the
+ * status bar's 24 at the top left out, as on every viewport)); de-DE,
  * Europe/Berlin) and waits for `html[data-sa-ready]`. Each viewport
  * writes `<viewport>[_<route>].png`, `.aria.txt` (accessibility tree) and `.txt` (scroll offsets, then the page text) into
  * artifacts/web/<run>/ (run: --name, else the time), and `.errors.txt` when the page logged errors. Steps run in the order
@@ -51,7 +52,8 @@
  * "Neue Verbindung" is answered "Ja" (`deck-new`), or the deck doesn't open (`deck-broken`); or claude.ai sent a Lernplan change
  * (S100's chapters 3 to 5 understood, „Alles verstanden nach“ 60 %) that the app applies once the page linked and shows on Heute
  * and in the Lernplan (`plan`), chatgpt.com, new, sent it and it applies only after "Ja" (`plan-new`), it doesn't open
- * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`); or the server keeps no document text yet
+ * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`), or it deletes the demo's S100 deck, shown under
+ * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`); or the server keeps no document text yet
  * (`text-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
  * none and refuses the server's work (`work-fails`). --sync (`saSync`) gives the page a stand-in for
  * iCloud (apps/mobile/src/native/webSync.ts), which only a page without the demo syncs with (`--no-demo`): empty (`empty`),

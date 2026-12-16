@@ -2,7 +2,9 @@
  * Sessions, logins, the ILIAS client, Alma runs and feed links for one piece of work (a refresh, a login, a tap), wired as
  * docs/uni-access.md → Using sessions and logins says. Throttles are shared by the whole app (one per service), so the limits
  * hold across overlapping work, and so is the timeout probe, so its answer serves every piece of work; the client is new per
- * piece of work, because a failed login sticks to a client until it is replaced.
+ * piece of work, because a failed login sticks to a client until it is replaced. Logins of ILIAS and Alma take turns app-wide: work
+ * on both at once (Alma's "Belegungen" beside the documents) never sends the password twice before the first answer is recorded,
+ * so a rejected one locks the login before the other service could send it again.
  */
 import { berlinToday, type Clock } from "@studium-autopilot/core";
 import {
@@ -34,7 +36,10 @@ import {
   type Trigger,
 } from "@studium-autopilot/uni";
 
-/** Shared by the whole app: the request throttles, and the queue that keeps Alma runs apart (one cookie jar). */
+/**
+ * Shared by the whole app: the request throttles, the queue that keeps Alma runs apart (one cookie jar), and the one that lets one
+ * login of ILIAS or Alma run at a time.
+ */
 export interface Throttles {
   ilias: Throttle;
   alma: Throttle;
@@ -43,13 +48,14 @@ export interface Throttles {
   /** The university's website, for the timeout probe. */
   uniWeb: Throttle;
   almaRuns: RunQueue;
+  logins: RunQueue;
 }
 
 /** Real limits; demo mode passes `noWait`, since the fake university needs no protection (docs/demo.md). */
 export function createThrottles(clock: Clock, sleep: Sleep, noWait = false): Throttles {
   if (noWait) {
     const free: Throttle = { acquire: async () => () => undefined };
-    return { ilias: free, alma: free, mensa: free, uniWeb: free, almaRuns: createRunQueue() };
+    return { ilias: free, alma: free, mensa: free, uniWeb: free, almaRuns: createRunQueue(), logins: createRunQueue() };
   }
   return {
     ilias: createThrottle(THROTTLE.ilias, { clock, sleep }),
@@ -57,6 +63,7 @@ export function createThrottles(clock: Clock, sleep: Sleep, noWait = false): Thr
     mensa: createThrottle(THROTTLE.mensa, { clock, sleep }),
     uniWeb: createThrottle(THROTTLE["uni-web"], { clock, sleep }),
     almaRuns: createRunQueue(),
+    logins: createRunQueue(),
   };
 }
 
@@ -102,11 +109,11 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
   const client = createIliasClient({
     session: iliasSession,
     today: () => berlinToday(clock),
-    logIn: (one, signal) => attemptLogin({ login: iliasLogin, session: one, store, clock, trigger: deps.trigger, signal }),
+    logIn: (one, signal) => deps.throttles.logins(() => attemptLogin({ login: iliasLogin, session: one, store, clock, trigger: deps.trigger, signal })),
   });
   const alma = createAlma({
     session: almaSession,
-    logIn: (one, signal) => attemptLogin({ login: almaLogin, session: one, store, clock, trigger: deps.trigger, signal }),
+    logIn: (one, signal) => deps.throttles.logins(() => attemptLogin({ login: almaLogin, session: one, store, clock, trigger: deps.trigger, signal })),
     runs: deps.throttles.almaRuns,
   });
   const discover: Record<FeedId, () => Promise<FeedRead>> = {

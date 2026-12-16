@@ -266,7 +266,7 @@ else
   fi
   node "$repo/scripts/build-order.mjs" "$(cygpath -w "$records")" $platform "$runtime" $older
   # Apple refuses builds of an approved version only after EAS called the submission finished: ask before and check after.
-  # Also ensure TestFlight has only Philip's internal group before uploading.
+  # Also ensure TestFlight has only Philip's internal group and at most the one tester before uploading.
   node "$repo/scripts/testflight-check.mjs" version "$(node -p 'require(process.argv[1]).version' "$(cygpath -w "$work/config.json")")"
   node "$repo/scripts/testflight-check.mjs" audience
   started=$(date -Iseconds)

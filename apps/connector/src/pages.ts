@@ -54,10 +54,9 @@ const full = (places: number) =>
 
 function consent(view: Extract<PageView, { kind: "consent" }>): HttpResponse {
   const wrong = view.wrongCode ? `<p class="error">Der Code stimmt nicht oder ist abgelaufen. Schau in der App nach und gib ihn noch einmal ein.</p>` : "";
-  // A known client may be approved in the app: that is the way the page offers first, the code the other.
-  const approve = view.approve
-    ? `<a class="button" href="${esc(view.approve)}">In der App bestätigen</a><p class="hint">Die App fragt dich, ob du verbinden willst. Kein Code nötig.</p>`
-    : "";
+  // A known client may be approved in the app: that is the way the page offers first, the code the other. On a phone the page
+  // script opens the app with the tap itself and goes on to the wait page (`pageScript.ts`); without it the link goes there.
+  const approve = view.approve ? `<a class="button" href="${esc(view.approve.wait)}" data-open="${esc(view.approve.open)}">In der App bestätigen</a>` : "";
   const body =
     asking(view.client, view.redirectHost) +
     `<p>${SUMMARY}</p><details><summary>Alles, was es liest</summary><p>${READS}</p></details>` +

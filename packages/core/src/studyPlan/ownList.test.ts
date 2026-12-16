@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isModuleCode } from "../moduleCode";
 import { chapterText, draftChapters, normalizeOwnList, ownChapterList, parseChapterText, planLists, type OwnList } from "./ownList";
 
 const ids = () => {
@@ -38,5 +39,18 @@ describe("own chapter lists", () => {
     expect(lists[0]?.chapters[0]).toMatchObject({ key: "X200:WS 2026/27:k001" });
     expect(normalizeOwnList({ moduleCode: "X200", semester: "Winter", chapters: [{ id: "k001", title: "A" }] })).toBeNull();
     expect(normalizeOwnList({ moduleCode: "X200", semester: "WS 2026/27", chapters: [{ id: "k001", title: "Ok" }, { id: "bad!", title: "X" }] })?.chapters).toHaveLength(1);
+  });
+
+  it("keeps a stored list whose module code is of a form this build doesn't know (written by a newer build)", () => {
+    const code = "NEU-B 7.IIa";
+    expect(isModuleCode(code)).toBe(false);
+    const stored: OwnList = {
+      moduleCode: code, semester: "WS 2026/27", source: "Skript", since: "2026-11-09", active: true, kept: true,
+      chapters: [{ id: "k001", number: "1", title: "Eigenes", pages: 12, minutes: 45, parts: [{ id: "k002", number: "1.1", title: "Teil" }] }],
+    };
+    const read = normalizeOwnList(JSON.parse(JSON.stringify(stored)));
+    expect(read).toEqual(stored);
+    expect(normalizeOwnList(JSON.parse(JSON.stringify(read)))).toEqual(stored);
+    expect(normalizeOwnList({ ...stored, moduleCode: `${code}\n` })).toBeNull();
   });
 });

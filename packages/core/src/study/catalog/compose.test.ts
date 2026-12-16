@@ -7,7 +7,7 @@ import { agentProgress } from "../../agent/progress";
 import type { ModuleState } from "../plan/status";
 import { catalogIssues } from "../rules/check";
 import { ectsSummary } from "../rules/ects";
-import { overallGrade } from "../rules/grade";
+import { overallGrade, targetOutlook } from "../rules/grade";
 import type { CatalogPart, ModuleFacts, OrientationRule, ProgrammeCatalog, TrackRules } from "../rules/types";
 import { profile, studyData } from "../testFixtures";
 import { studyProgress } from "../view/progress";
@@ -135,6 +135,18 @@ describe("a Lehramt degree", () => {
     expect(grade.parts?.map((p) => p.weight)).toEqual([0.43, 0.43, 0.09, 0.05]);
   });
 
+  it("gives a subject's thesis group no share once the frame weighs the thesis apart, so its other groups keep the subject's", () => {
+    // A subject that grades its thesis in a group of its own: without the thesis, its Fachnote is its core's alone.
+    const rules = englisch.rules.withThesis as TrackRules;
+    const grouped = { ...englisch, rules: { ...englisch.rules, withThesis: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 0.8 }, { blocks: ["thesis"], weight: 0.2 }] } } } };
+    const both = composedCatalog(BED_2015, [grouped, deutsch, biwi], []);
+    const states = [passed("EN1", 1.3), passed("DE1", 2.7), passed("BW1", 1.7)];
+    const choice = "withThesis+withoutThesis";
+    expect(both.rules[choice]?.grade.groups[1]).toEqual({ blocks: [], weight: 0 });
+    expect(targetOutlook(both, states, choice, 2)).toEqual(targetOutlook(degree, states, choice, 2));
+    expect(overallGrade(both, states, choice).grade).toBe(overallGrade(degree, states, choice).grade);
+  });
+
   it("scales the weights to the parts with grades so far", () => {
     const grade = overallGrade(degree, [passed("EN1", 1.3), passed("BW1", 2.3)], "withThesis+withoutThesis");
     // (0,43 × 1,3 + 0,09 × 2,3) / 0,52 = 1,473 → 1,4
@@ -207,5 +219,17 @@ describe("a Kombinationsstudiengang", () => {
     const single = studyData({ catalog: deadlines, profile: profile({ track: "standard" }), modules: [] });
     expect(agentProgress(single, "2027-03-01").milestones.map((m) => m.kind)).toContain("moduleDeadlines");
     expect(agentProgress(single, "2027-03-01").milestones.map((m) => m.kind)).not.toContain("orientation");
+  });
+
+  it("keeps a part's own orientation groups in the degree's rule, not one group of all its modules", () => {
+    const rules = hf.rules.standard as TrackRules;
+    const groups = [
+      { modules: ["H1"], requiredEcts: 27 },
+      { modules: ["H2"], requiredEcts: 27 },
+    ];
+    const grouped = { ...hf, rules: { standard: { ...rules, orientation: { modules: ["H1", "H2"], requiredEcts: 54, deadlineStudySemester: 2, groups } } } };
+    const degree = composedCatalog(KRPO_2021, [grouped, nf], []);
+    expect(degree.rules.standard?.orientation?.groups).toEqual([...groups, { modules: ["N1"], requiredEcts: 30 }]);
+    expect(catalogIssues(degree)).toEqual([]);
   });
 });

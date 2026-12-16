@@ -5,7 +5,7 @@
 import { createLinkClient, type Call, type Connection, type LinkClient, type PlanEntry, type SentDeckEntry } from "@studium-autopilot/connector/client";
 import { NO_CONNECTOR, type ConnectorProblem, type ConnectorValues } from "../../data/deviceRepo";
 import { setDevice, type Runtime } from "../runtime";
-import { ARRIVING_DECKS_CONSENT_VERSION, DECKS_CONSENT_VERSION, PLAN_CONSENT_VERSION, TEXT_CONSENT_VERSION } from "./deps";
+import { ARRIVING_DECKS_CONSENT_VERSION, DECK_DELETE_CONSENT_VERSION, DECKS_CONSENT_VERSION, PLAN_CONSENT_VERSION, TEXT_CONSENT_VERSION } from "./deps";
 import { connectorKeychain, type ConnectorKeychain } from "./keychain";
 
 export const keychainOf = (rt: Runtime): ConnectorKeychain => connectorKeychain(rt.deps.secrets);
@@ -29,13 +29,19 @@ export const sawArrivingDecks = (rt: Runtime) => (rt.device.connector.consentVer
 export const sawText = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= TEXT_CONSENT_VERSION;
 
 /**
- * The client, or null where there is no connector (tests, an old binary's web build). Its calls announce that the app shows sent
- * decks and applies plan changes once the student saw the consent say so (true for a link being made, whose consent was just
- * shown in full).
+ * The student saw what consent version 6 says: an assistant can delete decks. Until then the app neither uploads the decks' ids
+ * (`agentCards`) nor announces that its plan changes may delete decks.
  */
-export function clientOf(rt: Runtime, decks = sawDecks(rt), plan = sawPlan(rt)): LinkClient | null {
+export const sawDeckDeletes = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= DECK_DELETE_CONSENT_VERSION;
+
+/**
+ * The client, or null where there is no connector (tests, an old binary's web build). Its calls announce that the app shows sent
+ * decks and applies plan changes, which may delete decks, once the student saw the consent say so (true for a link being made,
+ * whose consent was just shown in full).
+ */
+export function clientOf(rt: Runtime, decks = sawDecks(rt), plan = sawPlan(rt), deletes = sawDeckDeletes(rt)): LinkClient | null {
   const deps = rt.deps.connector;
-  return deps ? createLinkClient(deps.origin, deps.http, decks, plan) : null;
+  return deps ? createLinkClient(deps.origin, deps.http, decks, plan, deletes) : null;
 }
 
 export const setConnector = (rt: Runtime, patch: Partial<ConnectorValues>) => setDevice(rt, "connector", { ...rt.device.connector, ...patch });

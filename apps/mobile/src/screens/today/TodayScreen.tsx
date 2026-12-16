@@ -105,7 +105,7 @@ export function TodayScreen() {
   const bar = useNavBar();
   const landscape = sideBySide(width);
   const cardHeight = useScreenRest(landscape);
-  // The week reaches the bottom margin; the lists' card beside it ends above ≡, never under it.
+  // The week reaches the bottom margin, as wide as the sides'; the lists' card beside it ends above ≡, never under it.
   const ends = landscapeEnds({ width, margin, gap: SPACE.m, menuLeft: width - bar.right - NAV_BUTTON, clear: bar.clear, safeBottom: insets.bottom });
   // While the lists beside the week are closed they keep ≡'s room themselves, and the page is one screen without scrolling;
   // opened, they run down the page and its end keeps the room again.
@@ -120,6 +120,10 @@ export function TodayScreen() {
   // Above a lecture week the exams' card takes the top of the column, and the week reaches the bottom under it.
   const [aboveHeight, setAboveHeight] = useState(0);
   const weekCardHeight = fullWeek !== null && above ? fullWeek - aboveHeight - SPACE.m : fullWeek;
+  // Opened, the lists make the row as tall as they need, and the week's card grows with them (its grid stays as it was): the two
+  // columns end on one line, as the cards' edges do everywhere else on the page (the notices ended 5 pt under the week on a 13"
+  // iPad, Philip 14.12.). A card as tall as its content (the exams', a week without sessions) keeps its height.
+  const level = listOpen && !replaced && !shownEmpty;
   const gridWidth = weekGridWidth({ width, margin, pad, gap: SPACE.m, landscape });
 
   // A week without sessions leads to the next one with (`QuietWeek`).
@@ -204,13 +208,13 @@ export function TodayScreen() {
                   18.11.), with the rest of the week after today's rows as far as the column has room (it ended 170 pt above the
                   lists, review o5). Under a week other than today's (paged, or next week's on a weekend) it carries its date, so it
                   doesn't read as that week's (it said "Heute lernen" under "Nächste Woche" on Sa 26.12., re-review 18.11.). */}
-              <View style={[styles.week, examCard || shownEmpty ? styles.season : null, fullWeek !== null ? { minHeight: fullWeek } : null]}>
-                <View style={above ? styles.season : null} onLayout={(e) => setLeadHeight(e.nativeEvent.layout.height)}>
+              <View style={[styles.week, examCard || shownEmpty ? styles.season : null, fullWeek !== null ? { minHeight: fullWeek } : null, level ? styles.level : null]}>
+                <View style={[above ? styles.season : null, level ? styles.grow : null]} onLayout={(e) => setLeadHeight(e.nativeEvent.layout.height)}>
                   {above ? <View onLayout={(e) => setAboveHeight(e.nativeEvent.layout.height)}>{examCard}</View> : null}
                   {replaced ? (
                     examCard
                   ) : (
-                    <WeekCard monday={monday} label={weekLabel} accessory={weekRange} hourHeight={hourAtSize(44, boxText)} cardHeight={weekCardHeight ?? undefined} gridWidth={gridWidth} onShowWeek={showWeek} />
+                    <WeekCard monday={monday} label={weekLabel} accessory={weekRange} hourHeight={hourAtSize(44, boxText)} cardHeight={weekCardHeight ?? undefined} fill={level} gridWidth={gridWidth} onShowWeek={showWeek} />
                   )}
                 </View>
                 {replaced || shownEmpty ? (
@@ -218,7 +222,7 @@ export function TodayScreen() {
                 ) : null}
               </View>
               {/* The panel takes the week's height and lies over this column, so it never makes the row taller; the notices stand at
-                  its foot above ≡, as wide as the panel, and follow the lists once those are opened. */}
+                  its foot above ≡, as wide as the panel, and follow the lists once those are opened, at the row's foot. */}
               <View style={styles.side}>
                 <TodayAgenda today={today} panel endInset={foot.cardEnd} onExpanded={setListOpen} />
                 {footer ? (
@@ -287,8 +291,10 @@ function centralLine(central: ConnectionsSnapshot["central"]): string | null {
 const styles = StyleSheet.create({
   // 12 pt, not the other pages' 24: Heute fits an iPad landscape screen without scrolling (Philip, 13.12.).
   main: { flexDirection: "row", alignItems: "stretch", gap: SPACE.m },
-  // The week keeps its own height when the opened lists make the row taller.
+  // The week keeps its own height when the opened lists make the row taller, unless its card grows with them (`level`).
   week: { flex: WEEK_FLEX, minWidth: 0, alignSelf: "flex-start" },
+  level: { alignSelf: "stretch" },
+  grow: { flexGrow: 1 },
   season: { gap: SPACE.m },
   side: { flex: 1, minWidth: 0 },
   strip: { position: "absolute", left: 0, right: 0 },

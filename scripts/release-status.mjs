@@ -11,7 +11,7 @@
  * the target's. Publishes nothing; a source that can't be read is a row saying why, never a missing one.
  */
 import { fileURLToPath } from "node:url";
-import { audienceProblem, compareVersions } from "./testflight-check.mjs";
+import { audienceProblem, audienceSummary, compareVersions } from "./testflight-check.mjs";
 import { latest, readLedger } from "./release-ledger.mjs";
 import { configFacts, distance, fetchAsc, fetchManifest, gitIn, readRecords } from "./release-sources.mjs";
 
@@ -64,7 +64,7 @@ export function ascRows(asc, records, ledger) {
   const rows = [live ? binary("App Store", live.build, live.versionString, coming) : { channel: "App Store", note: ["none on sale", ...coming].join(", ") }];
   const newest = asc.newest;
   const audience = asc.groups ? audienceProblem(asc.groups) : null;
-  const audienceNote = !asc.groups ? [] : audience ? [`WARNING: ${audience}`] : ["1 internal group (1 tester)"];
+  const audienceNote = !asc.groups ? [] : audience ? [`WARNING: ${audience}`] : [audienceSummary(asc.groups)];
   const state = newest ? [newest.processingState === "VALID" ? [] : [newest.processingState], newest.expired ? ["expired"] : [], audienceNote].flat() : audienceNote;
   rows.push(newest ? binary("TestFlight (Philip)", newest, newest.version, state) : { channel: "TestFlight (Philip)", note: ["no build", ...state].join(", ") });
   return rows;
