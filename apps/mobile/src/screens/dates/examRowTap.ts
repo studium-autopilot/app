@@ -12,6 +12,15 @@ export function examRowTap(row: { gradeDue: boolean; onPage: boolean; open: bool
   return row.onPage ? "toggle" : "link";
 }
 
+/**
+ * What an exam row shows and does: its details while open on Prüfungen, whether "Note eintragen" applies or not (`examRowTap`),
+ * and the disclosure while a tap would open or close it rather than lead to the grade.
+ */
+export function examRowView(row: { gradeDue: boolean; onPage: boolean; open: boolean }): { details: boolean; disclosure: boolean; tap: ExamRowTap } {
+  const open = row.onPage && row.open;
+  return { details: open, disclosure: row.onPage && (open || !row.gradeDue), tap: examRowTap({ ...row, open }) };
+}
+
 /** The open rows with `id` open: a link that names it, a pin or checklist row of the page. */
 export function withOpen(open: ReadonlySet<string>, id: string): ReadonlySet<string> {
   return open.has(id) ? open : new Set(open).add(id);

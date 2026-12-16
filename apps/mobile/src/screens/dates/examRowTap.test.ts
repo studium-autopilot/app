@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examRowTap, toggled, withOpen } from "./examRowTap";
+import { examRowTap, examRowView, toggled, withOpen } from "./examRowTap";
 
 describe("a tap on an exam row", () => {
   it("keeps an open row's details after Abhaken turns it into one written without a result: the tap closes it", () => {
@@ -16,6 +16,25 @@ describe("a tap on an exam row", () => {
   it("opens any other row in place on Prüfungen and links to the exam elsewhere", () => {
     expect(examRowTap({ gradeDue: false, onPage: true, open: false })).toBe("toggle");
     expect(examRowTap({ gradeDue: false, onPage: false, open: false })).toBe("link");
+  });
+});
+
+describe("an open row of a registered exam, ticked and unticked", () => {
+  // Abhaken makes a registered exam one written without a result ("Note eintragen"); Erledigt takes that back.
+  const before = examRowView({ gradeDue: false, onPage: true, open: true });
+  const ticked = examRowView({ gradeDue: true, onPage: true, open: true });
+  const unticked = examRowView({ gradeDue: false, onPage: true, open: true });
+
+  it("keeps its details, with the switch to take the tick back, and its disclosure", () => {
+    for (const view of [before, ticked, unticked]) expect(view).toEqual({ details: true, disclosure: true, tap: "close" });
+  });
+
+  it("once closed after the tick, leads to the grade and drops the disclosure", () => {
+    expect(examRowView({ gradeDue: true, onPage: true, open: false })).toEqual({ details: false, disclosure: false, tap: "grade" });
+  });
+
+  it("never opens in place on Heute", () => {
+    expect(examRowView({ gradeDue: false, onPage: false, open: true })).toEqual({ details: false, disclosure: false, tap: "link" });
   });
 });
 
