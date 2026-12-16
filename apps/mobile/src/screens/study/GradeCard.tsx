@@ -64,7 +64,7 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }] : []),
   ];
   const partLabel = (part: (typeof parts)[number]) =>
-    `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${part.mean === null ? "noch keine Note" : averageGrade(part.mean, decimals)}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
+    `${weighted ? `${part.name}, ${percent(part.weight)}` : "Benotet"}: ${part.mean === null ? "noch keine Note" : averageGrade(part.mean, part.decimals)}, ${decimal(part.graded)} von ${decimal(part.total)} ECTS benotet`;
   return (
     <View style={styles.stack}>
       <Card label="Gesamtnote">
@@ -100,7 +100,7 @@ export function GradeCard({ study }: { study: StudyData }) {
                   {weighted ? joinParts(part.name, percent(part.weight)) : "Benotet"}
                 </Txt>
                 <Txt variant="meta" tone={part.mean === null ? "muted" : "text"} tabular>
-                  {part.mean === null ? "–" : averageGrade(part.mean, decimals)}
+                  {part.mean === null ? "–" : averageGrade(part.mean, part.decimals)}
                 </Txt>
               </View>
               <ProgressBar share={part.total ? part.graded / part.total : 0} />

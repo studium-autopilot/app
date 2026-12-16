@@ -38,6 +38,8 @@ export interface GradePart {
   name: string;
   weight: number;
   mean: number | null;
+  /** The decimals `mean` is shown with: a part's Fachnote keeps its own (a KRPO Nebenfach's two), a group the Gesamtnote's. */
+  decimals: number;
   /** ECTS graded so far, and the ECTS the group ends with. */
   graded: number;
   total: number;
@@ -61,6 +63,7 @@ export function gradeParts(study: StudyData): GradePart[] {
       name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
       weight: grade.weight,
       mean: grade.mean,
+      decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
       graded: grade.ects,
       total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
     }));
@@ -71,7 +74,7 @@ export function gradeParts(study: StudyData): GradePart[] {
     return all.length > 1 ? `${all.slice(0, -1).join(", ")} und ${all[all.length - 1]}` : (all[0] ?? "");
   };
   return gradeGroups(study.catalog, study.modules, study.profile.track, study.courses)
-    .map((group) => ({ name: names(group.blocks), weight: group.weight, mean: group.mean, graded: group.ects, total: group.total }))
+    .map((group) => ({ name: names(group.blocks), weight: group.weight, mean: group.mean, decimals: study.catalog.grades.decimals, graded: group.ects, total: group.total }))
     .sort((a, b) => a.weight - b.weight);
 }
 
