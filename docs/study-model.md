@@ -117,6 +117,8 @@ its own Besonderer Teil.
   semester for all exams is the strictest part's (a Nebenfach BT that extends it beside a longer Hauptfach isn't modelled). The
   CP of Zusatzleistungen are capped for the degree as a whole where the frame says so (B.Ed.: 24 CP of Vorleistungen Masterstudium
   across both subjects and the Bildungswissenschaften, BT IV § 1 (2); M.Ed.: 21, AT § 1 (4)), never as the sum of the parts' caps.
+  Where the frame has no cap of its own, each part keeps its own (KRPO 2021 § 2 (5) S. 1: per Teilstudiengang, up to what its BT
+  allows), and the degree's are their sum, in the catalog and in Regeln alike.
 - **Tracks:** one per part, joined, only where exactly one part carries the thesis, of a role the frame lets carry it; none only
   while a part that could carry it is missing, since the thesis may be written there. The id joins only the tracks of parts with
   a choice, so a part with one track bundled later (the Bildungswissenschaften) changes no stored choice, and a degree whose only

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { composedCatalog } from "../catalog/compose";
+import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import { bundledCatalog } from "../catalog/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
 import { moduleProcedureOf, partProcedures, thesisRulesOf } from "./partRules";
@@ -62,5 +64,15 @@ describe("a degree made of parts: each module and the thesis follow their own pa
     expect(partProcedures(physik)).toEqual([{ procedure: examProcedureOf(physik.id), parts: [] }]);
     expect(moduleProcedureOf(physik, "FSMA")).toBe(examProcedureOf(physik.id));
     expect(thesisRulesOf(ecoba, "economics")).toBe(studyRulesOf(ecoba.id)?.thesis);
+  });
+
+  it("caps a KRPO degree's Zusatzleistungen as each part's own together, in Studium › Regeln as in the ECTS bar", () => {
+    // KRPO 2021 § 2 Abs. 5 S. 1: each Teilstudiengang up to what its own Besonderer Teil allows (EcoBA 30, Nebenfach BWL 15).
+    const major = { ...ecoba, part: { frame: "krpo2021", role: "major" as const, subject: "wiwi", name: "EcoBA", sources: [] } };
+    const catalog = composedCatalog(KRPO_2021, [major, bundledCatalog("nf-bwl-po2023")], []);
+    const additional = studyRulesOf(catalog.id)?.additional;
+    expect(additional?.maxEcts).toBe(45);
+    for (const track of catalog.tracks) expect(catalog.rules[track.id]?.additionalMaxEcts, track.id).toBe(additional?.maxEcts);
+    expect(additional?.sources).toEqual([...(studyRulesOf(ecoba.id)?.additional?.sources ?? []), ...(studyRulesOf("nf-bwl-po2023")?.additional?.sources ?? [])]);
   });
 });

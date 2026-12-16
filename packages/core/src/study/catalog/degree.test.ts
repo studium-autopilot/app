@@ -168,6 +168,8 @@ describe("every degree of bundled parts", () => {
           expect(rules?.po).toEqual(studyRulesOf(head.id)?.po);
           expect(rules?.grade.decimals).toBe(frame.grade.decimals);
           for (const track of catalog.tracks) expect(catalog.rules[track.id]?.maxStudySemesters ?? null).toBe(rules?.allExamsBy?.studySemester ?? null);
+          // Studium › Regeln says the cap the ECTS bar counts with.
+          for (const track of catalog.tracks) expect(rules?.additional?.maxEcts ?? null, track.id).toBe(catalog.rules[track.id]?.additionalMaxEcts ?? null);
         });
       }
     }
