@@ -8,6 +8,7 @@ import { BIOCHEMIE_RULES } from "./biochemie";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
+import { ENGLISH_AMERICAN_STUDIES_RULES } from "./englishAmericanStudies";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
@@ -39,4 +40,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...ENGLISH_AMERICAN_STUDIES_RULES,
 ];
