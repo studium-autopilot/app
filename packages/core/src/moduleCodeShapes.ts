@@ -1,8 +1,10 @@
 /**
  * The forms of module codes the bundled catalogs use, one entry per form, with the department whose handbook prints it. A code is
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
- * which module it is. A department adds its forms with the catalogs that use them.
+ * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
+ * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -223,6 +225,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
   },
+  ...LA_BIOLOGIE_SHAPES,
   {
     // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
     department: "biologie",
