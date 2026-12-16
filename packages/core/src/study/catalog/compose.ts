@@ -71,9 +71,10 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     blocks.push(...rules.blocks.map((block) => ({ ...block, id: prefix + block.id, pool: pool(part, rules, block.pool, prefix) })));
     const first = groups.length;
     for (const group of rules.grade.groups) {
-      // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote.
+      // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; a group of nothing else keeps its
+      // place (the parts index the groups) but no weight, or the part's other groups would lose that share of the Gesamtnote.
       const kept = group.blocks.filter((id) => !(index === track.thesisPart && id === thesis?.id));
-      groups.push({ blocks: kept.map((id) => prefix + id), weight: group.weight });
+      groups.push({ blocks: kept.map((id) => prefix + id), weight: kept.length > 0 ? group.weight : 0 });
     }
     const role = part.part?.role as PartRole;
     const weight = frame.grade.weights[role];

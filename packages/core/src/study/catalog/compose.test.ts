@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { ModuleState } from "../plan/status";
 import { catalogIssues } from "../rules/check";
 import { ectsSummary } from "../rules/ects";
-import { overallGrade } from "../rules/grade";
+import { overallGrade, targetOutlook } from "../rules/grade";
 import type { CatalogPart, ModuleFacts, OrientationRule, ProgrammeCatalog, TrackRules } from "../rules/types";
 import { profile, studyData } from "../testFixtures";
 import { studyProgress } from "../view/progress";
@@ -132,6 +132,18 @@ describe("a Lehramt degree", () => {
     ]);
     expect(grade.grade).toBe(2);
     expect(grade.parts?.map((p) => p.weight)).toEqual([0.43, 0.43, 0.09, 0.05]);
+  });
+
+  it("gives a subject's thesis group no share once the frame weighs the thesis apart, so its other groups keep the subject's", () => {
+    // A subject that grades its thesis in a group of its own: without the thesis, its Fachnote is its core's alone.
+    const rules = englisch.rules.withThesis as TrackRules;
+    const grouped = { ...englisch, rules: { ...englisch.rules, withThesis: { ...rules, grade: { groups: [{ blocks: ["core"], weight: 0.8 }, { blocks: ["thesis"], weight: 0.2 }] } } } };
+    const both = composedCatalog(BED_2015, [grouped, deutsch, biwi], []);
+    const states = [passed("EN1", 1.3), passed("DE1", 2.7), passed("BW1", 1.7)];
+    const choice = "withThesis+withoutThesis";
+    expect(both.rules[choice]?.grade.groups[1]).toEqual({ blocks: [], weight: 0 });
+    expect(targetOutlook(both, states, choice, 2)).toEqual(targetOutlook(degree, states, choice, 2));
+    expect(overallGrade(both, states, choice).grade).toBe(overallGrade(degree, states, choice).grade);
   });
 
   it("scales the weights to the parts with grades so far", () => {
