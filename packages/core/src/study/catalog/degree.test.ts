@@ -53,6 +53,14 @@ describe("degreeOf", () => {
     }
   });
 
+  it("has one catalog per frame for a slot it fills by itself, which degreeOf can take without asking", () => {
+    // The Bildungswissenschaften are never picked: a second catalog in one frame (a new PO) would leave the slot missing for
+    // every new degree until degreeOf picks between them, by the study start as a single programme's PO is.
+    for (const frame of FRAMES) {
+      for (const slot of frame.slots.roles.filter((s) => s.role === "education")) expect(partOptions(frame, slot, []).length, frame.id).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("leaves a slot missing for a part this version lacks, of another frame, or twice", () => {
     const degree = degreeOf({ programme: BED, parts: [BED, "bed-unbekannt-po2030", MED, BED] });
     expect(degree?.missing).toContain("subject");
