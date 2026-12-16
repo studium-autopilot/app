@@ -324,6 +324,42 @@
       ],
       "assessment": "Bachelorarbeit (in deutscher Sprache)",
       "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-M1",
+      "title": "Altes und Neues Testament",
+      "titleEn": "Altes und Neues Testament",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "EVTH-M2",
+      "title": "Kirchengeschichte und Systematische Theologie",
+      "titleEn": "Kirchengeschichte und Systematische Theologie",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": false
     }
   ],
   "areas": [],
@@ -873,8 +909,8 @@
       "source": "BT § 6a (S. 514); MHB S. 4"
     },
     {
-      "note": "Up to 20 additional CP as Vorleistungen Masterstudium: M1 and M2 of the M.Ed. (10 CP each, Latinum and Graecum required).",
-      "source": "BT § 3 Abs. 3, § 6 (AmtlBek 19/2020, S. 330); AT § 3c"
+      "note": "Up to 20 additional CP as Vorleistungen Masterstudium: M1 and M2 of the M.Ed. (10 CP each, Latinum and Graecum required), once 150 CP of the B.Ed. are earned; they count toward the M.Ed., not this subject, and their exams may be retaken once only, where the app counts the general part's attempts.",
+      "source": "BT § 3 Abs. 3, § 6 (AmtlBek 19/2020, S. 330); AT § 3c; MHB 5.1 and 5.2 (S. 27)"
     },
     {
       "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",

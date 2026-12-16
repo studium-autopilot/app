@@ -10,6 +10,8 @@ import { catalogOf } from "../catalog/degree";
 import type { ModuleState } from "../plan/status";
 import { atMed } from "../regulations/lehramtSources";
 import { studyRulesOf } from "../regulations/registry";
+import { calendar, profile } from "../testFixtures";
+import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
@@ -63,6 +65,16 @@ describe("B.Ed. Evangelische Theologie, PO 2015 as amended 2018", () => {
 
   it("allows M1 and M2 of the M.Ed. in advance, 20 CP", () => {
     expect(studyRulesOf("bed-evangelische-theologie-po2015")?.additional?.maxEcts).toBe(20);
+  });
+
+  it("records M1 and M2 passed in advance as additional CP, outside the subject's CP and Fachnote (BT § 3 Abs. 3, 2020)", () => {
+    const subject = ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest].map((code) => passed(code, 2.0));
+    const modules = [...subject, passed("EVTH-M1", 1.0), passed("EVTH-M2", 1.0)];
+    const summary = ectsSummary({ catalog: bed, calendar, profile: profile({ track: "withoutThesis" }), modules, courses: [] }, "2027-03-01");
+    expect(summary.additional).toBe(20);
+    expect(summary.earned).toBe(81);
+    expect(overallGrade(bed, modules, "withoutThesis").grade).toBe(2.0);
+    expect(planCheck(bed, modules, [], "withoutThesis").ok).toBe(true);
   });
 });
 
