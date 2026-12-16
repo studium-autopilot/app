@@ -1,0 +1,649 @@
+{
+  "id": "bed-geographie-po2021",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Geographie",
+  "university": "Universität Tübingen",
+  "department": "geographie",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "geographie",
+    "name": "Geographie",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 8",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 8 Geographie (AmtlBek 5/2021, S. 154)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor of Education Geographie (Stand 17.06.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/bachelor-of-education-master-of-education-lehramt/informationen-fuer-studierende-downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GEO 12",
+      "title": "Siedlungsgeographie",
+      "titleEn": "Siedlungsgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 13",
+      "title": "Grundlagen der Geographie",
+      "titleEn": "Grundlagen der Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (70 %) und Übungsaufgaben (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 21",
+      "title": "Bodenkunde und Geomorphologie",
+      "titleEn": "Bodenkunde und Geomorphologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Portfolioprüfung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 23",
+      "title": "Methoden der Humangeographie",
+      "titleEn": "Methoden der Humangeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bericht/Protokoll (Übung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 24",
+      "title": "Methoden der Physischen Geographie",
+      "titleEn": "Methoden der Physischen Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Tutorium und Geländeübung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 11",
+      "title": "Klima- und Hydrogeographie",
+      "titleEn": "Klima- und Hydrogeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Übungsaufgaben und Bericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 31",
+      "title": "Geoökologie",
+      "titleEn": "Geoökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 22",
+      "title": "Bevölkerungs- und Sozialgeographie",
+      "titleEn": "Bevölkerungs- und Sozialgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 63",
+      "title": "Große Geländeübung",
+      "titleEn": "Große Geländeübung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminar und Geländeübung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 32",
+      "title": "Wirtschaftsgeographie",
+      "titleEn": "Wirtschaftsgeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Vorlesung und Seminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 33",
+      "title": "Regionale Geographie 1",
+      "titleEn": "Regionale Geographie 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Portfolioprüfung (50 %); Geländeübung unbenotet (Bericht)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 65",
+      "title": "Fachdidaktik 1",
+      "titleEn": "Fachdidaktik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Seminare)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 66",
+      "title": "Integratives Abschlussmodul",
+      "titleEn": "Integratives Abschlussmodul",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.); Hausarbeit unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 67",
+      "title": "Bachelorarbeit Geographie",
+      "titleEn": "Bachelorarbeit Geographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Geographie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 81,
+            "max": 81
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 12",
+              "GEO 13",
+              "GEO 21",
+              "GEO 23",
+              "GEO 24",
+              "GEO 11",
+              "GEO 31",
+              "GEO 22",
+              "GEO 63",
+              "GEO 32",
+              "GEO 33",
+              "GEO 65",
+              "GEO 66"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GEO 23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "GEO 23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GEO 22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "GEO 63"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GEO 32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GEO 33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GEO 65"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GEO 66"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 81,
+            "max": 81
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 12",
+              "GEO 13",
+              "GEO 21",
+              "GEO 23",
+              "GEO 24",
+              "GEO 11",
+              "GEO 31",
+              "GEO 22",
+              "GEO 63",
+              "GEO 32",
+              "GEO 33",
+              "GEO 65",
+              "GEO 66"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit Geographie",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 67"
+            ]
+          }
+        }
+      ],
+      "thesis": "GEO 67",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 21"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 24"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GEO 23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "GEO 23"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GEO 22"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "GEO 63"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GEO 32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "GEO 33"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GEO 65"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GEO 66"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "GEO 67"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "GEO 11",
+        "GEO 13",
+        "GEO 21",
+        "GEO 24",
+        "GEO 32",
+        "GEO 33",
+        "GEO 65"
+      ],
+      "note": "These modules' grades weight their graded parts by the handbook's percentages, not by CP: GEO 11 Vorlesung 70 %, Tutorium (Portfolioprüfung) 30 %; GEO 13 Klausur 70 %, Übungsaufgaben 30 %; GEO 24 Geländeprotokoll 70 %, Übungsaufgaben 30 %; GEO 21 and GEO 33 Klausur and Portfolioprüfung 50 % each; GEO 32 Klausur 50 %, Referat and Hausarbeit together 50 %; GEO 65 is 50 % each for its two seminars in the handbook's table 2.3, but its module page grades only the Hausarbeit (100 %, the Referat ungraded). Each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
+      "id": "geo21Semester",
+      "modules": [
+        "GEO 21"
+      ],
+      "note": "The BT table recommends GEO 21 for the 1st semester, the handbook's table and plan for the 2nd; the module is offered in summer. The catalog uses the handbook."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Geographie, and to the exam of GEO 66, needs the ECTS of all modules the BT table schedules up to the 5th semester.",
+      "source": "BT § 5a, § 6"
+    },
+    {
+      "note": "GEO 31 Geoökologie may be replaced by the module B104 Einführung in die Geowissenschaften of the B.Sc. Geowissenschaften.",
+      "source": "BT § 3 (2) S. 3"
+    },
+    {
+      "note": "Students are invited to the subject's Studienberatung with fewer than 18 ECTS by the end of the 2nd Fachsemester, 36 by the 4th or 54 by the 6th.",
+      "source": "BT § 5b"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: GEO 34, GEO 43, GEO 79 (6 CP each) and GEO 89 (4 CP) of the M.Ed. may be taken in advance.",
+      "source": "BT § 3 (3); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    },
+    {
+      "note": "The handbook is stricter than the BT: GEO 66 needs every module of the subject except GEO 67, and GEO 67 (the Bachelorarbeit) is registered once every module is passed except GEO 66.",
+      "source": "Modulhandbuch, module pages GEO 66 and GEO 67 (S. 27 f.)"
+    }
+  ]
+}
