@@ -3,6 +3,8 @@
  * one module in every catalog (`docs/study-model.md` › Module codes): a form here only says what a code may look like, never
  * which module it is. A department adds its forms with the catalogs that use them.
  */
+import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
+
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -169,6 +171,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
   },
+  ...NF_RECHTSWISSENSCHAFT_SHAPES,
   {
     // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
     department: "physik",

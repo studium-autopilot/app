@@ -77,6 +77,19 @@ describe("gradeParts with a part in Punkten", () => {
   });
 });
 
+describe("gradeParts in a single programme", () => {
+  const jura = bundledCatalog("nf-rechtswissenschaft-po2020");
+  const passed = (code: string, grade: number): ModuleState => ({ code: `JURNF-${code}`, status: "passed", grade });
+
+  it("leaves out a Wahlpflicht alternative not chosen, and shows it once a module of it is planned", () => {
+    const names = (modules: ModuleState[]) => gradeParts(studyOf(jura, "civil", modules)).map((part) => part.name);
+    const graded = [passed("A", 11), passed("Z1", 9)];
+    expect(names(graded)).not.toContain("Wahlpflicht: großes Modul");
+    expect(names([...graded, { code: "JURNF-Z3.1", status: "planned" }])).toContain("Wahlpflicht: großes Modul");
+    expect(names([...graded, { code: "JURNF-Z3.1", status: "planned" }])).not.toContain("Wahlpflicht: kleines Modul");
+  });
+});
+
 describe("gradeParts' decimals", () => {
   it("keeps a part's Fachnote at its own decimals where they differ from the Gesamtnote's", () => {
     // A KRPO Nebenfach cuts its Fachnote after two decimals (1,81), the KRPO Gesamtnote after one: the card showed "1,8".

@@ -80,7 +80,10 @@ export function gradeParts(study: StudyData): GradePart[] {
     const all = ids.map(blockName);
     return all.length > 1 ? `${all.slice(0, -1).join(", ")} und ${all[all.length - 1]}` : (all[0] ?? "");
   };
+  // A group that ends with no ECTS and has no grade weighs nothing: a Wahlpflicht alternative not chosen (Nebenfach
+  // Rechtswissenschaft's large module, or the small one with Grundlagen des Rechts) would read "0 %, 0 / 0 ECTS benotet".
   return gradeGroups(study.catalog, study.modules, study.profile.track, study.courses)
+    .filter((group) => group.total > 0 || group.mean !== null)
     .map((group) => ({ name: names(group.blocks), weight: group.weight, mean: group.mean, decimals: study.catalog.grades.decimals, graded: group.ects, total: group.total }))
     .sort((a, b) => a.weight - b.weight);
 }
