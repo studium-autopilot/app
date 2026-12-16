@@ -1,0 +1,522 @@
+{
+  "id": "med-bildungswissenschaften-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Bildungswissenschaften",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "med2018",
+    "role": "education",
+    "subject": "bildungswissenschaften",
+    "name": "Bildungswissenschaften",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 4, § 3a S. 1",
+        "page": "S. 796 f., 798",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT M.Ed. Bildungswissenschaften",
+        "ref": "§ 1, § 3",
+        "page": "S. 829 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil I Bildungswissenschaften (AmtlBek 20/2018, S. 829; geändert AmtlBek 5/2020, S. 111)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/berufliches-gymnasiales-lehramt/gymnasiales-lehramt-bws/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; Lesefassung)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Lehramt Gymnasium, Bildungswissenschaftliches Studium (BWS), gültig ab WS 2020/21 (Stand 28.02.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/berufliches-gymnasiales-lehramt/gymnasiales-lehramt-bws/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BWS-ME 1",
+      "title": "Schulpädagogik I",
+      "titleEn": "Schulpädagogik I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung im Seminar ›Mikroebene: Unterricht in Theorie und Forschung‹, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 2",
+      "title": "Schulpädagogik II",
+      "titleEn": "Schulpädagogik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche oder schriftliche Modulprüfung in ›Mesoebene‹ oder ›Makroebene‹ (nach Wahl)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 3",
+      "title": "Inklusion, Diversität und Heterogenität",
+      "titleEn": "Inklusion, Diversität und Heterogenität",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Prüfung in der Vorlesung ›Einführung in das Themenfeld Diversity und Inklusion/Exklusion‹",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 4",
+      "title": "Empirische Bildungsforschung und Pädagogische Psychologie",
+      "titleEn": "Empirische Bildungsforschung und Pädagogische Psychologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Schriftliche Modulprüfung (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 5",
+      "title": "Lehren und Lernen mit digitalen Medien",
+      "titleEn": "Lehren und Lernen mit digitalen Medien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 6",
+      "title": "Vertiefung",
+      "titleEn": "Vertiefung",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienleistungen in zwei Lehrveranstaltungen eines Wahlpflichtbereichs, keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS-ME 7",
+      "title": "Masterarbeit BWS",
+      "titleEn": "Masterarbeit BWS",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Bildungswissenschaften"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 49,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module BWS-ME 1 bis BWS-ME 6",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BWS-ME 1",
+              "BWS-ME 2",
+              "BWS-ME 3",
+              "BWS-ME 4",
+              "BWS-ME 5",
+              "BWS-ME 6"
+            ]
+          }
+        },
+        {
+          "id": "schoolPlacement",
+          "name": "Schulpraxissemester",
+          "ects": {
+            "min": 16,
+            "max": 16
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 16,
+          "blocks": [
+            "schoolPlacement"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BWS-ME 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BWS-ME 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BWS-ME 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "BWS-ME 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "BWS-ME 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "BWS-ME 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BWS-ME 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BWS-ME 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "BWS-ME 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "BWS-ME 6"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 64,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module BWS-ME 1 bis BWS-ME 6",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BWS-ME 1",
+              "BWS-ME 2",
+              "BWS-ME 3",
+              "BWS-ME 4",
+              "BWS-ME 5",
+              "BWS-ME 6"
+            ]
+          }
+        },
+        {
+          "id": "schoolPlacement",
+          "name": "Schulpraxissemester",
+          "ects": {
+            "min": 16,
+            "max": 16
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "BWS-ME 7: Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BWS-ME 7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "BWS-ME 7",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 16,
+          "blocks": [
+            "schoolPlacement"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "BWS-ME 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "BWS-ME 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BWS-ME 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "BWS-ME 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "BWS-ME 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "BWS-ME 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BWS-ME 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "BWS-ME 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "BWS-ME 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "BWS-ME 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "BWS-ME 7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "schoolPlacementCode",
+      "modules": [],
+      "note": "The Schulpraxissemester has no module code in the AT or the handbook (MHB 2.2-2.3 only place it in FS 1); the catalog gives it an own block of 16 CP, which the student fills with one entry."
+    },
+    {
+      "id": "me5Semester",
+      "modules": [
+        "BWS-ME 5"
+      ],
+      "note": "The BT table and the handbook's overview put BWS-ME 5 in FS 2-3; the plan for a start in winter (MHB p. 6) puts it in FS 2 or 3 depending on the choice in BWS-ME 3. The catalog uses FS 3 for both the plan and the recommended semester."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is its Abschlussnote without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, one decimal, cut.",
+      "source": "AT M.Ed. § 21 (2)"
+    },
+    {
+      "note": "BWS-ME 1 and BWS-ME 6 are ungraded, so the Abschlussnote is the CP-weighted mean of BWS-ME 2 to 5.",
+      "source": "BT § 8; MHB pp. 8-18"
+    },
+    {
+      "note": "Grundfragen der Inklusion are studied with at least 6 CP (BWS-ME 3).",
+      "source": "BT § 3 (2) S. 2"
+    },
+    {
+      "note": "A Masterarbeit in 'Sprachliche Heterogenität' (part of BWS-ME 3) needs at least 6 CP in that area in BWS-ME 6.",
+      "source": "BT § 6 (AmtlBek 5/2020)"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss; admission needs the Schulpraxissemester passed.",
+      "source": "AT M.Ed. § 15 Nr. 4, § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (12 weeks from October, ungraded) follows the rules for Bildungswissenschaften where nothing else is said, besides the RahmenVO-KM; its written final report is part of the portfolio. It can be repeated once, and a final failure ends the M.Ed.; it must be passed before the Masterarbeit. A start in summer puts it in FS 2.",
+      "source": "AT M.Ed. § 1 (4) S. 2, § 3a, § 15 Nr. 4, § 22 (2) S. 3"
+    },
+    {
+      "note": "The portfolio documenting the practice elements is part of the Studienleistungen in Bildungswissenschaften.",
+      "source": "BT § 2 (5)"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT M.Ed. § 1 (4) S. 4-6"
+    },
+    {
+      "note": "The model plan is the one for a start in winter; the handbook gives another for a start in summer.",
+      "source": "BT § 3 (2) footnote; MHB 2.2.2 p. 7"
+    }
+  ]
+}
