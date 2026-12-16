@@ -26,6 +26,10 @@
 #   scripts/release.sh fingerprint [<commit>]             each platform's runtime and native fingerprint, beside its build's, and
 #                                                         for a record from before they were per platform the combined one;
 #                                                         publishes and records nothing
+#   SA_RELEASE_EXPORT=<new folder> scripts/release.sh prepare <commit>
+#                                                         exports and installs the commit into that folder, once, for a later
+#                                                         build or fingerprint of the same commit with SA_RELEASE_EXPORT set (the
+#                                                         train's way to install each platform in parallel); its caller removes it
 #   scripts/release.sh train [--dry-run] <commit>         one release: the commit of main to every channel, after its gates
 #                                                         (scripts/release-train.sh; docs/release.md)
 #   scripts/release.sh status [<commit>]                  what every channel runs, against origin/main by default
@@ -65,7 +69,11 @@ mode=${1:-}
 [ $# -eq 0 ] || shift
 records="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/artifacts/builds"
 case "$mode" in
-build | update | fingerprint) ;;
+build | fingerprint | prepare) ;;
+update)
+  # An update makes its own export: what it publishes must come from a tree no build has touched.
+  [ -z "${SA_RELEASE_EXPORT:-}" ] || { echo "update doesn't take SA_RELEASE_EXPORT" >&2; exit 2; }
+  ;;
 train) exec bash "$repo/scripts/release-train.sh" "$@" ;;
 status | record)
   # status compares with origin/main as it is now; without a network it says so and uses the last fetch.
@@ -96,23 +104,80 @@ short=$(git rev-parse --short "$commit")
 
 base=${SA_PC_CACHE:-$(cygpath -u "$LOCALAPPDATA")/studium-autopilot}
 mkdir -p "$base"
-# A folder of its own per run, so two runs never export into each other's tree.
-work=$(mktemp -d "$base/release.XXXXXX")
-keep= locked=
+keep= locked= record_locked=
+record_lock() { # The train builds both platforms at once, and a record is read, changed and written back: one writer at a time.
+  # It is taken after a build or upload finished, so a lock a killed run left must not stop this one from recording: the lock
+  # names its owner, and one whose owner is gone is removed. Both platforms may see the same dead owner, so removing is locked
+  # too and checks the owner again inside: the second must not remove the lock the first has taken since.
+  local lock="$records/.write.lock" tries=0 owner
+  mkdir -p "$records"
+  until mkdir "$lock" 2> /dev/null; do
+    owner=$(cat "$lock/owner" 2> /dev/null || true)
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2> /dev/null && mkdir "$lock.reclaim" 2> /dev/null; then
+      [ "$(cat "$lock/owner" 2> /dev/null || true)" != "$owner" ] || rm -rf "$lock"
+      rmdir "$lock.reclaim"
+      continue
+    fi
+    tries=$((tries + 1))
+    [ $tries -lt 600 ] || {
+      echo "$lock stays (or $lock.reclaim, which a run killed while taking over a dead owner's lock leaves): when no release.sh" \
+        "runs, delete both and run again. A $platform build this run finished, if any, isn't recorded." >&2
+      exit 1
+    }
+    sleep 1
+  done
+  echo $$ > "$lock/owner"
+  record_locked=1
+}
+record_unlock() { # Only while it is still this run's: another run may have taken it over.
+  if [ -n "$record_locked" ] && [ "$(cat "$records/.write.lock/owner" 2> /dev/null)" = "$$" ]; then rm -rf "$records/.write.lock"; fi
+  record_locked=
+}
+if [ -n "${SA_RELEASE_EXPORT:-}" ]; then
+  # The train's export: made once by `prepare`, used by this run, removed by its caller. Absolute only: this script has
+  # already changed to the repo's top folder and changes again below, so a relative one would name another folder.
+  case "$SA_RELEASE_EXPORT" in
+  /* | [A-Za-z]:[/\\]*) ;;
+  *) echo "SA_RELEASE_EXPORT must be an absolute path, not $SA_RELEASE_EXPORT" >&2; exit 2 ;;
+  esac
+  work=$SA_RELEASE_EXPORT keep=1
+else
+  [ "$mode" != prepare ] || { echo "prepare needs SA_RELEASE_EXPORT, the folder to export into" >&2; exit 2; }
+  # A folder of its own per run, so two runs never export into each other's tree.
+  work=$(mktemp -d "$base/release.XXXXXX")
+fi
 finish() {
   if [ -n "$locked" ]; then rmdir "$base/deploy.lock" 2> /dev/null || true; fi
+  record_unlock
   if [ -z "$keep" ]; then rm -rf "$work"; fi
 }
 trap finish EXIT
-git archive "$commit" | tar -x -C "$work"
-echo "exported $short to $work"
-# A commit from before the per-platform fingerprint gets this checkout's config, which changes nothing in a project without
-# Android-only parts (scripts/fingerprint.test.mjs).
-[ -f "$work/apps/mobile/fingerprint.config.js" ] || {
-  cp "$repo/apps/mobile/fingerprint.config.js" "$work/apps/mobile/"
-  echo "$short has no apps/mobile/fingerprint.config.js: using this checkout's"
-}
-(cd "$work" && npm ci --no-audit --no-fund --loglevel=error)
+if [ "$mode" = prepare ] || [ -z "${SA_RELEASE_EXPORT:-}" ]; then
+  if [ "$mode" = prepare ]; then
+    [ ! -e "$work" ] || { echo "prepare: $work exists; it exports only into a new folder" >&2; exit 1; }
+    # An earlier export's marker would vouch for this tree if this run stopped before writing its own.
+    rm -f "$work.commit"
+    mkdir -p "$work"
+  fi
+  git archive "$commit" | tar -x -C "$work"
+  echo "exported $short to $work"
+  # A commit from before the per-platform fingerprint gets this checkout's config, which changes nothing in a project without
+  # Android-only parts (scripts/fingerprint.test.mjs).
+  [ -f "$work/apps/mobile/fingerprint.config.js" ] || {
+    cp "$repo/apps/mobile/fingerprint.config.js" "$work/apps/mobile/"
+    echo "$short has no apps/mobile/fingerprint.config.js: using this checkout's"
+  }
+  (cd "$work" && npm ci --no-audit --no-fund --loglevel=error)
+  if [ "$mode" = prepare ]; then
+    # Beside the folder, not in it: EAS uploads the folder. Written last, so a half-made export is never taken for a whole one.
+    echo "$commit" > "$work.commit"
+    echo "prepared $short in $work"
+    exit 0
+  fi
+else
+  [ "$(cat "$work.commit" 2> /dev/null)" = "$commit" ] || { echo "$work is no prepared export of $short (release.sh prepare)" >&2; exit 1; }
+  echo "using the prepared export of $short in $work"
+fi
 cd "$work/apps/mobile"
 unset EXPO_PUBLIC_SA_DEBUG SA_FINGERPRINT_PLATFORM
 # No .env file may change what a release holds (git ignores them, so a commit can't show one): as Checks' export.
@@ -174,7 +239,10 @@ if [ "$mode" = update ]; then
   (cd "$repo" && node scripts/frozen-runtime.mjs "$(cygpath -w "$record")" $platform)
   # Signed for another certificate than the binaries', an update is refused on the device without a word, and the fingerprint
   # doesn't see the certificate.
+  # Locked like a record write: a record from before `certificates` gets its certificate written in here.
+  record_lock
   (cd "$repo" && node scripts/build-record.mjs --check update "$(cygpath -w "$record")" $platform "$commit")
+  record_unlock
   if [ $platform = ios ]; then
     url=$(node -p 'require(process.argv[1]).updates.url' "$(cygpath -w "$work/config.json")")
   else
@@ -252,13 +320,18 @@ REMOTE
   done
 else
   [ -z "$recorded" ] || [ "$recorded" = "$fingerprint" ] || { echo "runtime $runtime was built with other native code: raise runtimeVersion" >&2; exit 1; }
+  # Locked like a record write: a record from before `certificates` gets its certificate written in here, while the other
+  # platform's build of the train may be recording.
+  record_lock
   (cd "$repo" && node scripts/build-record.mjs --check build "$(cygpath -w "$record")" $platform "$commit")
+  record_unlock
   if [ $platform = android ]; then
     code=$(node "$repo/scripts/build-order.mjs" "$(cygpath -w "$records")" android "$runtime" $older)
     # The address its binaries will ask, from the function the plugin writes into their manifest; the check reads it back.
     url=$(node -p 'require(process.argv[2]).androidUpdateUrl(require(process.argv[1]))' "$(cygpath -w "$work/config.json")" \
       "$(cygpath -w "$work/apps/mobile/plugins/android/withUpdateUrl.js")")
     bash "$repo/scripts/android-release.sh" "$work" "$code" "$url" "$(dirname "$records")/android" "studium-autopilot-$code-$short"
+    record_lock
     (cd "$repo" && node scripts/build-record.mjs "$(cygpath -w "$record")" android "$commit" "$fingerprint" "$(date -Iseconds)" "$code")
     ledger android-binary "runtime=$runtime" "versionCode=$code"
     echo "recorded $record: versionCode $code"
@@ -280,6 +353,7 @@ else
     "${eas[@]}" build --platform $platform --profile preview --auto-submit --non-interactive
   # It prints the build number Apple gave the upload, which App Store Connect shows and the ledger keeps (release.sh status).
   taken=$(node "$repo/scripts/testflight-check.mjs" upload "$started")
+  record_lock
   # Into the record, beside the other platform's build of this runtime, with the commit's certificate (scripts/build-record.mjs).
   (cd "$repo" && node scripts/build-record.mjs "$(cygpath -w "$record")" $platform "$commit" "$fingerprint" "$(date -Iseconds)")
   ledger ios-binary "runtime=$runtime" "build=$taken"
