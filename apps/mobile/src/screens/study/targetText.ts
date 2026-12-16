@@ -1,4 +1,5 @@
 import type { GradeScale, PartRole, ProgrammeCatalog, TargetOutlook } from "@studium-autopilot/core";
+import { count } from "../../ui/format";
 import { averageOn } from "../../ui/gradeText";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
@@ -19,7 +20,7 @@ function sentence(outlook: TargetOutlook, scale: GradeScale): string {
   if (outlook.kind === "needs") return `Im Schnitt ${averageOn(outlook.average, scale)} in den übrigen Modulen nötig`;
   if (outlook.kind === "done") return outlook.reached ? "Erreicht" : "Nicht erreicht";
   if (outlook.kind === "unreachable") {
-    return scale.kind === "points" ? `Nicht mehr erreichbar, auch nicht mit lauter ${scale.max} Punkten` : "Nicht mehr erreichbar, auch nicht mit lauter 1,0";
+    return scale.kind === "points" ? `Nicht mehr erreichbar, auch nicht mit lauter ${count(scale.max, "Punkt", "Punkten")}` : "Nicht mehr erreichbar, auch nicht mit lauter 1,0";
   }
   return OUTLOOK[outlook.kind];
 }
