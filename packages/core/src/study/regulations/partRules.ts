@@ -50,6 +50,8 @@ export function partProcedures(catalog: Pick<ProgrammeCatalog, "id" | "compositi
 /** The thesis rules of the track: in a degree made of parts those of the part that holds its thesis, else the programme's. */
 export function thesisRulesOf(catalog: ProgrammeCatalog, track: TrackChoice): StudyRules["thesis"] {
   const thesis = trackRules(catalog, track).thesis;
+  // A degree whose thesis no part the app has holds (a Lehramt thesis in the subject still missing) shows none, never a part's.
+  if (catalog.composition && thesis === undefined) return null;
   const part = thesis === undefined ? null : partOf(catalog, thesis);
   // A part without thesis rules has none shown, never another part's.
   return part === null ? (studyRulesOf(catalog.id)?.thesis ?? null) : (studyRulesOf(part)?.thesis ?? null);

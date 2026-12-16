@@ -109,9 +109,10 @@ export function agentPlan(plan: PlanSnapshot, todos: AppSnapshot["todos"], today
  * Cards due today, and every deck, paused ones too, with its cards for today as its row counts them and the numbers its
  * statistics show (`learning.stats`, the same `collectionStats` the screen reads); null without a deck. Without `deckStats` (a
  * link whose student hasn't seen the consent name them, `sawDecks`) it is what 1.0.0 sent: the decks not paused, name, module
- * and cards for today only.
+ * and cards for today only. `deckIds` (a link whose student saw that an assistant can delete decks, `sawDeckDeletes`): each deck's
+ * id too, which `delete_flashcards` names.
  */
-export function agentCards(learning: LearningSnapshot, now: number, deckStats: boolean): AgentCards | null {
+export function agentCards(learning: LearningSnapshot, now: number, deckStats: boolean, deckIds = false): AgentCards | null {
   if (!learning.decks.length) return null;
   const today = learningDay(now, learning.options.dayStartHour);
   return {
@@ -119,6 +120,7 @@ export function agentCards(learning: LearningSnapshot, now: number, deckStats: b
     decks: learning.decks
       .filter((row) => deckStats || !row.deck.paused)
       .map((row) => ({
+        ...(deckIds ? { id: row.deck.id } : {}),
         name: row.deck.title,
         ...(row.deck.moduleCode ? { module: row.deck.moduleCode } : {}),
         due: row.newCount + row.dueCount + row.learningCount,
@@ -190,10 +192,10 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
 }
 
 /**
- * The whole snapshot from what the screens show now; `deckStats` as `agentCards` takes it, `rows` (the chapter rows' budget, a
- * link at consent 3) as `agentPlan` does.
+ * The whole snapshot from what the screens show now; `deckStats` and `deckIds` as `agentCards` takes them, `rows` (the chapter
+ * rows' budget, a link at consent 3) as `agentPlan` does.
  */
-export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows: number | null = null): AgentSnapshot {
+export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows: number | null = null, deckIds = false): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
   const { connections } = snapshot;
   const login = connections.uniLogin;
@@ -205,7 +207,7 @@ export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows:
       todos: snapshot.todos,
       status: { lastRefreshAt: connections.refresh.lastSuccessAt, problem: connections.refresh.problem, uniLogin: login.state },
       plan: agentPlan(snapshot.plan, snapshot.todos, today, rows === null ? null : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) }),
-      cards: agentCards(snapshot.learning, snapshot.clock.now(), deckStats),
+      cards: agentCards(snapshot.learning, snapshot.clock.now(), deckStats, deckIds),
       documents: agentDocuments(snapshot.documents, login.stored, today),
     },
     snapshot.clock,

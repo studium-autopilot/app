@@ -69,6 +69,10 @@ function frameStyle(modifiers, only) {
     for (const [key, property] of Object.entries(SIZING[name] ?? {})) {
       if (Number.isFinite(value?.[key])) style[property] = value[key];
     }
+    // `frame(maxWidth: .infinity)` and its height: as wide or as tall as the room (the ≡ panel's glass, at every height it moves
+    // through).
+    if (name === "frame" && value?.maxWidth === Infinity) style.alignSelf = "stretch";
+    if (name === "frame" && value?.maxHeight === Infinity) style.flexGrow = 1;
     if (name === "background" && typeof value === "string") Object.assign(style, { backgroundColor: value, ...cornerOf(entry.args[1]) });
   }
   return style;

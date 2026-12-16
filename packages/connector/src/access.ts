@@ -4,7 +4,8 @@
  * that holds the token holds K and the plaintext, in memory; nothing decrypted is stored. The same K seals a deck the grant sends
  * (`inbox/deckStore.ts`), without the snapshot being opened: an inbox only a link whose app announced it shows sent decks has, so
  * only such a link's tokens are offered `send_flashcards` (`tools/registry.ts`). Likewise the plan inbox, where `update_study_plan`
- * seals a Lernplan change under K, only for a link whose app announced it applies them, and only from a store that keeps them.
+ * seals a Lernplan change under K, only for a link whose app announced it applies them, and only from a store that keeps them;
+ * `delete_flashcards` writes there too, only for such a link whose app also announced it deletes decks.
  * The text pack likewise, only for a link that stored one on a store that keeps text (`text/textAccess.ts`). And a file from the
  * student's device, only for such a link whose app answers file requests, on a server that waits for them (`file/fileAccess.ts`).
  */
@@ -50,6 +51,7 @@ export function grantAuthenticator(deps: { store: ConnectorStore; platform: Plat
         snapshot: () => load(platform, key, link),
         ...(link.decks ? { deck: deckSender({ inbox: store.inbox, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
         ...(plans ? { plan: planWriter({ plans, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
+        ...(plans && link.deletes ? { deletes: true as const } : {}),
         ...(store.text && (link.textAt ?? null) !== null ? { text: textLoader({ text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }) } : {}),
         ...(store.files && deps.files && (link.fileKind ?? null) !== null
           ? { file: fileFetcher({ files: store.files, platform, clock, key, link, client: grant.client, confirmed: grant.acknowledgedAt !== null, waking: deps.files }) }

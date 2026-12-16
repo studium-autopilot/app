@@ -1,13 +1,11 @@
 /** Public API of the study model: programme catalog, semesters, study rules, exams and deadlines, timetable and view models. */
 export type * from "./rules/types";
-export { FACULTIES, ORIENTATION_KINDS } from "./rules/types";
+export { FACULTIES } from "./rules/types";
 export { bundledCatalog, DEFAULT_PROGRAMME, isOtherProgramme, PICKABLE_PROGRAMMES, PROGRAMMES, programmeOf, type Degree, type Programme, type ProgrammeId } from "./catalog/registry";
 export { OTHER_PROGRAMME } from "./catalog/other";
 export {
   catalogOf,
   choosesThesisPart,
-  combines,
-  degreeCatalog,
   degreeOf,
   headedDegree,
   partOptions,
@@ -18,7 +16,7 @@ export {
   withPart,
   type DegreeParts,
 } from "./catalog/degree";
-export { FRAMES, frameOf, type Frame, type Slot } from "./catalog/frames/index";
+export { frameOf, type Frame, type Slot } from "./catalog/frames/index";
 export { catalogModule, catalogModuleInText, chosenTrack, moduleShortCode, moduleShortName, printedModuleCode, titleModuleCode } from "./catalog/lookup";
 export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
 export { defaultPo, familyOf, poChoices, poForStart, poOfFamily, programmeFamilies, type ProgrammeFamily } from "./catalog/poChoice";

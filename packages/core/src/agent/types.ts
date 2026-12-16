@@ -270,6 +270,8 @@ export interface AgentDeckStats {
 }
 
 export interface AgentDeck {
+  /** The deck's id (`isAgentDeckId`), which `delete_flashcards` takes. Absent from an app before deck deletion. */
+  id?: string;
   name: string;
   module?: ModuleCode;
   /** Cards for today as the deck's row counts them: new, due and learning steps, limits applied; 0 while paused. */

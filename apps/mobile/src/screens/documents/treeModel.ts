@@ -1,20 +1,16 @@
 /**
  * The module page's Unterlagen as one tree (Philip, 06.12.): the Kursseite on top as ILIAS has it, then the course's folders in
  * ILIAS's order (`treeChildren`), each opening in place. What is new or changed is tinted where it lies (no list "Neu und
- * geändert" any more), and folders that hold it open by themselves (`autoOpen`), within a budget of rows so that a course that
- * uploads 28 files at once doesn't fill three screens; the rest stays tinted with "n neu" behind its folder, and a row "Alle 28
- * neuen Unterlagen" leads the tree while any new file isn't in sight. Pure functions over the snapshot's folders: `flattenTree`
- * makes the rows the view draws.
+ * geändert" any more), with "n neu" behind its folder, and a row "Alle 28 neuen Unterlagen" leads the tree while any new file
+ * isn't in sight. Folders open only when the student taps them, never because something new came (Philip, 14.12.: the tree
+ * unfolding itself for new documents was unwelcome). Pure functions over the snapshot's folders: `flattenTree` makes the rows
+ * the view draws.
  */
 import type { IsoDate } from "@studium-autopilot/core";
-import type { ChangeEntry, FileRow, FolderContents, FolderRow, ItemEntry } from "../../state/documents";
+import type { FileRow, FolderContents, FolderRow, ItemEntry } from "../../state/documents";
 import type { RareKinds } from "./folderKinds";
-import { readingFirst } from "./newFiles";
 import { sessionCells, sessionShelf } from "./sessionCells";
 import { treeChildren, type TreeChild, type TreeNote } from "./treeChildren";
-
-/** About this many rows open by themselves; the folders past it stay closed, tinted, with "n neu" (decision 2, 06.12.). */
-export const AUTO_ROWS = 12;
 
 export type InnerContents = (id: string) => FolderContents | null;
 
@@ -51,7 +47,7 @@ export type TreeRow = { key: string; depth: number } & (
   | { kind: "page"; folderId: string }
   | { kind: "note"; note: TreeNote; url: string | null }
   /**
-   * `seen`: the folder's own change ("neu", an edited description) while it stands open, by hand or by itself: open, it shows
+   * `seen`: the folder's own change ("neu", an edited description) while it stands open: open, it shows
    * the student what it holds, as expanding an edit does, and the mark goes when the page is left (`useSeenOnLeave`).
    */
   | { kind: "folder"; folder: FolderRow; open: boolean; seen: string | null; fixed: boolean }
@@ -150,87 +146,6 @@ export function flattenTree(input: TreeInput, isOpen: (key: string) => boolean):
     }
   };
   walk(rootRows(input, isOpen));
-  return out;
-}
-
-/** The node keys from the root down to the folder `id` (a session's through its parent's "Sitzungen"); null where it isn't in the tree. */
-export function pathTo(input: TreeInput, id: string): string[] | null {
-  if (id === input.root.folder.id) return [];
-  const chain: FolderRow[] = [];
-  let at = input.innerOf(id);
-  while (at && at.folder.id !== input.root.folder.id) {
-    chain.unshift(at.folder);
-    at = at.ancestors.length ? input.innerOf(at.ancestors[at.ancestors.length - 1]?.id ?? "") : null;
-  }
-  if (!at) return null;
-  let parent = input.root.folder.id;
-  return chain.flatMap((folder) => {
-    const keys = folder.session ? [sessionsKey(parent), folderKey(folder.id)] : [folderKey(folder.id)];
-    parent = folder.id;
-    return keys;
-  });
-}
-
-/** Where to look for each new thing: the folder a new file lies in, and the folder that lists a change. */
-export interface NewThings {
-  /** The module's new files and new versions, with the folder each lies in. */
-  files: readonly { file: FileRow; folderId: string }[];
-  changes: readonly Pick<ChangeEntry, "folderId" | "entry">[];
-}
-
-/**
- * The nodes that open by themselves (decision 2, 06.12.): the folders of the new files in the order a student reads them
- * (`readingFirst`), then the folders that list an edit or a new ILIAS object, each down from the root, while the rows they show
- * fit `AUTO_ROWS`; the first folder opens whatever it holds. From the first folder that doesn't fit, the rest stay closed, tinted
- * with "n neu": a recordings folder of twenty files after the new slides would fill a phone's screen and a half.
- */
-export function autoOpen(input: TreeInput, news: NewThings, budget = AUTO_ROWS): Set<string> {
-  const open = new Set<string>();
-  const folderOf = new Map(news.files.map(({ file, folderId }) => [file.id, folderId]));
-  const targets = [...readingFirst(news.files.map(({ file }) => file)).map((file) => folderOf.get(file.id) ?? ""), ...news.changes.map((change) => change.folderId)];
-  const rows = new Map<string, TreeRow>();
-  const remember = (list: readonly TreeRow[]) => {
-    for (const row of list) rows.set(row.key, row);
-  };
-  remember(rootRows(input, () => false));
-  let used = 0;
-  for (const target of targets) {
-    for (const key of pathTo(input, target) ?? []) {
-      if (open.has(key)) continue;
-      const row = rows.get(key);
-      // Not a node of the tree: behind "Weiteres", or a session "Sitzungen" doesn't open to.
-      if (!row) break;
-      const inside = rowsInside(input, row, () => false);
-      // The first folder opens whatever it holds, so the first new thing is in sight; after it only what fits the budget.
-      if (open.size && used + inside.length > budget) return open;
-      open.add(key);
-      used += inside.length;
-      remember(inside);
-    }
-  }
-  return open;
-}
-
-/**
- * What stands open by itself while the page is shown: the first folders `autoOpen` opened on this visit, kept, so nothing closes
- * under the finger, and nothing more. A refresh that brings more news while the page is open tints it where it lies, and adding
- * its folders to the open ones could pass the budget again with each refresh; the next visit opens them.
- */
-export function keptOpen(kept: ReadonlySet<string> | null, auto: ReadonlySet<string>): ReadonlySet<string> | null {
-  return kept ?? (auto.size ? auto : null);
-}
-
-/** The folder each file below `root` lies in, by file id. */
-export function fileFolders(root: FolderContents, innerOf: InnerContents): Map<string, string> {
-  const out = new Map<string, string>();
-  const seen = new Set<string>();
-  const visit = (contents: FolderContents | null) => {
-    if (!contents || seen.has(contents.folder.id)) return;
-    seen.add(contents.folder.id);
-    for (const file of contents.files) out.set(file.id, contents.folder.id);
-    for (const folder of contents.folders) visit(innerOf(folder.id));
-  };
-  visit(root);
   return out;
 }
 

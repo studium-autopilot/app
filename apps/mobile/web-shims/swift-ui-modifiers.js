@@ -10,6 +10,9 @@ export const shapes = new Proxy({}, { get: (_, name) => call(`shape.${String(nam
 export const accessibilityAddTraits = call("accessibilityAddTraits");
 export const accessibilityLabel = call("accessibilityLabel");
 export const accessibilityValue = call("accessibilityValue");
+export const animation = call("animation");
+/** SwiftUI's animations as data, as the modifiers: the stand-ins don't animate. */
+export const Animation = new Proxy({}, { get: (_, name) => call(`Animation.${String(name)}`) });
 export const background = call("background");
 export const buttonStyle = call("buttonStyle");
 export const clipShape = call("clipShape");

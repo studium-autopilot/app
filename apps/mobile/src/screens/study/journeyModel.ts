@@ -13,6 +13,7 @@ import {
   type Milestone,
   type MilestoneKind,
   type OrientationKind,
+  type OrientationStatus,
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
@@ -121,6 +122,16 @@ export function milestoneMeta(milestone: Milestone, orientation: OrientationKind
   return joinParts(when, basis);
 }
 
+/** The Orientierungsprüfung a milestone stands for: its own part's in a degree made of parts, else the track's. */
+export function milestoneOrientation(progress: StudyProgress, milestone: Milestone): OrientationStatus | null | undefined {
+  return milestone.part === undefined ? progress.ects.orientation : progress.ects.parts?.[milestone.part]?.orientation;
+}
+
+/** `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". */
+export function milestoneLine(progress: StudyProgress, milestone: Milestone): string {
+  return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
+}
+
 /** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
 const OPTIONAL: ReadonlySet<MilestoneKind> = new Set(["studyAbroad", "abroadApplication"]);
 
@@ -202,7 +213,7 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
   // Only what falls on the path: the last study semester the rules allow (FS 9) shows once the forecast runs that far.
   const pathEnd = journey.stations[journey.stations.length - 1]?.entry.semester.end ?? "";
   const milestones = onePerDay(progress.milestones.filter((m) => m.kind !== "degree" && m.date <= pathEnd)).map((m): MilestoneView => {
-    const orientation = m.part === undefined ? ects.orientation : ects.parts?.[m.part]?.orientation;
+    const orientation = milestoneOrientation(progress, m);
     return {
       kind: m.kind,
       date: m.date,
@@ -212,7 +223,7 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
       title: milestoneName(m.kind, m.part),
       detail: m.kind === "orientation" && orientation && !m.done
         ? joinParts(milestoneMeta(m), `${decimal(orientation.ects)} / ${orientation.required} ECTS`)
-        : milestoneMeta(m, orientation?.kind),
+        : milestoneLine(progress, m),
       state: diamondState(m),
       semester: milestoneSemester(progress, m),
     };
