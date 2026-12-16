@@ -2,7 +2,7 @@
 import type { AgentSnapshot, PartRole } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
-import { NOTES } from "../text";
+import { NOTES } from "../notes";
 
 type Progress = AgentSnapshot["progress"];
 

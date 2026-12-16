@@ -4,7 +4,8 @@
  */
 import type { AgentModule, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
 import { clock } from "../format";
-import { FIELD_TEXT, NEXT, NOTES, PART_ROLE_NAMES, TOOL_TEXT } from "../text";
+import { NOTES, PART_ROLE_NAMES } from "../notes";
+import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
 import { A, B, compact, dateTitle, O, output, personal, S } from "./rows";
