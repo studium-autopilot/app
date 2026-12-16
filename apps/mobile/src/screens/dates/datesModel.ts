@@ -21,6 +21,7 @@ import {
 } from "@studium-autopilot/core";
 import { examSeason, type ExamSeason } from "../../ui/examSeason";
 import { examResults, type ExamResult } from "./examState";
+import { examPath } from "../model/events";
 
 export interface ExamsModel {
   overview: ExamOverview;
@@ -74,6 +75,16 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
 export function listsExam(model: ExamsModel, eventId: string): boolean {
   const { overview, past } = model;
   return [overview.outsidePeriods, ...overview.periods.map((p) => p.exams), past].some((exams) => exams.some((e) => e.event.id === eventId));
+}
+
+/**
+ * Where a link to an exam leads: its row on Prüfungen where the page lists it, else its event page. Heute's next exam can lie
+ * past the last exam period or be one Prüfungen leaves out, and a link to a row the page never draws showed no exam.
+ */
+export type ExamLink = { kind: "row"; path: string } | { kind: "page"; id: string };
+
+export function examLink(model: ExamsModel, eventId: string): ExamLink {
+  return listsExam(model, eventId) ? { kind: "row", path: examPath(eventId) } : { kind: "page", id: eventId };
 }
 
 /**
