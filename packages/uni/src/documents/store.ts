@@ -33,7 +33,11 @@ export interface DocumentStore {
   deletePageKeys(documentId: string, keep: readonly string[]): Promise<void>;
   /** The single sync-state row; a fresh one when none was saved. */
   syncState(): Promise<SyncStateRow>;
-  putSyncState(row: SyncStateRow): Promise<void>;
+  /**
+   * Changes the sync-state row and returns it: one change at a time, each on the row the one before left, so writers of different
+   * fields (a sync's backoff, a pending move) never overwrite each other.
+   */
+  updateSyncState(change: (row: SyncStateRow) => SyncStateRow): Promise<SyncStateRow>;
   items(): Promise<ItemRow[]>;
   putItem(row: ItemRow): Promise<void>;
   groups(): Promise<GroupRow[]>;
@@ -113,8 +117,9 @@ export function createMemoryDocumentStore(): MemoryDocumentStore {
       for (const [key, row] of pageKeys) if (row.documentId === documentId && !keep.includes(row.sha256)) pageKeys.delete(key);
     },
     syncState: async () => copy(syncState),
-    putSyncState: async (row) => {
-      syncState = copy(row);
+    updateSyncState: async (change) => {
+      syncState = copy(change(copy(syncState)));
+      return copy(syncState);
     },
     items: async () => all(items),
     putItem: async (row) => void items.set(row.id, copy(row)),

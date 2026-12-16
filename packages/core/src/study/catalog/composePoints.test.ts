@@ -40,6 +40,9 @@ describe("a Nebenfach in Punkten on its own", () => {
     // At the best grade: (16,01 − 20 · 12,03 / 60) · 60 / 40 = 18,000…04 in floating point, and J2 at 18 reaches 16,01.
     expect(targetOutlook(nf, [passed("J1", 12.03)], "standard", 16.01)).toEqual({ kind: "needs", average: 18 });
     expect(overallGrade(nf, [passed("J1", 12.03), passed("J2", 18)], "standard").grade).toBe(16.01);
+    // At the pass limit: (4 − 20 · 4 / 60) · 60 / 40 = 4,000…01 in floating point; any pass reaches a Zielnote of 4.
+    expect(targetOutlook(nf, [passed("J1", 4)], "standard", 4)).toEqual({ kind: "safe" });
+    expect(targetOutlook(nf, [passed("J1", 4.09)], "standard", 4.03)).toEqual({ kind: "safe" });
     // A German Zielnote from before is off this scale.
     expect(targetOutlook(nf, half, "standard", 2.0)).toEqual({ kind: "none" });
   });

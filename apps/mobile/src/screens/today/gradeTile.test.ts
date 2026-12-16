@@ -17,9 +17,11 @@ describe("gradeTile", () => {
     expect(gradeTile(overall(10.339), 14, POINTS)).toEqual({ value: "10,33 P.", words: false, sub: "Zielnote 14 Punkte" });
   });
 
-  it("shows a German grade without a unit", () => {
-    expect(gradeTile(overall(1.86), 2, GRADES)).toEqual({ value: "1,86", words: false, sub: "Zielnote 2,0" });
-    expect(gradeTile(overall(1.86), null, GRADES)).toEqual({ value: "1,86", words: false });
+  it("shows a German grade without a unit, to the scale's decimals as Studium does", () => {
+    expect(gradeTile(overall(1.8), 2, GRADES)).toEqual({ value: "1,8", words: false, sub: "Zielnote 2,0" });
+    expect(gradeTile(overall(1.8), null, GRADES)).toEqual({ value: "1,8", words: false });
+    expect(gradeTile(overall(1.86), null, { ...GRADES, decimals: 2 })).toEqual({ value: "1,86", words: false });
+    expect(gradeTile(overall(1.86), null)).toEqual({ value: "1,86", words: false });
   });
 
   it("says there is no grade yet, with the grades missing or else the Zielnote below", () => {

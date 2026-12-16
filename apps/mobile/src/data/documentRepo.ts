@@ -155,6 +155,8 @@ export async function openDocumentStore(db: Db, stamper?: Stamper): Promise<SqlD
   const syncRow = await db.get<{ data: string }>("SELECT data FROM doc_sync_state WHERE id = 1");
   // A row saved before a field existed gets its default.
   let syncState: SyncStateRow = { ...EMPTY_SYNC_STATE, ...(syncRow ? parseJson<Partial<SyncStateRow>>(syncRow.data, {}) : {}) };
+  // The sync-state row's changes, one after the other (`DocumentStore.updateSyncState`).
+  let syncWrites: Promise<unknown> = Promise.resolve();
   const all = <T>(map: Map<string, T>): T[] => Array.from(map.values(), copy);
   const one = <T>(map: Map<string, T>, id: string): T | null => {
     const row = map.get(id);
@@ -242,9 +244,15 @@ export async function openDocumentStore(db: Db, stamper?: Stamper): Promise<SqlD
       }
     },
     syncState: async () => copy(syncState),
-    async putSyncState(row) {
-      await db.run("INSERT OR REPLACE INTO doc_sync_state (id, data) VALUES (1, ?)", [JSON.stringify(row)]);
-      syncState = copy(row);
+    updateSyncState(change) {
+      const written = syncWrites.then(async () => {
+        const row = change(copy(syncState));
+        await db.run("INSERT OR REPLACE INTO doc_sync_state (id, data) VALUES (1, ?)", [JSON.stringify(row)]);
+        syncState = copy(row);
+        return copy(row);
+      });
+      syncWrites = written.catch(() => undefined);
+      return written;
     },
     items: async () => all(items),
     async putItem(row) {

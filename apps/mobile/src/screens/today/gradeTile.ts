@@ -20,7 +20,8 @@ export interface GradeTile {
 export function gradeTile(grade: OverallGrade, target: number | null, scale?: GradeScale): GradeTile {
   const points = scale?.kind === "points";
   const goal = target !== null ? `Zielnote ${scale ? typedGrade(target, scale) : freeGrade(target)}` : undefined;
-  const value = grade.grade === null ? null : points ? `${averageGrade(grade.grade, scale.decimals)} P.` : averageGrade(grade.grade);
+  // The scale's decimals, as Studium's card shows them: a Gesamtnote kept to one decimal reads "1,8", not "1,80".
+  const value = grade.grade === null ? null : `${averageGrade(grade.grade, scale?.decimals)}${points ? " P." : ""}`;
   if (value !== null) return { value, words: false, ...(goal ? { sub: goal } : {}) };
   const lacking = grade.missing.length ? count(grade.missing.length, "Note fehlt", "Noten fehlen") : undefined;
   // No Zielnote under it: without a Gesamtnote there is nothing it measures.

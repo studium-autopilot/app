@@ -149,13 +149,13 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
   // Closed, the card lies over its column down to `endInset`, one height for the three tabs: the rows from its top, then the
   // line that says how the list goes on, and what is left of the card under it. As tall as what it showed, it ended 200 pt
   // higher on Termine than on Fristen, and what stood under it moved with the tab (review 17.11.). Opened, it takes its place
-  // in the page, which then scrolls.
+  // in the page, which then scrolls, and grows to the row's foot where the week beside it ends lower.
   return (
     <View
-      style={expanded ? hold.style : [StyleSheet.absoluteFill, { bottom: endInset }]}
+      style={expanded ? [hold.style, styles.grow] : [StyleSheet.absoluteFill, { bottom: endInset }]}
       onLayout={expanded ? hold.onLayout : (e) => setArea(e.nativeEvent.layout.height)}
     >
-      <Card flush style={expanded ? null : styles.fill}>
+      <Card flush style={expanded ? styles.grow : styles.fill}>
         <View style={{ padding: pad }} onLayout={(e) => setHead(e.nativeEvent.layout.height)}>
           {control}
         </View>
@@ -168,4 +168,6 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
 const styles = StyleSheet.create({
   stack: { gap: SPACE.m },
   fill: { flex: 1 },
+  // Grows past its content, never below it (`flex: 1` would let the content's height go, and the row's with it).
+  grow: { flexGrow: 1 },
 });

@@ -69,7 +69,7 @@ async function show(deps: ServerDeps, request: HttpRequest): Promise<HttpRespons
     : null;
   const session: AuthorizeSession = { client, redirectUri, state, challenge, resource, scope: SCOPE, nonce, expiresAt, ...(approval ? { approval } : {}) };
   const sealed = await sealSession(deps.platform, deps.pepper, issuer, session);
-  return page(deps, consentView(sealed, session), {
+  return page(deps, consentView(sealed, session, request.header("user-agent")), {
     "set-cookie": `${SESSION_COOKIE}=${nonce}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${LIFETIMES.session / 1000}`,
   });
 }
@@ -84,7 +84,7 @@ async function submit(deps: ServerDeps, request: HttpRequest): Promise<HttpRespo
   }
   const { client } = found;
   // The wait page's "code instead": the form, nothing typed yet.
-  if (!form.has("code")) return page(deps, consentView(sealed, found));
+  if (!form.has("code")) return page(deps, consentView(sealed, found, request.header("user-agent")));
 
   const code = readPairingCode(single(form, "code"));
   const lookup = code === null ? null : await pairingLookup(deps.platform, deps.pepper, code);
@@ -92,7 +92,7 @@ async function submit(deps: ServerDeps, request: HttpRequest): Promise<HttpRespo
   const places = pairing === null ? null : await deps.store.grantPlaces(pairing.linkId, MAX_GRANTS);
   if (places !== null && places.taken >= places.places) return page(deps, { kind: "error", reason: "full", client, places: places.places });
   const taken = pairing === null || lookup === null ? null : await deps.store.takePairing(lookup, now);
-  if (taken === null || code === null) return page(deps, consentView(sealed, found, true));
+  if (taken === null || code === null) return page(deps, consentView(sealed, found, request.header("user-agent"), true));
 
   const linkKey = await unwrapKey(deps.platform, pairingSecret(deps.platform, deps.pepper, code), "pairing", taken.linkId, taken.key);
   if (linkKey === null) return page(deps, { kind: "error", reason: "internal", client });

@@ -120,18 +120,26 @@ export async function completeFirstStart(rt: Runtime, studyStart: SemesterName, 
 /**
  * Einstellungen › Studiengang: a programme family picked. The family the student is in keeps its PO; another one takes the PO
  * the stored study start puts the student under, read in this write, so a start that sync brought since the sheet showed it
- * picks the PO, as it would for a start edit.
+ * picks the PO, as it would for a start edit. The programme and parts the student already has write nothing (a sheet dismissed
+ * before its part step): a fresh stamp of the same choice would win over a degree another device composed meanwhile.
  */
 export async function chooseFamily(rt: Runtime, family: ProgrammeFamily): Promise<void> {
+  const pick = (stored: StudyProfile) => {
+    const programme = poOfFamily(family, programmeOf(stored), stored.studyStart, berlinToday(rt.deps.clock));
+    // A part heads its degree with the stored degree's other parts that still fit it (`partsOfPick`).
+    return { programme, parts: partsOfPick(stored, programme) };
+  };
   await profileWrite(
     rt,
     (stored) => {
-      const programme = poOfFamily(family, programmeOf(stored), stored.studyStart, berlinToday(rt.deps.clock));
-      // A part heads its degree with the stored degree's other parts that still fit it (`partsOfPick`).
-      const parts = partsOfPick(stored, programme);
+      const { programme, parts } = pick(stored);
       return { programme, ...(parts ? { parts } : {}) };
     },
     "edit",
+    (stored) => {
+      const { programme, parts } = pick(stored);
+      return programme !== stored.programme || JSON.stringify(parts ?? null) !== JSON.stringify(stored.parts ?? null);
+    },
   );
 }
 

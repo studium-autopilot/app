@@ -14,7 +14,7 @@ import { openPlanChange, type PlanChange, type PlanEntry } from "@studium-autopi
 import type { ConnectorValues } from "../../data/deviceRepo";
 import { applyPlanChange, type ReceivedChange } from "../assistantChanges";
 import type { Runtime } from "../runtime";
-import { clientOf, deleteInboxEntry, doneFromNow, forgetLink, keychainOf, sawPlan, setConnector } from "./common";
+import { clientOf, deleteInboxEntry, doneFromNow, forgetLink, keychainOf, sawDeckDeletes, sawPlan, setConnector } from "./common";
 import { refreshConnections } from "./link";
 
 /** How long after the server's last word Heute or the Lernplan asks it for changes when they get focus. */
@@ -97,7 +97,8 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
   let change: PlanChange | null = null;
   try {
     const opened = blob?.id === entry.id ? await openPlanChange(open, link.key, link.linkId, entry.id, blob.sealed) : null;
-    if (opened?.kind === "ok") change = opened.change;
+    // A deletion only from the consent that names it: below it, the server's gate notwithstanding, it reads as unopened.
+    if (opened?.kind === "ok" && (opened.change.deleteDecks === undefined || sawDeckDeletes(rt))) change = opened.change;
   } catch (error) {
     rt.deps.onError?.(error, "connector");
   }

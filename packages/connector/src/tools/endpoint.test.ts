@@ -1,7 +1,7 @@
-/** Tiered tool exposure on `/mcp`: reading-only vs decks vs plan inbox. */
+/** Tiered tool exposure on `/mcp`: reading-only vs decks vs plan inbox vs deck deletions. */
 import { describe, expect, it } from "vitest";
 import { testPlanWriter } from "../plan/testing";
-import { callTool, errorOf, request, testHandler } from "../testing";
+import { callTool, errorOf, fixedClock, request, testHandler } from "../testing";
 import { DECK_INSTRUCTIONS, INSTRUCTIONS } from "../text";
 
 type Handle = Awaited<ReturnType<typeof testHandler>>["handle"];
@@ -42,5 +42,15 @@ describe("tiered tool exposure on /mcp", () => {
     // Plan inbox without decks stays on reading tools only.
     const planOnly = await testHandler({ deck: null, plan: testPlanWriter(decks.clock) });
     expect(errorOf(await callTool(planOnly.handle, "update_study_plan", { share: "60" })).message).toBe('There is no tool "update_study_plan".');
+    expect(errorOf(await callTool(planned.handle, "delete_flashcards", { decks: "deck-a1" })).message).toBe('There is no tool "delete_flashcards".');
+  });
+
+  it("adds delete_flashcards last only to a plan link whose app deletes decks", async () => {
+    const deleting = await testHandler({ plan: testPlanWriter(fixedClock()), deletes: true });
+    expect(toolNames(await modern(deleting.handle, "tools/list"))).toEqual([...READING, "send_flashcards", "update_study_plan", "delete_flashcards"]);
+    expect((await legacy(deleting.handle, "initialize")).instructions).toBe(DECK_INSTRUCTIONS);
+    // Without the plan inbox the announcement gives nothing.
+    const withoutPlan = await testHandler({ deletes: true });
+    expect(toolNames(await modern(withoutPlan.handle, "tools/list"))).toEqual([...READING, "send_flashcards"]);
   });
 });

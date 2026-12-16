@@ -1,0 +1,82 @@
+/**
+ * Decks deleted with their notes, and brought back. The student's Löschen and a deletion a linked assistant sent
+ * (`assistantChanges.ts`) do the same: a tombstone for the deck and for each note, so the cards' history stays in the log and
+ * comes back with the same ids. Rückgängig puts back what the tombstones keep: the deck at its place in the list and the notes
+ * the deletion took, where nothing brought them back since.
+ */
+import type { Deck, DeckId } from "@studium-autopilot/core";
+import { deleteDeck, deletedDeck, deletedNote, deleteNote, putDeck, putNote, storedDecks, storedNotes, type StoredNote } from "../data/learningRepo";
+import type { Stamp } from "../data/stamp";
+import type { SyncedTx } from "../data/syncedTx";
+import type { DeletedDeck } from "../state/assistantChanges";
+
+/** The deck and every note it has as stored (one another device added a moment ago too), in the caller's transaction. */
+export async function deleteDeckWithNotes(tx: SyncedTx, at: Stamp, deckId: DeckId): Promise<string[]> {
+  const notes = (await storedNotes(tx)).filter((n) => n.deckId === deckId).map((n) => n.id);
+  for (const id of notes) await deleteNote(tx, id, at);
+  await deleteDeck(tx, deckId, at);
+  return notes;
+}
+
+/**
+ * Whether the student wrote the deck or a note of it after `sent` (here or on a device whose rows merged since): then a deletion
+ * sent before doesn't take it, as a later edit of theirs wins over an assistant's tick (`planOutcome.ts`).
+ */
+async function editedSince(tx: SyncedTx, deckId: DeckId, sent: number): Promise<boolean> {
+  const row = await tx.get<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM user_row WHERE origin = 'student' AND COALESCE(effective_at, updated_at) > ?
+       AND ((kind = 'deck' AND key = ?) OR (kind = 'note' AND json_extract(value, '$.deckId') = ?))`,
+    [sent, deckId, deckId],
+  );
+  return (row?.n ?? 0) > 0;
+}
+
+/**
+ * The decks of `ids` that are there, each with its notes, in the order named. `gone`: those that weren't (deleted already);
+ * `kept`: those the student changed after the deletion was `sent`, which stay.
+ */
+export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly DeckId[], sent: number): Promise<{ deleted: DeletedDeck[]; gone: number; kept: number }> {
+  const live = new Map((await storedDecks(tx)).map((deck) => [deck.id, deck]));
+  const deleted: DeletedDeck[] = [];
+  let kept = 0;
+  for (const id of ids) {
+    const deck = live.get(id);
+    if (!deck) continue;
+    if (await editedSince(tx, id, sent)) {
+      kept += 1;
+      continue;
+    }
+    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id), at: at.at, by: at.by });
+  }
+  return { deleted, gone: ids.length - deleted.length - kept, kept };
+}
+
+/** Whether the row's tombstone is still the one `deletion` wrote (its stamp, time and device); true for a record without one. */
+async function sameTombstone(tx: SyncedTx, kind: "deck" | "note", key: string, deletion: DeletedDeck): Promise<boolean> {
+  if (deletion.at === undefined) return true;
+  const row = await tx.get<{ updated_at: number; updated_by: string }>("SELECT updated_at, updated_by FROM user_row WHERE kind = ? AND key = ? AND deleted = 1", [kind, key]);
+  return row !== undefined && row !== null && row.updated_at === deletion.at && (deletion.by === undefined || row.updated_by === deletion.by);
+}
+
+/**
+ * Rückgängig for `decks`: each deck still deleted by that deletion (its tombstone's stamp) comes back at its place, with the notes
+ * still deleted by it and still its own. A deck or card someone brought back meanwhile, or deleted again since (the student's own
+ * Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
+ */
+export async function restoreDecks(tx: SyncedTx, at: Stamp, decks: readonly DeletedDeck[]): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
+  const restored: Deck[] = [];
+  const notes: StoredNote[] = [];
+  for (const one of decks) {
+    const held = await deletedDeck(tx, one.id);
+    if (!held || !(await sameTombstone(tx, "deck", one.id, one))) continue;
+    await putDeck(tx, held.deck, held.position, at);
+    restored.push(held.deck);
+    for (const id of one.notes) {
+      const note = await deletedNote(tx, id);
+      if (!note || note.deckId !== one.id || !(await sameTombstone(tx, "note", id, one))) continue;
+      await putNote(tx, note, at);
+      notes.push(note);
+    }
+  }
+  return { decks: restored, notes };
+}

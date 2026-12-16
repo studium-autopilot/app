@@ -110,8 +110,8 @@ export function GradeCard({ study }: { study: StudyData }) {
   const said = apart ? NO_OUTLOOK : outlookText(outlook, scale, missing);
   const weighted = parts.length > 1;
   const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
-  // A part on its own scale (`GradePart.scale`): its Fachnote as its ordinance writes it.
-  const partValue = (part: GradePart) => (part.mean === null ? null : part.scale ? averageOn(part.mean, part.scale) : average(part.mean));
+  // Each Fachnote at its part's own decimals, on its own scale where it has one (`GradePart.scale`): as its ordinance writes it.
+  const partValue = (part: GradePart) => (part.mean === null ? null : averageOn(part.mean, part.scale ?? scale, part.decimals));
   const zielnote = (
     <RowGroup>
       {target !== undefined ? (

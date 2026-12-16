@@ -4,7 +4,7 @@
  * directory (`at`), so the directory needn't know its own sealed length. The app that made it may be an attacker's own, so the
  * server reads it with `readDirectory`, which takes only what it can use safely and refuses the rest.
  */
-import { isModuleCode } from "@studium-autopilot/core";
+import { isStoredModuleCode } from "@studium-autopilot/core";
 import { MAX_SEALED_PART_BYTES, MAX_SEALED_SHARD_BYTES, MAX_TEXT_PACK_BYTES, PIECE_OVERHEAD } from "./textBlob";
 
 /** A stretch of the pack after the directory: where a piece starts and how long it is. */
@@ -100,7 +100,7 @@ function readDocument(value: unknown, bodyBytes: number): DirectoryDocument | nu
   if (typeof value !== "object" || value === null) return null;
   const { id, module, title, path, changed, pages, parts } = value as Record<string, unknown>;
   if (!isText(id, MAX_ID) || id === "" || !isText(title, MAX_TITLE) || !isText(path, MAX_PATH) || !isCount(pages, MAX_PAGES)) return null;
-  if (module !== null && !(typeof module === "string" && isModuleCode(module))) return null;
+  if (module !== null && !isStoredModuleCode(module)) return null;
   if (changed !== null && !(typeof changed === "string" && ISO_DATE.test(changed))) return null;
   if (!Array.isArray(parts) || parts.length > pages) return null;
   const read = parts.map((part) => readPart(part, pages, bodyBytes));

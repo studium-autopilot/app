@@ -8,7 +8,7 @@ exported outside the repo, never on a working tree (`scripts/README.md` › Upda
 
 | Channel | What reaches devices | Made by | Read live from |
 |---|---|---|---|
-| TestFlight (Philip) | iOS binary for Philip's one internal group (tested first) | `release.sh train` / `release.sh build`, EAS | App Store Connect |
+| TestFlight (Philip) | iOS binary for Philip's one internal group (tested first), and the one tester he chose | `release.sh train` / `release.sh build`, EAS | App Store Connect |
 | App Store | the same iOS binary, promoted after Philip tested it | App Store Connect (Philip) | App Store Connect |
 | Microsoft Store | the Windows app, JavaScript and Electron together | `release.sh train` / `npm run dist:store`; uploaded by Philip | the ledger |
 | Android APK | the universal Android APK, published by Philip | `release.sh train` / `release.sh build --platform android` | the ledger |
@@ -27,8 +27,11 @@ stays on one coherent version and Philip always gets new versions first on TestF
 - **Raise `runtimeVersion` when native code changed.** If native code changed since the current runtime's build, raise
   `RUNTIME_VERSION` (iOS) or `android.runtimeVersion` in `apps/mobile/app.config.ts` in that commit. The train refuses a commit
   whose fingerprint differs from an already-built runtime, and builds a new runtime automatically.
-- **TestFlight stays Philip-only.** The train and `release.sh build` refuse if TestFlight has any external group, public link,
-  or tester beyond Philip's one internal group (`scripts/testflight-check.mjs audience`).
+- **TestFlight is Philip and at most one tester** (Philip, 14.12.). The train and `release.sh build` refuse unless TestFlight has
+  Philip's one internal group with him alone and at most the external group "Tester" with one tester and no public link
+  (`scripts/testflight-check.mjs audience`). The train uploads to Philip's group only. A build reaches "Tester" when it is added
+  to that group and Apple's beta review approved it (once per version); inviting someone there reaches another person and
+  needs Philip's yes to that invitation.
 
 ## A release
 ```
@@ -41,7 +44,7 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
 `train` runs, stopping at the first failure:
 1. **Gates** (`scripts/release-train.mjs`, `scripts/testflight-check.mjs`, `scripts/build-order.mjs`): on `origin/main`; Checks
    passed on the commit; `version` higher than every other commit's release in the ledger; TestFlight has only Philip's one
-   internal group; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
+   internal group and at most the one tester; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
    changed native code on an already-built runtime.
 2. **Windows Store package**: built and checked (`npm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`)
    unless already built for this exact commit and version. `--dry-run` stops here: nothing is copied, built on Android/EAS,
@@ -50,7 +53,15 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
    APK/AAB (`release.sh build --platform android`), and builds & uploads the iOS binary to Philip's internal TestFlight group
    (`release.sh build`). Any platform already built for this exact commit and version is reused, so a failed run can be resumed
    without repeating completed builds. No OTA update is published.
-4. **Philip's two-step checklist**:
+4. **App Store images** (`scripts/store-listing.mjs`; Philip, 14.12.: the listing's images go with the release): creates the App
+   Store version's record for `version` if Apple has none, and makes its screenshots the ones in the main checkout's
+   `artifacts/store/iphone` and `ipad`. Render both there before the train when the images change (the commands are in the
+   header of `scripts/store-shots.mjs`); a device without images keeps its set, and that is no failure. A set that already
+   matches is left alone; in one that differs the new images are processed before the old ones go, but for as many as Apple's
+   limit of ten per set needs, and a rerun picks up where a failed one stopped. Never a submission. Apple takes screenshots only
+   before review, so a version already in review keeps its images and the train says so. A failure here doesn't stop the train;
+   it prints the command to run again.
+5. **Philip's two-step checklist**:
    - First, test the new version on iPhone/iPad via TestFlight (Philip only).
    - Once tested, promote that same version to the App Store, Microsoft Partner Center and the public Android APK together, then
      record the Store upload and APK URL in the ledger. Once the new version is live in the App Store, freeze any older iOS

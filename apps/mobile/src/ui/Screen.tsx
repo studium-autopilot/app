@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "./colour";
@@ -19,11 +19,15 @@ export interface ScreenProps {
   children: ReactNode;
   /**
    * Pull to refresh ("Aktualisieren"): resolves when the refresh the pull started or joined ended. The spinner shows for a pull
-   * only and runs until then, or until `connected`; "failed" turns it into a red cross for a moment (`pullPhase.ts`).
+   * only; without `noted` it runs until then, and "failed" turns it into a red cross for a moment (`pullPhase.ts`).
    */
   onRefresh?: () => Promise<RefreshOutcome>;
-  /** The refresh a pull runs reached ILIAS or Alma: the spinner folds and the sync note shows the rest (`useRefresh`). */
-  connected?: boolean;
+  /** The refresh a pull runs shows in the sync note (`useRefresh`): the spinner only answers the pull. */
+  noted?: boolean;
+  /** The sync note is up for the refresh the student asked for: a `noted` page's spinner folds (`pullPhase.ts`). */
+  noteUp?: boolean;
+  /** Read as the pull's refresh ended: the sync note told its ending (`noteTells`); else the pull shows it, the cross for a failure. */
+  noteTold?: () => boolean;
   /** Space between sections; the layout's `gap` by default (16 on an iPhone, 24 on an iPad). */
   gap?: number;
   /**
@@ -54,18 +58,20 @@ export interface ScreenProps {
    * the room again under it, the page that fits the screen scrolled by it (70 pt on the web's 1366×1024, review 17.11.).
    */
   endInside?: number;
+  /** The page's scroll view, for a page that scrolls to one of its rows itself (Prüfungen opening the exam a link named). */
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 }
 
 /**
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, connected, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0 }: ScreenProps) {
+export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0, scrollRef }: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
   const sheetFloat = useSheetFloat();
-  const pull = usePull(onRefresh, connected);
+  const pull = usePull(onRefresh, noted, noteUp, noteTold);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
   // Between the head and the content: 8 pt on a phone, 16 on an iPad.
@@ -89,9 +95,17 @@ export function Screen({ children, onRefresh, connected, gap, keyboard, header, 
   // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
   const bottom = header && !sheetFloat ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0) : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
+  const barScroll = bar.scroll;
+  const scrollNode = useCallback(
+    (node: ScrollViewInstance | null) => {
+      barScroll.current = node;
+      if (scrollRef) scrollRef.current = node;
+    },
+    [barScroll, scrollRef],
+  );
   const page = (
     <ScrollView
-      ref={bar.scroll}
+      ref={scrollNode}
       style={[{ backgroundColor: colors.bg }, PAGE_SCROLL]}
       {...bar.props}
       contentInset={{ top: underBar ? insets.top : 0, bottom: room.bottom }}

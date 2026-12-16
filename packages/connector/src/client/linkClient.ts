@@ -9,6 +9,7 @@ import { approvalRequestOf, type ApprovalRequest } from "./approval";
 import {
   challengeOf,
   contactOf,
+  DECK_DELETES_HEADER,
   DECKS_HEADER,
   linkCreatedOf,
   linkStateOf,
@@ -136,11 +137,15 @@ type Scope = "open" | "link" | "connection";
 
 /**
  * `origin`: `https://mcp.studium-autopilot.de`, without a trailing slash. `decks`: every call announces that the app shows decks an
- * assistant sends (`DECKS_HEADER`); `plan`: that it applies Lernplan changes an assistant sends (`PLAN_HEADER`). The app may announce
- * each only once its student saw the consent that says so.
+ * assistant sends (`DECKS_HEADER`); `plan`: that it applies Lernplan changes an assistant sends (`PLAN_HEADER`); `deletes`: that
+ * those may delete decks too (`DECK_DELETES_HEADER`). The app may announce each only once its student saw the consent that says so.
  */
-export function createLinkClient(origin: string, http: AppHttp, decks = false, plan = false): LinkClient {
-  const announce: Record<string, string> = { ...(decks ? { [DECKS_HEADER]: "1" } : {}), ...(plan ? { [PLAN_HEADER]: "1" } : {}) };
+export function createLinkClient(origin: string, http: AppHttp, decks = false, plan = false, deletes = false): LinkClient {
+  const announce: Record<string, string> = {
+    ...(decks ? { [DECKS_HEADER]: "1" } : {}),
+    ...(plan ? { [PLAN_HEADER]: "1" } : {}),
+    ...(plan && deletes ? { [DECK_DELETES_HEADER]: "1" } : {}),
+  };
   /** `read` null: the answer is 204 without a body. */
   async function call<T>(request: Omit<AppHttpRequest, "url"> & { path: string }, read: ((body: unknown) => T | null) | null, scope: Scope): Promise<Call<T | null>> {
     const headers = { ...request.headers, ...announce };

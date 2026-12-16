@@ -37,9 +37,8 @@ import {
   storedNotes,
   type StoredNote,
 } from "../data/learningRepo";
-import type { SyncedTx } from "../data/syncedTx";
-import type { Stamp } from "../data/stamp";
 import type { DeckPatch, ImportPreview, NoteInput } from "../state/learning";
+import { deleteDeckWithNotes } from "./deckDeletes";
 import { cardIndex, planFor } from "./learningView";
 import { randomId } from "./randomId";
 import { writeRows } from "./rowWrite";
@@ -73,12 +72,6 @@ export async function removeDeck(rt: Runtime, deckId: DeckId): Promise<void> {
     decks: rt.learning.decks.filter((d) => d.id !== deckId),
     notes: rt.learning.notes.filter((n) => n.deckId !== deckId),
   };
-}
-
-/** The deck and every note it has as stored (one another device added a moment ago too), in the caller's transaction. */
-async function deleteDeckWithNotes(tx: SyncedTx, at: Stamp, deckId: DeckId): Promise<void> {
-  for (const note of (await storedNotes(tx)).filter((n) => n.deckId === deckId)) await deleteNote(tx, note.id, at);
-  await deleteDeck(tx, deckId, at);
 }
 
 /** A deck made in one tap and left without a card goes again; one with a card stays, also one another device just gave a card. */

@@ -5,7 +5,7 @@
  * - a first name: three words by default, else long, two words, hyphenated, in Arabic or in Hebrew letters;
  * - the longest real titles of the central dates (a deadline and two events) cloned to the coming days, the longest real room
  *   and course title of the central timetable on an own date, a session series in Alma and a to-do as long;
- * - an exam of the catalog's longest module title, still ahead, so its page has "In Alma angemeldet" under the longest head;
+ * - an exam of the catalog's longest module title, still ahead, so its row on Prüfungen carries the longest title;
  * - the semester calendar's longest day-off names in the coming fortnight: Christi Himmelfahrt, Ostermontag, Fronleichnam and
  *   Tag der Arbeit (as days off of their kind, named by the app as the university does).
  * Lengths are those of the central snapshot of 10.11.2026 (`data/central-v1/`); the texts are public course titles and rooms or

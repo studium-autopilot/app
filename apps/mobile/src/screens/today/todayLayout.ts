@@ -24,13 +24,16 @@ export function navClearance(clear: number, safeBottom: number): number {
 export const WEEK_FLEX = 2.4;
 
 /**
- * Where the week and the lists' card beside it end in iPad landscape, as points short of the screen's rest: the week (`week`),
- * and the lists' card at the latest (`inset`), above ≡ (`navClearance`: 16 pt over its top). ≡ floats at the bottom right,
- * right of the week: the week runs down to the bottom margin (it ended above ≡ too, 86 pt of empty page under it on a 13" iPad,
- * review 17.11.); the lists' card ends above ≡, never under it (≡ hung over its corner, review 17.11.). Where ≡ would reach over
- * the week (`menuLeft`, its left edge, short of the week's right edge), the week ends above ≡ as well. `page`: how much of the
- * page's room for ≡ under its last block (`pageEnd`) the page then doesn't need (`Screen.endInside`): the rest ends where the
- * page's last block may, so with the room under it the page scrolled by it (review 17.11.).
+ * Where the week and the lists' card beside it end in iPad landscape, as points short of the screen's rest (`screenRest`, which
+ * ends `REST_GAP` over the safe area; negative reaches past it): the week (`week`), and the lists' card at the latest (`inset`),
+ * above ≡ (`navClearance`: 16 pt over its top). ≡ floats at the bottom right, right of the week: the week runs down to the
+ * page's side margin above the screen's bottom edge, or the safe area's if that is deeper, so the page's outer border is one
+ * width all around (Philip, 14.12.: "Border should be same all around"; at the rest it ended 36 pt above a 13" iPad's edge
+ * beside 20 pt at the sides). It ended above ≡ too once, 86 pt of empty page under it (review 17.11.). The lists' card ends
+ * above ≡, never under it (≡ hung over its corner, review 17.11.; level with the week, ≡ would lie over the notices' chevron).
+ * Where ≡ would reach over the week (`menuLeft`, its left edge, short of the week's right edge), the week ends above ≡ as well.
+ * `page`: how much of the page's room for ≡ under its last block (`pageEnd`) the page then doesn't need (`Screen.endInside`):
+ * the week ends where the page does, so with the room under it the page scrolled by it (review 17.11.).
  */
 export function landscapeEnds(input: { width: number; margin: number; gap: number; menuLeft: number; clear: number; safeBottom: number }): {
   week: number;
@@ -39,7 +42,8 @@ export function landscapeEnds(input: { width: number; margin: number; gap: numbe
 } {
   const weekRight = input.margin + ((input.width - 2 * input.margin - input.gap) * WEEK_FLEX) / (WEEK_FLEX + 1);
   const inset = navClearance(input.clear, input.safeBottom);
-  const week = input.menuLeft >= weekRight ? 0 : inset;
+  const bottom = Math.max(input.margin, input.safeBottom);
+  const week = input.menuLeft >= weekRight ? bottom - (input.safeBottom + REST_GAP) : inset;
   return { week, inset, page: inset - week };
 }
 

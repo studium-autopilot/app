@@ -28,6 +28,13 @@ export const DECKS_HEADER = "studium-autopilot-decks";
 export const PLAN_HEADER = "studium-autopilot-plan";
 
 /**
+ * The header with which the app announces, beside `PLAN_HEADER`, that the plan changes it applies may also delete decks (`1`), once
+ * its student saw the consent that says so (consent 6); only then does the server list `delete_flashcards`. A header of its own,
+ * not another value of `PLAN_HEADER`: a Worker that doesn't know it reads the plan as before, so a rollback keeps the Lernplan.
+ */
+export const DECK_DELETES_HEADER = "studium-autopilot-deck-deletes";
+
+/**
  * Plan changes that wait for one link at most, and the sealed bytes they may take together, which is also the most one may take
  * (docs/connector.md › Inbox › plan). 1,536 keeps D1's 400 MB check with the pages a link's changes leave half empty as they come
  * and go (Limits); a call of every row of a module at the row cap, with the app's own ids, seals to about 1,220.

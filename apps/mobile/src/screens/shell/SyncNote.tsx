@@ -8,10 +8,10 @@ import type { ConnectionsSnapshot } from "../../state/connections";
 import { useSnapshot } from "../../state/store";
 import { Icon } from "../../ui/Icon";
 import { ICON } from "../../ui/iconSize";
-import { refreshProblemText, refreshRunningText } from "../../ui/labels";
+import { refreshDoneText, refreshProblemText, refreshRunningText } from "../../ui/labels";
 import { NAV_FOOTPRINT } from "../../ui/layout";
 import { RADIUS } from "../../ui/radius";
-import { noteAfter, noteShare, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../ui/syncNote";
+import { noteAfter, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../ui/syncNote";
 import { Txt, type TextTone } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
@@ -28,6 +28,8 @@ const NOTE_MAX = 340;
 const BAR = 3;
 /** The open bar's moving part, as a share of the track. */
 const SWEEP = 0.3;
+/** How long the filled bar takes to its next share: smooth steps, not jumps, still quick enough to keep up. */
+const FILL_MS = 300;
 
 /**
  * Whether the student's folder (Android, `folderChoice`; never elsewhere) lost its grant: read as a refresh starts and as it
@@ -64,8 +66,8 @@ function useSyncNote(refresh: ConnectionsSnapshot["refresh"], announce: boolean)
   const ending = told && told.kind !== "loading" ? told : null;
   useEffect(() => {
     if (!ending) return;
-    // The pull's cross says a failure to VoiceOver already; the rest is said here once.
-    if (announce && !(ending.kind === "problem" && ending.failed)) AccessibilityInfo.announceForAccessibility(noteText(ending, null));
+    // Every ending, a failure too: the note is the refresh's only sign (the pull's spinner only answers the finger).
+    if (announce) AccessibilityInfo.announceForAccessibility(noteText(ending, null));
     const id = setTimeout(() => setNote((shown) => (shown === note ? null : shown)), SYNC_NOTE_MS[ending.kind]);
     return () => clearTimeout(id);
   }, [ending, note, announce]);
@@ -73,8 +75,8 @@ function useSyncNote(refresh: ConnectionsSnapshot["refresh"], announce: boolean)
 }
 
 function noteText(note: SyncNote, interactive: "consent" | "mfa" | null): string {
-  if (note.kind === "loading") return refreshRunningText(note.step, note.progress);
-  if (note.kind === "done") return "Aktualisiert";
+  if (note.kind === "loading") return refreshRunningText(note.files);
+  if (note.kind === "done") return refreshDoneText(note.downloaded);
   if (note.folderLost) return FOLDER_LOST_NOTE;
   return note.problem ? refreshProblemText(note.problem, note.closed, interactive) : "Aktualisieren fehlgeschlagen";
 }
@@ -87,7 +89,7 @@ const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; t
 
 /**
  * The sync note (`syncNote.ts`) right beside ≡ on its left, on its line and as tall: a card's surface lifted by ≡'s shadow, the text
- * in `meta`, and while loading a 3 pt bar under it, filled by the downloads' share or sweeping while there is no count. Fades in
+ * in `meta`, and while loading a 3 pt bar under it, filled by how far the refresh is or sweeping while nothing answered yet. Fades in
  * and out (with a short rise, not under Reduce Motion). Pages scroll under it as under ≡, whose room at a page's end covers it.
  * In the Windows app "Aktualisieren" stands in its place while there is no note, and F5 and Ctrl+R refresh (`RefreshButton`).
  * There F5 works in a sheet too, which covers the pages: the sheet then shows the note in the same place (`SheetSyncNote`).
@@ -121,7 +123,7 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   if (shows === null || !drawn) return null;
   const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);
   const mark = drawn.kind === "done" ? MARK.done : drawn.kind === "problem" ? (drawn.failed ? MARK.failed : MARK.partial) : null;
-  const share = noteShare(drawn);
+  const share = drawn.kind === "loading" ? drawn.share : null;
   const rise = reduceMotion ? [] : [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [SPACE.s, 0] }) }];
   return (
     <Animated.View
@@ -153,12 +155,21 @@ export function SheetSyncNote() {
   return <SyncNoteView sheet />;
 }
 
-/** The bar: filled to `share`, or, without a count, a part that sweeps across (still and half-tone under Reduce Motion). */
+/**
+ * The bar: filled to `share`, moving there smoothly (at once under Reduce Motion), or, while nothing answered yet, a part that
+ * sweeps across (still and half-tone under Reduce Motion).
+ */
 function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: boolean }) {
   const { colors } = useTheme();
   const sweep = useRef(new Animated.Value(0)).current;
+  const filled = useRef(new Animated.Value(share ?? 0)).current;
   const [track, setTrack] = useState(0);
   const open = share === null;
+  useEffect(() => {
+    if (share === null) return;
+    if (reduceMotion) filled.setValue(share);
+    else Animated.timing(filled, { toValue: share, duration: FILL_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [share, reduceMotion, filled]);
   useEffect(() => {
     if (!open || reduceMotion) return;
     let live = true;
@@ -182,7 +193,9 @@ function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: 
       {open ? (
         <Animated.View style={[styles.fill, { width: part, backgroundColor: colors.progress }, reduceMotion ? styles.still : { transform: move }]} />
       ) : (
-        <View style={[styles.fill, { width: `${Math.round(share * 100)}%`, backgroundColor: colors.progress }]} />
+        <Animated.View
+          style={[styles.fill, { width: track, backgroundColor: colors.progress, transform: [{ translateX: filled.interpolate({ inputRange: [0, 1], outputRange: [-track, 0] }) }] }]}
+        />
       )}
     </View>
   );
