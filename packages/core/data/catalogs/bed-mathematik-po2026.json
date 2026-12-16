@@ -1,0 +1,578 @@
+{
+  "id": "bed-mathematik-po2026",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Mathematik",
+  "university": "Universität Tübingen",
+  "department": "mathematik",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "mathematik",
+    "name": "Mathematik",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 16",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 16 Mathematik (AmtlBek 15/2026, S. 274)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium mit Fach Mathematik, PO 2026 (Stand 09.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/mathematik/fachbereich/studium-und-lehre/studiengaenge/bachelor-of-education-lehramt-gymnasium/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MAT-10-10",
+      "title": "Grundlagen der Mathematik",
+      "titleEn": "Grundlagen der Mathematik",
+      "ects": 27,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-20-05",
+      "title": "Aufbauende Pflichtmodule Analysis",
+      "titleEn": "Aufbauende Pflichtmodule Analysis",
+      "ects": 13.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-20-06",
+      "title": "Aufbauende Pflichtmodule Algebra und Geometrie",
+      "titleEn": "Aufbauende Pflichtmodule Algebra und Geometrie",
+      "ects": 13.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-20-12",
+      "title": "Stochastik",
+      "titleEn": "Stochastik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-20-13",
+      "title": "Numerik",
+      "titleEn": "Numerik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-20-20",
+      "title": "Proseminar Mathematische Vorträge",
+      "titleEn": "Proseminar Mathematische Vorträge",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-80-01",
+      "title": "Fachdidaktik Mathematik 1",
+      "titleEn": "Fachdidaktik Mathematik 1",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Portfolio oder Tests",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-80-02",
+      "title": "Fachdidaktik Mathematik 2",
+      "titleEn": "Fachdidaktik Mathematik 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Referat, Hausarbeit, Portfolio oder Tests",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-30-40",
+      "title": "Bachelorarbeit Mathematik",
+      "titleEn": "Bachelorarbeit Mathematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit und mündliche Studienleistung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Mathematik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics",
+              "advanced",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Abschnitt 1: Grundlagen der Mathematik",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-10-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Abschnitt 2: Aufbauende Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-20-05",
+              "MAT-20-06",
+              "MAT-20-12",
+              "MAT-20-13",
+              "MAT-20-20"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Abschnitt 3: Fachdidaktik Mathematik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-80-01",
+              "MAT-80-02"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 14,
+          "code": "MAT-10-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 13,
+          "code": "MAT-10-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MAT-20-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MAT-20-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "MAT-20-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "MAT-20-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MAT-20-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MAT-80-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "MAT-20-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "MAT-80-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "MAT-20-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "MAT-80-02"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basics",
+              "advanced",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Abschnitt 1: Grundlagen der Mathematik",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-10-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Abschnitt 2: Aufbauende Pflichtmodule",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-20-05",
+              "MAT-20-06",
+              "MAT-20-12",
+              "MAT-20-13",
+              "MAT-20-20"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Abschnitt 3: Fachdidaktik Mathematik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-80-01",
+              "MAT-80-02"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschnitt 4: Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-30-40"
+            ]
+          }
+        }
+      ],
+      "thesis": "MAT-30-40",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 14,
+          "code": "MAT-10-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 13,
+          "code": "MAT-10-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MAT-20-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MAT-20-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "MAT-20-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4.5,
+          "code": "MAT-20-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MAT-20-20"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MAT-80-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "MAT-20-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "MAT-80-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "MAT-20-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "MAT-80-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "MAT-30-40"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "numerikSemester",
+      "modules": [
+        "MAT-20-13"
+      ],
+      "note": "The BT table recommends MAT-20-13 for semesters 5-6, the handbook's table for 3-4 and its model plan for the 3rd semester (offered in winter). The catalog uses the handbook."
+    },
+    {
+      "id": "weightedParts",
+      "modules": [
+        "MAT-80-02"
+      ],
+      "note": "MAT-80-02's grade is the mean of two graded parts, 50 % each (handbook PO 2026, module page); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Mathematik needs the CP of MAT-10-10, 15 CP of the Aufbauende Pflichtmodule and the CP of one Fachdidaktik module.",
+      "source": "BT § 8"
+    },
+    {
+      "note": "The module MAT-30-40 also asks for an oral Studienleistung besides the thesis; its grade is the thesis grade.",
+      "source": "BT § 9"
+    },
+    {
+      "note": "Students are invited to the subject's Studienberatung without: one exercise certificate of MAT-10-10 by the end of the 3rd Fachsemester; MAT-10-10 by the end of the 6th; MAT-10-10, two Aufbauende Pflichtmodule and one Fachdidaktik module by the end of the 9th.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: MAT-40-51 (9 CP), MAT-40-52 (9 CP) and MAT-40-53 (4 CP) of the M.Ed. PO 2026 may be taken in advance.",
+      "source": "BT § 3 (4); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
