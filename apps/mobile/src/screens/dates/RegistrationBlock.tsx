@@ -11,7 +11,6 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
-import { eventHref } from "../model/events";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
 import type { ChecklistItem, RegistrationChecklist } from "./registrationChecklist";
 import { useAlmaSwitch } from "./useAlmaSwitch";
@@ -28,7 +27,18 @@ const ALMA_ENROLMENTS = ALMA_ORIGIN + ALMA_PATHS.enrollments;
  * module with one tap to say so (the exam page's switch) or, where Alma's page "Belegungen" lists it, "laut Alma", and Alma. No
  * paragraphs on how to register (Philip, 13.12.: no instructions on screens); the button's VoiceOver name says where in Alma.
  */
-export function RegistrationBlock({ checklist, catalog, today }: { checklist: RegistrationChecklist; catalog: ProgrammeCatalog; today: IsoDate }) {
+export function RegistrationBlock({
+  checklist,
+  catalog,
+  today,
+  onOpenExam,
+}: {
+  checklist: RegistrationChecklist;
+  catalog: ProgrammeCatalog;
+  today: IsoDate;
+  /** Opens an exam's row on the page (`useExamFocus`). */
+  onOpenExam: (eventId: string) => void;
+}) {
   const { colors } = useTheme();
   const { pad, regular } = useLayout();
   const { window, items, entry } = checklist;
@@ -52,7 +62,7 @@ export function RegistrationBlock({ checklist, catalog, today }: { checklist: Re
       </View>
       <RowGroup bare>
         {items.map((item) => (
-          <ChecklistRow key={item.code} item={item} catalog={catalog} today={today} open={open} soon={soon} />
+          <ChecklistRow key={item.code} item={item} catalog={catalog} today={today} open={open} soon={soon} onOpenExam={onOpenExam} />
         ))}
       </RowGroup>
       {/* While the window is open, Alma; else the card ends with its rows. */}
@@ -87,7 +97,21 @@ export function RegistrationBlock({ checklist, catalog, today }: { checklist: Re
  * Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
  * can't undo: what Alma says isn't the student's switch. Another status Alma gives stands in Alma's word.
  */
-function ChecklistRow({ item, catalog, today, open, soon }: { item: ChecklistItem; catalog: ProgrammeCatalog; today: IsoDate; open: boolean; soon: boolean }) {
+function ChecklistRow({
+  item,
+  catalog,
+  today,
+  open,
+  soon,
+  onOpenExam,
+}: {
+  item: ChecklistItem;
+  catalog: ProgrammeCatalog;
+  today: IsoDate;
+  open: boolean;
+  soon: boolean;
+  onOpenExam: (eventId: string) => void;
+}) {
   const colourOf = useModuleColour();
   const toggle = useAlmaSwitch();
   const { code, exam, ownWindow, alma } = item;
@@ -116,7 +140,7 @@ function ChecklistRow({ item, catalog, today, open, soon }: { item: ChecklistIte
           ? { kind: "check", checked: true, label: `${code} laut Alma angemeldet` }
           : { kind: "check", checked: item.on, onToggle: () => toggle(code, item.sitting, !item.on, item.mainExamAhead), label: `${code} in Alma angemeldet` }
       }
-      onPress={() => router.push(exam ? eventHref(exam.event.id) : { pathname: "/studium/[code]", params: { code } })}
+      onPress={() => (exam ? onOpenExam(exam.event.id) : router.push({ pathname: "/studium/[code]", params: { code } }))}
       accessibilityLabel={joinParts(moduleLabel(catalog, code), item.on ? "angemeldet" : null, ...states.map((s) => s.label), meta)}
     />
   );

@@ -7,9 +7,10 @@ import {
   type OrientationStatus, type PlanStatusKind, type ProgrammeCatalog, type StudyEvent, type TrackChoice,
 } from "@studium-autopilot/core";
 import { insideDesktopApp } from "../native/desktopPlatform";
-import type { ClosedServices, LoginState, RefreshProblem, RefreshStep } from "../state/connections";
+import type { ClosedServices, LoginState, RefreshProblem } from "../state/connections";
 import { VPN_SHORT_TEXT } from "./eduVpn";
-import { progressText } from "./format";
+import { count, joinParts, progressText } from "./format";
+import type { FileCount } from "./syncNote";
 import type { TextTone } from "./Text";
 import type { EventKind } from "./theme";
 
@@ -225,19 +226,18 @@ export function refreshProblemText(problem: RefreshProblem, closed: ClosedServic
   return problem === "vpn-required" && closed ? VPN_SHORT_TEXT[closed] : REFRESH_PROBLEM_TEXT[problem];
 }
 
-/** What a running refresh is doing: the downloads done of those queued, else its step. */
-export function refreshRunningText(step: RefreshStep | null, progress: { done: number; total: number } | null): string {
-  if (progress) return progressText(progress.done, progress.total);
-  return step ? REFRESH_STEP_TEXT[step] : "Aktualisiere …";
+/**
+ * What a running refresh is doing, in one sentence from start to end: the downloads once their total holds (`refreshFiles`), else
+ * that it looks for what is new. Its steps (feeds, Belegungen, folders) are the app's business, not the student's.
+ */
+export function refreshRunningText(files: FileCount | null): string {
+  return files ? progressText(files.done, files.total) : "Suche nach Neuem …";
 }
 
-export const REFRESH_STEP_TEXT: Readonly<Record<RefreshStep, string>> = {
-  central: "Lade zentrale Daten …",
-  calendar: "Lade ILIAS-Kalender …",
-  timetable: "Lade Stundenplan …",
-  enrollments: "Lade Belegungen aus Alma …",
-  documents: "Lade Unterlagen …",
-};
+/** A refresh that ended well, with the files it loaded: "Aktualisiert · 12 Unterlagen geladen". */
+export function refreshDoneText(downloaded: number): string {
+  return joinParts("Aktualisiert", downloaded > 0 ? `${count(downloaded, "Unterlage", "Unterlagen")} geladen` : null);
+}
 
 /** Import warnings (`parseCardText`, `parseTsv`), by code. */
 export const IMPORT_WARNING_TEXT: Readonly<Record<string, string>> = {

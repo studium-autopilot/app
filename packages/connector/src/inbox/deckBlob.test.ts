@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSentDeck, utf8Length } from "@studium-autopilot/core";
+import { isModuleCode, readSentDeck, utf8Length } from "@studium-autopilot/core";
 import { sealSnapshot } from "../snapshotBlob";
 import { demoSnapshotAt, nodePlatform } from "../testing";
 import { MAX_SEALED_DECK_BYTES, openDeck, packDeck, sealDeck } from "./deckBlob";
@@ -61,7 +61,10 @@ describe("a sealed deck", () => {
       { ...good, title: `Voka${String.fromCodePoint(7)}beln` },
       { ...good, title: `Vokabeln ${String.fromCodePoint(0x202e)}nlef` },
       { ...good, title: " Vokabeln  Englisch" },
-      { ...good, module: "Statistik" },
+      // A module the app keeps is any code a newer build may know (`isStoredModuleCode`), never a line break or bidi control.
+      { ...good, module: "Statistik\nI" },
+      { ...good, module: `B110${String.fromCodePoint(0x202e)}` },
+      { ...good, module: "" },
       { ...good, notes: [] },
       { ...good, notes: [["essay", "a", "b", null]] },
       { ...good, notes: [["basic", "", "b", null]] },
@@ -74,6 +77,14 @@ describe("a sealed deck", () => {
       expect((await openDeck(platform, key, LINK, DECK, blob)).kind, JSON.stringify(payload).slice(0, 80)).toBe("invalid");
     }
     expect(readDeckPayload(JSON.parse(JSON.stringify(good)))).toEqual(good);
+  });
+
+  it("opens a deck for a module whose code is of a form the app's build doesn't know (a newer server)", async () => {
+    const newer = payloadOf(VOCABULARY, "Testvokabeln", "NEU-B 7.IIa");
+    expect(isModuleCode("NEU-B 7.IIa")).toBe(false);
+    expect(readDeckPayload(JSON.parse(JSON.stringify(newer)))).toEqual(newer);
+    const blob = await sealDeck(platform, key, LINK, DECK, newer);
+    expect(await openDeck(platform, key, LINK, DECK, blob)).toEqual({ kind: "ok", deck: newer });
   });
 
   it("seals a vocabulary deck at the byte cap (16,000 bytes of text) under the 8 KiB cap, its JSON as packDeck compares it", async () => {

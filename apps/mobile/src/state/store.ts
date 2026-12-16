@@ -423,3 +423,9 @@ export function useSnapshot(): AppSnapshot {
 export function useActions(): AppActions {
   return useStore().actions;
 }
+
+/** Reads the store's snapshot now, outside a render: what a callback needs between two renders (a pull's start and end). */
+export function useSnapshotReader(): () => AppSnapshot {
+  const store = useStore();
+  return () => store.getSnapshot();
+}

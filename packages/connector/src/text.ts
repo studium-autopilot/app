@@ -143,7 +143,9 @@ export type ErrorCode =
   /** `update_study_plan`: an id that isn't one of the module's chapters; nothing is stored. */
   | "unknown_chapter"
   /** `update_study_plan`: the changes waiting for the app are at their caps. */
-  | "changes_waiting";
+  | "changes_waiting"
+  /** `delete_flashcards`: an id that isn't one of the snapshot's decks; nothing is stored. */
+  | "unknown_deck";
 
 export const ERRORS = {
   unknownArguments: (names: readonly string[], accepted: readonly string[]) => ({

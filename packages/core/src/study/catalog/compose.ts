@@ -44,8 +44,8 @@ const thesisBlock = (rules: TrackRules): Block | undefined =>
   rules.thesis === undefined ? undefined : rules.blocks.find(({ pool: p }) => (p.kind === "modules" || p.kind === "choose") && p.codes.includes(rules.thesis as ModuleCode));
 
 /**
- * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, a group per part; an
- * Orientierungsprüfung only where every part's is one, else module deadlines (the neutral reading).
+ * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, each part's groups (a part without
+ * groups one of its own); an Orientierungsprüfung only where every part's is one, else module deadlines (the neutral reading).
  */
 function orientation(rules: readonly (OrientationRule | undefined)[]): OrientationRule | undefined {
   const own = rules.filter((rule): rule is OrientationRule => rule !== undefined);
@@ -56,7 +56,7 @@ function orientation(rules: readonly (OrientationRule | undefined)[]): Orientati
     modules: [...new Set(own.flatMap((rule) => rule.modules))],
     requiredEcts: own.reduce((total, rule) => total + rule.requiredEcts, 0),
     deadlineStudySemester: Math.min(...own.map((rule) => rule.deadlineStudySemester)),
-    groups: own.map((rule) => ({ modules: rule.modules, requiredEcts: rule.requiredEcts })),
+    groups: own.flatMap((rule) => rule.groups ?? [{ modules: rule.modules, requiredEcts: rule.requiredEcts }]),
   };
 }
 
@@ -78,9 +78,10 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     blocks.push(...rules.blocks.map((block) => ({ ...block, id: prefix + block.id, pool: pool(part, rules, block.pool, prefix) })));
     const first = groups.length;
     for (const group of rules.grade.groups) {
-      // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote.
+      // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; a group of nothing else keeps its
+      // place (the parts index the groups) but no weight, or the part's other groups would lose that share of the Gesamtnote.
       const kept = group.blocks.filter((id) => !(index === track.thesisPart && id === thesis?.id));
-      groups.push({ blocks: kept.map((id) => prefix + id), weight: group.weight });
+      groups.push({ blocks: kept.map((id) => prefix + id), weight: kept.length > 0 ? group.weight : 0 });
     }
     const role = part.part?.role as PartRole;
     const weight = frame.grade.weights[role];

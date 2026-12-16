@@ -53,6 +53,14 @@ describe("degreeOf", () => {
     }
   });
 
+  it("has one catalog per frame for a slot it fills by itself, which degreeOf can take without asking", () => {
+    // The Bildungswissenschaften are never picked: a second catalog in one frame (a new PO) would leave the slot missing for
+    // every new degree until degreeOf picks between them, by the study start as a single programme's PO is.
+    for (const frame of FRAMES) {
+      for (const slot of frame.slots.roles.filter((s) => s.role === "education")) expect(partOptions(frame, slot, []).length, frame.id).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("leaves a slot missing for a part this version lacks, of another frame, or twice", () => {
     const degree = degreeOf({ programme: BED, parts: [BED, "bed-unbekannt-po2030", MED, BED] });
     expect(degree?.missing).toContain("subject");
@@ -168,6 +176,8 @@ describe("every degree of bundled parts", () => {
           expect(rules?.po).toEqual(studyRulesOf(head.id)?.po);
           expect(rules?.grade.decimals).toBe(frame.grade.decimals);
           for (const track of catalog.tracks) expect(catalog.rules[track.id]?.maxStudySemesters ?? null).toBe(rules?.allExamsBy?.studySemester ?? null);
+          // Studium › Regeln says the cap the ECTS bar counts with.
+          for (const track of catalog.tracks) expect(rules?.additional?.maxEcts ?? null, track.id).toBe(catalog.rules[track.id]?.additionalMaxEcts ?? null);
         });
       }
     }

@@ -161,6 +161,23 @@ export function fitRows(rows: readonly RowSpan[], height: number): RowSpan[] {
   return rows.map((row) => ({ ...row, top: at(row.top), end: at(row.end) }));
 }
 
+/** The panel's list as its scroll view measured it: its height, and how many rows it held then. */
+export interface DrawnList {
+  height: number;
+  rows: number;
+}
+
+/**
+ * `rows` fitted to the list as drawn (`fitRows`), only where `drawn` measured these rows: unfolding or folding the modules
+ * changes the rows a frame or more before the scroll view measures the list again, and fitted to the old list's height, the
+ * unfolded rows were squeezed into the folded list (the panel stayed short while the rows had grown) and the folded ones
+ * stretched over the unfolded (glass with no rows at its foot), each for the frames until the new height came (Philip, 14.12.:
+ * "it doesn't fold out cleanly but flashes first").
+ */
+export function drawnRows(rows: readonly RowSpan[], drawn: DrawnList | null): readonly RowSpan[] {
+  return drawn && drawn.rows === rows.length ? fitRows(rows, drawn.height) : rows;
+}
+
 /** Height of the ≡ list (`menuRows`): where its last row ends, and the list's inset under it. */
 export function menuHeight(rows: readonly RowSpan[]): number {
   return (rows.at(-1)?.end ?? 0) + MENU_PADDING;

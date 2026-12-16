@@ -2,7 +2,8 @@
  * The student's study-plan settings, stored as one row, and the day record of "Heute". A stored value is read field by field:
  * whatever is missing or invalid takes its default, so an old or damaged row never stops the plan.
  */
-import { isModuleCode, type ModuleCode } from "../moduleCode";
+import type { ModuleCode } from "../moduleCode";
+import { isStoredModuleCode } from "../storedModuleCode";
 import { isSemesterName, type SemesterName } from "../study/semester/semesterName";
 import { isIsoDate, mondayOf, type IsoDate } from "../time/isoDate";
 import { TARGET_SHARES } from "./target";
@@ -60,7 +61,7 @@ export function normalizePlanSettings(raw: unknown): PlanSettings {
         ? { semester: start.semester, from: start.from === null ? null : mondayOf(start.from as IsoDate) }
         : null,
     timeByPastExams: Array.isArray(value.timeByPastExams)
-      ? value.timeByPastExams.filter((code): code is ModuleCode => typeof code === "string" && isModuleCode(code))
+      ? value.timeByPastExams.filter(isStoredModuleCode)
       : [],
   };
 }
@@ -81,7 +82,7 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 function normalizeDone(raw: unknown): TodayPick | null {
   if (!isRecord(raw) || !isText(raw.id) || typeof raw.rank !== "number" || !isIsoDate(raw.due) || !isMinutes(raw.minutes)) return null;
   const base = { id: raw.id, rank: raw.rank, due: raw.due, minutes: raw.minutes };
-  const moduleCode = typeof raw.moduleCode === "string" && isModuleCode(raw.moduleCode) ? raw.moduleCode : null;
+  const moduleCode = isStoredModuleCode(raw.moduleCode) ? raw.moduleCode : null;
   if (raw.kind === "todo") return isText(raw.todoId) ? { ...base, kind: "todo", todoId: raw.todoId, ...(moduleCode ? { moduleCode } : {}) } : null;
   const parts = Array.isArray(raw.parts) && raw.parts.every(isText) ? (raw.parts as string[]) : null;
   if (raw.kind !== "chapter" || !moduleCode || !isText(raw.key) || !parts || !isShare(raw.from) || !isShare(raw.to)) return null;

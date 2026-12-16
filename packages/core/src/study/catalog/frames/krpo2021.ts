@@ -24,11 +24,11 @@ export const KRPO_2021: Frame = {
   },
   // "mindestens 12 CP im Abschlussmodul, welches stets im Hauptfach zu absolvieren ist"; its grade is the Hauptfach's BT's.
   thesis: { roles: ["major"], weight: null, sources: [krpo("§ 2 Abs. 3 S. 3", "S. 91")] },
-  // § 35 (2) S. 2 weighs the Fachgesamtnoten "entsprechend den CP für das jeweilige Fach gemäß § 2 Abs. 3", which counts the
-  // überfachliche Kompetenzen apart: "die übrigen CP werden im Hauptfach erworben", 99 against 60 at 180 CP. Unconfirmed: the
-  // Besondere Teile's "120 CP auf das Hauptfach" would give 2:1, as the superseded Soziologie AT 2018 § 33 said. The two readings
-  // can move the Gesamtnote by a tenth after its cut to one decimal (a Hauptfach of 1,3 and a Nebenfach of 2,7: 1,8 here, 1,7 at
-  // 2:1), so it stays marked unconfirmed until the Prüfungsamt says which.
+  // § 35 (2) S. 2 weighs the Fachgesamtnoten "entsprechend den CP für das jeweilige Fach gemäß § 2 Abs. 3", and § 2 (3) S. 3 gives
+  // the Nebenfach "stets 60 CP" and the überfachliche Kompetenzen their 21 (24 at 240) apart: "die übrigen CP werden im Hauptfach
+  // erworben", 99 against 60 at 180 CP. § 35 (2) S. 1 leaves the überfachliche Kompetenzen ungraded and out of the Gesamtnote. The
+  // Besondere Teile's "120 CP einschließlich … überfachliche … Kompetenzen" count the Hauptfach's study load, which § 35 doesn't
+  // refer to.
   grade: {
     weights: { major: "ects", minor: "ects" },
     unweighed: {
@@ -42,7 +42,6 @@ export const KRPO_2021: Frame = {
     decimals: 1,
     cut: true,
     wording: "Fachgesamtnoten von Hauptfach und Nebenfach nach ihren CP gewichtet, die überfachlichen Kompetenzen unbenotet und nicht mitgezählt (bei 180 CP 99 : 60)",
-    unconfirmed: true,
     sources: [krpo("§ 35 Abs. 2 S. 1 und 2", "S. 109"), krpo("§ 2 Abs. 3 S. 3", "S. 91"), krpo("§ 35 Abs. 2 S. 3", "S. 109"), krpo("§ 35 Abs. 3", "S. 109")],
   },
   combination: { sources: [krpo("§ 3 Abs. 1", "S. 92")] },

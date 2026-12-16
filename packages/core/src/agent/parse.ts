@@ -266,8 +266,8 @@ const deckStats = shape({
 
 const cards = shape({
   due: shape({ new: number, review: number, learning: number }),
-  // `paused` and `stats` came with deck statistics: an app before them sends neither.
-  decks: list(shape({ name: text, module: optional(text), due: number, paused: optional(yes), stats: optional(deckStats) })),
+  // `paused` and `stats` came with deck statistics: an app before them sends neither; `id` with deck deletion.
+  decks: list(shape({ id: optional(text), name: text, module: optional(text), due: number, paused: optional(yes), stats: optional(deckStats) })),
 });
 
 const pageRange = is((value) => Array.isArray(value) && value.length === 2 && value.every((page) => typeof page === "number"));

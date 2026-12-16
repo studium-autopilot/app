@@ -22,7 +22,7 @@ layer (`src/ics`) and the document sync (`docs/documents.md`) build on this. Mai
 | The app stores credentials only after ILIAS accepted them with the password actually sent. | app (`services/login.ts`) | So Alma, whose lockout rules are unknown, never sees an unchecked password. |
 | Mail is one more service (`"mail"`): IMAP and SMTP logins run through the same policy, so a rejected mail password locks every service and an unclear one pauses background mail logins for 24 h. | `createImapMailbox`, `attemptWithPolicy` | The mail servers are the same university account. |
 | The mail password, the mail sockets and their limits: AGENTS.md rule 10 (**Mail**) and `docs/mail.md` → The password rule, and why (only IMAP `AUTHENTICATE PLAIN` and SMTP `AUTH PLAIN` after TLS, never IMAP `LOGIN`; sockets only to `MAIL_SERVERS` with the certificate checked; at most one login per connection, one new connection per server in 30 s). One IMAP command at a time, starts ≥ 400 ms apart; a send holds the slot for its SMTP dialogue. | `openImap`, `openSmtp`, native module, `tools/nodeMailSockets.ts`, `THROTTLE.mail` | A plain-text password on port 587 would be readable on any network the phone joins; no redirect or bug can carry the login elsewhere; no outage turns into a stream of logins; load on the mail servers, like ILIAS. |
-| Throttle: ILIAS at most 2 requests in flight and starts at least 400 ms apart; Alma 1 request per 2 s. A request keeps its slot across redirects. | `THROTTLE`, `createThrottle` | Load on the university's servers, below what PFERD does by default. |
+| Throttle: ILIAS at most 4 requests in flight and starts at least 250 ms apart (≤ 4/s); Alma 1 request per 2 s. A request keeps its slot across redirects. | `THROTTLE`, `createThrottle` | Load on the university's servers: about what PFERD does by default (one request after the other, measured at 3.5/s), never more (Philip, 14.12.). |
 | `429` and `5xx` (Alma also `403`) end the work as `unavailable` with `Retry-After` seconds when sent. Nothing retries inside the package. | `unavailableStatus` | The caller decides when to come back; no request storms against a server that is struggling. |
 | Errors and signatures carry no bodies, URLs with queries, form values, cookies or titles. Signatures are counts and class-level facts. | `UniError`, `pageSignature`, `almaSignature`, login traces, mail signatures (command and status words) | Feed URLs and download links carry tokens, course titles can contain enrolment passwords; logs and crash reports must not. |
 | Readers fail closed: a page they don't recognise is `unknown`, never an empty list. | all readers | A changed ILIAS page must not look like "this folder is empty" and make the sync drop files. |
@@ -58,6 +58,9 @@ one session per service; one timeout probe and one `HostContact` for the app. `a
 - **Policy.** "Background" is the refresh at app start and the background task; a tap is "user". Only `rejected` gets a lock
   card in the app ("Neu verbinden"); with `interactive` and `paused` the pages keep the last state, and the refresh line and
   Einstellungen say why. `LoginState` is device-local, never synced.
+- **One login at a time.** ILIAS and Alma logins take turns app-wide (`Throttles.logins`), so work on both at once (Belegungen
+  beside the documents) never sends the password to the second service before the first one's answer is in the login state: a
+  rejected password is sent once, not once per service.
 - **Alma.** Every run logs in through the policy, does its GETs and logs out in every exit; runs of different pieces of work wait
   for each other (the app's one `createRunQueue()`). The page "Belegungen" (`enrollments()`, Mein Studium → Belegungen und
   Prüfungsanmeldungen) is read only in the shapes measured on real pages: the empty list (`fixtures/alma/enrollments-empty.html`)
@@ -141,7 +144,7 @@ sent again until the credentials change.
 
 ## Live probes by agents
 Reading ILIAS and Alma needs no OK from Philip, without a login and with his (09.11.: "yes as often as agents need"), as
-long as it stays what the canary does: read only, the app's throttles (ILIAS ≤ 2 at once and ≥ 400 ms apart, Alma one
+long as it stays what the canary does: read only, the app's throttles (ILIAS ≤ 4 at once and ≥ 250 ms apart, Alma one
 request per 2 s), never submit, register, consent or change anything in his account, and at the end log out of each
 service through its own logout. The password comes only from the encrypted credential on oracle (`ilias`, as the
 canary's), never printed. Kept pages stay private (oracle or `%TEMP%`) and are anonymised before they become fixtures.

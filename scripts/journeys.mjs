@@ -93,15 +93,15 @@ export const JOURNEYS = [
     args: [...monday("14:00"), ...IPHONE, "--route", "/studium/B180", "--expect-aria-not", "Probeklausur-B180", "--tap-exact", "Mehr", ...aria('button "Datei hinzufügen"'), "--files", "scripts/journeys-files/Probeklausur-B180.txt", ...tap("Datei hinzufügen"), ...expect("Eigene Dateien"), ...tap("Eigene Dateien"), ...aria('button "Probeklausur-B180 TXT"'), ...tap("Probeklausur-B180"), ...expect("# opened document: Probeklausur-B180.txt")],
   },
   {
-    // The module page's Unterlagen as ILIAS's tree (Philip, 06.12.): what is new tinted in place, its folders open by themselves;
-    // closing one hides a new file, so "Alle … neuen Unterlagen" leads.
+    // The module page's Unterlagen as ILIAS's tree (Philip, 06.12.): what is new tinted in place, its folders closed until tapped
+    // (Philip, 14.12.), so "Alle … neuen Unterlagen" leads.
     id: "unterlagen-tree", area: "unterlagen", covers: ["unterlagen-tree", "unterlagen-tree-news", "unterlagen-coursepage"],
-    args: [...monday("10:00"), ...IPHONE, "--route", "/studium/S100", ...expect("Text geändert · Mo 16.11.", "Folien Kapitel 3 – Optimierung univariater Funktionen", "Folien Sitzung 6", "Alle 6 Sitzungen"), "--expect-not", "Neu und geändert", ...tap("Vorlesungsfolien, Ordner, zuklappen"), ...expect("Alle 2 neuen Unterlagen"), ...tap("Kursseite, Text geändert"), ...expect("Willkommen! Folien, Übungsblätter und Altklausuren finden Sie hier.")],
+    args: [...monday("10:00"), ...IPHONE, "--route", "/studium/S100", ...expect("Text geändert · Mo 16.11.", "Alle 2 neuen Unterlagen"), "--expect-not", "Neu und geändert", "--expect-not", "Folien Kapitel 3 – Optimierung univariater Funktionen", ...tap("Vorlesungsfolien, Ordner, aufklappen"), ...expect("Folien Kapitel 3 – Optimierung univariater Funktionen"), ...tap("Sitzungen, 6 Sitzungen, aufklappen"), ...expect("Alle 6 Sitzungen"), ...tap("Sitzung 6 · Optimierung univariater Funktionen, Ordner, aufklappen"), ...expect("Folien Sitzung 6"), ...tap("Kursseite, Text geändert"), ...expect("Willkommen! Folien, Übungsblätter und Altklausuren finden Sie hier.")],
   },
   {
-    // 28 new files: the sheets open by themselves, the recordings' folder stays closed and tinted (decision 2, 06.12.).
+    // 28 new files: every folder stays closed and tinted with "n neu", "Alle 28 neuen Unterlagen" leads (Philip, 14.12.).
     id: "unterlagen-many-new", area: "unterlagen", covers: ["unterlagen-tree-news"],
-    args: ["--demo", "large", "--date", "2026-11-30", "--time", "09:00", ...IPHONE, "--route", "/studium/S110", ...aria('tab "Unterlagen, 28 neu" [selected]'), ...expect("Übungsblatt 07", "11 neu · 29 Unterlagen"), ...tap("Alle 28 neuen Unterlagen"), ...expect("28 neu")],
+    args: ["--demo", "large", "--date", "2026-11-30", "--time", "09:00", ...IPHONE, "--route", "/studium/S110", ...aria('tab "Unterlagen, 28 neu" [selected]'), ...expect("11 neu · 29 Unterlagen"), "--expect-not", "Übungsblatt 07", ...tap("Alle 28 neuen Unterlagen"), ...expect("28 neu")],
   },
   // Studium
   {

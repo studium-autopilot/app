@@ -1,4 +1,5 @@
 import { moduleProcedureOf, moduleScale, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
+import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
@@ -17,6 +18,7 @@ import { Txt } from "../../ui/Text";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useTheme } from "../../ui/useTheme";
+import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
@@ -24,7 +26,7 @@ import { VpnNotice } from "../shared/VpnNotice";
 import { almaExamState, almaLeftOver, almaRegisteredIn, examTarget, seasonTargets } from "./almaEnrollments";
 import { AlmaLeftOverGroup } from "./AlmaLeftOverGroup";
 import { isRegisteredFor } from "./almaRegistration";
-import { examsModel } from "./datesModel";
+import { examsModel, listsExam } from "./datesModel";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
@@ -35,6 +37,7 @@ import { examPills, examReadiness, examRegistration, sharedPill } from "./examSt
 import { RegistrationBlock } from "./RegistrationBlock";
 import { registrationChecklist } from "./registrationChecklist";
 import { DueRows, ToFollowGroup } from "./UndatedModules";
+import { useExamFocus } from "./useExamFocus";
 import { withdrawDay } from "./withdrawal";
 
 /**
@@ -44,7 +47,8 @@ import { withdrawDay } from "./withdrawal";
  * without a date, and this semester's written exams. Each exam row says registration, attempt and how ready the student is, the last day to
  * withdraw and a failed module's retake semester; each period what to do when ill, the past exams when the inspection comes,
  * a row to the Prüfungsamt and the lecture halls on Kontakte & Orte (Obsidian's "Klausurräume → Kontakte & Links"), and the folded
- * "Regeln" at the end what the general part says, each line with its paragraphs. One column and one order on every device.
+ * "Regeln" at the end what the general part says, each line with its paragraphs. One column and one order on every device. An
+ * exam row opens its details in place (`ExamDetails`); a link to an exam from elsewhere opens it here (`useExamFocus`).
  */
 export function ExamsScreen() {
   const { study, plan, learning, enrollments } = useSnapshot();
@@ -54,6 +58,9 @@ export function ExamsScreen() {
   const refresh = useRefresh();
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedures } = model;
+  const focus = useExamFocus();
+  // A pin or a checklist row opens its exam's row; an exam the page doesn't list as a row keeps its page.
+  const openExam = (id: string) => (listsExam(model, id) ? focus.show(id) : router.push(eventHref(id)));
   const checklist = useMemo(() => registrationChecklist(study, overview, today, enrollments), [study, overview, today, enrollments]);
   const leftOver = useMemo(
     () => almaLeftOver(seasonTargets(overview, model.past), enrollments, study.catalog),
@@ -97,7 +104,15 @@ export function ExamsScreen() {
   const group = (exams: readonly Exam[], period: ExamPeriod | null) => {
     const rows = exams.map((exam) => rowOf(exam, period));
     const shared = sharedPill(rows.map((r) => r.pills));
-    const views = rows.map((r) => <ExamRow key={r.exam.event.id} {...r} today={today} pills={shared ? r.pills.filter((p) => p.label !== shared.label) : r.pills} />);
+    const views = rows.map((r) => (
+      <ExamRow
+        key={r.exam.event.id}
+        {...r}
+        today={today}
+        pills={shared ? r.pills.filter((p) => p.label !== shared.label) : r.pills}
+        focus={{ open: focus.isOpen(r.exam.event.id), onToggle: focus.toggle, place: focus.place }}
+      />
+    ));
     const header = shared ? (
       <Txt variant="meta" tone={TONE_TEXT[shared.tone]} style={styles.word}>
         {shared.label}
@@ -142,6 +157,7 @@ export function ExamsScreen() {
           unregistered={(rows.unregistered || entry.due.length > 0) && checklist?.entry !== entry}
           late={phase === "closed" && (rows.missing || dueMissing)}
           rules={periodRules(entry)}
+          onOpenExam={openExam}
         >
           {entry.exams.length || due ? (
             <View style={[styles.rows, { borderTopColor: colors.border }]}>
@@ -218,12 +234,12 @@ export function ExamsScreen() {
         </View>
         <ExamSeasonTimeline season={season} today={today} showSemester={semesterList.length > 1} />
       </View>
-      {checklist ? <RegistrationBlock checklist={checklist} catalog={study.catalog} today={today} /> : null}
+      {checklist ? <RegistrationBlock checklist={checklist} catalog={study.catalog} today={today} onOpenExam={openExam} /> : null}
     </Card>
   ) : null;
 
   return (
-    <Screen {...refresh} head={{ title: "Prüfungen" }}>
+    <Screen {...refresh} head={{ title: "Prüfungen" }} scrollRef={focus.scroll}>
       {/* As on Termine: while ILIAS or Alma are closed to this network, it says why the page shows their last state. */}
       <VpnNotice />
       {nothing ? <EmptyState text="Keine Prüfungen geplant." /> : null}

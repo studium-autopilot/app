@@ -5,6 +5,7 @@ import { DenseRow } from "../../ui/DenseRow";
 import { RowGroup } from "../../ui/RowGroup";
 import { Screen } from "../../ui/Screen";
 import { useTheme } from "../../ui/useTheme";
+import { AssistantChangesLine } from "./AssistantChangesLine";
 import { DeckArrivalsLine } from "./DeckArrivalsLine";
 import { chooseFrom, importCards } from "./deckMenus";
 import { DecksEmpty } from "./DecksEmpty";
@@ -57,6 +58,7 @@ export function DecksScreen() {
               ],
         }}
       >
+        <AssistantChangesLine decks />
         <DeckArrivalsLine />
         <SentDecks />
         {empty ? <DecksEmpty onCreate={() => create("open")} onImport={() => create("import")} onOpen={open} /> : <DeckList onOpen={open} />}

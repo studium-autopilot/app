@@ -167,7 +167,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     runningRound = request.round !== undefined;
     // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
     // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, watched, outcome: null };
+    r.refresh = { ...r.refresh, running: true, step: null, progress: null, connected: false, downloaded: 0, runs: r.refresh.runs + 1, counted: false, watched, outcome: null };
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a
@@ -199,8 +199,10 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       refreshing = null;
       runningScope = null;
       runningRound = false;
+      // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
+      // the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the last known state.
       if (r.refresh.running) {
-        r.refresh = { ...r.refresh, running: false, step: null, progress: null };
+        r.refresh = { ...r.refresh, running: false, step: null, progress: null, outcome: r.refresh.outcome ?? "threw" };
         emit();
       }
     });
