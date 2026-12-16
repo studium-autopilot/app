@@ -15,9 +15,7 @@ import { TextField } from "../../ui/TextField";
 import { SPACE } from "../../ui/theme";
 import { useToast } from "../../ui/Toast";
 import { useLayout } from "../../ui/useLayout";
-import { hasExam, isThesis } from "./studyModel";
-
-const ATTEMPTS = ["1", "2", "3"] as const;
+import { attemptChoices, hasExam, isThesis } from "./studyModel";
 
 /**
  * The grade field: grade steps after the module's own exam, any grade 1,0–4,0 when recognised (empty: bestanden). Keyed by the
@@ -114,9 +112,9 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
       {exam || isThesis(catalog, module.code) ? (
         <MenuRow
           title="Versuch"
-          value={String(state?.attempt ?? 1) as (typeof ATTEMPTS)[number]}
+          value={String(state?.attempt ?? 1)}
           onChange={(attempt) => set({ attempt: Number(attempt) })}
-          options={ATTEMPTS.map((n) => ({ key: n, label: `${n}. Versuch` }))}
+          options={attemptChoices(catalog, module.code, state?.attempt).map((n) => ({ key: n, label: `${n}. Versuch` }))}
         />
       ) : null}
       {exam ? (

@@ -1,6 +1,6 @@
 import { bundledCatalog, catalogOf, gradeGroups, type ModuleState, type ProgrammeCatalog, type StudyData } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { gradeParts, orientationSlots } from "./studyModel";
+import { attemptChoices, gradeParts, orientationSlots } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -33,5 +33,34 @@ describe("orientationSlots", () => {
     const study = studyOf(ecoba, "economics");
     expect(orientationSlots(study, ["B110"])).toEqual(["B110", null, null, null]);
     expect(orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 })).toEqual(["B110", null]);
+  });
+});
+
+describe("attemptChoices", () => {
+  // An invented degree of EcoBA (BRPO 2021, three attempts) and the B.A. Computerlinguistik (its AT 2014, two).
+  const ecoba = bundledCatalog("ecoba-po2023");
+  const cl = bundledCatalog("ba-computerlinguistik-po2014");
+  const degree: ProgrammeCatalog = {
+    ...ecoba,
+    id: `krpo2021:${ecoba.id}+${cl.id}`,
+    modules: [...ecoba.modules, ...cl.modules],
+    composition: {
+      frame: "krpo2021",
+      parts: [
+        { id: ecoba.id, role: "major", name: "Hauptfach", department: "test" },
+        { id: cl.id, role: "minor", name: "Nebenfach", department: "test" },
+      ],
+      missing: [],
+    },
+  };
+
+  it("offers the module's own part's attempts", () => {
+    expect(attemptChoices(degree, "B110", undefined)).toEqual(["1", "2", "3"]);
+    expect(attemptChoices(degree, "ISCL-BA-01", undefined)).toEqual(["1", "2"]);
+    expect(attemptChoices(cl, "ISCL-BA-01", 1)).toEqual(["1", "2"]);
+  });
+
+  it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
+    expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
   });
 });
