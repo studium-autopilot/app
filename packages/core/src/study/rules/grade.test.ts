@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { forTrack } from "../catalog/lookup";
 import type { ModuleStatus } from "../plan/status";
 import { catalog, state } from "../testFixtures";
-import { gradeGroups, overallGrade, targetOutlook } from "./grade";
+import { gradeGroups, overallGrade } from "./grade";
+import { targetOutlook } from "./targetOutlook";
 import type { ProgrammeCatalog, TrackId } from "./types";
 
 const BASICS = ["B110", "B130", "B180", "B200", "E101", "E130", "E170", "S100", "S110", "S111"];

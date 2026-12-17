@@ -5,14 +5,16 @@
  * ECTS (`weighting: "factor"`: a thesis counting twice, modules at half weight), the grade is one mean over every graded ECTS times
  * its group's factor, and each group's `weight` reported is the share its ECTS will carry at the end. The result keeps the scale's
  * decimals and cuts the rest, never rounding: BRPO 2021 § 19 Abs. 3 Satz 3, "alle weiteren Stellen werden ohne Rundung
- * gestrichen", for the Gesamtnote with § 35 Abs. 2 (Philip, 12.11.). Also the Zielnote outlook: the mean the grades still to
- * come need.
+ * gestrichen", for the Gesamtnote with § 35 Abs. 2 (Philip, 12.11.). Each module's grade is checked on its own scale
+ * (`moduleScale`): a Nebenfach in Punkten keeps its points up to its Fachnote, and its degree has no Gesamtnote (`partsGrade`,
+ * `mixedScales`). The Zielnote outlook is `targetOutlook`.
  */
 import type { ModuleCode } from "../../moduleCode";
 import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { OwnCourse } from "./ects";
 import { partsGrade, type PartGrade } from "./gradeParts";
+import { moduleScale, passes, withinScale } from "./gradeScale";
 import { assignment, inPlan, trackRules } from "./track";
 import type { BlockId, ProgrammeCatalog, TrackChoice } from "./types";
 
@@ -30,13 +32,16 @@ export interface OverallGrade {
   groups: readonly GroupMean[];
   /** A degree made of parts: each part's Fachnote and share, the thesis's where the frame weighs it on its own. */
   parts?: readonly PartGrade[];
+  /**
+   * A degree whose parts grade on different scales (a Nebenfach in Punkten): `grade` is null, since no ordinance sets how a
+   * Fachnote in Punkten counts in the Gesamtnote; each part's Fachnote stays on its own scale.
+   */
+  mixedScales?: true;
   /** Passed modules whose grade is not a grade step, or any done module with a grade outside the scale. */
   invalid: readonly ModuleCode[];
   /** Passed graded modules without a grade yet. */
   missing: readonly ModuleCode[];
 }
-
-const EPSILON = 1e-9;
 
 /** The group a module's grade goes to, by the block it counts in; none for ungraded modules and blocks outside the grade. */
 function groupOf(catalog: ProgrammeCatalog, code: ModuleCode, state: ModuleState | undefined, choice: TrackChoice): number | null {
@@ -94,8 +99,9 @@ export function overallGrade(
       continue;
     }
     // A recognised grade is converted from another scale and need not be one of the steps.
-    const onScale = state.status === "recognised" ? state.grade >= 1 : isValidGrade(state.grade, scale.steps);
-    if (!onScale || state.grade > scale.passedUpTo) {
+    const own = moduleScale(catalog, module.code);
+    const onScale = state.status === "recognised" ? withinScale(own, state.grade) : isValidGrade(state.grade, own);
+    if (!onScale || !passes(own, state.grade)) {
       invalid.push(module.code);
       continue;
     }
@@ -103,7 +109,7 @@ export function overallGrade(
   }
   for (const course of gradedCourses(catalog, states, courses, choice)) {
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
-    if (group >= 0 && course.grade >= 1 && course.grade <= scale.passedUpTo) entries[group]?.push(course);
+    if (group >= 0 && withinScale(scale, course.grade) && passes(scale, course.grade)) entries[group]?.push(course);
   }
   const means = rule.groups.map((group, index) => {
     const list = entries[index] ?? [];
@@ -114,7 +120,9 @@ export function overallGrade(
     const totals = groupTotals(catalog, states, choice, courses);
     const combined = partsGrade(rule.parts, means.map((m, index) => ({ ...m, total: totals[index] ?? 0 })));
     const groups = means.map((m, index) => ({ ...m, weight: combined.groupWeights[index] ?? 0 }));
-    return { grade: combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals), groups, parts: combined.parts, invalid, missing };
+    const grade = combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals);
+    const mixed = rule.parts.some((part) => part.scale) ? { mixedScales: true as const } : {};
+    return { grade, groups, parts: combined.parts, ...mixed, invalid, missing };
   }
   const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
   const groups = means.map((m, index): GroupMean => ({ ...m, weight: shares?.[index] ?? m.weight }));
@@ -140,19 +148,12 @@ function factorShares(groups: readonly { weight: number }[], totals: readonly nu
   return groups.map((group) => group.weight / factors);
 }
 
-export type TargetOutlook =
-  | { kind: "none" }
-  | { kind: "needs"; average: number }
-  | { kind: "safe" }
-  | { kind: "unreachable" }
-  | { kind: "done"; reached: boolean };
-
 /**
  * The ECTS each group ends with: per block, what the plan puts in it within its range, of which the ECTS that will never carry a
  * grade (ungraded, or recognised as "bestanden") are only those the block's graded modules and its open room can't fill, so a
  * block over its cap keeps its graded ECTS; less the counted courses without a grade; never below 0.
  */
-function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): number[] {
+export function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): number[] {
   const rules = trackRules(catalog, choice);
   const planned = new Map<string, number>();
   const ungraded = new Map<string, number>();
@@ -208,39 +209,4 @@ export function gradeGroups(
     blocks: rule.groups[index]?.blocks ?? [],
     total: Math.max(totals[index] ?? 0, group.ects),
   }));
-}
-
-/**
- * The mean the grades still to come need for the Zielnote. The cuts are ignored, the Gesamtnote's and in a degree made of parts
- * each Fachnote's: it may ask for a better mean than the target needs, or call it unreachable where the cuts would still reach it,
- * but never names a mean that misses it.
- */
-export function targetOutlook(
-  catalog: ProgrammeCatalog,
-  states: readonly ModuleState[],
-  choice: TrackChoice,
-  target: number | undefined,
-  courses: readonly OwnCourse[] = [],
-): TargetOutlook {
-  const grade = overallGrade(catalog, states, choice, courses);
-  if (target === undefined || grade.grade === null) return { kind: "none" };
-  const totals = groupTotals(catalog, states, choice, courses);
-  let fixed = 0;
-  let open = 0;
-  // The Gesamtnote divides by the weights of the groups that carry grades, as `overallGrade` does; a group that ends with no
-  // ECTS (all of it ungraded) carries none, and the others' weights stand for the whole.
-  let weight = 0;
-  grade.groups.forEach((group, index) => {
-    const total = totals[index] ?? 0;
-    if (total <= 0) return;
-    const graded = Math.min(group.ects, total);
-    weight += group.weight;
-    fixed += (group.weight * graded * (group.mean ?? 0)) / total;
-    open += (group.weight * (total - graded)) / total;
-  });
-  if (open < EPSILON || weight < EPSILON) return { kind: "done", reached: grade.grade <= target + EPSILON };
-  const average = (target * weight - fixed) / open;
-  if (average >= catalog.grades.passedUpTo) return { kind: "safe" };
-  if (average < Math.min(...catalog.grades.steps)) return { kind: "unreachable" };
-  return { kind: "needs", average: truncateDecimals(average, catalog.grades.decimals) };
 }

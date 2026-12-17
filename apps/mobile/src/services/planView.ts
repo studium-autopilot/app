@@ -20,6 +20,7 @@ import {
   semesterDates,
   semesterChart,
   semesterOfDate,
+  targetAsGrade,
   todayCandidates,
   type Break,
   type ChapterFlags,
@@ -146,7 +147,7 @@ export function buildPlans(
   today: IsoDate,
 ): PlanSnapshot {
   const settings = stored ?? DEFAULT_PLAN_SETTINGS;
-  const share = chooseShare(settings.sharePercent, study.profile.targetGrade ?? null).share;
+  const share = chooseShare(settings.sharePercent, targetAsGrade(study.catalog.grades, study.profile.targetGrade)).share;
   const ticked = new Set<ChapterKey>(ticks.filter((t) => t.done).map((t) => t.key));
   const modules: PlanModule[] = [];
   const charted: ChartModule[] = [];

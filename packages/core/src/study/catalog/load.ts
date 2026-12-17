@@ -110,7 +110,16 @@ const CatalogSchema = v.object({
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.optional(count),
   rules: byId(TrackRulesSchema),
-  grades: v.object({ steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
+  grades: v.union([
+    v.object({ kind: v.optional(v.literal("grade")), steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
+    v.object({
+      kind: v.literal("points"),
+      max: v.number(),
+      passedFrom: v.number(),
+      decimals: count,
+      toGrade: v.array(v.object({ from: v.number(), grade: v.number() })),
+    }),
+  ]),
   gaps: v.array(v.object({ id: v.string(), modules: v.array(code), note: v.string() })),
   unchecked: v.array(v.object({ note: v.string(), source: v.string() })),
 });

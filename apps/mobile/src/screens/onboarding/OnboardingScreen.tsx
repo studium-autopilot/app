@@ -23,7 +23,7 @@ import { Button } from "../../ui/Button";
 import { SPACE } from "../../ui/theme";
 import { useLayout } from "../../ui/useLayout";
 import { useReduceMotion } from "../../ui/useReduceMotion";
-import { freeGrade } from "../../ui/format";
+import { gradeDraft, targetHint } from "../../ui/gradeText";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
@@ -146,7 +146,7 @@ export function OnboardingScreen() {
     // The link's Variante, held for the link's programme (`heldTrack`), replaces one picked before it.
     if (answers.track) setPicked(null);
     if (answers.firstName) setFirstName(answers.firstName);
-    if (answers.targetGrade !== undefined) setTargetGrade(freeGrade(answers.targetGrade));
+    if (answers.targetGrade !== undefined) setTargetGrade(gradeDraft(answers.targetGrade, study.catalog.grades));
     if (answers.userName) login.prefill(answers.userName);
     // A link while the screen is open starts over at the welcome, which lists what came.
     setDirection(-1);
@@ -232,7 +232,7 @@ export function OnboardingScreen() {
     ) : step === "track" ? (
       <TrackStep value={track ?? "open"} onChange={(id) => setPicked({ id, of: programmeId })} />
     ) : step === "about" ? (
-      <AboutStep name={firstName} onName={setFirstName} grade={targetGrade} onGrade={setTargetGrade} gradeProblem={grade.kind === "invalid"} withGrade={!other} />
+      <AboutStep name={firstName} onName={setFirstName} grade={targetGrade} onGrade={setTargetGrade} hint={targetHint(study.catalog.grades)} gradeProblem={grade.kind === "invalid"} withGrade={!other} />
     ) : step === "interests" ? (
       <InterestsStep />
     ) : step === "storage" && folder ? (

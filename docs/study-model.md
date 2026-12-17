@@ -131,6 +131,8 @@ its own Besonderer Teil.
   less its ungraded überfachliche Kompetenzen: § 35 (2) S. 2 weighs by "the CP for each subject under § 2 (3)", which gives the
   Nebenfach 60 and the überfachliche Kompetenzen theirs apart, 99 : 60 at 180 CP. While a part is missing the Gesamtnote is
   provisional.
+- **A part on another scale** (a Nebenfach in juristischen Punkten): see Grade scales. Its modules keep their grades in Punkten,
+  its Fachnote is formed and cut in Punkten, and the degree has no Gesamtnote.
 - **Orientierungsprüfung per part:** each part's own rule, status and deadline, and a milestone each; one part's done never reads
   as another's. The degree's own `orientation`, which older consumers and the connector read, is met only once every part's is,
   by the earliest deadline (the safe side).
@@ -231,6 +233,34 @@ What no source says is null, never another programme's value.
   degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71).
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
+
+## Grade scales (`rules/gradeScale.ts`)
+A catalog's `grades` is one of two scales. **German grades** (no `kind`): steps 1,0 to 5,0, lower is better, passed up to
+`passedUpTo`. **Juristische Punkte** (`kind: "points"`): 0 to 18, higher is better, passed from `passedFrom` (4), a module's
+grade with up to two decimals since a module of several exams has their CP-weighted mean (AT Nebenfach Rechtswissenschaft
+2020 § 18 (3)), and a table `toGrade` from Punkte to German grades (its § 18 (5), "in die Notenskala der anderen Fakultäten").
+- **Every comparison goes through `gradeScale.ts`** (best grade, pass limit, "at least as good as"), so nothing reads "lower is
+  better" into Punkte. A catalog's scale never changes: stored grades carry no scale and are read on their module's.
+- **On its own** (a Nebenfach picked alone): the Gesamtnote, the Zielnote and the mean it needs are in Punkten, the mean raised to
+  its two decimals rather than cut, so it never names one that falls short.
+- **In a degree:** the degree grades on its first part's scale, so a part on points never heads one (`catalogIssues`). Each module
+  of a part on another scale is entered, checked and shown on that scale (`moduleScale`), and its Fachnote is cut in Punkten
+  (AT § 23 (2) S. 2 with § 18 (3) S. 2) and shown in Punkten.
+- **No Gesamtnote beside a Fachnote in Punkten** (Philip, 14.12.: no assumption). No ordinance says at which step Punkte become a
+  German grade: AT § 23 (1) S. 2 leaves the Bachelor-Gesamtnote to the Hauptfach's ordinance, KRPO § 35 (2) weighs the
+  Fachgesamtnoten by CP without a word on Punkte, and the table of AT § 18 (5) doesn't say when it applies. Converting the
+  Fachnote once or each module first give different Gesamtnoten, so the app forms none (`OverallGrade.mixedScales`), and nothing
+  derived from one: no Zielnote outlook, no mean needed across parts, nothing in the snapshot. Studium says why, with those
+  sources (`StudyRules.grade.inDegree` for the part's own), and that the Prüfungsamt decides.
+- **Zielnote:** one off the degree's scale counts as none (`targetOn`): it carries no scale, so this is a range check, and only 4
+  lies on both ("pass" on both).
+- **Exam rules:** a general part on points says `passedFrom` instead of `passedUpTo`; its lines read "Bestanden ab 4 Punkten" and
+  a missed exam or retake "0 Punkte" (AT § 22 (2), § 27 (3): "nicht ausreichend (0 Punkte)").
+- **Left out:** own courses (an `own` block) are graded on the degree's scale only, so a catalog on points can't have one
+  (`catalogIssues`). The connector's snapshot names no
+  scale, so it withholds every value in Punkten (`docs/connector.md` › Snapshot); showing them with their scale needs the eval.
+- **The table's one use:** the Lernplan's share by target grade reads a Zielnote in Punkten as the grade the table gives it
+  (`targetAsGrade`). That picks a study effort, it states no grade, so the table may serve it; nothing else converts.
 
 ## Events
 - **Relevance**, decided at read time so a changed plan or study start applies at once: not cancelled; own events always; an

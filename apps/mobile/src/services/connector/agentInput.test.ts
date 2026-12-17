@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openSnapshot, webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 import { MAX_SNAPSHOT_BYTES, sealSnapshot } from "@studium-autopilot/connector/client";
-import { parseAgentSnapshot, type Clock } from "@studium-autopilot/core";
+import { parseAgentSnapshot, type Clock, type PointsScale } from "@studium-autopilot/core";
 import { createAppStore, type AppStoreHandle } from "../../state/appStore";
 import { createTestEnvironment } from "../testing/nodeDeps";
 import { agentDocuments, agentSnapshotOf } from "./agentInput";
@@ -72,6 +72,20 @@ describe("the snapshot the assistant reads", () => {
     expect(deck?.stats).toMatchObject({ cards: { new: 0, learning: 1 }, ratings: { days7: { total: 1, correct: 1 } }, lastDay: "2026-11-11" });
     const text = JSON.stringify(opened.snapshot);
     for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK]) expect(text).not.toContain(secret);
+  });
+
+  it("chooses the plan's share from a Zielnote in Punkten by its German grade", async () => {
+    const store = await demo();
+    const snapshot = store.getSnapshot();
+    // An invented points scale whose table makes 14 Punkte a 1,0 (docs/study-model.md › Grade scales).
+    const points: PointsScale = { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 14, grade: 1.0 }, { from: 4, grade: 4.0 }, { from: 0, grade: 5.0 }] };
+    const withTarget = (grades: typeof snapshot.study.catalog.grades) => ({
+      ...snapshot,
+      study: { ...snapshot.study, catalog: { ...snapshot.study.catalog, grades }, profile: { ...snapshot.study.profile, targetGrade: 14 } },
+    });
+    // 14 Punkte are a 1,0, which plans with 60 %; taken as a German grade, 14 is none, and the plan falls back to 70 %.
+    expect(agentSnapshotOf(withTarget(points), true, 40).plan?.settings).toEqual({ share: null, used: 60 });
+    expect(agentSnapshotOf(withTarget(snapshot.study.catalog.grades), true, 40).plan?.settings).toEqual({ share: null, used: 70 });
   });
 
   it("has no documents without a uni login", () => {

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { View, type HostInstance } from "react-native";
 import { DenseRow, type RowState } from "../../ui/DenseRow";
 import { useKindColour } from "../../ui/EventChip";
-import { count, distance, grade, joinParts, percent, shortDate, timeRange } from "../../ui/format";
+import { count, distance, joinParts, percent, shortDate, timeRange } from "../../ui/format";
 import { endsSoon, PLAN_STATUS_LABEL, PLAN_STATUS_TONE } from "../../ui/labels";
 import { examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
@@ -35,7 +35,8 @@ export interface ExamRowProps {
   showWindow: boolean;
   readiness: Readiness | null;
   result: ExamResult | undefined;
-  grade: number | undefined;
+  /** A passed module's grade as its scale writes it (`markValue`). */
+  grade: string | undefined;
   /** The row stands in the Nachholtermin's card: only an exam of the other sitting names its sitting. */
   inResitGroup: boolean;
   /** The last day to withdraw without a reason, while it is still ahead. */
@@ -120,7 +121,7 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
         states={states}
         // No cap on the meta's lines: readiness and the last day to withdraw live only here.
         meta={meta}
-        value={result === "passed" && mark !== undefined ? grade(mark) : undefined}
+        value={result === "passed" ? mark : undefined}
         end={view.disclosure ? { kind: "disclosure", open: view.details } : undefined}
         // Written without a result: the grade goes on the module's status, where "Note eintragen" leads.
         onPress={press}

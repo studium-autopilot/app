@@ -13,21 +13,22 @@ export interface GradeMark {
 const MARK = 14;
 
 /**
- * A grade scale from the best grade (left) to the pass limit with ticks at the whole grades, and marks on it: the grade as a
- * filled dot, its parts as small open dots, the target as an upright line, the mean still needed as a ring. The screen names
- * the marks in a line below; the shapes match it.
+ * A grade scale from the best grade (left) to the pass limit with ticks where the caller puts them (the whole grades; on the
+ * points scale, 18 down to 4, where its Notenstufen begin), and marks on it: the grade as a filled dot, its parts as small open
+ * dots, the target as an upright line, the mean still needed as a ring. The screen names the marks in a line below; the shapes
+ * match it.
  */
-export function GradeScale({ best, worst, marks, tickLabel, accessibilityLabel }: {
+export function GradeScale({ best, worst, ticks, marks, tickLabel, accessibilityLabel }: {
+  /** The left end; above `worst` on the points scale. */
   best: number;
   worst: number;
+  ticks: readonly number[];
   marks: readonly GradeMark[];
   tickLabel: (value: number) => string;
   accessibilityLabel: string;
 }) {
   const { colors } = useTheme();
   const at = (value: number) => `${(Math.max(0, Math.min(1, (value - best) / (worst - best))) * 100).toFixed(2)}%` as const;
-  const ticks: number[] = [];
-  for (let value = Math.ceil(best); value <= worst; value++) ticks.push(value);
   // The dot of the grade last, so it sits on top where marks meet.
   const order: Readonly<Record<GradeMarkKind, number>> = { part: 0, target: 1, needed: 2, overall: 3 };
   return (

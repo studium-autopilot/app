@@ -3,7 +3,8 @@ import type { SFSymbol } from "expo-symbols";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { count, freeGrade } from "../../ui/format";
+import { count } from "../../ui/format";
+import { typedGrade } from "../../ui/gradeText";
 import { trackLabel } from "../../ui/labels";
 import { RowGroup } from "../../ui/RowGroup";
 import { useLayout } from "../../ui/useLayout";
@@ -128,7 +129,7 @@ function entriesOf(
         ...(name || here ? [{ key: "firstName", step, symbol: "person" as const, title: "Vorname", ...(name ? { state: name } : {}) }] : []),
         // A programme the app doesn't have yet has no Gesamtnote to aim at.
         ...(!isOtherProgramme(study.profile) && (draft.targetGrade !== null || here)
-          ? [{ key: "targetGrade", step, symbol: "target" as const, title: "Zielnote", ...(draft.targetGrade !== null ? { state: freeGrade(draft.targetGrade) } : {}) }]
+          ? [{ key: "targetGrade", step, symbol: "target" as const, title: "Zielnote", ...(draft.targetGrade !== null ? { state: typedGrade(draft.targetGrade, study.catalog.grades) } : {}) }]
           : []),
       ];
     }
