@@ -24,7 +24,7 @@ describe("ECTS", () => {
       state("SQ888", { status: "passed" }),
     ]);
     expect(result).toMatchObject({ earned: 12, total: 180, additional: 6, additionalMax: 30 });
-    expect(result.blocks.find((b) => b.block === "compulsory")).toEqual({ block: "compulsory", earned: 12, min: 84, max: 84 });
+    expect(result.blocks.find((b) => b.block === "compulsory")).toEqual({ block: "compulsory", earned: 12, done: 12, min: 84, max: 84 });
   });
 
   it("counts key-skills courses up to 9 while SQ100 is open, then only SQ100 itself; older rows count there", () => {
