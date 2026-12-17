@@ -11,6 +11,7 @@
 import type { ModuleCode } from "../../moduleCode";
 import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
+import { countedEcts } from "./cap";
 import type { OwnCourse } from "./ects";
 import { assignment, inPlan, trackRules } from "./track";
 import type { BlockId, ProgrammeCatalog, TrackChoice } from "./types";
@@ -35,14 +36,22 @@ export interface OverallGrade {
 
 const EPSILON = 1e-9;
 
-/** The group a module's grade goes to, by the block it counts in; none for ungraded modules and blocks outside the grade. */
-function groupOf(catalog: ProgrammeCatalog, code: ModuleCode, state: ModuleState | undefined, choice: TrackChoice): number | null {
-  const module = catalog.modules.find((m) => m.code === code);
-  if (!module) return null;
-  const assigned = assignment(catalog, module, state, choice);
-  if (!assigned) return null;
-  const index = trackRules(catalog, choice).grade.groups.findIndex((group) => group.blocks.includes(assigned.block.id));
-  return index < 0 ? null : index;
+/**
+ * The share each block's grades count with: 1, or less where the student passed more in it (or in a sum of blocks) than it takes
+ * and hasn't yet marked the rest as Zusatzleistung (`rules/cap.ts`), so a block never weighs more than it counts.
+ */
+function blockShares(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): Map<BlockId, number> {
+  const rules = trackRules(catalog, choice);
+  const done = new Map<BlockId, number>();
+  const add = (id: BlockId, ects: number) => done.set(id, (done.get(id) ?? 0) + ects);
+  for (const module of catalog.modules) {
+    const state = stateOf(states, module.code);
+    if (!state || !isDone(state.status)) continue;
+    const assigned = assignment(catalog, module, state, choice);
+    if (assigned) add(assigned.block.id, module.ects);
+  }
+  for (const course of countedCourses(catalog, states, courses, choice)) add(course.block, course.ects);
+  return new Map([...countedEcts(rules, done).blocks].map(([id, block]) => [id, block.share]));
 }
 
 /**
@@ -81,11 +90,14 @@ export function overallGrade(
   const entries = rule.groups.map(() => [] as { ects: number; grade: number }[]);
   const invalid: ModuleCode[] = [];
   const missing: ModuleCode[] = [];
+  const shares = blockShares(catalog, states, choice, courses);
+  const share = (block: BlockId) => shares.get(block) ?? 1;
   for (const module of catalog.modules) {
     const state = stateOf(states, module.code);
     if (!state || !isDone(state.status) || !module.graded) continue;
-    const group = groupOf(catalog, module.code, state, choice);
-    if (group === null) continue;
+    const block = assignment(catalog, module, state, choice)?.block.id;
+    const group = block === undefined ? -1 : rule.groups.findIndex((g) => g.blocks.includes(block));
+    if (block === undefined || group < 0) continue;
     if (state.grade === undefined) {
       if (state.status === "passed") missing.push(module.code);
       continue;
@@ -96,21 +108,21 @@ export function overallGrade(
       invalid.push(module.code);
       continue;
     }
-    entries[group]?.push({ ects: module.ects, grade: state.grade });
+    entries[group]?.push({ ects: module.ects * share(block), grade: state.grade });
   }
   for (const course of gradedCourses(catalog, states, courses, choice)) {
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
-    if (group >= 0 && course.grade >= 1 && course.grade <= scale.passedUpTo) entries[group]?.push(course);
+    if (group >= 0 && course.grade >= 1 && course.grade <= scale.passedUpTo) entries[group]?.push({ ects: course.ects * share(course.block), grade: course.grade });
   }
-  const shares = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
+  const factors = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
   const groups = rule.groups.map((group, index): GroupMean => {
     const list = entries[index] ?? [];
     const ects = list.reduce((total, e) => total + e.ects, 0);
-    const weight = shares?.[index] ?? group.weight;
+    const weight = factors?.[index] ?? group.weight;
     return { weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
   });
   // Factors weigh the ECTS graded so far; shares weigh the groups that have grades.
-  const weightOf = (g: GroupMean, index: number) => (shares ? (rule.groups[index]?.weight ?? 0) * g.ects : g.weight);
+  const weightOf = (g: GroupMean, index: number) => (factors ? (rule.groups[index]?.weight ?? 0) * g.ects : g.weight);
   let weight = 0;
   let sum = 0;
   groups.forEach((g, index) => {
@@ -161,14 +173,15 @@ function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], 
     if (!neverGraded || (!done && (!listed || assigned.pool.kind === "own"))) continue;
     if (listed || done) add(ungraded, assigned.id, module.ects);
   }
+  // Each block holds what the plan puts in it within its range, and blocks under a sum at most the sum's maximum.
+  const held = countedEcts(rules, new Map(rules.blocks.map((block) => [block.id, Math.max(block.ects.min, planned.get(block.id) ?? 0)]))).blocks;
   const totals = rules.grade.groups.map((group) =>
     group.blocks.reduce((total, id) => {
-      const block = rules.blocks.find((b) => b.id === id);
-      if (!block) return total;
+      const holds = held.get(id)?.counted;
+      if (holds === undefined) return total;
       const inBlock = planned.get(id) ?? 0;
-      const held = Math.min(block.ects.max, Math.max(block.ects.min, inBlock));
-      const room = Math.max(0, held - inBlock);
-      return total + Math.min(held, inBlock - (ungraded.get(id) ?? 0) + room);
+      const room = Math.max(0, holds - inBlock);
+      return total + Math.min(holds, inBlock - (ungraded.get(id) ?? 0) + room);
     }, 0),
   );
   for (const course of countedCourses(catalog, states, courses, choice)) {
