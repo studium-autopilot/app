@@ -91,6 +91,8 @@ describe("B.A. Germanistik, Nebenfach", () => {
   });
 
   it("ends the Fachgesamtnote with 30 graded CP: the ungraded Vertiefungsmodul is no part of it (BT § 8 S. 1)", () => {
+    // The CP alone can't tell: `groupTotals` already left out the ungraded module's 12 CP when the group still listed its block.
+    expect(gradeGroups(nf, [], "standard").map((group) => group.blocks)).toEqual([["electives1", "electives2"]]);
     expect(gradeGroups(nf, [], "standard")).toMatchObject([{ ects: 0, total: 30 }]);
     expect(gradeGroups(nf, [passed("GER-BA-04", 2.0), passed("GER-BA-13")], "standard")).toMatchObject([{ ects: 9, total: 30 }]);
   });
