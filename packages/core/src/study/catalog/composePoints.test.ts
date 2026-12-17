@@ -47,6 +47,15 @@ describe("a Nebenfach in Punkten on its own", () => {
     expect(targetOutlook(nf, half, "standard", 2.0)).toEqual({ kind: "none" });
   });
 
+  it("raises a Zielnote finer than the Gesamtnote's decimals to the next one it can end on, as the cut lowers a points grade", () => {
+    const coarse = { ...nf, grades: { ...POINTS, decimals: 1 } };
+    // 10,05 on one decimal needs a cut grade of 10,1: (10,1 − 20 · 9,96 / 60) · 60 / 40 = 10,17 → 10,2.
+    expect(targetOutlook(coarse, [passed("J1", 9.96)], "standard", 10.05)).toEqual({ kind: "needs", average: 10.2 });
+    expect(overallGrade(coarse, [passed("J1", 9.96), passed("J2", 10.2)], "standard").grade).toBe(10.1);
+    // Solving for 10,05 itself gave 10,095 → 10,1, whose 10,053… is cut to 10,0 and misses the Zielnote.
+    expect(overallGrade(coarse, [passed("J1", 9.96), passed("J2", 10.1)], "standard").grade).toBe(10);
+  });
+
   it("refuses a passed grade below 4 Punkte or with three decimals, and takes a recognised one with decimals", () => {
     const grade = overallGrade(nf, [passed("J1", 3), passed("J2", 9.255)], "standard");
     expect(grade.invalid).toEqual(["J1", "J2"]);

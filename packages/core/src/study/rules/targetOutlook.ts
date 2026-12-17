@@ -1,8 +1,10 @@
 /**
- * The Zielnote outlook: the mean the grades still to come need. The cuts are ignored, the Gesamtnote's and in a degree made of
- * parts each Fachnote's: it may ask for a better mean than the target needs, or call it unreachable where the cuts would still
- * reach it, but never names a mean that misses it. On the points scale the mean needed is raised to its decimals, not cut, for
- * the same reason. A degree whose parts grade on different scales has no Gesamtnote (`OverallGrade.mixedScales`), so none.
+ * The Zielnote outlook: the mean the grades still to come need. On German grades the cuts are ignored, the Gesamtnote's and in a
+ * degree made of parts each Fachnote's: a cut only improves the grade, so the outlook may ask for a better mean than the target
+ * needs, or call it unreachable where the cuts would still reach it, but never names a mean that misses it. On the points scale a
+ * cut lowers the grade, so the target is first raised to the Gesamtnote's decimals (a Zielnote of 10,05 on one decimal needs
+ * 10,1) and the mean needed is raised, not cut, to them. A degree whose parts grade on different scales has no Gesamtnote
+ * (`OverallGrade.mixedScales`), so none.
  */
 import type { ModuleState } from "../plan/status";
 import { ceilDecimals, truncateDecimals } from "../plan/gradeInput";
@@ -50,8 +52,10 @@ function sums(slices: readonly Slice[]) {
 function outcome(scale: GradeScale, target: number, slices: readonly Slice[], current: number): TargetOutlook {
   const { fixed, open, weight } = sums(slices);
   if (open < EPSILON || weight < EPSILON) return { kind: "done", reached: asGoodAs(scale, current, target) };
-  const average = (target * weight - fixed) / open;
   const points = isPoints(scale);
+  // The Gesamtnote is cut to its decimals, which on points can only lower it: the least grade it can end on that reaches the target.
+  const aim = points ? ceilDecimals(target, scale.decimals) : target;
+  const average = (aim * weight - fixed) / open;
   // Floating-point slack on both ends: a mean of 4,000…01 Punkte is 4, one of 18,000…04 is 18.
   if (asGoodAs(scale, passLimit(scale), average)) return { kind: "safe" };
   const best = bestGrade(scale);
