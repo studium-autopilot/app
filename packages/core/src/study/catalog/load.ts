@@ -19,7 +19,7 @@ const ModuleSchema = v.object({
   code,
   title: v.string(),
   titleEn: v.string(),
-  short: v.optional(v.string()),
+  short: v.exactOptional(v.string()),
   ects,
   graded: v.boolean(),
   areas: v.array(v.string()),
@@ -32,16 +32,16 @@ const ModuleSchema = v.object({
 
 const PoolSchema = v.variant("kind", [
   v.object({ kind: v.literal("modules"), codes: v.array(code) }),
-  v.object({ kind: v.literal("choose"), codes: v.array(code), count: v.optional(count) }),
+  v.object({ kind: v.literal("choose"), codes: v.array(code), count: v.exactOptional(count) }),
   v.object({
     kind: v.literal("areas"),
     count: v.object({ min: count, max: count }),
     perArea: range,
-    ranges: v.optional(byId(range)),
-    minByTag: v.optional(byId(count)),
-    required: v.optional(v.array(v.string())),
+    ranges: v.exactOptional(byId(range)),
+    minByTag: v.exactOptional(byId(count)),
+    required: v.exactOptional(v.array(v.string())),
   }),
-  v.object({ kind: v.literal("own"), module: v.optional(code) }),
+  v.object({ kind: v.literal("own"), module: v.exactOptional(code) }),
   v.object({ kind: v.literal("any") }),
 ]);
 
@@ -59,30 +59,30 @@ const TrackRulesSchema = v.object({
   sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
   grade: v.object({
     groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
-    weighting: v.optional(v.picklist(["share", "factor"])),
+    weighting: v.exactOptional(v.picklist(["share", "factor"])),
   }),
-  orientation: v.optional(
+  orientation: v.exactOptional(
     v.object({
-      kind: v.optional(v.picklist(ORIENTATION_KINDS)),
+      kind: v.exactOptional(v.picklist(ORIENTATION_KINDS)),
       modules: v.array(code),
       requiredEcts: ects,
       deadlineStudySemester: count,
-      groups: v.optional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
+      groups: v.exactOptional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
     }),
   ),
-  thesis: v.optional(code),
+  thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
-  milestones: v.optional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
+  milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
 });
 
 const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
 
 const SourceSchema = v.object({
   doc: v.string(),
-  ref: v.optional(v.string()),
-  page: v.optional(v.string()),
+  ref: v.exactOptional(v.string()),
+  page: v.exactOptional(v.string()),
   kind: v.picklist(["ordinance", "office", "modelPlan", "handbook", "website"]),
-  url: v.optional(v.string()),
+  url: v.exactOptional(v.string()),
 });
 
 const PartSchema = v.object({
@@ -90,7 +90,7 @@ const PartSchema = v.object({
   role: v.picklist(PART_ROLES),
   subject: key,
   name: v.pipe(v.string(), v.minLength(1)),
-  excludes: v.optional(v.array(key)),
+  excludes: v.exactOptional(v.array(key)),
   sources: v.pipe(v.array(SourceSchema), v.minLength(1)),
 });
 
@@ -101,17 +101,17 @@ const CatalogSchema = v.object({
   department: v.nullable(key),
   faculty: v.nullable(v.picklist(FACULTIES)),
   // Letters, then letters or digits: an older PO's prefix carries its year (SOZ18-).
-  codePrefix: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9]*-$/))),
-  part: v.optional(PartSchema),
+  codePrefix: v.exactOptional(v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9]*-$/))),
+  part: v.exactOptional(PartSchema),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),
-  areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.optional(v.boolean()) })),
+  areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.exactOptional(v.boolean()) })),
   tracks: v.array(v.object({ id: v.string(), name: v.string() })),
   undecidedTrack: v.string(),
-  trackChoiceStudySemester: v.optional(count),
+  trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),
   grades: v.union([
-    v.object({ kind: v.optional(v.literal("grade")), steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
+    v.object({ kind: v.exactOptional(v.literal("grade")), steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
     v.object({
       kind: v.literal("points"),
       max: v.number(),

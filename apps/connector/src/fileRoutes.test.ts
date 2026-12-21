@@ -133,7 +133,7 @@ describe("PUT /v1/files/<id>", () => {
   });
 
   it("an upload whose link is deleted while it streams deletes its object again; where R2 fails to, the next hourly sweep does", async () => {
-    const hooks: { put?: () => Promise<void>; delete?: () => Promise<void> } = {};
+    const hooks: { put?: (() => Promise<void>) | undefined; delete?: (() => Promise<void>) | undefined } = {};
     const world = fileServer(db, hookedBucket(texts, { put: () => hooks.put?.() ?? Promise.resolve(), delete: () => hooks.delete?.() ?? Promise.resolve() }));
     const deleting = async () => void expect((await appCall(world.server, student.link, "DELETE", "/v1/link")).status).toBe(204);
     let { student, id } = await waitingRequest(world);

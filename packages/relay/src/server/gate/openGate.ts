@@ -12,7 +12,7 @@ export function openGate(deps: { platform: WorkHashing; terms: WorkTerms }): Spa
   const attester = openAttester(deps.platform, deps.terms);
   return {
     kind: attester.kind,
-    terms: attester.terms,
+    ...(attester.terms !== undefined ? { terms: attester.terms } : {}),
     async verify({ clientData, proof }) {
       const check = await attester.verify(proof, clientData, 0);
       return check.ok ? { ok: true, class: "open" } : { ok: false, reason: check.reason };

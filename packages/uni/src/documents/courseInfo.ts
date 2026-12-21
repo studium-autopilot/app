@@ -19,7 +19,7 @@ import type { GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
 export async function saveGroups(store: DocumentStore, groups: readonly Membership[]): Promise<void> {
-  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({ refId, title, description, heading, period: period ?? undefined }));
+  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({ refId, title, description, heading, ...(period ? { period } : {}) }));
   if (JSON.stringify(await store.groups()) !== JSON.stringify(rows)) await store.putGroups(rows);
 }
 

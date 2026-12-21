@@ -63,11 +63,14 @@ export async function mailRig(options: RigOptions = {}): Promise<MailRig> {
   const folders = { INBOX: [1, 2, 3].map((uid) => fakeMail(uid)), "Mail/sent": [], "Mail/drafts": [] };
   const makeImap = fakeImapServer({ username: USER, password: SECRET, folders, ...options.imap });
   const wrapImap = options.wrapImap;
-  const imap = await hostFake(wrapImap ? () => wrapImap(makeImap()) : makeImap, { server: "imap", cert: options.imapCert });
+  const imap = await hostFake(wrapImap ? () => wrapImap(makeImap()) : makeImap, {
+    server: "imap",
+    ...(options.imapCert !== undefined ? { cert: options.imapCert } : {}),
+  });
   const smtp = await hostFake(fakeSmtpServer({ username: USER, password: SECRET, received, ...options.smtp }), {
     server: "smtp",
-    cert: options.smtpCert,
-    afterStartTls: options.afterStartTls,
+    ...(options.smtpCert !== undefined ? { cert: options.smtpCert } : {}),
+    ...(options.afterStartTls !== undefined ? { afterStartTls: options.afterStartTls } : {}),
   });
   const local: Record<string, number> = { "mailserv.uni-tuebingen.de": imap.port, "smtpserv.uni-tuebingen.de": smtp.port };
   const dialled: string[] = [];

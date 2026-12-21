@@ -149,9 +149,9 @@ function normalizeWireRequest(request: {
   body: string | null;
   redirect: WireRequest["redirect"];
   timeoutMs: number;
-  answerTimeoutMs?: number;
+  answerTimeoutMs?: number | undefined;
   maxBytes: number;
-  anonymous?: boolean;
+  anonymous?: boolean | undefined;
 }): WireRequest {
   return {
     url: request.url,

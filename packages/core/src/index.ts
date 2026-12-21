@@ -2,6 +2,7 @@ export * from "./time/isoDate";
 export * from "./time/berlin";
 export * from "./time/hybridClock";
 export * from "./text";
+export * from "./bytes";
 export * from "./hash";
 export * from "./moduleCode";
 export * from "./storedModuleCode";

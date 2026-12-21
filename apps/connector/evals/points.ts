@@ -18,7 +18,7 @@ const BLOCKS: Record<string, string> = { core: "Pflichtbereich", thesis: "Bachel
 const named = (catalog: ProgrammeCatalog, programme: string, part: string, titles: Record<string, string>): ProgrammeCatalog => ({
   ...catalog,
   programme,
-  part: catalog.part ? { ...catalog.part, name: part } : undefined,
+  ...(catalog.part ? { part: { ...catalog.part, name: part } } : {}),
   tracks: catalog.tracks.map((track) => ({ ...track, name: programme })),
   rules: Object.fromEntries(
     Object.entries(catalog.rules).map(([id, rules]) => [id, { ...rules, blocks: rules.blocks.map((block) => ({ ...block, name: BLOCKS[block.id] ?? block.name })) }]),

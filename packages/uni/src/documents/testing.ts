@@ -266,7 +266,7 @@ export function createHarness(options: { loginResult?: LoginAttempt; network?: T
   return {
     ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins, load, sleep, pass: (ms) => time.run(sleep(ms)),
     sync: (budgetMs = 600_000, onProgress) => {
-      const run = syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, onProgress });
+      const run = syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, ...(onProgress ? { onProgress } : {}) });
       return options.network ? time.run(run) : run;
     },
   };

@@ -30,7 +30,7 @@ const web = globalThis as unknown as Platform;
 
 /** The part of a response body stream (`ReadableStream<Uint8Array>`) this file reads. */
 export interface ByteStream {
-  getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array }>; cancel(): Promise<void> };
+  getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array | undefined }>; cancel(): Promise<void> };
   cancel(): Promise<void>;
 }
 

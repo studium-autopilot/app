@@ -18,18 +18,17 @@ const block = (id: string, codes: string[], min: number, max: number, kind: "mod
 
 /** An invented single-track programme on EcoBA's modules (6 ECTS each): B110 compulsory, a Wahlpflicht block, and optionally a sum. */
 function invented(blocks: Block[], sums: TrackRules["sums"] = [], totalEcts = 12): ProgrammeCatalog {
-  const base = forTrack(catalog.rules, "economics");
+  const { orientation: _o, thesis: _t, ...base } = forTrack(catalog.rules, "economics");
+  const { trackChoiceStudySemester: _tc, ...catalogBase } = catalog;
   const rules: TrackRules = {
     ...base,
     totalEcts,
     blocks,
     sums,
-    orientation: undefined,
-    thesis: undefined,
     modelPlan: [],
     grade: { groups: [{ blocks: blocks.map((b) => b.id), weight: 1 }] },
   };
-  return { ...catalog, tracks: [{ id: "standard", name: "Standard" }], undecidedTrack: "standard", trackChoiceStudySemester: undefined, rules: { standard: rules } };
+  return { ...catalogBase, tracks: [{ id: "standard", name: "Standard" }], undecidedTrack: "standard", rules: { standard: rules } };
 }
 const summary = (c: ProgrammeCatalog, modules: ModuleState[], track = "standard") => ectsSummary(studyData({ catalog: c, modules, profile: profile({ track }) }), today);
 

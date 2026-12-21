@@ -93,9 +93,10 @@ function attemptResult(attempt: LoginAttempt): { kind: string; detail?: string }
 function readResult(result: { kind: string; signature?: string; status?: number; attempt?: LoginAttempt }): { kind: string; detail?: string } {
   if (result.kind === "login-failed" && result.attempt) {
     const failed = attemptResult(result.attempt);
-    return { kind: failed.kind === "ok" ? "login" : failed.kind, detail: failed.detail };
+    return { kind: failed.kind === "ok" ? "login" : failed.kind, ...(failed.detail !== undefined ? { detail: failed.detail } : {}) };
   }
-  return { kind: result.kind, detail: result.signature ?? (result.status === undefined ? undefined : `status=${result.status}`) };
+  const detail = result.signature ?? (result.status === undefined ? undefined : `status=${result.status}`);
+  return { kind: result.kind, ...(detail !== undefined ? { detail } : {}) };
 }
 
 /** Fetches a feed anonymously, as the app does with a stored link, and names what the parser made of it. */
@@ -245,7 +246,8 @@ for (const [name, check] of [["ilias", checkIlias], ["alma", checkAlma]] as cons
   } catch (error) {
     // Only the kind: a foreign error message may quote a URL with its token.
     const kind = isUniError(error) ? error.kind : "crash";
-    record(name, { kind: kind === "network" || kind === "timeout" ? "unavailable" : kind, detail: error instanceof Error ? error.name : undefined });
+    const detail = error instanceof Error ? error.name : undefined;
+    record(name, { kind: kind === "network" || kind === "timeout" ? "unavailable" : kind, ...(detail !== undefined ? { detail } : {}) });
   }
 }
 

@@ -46,7 +46,7 @@ async function sampleRow(evalCase: EvalCase, options: AgentOptions, sample: numb
 }
 
 it("runs the connector tool-use eval", { timeout: 0 }, async () => {
-  const options: AgentOptions = { model: env.EVAL_MODEL ?? "claude-haiku-5-5", ...(env.EVAL_EFFORT ? { effort: env.EVAL_EFFORT as AgentOptions["effort"] } : {}) };
+  const options: AgentOptions = { model: env.EVAL_MODEL ?? "claude-haiku-5-5", ...(env.EVAL_EFFORT ? { effort: env.EVAL_EFFORT as NonNullable<AgentOptions["effort"]> } : {}) };
   const cases = selectedCases();
   if (env.EVAL_REGRADE) {
     const byId = new Map(cases.map((one) => [one.id, one]));

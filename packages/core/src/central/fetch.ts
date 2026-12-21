@@ -9,6 +9,8 @@ import type { Clock } from "../time/berlin";
 import { CENTRAL_FILE_NAMES, MANIFEST_MAX_BYTES, parseManifest, type CentralFileName, type Manifest, type ManifestRejection } from "./schemas/manifest";
 
 export const CENTRAL_BASE_URL = "https://studium-autopilot.github.io/ecoba-daten/v1/";
+/** The central data's largest file is ~1.5 MB; anything beyond 4 MB is not the export. */
+export const CENTRAL_MAX_BYTES = 4 * 1024 * 1024;
 
 export interface HttpBytes {
   status: number;

@@ -26,7 +26,13 @@ beforeAll(async () => {
     bundle: true, write: false, format: "esm", platform: "browser", target: "es2022", conditions: ["workerd", "worker", "browser"], logLevel: "silent",
   });
   mf = new Miniflare(
-    convertV4MiniflareOptions({ modules: true, script: bundled.outputFiles[0]?.text ?? "", compatibilityDate: COMPATIBILITY_DATE, r2Buckets: ["SYNC"], handleStructuredLogs: (log) => void logs.push(log.message) }),
+    convertV4MiniflareOptions({
+      modules: true,
+      script: bundled.outputFiles[0]?.text ?? "",
+      ...(COMPATIBILITY_DATE !== undefined ? { compatibilityDate: COMPATIBILITY_DATE } : {}),
+      r2Buckets: ["SYNC"],
+      handleStructuredLogs: (log) => void logs.push(log.message),
+    }),
   );
   bucket = (await mf.getR2Bucket("SYNC")) as unknown as TestBucket;
 }, 120_000);

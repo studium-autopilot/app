@@ -14,7 +14,14 @@ export type NodeFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 export function mainRelayHttp(fetch: NodeFetch): RelayHttp {
   const send: RelayFetch = async (url, init) => {
-    const response = await fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit | undefined });
+    const response = await fetch(url, {
+      method: init.method,
+      headers: { ...init.headers },
+      credentials: init.credentials,
+      redirect: init.redirect,
+      signal: init.signal,
+      ...(init.body !== undefined ? { body: init.body as NonNullable<BodyInit> } : {}),
+    });
     return {
       status: response.status,
       url: response.url,

@@ -179,7 +179,7 @@ describe("when the file doesn't come", () => {
       ["no credentials", { target: undefined, pusher: null }],
       ["failed", { target: undefined, pusher: { push: async () => "failed" as const } }],
     ] as const) {
-      const world = fileServer(db, texts, { pusher: setup.pusher });
+      const world = fileServer(db, texts, setup.pusher !== undefined ? { pusher: setup.pusher } : {});
       const student = await fileStudent(world.server, setup.target);
       const { result, error } = await getDocument(world.server, student);
       expect([error?.reason, world.sleeps.length], label).toEqual(["device_unreachable", 0]);
