@@ -65,8 +65,8 @@ export function mayEnterDemo(rt: Runtime): boolean {
     user.groupChoices.size > 0 ||
     rt.learning.decks.length > 0 ||
     rt.learning.notes.length > 0;
-  const setUp = rt.connectorLinked || rt.device.mirror.consentedAt !== null;
-  return !rt.login.stored && !ownData && !setUp;
+  const setUp = rt.connector.linked || rt.device.mirror.consentedAt !== null;
+  return !rt.uni.login.stored && !ownData && !setUp;
 }
 
 /** The demo student's ticks come by number and title, like the plugin's; `matchTicks` finds their chapters in the current lists. */
@@ -141,7 +141,7 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
     await reloadAll(rt);
   }
   await rt.credentials.save(DEMO_USERNAME, "demo");
-  rt.login = { userName: DEMO_USERNAME, stored: true, checking: false };
+  rt.uni.login = { userName: DEMO_USERNAME, stored: true, checking: false };
   const access = accessOf(rt, "user");
   if (!access) return;
   // The real login flow against the fake university, so the policy and the login state behave as with a real account.
@@ -163,24 +163,24 @@ export async function publishDemoVersion(
   first: SyncReport,
   sync: () => Promise<SyncReport>,
 ): Promise<SyncReport | null> {
-  const demo = rt.demoTransport;
+  const demo = rt.uni.demoTransport;
   if (!rt.device.demo || rt.device.demoPublished || !demo || first.stop !== null) return null;
   // The demo student has opened everything older than two days: only recent files are "neu", and the B180 slides can show
   // "neue Fassung" (a new version is compared with the acknowledged one).
   const twoDaysAgo = addDays(berlinToday(rt.deps.clock), -2);
-  const old = (await rt.documentStore.documents()).filter(
+  const old = (await rt.docs.store.documents()).filter(
     (d) => d.file === "local" && d.modifiedDate !== null && d.modifiedDate < twoDaysAgo,
   );
   await markSeen(
-    rt.documentStore,
+    rt.docs.store,
     old.map((d) => d.id),
     rt.deps.clock,
   );
   demo.publishNewVersions();
   // Every container is due again, or the adaptive revisit (1 h after a listing) would leave the new version unseen for an hour.
   const now = rt.deps.clock.now();
-  for (const container of await rt.documentStore.containers()) {
-    if (container.nextVisitAt > now) await rt.documentStore.putContainer({ ...container, nextVisitAt: now });
+  for (const container of await rt.docs.store.containers()) {
+    if (container.nextVisitAt > now) await rt.docs.store.putContainer({ ...container, nextVisitAt: now });
   }
   await writeDemoOwnFiles(rt);
   await setDevice(rt, "demoPublished", true);

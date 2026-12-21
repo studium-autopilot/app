@@ -266,8 +266,7 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
   const seen: SyncRow[] = [];
   for (const row of mergeRows(incoming.rows.filter((one) => one.kind === SEEN_KIND)).values()) {
     const value = seenOf(row);
-    if (value && (await rt.documentStore.applySeen({ id: row.key, ...value, t: row.t, by: row.device })))
-      seen.push(row);
+    if (value && (await rt.docs.store.applySeen({ id: row.key, ...value, t: row.t, by: row.device }))) seen.push(row);
   }
   if (seen.length > 0) await refreshDocumentsView(rt);
   rt.stamper.observe(latestStamp(seen));

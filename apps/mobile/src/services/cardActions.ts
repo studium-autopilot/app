@@ -255,7 +255,7 @@ export async function previewImport(rt: Runtime, deckId: DeckId, text: string): 
       });
       const ids = new Set(written.map((n) => n.id));
       rt.learning = { ...rt.learning, notes: [...rt.learning.notes.filter((n) => !ids.has(n.id)), ...written] };
-      for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+      for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
       rt.changed();
     },
   };

@@ -22,29 +22,29 @@ const records = (db: Runtime["db"]) => loadDeviceValue(db, "deckArrivals", [] as
 
 /** Adds what waits; resolves true when a deck was added. Never rejects. */
 export function arriveDecks(rt: Runtime): Promise<boolean> {
-  if (rt.decksArriving) return rt.decksArriving;
+  if (rt.connector.decksArriving) return rt.connector.decksArriving;
   const run = arriveWaiting(rt)
     .catch((error: unknown) => {
       rt.deps.onError?.(error, "connector");
       return false;
     })
     .finally(() => {
-      rt.decksArriving = null;
+      rt.connector.decksArriving = null;
     });
-  rt.decksArriving = run;
+  rt.connector.decksArriving = run;
   return run;
 }
 
 async function arriveWaiting(rt: Runtime): Promise<boolean> {
-  if (!rt.connectorLinked || !sawArrivingDecks(rt)) return false;
+  if (!rt.connector.linked || !sawArrivingDecks(rt)) return false;
   await settleDecks(rt);
   let added = false;
   for (const entry of offeredDecks(rt.device.connector)) {
     // The server lists only decks of confirmed connections; the app checks again, as for plan changes.
     const connection = rt.device.connector.connections.find((one) => one.id === entry.connection);
-    if (!connection || connection.new || connection.ended !== null || !rt.connectorLinked) continue;
-    if (!rt.sentDecks.has(entry.id)) await fetchDeck(rt, entry.id);
-    const held = rt.sentDecks.get(entry.id);
+    if (!connection || connection.new || connection.ended !== null || !rt.connector.linked) continue;
+    if (!rt.connector.sentDecks.has(entry.id)) await fetchDeck(rt, entry.id);
+    const held = rt.connector.sentDecks.get(entry.id);
     if (!held) continue;
     const base = {
       id: entry.id,

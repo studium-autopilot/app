@@ -72,7 +72,7 @@ export const setConnector = (rt: Runtime, patch: Partial<ConnectorValues>) =>
  */
 export function sameLink(rt: Runtime): () => boolean {
   const consentedAt = rt.device.connector.consentedAt;
-  return () => rt.connectorLinked && rt.device.connector.consentedAt === consentedAt;
+  return () => rt.connector.linked && rt.device.connector.consentedAt === consentedAt;
 }
 
 /** A wait for the server's minute (`send.ts#sendWhenSpaced`); one at a time. */
@@ -105,9 +105,9 @@ export function cancelSpaced(rt: Runtime): void {
 export async function forgetLink(rt: Runtime): Promise<void> {
   cancelSpaced(rt);
   await keychainOf(rt).dropLink();
-  rt.connectorLinked = false;
-  rt.sentDecks = new Map();
-  rt.doneAt = new Map();
+  rt.connector.linked = false;
+  rt.connector.sentDecks = new Map();
+  rt.connector.doneAt = new Map();
   await setDevice(rt, "connector", NO_CONNECTOR);
 }
 
@@ -123,11 +123,11 @@ export interface Listing {
 }
 
 /** A listing is asked for (`GET /v1/link`, an upload, a heartbeat): its number, taken before the request leaves. */
-export const listingSent = (rt: Runtime): number => (rt.listingsSent += 1);
+export const listingSent = (rt: Runtime): number => (rt.connector.listingsSent += 1);
 
 /** The deck is taken or discarded, or the plan change applied, from now on: no listing asked for until now can drop its done id (`heard`). */
 export function doneFromNow(rt: Runtime, id: string): void {
-  rt.doneAt = new Map([...rt.doneAt, [id, rt.listingsSent]]);
+  rt.connector.doneAt = new Map([...rt.connector.doneAt, [id, rt.connector.listingsSent]]);
 }
 
 /**
@@ -155,17 +155,17 @@ export const heard = (rt: Runtime, listing: Listing, sent: number, patch: Partia
   const { problem, decksDone, planDone } = rt.device.connector;
   const listed = new Set(listing.decks.map((deck) => deck.id));
   const planned = new Set(listing.plan.map((entry) => entry.id));
-  if ([...rt.sentDecks.keys()].some((id) => !listed.has(id)))
-    rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => listed.has(id)));
+  if ([...rt.connector.sentDecks.keys()].some((id) => !listed.has(id)))
+    rt.connector.sentDecks = new Map([...rt.connector.sentDecks].filter(([id]) => listed.has(id)));
   return setConnector(rt, {
     problem: SNAPSHOT_PROBLEMS.has(problem) ? problem : null,
     ...patch,
     connections: listing.connections,
     maxConnections: listing.maxConnections,
     decks: listing.decks,
-    decksDone: keptDone(decksDone, listed, sent, rt.doneAt),
+    decksDone: keptDone(decksDone, listed, sent, rt.connector.doneAt),
     plan: listing.plan,
-    planDone: keptDone(planDone, planned, sent, rt.doneAt),
+    planDone: keptDone(planDone, planned, sent, rt.connector.doneAt),
     contactAt: rt.deps.clock.now(),
   });
 };
@@ -186,7 +186,7 @@ export async function deleteInboxEntry(
   ) => Promise<Call<unknown>>,
 ): Promise<void> {
   const client = clientOf(rt);
-  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
+  const link = rt.connector.linked ? await keychainOf(rt).link() : null;
   if (!client || !link) return;
   const answer = await call(client, link, id);
   if (answer.kind === "gone") return forgetLink(rt);

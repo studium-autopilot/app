@@ -22,7 +22,7 @@ const clock: Clock = { now: () => T0 };
 const runtimes: Runtime[] = [];
 afterEach(async () => {
   for (const rt of runtimes.splice(0)) {
-    await rt.search.close();
+    await rt.docs.search.close();
     await rt.db.close();
   }
 });

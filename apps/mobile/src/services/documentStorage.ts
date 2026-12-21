@@ -55,13 +55,13 @@ export async function chooseStorage(rt: Runtime, root: StorageRoot): Promise<voi
  * (`startRefresh` runs it first).
  */
 export function settleStorage(rt: Runtime): Promise<void> {
-  const run = (rt.storageSettling ?? Promise.resolve()).then(() => settle(rt));
+  const run = (rt.docs.storageSettling ?? Promise.resolve()).then(() => settle(rt));
   const queued: Promise<void> = run
     .catch(() => undefined)
     .finally(() => {
-      if (rt.storageSettling === queued) rt.storageSettling = null;
+      if (rt.docs.storageSettling === queued) rt.docs.storageSettling = null;
     });
-  rt.storageSettling = queued;
+  rt.docs.storageSettling = queued;
   return run;
 }
 
@@ -95,7 +95,7 @@ async function settle(rt: Runtime): Promise<void> {
 async function takeOverOnDevice(rt: Runtime): Promise<void> {
   rt.deps.files.setDocumentsRoot("device", null);
   await saveStorage(rt, { active: "device", moving: false, account: null });
-  await recoverAfterRestore(rt.documentStore, rt.deps.files, rt.deps.clock);
+  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
   await refreshDocumentsView(rt);
 }
 
@@ -103,7 +103,7 @@ async function takeOverOnDevice(rt: Runtime): Promise<void> {
 async function adoptAccount(rt: Runtime, cloud: { uri: string; account: string }): Promise<void> {
   rt.deps.files.setDocumentsRoot("icloud", cloud.uri);
   await rt.deps.iCloud?.listed(LISTING_WAIT_MS);
-  await recoverAfterRestore(rt.documentStore, rt.deps.files, rt.deps.clock);
+  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
   await saveStorage(rt, { account: cloud.account });
   await refreshDocumentsView(rt);
 }
@@ -123,7 +123,7 @@ async function moveFiles(
   const fs = rt.deps.files;
   // A push reads the files by their paths, the search index too: neither may walk the tree while it moves.
   await stopMirrorPush(rt);
-  await rt.indexing;
+  await rt.docs.indexing;
   // `Documents/…` stays at the folder in use (the source, or the target of a move turned back) until every file has moved, so the
   // view keeps working meanwhile.
   fs.setDocumentsRoot(rt.device.documentStorage.active, cloud.uri);
@@ -136,7 +136,7 @@ async function moveFiles(
   fs.setDocumentsRoot(to, cloud.uri);
   await saveStorage(rt, { active: to, moving: false, account: to === "icloud" ? cloud.account : null });
   // A file iCloud couldn't hand over stays where it was (nothing is deleted), and the sync downloads it again here.
-  const { onDisk } = await recoverAfterRestore(rt.documentStore, fs, rt.deps.clock);
+  const { onDisk } = await recoverAfterRestore(rt.docs.store, fs, rt.deps.clock);
   if (to === "device") await rt.deps.excludeFromBackup?.(onDisk.map((path) => fs.uri(path)));
   await refreshDocumentsView(rt);
   return true;

@@ -45,35 +45,35 @@ export const waitingChanges = (values: Pick<ConnectorValues, "plan" | "planDone"
  * when a change altered the student's plan, so the snapshot may go up at once (`contactPlan.ts`). Never rejects.
  */
 export function applyPlanChanges(rt: Runtime): Promise<boolean> {
-  if (rt.planApplying) return rt.planApplying;
+  if (rt.connector.planApplying) return rt.connector.planApplying;
   const run = applyWaiting(rt)
     .catch((error: unknown) => {
       rt.deps.onError?.(error, "connector");
       return false;
     })
     .finally(() => {
-      rt.planApplying = null;
+      rt.connector.planApplying = null;
     });
-  rt.planApplying = run;
+  rt.connector.planApplying = run;
   return run;
 }
 
 /** Heute or the Lernplan got focus: the server is asked when its last word is a minute old, then what waits is applied. */
 export async function checkPlanChanges(rt: Runtime): Promise<boolean> {
-  if (!rt.connectorLinked || !sawPlan(rt)) return false;
+  if (!rt.connector.linked || !sawPlan(rt)) return false;
   const last = rt.device.connector.contactAt;
   if (last === null || rt.deps.clock.now() - last >= PLAN_CHECK_AFTER_MS) await refreshConnections(rt);
   return applyPlanChanges(rt);
 }
 
 async function applyWaiting(rt: Runtime): Promise<boolean> {
-  if (!rt.connectorLinked || !sawPlan(rt)) return false;
+  if (!rt.connector.linked || !sawPlan(rt)) return false;
   await settlePlan(rt);
   const tried = new Set<string>();
   let changed = false;
   for (;;) {
     const next = waitingChanges(rt.device.connector).find((entry) => !tried.has(entry.id));
-    if (!next || !rt.connectorLinked) return changed;
+    if (!next || !rt.connector.linked) return changed;
     tried.add(next.id);
     const step = await applyOne(rt, next);
     if (step === "waits") return changed;

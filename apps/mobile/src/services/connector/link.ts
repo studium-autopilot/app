@@ -36,7 +36,7 @@ export async function connectAssistant(rt: Runtime, snapshot: AppSnapshot): Prom
   // A new link follows the consent in full, so it announces decks, plan changes and deck deletions as it is made.
   const client = clientOf(rt, true, true, true);
   if (!deps || !client || !canLink(deps)) return failed("unsupported");
-  if (rt.connectorLinked) return newPairingCode(rt);
+  if (rt.connector.linked) return newPairingCode(rt);
   const made = deps.proof ? await gatedLink(deps, client, deps.proof) : await appAttestLink(deps, client);
   if (made.kind !== "made") return made;
   const { created, key, secret } = made;
@@ -87,7 +87,7 @@ async function gatedLink(deps: ConnectorDeps, client: LinkClient, proof: Creatio
 async function keep(rt: Runtime, link: StoredLink, maxConnections: number): Promise<boolean> {
   try {
     await keychainOf(rt).saveLink(link);
-    rt.connectorLinked = true;
+    rt.connector.linked = true;
     const now = rt.deps.clock.now();
     await setConnector(rt, {
       ...NO_CONNECTOR,
@@ -121,7 +121,7 @@ export async function newPairingCode(rt: Runtime): Promise<CodeOutcome> {
  */
 export async function refreshConnections(rt: Runtime): Promise<readonly Connection[]> {
   const client = clientOf(rt);
-  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
+  const link = rt.connector.linked ? await keychainOf(rt).link() : null;
   if (client && link) {
     const sent = listingSent(rt);
     const answer = await client.state(link);
@@ -157,7 +157,7 @@ export async function endConnection(rt: Runtime, id: string): Promise<boolean> {
   if (answer.kind !== "ok") return false;
   const { connections, decks, plan } = rt.device.connector;
   const sent = new Set(decks.filter((deck) => deck.connection === id).map((deck) => deck.id));
-  rt.sentDecks = new Map([...rt.sentDecks].filter(([deckId]) => !sent.has(deckId)));
+  rt.connector.sentDecks = new Map([...rt.connector.sentDecks].filter(([deckId]) => !sent.has(deckId)));
   await setConnector(rt, {
     connections: connections.filter((connection) => connection.id !== id),
     decks: decks.filter((deck) => !sent.has(deck.id)),
@@ -190,8 +190,8 @@ async function deleteLink(rt: Runtime, link: StoredLink): Promise<"deleted" | "p
   }
   await keychainOf(rt).markForDeletion(link);
   cancelSpaced(rt);
-  rt.connectorLinked = false;
-  rt.sentDecks = new Map();
+  rt.connector.linked = false;
+  rt.connector.sentDecks = new Map();
   await setConnector(rt, { ...NO_CONNECTOR, deleting: true });
   return "pending";
 }
@@ -216,6 +216,6 @@ export const CHECK_IN_AFTER_MS = 60 * 60_000;
 export async function checkIn(rt: Runtime): Promise<void> {
   await retryDeletion(rt);
   const last = rt.device.connector.contactAt;
-  if (rt.connectorLinked && (last === null || rt.deps.clock.now() - last >= CHECK_IN_AFTER_MS))
+  if (rt.connector.linked && (last === null || rt.deps.clock.now() - last >= CHECK_IN_AFTER_MS))
     await refreshConnections(rt);
 }

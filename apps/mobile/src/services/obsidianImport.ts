@@ -117,7 +117,7 @@ export async function previewObsidianImport(
       });
       rt.learning = await loadLearning(rt.db, rt.device.deviceId);
       // An open session plans again from the imported cards and history.
-      for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+      for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
       rt.changed();
     },
   };

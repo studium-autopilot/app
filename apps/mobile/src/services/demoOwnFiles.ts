@@ -14,11 +14,7 @@ export async function writeDemoOwnFiles(rt: Runtime): Promise<void> {
     let top = tops.get(file.moduleCode);
     if (top === undefined) {
       // Where an added file would go: the module's folder.
-      const probe = await ownFilePath(
-        { store: rt.documentStore, fs, catalog: rt.catalog },
-        file.moduleCode,
-        "probe.txt",
-      );
+      const probe = await ownFilePath({ store: rt.docs.store, fs, catalog: rt.catalog }, file.moduleCode, "probe.txt");
       top = probe.slice(0, probe.lastIndexOf("/"));
       tops.set(file.moduleCode, top);
     }

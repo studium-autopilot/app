@@ -33,9 +33,9 @@ export async function adoptContainer(rt: Runtime): Promise<void> {
   if (!marker || (await marker.present())) return;
   await adoptDatabase(rt);
   const folder = marker.folder ? await marker.folder() : undefined;
-  rt.containerUnchecked = folder === null;
-  if (rt.containerUnchecked) return;
-  const { onDisk } = await recoverAfterRestore(rt.documentStore, rt.deps.files, rt.deps.clock);
+  rt.docs.containerUnchecked = folder === null;
+  if (rt.docs.containerUnchecked) return;
+  const { onDisk } = await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
   await rt.deps.excludeFromBackup?.(onDisk.map((path) => rt.deps.files.uri(path)));
   if (folder) await setDevice(rt, "checkedFolder", folder);
   if (await marker.set()) await containerMarked(rt);
@@ -49,12 +49,12 @@ const INDEX_SLICE_MS = 5_000;
  * belongs to the downloads. One pass at a time; a pass after each refresh and tap picks up what is new.
  */
 export function indexForSearch(rt: Runtime): Promise<void> {
-  rt.indexing ??= (async () => {
+  rt.docs.indexing ??= (async () => {
     try {
       while (rt.deps.inForeground() && !rt.device.documentStorage.moving) {
         const deps = {
-          store: rt.documentStore,
-          index: rt.search,
+          store: rt.docs.store,
+          index: rt.docs.search,
           pageTexts: pageTextsOf(rt),
           clock: rt.deps.clock,
           budgetMs: INDEX_SLICE_MS,
@@ -64,17 +64,17 @@ export function indexForSearch(rt: Runtime): Promise<void> {
     } catch (error) {
       rt.deps.onError?.(error, "search");
     } finally {
-      rt.indexing = null;
+      rt.docs.indexing = null;
     }
   })();
-  return rt.indexing;
+  return rt.docs.indexing;
 }
 
 export async function searchFiles(rt: Runtime, query: string): Promise<DocumentSearch> {
-  const result = await searchDocuments(rt.documentStore, rt.search, query);
+  const result = await searchDocuments(rt.docs.store, rt.docs.search, query);
   if (result.kind === "too-short") return result;
   const hits = result.hits.flatMap((hit) => {
-    const file = rt.documents.file(hit.documentId);
+    const file = rt.docs.snapshot.file(hit.documentId);
     return file ? [{ file, titleMatch: hit.titleMatch, pages: hit.pages, pageCount: hit.pageCount }] : [];
   });
   return {
@@ -92,32 +92,32 @@ export async function searchFiles(rt: Runtime, query: string): Promise<DocumentS
  * lands after the profile's programme changed builds again instead: a landed view is always the current catalog's.
  */
 export async function refreshDocumentsView(rt: Runtime): Promise<void> {
-  const build = ++rt.documentsBuild;
+  const build = ++rt.docs.build;
   const catalog = rt.catalog;
   const done = buildDocumentsView(rt, build, catalog).finally(() => {
-    if (rt.documentsBuilding?.build === build) rt.documentsBuilding = null;
+    if (rt.docs.building?.build === build) rt.docs.building = null;
   });
-  rt.documentsBuilding = { build, catalog, done };
+  rt.docs.building = { build, catalog, done };
   await done;
 }
 
 async function buildDocumentsView(rt: Runtime, build: number, catalog: ProgrammeCatalog): Promise<void> {
   const [view, groups, memberships] = await Promise.all([
-    buildDocumentsSnapshot(rt.documentStore, rt.deps.files, rt.downloading, berlinToday(rt.deps.clock)),
-    myIliasGroups(rt.documentStore, catalog),
-    iliasMemberships(rt.documentStore, catalog),
+    buildDocumentsSnapshot(rt.docs.store, rt.deps.files, rt.docs.downloading, berlinToday(rt.deps.clock)),
+    myIliasGroups(rt.docs.store, catalog),
+    iliasMemberships(rt.docs.store, catalog),
   ]);
-  if (build !== rt.documentsBuild) return;
+  if (build !== rt.docs.build) return;
   if (catalog !== rt.catalog) {
     await refreshDocumentsView(rt);
     return;
   }
-  rt.documents = view.snapshot;
-  rt.documentPaths = view.paths;
+  rt.docs.snapshot = view.snapshot;
+  rt.docs.paths = view.paths;
   // The same groups keep their identity, so the timetable isn't rebuilt on every view of a running sync.
-  if (JSON.stringify(groups) !== JSON.stringify(rt.iliasGroups)) rt.iliasGroups = groups;
-  if (JSON.stringify(memberships) !== JSON.stringify(rt.iliasMemberships)) rt.iliasMemberships = memberships;
-  rt.viewCatalog = catalog;
+  if (JSON.stringify(groups) !== JSON.stringify(rt.docs.iliasGroups)) rt.docs.iliasGroups = groups;
+  if (JSON.stringify(memberships) !== JSON.stringify(rt.docs.iliasMemberships)) rt.docs.iliasMemberships = memberships;
+  rt.docs.viewCatalog = catalog;
 }
 
 /**
@@ -134,8 +134,8 @@ async function buildDocumentsView(rt: Runtime, build: number, catalog: Programme
 export async function followProgramme(rt: Runtime): Promise<void> {
   rt.catalog = catalogOf(rt.user.profile);
   try {
-    while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
-      const newest = rt.documentsBuilding;
+    while (rt.docs.viewCatalog !== null && rt.docs.viewCatalog !== rt.catalog) {
+      const newest = rt.docs.building;
       await (newest?.catalog === rt.catalog ? newest.done : refreshDocumentsView(rt));
     }
   } catch (error) {
@@ -149,10 +149,10 @@ export async function followProgramme(rt: Runtime): Promise<void> {
  * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead.
  */
 async function settleContainer(rt: Runtime): Promise<void> {
-  if (rt.containerUnchecked) await adoptContainer(rt);
+  if (rt.docs.containerUnchecked) await adoptContainer(rt);
   const folder = await rt.deps.deviceMarker?.folder?.();
   if (!folder || folder === rt.device.checkedFolder) return;
-  await recoverAfterRestore(rt.documentStore, rt.deps.files, rt.deps.clock);
+  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
   await setDevice(rt, "checkedFolder", folder);
 }
 
@@ -167,7 +167,7 @@ export async function runSync(
   return syncDocuments({
     signal,
     client,
-    store: rt.documentStore,
+    store: rt.docs.store,
     fs: rt.deps.files,
     pageTexts: pageTextsOf(rt),
     clock: rt.deps.clock,
@@ -180,14 +180,14 @@ export async function runSync(
 /** One file the student tapped; the outcome is for a toast. */
 export async function downloadOne(rt: Runtime, client: IliasClient, id: string): Promise<DownloadOutcome> {
   if (rt.device.documentStorage.moving) return "busy";
-  rt.downloading = new Set([...rt.downloading, id]);
+  rt.docs.downloading = new Set([...rt.docs.downloading, id]);
   await refreshDocumentsView(rt);
   rt.changed();
   try {
     return outcomeOfDownload(
       await downloadDocument(id, {
         client,
-        store: rt.documentStore,
+        store: rt.docs.store,
         fs: rt.deps.files,
         pageTexts: pageTextsOf(rt),
         clock: rt.deps.clock,
@@ -195,9 +195,9 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
       }),
     );
   } finally {
-    const rest = new Set(rt.downloading);
+    const rest = new Set(rt.docs.downloading);
     rest.delete(id);
-    rt.downloading = rest;
+    rt.docs.downloading = rest;
     await refreshDocumentsView(rt);
     rt.changed();
   }
@@ -209,7 +209,7 @@ const OPEN_WAIT_MS = 30_000;
 /** Before QuickLook or the share sheet: a file iOS evicted from iCloud Drive downloads from iCloud first. */
 export async function prepareFile(rt: Runtime, id: string): Promise<PreparedFile> {
   if (rt.device.documentStorage.moving) return "pending";
-  const path = rt.documentPaths.get(id);
+  const path = rt.docs.paths.get(id);
   return path ? preparePath(rt, path) : "missing";
 }
 
@@ -221,11 +221,11 @@ export async function preparePath(rt: Runtime, path: string): Promise<PreparedFi
 }
 
 export async function markDocumentsSeen(rt: Runtime, ids: readonly string[]): Promise<void> {
-  await markSeen(rt.documentStore, ids, rt.deps.clock);
+  await markSeen(rt.docs.store, ids, rt.deps.clock);
   await refreshDocumentsView(rt);
 }
 
 export async function markChangesSeen(rt: Runtime, ids: readonly string[]): Promise<void> {
-  await markSeenInStore(rt.documentStore, ids);
+  await markSeenInStore(rt.docs.store, ids);
   await refreshDocumentsView(rt);
 }

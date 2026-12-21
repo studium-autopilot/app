@@ -90,14 +90,14 @@ export function sendWhenSpaced(rt: Runtime, upload: (r: Runtime) => Promise<unkn
 
 async function broken(rt: Runtime, error: unknown): Promise<SendResult> {
   rt.deps.onError?.(error, "connector");
-  if (rt.connectorLinked) await setConnector(rt, { problem: "app" }).catch(() => undefined);
+  if (rt.connector.linked) await setConnector(rt, { problem: "app" }).catch(() => undefined);
   return "broken";
 }
 
 async function send(rt: Runtime, snapshot: AppSnapshot, first: boolean): Promise<void> {
   const deps = rt.deps.connector;
   const client = clientOf(rt);
-  if (!deps || !client || !rt.connectorLinked || !snapshot.ready) return;
+  if (!deps || !client || !rt.connector.linked || !snapshot.ready) return;
   // After every await: "Alle trennen und löschen" meanwhile must not be written over with what this link heard.
   const live = sameLink(rt);
   const link = await keychainOf(rt).link();

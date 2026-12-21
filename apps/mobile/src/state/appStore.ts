@@ -117,7 +117,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       if (rt) syncs.schedule(rt);
     });
     await openStorage(rt);
-    await recoverAfterLaunch(rt.documentStore, deps.files, deps.clock);
+    await recoverAfterLaunch(rt.docs.store, deps.files, deps.clock);
     await clearAttachments(rt).catch(() => undefined);
     await planActions.moveOldTicks(rt);
     await adoptContainer(rt);
@@ -172,14 +172,14 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     runningRound = request.round !== undefined;
     // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
     // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.refresh = {
-      ...r.refresh,
+    r.uni.refresh = {
+      ...r.uni.refresh,
       running: true,
       step: null,
       progress: null,
       connected: false,
       downloaded: 0,
-      runs: r.refresh.runs + 1,
+      runs: r.uni.refresh.runs + 1,
       counted: false,
       watched,
       outcome: null,
@@ -227,8 +227,14 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       runningRound = false;
       // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
       // the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the last known state.
-      if (r.refresh.running) {
-        r.refresh = { ...r.refresh, running: false, step: null, progress: null, outcome: r.refresh.outcome ?? "threw" };
+      if (r.uni.refresh.running) {
+        r.uni.refresh = {
+          ...r.uni.refresh,
+          running: false,
+          step: null,
+          progress: null,
+          outcome: r.uni.refresh.outcome ?? "threw",
+        };
         emit();
       }
     });
@@ -294,7 +300,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       downloads,
       waitUntilIdle: async () => {
         const r = await runtime();
-        while (refreshing || r.storageSettling) await (refreshing ?? r.storageSettling);
+        while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
       holdAdding: (run) => {
         const held: Promise<unknown> = run
@@ -353,8 +359,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       syncs.close();
       await syncs.idle();
       await settled();
-      await Promise.all([r.indexing, r.mirrorPushing, connectorIdle(r)]);
-      await r.search.close();
+      await Promise.all([r.docs.indexing, r.mirror.pushing, connectorIdle(r)]);
+      await r.docs.search.close();
       await r.db.close();
     },
   };

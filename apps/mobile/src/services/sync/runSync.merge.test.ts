@@ -119,9 +119,9 @@ describe("what a merge leaves", () => {
     const phone = await device(11, { now: () => T0 });
     await refreshDocumentsView(phone);
     // The groups' read fails once, for the build with the merged programme's catalog.
-    const groups = phone.documentStore.groups.bind(phone.documentStore);
+    const groups = phone.docs.store.groups.bind(phone.docs.store);
     let failed = false;
-    vi.spyOn(phone.documentStore, "groups").mockImplementation(() =>
+    vi.spyOn(phone.docs.store, "groups").mockImplementation(() =>
       phone.catalog === pir && !failed ? ((failed = true), Promise.reject(new Error("disk I/O error"))) : groups(),
     );
     const outcome = await runSync(phone, cloud.backend());
@@ -136,20 +136,20 @@ describe("what a merge leaves", () => {
     const cloud = memoryCloud();
     const pad = await device(29, { now: () => T0 });
     const phone = await device(11, { now: () => T0 });
-    await pad.documentStore.putDocument(document("1001"));
-    await markSeen(pad.documentStore, ["1001"], { now: () => T0 });
+    await pad.docs.store.putDocument(document("1001"));
+    await markSeen(pad.docs.store, ["1001"], { now: () => T0 });
     const deck = await addDeck(pad, { title: "Makro", moduleCode: null });
     await addNote(pad, deck, { kind: "basic", front: "BIP", back: "?" });
     await rateCard(pad, pad.learning.notes[0]?.id ?? "", 3, 4000);
     await runSync(pad, cloud.backend());
-    await phone.documentStore.putDocument(document("1001"));
+    await phone.docs.store.putDocument(document("1001"));
     // The documents view is built again once the acknowledgment is in: the file no longer shows as new.
-    const built = phone.documentsBuild;
+    const built = phone.docs.build;
     await runSync(phone, cloud.backend());
-    expect([
-      phone.documentsBuild > built,
-      JSON.parse(phone.documentStore.seenRows()[0]?.value ?? "{}").seenSha,
-    ]).toEqual([true, "v1"]);
+    expect([phone.docs.build > built, JSON.parse(phone.docs.store.seenRows()[0]?.value ?? "{}").seenSha]).toEqual([
+      true,
+      "v1",
+    ]);
     expect(await phone.db.get("SELECT COUNT(*) AS n FROM user_row WHERE kind = 'documentSeen'")).toEqual({ n: 0 });
     // The iPad's rating came from the iPad's file: this device's own month files don't carry it.
     expect(await phone.db.all("SELECT source FROM learning_event")).toEqual([{ source: pad.device.deviceId }]);

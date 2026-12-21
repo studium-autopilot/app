@@ -30,7 +30,7 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await work.syncs.idle();
   await stopMirrorPush(r);
   await work.settled();
-  await Promise.allSettled([r.indexing, r.storageSettling]);
+  await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
 export function loginActions(act: Act, work: LoginWork): Pick<AppActions, "saveUniLogin" | "removeUniLogin"> {
@@ -48,7 +48,7 @@ export function loginActions(act: Act, work: LoginWork): Pick<AppActions, "saveU
         await quiet(r, work);
         await leaveDemo(r);
         void work.syncs.run(r).catch(() => undefined);
-      } else if (r.login.userName !== null && userName.trim() !== r.login.userName) {
+      } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
         // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
         await work.settled();
       }

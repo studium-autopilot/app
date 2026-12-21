@@ -72,8 +72,8 @@ function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done
  * and the server's copy stays as it was) or in demo mode, unless to the stand-in server.
  */
 export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
-  if (rt.mirrorPushing) return rt.mirrorPushing;
-  if (!rt.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn))
+  if (rt.mirror.pushing) return rt.mirror.pushing;
+  if (!rt.uni.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn))
     return Promise.resolve();
   const cancel = new AbortController();
   const run: Promise<void> = push(rt, deadline, cancel.signal)
@@ -83,14 +83,14 @@ export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
       if (!cancel.signal.aborted) await save(rt, { problem: "app" }).catch(() => undefined);
     })
     .finally(() => {
-      if (rt.mirrorPushing === run) {
-        rt.mirrorPushing = null;
-        rt.mirrorAbort = null;
+      if (rt.mirror.pushing === run) {
+        rt.mirror.pushing = null;
+        rt.mirror.abort = null;
       }
       rt.changed();
     });
-  rt.mirrorPushing = run;
-  rt.mirrorAbort = cancel;
+  rt.mirror.pushing = run;
+  rt.mirror.abort = cancel;
   // The status line shows it running at once, not at the next change.
   rt.changed();
   return run;
@@ -101,14 +101,14 @@ export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
  * it wrote before stays; it writes nothing after this, and the next push goes on from there.
  */
 export async function stopMirrorPush(rt: Runtime): Promise<void> {
-  rt.mirrorAbort?.abort();
-  await rt.mirrorPushing;
+  rt.mirror.abort?.abort();
+  await rt.mirror.pushing;
 }
 
 async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise<void> {
   const http = storedHttp(rt);
   // The files move between the device and iCloud Drive: their paths change under the push.
-  if (!http || rt.device.documentStorage.moving || rt.storageSettling) return;
+  if (!http || rt.device.documentStorage.moving || rt.docs.storageSettling) return;
   const m = rt.device.mirror;
   const address = m.address;
   const live = () => {
@@ -117,7 +117,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
       cancel.aborted ||
       !now.on ||
       now.address !== address ||
-      !rt.login.stored ||
+      !rt.uni.login.stored ||
       (rt.device.demo && !rt.deps.mirror?.standIn)
     )
       throw new Stopped();

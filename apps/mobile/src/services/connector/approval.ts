@@ -68,7 +68,7 @@ async function linked(
 ): Promise<{ client: NonNullable<ReturnType<typeof clientOf>>; link: StoredLink } | ApprovalStop> {
   const client = clientOf(rt);
   if (!client) return stop("unsupported");
-  const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
+  const link = rt.connector.linked ? await keychainOf(rt).link() : null;
   return link ? { client, link } : stop("unlinked");
 }
 

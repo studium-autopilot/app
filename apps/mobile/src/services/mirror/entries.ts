@@ -22,7 +22,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const cache: MirrorValues["hashes"] = rt.device.mirror.hashes;
   const hashes: Hashes = {};
   const entries: MirrorEntry[] = [];
-  for (const candidate of await mirrorCandidates(rt.documentStore)) {
+  for (const candidate of await mirrorCandidates(rt.docs.store)) {
     const info = await files.stat(candidate.path).catch(() => null);
     if (info === null) continue;
     const { synced } = candidate;

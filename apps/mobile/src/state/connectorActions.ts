@@ -30,7 +30,7 @@ import type { AppSnapshot } from "./store";
 const afterListing = (snapshotOf: (r: Runtime) => AppSnapshot) => {
   const follow = async (r: Runtime, applied?: boolean): Promise<void> => {
     await arriveDecks(r);
-    if (!(applied ?? (await applyPlanChanges(r))) || !r.connectorLinked) return;
+    if (!(applied ?? (await applyPlanChanges(r))) || !r.connector.linked) return;
     await sendSnapshot(r, snapshotOf(r));
     sendWhenSpaced(r, async (later) => {
       await sendSnapshot(later, snapshotOf(later));
@@ -56,7 +56,7 @@ export function connectorWork(
   const follow = afterListing(snapshotOf);
   return {
     upload: (r: Runtime) =>
-      r.connectorLinked ? after(sendSnapshot(r, snapshotOf(r)).then(() => follow(r))) : Promise.resolve(),
+      r.connector.linked ? after(sendSnapshot(r, snapshotOf(r)).then(() => follow(r))) : Promise.resolve(),
     // The documents' text goes at the check-in and once the search index took new downloads (`documentText.ts`).
     checkIn: (r: Runtime) =>
       after(
@@ -65,7 +65,7 @@ export function connectorWork(
           .then(() => follow(r))
           .then(() => sendDocumentText(r)),
       ),
-    text: (r: Runtime) => (r.connectorLinked ? sendDocumentText(r) : Promise.resolve()),
+    text: (r: Runtime) => (r.connector.linked ? sendDocumentText(r) : Promise.resolve()),
   };
 }
 
@@ -101,7 +101,7 @@ export function connectorActions(
     // The student has now seen what an assistant can send and change: the server hears it at once, not with the next upload.
     consentNoticeSeen: listening(async (r) => {
       await setConnector(r, { consentVersion: CONSENT_VERSION });
-      if (r.connectorLinked) await connector.refreshConnections(r);
+      if (r.connector.linked) await connector.refreshConnections(r);
       void sendDocumentText(r);
     }),
     checkPlanChanges: act(async (r) => follow(r, await checkPlanChanges(r))),

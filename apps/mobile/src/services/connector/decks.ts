@@ -27,8 +27,8 @@ export const offeredDecks = (values: Pick<ConnectorValues, "decks" | "decksDone"
   values.decks.filter((deck) => !values.decksDone.includes(deck.id));
 
 const withoutHeld = (rt: Runtime, ids: ReadonlySet<string>) => {
-  if ([...ids].some((id) => rt.sentDecks.has(id)))
-    rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => !ids.has(id)));
+  if ([...ids].some((id) => rt.connector.sentDecks.has(id)))
+    rt.connector.sentDecks = new Map([...rt.connector.sentDecks].filter(([id]) => !ids.has(id)));
 };
 
 /**
@@ -36,11 +36,12 @@ const withoutHeld = (rt: Runtime, ids: ReadonlySet<string>) => {
  * waited is tried again, and each deck offered that isn't held yet is fetched and opened.
  */
 export async function checkDecks(rt: Runtime): Promise<void> {
-  if (!rt.connectorLinked) return;
+  if (!rt.connector.linked) return;
   const last = rt.device.connector.contactAt;
   if (last === null || rt.deps.clock.now() - last >= DECK_CHECK_AFTER_MS) await refreshConnections(rt);
   await settleDecks(rt);
-  for (const entry of offeredDecks(rt.device.connector)) if (!rt.sentDecks.has(entry.id)) await fetchDeck(rt, entry.id);
+  for (const entry of offeredDecks(rt.device.connector))
+    if (!rt.connector.sentDecks.has(entry.id)) await fetchDeck(rt, entry.id);
 }
 
 /** Without an answer (offline, a server error) nothing is held, and the next look asks again; a deck the server no longer has goes. */
@@ -65,7 +66,7 @@ export async function fetchDeck(rt: Runtime, id: string): Promise<void> {
   }
   // Taken, discarded or ended meanwhile: not held again.
   if (offeredDecks(rt.device.connector).some((deck) => deck.id === id))
-    rt.sentDecks = new Map([...rt.sentDecks, [id, held]]);
+    rt.connector.sentDecks = new Map([...rt.connector.sentDecks, [id, held]]);
 }
 
 /**

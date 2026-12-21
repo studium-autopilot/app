@@ -69,15 +69,17 @@ export const vpnClosed = (closed: Closed): ClosedServices | null =>
  * Where a refresh of the documents alone starts: it asks ILIAS only, so Alma stays as closed as the last refresh found it, as
  * after a tap download (`withClosed`): started open, it would name ILIAS alone on every page, Anmeldungen and Prüfungen too.
  */
-export const almaAsBefore = ({ problem, closed }: Runtime["refresh"]): Closed => ({
+export const almaAsBefore = ({ problem, closed }: Runtime["uni"]["refresh"]): Closed => ({
   ilias: null,
   alma: problem === "vpn-required" && (closed === "alma" || closed === "both") ? "vpn-required" : null,
 });
 
 /** Each ILIAS object's module: the memberships page names groups the crawl may not have reached; the crawl's own map wins. */
 export async function iliasModules(rt: Runtime): Promise<Map<string, ModuleCode>> {
-  const groups = rt.iliasGroups.flatMap(({ refId, moduleCode }) => (moduleCode ? [[refId, moduleCode] as const] : []));
-  return new Map([...groups, ...(await objectModules(rt.documentStore))]);
+  const groups = rt.docs.iliasGroups.flatMap(({ refId, moduleCode }) =>
+    moduleCode ? [[refId, moduleCode] as const] : [],
+  );
+  return new Map([...groups, ...(await objectModules(rt.docs.store))]);
 }
 
 type Timetables = readonly Timetable[] | Promise<readonly Timetable[]>;

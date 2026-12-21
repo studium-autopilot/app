@@ -28,19 +28,19 @@ export async function takeSentDeck(
   moduleCode: ModuleCode | null,
   arrived?: Omit<DeckArrival, "deckId">,
 ): Promise<DeckId | null> {
-  const held = rt.sentDecks.get(id);
+  const held = rt.connector.sentDecks.get(id);
   if (
     held?.kind !== "open" ||
-    rt.decksTaking.has(id) ||
+    rt.connector.decksTaking.has(id) ||
     !offeredDecks(rt.device.connector).some((deck) => deck.id === id)
   )
     return null;
   // Claimed before the first await: a second Übernehmen meanwhile finds it taken.
-  rt.decksTaking = new Set([...rt.decksTaking, id]);
+  rt.connector.decksTaking = new Set([...rt.connector.decksTaking, id]);
   try {
     return await take(rt, id, held.deck, moduleCode, arrived);
   } finally {
-    rt.decksTaking = new Set([...rt.decksTaking].filter((taking) => taking !== id));
+    rt.connector.decksTaking = new Set([...rt.connector.decksTaking].filter((taking) => taking !== id));
   }
 }
 

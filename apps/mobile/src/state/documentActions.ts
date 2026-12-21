@@ -33,7 +33,7 @@ type DocumentActions = Pick<
 export function documentActions(act: Act, deps: DocumentActionDeps): DocumentActions {
   return {
     downloadDocument: act(async (r, id) => {
-      await r.storageSettling;
+      await r.docs.storageSettling;
       const access = accessOf(r, "user");
       if (!access) return "no-login";
       const running = downloadOne(r, access.client, id);
@@ -41,9 +41,9 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       const outcome = await running.finally(() => deps.downloads.delete(running));
       const closed =
         outcome === "vpn-required"
-          ? withClosed(r.refresh.problem === "vpn-required" ? r.refresh.closed : null, "ilias")
+          ? withClosed(r.uni.refresh.problem === "vpn-required" ? r.uni.refresh.closed : null, "ilias")
           : null;
-      if (isRefreshProblem(outcome)) r.refresh = { ...r.refresh, problem: outcome, closed };
+      if (isRefreshProblem(outcome)) r.uni.refresh = { ...r.uni.refresh, problem: outcome, closed };
       deps.unawaited(indexForSearch(r), "search");
       return outcome;
     }),

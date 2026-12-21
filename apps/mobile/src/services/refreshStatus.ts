@@ -8,7 +8,7 @@ import type { Runtime } from "./runtime";
 
 /** The run's step; the documents' progress stays through the steps after them (a second read of the calendar), so every place keeps the count. */
 export function step(rt: Runtime, current: RefreshStep): void {
-  rt.refresh = { ...rt.refresh, running: true, step: current };
+  rt.uni.refresh = { ...rt.uni.refresh, running: true, step: current };
   rt.changed();
 }
 
@@ -17,24 +17,24 @@ export function step(rt: Runtime, current: RefreshStep): void {
  * note while the documents still load (Philip, 24.11.: the spinner stayed through a whole catch-up).
  */
 export function reach(rt: Runtime): void {
-  if (rt.refresh.connected || !rt.refresh.running) return;
-  rt.refresh = { ...rt.refresh, connected: true };
+  if (rt.uni.refresh.connected || !rt.uni.refresh.running) return;
+  rt.uni.refresh = { ...rt.uni.refresh, connected: true };
   rt.changed();
 }
 
 /** The student asked for the running refresh too (a pull joined it): the sync note shows it from now on. */
 export function watch(rt: Runtime): void {
-  if (rt.refresh.watched) return;
-  rt.refresh = { ...rt.refresh, watched: true };
+  if (rt.uni.refresh.watched) return;
+  rt.uni.refresh = { ...rt.uni.refresh, watched: true };
   rt.changed();
 }
 
 /** The sync's progress (the sync note makes its share and its count of it): its first page read or file loaded is the reach. */
 export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0 || p.downloaded > 0) reach(rt);
-  const progress = heldProgress(rt.refresh.progress, p, rt.refresh.counted);
-  const counted = rt.refresh.counted || (progress.toList === 0 && progress.downloaded + progress.queued > 0);
-  rt.refresh = { ...rt.refresh, progress, counted };
+  const progress = heldProgress(rt.uni.refresh.progress, p, rt.uni.refresh.counted);
+  const counted = rt.uni.refresh.counted || (progress.toList === 0 && progress.downloaded + progress.queued > 0);
+  rt.uni.refresh = { ...rt.uni.refresh, progress, counted };
   rt.changed();
 }
 

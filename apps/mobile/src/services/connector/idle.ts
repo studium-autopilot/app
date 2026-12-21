@@ -9,5 +9,5 @@ import { runningSend } from "./send";
 
 export async function connectorIdle(rt: Runtime): Promise<void> {
   cancelSpaced(rt);
-  await Promise.allSettled([runningSend(rt), runningText(rt), rt.planApplying, rt.decksArriving]);
+  await Promise.allSettled([runningSend(rt), runningText(rt), rt.connector.planApplying, rt.connector.decksArriving]);
 }

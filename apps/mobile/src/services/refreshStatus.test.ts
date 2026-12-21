@@ -46,34 +46,34 @@ describe("the downloads' total", () => {
 
   it("keeps the count through the calendar read after the documents, the same in the note, the documents line and the menu", () => {
     // Only what `step` and `showProgress` touch: the refresh and its change signal.
-    const rt = { refresh: running(null), changed: () => undefined } as unknown as Runtime;
+    const rt = { uni: { refresh: running(null) }, changed: () => undefined } as unknown as Runtime;
     step(rt, "documents");
     showProgress(rt, { listed: 4, toList: 0, downloaded: 0, queued: 2 });
-    let note = noteAfter(null, rt.refresh, null);
+    let note = noteAfter(null, rt.uni.refresh, null);
     showProgress(rt, { listed: 4, toList: 0, downloaded: 0, queued: 1 });
-    note = noteAfter(null, rt.refresh, note);
+    note = noteAfter(null, rt.uni.refresh, note);
     // New modules found: the calendar is read again.
     step(rt, "calendar");
-    note = noteAfter(null, rt.refresh, note);
+    note = noteAfter(null, rt.uni.refresh, note);
     const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
-    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual([
+    expect([noteText, refreshFact({ refresh: rt.uni.refresh, uniLogin }, "2026-12-14")]).toEqual([
       "Lade 0 von 2 …",
       "Lade 0 von 2 …",
     ]);
   });
 
   it("keeps the count through a listing after it showed, the same in the note, the documents line and the menu", () => {
-    const rt = { refresh: running(null), changed: () => undefined } as unknown as Runtime;
+    const rt = { uni: { refresh: running(null) }, changed: () => undefined } as unknown as Runtime;
     step(rt, "documents");
     showProgress(rt, { listed: 4, toList: 0, downloaded: 1, queued: 2 });
-    let note = noteAfter(null, rt.refresh, null);
+    let note = noteAfter(null, rt.uni.refresh, null);
     // A folder to read again after the count showed (the demo's second sync): the count stays, its total too.
     showProgress(rt, { listed: 5, toList: 2, downloaded: 1, queued: 1 });
-    note = noteAfter(null, rt.refresh, note);
+    note = noteAfter(null, rt.uni.refresh, note);
     const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
-    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual([
+    expect([noteText, refreshFact({ refresh: rt.uni.refresh, uniLogin }, "2026-12-14")]).toEqual([
       "Lade 1 von 3 …",
       "Lade 1 von 3 …",
     ]);
