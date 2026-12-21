@@ -17,6 +17,8 @@ import bedMathematik2018 from "../../../../data/catalogs/bed-mathematik-po2018.j
 import bedMathematik2026 from "../../../../data/catalogs/bed-mathematik-po2026.json";
 import bedPhil2015 from "../../../../data/catalogs/bed-philosophie-ethik-po2015.json";
 import bedPhil2026 from "../../../../data/catalogs/bed-philosophie-ethik-po2026.json";
+import bedPhysik2015 from "../../../../data/catalogs/bed-physik-po2015.json";
+import bedPhysik2025 from "../../../../data/catalogs/bed-physik-po2025.json";
 import bedPolitik2018 from "../../../../data/catalogs/bed-politikwissenschaft-po2018.json";
 import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
@@ -32,6 +34,8 @@ import medMathematik2018 from "../../../../data/catalogs/med-mathematik-po2018.j
 import medMathematik2026 from "../../../../data/catalogs/med-mathematik-po2026.json";
 import medPhil2018 from "../../../../data/catalogs/med-philosophie-ethik-po2018.json";
 import medPhil2026 from "../../../../data/catalogs/med-philosophie-ethik-po2026.json";
+import medPhysik2018 from "../../../../data/catalogs/med-physik-po2018.json";
+import medPhysik2025 from "../../../../data/catalogs/med-physik-po2025.json";
 import medPolitik from "../../../../data/catalogs/med-politikwissenschaft-po2024.json";
 import medWiwi from "../../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import { programme, type Bundled } from "./entry";
@@ -52,6 +56,8 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedMathematik2018),
   programme("teaching", bedPhil2026),
   programme("teaching", bedPhil2015),
+  programme("teaching", bedPhysik2025),
+  programme("teaching", bedPhysik2015),
   programme("teaching", bedPolitik),
   programme("teaching", bedPolitik2018),
   programme("teaching", bedWiwi),
@@ -67,6 +73,8 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", medMathematik2018),
   programme("teaching", medPhil2026),
   programme("teaching", medPhil2018),
+  programme("teaching", medPhysik2025),
+  programme("teaching", medPhysik2018),
   programme("teaching", medPolitik),
   programme("teaching", medWiwi),
 ];
