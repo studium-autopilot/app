@@ -70,9 +70,13 @@ export function stripLine(input: StripLineInput): LineLabel[] {
   const inside = (left: number, w: number) => Math.max(0, Math.min(width - w, left));
   const today = days.findIndex((day) => day.today);
   const placed: LineLabel[] = [];
-  const clear = (label: LineLabel) => placed.every((p) => label.left >= p.left + p.width + LINE_GAP || label.left + label.width + LINE_GAP <= p.left);
+  const clear = (label: LineLabel) =>
+    placed.every((p) => label.left >= p.left + p.width + LINE_GAP || label.left + label.width + LINE_GAP <= p.left);
 
-  const heute = today >= 0 && (months || !inCells) ? leftLabel("heute", inside(at(today), smallWidth("heute", scale)), scale, "today") : null;
+  const heute =
+    today >= 0 && (months || !inCells)
+      ? leftLabel("heute", inside(at(today), smallWidth("heute", scale)), scale, "today")
+      : null;
   if (heute) placed.push(heute);
 
   if (months) {
@@ -82,18 +86,23 @@ export function stripLine(input: StripLineInput): LineLabel[] {
         const text = monthShort(month);
         const w = smallWidth(text, scale);
         let left = at(index);
-        if (heute && left < heute.left + heute.width + LINE_GAP && left + w + LINE_GAP > heute.left) left = heute.left + heute.width + LINE_GAP;
+        if (heute && left < heute.left + heute.width + LINE_GAP && left + w + LINE_GAP > heute.left)
+          left = heute.left + heute.width + LINE_GAP;
         return leftLabel(text, inside(left, w), scale, "month");
       });
-    named.filter((label, i) => !named.slice(i + 1).some((next) => next.left < label.left + label.width + LINE_GAP)).forEach((label) => {
-      if (clear(label)) placed.push(label);
-    });
+    named
+      .filter((label, i) => !named.slice(i + 1).some((next) => next.left < label.left + label.width + LINE_GAP))
+      .forEach((label) => {
+        if (clear(label)) placed.push(label);
+      });
   }
 
   if (!inCells) {
     const ranked = [
       ...days.flatMap((day, index) => (day.mark && !day.today ? [{ day, index, kind: "mark" as const }] : [])),
-      ...days.flatMap((day, index) => (!day.mark && !day.today && weekday(day.date) === 1 ? [{ day, index, kind: "day" as const }] : [])),
+      ...days.flatMap((day, index) =>
+        !day.mark && !day.today && weekday(day.date) === 1 ? [{ day, index, kind: "day" as const }] : [],
+      ),
     ];
     for (const { day, index, kind } of ranked) {
       const text = String(Number(day.date.slice(8, 10)));

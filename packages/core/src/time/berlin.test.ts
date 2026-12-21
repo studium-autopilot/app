@@ -32,7 +32,10 @@ describe("berlin", () => {
     real += 90 * 60_000;
     expect(toBerlin(clock.now())).toEqual({ date: "2027-02-08", minute: 780 });
     // Into summer time: the wall clock stays the real one.
-    expect(toBerlin(clockOn("2027-07-01", { now: () => utc("2026-11-12T10:30:00Z") }).now())).toEqual({ date: "2027-07-01", minute: 690 });
+    expect(toBerlin(clockOn("2027-07-01", { now: () => utc("2026-11-12T10:30:00Z") }).now())).toEqual({
+      date: "2027-07-01",
+      minute: 690,
+    });
   });
   it("switches offset at the EU rule", () => {
     expect(berlinOffsetMinutes(utc("2026-03-29T00:59:00Z"))).toBe(60);

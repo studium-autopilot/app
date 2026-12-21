@@ -9,7 +9,19 @@ import { enclosing } from "../tokens/radius";
 import { RADIUS, SPACE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 import { boxNeed, roomStyleFor, twinsOf } from "./weekBoxes";
-import { BOX_INSET, crowdedScale, drawnBox, evenScale, filledScale, hourAxis, hourLabelTop, place, ROOM_GROWTH, scaleHeight, scaleY } from "./weekPlacement";
+import {
+  BOX_INSET,
+  crowdedScale,
+  drawnBox,
+  evenScale,
+  filledScale,
+  hourAxis,
+  hourLabelTop,
+  place,
+  ROOM_GROWTH,
+  scaleHeight,
+  scaleY,
+} from "./weekPlacement";
 
 export interface WeekGridViewProps {
   grid: WeekGrid;
@@ -45,7 +57,21 @@ export interface WeekGridViewProps {
 }
 
 /** Monday to Friday (plus weekend days with sessions) as a grid, always; today's column tinted, "jetzt" as a ring. */
-export function WeekGridView({ grid, today, nameOf, hourHeight = 40, fillHeight, compact = false, names = false, growCrowded = false, roomGrowth = ROOM_GROWTH, usualOf, onPressItem, onPressGroup, initialWidth = 0 }: WeekGridViewProps) {
+export function WeekGridView({
+  grid,
+  today,
+  nameOf,
+  hourHeight = 40,
+  fillHeight,
+  compact = false,
+  names = false,
+  growCrowded = false,
+  roomGrowth = ROOM_GROWTH,
+  usualOf,
+  onPressItem,
+  onPressGroup,
+  initialWidth = 0,
+}: WeekGridViewProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(initialWidth);
@@ -62,7 +88,8 @@ export function WeekGridView({ grid, today, nameOf, hourHeight = 40, fillHeight,
   const twins = useMemo(() => twinsOf(grid.items), [grid.items]);
   // One room form for every box of the grid, by the columns' width (`roomStyleFor`).
   const roomStyle = roomStyleFor(columnWidth);
-  const needed = (items: readonly GridItem[], boxWidth: number) => boxNeed(items, boxWidth, nameOf, names, twins, roomStyle, grow);
+  const needed = (items: readonly GridItem[], boxWidth: number) =>
+    boxNeed(items, boxWidth, nameOf, names, twins, roomStyle, grow);
   // Where the grid fills a height (iPad landscape, the week down to ≡) the hours share it alike and grow no further.
   const scale =
     fillHeight !== undefined
@@ -92,19 +119,43 @@ export function WeekGridView({ grid, today, nameOf, hourHeight = 40, fillHeight,
         </View>
         <View style={{ height: bodyHeight + 8 }}>
           {hours.map((m) => (
-            <View key={m} style={[styles.hourLine, { top: scaleY(scale, m) + LINE_TOP, left: axis, borderColor: colors.border }]} />
+            <View
+              key={m}
+              style={[styles.hourLine, { top: scaleY(scale, m) + LINE_TOP, left: axis, borderColor: colors.border }]}
+            />
           ))}
           {hours.map((m, i) =>
             i % step === 0 && i < hours.length - 1 ? (
               // One line, never a digit over a digit (`hourAxis` makes the room; `fit` only catches what its estimate missed).
-              <Txt key={`l${m}`} variant="small" tone="faint" tabular fit style={[styles.hourLabel, { top: hourLabelTop(scaleY(scale, m) + LINE_TOP, labelLine), width: gutter.label }]}>
+              <Txt
+                key={`l${m}`}
+                variant="small"
+                tone="faint"
+                tabular
+                fit
+                style={[
+                  styles.hourLabel,
+                  { top: hourLabelTop(scaleY(scale, m) + LINE_TOP, labelLine), width: gutter.label },
+                ]}
+              >
                 {String(m / 60)}
               </Txt>
             ) : null,
           )}
           {grid.days.map((day, i) =>
             day === today ? (
-              <View key={day} style={[styles.todayColumn, { left: axis + i * columnWidth, width: columnWidth, height: bodyHeight, backgroundColor: colors.todaySoft }]} />
+              <View
+                key={day}
+                style={[
+                  styles.todayColumn,
+                  {
+                    left: axis + i * columnWidth,
+                    width: columnWidth,
+                    height: bodyHeight,
+                    backgroundColor: colors.todaySoft,
+                  },
+                ]}
+              />
             ) : null,
           )}
           {drawn.map((one, index) => {

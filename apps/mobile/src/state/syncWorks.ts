@@ -27,10 +27,16 @@ export interface SyncWorks {
   close(): void;
 }
 
-export function syncWorks(deps: Pick<AppStoreDeps, "sync" | "relay" | "relayForegroundEveryMs">, hooks: SyncHooks): SyncWorks {
+export function syncWorks(
+  deps: Pick<AppStoreDeps, "sync" | "relay" | "relayForegroundEveryMs">,
+  hooks: SyncHooks,
+): SyncWorks {
   const lock = syncLock();
   const icloud = syncWork(deps.sync, hooks, { key: "sync", timing: ICLOUD_TIMING, lock });
-  const relayTiming = { ...RELAY_TIMING, foregroundEveryMs: deps.relayForegroundEveryMs ?? RELAY_TIMING.foregroundEveryMs };
+  const relayTiming = {
+    ...RELAY_TIMING,
+    foregroundEveryMs: deps.relayForegroundEveryMs ?? RELAY_TIMING.foregroundEveryMs,
+  };
   const relay = syncWork(deps.relay, hooks, { key: "relay", timing: relayTiming, lock });
   const both = [icloud, relay];
   const each = async (work: (one: SyncWork) => Promise<void>, order: readonly SyncWork[] = both) => {

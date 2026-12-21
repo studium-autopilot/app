@@ -12,7 +12,17 @@ import { useLayout } from "../tokens/useLayout";
  * cards lay out unseen in the estimate's split, so none jumps to another column in view. The columns are equally wide, so a
  * card is as tall in any of them. At accessibility text sizes half as many columns, as `TileGrid`.
  */
-export function Columns({ columns: asked, heights, measured = false, children }: { columns: number; heights: readonly number[]; measured?: boolean; children: ReactNode }) {
+export function Columns({
+  columns: asked,
+  heights,
+  measured = false,
+  children,
+}: {
+  columns: number;
+  heights: readonly number[];
+  measured?: boolean;
+  children: ReactNode;
+}) {
   const { largeText, regular } = useLayout();
   const gap = regular ? SPACE.m : SPACE.s;
   const columns = largeText ? Math.ceil(asked / 2) : asked;
@@ -21,8 +31,17 @@ export function Columns({ columns: asked, heights, measured = false, children }:
   const [sizes, setSizes] = useState<Readonly<Record<string, number>>>({});
   const known = measured ? keys.map((key) => sizes[key]) : [];
   const ready = known.length > 0 && known.every((h) => h !== undefined);
-  const split = ready ? evenColumns(known.map((h) => (h as number) + gap), columns) : balanceColumns(items.map((_, i) => heights[i] ?? 1), columns);
-  const record = (key: string, height: number) => setSizes((old) => (old[key] === Math.round(height) ? old : { ...old, [key]: Math.round(height) }));
+  const split = ready
+    ? evenColumns(
+        known.map((h) => (h as number) + gap),
+        columns,
+      )
+    : balanceColumns(
+        items.map((_, i) => heights[i] ?? 1),
+        columns,
+      );
+  const record = (key: string, height: number) =>
+    setSizes((old) => (old[key] === Math.round(height) ? old : { ...old, [key]: Math.round(height) }));
   return (
     <View style={[styles.row, { gap }, measured && !ready ? styles.unseen : null]}>
       {split.map((indices, c) => (

@@ -13,7 +13,15 @@ export interface StripCell {
 }
 
 /** Things in order as a strip of equal cells sharing the width (a module's chapters): the fill or the outline says what each is. */
-export function CellStrip({ cells, height = 22, gap = 3 }: { cells: readonly StripCell[]; height?: number; gap?: number }) {
+export function CellStrip({
+  cells,
+  height = 22,
+  gap = 3,
+}: {
+  cells: readonly StripCell[];
+  height?: number;
+  gap?: number;
+}) {
   return (
     <View style={[styles.strip, { height, gap }]} accessible={false}>
       {cells.map((cell) => {
@@ -27,7 +35,9 @@ export function CellStrip({ cells, height = 22, gap = 3 }: { cells: readonly Str
               cell.edge ? [styles.outline, { borderColor: cell.edge }] : null,
             ]}
           >
-            {share !== null && cell.fill ? <View style={[styles.part, { width: `${share * 100}%`, backgroundColor: cell.fill }]} /> : null}
+            {share !== null && cell.fill ? (
+              <View style={[styles.part, { width: `${share * 100}%`, backgroundColor: cell.fill }]} />
+            ) : null}
           </View>
         );
       })}

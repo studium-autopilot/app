@@ -9,7 +9,8 @@
  * the main database must stay in it.
  */
 export function databaseDirectory(defaultDirectory: string, folder: string): string {
-  if (/\/Documents\/SQLite\/?$/.test(defaultDirectory)) return defaultDirectory.replace(/\/Documents\/SQLite\/?$/, `/Library/Application Support/${folder}`);
+  if (/\/Documents\/SQLite\/?$/.test(defaultDirectory))
+    return defaultDirectory.replace(/\/Documents\/SQLite\/?$/, `/Library/Application Support/${folder}`);
   if (folder === "SQLite") return defaultDirectory;
   if (/\/SQLite\/?$/.test(defaultDirectory)) return defaultDirectory.replace(/\/SQLite\/?$/, `/${folder}`);
   return `${defaultDirectory.replace(/\/$/, "")}/${folder}`;

@@ -11,7 +11,10 @@ import type { D1Database } from "./d1Store";
 import { base64url, INVITE, PEPPER, platform, testDatabase } from "./testing";
 import { relayStorage, RELAY_ORIGIN } from "./testingRelay";
 
-const NO_SOURCES = { central: { load: async () => ({ kind: "unavailable" }) }, mensa: { plan: async () => ({ kind: "unavailable" }) } } as unknown as Sources;
+const NO_SOURCES = {
+  central: { load: async () => ({ kind: "unavailable" }) },
+  mensa: { plan: async () => ({ kind: "unavailable" }) },
+} as unknown as Sources;
 const APP = "io.github.pdotwalt.studiumautopilot";
 const DIGEST = new Uint8Array(32).fill(0x5a);
 const SWITCH = `${APP}:${Buffer.from(DIGEST).toString("hex")}`;
@@ -25,22 +28,44 @@ let disposeDb: () => Promise<void>;
 let relay: Awaited<ReturnType<typeof relayStorage>>;
 beforeAll(async () => {
   ca = await androidAuthority(Date.now());
-  worker = createWorker(() => NO_SOURCES, undefined, { attestationKinds: [APP_ATTEST, androidKeyKind(new Set([ca.rootPin]))] });
+  worker = createWorker(() => NO_SOURCES, undefined, {
+    attestationKinds: [APP_ATTEST, androidKeyKind(new Set([ca.rootPin]))],
+  });
   ({ db, dispose: disposeDb } = await testDatabase());
   relay = await relayStorage();
 });
-afterAll(async () => { await disposeDb(); await relay.mf.dispose(); });
+afterAll(async () => {
+  await disposeDb();
+  await relay.mf.dispose();
+});
 
 async function listCheckedAgo(age: number | null) {
   await db.prepare("DELETE FROM attest_status").run();
-  if (age !== null) await db.prepare("INSERT INTO attest_status (id, serials, last_modified, fetched_at) VALUES (1, ?1, NULL, ?2)").bind(SERIALS, Date.now() - age).run();
+  if (age !== null)
+    await db
+      .prepare("INSERT INTO attest_status (id, serials, last_modified, fetched_at) VALUES (1, ?1, NULL, ?2)")
+      .bind(SERIALS, Date.now() - age)
+      .run();
 }
 
-const envWith = (switches: Partial<Env>): Env => ({ DB: db, RELAY: relay.db, SYNC: relay.r2, PEPPER: base64url(PEPPER), INVITE, SYNC_RELAY: "on", ...switches }) as Env;
+const envWith = (switches: Partial<Env>): Env =>
+  ({
+    DB: db,
+    RELAY: relay.db,
+    SYNC: relay.r2,
+    PEPPER: base64url(PEPPER),
+    INVITE,
+    SYNC_RELAY: "on",
+    ...switches,
+  }) as Env;
 let sent = 0;
 async function post(env: Env, path: string, body: unknown): Promise<{ status: number; body: Record<string, unknown> }> {
   const headers = { "content-type": "application/json", "cf-connecting-ip": `198.19.${++sent >> 8}.${sent & 255}` };
-  const answer = await worker.fetch(new Request(`${RELAY_ORIGIN}${path}`, { method: "POST", headers, body: JSON.stringify(body) }), env, { waitUntil: () => undefined });
+  const answer = await worker.fetch(
+    new Request(`${RELAY_ORIGIN}${path}`, { method: "POST", headers, body: JSON.stringify(body) }),
+    env,
+    { waitUntil: () => undefined },
+  );
   return { status: answer.status, body: (await answer.json()) as Record<string, unknown> };
 }
 const challengeOf = async (env: Env, path: string) => {
@@ -48,17 +73,34 @@ const challengeOf = async (env: Env, path: string) => {
   expect(res.status, JSON.stringify(res.body)).toBe(200);
   return res.body.challenge as string;
 };
-const chainOver = async (data: string) => androidChain(ca, { challenge: await platform.crypto.sha256(platform.utf8Encode(data)), packageName: APP, digest: DIGEST, now: Date.now() });
+const chainOver = async (data: string) =>
+  androidChain(ca, {
+    challenge: await platform.crypto.sha256(platform.utf8Encode(data)),
+    packageName: APP,
+    digest: DIGEST,
+    now: Date.now(),
+  });
 const linkBody = async (challenge: string) => {
   const secret = randomBytes(32).toString("base64url");
-  return { key: base64url(randomBytes(32)), upload_secret: secret, attestation: { kind: "android-key", challenge, chain: await chainOver(linkClientData(challenge, secret)) } };
+  return {
+    key: base64url(randomBytes(32)),
+    upload_secret: secret,
+    attestation: { kind: "android-key", challenge, chain: await chainOver(linkClientData(challenge, secret)) },
+  };
 };
 const spaceBody = async (challenge: string) => {
   const token = newToken();
-  return { challenge, token, proof: { kind: "android-key", chain: await chainOver(await spaceClientData(platform, challenge, token)) } };
+  return {
+    challenge,
+    token,
+    proof: { kind: "android-key", chain: await chainOver(await spaceClientData(platform, challenge, token)) },
+  };
 };
 const OFF = [{ error: "android_key_off" }, { error: "gate_off" }];
-const challenges = async (env: Env) => [(await post(env, "/v1/link/challenge", { kind: "android-key" })).body, (await post(env, "/v1/sync/challenge", { kind: "android-key" })).body];
+const challenges = async (env: Env) => [
+  (await post(env, "/v1/link/challenge", { kind: "android-key" })).body,
+  (await post(env, "/v1/sync/challenge", { kind: "android-key" })).body,
+];
 
 describe("android-key gate", () => {
   it("stays off when unset, malformed, or when the status list is missing/stale (>14d)", async () => {
@@ -81,9 +123,13 @@ describe("android-key gate", () => {
 
     const otherSc = await challengeOf(env, "/v1/sync/challenge");
     const forLink = await linkBody(otherSc);
-    expect(await post(env, "/v1/sync/space", { challenge: otherSc, token: newToken(), proof: forLink.attestation })).toEqual({ status: 403, body: { error: "proof_refused" } });
+    expect(
+      await post(env, "/v1/sync/space", { challenge: otherSc, token: newToken(), proof: forLink.attestation }),
+    ).toEqual({ status: 403, body: { error: "proof_refused" } });
     const otherLc = await challengeOf(env, "/v1/link/challenge");
     const { proof } = await spaceBody(otherLc);
-    expect(await post(env, "/v1/link", { ...(await linkBody(otherLc)), attestation: { ...proof, challenge: otherLc } })).toEqual({ status: 403, body: { error: "device_not_verified" } });
+    expect(
+      await post(env, "/v1/link", { ...(await linkBody(otherLc)), attestation: { ...proof, challenge: otherLc } }),
+    ).toEqual({ status: 403, body: { error: "device_not_verified" } });
   });
 });

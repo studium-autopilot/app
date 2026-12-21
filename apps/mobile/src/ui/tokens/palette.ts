@@ -46,7 +46,12 @@ export function colourSetOf(look: Look): ColourSet {
 
 /** A table with one entry per look, each worked out once. */
 export function perLook<T>(make: (look: Look) => T): Readonly<Record<Look, T>> {
-  return { light: make("light"), dark: make("dark"), obsidianLight: make("obsidianLight"), obsidianDark: make("obsidianDark") };
+  return {
+    light: make("light"),
+    dark: make("dark"),
+    obsidianLight: make("obsidianLight"),
+    obsidianDark: make("obsidianDark"),
+  };
 }
 
 /**
@@ -58,8 +63,22 @@ export function perLook<T>(make: (look: Look) => T): Readonly<Record<Look, T>> {
 export type Category = "teaching" | "exam" | "deadline" | "learning" | "documents" | "neutral";
 
 export const CATEGORY_COLOURS: Readonly<Record<Look, Readonly<Record<Category, string>>>> = {
-  light: { teaching: "#137738", exam: "#b71920", deadline: "#9c5902", learning: "#763ebd", documents: "#09707f", neutral: "#4d586c" },
-  dark: { teaching: "#82d399", exam: "#f06b68", deadline: "#f8bb5e", learning: "#c895ee", documents: "#50bdcb", neutral: "#b0b8c6" },
+  light: {
+    teaching: "#137738",
+    exam: "#b71920",
+    deadline: "#9c5902",
+    learning: "#763ebd",
+    documents: "#09707f",
+    neutral: "#4d586c",
+  },
+  dark: {
+    teaching: "#82d399",
+    exam: "#f06b68",
+    deadline: "#f8bb5e",
+    learning: "#c895ee",
+    documents: "#50bdcb",
+    neutral: "#b0b8c6",
+  },
   obsidianLight: OBSIDIAN_CATEGORIES.light,
   obsidianDark: OBSIDIAN_CATEGORIES.dark,
 };
@@ -183,7 +202,12 @@ const DARK: Palette = {
   progress: "#95bbff",
 };
 
-export const PALETTES: Readonly<Record<Look, Palette>> = { light: LIGHT, dark: DARK, obsidianLight: OBSIDIAN_PALETTES.light, obsidianDark: OBSIDIAN_PALETTES.dark };
+export const PALETTES: Readonly<Record<Look, Palette>> = {
+  light: LIGHT,
+  dark: DARK,
+  obsidianLight: OBSIDIAN_PALETTES.light,
+  obsidianDark: OBSIDIAN_PALETTES.dark,
+};
 
 /** Event kinds in the calendar, agenda and widgets; deadlines use `warn`. Teaching ("uni") is the teaching category. */
 export type EventKind = "exam" | "uni" | "event";

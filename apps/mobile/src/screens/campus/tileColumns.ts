@@ -24,7 +24,18 @@ export function tileColumns(counts: number | readonly number[], max: number): nu
  */
 export function wordWidth(word: string, size: number): number {
   let em = 0;
-  for (const c of word) em += /[iljI.,:;'!|]/.test(c) ? 0.28 : /[tfr-]/.test(c) ? 0.4 : /[mw]/.test(c) ? 0.9 : /[MW]/.test(c) ? 1 : /[A-ZÄÖÜ]/.test(c) ? 0.7 : 0.6;
+  for (const c of word)
+    em += /[iljI.,:;'!|]/.test(c)
+      ? 0.28
+      : /[tfr-]/.test(c)
+        ? 0.4
+        : /[mw]/.test(c)
+          ? 0.9
+          : /[MW]/.test(c)
+            ? 1
+            : /[A-ZÄÖÜ]/.test(c)
+              ? 0.7
+              : 0.6;
   return em * size;
 }
 
@@ -35,8 +46,18 @@ const TILE_FRAME = 2 * 10 + 28 + 8 + 2;
  * The most tiles per row (up to `max`) whose text is wide enough for every word of every name (15 pt) and line (13 pt) at the
  * text scale: lines then break only between words, never inside one ("Universitätsbiblio-/thek" six to a row, review o2).
  */
-export function tilesPerRow(texts: readonly { name: string; about: string }[], width: number, gap: number, scale: number, max: number): number {
-  const words = (text: string, size: number) => text.split(/\s+/).filter(Boolean).map((word) => wordWidth(word, size));
+export function tilesPerRow(
+  texts: readonly { name: string; about: string }[],
+  width: number,
+  gap: number,
+  scale: number,
+  max: number,
+): number {
+  const words = (text: string, size: number) =>
+    text
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => wordWidth(word, size));
   const longest = Math.max(0, ...texts.flatMap((t) => [...words(t.name, 15), ...words(t.about, 13)])) * scale;
   for (let n = max; n > 1; n--) if ((width - (n - 1) * gap) / n - TILE_FRAME >= longest) return n;
   return 1;

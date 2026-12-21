@@ -16,7 +16,13 @@ export function protectedResource(request: HttpRequest): HttpResponse {
   const { issuer, resource } = serverOf(request);
   return jsonResponse(
     200,
-    { resource, authorization_servers: [issuer], scopes_supported: [SCOPE], bearer_methods_supported: ["header"], resource_name: "Studium Autopilot" },
+    {
+      resource,
+      authorization_servers: [issuer],
+      scopes_supported: [SCOPE],
+      bearer_methods_supported: ["header"],
+      resource_name: "Studium Autopilot",
+    },
     PUBLIC,
   );
 }

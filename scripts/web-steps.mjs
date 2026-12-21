@@ -13,7 +13,20 @@ const TAPPABLE = ["button", "link", "tab", "checkbox", "radio", "switch", "optio
 const DIALOGS = "[role=dialog], [role=alertdialog], [aria-modal=true]";
 
 /** The steps that act on the page or check it, as `--<kind> <value>`; `role` and `field` qualify the next one. */
-export const STEP_KINDS = ["tap", "tap-exact", "long-press", "type", "key", "scroll", "resize", "link", "wait", "clock", "shot", ...CHECK_KINDS];
+export const STEP_KINDS = [
+  "tap",
+  "tap-exact",
+  "long-press",
+  "type",
+  "key",
+  "scroll",
+  "resize",
+  "link",
+  "wait",
+  "clock",
+  "shot",
+  ...CHECK_KINDS,
+];
 
 /** The steps without a value, as `--<kind>`. */
 export const BARE_STEP_KINDS = ["pull", "back"];
@@ -34,7 +47,10 @@ async function find(page, candidates) {
       }
     }
     if (Date.now() > deadline) {
-      const hidden = (await Promise.all(candidates(page, false).map((candidate) => candidate.count()))).reduce((a, b) => a + b, 0);
+      const hidden = (await Promise.all(candidates(page, false).map((candidate) => candidate.count()))).reduce(
+        (a, b) => a + b,
+        0,
+      );
       throw new Error(`nothing visible matches within ${STEP_TIMEOUT / 1000} s${hidden ? ` (${hidden} hidden)` : ""}`);
     }
     await page.waitForTimeout(200);
@@ -47,35 +63,44 @@ async function find(page, candidates) {
  * zurücksetzen?" over "Zurücksetzen"); with --tap-exact everywhere, so a button whose text is the label but whose name says more
  * ("Datei hinzufügen", showing "Hinzufügen") never wins over the one named so.
  */
-const pressable = ({ value, kind, role }) => (scope, inDialog) => {
-  const exact = kind === "tap-exact";
-  const named = (role ? [role] : TAPPABLE).map((name) => scope.getByRole(name, { name: value, exact })).reduce((a, b) => a.or(b));
-  if (role) return [named];
-  const text = scope.getByText(value, { exact });
-  return inDialog || exact ? [named, text] : [named.or(text)];
-};
+const pressable =
+  ({ value, kind, role }) =>
+  (scope, inDialog) => {
+    const exact = kind === "tap-exact";
+    const named = (role ? [role] : TAPPABLE)
+      .map((name) => scope.getByRole(name, { name: value, exact }))
+      .reduce((a, b) => a.or(b));
+    if (role) return [named];
+    const text = scope.getByText(value, { exact });
+    return inDialog || exact ? [named, text] : [named.or(text)];
+  };
 
 /**
  * What --type fills: the first field, or with --field the one whose own name or own label (the text right before it: a
  * TextField's caption) is the label, else whose name or label contains it. Only a field's own label counts: a text that is the
  * label elsewhere on the page ("ECTS" over a table) never hands the step to the next field after it.
  */
-const fillable = ({ field }) => (scope) => {
-  const fields = (name, exact) => scope.getByRole("textbox", { name, exact }).or(scope.getByRole("searchbox", { name, exact }));
-  if (field === undefined) return [scope.getByRole("textbox").or(scope.getByRole("searchbox"))];
-  const own = "xpath=following-sibling::*[1][self::input or self::textarea]";
-  const labelled = (exact) => scope.getByText(field, { exact }).locator(own);
-  return [fields(field, true).or(labelled(true)), fields(field, false).or(labelled(false))];
-};
+const fillable =
+  ({ field }) =>
+  (scope) => {
+    const fields = (name, exact) =>
+      scope.getByRole("textbox", { name, exact }).or(scope.getByRole("searchbox", { name, exact }));
+    if (field === undefined) return [scope.getByRole("textbox").or(scope.getByRole("searchbox"))];
+    const own = "xpath=following-sibling::*[1][self::input or self::textarea]";
+    const labelled = (exact) => scope.getByText(field, { exact }).locator(own);
+    return [fields(field, true).or(labelled(true)), fields(field, false).or(labelled(false))];
+  };
 
 /** `tap "Label"`, with the step's --role or --field, for the failure line. */
 const describe = ({ kind, value, role, field, files }) =>
   `${kind}${value === "" ? "" : ` "${value}"`}${role ? ` (role ${role})` : ""}${field !== undefined ? ` (field "${field}")` : ""}${files ? ` (files ${files})` : ""}`;
 
 /** The first line of Playwright's error, plus the line of its call log that says why an element could not be acted on. */
+// eslint-disable-next-line no-control-regex -- Playwright colours its call log.
+const ANSI_ESCAPE = /\x1b\[[0-9;]*m/g;
+
 const reason = (error) => {
-  // eslint-disable-next-line no-control-regex -- Playwright colours its call log.
-  const lines = String(error.message).replace(/\x1b\[[0-9;]*m/g, "").split("\n");
+  const lines = String(error.message).replace(ANSI_ESCAPE, "").split("\n");
   const why = lines.find((line) => /intercepts pointer events|is not visible|is not enabled|is not stable/.test(line));
   return why ? `${lines[0]} (${why.trim()})` : lines[0];
 };
@@ -86,7 +111,11 @@ const reason = (error) => {
  * directory), `log` takes the failure lines and `info` the --shot lines and a press's fallback line (`web-tap.mjs`; by default the
  * console's error and output streams). Resolves to true when every step found its target.
  */
-export async function runSteps(page, steps, { label, shot, sizeOf, base = process.cwd(), log = console.error, info = console.log }) {
+export async function runSteps(
+  page,
+  steps,
+  { label, shot, sizeOf, base = process.cwd(), log = console.error, info = console.log },
+) {
   /** When the last --pull went out: the shots after it say how long after. */
   let pulledAt = null;
   const perform = async ({ kind, value, ...step }) => {
@@ -95,11 +124,14 @@ export async function runSteps(page, steps, { label, shot, sizeOf, base = proces
     // A check changes nothing, so nothing settles after it.
     if (CHECK_KINDS.includes(kind)) return runCheck(page, { kind, value }, { timeout: STEP_TIMEOUT, dialogs: DIALOGS });
     if (kind === "shot") {
-      info(`  shot ${value}${pulledAt === null ? "" : ` ${((Date.now() - pulledAt) / 1000).toFixed(1)} s after the pull`}`);
+      info(
+        `  shot ${value}${pulledAt === null ? "" : ` ${((Date.now() - pulledAt) / 1000).toFixed(1)} s after the pull`}`,
+      );
       return shot(value);
     }
     if (kind === "pull") {
-      if (!(await page.evaluate(() => globalThis.__saPull?.() ?? false))) throw new Error("no visible page can be pulled to refresh");
+      if (!(await page.evaluate(() => globalThis.__saPull?.() ?? false)))
+        throw new Error("no visible page can be pulled to refresh");
       pulledAt = Date.now();
     } else if (kind === "back") {
       await back(page, { dialogs: DIALOGS });
@@ -110,13 +142,20 @@ export async function runSteps(page, steps, { label, shot, sizeOf, base = proces
       const files = step.files ? step.files.split(",").map((path) => resolve(base, path)) : null;
       // react-native-web's Pressable fires onLongPress after 500 ms held, and then drops the click.
       const hold = kind === "long-press" ? 800 : 0;
-      await press(page, target, { hold, files, timeout: STEP_TIMEOUT, info: (line) => info(`  ${label}: ${describe({ kind, value, ...step })}: ${line}`) });
+      await press(page, target, {
+        hold,
+        files,
+        timeout: STEP_TIMEOUT,
+        info: (line) => info(`  ${label}: ${describe({ kind, value, ...step })}: ${line}`),
+      });
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.
       const day = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
       const date = day && (await field.evaluate((node) => node.type === "date"));
-      await field.fill(date ? `${day[3]}-${day[2].padStart(2, "0")}-${day[1].padStart(2, "0")}` : value, { timeout: STEP_TIMEOUT });
+      await field.fill(date ? `${day[3]}-${day[2].padStart(2, "0")}-${day[1].padStart(2, "0")}` : value, {
+        timeout: STEP_TIMEOUT,
+      });
     } else if (kind === "key") {
       await page.keyboard.press(value);
     } else if (kind === "resize") {

@@ -29,7 +29,8 @@ export function memoryPlanInbox() {
   const calls = { state: 0, put: 0 };
   const grant = { live: true };
   const sentOn = (linkId: string, day: string) => (days.get(linkId)?.day === day ? (days.get(linkId)?.sent ?? 0) : 0);
-  const waiting = (linkId: string, now: number) => entries.filter((entry) => entry.linkId === linkId && entry.expiresAt > now);
+  const waiting = (linkId: string, now: number) =>
+    entries.filter((entry) => entry.linkId === linkId && entry.expiresAt > now);
   const entry = ({ id, grantId, sentAt, expiresAt }: PlanRecord) => ({ id, grantId, sentAt, expiresAt });
   const store: PlanInboxStore = {
     async state(linkId, grantId, day, now) {
@@ -48,7 +49,13 @@ export function memoryPlanInbox() {
       calls.put++;
       const live = waiting(change.linkId, rules.now);
       const bytes = live.reduce((sum, one) => sum + one.sealed.length, change.sealed.length);
-      if (!grant.live || sentOn(change.linkId, rules.day) >= rules.perDay || live.length + 1 > rules.maxEntries || bytes > rules.maxBytes) return false;
+      if (
+        !grant.live ||
+        sentOn(change.linkId, rules.day) >= rules.perDay ||
+        live.length + 1 > rules.maxEntries ||
+        bytes > rules.maxBytes
+      )
+        return false;
       entries.push(change);
       days.set(change.linkId, { day: rules.day, sent: sentOn(change.linkId, rules.day) + 1 });
       return true;
@@ -69,8 +76,12 @@ export function memoryPlanInbox() {
 }
 
 /** The real writer over `plans` (a fresh inbox by default), for the test handler's link and grant. */
-export const testPlanWriter = (clock: Clock, plans: PlanInboxStore = memoryPlanInbox().store, grantId = TEST_GRANT, platform = nodePlatform()) =>
-  planWriter({ plans, platform, clock, key: TEST_KEY, linkId: TEST_LINK, grantId });
+export const testPlanWriter = (
+  clock: Clock,
+  plans: PlanInboxStore = memoryPlanInbox().store,
+  grantId = TEST_GRANT,
+  platform = nodePlatform(),
+) => planWriter({ plans, platform, clock, key: TEST_KEY, linkId: TEST_LINK, grantId });
 
 /**
  * Node's platform with its random bytes drawn from a fixed sequence (a Lehmer generator), so ids, IVs and sealed bytes repeat
@@ -79,7 +90,8 @@ export const testPlanWriter = (clock: Clock, plans: PlanInboxStore = memoryPlanI
 export function seededPlatform(seed = 1): Platform {
   const node = nodePlatform();
   let state = seed;
-  const randomBytes = (length: number) => Uint8Array.from({ length }, () => (state = (state * 48_271) % 2_147_483_647) & 0xff);
+  const randomBytes = (length: number) =>
+    Uint8Array.from({ length }, () => (state = (state * 48_271) % 2_147_483_647) & 0xff);
   return { ...node, crypto: { ...node.crypto, randomBytes } };
 }
 
@@ -121,7 +133,13 @@ const B180: AgentPlanModule = {
   progress: 0.25,
   expected: 0.5,
   chapterList: [
-    { id: "k7f3", number: "1", title: "Testkapitel I", understood: true, parts: [{ id: "k7f3/p2x9", number: "1.1", title: "Testteil I.1", understood: true }] },
+    {
+      id: "k7f3",
+      number: "1",
+      title: "Testkapitel I",
+      understood: true,
+      parts: [{ id: "k7f3/p2x9", number: "1.1", title: "Testteil I.1", understood: true }],
+    },
     { id: "m4q8", number: "2", title: "Testkapitel II" },
     { id: "r2d5", number: "3", title: "Testkapitel III" },
     { id: "t9w1", number: "4", title: "Testkapitel IV" },
@@ -131,7 +149,14 @@ const B180: AgentPlanModule = {
 /** `snapshot` with the invented app parts, their modules carrying chapter rows and the share as an app at consent 3 uploads them. */
 export function withPlanRows(snapshot: AgentSnapshot): AgentSnapshot {
   const parts = withAppParts(snapshot);
-  return { ...parts, plan: { ...(parts.plan as NonNullable<AgentSnapshot["plan"]>), modules: [S100, B180], settings: { share: null, used: 70 } } };
+  return {
+    ...parts,
+    plan: {
+      ...(parts.plan as NonNullable<AgentSnapshot["plan"]>),
+      modules: [S100, B180],
+      settings: { share: null, used: 70 },
+    },
+  };
 }
 
 /**
@@ -148,13 +173,18 @@ export function worstRowsModule(code: ModuleCode): PlanRowsModule {
   const key = (row: string) => `${code}:WS 2026/27:${row}`;
   const parts = 4;
   const chapters = AGENT_PLAN_MODULE_ROWS / (parts + 1);
-  if (!Number.isInteger(chapters)) throw new Error(`${AGENT_PLAN_MODULE_ROWS} rows don't make chapters of ${parts} sub-chapters`);
+  if (!Number.isInteger(chapters))
+    throw new Error(`${AGENT_PLAN_MODULE_ROWS} rows don't make chapters of ${parts} sub-chapters`);
   return {
     moduleCode: code,
     semester: "WS 2026/27",
     chapters: Array.from({ length: chapters }, (_, i) => {
       const chapter = id();
-      const sub = Array.from({ length: parts }, (_, j) => ({ key: key(`${chapter}/${id()}`), number: `${i + 1}.${j + 1}`, title: title(i * 10 + j) }));
+      const sub = Array.from({ length: parts }, (_, j) => ({
+        key: key(`${chapter}/${id()}`),
+        number: `${i + 1}.${j + 1}`,
+        title: title(i * 10 + j),
+      }));
       return { key: key(chapter), number: `${i + 1}`, title: title(i), parts: sub };
     }),
   };

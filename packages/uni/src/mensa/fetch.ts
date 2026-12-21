@@ -22,13 +22,19 @@ export function mealPlanUrl(canteen: Canteen, now: number): string {
  * connection is `offline`; an error status `unavailable`; an answer from elsewhere, too large or not the feed's shape
  * `unrecognised`. Nothing is retried here.
  */
-export async function fetchMealPlan(session: Session, canteen: Canteen, clock: Clock, signal: AbortSignalLike | null = null): Promise<MealPlanResult> {
+export async function fetchMealPlan(
+  session: Session,
+  canteen: Canteen,
+  clock: Clock,
+  signal: AbortSignalLike | null = null,
+): Promise<MealPlanResult> {
   if (session.service !== "mensa") throw new Error("fetchMealPlan: needs a mensa session");
   let page;
   try {
     page = await session.fetchPage({ url: mealPlanUrl(canteen, clock.now()), maxBytes: MEAL_PLAN_MAX_BYTES, signal });
   } catch (error) {
-    if (isUniError(error) && (error.kind === "network" || error.kind === "timeout" || error.kind === "aborted")) return { kind: "offline" };
+    if (isUniError(error) && (error.kind === "network" || error.kind === "timeout" || error.kind === "aborted"))
+      return { kind: "offline" };
     if (isUniError(error)) return { kind: "unrecognised" };
     throw error;
   }

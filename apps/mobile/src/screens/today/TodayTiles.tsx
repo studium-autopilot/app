@@ -1,8 +1,27 @@
-import { daysBetween, isOtherProgramme, type DashboardTiles, type IsoDate, type WeekPosition } from "@studium-autopilot/core";
+import {
+  daysBetween,
+  isOtherProgramme,
+  type DashboardTiles,
+  type IsoDate,
+  type WeekPosition,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
-import { count, dateRange, dateWithDistance, distance, endsSoon, joinParts, orientationLine, shortDate, Tile, TileGrid, time, useLayout } from "../../ui";
+import {
+  count,
+  dateRange,
+  dateWithDistance,
+  distance,
+  endsSoon,
+  joinParts,
+  orientationLine,
+  shortDate,
+  Tile,
+  TileGrid,
+  time,
+  useLayout,
+} from "../../ui";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
 import { gradeTile } from "./gradeTile";
@@ -15,13 +34,22 @@ import { moduleLabel } from "../model/modules";
 export function semesterValue(position: WeekPosition, today: IsoDate): { value: string; sub: string } {
   switch (position.kind) {
     case "lectures":
-      return { value: `Woche ${position.week} / ${position.total}`, sub: `noch ${count(Math.max(0, daysBetween(today, position.semester.lectureEnd)), "Tag", "Tage")} Vorlesungen` };
+      return {
+        value: `Woche ${position.week} / ${position.total}`,
+        sub: `noch ${count(Math.max(0, daysBetween(today, position.semester.lectureEnd)), "Tag", "Tage")} Vorlesungen`,
+      };
     case "break":
-      return { value: breakName(position.break) ?? "vorlesungsfrei", sub: `bis ${shortDate(position.break.end, today)}` };
+      return {
+        value: breakName(position.break) ?? "vorlesungsfrei",
+        sub: `bis ${shortDate(position.break.end, today)}`,
+      };
     case "examPeriod":
       return { value: "Prüfungsphase", sub: dateRange(position.period.start, position.period.end, today) };
     case "beforeLectures":
-      return { value: `Vorlesungen ab ${shortDate(position.semester.lectureStart, today)}`, sub: distance(position.semester.lectureStart, today) };
+      return {
+        value: `Vorlesungen ab ${shortDate(position.semester.lectureStart, today)}`,
+        sub: distance(position.semester.lectureStart, today),
+      };
     case "lectureFree":
       return { value: "vorlesungsfrei", sub: `bis ${shortDate(position.semester.end, today)}` };
   }
@@ -33,8 +61,23 @@ export function semesterValue(position: WeekPosition, today: IsoDate): { value: 
  * stood 40 % empty beside the exam's two lines (review o3). For a programme the app doesn't have yet the exam, ECTS and grade
  * tiles stay away (only its regulations fill them), and Karteikarten counts the cards due in place of Lernen.
  */
-export function TodayTiles({ tiles, today, columns, weights, semester = true }: { tiles: DashboardTiles; today: IsoDate; columns?: number; weights?: readonly number[]; semester?: boolean }) {
-  const { learning, plan, study } = useSnapshotSelector((s) => ({ learning: s.learning, plan: s.plan, study: s.study }), shallowEqual);
+export function TodayTiles({
+  tiles,
+  today,
+  columns,
+  weights,
+  semester = true,
+}: {
+  tiles: DashboardTiles;
+  today: IsoDate;
+  columns?: number;
+  weights?: readonly number[];
+  semester?: boolean;
+}) {
+  const { learning, plan, study } = useSnapshotSelector(
+    (s) => ({ learning: s.learning, plan: s.plan, study: s.study }),
+    shallowEqual,
+  );
   const openExam = useOpenExam();
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;
@@ -55,8 +98,14 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
       sub={
         deadline
           ? deadline.running
-            ? joinParts("läuft", `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`)
-            : joinParts(dateWithDistance(deadline.keyDate, today), deadline.keyMinute !== undefined && time(deadline.keyMinute))
+            ? joinParts(
+                "läuft",
+                `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`,
+              )
+            : joinParts(
+                dateWithDistance(deadline.keyDate, today),
+                deadline.keyMinute !== undefined && time(deadline.keyMinute),
+              )
           : "in den nächsten Wochen"
       }
       onPress={deadline ? () => router.push(eventHref(deadline.event.id)) : undefined}
@@ -78,7 +127,14 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
       <TileGrid columns={grid} weights={weights} fit>
         {deadlineTile}
         {semesterTile}
-        <Tile label="Karteikarten" category="learning" value={cards.value} valueSmall sub={cards.sub} onPress={() => openPage("/karteikarten")} />
+        <Tile
+          label="Karteikarten"
+          category="learning"
+          value={cards.value}
+          valueSmall
+          sub={cards.sub}
+          onPress={() => openPage("/karteikarten")}
+        />
       </TileGrid>
     );
   }
@@ -90,7 +146,16 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
         category="exam"
         value={exam ? shortDate(exam.date, today) : "Termin folgt"}
         valueSmall={!exam}
-        sub={exam ? examTileSub(exam, exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : eventTitle(exam.event), examSittingLabel(exam.event), today) : undefined}
+        sub={
+          exam
+            ? examTileSub(
+                exam,
+                exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : eventTitle(exam.event),
+                examSittingLabel(exam.event),
+                today,
+              )
+            : undefined
+        }
         onPress={exam ? () => openExam(exam.event.id) : undefined}
       />
       {semesterTile}
@@ -102,7 +167,13 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
         sub={!orientation ? undefined : orientationLine(orientation)}
         onPress={() => openPage("/studium")}
       />
-      <Tile label="Gesamtnote" value={overall.value} valueSmall={overall.words} sub={overall.sub} onPress={() => openPage("/studium")} />
+      <Tile
+        label="Gesamtnote"
+        value={overall.value}
+        valueSmall={overall.words}
+        sub={overall.sub}
+        onPress={() => openPage("/studium")}
+      />
       <Tile
         label="Lernen"
         category="learning"

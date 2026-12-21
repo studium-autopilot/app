@@ -84,7 +84,9 @@ const HISTORY_DAYS = 28;
  * forecast. The device is `demo`; the same `now` gives the same events.
  */
 export function demoLearningEvents(now: number): LearningEvent[] {
-  const cards = parseCardText(S100).notes.flatMap((note) => cardsOfNote({ id: note.id ?? "", kind: note.kind, front: note.front }).map((c) => c.id));
+  const cards = parseCardText(S100).notes.flatMap((note) =>
+    cardsOfNote({ id: note.id ?? "", kind: note.kind, front: note.front }).map((c) => c.id),
+  );
   let clock = createClock("demo");
   const states = new Map<string, CardState>();
   const events: LearningEvent[] = [];
@@ -114,7 +116,13 @@ export function demoLearningEvents(now: number): LearningEvent[] {
 
 export function demoDecks(): DemoDeck[] {
   return [
-    { deck: { id: "demo-deck-s100", moduleCode: "S100", title: "Mathematische Methoden – Grundlagen", paused: false }, text: S100 },
-    { deck: { id: "demo-deck-b180", moduleCode: "B180", title: "Jahresabschluss – Buchführung", paused: false }, text: B180 },
+    {
+      deck: { id: "demo-deck-s100", moduleCode: "S100", title: "Mathematische Methoden – Grundlagen", paused: false },
+      text: S100,
+    },
+    {
+      deck: { id: "demo-deck-b180", moduleCode: "B180", title: "Jahresabschluss – Buchführung", paused: false },
+      text: B180,
+    },
   ];
 }

@@ -31,7 +31,10 @@ export async function sqlDb(): Promise<RelayDb> {
       statement.free();
     }
   };
-  const statementOf = (sql: string, values: readonly RelayValue[]): RelayStatement & { sql: string; values: readonly RelayValue[] } => ({
+  const statementOf = (
+    sql: string,
+    values: readonly RelayValue[],
+  ): RelayStatement & { sql: string; values: readonly RelayValue[] } => ({
     sql,
     values,
     bind: (...bound) => statementOf(sql, bound),

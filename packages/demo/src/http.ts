@@ -45,7 +45,12 @@ export function decodeForm(body: string | null): Map<string, string> {
   return fields;
 }
 
-export function demoRequest(method: "GET" | "POST", url: string, body: string | null, cookies: ReadonlyMap<string, string>): DemoRequest {
+export function demoRequest(
+  method: "GET" | "POST",
+  url: string,
+  body: string | null,
+  cookies: ReadonlyMap<string, string>,
+): DemoRequest {
   const parsed = parseUrl(url) ?? { scheme: "", authority: "", host: "", port: "", path: "", query: "", fragment: "" };
   return { method, url, parsed, form: decodeForm(body), cookies };
 }
@@ -64,9 +69,17 @@ export const redirect = (location: string, setCookies?: Record<string, string>, 
   ...(setCookies ? { setCookies } : {}),
 });
 
-export const notFound = (): DemoReply => ({ status: 404, headers: { "content-type": "text/html; charset=utf-8" }, body: "<html><body>Not Found</body></html>" });
+export const notFound = (): DemoReply => ({
+  status: 404,
+  headers: { "content-type": "text/html; charset=utf-8" },
+  body: "<html><body>Not Found</body></html>",
+});
 
-export const calendarReply = (text: string): DemoReply => ({ status: 200, headers: { "content-type": "text/calendar; charset=utf-8" }, body: text });
+export const calendarReply = (text: string): DemoReply => ({
+  status: 200,
+  headers: { "content-type": "text/calendar; charset=utf-8" },
+  body: text,
+});
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   pdf: "application/pdf",

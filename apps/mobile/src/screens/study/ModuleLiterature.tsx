@@ -45,7 +45,8 @@ export function ModuleLiterature({ list }: { list: Literature }) {
   const { pad } = useLayout();
   const main = list.works.filter((work) => !work.further);
   const further = list.works.filter((work) => work.further);
-  const shared = (works: readonly LiteratureWork[]) => (works.length > 1 && works.every((work) => work.role === works[0]?.role) ? works[0]?.role : undefined);
+  const shared = (works: readonly LiteratureWork[]) =>
+    works.length > 1 && works.every((work) => work.role === works[0]?.role) ? works[0]?.role : undefined;
   const mainRole = shared(main);
   const furtherRole = shared(further);
 
@@ -101,7 +102,15 @@ export function useReading(list: Literature | null): { rows: ReactElement[]; sou
         onPress={() => setOpen(!open)}
         accessibilityLabel={`${title}, ${open ? "zuklappen" : "aufklappen"}`}
       />,
-      ...(open ? list.reading.map((row) => <DenseRow key={`reading:${row.topic}`} title={row.topic} meta={keepParts(joinParts(...row.places.map((place) => `${column(place.workId)}: ${place.text}`)))} />) : []),
+      ...(open
+        ? list.reading.map((row) => (
+            <DenseRow
+              key={`reading:${row.topic}`}
+              title={row.topic}
+              meta={keepParts(joinParts(...row.places.map((place) => `${column(place.workId)}: ${place.text}`)))}
+            />
+          ))
+        : []),
     ],
     source: open ? <Footnote>{`Quelle: ${list.source}`}</Footnote> : null,
   };

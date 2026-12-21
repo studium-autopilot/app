@@ -137,7 +137,8 @@ export function dayPlan(input: DayPlanInput): DayPlan {
   const reviewsLeftFor = new Map<string, number>();
   for (const { id } of due) {
     const card = byId.get(id) as PlanCard;
-    const left = reviewsLeftFor.get(card.limitKey) ?? Math.max(0, o.reviewsPerModule - (reviewsToday.get(card.limitKey) ?? 0));
+    const left =
+      reviewsLeftFor.get(card.limitKey) ?? Math.max(0, o.reviewsPerModule - (reviewsToday.get(card.limitKey) ?? 0));
     if (!free(card)) continue;
     if (left <= 0 || reviewsLeft <= 0) {
       plan.dueHeldBack++;
@@ -154,7 +155,8 @@ export function dayPlan(input: DayPlanInput): DayPlan {
   for (const card of interleave(fresh, o.newOrder === "random")) {
     if (!free(card)) continue;
     const key = card.limitKey;
-    const left = newLeftFor.get(key) ?? Math.max(0, o.newPerModule + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
+    const left =
+      newLeftFor.get(key) ?? Math.max(0, o.newPerModule + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
     taken.add(card.noteId);
     if (left <= 0 || newLeft <= 0) {
       plan.heldBack.push({ id: card.id, limitKey: key });
@@ -176,7 +178,12 @@ export function openToday(state: CardState | undefined, day: number, ends: numbe
  * Cards done today: rated on this learning day and not coming back today. A card in its learning steps counts once it leaves
  * them, so the count only grows as cards are finished, and every device that has the same log counts the same.
  */
-export function doneToday(reviews: readonly ReviewEntry[], states: ReadonlyMap<CardId, CardState>, day: number, ends: number): number {
+export function doneToday(
+  reviews: readonly ReviewEntry[],
+  states: ReadonlyMap<CardId, CardState>,
+  day: number,
+  ends: number,
+): number {
   const rated = new Set<CardId>();
   for (const entry of reviews) if (entry.day === day) rated.add(entry.cardId);
   let done = 0;
@@ -197,7 +204,8 @@ function interleave(cards: readonly PlanCard[], random: boolean): PlanCard[] {
   }
   const lists = [...groups.values()];
   const out: PlanCard[] = [];
-  for (let i = 0; out.length < cards.length; i++) for (const list of lists) if (i < list.length) out.push(list[i] as PlanCard);
+  for (let i = 0; out.length < cards.length; i++)
+    for (const list of lists) if (i < list.length) out.push(list[i] as PlanCard);
   return out;
 }
 
@@ -207,7 +215,11 @@ export const MORE_NEW_DEFAULT = 10;
  * "N more new cards today": frees exactly the next `count` held-back cards (Infinity frees all), as many per module as come
  * from there and as many in total, added to what is already extra today.
  */
-export function moreNew(plan: DayPlan, extra: ExtraNew = NO_EXTRA, count = MORE_NEW_DEFAULT): { extra: ExtraNew; freed: number } {
+export function moreNew(
+  plan: DayPlan,
+  extra: ExtraNew = NO_EXTRA,
+  count = MORE_NEW_DEFAULT,
+): { extra: ExtraNew; freed: number } {
   const next = plan.heldBack.slice(0, count);
   const perKey: Record<string, number> = { ...extra.perKey };
   for (const card of next) perKey[card.limitKey] = (perKey[card.limitKey] ?? 0) + 1;

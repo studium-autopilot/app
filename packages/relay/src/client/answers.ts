@@ -68,13 +68,15 @@ export function refusalOf(platform: RelayPlatform, answer: ClientAnswer, now: nu
     if (scope === "writes") return { kind: "pause", scope: "writes", until: untilOf(answer, now) };
     if (error === "relay_full" || scope === "new_devices") return { kind: "new-devices" };
     // The relay's step 3; a 503 that isn't the relay's (no error of its own) pauses only where it names a time.
-    if (error === "relay_paused" || answer.header("retry-after") !== null) return { kind: "pause", scope: "all", until: untilOf(answer, now) };
+    if (error === "relay_paused" || answer.header("retry-after") !== null)
+      return { kind: "pause", scope: "all", until: untilOf(answer, now) };
   }
   return { kind: "other" };
 }
 
 /** Whether a pause that ends at `until` still holds at `now`; one further ahead than any a device takes has ended. */
-export const holds = (until: number | null, now: number): boolean => until !== null && now < until && until - now <= MAX_PAUSE_MS;
+export const holds = (until: number | null, now: number): boolean =>
+  until !== null && now < until && until - now <= MAX_PAUSE_MS;
 
 /**
  * Whether the answer to deleting a device says the server no longer has it: deleted now (204), its slot gone before (404
@@ -82,13 +84,16 @@ export const holds = (until: number | null, now: number): boolean => until !== n
  * switched off answers every path so (`not_found`).
  */
 export const deviceGone = (platform: RelayPlatform, answer: ClientAnswer): boolean =>
-  answer.status === 204 || answer.status === 401 || (answer.status === 404 && bodyOf(platform, answer)?.error === "no_device");
+  answer.status === 204 ||
+  answer.status === 401 ||
+  (answer.status === 404 && bodyOf(platform, answer)?.error === "no_device");
 
 /**
  * Whether a read's answer says the file isn't there: only the relay's own 404 `no_file`. Any other 404 (the relay switched off
  * answers every path `not_found`) says nothing of the file.
  */
-export const fileMissing = (platform: RelayPlatform, answer: ClientAnswer): boolean => answer.status === 404 && bodyOf(platform, answer)?.error === "no_file";
+export const fileMissing = (platform: RelayPlatform, answer: ClientAnswer): boolean =>
+  answer.status === 404 && bodyOf(platform, answer)?.error === "no_file";
 
 /** What a refusal means for a setup step: its reason, and the answer, which the caller obeys for its scope (`refusalOf`). */
 export function failureOf(platform: RelayPlatform, answer: ClientAnswer): SetupFailed {

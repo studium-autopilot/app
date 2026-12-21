@@ -9,5 +9,13 @@ import type { AlmaException } from "../alma/timetable";
 export const EDGE_EXCEPTIONS: readonly AlmaException[] = [
   { uid: "s220-v", revision: 1, kind: "cancelled" },
   { uid: "e210-v", revision: 2, kind: "moved", startMinute: 960, endMinute: 1080, room: "Brechtbau, Raum 037" },
-  { uid: "e210-u", revision: 2, kind: "added", weekday: 4, startMinute: 840, endMinute: 960, room: "Neue Aula, Hörsaal 10" },
+  {
+    uid: "e210-u",
+    revision: 2,
+    kind: "added",
+    weekday: 4,
+    startMinute: 840,
+    endMinute: 960,
+    room: "Neue Aula, Hörsaal 10",
+  },
 ];

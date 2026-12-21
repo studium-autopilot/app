@@ -1,7 +1,27 @@
 /** German lines for events, deadlines, exams and registration windows, shared by Heute, Termine, Studium and the event detail. */
-import { isPeerFeedback, lastDay, type AgendaRow, type Deadline, type Exam, type IsoDate, type Registration, type StudyEvent } from "@studium-autopilot/core";
+import {
+  isPeerFeedback,
+  lastDay,
+  type AgendaRow,
+  type Deadline,
+  type Exam,
+  type IsoDate,
+  type Registration,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { groupLabel } from "../dates/groups";
-import { dateWithDistance, distance, eventKindOf, guessState, joinParts, partAfter, shortDate, time, timeRange, type Tone } from "../../ui/text";
+import {
+  dateWithDistance,
+  distance,
+  eventKindOf,
+  guessState,
+  joinParts,
+  partAfter,
+  shortDate,
+  time,
+  timeRange,
+  type Tone,
+} from "../../ui/text";
 
 /** The event detail, pushed over whichever page lists the event. */
 export function eventHref(id: string) {
@@ -20,7 +40,8 @@ export function examPath(id: string): string {
 export function eventWhen(event: StudyEvent, today: IsoDate): string {
   const end = lastDay(event);
   if (end > event.start) {
-    if (event.start <= today && today <= end) return joinParts("läuft", `bis ${shortDate(end, today)}`, event.endMinute !== undefined && time(event.endMinute));
+    if (event.start <= today && today <= end)
+      return joinParts("läuft", `bis ${shortDate(end, today)}`, event.endMinute !== undefined && time(event.endMinute));
     return joinParts(`${shortDate(event.start, today)} – ${shortDate(end, today)}`, eventDistance(event, today));
   }
   return joinParts(dateWithDistance(event.start, today), timeRange(event.startMinute, event.endMinute));
@@ -59,8 +80,10 @@ export function registrationWhen(window: Registration, today: IsoDate): string {
   const until = closing !== undefined ? shortDate(closing, today) : null;
   const fromClock = window.fromMinute !== undefined ? time(window.fromMinute) : null;
   const untilClock = window.untilMinute !== undefined ? time(window.untilMinute) : null;
-  if (window.phase === "open") return joinParts("läuft", until ? `bis ${until}` : from ? `seit ${from}` : null, until ? untilClock : fromClock);
-  if (window.phase === "upcoming") return joinParts(window.from !== undefined ? dateWithDistance(window.from, today) : "demnächst", fromClock);
+  if (window.phase === "open")
+    return joinParts("läuft", until ? `bis ${until}` : from ? `seit ${from}` : null, until ? untilClock : fromClock);
+  if (window.phase === "upcoming")
+    return joinParts(window.from !== undefined ? dateWithDistance(window.from, today) : "demnächst", fromClock);
   return closing !== undefined ? joinParts(dateWithDistance(closing, today), untilClock) : "vorbei";
 }
 
@@ -106,7 +129,8 @@ export function eventPills(event: StudyEvent): EventPill[] {
   const guess = guessState(event);
   if (event.unofficial && guess) pills.push(guess);
   // "Zwischentest 1 S100 Mathe" says it already.
-  if (sitting && !eventTitle(event).toLowerCase().includes(sitting.toLowerCase())) pills.push({ label: sitting, tone: event.interimTest ? "info" : "neutral" });
+  if (sitting && !eventTitle(event).toLowerCase().includes(sitting.toLowerCase()))
+    pills.push({ label: sitting, tone: event.interimTest ? "info" : "neutral" });
   if (!event.unofficial && guess) pills.push(guess);
   if (event.forGroups?.unsure) pills.push({ label: "je nach Gruppe", tone: "neutral" });
   if (isOptional(event)) pills.push({ label: "freiwillig", tone: "neutral" });

@@ -28,7 +28,13 @@ export type SyncNote =
    * Ended with a problem: `failed` when nothing came, else some of it stayed old. `folderLost`: on Android the student's folder
    * lost its grant, so the documents had nowhere to go, whatever else the run says (`withFolderLost`).
    */
-  | { kind: "problem"; failed: boolean; problem: RefreshProblem | null; closed: ClosedServices | null; folderLost?: true };
+  | {
+      kind: "problem";
+      failed: boolean;
+      problem: RefreshProblem | null;
+      closed: ClosedServices | null;
+      folderLost?: true;
+    };
 
 /** How long an ending stays before the note goes: a success is read at a glance, a problem is a sentence. */
 export const SYNC_NOTE_MS: Readonly<Record<"done" | "problem", number>> = { done: 2500, problem: 5000 };
@@ -37,7 +43,13 @@ export const SYNC_NOTE_MS: Readonly<Record<"done" | "problem", number>> = { done
  * Where each step begins on the bar. The central data and the feeds are a few requests each; the documents, a page per folder and
  * a request per file, take the rest. The weights only need to keep the bar moving at a steady pace, not to be exact.
  */
-const STEP_FROM: Readonly<Record<RefreshStep, number>> = { central: 0.03, timetable: 0.08, calendar: 0.12, enrollments: 0.16, documents: 0.2 };
+const STEP_FROM: Readonly<Record<RefreshStep, number>> = {
+  central: 0.03,
+  timetable: 0.08,
+  calendar: 0.12,
+  enrollments: 0.16,
+  documents: 0.2,
+};
 
 /**
  * How far the running refresh is, 0–1: where its step begins, and within the documents the pages read and files loaded of all it
@@ -76,7 +88,12 @@ export function refreshFiles(refresh: Refresh): FileCount | null {
 export function syncNoteOf(refresh: Refresh): SyncNote | null {
   if (!refresh.watched) return null;
   if (refresh.running) {
-    return { kind: "loading", share: refresh.connected ? refreshShare(refresh) : null, files: refreshFiles(refresh), count: downloadCount(refresh) };
+    return {
+      kind: "loading",
+      share: refresh.connected ? refreshShare(refresh) : null,
+      files: refreshFiles(refresh),
+      count: downloadCount(refresh),
+    };
   }
   if (refresh.outcome === null) return null;
   if (refresh.outcome === "done") return { kind: "done", downloaded: refresh.downloaded };
@@ -94,7 +111,10 @@ function held(shown: SyncNote | null, note: Extract<SyncNote, { kind: "loading" 
   if (shown?.kind !== "loading" || shown.share === null || note.share === null) return note;
   const before = shown.files;
   const now = before ? (note.count ?? note.files) : note.files;
-  const files = now && before ? { done: Math.max(before.done, now.done), total: Math.max(before.total, now.total) } : (now ?? before);
+  const files =
+    now && before
+      ? { done: Math.max(before.done, now.done), total: Math.max(before.total, now.total) }
+      : (now ?? before);
   return { ...note, share: Math.max(shown.share, note.share), files };
 }
 
@@ -128,5 +148,11 @@ export function noteTells(at: Pick<Refresh, "runs" | "running">, end: Pick<Refre
  */
 export function withFolderLost(note: SyncNote | null, folderLost: boolean): SyncNote | null {
   if (!folderLost || !note || note.kind === "loading") return note;
-  return { kind: "problem", failed: note.kind === "problem" && note.failed, problem: null, closed: null, folderLost: true };
+  return {
+    kind: "problem",
+    failed: note.kind === "problem" && note.failed,
+    problem: null,
+    closed: null,
+    folderLost: true,
+  };
 }

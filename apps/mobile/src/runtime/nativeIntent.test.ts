@@ -39,7 +39,11 @@ describe("external links and connector approval routing", () => {
   it.each(["ios", "android"])("holds valid connector approval links on %s", (os) => {
     platform.OS = os;
     const token = "Ab3_-".repeat(20);
-    for (const link of [`https://mcp.studium-autopilot.de/approve/${token}`, `studiumautopilot://approve/${token}`, `/approve/${token}`]) {
+    for (const link of [
+      `https://mcp.studium-autopilot.de/approve/${token}`,
+      `studiumautopilot://approve/${token}`,
+      `/approve/${token}`,
+    ]) {
       expect(redirectSystemPath({ path: link, initial: true })).toBe("/");
       expect(takeStartLink(READY)).toEqual([`/ki-bestaetigen?anfrage=${token}`]);
     }
@@ -48,7 +52,11 @@ describe("external links and connector approval routing", () => {
   it("rejects approval links on wrong hosts, with trailing queries or short tokens", () => {
     platform.OS = "ios";
     const token = "Ab3_-".repeat(20);
-    for (const bad of [`https://example.org/approve/${token}`, `https://mcp.studium-autopilot.de/approve/${token}?next=x`, "studiumautopilot://approve/short"]) {
+    for (const bad of [
+      `https://example.org/approve/${token}`,
+      `https://mcp.studium-autopilot.de/approve/${token}?next=x`,
+      "studiumautopilot://approve/short",
+    ]) {
       redirectSystemPath({ path: bad, initial: false });
       expect(takeStartLink(READY)).toBeNull();
     }
@@ -56,8 +64,12 @@ describe("external links and connector approval routing", () => {
 
   it("opens non-approval links directly on iOS", () => {
     platform.OS = "ios";
-    expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: false })).toBe("studiumautopilot://studium/B180");
-    expect(redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true })).toBe("/studium/B180");
+    expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: false })).toBe(
+      "studiumautopilot://studium/B180",
+    );
+    expect(
+      redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true }),
+    ).toBe("/studium/B180");
     expect(takeStartLink(READY)).toBeNull();
   });
 });

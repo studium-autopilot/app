@@ -22,8 +22,13 @@ const nf = nfJson as unknown as ProgrammeCatalog;
 const daz = dazJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const H = (n: string) => `GERHF-GER-BA-${n}`;
 const N = (n: string) => `GERNF-GER-BA-${n}`;
 const D = (n: number) => `DEUDAZ-DEU-BE-${n}`;
@@ -42,11 +47,23 @@ describe("B.A. Germanistik PO 2012, Hauptfach", () => {
     const check = planCheck(hf, [...compulsory, H("10")].map(planned), keySkills, "standard");
     expect(failing(check)).toEqual([]);
     expect(check.blocks.reduce((total, b) => total + b.ects, 0)).toBe(120);
-    expect(failing(planCheck(hf, [...compulsory, H("09"), H("11")].map(planned), [], "standard"))).toEqual(["specialisation", "keySkills"]);
+    expect(failing(planCheck(hf, [...compulsory, H("09"), H("11")].map(planned), [], "standard"))).toEqual([
+      "specialisation",
+      "keySkills",
+    ]);
   });
 
   it("has the Orientierungsprüfung in two of GER-BA-01 to -03", () => {
-    const summary = ectsSummary({ catalog: hf, calendar, profile: profile({ track: "standard" }), modules: [passed(H("01"), 2.0), passed(H("03"), 2.3)], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      {
+        catalog: hf,
+        calendar,
+        profile: profile({ track: "standard" }),
+        modules: [passed(H("01"), 2.0), passed(H("03"), 2.3)],
+        courses: [],
+      },
+      "2027-03-01",
+    );
     expect(summary.orientation).toMatchObject({ ects: 12, met: true });
   });
 
@@ -62,7 +79,10 @@ describe("B.A. Germanistik PO 2012, Nebenfach", () => {
 
   it("passes two of GER-BA-04 to -06 and one Spezialisierungsmodul, and fails with all three", () => {
     expect(planCheck(nf, [...base, N("04"), N("05"), N("10")].map(planned), [], "standard").ok).toBe(true);
-    expect(failing(planCheck(nf, [...base, N("04"), N("05"), N("06")].map(planned), [], "standard"))).toEqual(["core", "specialisation"]);
+    expect(failing(planCheck(nf, [...base, N("04"), N("05"), N("06")].map(planned), [], "standard"))).toEqual([
+      "core",
+      "specialisation",
+    ]);
   });
 
   it("averages the two chosen modules and the Spezialisierungsmodul by ECTS", () => {
@@ -93,7 +113,13 @@ describe("composed degrees", () => {
   it("B.A. Germanistik PO 2012 takes a KRPO Nebenfach and weighs the Fachnoten 5 : 3", () => {
     const degree = catalogOf({ programme: "hf-germanistik-po2012", parts: ["hf-germanistik-po2012", "nf-bwl-po2023"] });
     expect(degree.id).toBe("neuphil2017:hf-germanistik-po2012+nf-bwl-po2023");
-    const transcript = [passed(H("12"), 1.0), passed(H("04"), 2.0), passed(H("09"), 1.3), passed("B110", 2.3), passed("S100", 1.7)];
+    const transcript = [
+      passed(H("12"), 1.0),
+      passed(H("04"), 2.0),
+      passed(H("09"), 1.3),
+      passed("B110", 2.3),
+      passed("S100", 1.7),
+    ];
     // Hauptfach 1,42 (above); Nebenfach (6 · 2,3 + 6 · 1,7) / 12 = 2,0; (5 · 1,42 + 3 · 2,0) / 8 = 1,6375, cut to 1,63.
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.42, 2]);
@@ -103,7 +129,11 @@ describe("composed degrees", () => {
   it("B.Ed. Deutsch (DaZ) and Wirtschaftswissenschaft, the Bachelorarbeit in Deutsch, scales 43 : 43 : 5", () => {
     const degree = catalogOf({ programme: "bed-deutsch-po2015", parts: ["bed-deutsch-po2015", "bed-wiwi-po2015"] });
     const track = degree.tracks.find((t) => t.name === "Bachelorarbeit in Deutsch")?.id ?? "";
-    const grade = overallGrade(degree, [passed(D(4), 2.0), passed(D(7), 1.0), passed("L100", 1.3), passed(D(11), 1.0)], track);
+    const grade = overallGrade(
+      degree,
+      [passed(D(4), 2.0), passed(D(7), 1.0), passed("L100", 1.3), passed(D(11), 1.0)],
+      track,
+    );
     // Deutsch 1,4 (above), Wirtschaftswissenschaft 1,3; (43 · 1,4 + 43 · 1,3 + 5 · 1,0) / 91 = 121,1 / 91 = 1,330…, cut to 1,3.
     expect(grade.grade).toBe(1.3);
   });
@@ -111,7 +141,9 @@ describe("composed degrees", () => {
 
 describe("ILIAS titles print the bare codes of the older POs", () => {
   it("finds the prefixed module of the student's own catalog, alone and in a composed degree", () => {
-    expect(catalogModuleInText(hf, "GER-BA-01 Einführung in die Neuere deutsche Literaturwissenschaft (WS 2026/27)")?.code).toBe(H("01"));
+    expect(
+      catalogModuleInText(hf, "GER-BA-01 Einführung in die Neuere deutsche Literaturwissenschaft (WS 2026/27)")?.code,
+    ).toBe(H("01"));
     expect(catalogModuleInText(nf, "GER-BA-11 Erweiterungsmodul")?.code).toBe(N("11"));
     expect(catalogModuleInText(daz, "DEU-BE-1 Methodische Grundlagen")?.code).toBe(D(1));
     expect(catalogModuleInText(daz, "DEU-BE-11")?.code).toBe(D(11));

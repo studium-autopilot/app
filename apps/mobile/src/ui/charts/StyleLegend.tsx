@@ -39,7 +39,8 @@ export function StyleSample({ style, colour }: { style: BoxStyle; colour: string
       style={[
         styles.sample,
         {
-          backgroundColor: style === "later" ? "transparent" : theme.tint(colour, style === "filled" ? "lecture" : "outlined"),
+          backgroundColor:
+            style === "later" ? "transparent" : theme.tint(colour, style === "filled" ? "lecture" : "outlined"),
           borderColor: style === "filled" ? "transparent" : style === "outlined" ? theme.edgeColour(colour) : colour,
           borderLeftColor: colour,
           borderStyle: dashed ? "dashed" : "solid",

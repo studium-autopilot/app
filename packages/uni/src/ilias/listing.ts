@@ -73,7 +73,8 @@ export function readContainer(root: ElementNode, url: string, options: Container
   if (page.kind === "failed") return page.read;
   const permalink = permalinkOf(root);
   if (classifyIliasPage(root, url) === "start-page" && options.refId !== "1") return readFailed("not-found", signature);
-  if (permalink?.refId && options.refId && permalink.refId !== options.refId) return readFailed("unknown", `${signature};mismatch=permalink`);
+  if (permalink?.refId && options.refId && permalink.refId !== options.refId)
+    return readFailed("unknown", `${signature};mismatch=permalink`);
   const tab = byId(root, "tab_view_content");
   if (tab && !hasClass(tab, "active")) return readFailed("unknown", `${signature};mismatch=tab`);
 
@@ -87,5 +88,8 @@ export function readContainer(root: ElementNode, url: string, options: Container
   if (listedFiles.length > 0 && listedFiles.every((item) => item.extension === null && item.properties.length === 0)) {
     return readFailed("unknown", `${signature};unparsed=properties`);
   }
-  return readOk({ permalink, items, description: headerDescription(root), page: readCoursePage(page.center, url) }, signature);
+  return readOk(
+    { permalink, items, description: headerDescription(root), page: readCoursePage(page.center, url) },
+    signature,
+  );
 }

@@ -46,7 +46,11 @@ export function mergeRecord(record, platform, { commit, fingerprint, certificate
     ...rest,
     fingerprints: { ...rest.fingerprints, [platform]: fingerprint },
     certificates: { ...rest.certificates, [platform]: certificate },
-    builds: { ...legacy, ...rest.builds, [platform]: { commit, built, ...(versionCode === undefined ? {} : { versionCode }) } },
+    builds: {
+      ...legacy,
+      ...rest.builds,
+      [platform]: { commit, built, ...(versionCode === undefined ? {} : { versionCode }) },
+    },
   };
 }
 
@@ -78,7 +82,11 @@ function binariesCertificate(record, platform, certificateAt) {
   }
   const field = record.builds?.[platform]?.commit === undefined ? "commit" : `builds.${platform}.commit`;
   const certificate = certificateAt(buildCommitId(commit, `the record's ${platform} build commit (${field})`));
-  return { certificate, record: { ...record, certificates: { ...record.certificates, [platform]: certificate } }, filled: commit };
+  return {
+    certificate,
+    record: { ...record, certificates: { ...record.certificates, [platform]: certificate } },
+    filled: commit,
+  };
 }
 
 /**
@@ -166,11 +174,22 @@ function check(mode, file, platform, commit) {
   if (!known) return;
   if (known.filled) {
     writeRecord(file, known.record);
-    console.log(`${basename(file)}: recorded the ${platform} binaries' certificate ${known.certificate}, the one ${known.filled} has`);
+    console.log(
+      `${basename(file)}: recorded the ${platform} binaries' certificate ${known.certificate}, the one ${known.filled} has`,
+    );
   }
   if (known.certificate === ours) return;
   const runtime = basename(file).replace(/^runtime-(.*)\.json$/, "$1");
-  console.error(certificateRefusal(mode, { runtime, platform, commit, ours, theirs: known.certificate, builtFrom: buildCommit(record, platform) }));
+  console.error(
+    certificateRefusal(mode, {
+      runtime,
+      platform,
+      commit,
+      ours,
+      theirs: known.certificate,
+      builtFrom: buildCommit(record, platform),
+    }),
+  );
   process.exit(1);
 }
 
@@ -193,10 +212,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const versionCode = code === undefined ? undefined : Number(code);
     const badCode = versionCode !== undefined && (!/^[1-9][0-9]*$/.test(code) || platform !== "android");
     if (!built || !PLATFORMS.includes(platform) || badCode || extra !== undefined) {
-      console.error("usage: node scripts/build-record.mjs <record file> <ios|android> <commit> <fingerprint> <built> [<versionCode>, android]");
+      console.error(
+        "usage: node scripts/build-record.mjs <record file> <ios|android> <commit> <fingerprint> <built> [<versionCode>, android]",
+      );
       process.exit(2);
     }
     const certificate = committedCertificate(buildCommitId(commit, "the build commit"));
-    writeRecord(file, mergeRecord(readRecord(file), platform, { commit, fingerprint, certificate, built, versionCode }));
+    writeRecord(
+      file,
+      mergeRecord(readRecord(file), platform, { commit, fingerprint, certificate, built, versionCode }),
+    );
   }
 }

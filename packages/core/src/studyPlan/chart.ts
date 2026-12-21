@@ -96,7 +96,8 @@ export function expectedWeight(plan: StudyPlan, date: IsoDate): number {
 function dayOfWeight(plan: StudyPlan, weight: number): number {
   let before = 0;
   for (const [i, week] of plan.weeks.entries()) {
-    if (week.target > before + EPS && week.target >= weight - EPS) return 7 * i + (7 * Math.max(0, weight - before)) / (week.target - before);
+    if (week.target > before + EPS && week.target >= weight - EPS)
+      return 7 * i + (7 * Math.max(0, weight - before)) / (week.target - before);
     before = week.target;
   }
   return 7 * plan.weeks.length;
@@ -126,7 +127,11 @@ function loadBetween(module: ChartModule, from: number, to: number, past: boolea
   return load;
 }
 
-export function semesterChart(modules: readonly ChartModule[], breaks: readonly Break[], today: IsoDate): SemesterChart | null {
+export function semesterChart(
+  modules: readonly ChartModule[],
+  breaks: readonly Break[],
+  today: IsoDate,
+): SemesterChart | null {
   const planned = modules.filter((m) => m.plan.weeks.length && m.plan.total > EPS);
   if (!planned.length) return null;
   let start = planned[0]!.plan.weeks[0]!.monday;
@@ -163,7 +168,10 @@ export function semesterChart(modules: readonly ChartModule[], breaks: readonly 
       overdueTo: m.behind && now > progress + EPS ? Math.min(now, target) : null,
       target,
       exam: x(m.exam, 0.5),
-      interimTests: [...new Set(m.interimTests)].filter((d) => d >= start && d <= end).sort().map((d) => x(d, 0.5)),
+      interimTests: [...new Set(m.interimTests)]
+        .filter((d) => d >= start && d <= end)
+        .sort()
+        .map((d) => x(d, 0.5)),
       understood: m.plan.done / m.plan.total,
       expected: Math.min(1, expectedWeight(m.plan, today) / m.plan.total),
       weight: 0,
@@ -179,7 +187,8 @@ export function semesterChart(modules: readonly ChartModule[], breaks: readonly 
   const ects = planned.map((m) => m.ects ?? DEFAULT_ECTS);
   const sum = ects.reduce((a, b) => a + b, 0);
   lanes.forEach((lane, i) => (lane.weight = ects[i]! / sum));
-  const weighted = (pick: (lane: ChartLane) => number) => lanes.reduce((acc, lane) => acc + lane.weight * pick(lane), 0);
+  const weighted = (pick: (lane: ChartLane) => number) =>
+    lanes.reduce((acc, lane) => acc + lane.weight * pick(lane), 0);
   return {
     start,
     days,
@@ -188,7 +197,9 @@ export function semesterChart(modules: readonly ChartModule[], breaks: readonly 
     currentWeek: today >= start && today <= end ? daysBetween(start, thisMonday) / 7 : -1,
     today: today >= start && today <= end ? x(today, 0.5) : null,
     months,
-    breaks: breaks.filter((b) => b.from <= end && b.to >= start).map((b) => ({ from: x(b.from < start ? start : b.from), to: x(b.to > end ? end : b.to, 1) })),
+    breaks: breaks
+      .filter((b) => b.from <= end && b.to >= start)
+      .map((b) => ({ from: x(b.from < start ? start : b.from), to: x(b.to > end ? end : b.to, 1) })),
     lanes,
     understood: weighted((lane) => lane.understood),
     expected: weighted((lane) => lane.expected),

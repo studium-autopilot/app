@@ -6,15 +6,32 @@ import { tempPathOf } from "./fileSystem";
 import { recoverAfterRestore, removeDownloads } from "./localFiles";
 import { markSeen } from "./queries";
 import { downloadDocument } from "./tap";
-import { B110_FOLDER, createHarness, documentFiles, oneCourse, pdf, serve, type Harness, type PageItem } from "./testing";
+import {
+  B110_FOLDER,
+  createHarness,
+  documentFiles,
+  oneCourse,
+  pdf,
+  serve,
+  type Harness,
+  type PageItem,
+} from "./testing";
 
 const HOUR = 3_600_000;
-const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({ ref, type: "file", title, props });
+const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({
+  ref,
+  type: "file",
+  title,
+  props,
+});
 const rowOf = (h: Harness, id: string) => h.store.dump().documents.find((row) => row.id === id);
 
 async function twoFolders(options: Parameters<typeof createHarness>[0] = {}): Promise<Harness> {
   const h = createHarness(options);
-  oneCourse(h, [{ ref: "1100", type: "fold", title: "Folien" }, { ref: "1200", type: "fold", title: "Übungen" }]);
+  oneCourse(h, [
+    { ref: "1100", type: "fold", title: "Folien" },
+    { ref: "1200", type: "fold", title: "Übungen" },
+  ]);
   serve(h, "1100", "fold", [file("1101", "Kapitel 1")]);
   serve(h, "1200", "fold", [file("1201", "Blatt 1")]);
   h.ilias.files.set("1101", pdf("eins"));
@@ -23,14 +40,16 @@ async function twoFolders(options: Parameters<typeof createHarness>[0] = {}): Pr
 }
 
 const noneRemoved = (h: Harness) =>
-  h.store.dump().documents.every((row) => row.removedAt === null) && h.store.dump().containers.every((row) => row.removedAt === null);
+  h.store.dump().documents.every((row) => row.removedAt === null) &&
+  h.store.dump().containers.every((row) => row.removedAt === null);
 
 describe("errors mid-run and stops", () => {
   it("stores 429 backoff without marking anything gone, and stops on mid-run login failure or vpn-required", async () => {
     const h = await twoFolders();
     await h.sync();
     serve(h, "1100", "fold", []);
-    h.ilias.intercept = (r) => (/ref_id=1100\b/.test(r.url) ? { status: 429, headers: { "retry-after": "120" }, body: "" } : null);
+    h.ilias.intercept = (r) =>
+      /ref_id=1100\b/.test(r.url) ? { status: 429, headers: { "retry-after": "120" }, body: "" } : null;
     h.clock.advance(2 * HOUR);
     const limited = await h.sync();
     expect(limited.stop).toEqual({ reason: "unavailable", status: 429, until: h.clock.now() + 120_000 });
@@ -48,19 +67,31 @@ describe("errors mid-run and stops", () => {
     const vpn = await twoFolders();
     await vpn.sync();
     vpn.clock.advance(2 * HOUR);
-    vpn.ilias.intercept = () => { throw new UniError("vpn-required", { host: "ovidius.uni-tuebingen.de" }); };
+    vpn.ilias.intercept = () => {
+      throw new UniError("vpn-required", { host: "ovidius.uni-tuebingen.de" });
+    };
     expect((await vpn.sync()).stop).toEqual({ reason: "vpn-required" });
     expect(await downloadDocument("1201", vpn)).toEqual({ kind: "stopped", stop: { reason: "vpn-required" } });
   });
 
   it("keeps files over the 50 MB limit remote for tap-to-download", async () => {
     const h = createHarness();
-    oneCourse(h, [file("1001", "Vorlesung 1", ["mp4", "60 MB", "12. Okt 2026, 09:31"]), file("1002", "Aufzeichnung", ["mp4", "12. Okt 2026, 09:31"])]);
+    oneCourse(h, [
+      file("1001", "Vorlesung 1", ["mp4", "60 MB", "12. Okt 2026, 09:31"]),
+      file("1002", "Aufzeichnung", ["mp4", "12. Okt 2026, 09:31"]),
+    ]);
     h.ilias.files.set("1001", "sixty megabytes");
     h.ilias.files.set("1002", "x".repeat(50_000_001));
     await h.sync();
     expect([rowOf(h, "1001")?.file, rowOf(h, "1002")?.oversize, documentFiles(h.fs)]).toEqual(["remote", true, []]);
-    const tapped = await downloadDocument("1001", { client: h.client, store: h.store, fs: h.fs, pageTexts: h.pageTexts, clock: h.clock, catalog: h.catalog });
+    const tapped = await downloadDocument("1001", {
+      client: h.client,
+      store: h.store,
+      fs: h.fs,
+      pageTexts: h.pageTexts,
+      clock: h.clock,
+      catalog: h.catalog,
+    });
     expect(tapped).toEqual({ kind: "ok", path: `${B110_FOLDER}/B110 Vorlesung 1.mp4`, newVersion: null });
   });
 });

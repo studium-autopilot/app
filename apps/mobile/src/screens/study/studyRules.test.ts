@@ -18,7 +18,8 @@ vi.mock("@studium-autopilot/core", async (importOriginal) => {
 
 const study = { catalog: { id: "ecoba-po2023", tracks: [] } } as unknown as StudyData;
 const progress = { milestones: [] } as unknown as StudyProgress;
-const additionalLine = () => studyRuleGroups(study, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
+const additionalLine = () =>
+  studyRuleGroups(study, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
 // The line's soft hyphens and word joiners (`tie`) out, its no-break spaces as spaces.
 const [SHY, JOINER, NBSP] = [0xad, 0x2060, 0xa0].map((code) => String.fromCharCode(code)) as [string, string, string];
 const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOINER).join("").split(NBSP).join(" ");
@@ -28,7 +29,9 @@ describe("studyRuleGroups: Zusatzleistungen", () => {
     replaced.additional = undefined;
     expect(plain(additionalLine())).toBe("Bis zu 30 ECTS über den Abschluss hinaus; sie zählen nicht in die Note");
     replaced.additional = { maxEcts: null, sources: [{ doc: "AT 2013", ref: "§ 2 Abs. 3", kind: "ordinance" }] };
-    expect(plain(additionalLine())).toBe("Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze; sie zählen nicht in die Note");
+    expect(plain(additionalLine())).toBe(
+      "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze; sie zählen nicht in die Note",
+    );
     replaced.additional = { maxEcts: 0, sources: [{ doc: "MRPO 2021", ref: "§ 2 Abs. 5 S. 1", kind: "ordinance" }] };
     expect(plain(additionalLine())).toBe("Keine über den Abschluss hinaus vorgesehen");
     replaced.additional = null;
@@ -57,7 +60,11 @@ describe("studyRuleGroups: all exams by", () => {
     ["msc-klinische-psychologie-und-psychotherapie-po2023", 8],
   ])("names the no-fault exception for %s", (id, semester) => {
     replaced.additional = undefined;
-    const lines = studyRuleGroups({ catalog: { id, tracks: [] } } as unknown as StudyData, progress, (kind) => kind).flatMap((g) => g.lines);
+    const lines = studyRuleGroups(
+      { catalog: { id, tracks: [] } } as unknown as StudyData,
+      progress,
+      (kind) => kind,
+    ).flatMap((g) => g.lines);
     expect(lines.map((line) => plain(line.text))).toContain(
       `Alle Prüfungen bis zum Ende des ${semester}. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch`,
     );

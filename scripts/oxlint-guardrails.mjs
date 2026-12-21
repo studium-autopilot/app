@@ -58,7 +58,8 @@ export default {
             if (/^(globalThis|global|window|self)$/.test(node.object.name) && prop === "Date") {
               context.report({
                 node,
-                message: "Dates go through core/time and the injected Clock, also when reached through the global object.",
+                message:
+                  "Dates go through core/time and the injected Clock, also when reached through the global object.",
               });
             }
           },

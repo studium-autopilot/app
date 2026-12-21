@@ -1,7 +1,8 @@
 /** The sources the Philosophische Fakultät's Master programme rules share, as students cite them. */
 
 /** The examinations office's page with the faculty's current ordinances and module handbooks. */
-export const PHIL_ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+export const PHIL_ORDINANCES =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
 /** The university's MRPO 2021, Amtliche Bekanntmachungen Nr. 4/2021, the general part of every department's newer Masters. */
 export const MRPO_UNI = {
   doc: "MRPO 2021",

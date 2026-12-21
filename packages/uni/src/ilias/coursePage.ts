@@ -38,8 +38,24 @@ export type PageBlock =
   /** A highlighted section of the editor ("Information", "Merksatz"). */
   | { kind: "box"; blocks: readonly PageBlock[] };
 
-const SKIPPED = new Set(["script", "style", "template", "noscript", "figure", "img", "svg", "video", "audio", "iframe", "dialog",
-  "form", "button", "select", "textarea", "nav"]);
+const SKIPPED = new Set([
+  "script",
+  "style",
+  "template",
+  "noscript",
+  "figure",
+  "img",
+  "svg",
+  "video",
+  "audio",
+  "iframe",
+  "dialog",
+  "form",
+  "button",
+  "select",
+  "textarea",
+  "nav",
+]);
 const LINE_BREAKING = new Set(["p", "div", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"]);
 /** Colspan is copied into empty cells; a hostile value must not blow up the row. */
 const MAX_SPAN = 20;
@@ -48,12 +64,18 @@ const MAX_DEPTH = 200;
 
 const classes = (element: ElementNode) => attr(element, "class");
 const isElement = (node: HtmlNode): node is ElementNode => node.type === "element";
-const isList = (element: ElementNode) => (element.name === "ul" || element.name === "ol") && /(^|\s)ilc_list_/.test(classes(element));
+const isList = (element: ElementNode) =>
+  (element.name === "ul" || element.name === "ol") && /(^|\s)ilc_list_/.test(classes(element));
 const isTable = (element: ElementNode) => element.name === "table" && /(^|\s)ilc_table_/.test(classes(element));
 
 function skipped(element: ElementNode): boolean {
-  return SKIPPED.has(element.name) || attr(element, "id") === "ilPageShowAdvContent" || hasClass(element, "ilContainerBlock") ||
-    hasClass(element, "ilc_media_cont_MediaContainer") || /(^|\s)ilc_flist_/.test(classes(element));
+  return (
+    SKIPPED.has(element.name) ||
+    attr(element, "id") === "ilPageShowAdvContent" ||
+    hasClass(element, "ilContainerBlock") ||
+    hasClass(element, "ilc_media_cont_MediaContainer") ||
+    /(^|\s)ilc_flist_/.test(classes(element))
+  );
 }
 
 /** A paragraph, list item or cell as read: its lines and the links in them. */
@@ -145,8 +167,11 @@ function withoutPasswords({ lines, links }: { lines: readonly string[]; links: r
     const before = withoutPassword(line);
     if (before) kept.push(before);
     kept.push(null);
-    const keep = (link: PageLink) => link.line < index ||
-      (link.line === index && link.end <= before.length && before.slice(link.start, link.end) === line.slice(link.start, link.end));
+    const keep = (link: PageLink) =>
+      link.line < index ||
+      (link.line === index &&
+        link.end <= before.length &&
+        before.slice(link.start, link.end) === line.slice(link.start, link.end));
     return { lines: kept, links: links.filter(keep) };
   }
   return { lines: kept, links };
@@ -161,9 +186,12 @@ function listItems(list: ElementNode, pageUrl: string, outer: string | null, dep
   for (const item of list.children.filter(isElement)) {
     if (item.name !== "li") continue;
     const sublists: [ElementNode, number][] = [];
-    const unit = withoutPasswords(textLines(item, pageUrl, (inner, at) => sublists.push([inner, at]), outer, depth + 1));
+    const unit = withoutPasswords(
+      textLines(item, pageUrl, (inner, at) => sublists.push([inner, at]), outer, depth + 1),
+    );
     if (unit.lines.length > 0) items.push(unit);
-    for (const [sublist, at] of sublists) if (sublist.name !== "table") items.push(...listItems(sublist, pageUrl, outer, at));
+    for (const [sublist, at] of sublists)
+      if (sublist.name !== "table") items.push(...listItems(sublist, pageUrl, outer, at));
   }
   return items;
 }
@@ -184,14 +212,29 @@ function tableRows(table: ElementNode, depth: number): ElementNode[] {
 
 function tableBlock(table: ElementNode, pageUrl: string, outer: string | null, depth: number): PageBlock | null {
   const rows = tableRows(table, depth)
-    .map((row) => row.children.filter(isElement).filter((cell) => cell.name === "td" || cell.name === "th").flatMap((cell) => {
-      const span = Math.min(MAX_SPAN, Math.max(1, Number.parseInt(attr(cell, "colspan"), 10) || 1));
-      return [withoutPasswords(textLines(cell, pageUrl, null, outer, depth + 2)), ...Array.from({ length: span - 1 }, () => NO_UNIT)];
-    }))
+    .map((row) =>
+      row.children
+        .filter(isElement)
+        .filter((cell) => cell.name === "td" || cell.name === "th")
+        .flatMap((cell) => {
+          const span = Math.min(MAX_SPAN, Math.max(1, Number.parseInt(attr(cell, "colspan"), 10) || 1));
+          return [
+            withoutPasswords(textLines(cell, pageUrl, null, outer, depth + 2)),
+            ...Array.from({ length: span - 1 }, () => NO_UNIT),
+          ];
+        }),
+    )
     .filter((row) => row.length > 0);
   const passwordColumns = new Set((rows[0] ?? []).flatMap((cell, column) => (hasPassword(cell.lines) ? [column] : [])));
-  const cleaned = rows.map((row, index) => (index === 0 ? row : row.map((cell, column): Unit =>
-    passwordColumns.has(column) && cell.lines.length > 0 && !hasPassword(cell.lines) ? { lines: [null], links: [] } : cell)));
+  const cleaned = rows.map((row, index) =>
+    index === 0
+      ? row
+      : row.map((cell, column): Unit =>
+          passwordColumns.has(column) && cell.lines.length > 0 && !hasPassword(cell.lines)
+            ? { lines: [null], links: [] }
+            : cell,
+        ),
+  );
   if (!cleaned.some((row) => row.some((cell) => cell.lines.length > 0))) return null;
   const text = cleaned.map((row) => row.map((cell) => cell.lines));
   return cleaned.some(hasLinks)
@@ -199,7 +242,13 @@ function tableBlock(table: ElementNode, pageUrl: string, outer: string | null, d
     : { kind: "table", rows: text };
 }
 
-function nestedBlock(element: ElementNode, pageUrl: string, outer: string | null, out: PageBlock[], depth: number): void {
+function nestedBlock(
+  element: ElementNode,
+  pageUrl: string,
+  outer: string | null,
+  out: PageBlock[],
+  depth: number,
+): void {
   if (element.name === "table") {
     const table = tableBlock(element, pageUrl, outer, depth);
     if (table) out.push(table);
@@ -208,7 +257,11 @@ function nestedBlock(element: ElementNode, pageUrl: string, outer: string | null
   const items = listItems(element, pageUrl, outer, depth);
   if (items.length === 0) return;
   const lines = items.map((item) => item.lines);
-  out.push(hasLinks(items) ? { kind: "list", items: lines, links: items.map((item) => item.links) } : { kind: "list", items: lines });
+  out.push(
+    hasLinks(items)
+      ? { kind: "list", items: lines, links: items.map((item) => item.links) }
+      : { kind: "list", items: lines },
+  );
 }
 
 /** A heading or paragraph, its links beside its lines when it has some. */
@@ -238,9 +291,12 @@ function collect(element: ElementNode, pageUrl: string, outer: string | null, ou
       if (unit.lines.length > 0) out.push(textBlock("heading", 3, unit));
     } else if (hasClass(child, "ilc_Paragraph")) {
       const nested: PageBlock[] = [];
-      const unit = withoutPasswords(textLines(child, pageUrl, (inner, at) => nestedBlock(inner, pageUrl, link, nested, at), link, depth + 1));
+      const unit = withoutPasswords(
+        textLines(child, pageUrl, (inner, at) => nestedBlock(inner, pageUrl, link, nested, at), link, depth + 1),
+      );
       const level = /(^|\s)ilc_heading([1-3])_/.exec(classes(child))?.[2];
-      if (unit.lines.length > 0) out.push(textBlock(level ? "heading" : "paragraph", (Number(level) || 1) as 1 | 2 | 3, unit));
+      if (unit.lines.length > 0)
+        out.push(textBlock(level ? "heading" : "paragraph", (Number(level) || 1) as 1 | 2 | 3, unit));
       out.push(...nested);
     } else if (child.name !== "table" && child.name !== "ul" && child.name !== "ol") {
       // Wrappers without a class of the editor; tables and lists outside the editor are layout.

@@ -60,7 +60,13 @@ export function FitRows({ rows, expanded, onExpand, moreLabel, limit, height, en
     return edge && room && edge.width === room.width ? edge.bottom : undefined;
   });
   const measured = room !== null && known.every((b) => b !== undefined);
-  const count = expanded ? rows.length : limit !== undefined ? Math.min(limit, rows.length) : !measured ? rows.length : fitRows(known as number[], room.height, moreHeight);
+  const count = expanded
+    ? rows.length
+    : limit !== undefined
+      ? Math.min(limit, rows.length)
+      : !measured
+        ? rows.length
+        : fitRows(known as number[], room.height, moreHeight);
   const hidden = rows.length - count;
   // The end's line where every row shows and it fits under the last one at its own height, in a form that fits at its size.
   const last = known[known.length - 1];
@@ -98,27 +104,50 @@ export function FitRows({ rows, expanded, onExpand, moreLabel, limit, height, en
       onLayout={open ? (e) => setMoreHeight(e.nativeEvent.layout.height) : undefined}
       accessibilityRole="button"
       accessibilityState={{ expanded: !open }}
-      style={({ pressed }) => [styles.more, { paddingHorizontal: pad, borderTopColor: colors.border }, pressed ? { backgroundColor: colors.surface2 } : null]}
+      style={({ pressed }) => [
+        styles.more,
+        { paddingHorizontal: pad, borderTopColor: colors.border },
+        pressed ? { backgroundColor: colors.surface2 } : null,
+      ]}
     >
       <Txt variant="meta" tone="accentText" style={styles.moreText}>
         {label}
       </Txt>
-      <Icon name={open ? "chevron.down" : "chevron.up"} size={ICON.chevron} color={colors.accentText} weight="semibold" />
+      <Icon
+        name={open ? "chevron.down" : "chevron.up"}
+        size={ICON.chevron}
+        color={colors.accentText}
+        weight="semibold"
+      />
     </Pressable>
   );
 
   if (height !== undefined && measured && !expanded && count === 0) return <View onLayout={onRoom} />;
   return (
-    <View style={expanded || limit !== undefined ? null : height !== undefined ? [styles.clip, { maxHeight: height }] : styles.room} onLayout={onRoom}>
+    <View
+      style={
+        expanded || limit !== undefined
+          ? null
+          : height !== undefined
+            ? [styles.clip, { maxHeight: height }]
+            : styles.room
+      }
+      onLayout={onRoom}
+    >
       {rows.slice(0, count).map((row, index) => (
         <Fragment key={row.key}>
-          {index > 0 && !row.group ? <View style={[styles.hairline, { backgroundColor: colors.border, marginLeft: pad }]} /> : null}
+          {index > 0 && !row.group ? (
+            <View style={[styles.hairline, { backgroundColor: colors.border, marginLeft: pad }]} />
+          ) : null}
           <View onLayout={onRow(row.key)}>{row.node}</View>
         </Fragment>
       ))}
       {hidden > 0 ? toggle(moreLabel(hidden), true) : null}
       {note ? (
-        <View style={[styles.more, { paddingHorizontal: pad, borderTopColor: colors.border }]} onLayout={(e) => setNoteHeight(e.nativeEvent.layout.height)}>
+        <View
+          style={[styles.more, { paddingHorizontal: pad, borderTopColor: colors.border }]}
+          onLayout={(e) => setNoteHeight(e.nativeEvent.layout.height)}
+        >
           <Txt variant="meta" tone="muted" fit={0.9}>
             {note}
           </Txt>
@@ -134,6 +163,12 @@ const styles = StyleSheet.create({
   room: { flex: 1, overflow: "hidden" },
   clip: { overflow: "hidden" },
   hairline: { height: StyleSheet.hairlineWidth },
-  more: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth },
+  more: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.xs,
+    minHeight: 44,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   moreText: { fontWeight: "600" },
 });

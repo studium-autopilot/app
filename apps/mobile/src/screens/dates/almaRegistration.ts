@@ -62,7 +62,12 @@ export function almaRegistration(event: StudyEvent, study: StudyData, today: Iso
 /** The module has a Haupttermin exam of the student's still ahead (a Nachholtermin as its sitting would hide it). */
 export function mainExamAhead(study: StudyData, code: ModuleCode, today: IsoDate): boolean {
   return allExams(study, today).some(
-    (exam) => exam.moduleCode === code && exam.sitting === "main" && !exam.interimTest && exam.open && !notStudentsExam(exam, study, today),
+    (exam) =>
+      exam.moduleCode === code &&
+      exam.sitting === "main" &&
+      !exam.interimTest &&
+      exam.open &&
+      !notStudentsExam(exam, study, today),
   );
 }
 
@@ -91,7 +96,11 @@ export function registerPatch(state: ModuleState | undefined, sitting: ExamSitti
  * shows: while the module's Haupttermin exam is still ahead (`mainExamAhead`), a Nachholtermin would hide it from Prüfungen, so
  * the Haupttermin comes back; once it has passed, the Nachholtermin stays, the one exam left to take.
  */
-export function withdrawPatch(state: ModuleState | undefined, before: ModuleState | undefined, mainExamAhead: boolean): ModulePatch | null {
+export function withdrawPatch(
+  state: ModuleState | undefined,
+  before: ModuleState | undefined,
+  mainExamAhead: boolean,
+): ModulePatch | null {
   if (state?.status !== "registered") return null;
   if (before && before.code === state.code) {
     return { status: before.status, attempt: before.attempt, examSitting: before.examSitting };

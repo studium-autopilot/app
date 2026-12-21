@@ -28,7 +28,8 @@ const KEEP_TIMERS_TASK = "expo-task-manager";
 /** `run` gets a signal that fires when iOS ends the task before it is done (never on Android). */
 export function defineBackgroundRefresh(run: (expired: AbortSignal) => Promise<void>): void {
   if (TaskManager.isTaskDefined(BACKGROUND_REFRESH_TASK)) return;
-  if (Platform.OS === "android") AppRegistry.registerHeadlessTask(KEEP_TIMERS_TASK, () => () => new Promise<void>(() => undefined));
+  if (Platform.OS === "android")
+    AppRegistry.registerHeadlessTask(KEEP_TIMERS_TASK, () => () => new Promise<void>(() => undefined));
   TaskManager.defineTask(BACKGROUND_REFRESH_TASK, async () => {
     const expired = new AbortController();
     const subscription = BackgroundTask.addExpirationListener(() => expired.abort());

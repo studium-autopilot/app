@@ -9,8 +9,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Politikwissenschaft 2018", ref, page, kind: "ordinance", url: `${AMTLBEK}2018/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Politikwissenschaft 2018",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2018/`,
+});
 
 export const POL_2018: Frame = {
   id: "pol2018",
@@ -24,12 +31,17 @@ export const POL_2018: Frame = {
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; its grade is inside the
   // Hauptfach's Fachnote by the Besonderer Teil (§ 12 Abs. 1: 25 %).
-  thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 5 S. 3", "S. 350 f."), at("§ 25 Abs. 1 S. 3", "S. 362")] },
+  thesis: {
+    roles: ["major"],
+    weight: null,
+    sources: [at("§ 1 Abs. 5 S. 3", "S. 350 f."), at("§ 25 Abs. 1 S. 3", "S. 362")],
+  },
   grade: {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     sources: [at("§ 29 Abs. 2", "S. 365"), at("§ 22 Abs. 3 S. 2", "S. 361")],
   },
   combination: { sources: [at("§ 3 Abs. 1 S. 4 und 5", "S. 352")] },

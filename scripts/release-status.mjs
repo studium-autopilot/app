@@ -54,19 +54,40 @@ export function ascRows(asc, records, ledger) {
   if (asc.error) return [{ channel: "App Store and TestFlight", note: `App Store Connect: ${asc.error}` }];
   const binary = (channel, build, version, extra) => {
     const origin = build && iosBuildOrigin(build.number, build.uploadedDate, records, ledger);
-    const notes = [build ? `build ${build.number}` : "no build", origin ? `runtime ${origin.runtime}` : "unknown commit", ...extra];
+    const notes = [
+      build ? `build ${build.number}` : "no build",
+      origin ? `runtime ${origin.runtime}` : "unknown commit",
+      ...extra,
+    ];
     return { channel, version, commit: origin?.commit, date: build?.uploadedDate, note: notes.join(", ") };
   };
-  const live = asc.versions.filter((v) => ON_SALE.has(v.state)).sort((a, b) => compareVersions(a.versionString, b.versionString)).at(-1);
+  const live = asc.versions
+    .filter((v) => ON_SALE.has(v.state))
+    .sort((a, b) => compareVersions(a.versionString, b.versionString))
+    .at(-1);
   const coming = asc.versions
     .filter((v) => !ON_SALE.has(v.state) && (!live || compareVersions(v.versionString, live.versionString) > 0))
     .map((v) => `${v.versionString} ${v.state}`);
-  const rows = [live ? binary("App Store", live.build, live.versionString, coming) : { channel: "App Store", note: ["none on sale", ...coming].join(", ") }];
+  const rows = [
+    live
+      ? binary("App Store", live.build, live.versionString, coming)
+      : { channel: "App Store", note: ["none on sale", ...coming].join(", ") },
+  ];
   const newest = asc.newest;
   const audience = asc.groups ? audienceProblem(asc.groups) : null;
   const audienceNote = !asc.groups ? [] : audience ? [`WARNING: ${audience}`] : [audienceSummary(asc.groups)];
-  const state = newest ? [newest.processingState === "VALID" ? [] : [newest.processingState], newest.expired ? ["expired"] : [], audienceNote].flat() : audienceNote;
-  rows.push(newest ? binary("TestFlight (Philip)", newest, newest.version, state) : { channel: "TestFlight (Philip)", note: ["no build", ...state].join(", ") });
+  const state = newest
+    ? [
+        newest.processingState === "VALID" ? [] : [newest.processingState],
+        newest.expired ? ["expired"] : [],
+        audienceNote,
+      ].flat()
+    : audienceNote;
+  rows.push(
+    newest
+      ? binary("TestFlight (Philip)", newest, newest.version, state)
+      : { channel: "TestFlight (Philip)", note: ["no build", ...state].join(", ") },
+  );
   return rows;
 }
 
@@ -76,10 +97,22 @@ export function ascRows(asc, records, ledger) {
  */
 export function ledgerRows(ledger) {
   const submitted = latest(ledger, "windows-store", (entry) => entry.step === "submitted");
-  const waitingStore = latest(ledger, "windows-store", (entry) => entry.step === "package" && (!submitted || ledger.indexOf(entry) > ledger.indexOf(submitted)));
-  const laterStore = waitingStore ? [`package ${waitingStore.version} (${waitingStore.commit.slice(0, 9)}) built, not marked submitted`] : [];
+  const waitingStore = latest(
+    ledger,
+    "windows-store",
+    (entry) => entry.step === "package" && (!submitted || ledger.indexOf(entry) > ledger.indexOf(submitted)),
+  );
+  const laterStore = waitingStore
+    ? [`package ${waitingStore.version} (${waitingStore.commit.slice(0, 9)}) built, not marked submitted`]
+    : [];
   const winRow = submitted
-    ? { channel: "Windows Store", version: submitted.version, commit: submitted.commit, date: submitted.at, note: ["submitted in Partner Center", ...laterStore].join(", ") }
+    ? {
+        channel: "Windows Store",
+        version: submitted.version,
+        commit: submitted.commit,
+        date: submitted.at,
+        note: ["submitted in Partner Center", ...laterStore].join(", "),
+      }
     : { channel: "Windows Store", note: ["no submission in the ledger", ...laterStore].join(", ") };
 
   const hasPlay = ledger.some((entry) => entry.channel === "google-play");
@@ -94,7 +127,11 @@ export function ledgerRows(ledger) {
     const notes = [
       ...(prod ? [`production, versionCode ${prod.versionCode}`] : ["no production release yet"]),
       ...stagedTracks.map((entry) => `${entry.track} track ${entry.version} (versionCode ${entry.versionCode})`),
-      ...(waiting ? [`AAB ${waiting.version} (versionCode ${waiting.versionCode}, ${waiting.commit.slice(0, 9)}) built, not uploaded`] : []),
+      ...(waiting
+        ? [
+            `AAB ${waiting.version} (versionCode ${waiting.versionCode}, ${waiting.commit.slice(0, 9)}) built, not uploaded`,
+          ]
+        : []),
     ];
     return [
       winRow,
@@ -105,12 +142,26 @@ export function ledgerRows(ledger) {
   }
 
   const apk = latest(ledger, "apk");
-  const waitingApk = latest(ledger, "android-binary", (entry) => !apk || Number(entry.versionCode) > Number(apk.versionCode));
-  const laterApk = waitingApk ? [`AAB/APK ${waitingApk.version} (versionCode ${waitingApk.versionCode}, ${waitingApk.commit.slice(0, 9)}) built, not marked published`] : [];
+  const waitingApk = latest(
+    ledger,
+    "android-binary",
+    (entry) => !apk || Number(entry.versionCode) > Number(apk.versionCode),
+  );
+  const laterApk = waitingApk
+    ? [
+        `AAB/APK ${waitingApk.version} (versionCode ${waitingApk.versionCode}, ${waitingApk.commit.slice(0, 9)}) built, not marked published`,
+      ]
+    : [];
   return [
     winRow,
     apk
-      ? { channel: "Android APK", version: apk.version, commit: apk.commit, date: apk.at, note: [`versionCode ${apk.versionCode}, ${apk.url}`, ...laterApk].join(", ") }
+      ? {
+          channel: "Android APK",
+          version: apk.version,
+          commit: apk.commit,
+          date: apk.at,
+          note: [`versionCode ${apk.versionCode}, ${apk.url}`, ...laterApk].join(", "),
+        }
       : { channel: "Android APK", note: ["nothing in the ledger", ...laterApk].join(", ") },
   ];
 }
@@ -119,13 +170,16 @@ export function ledgerRows(ledger) {
 export function alignmentSummary(asc, ledger) {
   const appStore = asc.error
     ? "unknown"
-    : asc.versions.filter((v) => ON_SALE.has(v.state)).sort((a, b) => compareVersions(a.versionString, b.versionString)).at(-1)?.versionString ?? "none";
+    : (asc.versions
+        .filter((v) => ON_SALE.has(v.state))
+        .sort((a, b) => compareVersions(a.versionString, b.versionString))
+        .at(-1)?.versionString ?? "none");
   const windows = latest(ledger, "windows-store", (entry) => entry.step === "submitted")?.version ?? "none";
   const hasPlay = ledger.some((entry) => entry.channel === "google-play");
   const androidLabel = hasPlay ? "Google Play" : "Android APK";
   const android = hasPlay
-    ? latest(ledger, "google-play", (entry) => entry.track === "production")?.version ?? "none"
-    : latest(ledger, "apk")?.version ?? "none";
+    ? (latest(ledger, "google-play", (entry) => entry.track === "production")?.version ?? "none")
+    : (latest(ledger, "apk")?.version ?? "none");
   const testflight = asc.error ? undefined : asc.newest?.version;
   const staged = testflight && testflight !== appStore ? ` (TestFlight staging ${testflight})` : "";
   const audience = asc.groups ? audienceProblem(asc.groups) : null;
@@ -139,7 +193,15 @@ export function alignmentSummary(asc, ledger) {
 /** "2026-12-07 13:18" in Berlin, or "" for none. */
 export function berlin(iso) {
   if (!iso) return "";
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(iso));
   const part = (type) => parts.find((p) => p.type === type).value;
   return `${part("year")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")}`;
 }
@@ -149,11 +211,25 @@ export function render(rows, distanceOf) {
   const cells = rows.map((row) => {
     const d = row.commit ? distanceOf(row.commit) : undefined;
     const behind = !row.commit ? "" : d ? `${d.behind}${d.ahead ? ` +${d.ahead}` : ""}` : "not in repo";
-    return [row.channel, row.version ?? "", row.commit ? row.commit.slice(0, 9) : "", berlin(row.date), behind, row.note ?? ""];
+    return [
+      row.channel,
+      row.version ?? "",
+      row.commit ? row.commit.slice(0, 9) : "",
+      berlin(row.date),
+      behind,
+      row.note ?? "",
+    ];
   });
   const table = [["channel", "version", "commit", "date (Berlin)", "behind", "note"], ...cells];
   const widths = table[0].map((_, i) => Math.max(...table.map((cell) => cell[i].length)));
-  return table.map((cell) => cell.map((text, i) => (i === cell.length - 1 ? text : text.padEnd(widths[i]))).join("  ").trimEnd()).join("\n");
+  return table
+    .map((cell) =>
+      cell
+        .map((text, i) => (i === cell.length - 1 ? text : text.padEnd(widths[i])))
+        .join("  ")
+        .trimEnd(),
+    )
+    .join("\n");
 }
 
 /** Everything `release.sh status` prints, from sources passed in (the tests' fakes, or the live ones). */
@@ -164,17 +240,24 @@ export async function status({ recordsDir, target, git, fetchManifest: manifestO
   const facts = source ? configFacts(source) : {};
   const records = readRecords(recordsDir);
   const ledger = readLedger(recordsDir);
-  const frozenOf = (platform, runtime) => Boolean(records.find(({ name }) => name === `runtime-${runtime}.json`)?.record.frozen?.[platform]);
+  const frozenOf = (platform, runtime) =>
+    Boolean(records.find(({ name }) => name === `runtime-${runtime}.json`)?.record.frozen?.[platform]);
   const runtimes = (pattern, current) =>
-    [...new Set([...records.map(({ name }) => pattern.exec(name)?.[1]).filter(Boolean), ...(current ? [current] : [])])]
-      .sort((a, b) => Number(b.replace("a", "")) - Number(a.replace("a", "")));
+    [
+      ...new Set([
+        ...records.map(({ name }) => pattern.exec(name)?.[1]).filter(Boolean),
+        ...(current ? [current] : []),
+      ]),
+    ].sort((a, b) => Number(b.replace("a", "")) - Number(a.replace("a", "")));
   const ios = runtimes(/^runtime-([0-9]+)\.json$/, facts.ios);
   const android = runtimes(/^runtime-(a[0-9]+)\.json$/, facts.android);
   const [asc, updates] = await Promise.all([
     ascOf(),
     Promise.all([
       ...ios.map(async (runtime) => otaRow("ios", runtime, await manifestOf("ios", runtime), frozenOf("ios", runtime))),
-      ...android.map(async (runtime) => otaRow("android", runtime, await manifestOf("android", runtime), frozenOf("android", runtime))),
+      ...android.map(async (runtime) =>
+        otaRow("android", runtime, await manifestOf("android", runtime), frozenOf("android", runtime)),
+      ),
     ]),
   ]);
   const rows = [...ascRows(asc, records, ledger), ...ledgerRows(ledger), ...updates];

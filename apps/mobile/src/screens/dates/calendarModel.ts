@@ -15,7 +15,15 @@ import {
 } from "@studium-autopilot/core";
 import { besideDate, eventTitle, eventWhen } from "../model/events";
 import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
-import { count as countOf, dayOfMonth, EVENT_KIND_LABEL, eventKindOf, isPhaseKind, shortDate, weekdayShort } from "../../ui/text";
+import {
+  count as countOf,
+  dayOfMonth,
+  EVENT_KIND_LABEL,
+  eventKindOf,
+  isPhaseKind,
+  shortDate,
+  weekdayShort,
+} from "../../ui/text";
 
 /**
  * Module teaching lives in the week grid and on the module, not here. Neither does the sign-up window of an ILIAS group the
@@ -27,9 +35,13 @@ import { count as countOf, dayOfMonth, EVENT_KIND_LABEL, eventKindOf, isPhaseKin
  * several days, so a second one that day and a multi-day one stayed (17.11.).
  */
 export function calendarEvents(study: StudyData, today: IsoDate): StudyEvent[] {
-  const notStudents = (event: StudyEvent) => event.category === "exam" && notStudentsExam(examFrom(event, study, today), study, today);
+  const notStudents = (event: StudyEvent) =>
+    event.category === "exam" && notStudentsExam(examFrom(event, study, today), study, today);
   return visibleEvents(study, today).filter(
-    (event) => (event.category !== "teaching" || event.moduleCode === undefined) && !event.registration?.registered && !notStudents(event),
+    (event) =>
+      (event.category !== "teaching" || event.moduleCode === undefined) &&
+      !event.registration?.registered &&
+      !notStudents(event),
   );
 }
 
@@ -65,7 +77,13 @@ export function monthEntries(events: readonly StudyEvent[], study: StudyData): M
     else
       for (const day of daysOf(event)) {
         const minute = day === event.start ? event.startMinute : event.endMinute;
-        entries.push({ id: `${event.id}@${day}`, ...named, first: day, last: day, ...(minute !== undefined ? { minute } : {}) });
+        entries.push({
+          id: `${event.id}@${day}`,
+          ...named,
+          first: day,
+          last: day,
+          ...(minute !== undefined ? { minute } : {}),
+        });
       }
   }
   return entries;
@@ -113,7 +131,7 @@ export function shortTitle(title: string): string {
  */
 function withoutAsides(title: string): string {
   let out = "";
-  for (let i = 0; i < title.length; ) {
+  for (let i = 0; i < title.length;) {
     ASIDE_OPEN.lastIndex = i;
     const close = ASIDE_OPEN.test(title) ? closingBracket(title, ASIDE_OPEN.lastIndex - 1) : -1;
     if (close >= 0) {
@@ -154,13 +172,20 @@ export function eventsOn(events: readonly StudyEvent[], day: IsoDate): StudyEven
  * opened a list. Then the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
  */
 export function dayLabel(events: readonly StudyEvent[], day: IsoDate, phase: DayPhase | null = null): string {
-  const parts = [`${weekdayShort(day)} ${dayOfMonth(day)}.`, countOf(eventsOn(events, day).length, "Termin", "Termine"), phase && EVENT_KIND_LABEL[phase.kind], phase?.estimated && "geschätzt"];
+  const parts = [
+    `${weekdayShort(day)} ${dayOfMonth(day)}.`,
+    countOf(eventsOn(events, day).length, "Termin", "Termine"),
+    phase && EVENT_KIND_LABEL[phase.kind],
+    phase?.estimated && "geschätzt",
+  ];
   return parts.filter(Boolean).join(", ");
 }
 
-const byStart = (a: StudyEvent, b: StudyEvent) => (a.start < b.start ? -1 : a.start > b.start ? 1 : (a.startMinute ?? -1) - (b.startMinute ?? -1));
+const byStart = (a: StudyEvent, b: StudyEvent) =>
+  a.start < b.start ? -1 : a.start > b.start ? 1 : (a.startMinute ?? -1) - (b.startMinute ?? -1);
 /** By the last day, then by start: what ended later sorts later. */
-const byEnd = (a: StudyEvent, b: StudyEvent) => (lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : byStart(a, b));
+const byEnd = (a: StudyEvent, b: StudyEvent) =>
+  lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : byStart(a, b);
 
 /** What comes after the selected day, for the "Später" rows. */
 export function eventsAfter(events: readonly StudyEvent[], day: IsoDate, limit = Infinity): StudyEvent[] {
@@ -218,7 +243,9 @@ export function whenUnderDay(event: StudyEvent, day: IsoDate, today: IsoDate): s
  * opened without a closing day never ends (`openEnded`), unless it is a talk's.
  */
 export function eventsBefore(events: readonly StudyEvent[], day: IsoDate, since: IsoDate): StudyEvent[] {
-  return events.filter((event) => lastDay(event) < day && lastDay(event) >= since && !openEnded(event)).sort((a, b) => byEnd(b, a));
+  return events
+    .filter((event) => lastDay(event) < day && lastDay(event) >= since && !openEnded(event))
+    .sort((a, b) => byEnd(b, a));
 }
 
 /**
@@ -229,6 +256,10 @@ export function eventsBefore(events: readonly StudyEvent[], day: IsoDate, since:
  */
 function openEnded(event: StudyEvent): boolean {
   const window = event.registration;
-  return window?.from !== undefined && window.until === undefined && window.from === lastDay(event) && event.category !== "event";
+  return (
+    window?.from !== undefined &&
+    window.until === undefined &&
+    window.from === lastDay(event) &&
+    event.category !== "event"
+  );
 }
-

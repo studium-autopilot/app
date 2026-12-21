@@ -68,7 +68,12 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
   const scratch: LoginStateStore = { load: async () => checked, save: async (state) => void (checked = state) };
   let outcome: LoginOutcome;
   try {
-    const attempt = await verifyCredentials({ login: access.iliasLogin, session: access.iliasSession, store: scratch, clock: rt.deps.clock });
+    const attempt = await verifyCredentials({
+      login: access.iliasLogin,
+      session: access.iliasSession,
+      store: scratch,
+      clock: rt.deps.clock,
+    });
     outcome = outcomeOf(attempt);
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
@@ -76,7 +81,9 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
         await rt.credentials.clear();
         await forgetAccountData(rt);
       } else if (name !== rt.login.userName) {
-        await rt.credentials.setFeedUrl("ilias-calendar", null).then(() => rt.credentials.setFeedUrl("alma-timetable", null));
+        await rt.credentials
+          .setFeedUrl("ilias-calendar", null)
+          .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
       }
       await rt.credentials.save(name, password);
       await setDevice(rt, "loginState", checked);
@@ -100,7 +107,15 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
   await stopMirrorPush(rt);
   await closeMailbox(rt);
   await clearAttachments(rt).catch(() => undefined);
-  await setDevices(rt, { feedRenewal: {}, sessionChanges: [], enrollments: null, lastSuccessAt: null, lastProblem: null, lastClosed: null, almaReader: 0 });
+  await setDevices(rt, {
+    feedRenewal: {},
+    sessionChanges: [],
+    enrollments: null,
+    lastSuccessAt: null,
+    lastProblem: null,
+    lastClosed: null,
+    almaReader: 0,
+  });
   rt.refresh = { ...rt.refresh, lastSuccessAt: null, problem: null, closed: null };
   await rt.db.transaction(async (tx) => {
     await replaceEvents(tx, "ilias", []);

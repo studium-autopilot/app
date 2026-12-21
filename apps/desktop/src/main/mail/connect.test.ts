@@ -26,10 +26,17 @@ describe("mail TLS and server allowlist", () => {
     rig = null;
 
     const chunks: Buffer[] = [];
-    const listener = createServer((socket) => socket.once("data", (chunk: Buffer) => (chunks.push(chunk), socket.destroy())));
+    const listener = createServer((socket) =>
+      socket.once("data", (chunk: Buffer) => (chunks.push(chunk), socket.destroy())),
+    );
     await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
     const port = (listener.address() as AddressInfo).port;
-    const gate = createMailGate({ net: { dial: () => connect({ host: "127.0.0.1", port }) }, placeholder: PLACEHOLDER, readStoredLogin: async () => null, claimStored: async () => null });
+    const gate = createMailGate({
+      net: { dial: () => connect({ host: "127.0.0.1", port }) },
+      placeholder: PLACEHOLDER,
+      readStoredLogin: async () => null,
+      claimStored: async () => null,
+    });
     await expect(gate.open("imap")).rejects.toSatisfy(isUniError);
     listener.close();
     expect(chunks[0]?.[0]).toBe(0x16);
@@ -37,7 +44,11 @@ describe("mail TLS and server allowlist", () => {
   });
 
   it("refuses wrong-host, self-signed or untrusted certs on IMAP and SMTP STARTTLS, and refuses STARTTLS with unread bytes or on IMAP", async () => {
-    for (const options of [{ imapCert: "wronghost" as const }, { imapCert: "selfsigned" as const }, { ca: undefined }]) {
+    for (const options of [
+      { imapCert: "wronghost" as const },
+      { imapCert: "selfsigned" as const },
+      { ca: undefined },
+    ]) {
       rig = await mailRig(options);
       expect(await rig.sockets.open("imap").then(() => null, kindOf)).toBe("network");
       expect(rig.imap.received).toEqual([]);

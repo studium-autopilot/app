@@ -2,12 +2,34 @@
  * Every date, time, number and grade the app shows, in German (docs/design.md, "Words"). Screens never format on their own.
  * Berlin wall time through `core/time`; no `Intl`, no `toLocale*`, no `Date` parsing.
  */
-import { addDays, daysBetween, formatClock, parseIsoDate, toBerlin, truncateDecimals, weekday, type IsoDate } from "@studium-autopilot/core";
+import {
+  addDays,
+  daysBetween,
+  formatClock,
+  parseIsoDate,
+  toBerlin,
+  truncateDecimals,
+  weekday,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { count, joinParts } from "./words";
 
 const WEEKDAYS_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const WEEKDAYS_LONG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const MONTHS = [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -228,7 +250,9 @@ export function pageRanges(ranges: readonly (readonly [number, number])[]): stri
 
 /** The handbook's assessment text with one unit format: "Klausur 60-90 min" → "Klausur 60–90 Min." */
 export function assessment(text: string): string {
-  return text.replace(/(\d+)\s*(?:-|–|bis)\s*(\d+)\s*(?:min|Min)\b\.?/g, "$1–$2 Min.").replace(/(\d+)\s*(?:min|Min)\b\.?/g, "$1 Min.");
+  return text
+    .replace(/(\d+)\s*(?:-|–|bis)\s*(\d+)\s*(?:min|Min)\b\.?/g, "$1–$2 Min.")
+    .replace(/(\d+)\s*(?:min|Min)\b\.?/g, "$1 Min.");
 }
 
 /** "45 Min.", "1 Std. 30 Min.", "2 Std." */
@@ -244,9 +268,21 @@ export function minutes(total: number): string {
 type UnitWords = readonly [one: string, many: string];
 type IntervalWords = Record<"minute" | "hour" | "day" | "month" | "year", UnitWords>;
 
-const SHORT_UNITS: IntervalWords = { minute: ["Min.", "Min."], hour: ["Std.", "Std."], day: ["Tag", "Tage"], month: ["Mon.", "Mon."], year: ["J.", "J."] };
+const SHORT_UNITS: IntervalWords = {
+  minute: ["Min.", "Min."],
+  hour: ["Std.", "Std."],
+  day: ["Tag", "Tage"],
+  month: ["Mon.", "Mon."],
+  year: ["J.", "J."],
+};
 /** Heard, not seen: spelt out, and in the dative after "in". */
-const SPOKEN_UNITS: IntervalWords = { minute: ["Minute", "Minuten"], hour: ["Stunde", "Stunden"], day: ["Tag", "Tagen"], month: ["Monat", "Monaten"], year: ["Jahr", "Jahren"] };
+const SPOKEN_UNITS: IntervalWords = {
+  minute: ["Minute", "Minuten"],
+  hour: ["Stunde", "Stunden"],
+  day: ["Tag", "Tagen"],
+  month: ["Monat", "Monaten"],
+  year: ["Jahr", "Jahren"],
+};
 
 /** The next interval under a rating button: "1 Min.", "10 Min.", "1 Tag", "4 Tage", "3 Mon.", "1,2 J." */
 export function interval(ms: number): string {
@@ -281,7 +317,11 @@ export function cardsForToday(n: number): string {
 
 /** Today's cards split as Anki splits them: "2 neu · 1 lernen · 3 fällig", zeros left out ("fällig" are the reviews). */
 export function cardKinds(due: { new: number; learning: number; review: number }): string {
-  return joinParts(due.new ? `${due.new} neu` : null, due.learning ? `${due.learning} lernen` : null, due.review ? `${due.review} fällig` : null);
+  return joinParts(
+    due.new ? `${due.new} neu` : null,
+    due.learning ? `${due.learning} lernen` : null,
+    due.review ? `${due.review} fällig` : null,
+  );
 }
 
 /** "Lade 3 von 12 …" */

@@ -10,7 +10,10 @@ import { arrivalUndoToast, deckArrivalLine } from "./deckArrivalLine";
  * keeps it. The deck itself is already in the list below, as any other.
  */
 export function DeckArrivalsLine() {
-  const { deckArrivals, learning } = useSnapshotSelector((s) => ({ deckArrivals: s.deckArrivals, learning: s.learning }), shallowEqual);
+  const { deckArrivals, learning } = useSnapshotSelector(
+    (s) => ({ deckArrivals: s.deckArrivals, learning: s.learning }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();
@@ -26,7 +29,9 @@ export function DeckArrivalsLine() {
   };
   return (
     <NoticeLine text={line.meta ? keepParts(`${line.title}: ${line.meta}`) : line.title}>
-      {line.undoable ? <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} /> : null}
+      {line.undoable ? (
+        <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} />
+      ) : null}
       <Button label="OK" variant="quiet" small disabled={busy} onPress={() => void actions.dismissDeckArrivals()} />
     </NoticeLine>
   );

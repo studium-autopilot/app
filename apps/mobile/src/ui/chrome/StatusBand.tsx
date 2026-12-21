@@ -28,7 +28,10 @@ export function StatusBand({ covered }: { covered: boolean }) {
   return (
     <>
       <View pointerEvents="none" style={[styles.band, { height: end, backgroundImage: fade(colors.bg, end) }]} />
-      <Animated.View pointerEvents="none" style={[styles.band, { height: coverEnd, opacity: cover, backgroundImage: fade(colors.bg, coverEnd) }]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.band, { height: coverEnd, opacity: cover, backgroundImage: fade(colors.bg, coverEnd) }]}
+      />
     </>
   );
 }

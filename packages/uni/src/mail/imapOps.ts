@@ -22,7 +22,8 @@ const SUMMARY_ITEMS = "UID FLAGS INTERNALDATE RFC822.SIZE ENVELOPE BODYSTRUCTURE
 const NOT_FOUND = { kind: "not-found" } as const;
 
 function expectOk(reply: ImapReply, name: string): void {
-  if (reply.status !== "OK") throw new MailProtocolError(`${name} ${reply.status}${codeWord(reply.code) ? ` ${codeWord(reply.code)}` : ""}`);
+  if (reply.status !== "OK")
+    throw new MailProtocolError(`${name} ${reply.status}${codeWord(reply.code) ? ` ${codeWord(reply.code)}` : ""}`);
 }
 
 /** "3,5:9,12" for a set of UIDs. */
@@ -51,7 +52,11 @@ export async function resolveFolders(connection: ImapConnection): Promise<Folder
     }
     return null;
   };
-  return { inbox: MAIL_FOLDERS.inbox, sent: marked("\\sent") ?? MAIL_FOLDERS.sent, drafts: marked("\\drafts") ?? MAIL_FOLDERS.drafts };
+  return {
+    inbox: MAIL_FOLDERS.inbox,
+    sent: marked("\\sent") ?? MAIL_FOLDERS.sent,
+    drafts: marked("\\drafts") ?? MAIL_FOLDERS.drafts,
+  };
 }
 
 /** SELECT or EXAMINE unless the folder is open in a fitting mode; the number of mails, or null when there is no such folder. */
@@ -59,7 +64,10 @@ async function select(connection: ImapConnection, name: string, readOnly: boolea
   const open = connection.selected;
   if (open && open.name === name && (readOnly || !open.readOnly)) return open.exists;
   connection.selected = null;
-  const reply = await connection.command(`${readOnly ? "EXAMINE" : "SELECT"} ${quoteMailbox(name)}`, readOnly ? "EXAMINE" : "SELECT");
+  const reply = await connection.command(
+    `${readOnly ? "EXAMINE" : "SELECT"} ${quoteMailbox(name)}`,
+    readOnly ? "EXAMINE" : "SELECT",
+  );
   if (reply.status === "NO") return null;
   expectOk(reply, readOnly ? "EXAMINE" : "SELECT");
   const exists = reply.data.find((data) => data.name === "EXISTS")?.number;
@@ -80,7 +88,9 @@ async function fetch(connection: ImapConnection, set: string, items: string, byU
   const name = byUid ? "UID FETCH" : "FETCH";
   const reply = await connection.command(`${name} ${set} (${items})`, name);
   expectOk(reply, name);
-  return reply.data.filter((data) => data.name === "FETCH" && data.number !== null).map((data) => fetchedMail(data.number ?? 0, data.values));
+  return reply.data
+    .filter((data) => data.name === "FETCH" && data.number !== null)
+    .map((data) => fetchedMail(data.number ?? 0, data.values));
 }
 
 function summaryOf(mail: FetchedMail, folder: MailFolder): MailSummary {
@@ -113,11 +123,13 @@ export async function listPage(
   if ((await select(connection, folders[folder], options.readOnly ?? folder !== "inbox")) === null) return NOT_FOUND;
   const count = Math.max(1, Math.min(200, Math.floor(options.count)));
   const before = options.before;
-  const uids = before !== null && before <= 1 ? [] : await search(connection, before !== null ? `UID 1:${before - 1}` : "ALL");
+  const uids =
+    before !== null && before <= 1 ? [] : await search(connection, before !== null ? `UID 1:${before - 1}` : "ALL");
   const below = uids.filter((uid) => before === null || uid < before).sort((a, b) => a - b);
   const unseen = (await search(connection, "UNSEEN")).length;
   const page = below.slice(-count);
-  if (!page.length) return { kind: "ok", value: { folder, total: connection.selected?.exists ?? 0, unseen, mails: [], older: null } };
+  if (!page.length)
+    return { kind: "ok", value: { folder, total: connection.selected?.exists ?? 0, unseen, mails: [], older: null } };
   const wanted = new Set(page);
   // The server may add unsolicited FETCH responses (flags another client changed, without an envelope): only the page's own count.
   const mails = (await fetch(connection, uidSet(page), SUMMARY_ITEMS))
@@ -155,7 +167,9 @@ export async function readMessage(
     cut = choice.part.size > options.bodyMaxBytes;
     const section = `BODY.PEEK[${choice.part.part}]${cut ? `<0.${options.bodyMaxBytes}>` : ""}`;
     const key = `BODY[${choice.part.part}]`;
-    const body = (await fetch(connection, String(uid), section)).find((mail) => (mail.uid === uid || mail.uid === null) && mail.sections.has(key));
+    const body = (await fetch(connection, String(uid), section)).find(
+      (mail) => (mail.uid === uid || mail.uid === null) && mail.sections.has(key),
+    );
     if (!body) return NOT_FOUND;
     raw = body.sections.get(key) ?? null;
   }
@@ -191,14 +205,18 @@ export async function readAttachment(
 ): Promise<MailResult<Uint8Array>> {
   if (!/^\d{1,4}(?:\.\d{1,4}){0,20}$/.test(part)) return NOT_FOUND;
   if ((await select(connection, folders[folder], true)) === null) return NOT_FOUND;
-  const fetched = (await fetch(connection, String(uid), "UID BODYSTRUCTURE")).find((mail) => mail.uid === uid && mail.body !== null);
+  const fetched = (await fetch(connection, String(uid), "UID BODYSTRUCTURE")).find(
+    (mail) => mail.uid === uid && mail.body !== null,
+  );
   const node = fetched?.body ? findPart(fetched.body, part) : null;
   if (!node) return NOT_FOUND;
   // base64 grows by a third; the decoded size is at most this.
   const estimate = node.encoding === "base64" ? Math.floor((node.size * 3) / 4) : node.size;
   if (estimate > maxBytes) return { kind: "too-large", bytes: estimate };
   const key = `BODY[${part}]`;
-  const body = (await fetch(connection, String(uid), `BODY.PEEK[${part}]`)).find((mail) => (mail.uid === uid || mail.uid === null) && mail.sections.has(key));
+  const body = (await fetch(connection, String(uid), `BODY.PEEK[${part}]`)).find(
+    (mail) => (mail.uid === uid || mail.uid === null) && mail.sections.has(key),
+  );
   const raw = body?.sections.get(key);
   if (!body || raw === undefined) return NOT_FOUND;
   const bytes = decodeTransfer(raw ?? new Uint8Array(0), node.encoding);
@@ -209,25 +227,35 @@ export async function readAttachment(
  * The From of the newest `count` mails in the sent folder, most frequent first, the more recent first among equals; none when
  * there is no sent folder yet.
  */
-export async function recentSenders(connection: ImapConnection, folders: FolderNames, count: number): Promise<MailResult<MailAddress[]>> {
+export async function recentSenders(
+  connection: ImapConnection,
+  folders: FolderNames,
+  count: number,
+): Promise<MailResult<MailAddress[]>> {
   const exists = await select(connection, folders.sent, true);
   if (!exists) return { kind: "ok", value: [] };
   const mails = await fetch(connection, `${Math.max(1, exists - count + 1)}:${exists}`, "UID ENVELOPE", false);
   const seen = new Map<string, { address: MailAddress; count: number; rank: number }>();
-  mails.sort((a, b) => b.sequence - a.sequence).forEach((mail, rank) => {
-    const from = mail.envelope?.from[0];
-    if (!from) return;
-    const key = from.address.toLowerCase();
-    const entry = seen.get(key);
-    if (entry) entry.count++;
-    else seen.set(key, { address: from, count: 1, rank });
-  });
+  mails
+    .sort((a, b) => b.sequence - a.sequence)
+    .forEach((mail, rank) => {
+      const from = mail.envelope?.from[0];
+      if (!from) return;
+      const key = from.address.toLowerCase();
+      const entry = seen.get(key);
+      if (entry) entry.count++;
+      else seen.set(key, { address: from, count: 1, rank });
+    });
   const value = [...seen.values()].sort((a, b) => b.count - a.count || a.rank - b.rank).map((entry) => entry.address);
   return { kind: "ok", value };
 }
 
 /** The sent copy, marked read; true when the server stored it. */
-export async function appendToSent(connection: ImapConnection, folders: FolderNames, bytes: Uint8Array): Promise<boolean> {
+export async function appendToSent(
+  connection: ImapConnection,
+  folders: FolderNames,
+  bytes: Uint8Array,
+): Promise<boolean> {
   const reply = await connection.append(quoteMailbox(folders.sent), "(\\Seen)", bytes);
   return reply.status === "OK";
 }

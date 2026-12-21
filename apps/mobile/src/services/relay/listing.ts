@@ -13,11 +13,22 @@ type Listed = { id: string; name: string; version: number };
 
 const isListed = (value: unknown): value is Listed => {
   const file = value as Partial<Listed> | null;
-  return typeof file === "object" && file !== null && typeof file.id === "string" && typeof file.name === "string" && Number.isSafeInteger(file.version);
+  return (
+    typeof file === "object" &&
+    file !== null &&
+    typeof file.id === "string" &&
+    typeof file.name === "string" &&
+    Number.isSafeInteger(file.version)
+  );
 };
 
 /** The listing in `body`; null when it isn't one the relay gives. */
-export async function listingOf(platform: RelayPlatform, keys: SpaceKeys, space: string, body: Uint8Array): Promise<SyncListing | null> {
+export async function listingOf(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  space: string,
+  body: Uint8Array,
+): Promise<SyncListing | null> {
   let value: { list_seq?: unknown; files?: unknown; devices?: unknown; open?: unknown };
   try {
     value = JSON.parse(new TextDecoder().decode(body)) as typeof value;
@@ -25,7 +36,8 @@ export async function listingOf(platform: RelayPlatform, keys: SpaceKeys, space:
     return null;
   }
   const seq = value?.list_seq;
-  if (!Number.isSafeInteger(seq) || (seq as number) < 0 || !Array.isArray(value.files) || !value.files.every(isListed)) return null;
+  if (!Number.isSafeInteger(seq) || (seq as number) < 0 || !Array.isArray(value.files) || !value.files.every(isListed))
+    return null;
   const devices = Array.isArray(value.devices) ? value.devices.length : undefined;
   const opened = await Promise.all(
     (value.files as Listed[]).map(async (file): Promise<SyncFile | null> => {
@@ -33,5 +45,10 @@ export async function listingOf(platform: RelayPlatform, keys: SpaceKeys, space:
       return name.kind === "ok" ? { device: name.device, name: name.name, version: String(file.version) } : null;
     }),
   );
-  return { files: opened.filter((file): file is SyncFile => file !== null), complete: true, seq: seq as number, ...(devices !== undefined ? { devices, open: value.open === true } : {}) };
+  return {
+    files: opened.filter((file): file is SyncFile => file !== null),
+    complete: true,
+    seq: seq as number,
+    ...(devices !== undefined ? { devices, open: value.open === true } : {}),
+  };
 }

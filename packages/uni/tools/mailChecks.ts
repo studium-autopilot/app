@@ -29,41 +29,70 @@ export interface ProbeDeps {
 }
 
 /** After the login: what later features would build on. */
-const CAPABILITIES = ["IDLE", "MOVE", "UIDPLUS", "SPECIAL-USE", "CONDSTORE", "QRESYNC", "ESEARCH", "LITERAL+", "NAMESPACE"];
+const CAPABILITIES = [
+  "IDLE",
+  "MOVE",
+  "UIDPLUS",
+  "SPECIAL-USE",
+  "CONDSTORE",
+  "QRESYNC",
+  "ESEARCH",
+  "LITERAL+",
+  "NAMESPACE",
+];
 
 function attemptText(attempt: LoginAttempt): string {
   if (attempt.kind === "refused") return `refused-${attempt.reason}`;
   const outcome = attempt.outcome;
   if (outcome.kind === "unclear") return `unclear (${outcome.trace})`;
-  if (outcome.kind === "unavailable") return `unavailable (${outcome.error ?? outcome.status ?? "-"}; ${outcome.trace})`;
+  if (outcome.kind === "unavailable")
+    return `unavailable (${outcome.error ?? outcome.status ?? "-"}; ${outcome.trace})`;
   return outcome.kind === "interactive" ? `interactive-${outcome.reason}` : outcome.kind;
 }
 
 function sizeBucket(bytes: number): string {
-  for (const [limit, label] of [[10_000, "<10k"], [100_000, "<100k"], [1_000_000, "<1M"], [10_000_000, "<10M"]] as const) if (bytes < limit) return label;
+  for (const [limit, label] of [
+    [10_000, "<10k"],
+    [100_000, "<100k"],
+    [1_000_000, "<1M"],
+    [10_000_000, "<10M"],
+  ] as const)
+    if (bytes < limit) return label;
   return ">=10M";
 }
 
 const yes = (value: boolean): string => (value ? "yes" : "no");
-const reply = (answer: SmtpReply): string => (answer.enhanced ? `${answer.code} ${answer.enhanced}` : String(answer.code));
+const reply = (answer: SmtpReply): string =>
+  answer.enhanced ? `${answer.code} ${answer.enhanced}` : String(answer.code);
 const domainOf = (address: string): string => address.slice(address.lastIndexOf("@") + 1).toLowerCase();
 
 /** Logs in over IMAP and reads without changing anything; the first sender address for the SMTP check, or null. */
 export async function probeImap(deps: ProbeDeps): Promise<string | null> {
   const throttle = createThrottle(THROTTLE.mail, { clock: deps.clock, sleep: deps.sleep });
   let connection: ImapConnection | null = null;
-  const attempt = await attemptWithPolicy({ service: "mail", store: deps.store, clock: deps.clock, trigger: "user" }, async () => {
-    const opened = await openImap({ sockets: deps.sockets, credentials: deps.credentials, clock: deps.clock, throttle });
-    connection = opened.connection;
-    return opened.outcome;
-  });
+  const attempt = await attemptWithPolicy(
+    { service: "mail", store: deps.store, clock: deps.clock, trigger: "user" },
+    async () => {
+      const opened = await openImap({
+        sockets: deps.sockets,
+        credentials: deps.credentials,
+        clock: deps.clock,
+        throttle,
+      });
+      connection = opened.connection;
+      return opened.outcome;
+    },
+  );
   deps.report(`imap login: ${attemptText(attempt)}`);
   const open = connection as ImapConnection | null;
   if (!open) return null;
   try {
-    deps.report(`imap capabilities: ${open.capabilities.size} words; ${CAPABILITIES.map((word) => `${word} ${yes(open.capabilities.has(word))}`).join(", ")}`);
+    deps.report(
+      `imap capabilities: ${open.capabilities.size} words; ${CAPABILITIES.map((word) => `${word} ${yes(open.capabilities.has(word))}`).join(", ")}`,
+    );
     const folders = await resolveFolders(open);
-    const origin = (folder: "sent" | "drafts") => (folders[folder] === MAIL_FOLDERS[folder] ? "configured name" : "special-use");
+    const origin = (folder: "sent" | "drafts") =>
+      folders[folder] === MAIL_FOLDERS[folder] ? "configured name" : "special-use";
     deps.report(`folders: sent by ${origin("sent")}, drafts by ${origin("drafts")}`);
 
     const before = await listPage(open, folders, "inbox", { before: null, count: 5, readOnly: true });
@@ -71,25 +100,36 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
       deps.report(`inbox: ${before.kind}${before.kind === "unknown" ? ` (${before.signature})` : ""}`);
       return null;
     }
-    deps.report(`inbox: total ${before.value.total}, unseen ${before.value.unseen ?? "-"}, page ${before.value.mails.length}, older ${yes(before.value.older !== null)}`);
+    deps.report(
+      `inbox: total ${before.value.total}, unseen ${before.value.unseen ?? "-"}, page ${before.value.mails.length}, older ${yes(before.value.older !== null)}`,
+    );
     before.value.mails.forEach((mail, index) => {
-      deps.report(`  newest #${index + 1}: from ${yes(mail.from !== null)}, to ${mail.to.length}, subject ${mail.subject.length} chars, ` +
-        `attachments ${yes(mail.hasAttachments)}, size ${sizeBucket(mail.size)}, seen ${yes(mail.seen)}`);
+      deps.report(
+        `  newest #${index + 1}: from ${yes(mail.from !== null)}, to ${mail.to.length}, subject ${mail.subject.length} chars, ` +
+          `attachments ${yes(mail.hasAttachments)}, size ${sizeBucket(mail.size)}, seen ${yes(mail.seen)}`,
+      );
     });
 
     const newest = before.value.mails[0];
     if (newest) {
-      const message = await readMessage(open, folders, "inbox", newest.uid, { markSeen: false, bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes });
+      const message = await readMessage(open, folders, "inbox", newest.uid, {
+        markSeen: false,
+        bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes,
+      });
       if (message.kind === "ok") {
         const kinds = new Map<string, number>();
         for (const block of message.value.blocks) kinds.set(block.kind, (kinds.get(block.kind) ?? 0) + 1);
-        const types = [...new Set(message.value.attachments.map((attachment) => attachment.mimeType))].join(", ") || "-";
-        deps.report(`open newest (read-only): source ${message.value.source}, blocks ${[...kinds].map(([kind, count]) => `${kind} ${count}`).join(", ") || "none"}, ` +
-          `text ${message.value.text.length} chars, truncated ${yes(message.value.truncated === true)}, ` +
-          `attachments ${message.value.attachments.length} (${types}), cc ${message.value.cc.length}, references ${message.value.references.length}`);
+        const types =
+          [...new Set(message.value.attachments.map((attachment) => attachment.mimeType))].join(", ") || "-";
+        deps.report(
+          `open newest (read-only): source ${message.value.source}, blocks ${[...kinds].map(([kind, count]) => `${kind} ${count}`).join(", ") || "none"}, ` +
+            `text ${message.value.text.length} chars, truncated ${yes(message.value.truncated === true)}, ` +
+            `attachments ${message.value.attachments.length} (${types}), cc ${message.value.cc.length}, references ${message.value.references.length}`,
+        );
       } else deps.report(`open newest: ${message.kind}${message.kind === "unknown" ? ` (${message.signature})` : ""}`);
       const after = await listPage(open, folders, "inbox", { before: null, count: 5, readOnly: true });
-      const seen = (page: MailResult<MailListPage>) => (page.kind === "ok" ? page.value.mails.map((mail) => `${mail.uid}:${mail.seen}`).join(",") : page.kind);
+      const seen = (page: MailResult<MailListPage>) =>
+        page.kind === "ok" ? page.value.mails.map((mail) => `${mail.uid}:${mail.seen}`).join(",") : page.kind;
       deps.report(`seen flags unchanged: ${yes(seen(before) === seen(after))}`);
     }
 
@@ -102,7 +142,12 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
     deps.report(`sender addresses: ${senders.value.length}, domains ${domains.join(", ") || "-"}`);
     return senders.value[0]?.address ?? null;
   } catch (error) {
-    const signature = error instanceof Error && "signature" in error ? String(error.signature) : error instanceof Error ? error.name : "error";
+    const signature =
+      error instanceof Error && "signature" in error
+        ? String(error.signature)
+        : error instanceof Error
+          ? error.name
+          : "error";
     deps.report(`imap stopped: ${signature}`);
     return null;
   } finally {
@@ -114,11 +159,14 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
 /** Logs in over SMTP and asks whether the server would take a mail from and to `sender`; then RSET and QUIT, never DATA. */
 export async function probeSubmission(deps: ProbeDeps, sender: string | null): Promise<void> {
   let session: Awaited<ReturnType<typeof openSmtp>>["session"] = null;
-  const attempt = await attemptWithPolicy({ service: "mail", store: deps.store, clock: deps.clock, trigger: "user" }, async () => {
-    const opened = await openSmtp({ sockets: deps.sockets, credentials: deps.credentials });
-    session = opened.session;
-    return opened.outcome;
-  });
+  const attempt = await attemptWithPolicy(
+    { service: "mail", store: deps.store, clock: deps.clock, trigger: "user" },
+    async () => {
+      const opened = await openSmtp({ sockets: deps.sockets, credentials: deps.credentials });
+      session = opened.session;
+      return opened.outcome;
+    },
+  );
   deps.report(`smtp login: ${attemptText(attempt)}`);
   const open = session as Awaited<ReturnType<typeof openSmtp>>["session"];
   if (!open) return;

@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The simulator's launch arguments: what `-saDemo <value>` puts into NSUserDefaults' argument domain.
 const settings = vi.hoisted(() => ({ values: new Map<string, unknown>() }));
-vi.mock("react-native", () => ({ Platform: { OS: "ios" }, Settings: { get: (key: string) => settings.values.get(key) } }));
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+  Settings: { get: (key: string) => settings.values.get(key) },
+}));
 
 const { readLaunchArgs } = await import("./launchArgs");
 
@@ -25,7 +28,12 @@ describe("the device's launch arguments", () => {
   it("have no place for the web harness's scenarios: -saCentral, -saMensa and -saMail change nothing (D420)", () => {
     settings.values.set("saDemo", "1");
     const plain = readLaunchArgs();
-    for (const [key, value] of [["saCentral", "paused"], ["saCentral", "bundled"], ["saMensa", "down"], ["saMail", "empty"]]) {
+    for (const [key, value] of [
+      ["saCentral", "paused"],
+      ["saCentral", "bundled"],
+      ["saMensa", "down"],
+      ["saMail", "empty"],
+    ]) {
       settings.values.set(key as string, value);
       expect(readLaunchArgs(), `${key} ${value}`).toEqual(plain);
     }

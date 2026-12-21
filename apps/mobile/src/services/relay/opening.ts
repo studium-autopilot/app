@@ -28,7 +28,12 @@ const NEWER: Opened = { kind: "newer" };
 /** What the probe seals: any text opens to itself where the platform works. */
 const PROBE = "{}";
 
-export async function openRead(platform: RelayPlatform, keys: SpaceKeys, ref: FileRef, bytes: Uint8Array): Promise<Opened> {
+export async function openRead(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  ref: FileRef,
+  bytes: Uint8Array,
+): Promise<Opened> {
   try {
     const first = await openFile(platform, keys, ref, bytes);
     if (first.kind === "ok") return { kind: "ok", text: first.text };

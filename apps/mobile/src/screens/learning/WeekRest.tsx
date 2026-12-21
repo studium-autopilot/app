@@ -3,7 +3,19 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import type { PlanChapter, PlanModule } from "../../services/planView";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { BLOCK, DenseRow, grownWidth, joinParts, keepParts, minutes, RowGroup, shortDate, SPACE, Txt, useLayout } from "../../ui";
+import {
+  BLOCK,
+  DenseRow,
+  grownWidth,
+  joinParts,
+  keepParts,
+  minutes,
+  RowGroup,
+  shortDate,
+  SPACE,
+  Txt,
+  useLayout,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet, setChapter } from "./ChapterSheet";
 import { chapterMeta } from "./modulePlanModel";
@@ -56,14 +68,21 @@ export function WeekRest() {
   const held = heldToday(plan.modules, plan.chart, picks);
   const line = (part: Part) => restLine(part.rows, held[part.key]);
   const rest = ({ chapter, after }: Row) =>
-    after !== undefined && chapter.share < 1 - 1e-6 ? `Rest nach heute ${minutes(Math.max(5, Math.round((chapter.minutes * (1 - Math.max(chapter.share, after))) / 5) * 5))}` : null;
+    after !== undefined && chapter.share < 1 - 1e-6
+      ? `Rest nach heute ${minutes(Math.max(5, Math.round((chapter.minutes * (1 - Math.max(chapter.share, after))) / 5) * 5))}`
+      : null;
   const chapterRows = (part: Part) =>
     part.rows.map((row) => (
       <DenseRow
         key={row.chapter.key}
         title={`${row.chapter.number} ${row.chapter.title}`}
         block={codeBlock(row.module.moduleCode)}
-        meta={keepParts(joinParts(row.later ? `bis ${shortDate(row.chapter.due, today)}` : null, rest(row) ?? chapterMeta(row.chapter, today)))}
+        meta={keepParts(
+          joinParts(
+            row.later ? `bis ${shortDate(row.chapter.due, today)}` : null,
+            rest(row) ?? chapterMeta(row.chapter, today),
+          ),
+        )}
         inline
         end={{
           kind: "check",
@@ -103,14 +122,17 @@ export function WeekRest() {
         states={tone ? [{ label: sum.text, tone }] : undefined}
         meta={tone ? undefined : sum.text}
         end={{ kind: "disclosure", open: isOpen }}
-        onPress={() => setUnfolded(new Set(isOpen ? [...unfolded].filter((k) => k !== part.key) : [...unfolded, part.key]))}
+        onPress={() =>
+          setUnfolded(new Set(isOpen ? [...unfolded].filter((k) => k !== part.key) : [...unfolded, part.key]))
+        }
       />
     );
   };
   const blocks: ReactNode[] = [];
   let folded: Part[] = [];
   const flush = () => {
-    if (folded.length) blocks.push(<RowGroup key={`folded-${folded[0]!.key}`}>{folded.map((part) => head(part, false))}</RowGroup>);
+    if (folded.length)
+      blocks.push(<RowGroup key={`folded-${folded[0]!.key}`}>{folded.map((part) => head(part, false))}</RowGroup>);
     folded = [];
   };
   for (const part of parts) {
@@ -127,7 +149,11 @@ export function WeekRest() {
       {blocks.map((block, i) => (
         <Fragment key={i}>{block}</Fragment>
       ))}
-      <ChapterSheet moduleCode={open?.code ?? ""} chapter={openModule?.chapters.find((c) => c.key === open?.key) ?? null} onClose={() => setOpen(null)} />
+      <ChapterSheet
+        moduleCode={open?.code ?? ""}
+        chapter={openModule?.chapters.find((c) => c.key === open?.key) ?? null}
+        onClose={() => setOpen(null)}
+      />
     </View>
   );
 }

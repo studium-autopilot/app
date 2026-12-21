@@ -39,14 +39,19 @@ const REFRESH_PROBLEM_TEXT: Readonly<Record<RefreshProblem, string>> = {
 const DESKTOP_CONSENT_TEXT = "Im Browser bei ILIAS bestätigen, dann Passwort neu eingeben";
 
 /** The Uni-Login row's line while the university wants a consent in the browser. */
-export const consentDetailText = (): string => (insideDesktopApp() ? DESKTOP_CONSENT_TEXT : "Einmal im Browser bei ILIAS bestätigen");
+export const consentDetailText = (): string =>
+  insideDesktopApp() ? DESKTOP_CONSENT_TEXT : "Einmal im Browser bei ILIAS bestätigen";
 
 /**
  * A refresh problem's sentence; a closed university network names the services the refresh found closed. `interactive`: what
  * the university wants in the browser, while the login waits for it (a second factor isn't supported yet). In the Windows app a
  * login held back after a consent page (refused, or tried and refused by the main process) has one remedy, which it names.
  */
-export function refreshProblemText(problem: RefreshProblem, closed: ClosedServices | null, interactive: "consent" | "mfa" | null = null): string {
+export function refreshProblemText(
+  problem: RefreshProblem,
+  closed: ClosedServices | null,
+  interactive: "consent" | "mfa" | null = null,
+): string {
   const heldForConsent = interactive === "consent" && (problem === "login-interactive" || problem === "login-paused");
   if (heldForConsent && insideDesktopApp()) return `${DESKTOP_CONSENT_TEXT}.`;
   if (problem === "login-interactive" && interactive === "mfa") return "Der zweite Faktor wird noch nicht unterstützt.";

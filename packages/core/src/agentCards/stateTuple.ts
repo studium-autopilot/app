@@ -62,24 +62,70 @@ const MAX_INSTANT = MAX_DAY * 86_400_000;
 const COUNT = Number.MAX_SAFE_INTEGER;
 const REAL = Number.MAX_VALUE;
 /** Each field's largest value; every field is ≥ 0, and a whole number unless its limit is `REAL`. Due is checked by phase too. */
-const LIMITS = [3, COUNT, MAX_INSTANT, COUNT, REAL, REAL, MAX_INSTANT, COUNT, COUNT, 4, COUNT, MAX_DAY, SUSPENDED | LEECH, MAX_DAY];
+const LIMITS = [
+  3,
+  COUNT,
+  MAX_INSTANT,
+  COUNT,
+  REAL,
+  REAL,
+  MAX_INSTANT,
+  COUNT,
+  COUNT,
+  4,
+  COUNT,
+  MAX_DAY,
+  SUSPENDED | LEECH,
+  MAX_DAY,
+];
 const DUE = 2;
 
 /** A tuple's stats, or the tuple's position of the first bad field (null when the value isn't a tuple at all). */
 export type DecodedCard = { ok: true; stats: AgentCardStats } | { ok: false; field: number | null };
 
 export function decodeCard(value: unknown): DecodedCard {
-  if (value !== 0 && !(Array.isArray(value) && value.length > 0 && value.length <= FIELDS)) return { ok: false, field: null };
+  if (value !== 0 && !(Array.isArray(value) && value.length > 0 && value.length <= FIELDS))
+    return { ok: false, field: null };
   const tuple: unknown[] = value === 0 ? [] : value;
   const f: number[] = [];
   for (let i = 0; i < FIELDS; i++) {
     const field = i < tuple.length ? tuple[i] : 0;
     const limit = LIMITS[i]!;
-    if (typeof field !== "number" || !(field >= 0 && field <= limit) || (limit !== REAL && !Number.isInteger(field))) return { ok: false, field: i };
+    if (typeof field !== "number" || !(field >= 0 && field <= limit) || (limit !== REAL && !Number.isInteger(field)))
+      return { ok: false, field: i };
     f.push(field);
   }
-  const [phaseCode, step, due, intervalDays, stability, difficulty, lastReviewAt, reps, lapses, rating, again, introduced, flags, buried] =
-    f as [number, number, number, number, number, number, number, number, number, number, number, number, number, number];
+  const [
+    phaseCode,
+    step,
+    due,
+    intervalDays,
+    stability,
+    difficulty,
+    lastReviewAt,
+    reps,
+    lapses,
+    rating,
+    again,
+    introduced,
+    flags,
+    buried,
+  ] = f as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
   const phase = PHASES[phaseCode]!;
   // The scheduler gives every card past new a due: a review card's learning day, a step's instant.
   if (phase !== "new" && (due === 0 || (phase === "review" && due > MAX_DAY))) return { ok: false, field: DUE };

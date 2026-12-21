@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { lookStyle, type CellLook } from "./CellLegend";
+import { type CellLook } from "./CellLegend";
 import { COLUMN_GAP } from "./pure";
 import { concentric } from "../tokens/radius";
 import { keepParts, partRuns } from "../text/format";
 import { Txt } from "../primitives/Text";
 import { LINE_GAP, RADIUS, SPACE } from "../tokens/theme";
-import { typeset } from "../text/typeset";
+
 import { useTheme } from "../tokens/useTheme";
+
+import { Cell, Diamond, Marker } from "./SemesterColumnCell";
 
 export { CellLegend, type CellLook } from "./CellLegend";
 
@@ -75,7 +77,14 @@ type Mode = "full" | "compact" | "scroll";
  * milestones named under the grid, so the whole study fits one screen; only beyond that they scroll sideways, starting at
  * the selected one. Tapping a column's head selects it.
  */
-export function SemesterColumns({ columns, selected, onSelect, unit = 4, names = false, onPage = false }: {
+export function SemesterColumns({
+  columns,
+  selected,
+  onSelect,
+  unit = 4,
+  names = false,
+  onPage = false,
+}: {
   columns: readonly SemesterColumn[];
   selected?: string | null;
   onSelect?: (key: string) => void;
@@ -95,23 +104,46 @@ export function SemesterColumns({ columns, selected, onSelect, unit = 4, names =
   const scrollWidth = Math.round(SCROLL_WIDTH * grow);
   const n = columns.length;
   const mode: Mode =
-    n * MIN_WIDTH * grow + (n - 1) * GAP <= width ? "full" : n * COMPACT_WIDTH * grow + (n - 1) * GAP <= width ? "compact" : "scroll";
+    n * MIN_WIDTH * grow + (n - 1) * GAP <= width
+      ? "full"
+      : n * COMPACT_WIDTH * grow + (n - 1) * GAP <= width
+        ? "compact"
+        : "scroll";
   const body = (columnWidth: number) =>
     columns.map((column) => (
-      <Column key={column.key} names={names} onPage={onPage} column={column} width={columnWidth} compact={mode === "compact"} selected={selected === column.key} onSelect={onSelect} unit={unit} />
+      <Column
+        key={column.key}
+        names={names}
+        onPage={onPage}
+        column={column}
+        width={columnWidth}
+        compact={mode === "compact"}
+        selected={selected === column.key}
+        onSelect={onSelect}
+        unit={unit}
+      />
     ));
   const start = Math.max(0, columns.findIndex((c) => c.key === selected) - 1) * (scrollWidth + GAP);
-  const named = columns.flatMap((column) => column.markers.map((marker) => ({ ...marker, key: `${column.key}-${marker.key}`, label: `${column.title} ${marker.label}` })));
+  const named = columns.flatMap((column) =>
+    column.markers.map((marker) => ({
+      ...marker,
+      key: `${column.key}-${marker.key}`,
+      label: `${column.title} ${marker.label}`,
+    })),
+  );
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.stack}>
       {width === 0 ? null : mode === "scroll" ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentOffset={{ x: start, y: 0 }} contentContainerStyle={styles.row}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentOffset={{ x: start, y: 0 }}
+          contentContainerStyle={styles.row}
+        >
           {body(scrollWidth)}
         </ScrollView>
       ) : (
-        <View style={styles.row}>
-          {body((width - (n - 1) * GAP) / n)}
-        </View>
+        <View style={styles.row}>{body((width - (n - 1) * GAP) / n)}</View>
       )}
       {mode === "compact" && named.length ? (
         <View style={styles.named}>
@@ -124,7 +156,16 @@ export function SemesterColumns({ columns, selected, onSelect, unit = 4, names =
   );
 }
 
-function Column({ column, width, compact, selected, onSelect, unit, names, onPage }: {
+function Column({
+  column,
+  width,
+  compact,
+  selected,
+  onSelect,
+  unit,
+  names,
+  onPage,
+}: {
   column: SemesterColumn;
   width: number;
   compact: boolean;
@@ -136,14 +177,20 @@ function Column({ column, width, compact, selected, onSelect, unit, names, onPag
 }) {
   const { colors } = useTheme();
   // A cell follows the column's curve: inset by the column's padding and border (convention 13).
-  const corner = concentric(RADIUS.card, (compact ? TIGHT : GAP) + (column.now ? NOW_BORDER : StyleSheet.hairlineWidth));
+  const corner = concentric(
+    RADIUS.card,
+    (compact ? TIGHT : GAP) + (column.now ? NOW_BORDER : StyleSheet.hairlineWidth),
+  );
   return (
     <View
       style={[
         styles.column,
         compact ? styles.compactColumn : null,
         { width },
-        { backgroundColor: selected ? colors.accentSoft : colors.card, borderColor: column.now ? colors.accentText : onPage ? colors.frame : colors.border },
+        {
+          backgroundColor: selected ? colors.accentSoft : colors.card,
+          borderColor: column.now ? colors.accentText : onPage ? colors.frame : colors.border,
+        },
         column.now ? styles.now : null,
       ]}
     >
@@ -191,80 +238,18 @@ function Column({ column, width, compact, selected, onSelect, unit, names, onPag
       ) : null}
       <View style={styles.cells}>
         {column.cells.map((cell) => (
-          <Cell key={cell.key} cell={cell} unit={unit} roomy={width >= 140} compact={compact} names={names} corner={corner} />
+          <Cell
+            key={cell.key}
+            cell={cell}
+            unit={unit}
+            roomy={width >= 140}
+            compact={compact}
+            names={names}
+            corner={corner}
+          />
         ))}
       </View>
     </View>
-  );
-}
-
-function Diamond({ state }: { state: MarkerState }) {
-  const { colors } = useTheme();
-  const colour = state === "done" ? colors.good : state === "missed" ? colors.bad : colors.accentText;
-  return <View style={[styles.diamond, { borderColor: colour, backgroundColor: state === "open" ? colors.card : colour }]} />;
-}
-
-function Marker({ marker }: { marker: ColumnMarker }) {
-  return (
-    <View style={styles.marker}>
-      <Diamond state={marker.state} />
-      <Txt variant="small" tone={marker.state === "missed" ? "bad" : "text"} fit={0.7} style={styles.flex}>
-        {marker.label}
-      </Txt>
-    </View>
-  );
-}
-
-function Cell({ cell, unit, roomy, compact, names, corner }: { cell: ColumnCell; unit: number; roomy: boolean; compact: boolean; names: boolean; corner: number }) {
-  const theme = useTheme();
-  const tall = cell.ects * unit >= 40;
-  const look = lookStyle(theme, cell.look);
-  const quiet = cell.look === "open" || cell.look === "suggested" || cell.look === "extra";
-  // A wide column names the module once, in full, under its code (not "B110 BWL" over "Einführung in die BWL").
-  const full = names && roomy ? (cell.name ?? cell.detail) : undefined;
-  // A narrow column has room for the code alone; a gap of the plan says its ECTS.
-  const content = compact ? (
-    <View style={[styles.cell, styles.compactCell, { minHeight: Math.max(20, cell.ects * unit), borderRadius: corner }, look]}>
-      <Txt variant="small" tone={quiet ? "muted" : "text"} tabular fit={0.7}>
-        {cell.look === "open" ? String(Math.round(cell.ects * 10) / 10).replace(".", ",") : cell.label}
-      </Txt>
-    </View>
-  ) : (
-    // A gap of the plan says its block in its middle, as Obsidian's: at the top of a tall dashed box it read as an empty frame.
-    <View style={[styles.cell, { minHeight: Math.max(22, cell.ects * unit), borderRadius: corner }, look, cell.look === "open" ? styles.middle : null]}>
-      <View style={styles.cellLine}>
-        <Txt variant={cell.look === "open" ? "small" : "label"} tone={quiet ? "muted" : "text"} style={styles.label}>
-          {/* Set by hand: with the detail nested, Txt gets no plain string to hyphenate ("Schwerpun|ktbereiche" in a phone's cell). */}
-          {typeset(cell.label)}
-          {roomy && cell.detail && !full ? (
-            <Txt variant="small" tone="muted">
-              {` ${cell.detail}`}
-            </Txt>
-          ) : null}
-        </Txt>
-        {cell.value ? (
-          <Txt variant="small" tone={quiet ? "muted" : "text"} tabular>
-            {cell.value}
-          </Txt>
-        ) : null}
-      </View>
-      {(tall || names) && !roomy && cell.detail ? (
-        <Txt variant="small" tone="muted">
-          {cell.detail}
-        </Txt>
-      ) : null}
-      {full ? (
-        <Txt variant="small" tone="muted">
-          {full}
-        </Txt>
-      ) : null}
-    </View>
-  );
-  if (!cell.onPress) return <View accessible accessibilityLabel={cell.accessibilityLabel}>{content}</View>;
-  return (
-    <Pressable onPress={cell.onPress} accessibilityRole="button" accessibilityLabel={cell.accessibilityLabel} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      {content}
-    </Pressable>
   );
 }
 
@@ -288,6 +273,12 @@ const styles = StyleSheet.create({
   cell: { borderWidth: 1, paddingHorizontal: GAP, paddingVertical: GAP, gap: LINE_GAP },
   middle: { justifyContent: "center" },
   // The value sits at the right end, or under the label when both don't fit on one line.
-  cellLine: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", columnGap: GAP },
+  cellLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    columnGap: GAP,
+  },
   label: { flexShrink: 1 },
 });

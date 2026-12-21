@@ -9,11 +9,15 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const SATZUNGEN = "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
-const SATZUNGEN_EN = "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
-const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
+const SATZUNGEN =
+  "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
+const SATZUNGEN_EN =
+  "https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
+const AMTLBEK_2021 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
 const BT_BED_BIO = ordinance("BT B.Ed. Biologie 2015", 2015);
@@ -36,8 +40,16 @@ const BT_CIB = {
   kind: "ordinance" as const,
   url: `${SATZUNGEN_EN}cellular-and-immunological-biosciences-from-single-cells-to-plants-animals-and-humans-msc/`,
 };
-const BT_MIB = { doc: "BT M.Sc. Microbiology and Infection Biology 2024", kind: "ordinance" as const, url: `${SATZUNGEN_EN}microbiology-and-infection-biology/` };
-const BT_BEE = { doc: "BT M.Sc. Biodiversity, Ecology and Evolution 2024", kind: "ordinance" as const, url: `${SATZUNGEN_EN}biodiversity-ecology-and-evolution-msc/` };
+const BT_MIB = {
+  doc: "BT M.Sc. Microbiology and Infection Biology 2024",
+  kind: "ordinance" as const,
+  url: `${SATZUNGEN_EN}microbiology-and-infection-biology/`,
+};
+const BT_BEE = {
+  doc: "BT M.Sc. Biodiversity, Ecology and Evolution 2024",
+  kind: "ordinance" as const,
+  url: `${SATZUNGEN_EN}biodiversity-ecology-and-evolution-msc/`,
+};
 
 /** The three Masters share their Besondere Teil's wording paragraph for paragraph; only the pages and the thesis admission differ. */
 interface MasterPages {
@@ -59,7 +71,13 @@ function bioMaster(
     catalogId,
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...bt, ref: "§ 14 S. 2", page: pages.po }] },
     procedure: "mrpo2021-uni",
-    allExamsBy: { studySemester: 8, sources: [{ ...bt, ref: "§ 12 S. 1", page: pages.deadline }, { ...bt, ref: "§ 12 S. 2", page: pages.deadline }] },
+    allExamsBy: {
+      studySemester: 8,
+      sources: [
+        { ...bt, ref: "§ 12 S. 1", page: pages.deadline },
+        { ...bt, ref: "§ 12 S. 2", page: pages.deadline },
+      ],
+    },
     trackChoice: null,
     thesis: { admission: { ...admission, sources: [{ ...bt, ref: "§ 11", page: pages.thesis }] }, allocation: null },
     abroadApplication: null,
@@ -67,25 +85,43 @@ function bioMaster(
       wording: grade,
       decimals: 2,
       cut: null,
-      sources: [{ ...bt, ref: "§ 13", page: pages.grade }, { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" }],
+      sources: [
+        { ...bt, ref: "§ 13", page: pages.grade },
+        { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" },
+      ],
     },
-    additional: { maxEcts: 30, wording: "nur Module des Studiengangs", sources: [{ ...bt, ref: "§ 3 Abs. 3", page: pages.additional }, { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" }] },
+    additional: {
+      maxEcts: 30,
+      wording: "nur Module des Studiengangs",
+      sources: [
+        { ...bt, ref: "§ 3 Abs. 3", page: pages.additional },
+        { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" },
+      ],
+    },
   };
 }
 
 const RESEARCH_ADMISSION = { wording: "Mindestens 60 CP, darunter Research Module 1 oder Research Module 2", ects: 60 };
-const ISA_GRADE = "Schnitt aller benoteten Module nach CP gewichtet, ohne die Interdisciplinary Study Area; die Master's Thesis zählt doppelt";
+const ISA_GRADE =
+  "Schnitt aller benoteten Module nach CP gewichtet, ohne die Interdisciplinary Study Area; die Master's Thesis zählt doppelt";
 
 export const BIOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-biologie-po2024",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_BIO, ref: "§ 17 S. 2", page: "S. 49" }] },
     procedure: "brpo2021-uni",
-    allExamsBy: { studySemester: 9, sources: [{ ...BT_BIO, ref: "§ 14 S. 1", page: "S. 49" }, { ...BT_BIO, ref: "§ 14 S. 2", page: "S. 49" }] },
+    allExamsBy: {
+      studySemester: 9,
+      sources: [
+        { ...BT_BIO, ref: "§ 14 S. 1", page: "S. 49" },
+        { ...BT_BIO, ref: "§ 14 S. 2", page: "S. 49" },
+      ],
+    },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Die CP aller Module, die die Modultabelle bis einschließlich zum 4. Fachsemester vorsieht, und das Projektmodul",
+        wording:
+          "Die CP aller Module, die die Modultabelle bis einschließlich zum 4. Fachsemester vorsieht, und das Projektmodul",
         ects: null,
         sources: [{ ...BT_BIO, ref: "§ 12", page: "S. 48" }],
       },
@@ -93,12 +129,22 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "Schnitt aller benoteten Module nach CP gewichtet; Biochemie, Chemie, Mathematik und Physik zählen mit dem halben Gewicht",
+      wording:
+        "Schnitt aller benoteten Module nach CP gewichtet; Biochemie, Chemie, Mathematik und Physik zählen mit dem halben Gewicht",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_BIO, ref: "§ 16", page: "S. 49" }, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
+      sources: [
+        { ...BT_BIO, ref: "§ 16", page: "S. 49" },
+        { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" },
+      ],
     },
-    additional: { maxEcts: 30, sources: [{ ...BT_BIO, ref: "§ 2 Abs. 3", page: "S. 45" }, { ...BRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 70" }] },
+    additional: {
+      maxEcts: 30,
+      sources: [
+        { ...BT_BIO, ref: "§ 2 Abs. 3", page: "S. 45" },
+        { ...BRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 70" },
+      ],
+    },
   },
   bioMaster(
     "msc-cellular-and-immunological-biosciences-po2024",
@@ -123,7 +169,12 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
   ),
   {
     catalogId: "bed-biologie-po2024",
-    po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_BED_BIO_2024, ref: "Art. 5 S. 2", page: "S. 52" }] },
+    po: {
+      name: "PO 2024",
+      from: "WS 2024/25",
+      until: null,
+      sources: [{ ...BT_BED_BIO_2024, ref: "Art. 5 S. 2", page: "S. 52" }],
+    },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
@@ -140,7 +191,10 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: 9,
       wording: "nur Module des M.Ed. vorab: Bio-BNE, Bio-FD3",
-      sources: [{ ...BT_BED_BIO_2024, ref: "Art. 2 (§ 3 Abs. 3)", page: "S. 51 f." }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_BIO_2024, ref: "Art. 2 (§ 3 Abs. 3)", page: "S. 51 f." },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
@@ -149,7 +203,10 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       name: "PO 2015",
       from: "WS 2015/16",
       until: "2029-09-30",
-      sources: [{ ...BT_BED_BIO, ref: "§ 9", page: "S. 499" }, { ...BT_BED_BIO_2024, ref: "Art. 5 S. 3", page: "S. 52" }],
+      sources: [
+        { ...BT_BED_BIO, ref: "§ 9", page: "S. 499" },
+        { ...BT_BED_BIO_2024, ref: "Art. 5 S. 3", page: "S. 52" },
+      ],
     },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
@@ -167,18 +224,27 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: 13,
       wording: "nur Module des M.Ed. vorab: Bio147, Bio141",
-      sources: [{ ...BT_BED_BIO_2020, ref: "§ 3 Abs. 3 (neu)", page: "S. 322" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_BIO_2020, ref: "§ 3 Abs. 3 (neu)", page: "S. 322" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
     catalogId: "med-biologie-po2024",
-    po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_MED_BIO_2024, ref: "Art. 3 S. 2", page: "S. 79" }] },
+    po: {
+      name: "PO 2024",
+      from: "WS 2024/25",
+      until: null,
+      sources: [{ ...BT_MED_BIO_2024, ref: "Art. 3 S. 2", page: "S. 79" }],
+    },
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Biologie: mindestens 2 von Bio-EXL, Bio-BNE, Bio-VTM und Bio-FD3 und das Schulpraxissemester bestanden",
+        wording:
+          "Bei einer Arbeit in Biologie: mindestens 2 von Bio-EXL, Bio-BNE, Bio-VTM und Bio-FD3 und das Schulpraxissemester bestanden",
         ects: null,
         sources: [{ ...BT_MED_BIO_2024, ref: "Art. 2 (§ 6)", page: "S. 78" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },

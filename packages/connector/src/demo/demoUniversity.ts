@@ -43,14 +43,19 @@ function ok<T>(read: { kind: string; value?: T }, what: string): T {
   return read.value;
 }
 
-const descends = (item: ContainerItem) => (item.kind === "folder" || item.kind === "session") && item.member !== false && item.refId !== null && item.url !== null;
+const descends = (item: ContainerItem) =>
+  (item.kind === "folder" || item.kind === "session") &&
+  item.member !== false &&
+  item.refId !== null &&
+  item.url !== null;
 
 export async function readDemoUniversity(clock: Clock, until: IsoDate): Promise<DemoUniversity> {
   const transport = createDemoTransport({ clock, documentRevision: 1 });
   let state: LoginState = INITIAL_LOGIN_STATE;
   const store: LoginStateStore = { load: async () => state, save: async (next) => void (state = next) };
   const credentials: Credentials = { username: "demo", readPassword: async () => "demo" };
-  const session = (service: "ilias" | "alma") => createSession({ service, transport, throttle: noThrottle, userAgent: "studium-autopilot-connector-demo" });
+  const session = (service: "ilias" | "alma") =>
+    createSession({ service, transport, throttle: noThrottle, userAgent: "studium-autopilot-connector-demo" });
   const iliasSession = session("ilias");
   const login = shibbolethPasswordLogin(credentials);
   const client = createIliasClient({
@@ -61,7 +66,8 @@ export async function readDemoUniversity(clock: Clock, until: IsoDate): Promise<
   const almaSession = session("alma");
   const alma = createAlma({
     session: almaSession,
-    logIn: (one, signal) => attemptLogin({ login: almaPasswordLogin(credentials), session: one, store, clock, trigger: "user", signal }),
+    logIn: (one, signal) =>
+      attemptLogin({ login: almaPasswordLogin(credentials), session: one, store, clock, trigger: "user", signal }),
     runs: createRunQueue(),
   });
   await verifyCredentials({ login, session: iliasSession, store, clock });
@@ -81,7 +87,10 @@ export async function readDemoUniversity(clock: Clock, until: IsoDate): Promise<
   if (calendar.kind !== "calendar") throw new Error(`Demo university: ILIAS feed (${calendar.kind})`);
 
   const modules = new Map<string, ModuleCode>();
-  const visit = async (target: { refId: string; type: string; url?: string | null }, code: ModuleCode): Promise<void> => {
+  const visit = async (
+    target: { refId: string; type: string; url?: string | null },
+    code: ModuleCode,
+  ): Promise<void> => {
     const listing = await client.container(target);
     if (listing.kind !== "ok") return;
     for (const item of listing.value.items) {

@@ -32,7 +32,14 @@ export interface CatalogJson {
   programme: string;
   department: string;
   faculty: string;
-  part?: { frame: string; role: string; subject: string; name: string; excludes?: readonly string[]; sources: readonly unknown[] };
+  part?: {
+    frame: string;
+    role: string;
+    subject: string;
+    name: string;
+    excludes?: readonly string[];
+    sources: readonly unknown[];
+  };
 }
 
 /**
@@ -49,7 +56,8 @@ export const programme = (degree: Degree, json: CatalogJson, renamedTo?: string)
   if (!po) throw new Error(`No rules for ${json.id}`);
   if (!isFaculty(json.faculty)) throw new Error(`Unknown faculty ${json.faculty} in ${json.id}`);
   const part = json.part;
-  if (part && !(PART_ROLES as readonly string[]).includes(part.role)) throw new Error(`Unknown part role ${part.role} in ${json.id}`);
+  if (part && !(PART_ROLES as readonly string[]).includes(part.role))
+    throw new Error(`Unknown part role ${part.role} in ${json.id}`);
   return {
     id: json.id,
     name: json.programme,

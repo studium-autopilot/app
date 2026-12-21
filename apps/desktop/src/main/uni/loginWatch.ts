@@ -73,7 +73,8 @@ export interface MailClaim {
   released(): void;
 }
 
-const isLoginService =(service: DesktopService | "mail"): service is LoginService => service === "ilias" || service === "alma" || service === "mail";
+const isLoginService = (service: DesktopService | "mail"): service is LoginService =>
+  service === "ilias" || service === "alma" || service === "mail";
 
 export function createLoginWatch(deps: { store: LoginStateStore; clock: Clock }): LoginWatch {
   let state: LoginState | null = null;

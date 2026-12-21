@@ -9,7 +9,11 @@ export const CALENDAR_CLIENT = "pr02";
 export const calendarFeedUrl = (limited: 0 | 1) =>
   `${ILIAS_ORIGIN}/calendar.php?client_id=${CALENDAR_CLIENT}&token=${CALENDAR_TOKEN}&limited=${limited}`;
 
-const COMMAND_CLASS: Readonly<Record<string, string>> = { crs: "ilObjCourseGUI", fold: "ilObjFolderGUI", grp: "ilObjGroupGUI" };
+const COMMAND_CLASS: Readonly<Record<string, string>> = {
+  crs: "ilObjCourseGUI",
+  fold: "ilObjFolderGUI",
+  grp: "ilObjGroupGUI",
+};
 
 export function commandClassOf(type: string): string {
   return COMMAND_CLASS[type] ?? "ilObjFolderGUI";
@@ -19,7 +23,12 @@ export function coursePage(course: CourseNode, day: DemoDay): string {
   const blocks = course.blocks.map((one, index) => {
     const prefix = one.itemGroup ? String(one.itemGroup) : one.rows;
     const parent = one.rows === "sess" ? course.ref : -1;
-    return block(index + 1, one.title, one.items.map((node) => row(node, day, parent, prefix)).join("\n"), one.itemGroup);
+    return block(
+      index + 1,
+      one.title,
+      one.items.map((node) => row(node, day, parent, prefix)).join("\n"),
+      one.itemGroup,
+    );
   });
   return iliasPage({
     title: course.title,
@@ -46,9 +55,12 @@ const listSize = (bytes: number) => (bytes < 1000 ? `${(bytes / 1000).toFixed(2)
 /** A content page: page-editor text and a file list with `file_id` links (no tabs, as measured). */
 function contentPage(page: FolderNode): string {
   const files = page.children.filter((node): node is FileNode => node.kind === "file");
-  const items = files.map((node) => `<li class="ilc_flist_li_FileListItem"><a class="ilc_flist_a_FileListItemLink" ` +
-    `href="${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&amp;cmdNode=yt:pq&amp;cmdClass=ilObjContentPageGUI&amp;cmd=downloadFile&amp;ref_id=${page.ref}&amp;file_id=il__file_${node.ref}" ` +
-    `target="_blank">${esc(node.title)} (${listSize(node.file.bytes().length)})</a></li>`);
+  const items = files.map(
+    (node) =>
+      `<li class="ilc_flist_li_FileListItem"><a class="ilc_flist_a_FileListItemLink" ` +
+      `href="${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&amp;cmdNode=yt:pq&amp;cmdClass=ilObjContentPageGUI&amp;cmd=downloadFile&amp;ref_id=${page.ref}&amp;file_id=il__file_${node.ref}" ` +
+      `target="_blank">${esc(node.title)} (${listSize(node.file.bytes().length)})</a></li>`,
+  );
   return iliasPage({
     title: page.title,
     center: `${pageText(page.text ?? "")}\n<div class="ilc_flist_FileList"><ul class="ilc_flist_FileList">\n${items.join("\n")}\n</ul></div>`,
@@ -59,7 +71,11 @@ function contentPage(page: FolderNode): string {
 /** Session info page: "Materialien zur Sitzung" as item boxes, then the date. */
 export function sessionPage(session: SessionNode, day: DemoDay): string {
   const materials = session.children.map((node) => row(node, day, session.ref, null)).join("\n");
-  const section = (index: number, heading: string, body: string) => `<div class="ilInfoScreenSec form-horizontal" id="infoscreen_section_${index}">
+  const section = (
+    index: number,
+    heading: string,
+    body: string,
+  ) => `<div class="ilInfoScreenSec form-horizontal" id="infoscreen_section_${index}">
 <div class="ilFormHeader clearfix"><h2 class="ilHeader">${heading}</h2></div>
 <div class="form-group row"><div class="il_InfoScreenProperty control-label col-sm-4">&nbsp;</div><div class="il_InfoScreenPropertyValue col-sm-8">${body}</div></div>
 </div>`;
@@ -75,13 +91,26 @@ ${section(2, "Termin", esc(session.title))}
 
 /** Exercises and forums: a logged-in page without items (the crawl never descends into them). */
 export function objectPage(node: ObjectNode): string {
-  return iliasPage({ title: node.title, center: pageText(node.description ?? node.title), permalink: { type: node.type, ref: node.ref } });
+  return iliasPage({
+    title: node.title,
+    center: pageText(node.description ?? node.title),
+    permalink: { type: node.type, ref: node.ref },
+  });
 }
 
-export function membershipsPage(courses: readonly CourseNode[], groups: readonly FolderNode[], semesterTitle: string): string {
+export function membershipsPage(
+  courses: readonly CourseNode[],
+  groups: readonly FolderNode[],
+  semesterTitle: string,
+): string {
   const icon = (type: string, alt: string) =>
     `<img class="icon custom medium" src="./Customizing/skin/ovidius_ilias10.10/ovidius_ilias10/images/standard/icon_${type}.svg" alt="${alt}"/>`;
-  const entry = (type: "crs" | "grp", ref: number, title: string, description: string) => `<li class="il-std-item-container"><div class="il-item il-std-item ">
+  const entry = (
+    type: "crs" | "grp",
+    ref: number,
+    title: string,
+    description: string,
+  ) => `<li class="il-std-item-container"><div class="il-item il-std-item ">
 <div class="media"><div class="media-left">${icon(type, type === "crs" ? "Kurs" : "Gruppe")}</div>
 <div class="media-body"><h4 class="il-item-title"><a href="${permalinkUrl(type, ref)}">${esc(title)}</a></h4>
 <div class="il-item-actions l-bar__space-keeper"><div class="l-bar__element"><div class="dropdown"><button class="btn btn-default dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
@@ -89,8 +118,14 @@ export function membershipsPage(courses: readonly CourseNode[], groups: readonly
 ${description ? `<div class="il-item-description">${esc(description)}</div>` : ""}
 </div></div></div></li>`;
   const items = [
-    ...courses.map((course) => ({ title: course.title, html: entry("crs", course.ref, course.title, course.description) })),
-    ...groups.map((group) => ({ title: group.title, html: entry("grp", group.ref, group.title, group.description ?? "") })),
+    ...courses.map((course) => ({
+      title: course.title,
+      html: entry("crs", course.ref, course.title, course.description),
+    })),
+    ...groups.map((group) => ({
+      title: group.title,
+      html: entry("grp", group.ref, group.title, group.description ?? ""),
+    })),
   ].sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
   return iliasPage({
     title: "Meine Kurse und Gruppen",
@@ -104,20 +139,24 @@ ${items.map((item) => item.html).join("\n")}
 export function dashboardPage(): string {
   return iliasPage({
     title: "Dashboard",
-    center: '<div class="alert alert-info" role="status"><div class="ilAccHeadingHidden">Informationsmeldung</div>Sie haben aktuell noch keine Favoriten ausgewählt.</div>',
+    center:
+      '<div class="alert alert-info" role="status"><div class="ilAccHeadingHidden">Informationsmeldung</div>Sie haben aktuell noch keine Favoriten ausgewählt.</div>',
   });
 }
 
 export function calendarPage(day: DemoDay): string {
   const modal = `ilias.php?baseClass=ildashboardgui&cmdNode=x1:y2&cmdClass=ilcalendarsubscriptiongui&cmd=getModalForSubscription&category_id=0&seed=${day.today}&cmdMode=asynch`;
-  return iliasPage({ title: "Kalender", center: `<h1>Kalender</h1>
+  return iliasPage({
+    title: "Kalender",
+    center: `<h1>Kalender</h1>
 <div class="ilFloatRight"><span class="ilIcalIcon"><span id="il_ui_fw_2002_1"></span><button class="btn btn-default" id="il_ui_fw_2003_1">Abonnieren</button></span></div>
 <script>
 try { $(document).on('il_signal_2007_1', function(event, signalData) {
   let modal = document.getElementById('il_ui_fw_2002_1');
   il.UI.modal.showModal(modal, ${JSON.stringify({ ajaxRenderUrl: modal, keyboard: true, url: "#il_ui_fw_2002_1" }).replace(/\//g, "\\/")}, signalData, 'il_signal_2008_1');
 }); } catch (e) { console.log(e); }
-</script>` });
+</script>`,
+  });
 }
 
 export function subscriptionModal(): string {
@@ -137,7 +176,8 @@ ${link(1, "iCal-URL (Google Kalender)", "current_perma_link_limited")}
 export function noAccessPage(): string {
   return iliasPage({
     title: "Magazin",
-    center: '<div class="alert alert-danger" role="alert"><div class="ilAccHeadingHidden">Fehlermeldung</div>Sie haben keine Berechtigung, auf das Objekt zuzugreifen.</div>',
+    center:
+      '<div class="alert alert-danger" role="alert"><div class="ilAccHeadingHidden">Fehlermeldung</div>Sie haben keine Berechtigung, auf das Objekt zuzugreifen.</div>',
     permalink: { type: "root", ref: 1 },
   });
 }

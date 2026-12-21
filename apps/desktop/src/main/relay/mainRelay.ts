@@ -20,7 +20,13 @@ import type { RelayHttp } from "../../../../mobile/src/native/relayHttp";
 import { relayDeps } from "../../../../mobile/src/services/relay/deps";
 import { failedWith, type RelayKeeper } from "../../../../mobile/src/services/relay/keeper";
 import { relayKeychain } from "../../../../mobile/src/services/relay/keychain";
-import type { SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "../../../../mobile/src/services/sync/backend";
+import type {
+  SyncAvailability,
+  SyncFile,
+  SyncList,
+  SyncRead,
+  SyncWrite,
+} from "../../../../mobile/src/services/sync/backend";
 import type { Vault } from "../store/secrets";
 
 export interface MainRelayDeps {
@@ -83,7 +89,15 @@ export function createMainRelay(deps: MainRelayDeps): MainRelay {
   };
   const keychain = relayKeychain(secrets);
   const { http, platform, clock, onError, log } = deps;
-  const { relay: backend, relaySetup: keeper } = relayDeps({ http, platform, secrets, clock, creation: desktopCreation(platform, nextTurn), onError, log });
+  const { relay: backend, relaySetup: keeper } = relayDeps({
+    http,
+    platform,
+    secrets,
+    clock,
+    creation: desktopCreation(platform, nextTurn),
+    onError,
+    log,
+  });
   const uploads = new Set<Promise<unknown>>();
   const after =
     <A extends unknown[], R>(work: (...args: A) => Promise<R>) =>
@@ -109,7 +123,9 @@ export function createMainRelay(deps: MainRelayDeps): MainRelay {
     }),
     keeper: {
       // As a join: a leftover not cleared yet would be cleared over the space just made.
-      create: after(async (label: string, switchedOn: boolean) => (leftover ? failedWith("broken") : keeper.create(label, switchedOn))),
+      create: after(async (label: string, switchedOn: boolean) =>
+        leftover ? failedWith("broken") : keeper.create(label, switchedOn),
+      ),
       join: after(async (typed: string, label: string, switchedOn: boolean) =>
         leftover ? failedWith("broken") : keeper.join(typed, label, switchedOn),
       ),

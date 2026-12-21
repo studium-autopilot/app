@@ -46,7 +46,9 @@ export function PlanWeeksScreen() {
   };
   const week = (index: number) => {
     const late = chart.currentWeek >= 0 ? (catchUp[index - chart.currentWeek] ?? []) : [];
-    const rows = weekChapters(plan.modules, chart, index, late).flatMap((r) => at(r.moduleCode, r.chapter).map((row) => ({ ...row, later: r.later })));
+    const rows = weekChapters(plan.modules, chart, index, late).flatMap((r) =>
+      at(r.moduleCode, r.chapter).map((row) => ({ ...row, later: r.later })),
+    );
     if (!rows.length) return null;
     // The rows reach the card's edges, their text at the card's own inset (inside the card's padding they stood twice indented).
     return (
@@ -59,9 +61,16 @@ export function PlanWeeksScreen() {
               block={codeBlock(module.moduleCode)}
               states={chapter.share < 1 && chapter.flags.overdue ? [{ label: "überfällig", tone: "warn" }] : undefined}
               // A chapter the week works on but that is due later says when (review o2 #10: the week's line and list must agree).
-              meta={keepParts(joinParts(later ? `bis ${shortDate(chapter.due, today)}` : null, chapterMeta(chapter, today)))}
+              meta={keepParts(
+                joinParts(later ? `bis ${shortDate(chapter.due, today)}` : null, chapterMeta(chapter, today)),
+              )}
               inline
-              end={{ kind: "check", checked: chapter.share >= 1, onToggle: () => setChapter(actions, module.moduleCode, chapter, chapter.share < 1), label: "Kapitel abhaken" }}
+              end={{
+                kind: "check",
+                checked: chapter.share >= 1,
+                onToggle: () => setChapter(actions, module.moduleCode, chapter, chapter.share < 1),
+                label: "Kapitel abhaken",
+              }}
               onPress={() => setOpen({ code: module.moduleCode, key: chapter.key })}
             />
           ))}
@@ -73,7 +82,13 @@ export function PlanWeeksScreen() {
     <>
       <Screen head={{ title: "Stunden je Woche", back: true }}>
         <Card>
-          <PlanChart chart={chart} modules={plan.modules} renderWeek={week} tall weekAction={(monday) => <WeekTimeMenu monday={monday} />} />
+          <PlanChart
+            chart={chart}
+            modules={plan.modules}
+            renderWeek={week}
+            tall
+            weekAction={(monday) => <WeekTimeMenu monday={monday} />}
+          />
         </Card>
       </Screen>
       <ChapterSheet

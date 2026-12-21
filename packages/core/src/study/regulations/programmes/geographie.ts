@@ -8,14 +8,16 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
+const AMTLBEK_2021 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
 const BRPO = { doc: "BRPO 2021", kind: "ordinance" as const, url: AMTLBEK_2021 };
 const BT_GEO = {
   doc: "BT B.Sc. Geographie 2021",
   kind: "ordinance" as const,
   url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/geographie-bsc-hauptfach/",
 };
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
 const BT_BED_GEO = ordinance("BT B.Ed. Geographie 2021", 2021);
@@ -30,9 +32,20 @@ const MHB_GEO = {
 export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-geographie-po2021",
-    po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...BT_GEO, ref: "§ 12 S. 2", page: "S. 153" }] },
+    po: {
+      name: "PO 2021",
+      from: "WS 2021/22",
+      until: null,
+      sources: [{ ...BT_GEO, ref: "§ 12 S. 2", page: "S. 153" }],
+    },
     procedure: "brpo2021-uni",
-    allExamsBy: { studySemester: 12, sources: [{ ...BT_GEO, ref: "§ 10 S. 1", page: "S. 152" }, { ...BT_GEO, ref: "§ 10 S. 2", page: "S. 152" }] },
+    allExamsBy: {
+      studySemester: 12,
+      sources: [
+        { ...BT_GEO, ref: "§ 10 S. 1", page: "S. 152" },
+        { ...BT_GEO, ref: "§ 10 S. 2", page: "S. 152" },
+      ],
+    },
     trackChoice: null,
     thesis: {
       admission: {
@@ -44,22 +57,38 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "25 % das Abschlussmodul (Bachelorarbeit und mündliche Prüfung), 75 % der Schnitt aller übrigen benoteten Module nach CP gewichtet",
+      wording:
+        "25 % das Abschlussmodul (Bachelorarbeit und mündliche Prüfung), 75 % der Schnitt aller übrigen benoteten Module nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_GEO, ref: "§ 11", page: "S. 153" }, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
+      sources: [
+        { ...BT_GEO, ref: "§ 11", page: "S. 153" },
+        { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" },
+      ],
     },
-    additional: { maxEcts: 30, sources: [{ ...BT_GEO, ref: "§ 2 Abs. 3", page: "S. 150" }, { ...BRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 70" }] },
+    additional: {
+      maxEcts: 30,
+      sources: [
+        { ...BT_GEO, ref: "§ 2 Abs. 3", page: "S. 150" },
+        { ...BRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 70" },
+      ],
+    },
   },
   {
     catalogId: "bed-geographie-po2021",
-    po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...BT_BED_GEO, ref: "§ 9 S. 2", page: "S. 157" }] },
+    po: {
+      name: "PO 2021",
+      from: "WS 2021/22",
+      until: null,
+      sources: [{ ...BT_BED_GEO, ref: "§ 9 S. 2", page: "S. 157" }],
+    },
     procedure: "bed2015",
     allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 5. Fachsemester vorsieht",
+        wording:
+          "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 5. Fachsemester vorsieht",
         ects: null,
         sources: [{ ...BT_BED_GEO, ref: "§ 6", page: "S. 157" }, atBed("§ 15 Nr. 3")],
       },
@@ -75,7 +104,10 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: 22,
       wording: "nur Module des M.Ed. vorab: GEO 34, GEO 43, GEO 79, GEO 89",
-      sources: [{ ...BT_BED_GEO, ref: "§ 3 Abs. 3", page: "S. 155" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_GEO, ref: "§ 3 Abs. 3", page: "S. 155" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
@@ -91,7 +123,8 @@ export const GEOGRAPHIE_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 3. Fachsemester vorsieht, und das Schulpraxissemester bestanden",
+        wording:
+          "Bei einer Arbeit in Geographie: alle Module, die die Tabelle bis einschließlich zum 3. Fachsemester vorsieht, und das Schulpraxissemester bestanden",
         ects: null,
         sources: [{ ...BT_MED_GEO, ref: "§ 6", page: "S. 867" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },

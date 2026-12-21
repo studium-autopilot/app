@@ -114,7 +114,11 @@ export function DayHeatmap({ title, values, weekday, color, level, dayOf, descri
         </View>
       ) : null}
       {width > 0 ? (
-        <View style={[styles.key, { marginLeft: labels }]} accessible accessibilityLabel="Farbe: wenig bis viel gelernt">
+        <View
+          style={[styles.key, { marginLeft: labels }]}
+          accessible
+          accessibilityLabel="Farbe: wenig bis viel gelernt"
+        >
           <Txt variant="small" tone="muted">
             wenig
           </Txt>

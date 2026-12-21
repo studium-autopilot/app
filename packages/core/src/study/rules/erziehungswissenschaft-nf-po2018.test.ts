@@ -25,9 +25,15 @@ const ba = baJson as unknown as ProgrammeCatalog;
 const hfEth = hfEthJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const asAdditional = (states: readonly ModuleState[], code: string) =>
+  states.map((s) => (s.code === code ? { ...s, additional: true } : s));
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 
 describe("Nebenfach Erziehungswissenschaft, PO 2018 (AT and BT of 2012, amended 2018)", () => {
   const common = ["AEWNF-1", "AEWNF-2", "AEWNF-3", "EWSA-4", "AEWNF-5", "AEWNF-6"];
@@ -38,7 +44,12 @@ describe("Nebenfach Erziehungswissenschaft, PO 2018 (AT and BT of 2012, amended 
   });
 
   it("fails a plan that takes module 8a as a Zusatzleistung", () => {
-    const check = planCheck(nf, asAdditional([...common, "EWSA-7a", "AEWNF-8a"].map(planned), "AEWNF-8a"), [], "socialWork");
+    const check = planCheck(
+      nf,
+      asAdditional([...common, "EWSA-7a", "AEWNF-8a"].map(planned), "AEWNF-8a"),
+      [],
+      "socialWork",
+    );
     expect(failing(check)).toEqual([["vertiefung", "under"]]);
     expect(check.ok).toBe(false);
   });
@@ -46,26 +57,49 @@ describe("Nebenfach Erziehungswissenschaft, PO 2018 (AT and BT of 2012, amended 
   it("shares modules 4, 7a and 7b with the B.A. Erziehungswissenschaft as one module each", () => {
     for (const code of ["EWSA-4", "EWSA-7a", "EWSA-7b"]) {
       const [mine, theirs] = [nf, ba].map((c) => c.modules.find((m) => m.code === code));
-      const facts = (m: typeof mine) => m && { title: m.title, titleEn: m.titleEn, ects: m.ects, graded: m.graded, assessment: m.assessment, offered: m.offered };
+      const facts = (m: typeof mine) =>
+        m && {
+          title: m.title,
+          titleEn: m.titleEn,
+          ects: m.ects,
+          graded: m.graded,
+          assessment: m.assessment,
+          offered: m.offered,
+        };
       expect(facts(mine), code).toEqual(facts(theirs));
     }
   });
 
   it("takes the CP-weighted mean of the graded modules, two decimals cut; module 1 is ungraded (BT § 10, AT § 24 Abs. 2)", () => {
     const transcript = [
-      passed("AEWNF-1"), passed("AEWNF-2", 2.0), passed("AEWNF-3", 1.7), passed("EWSA-4", 2.3), passed("AEWNF-5", 1.3), passed("AEWNF-6", 2.7),
-      passed("EWSA-7a", 1.0), passed("AEWNF-8a", 2.0),
+      passed("AEWNF-1"),
+      passed("AEWNF-2", 2.0),
+      passed("AEWNF-3", 1.7),
+      passed("EWSA-4", 2.3),
+      passed("AEWNF-5", 1.3),
+      passed("AEWNF-6", 2.7),
+      passed("EWSA-7a", 1.0),
+      passed("AEWNF-8a", 2.0),
     ];
     // 6 · (2,0 + 1,7 + 1,3 + 2,7) + 9 · 2,3 + 12 · 1,0 + 9 · 2,0 = 46,2 + 20,7 + 12,0 + 18,0 = 96,9; 96,9 / 54 = 1,7944…, cut to 1,79.
     expect(overallGrade(nf, transcript, "socialWork").grade).toBe(1.79);
   });
 
   it("has no Orientierungsprüfung, all exams by FS 12, its own AT's exam rules, and runs until 31.03.2030", () => {
-    const summary = ectsSummary({ catalog: nf, calendar, profile: profile({ track: "socialWork" }), modules: [passed("AEWNF-1")], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      { catalog: nf, calendar, profile: profile({ track: "socialWork" }), modules: [passed("AEWNF-1")], courses: [] },
+      "2027-03-01",
+    );
     expect(summary).toMatchObject({ orientation: null, additionalMax: null });
     expect((nf.rules.socialWork as TrackRules).maxStudySemesters).toBe(12);
-    expect(examProcedureOf("nf-erziehungswissenschaft-po2018")).toMatchObject({ id: "ew-nf2012", withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7 } });
-    expect(studyRulesOf("nf-erziehungswissenschaft-po2018")?.po).toMatchObject({ from: "WS 2018/19", until: "2030-03-31" });
+    expect(examProcedureOf("nf-erziehungswissenschaft-po2018")).toMatchObject({
+      id: "ew-nf2012",
+      withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7 },
+    });
+    expect(studyRulesOf("nf-erziehungswissenschaft-po2018")?.po).toMatchObject({
+      from: "WS 2018/19",
+      until: "2030-03-31",
+    });
   });
 });
 
@@ -79,19 +113,32 @@ describe("degrees with the Nebenfach Erziehungswissenschaft 2018", () => {
       const frame = frameOf(id);
       const slot = frame && partSlot(frame);
       if (!frame || !slot) throw new Error(`${id} has no Nebenfach slot`);
-      expect(partOptions(frame, slot, []).map((p) => p.id), id).toContain("nf-erziehungswissenschaft-po2018");
+      expect(
+        partOptions(frame, slot, []).map((p) => p.id),
+        id,
+      ).toContain("nf-erziehungswissenschaft-po2018");
     }
   });
 
   it("with Hauptfach Ethnologie: 180 CP, the Fachnoten weighed five to three by the Hauptfach's AT (AOW § 29 Abs. 2)", () => {
-    const degree = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-erziehungswissenschaft-po2018"] });
+    const degree = catalogOf({
+      programme: "hf-ethnologie-po2020",
+      parts: ["hf-ethnologie-po2020", "nf-erziehungswissenschaft-po2018"],
+    });
     expect(degree.id).toBe("aow2012:hf-ethnologie-po2020+nf-erziehungswissenschaft-po2018");
     expect((degree.rules.socialWork as TrackRules).totalEcts).toBe(180);
     expect(catalogIssues(degree)).toEqual([]);
     const hf = [
       ...["EIN", "METH-1", "KLA", "ANT-AKT", "QUALI", "KREA"].map((code) => passed(`ETH-${code}`)),
-      passed("ETH-LES-1", 1.0), passed("ETH-ANT-Gr-1", 1.0), passed("ETH-METH-2", 2.0), passed("ETH-ANT-Ver-2", 1.7), passed("ETH-Kritik", 2.3),
-      passed("ETH-LES-2", 1.3), passed("ETH-VOR", 1.0), passed("ETH-MOBI", 2.0), passed("ETH-BA-A", 1.7),
+      passed("ETH-LES-1", 1.0),
+      passed("ETH-ANT-Gr-1", 1.0),
+      passed("ETH-METH-2", 2.0),
+      passed("ETH-ANT-Ver-2", 1.7),
+      passed("ETH-Kritik", 2.3),
+      passed("ETH-LES-2", 1.3),
+      passed("ETH-VOR", 1.0),
+      passed("ETH-MOBI", 2.0),
+      passed("ETH-BA-A", 1.7),
     ];
     expect(overallGrade(hfEth, hf, "standard").grade).toBe(1.79);
     const grade = overallGrade(degree, [...hf, passed("AEWNF-2", 2.0), passed("EWSA-4", 1.7)], "socialWork");

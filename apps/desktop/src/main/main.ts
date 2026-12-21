@@ -8,7 +8,19 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { connect as connectTcp } from "node:net";
 import { join } from "node:path";
-import { BrowserWindow, Menu, app, ipcMain, nativeTheme, net, powerMonitor, protocol, safeStorage, session, shell } from "electron";
+import {
+  BrowserWindow,
+  Menu,
+  app,
+  ipcMain,
+  nativeTheme,
+  net,
+  powerMonitor,
+  protocol,
+  safeStorage,
+  session,
+  shell,
+} from "electron";
 // The platform over WebCrypto and the web streams, its own entry so the app's client bundle stays without it.
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
 import { systemClock } from "@studium-autopilot/core";
@@ -62,7 +74,10 @@ const nodeFetch: FetchLike = (url, init) =>
   });
 
 function start(profileFolder: string | null, query: string): void {
-  const profile = profileOf({ userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") }, profileFolder);
+  const profile = profileOf(
+    { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
+    profileFolder,
+  );
   for (const folder of [profile.data, profile.tmp, profile.documents]) mkdirSync(folder, { recursive: true });
   process.chdir(profile.workingFolder);
   // A copy across drives that a crash cut short; only files older than this start, so no move of this run is touched.
@@ -118,7 +133,8 @@ function start(profileFolder: string | null, query: string): void {
     clock: systemClock,
     newDatabase,
     // As the start's failure is logged, but by its kind and code only: the message could quote the item being written.
-    onError: (error) => console.error("Studium Autopilot: the relay's secret could not be kept:", storeFailureName(error)),
+    onError: (error) =>
+      console.error("Studium Autopilot: the relay's secret could not be kept:", storeFailureName(error)),
     log: (line) => console.info(`Studium Autopilot: ${line}`),
   });
   // The window's close and the idle check talk to the page once it exists; neither sends anything to the relay itself.
@@ -183,7 +199,11 @@ function start(profileFolder: string | null, query: string): void {
     if (!window.isDestroyed()) window.webContents.send(channel);
   };
   holdClose(window, () => closing.hold());
-  const requestSync = () => void relay.inSpace().then((inSpace) => inSpace && toPage?.(CHANNELS.relaySyncRequest), () => undefined);
+  const requestSync = () =>
+    void relay.inSpace().then(
+      (inSpace) => inSpace && toPage?.(CHANNELS.relaySyncRequest),
+      () => undefined,
+    );
   const returns = idleSync({
     idleSeconds: () => powerMonitor.getSystemIdleTime(),
     now: () => Date.now(),
@@ -212,11 +232,18 @@ if (launch.kind === "refused") {
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   if (!app.requestSingleInstanceLock()) app.quit();
   else {
-    protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+    protocol.registerSchemesAsPrivileged([
+      { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+    ]);
     // A second start's command line is never read: it only brings this window to the front.
     app.on("second-instance", () => BrowserWindow.getAllWindows()[0]?.focus());
     app.on("window-all-closed", () => app.quit());
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
-    void startWhenSetUp(app, () => session.defaultSession, () => start(profileFolder, query), console.error);
+    void startWhenSetUp(
+      app,
+      () => session.defaultSession,
+      () => start(profileFolder, query),
+      console.error,
+    );
   }
 }

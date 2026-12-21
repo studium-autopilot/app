@@ -39,14 +39,34 @@ async function sampleRow(evalCase: EvalCase, options: AgentOptions, sample: numb
   try {
     const run = await runSampleClaudeCode(evalCase, await buildWorld(evalCase.world), options);
     const graded = grade(evalCase.expect, run);
-    return { ...base, pass: graded.pass, failures: graded.failures, ...run, calls: run.calls.map((c) => ({ ...c, text: c.text.slice(0, 2000) })) };
+    return {
+      ...base,
+      pass: graded.pass,
+      failures: graded.failures,
+      ...run,
+      calls: run.calls.map((c) => ({ ...c, text: c.text.slice(0, 2000) })),
+    };
   } catch (error) {
-    return { ...base, pass: null, failures: [], error: String(error), calls: [], finalText: "", texts: [], stop: "error", steps: 0, cost: 0 };
+    return {
+      ...base,
+      pass: null,
+      failures: [],
+      error: String(error),
+      calls: [],
+      finalText: "",
+      texts: [],
+      stop: "error",
+      steps: 0,
+      cost: 0,
+    };
   }
 }
 
 it("runs the connector tool-use eval", { timeout: 0 }, async () => {
-  const options: AgentOptions = { model: env.EVAL_MODEL ?? "claude-haiku-5-5", ...(env.EVAL_EFFORT ? { effort: env.EVAL_EFFORT as NonNullable<AgentOptions["effort"]> } : {}) };
+  const options: AgentOptions = {
+    model: env.EVAL_MODEL ?? "claude-haiku-5-5",
+    ...(env.EVAL_EFFORT ? { effort: env.EVAL_EFFORT as NonNullable<AgentOptions["effort"]> } : {}),
+  };
   const cases = selectedCases();
   if (env.EVAL_REGRADE) {
     const byId = new Map(cases.map((one) => [one.id, one]));
@@ -66,15 +86,24 @@ it("runs the connector tool-use eval", { timeout: 0 }, async () => {
   const concurrency = Number(env.EVAL_CONCURRENCY ?? "4");
   const record = (row: ResultRow) => {
     appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
-    console.log(`${row.case} #${row.sample}: ${row.pass === null ? `error ${row.error}` : row.pass ? "pass" : `fail: ${row.failures.join("; ")}`}`);
+    console.log(
+      `${row.case} #${row.sample}: ${row.pass === null ? `error ${row.error}` : row.pass ? "pass" : `fail: ${row.failures.join("; ")}`}`,
+    );
     return row;
   };
   const runCase = async (c: EvalCase) => {
-    const first = await Promise.all(Array.from({ length: samples }, async (_, i) => record(await sampleRow(c, options, i + 1))));
+    const first = await Promise.all(
+      Array.from({ length: samples }, async (_, i) => record(await sampleRow(c, options, i + 1))),
+    );
     const passes = first.filter((r) => r.pass !== null).map((r) => r.pass === true);
     return samples === 2 && needsThird(passes) ? [...first, record(await sampleRow(c, options, 3))] : first;
   };
-  const rows = (await pool(cases.map((c) => () => runCase(c)), Math.max(1, Math.floor(concurrency / samples)))).flat();
+  const rows = (
+    await pool(
+      cases.map((c) => () => runCase(c)),
+      Math.max(1, Math.floor(concurrency / samples)),
+    )
+  ).flat();
   const baseline = env.EVAL_BASELINE ? readRows(readFileSync(resolve(env.EVAL_BASELINE), "utf8")) : undefined;
   const text = summary({ model: options.model, cases, rows, ...(baseline ? { baseline } : {}) });
   writeFileSync(join(out, "summary.md"), text);

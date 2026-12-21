@@ -4,7 +4,18 @@ import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-
 import { examColours, seasonLabel, type ExamSeason } from "./examSeason";
 import { monthShort } from "../text/format";
 import { axisLabels } from "./seasonAxis";
-import { bandOut, drawnMarks, LANE_GAPS, laneBoxes, laneName, lineLayers, packLanes, SEASON_SIZES as SIZES, seasonLanes, type SeasonLane } from "./seasonLanes";
+import {
+  bandOut,
+  drawnMarks,
+  LANE_GAPS,
+  laneBoxes,
+  laneName,
+  lineLayers,
+  packLanes,
+  SEASON_SIZES as SIZES,
+  seasonLanes,
+  type SeasonLane,
+} from "./seasonLanes";
 import { LaneGround, LaneMarks, pct } from "./SeasonLaneView";
 import { SeasonLegend } from "./SeasonLegend";
 import { Txt } from "../primitives/Text";
@@ -39,7 +50,15 @@ const NAME_LINE = 16;
  * a spacer that gives way at the card's end (`AtLeft`) and measured, so a name ends inside the card and the lines are packed
  * from the names' drawn widths, not a guess; until then each lane has a line of its own.
  */
-export function ExamSeasonTimeline({ season, today, showSemester }: { season: ExamSeason; today: IsoDate; showSemester: boolean }) {
+export function ExamSeasonTimeline({
+  season,
+  today,
+  showSemester,
+}: {
+  season: ExamSeason;
+  today: IsoDate;
+  showSemester: boolean;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const c = examColours(theme);
@@ -52,7 +71,9 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
   const names = lanes.map((lane) => laneName(lane, showSemester));
   const measure = (key: string) => (e: LayoutChangeEvent) => {
     const { width: w, height: h } = e.nativeEvent.layout;
-    setMeasured((all) => (all[key]?.width === w && all[key]?.height === h ? all : { ...all, [key]: { width: w, height: h } }));
+    setMeasured((all) =>
+      all[key]?.width === w && all[key]?.height === h ? all : { ...all, [key]: { width: w, height: h } },
+    );
   };
   const at = (key: string) => measured[key] ?? { width: 0, height: 0 };
   const nameKey = (lane: SeasonLane) => `name-${lane.key}`;
@@ -63,7 +84,13 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
   const reach = Math.max(sizes.dot / 2 + sizes.halo, sizes.out);
   const lineOf = ready
     ? packLanes(
-        laneBoxes(lanes, width, reach, lanes.map((lane, i) => (names[i] ? at(nameKey(lane)).width : null)), HALO),
+        laneBoxes(
+          lanes,
+          width,
+          reach,
+          lanes.map((lane, i) => (names[i] ? at(nameKey(lane)).width : null)),
+          HALO,
+        ),
         LANE_GAPS,
       )
     : lanes.map((_, i) => i);
@@ -73,12 +100,28 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
   }, []);
 
   const monthKey = (m: { year: number; month: number }) => `month-${m.year}-${m.month}`;
-  const axis = axisLabels(season.months, season.today, width, { month: (m) => at(monthKey(m)).width, today: at("today").width, inset: MONTH_INSET, gap: SPACE.xs });
+  const axis = axisLabels(season.months, season.today, width, {
+    month: (m) => at(monthKey(m)).width,
+    today: at("today").width,
+    inset: MONTH_INSET,
+    gap: SPACE.xs,
+  });
   const axisHeight = at("today").height;
   const axisRows = axis.todayRow + 1;
   const label = [seasonLabel(season), ...names.flatMap((n) => (n ? [n.name + (n.rest ?? "")] : []))].join(", ");
   const todayLine = (key: string): ReactNode => (
-    <View key={key} style={[styles.todayEdge, { left: pct(season.today), width: TODAY + 2 * TODAY_EDGE, marginLeft: -(TODAY / 2 + TODAY_EDGE), backgroundColor: colors.card }]}>
+    <View
+      key={key}
+      style={[
+        styles.todayEdge,
+        {
+          left: pct(season.today),
+          width: TODAY + 2 * TODAY_EDGE,
+          marginLeft: -(TODAY / 2 + TODAY_EDGE),
+          backgroundColor: colors.card,
+        },
+      ]}
+    >
       <View style={[styles.todayLine, { width: TODAY, backgroundColor: colors.accentText }]} />
     </View>
   );
@@ -88,15 +131,19 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={label}>
         {/* Behind everything: the months' hairlines and today's line, down to the months' line. */}
         <View style={[styles.behind, { bottom: axisRows * axisHeight }]}>
-          {season.months.filter((m) => m.line).map((m) => (
-            <View key={monthKey(m)} style={[styles.monthLine, { left: pct(m.at), backgroundColor: colors.border }]} />
-          ))}
+          {season.months
+            .filter((m) => m.line)
+            .map((m) => (
+              <View key={monthKey(m)} style={[styles.monthLine, { left: pct(m.at), backgroundColor: colors.border }]} />
+            ))}
           {todayLine("today")}
         </View>
         <View style={{ gap: sizes.line }}>
           {lines.map((line, index) => {
             const named = line.filter((lane) => names[lanes.indexOf(lane)]);
-            const nameHeight = named.length ? Math.max(...named.map((lane) => at(nameKey(lane)).height || NAME_LINE)) : 0;
+            const nameHeight = named.length
+              ? Math.max(...named.map((lane) => at(nameKey(lane)).height || NAME_LINE))
+              : 0;
             const top = nameHeight ? nameHeight + NAME_GAP : 0;
             return (
               <View key={line.map((lane) => lane.key).join("+") || index} style={{ height: top + sizes.band }}>
@@ -104,7 +151,12 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
                   ? named.map((lane) => {
                       const n = names[lanes.indexOf(lane)]!;
                       return (
-                        <AtLeft key={lane.key} left={(lane.period?.from ?? lane.from) * width} onLayout={measure(nameKey(lane))} style={styles.nameRow}>
+                        <AtLeft
+                          key={lane.key}
+                          left={(lane.period?.from ?? lane.from) * width}
+                          onLayout={measure(nameKey(lane))}
+                          style={styles.nameRow}
+                        >
                           <View style={[styles.name, { backgroundColor: colors.card }]}>
                             <LaneNameText name={n.name} rest={n.rest} />
                           </View>
@@ -119,7 +171,12 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
                     ) : layer.kind === "ground" ? (
                       <LaneGround key={`ground-${layer.lane.key}`} lane={layer.lane} sizes={sizes} colours={c} />
                     ) : (
-                      <LaneMarks key={`marks-${layer.lane.key}`} marks={drawn.get(layer.lane) ?? []} sizes={sizes} colours={c} />
+                      <LaneMarks
+                        key={`marks-${layer.lane.key}`}
+                        marks={drawn.get(layer.lane) ?? []}
+                        sizes={sizes}
+                        colours={c}
+                      />
                     ),
                   )}
                 </View>
@@ -155,7 +212,17 @@ export function ExamSeasonTimeline({ season, today, showSemester }: { season: Ex
  * A label at `left` points in its row, moved left as far as it must to end inside it: a spacer that gives way. Its own layout
  * reports where it stands.
  */
-function AtLeft({ left, onLayout, style, children }: { left: number; onLayout: (e: LayoutChangeEvent) => void; style?: ViewStyle; children: ReactNode }) {
+function AtLeft({
+  left,
+  onLayout,
+  style,
+  children,
+}: {
+  left: number;
+  onLayout: (e: LayoutChangeEvent) => void;
+  style?: ViewStyle;
+  children: ReactNode;
+}) {
   return (
     <View style={[styles.row, style]} pointerEvents="none">
       <View style={[styles.spacer, { width: Math.max(0, left) }]} />

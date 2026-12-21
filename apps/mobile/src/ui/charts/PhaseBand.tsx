@@ -46,7 +46,9 @@ function useShape({ kind, estimated, continuesLeft, continuesRight }: PhaseShape
         }
       : {};
   const open = [continuesLeft ? styles.openLeft : null, continuesRight ? styles.openRight : null];
-  const hatch = exam ? null : <Hatch colour={striped ? edge : colours.lectureFree.hatch} step={striped ? RAIL_STEP : BAND_STEP} />;
+  const hatch = exam ? null : (
+    <Hatch colour={striped ? edge : colours.lectureFree.hatch} step={striped ? RAIL_STEP : BAND_STEP} />
+  );
   return { frame, open, hatch, text: exam ? colours.examPeriod.text : colours.lectureFree.text };
 }
 
@@ -73,20 +75,27 @@ export function PhaseBand({ label, ...shape }: PhaseShapeProps & { label?: strin
 /** The same phase on a phone, under the day's dots: a thin rail without a label, the selected day's head or list names it. */
 export function PhaseRail(shape: PhaseShapeProps) {
   const { frame, open, hatch } = useShape(shape, true);
-  return (
-    <View style={[styles.rail, frame, open]}>
-      {hatch}
-    </View>
-  );
+  return <View style={[styles.rail, frame, open]}>{hatch}</View>;
 }
 
 /** A legend's sample of a phase, drawn as the month draws it: a band beside the chips, a rail beside the dots. */
 export function PhaseSwatch({ kind, estimated, thin }: { kind: PhaseKind; estimated: boolean; thin: boolean }) {
-  return <View style={thin ? styles.railSwatch : styles.bandSwatch}>{thin ? <PhaseRail kind={kind} estimated={estimated} /> : <PhaseBand kind={kind} estimated={estimated} />}</View>;
+  return (
+    <View style={thin ? styles.railSwatch : styles.bandSwatch}>
+      {thin ? <PhaseRail kind={kind} estimated={estimated} /> : <PhaseBand kind={kind} estimated={estimated} />}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  band: { borderRadius: RADIUS.chip, paddingHorizontal: 4, paddingVertical: 1, minHeight: 18, overflow: "hidden", justifyContent: "center" },
+  band: {
+    borderRadius: RADIUS.chip,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    minHeight: 18,
+    overflow: "hidden",
+    justifyContent: "center",
+  },
   label: { flexShrink: 1 },
   rail: { height: PHASE_RAIL, borderRadius: RADIUS.pill, overflow: "hidden" },
   openLeft: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0, paddingLeft: 6 },

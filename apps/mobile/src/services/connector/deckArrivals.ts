@@ -46,7 +46,12 @@ async function arriveWaiting(rt: Runtime): Promise<boolean> {
     if (!rt.sentDecks.has(entry.id)) await fetchDeck(rt, entry.id);
     const held = rt.sentDecks.get(entry.id);
     if (!held) continue;
-    const base = { id: entry.id, from: { client: connection.client, kind: connection.kind }, sent: entry.sent, arrivedAt: rt.deps.clock.now() };
+    const base = {
+      id: entry.id,
+      from: { client: connection.client, kind: connection.kind },
+      sent: entry.sent,
+      arrivedAt: rt.deps.clock.now(),
+    };
     if (held.kind === "broken") {
       await record(rt, { ...base, deckId: null, title: null, cards: 0 });
       await finishDeck(rt, entry.id);
@@ -55,7 +60,10 @@ async function arriveWaiting(rt: Runtime): Promise<boolean> {
     const { deck } = held;
     const moduleCode = deck.module !== null && catalogModule(rt.catalog, deck.module) ? deck.module : null;
     // Counted as the deck's row and the sheet count them (`deckView.ts`).
-    const cards = deckNotes(deck).reduce((sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length, 0);
+    const cards = deckNotes(deck).reduce(
+      (sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length,
+      0,
+    );
     added = (await takeSentDeck(rt, entry.id, moduleCode, { ...base, title: deck.title, cards })) !== null || added;
   }
   return added;

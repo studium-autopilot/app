@@ -5,12 +5,17 @@
  * pass over the compressed bits: a back-reference is counted, never copied, so a bomb costs no more than its own bytes.
  */
 const MAX_BITS = 15;
-const LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+const LENGTH_BASE = [
+  3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258,
+];
 const LENGTH_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
 const DISTANCE_BASE = [
-  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145,
+  8193, 12289, 16385, 24577,
 ];
-const DISTANCE_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+const DISTANCE_EXTRA = [
+  0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
+];
 /** The order a dynamic block lists the code lengths' own code lengths in (§3.2.7). */
 const CODE_LENGTH_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
 const END_OF_BLOCK = 256;
@@ -74,7 +79,8 @@ function canonical(lengths: readonly number[]): Code {
   const counts = new Uint16Array(MAX_BITS + 1);
   for (const length of lengths) counts[length] = (counts[length] as number) + 1;
   const offsets = new Uint16Array(MAX_BITS + 2);
-  for (let length = 1; length <= MAX_BITS; length++) offsets[length + 1] = (offsets[length] as number) + (counts[length] as number);
+  for (let length = 1; length <= MAX_BITS; length++)
+    offsets[length + 1] = (offsets[length] as number) + (counts[length] as number);
   const symbols = new Uint16Array(lengths.length);
   lengths.forEach((length, symbol) => {
     if (length === 0) return;
@@ -121,7 +127,9 @@ function decode(reader: BitReader, code: Code): number {
 
 /** §3.2.6: 0–143 eight bits, 144–255 nine, 256–279 seven, 280–287 eight; 30 distance codes of five bits (30 and 31 unused). */
 const FIXED = {
-  literals: canonical(Array.from({ length: 288 }, (_, symbol) => (symbol < 144 ? 8 : symbol < 256 ? 9 : symbol < 280 ? 7 : 8))),
+  literals: canonical(
+    Array.from({ length: 288 }, (_, symbol) => (symbol < 144 ? 8 : symbol < 256 ? 9 : symbol < 280 ? 7 : 8)),
+  ),
   distances: canonical(new Array<number>(30).fill(5)),
 };
 
@@ -147,11 +155,19 @@ function dynamicCodes(reader: BitReader): { literals: Code; distances: Code } {
     for (let i = 0; i < repeat; i++) lengths.push(value);
   }
   if (lengths[END_OF_BLOCK] === 0) throw new Malformed();
-  return { literals: sentCode(lengths.slice(0, literalCount), "symbols"), distances: sentCode(lengths.slice(literalCount), "symbols") };
+  return {
+    literals: sentCode(lengths.slice(0, literalCount), "symbols"),
+    distances: sentCode(lengths.slice(literalCount), "symbols"),
+  };
 }
 
 /** Walks one Huffman-coded block; returns the output count after it. */
-function codedBlock(reader: BitReader, codes: { literals: Code; distances: Code }, before: number, maxBytes: number): number {
+function codedBlock(
+  reader: BitReader,
+  codes: { literals: Code; distances: Code },
+  before: number,
+  maxBytes: number,
+): number {
   let produced = before;
   for (;;) {
     if (produced > maxBytes) throw new Oversized();
@@ -186,11 +202,15 @@ function storedBlock(reader: BitReader, data: Uint8Array, before: number): numbe
  * `TOO_LARGE` as soon as its output would pass that: a bomb is refused within the bits that reach the limit, before any inflater
  * runs.
  */
-export function deflateEnd(data: Uint8Array, start: number, maxBytes = Number.POSITIVE_INFINITY): number | null | typeof TOO_LARGE {
+export function deflateEnd(
+  data: Uint8Array,
+  start: number,
+  maxBytes = Number.POSITIVE_INFINITY,
+): number | null | typeof TOO_LARGE {
   const reader = new BitReader(data, start);
   try {
     let produced = 0;
-    for (let last = 0; last === 0; ) {
+    for (let last = 0; last === 0;) {
       last = reader.bit();
       const type = reader.bits(2);
       if (type === 0) produced = storedBlock(reader, data, produced);

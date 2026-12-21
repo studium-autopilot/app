@@ -71,7 +71,9 @@ function rowFor(screen: WidgetSize): Row {
   const rows = short < PAD_FROM ? PHONES : PADS;
   const area = ([, , width, height]: Row) => width * height;
   const held = rows.filter(([w, h]) => w <= short && h <= long);
-  return held.length ? held.reduce((a, b) => (area(b) > area(a) ? b : a)) : rows.reduce((a, b) => (area(b) < area(a) ? b : a));
+  return held.length
+    ? held.reduce((a, b) => (area(b) > area(a) ? b : a))
+    : rows.reduce((a, b) => (area(b) < area(a) ? b : a));
 }
 
 export function largeWidgetSize(screen: WidgetSize): WidgetSize {

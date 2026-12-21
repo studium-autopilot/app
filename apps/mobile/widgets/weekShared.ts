@@ -36,14 +36,20 @@ const nameOf = (session: WidgetSession) => session.moduleName ?? session.moduleC
  * what VoiceOver says for it (`moreLine`), and the names of the modules it names on one line (a layout before 18.11. draws that
  * as the box's title).
  */
-export function sharedText(sessions: readonly WidgetSession[], column: number, row: number): { groups: WeekGroup[]; more: string; moreLabel: string; names: string } {
+export function sharedText(
+  sessions: readonly WidgetSession[],
+  column: number,
+  row: number,
+): { groups: WeekGroup[]; more: string; moreLabel: string; names: string } {
   const style = roomStyleFor(toMeasured(column));
   const space = sharedSpace(column, row);
   const { width, lines } = space;
   // A session without a module stands apart under its kind, as in a box of its own (`title` keys the app's grouping).
   const items = sessions.map((session) => ({ ...session, title: nameOf(session) }));
   const entries = parallelEntries(items, nameOf, true).map((entry, i) => {
-    const hint = sessions[i]?.cancelReason ? null : unofficialLabel(sessions[i]?.unofficial, (room) => roomForm(room, style));
+    const hint = sessions[i]?.cancelReason
+      ? null
+      : unofficialLabel(sessions[i]?.unofficial, (room) => roomForm(room, style));
     // A widget has no ⓘ to tap: the cohort's word says "inoffiziell" in words, as a box of its own says it.
     return hint ? { ...entry, note: { text: hint, face: "bold" as const } } : entry;
   });
@@ -56,11 +62,17 @@ export function sharedText(sessions: readonly WidgetSession[], column: number, r
       const first = inGroup[0]!;
       const changed = inGroup.some((s) => s.exception);
       const quiet = inGroup.every(quietlyCancelled);
-      const name = content.name.map((text, i) => line(text, "name", i === content.name.length - 1 ? (content.roomInline ?? "") : ""));
+      const name = content.name.map((text, i) =>
+        line(text, "name", i === content.name.length - 1 ? (content.roomInline ?? "") : ""),
+      );
       return {
         key: `${first.startMinute}-${first.moduleCode ?? first.kind}-${members[0]}`,
         swatch: changed ? "exception" : sessionSwatch(first),
-        lines: [...name, ...(content.note ?? []).map((text) => line(text, "note")), ...[...(content.room ?? []), ...details.flat()].map((text) => line(text, "room"))],
+        lines: [
+          ...name,
+          ...(content.note ?? []).map((text) => line(text, "note")),
+          ...[...(content.room ?? []), ...details.flat()].map((text) => line(text, "room")),
+        ],
         flagged: changed,
         struck: inGroup.every((s) => s.cancelReason !== null) && !quiet,
       };

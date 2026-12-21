@@ -11,19 +11,33 @@ export function capSuite(name: string, start: StartWorld): void {
 
     const space = () => inviteSpace(world.fetch, world.origin, world.invite);
     const join = (member: Member) => joinSpace(world.fetch, world.origin, member);
-    const put = (member: Member, pathId: string, bytes: Uint8Array) => putFile(world.fetch, world.origin, member, pathId, bytes, bytes.length);
-    const answer = async (response: Response) => ({ status: response.status, ...((await response.json()) as Record<string, unknown>) });
+    const put = (member: Member, pathId: string, bytes: Uint8Array) =>
+      putFile(world.fetch, world.origin, member, pathId, bytes, bytes.length);
+    const answer = async (response: Response) => ({
+      status: response.status,
+      ...((await response.json()) as Record<string, unknown>),
+    });
 
     it("enforces 1 MB lone-space cap and 8 MB paired growth cap (rewrites no larger still succeed)", async () => {
       const member = await space();
       const first = newPathId();
       expect((await put(member, first, sealedBytes(200))).status).toBe(200);
-      expect(await answer(await put(member, newPathId(), sealedBytes(50)))).toEqual({ status: 507, error: "space_full", lone: true, max: 1_000_000 });
+      expect(await answer(await put(member, newPathId(), sealedBytes(50)))).toEqual({
+        status: 507,
+        error: "space_full",
+        lone: true,
+        max: 1_000_000,
+      });
       await join(member);
       const big = [newPathId(), newPathId()];
       expect((await put(member, first, sealedBytes(1))).status).toBe(200);
       for (const id of big) expect((await put(member, id, sealedBytes(975))).status).toBe(200);
-      expect(await answer(await put(member, newPathId(), sealedBytes(5)))).toEqual({ status: 507, error: "space_full", lone: false, max: 8_000_000 });
+      expect(await answer(await put(member, newPathId(), sealedBytes(5)))).toEqual({
+        status: 507,
+        error: "space_full",
+        lone: false,
+        max: 8_000_000,
+      });
       expect((await put(member, big[0]!, sealedBytes(975))).status).toBe(200);
     }, 120_000);
 

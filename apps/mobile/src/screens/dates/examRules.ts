@@ -19,14 +19,22 @@ export function illnessLine(procedure: ExamProcedure): RuleLine {
   const { illness } = procedure;
   const { certificate } = illness;
   if (!certificate) return line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
-  const due = "calendarDays" in certificate ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung` : `innerhalb von ${days(certificate.workingDays)}`;
+  const due =
+    "calendarDays" in certificate
+      ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung`
+      : `innerhalb von ${days(certificate.workingDays)}`;
   return line(`Krank: sofort zurücktreten, Attest ${due}`, certificate, merged(illness, certificate));
 }
 
 /** After them: "Einsicht in der Regel innerhalb von 4 Wochen nach dem Ergebnis"; null where the ordinance sets no time. */
 export function inspectionLine(procedure: ExamProcedure): RuleLine | null {
   const weeks = procedure.inspection.withinWeeks;
-  return weeks === null ? null : line(`Einsicht in der Regel innerhalb von ${count(weeks, "Woche", "Wochen")} nach dem Ergebnis`, procedure.inspection);
+  return weeks === null
+    ? null
+    : line(
+        `Einsicht in der Regel innerhalb von ${count(weeks, "Woche", "Wochen")} nach dem Ergebnis`,
+        procedure.inspection,
+      );
 }
 
 /**
@@ -40,12 +48,20 @@ export function partRuleLines(
   lineOf: (procedure: ExamProcedure) => RuleLine | null,
 ): RuleLine[] {
   const ids = new Set(used.flatMap((procedure) => (procedure ? [procedure.id] : [])));
-  const entries = procedures.filter((entry) => ids.has(entry.procedure.id)).map((entry) => ({ parts: entry.parts, line: lineOf(entry.procedure) }));
+  const entries = procedures
+    .filter((entry) => ids.has(entry.procedure.id))
+    .map((entry) => ({ parts: entry.parts, line: lineOf(entry.procedure) }));
   const lines = entries.flatMap((entry) => (entry.line ? [{ ...entry, line: entry.line }] : []));
   const [first] = lines;
   if (!first) return [];
   if (lines.length === entries.length && lines.every((entry) => entry.line.text === first.line.text)) {
-    return [{ text: first.line.text, basis: together(lines.map((entry) => entry.line.basis)), sources: joinParts(...new Set(lines.map((entry) => entry.line.sources))) }];
+    return [
+      {
+        text: first.line.text,
+        basis: together(lines.map((entry) => entry.line.basis)),
+        sources: joinParts(...new Set(lines.map((entry) => entry.line.sources))),
+      },
+    ];
   }
   return lines.map(({ parts, line: own }) => ({ ...own, text: joinParts(parts.join(", "), own.text) }));
 }
@@ -70,23 +86,40 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   const failed = failedGrade(procedure);
   const [first, ...rest] = retake.withinSemesters;
   const lines: RuleLine[] = [
-    line(`Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`, retake),
+    line(
+      `Höchstens ${count(retake.maxAttempts, "Versuch", "Versuche")}; bestandene Prüfungen ${retake.passedRepeatable ? "können" : "können nicht"} wiederholt werden`,
+      retake,
+    ),
   ];
   if (retake.wording !== undefined) {
     lines.push(line(retake.wording, retake));
   } else if (first !== undefined && rest.length === 0) {
     lines.push(line(`Die Wiederholung spätestens ${inSemester(first)} nach der Prüfung, sonst ${failed}`, retake));
   } else if (first !== undefined && retake.fromPrevious) {
-    lines.push(line(`Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst ${failed}`, retake));
+    lines.push(
+      line(
+        `Jede Wiederholung spätestens ${inSemester(first)} nach dem vorangegangenen Fehlversuch, sonst ${failed}`,
+        retake,
+      ),
+    );
   } else if (first !== undefined && rest.every((within) => within === first)) {
-    lines.push(line(`Wiederholungen spätestens ${inSemester(first)} nach dem ersten Fehlversuch, sonst ${failed}`, retake));
+    lines.push(
+      line(`Wiederholungen spätestens ${inSemester(first)} nach dem ersten Fehlversuch, sonst ${failed}`, retake),
+    );
   } else if (first !== undefined) {
     const later = rest.map((within, index) => `die ${index + 2}. im ${within}.`).join(", ");
-    lines.push(line(`1. Wiederholung spätestens ${inSemester(first)} nach der Prüfung, ${later}; sonst ${failed}`, retake));
+    lines.push(
+      line(`1. Wiederholung spätestens ${inSemester(first)} nach der Prüfung, ${later}; sonst ${failed}`, retake),
+    );
   }
   if (retake.graceWeeks !== null) {
     const weeks = count(retake.graceWeeks, "Woche", "Wochen");
-    lines.push(line(`Eine Wiederholung in den ersten ${weeks} des nächsten Semesters zählt für die Fristen der Orientierungsprüfung und des Studiums noch zum Semester davor`, retake));
+    lines.push(
+      line(
+        `Eine Wiederholung in den ersten ${weeks} des nächsten Semesters zählt für die Fristen der Orientierungsprüfung und des Studiums noch zum Semester davor`,
+        retake,
+      ),
+    );
   }
   return lines;
 }
@@ -100,7 +133,10 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        line(`Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`, withdrawal),
+        line(
+          `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`,
+          withdrawal,
+        ),
         illnessLine(procedure),
         line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
       ],
@@ -120,13 +156,23 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
   if (inspect || reconsideration) {
     groups.push({
       title: "Einsicht und Überdenkung",
-      lines: [...(inspect ? [inspect] : []), ...(reconsideration ? [line("Die Überdenkung der Bewertung kann beantragt werden", reconsideration)] : [])],
+      lines: [
+        ...(inspect ? [inspect] : []),
+        ...(reconsideration ? [line("Die Überdenkung der Bewertung kann beantragt werden", reconsideration)] : []),
+      ],
     });
   }
   if (disadvantage) {
     groups.push({
       title: "Nachteilsausgleich",
-      lines: [line(disadvantage.weeksBefore === null ? "Auf Antrag beim Prüfungsausschuss" : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`, disadvantage)],
+      lines: [
+        line(
+          disadvantage.weeksBefore === null
+            ? "Auf Antrag beim Prüfungsausschuss"
+            : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`,
+          disadvantage,
+        ),
+      ],
     });
   }
   return groups;

@@ -29,9 +29,21 @@ import { timetable } from "./timetable";
 import { todos } from "./todos";
 import { hintsOf, type Endpoint, type ToolDefinition } from "./types";
 
-export const READING_TOOLS: readonly ToolDefinition[] = [overview, timetable, dates, studyProgress, studyPlan, documents, todos, mensa];
+export const READING_TOOLS: readonly ToolDefinition[] = [
+  overview,
+  timetable,
+  dates,
+  studyProgress,
+  studyPlan,
+  documents,
+  todos,
+  mensa,
+];
 export const TOOLS: readonly ToolDefinition[] = [...READING_TOOLS, sendFlashcards];
-export const PLAN_TOOLS: readonly ToolDefinition[] = [...TOOLS.map((tool) => (tool === studyPlan ? studyPlanWithChapters : tool)), updateStudyPlan];
+export const PLAN_TOOLS: readonly ToolDefinition[] = [
+  ...TOOLS.map((tool) => (tool === studyPlan ? studyPlanWithChapters : tool)),
+  updateStudyPlan,
+];
 export const DELETE_TOOLS: readonly ToolDefinition[] = [...PLAN_TOOLS, deleteFlashcards];
 
 export const TEXT_TOOLS: readonly ToolDefinition[] = [searchDocuments, readDocument];
@@ -42,10 +54,16 @@ const PLANNING: Endpoint = { tools: PLAN_TOOLS, instructions: DECK_INSTRUCTIONS,
 const DELETING: Endpoint = { tools: DELETE_TOOLS, instructions: DECK_INSTRUCTIONS, cacheScope: "private" };
 
 /** A tier with the text tools after its own and their sentence after its instructions; the tier itself stays byte for byte. */
-const withText = (tier: Endpoint): Endpoint => ({ ...tier, tools: [...tier.tools, ...TEXT_TOOLS], instructions: tier.instructions + TEXT_INSTRUCTIONS });
+const withText = (tier: Endpoint): Endpoint => ({
+  ...tier,
+  tools: [...tier.tools, ...TEXT_TOOLS],
+  instructions: tier.instructions + TEXT_INSTRUCTIONS,
+});
 const TIERS = new Map<Endpoint, Endpoint>([READING, SENDING, PLANNING, DELETING].map((tier) => [tier, withText(tier)]));
 /** A text tier with `get_document` last; its instructions and other tools stay byte for byte (the tool's description says when). */
-const FILE_TIERS = new Map<Endpoint, Endpoint>([...TIERS.values()].map((tier) => [tier, { ...tier, tools: [...tier.tools, getDocument] }]));
+const FILE_TIERS = new Map<Endpoint, Endpoint>(
+  [...TIERS.values()].map((tier) => [tier, { ...tier, tools: [...tier.tools, getDocument] }]),
+);
 
 /**
  * The student's endpoint: what a token gets, for `createConnector` and a handler built outside it (dev mode's demo token). The plan
@@ -72,7 +90,13 @@ export function advertisedTools(tools: readonly ToolDefinition[]): Record<string
       description: tool.description,
       inputSchema: inputSchema(tool.params),
       outputSchema: tool.outputSchema,
-      annotations: { title: tool.title, readOnlyHint: hints.readOnly, destructiveHint: hints.destructive, idempotentHint: hints.idempotent, openWorldHint: tool.openWorld === true },
+      annotations: {
+        title: tool.title,
+        readOnlyHint: hints.readOnly,
+        destructiveHint: hints.destructive,
+        idempotentHint: hints.idempotent,
+        openWorldHint: tool.openWorld === true,
+      },
       ...(tool.alwaysLoad ? { _meta: { "anthropic/alwaysLoad": true } } : {}),
     };
   });

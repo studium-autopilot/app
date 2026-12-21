@@ -17,7 +17,10 @@ function poolWorld(h: Harness): void {
   pages.set("9600000", POOL.root);
   pages.set(FOLDER_1, POOL.folder);
   const odd = videoRow("9600021", "Animation", "animation.gif").replace("icon_mob.svg", "icon_xnew.svg");
-  pages.set("mep:9600000:9600006", asPoolFolder(withPoolRows(POOL.folder, [odd], { from: 1, to: 1, total: 1 }), "9600006"));
+  pages.set(
+    "mep:9600000:9600006",
+    asPoolFolder(withPoolRows(POOL.folder, [odd], { from: 1, to: 1, total: 1 }), "9600006"),
+  );
   pages.set("mep:9600000:9600007", asPoolFolder(withPoolRows(POOL.folder, [], null), "9600007"));
   pages.set("9700000", asPool(POOL.snippet, "9700000", "9700000"));
   h.ilias.files.set("1001", pdf("Kapitel 1"));
@@ -37,7 +40,9 @@ describe("media pools in Unterlagen", () => {
       ["mob", "Aufgabe datei-927.mp4", preview("9600017")],
       ["mob", "Aufgabe datei-463.mp4", preview("9600018")],
     ]);
-    expect((await viewRows(h.store, "9700000")).map((r) => r.kind === "item" && [r.type, r.title])).toEqual([["pg", "Entwurf"]]);
+    expect((await viewRows(h.store, "9700000")).map((r) => r.kind === "item" && [r.type, r.title])).toEqual([
+      ["pg", "Entwurf"],
+    ]);
     expect((await viewRows(h.store, "mep:9600000:9600006")).map((r) => r.kind === "item" && r.type)).toEqual(["xnew"]);
     expect(report.unknownTypes).toEqual({ xnew: 1 });
   });

@@ -28,7 +28,9 @@ function groupsOf(nodes: readonly Node[]): Node[][] {
   const groups: Node[][] = [];
   const days = new Set(nodes.map((node) => node.box.day));
   for (const day of days) {
-    const sorted = nodes.filter((node) => node.box.day === day).sort((a, b) => a.box.start - b.box.start || b.box.end - a.box.end);
+    const sorted = nodes
+      .filter((node) => node.box.day === day)
+      .sort((a, b) => a.box.start - b.box.start || b.box.end - a.box.end);
     let group: Node[] = [];
     let groupEnd = -1;
     const close = () => {

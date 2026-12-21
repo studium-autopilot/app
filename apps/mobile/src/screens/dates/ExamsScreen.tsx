@@ -1,10 +1,33 @@
-import { moduleProcedureOf, moduleScale, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
+import {
+  moduleProcedureOf,
+  moduleScale,
+  stateOf,
+  type Exam,
+  type ExamPeriod,
+  type OverviewPeriod,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPageLink } from "../../runtime/navigation";
-import { Card, DenseRow, EmptyState, ExamSeasonTimeline, joinParts, markValue, partRuns, RowGroup, Screen, seasonAction, SPACE, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Card,
+  DenseRow,
+  EmptyState,
+  ExamSeasonTimeline,
+  joinParts,
+  markValue,
+  partRuns,
+  RowGroup,
+  Screen,
+  seasonAction,
+  SPACE,
+  TONE_TEXT,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -38,7 +61,10 @@ import { withdrawDay } from "./withdrawal";
  * exam row opens its details in place (`ExamDetails`); a link to an exam from elsewhere opens it here (`useExamFocus`).
  */
 export function ExamsScreen() {
-  const { study, plan, learning, enrollments } = useSnapshotSelector((s) => ({ study: s.study, plan: s.plan, learning: s.learning, enrollments: s.enrollments }), shallowEqual);
+  const { study, plan, learning, enrollments } = useSnapshotSelector(
+    (s) => ({ study: s.study, plan: s.plan, learning: s.learning, enrollments: s.enrollments }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const { pad } = useLayout();
   const { colors, categories } = useTheme();
@@ -48,7 +74,10 @@ export function ExamsScreen() {
   const focus = useExamFocus();
   // A pin or a checklist row opens its exam's row; an exam the page doesn't list as a row keeps its page.
   const openExam = (id: string) => (listsExam(model, id) ? focus.show(id) : router.push(eventHref(id)));
-  const checklist = useMemo(() => registrationChecklist(study, overview, today, enrollments), [study, overview, today, enrollments]);
+  const checklist = useMemo(
+    () => registrationChecklist(study, overview, today, enrollments),
+    [study, overview, today, enrollments],
+  );
   const leftOver = useMemo(
     () => almaLeftOver(seasonTargets(overview, model.past), enrollments, study.catalog),
     [overview, model.past, enrollments, study.catalog],
@@ -60,9 +89,12 @@ export function ExamsScreen() {
   };
   /** "Termin folgt" is the Haupttermin's: registered where Alma lists the module in a main period. */
   const toFollowAlma = (code: string) =>
-    overview.periods.some((p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments, study.catalog));
+    overview.periods.some(
+      (p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments, study.catalog),
+    );
   const registeredNow = (exam: Exam) =>
-    exam.moduleStatus === "registered" || almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
+    exam.moduleStatus === "registered" ||
+    almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
 
   /** The exam rules of an exam's module: its part's in a degree made of parts. */
   const procedureOf = (exam: Exam) => moduleProcedureOf(study.catalog, exam.moduleCode);
@@ -78,13 +110,22 @@ export function ExamsScreen() {
       title,
       registration,
       showWindow: window !== own,
-      readiness: exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
+      readiness:
+        exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
       result,
-      grade: state?.grade !== undefined && exam.moduleCode ? markValue(state.grade, moduleScale(study.catalog, exam.moduleCode)) : undefined,
+      grade:
+        state?.grade !== undefined && exam.moduleCode
+          ? markValue(state.grade, moduleScale(study.catalog, exam.moduleCode))
+          : undefined,
       pills: examPills(exam, title, registration, result, exam.interimTest ? undefined : state?.attempt),
       inResitGroup: period?.sitting === "resit",
       withdrawBy: withdrawDay(procedureOf(exam), study.catalog, exam, registration.registered, today),
-      retakeBy: (!exam.interimTest && exam.moduleCode && (exam.open || result === "failed") && model.retakeBy.get(exam.moduleCode)) || null,
+      retakeBy:
+        (!exam.interimTest &&
+          exam.moduleCode &&
+          (exam.open || result === "failed") &&
+          model.retakeBy.get(exam.moduleCode)) ||
+        null,
     };
   };
   /** The rows of one group; a state every row carries goes to the group's header instead, as a coloured word. */
@@ -127,36 +168,40 @@ export function ExamsScreen() {
   ) : null;
   // Every shown period has its card, also one without exams of the student's (its days and registration window, as Obsidian).
   const periods = overview.periods.map((entry) => {
-      const rows = group(entry.exams, entry.period);
-      const phase = entry.registration?.phase;
-      const almaOn = (code: string) => almaRegisteredIn(code, entry.period, enrollments, study.catalog);
-      const due = entry.due.length ? <DueRows codes={entry.due} period={entry.period} phase={phase} study={study} almaOn={almaOn} /> : null;
-      const dueMissing = entry.due.some((code) => !isRegisteredFor(stateOf(study.modules, code), entry.period.sitting) && !almaOn(code));
-      return (
-        <ExamPeriodCard
-          key={`${entry.period.semester}-${entry.period.sitting}`}
-          entry={entry}
-          today={today}
-          catalog={study.catalog}
-          shared={rows.shared}
-          showSemester={semesterList.length > 1}
-          // The checklist above offers Alma for its window; the card doesn't again.
-          unregistered={(rows.unregistered || entry.due.length > 0) && checklist?.entry !== entry}
-          late={phase === "closed" && (rows.missing || dueMissing)}
-          rules={periodRules(entry)}
-          onOpenExam={openExam}
-        >
-          {entry.exams.length || due ? (
-            <View style={[styles.rows, { borderTopColor: colors.border }]}>
-              <RowGroup bare>
-                {rows.views}
-                {due}
-              </RowGroup>
-            </View>
-          ) : null}
-        </ExamPeriodCard>
-      );
-    });
+    const rows = group(entry.exams, entry.period);
+    const phase = entry.registration?.phase;
+    const almaOn = (code: string) => almaRegisteredIn(code, entry.period, enrollments, study.catalog);
+    const due = entry.due.length ? (
+      <DueRows codes={entry.due} period={entry.period} phase={phase} study={study} almaOn={almaOn} />
+    ) : null;
+    const dueMissing = entry.due.some(
+      (code) => !isRegisteredFor(stateOf(study.modules, code), entry.period.sitting) && !almaOn(code),
+    );
+    return (
+      <ExamPeriodCard
+        key={`${entry.period.semester}-${entry.period.sitting}`}
+        entry={entry}
+        today={today}
+        catalog={study.catalog}
+        shared={rows.shared}
+        showSemester={semesterList.length > 1}
+        // The checklist above offers Alma for its window; the card doesn't again.
+        unregistered={(rows.unregistered || entry.due.length > 0) && checklist?.entry !== entry}
+        late={phase === "closed" && (rows.missing || dueMissing)}
+        rules={periodRules(entry)}
+        onOpenExam={openExam}
+      >
+        {entry.exams.length || due ? (
+          <View style={[styles.rows, { borderTopColor: colors.border }]}>
+            <RowGroup bare>
+              {rows.views}
+              {due}
+            </RowGroup>
+          </View>
+        ) : null}
+      </ExamPeriodCard>
+    );
+  });
   const written = group(model.past, null);
   const inspections = partRuleLines(procedures, model.past.map(procedureOf), inspectionLine);
   const past = model.past.length ? (
@@ -169,7 +214,11 @@ export function ExamsScreen() {
         return (
           <Txt key={inspection.text} variant="meta" tone="muted" style={{ paddingHorizontal: pad }}>
             {inspectionText}
-            {inspectionBasis ? <Txt variant="meta" tone="muted">{inspectionBasis}</Txt> : null}
+            {inspectionBasis ? (
+              <Txt variant="meta" tone="muted">
+                {inspectionBasis}
+              </Txt>
+            ) : null}
           </Txt>
         );
       })}
@@ -186,7 +235,9 @@ export function ExamsScreen() {
           unregistered:
             checklist?.entry === entry
               ? checklist.items.filter((item) => !item.on).length
-              : group(entry.exams, entry.period).rows.filter((r) => r.exam.open && !r.exam.interimTest && !r.registration.registered).length,
+              : group(entry.exams, entry.period).rows.filter(
+                  (r) => r.exam.open && !r.exam.interimTest && !r.registration.registered,
+                ).length,
         })),
         season.next,
         (exam) => (exam.moduleCode ? moduleLabel(study.catalog, exam.moduleCode) : exam.event.title),
@@ -221,7 +272,9 @@ export function ExamsScreen() {
         </View>
         <ExamSeasonTimeline season={season} today={today} showSemester={semesterList.length > 1} />
       </View>
-      {checklist ? <RegistrationBlock checklist={checklist} catalog={study.catalog} today={today} onOpenExam={openExam} /> : null}
+      {checklist ? (
+        <RegistrationBlock checklist={checklist} catalog={study.catalog} today={today} onOpenExam={openExam} />
+      ) : null}
     </Card>
   ) : null;
 
@@ -261,7 +314,14 @@ export function ExamsScreen() {
 
 const styles = StyleSheet.create({
   rows: { borderTopWidth: StyleSheet.hairlineWidth },
-  seasonHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m, rowGap: SPACE.xs },
+  seasonHead: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: SPACE.m,
+    rowGap: SPACE.xs,
+  },
   shrink: { flexShrink: 1 },
   cards: { gap: SPACE.s },
   season: { gap: SPACE.m },

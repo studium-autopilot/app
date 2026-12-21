@@ -68,9 +68,11 @@ export interface Reminded {
 }
 
 /** Rings as a registration (`registrations` lists every event with an opening or closing day). */
-const hasWindow = (event: StudyEvent) => event.registration?.from !== undefined || event.registration?.until !== undefined;
+const hasWindow = (event: StudyEvent) =>
+  event.registration?.from !== undefined || event.registration?.until !== undefined;
 
-const opt = <K extends string, V>(key: K, value: V | undefined) => (value === undefined ? {} : ({ [key]: value } as Record<K, V>));
+const opt = <K extends string, V>(key: K, value: V | undefined) =>
+  value === undefined ? {} : ({ [key]: value } as Record<K, V>);
 
 /**
  * Every mandatory date the student hasn't ticked, done or registered for: what the reminders and "verschoben" are about. A
@@ -81,7 +83,14 @@ export function remindedDates(data: StudyData, today: IsoDate): Reminded[] {
   const deadlineItem = (event: StudyEvent): Reminded => {
     const [start, end] = [event.start, lastDay(event)];
     const minute = end > start ? event.endMinute : event.startMinute;
-    return { kind: "deadline", event, from: start, until: end, ...opt("minute", minute), ...opt("fromMinute", end > start ? event.startMinute : undefined) };
+    return {
+      kind: "deadline",
+      event,
+      from: start,
+      until: end,
+      ...opt("minute", minute),
+      ...opt("fromMinute", end > start ? event.startMinute : undefined),
+    };
   };
   for (const { event, twin } of deadlines(data, today)) {
     if (hasWindow(event) || !remindsStudent(event, data, today)) continue;
@@ -108,7 +117,13 @@ export function remindedDates(data: StudyData, today: IsoDate): Reminded[] {
     // A window the student is in already (their ILIAS group, or ticked off) is shown, never rung.
     if (registration.phase === "closed" || registration.registered) continue;
     // One row for two entries rings when either does (Alma's window of the student's course beside a central entry).
-    if (!registration.eventIds.some((id) => { const event = byId.get(id); return event !== undefined && remindsStudent(event, data, today); })) continue;
+    if (
+      !registration.eventIds.some((id) => {
+        const event = byId.get(id);
+        return event !== undefined && remindsStudent(event, data, today);
+      })
+    )
+      continue;
     out.push({
       kind: "registration",
       event: registration.event,
@@ -176,17 +191,40 @@ const WEEK = 7;
 /** A period or window longer than this rings a week before it ends too; a shorter one opened only days before. */
 const LONG = 2 * WEEK;
 
-export function planNotifications(data: StudyData, today: IsoDate, now: number, limit = IOS_PENDING_LIMIT): PlannedNotification[] {
+export function planNotifications(
+  data: StudyData,
+  today: IsoDate,
+  now: number,
+  limit = IOS_PENDING_LIMIT,
+): PlannedNotification[] {
   const out: PlannedNotification[] = [];
   // `key` is the day in the id when it rings on another (an exam's week reminder moved to its last day to withdraw).
-  const add = (kind: PlannedKind, item: Reminded, date: IsoDate, minute: number, named?: number, until?: IsoDate, withdrawBy?: IsoDate, key = date) => {
+  const add = (
+    kind: PlannedKind,
+    item: Reminded,
+    date: IsoDate,
+    minute: number,
+    named?: number,
+    until?: IsoDate,
+    withdrawBy?: IsoDate,
+    key = date,
+  ) => {
     const at = berlinToUtc(date, minute);
     if (at <= now) return;
-    out.push({ id: `${kind}|${item.event.id}|${key}`, at, kind, event: item.event, ...opt("minute", named), ...opt("until", until), ...opt("withdrawBy", withdrawBy) });
+    out.push({
+      id: `${kind}|${item.event.id}|${key}`,
+      at,
+      kind,
+      event: item.event,
+      ...opt("minute", named),
+      ...opt("until", until),
+      ...opt("withdrawBy", withdrawBy),
+    });
   };
   // The reminders before an end: a week before when the period is longer, the evening before, and that morning.
   const beforeEnd = (prefix: "deadline" | "registration", item: Reminded, end: IsoDate, eve: boolean) => {
-    if (item.from !== undefined && daysBetween(item.from, end) > LONG) add(`${prefix}-week`, item, addDays(end, -WEEK), EVENING, item.minute, end);
+    if (item.from !== undefined && daysBetween(item.from, end) > LONG)
+      add(`${prefix}-week`, item, addDays(end, -WEEK), EVENING, item.minute, end);
     if (eve) add(`${prefix}-eve`, item, addDays(end, -1), EVENING, item.minute);
     if (item.minute !== undefined && item.minute > MORNING) add(`${prefix}-day`, item, end, MORNING, item.minute);
   };

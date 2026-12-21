@@ -1,16 +1,38 @@
 /** Connector D1 store: snapshot sealing under K, grant isolation, Trennen, self-revoke tombstone, unlink and janitor. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { D1Database } from "./d1Store";
-import { appCall, CLAUDE, connect, demoSnapshot, linkDevice, newCode, request, testDatabase, testServer, tokenCall, toolCall, upload, type TestServer } from "./testing";
+import {
+  appCall,
+  CLAUDE,
+  connect,
+  demoSnapshot,
+  linkDevice,
+  newCode,
+  request,
+  testDatabase,
+  testServer,
+  tokenCall,
+  toolCall,
+  upload,
+  type TestServer,
+} from "./testing";
 
 let db: D1Database;
 let dispose: () => Promise<void>;
 let server: TestServer;
 beforeAll(async () => ({ db, dispose } = await testDatabase()));
 afterAll(() => dispose());
-beforeEach(() => { server = testServer(db); });
+beforeEach(() => {
+  server = testServer(db);
+});
 
-const rowCount = async (sql: string, ...values: unknown[]) => ((await db.prepare(sql).bind(...values).first<{ n: number }>())?.n ?? -1) as number;
+const rowCount = async (sql: string, ...values: unknown[]) =>
+  ((
+    await db
+      .prepare(sql)
+      .bind(...values)
+      .first<{ n: number }>()
+  )?.n ?? -1) as number;
 
 describe("snapshot sealing and grant auth", () => {
   it("isolates students' snapshots, rejects forged tokens, and refuses snapshots sealed with another key", async () => {
@@ -26,7 +48,8 @@ describe("snapshot sealing and grant auth", () => {
 
     const [myGrant] = me.access_token.split(".") as [string, string];
     const [, theirSecret] = them.access_token.split(".") as [string, string];
-    for (const forged of [`${myGrant}.${theirSecret}`, me.refresh_token]) expect((await toolCall(server, forged, "todos")).status).toBe(401);
+    for (const forged of [`${myGrant}.${theirSecret}`, me.refresh_token])
+      expect((await toolCall(server, forged, "todos")).status).toBe(401);
 
     server.advance(11 * 60_000);
     expect((await upload(server, { ...mine, key: new Uint8Array(32).fill(9) })).status).toBe(200);
@@ -46,8 +69,20 @@ describe("deletion and janitor", () => {
 
     const unseen = await connect(server, await newCode(server, link));
     const unseenId = unseen.access_token.split(".")[0]!;
-    await server.connector.fetch(request({ method: "POST", path: "/revoke", headers: { "content-type": "application/x-www-form-urlencoded" }, body: `token=${unseen.access_token}` }));
-    expect(await rowCount("SELECT COUNT(*) AS n FROM grants WHERE id = ? AND ended_at IS NOT NULL AND tokens NOT LIKE '%\"key\"%'", unseenId)).toBe(1);
+    await server.connector.fetch(
+      request({
+        method: "POST",
+        path: "/revoke",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: `token=${unseen.access_token}`,
+      }),
+    );
+    expect(
+      await rowCount(
+        "SELECT COUNT(*) AS n FROM grants WHERE id = ? AND ended_at IS NOT NULL AND tokens NOT LIKE '%\"key\"%'",
+        unseenId,
+      ),
+    ).toBe(1);
 
     expect((await appCall(server, link, "DELETE", "/v1/link")).status).toBe(204);
     for (const table of ["links WHERE id = ?", "grants WHERE link_id = ?", "pending WHERE link_id = ?"]) {
@@ -61,7 +96,15 @@ describe("deletion and janitor", () => {
     const activeTokens = await connect(server, active.code);
     server.advance(29 * 86_400_000);
     expect((await appCall(server, active, "POST", "/v1/snapshot/checked")).status).toBe(200);
-    expect((await tokenCall(server, { grant_type: "refresh_token", refresh_token: activeTokens.refresh_token, client_id: CLAUDE })).status).toBe(200);
+    expect(
+      (
+        await tokenCall(server, {
+          grant_type: "refresh_token",
+          refresh_token: activeTokens.refresh_token,
+          client_id: CLAUDE,
+        })
+      ).status,
+    ).toBe(200);
     server.advance(2 * 86_400_000);
     await server.connector.sweep();
     expect(await rowCount("SELECT COUNT(*) AS n FROM links WHERE id = ?", quiet.id)).toBe(0);

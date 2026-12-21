@@ -8,26 +8,48 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { RuleSource, StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const DEPT =
   "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/lehramt-bed-med/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const BT_2015 = ordinance("BT B.Ed. Sport 2015", 2015);
-const BT_2015_AMENDED: RuleSource = { doc: "BT B.Ed. Sport 2015 (Änderung)", page: "AmtlBek 19/2020, S. 362", kind: "ordinance", url: `${AMTLBEK}2020/` };
+const BT_2015_AMENDED: RuleSource = {
+  doc: "BT B.Ed. Sport 2015 (Änderung)",
+  page: "AmtlBek 19/2020, S. 362",
+  kind: "ordinance",
+  url: `${AMTLBEK}2020/`,
+};
 const BT_2026 = ordinance("BT B.Ed. Sport 2026", 2026);
 const BT_MED = ordinance("BT M.Ed. Sport 2018", 2018);
-const BT_IV: RuleSource = { doc: "BT IV B.Ed. (Vorleistungen Masterstudium)", ref: "§ 1 Abs. 2", page: "AmtlBek 19/2020, S. 366", kind: "ordinance", url: `${AMTLBEK}2020/` };
-const DEPARTMENT: RuleSource = { doc: "Institut für Sportwissenschaft, Lehramt B.Ed./M.Ed.: Prüfungsordnungen und Modulhandbücher", kind: "office", url: DEPT };
+const BT_IV: RuleSource = {
+  doc: "BT IV B.Ed. (Vorleistungen Masterstudium)",
+  ref: "§ 1 Abs. 2",
+  page: "AmtlBek 19/2020, S. 366",
+  kind: "ordinance",
+  url: `${AMTLBEK}2020/`,
+};
+const DEPARTMENT: RuleSource = {
+  doc: "Institut für Sportwissenschaft, Lehramt B.Ed./M.Ed.: Prüfungsordnungen und Modulhandbücher",
+  kind: "office",
+  url: DEPT,
+};
 
 const BED_EXAMS = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
 const THESIS_BED = atBed("§ 15 Nr. 3");
 const FACHNOTE = "Fachnote: Schnitt der benoteten Module des Fachs nach ECTS gewichtet, ohne die Abschlussarbeit";
-const VORLEISTUNGEN = "zusammen mit dem anderen Fach und den Bildungswissenschaften, ab 150 CP: SPW-ME-1 bis SPW-ME-5 des M.Ed.";
+const VORLEISTUNGEN =
+  "zusammen mit dem anderen Fach und den Bildungswissenschaften, ab 150 CP: SPW-ME-1 bis SPW-ME-5 des M.Ed.";
 
 export const SPORTWISSENSCHAFT_RULES: readonly StudyRules[] = [
   {
     catalogId: "bed-sport-po2026",
-    po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_2026, ref: "§ 10 S. 2", page: "S. 34" }] },
+    po: {
+      name: "PO 2026",
+      from: "WS 2026/27",
+      until: null,
+      sources: [{ ...BT_2026, ref: "§ 10 S. 2", page: "S. 34" }],
+    },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
@@ -40,8 +62,17 @@ export const SPORTWISSENSCHAFT_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_2026, ref: "§ 9", page: "S. 34" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
-    additional: { maxEcts: 24, wording: VORLEISTUNGEN, sources: [{ ...BT_2026, ref: "§ 3 Abs. 3", page: "S. 32" }, BT_IV] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_2026, ref: "§ 9", page: "S. 34" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
+    additional: {
+      maxEcts: 24,
+      wording: VORLEISTUNGEN,
+      sources: [{ ...BT_2026, ref: "§ 3 Abs. 3", page: "S. 32" }, BT_IV],
+    },
   },
   {
     catalogId: "bed-sport-po2015",
@@ -63,8 +94,17 @@ export const SPORTWISSENSCHAFT_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_2015, ref: "§ 8", page: "S. 593" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
-    additional: { maxEcts: 24, wording: VORLEISTUNGEN, sources: [{ ...BT_2015_AMENDED, ref: "§ 3 Abs. 3 (neu)" }, BT_IV] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_2015, ref: "§ 8", page: "S. 593" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
+    additional: {
+      maxEcts: 24,
+      wording: VORLEISTUNGEN,
+      sources: [{ ...BT_2015_AMENDED, ref: "§ 3 Abs. 3 (neu)" }, BT_IV],
+    },
   },
   {
     catalogId: "med-sport-po2018",

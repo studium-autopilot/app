@@ -115,7 +115,10 @@ function distribute(
 ): void {
   const last = weeks.length - 1;
   // A marker also has to hold everything an earlier or same-week marker requires (matters when a deadline week has no time).
-  const required = markers.map((m) => ({ week: m.week, sum: Math.max(...markers.filter((x) => x.week <= m.week).map((x) => x.sum)) }));
+  const required = markers.map((m) => ({
+    week: m.week,
+    sum: Math.max(...markers.filter((x) => x.week <= m.week).map((x) => x.sum)),
+  }));
   // When none of the weeks still to fill has any time, each counts the same (a plan with an end beats no plan).
   const none = weeks.every((week, i) => i <= from || capacity(week, i) <= EPS);
   const cumulative = [0];
@@ -134,7 +137,8 @@ function distribute(
     }
     if (!best) return;
     for (let i = w0 + 1; i <= best.week; i++) {
-      out[i] = best.span > EPS ? c0 + ((best.sum - c0) * (cumulative[i + 1]! - cumulative[w0 + 1]!)) / best.span : best.sum;
+      out[i] =
+        best.span > EPS ? c0 + ((best.sum - c0) * (cumulative[i + 1]! - cumulative[w0 + 1]!)) / best.span : best.sum;
     }
     w0 = best.week;
     c0 = best.sum;
@@ -171,7 +175,10 @@ export function plan(input: PlanInput): StudyPlan {
   weeks.forEach((w, i) => (w.target = out[i]!));
   return {
     weeks,
-    due: dueDates(weeks, input.chapters.map((c) => c.weight)),
+    due: dueDates(
+      weeks,
+      input.chapters.map((c) => c.weight),
+    ),
     total,
     done: input.chapters.reduce((sum, c) => sum + c.weight * Math.min(1, Math.max(0, c.share)), 0),
     currentWeek: current,

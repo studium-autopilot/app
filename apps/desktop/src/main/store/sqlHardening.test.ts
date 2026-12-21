@@ -23,7 +23,9 @@ describe("SQL hardening", () => {
     const [app, search] = [databases.open("app"), databases.open("search")];
     databases.exec(search, SEARCH_SCHEMA);
     expect(() => databases.exec(app, "CREATE VIRTUAL TABLE t USING fts5(x)")).toThrow(/not authorized/);
-    expect(() => databases.exec(search, "CREATE VIRTUAL TABLE t USING rtree(id, a, b)")).toThrow(/not authorized|no such module/);
+    expect(() => databases.exec(search, "CREATE VIRTUAL TABLE t USING rtree(id, a, b)")).toThrow(
+      /not authorized|no such module/,
+    );
     expect(() => databases.exec(search, "PRAGMA writable_schema = ON")).toThrow(/not authorized/);
     expect(() => databases.exec(search, "PRAGMA trusted_schema = ON")).toThrow(/not authorized/);
     expect(() => databases.exec(search, "UPDATE page_data SET block = x'00'")).toThrow();

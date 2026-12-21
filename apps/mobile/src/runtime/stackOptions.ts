@@ -4,7 +4,11 @@ import { DISPLAY_FONT, type Palette, type Theme, TYPE, TYPE_COMPACT } from "../u
 
 /** The native large title in the display serif, smaller on a phone (`TYPE_COMPACT`). */
 export function largeTitleStyle(colors: Palette, regular: boolean) {
-  return { fontFamily: DISPLAY_FONT, fontSize: regular ? TYPE.largeTitle : TYPE_COMPACT.largeTitle, color: colors.text };
+  return {
+    fontFamily: DISPLAY_FONT,
+    fontSize: regular ? TYPE.largeTitle : TYPE_COMPACT.largeTitle,
+    color: colors.text,
+  };
 }
 
 /**

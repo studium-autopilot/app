@@ -25,7 +25,8 @@ function wrap(text: string, width = 105): string[] {
   return line === "" ? lines : [...lines, line];
 }
 
-const label = (x: number, y: number, text: string, size = 10) => `BT /F1 ${size} Tf ${x} ${y} Td ${pdfText(text)} Tj ET`;
+const label = (x: number, y: number, text: string, size = 10) =>
+  `BT /F1 ${size} Tf ${x} ${y} Td ${pdfText(text)} Tj ET`;
 
 /**
  * The paper mill of E210's slide 3 (MPC = 10 + q, MEC = 4, demand P = 40 - q) at q → 90 + 9q, P → 60 + 8P: demand black, MPC
@@ -59,7 +60,11 @@ const MARKET_FIGURE = [
 
 function pageContent(title: string, text: string, figure: string | null): string {
   const lines = wrap(text).map((line) => `${pdfText(line)} Tj T*`);
-  return [label(40, 555, title, 16), `BT /F1 11 Tf 40 525 Td 14 TL ${lines.join(" ")} ET`, ...(figure === null ? [] : [figure])].join("\n");
+  return [
+    label(40, 555, title, 16),
+    `BT /F1 11 Tf 40 525 Td 14 TL ${lines.join(" ")} ET`,
+    ...(figure === null ? [] : [figure]),
+  ].join("\n");
 }
 
 /** A PDF of landscape pages, one content stream each, with Helvetica; its bytes are Latin-1. */
@@ -89,7 +94,9 @@ export function pdfOf(contents: readonly string[]): Uint8Array {
 function deviceFile(document: string, pages: readonly [number, number] | null): FileFetch {
   const source = DOCUMENT_SOURCES.find((candidate) => candidate.id === document);
   if (!source) return { kind: "unavailable", reason: "unknown_document" };
-  const all = source.pages.map((text, index) => pageContent(source.title, text, source.id === "5310412" && index === 2 ? MARKET_FIGURE : null));
+  const all = source.pages.map((text, index) =>
+    pageContent(source.title, text, source.id === "5310412" && index === 2 ? MARKET_FIGURE : null),
+  );
   const chosen = pages === null ? all : all.slice(pages[0] - 1, pages[1]);
   const file = pdfOf(chosen);
   const name = source.path.split("/").at(-1) ?? `${source.title}.pdf`;
@@ -105,6 +112,9 @@ function deviceFile(document: string, pages: readonly [number, number] | null): 
 /** The device of the `files` world, or the phone of `filesSilent` that doesn't answer. */
 export function deviceFiles(answer: "file" | "silent"): FileAccess {
   return {
-    fetch: async (request) => (answer === "silent" ? { kind: "no_answer", device: "phone", woken: true } : deviceFile(request.document, request.pages)),
+    fetch: async (request) =>
+      answer === "silent"
+        ? { kind: "no_answer", device: "phone", woken: true }
+        : deviceFile(request.document, request.pages),
   };
 }

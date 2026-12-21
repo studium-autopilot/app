@@ -8,6 +8,14 @@ export const GESCHICHTE_SHAPES: readonly CodeShape[] = [
     department: "geschichte",
     pattern: "Gesch_(?:BE_(?:GM_[1-5]|AM_H[1-3]|PM)|ME_(?:AM_[1-4]|AB)|BA_(?:GM_[1-4]|AM_[1-3]N?|WB|PM))",
     inText: true,
-    examples: ["Gesch_BE_GM_1", "Gesch_BE_AM_H3", "Gesch_BE_PM", "Gesch_ME_AM_4", "Gesch_ME_AB", "Gesch_BA_WB", "Gesch_BA_AM_2N"],
+    examples: [
+      "Gesch_BE_GM_1",
+      "Gesch_BE_AM_H3",
+      "Gesch_BE_PM",
+      "Gesch_ME_AM_4",
+      "Gesch_ME_AB",
+      "Gesch_BA_WB",
+      "Gesch_BA_AM_2N",
+    ],
   },
 ];

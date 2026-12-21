@@ -13,15 +13,27 @@ import type { ProgrammeCatalog } from "../../../packages/core/src/study/rules/ty
 import { profile, studyData } from "../../../packages/core/src/study/testFixtures";
 import { berlinToday } from "../../../packages/core/src/time/berlin";
 
-const BLOCKS: Record<string, string> = { core: "Pflichtbereich", thesis: "Bachelorarbeit", keySkills: "Überfachliche Kompetenzen" };
+const BLOCKS: Record<string, string> = {
+  core: "Pflichtbereich",
+  thesis: "Bachelorarbeit",
+  keySkills: "Überfachliche Kompetenzen",
+};
 
-const named = (catalog: ProgrammeCatalog, programme: string, part: string, titles: Record<string, string>): ProgrammeCatalog => ({
+const named = (
+  catalog: ProgrammeCatalog,
+  programme: string,
+  part: string,
+  titles: Record<string, string>,
+): ProgrammeCatalog => ({
   ...catalog,
   programme,
   ...(catalog.part ? { part: { ...catalog.part, name: part } } : {}),
   tracks: catalog.tracks.map((track) => ({ ...track, name: programme })),
   rules: Object.fromEntries(
-    Object.entries(catalog.rules).map(([id, rules]) => [id, { ...rules, blocks: rules.blocks.map((block) => ({ ...block, name: BLOCKS[block.id] ?? block.name })) }]),
+    Object.entries(catalog.rules).map(([id, rules]) => [
+      id,
+      { ...rules, blocks: rules.blocks.map((block) => ({ ...block, name: BLOCKS[block.id] ?? block.name })) },
+    ]),
   ),
   modules: catalog.modules.map((module) => ({ ...module, title: titles[module.code] ?? module.title })),
 });
@@ -56,5 +68,10 @@ export function withPointsStudy(demo: AgentSnapshot, world: PointsWorld, now: nu
   // The invented programmes aren't in the registry, which would name the default one.
   const own = agentProfile(study, today);
   const programme = world === "pointsMinor" ? { id: LAW.id, name: LAW.programme } : own.programme;
-  return { ...demo, profile: { ...own, programme }, modules: agentModules(study), progress: agentProgress(study, today) };
+  return {
+    ...demo,
+    profile: { ...own, programme },
+    modules: agentModules(study),
+    progress: agentProgress(study, today),
+  };
 }

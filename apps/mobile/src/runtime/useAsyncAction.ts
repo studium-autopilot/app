@@ -21,7 +21,7 @@ export function useAsyncAction<K extends string = "run">(): {
     };
   }, []);
   const alive = useCallback(() => mounted.current, []);
-  const run = useCallback(<T,>(kind: K, task: () => Promise<T>) => {
+  const run = useCallback(<T>(kind: K, task: () => Promise<T>) => {
     if (lock.current.held) return Promise.resolve<Guarded<T>>({ ran: false });
     setBusy(kind);
     return runLocked(lock.current, task, () => {

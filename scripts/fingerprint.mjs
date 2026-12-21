@@ -50,7 +50,9 @@ export async function platformFingerprint(projectRoot, platform) {
  */
 export async function combinedFingerprint(projectRoot) {
   if (process.env.SA_FINGERPRINT_PLATFORM !== undefined) {
-    throw new Error(`SA_FINGERPRINT_PLATFORM is "${process.env.SA_FINGERPRINT_PLATFORM}", but the combined fingerprint was asked for`);
+    throw new Error(
+      `SA_FINGERPRINT_PLATFORM is "${process.env.SA_FINGERPRINT_PLATFORM}", but the combined fingerprint was asked for`,
+    );
   }
   const require = createRequire(join(projectRoot, "package.json"));
   require(join(projectRoot, "fingerprint.config.js"));
@@ -66,7 +68,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const projectRoot = resolve(folder ?? fileURLToPath(new URL("../apps/mobile", import.meta.url)));
   try {
-    console.log(await (platform === "combined" ? combinedFingerprint(projectRoot) : platformFingerprint(projectRoot, platform)));
+    console.log(
+      await (platform === "combined" ? combinedFingerprint(projectRoot) : platformFingerprint(projectRoot, platform)),
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);

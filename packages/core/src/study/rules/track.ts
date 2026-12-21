@@ -7,7 +7,17 @@ import { chosenTrack, forTrack } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { SemesterName } from "../semester/semesterName";
 import type { StudyTimeline } from "../semester/studySemesters";
-import type { AreaId, Block, BlockId, ModuleFacts, OrientationKind, OrientationRule, ProgrammeCatalog, TrackChoice, TrackRules } from "./types";
+import type {
+  AreaId,
+  Block,
+  BlockId,
+  ModuleFacts,
+  OrientationKind,
+  OrientationRule,
+  ProgrammeCatalog,
+  TrackChoice,
+  TrackRules,
+} from "./types";
 
 /** What an Orientierungsprüfung rule is: `orientationExam` unless the catalog says otherwise. */
 export function orientationKind(rule: OrientationRule): OrientationKind {
@@ -32,7 +42,12 @@ export function trackRules(catalog: ProgrammeCatalog, choice: TrackChoice): Trac
  * In the plan: any status other than `open`, plus what the regulations require in the student's track (with the choice open:
  * in every track). Never additional modules or courses outside the regulations.
  */
-export function inPlan(catalog: ProgrammeCatalog, module: ModuleFacts, state: ModuleState | undefined, choice: TrackChoice): boolean {
+export function inPlan(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  choice: TrackChoice,
+): boolean {
   if (!module.countsTowardDegree || state?.additional) return false;
   if (state && state.status !== "open") return true;
   const chosen = chosenTrack(catalog, choice);
@@ -53,7 +68,10 @@ export function areaOptions(catalog: ProgrammeCatalog, module: ModuleFacts): Are
 
 /** The block a module is fixed to: a compulsory list, or the module standing for an `own` pool (SQ100). */
 function fixedBlock(rules: TrackRules, code: ModuleCode): Block | undefined {
-  return rules.blocks.find(({ pool }) => (pool.kind === "modules" && pool.codes.includes(code)) || (pool.kind === "own" && pool.module === code));
+  return rules.blocks.find(
+    ({ pool }) =>
+      (pool.kind === "modules" && pool.codes.includes(code)) || (pool.kind === "own" && pool.module === code),
+  );
 }
 
 /**
@@ -75,7 +93,12 @@ function places(catalog: ProgrammeCatalog, rules: TrackRules, module: ModuleFact
  * where the student put it (`countsIn`, a block or an area id) if that block takes it, else in the first place that takes it.
  * An area it may not count in leaves it in the areas block without an area, as does a module nothing else takes.
  */
-export function assignment(catalog: ProgrammeCatalog, module: ModuleFacts, state: ModuleState | undefined, choice: TrackChoice): Assignment | null {
+export function assignment(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  choice: TrackChoice,
+): Assignment | null {
   if (!inPlan(catalog, module, state, choice)) return null;
   const rules = trackRules(catalog, choice);
   const fixed = fixedBlock(rules, module.code);
@@ -99,7 +122,11 @@ export interface CountsInChoice {
 }
 
 /** "Zählt in": where the student can put a module in their track; null with fewer than two places (a compulsory module). */
-export function countsInChoice(catalog: ProgrammeCatalog, module: ModuleFacts, choice: TrackChoice): CountsInChoice | null {
+export function countsInChoice(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  choice: TrackChoice,
+): CountsInChoice | null {
   const options = places(catalog, trackRules(catalog, choice), module).map(({ block, area }) => {
     if (area === undefined || area === null) return { id: block.id, name: block.name };
     return { id: area, name: catalog.areas.find((a) => a.id === area)?.name ?? area };
@@ -115,7 +142,9 @@ export function mayBeAdditional(catalog: ProgrammeCatalog, module: ModuleFacts, 
 
 /** Study semester of a module in the model plan of the student's track (the earliest, as SQ100 spans two), else null. */
 function modelPlanSemester(rules: TrackRules, code: ModuleCode): number | null {
-  const semesters = rules.modelPlan.flatMap((entry) => (entry.kind === "module" && entry.code === code ? [entry.studySemester] : []));
+  const semesters = rules.modelPlan.flatMap((entry) =>
+    entry.kind === "module" && entry.code === code ? [entry.studySemester] : [],
+  );
   return semesters.length ? Math.min(...semesters) : null;
 }
 
@@ -142,10 +171,13 @@ export function placement(
   const chosen = state !== undefined && state.status !== "open";
   const track = chosenTrack(catalog, choice);
   const rules = trackRules(catalog, choice);
-  const listed = rules.blocks.some(({ pool }) => pool.kind === "choose" && pool.codes.includes(module.code)) || fixedBlock(rules, module.code);
+  const listed =
+    rules.blocks.some(({ pool }) => pool.kind === "choose" && pool.codes.includes(module.code)) ||
+    fixedBlock(rules, module.code);
   const planned = track === null ? null : modelPlanSemester(rules, module.code);
   if ((module.areas.length > 0 && !listed && planned === null) || (!module.countsTowardDegree && !chosen)) return null;
-  const studySemester = track === null ? module.recommendedSemester : (planned ?? (chosen ? module.recommendedSemester : null));
+  const studySemester =
+    track === null ? module.recommendedSemester : (planned ?? (chosen ? module.recommendedSemester : null));
   if (studySemester === null || studySemester < 1) return null;
   const entry = timeline.semesters.find((s) => s.studySemester === studySemester);
   return entry ? { semester: entry.semester.name, source: "modelPlan" } : null;

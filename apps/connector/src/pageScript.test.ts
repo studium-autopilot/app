@@ -43,7 +43,8 @@ function page(options: { wait?: boolean; open?: boolean; computer?: boolean }) {
   };
   const document = {
     ...doc,
-    querySelector: (selector: string) => (selector === "[data-wait]" ? waitElement : selector === "a[data-open]" ? openElement : null),
+    querySelector: (selector: string) =>
+      selector === "[data-wait]" ? waitElement : selector === "a[data-open]" ? openElement : null,
   };
   const run = new Function("document", "location", "matchMedia", "setTimeout", "addEventListener", PAGE_SCRIPT);
   run(

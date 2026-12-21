@@ -45,7 +45,10 @@ export function isContractDate(value: string): boolean {
 export const entryId = v.pipe(v.string("type"), v.regex(ENTRY_ID, "id"));
 export const contractDate = v.pipe(v.string("type"), v.check(isContractDate, "date"));
 export const moduleCode = v.pipe(v.string("type"), v.check(isModuleCode, "module-code"));
-export const semesterName = v.pipe(v.string("type"), v.check((value: string) => isSemesterName(value), "semester"));
+export const semesterName = v.pipe(
+  v.string("type"),
+  v.check((value: string) => isSemesterName(value), "semester"),
+);
 export const sha256Hex = v.pipe(v.string("type"), v.regex(SHA256, "sha256"));
 
 /** "HH:MM" → minutes after midnight. */
@@ -65,12 +68,7 @@ export const checkedDate = v.pipe(
 
 /** A required single-line text (titles): cleaned, then 1…max characters, else the entry is dropped. */
 export function requiredLine(max: number) {
-  return v.pipe(
-    v.string("type"),
-    v.transform(cleanLine),
-    v.minLength(1, "empty"),
-    v.maxLength(max, "too-long"),
-  );
+  return v.pipe(v.string("type"), v.transform(cleanLine), v.minLength(1, "empty"), v.maxLength(max, "too-long"));
 }
 
 /** An optional single-line text: cleaned and cut to `max` characters; empty after cleaning counts as absent. */
@@ -98,7 +96,16 @@ export const groupRef = v.pipe(
   v.transform((value) => (typeof value === "string" && ENTRY_ID.test(value) ? value : undefined)),
 );
 
-export const V1_TOPICS = ["pflicht", "kurse", "karriere", "stipendien-ausland", "initiativen", "freizeit", "engagement", "studien"] as const;
+export const V1_TOPICS = [
+  "pflicht",
+  "kurse",
+  "karriere",
+  "stipendien-ausland",
+  "initiativen",
+  "freizeit",
+  "engagement",
+  "studien",
+] as const;
 export type V1Topic = (typeof V1_TOPICS)[number];
 
 /** `thema`: an unknown value is ignored; the entry stays and is never hidden by topic. */
@@ -122,4 +129,3 @@ export function dateRange(maxDays: number) {
     v.transform((range) => ({ from: range.von, until: range.bis })),
   );
 }
-

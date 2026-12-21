@@ -4,8 +4,17 @@
  * forgotten eight times, the default threshold, rated on a device of its own so the S100 deck's history stays as it is.
  */
 import {
-  applyCardEvent, cardsOfNote, createClock, parseCardText, semesterOfDate, stampEvent,
-  type CardState, type IsoDate, type LearningEvent, type OwnList, type Rating,
+  applyCardEvent,
+  cardsOfNote,
+  createClock,
+  parseCardText,
+  semesterOfDate,
+  stampEvent,
+  type CardState,
+  type IsoDate,
+  type LearningEvent,
+  type OwnList,
+  type Rating,
 } from "@studium-autopilot/core";
 import type { DemoUserData } from "../student/userData";
 

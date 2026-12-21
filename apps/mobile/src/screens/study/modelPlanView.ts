@@ -10,8 +10,7 @@ export type PlannedTrack = Track & { columns: PlanColumn[] };
 
 export type ModelPlanView =
   /** The Varianten with a plan, the student's (`chosen`) first: never empty. */
-  | { kind: "plan"; tracks: readonly [PlannedTrack, ...PlannedTrack[]] }
-  | { kind: "none"; text: string };
+  { kind: "plan"; tracks: readonly [PlannedTrack, ...PlannedTrack[]] } | { kind: "none"; text: string };
 
 /** Each Variante with its plan's columns, the chosen one first; a Variante without a plan is left out. */
 export function modelPlanView(study: StudyData, chosen: TrackId | null, timeline: StudyTimeline): ModelPlanView {
@@ -19,5 +18,7 @@ export function modelPlanView(study: StudyData, chosen: TrackId | null, timeline
     .sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
     .map((track) => ({ ...track, columns: modelPlanGrid(study, track.id, timeline) }))
     .filter((track) => track.columns.length);
-  return first ? { kind: "plan", tracks: [first, ...rest] } : { kind: "none", text: "Für diesen Studiengang gibt es keinen Musterstudienplan." };
+  return first
+    ? { kind: "plan", tracks: [first, ...rest] }
+    : { kind: "none", text: "Für diesen Studiengang gibt es keinen Musterstudienplan." };
 }

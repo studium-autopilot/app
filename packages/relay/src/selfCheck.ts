@@ -27,7 +27,8 @@ export type SelfCheckStep = "random" | "keys" | "file" | "name" | "label" | "joi
 export type SelfCheck = { kind: "ok" } | { kind: "failed"; step: SelfCheckStep };
 
 /** `count` bytes counting up from `start`: the goldens' S and IVs (`testing/fixtures.ts`). */
-const counting = (start: number, count: number): Uint8Array => Uint8Array.from({ length: count }, (_, i) => (start + i) & 0xff);
+const counting = (start: number, count: number): Uint8Array =>
+  Uint8Array.from({ length: count }, (_, i) => (start + i) & 0xff);
 
 const SPACE_KEY = counting(0x10, 32);
 const FILE: FileRef = { space: "space-1", device: "d0abc123def45", name: "state.json" };
@@ -131,9 +132,16 @@ function drawsHold(platform: RelayPlatform, length: number): boolean {
 }
 
 /** Random draws of S's length and of an IV's. */
-const randomHolds = (platform: RelayPlatform): boolean => drawsHold(platform, SPACE_KEY_BYTES) && drawsHold(platform, IV_BYTES);
+const randomHolds = (platform: RelayPlatform): boolean =>
+  drawsHold(platform, SPACE_KEY_BYTES) && drawsHold(platform, IV_BYTES);
 
-async function goldenFileHolds(platform: RelayPlatform, keys: SpaceKeys, text: string, iv: Uint8Array, golden: string): Promise<boolean> {
+async function goldenFileHolds(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  text: string,
+  iv: Uint8Array,
+  golden: string,
+): Promise<boolean> {
   const sealed = await sealFile(scripted(platform, iv, true), keys, FILE, text);
   if (sealed.kind !== "sealed" || base64url(await platform.crypto.sha256(sealed.bytes)) !== golden) return false;
   const opened = await openFile(platform, keys, FILE, sealed.bytes);
@@ -191,7 +199,12 @@ async function joinHolds(platform: RelayPlatform): Promise<boolean> {
   const opened = await openJoin(platform, CODE, GOLDEN.join);
   if (opened.kind !== "ok") return false;
   const { space, spaceKey, slot, sealedLabel } = opened.payload;
-  return space === payload.space && base64url(spaceKey) === base64url(SPACE_KEY) && slot === payload.slot && sealedLabel === payload.sealedLabel;
+  return (
+    space === payload.space &&
+    base64url(spaceKey) === base64url(SPACE_KEY) &&
+    slot === payload.slot &&
+    sealedLabel === payload.sealedLabel
+  );
 }
 
 const STEPS: readonly [SelfCheckStep, (platform: RelayPlatform, keys: SpaceKeys) => Promise<boolean>][] = [

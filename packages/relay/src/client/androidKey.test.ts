@@ -1,4 +1,10 @@
-import { androidKeyAttester, webPlatform, type AndroidKeyConfig, type StatusSource, type WebGlobals } from "@studium-autopilot/connector";
+import {
+  androidKeyAttester,
+  webPlatform,
+  type AndroidKeyConfig,
+  type StatusSource,
+  type WebGlobals,
+} from "@studium-autopilot/connector";
 import { base64url, linkClientData } from "@studium-autopilot/connector/client";
 import { describe, expect, it } from "vitest";
 import { androidAuthority, androidChain, type AndroidAuthority } from "../../../connector/src/attest/testing";
@@ -18,17 +24,26 @@ const keystore =
   async (hash: Uint8Array): Promise<KeyAttestation> => {
     const challenge = hash.slice();
     if (flip !== undefined) challenge[flip]! ^= 1;
-    return { kind: "ok", chain: await androidChain(ca, { challenge, packageName: APP, digest: DIGEST, now: FAKE_START }) };
+    return {
+      kind: "ok",
+      chain: await androidChain(ca, { challenge, packageName: APP, digest: DIGEST, now: FAKE_START }),
+    };
   };
 
 describe("gate android-key on the device", () => {
   it("creates a space and verifies link clientData with a valid chain, and refuses a tampered challenge", async () => {
     const ca = await androidAuthority(FAKE_START);
-    const config: AndroidKeyConfig = { packageName: APP, signingCertDigests: new Set([base64url(DIGEST)]), roots: new Set([ca.rootPin]) };
+    const config: AndroidKeyConfig = {
+      packageName: APP,
+      signingCertDigests: new Set([base64url(DIGEST)]),
+      roots: new Set([ca.rootPin]),
+    };
     const attester = androidKeyAttester(server, config, listChecked);
     const world = await clientWorld([attestedGate({ platform: server, clock: { now: () => FAKE_START }, attester })]);
 
-    expect(await createSpace(world.device(), androidKeyCreation(platform, keystore(ca)))).toMatchObject({ kind: "created" });
+    expect(await createSpace(world.device(), androidKeyCreation(platform, keystore(ca)))).toMatchObject({
+      kind: "created",
+    });
     const refused = await createSpace(world.device(), androidKeyCreation(platform, keystore(ca, 0)));
     expect(refused).toMatchObject({ kind: "failed", reason: "proof" });
 
@@ -36,6 +51,9 @@ describe("gate android-key on the device", () => {
     const ok = await androidKeyCreation(platform, keystore(ca)).prove(clientData, {});
     expect(ok.kind === "proof" && (await attester.verify(ok.proof, clientData, FAKE_START))).toEqual({ ok: true });
     const off = await androidKeyCreation(platform, keystore(ca, 7)).prove(clientData, {});
-    expect(off.kind === "proof" && (await attester.verify(off.proof, clientData, FAKE_START))).toEqual({ ok: false, reason: "challenge" });
+    expect(off.kind === "proof" && (await attester.verify(off.proof, clientData, FAKE_START))).toEqual({
+      ok: false,
+      reason: "challenge",
+    });
   });
 });

@@ -15,7 +15,8 @@ import { errorDetail, readDays, writeDays } from "./downloads-cache.mjs";
 import { missingReport, readSummary, totals } from "./downloads-report.mjs";
 
 const VENDOR = ascConfig().vendorNumber;
-if (!/^[0-9]+$/.test(VENDOR ?? "")) throw new Error("App Store Connect: no vendorNumber (ASC_VENDOR_NUMBER) for the sales reports");
+if (!/^[0-9]+$/.test(VENDOR ?? ""))
+  throw new Error("App Store Connect: no vendorNumber (ASC_VENDOR_NUMBER) for the sales reports");
 const LAUNCH = "2026-11-11"; // version 1.0.0 was created then; no report can be older
 const CACHE = path.join(os.homedir(), ".studium-autopilot", "asc", "downloads-days.json");
 
@@ -23,7 +24,11 @@ const berlinToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/B
 
 function datesSince(first, beforeDate) {
   const out = [];
-  for (let d = new Date(`${first}T12:00:00Z`); d.toISOString().slice(0, 10) < beforeDate; d.setUTCDate(d.getUTCDate() + 1)) {
+  for (
+    let d = new Date(`${first}T12:00:00Z`);
+    d.toISOString().slice(0, 10) < beforeDate;
+    d.setUTCDate(d.getUTCDate() + 1)
+  ) {
     out.push(d.toISOString().slice(0, 10));
   }
   return out;
@@ -58,8 +63,12 @@ if (json) {
   console.log("Tag         neu  erneut  Update");
   for (const date of wanted.filter((d) => days[d] && days[d].new + days[d].redownload + days[d].update > 0)) {
     const d = days[date];
-    console.log(`${date}  ${String(d.new).padStart(3)}  ${String(d.redownload).padStart(6)}  ${String(d.update).padStart(6)}`);
+    console.log(
+      `${date}  ${String(d.new).padStart(3)}  ${String(d.redownload).padStart(6)}  ${String(d.update).padStart(6)}`,
+    );
   }
-  console.log(`Summe       ${String(sum.new).padStart(3)}  ${String(sum.redownload).padStart(6)}  ${String(sum.update).padStart(6)}`);
+  console.log(
+    `Summe       ${String(sum.new).padStart(3)}  ${String(sum.redownload).padStart(6)}  ${String(sum.update).padStart(6)}`,
+  );
   console.log(`bis ${sum.through ?? "–"}${sum.missing.length ? `; noch ohne Bericht: ${sum.missing.join(", ")}` : ""}`);
 }

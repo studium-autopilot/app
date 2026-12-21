@@ -15,7 +15,10 @@ describe("mail scrubber and login answer parser", () => {
     scrubber.arm([password, token]);
     const answer = `a1 BAD ${TOKEN} (${SECRET})\r\n`;
     const split = answer.indexOf(SECRET) + 5;
-    const out = text(scrubber.pass(bytes(answer.slice(0, split)))) + text(scrubber.pass(bytes(answer.slice(split)))) + text(scrubber.flush());
+    const out =
+      text(scrubber.pass(bytes(answer.slice(0, split)))) +
+      text(scrubber.pass(bytes(answer.slice(split)))) +
+      text(scrubber.flush());
     expect(out).toHaveLength(answer.length);
     expect(out).not.toContain(SECRET);
     expect(out).not.toContain(TOKEN);

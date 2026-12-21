@@ -9,7 +9,10 @@ import type { DateChange } from "./dateChanges";
 /** The event detail as a path (`eventHref` as a link): `/termine/<id>`, the id escaped as a path segment. */
 export const eventRoute = (eventId: string): string => `/termine/${encodeURIComponent(eventId)}`;
 
-export const reminderTarget = (eventId: string): NotificationTarget => ({ channel: "dates", route: eventRoute(eventId) });
+export const reminderTarget = (eventId: string): NotificationTarget => ({
+  channel: "dates",
+  route: eventRoute(eventId),
+});
 
 export const dateChangesTarget = (changes: readonly DateChange[]): NotificationTarget => {
   const only = changes.length === 1 ? changes[0] : undefined;

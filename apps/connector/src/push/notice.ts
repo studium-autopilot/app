@@ -27,4 +27,5 @@ export const noticeBody = (assistant: string): string => `${assistant} möchte e
  * Whole seconds left before a request expires, rounded down and bounded to `[0, maxS]`, so a push never outlives D1's row. 0: the
  * request ran out, and the senders send nothing (APNs and FCM would take 0 as "deliver now, keep nothing", not as "don't").
  */
-export const remainingSeconds = (expiresAt: number, nowMs: number, maxS = 3_600): number => Math.max(0, Math.min(maxS, Math.floor((expiresAt - nowMs) / 1000)));
+export const remainingSeconds = (expiresAt: number, nowMs: number, maxS = 3_600): number =>
+  Math.max(0, Math.min(maxS, Math.floor((expiresAt - nowMs) / 1000)));

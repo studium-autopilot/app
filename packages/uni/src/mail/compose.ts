@@ -106,12 +106,17 @@ function subjectHeader(subject: string): string {
 
 function randomHex(random: () => number, groups: number): string {
   let out = "";
-  for (let i = 0; i < groups; i++) out += Math.floor(random() * 0x1_0000_0000).toString(16).padStart(8, "0");
+  for (let i = 0; i < groups; i++)
+    out += Math.floor(random() * 0x1_0000_0000)
+      .toString(16)
+      .padStart(8, "0");
   return out;
 }
 
 function attachmentPart(attachment: OutgoingAttachment): Uint8Array {
-  const mimeType = MIME_TYPE.test(attachment.mimeType.toLowerCase()) ? attachment.mimeType.toLowerCase() : "application/octet-stream";
+  const mimeType = MIME_TYPE.test(attachment.mimeType.toLowerCase())
+    ? attachment.mimeType.toLowerCase()
+    : "application/octet-stream";
   const fileName = headerText(attachment.fileName) || "attachment";
   const headers = [
     [`Content-Type: ${mimeType}`, ...encodeParam("name", fileName)].join(";\r\n "),

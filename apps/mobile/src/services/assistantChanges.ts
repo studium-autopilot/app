@@ -8,7 +8,17 @@
  */
 import { DEFAULT_PLAN_SETTINGS, normalizePlanSettings, planLists, type PlanSettings } from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
-import { byStudent, loadUserState, putTick, putUserSetting, storedPlanSettings, storedTicks, weighed, type TickWrite, type Written } from "../data/userRepo";
+import {
+  byStudent,
+  loadUserState,
+  putTick,
+  putUserSetting,
+  storedPlanSettings,
+  storedTicks,
+  weighed,
+  type TickWrite,
+  type Written,
+} from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
@@ -43,7 +53,14 @@ export async function applyPlanChange(
   done: ConnectorValues | ((stored: ConnectorValues) => ConnectorValues),
 ): Promise<boolean> {
   const mark =
-    typeof done === "function" ? done : (stored: ConnectorValues): ConnectorValues => ({ ...stored, planDone: done.planDone, appliedAt: done.appliedAt, appliedSent: done.appliedSent });
+    typeof done === "function"
+      ? done
+      : (stored: ConnectorValues): ConnectorValues => ({
+          ...stored,
+          planDone: done.planDone,
+          appliedAt: done.appliedAt,
+          appliedSent: done.appliedSent,
+        });
   // The clock passes the time the change was sent (within the skew cap): a later edit of the student's, here or on a device that
   // merges these rows, then counts from after it, as `compareRows` weighs them.
   rt.stamper.observe(received.sent);
@@ -59,7 +76,10 @@ export async function applyPlanChange(
     // What loses to the row held (on a clock behind the student's other devices) stays as held, here as on every device.
     const ticks: TickWrite[] = [];
     for (const tick of outcome.ticks) if (await putTick(tx, tick, at, weighed(assistant))) ticks.push(tick);
-    const settings = outcome.settings && (await putUserSetting(tx, "studyPlan", outcome.settings, at, weighed(assistant))) ? outcome.settings : null;
+    const settings =
+      outcome.settings && (await putUserSetting(tx, "studyPlan", outcome.settings, at, weighed(assistant)))
+        ? outcome.settings
+        : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
     const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], received.sent);
     const changed = written.changed || decks.deleted.length > 0;
@@ -70,11 +90,23 @@ export async function applyPlanChange(
     await saveDeviceValues(tx, { connector, assistantChanges });
     return { changed, ticks, settings, assistantChanges, at, assistant, deleted: decks.deleted };
   });
-  keepTicks(rt, written.ticks.map((tick) => ({ ...tick, updatedAt: written.at.at, origin: written.assistant.origin, effectiveAt: written.assistant.at })));
+  keepTicks(
+    rt,
+    written.ticks.map((tick) => ({
+      ...tick,
+      updatedAt: written.at.at,
+      origin: written.assistant.origin,
+      effectiveAt: written.assistant.at,
+    })),
+  );
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
   if (written.deleted.length) {
     const gone = new Set(written.deleted.map((deck) => deck.id));
-    rt.learning = { ...rt.learning, decks: rt.learning.decks.filter((d) => !gone.has(d.id)), notes: rt.learning.notes.filter((n) => !gone.has(n.deckId)) };
+    rt.learning = {
+      ...rt.learning,
+      decks: rt.learning.decks.filter((d) => !gone.has(d.id)),
+      notes: rt.learning.notes.filter((n) => !gone.has(n.deckId)),
+    };
     // An open session plans again without the deleted cards, as after an import.
     for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
   }
@@ -86,9 +118,25 @@ export async function applyPlanChange(
  * The record with the decks a change deleted and those it found gone; a change that did nothing else gets a record of its own
  * for them (as a share-only change has no module).
  */
-function withDecks(record: AssistantChange | null, received: ReceivedChange, now: number, decks: Awaited<ReturnType<typeof deleteNamedDecks>>): AssistantChange | null {
+function withDecks(
+  record: AssistantChange | null,
+  received: ReceivedChange,
+  now: number,
+  decks: Awaited<ReturnType<typeof deleteNamedDecks>>,
+): AssistantChange | null {
   if (!decks.deleted.length && !decks.gone && !decks.kept) return record;
-  const base: AssistantChange = record ?? { id: received.id, from: received.from, sent: received.sent, appliedAt: now, module: null, rows: [], missing: 0, kept: 0, shareKept: false, broken: false };
+  const base: AssistantChange = record ?? {
+    id: received.id,
+    from: received.from,
+    sent: received.sent,
+    appliedAt: now,
+    module: null,
+    rows: [],
+    missing: 0,
+    kept: 0,
+    shareKept: false,
+    broken: false,
+  };
   return {
     ...base,
     ...(decks.deleted.length ? { decks: decks.deleted } : {}),
@@ -129,27 +177,53 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       }
       const held = settings ?? stored.settings;
       if (!record.share || record.share[0] === record.share[1]) continue;
-      if (shareOf(held) === record.share[1]) settings = normalizePlanSettings({ ...held, sharePercent: record.share[0] });
+      if (shareOf(held) === record.share[1])
+        settings = normalizePlanSettings({ ...held, sharePercent: record.share[0] });
       else if (stored.settingsWritten?.origin === "student") shareKept = true;
     }
     for (const write of writes.values()) await putTick(tx, write, at, byStudent(at));
     if (settings) await putUserSetting(tx, "studyPlan", settings, at, byStudent(at));
-    const restored = await restoreDecks(tx, at, shown.flatMap((record) => record.decks ?? []));
+    const restored = await restoreDecks(
+      tx,
+      at,
+      shown.flatMap((record) => record.decks ?? []),
+    );
     const learning = restored.decks.length ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
     const ids = new Set(shown.map((record) => record.id));
     const assistantChanges = all.filter((record) => !ids.has(record.id));
     await saveDeviceValues(tx, { assistantChanges });
     const keptCount = [...kept].filter((key) => !writes.has(key)).length;
-    return { writes: [...writes.values()], settings, assistantChanges, kept: keptCount, shareKept, at, decks: restored.decks.length, learning };
+    return {
+      writes: [...writes.values()],
+      settings,
+      assistantChanges,
+      kept: keptCount,
+      shareKept,
+      at,
+      decks: restored.decks.length,
+      learning,
+    };
   });
-  keepTicks(rt, done.writes.map((write) => ({ ...write, updatedAt: done.at.at, origin: "student" as const, effectiveAt: done.at.at })));
+  keepTicks(
+    rt,
+    done.writes.map((write) => ({
+      ...write,
+      updatedAt: done.at.at,
+      origin: "student" as const,
+      effectiveAt: done.at.at,
+    })),
+  );
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
   if (done.learning) {
     rt.learning = { ...rt.learning, ...done.learning };
     for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
   }
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
-  return { undone: done.writes.length + (done.settings ? 1 : 0) + done.decks, kept: done.kept, shareKept: done.shareKept && !done.settings };
+  return {
+    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks,
+    kept: done.kept,
+    shareKept: done.shareKept && !done.settings,
+  };
 }
 
 /** OK: the records shown go; what they changed stays. */

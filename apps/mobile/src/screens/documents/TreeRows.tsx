@@ -18,14 +18,32 @@ const GUIDE_AT = 5;
  * one level stands in one column. `tinted`: something new or changed, on the soft `row` tint of `info`, until "neu" goes
  * (Philip, 06.12.: the rows with changes highlighted where they lie, no list of their own).
  */
-export function TreeLine({ depth, tinted, leaf, children }: { depth: number; tinted: boolean; leaf: boolean; children: ReactNode }) {
+export function TreeLine({
+  depth,
+  tinted,
+  leaf,
+  children,
+}: {
+  depth: number;
+  tinted: boolean;
+  leaf: boolean;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const { pad } = useLayout();
   return (
-    <View style={[{ paddingLeft: depth * INDENT + (leaf ? DISCLOSURE : 0) }, tinted ? { backgroundColor: theme.tint(colors.info, "row", colors.card) } : null]}>
+    <View
+      style={[
+        { paddingLeft: depth * INDENT + (leaf ? DISCLOSURE : 0) },
+        tinted ? { backgroundColor: theme.tint(colors.info, "row", colors.card) } : null,
+      ]}
+    >
       {Array.from({ length: depth }, (_, level) => (
-        <View key={level} style={[styles.guide, { left: pad + level * INDENT + GUIDE_AT, backgroundColor: colors.border }]} />
+        <View
+          key={level}
+          style={[styles.guide, { left: pad + level * INDENT + GUIDE_AT, backgroundColor: colors.border }]}
+        />
       ))}
       {children}
     </View>
@@ -50,7 +68,15 @@ export function sessionsPills(folders: readonly FolderRow[]) {
 }
 
 /** "Sitzungen", the course's sessions as one node at their place in ILIAS ("7 Sitzungen"); no `onPress` while the search holds it open. */
-export function SessionsRow({ folders, open, onPress }: { folders: readonly FolderRow[]; open: boolean; onPress: (() => void) | undefined }) {
+export function SessionsRow({
+  folders,
+  open,
+  onPress,
+}: {
+  folders: readonly FolderRow[];
+  open: boolean;
+  onPress: (() => void) | undefined;
+}) {
   const states = sessionsPills(folders);
   return (
     <DenseRow
@@ -67,7 +93,15 @@ export function SessionsRow({ folders, open, onPress }: { folders: readonly Fold
 }
 
 /** A row that leads to a page of its own: "Alle 14 Sitzungen", "Alle 28 neuen Unterlagen". */
-export function LinkRow({ title, symbol, onPress }: { title: string; symbol: "calendar" | "doc.badge.plus"; onPress: () => void }) {
+export function LinkRow({
+  title,
+  symbol,
+  onPress,
+}: {
+  title: string;
+  symbol: "calendar" | "doc.badge.plus";
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
   return (
     <DenseRow
@@ -96,7 +130,9 @@ export function NoteRow({ note, url }: { note: TreeNote; url: string | null }) {
       <Txt variant="meta" tone={note === "unreadable" ? "warn" : "muted"} style={styles.flex}>
         {NOTES[note]}
       </Txt>
-      {url && note !== "empty" ? <Button label="In ILIAS öffnen" icon="safari" small onPress={() => void Linking.openURL(url)} /> : null}
+      {url && note !== "empty" ? (
+        <Button label="In ILIAS öffnen" icon="safari" small onPress={() => void Linking.openURL(url)} />
+      ) : null}
     </View>
   );
 }

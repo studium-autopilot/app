@@ -2,7 +2,32 @@ import { entriesBetween, sameSlot, type Session } from "@studium-autopilot/core"
 import { router, useLocalSearchParams } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { Button, Card, count, dayMonth, distance, EmptyState, joinParts, longDay, officialWords, partRuns, Row, RowGroup, sessionSlotParts, sessionStyle, SheetScreen, shortDate, SPACE, StyleSample, time, timeRange, Txt, unofficialLabel, UnofficialMark, useToast } from "../../ui";
+import {
+  Button,
+  Card,
+  count,
+  dayMonth,
+  distance,
+  EmptyState,
+  joinParts,
+  longDay,
+  officialWords,
+  partRuns,
+  Row,
+  RowGroup,
+  sessionSlotParts,
+  sessionStyle,
+  SheetScreen,
+  shortDate,
+  SPACE,
+  StyleSample,
+  time,
+  timeRange,
+  Txt,
+  unofficialLabel,
+  UnofficialMark,
+  useToast,
+} from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { almaBookmarked } from "./almaEnrollments";
@@ -28,14 +53,26 @@ export function SessionSheet() {
       </SheetScreen>
     );
   }
-  return ids.length > 1 ? <ParallelSessions seriesIds={ids} date={day} start={at} /> : <OneSession seriesId={ids[0] ?? ""} date={day} start={at} />;
+  return ids.length > 1 ? (
+    <ParallelSessions seriesIds={ids} date={day} start={at} />
+  ) : (
+    <OneSession seriesId={ids[0] ?? ""} date={day} start={at} />
+  );
 }
 
 /**
  * Sessions at the same time on one day; a tap shows that one. A course that begins later, which the week's shared box names
  * with its start, is listed with it and opens its first session (`parallelRows`).
  */
-function ParallelSessions({ seriesIds, date, start }: { seriesIds: readonly string[]; date: string; start: number | undefined }) {
+function ParallelSessions({
+  seriesIds,
+  date,
+  start,
+}: {
+  seriesIds: readonly string[];
+  date: string;
+  start: number | undefined;
+}) {
   const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);
   const { today } = useNow();
   const colourOf = useModuleColour();
@@ -51,8 +88,16 @@ function ParallelSessions({ seriesIds, date, start }: { seriesIds: readonly stri
             <Row
               key={series.id}
               title={head.title}
-              leading={<StyleSample style={sessionStyle(series.kind, session.online)} colour={colourOf(series.moduleCode)} />}
-              meta={joinParts(head.kind, ...head.facts, later ? `ab ${dayMonth(session.date)}` : null, sessionSlotParts(session), session.status === "cancelled" ? "fällt aus" : null)}
+              leading={
+                <StyleSample style={sessionStyle(series.kind, session.online)} colour={colourOf(series.moduleCode)} />
+              }
+              meta={joinParts(
+                head.kind,
+                ...head.facts,
+                later ? `ab ${dayMonth(session.date)}` : null,
+                sessionSlotParts(session),
+                session.status === "cancelled" ? "fällt aus" : null,
+              )}
               below={later ? undefined : <ChatLine session={session} />}
               strike={session.status === "cancelled" && session.cancelledBy !== "break"}
               end={{ kind: "chevron" }}
@@ -61,13 +106,18 @@ function ParallelSessions({ seriesIds, date, start }: { seriesIds: readonly stri
           );
         })}
       </RowGroup>
-      {!rows.length ? <EmptyState text={`Am ${shortDate(date, today)} gibt es diese Lehrveranstaltungen nicht mehr.`} /> : null}
+      {!rows.length ? (
+        <EmptyState text={`Am ${shortDate(date, today)} gibt es diese Lehrveranstaltungen nicht mehr.`} />
+      ) : null}
     </SheetScreen>
   );
 }
 
 function OneSession({ seriesId, date, start }: { seriesId: string; date: string; start: number | undefined }) {
-  const { timetable, study, courseGroups, enrollments } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups, enrollments: s.enrollments }), shallowEqual);
+  const { timetable, study, courseGroups, enrollments } = useSnapshotSelector(
+    (s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups, enrollments: s.enrollments }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
@@ -86,10 +136,22 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
   const via = course ? myGroupOf(course, series.id)?.via : undefined;
   // Alma's link is rebuilt from its ids (`almaCourseLink`), a central one checked when read.
   // The ILIAS calendar's session at this slot names it ("Vorlesung 9") and links its page in ILIAS.
-  const ilias = study.events.find((e) => e.source === "ilias" && e.category === "teaching" && e.moduleCode === code && e.start === session.date
-    && e.startMinute !== undefined && sameSlot({ startMinute: e.startMinute, ...(e.endMinute !== undefined ? { endMinute: e.endMinute } : {}) }, session));
+  const ilias = study.events.find(
+    (e) =>
+      e.source === "ilias" &&
+      e.category === "teaching" &&
+      e.moduleCode === code &&
+      e.start === session.date &&
+      e.startMinute !== undefined &&
+      sameSlot(
+        { startMinute: e.startMinute, ...(e.endMinute !== undefined ? { endMinute: e.endMinute } : {}) },
+        session,
+      ),
+  );
   const iliasUrl = ilias?.sourceUrl;
-  const link = series.sourceUrl ? { url: series.sourceUrl, alma: series.sourceUrl.startsWith("https://alma.uni-tuebingen.de/") } : null;
+  const link = series.sourceUrl
+    ? { url: series.sourceUrl, alma: series.sourceUrl.startsWith("https://alma.uni-tuebingen.de/") }
+    : null;
   // Alma's "Belegungen" holds no course of this course's semester, at most exam registrations: the timetable has it only as bookmarked.
   const bookmarked = almaBookmarked(series, enrollments);
   const head = sessionHead(study.catalog, series, { bookmarked, ...(via ? { via } : {}) });
@@ -106,13 +168,24 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
   const usual = session.usual;
   const said = unofficialLabel(session.unofficial);
   // After this session: a later one the same day too (S100's lecture meets at 10:15 and 14:15).
-  const after = (s: Session) => s.date > session.date || (s.date === session.date && s.startMinute > session.startMinute);
-  const next = entriesBetween({ ...timetable, hiddenSeries: new Set() }, today, "2099-12-31").filter((e) => e.series.id === series.id && e.session.status !== "cancelled" && after(e.session)).slice(0, 3);
+  const after = (s: Session) =>
+    s.date > session.date || (s.date === session.date && s.startMinute > session.startMinute);
+  const next = entriesBetween({ ...timetable, hiddenSeries: new Set() }, today, "2099-12-31")
+    .filter((e) => e.series.id === series.id && e.session.status !== "cancelled" && after(e.session))
+    .slice(0, 3);
   // Alma's enrollment window of this course (or this group's own) while it is open or coming.
-  const enrollment = enrollmentLine(enrollmentEvents(study.courseWindows ?? [], series), study.eventStates, registeredWindows(study, today), today);
+  const enrollment = enrollmentLine(
+    enrollmentEvents(study.courseWindows ?? [], series),
+    study.eventStates,
+    registeredWindows(study, today),
+    today,
+  );
   const hide = () => {
     void actions.setSeriesHidden(series.id, true);
-    toast({ text: "Ausgeblendet.", action: { label: "Rückgängig", onPress: () => void actions.setSeriesHidden(series.id, false) } });
+    toast({
+      text: "Ausgeblendet.",
+      action: { label: "Rückgängig", onPress: () => void actions.setSeriesHidden(series.id, false) },
+    });
     goBack();
   };
   return (
@@ -154,7 +227,9 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
           </Txt>
         ) : session.status === "changed" && usual ? (
           <Txt tone="warn" weight="semibold">
-            {usual.startMinute !== session.startMinute ? `${time(session.startMinute)} statt ${time(usual.startMinute)}` : `${session.room ?? ""} statt ${usual.room ?? "sonst"}`}
+            {usual.startMinute !== session.startMinute
+              ? `${time(session.startMinute)} statt ${time(usual.startMinute)}`
+              : `${session.room ?? ""} statt ${usual.room ?? "sonst"}`}
           </Txt>
         ) : session.status === "extra" ? (
           <Txt tone="warn" weight="semibold">
@@ -179,13 +254,44 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
         </RowGroup>
       ) : null}
       <View style={styles.actions}>
-        {code ? <Button label="Zum Modul" icon="graduationcap" onPress={() => { goBack(); router.push({ pathname: "/studium/[code]", params: { code } }); }} /> : null}
+        {code ? (
+          <Button
+            label="Zum Modul"
+            icon="graduationcap"
+            onPress={() => {
+              goBack();
+              router.push({ pathname: "/studium/[code]", params: { code } });
+            }}
+          />
+        ) : null}
         {course && via && !groupFixed(course) ? (
-          <Button label="Andere Gruppe wählen" icon="person.2" variant="quiet" onPress={() => { goBack(); router.push({ pathname: "/gruppe", params: { kurs: course.key } }); }} />
+          <Button
+            label="Andere Gruppe wählen"
+            icon="person.2"
+            variant="quiet"
+            onPress={() => {
+              goBack();
+              router.push({ pathname: "/gruppe", params: { kurs: course.key } });
+            }}
+          />
         ) : null}
         <Button label="Besuche ich nicht" icon="eye.slash" variant="quiet" onPress={hide} />
-        {iliasUrl ? <Button label="In ILIAS öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(iliasUrl)} /> : null}
-        {link ? <Button label={link.alma ? "In Alma öffnen" : "Quelle öffnen"} icon="safari" variant="quiet" onPress={() => void Linking.openURL(link.url)} /> : null}
+        {iliasUrl ? (
+          <Button
+            label="In ILIAS öffnen"
+            icon="safari"
+            variant="quiet"
+            onPress={() => void Linking.openURL(iliasUrl)}
+          />
+        ) : null}
+        {link ? (
+          <Button
+            label={link.alma ? "In Alma öffnen" : "Quelle öffnen"}
+            icon="safari"
+            variant="quiet"
+            onPress={() => void Linking.openURL(link.url)}
+          />
+        ) : null}
       </View>
     </SheetScreen>
   );

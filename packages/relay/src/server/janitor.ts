@@ -67,14 +67,19 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
   const own: RelayDeps = { ...deps, db };
   const report: JanitorReport = { joins: 0, released: 0, devices: 0, lone: 0, open: 0, stopped: false, usage };
   const fits = (files = 0, statements = STEP.statements) =>
-    usage.statements + statements <= budget.statements && usage.rowsWritten + STEP.rowsWritten + files * PER_FILE <= budget.rowsWritten;
+    usage.statements + statements <= budget.statements &&
+    usage.rowsWritten + STEP.rowsWritten + files * PER_FILE <= budget.rowsWritten;
   const room = () => Math.max(0, Math.floor((budget.statements - usage.statements) / CHEAPEST));
 
   if (usage.statements < budget.statements) report.joins = await clearExpiredJoins(own, JOINS.perRun);
 
   // A step that doesn't fit is passed over, not waited for: a cheaper one behind it still runs, and `stopped` says work is left.
   const abandoned = await rowsOf<{ space: string; path: string; pending_seq: number }>(
-    db.prepare("SELECT space, path, pending_seq FROM relay_file WHERE pending_seq IS NOT NULL AND pending_until < ?1 LIMIT ?2").bind(deps.clock.now() - (TIMES.claimAbandonedMs - TIMES.claimMs), room() + 1),
+    db
+      .prepare(
+        "SELECT space, path, pending_seq FROM relay_file WHERE pending_seq IS NOT NULL AND pending_until < ?1 LIMIT ?2",
+      )
+      .bind(deps.clock.now() - (TIMES.claimAbandonedMs - TIMES.claimMs), room() + 1),
   );
   for (const claim of abandoned) {
     if (!fits()) {
@@ -104,7 +109,8 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
   }
   const values = [addDays(day, -DAYS.lone), deps.clock.now() - OPEN.loneMs, addDays(day, -OPEN.idleDays)];
   // The same condition guards the deletion: a space a device joined or attested since the select stays.
-  const due = "devices < 2 AND lone_day < ?2 OR class = 'open' AND (devices < 2 AND lone_at < ?3 OR coalesce(put_day, created_day) < ?4)";
+  const due =
+    "devices < 2 AND lone_day < ?2 OR class = 'open' AND (devices < 2 AND lone_at < ?3 OR coalesce(put_day, created_day) < ?4)";
   const lone = await rowsOf<{ id: string; files: number; open: number }>(
     db
       .prepare(`SELECT id, files, NOT (devices < 2 AND lone_day < ?2) AS open FROM relay_space WHERE ${due} LIMIT ?1`)

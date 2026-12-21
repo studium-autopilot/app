@@ -35,7 +35,8 @@ export const isDottedVersion = (version) => typeof version === "string" && /^[0-
 
 /** Compares dotted version strings by number: negative when `a` is lower. Both must be dotted numbers. */
 export function compareVersions(a, b) {
-  if (!isDottedVersion(a) || !isDottedVersion(b)) throw new Error(`can't compare versions "${a}" and "${b}": not dotted numbers`);
+  if (!isDottedVersion(a) || !isDottedVersion(b))
+    throw new Error(`can't compare versions "${a}" and "${b}": not dotted numbers`);
   const x = a.split(".").map(Number);
   const y = b.split(".").map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -47,7 +48,8 @@ export function compareVersions(a, b) {
 
 /** Null when Apple takes a build of `version`, else why not. `versions` are the app's App Store versions' attributes. */
 export function versionProblem(version, versions) {
-  if (!isDottedVersion(version)) return `version "${version}" isn't a dotted number such as 1.0.2: App Store Connect refuses it`;
+  if (!isDottedVersion(version))
+    return `version "${version}" isn't a dotted number such as 1.0.2: App Store Connect refuses it`;
   // An approved version Apple lists in another form can't be ordered; it never blocks a dotted one.
   const approved = versions
     .filter((v) => APPROVED.has(v.appVersionState) || APPROVED.has(v.appStoreState))
@@ -65,7 +67,8 @@ export function versionProblem(version, versions) {
 
 /** The build number of the first upload created at or after `since` (`uploads` newest first), or undefined. */
 export function uploadBuild(uploads, since) {
-  return uploads.filter((u) => Date.parse(u.attributes.createdDate) >= Date.parse(since)).at(-1)?.attributes.cfBundleVersion;
+  return uploads.filter((u) => Date.parse(u.attributes.createdDate) >= Date.parse(since)).at(-1)?.attributes
+    .cfBundleVersion;
 }
 
 /**
@@ -79,7 +82,8 @@ export function uploadProblem(uploads, since) {
   if (state.state === "COMPLETE") return null;
   if (state.state !== "FAILED") return "pending";
   // Apple may fail an upload without listing errors.
-  const errors = (state.errors ?? []).map((e) => `  ${e.code}: ${e.description}`).join("\n") || "  (Apple gave no reason)";
+  const errors =
+    (state.errors ?? []).map((e) => `  ${e.code}: ${e.description}`).join("\n") || "  (Apple gave no reason)";
   return `App Store Connect refused ${version} (${build}), so it won't show in TestFlight:\n${errors}`;
 }
 
@@ -151,7 +155,10 @@ async function get(route) {
 async function main([what, value]) {
   if (what === "version" && value) {
     const versions = await get(`v1/apps/${APP_ID}/appStoreVersions?limit=200`);
-    return versionProblem(value, versions.map((v) => v.attributes));
+    return versionProblem(
+      value,
+      versions.map((v) => v.attributes),
+    );
   }
   if (what === "audience" && value === undefined) {
     return audienceProblem(await fetchBetaGroups(get));

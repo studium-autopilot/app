@@ -25,7 +25,10 @@ describe("gradeParts in a degree made of parts", () => {
     expect(parts[0]).toMatchObject({ name: "Wirtschaftswissenschaft", mean: 2, graded: ects("L100") });
     expect(parts.at(-1)).toMatchObject({ name: "Abschlussarbeit", mean: null, graded: 0, total: ects("L302") });
     // The subject's Fachnote ends with what it has alone, whose grade groups leave the thesis to the frame too.
-    const alone = gradeGroups(bundledCatalog(BED), graded, "withThesis").reduce((total, group) => total + group.total, 0);
+    const alone = gradeGroups(bundledCatalog(BED), graded, "withThesis").reduce(
+      (total, group) => total + group.total,
+      0,
+    );
     expect(parts[0]?.total).toBe(alone);
     expect(parts.reduce((total, part) => total + part.weight, 0)).toBeCloseTo(1);
   });
@@ -43,7 +46,12 @@ describe("gradeParts with a part in Punkten", () => {
     max: 18,
     passedFrom: 4,
     decimals: 2,
-    toGrade: [{ from: 14, grade: 1 }, { from: 10.5, grade: 1.7 }, { from: 4, grade: 4 }, { from: 0, grade: 5 }],
+    toGrade: [
+      { from: 14, grade: 1 },
+      { from: 10.5, grade: 1.7 },
+      { from: 4, grade: 4 },
+      { from: 0, grade: 5 },
+    ],
   };
   const BED = "bed-wiwi-po2015";
   const bed = catalogOf({ programme: BED, parts: [BED] });
@@ -54,11 +62,19 @@ describe("gradeParts with a part in Punkten", () => {
     ...bed,
     composition: {
       ...composition,
-      parts: composition.parts.map((part, index) => (index === 0 ? { ...part, scale: { grades: POINTS, modules: ["L100"] } } : part)),
+      parts: composition.parts.map((part, index) =>
+        index === 0 ? { ...part, scale: { grades: POINTS, modules: ["L100"] } } : part,
+      ),
     },
     rules: {
       ...bed.rules,
-      withThesis: { ...rules, grade: { ...rules.grade, parts: rules.grade.parts.map((part, index) => (index === 0 ? { ...part, scale: POINTS } : part)) } },
+      withThesis: {
+        ...rules,
+        grade: {
+          ...rules.grade,
+          parts: rules.grade.parts.map((part, index) => (index === 0 ? { ...part, scale: POINTS } : part)),
+        },
+      },
     },
   };
 
@@ -73,7 +89,9 @@ describe("gradeParts with a part in Punkten", () => {
   });
 
   it("gives a part on the degree's scale no own scale", () => {
-    expect(gradeParts(studyOf(bed, "withThesis", [{ code: "L100", status: "passed", grade: 2 }]))[0]?.scale).toBeUndefined();
+    expect(
+      gradeParts(studyOf(bed, "withThesis", [{ code: "L100", status: "passed", grade: 2 }]))[0]?.scale,
+    ).toBeUndefined();
   });
 });
 
@@ -116,7 +134,9 @@ describe("orientationSlots", () => {
   it("fills a part's own rule, not the track's", () => {
     const study = studyOf(ecoba, "economics");
     expect(orientationSlots(study, ["B110"])).toEqual(["B110", null, null, null]);
-    expect(orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 })).toEqual(["B110", null]);
+    expect(
+      orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 }),
+    ).toEqual(["B110", null]);
   });
 });
 

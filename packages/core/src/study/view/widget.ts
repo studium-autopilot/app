@@ -81,7 +81,9 @@ function dueRow(data: StudyData, kind: WidgetDue["kind"], event: StudyEvent, end
     ...(event.startMinute !== undefined ? { startMinute: event.startMinute } : {}),
     ...(event.endMinute !== undefined ? { endMinute: event.endMinute } : {}),
     ...(title !== null ? { title } : {}),
-    ...(event.moduleCode !== undefined ? { moduleCode: event.moduleCode, moduleName: moduleShortName(data.catalog, event.moduleCode) } : {}),
+    ...(event.moduleCode !== undefined
+      ? { moduleCode: event.moduleCode, moduleName: moduleShortName(data.catalog, event.moduleCode) }
+      : {}),
     estimated: event.estimated,
     ...(event.unofficial ? { unofficial: true as const } : {}),
     resit,
@@ -95,31 +97,33 @@ export function widgetSnapshot(data: StudyData, timetable: Timetable, clock: Clo
   const first = planWeek(today).monday;
   const weeks = Array.from({ length: WEEKS }, (_, i) => {
     const grid = withShortCodes(weekGrid(timetable, data.calendar, addDays(first, 7 * i), now), data.catalog);
-    const sessions = grid.items.map(
-      (item): WidgetSession => ({
-        date: item.date,
-        startMinute: item.startMinute,
-        endMinute: item.endMinute,
-        ...(item.moduleCode !== undefined ? { moduleCode: item.moduleCode, moduleName: moduleShortName(data.catalog, item.moduleCode) } : {}),
-        ...(item.shortCode !== undefined ? { shortCode: item.shortCode } : {}),
-        kind: item.kind,
-        ...(item.room !== undefined ? { room: item.room } : {}),
-        colour: item.colour,
-        online: item.online,
-        cancelReason: item.cancelReason,
-        exception: item.exception,
-        ...(item.unofficial !== undefined ? { unofficial: item.unofficial } : {}),
-        placeholder: item.placeholder,
-        ...(item.startsOn !== undefined ? { startsOn: item.startsOn } : {}),
-      }),
-    );
+    const sessions = grid.items.map((item): WidgetSession => ({
+      date: item.date,
+      startMinute: item.startMinute,
+      endMinute: item.endMinute,
+      ...(item.moduleCode !== undefined
+        ? { moduleCode: item.moduleCode, moduleName: moduleShortName(data.catalog, item.moduleCode) }
+        : {}),
+      ...(item.shortCode !== undefined ? { shortCode: item.shortCode } : {}),
+      kind: item.kind,
+      ...(item.room !== undefined ? { room: item.room } : {}),
+      colour: item.colour,
+      online: item.online,
+      cancelReason: item.cancelReason,
+      exception: item.exception,
+      ...(item.unofficial !== undefined ? { unofficial: item.unofficial } : {}),
+      placeholder: item.placeholder,
+      ...(item.startsOn !== undefined ? { startsOn: item.startsOn } : {}),
+    }));
     return { monday: grid.monday, isoWeek: grid.isoWeek, empty: grid.empty, sessions };
   });
   const due = [
     ...deadlines(data, today).map((deadline) => dueRow(data, "deadline", deadline.event, deadline.end, false)),
     ...examsInChosenSitting(data, today)
       .filter((exam) => exam.open)
-      .map((exam) => dueRow(data, exam.interimTest ? "interimTest" : "exam", exam.event, exam.date, exam.sitting === "resit")),
+      .map((exam) =>
+        dueRow(data, exam.interimTest ? "interimTest" : "exam", exam.event, exam.date, exam.sitting === "resit"),
+      ),
   ];
   return { generatedAt, today, weeks, due };
 }

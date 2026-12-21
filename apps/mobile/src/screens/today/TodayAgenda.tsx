@@ -2,7 +2,19 @@ import { dueSoon, upcomingEvents, type IsoDate } from "@studium-autopilot/core";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { Card, count, EmptyState, FitRows, heldHeight, releasedHeight, RowGroup, Segmented, SPACE, useHeldHeight, useLayout } from "../../ui";
+import {
+  Card,
+  count,
+  EmptyState,
+  FitRows,
+  heldHeight,
+  releasedHeight,
+  RowGroup,
+  Segmented,
+  SPACE,
+  useHeldHeight,
+  useLayout,
+} from "../../ui";
 import { agendaEvent } from "../model/events";
 import { CompactAgendaRow } from "../shared/CompactAgendaRow";
 import { TodoList } from "./TodoList";
@@ -84,10 +96,29 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
       ]}
     />
   );
-  const empty = (text: string) => (panel ? <View style={{ paddingHorizontal: pad }}><EmptyState text={text} /></View> : <EmptyState text={text} />);
-  const rows = (items: readonly { key: string; node: ReactNode }[], more: (hidden: number) => string, limit: number, end: readonly string[]) =>
+  const empty = (text: string) =>
     panel ? (
-      <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={more} height={listRoom} endNote={end} />
+      <View style={{ paddingHorizontal: pad }}>
+        <EmptyState text={text} />
+      </View>
+    ) : (
+      <EmptyState text={text} />
+    );
+  const rows = (
+    items: readonly { key: string; node: ReactNode }[],
+    more: (hidden: number) => string,
+    limit: number,
+    end: readonly string[],
+  ) =>
+    panel ? (
+      <FitRows
+        rows={items}
+        expanded={expanded}
+        onExpand={setExpanded}
+        moreLabel={more}
+        height={listRoom}
+        endNote={end}
+      />
     ) : (
       <RowGroup>
         <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={more} limit={limit} />
@@ -104,18 +135,28 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
   const list =
     tab === "deadlines" ? (
       due.length ? (
-        rows(dueRows, (n) => count(n, "weitere Frist", "weitere Fristen"), DEADLINES_SHOWN, ["Keine weiteren Fristen in den nächsten 60 Tagen", "Keine weiteren Fristen"])
+        rows(dueRows, (n) => count(n, "weitere Frist", "weitere Fristen"), DEADLINES_SHOWN, [
+          "Keine weiteren Fristen in den nächsten 60 Tagen",
+          "Keine weiteren Fristen",
+        ])
       ) : (
         empty("Keine Fristen in den nächsten 60 Tagen.")
       )
     ) : tab === "events" ? (
       events.length ? (
-        rows(eventRows, (n) => count(n, "weiterer Termin", "weitere Termine"), EVENTS_SHOWN, ["Keine weiteren Termine in den nächsten vier Wochen", "Keine weiteren Termine"])
+        rows(eventRows, (n) => count(n, "weiterer Termin", "weitere Termine"), EVENTS_SHOWN, [
+          "Keine weiteren Termine in den nächsten vier Wochen",
+          "Keine weiteren Termine",
+        ])
       ) : (
         empty("Keine Termine in den nächsten vier Wochen.")
       )
     ) : (
-      <TodoList todos={todos} today={today} fit={panel ? { expanded, onExpand: setExpanded, height: listRoom } : undefined} />
+      <TodoList
+        todos={todos}
+        today={today}
+        fit={panel ? { expanded, onExpand: setExpanded, height: listRoom } : undefined}
+      />
     );
 
   if (!panel) {

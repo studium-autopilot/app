@@ -25,8 +25,10 @@ let handlers: Map<string, Handler>;
 let databases: Databases;
 const opened: string[] = [];
 
-const call = (channel: string, ...args: unknown[]) => Promise.resolve().then(() => handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args));
-const callFrom = (url: string, channel: string, ...args: unknown[]) => Promise.resolve().then(() => handlers.get(channel)?.({ senderFrame: { url } }, ...args));
+const call = (channel: string, ...args: unknown[]) =>
+  Promise.resolve().then(() => handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args));
+const callFrom = (url: string, channel: string, ...args: unknown[]) =>
+  Promise.resolve().then(() => handlers.get(channel)?.({ senderFrame: { url } }, ...args));
 
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), "sa-desktop-ipc-"));
@@ -38,22 +40,37 @@ beforeEach(() => {
   handlers = new Map();
   opened.length = 0;
   databases = createDatabases(join(base, "data"));
-  const shell = { openPath: async (path: string) => (opened.push(path), ""), showItemInFolder: (path: string) => void opened.push(path) };
-  registerIpc({ handle: (channel: string, run: Handler) => handlers.set(channel, run), on: () => undefined } as unknown as IpcMain, {
-    info: { documentsFolder: documents, attachmentsFolder: attachments },
-    gate: {} as UniGate,
-    central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
-    databases,
-    secrets: {} as Vault,
-    files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),
-    mail: { open: async () => 1, write: async () => undefined, read: async () => null, startTls: async () => undefined, close: async () => undefined } as unknown as MailGate,
-    openDocument: (uri) => openDocument([documents, attachments], { shell, isFromInternet: async () => true }, uri),
-    revealDocuments: async () => 0,
-    relay: {} as MainRelay,
-    relayFlushed: () => undefined,
-    setAppearance: () => undefined,
-    zoom: () => ({ percent: 100, smaller: true, larger: true }),
-  });
+  const shell = {
+    openPath: async (path: string) => (opened.push(path), ""),
+    showItemInFolder: (path: string) => void opened.push(path),
+  };
+  registerIpc(
+    {
+      handle: (channel: string, run: Handler) => handlers.set(channel, run),
+      on: () => undefined,
+    } as unknown as IpcMain,
+    {
+      info: { documentsFolder: documents, attachmentsFolder: attachments },
+      gate: {} as UniGate,
+      central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
+      databases,
+      secrets: {} as Vault,
+      files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),
+      mail: {
+        open: async () => 1,
+        write: async () => undefined,
+        read: async () => null,
+        startTls: async () => undefined,
+        close: async () => undefined,
+      } as unknown as MailGate,
+      openDocument: (uri) => openDocument([documents, attachments], { shell, isFromInternet: async () => true }, uri),
+      revealDocuments: async () => 0,
+      relay: {} as MainRelay,
+      relayFlushed: () => undefined,
+      setAppearance: () => undefined,
+      zoom: () => ({ percent: 100, smaller: true, larger: true }),
+    },
+  );
 });
 
 afterEach(() => {
@@ -63,7 +80,15 @@ afterEach(() => {
 
 describe("IPC path, origin and SQL sandbox", () => {
   it("refuses path escapes, junctions, direct writes to Documents, and calls from non-app origins", async () => {
-    for (const path of ["Documents/../../outside/secret.txt", "Documents/..\\..\\outside\\secret.txt", "C:\\Windows\\win.ini", "/etc/passwd", "Documents/a:stream", "Documents/CON", ""]) {
+    for (const path of [
+      "Documents/../../outside/secret.txt",
+      "Documents/..\\..\\outside\\secret.txt",
+      "C:\\Windows\\win.ini",
+      "/etc/passwd",
+      "Documents/a:stream",
+      "Documents/CON",
+      "",
+    ]) {
       await expect(call(CHANNELS.fileReadBytes, path), path).rejects.toThrow();
       await expect(call(CHANNELS.fileMove, "tmp/a.part", path), path).rejects.toThrow();
     }
@@ -100,6 +125,10 @@ describe("IPC path, origin and SQL sandbox", () => {
       await expect(call(CHANNELS.dbExec, h, sql), sql).rejects.toThrow(/not authorized|authorization denied/);
       await expect(call(CHANNELS.dbAll, h, sql, []), sql).rejects.toThrow(/not authorized|authorization denied/);
     }
-    expect([existsSync(join(base, "evil.db")), existsSync(join(base, "copy.cmd")), existsSync(other)]).toEqual([false, false, false]);
+    expect([existsSync(join(base, "evil.db")), existsSync(join(base, "copy.cmd")), existsSync(other)]).toEqual([
+      false,
+      false,
+      false,
+    ]);
   });
 });

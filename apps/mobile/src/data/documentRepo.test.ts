@@ -7,10 +7,34 @@ import { createStamper } from "./stamp";
 import { openNodeDb } from "./testing/nodeDb";
 
 const row = (id: string): DocumentRow => ({
-  id, courseId: "1000", parentId: "1000", type: "file", title: id, url: "https://x", description: "", properties: ["pdf"], extension: "pdf",
-  size: 1, modifiedDate: null,
-  listing: "", position: 0, blockTitle: "", name: `${id}.pdf`, firstSeenAt: 0, removedAt: null, file: "local", downloadStartedAt: null,
-  sha256: "a", bytes: 1, fileModifiedAt: 1, fileListing: "", downloadedAt: 0, oversize: false, failures: 0, retryAt: 0, deletedAt: null,
+  id,
+  courseId: "1000",
+  parentId: "1000",
+  type: "file",
+  title: id,
+  url: "https://x",
+  description: "",
+  properties: ["pdf"],
+  extension: "pdf",
+  size: 1,
+  modifiedDate: null,
+  listing: "",
+  position: 0,
+  blockTitle: "",
+  name: `${id}.pdf`,
+  firstSeenAt: 0,
+  removedAt: null,
+  file: "local",
+  downloadStartedAt: null,
+  sha256: "a",
+  bytes: 1,
+  fileModifiedAt: 1,
+  fileListing: "",
+  downloadedAt: 0,
+  oversize: false,
+  failures: 0,
+  retryAt: 0,
+  deletedAt: null,
 });
 
 describe("the SQLite document store", () => {
@@ -36,12 +60,18 @@ describe("the SQLite document store", () => {
     const db = openNodeDb();
     await migrate(db);
     let full = false;
-    const failing = { ...db, run: (sql: string, params?: SqlParams) => (full && sql.includes("document_state") ? Promise.reject(new Error("disk full")) : db.run(sql, params)) };
+    const failing = {
+      ...db,
+      run: (sql: string, params?: SqlParams) =>
+        full && sql.includes("document_state") ? Promise.reject(new Error("disk full")) : db.run(sql, params),
+    };
     const store = await openDocumentStore(failing);
     await store.putDocument(row("1001"));
     await store.putState({ id: "1001", seenAt: 1, seenSha: "a", newVersion: null, updatedAt: 1 });
     full = true;
-    await expect(store.putState({ id: "1001", seenAt: 2, seenSha: "b", newVersion: null, updatedAt: 2 })).rejects.toThrow("disk full");
+    await expect(
+      store.putState({ id: "1001", seenAt: 2, seenSha: "b", newVersion: null, updatedAt: 2 }),
+    ).rejects.toThrow("disk full");
     expect(await store.state("1001")).toMatchObject({ seenAt: 1, seenSha: "a" });
   });
 
@@ -52,13 +82,16 @@ describe("the SQLite document store", () => {
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));
     let first = true;
-    const slow = { ...db, run: async (sql: string, params?: SqlParams) => {
-      if (sql.includes("doc_sync_state") && first) {
-        first = false;
-        await held;
-      }
-      return db.run(sql, params);
-    } };
+    const slow = {
+      ...db,
+      run: async (sql: string, params?: SqlParams) => {
+        if (sql.includes("doc_sync_state") && first) {
+          first = false;
+          await held;
+        }
+        return db.run(sql, params);
+      },
+    };
     const store = await openDocumentStore(slow);
     const backoff = store.updateSyncState((state) => ({ ...state, backoffUntil: 5 }));
     const version = store.updateSyncState((state) => ({ ...state, listingVersion: 7 }));
@@ -73,13 +106,16 @@ describe("the SQLite document store", () => {
     const db = openNodeDb();
     await migrate(db);
     let refuse = true;
-    const failing = { ...db, run: (sql: string, params?: SqlParams) => {
-      if (sql.includes("doc_sync_state") && refuse) {
-        refuse = false;
-        return Promise.reject(new Error("disk full"));
-      }
-      return db.run(sql, params);
-    } };
+    const failing = {
+      ...db,
+      run: (sql: string, params?: SqlParams) => {
+        if (sql.includes("doc_sync_state") && refuse) {
+          refuse = false;
+          return Promise.reject(new Error("disk full"));
+        }
+        return db.run(sql, params);
+      },
+    };
     const store = await openDocumentStore(failing);
     const refused = store.updateSyncState((state) => ({ ...state, backoffUntil: 5 }));
     const next = store.updateSyncState((state) => ({ ...state, listingVersion: 7 }));
@@ -94,7 +130,10 @@ describe("the SQLite document store", () => {
     const db = openNodeDb();
     await migrate(db);
     let asked = 0;
-    const store = await openDocumentStore(db, createStamper({ now: () => 100 }, "dPhone", 100, () => void asked++));
+    const store = await openDocumentStore(
+      db,
+      createStamper({ now: () => 100 }, "dPhone", 100, () => void asked++),
+    );
     const newVersion = { changedPages: [{ from: 2, to: 3 }], removedPages: 0, previousSha: "old", at: 5 };
     await store.putDocument(row("1001"));
     await store.putState({ id: "1001", seenAt: 50, seenSha: "old", newVersion, updatedAt: 50 });
@@ -103,6 +142,10 @@ describe("the SQLite document store", () => {
     expect(asked).toBe(1);
     expect(await store.applySeen({ id: "1001", seenAt: 40, seenSha: "z", t: 100, by: "dPad" })).toBe(false);
     expect(await store.applySeen({ id: "1001", seenAt: 70, seenSha: "a", t: 500, by: "dPad" })).toBe(true);
-    expect((await (await openDocumentStore(db)).state("1001"))).toMatchObject({ seenAt: 70, seenSha: "a", newVersion: null });
+    expect(await (await openDocumentStore(db)).state("1001")).toMatchObject({
+      seenAt: 70,
+      seenSha: "a",
+      newVersion: null,
+    });
   });
 });

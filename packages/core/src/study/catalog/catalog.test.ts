@@ -31,22 +31,46 @@ describe("bundled catalogs and parseCatalog", () => {
   });
 
   it("rejects unknown areas, duplicate module codes, mismatched track rules, and bad schema", () => {
-    const unknownArea = { ...catalog, modules: catalog.modules.map((m) => (m.code === "E313" ? { ...m, areas: ["nowhere"] } : m)) };
+    const unknownArea = {
+      ...catalog,
+      modules: catalog.modules.map((m) => (m.code === "E313" ? { ...m, areas: ["nowhere"] } : m)),
+    };
     expect(parseCatalog(unknownArea)).toEqual({ kind: "invalid", issues: ["E313: unknown area nowhere"] });
-    expect(parseCatalog({ ...catalog, modules: [...catalog.modules, catalog.modules[0]] })).toEqual({ kind: "invalid", issues: ["duplicate module code"] });
+    expect(parseCatalog({ ...catalog, modules: [...catalog.modules, catalog.modules[0]] })).toEqual({
+      kind: "invalid",
+      issues: ["duplicate module code"],
+    });
     const { none: _none, ...withoutNone } = catalog.rules;
-    expect(parseCatalog({ ...catalog, rules: withoutNone })).toEqual({ kind: "invalid", issues: ["rules don't match the tracks"] });
+    expect(parseCatalog({ ...catalog, rules: withoutNone })).toEqual({
+      kind: "invalid",
+      issues: ["rules don't match the tracks"],
+    });
     expect(parseCatalog(null).kind).toBe("invalid");
   });
 });
 
 describe("catalogModuleInText", () => {
   const facts = (code: string): ModuleFacts => ({
-    code, title: "Modul", titleEn: "Module", ects: 6, graded: true, areas: [], recommendedSemester: 1, offered: ["winter"], languages: ["de"],
-    assessment: "Klausur", countsTowardDegree: true,
+    code,
+    title: "Modul",
+    titleEn: "Module",
+    ects: 6,
+    graded: true,
+    areas: [],
+    recommendedSemester: 1,
+    offered: ["winter"],
+    languages: ["de"],
+    assessment: "Klausur",
+    countsTowardDegree: true,
   });
   // An invented programme of another department whose handbook prints generic codes, two of them under the catalog's prefix.
-  const other: ProgrammeCatalog = { ...catalog, id: "ma-test-po2026", department: "test", codePrefix: "MEW-", modules: ["MEW-MA-01", "MEW-MA-10", "OC1"].map(facts) };
+  const other: ProgrammeCatalog = {
+    ...catalog,
+    id: "ma-test-po2026",
+    department: "test",
+    codePrefix: "MEW-",
+    modules: ["MEW-MA-01", "MEW-MA-10", "OC1"].map(facts),
+  };
 
   it("reads Wirtschaftswissenschaft's titles as before: their first code decides", () => {
     expect(catalogModuleInText(catalog, "Klausur B110 (WS 2026/27)")?.code).toBe("B110");
@@ -66,14 +90,23 @@ describe("catalogModuleInText", () => {
     const qds = bundledCatalog("msc-quantitative-data-science-methods-po2023");
     expect(catalogModuleInText(qds, "B110 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
     expect(catalogModuleInText(qds, "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("QDS-ML3");
-    expect(catalogModuleInText(bundledCatalog("msc-machine-learning-po2021"), "ML-4102 / QDS-ML3 Machine Learning")?.code).toBe("ML-4102");
+    expect(
+      catalogModuleInText(bundledCatalog("msc-machine-learning-po2021"), "ML-4102 / QDS-ML3 Machine Learning")?.code,
+    ).toBe("ML-4102");
     // An Alma title naming a Computerlinguistik module before a WiWi one, for each side's student.
     expect(catalogModuleInText(catalog, "ISCL-BA-03 / B110 Einführung")?.code).toBe("B110");
-    const cl: ProgrammeCatalog = { ...catalog, id: "ba-test-po2026", department: "test", modules: ["ISCL-BA-03", "ASW-BA-01"].map(facts) };
+    const cl: ProgrammeCatalog = {
+      ...catalog,
+      id: "ba-test-po2026",
+      department: "test",
+      modules: ["ISCL-BA-03", "ASW-BA-01"].map(facts),
+    };
     expect(catalogModuleInText(cl, "B110 / ISCL-BA-03 Einführung")?.code).toBe("ISCL-BA-03");
     // A PO 2021 Psychologie student's own PSYDIAG inside the PO 2026's BPSY-PSYDIAG is that other module.
     expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2021"), "BPSY-PSYDIAG Diagnostik")).toBeNull();
-    expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2026"), "PSYDIAG Diagnostik")?.code).toBe("BPSY-PSYDIAG");
+    expect(catalogModuleInText(bundledCatalog("bsc-psychologie-po2026"), "PSYDIAG Diagnostik")?.code).toBe(
+      "BPSY-PSYDIAG",
+    );
     // The student's code comes first.
     expect(catalogModuleInText(qds, "QDS-ML3 / B110 Machine Learning")?.code).toBe("QDS-ML3");
     expect(catalogModuleInText(other, "OC1 mit Übung B110")?.code).toBe("OC1");
@@ -87,7 +120,12 @@ describe("catalogModuleInText", () => {
 
   it("finds an own code that holds a distinctive code of another module whole, also where both end together", () => {
     // Invented after Physik PO 2025: the catalog writes TST-BLP101, the handbook's BLP101 has a WiWi code's form.
-    const holding: ProgrammeCatalog = { ...catalog, id: "bed-test-po2026", department: "test", modules: ["TST-BLP101", "TST-BLP101-2", "B110"].map(facts) };
+    const holding: ProgrammeCatalog = {
+      ...catalog,
+      id: "bed-test-po2026",
+      department: "test",
+      modules: ["TST-BLP101", "TST-BLP101-2", "B110"].map(facts),
+    };
     expect(catalogModuleInText(holding, "TST-BLP101 Seminar")?.code).toBe("TST-BLP101");
     expect(catalogModuleInText(holding, "Seminar (TST-BLP101)")?.code).toBe("TST-BLP101");
     expect(catalogModuleInText(holding, "TST-BLP101-2 Praktikum")?.code).toBe("TST-BLP101-2");
@@ -130,22 +168,66 @@ describe("catalogModuleInText", () => {
         checked.push(printed);
       }
     }
-    expect(checked).toEqual(expect.arrayContaining(["AC1", "TC", "SK", "AL", "OP", "PGK3", "FINAL", "M 1", "MA-MuSa-01", "M13", "P", "BA", "MA"]));
+    expect(checked).toEqual(
+      expect.arrayContaining([
+        "AC1",
+        "TC",
+        "SK",
+        "AL",
+        "OP",
+        "PGK3",
+        "FINAL",
+        "M 1",
+        "MA-MuSa-01",
+        "M13",
+        "P",
+        "BA",
+        "MA",
+      ]),
+    );
   });
 
   it("finds an older PO's module whose code the current PO prints for another module, alone and as any part of a degree", () => {
     // Invented after Soziologie: PO 2018 writes SOZ18-So-B1 where PO 2023 prints So-B1 for another module; So-B2 is one module.
     const po2018 = ["SOZ18-So-B1", "SOZ18-So-B4.2", "So-B2"];
-    const old: ProgrammeCatalog = { ...catalog, id: "hf-test-po2018", department: "test", codePrefix: "SOZ18-", modules: po2018.map(facts) };
-    const current: ProgrammeCatalog = { ...catalog, id: "hf-test-po2023", department: "test", modules: ["So-B1", "So-B2"].map(facts) };
-    const part = (id: string, codePrefix?: string) => ({ id, role: "major" as const, name: id, department: "test", ...(codePrefix ? { codePrefix } : {}) });
+    const old: ProgrammeCatalog = {
+      ...catalog,
+      id: "hf-test-po2018",
+      department: "test",
+      codePrefix: "SOZ18-",
+      modules: po2018.map(facts),
+    };
+    const current: ProgrammeCatalog = {
+      ...catalog,
+      id: "hf-test-po2023",
+      department: "test",
+      modules: ["So-B1", "So-B2"].map(facts),
+    };
+    const part = (id: string, codePrefix?: string) => ({
+      id,
+      role: "major" as const,
+      name: id,
+      department: "test",
+      ...(codePrefix ? { codePrefix } : {}),
+    });
     const degree = (first: string, firstPrefix?: string, second?: string, secondPrefix?: string): ProgrammeCatalog => ({
-      ...catalog, id: `krpo2021:${first}+${second ?? ""}`, department: "test", ...(firstPrefix ? { codePrefix: firstPrefix } : {}),
+      ...catalog,
+      id: `krpo2021:${first}+${second ?? ""}`,
+      department: "test",
+      ...(firstPrefix ? { codePrefix: firstPrefix } : {}),
       modules: [...po2018, "B110"].map(facts),
-      composition: { frame: "krpo2021", parts: [part(first, firstPrefix), ...(second ? [part(second, secondPrefix)] : [])], missing: [] },
+      composition: {
+        frame: "krpo2021",
+        parts: [part(first, firstPrefix), ...(second ? [part(second, secondPrefix)] : [])],
+        missing: [],
+      },
     });
     const title = "So-B1 Einführung in die Soziologie (Vorlesung)";
-    for (const c of [old, degree("hf-test-po2018", "SOZ18-", "nf-bwl-po2023"), degree("hf-bwl-po2023", undefined, "nf-test-po2018", "SOZ18-")]) {
+    for (const c of [
+      old,
+      degree("hf-test-po2018", "SOZ18-", "nf-bwl-po2023"),
+      degree("hf-bwl-po2023", undefined, "nf-test-po2018", "SOZ18-"),
+    ]) {
       expect(catalogModuleInText(c, title)?.code, c.id).toBe("SOZ18-So-B1");
       expect(titleModuleCode(c, title), c.id).toBe("SOZ18-So-B1");
       expect(catalogModuleInText(c, "Seminar zu So-B4.2, Gruppe 1")?.code, c.id).toBe("SOZ18-So-B4.2");
@@ -153,7 +235,9 @@ describe("catalogModuleInText", () => {
       // A WiWi code the catalog lacks hides no later printed code; one it has comes first; another department's or WiWi's
       // code never lands on the prefixed module.
       expect(catalogModuleInText(c, "B120 / So-B1 Einführung")?.code, c.id).toBe("SOZ18-So-B1");
-      expect(catalogModuleInText(c, "B110 Einführung in die Soziologie")?.code, c.id).toBe(c === old ? undefined : "B110");
+      expect(catalogModuleInText(c, "B110 Einführung in die Soziologie")?.code, c.id).toBe(
+        c === old ? undefined : "B110",
+      );
       expect(catalogModuleInText(c, "Klausur B120 Einführung in die Soziologie"), c.id).toBeNull();
       expect(titleModuleCode(c, "Klausur B120 Einführung in die Soziologie"), c.id).toBe("B120");
       expect(catalogModuleInText(c, "PSo-B1 Vorlesung"), c.id).toBeNull();
@@ -169,12 +253,18 @@ describe("catalogModuleInText", () => {
 describe("moduleShortCode", () => {
   const facts = (code: string): ModuleFacts => ({ ...catalog.modules[0]!, code });
   const invented = (codes: readonly string[], codePrefix?: string): ProgrammeCatalog => ({
-    ...catalog, id: "ma-test-po2026", department: "test", ...(codePrefix ? { codePrefix } : {}), modules: codes.map(facts),
+    ...catalog,
+    id: "ma-test-po2026",
+    department: "test",
+    ...(codePrefix ? { codePrefix } : {}),
+    modules: codes.map(facts),
   });
 
   it("drops the catalog's prefix, or the prefix all its codes share, where the rest names one module and starts with a letter", () => {
     const short = (id: string, code: string) => moduleShortCode(bundledCatalog(id), code);
-    expect(["QDS-EC1a", "QDS-FO10", "QDS-MT"].map((code) => short("msc-quantitative-data-science-methods-po2023", code))).toEqual(["EC1a", "FO10", "MT"]);
+    expect(
+      ["QDS-EC1a", "QDS-FO10", "QDS-MT"].map((code) => short("msc-quantitative-data-science-methods-po2023", code)),
+    ).toEqual(["EC1a", "FO10", "MT"]);
     expect(short("ma-peace-research-and-international-relations-po2024", "PIR-M13")).toBe("M13");
     expect(short("ma-empirische-kulturwissenschaft-po2024", "EKW-MA-MuSa-01")).toBe("MA-MuSa-01");
     expect(short("bsc-chemie-po2025", "CHE-TC")).toBe("TC");
@@ -190,12 +280,25 @@ describe("moduleShortCode", () => {
     // Two programmes' modules side by side: B.A. Computerlinguistik prints ISCL-BA-01 … and ASW-BA-01 …, which would both read
     // "BA-01"; the Informatik Masters' BIO-, INFO- and ML-4210, and BIO- and MEDZ-4110, would read "4210" and "4110".
     const cl = invented(["ISCL-BA-01", "ISCL-BA-02", "ASW-BA-01", "ASW-BA-02"]);
-    expect(cl.modules.map((m) => moduleShortCode(cl, m.code))).toEqual(["ISCL-BA-01", "ISCL-BA-02", "ASW-BA-01", "ASW-BA-02"]);
+    expect(cl.modules.map((m) => moduleShortCode(cl, m.code))).toEqual([
+      "ISCL-BA-01",
+      "ISCL-BA-02",
+      "ASW-BA-01",
+      "ASW-BA-02",
+    ]);
     const masters = invented(["BIO-4210", "INFO-4210", "ML-4210"]);
     expect(masters.modules.map((m) => moduleShortCode(masters, m.code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210"]);
     const informatik = bundledCatalog("msc-informatik-po2021");
-    expect(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"].map((code) => moduleShortCode(informatik, code))).toEqual(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"]);
-    expect(["BIO-4110", "MEDZ-4110"].map((code) => moduleShortCode(informatik, code))).toEqual(["BIO-4110", "MEDZ-4110"]);
+    expect(["BIO-4210", "INFO-4210", "ML-4210", "INFO-4110"].map((code) => moduleShortCode(informatik, code))).toEqual([
+      "BIO-4210",
+      "INFO-4210",
+      "ML-4210",
+      "INFO-4110",
+    ]);
+    expect(["BIO-4110", "MEDZ-4110"].map((code) => moduleShortCode(informatik, code))).toEqual([
+      "BIO-4110",
+      "MEDZ-4110",
+    ]);
     // Beside them, a programme whose codes all share one prefix still shortens.
     expect(moduleShortCode(bundledCatalog("msc-quantitative-data-science-methods-po2023"), "QDS-EC1a")).toBe("EC1a");
     expect(moduleShortCode(bundledCatalog("bsc-psychologie-po2026"), "BPSY-PSYDIAG")).toBe("PSYDIAG");

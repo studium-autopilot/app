@@ -70,8 +70,15 @@ export function memoryCloud(
     seq: () => seq,
     backend(given = {}) {
       const conditions: DeviceConditions = {
-        online: () => true, reason: () => undefined, refused: () => null, full: () => false, pending: () => false, missing: () => false,
-        unlisted: () => false, versionless: () => false, behind: () => false,
+        online: () => true,
+        reason: () => undefined,
+        refused: () => null,
+        full: () => false,
+        pending: () => false,
+        missing: () => false,
+        unlisted: () => false,
+        versionless: () => false,
+        behind: () => false,
         ...given,
       };
       const unavailable = () => {
@@ -122,7 +129,9 @@ export function memoryCloud(
           upload();
           const held = waiting.has(path) ? undefined : files.get(path);
           // Like iCloud, which says only that the write went through; the relay answers the version it stored and its number.
-          return sequenced && held ? { kind: "ok", version: String(held.version), seq } : { kind: "ok", version: null, seq: null };
+          return sequenced && held
+            ? { kind: "ok", version: String(held.version), seq }
+            : { kind: "ok", version: null, seq: null };
         },
         full: async () => conditions.full(),
         onChange(heard) {

@@ -6,7 +6,14 @@
  * half of a budget, half the day's creations, and the step in force. While the relay is on, a missing token or an analytics
  * request that failed is a finding too: then only layer 1 brakes the relay.
  */
-import { BUDGETS, brakeStep, budgetCounts, type Relay, type RelayReading, type Step } from "@studium-autopilot/relay/server";
+import {
+  BUDGETS,
+  brakeStep,
+  budgetCounts,
+  type Relay,
+  type RelayReading,
+  type Step,
+} from "@studium-autopilot/relay/server";
 import { analyticsCredentials, readAccountUsage, type Fetcher } from "./analytics";
 import { FREE_LIMITS, judgeAccount, judgeRelay, type Finding, type RelayShare } from "./healthRules";
 
@@ -25,7 +32,11 @@ export interface RelayHealthInput {
 }
 
 /** The relay's own share of the shared limits Cloudflare counts. */
-const shareOf = (reading: RelayReading): RelayShare => ({ requests: reading.totals.requests, d1RowsRead: reading.totals.rowsRead, d1RowsWritten: reading.totals.rowsWritten });
+const shareOf = (reading: RelayReading): RelayShare => ({
+  requests: reading.totals.requests,
+  d1RowsRead: reading.totals.rowsRead,
+  d1RowsWritten: reading.totals.rowsWritten,
+});
 
 /** What the relay's part of the check found; never rejects. */
 export async function relayFindings(input: RelayHealthInput): Promise<Finding[]> {
@@ -45,7 +56,8 @@ export async function relayFindings(input: RelayHealthInput): Promise<Finding[]>
         findings.push(...judged.findings);
         shared = { step: judged.step, reasons: judged.reasons.join(",") };
         const until = (Math.floor(input.now / DAY_MS) + 1) * DAY_MS;
-        if (input.relay && judged.step > 0) await input.relay.brake(judged.step, shared.reasons, until).catch(() => false);
+        if (input.relay && judged.step > 0)
+          await input.relay.brake(judged.step, shared.reasons, until).catch(() => false);
       }
     }
   }
@@ -59,7 +71,14 @@ export async function relayFindings(input: RelayHealthInput): Promise<Finding[]>
       [own.step, own.reasons.join(",")],
       [shared.step, shared.reasons],
     ].reduce((best, next) => ((next[0] as number) > (best[0] as number) ? next : best)) as [number, string];
-    findings.push(...judgeRelay({ counts: { ...counts, unauthenticated: reading.totals.unauthenticated }, budgets: { ...BUDGETS }, step, reasons }));
+    findings.push(
+      ...judgeRelay({
+        counts: { ...counts, unauthenticated: reading.totals.unauthenticated },
+        budgets: { ...BUDGETS },
+        step,
+        reasons,
+      }),
+    );
   }
   return findings;
 }

@@ -6,7 +6,14 @@
  * `MAX_SEALED_DECK_BYTES` sealed: what one waiting deck may take in D1 (docs/connector.md › Limits).
  */
 import type { Platform } from "../crypto";
-import { BLOB_OVERHEAD, openGzipBlob, packJson, sealGzipBlob, type OpenPlatform, type SealPlatform } from "../snapshotBlob";
+import {
+  BLOB_OVERHEAD,
+  openGzipBlob,
+  packJson,
+  sealGzipBlob,
+  type OpenPlatform,
+  type SealPlatform,
+} from "../snapshotBlob";
 import { readDeckPayload, type DeckPayload } from "./deckPayload";
 
 export type { OpenPlatform } from "../snapshotBlob";
@@ -23,19 +30,41 @@ const associatedData = (platform: Pick<Platform, "utf8Encode">, linkId: string, 
   platform.utf8Encode(`studium-autopilot deck v${DECK_BLOB_VERSION}\n${linkId}\n${deckId}`);
 
 /** The payload's JSON and its gzip: the JSON tells two decks apart, the gzip's length what sealing it will take. */
-export const packDeck = (platform: Pick<Platform, "gzip" | "utf8Encode">, payload: DeckPayload) => packJson(platform, payload);
+export const packDeck = (platform: Pick<Platform, "gzip" | "utf8Encode">, payload: DeckPayload) =>
+  packJson(platform, payload);
 
-export const sealPacked = (platform: SealPlatform, key: Uint8Array, linkId: string, deckId: string, packed: Uint8Array) =>
-  sealGzipBlob(platform, key, DECK_BLOB_VERSION, packed, associatedData(platform, linkId, deckId));
+export const sealPacked = (
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  deckId: string,
+  packed: Uint8Array,
+) => sealGzipBlob(platform, key, DECK_BLOB_VERSION, packed, associatedData(platform, linkId, deckId));
 
 /** For the app's web stand-in and tests: the server seals with `packDeck` and `sealPacked`. */
-export async function sealDeck(platform: SealPlatform, key: Uint8Array, linkId: string, deckId: string, payload: DeckPayload): Promise<Uint8Array> {
+export async function sealDeck(
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  deckId: string,
+  payload: DeckPayload,
+): Promise<Uint8Array> {
   return sealPacked(platform, key, linkId, deckId, (await packDeck(platform, payload)).packed);
 }
 
-export type DeckOpen = { kind: "ok"; deck: DeckPayload } | { kind: "undecryptable" } | { kind: "too-large" } | { kind: "invalid" };
+export type DeckOpen =
+  | { kind: "ok"; deck: DeckPayload }
+  | { kind: "undecryptable" }
+  | { kind: "too-large" }
+  | { kind: "invalid" };
 
-export async function openDeck(platform: OpenPlatform, key: Uint8Array, linkId: string, deckId: string, blob: Uint8Array): Promise<DeckOpen> {
+export async function openDeck(
+  platform: OpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  deckId: string,
+  blob: Uint8Array,
+): Promise<DeckOpen> {
   const opened = await openGzipBlob(platform, key, blob, () => associatedData(platform, linkId, deckId), {
     version: DECK_BLOB_VERSION,
     maxPlainBytes: MAX_PLAIN_BYTES,

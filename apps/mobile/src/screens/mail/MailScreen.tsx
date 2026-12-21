@@ -1,15 +1,42 @@
-import type { MailAddress, Mailbox, MailAttachment, MailFailure, MailFolder, MailMessage } from "@studium-autopilot/uni";
+import type {
+  MailAddress,
+  Mailbox,
+  MailAttachment,
+  MailFailure,
+  MailFolder,
+  MailMessage,
+} from "@studium-autopilot/uni";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions } from "../../state/store";
 import { openDocument } from "../../platform/openDocument";
-import { DenseRow, EmptyState, LockCard, type PageAction, RowGroup, Screen, SPACE, Txt, useLayout, useTheme, useToast } from "../../ui";
+import {
+  DenseRow,
+  EmptyState,
+  LockCard,
+  type PageAction,
+  RowGroup,
+  Screen,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+  useToast,
+} from "../../ui";
 import { MailBody } from "./MailBody";
 import { mailTextColumn } from "./mailLayout";
 import { knownMail, markSeen, rememberOpened, touch } from "./mailSession";
-import { NO_SUBJECT, addressField, attachmentGoneText, attachmentMeta, failureText, mailTime, personOf } from "./mailText";
+import {
+  NO_SUBJECT,
+  addressField,
+  attachmentGoneText,
+  attachmentMeta,
+  failureText,
+  mailTime,
+  personOf,
+} from "./mailText";
 import { useMailAccess } from "./useMailAccess";
 
 const FOLDERS: readonly MailFolder[] = ["inbox", "sent", "drafts"];
@@ -49,12 +76,15 @@ export function MailScreen() {
     };
   }, [mailbox, folder, uid]);
 
-  const reply = (modus: "antworten" | "allen" | "weiterleiten") => router.push({ pathname: "/mail-neu", params: { modus, ordner: folder, uid: String(uid) } });
+  const reply = (modus: "antworten" | "allen" | "weiterleiten") =>
+    router.push({ pathname: "/mail-neu", params: { modus, ordner: folder, uid: String(uid) } });
   const actions: PageAction[] =
     message && folder !== "drafts"
       ? [
           { icon: "arrowshape.turn.up.left", label: "Antworten", onPress: () => reply("antworten") },
-          ...(message.summary.to.length + message.cc.length > 1 ? [{ icon: "arrowshape.turn.up.left.2" as const, label: "Allen antworten", onPress: () => reply("allen") }] : []),
+          ...(message.summary.to.length + message.cc.length > 1
+            ? [{ icon: "arrowshape.turn.up.left.2" as const, label: "Allen antworten", onPress: () => reply("allen") }]
+            : []),
           { icon: "arrowshape.turn.up.right", label: "Weiterleiten", onPress: () => reply("weiterleiten") },
         ]
       : [];
@@ -66,7 +96,11 @@ export function MailScreen() {
   if (access && access.kind !== "ready") {
     return (
       <Screen head={head}>
-        <LockCard title="Uni-Postfach" text="Mit deinem Uni-Login liest und schreibst du hier deine Uni-Mails." lock={access.kind === "refused" ? "refused" : "none"} />
+        <LockCard
+          title="Uni-Postfach"
+          text="Mit deinem Uni-Login liest und schreibst du hier deine Uni-Mails."
+          lock={access.kind === "refused" ? "refused" : "none"}
+        />
       </Screen>
     );
   }
@@ -78,7 +112,9 @@ export function MailScreen() {
     );
   }
   const problem = failure ? failureText(failure) : null;
-  const lines = summary ? <MailHead from={summary.from} to={summary.to} cc={message?.cc ?? []} receivedAt={summary.receivedAt} /> : null;
+  const lines = summary ? (
+    <MailHead from={summary.from} to={summary.to} cc={message?.cc ?? []} receivedAt={summary.receivedAt} />
+  ) : null;
   const body = failure ? (
     problem ? (
       <Txt tone="warn">{problem}</Txt>
@@ -90,7 +126,8 @@ export function MailScreen() {
   ) : (
     <Txt tone="muted">Lädt …</Txt>
   );
-  const attachments = message?.attachments.length && mailbox ? <Attachments mailbox={mailbox} message={message} cached={files} /> : null;
+  const attachments =
+    message?.attachments.length && mailbox ? <Attachments mailbox={mailbox} message={message} cached={files} /> : null;
   const column = mailTextColumn(width - 2 * margin, gap, fontScale);
   if (column !== null) {
     // A wide iPad: who and when over the text in lines that read, the attachments in the column beside them.
@@ -119,7 +156,17 @@ export function MailScreen() {
  * Who wrote, first, as Mail and Outlook lead (review o4: beside the text the sender was read after it): the sender's name in the
  * rows' title weight with the time at the line's end, the address under it, then An and Kopie; a hairline closes it.
  */
-function MailHead({ from, to, cc, receivedAt }: { from: MailAddress | null; to: readonly MailAddress[]; cc: readonly MailAddress[]; receivedAt: number }) {
+function MailHead({
+  from,
+  to,
+  cc,
+  receivedAt,
+}: {
+  from: MailAddress | null;
+  to: readonly MailAddress[];
+  cc: readonly MailAddress[];
+  receivedAt: number;
+}) {
   const { colors } = useTheme();
   const name = from?.name?.trim();
   return (
@@ -188,7 +235,10 @@ function Attachments({ mailbox, message, cached }: { mailbox: Mailbox; message: 
         setBusy(attachment.part);
         touch(mailbox);
         const result = await mailbox.attachment(message.summary.folder, message.summary.uid, attachment.part);
-        if (result.kind !== "ok") return mounted.current ? toast({ text: failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt." }) : undefined;
+        if (result.kind !== "ok")
+          return mounted.current
+            ? toast({ text: failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt." })
+            : undefined;
         file = await actions.cacheMailAttachment(attachment.fileName, result.value);
         cached.set(attachment.part, file);
       }
@@ -213,7 +263,11 @@ function Attachments({ mailbox, message, cached }: { mailbox: Mailbox; message: 
         <DenseRow
           key={attachment.part}
           title={attachment.fileName}
-          meta={busy === attachment.part ? "lädt …" : attachmentMeta(attachment.fileName, attachment.mimeType, attachment.encodedSize)}
+          meta={
+            busy === attachment.part
+              ? "lädt …"
+              : attachmentMeta(attachment.fileName, attachment.mimeType, attachment.encodedSize)
+          }
           end={{ kind: "chevron" }}
           onPress={() => void open(attachment)}
         />
@@ -227,6 +281,13 @@ const styles = StyleSheet.create({
   side: { flex: 1, minWidth: 0, gap: SPACE.l },
   head: { gap: 2, paddingBottom: SPACE.m, borderBottomWidth: StyleSheet.hairlineWidth },
   // The time beside the name where both fit, else under it.
-  fromLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m, marginBottom: 2 },
+  fromLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: SPACE.m,
+    marginBottom: 2,
+  },
   from: { flexShrink: 1 },
 });

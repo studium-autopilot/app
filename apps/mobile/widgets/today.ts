@@ -3,26 +3,61 @@
  * snapshot, the moment, the colours and the widgets' sizes (their texts are set for them, `fit.ts`), so the app computes a whole
  * timeline ahead (midnights, session ends, deadlines) and the widget only draws.
  */
-import { addDays, planWeek, type BerlinTime, type EmptyWeek, type IsoDate, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
+import {
+  addDays,
+  planWeek,
+  type BerlinTime,
+  type EmptyWeek,
+  type IsoDate,
+  type WidgetSession,
+  type WidgetSnapshot,
+} from "@studium-autopilot/core";
 import { nameForms, nameHead, roomForm, roomForms } from "../src/ui/charts/pure";
 import { COURSE_KIND_LABEL, joinParts, shortDate, SHRINK, textWidth, timeRange, unofficialLabel } from "../src/ui/text";
 import { moduleSwatch } from "./colours";
 import { dueItems } from "./due";
-import { FIT_LAYOUT, fitsLine, lockHeadRoom, rowWidth, smallTitleRoom, tileTitleRoom, timeWidth, todayRows } from "./fit";
+import {
+  FIT_LAYOUT,
+  fitsLine,
+  lockHeadRoom,
+  rowWidth,
+  smallTitleRoom,
+  tileTitleRoom,
+  timeWidth,
+  todayRows,
+} from "./fit";
 import type { NextProps, SessionRow, SwatchKey, TodayProps, WidgetColours } from "./props";
 import { SMALLEST_SIZES, type WidgetSizes } from "./size";
 
 const LOOK_AHEAD_DAYS = 7;
 
-const lockFit = (sizes: WidgetSizes) => ({ head: lockHeadRoom(sizes.lock), headSizes: FIT_LAYOUT.lock.sizes, inline: sizes.inline });
+const lockFit = (sizes: WidgetSizes) => ({
+  head: lockHeadRoom(sizes.lock),
+  headSizes: FIT_LAYOUT.lock.sizes,
+  inline: sizes.inline,
+});
 
-export function nextProps(snapshot: WidgetSnapshot, at: BerlinTime, colours: WidgetColours, sizes: WidgetSizes = SMALLEST_SIZES): NextProps {
-  const fit = { title: (note: boolean) => smallTitleRoom(sizes.small, note), sizes: FIT_LAYOUT.small.sizes, ...lockFit(sizes) };
-  return { colours, items: dueItems(snapshot, at, ["deadline", "exam", "interimTest"], 1, fit), empty: "Keine Fristen und Prüfungen" };
+export function nextProps(
+  snapshot: WidgetSnapshot,
+  at: BerlinTime,
+  colours: WidgetColours,
+  sizes: WidgetSizes = SMALLEST_SIZES,
+): NextProps {
+  const fit = {
+    title: (note: boolean) => smallTitleRoom(sizes.small, note),
+    sizes: FIT_LAYOUT.small.sizes,
+    ...lockFit(sizes),
+  };
+  return {
+    colours,
+    items: dueItems(snapshot, at, ["deadline", "exam", "interimTest"], 1, fit),
+    empty: "Keine Fristen und Prüfungen",
+  };
 }
 
 /** Cancelled because of a break or a day off: shown quietly and never a reason to show a day. */
-export const quietlyCancelled = (session: WidgetSession) => session.cancelReason === "break" || session.cancelReason === "dayOff";
+export const quietlyCancelled = (session: WidgetSession) =>
+  session.cancelReason === "break" || session.cancelReason === "dayOff";
 
 export function sessionsOn(snapshot: WidgetSnapshot, date: IsoDate): WidgetSession[] {
   return snapshot.weeks
@@ -67,15 +102,20 @@ function sessionRow(session: WidgetSession, width: number, index: number): Sessi
   // What the kind takes after a name: " · Vorlesung".
   const after = name ? textWidth(joinParts(name, kind), "regular") - textWidth(name, "regular") : 0;
   const head = name ? nameHead(name, width - after, "regular", 1).join(" ") : "";
-  const forms = (heads: string[]) => [...(name ? nameForms(name) : []), ...heads, session.moduleCode].filter((form): form is string => Boolean(form));
+  const forms = (heads: string[]) =>
+    [...(name ? nameForms(name) : []), ...heads, session.moduleCode].filter((form): form is string => Boolean(form));
   const names = forms([head]).map((form) => joinParts(form, kind));
   // A room ahead of the name: the longest name, with its kind or without ("HS 21 · Global Strategy" on an iPad mini), its first
   // words for what the shortest room leaves ("Raum 037 · Global"), its code, each with the longest room that fits. With a module,
   // never the room alone ("HS Mineralogie/LMB H102" on an iPhone SE left no module); without one, the kind, then the room alone.
   const ahead = textWidth(joinParts(shortest, name ?? ""), "regular") - textWidth(name ?? "", "regular");
   const roomHead = name && beside === undefined ? nameHead(name, width - ahead, "regular", 1).join(" ") : "";
-  const behind = names.length > 0 ? forms([head, roomHead]).flatMap((form) => [joinParts(form, kind), form]) : [kind, ""];
-  const led = beside === undefined ? behind.flatMap((title) => rooms.map((room) => joinParts(room, title))).find((title) => fits(title, width)) : undefined;
+  const behind =
+    names.length > 0 ? forms([head, roomHead]).flatMap((form) => [joinParts(form, kind), form]) : [kind, ""];
+  const led =
+    beside === undefined
+      ? behind.flatMap((title) => rooms.map((room) => joinParts(room, title))).find((title) => fits(title, width))
+      : undefined;
   return {
     // Two groups of one module at one time are two rows: the place in the list keeps their keys apart.
     key: `${session.date}-${session.startMinute}-${session.endMinute}-${session.moduleCode ?? session.kind}-${index}`,
@@ -92,7 +132,14 @@ function sessionRow(session: WidgetSession, width: number, index: number): Sessi
 export function emptyWeekText(empty: EmptyWeek | null, today: IsoDate): string {
   switch (empty?.kind) {
     case "break":
-      return empty.break.name ?? (empty.break.kind === "christmas" ? "Weihnachtspause" : empty.break.kind === "whitsun" ? "Pfingstpause" : "vorlesungsfrei");
+      return (
+        empty.break.name ??
+        (empty.break.kind === "christmas"
+          ? "Weihnachtspause"
+          : empty.break.kind === "whitsun"
+            ? "Pfingstpause"
+            : "vorlesungsfrei")
+      );
     case "beforeLectures":
       return `Vorlesungen ab ${shortDate(empty.lectureStart, today)}`;
     case "lectureFree":
@@ -106,7 +153,12 @@ export function emptyWeekText(empty: EmptyWeek | null, today: IsoDate): string {
  * Today's sessions that haven't ended; once the day is over (or on a free day) the next day with teaching within a week,
  * headed "Morgen" or its date.
  */
-export function todayProps(snapshot: WidgetSnapshot, at: BerlinTime, colours: WidgetColours, sizes: WidgetSizes = SMALLEST_SIZES): TodayProps {
+export function todayProps(
+  snapshot: WidgetSnapshot,
+  at: BerlinTime,
+  colours: WidgetColours,
+  sizes: WidgetSizes = SMALLEST_SIZES,
+): TodayProps {
   let heading = "Heute";
   let list = sessionsOn(snapshot, at.date).filter((s) => s.endMinute > at.minute);
   if (list.every(quietlyCancelled)) {
@@ -131,7 +183,11 @@ export function todayProps(snapshot: WidgetSnapshot, at: BerlinTime, colours: Wi
     rowGap: gap,
     more: hidden > 0 ? `+ ${hidden} weitere` : "",
     empty: emptyWeekText(week?.empty ?? null, at.date),
-    deadline: dueItems(snapshot, at, ["deadline"], 1, { title: (note) => tileTitleRoom(sizes.medium, note), sizes: FIT_LAYOUT.tile.sizes, ...lockFit(sizes) }),
+    deadline: dueItems(snapshot, at, ["deadline"], 1, {
+      title: (note) => tileTitleRoom(sizes.medium, note),
+      sizes: FIT_LAYOUT.tile.sizes,
+      ...lockFit(sizes),
+    }),
     noDeadline: "Keine Fristen",
   };
 }

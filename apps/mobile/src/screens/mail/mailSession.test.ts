@@ -2,7 +2,8 @@ import type { Mailbox, MailMessage, MailSummary } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
 import { followMailbox, knownMail, loadFolder, openedMail, rememberOpened } from "./mailSession";
 
-const summary = (uid: number): MailSummary => ({ uid, folder: "inbox", subject: `Betreff ${uid}`, seen: false }) as unknown as MailSummary;
+const summary = (uid: number): MailSummary =>
+  ({ uid, folder: "inbox", subject: `Betreff ${uid}`, seen: false }) as unknown as MailSummary;
 const message = (uid: number): MailMessage => ({ summary: summary(uid) }) as unknown as MailMessage;
 
 /** A mailbox whose list answers with the given mails, or throws. */

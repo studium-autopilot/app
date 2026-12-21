@@ -40,7 +40,12 @@ export interface ExamTime {
  * the break doesn't keep it (review U8-V5, R2-2). Null otherwise, and the week shows alone: before lectures, in a week of the
  * break, or with no exam near.
  */
-export function examTime(empty: EmptyWeek | null, exams: readonly Exam[], today: IsoDate, inBreak: boolean): ExamTime | null {
+export function examTime(
+  empty: EmptyWeek | null,
+  exams: readonly Exam[],
+  today: IsoDate,
+  inBreak: boolean,
+): ExamTime | null {
   const afterLectures = empty?.kind === "lectureFree";
   const lectures = empty === null || empty.kind === "noSessions";
   if (!afterLectures && !(lectures && examNear(exams, today, inBreak))) return null;
@@ -69,14 +74,22 @@ export function examPin(exam: Exam, name: string, today: IsoDate, dated: boolean
   const left = distance(exam.date, today);
   const at = timeRange(exam.startMinute, exam.event.endMinute).replace("–", " bis ");
   const label = [name, shortDate(exam.date, today), at, left].filter(Boolean).join(", ");
-  return { code: exam.moduleCode ?? exam.event.title, line: dated ? `${weekdayShort(exam.date)} ${dayOfMonth(exam.date)}.` : left, tone: "text", label };
+  return {
+    code: exam.moduleCode ?? exam.event.title,
+    line: dated ? `${weekdayShort(exam.date)} ${dayOfMonth(exam.date)}.` : left,
+    tone: "text",
+    label,
+  };
 }
 
 /**
  * The state the card's head says once: one every exam's row shares, and only when every exam has a row. With rows for today's
  * and tomorrow's alone, a state they share moved into the head as if the other pinned exams had it too (review U8 R2-4).
  */
-export function cardShared(rows: readonly { exam: Exam; pills: readonly StatePill[] }[], exams: readonly Exam[]): StatePill | null {
+export function cardShared(
+  rows: readonly { exam: Exam; pills: readonly StatePill[] }[],
+  exams: readonly Exam[],
+): StatePill | null {
   if (exams.some((exam) => !rows.some((row) => row.exam === exam))) return null;
   return sharedPill(rows.map((row) => row.pills));
 }
@@ -87,7 +100,12 @@ export function cardShared(rows: readonly { exam: Exam; pills: readonly StatePil
  */
 function examNear(exams: readonly Exam[], today: IsoDate, inBreak: boolean): boolean {
   const counted = exams.filter((exam) => !exam.interimTest && !exam.done);
-  if (inBreak) return counted.some((exam) => daysBetween(today, exam.date) >= 0 && daysBetween(today, exam.date) <= NEAR_DAYS);
+  if (inBreak)
+    return counted.some((exam) => daysBetween(today, exam.date) >= 0 && daysBetween(today, exam.date) <= NEAR_DAYS);
   if (counted.some((exam) => Math.abs(daysBetween(today, exam.date)) <= NEAR_DAYS)) return true;
-  return counted.some((before) => before.date <= today && counted.some((after) => after.date >= today && daysBetween(before.date, after.date) <= BRIDGE_DAYS));
+  return counted.some(
+    (before) =>
+      before.date <= today &&
+      counted.some((after) => after.date >= today && daysBetween(before.date, after.date) <= BRIDGE_DAYS),
+  );
 }

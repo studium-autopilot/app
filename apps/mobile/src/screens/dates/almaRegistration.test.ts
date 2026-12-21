@@ -1,4 +1,12 @@
-import { bundledCatalog, examsInChosenSitting, publishedCalendar, type ModuleState, type ProgrammeCatalog, type StudyData, type StudyEvent } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  examsInChosenSitting,
+  publishedCalendar,
+  type ModuleState,
+  type ProgrammeCatalog,
+  type StudyData,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { almaRegistration, registerPatch, withdrawPatch } from "./almaRegistration";
 
@@ -13,19 +21,38 @@ const calendar = {
 
 const exam = (patch: Partial<StudyEvent> = {}): StudyEvent =>
   ({
-    id: "central:b180", source: "central", title: "Klausur B180", category: "exam", start: "2027-01-30",
-    moduleCode: "B180", optional: false, estimated: false, resit: false, interimTest: false, cancelled: false, ...patch,
+    id: "central:b180",
+    source: "central",
+    title: "Klausur B180",
+    category: "exam",
+    start: "2027-01-30",
+    moduleCode: "B180",
+    optional: false,
+    estimated: false,
+    resit: false,
+    interimTest: false,
+    cancelled: false,
+    ...patch,
   }) as StudyEvent;
 
 const study = (modules: ModuleState[] = [], events: StudyEvent[] = []) =>
-  ({ catalog: bundledCatalog(), profile: { track: "open", studyStart: "WS 2026/27", leaveSemesters: [] }, calendar, modules, events, eventStates: [] }) as unknown as StudyData;
+  ({
+    catalog: bundledCatalog(),
+    profile: { track: "open", studyStart: "WS 2026/27", leaveSemesters: [] },
+    calendar,
+    modules,
+    events,
+    eventStates: [],
+  }) as unknown as StudyData;
 
 const b180 = (patch: Partial<ModuleState> = {}): ModuleState => ({ code: "B180", status: "running", ...patch });
 
 describe("almaRegistration state transitions", () => {
   it("computes withdrawal deadline and refuses registration for passed, interim-test or 3rd-failed modules", () => {
     expect(almaRegistration(exam(), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toBe("2027-01-29");
-    expect(almaRegistration(exam({ estimated: true }), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toBeNull();
+    expect(
+      almaRegistration(exam({ estimated: true }), study([b180({ status: "registered" })]), TODAY)?.withdrawBy,
+    ).toBeNull();
     expect(almaRegistration(exam(), study([b180({ status: "passed", grade: 2 })]), TODAY)).toBeNull();
     expect(almaRegistration(exam(), study([b180({ status: "failed", attempt: 3 })]), TODAY)).toBeNull();
     expect(almaRegistration(exam({ interimTest: true }), study([b180()]), TODAY)).toBeNull();
@@ -50,7 +77,9 @@ describe("almaRegistration state transitions", () => {
     const state = almaRegistration(resit, study([registered], [main, resit]), TODAY);
     const withdrawn = { ...registered, ...withdrawPatch(registered, undefined, state?.mainExamAhead ?? false) };
     expect(withdrawn).toMatchObject({ status: "failed", attempt: 1 });
-    expect(examsInChosenSitting(study([withdrawn], [main, resit]) as never, TODAY).map((e) => e.event.id)).toContain("central:b180");
+    expect(examsInChosenSitting(study([withdrawn], [main, resit]) as never, TODAY).map((e) => e.event.id)).toContain(
+      "central:b180",
+    );
   });
 });
 
@@ -72,7 +101,11 @@ describe("almaRegistration in a degree made of parts", () => {
     },
   });
   const secondFailed = (catalog: ProgrammeCatalog, code: string) =>
-    almaRegistration(exam({ id: `central:${code}`, title: `Klausur ${code}`, moduleCode: code }), { ...study([{ code, status: "failed", attempt: 2 }]), catalog }, TODAY);
+    almaRegistration(
+      exam({ id: `central:${code}`, title: `Klausur ${code}`, moduleCode: code }),
+      { ...study([{ code, status: "failed", attempt: 2 }]), catalog },
+      TODAY,
+    );
 
   it("offers a retake only while the module's own part's rules leave an attempt, whichever part comes first", () => {
     expect(secondFailed(degree(cl, ecoba), "B110")).toMatchObject({ code: "B110", on: false, status: "failed" });

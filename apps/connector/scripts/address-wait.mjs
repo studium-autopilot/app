@@ -30,7 +30,12 @@ const pause = Number(seconds) * 1000;
 /** One answer to the metadata path, as `arrival` reads it; no redirect followed. */
 const ask = () =>
   fetch(`${origin}${ARRIVAL_PATH}`, { redirect: "manual", signal: AbortSignal.timeout(15_000) }).then(
-    async (response) => ({ status: response.status, location: response.headers.get("location"), hsts: response.headers.get("strict-transport-security"), body: (await response.text().catch(() => "")).slice(0, 65_536) }),
+    async (response) => ({
+      status: response.status,
+      location: response.headers.get("location"),
+      hsts: response.headers.get("strict-transport-security"),
+      body: (await response.text().catch(() => "")).slice(0, 65_536),
+    }),
     (error) => ({ status: 0, location: null, hsts: null, body: "", error: error.cause?.code ?? error.message }),
   );
 
@@ -46,11 +51,15 @@ for (;;) {
   // Any other answer starts the count again: one from an edge on older code is what the three must rule out.
   inARow = state.kind === "arrived" ? inARow + 1 : 0;
   if (inARow === IN_A_ROW) {
-    console.log(`  answers as a version that serves HTTPS only, ${IN_A_ROW} times in a row, after ${Math.round((Date.now() - start) / 1000)} s`);
+    console.log(
+      `  answers as a version that serves HTTPS only, ${IN_A_ROW} times in a row, after ${Math.round((Date.now() - start) / 1000)} s`,
+    );
     process.exit(0);
   }
   if (Date.now() + pause > deadline) {
-    console.log(`  last answer: ${state.kind === "arrived" ? `as a version that serves HTTPS only, ${inARow} of ${IN_A_ROW} in a row` : state.last}`);
+    console.log(
+      `  last answer: ${state.kind === "arrived" ? `as a version that serves HTTPS only, ${inARow} of ${IN_A_ROW} in a row` : state.last}`,
+    );
     process.exit(1);
   }
   await new Promise((done) => setTimeout(done, pause));

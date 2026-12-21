@@ -7,17 +7,30 @@ import type { StudyRules } from "../types";
 import { MRPO_ADDITIONAL, MRPO_GRADE, PHIL_ORDINANCES } from "./philSources";
 
 const BT_LKT = { doc: "BT M.A. Literatur- und Kulturtheorie 2022", kind: "ordinance" as const, url: PHIL_ORDINANCES };
-const MHB_LKT = { doc: "Modulhandbuch M.A. Literatur- und Kulturtheorie", kind: "handbook" as const, url: PHIL_ORDINANCES };
+const MHB_LKT = {
+  doc: "Modulhandbuch M.A. Literatur- und Kulturtheorie",
+  kind: "handbook" as const,
+  url: PHIL_ORDINANCES,
+};
 
 export const NEUPHILOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "ma-literatur-und-kulturtheorie-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_LKT, ref: "§ 11 S. 2", page: "S. 164" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_LKT, ref: "§ 11 S. 2", page: "S. 164" }],
+    },
     procedure: "mrpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
-      admission: { wording: "Alle Module LKT-MA-01 bis LKT-MA-08", ects: null, sources: [{ ...MHB_LKT, ref: "LKT-MA-09", page: "S. 18" }] },
+      admission: {
+        wording: "Alle Module LKT-MA-01 bis LKT-MA-08",
+        ects: null,
+        sources: [{ ...MHB_LKT, ref: "LKT-MA-09", page: "S. 18" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -27,6 +40,10 @@ export const NEUPHILOLOGIE_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_LKT, ref: "§ 9", page: "S. 164" }, MRPO_GRADE],
     },
-    additional: { maxEcts: 27, wording: "aus den Modulen des Studiengangs", sources: [{ ...BT_LKT, ref: "§ 3 Abs. 3 S. 1", page: "S. 162" }, MRPO_ADDITIONAL] },
+    additional: {
+      maxEcts: 27,
+      wording: "aus den Modulen des Studiengangs",
+      sources: [{ ...BT_LKT, ref: "§ 3 Abs. 3 S. 1", page: "S. 162" }, MRPO_ADDITIONAL],
+    },
   },
 ];

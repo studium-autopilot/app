@@ -16,7 +16,16 @@ import { openLabel, sealLabel } from "../labels";
 import { isRelayId } from "../parts";
 import { failureOf } from "./answers";
 import type { CreationGate } from "./create";
-import { asMember, bodyOf, failed, jsonBody, SETUP_MS, type ClientDeps, type SetupFailed, type SpaceSecret } from "./http";
+import {
+  asMember,
+  bodyOf,
+  failed,
+  jsonBody,
+  SETUP_MS,
+  type ClientDeps,
+  type SetupFailed,
+  type SpaceSecret,
+} from "./http";
 
 const TOKEN_BYTES = 32;
 /** How long a join waits for its gate's proof before it claims without one: App Attest takes under 2 s where Apple answers. */
@@ -32,9 +41,18 @@ export async function issueJoin(deps: ClientDeps, member: SpaceSecret, label: st
   const sealed = await sealLabel(deps.platform, keys.keys, member, label);
   if (sealed.kind !== "sealed") return failed("broken");
   const code = newJoinCode(deps.platform);
-  const join = await sealJoin(deps.platform, code, { space: member.space, spaceKey: member.key, slot: member.slot, sealedLabel: sealed.sealedLabel });
+  const join = await sealJoin(deps.platform, code, {
+    space: member.space,
+    spaceKey: member.key,
+    slot: member.slot,
+    sealedLabel: sealed.sealedLabel,
+  });
   if (join.kind !== "sealed") return failed("broken");
-  const answer = await asMember(deps, member, { method: "POST", path: "join", ...jsonBody({ lookup: join.lookup, blob: join.blob }) });
+  const answer = await asMember(deps, member, {
+    method: "POST",
+    path: "join",
+    ...jsonBody({ lookup: join.lookup, blob: join.blob }),
+  });
   if (!answer) return failed("offline");
   if (answer.status !== 201) return failureOf(deps.platform, answer);
   const expiresAt = bodyOf(deps.platform, answer)?.expires_at;
@@ -55,7 +73,12 @@ const NONE: Attestation = { kind: "none" };
  * itself: its claim would only meet the same.
  */
 async function joinAttestation(deps: ClientDeps, gate: CreationGate, token: string): Promise<Attestation> {
-  const asked = await deps.http({ method: "POST", path: "challenge", ...jsonBody({ kind: gate.kind }), timeoutMs: SETUP_MS });
+  const asked = await deps.http({
+    method: "POST",
+    path: "challenge",
+    ...jsonBody({ kind: gate.kind }),
+    timeoutMs: SETUP_MS,
+  });
   if (!asked) return failed("offline");
   if (asked.status !== 200) {
     const failure = failureOf(deps.platform, asked);
@@ -88,7 +111,14 @@ export async function claimJoin(deps: ClientDeps, typed: string, attest?: Creati
   if (!answer) return failed("offline");
   if (answer.status !== 201) return failureOf(deps.platform, answer);
   const { space, slot, blob } = bodyOf(deps.platform, answer) ?? {};
-  if (typeof space !== "string" || typeof slot !== "string" || typeof blob !== "string" || !isRelayId(space) || !isRelayId(slot)) return failed("broken", answer);
+  if (
+    typeof space !== "string" ||
+    typeof slot !== "string" ||
+    typeof blob !== "string" ||
+    !isRelayId(space) ||
+    !isRelayId(slot)
+  )
+    return failed("broken", answer);
   const opened = await openJoin(deps.platform, read.code, blob);
   if (opened.kind !== "ok" || opened.payload.space !== space) {
     await asMember(deps, { space, slot, token }, { method: "DELETE", path: `devices/${slot}` });
@@ -96,7 +126,10 @@ export async function claimJoin(deps: ClientDeps, typed: string, attest?: Creati
   }
   const joined: SpaceSecret = { space, slot, token, key: opened.payload.spaceKey };
   const keys = await deriveSpaceKeys(deps.platform, joined.key);
-  const by = keys.kind === "ok" ? await openLabel(deps.platform, keys.keys, { space, slot: opened.payload.slot }, opened.payload.sealedLabel) : null;
+  const by =
+    keys.kind === "ok"
+      ? await openLabel(deps.platform, keys.keys, { space, slot: opened.payload.slot }, opened.payload.sealedLabel)
+      : null;
   return { kind: "joined", space: joined, by: by?.kind === "ok" ? by.label : null };
 }
 
@@ -107,7 +140,11 @@ export async function sendLabel(deps: ClientDeps, member: SpaceSecret, label: st
   const keys = await deriveSpaceKeys(deps.platform, member.key);
   const sealed = keys.kind === "ok" ? await sealLabel(deps.platform, keys.keys, member, label) : null;
   if (sealed?.kind !== "sealed") return failed("broken");
-  const answer = await asMember(deps, member, { method: "PUT", path: "label", ...jsonBody({ label: sealed.sealedLabel }) });
+  const answer = await asMember(deps, member, {
+    method: "PUT",
+    path: "label",
+    ...jsonBody({ label: sealed.sealedLabel }),
+  });
   if (!answer) return failed("offline");
   return answer.status === 204 ? { kind: "ok" } : failureOf(deps.platform, answer);
 }

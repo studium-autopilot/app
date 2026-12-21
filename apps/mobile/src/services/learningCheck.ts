@@ -3,7 +3,14 @@
  * answered Gewusst or Vergessen and written to the log as an ordinary rating (Good or Again), so sync, undo and replay treat it
  * like any other. A forgotten card lapses into its relearning steps and so is back in Lernen; the round only counts it.
  */
-import { checkRound, currentOptions, isLearnt, learningDay, type CardId, type StudyScope } from "@studium-autopilot/core";
+import {
+  checkRound,
+  currentOptions,
+  isLearnt,
+  learningDay,
+  type CardId,
+  type StudyScope,
+} from "@studium-autopilot/core";
 import type { LearningScope } from "../state/learning";
 import { rateCard, undoRating } from "./learningLog";
 import type { Engine } from "./learningSession";

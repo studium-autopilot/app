@@ -1,7 +1,10 @@
 import type { Palette } from "./palette";
 
 /** Semantic text colours every `Txt` and row end may take. */
-export type TextTone = keyof Pick<Palette, "text" | "muted" | "faint" | "accentText" | "onAccent" | "onSelection" | "good" | "warn" | "bad" | "info">;
+export type TextTone = keyof Pick<
+  Palette,
+  "text" | "muted" | "faint" | "accentText" | "onAccent" | "onSelection" | "good" | "warn" | "bad" | "info"
+>;
 
 /** Semantic state tone for pills, row state words, and badges. */
 export type Tone = "good" | "warn" | "bad" | "info" | "accent" | "neutral";

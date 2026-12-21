@@ -8,7 +8,17 @@
  */
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 import { fakeAppAttestGate } from "./attest";
-import { createRelay, inviteGate, openGate, type Relay, type RelayDb, type RelayDeps, type RelayRequest, type RelayResponse, type SpaceGate } from "../../server";
+import {
+  createRelay,
+  inviteGate,
+  openGate,
+  type Relay,
+  type RelayDb,
+  type RelayDeps,
+  type RelayRequest,
+  type RelayResponse,
+  type SpaceGate,
+} from "../../server";
 import { SYNC_PREFIX } from "../../protocol";
 import { DEFAULT_BUDGET, worldBucket, type RelayIsolate, type World, type WorldOptions } from "../suites/world";
 import { memoryBucket, type MemoryBucket } from "./memoryBucket";
@@ -46,19 +56,31 @@ export async function relayRequestOf(request: Request): Promise<RelayRequest> {
 }
 
 export function responseOf(answer: RelayResponse): Response {
-  const body = answer.body === null ? null : typeof answer.body === "string" ? answer.body : (answer.body.stream as ConstructorParameters<typeof Response>[0]);
+  const body =
+    answer.body === null
+      ? null
+      : typeof answer.body === "string"
+        ? answer.body
+        : (answer.body.stream as ConstructorParameters<typeof Response>[0]);
   return new Response(body, { status: answer.status, headers: answer.headers });
 }
 
 /** `relay` as an isolate a test drives, its `waitUntil` work kept in `pending`. */
 export function isolateOver(relay: Relay, pending: Promise<unknown>[]): RelayIsolate {
   return {
-    fetch: async (input, init) => responseOf(await relay.fetch(await relayRequestOf(new Request(input, init)), { waitUntil: (promise) => void pending.push(promise) })),
+    fetch: async (input, init) =>
+      responseOf(
+        await relay.fetch(await relayRequestOf(new Request(input, init)), {
+          waitUntil: (promise) => void pending.push(promise),
+        }),
+      ),
     flush: async () => void (await relay.flush()),
   };
 }
 
-export async function fakeRelay(options: WorldOptions & { start?: number; gates?: SpaceGate[]; attest?: boolean } = {}): Promise<FakeRelay> {
+export async function fakeRelay(
+  options: WorldOptions & { start?: number; gates?: SpaceGate[]; attest?: boolean } = {},
+): Promise<FakeRelay> {
   let now = options.start ?? FAKE_START;
   const clock = { now: () => now };
   const db = await sqlDb();
@@ -72,7 +94,11 @@ export async function fakeRelay(options: WorldOptions & { start?: number; gates?
     platform,
     clock,
     pepper: new Uint8Array(32).fill(9),
-    gates: options.gates ?? [inviteGate({ platform, invite: FAKE_INVITE }), openGate({ platform, terms: TEST_OPEN }), ...(options.attest ? [fakeAppAttestGate(platform)] : [])],
+    gates: options.gates ?? [
+      inviteGate({ platform, invite: FAKE_INVITE }),
+      openGate({ platform, terms: TEST_OPEN }),
+      ...(options.attest ? [fakeAppAttestGate(platform)] : []),
+    ],
     log: (entry) => void logs.push(entry),
     alert: (kind, numbers) => void alerts.push({ kind, numbers }),
   };
@@ -81,8 +107,13 @@ export async function fakeRelay(options: WorldOptions & { start?: number; gates?
     origin: FAKE_ORIGIN,
     invite: FAKE_INVITE,
     async fetch(input, init) {
-      const request = input instanceof Request && init === undefined ? input : new Request(input instanceof URL ? input.href : input, init);
-      const answer = await relay.fetch(await relayRequestOf(request), { waitUntil: (promise) => void pending.push(promise) });
+      const request =
+        input instanceof Request && init === undefined
+          ? input
+          : new Request(input instanceof URL ? input.href : input, init);
+      const answer = await relay.fetch(await relayRequestOf(request), {
+        waitUntil: (promise) => void pending.push(promise),
+      });
       return responseOf(answer);
     },
     advance: (ms) => void (now += ms),
@@ -96,7 +127,13 @@ export async function fakeRelay(options: WorldOptions & { start?: number; gates?
       return ran;
     },
     objects: async () => [...bucket.objects.keys()].sort(),
-    rows: async <T>(sql: string, ...values: (string | number | null)[]) => (await db.prepare(sql).bind(...values).all<T>()).results,
+    rows: async <T>(sql: string, ...values: (string | number | null)[]) =>
+      (
+        await db
+          .prepare(sql)
+          .bind(...values)
+          .all<T>()
+      ).results,
     plant: async (key, bytes) => void bucket.objects.set(key, { bytes, version: 0, uploaded: now }),
     flush: async () => void (await relay.flush()),
     isolate: () => isolateOver(createRelay(deps), pending),

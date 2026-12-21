@@ -1,13 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { UniError, shibbolethPasswordLogin } from "@studium-autopilot/uni";
-import { IDP, IDP_REJECTED, ILIAS, PLACEHOLDER, SAML_FORM, SECRET, SSO, UNKNOWN_PAGE, html, post, rig, shibbolethRoutes, type Rig } from "./testing/fakeUniversity";
+import {
+  IDP,
+  IDP_REJECTED,
+  ILIAS,
+  PLACEHOLDER,
+  SAML_FORM,
+  SECRET,
+  SSO,
+  UNKNOWN_PAGE,
+  html,
+  post,
+  rig,
+  shibbolethRoutes,
+  type Rig,
+} from "./testing/fakeUniversity";
 
 const DAY = 24 * 60 * 60 * 1000;
 const logIn = (r: Rig, password = PLACEHOLDER) =>
-  shibbolethPasswordLogin({ username: "abc12345", readPassword: async () => password }).logIn(r.renderer.session("ilias"), null);
+  shibbolethPasswordLogin({ username: "abc12345", readPassword: async () => password }).logIn(
+    r.renderer.session("ilias"),
+    null,
+  );
 const withSecret = (r: Rig) => r.hops.filter((h) => `${h.url} ${h.body ?? ""}`.includes(SECRET));
 const kindOf = async (work: Promise<unknown>) => {
-  const error = await work.then(() => null, (caught: unknown) => caught);
+  const error = await work.then(
+    () => null,
+    (caught: unknown) => caught,
+  );
   return error instanceof UniError ? error.kind : null;
 };
 
@@ -51,7 +71,11 @@ describe("uni stored password and login safety (rule 10)", () => {
     await logIn(unclear);
     expect(withSecret(unclear)).toHaveLength(2);
 
-    const consent = rig(shibbolethRoutes(html('<html><body><form id="attributeRelease"><input name="_shib_idp_consentOptions"></form></body></html>')));
+    const consent = rig(
+      shibbolethRoutes(
+        html('<html><body><form id="attributeRelease"><input name="_shib_idp_consentOptions"></form></body></html>'),
+      ),
+    );
     expect(await logIn(consent)).toEqual({ kind: "interactive", reason: "consent" });
     expect(await consent.watch.mayUseStored("ilias")).toBe(false);
     expect(consent.hops.filter((h) => h.method === "POST" && h.url.startsWith(IDP))).toHaveLength(1);

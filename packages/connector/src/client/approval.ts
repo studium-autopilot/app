@@ -23,7 +23,11 @@ export const isApprovalToken = (token: unknown): token is string => typeof token
  * (`studiumautopilot://approve/<token>`), each with nothing after the token. Null for any other link.
  */
 export function approvalTokenOf(link: string, origin: string): string | null {
-  const prefixes = [`${origin}${APPROVAL_PATH}`, `${APP_SCHEME}://${APPROVAL_PATH.slice(1)}`, `${APP_SCHEME}:///${APPROVAL_PATH.slice(1)}`];
+  const prefixes = [
+    `${origin}${APPROVAL_PATH}`,
+    `${APP_SCHEME}://${APPROVAL_PATH.slice(1)}`,
+    `${APP_SCHEME}:///${APPROVAL_PATH.slice(1)}`,
+  ];
   const prefix = prefixes.find((one) => link.startsWith(one));
   if (prefix === undefined) return null;
   const token = link.slice(prefix.length).replace(/\/$/, "");
@@ -57,6 +61,12 @@ export function approvalRequestOf(body: unknown): ApprovalRequest | null {
   if (typeof client !== "string" || !HOST.test(client) || (kind !== "web" && kind !== "local")) return null;
   if (to !== null && (typeof to !== "string" || !HOST.test(to))) return null;
   if (typeof expires_at !== "number" || !Number.isFinite(expires_at) || typeof full !== "boolean") return null;
-  if (typeof max_connections !== "number" || !Number.isInteger(max_connections) || max_connections < 1 || max_connections > 10) return null;
+  if (
+    typeof max_connections !== "number" ||
+    !Number.isInteger(max_connections) ||
+    max_connections < 1 ||
+    max_connections > 10
+  )
+    return null;
   return { client, kind, to, expiresAt: expires_at, maxConnections: max_connections, full };
 }

@@ -15,9 +15,25 @@ export function SegmentBar({ segments, height = 10 }: SegmentBarProps) {
   const { colors } = useTheme();
   const shown = segments.filter((s) => s.value > 0);
   return (
-    <View style={[styles.track, { height, borderRadius: height / 2, backgroundColor: shown.length ? colors.card : colors.track, borderColor: colors.trackBorder }]}>
+    <View
+      style={[
+        styles.track,
+        {
+          height,
+          borderRadius: height / 2,
+          backgroundColor: shown.length ? colors.card : colors.track,
+          borderColor: colors.trackBorder,
+        },
+      ]}
+    >
       {shown.map((s, i) => (
-        <View key={i} style={[{ flex: s.value, backgroundColor: s.color, marginLeft: i ? 1.5 : 0 }, s.edge ? { borderWidth: 1, borderColor: s.edge, borderRadius: height / 2 } : null]} />
+        <View
+          key={i}
+          style={[
+            { flex: s.value, backgroundColor: s.color, marginLeft: i ? 1.5 : 0 },
+            s.edge ? { borderWidth: 1, borderColor: s.edge, borderRadius: height / 2 } : null,
+          ]}
+        />
       ))}
     </View>
   );

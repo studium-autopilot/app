@@ -27,9 +27,21 @@ export function ActionSheetView({ sheet, onAnswer }: { sheet: SheetModel; onAnsw
   const dismiss = () => onAnswer(null);
   useEscape(dismiss);
   return (
-    <Modal transparent visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={dismiss}>
+    <Modal
+      transparent
+      visible
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={dismiss}
+    >
       <View style={[styles.fill, CENTRED ? styles.centred : null]}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: SCRIM }]} onPress={dismiss} accessible={false} importantForAccessibility="no" />
+        <Pressable
+          style={[StyleSheet.absoluteFill, { backgroundColor: SCRIM }]}
+          onPress={dismiss}
+          accessible={false}
+          importantForAccessibility="no"
+        />
         <View
           accessibilityViewIsModal
           role="dialog"
@@ -97,7 +109,12 @@ const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: "flex-end" },
   centred: { justifyContent: "center", alignItems: "center" },
   card: { borderRadius: RADIUS.overlay },
-  panel: { borderTopLeftRadius: RADIUS.overlay, borderTopRightRadius: RADIUS.overlay, overflow: "hidden", paddingTop: SPACE.s },
+  panel: {
+    borderTopLeftRadius: RADIUS.overlay,
+    borderTopRightRadius: RADIUS.overlay,
+    overflow: "hidden",
+    paddingTop: SPACE.s,
+  },
   head: { gap: SPACE.xs, paddingHorizontal: SPACE.xl, paddingTop: SPACE.m, paddingBottom: SPACE.s },
   row: { minHeight: ROW_HEIGHT, justifyContent: "center", paddingHorizontal: SPACE.xl, paddingVertical: SPACE.m },
   rule: { height: StyleSheet.hairlineWidth, marginVertical: SPACE.xs },

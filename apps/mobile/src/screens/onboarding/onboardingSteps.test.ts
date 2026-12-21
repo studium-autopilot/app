@@ -10,7 +10,12 @@ describe("onboardingSteps", () => {
 
   it("leaves out answered steps, never the welcome or the login", () => {
     expect(onboardingSteps({ tracks: 1, groups: 2, leftOut: ["welcome", "about", "login"] })).toEqual([
-      "welcome", "programme", "start", "interests", "storage", "login",
+      "welcome",
+      "programme",
+      "start",
+      "interests",
+      "storage",
+      "login",
     ]);
   });
 });
@@ -18,7 +23,12 @@ describe("onboardingSteps", () => {
 describe("onboardingSteps: the degree's second part", () => {
   it("asks for it right after the programme, only for a programme that heads a degree made of parts", () => {
     expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("part");
-    expect(onboardingSteps({ part: true, tracks: 1, groups: 2 }).slice(0, 4)).toEqual(["welcome", "programme", "part", "start"]);
+    expect(onboardingSteps({ part: true, tracks: 1, groups: 2 }).slice(0, 4)).toEqual([
+      "welcome",
+      "programme",
+      "part",
+      "start",
+    ]);
   });
 
   it("goes back to the programme when a single programme was picked instead, and lists the answer once reached", () => {
@@ -32,7 +42,13 @@ describe("onboardingSteps: the Prüfungsordnung", () => {
   it("asks for it only where the study start leaves two, right after the start", () => {
     expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("po");
     expect(onboardingSteps({ pos: 1, tracks: 1, groups: 2 })).not.toContain("po");
-    expect(onboardingSteps({ pos: 2, tracks: 3, groups: 2 }).slice(0, 5)).toEqual(["welcome", "programme", "start", "po", "track"]);
+    expect(onboardingSteps({ pos: 2, tracks: 3, groups: 2 }).slice(0, 5)).toEqual([
+      "welcome",
+      "programme",
+      "start",
+      "po",
+      "track",
+    ]);
   });
 
   it("goes back to the start when a later start leaves one PO, and lists the answer once reached", () => {

@@ -23,7 +23,13 @@ export interface MissingChoice {
  * out as a "Fehlt etwas?" request when the student goes on (`services/programmeRequest.ts`); the Windows app keeps it, as it
  * sends no "Fehlt etwas?".
  */
-export function MissingProgramme({ choice, onInApp }: { choice: MissingChoice; onInApp: (programme: ProgrammeId) => void }) {
+export function MissingProgramme({
+  choice,
+  onInApp,
+}: {
+  choice: MissingChoice;
+  onInApp: (programme: ProgrammeId) => void;
+}) {
   return (
     <View style={styles.stack}>
       <RowGroup>

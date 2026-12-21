@@ -48,14 +48,16 @@ export function newCardState(): CardState {
   };
 }
 
-export const isLearningPhase = (state: CardState): boolean => state.phase === "learning" || state.phase === "relearning";
+export const isLearningPhase = (state: CardState): boolean =>
+  state.phase === "learning" || state.phase === "relearning";
 
 export type CardStatus = "paused" | "suspended" | "buried" | "new" | "learning" | "due" | "scheduled";
 
 /** What a card is today, for lists and badges. `paused` = its deck is paused. */
 export function cardStatus(state: CardState | undefined, today: number, paused: boolean): CardStatus {
   if (paused) return "paused";
-  if (!state || state.phase === "new") return state?.suspended ? "suspended" : state?.buriedDay === today ? "buried" : "new";
+  if (!state || state.phase === "new")
+    return state?.suspended ? "suspended" : state?.buriedDay === today ? "buried" : "new";
   if (state.suspended) return "suspended";
   if (state.buriedDay === today) return "buried";
   if (isLearningPhase(state)) return "learning";

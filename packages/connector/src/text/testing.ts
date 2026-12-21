@@ -30,7 +30,14 @@ export const TEXT_SOURCES: TextSource[] = [
     changed: "2026-11-18",
     pages: ["Aufgabe 1: Varianz und Erwartungswert", "Aufgabe 2: Die Lagrangefunktion braucht man hier nicht"],
   },
-  { id: "9003", module: null, title: "Studienordnung", path: "Allgemein/Studienordnung.pdf", changed: null, pages: ["Prüfungsordnung § 4 Wiederholung"] },
+  {
+    id: "9003",
+    module: null,
+    title: "Studienordnung",
+    path: "Allgemein/Studienordnung.pdf",
+    changed: null,
+    pages: ["Prüfungsordnung § 4 Wiederholung"],
+  },
 ];
 
 /** Pages of invented words, so a document spans several parts. */
@@ -40,7 +47,11 @@ export function longPages(count: number, words = 400, seed = 1): string[] {
   return Array.from({ length: count }, () => Array.from({ length: words }, () => `wort${next() % 3000}`).join(" "));
 }
 
-export async function packBytes(sources: readonly TextSource[] = TEXT_SOURCES, linkId = TEST_LINK, key: Uint8Array = TEST_KEY): Promise<Uint8Array> {
+export async function packBytes(
+  sources: readonly TextSource[] = TEXT_SOURCES,
+  linkId = TEST_LINK,
+  key: Uint8Array = TEST_KEY,
+): Promise<Uint8Array> {
   const built = await buildTextPack(nodePlatform(), key, linkId, sources, { built: Date.UTC(2026, 10, 16, 12) });
   if (!built) throw new Error("no pack");
   return built.bytes;
@@ -57,7 +68,10 @@ export function storedText(bytes: Uint8Array, options: { replaced?: boolean; upl
 }
 
 /** The access's text for a pack of `sources`, opened under the test key, as `textLoader` gives it. */
-export async function textLoad(sources: readonly TextSource[] = TEXT_SOURCES, options: { replaced?: boolean } = {}): Promise<() => Promise<TextLoad>> {
+export async function textLoad(
+  sources: readonly TextSource[] = TEXT_SOURCES,
+  options: { replaced?: boolean } = {},
+): Promise<() => Promise<TextLoad>> {
   const stored = storedText(await packBytes(sources), options);
   return async () => {
     const pack = await openTextPack(nodePlatform(), TEST_KEY, TEST_LINK, stored);

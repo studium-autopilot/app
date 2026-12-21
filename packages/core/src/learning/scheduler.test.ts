@@ -19,16 +19,34 @@ describe("scheduler", () => {
   it("runs Anki learning steps, graduates on Good, and computes Hard delays", () => {
     const [again, hard, good, easy] = previewRatings(newCardState(), ctx(T0, { fuzz: false }));
     expect([again.phase, again.dueAt - T0, hard.dueAt - T0]).toEqual(["learning", MIN, 5.5 * MIN]);
-    expect([good.phase, good.step, good.dueAt - T0, easy.phase, easy.intervalDays]).toEqual(["learning", 1, 10 * MIN, "review", 8]);
+    expect([good.phase, good.step, good.dueAt - T0, easy.phase, easy.intervalDays]).toEqual([
+      "learning",
+      1,
+      10 * MIN,
+      "review",
+      8,
+    ]);
     const second = rateCard(newCardState(), 3, ctx(T0, { fuzz: false }));
     const graduated = rateCard(second, 3, ctx(T0 + 10 * MIN, { fuzz: false }));
-    expect([graduated.phase, graduated.intervalDays, graduated.dueDay, graduated.reps]).toEqual(["review", 2, today + 2, 2]);
+    expect([graduated.phase, graduated.intervalDays, graduated.dueDay, graduated.reps]).toEqual([
+      "review",
+      2,
+      today + 2,
+      2,
+    ]);
     expect(graduated.dueAt).toBe(learningDayStart(today + 2, 4));
     expect([hardDelayMinutes([1, 10], 0), hardDelayMinutes([10], 0), hardDelayMinutes([], 0)]).toEqual([5.5, 15, null]);
   });
 
   it("orders Hard < Good < Easy on review, lapses to relearning, respects retention, fuzz floor, and leech at 8th lapse", () => {
-    const card = reviewCard({ stability: 12, difficulty: 6, lastReviewAt: T0 - 12 * DAY, intervalDays: 12, dueDay: today, reps: 5 });
+    const card = reviewCard({
+      stability: 12,
+      difficulty: 6,
+      lastReviewAt: T0 - 12 * DAY,
+      intervalDays: 12,
+      dueDay: today,
+      reps: 5,
+    });
     const [again, hard, good, easy] = previewRatings(card, ctx(T0));
     expect(hard.intervalDays).toBeLessThan(good.intervalDays);
     expect(good.intervalDays).toBeLessThan(easy.intervalDays);
@@ -36,7 +54,11 @@ describe("scheduler", () => {
     expect(fuzzedInterval(31.2, 1, 36500, 30, 0)).toBeGreaterThanOrEqual(31);
     const higher = rateCard(card, 3, ctx(T0, { fuzz: false, desiredRetention: 0.95 })).intervalDays;
     expect(higher).toBeLessThan(rateCard(card, 3, ctx(T0, { fuzz: false, desiredRetention: 0.8 })).intervalDays);
-    const eighth = rateCard(reviewCard({ stability: 5, difficulty: 8, lastReviewAt: T0 - 5 * DAY, reps: 3, lapses: 7 }), 1, ctx(T0));
+    const eighth = rateCard(
+      reviewCard({ stability: 5, difficulty: 8, lastReviewAt: T0 - 5 * DAY, reps: 3, lapses: 7 }),
+      1,
+      ctx(T0),
+    );
     expect([eighth.lapses, eighth.leech, eighth.suspended]).toEqual([8, true, false]);
     expect(applyCardAction(eighth, "unsuspend", T0, 4)).toMatchObject({ leech: false, suspended: false });
   });
@@ -56,7 +78,11 @@ describe("scheduler", () => {
     expect(learningDayStart(toDayNumber("2026-10-25"), 4)).toBe(Date.UTC(2026, 9, 25, 3, 0));
     expect(learningDayStart(toDayNumber("2026-03-29"), 4)).toBe(Date.UTC(2026, 2, 29, 2, 0));
     const evening = berlinToUtc("2026-10-24", 22 * 60);
-    const next = rateCard(reviewCard({ stability: 0.8, difficulty: 7, lastReviewAt: evening - DAY, reps: 3 }), 2, ctx(evening, { fuzz: false, maximumInterval: 1 }));
+    const next = rateCard(
+      reviewCard({ stability: 0.8, difficulty: 7, lastReviewAt: evening - DAY, reps: 3 }),
+      2,
+      ctx(evening, { fuzz: false, maximumInterval: 1 }),
+    );
     expect(next.dueAt).toBe(Date.UTC(2026, 9, 25, 3, 0));
   });
 });

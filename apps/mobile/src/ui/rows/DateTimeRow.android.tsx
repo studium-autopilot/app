@@ -30,13 +30,27 @@ function dialogColours(colors: Palette): Partial<MaterialColors> {
  * Android's `DateTimeRow`: the label, and the value in the app's words as a tonal chip; a tap opens Material 3's date picker dialog
  * (a calendar, with the pencil to type) or its time picker dialog (24 hours). Abbrechen, back and a tap outside change nothing.
  */
-function PickerRow({ label, shown, dialog }: { label: string; shown: string; dialog: (close: () => void) => ReactNode }) {
+function PickerRow({
+  label,
+  shown,
+  dialog,
+}: {
+  label: string;
+  shown: string;
+  dialog: (close: () => void) => ReactNode;
+}) {
   const { colors, scheme } = useTheme();
   const { pad } = useLayout();
   const [open, setOpen] = useState(false);
   return (
     <View>
-      <Pressable style={[styles.row, { paddingHorizontal: pad }]} accessibilityRole="button" accessibilityLabel={`${label}: ${shown}`} android_ripple={{ color: colors.border }} onPress={() => setOpen(true)}>
+      <Pressable
+        style={[styles.row, { paddingHorizontal: pad }]}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${shown}`}
+        android_ripple={{ color: colors.border }}
+        onPress={() => setOpen(true)}
+      >
         <Txt variant="rowTitle" style={styles.label} numberOfLines={1}>
           {label}
         </Txt>
@@ -55,7 +69,15 @@ function PickerRow({ label, shown, dialog }: { label: string; shown: string; dia
   );
 }
 
-export function DateRow({ label, value, onChange }: { label: string; value: IsoDate; onChange: (day: IsoDate) => void }) {
+export function DateRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: IsoDate;
+  onChange: (day: IsoDate) => void;
+}) {
   return (
     <PickerRow
       label={label}
@@ -77,7 +99,15 @@ export function DateRow({ label, value, onChange }: { label: string; value: IsoD
 }
 
 /** Minutes after midnight. */
-export function TimeRow({ label, minute, onChange }: { label: string; minute: number; onChange: (minute: number) => void }) {
+export function TimeRow({
+  label,
+  minute,
+  onChange,
+}: {
+  label: string;
+  minute: number;
+  onChange: (minute: number) => void;
+}) {
   return (
     <PickerRow
       label={label}

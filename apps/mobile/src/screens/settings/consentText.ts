@@ -34,7 +34,8 @@ const TEXT_READS =
   "Den Text der PDF-Unterlagen aus ILIAS, die die App geladen hat, Seite für Seite mit Titel, Modul, Ordner und Änderungsdatum, " +
   "damit er darin suchen und Seiten lesen kann: die neuesten zuerst, zusammen bis 3 MB, darüber bleiben die ältesten weg.";
 /** The reading part's last sentence: all an assistant can change. Each notice says it too, and its lead claims no more. */
-const CHANGES = "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, löschen nur ganze Kartenstapel.";
+const CHANGES =
+  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, löschen nur ganze Kartenstapel.";
 /** How well the student knows a deck: the words of "Was dein Assistent lesen kann" that 1.0.0's consent didn't have (version 2). */
 const DECK_STATS =
   "wie viele Karten neu, im Lernen, jung, gefestigt oder ausgesetzt sind, ob er pausiert ist, wie oft du in den letzten 7 und 30 " +
@@ -111,7 +112,8 @@ export const CONSENT_PARTS: readonly { label: string; text: string }[] = [
 ];
 
 /** The notices' lead for what version 4 changed about decks. */
-const ARRIVING = "Ein Kartenstapel, den dein Assistent schickt, kommt jetzt von selbst als neuer Stapel dazu, ohne „Übernehmen“.";
+const ARRIVING =
+  "Ein Kartenstapel, den dein Assistent schickt, kommt jetzt von selbst als neuer Stapel dazu, ohne „Übernehmen“.";
 
 /** The notices' sentence for what version 5 added: the documents' text, in the reading part's words. */
 const TEXT_NEW = `Dein Assistent liest jetzt auch ${TEXT_READS.replace(/^Den /, "den ")}`;
@@ -131,12 +133,19 @@ export function consentNotice(from: number): { title: string; message: string } 
   const part = (label: string) => `${label}: ${CONSENT_PARTS.find((one) => one.label === label)?.text ?? ""}`;
   const plan = `Dein Assistent sieht deinen Lernplan jetzt ${PLAN_READS}.`;
   const parts = (...labels: string[]) => labels.map(part).join("\n\n");
-  if (from >= 5) return { title: "Neu: Kartenstapel löschen", message: `${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL)}` };
+  if (from >= 5)
+    return { title: "Neu: Kartenstapel löschen", message: `${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL)}` };
   if (from >= 4) {
-    return { title: "Neu: Text deiner Unterlagen und Stapel löschen", message: `${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL, NOT_INCLUDED)}` };
+    return {
+      title: "Neu: Text deiner Unterlagen und Stapel löschen",
+      message: `${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL, NOT_INCLUDED)}`,
+    };
   }
   if (from >= 3) {
-    return { title: "Neu: Unterlagen und Kartenstapel", message: `${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED)}` };
+    return {
+      title: "Neu: Unterlagen und Kartenstapel",
+      message: `${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED)}`,
+    };
   }
   if (from >= 2) {
     return {

@@ -7,7 +7,15 @@ import { foldForSearch } from "@studium-autopilot/core";
 import type { Platform } from "../crypto";
 import { MAX_SEALED_DIRECTORY_BYTES, openPiece, readHeader, TEXT_HEADER_BYTES, type PieceName } from "./textBlob";
 import { readDirectory, type DirectoryDocument, type Place, type TextDirectory } from "./textDirectory";
-import { matchTerm, MAX_QUERY_TERMS, MAX_SHARDS_OPENED, planTerm, shardLines, wordsOf, type TermPlan } from "./textIndex";
+import {
+  matchTerm,
+  MAX_QUERY_TERMS,
+  MAX_SHARDS_OPENED,
+  planTerm,
+  shardLines,
+  wordsOf,
+  type TermPlan,
+} from "./textIndex";
 
 /** The pack as a store holds it: its size, its first bytes, and later ranges of the same version (null once it changed). */
 export interface StoredText {
@@ -67,7 +75,10 @@ const EXTENSION = /\.(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,10}$/;
 /** A document's title and folder path as a search reads them: without the file's extension, also where the title carries it. */
 function titleText(document: DirectoryDocument): string {
   const extension = EXTENSION.exec(document.path)?.[0] ?? "";
-  const title = extension !== "" && document.title.toLowerCase().endsWith(extension.toLowerCase()) ? document.title.slice(0, -extension.length) : document.title;
+  const title =
+    extension !== "" && document.title.toLowerCase().endsWith(extension.toLowerCase())
+      ? document.title.slice(0, -extension.length)
+      : document.title;
   return `${title} ${document.path.slice(0, document.path.length - extension.length)}`;
 }
 
@@ -77,11 +88,23 @@ function bitCount(mask: number): number {
   return count;
 }
 
-export async function openTextPack(platform: Platform, key: Uint8Array, linkId: string, stored: StoredText): Promise<OpenTextPack | null> {
+export async function openTextPack(
+  platform: Platform,
+  key: Uint8Array,
+  linkId: string,
+  stored: StoredText,
+): Promise<OpenTextPack | null> {
   const header = readHeader(stored.head);
   if (header === null || TEXT_HEADER_BYTES + header.directoryLength > stored.head.length) return null;
   const base = TEXT_HEADER_BYTES + header.directoryLength;
-  const opened = await openPiece(platform, key, linkId, header.packId, "directory", stored.head.subarray(TEXT_HEADER_BYTES, base));
+  const opened = await openPiece(
+    platform,
+    key,
+    linkId,
+    header.packId,
+    "directory",
+    stored.head.subarray(TEXT_HEADER_BYTES, base),
+  );
   const directory = opened.kind === "ok" ? readDirectory(opened.value, stored.size - base) : null;
   if (directory === null) return null;
 
@@ -105,7 +128,9 @@ export async function openTextPack(platform: Platform, key: Uint8Array, linkId: 
       const words = wordsOf(query);
       const common = new Set(directory.common);
       const indexed = new Set(words);
-      const short = [...new Set(foldForSearch(query).split(/[^\p{L}\p{N}]+/u))].filter((word) => word !== "" && !indexed.has(word));
+      const short = [...new Set(foldForSearch(query).split(/[^\p{L}\p{N}]+/u))].filter(
+        (word) => word !== "" && !indexed.has(word),
+      );
       const ignored = { common: words.filter((word) => common.has(word)), short, more: [] as string[] };
       const plans: TermPlan[] = [];
       const shards = new Set<number>();
@@ -133,7 +158,10 @@ export async function openTextPack(platform: Platform, key: Uint8Array, linkId: 
       const titleMasks = titleWords.map(() => 0);
       const unmatched: TermPlan[] = [];
       plans.forEach((plan, bit) => {
-        const { pages } = matchTerm(plan, plan.shards.flatMap((shard) => shardLines(entries.get(shard))));
+        const { pages } = matchTerm(
+          plan,
+          plan.shards.flatMap((shard) => shardLines(entries.get(shard))),
+        );
         let inTitles = false;
         titleWords.forEach((words, index) => {
           if (!words.some((word) => (plan.prefix ? word.startsWith(plan.term) : word === plan.term))) return;
@@ -157,7 +185,12 @@ export async function openTextPack(platform: Platform, key: Uint8Array, linkId: 
           .map(([page, mask]) => ({ page, matched: bitCount(mask | title), own: bitCount(mask) }))
           .sort((a, b) => b.matched - a.matched || b.own - a.own || a.page - b.page);
         if (ranked.length === 0 && title === 0) return;
-        hits.push({ document, pages: ranked.map(({ page }) => page), matched: ranked[0]?.matched ?? bitCount(title), inTitle: title !== 0 });
+        hits.push({
+          document,
+          pages: ranked.map(({ page }) => page),
+          matched: ranked[0]?.matched ?? bitCount(title),
+          inTitle: title !== 0,
+        });
       });
       // Stable: ties keep the pack's order.
       hits.sort((a, b) => b.matched - a.matched);

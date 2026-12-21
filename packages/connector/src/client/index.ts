@@ -3,7 +3,14 @@
  * sealing of its snapshot and the opening of a deck or a Lernplan change an AI client sent. It imports none of the server (OAuth, MCP, tools, the
  * store), so the app's bundle carries only this (`apps/connector/src/appClient.test.ts` checks the import graph).
  */
-export { createLinkClient, type AppHttp, type AppHttpRequest, type Call, type Credential, type LinkClient } from "./linkClient";
+export {
+  createLinkClient,
+  type AppHttp,
+  type AppHttpRequest,
+  type Call,
+  type Credential,
+  type LinkClient,
+} from "./linkClient";
 export {
   DECK_DELETES_HEADER,
   DECKS_HEADER,
@@ -30,7 +37,15 @@ export { openPlanChange, sealPlanChange } from "../plan/changeBlob";
 export { PLAN_CHANGE_DAYS, type PlanChange } from "../plan/planChange";
 export { buildTextPack, type TextSource } from "../text/buildTextPack";
 export { MAX_TEXT_PACK_BYTES } from "../text/textBlob";
-export { CHUNK_FILE_BYTES, FILE_TYPES, MAX_FILE_BYTES, sealFile, type FileAbout, type FileSealPlatform, type FileType } from "../file/fileBlob";
+export {
+  CHUNK_FILE_BYTES,
+  FILE_TYPES,
+  MAX_FILE_BYTES,
+  sealFile,
+  type FileAbout,
+  type FileSealPlatform,
+  type FileType,
+} from "../file/fileBlob";
 export { openFileRequest, type FileRequest, type FileRequestOpen, type PageRange } from "../file/requestBlob";
 export { sealPushTarget, type PushTarget } from "../file/pushTarget";
 export { base64url, fromBase64url } from "../bytes";

@@ -22,7 +22,10 @@ export interface Device {
 
 export type Auth = { kind: "device"; device: Device } | { kind: "refused"; response: RelayResponse };
 
-const unauthorized = (): Auth => ({ kind: "refused", response: refusal(401, "unauthorized", {}, { "www-authenticate": "Bearer" }) });
+const unauthorized = (): Auth => ({
+  kind: "refused",
+  response: refusal(401, "unauthorized", {}, { "www-authenticate": "Bearer" }),
+});
 
 function credentialOf(request: RelayRequest): { space: string; slot: string; token: string } | null {
   const match = /^Bearer ([^.\s]+)\.([^.\s]+)\.([^.\s]+)$/.exec((request.header("authorization") ?? "").trim());
@@ -31,11 +34,19 @@ function credentialOf(request: RelayRequest): { space: string; slot: string; tok
   return isRelayId(space) && isRelayId(slot) && isToken(token) ? { space, slot, token } : null;
 }
 
-type Row = { token_hash: string; seen_day: string; use_day: string | null; requests: number; rows_read: number; list_seq?: number };
+type Row = {
+  token_hash: string;
+  seen_day: string;
+  use_day: string | null;
+  requests: number;
+  rows_read: number;
+  list_seq?: number;
+};
 
 const COLUMNS = "token_hash, seen_day, use_day, requests, rows_read";
 /** The device's counts of `?3` (a UTC day): this isolate's `?4`, `?5` added to what the row holds for that day. */
-export const ADD_COUNTS = "requests = CASE WHEN use_day = ?3 THEN requests + ?4 ELSE ?4 END, rows_read = CASE WHEN use_day = ?3 THEN rows_read + ?5 ELSE ?5 END, use_day = ?3";
+export const ADD_COUNTS =
+  "requests = CASE WHEN use_day = ?3 THEN requests + ?4 ELSE ?4 END, rows_read = CASE WHEN use_day = ?3 THEN rows_read + ?5 ELSE ?5 END, use_day = ?3";
 
 /** Which cap the device's counts of the day reach, with the row's; null when neither. */
 function capOf(row: Row, held: DeviceCounts): string | null {
@@ -49,7 +60,11 @@ function capOf(row: Row, held: DeviceCounts): string | null {
  * The device behind the request's credential. `listSeq` reads the space's row too (a listing's 304 needs it); `touch: false`
  * leaves the last-seen day to the caller's own write.
  */
-export async function authenticate(deps: RelayDeps, request: RelayRequest, options: { listSeq?: boolean; touch?: boolean } = {}): Promise<Auth> {
+export async function authenticate(
+  deps: RelayDeps,
+  request: RelayRequest,
+  options: { listSeq?: boolean; touch?: boolean } = {},
+): Promise<Auth> {
   const credential = credentialOf(request);
   if (credential === null) return unauthorized();
   const { space, slot, token } = credential;
@@ -63,14 +78,28 @@ export async function authenticate(deps: RelayDeps, request: RelayRequest, optio
   const cap = capOf(row, held);
   if (cap !== null) {
     const until = nextUtcMidnight(deps);
-    await deps.db.prepare(`UPDATE relay_device SET ${ADD_COUNTS} WHERE space = ?1 AND slot = ?2`).bind(space, slot, held.day, held.requests, held.rowsRead).run();
+    await deps.db
+      .prepare(`UPDATE relay_device SET ${ADD_COUNTS} WHERE space = ?1 AND slot = ?2`)
+      .bind(space, slot, held.day, held.requests, held.rowsRead)
+      .run();
     deps.usage?.written(space, slot, held);
     deps.usage?.capped(space, slot, until, cap);
-    return { kind: "refused", response: refusal(429, cap, { max: cap === "device_requests" ? DEVICE_BUDGETS.requests : DEVICE_BUDGETS.rowsRead }, { "retry-after": secondsUntil(deps, until) }) };
+    return {
+      kind: "refused",
+      response: refusal(
+        429,
+        cap,
+        { max: cap === "device_requests" ? DEVICE_BUDGETS.requests : DEVICE_BUDGETS.rowsRead },
+        { "retry-after": secondsUntil(deps, until) },
+      ),
+    };
   }
   const day = today(deps);
   if (options.touch !== false && row.seen_day !== day) {
-    await deps.db.prepare(`UPDATE relay_device SET seen_day = ?6, ${ADD_COUNTS} WHERE space = ?1 AND slot = ?2`).bind(space, slot, held.day, held.requests, held.rowsRead, day).run();
+    await deps.db
+      .prepare(`UPDATE relay_device SET seen_day = ?6, ${ADD_COUNTS} WHERE space = ?1 AND slot = ?2`)
+      .bind(space, slot, held.day, held.requests, held.rowsRead, day)
+      .run();
     deps.usage?.written(space, slot, held);
   }
   return { kind: "device", device: { space, slot, listSeq: row.list_seq ?? 0 } };

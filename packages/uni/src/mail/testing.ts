@@ -7,7 +7,13 @@ import { UniError } from "../errors";
 import type { LoginStateStore } from "../login/attempt";
 import { INITIAL_LOGIN_STATE, type LoginState, type Trigger } from "../login/policy";
 import { byteStringToBytes, bytesToByteString } from "./bytes";
-import { fakeImapServer, fakeSmtpServer, type FakeImapOptions, type FakeMail, type FakeSmtpOptions } from "./fakeServers";
+import {
+  fakeImapServer,
+  fakeSmtpServer,
+  type FakeImapOptions,
+  type FakeMail,
+  type FakeSmtpOptions,
+} from "./fakeServers";
 import { createImapMailbox } from "./mailbox";
 import type { MailServer, MailSocket, MailSockets } from "./types";
 
@@ -24,7 +30,11 @@ export function ok<T>(result: { kind: string; value?: T }): T {
 }
 
 export function memoryStore(initial: LoginState = INITIAL_LOGIN_STATE): LoginStateStore & { value: LoginState } {
-  const store = { value: initial, load: async () => store.value, save: async (next: LoginState) => void (store.value = next) };
+  const store = {
+    value: initial,
+    load: async () => store.value,
+    save: async (next: LoginState) => void (store.value = next),
+  };
   return store;
 }
 
@@ -35,10 +45,14 @@ export function fakeMail(uid: number, options: Partial<FakeMail> & { subject?: s
     uid,
     flags: options.flags ?? [],
     date: options.date ?? `${String(uid).padStart(2, "0")}-Nov-2026 09:00:00 +0100`,
-    envelope: options.envelope ??
+    envelope:
+      options.envelope ??
       `("Mon, 9 Nov 2026 09:00:00 +0100" "${options.subject ?? `Mail ${uid}`}" (${from}) (${from}) NIL ((NIL NIL "max" "example.com")) NIL NIL NIL "<m${uid}@example.org>")`,
     bodystructure: options.bodystructure ?? TEXT_STRUCTURE,
-    parts: options.parts ?? { "1": "Hallo Max,\r\n\r\nGr=C3=BC=C3=9Fe\r\n", "HEADER.FIELDS (REFERENCES)": "References: <r1@example.org>\r\n\r\n" },
+    parts: options.parts ?? {
+      "1": "Hallo Max,\r\n\r\nGr=C3=BC=C3=9Fe\r\n",
+      "HEADER.FIELDS (REFERENCES)": "References: <r1@example.org>\r\n\r\n",
+    },
     ...(options.size !== undefined ? { size: options.size } : {}),
   };
 }
@@ -56,18 +70,30 @@ export interface FakeMailboxOptions extends Partial<FakeImapOptions> {
 export function fakeMailbox(options: FakeMailboxOptions = {}) {
   const { trigger = "background", store: given, sockets: givenSockets, password = PASSWORD, smtp, ...server } = options;
   const time = { now: START };
-  const folders = server.folders ?? { INBOX: [1, 2, 3, 4, 5].map((uid) => fakeMail(uid, { flags: uid < 3 ? ["\\Seen"] : [] })), "Mail/sent": [], "Mail/drafts": [] };
+  const folders = server.folders ?? {
+    INBOX: [1, 2, 3, 4, 5].map((uid) => fakeMail(uid, { flags: uid < 3 ? ["\\Seen"] : [] })),
+    "Mail/sent": [],
+    "Mail/drafts": [],
+  };
   const received: string[] = [];
-  const sockets = givenSockets ?? scriptedMailSockets({
-    imap: fakeImapServer({ username: USER, password: PASSWORD, ...server, folders }),
-    smtp: fakeSmtpServer({ username: USER, password: PASSWORD, received, ...smtp }),
-  });
+  const sockets =
+    givenSockets ??
+    scriptedMailSockets({
+      imap: fakeImapServer({ username: USER, password: PASSWORD, ...server, folders }),
+      smtp: fakeSmtpServer({ username: USER, password: PASSWORD, received, ...smtp }),
+    });
   const store = given ?? memoryStore();
   const mailbox = createImapMailbox({
-    sockets, credentials: { username: USER, readPassword: async () => password }, loginStore: store, clock: { now: () => time.now },
-    trigger, random: () => 0.5, sleep: async (ms) => void (time.now += ms),
+    sockets,
+    credentials: { username: USER, readPassword: async () => password },
+    loginStore: store,
+    clock: { now: () => time.now },
+    trigger,
+    random: () => 0.5,
+    sleep: async (ms) => void (time.now += ms),
   });
-  const writes = (kind: MailServer = "imap") => sockets.connections.filter((connection) => connection.server === kind).flatMap((connection) => connection.writes);
+  const writes = (kind: MailServer = "imap") =>
+    sockets.connections.filter((connection) => connection.server === kind).flatMap((connection) => connection.writes);
   return { mailbox, sockets, store, time, folders, received, writes };
 }
 
@@ -125,7 +151,12 @@ export function scriptedMailSockets(servers: Partial<Record<MailServer, () => Sc
             if (!want) break;
             collecting.buffer += pending;
             pending = "";
-            const at = "bytes" in want ? (collecting.buffer.length >= want.bytes ? want.bytes : -1) : collecting.buffer.indexOf(want.until);
+            const at =
+              "bytes" in want
+                ? collecting.buffer.length >= want.bytes
+                  ? want.bytes
+                  : -1
+                : collecting.buffer.indexOf(want.until);
             if (at < 0) return;
             const end = "bytes" in want ? at : at + want.until.length;
             const body = collecting.buffer.slice(0, "bytes" in want ? at : at);

@@ -48,7 +48,9 @@ function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | 
     if (printed !== null && !written.has(printed)) written.set(printed, module);
   }
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
-  const words = [...written.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const words = [...written.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const own = words.length ? new RegExp(asWord(`(${words.join("|")})`), "gu") : null;
   return (text) => {
     const distinctive = moduleCodesInText(text);
@@ -92,14 +94,19 @@ const DEGREES = new Set(["BA", "MA"]);
 
 /** The catalog's `codePrefix` a code starts with; a degree made of parts keeps each part's. */
 function prefixOf(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | undefined {
-  return [catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])].find((prefix) => prefix && code.startsWith(prefix));
+  return [catalog.codePrefix, ...(catalog.composition?.parts.map((part) => part.codePrefix) ?? [])].find(
+    (prefix) => prefix && code.startsWith(prefix),
+  );
 }
 
 /**
  * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
  * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
  */
-export function printedModuleCode(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | null {
+export function printedModuleCode(
+  catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">,
+  code: ModuleCode,
+): string | null {
   const prefix = prefixOf(catalog, code);
   if (!prefix) return null;
   const printed = code.slice(prefix.length);
@@ -138,7 +145,8 @@ function shortCodesOf(catalog: ProgrammeCatalog): ReadonlyMap<ModuleCode, string
   const rests = new Map(codes.map((code) => [code, restOf(code)]));
   // How many modules a text could stand for: its own code, and the short form of another.
   const shown = new Map<string, number>();
-  for (const [code, rest] of rests) for (const text of rest === null ? [code] : [code, rest]) shown.set(text, (shown.get(text) ?? 0) + 1);
+  for (const [code, rest] of rests)
+    for (const text of rest === null ? [code] : [code, rest]) shown.set(text, (shown.get(text) ?? 0) + 1);
   const shorts = new Map<ModuleCode, string>();
   for (const [code, rest] of rests) if (rest !== null && shown.get(rest) === 1) shorts.set(code, rest);
   return shorts;

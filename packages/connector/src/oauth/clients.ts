@@ -31,7 +31,20 @@ const REGISTERED_ID = /^c_[A-Za-z0-9_-]{22}$/;
 const SAFE_AUTHORITY = /^[a-z0-9.-]+(?::443)?$/;
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 /** Names that never point at a public server (RFC 6761, RFC 8375, common private suffixes). */
-const PRIVATE_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "home", "corp", "arpa", "test", "example", "invalid", "onion"];
+const PRIVATE_SUFFIXES = [
+  "localhost",
+  "local",
+  "internal",
+  "intranet",
+  "lan",
+  "home",
+  "corp",
+  "arpa",
+  "test",
+  "example",
+  "invalid",
+  "onion",
+];
 
 /**
  * Hosts whose client metadata documents are fetched, each with the path its vendor publishes them under: a path ending in "/" is a
@@ -62,8 +75,15 @@ export const isRegisteredId = (id: string): boolean => REGISTERED_ID.test(id);
 export function isMetadataUrl(clientId: string): boolean {
   if (clientId.length > 255) return false;
   const parsed = parseUrl(clientId);
-  if (!parsed || parsed.scheme !== "https" || !clientId.startsWith("https://") || !SAFE_AUTHORITY.test(parsed.authority)) return false;
-  if (parsed.query !== "" || parsed.fragment !== "" || parsed.path.length < 2 || !/^\/[\x21-\x7e]*$/.test(parsed.path)) return false;
+  if (
+    !parsed ||
+    parsed.scheme !== "https" ||
+    !clientId.startsWith("https://") ||
+    !SAFE_AUTHORITY.test(parsed.authority)
+  )
+    return false;
+  if (parsed.query !== "" || parsed.fragment !== "" || parsed.path.length < 2 || !/^\/[\x21-\x7e]*$/.test(parsed.path))
+    return false;
   if (/(^|\/)\.\.?(\/|$)/.test(parsed.path) || /[\\%"<>]/.test(parsed.path)) return false;
   const labels = parsed.host.split(".");
   const last = labels[labels.length - 1] ?? "";
@@ -74,7 +94,10 @@ export function isMetadataUrl(clientId: string): boolean {
 
 export type ResolvedClient =
   | { kind: "ok"; id: string; source: "metadata" | "registered"; redirectUris: readonly string[]; metadataHost: string }
-  | { kind: "unknown"; reason: "malformed" | "unknown-host" | "unknown-path" | "unreachable" | "invalid-document" | "not-registered" };
+  | {
+      kind: "unknown";
+      reason: "malformed" | "unknown-host" | "unknown-path" | "unreachable" | "invalid-document" | "not-registered";
+    };
 
 function readDocument(clientId: string, body: string): readonly string[] | null {
   let json: unknown;
@@ -90,13 +113,18 @@ function readDocument(clientId: string, body: string): readonly string[] | null 
   if (!uris.every((uri) => typeof uri === "string" && redirectKind(uri) !== null)) return null;
   // `private_key_jwt` (ChatGPT) is taken as a public client: PKCE and the document's own redirects carry the security, and
   // `/token` reads only the client id from an assertion (`clientAssertion.ts`). A client secret this server can't check.
-  if (![undefined, "none", "private_key_jwt"].includes(doc.token_endpoint_auth_method as string | undefined)) return null;
-  const listed = (field: unknown, needed: string) => field === undefined || (Array.isArray(field) && field.includes(needed));
+  if (![undefined, "none", "private_key_jwt"].includes(doc.token_endpoint_auth_method as string | undefined))
+    return null;
+  const listed = (field: unknown, needed: string) =>
+    field === undefined || (Array.isArray(field) && field.includes(needed));
   if (!listed(doc.grant_types, "authorization_code") || !listed(doc.response_types, "code")) return null;
   return uris as string[];
 }
 
-export async function resolveClient(clientId: unknown, deps: { store: ConnectorStore; metadata: MetadataFetcher }): Promise<ResolvedClient> {
+export async function resolveClient(
+  clientId: unknown,
+  deps: { store: ConnectorStore; metadata: MetadataFetcher },
+): Promise<ResolvedClient> {
   if (typeof clientId !== "string") return { kind: "unknown", reason: "malformed" };
   if (isRegisteredId(clientId)) {
     const registered = await deps.store.registeredClient(clientId);
@@ -108,9 +136,11 @@ export async function resolveClient(clientId: unknown, deps: { store: ConnectorS
   if (parsed === null) return { kind: "unknown", reason: "malformed" };
   const documents = KNOWN_CLIENTS.get(parsed.host);
   if (documents === undefined) return { kind: "unknown", reason: "unknown-host" };
-  if (documents.endsWith("/") ? !parsed.path.startsWith(documents) : parsed.path !== documents) return { kind: "unknown", reason: "unknown-path" };
+  if (documents.endsWith("/") ? !parsed.path.startsWith(documents) : parsed.path !== documents)
+    return { kind: "unknown", reason: "unknown-path" };
   const fetched = await deps.metadata.get(clientId);
-  if (fetched.kind !== "ok" || fetched.status !== 200 || fetched.body.length > METADATA_MAX_BYTES) return { kind: "unknown", reason: "unreachable" };
+  if (fetched.kind !== "ok" || fetched.status !== 200 || fetched.body.length > METADATA_MAX_BYTES)
+    return { kind: "unknown", reason: "unreachable" };
   const uris = readDocument(clientId, fetched.body);
   if (uris === null) return { kind: "unknown", reason: "invalid-document" };
   return { kind: "ok", id: clientId, source: "metadata", redirectUris: uris, metadataHost: parsed.host };

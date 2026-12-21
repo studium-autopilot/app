@@ -26,9 +26,11 @@ export const UNREADABLE = "unreadable";
 export const DEFAULT_KIND = "app-attest";
 
 /** A kind's form, the same at both gates: lowercase letters and hyphens, as the relay's challenge carries it. */
-export const isProofKind = (value: unknown): value is string => typeof value === "string" && /^[a-z][a-z-]{0,31}$/.test(value);
+export const isProofKind = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-z][a-z-]{0,31}$/.test(value);
 
 /** What a gate answers for a kind whose switch is off: `app-attest` is `app_attest_off`, as the apps out today know it. */
 export const kindOff = (kind: string): string => `${kind.replace(/-/g, "_")}_off`;
 
-export const attesterOf = (attesters: readonly Attester[], kind: string): Attester | null => attesters.find((one) => one.kind === kind) ?? null;
+export const attesterOf = (attesters: readonly Attester[], kind: string): Attester | null =>
+  attesters.find((one) => one.kind === kind) ?? null;

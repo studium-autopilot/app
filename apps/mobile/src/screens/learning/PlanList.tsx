@@ -16,7 +16,15 @@ import { useCodeBlock } from "./useCodeBlock";
  * and none needs one, the one sentence that says so.
  */
 export function PlanList() {
-  const { plan: plans, study, timetable, documents } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study, timetable: s.timetable, documents: s.documents }), shallowEqual);
+  const {
+    plan: plans,
+    study,
+    timetable,
+    documents,
+  } = useSnapshotSelector(
+    (s) => ({ plan: s.plan, study: s.study, timetable: s.timetable, documents: s.documents }),
+    shallowEqual,
+  );
   const actions = useActions();
   const codeBlock = useCodeBlock();
   const { today } = useNow();
@@ -24,7 +32,8 @@ export function PlanList() {
   // Modules that need a plan: this semester's, with an exam still ahead, counted toward the degree, and no chapter list.
   const without = semesterModules(study, today, timetable).filter((code) => {
     const module = catalogModule(study.catalog, code);
-    if (!module || !module.ects || !hasExam(study.catalog, module) || plans.modules.some((m) => m.moduleCode === code)) return false;
+    if (!module || !module.ects || !hasExam(study.catalog, module) || plans.modules.some((m) => m.moduleCode === code))
+      return false;
     const exam = examOf(study, today, code);
     return !exam || exam.date >= today;
   });
@@ -38,12 +47,17 @@ export function PlanList() {
         .split(" ")
         .filter(Boolean)
         .map(async (code) => [code, (await actions.chapterSuggestions(code))[0]] as const),
-    ).then((pairs) => open && setFound(new Map(pairs.filter((pair): pair is readonly [string, ListSuggestion] => pair[1] !== undefined))));
+    ).then(
+      (pairs) =>
+        open &&
+        setFound(new Map(pairs.filter((pair): pair is readonly [string, ListSuggestion] => pair[1] !== undefined))),
+    );
     return () => {
       open = false;
     };
   }, [actions, codes, documents]);
-  if (!plans.modules.length && !without.length) return <EmptyState text="Für deine Module dieses Semesters gibt es noch keine Kapitellisten." />;
+  if (!plans.modules.length && !without.length)
+    return <EmptyState text="Für deine Module dieses Semesters gibt es noch keine Kapitellisten." />;
   return without.length ? (
     <RowGroup label="Ohne Lernplan">
       {without.map((code) => (

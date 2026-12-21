@@ -23,8 +23,13 @@ const bed2015 = bed2015Json as unknown as ProgrammeCatalog;
 const med = medJson as unknown as ProgrammeCatalog;
 
 const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
 const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
   const found = catalog.modules.find((m) => m.code === code);
@@ -42,7 +47,9 @@ describe("B.Ed. Chemie, PO 2025", () => {
   });
 
   it("fails with both PLA and ALAP", () => {
-    expect(failing(planCheck(bed2025, planned(...compulsory, "PLA", "ALAP"), [], "withoutThesis"))).toEqual([["physics", "over"]]);
+    expect(failing(planCheck(bed2025, planned(...compulsory, "PLA", "ALAP"), [], "withoutThesis"))).toEqual([
+      ["physics", "over"],
+    ]);
   });
 
   it("gives the Fachnote by CP with one decimal, ALAP in it and the thesis outside (BT § 11)", () => {
@@ -57,21 +64,37 @@ describe("B.Ed. Chemie, PO 2025", () => {
   });
 
   it("offers OCLA1 and ACLA2 in the summer and OCLA2 in the winter only", () => {
-    expect([bed2025, bed2015].map((c) => ["OCLA1", "ACLA2", "OCLA2"].map((code) => moduleOf(c, code).offered))).toEqual([
-      [["summer"], ["summer"], ["winter"]],
-      [["summer"], ["summer"], ["winter"]],
-    ]);
+    expect([bed2025, bed2015].map((c) => ["OCLA1", "ACLA2", "OCLA2"].map((code) => moduleOf(c, code).offered))).toEqual(
+      [
+        [["summer"], ["summer"], ["winter"]],
+        [["summer"], ["summer"], ["winter"]],
+      ],
+    );
   });
 
   it("has no Orientierungsprüfung", () => {
-    const summary = ectsSummary({ catalog: bed2025, calendar, profile: profile({ track: "withoutThesis" }), modules: [passed("ACLA1", 2.0)], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      {
+        catalog: bed2025,
+        calendar,
+        profile: profile({ track: "withoutThesis" }),
+        modules: [passed("ACLA1", 2.0)],
+        courses: [],
+      },
+      "2027-03-01",
+    );
     expect(summary.orientation).toBeNull();
   });
 });
 
 describe("B.Ed. Chemie, PO 2015", () => {
   it("passes a complete plan with the single Fachdidaktik module FDCB", () => {
-    const check = planCheck(bed2015, planned("ACLA1", "OCLA1", "PCLA1", "ACLA2", "OCLA2", "PCLA2", "FDCB", "PLA"), [], "withoutThesis");
+    const check = planCheck(
+      bed2015,
+      planned("ACLA1", "OCLA1", "PCLA1", "ACLA2", "OCLA2", "PCLA2", "FDCB", "PLA"),
+      [],
+      "withoutThesis",
+    );
     expect(check.ok).toBe(true);
     expect(total(check)).toBe(81);
   });
@@ -114,7 +137,13 @@ describe("a B.Ed. of Chemie and Wirtschaftswissenschaft, the Bachelorarbeit in C
   it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing or without a grade", () => {
     const degree = catalogOf({ programme: "bed-chemie-po2025", parts: ["bed-chemie-po2025", "bed-wiwi-po2015"] });
     expect(degree.id.startsWith("bed2015:bed-chemie-po2025+bed-wiwi-po2015")).toBe(true);
-    const states = [passed("ACLA1", 2.0), passed("OCLA1", 1.7), passed("BALA", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
+    const states = [
+      passed("ACLA1", 2.0),
+      passed("OCLA1", 1.7),
+      passed("BALA", 1.0),
+      passed("L100", 2.0),
+      passed("L101", 2.7),
+    ];
     const grade = overallGrade(degree, states, "withThesis+withoutThesis");
     // Chemie (15 · 2,0 + 12 · 1,7) / 27 = 1,866…, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
     // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.

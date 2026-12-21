@@ -19,8 +19,10 @@ export async function obeyRefusal(
 ): Promise<Refusal> {
   const { credential, standing } = held;
   const refusal = refusalOf(platform, answer, now);
-  if (refusal.kind === "pause" && refusal.scope === "all") await keychain.saveStanding(credential, { ...standing, pausedUntil: refusal.until });
-  if (refusal.kind === "pause" && refusal.scope === "writes") await keychain.saveStanding(credential, { ...standing, writesPausedUntil: refusal.until });
+  if (refusal.kind === "pause" && refusal.scope === "all")
+    await keychain.saveStanding(credential, { ...standing, pausedUntil: refusal.until });
+  if (refusal.kind === "pause" && refusal.scope === "writes")
+    await keychain.saveStanding(credential, { ...standing, writesPausedUntil: refusal.until });
   if (refusal.kind === "removed") await keychain.saveStanding(credential, { ...standing, removed: true });
   return refusal;
 }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const cleanups: Array<() => void> = [];
 vi.mock("react", () => ({
-  useRef: <T,>(initial: T) => ({ current: initial }),
+  useRef: <T>(initial: T) => ({ current: initial }),
   useEffect: (effect: () => void | (() => void)) => {
     const cleanup = effect();
     if (typeof cleanup === "function") cleanups.push(cleanup);

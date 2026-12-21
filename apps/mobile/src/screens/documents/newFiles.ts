@@ -17,7 +17,11 @@ const reads = (file: Pick<FileRow, "extension">) => READING.has(fileSymbol(file.
  */
 export function readingFirst<F extends Pick<FileRow, "extension" | "modifiedOn" | "title">>(files: readonly F[]): F[] {
   const newest = (list: F[]) =>
-    list.sort((a, b) => (b.modifiedOn ?? "").localeCompare(a.modifiedOn ?? "") || b.title.localeCompare(a.title, "de", { numeric: true }));
+    list.sort(
+      (a, b) =>
+        (b.modifiedOn ?? "").localeCompare(a.modifiedOn ?? "") ||
+        b.title.localeCompare(a.title, "de", { numeric: true }),
+    );
   return [...newest(files.filter(reads)), ...newest(files.filter((file) => !reads(file)))];
 }
 
@@ -28,7 +32,11 @@ export function readingFirst<F extends Pick<FileRow, "extension" | "modifiedOn" 
  * weitere neue Unterlagen" it counted the files the course's page doesn't show less the three rows: of 28 new files, three on
  * the page and eight in a new folder with a row of its own, it said 22, which no sum on the page gave (round 2's judges).
  */
-export function newsFileRows<F extends Pick<FileRow, "extension" | "modifiedOn" | "title">>(files: readonly F[], room: number | null, total: number): { direct: F[]; all: number | null } {
+export function newsFileRows<F extends Pick<FileRow, "extension" | "modifiedOn" | "title">>(
+  files: readonly F[],
+  room: number | null,
+  total: number,
+): { direct: F[]; all: number | null } {
   const ranked = readingFirst(files);
   const direct = room === null ? ranked : ranked.slice(0, room);
   return { direct, all: direct.length < ranked.length ? Math.max(total, ranked.length) : null };
@@ -51,7 +59,10 @@ interface NewFilesGroup<F> {
  * first and of one day the later of a numbered series ("Übungsblatt 07" before "Übungsblatt 06"), what a student reads first
  * in each. Ranked across the whole folder, the sheets stood apart from their data and the solutions between them (round 3).
  */
-function together<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "title">>(files: readonly F[], leafOf: (file: F) => FolderRow | undefined): F[] {
+function together<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "title">>(
+  files: readonly F[],
+  leafOf: (file: F) => FolderRow | undefined,
+): F[] {
   const buckets = new Map<string, { title: string; files: F[] }>();
   for (const file of files) {
     const leaf = leafOf(file);
@@ -59,9 +70,13 @@ function together<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "t
     bucket.files.push(file);
     buckets.set(leaf?.id ?? "", bucket);
   }
-  const newest = (list: readonly F[]) => list.reduce((latest, file) => ((file.modifiedOn ?? "") > latest ? (file.modifiedOn ?? "") : latest), "");
+  const newest = (list: readonly F[]) =>
+    list.reduce((latest, file) => ((file.modifiedOn ?? "") > latest ? (file.modifiedOn ?? "") : latest), "");
   return [...buckets.values()]
-    .sort((a, b) => newest(b.files).localeCompare(newest(a.files)) || b.title.localeCompare(a.title, "de", { numeric: true }))
+    .sort(
+      (a, b) =>
+        newest(b.files).localeCompare(newest(a.files)) || b.title.localeCompare(a.title, "de", { numeric: true }),
+    )
     .flatMap((bucket) => readingFirst(bucket.files));
 }
 
@@ -75,7 +90,11 @@ function together<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "t
  * a group the files of one folder stay together (`together`). A file no folder lists stays with the course's own, so none is
  * dropped.
  */
-export function newFilesByFolder<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "title">>(files: readonly F[], top: FolderNews | null, folderOf: (id: string) => FolderNews | null): NewFilesGroup<F>[] {
+export function newFilesByFolder<F extends Pick<FileRow, "id" | "extension" | "modifiedOn" | "title">>(
+  files: readonly F[],
+  top: FolderNews | null,
+  folderOf: (id: string) => FolderNews | null,
+): NewFilesGroup<F>[] {
   const place = new Map<string, FolderRow>();
   const leaf = new Map<string, FolderRow>();
   const order: FolderRow[] = [];
@@ -101,5 +120,9 @@ export function newFilesByFolder<F extends Pick<FileRow, "id" | "extension" | "m
     if (inside.length) inFolders.push({ folder, files: together(inside, (file) => leaf.get(file.id)) });
   }
   const toRead = (group: NewFilesGroup<F>) => group.files.some(reads);
-  return [...(own.length ? [{ folder: null, files: readingFirst(own) }] : []), ...inFolders.filter(toRead), ...inFolders.filter((group) => !toRead(group))];
+  return [
+    ...(own.length ? [{ folder: null, files: readingFirst(own) }] : []),
+    ...inFolders.filter(toRead),
+    ...inFolders.filter((group) => !toRead(group)),
+  ];
 }

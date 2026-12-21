@@ -45,7 +45,10 @@ const ownerOf = (lock) => {
  * Takes the checkout's export lock, waiting (with a line every 15 s) while another live process holds it, at most `waitLimit`
  * ms. Resolves to a release function, or throws when the wait ran out.
  */
-export async function takeLock(lock, { waitLimit, log, now = Date.now, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+export async function takeLock(
+  lock,
+  { waitLimit, log, now = Date.now, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) },
+) {
   // The export folder of a fresh checkout doesn't exist yet.
   mkdirSync(dirname(lock), { recursive: true });
   const started = now();
@@ -53,7 +56,10 @@ export async function takeLock(lock, { waitLimit, log, now = Date.now, sleep = (
   for (;;) {
     try {
       mkdirSync(lock);
-      writeFileSync(join(lock, "owner.json"), JSON.stringify({ pid: process.pid, since: new Date(now()).toISOString() }));
+      writeFileSync(
+        join(lock, "owner.json"),
+        JSON.stringify({ pid: process.pid, since: new Date(now()).toISOString() }),
+      );
       let released = false;
       const release = () => {
         if (released) return;
@@ -76,10 +82,14 @@ export async function takeLock(lock, { waitLimit, log, now = Date.now, sleep = (
     }
     const waited = now() - started;
     if (waited > waitLimit) {
-      throw new Error(`gave up after ${Math.round(waited / 1000)} s waiting for the export of pid ${owner?.pid} in this checkout (${lock})`);
+      throw new Error(
+        `gave up after ${Math.round(waited / 1000)} s waiting for the export of pid ${owner?.pid} in this checkout (${lock})`,
+      );
     }
     if (waited >= said) {
-      log(`  waiting for another --build in this checkout (pid ${owner?.pid ?? "?"}, since ${owner?.since ?? "?"}), ${Math.round(waited / 1000)} s so far …`);
+      log(
+        `  waiting for another --build in this checkout (pid ${owner?.pid ?? "?"}, since ${owner?.since ?? "?"}), ${Math.round(waited / 1000)} s so far …`,
+      );
       said += HEARTBEAT;
     }
     await sleep(1000);
@@ -108,7 +118,12 @@ export const shown = (line) => line.trim() !== "" && !/\((?:[^()]*\| )?[\d.]+\s*
 export function runLimited(command, { cwd, env, limit, log, logError }) {
   return new Promise((resolveRun) => {
     const started = Date.now();
-    const child = spawn(command[0], command.slice(1), { cwd, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+    const child = spawn(command[0], command.slice(1), {
+      cwd,
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: process.platform !== "win32",
+    });
     const tail = [];
     let last = Date.now();
     let timedOut = false;

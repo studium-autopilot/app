@@ -21,7 +21,10 @@ export function JourneyKey({ states, extra }: { states: readonly DiamondState[];
   const shown = KEY.filter((item) => states.includes(item.state));
   const diamonds = shown.length >= 2 ? shown : [];
   if (!diamonds.length && !extra) return null;
-  const spoken = [diamonds.length ? `Rauten: ${diamonds.map((item) => item.label).join(", ")}` : null, extra ? `Semester ${EXTRA_LABEL}` : null];
+  const spoken = [
+    diamonds.length ? `Rauten: ${diamonds.map((item) => item.label).join(", ")}` : null,
+    extra ? `Semester ${EXTRA_LABEL}` : null,
+  ];
   return (
     <View style={styles.key} accessible accessibilityLabel={spoken.filter(Boolean).join("; ")}>
       {diamonds.map((item) => (
@@ -34,7 +37,12 @@ export function JourneyKey({ states, extra }: { states: readonly DiamondState[];
       ))}
       {extra ? (
         <View style={styles.keyItem}>
-          <View style={[styles.ring, { borderColor: colors.warn, backgroundColor: theme.tint(colors.warn, "chip", colors.card) }]} />
+          <View
+            style={[
+              styles.ring,
+              { borderColor: colors.warn, backgroundColor: theme.tint(colors.warn, "chip", colors.card) },
+            ]}
+          />
           <Txt variant="small" tone="muted">
             {EXTRA_LABEL}
           </Txt>

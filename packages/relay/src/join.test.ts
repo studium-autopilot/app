@@ -31,13 +31,23 @@ describe("pairing by join code", () => {
   it("refuses wrong code or bad payloads, and accepts forward-compatible extra fields (P7)", async () => {
     expect(await openJoin(web, "K7Q2M9XH4T3RW8BZP6NB" as JoinCode, BLOB)).toEqual({ kind: "failed", reason: "auth" });
     expect(await openJoin(web, CODE, "%%")).toEqual({ kind: "failed", reason: "format" });
-    expect(await sealJoin(web, CODE, { ...PAYLOAD, spaceKey: new Uint8Array(31) })).toEqual({ kind: "invalid", part: "spaceKey" });
+    expect(await sealJoin(web, CODE, { ...PAYLOAD, spaceKey: new Uint8Array(31) })).toEqual({
+      kind: "invalid",
+      part: "spaceKey",
+    });
     const wrap = await relayKey(web, web.utf8Encode(CODE), "join wrap");
     const aad = web.utf8Encode(`studium-autopilot relay join v1\n${LOOKUP}`);
     const key = base64url(SPACE_KEY);
     const bad = base64url(await sealBox(web, wrap, web.utf8Encode(`{"space":"space-1","key":"${key}"}`), aad));
     expect(await openJoin(web, CODE, bad)).toEqual({ kind: "failed", reason: "payload" });
-    const extra = base64url(await sealBox(web, wrap, web.utf8Encode(`{"space":"space-1","key":"${key}","slot":"slot-1","label":"${SEALED_LABEL}","extra":1}`), aad));
+    const extra = base64url(
+      await sealBox(
+        web,
+        wrap,
+        web.utf8Encode(`{"space":"space-1","key":"${key}","slot":"slot-1","label":"${SEALED_LABEL}","extra":1}`),
+        aad,
+      ),
+    );
     expect(await openJoin(web, CODE, extra)).toEqual({ kind: "ok", payload: PAYLOAD });
   });
 });

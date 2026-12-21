@@ -9,9 +9,30 @@ import type { ObsidianAnswers } from "./obsidianLink";
  * the central data brought them (offline the step stays away; Einstellungen › Quellen und Interessen has them later). "Über
  * dich" asks the Vorname for Heute's greeting and the Zielnote, both optional, as Obsidian's Einrichtung did.
  */
-export type OnboardingStep = "welcome" | "programme" | "part" | "start" | "po" | "track" | "about" | "interests" | "storage" | "login";
+export type OnboardingStep =
+  | "welcome"
+  | "programme"
+  | "part"
+  | "start"
+  | "po"
+  | "track"
+  | "about"
+  | "interests"
+  | "storage"
+  | "login";
 
-const ORDER: readonly OnboardingStep[] = ["welcome", "programme", "part", "start", "po", "track", "about", "interests", "storage", "login"];
+const ORDER: readonly OnboardingStep[] = [
+  "welcome",
+  "programme",
+  "part",
+  "start",
+  "po",
+  "track",
+  "about",
+  "interests",
+  "storage",
+  "login",
+];
 
 /**
  * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
@@ -38,7 +59,16 @@ export function onboardingSteps({
 }): OnboardingStep[] {
   return ORDER.filter(
     (step) =>
-      (step === "part" ? part : step === "po" ? pos > 1 : step === "track" ? tracks > 1 : step === "interests" ? groups > 0 && !outside : true) && (step === "welcome" || step === "login" || !leftOut.includes(step)),
+      (step === "part"
+        ? part
+        : step === "po"
+          ? pos > 1
+          : step === "track"
+            ? tracks > 1
+            : step === "interests"
+              ? groups > 0 && !outside
+              : true) &&
+      (step === "welcome" || step === "login" || !leftOut.includes(step)),
   );
 }
 
@@ -64,7 +94,9 @@ export function obsidianTaken(answers: ObsidianAnswers): OnboardingStep[] {
  * always: Obsidian has no groups, and Einstellungen › Quellen und Interessen has them.
  */
 export function obsidianLeftOut(answers: ObsidianAnswers, opened: readonly OnboardingStep[]): OnboardingStep[] {
-  const complete = obsidianTaken(answers).filter((step) => step !== "about" || (answers.firstName !== undefined && answers.targetGrade !== undefined));
+  const complete = obsidianTaken(answers).filter(
+    (step) => step !== "about" || (answers.firstName !== undefined && answers.targetGrade !== undefined),
+  );
   return [...complete.filter((step) => !opened.includes(step)), "interests"];
 }
 
@@ -84,7 +116,10 @@ export function neighbour(steps: readonly OnboardingStep[], step: OnboardingStep
 }
 
 /** "2 von 5": the decision steps, without the welcome; null on the welcome. */
-export function stepCount(steps: readonly OnboardingStep[], step: OnboardingStep): { index: number; count: number } | null {
+export function stepCount(
+  steps: readonly OnboardingStep[],
+  step: OnboardingStep,
+): { index: number; count: number } | null {
   const decisions: readonly OnboardingStep[] = steps.filter((s) => s !== "welcome");
   const index = decisions.indexOf(step);
   return index < 0 ? null : { index: index + 1, count: decisions.length };
@@ -96,7 +131,16 @@ export function furthestOf(a: OnboardingStep, b: OnboardingStep): OnboardingStep
 }
 
 /** The steps whose answer "Deine Angaben" lists; the welcome asks nothing, and the login is the step it leads to. */
-const ANSWERS: readonly OnboardingStep[] = ["programme", "part", "start", "po", "track", "about", "interests", "storage"];
+const ANSWERS: readonly OnboardingStep[] = [
+  "programme",
+  "part",
+  "start",
+  "po",
+  "track",
+  "about",
+  "interests",
+  "storage",
+];
 
 /**
  * The steps "Deine Angaben" lists: those the student has reached (up to `furthest`, also when they went back), in the sequence's
@@ -113,7 +157,10 @@ export function summarySteps(
 ): OnboardingStep[] {
   const reached = ORDER.indexOf(furthestOf(current, furthest));
   return ORDER.filter(
-    (step) => ANSWERS.includes(step) && (beside || step !== current) && (taken.includes(step) || (steps.includes(step) && ORDER.indexOf(step) <= reached)),
+    (step) =>
+      ANSWERS.includes(step) &&
+      (beside || step !== current) &&
+      (taken.includes(step) || (steps.includes(step) && ORDER.indexOf(step) <= reached)),
   );
 }
 
@@ -122,7 +169,9 @@ export function summarySteps(
  * follows it on the right, as a student counts ("angefangen im Winter 2024"). A study year whose other half lies outside the
  * choices has an empty cell there.
  */
-export function studyYears(choices: readonly SemesterName[]): { winter: SemesterName | null; summer: SemesterName | null }[] {
+export function studyYears(
+  choices: readonly SemesterName[],
+): { winter: SemesterName | null; summer: SemesterName | null }[] {
   const years = new Map<number, { winter: SemesterName | null; summer: SemesterName | null }>();
   for (const name of choices) {
     const id = parseSemesterName(name);

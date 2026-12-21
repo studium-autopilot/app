@@ -12,7 +12,12 @@ import { LIST_MS, MIN_READ_MS, relayBackend } from "./relayBackend";
 import { relayPlatformForTests } from "./testing/relayWorld";
 
 const T0 = Date.UTC(2026, 10, 16, 13, 0);
-const SPACE: SpaceSecret = { space: "space-1", slot: "slot-1", token: base64url(new Uint8Array(32).fill(7)), key: new Uint8Array(32).fill(3) };
+const SPACE: SpaceSecret = {
+  space: "space-1",
+  slot: "slot-1",
+  token: base64url(new Uint8Array(32).fill(7)),
+  key: new Uint8Array(32).fill(3),
+};
 const FILE = { device: "dphone0000001", name: "state.json", version: "1" };
 
 type Scripted = { status: number; body?: unknown; headers?: Record<string, string> } | null;
@@ -36,7 +41,9 @@ async function scripted(answer: (request: RelayHttpRequest) => Scripted) {
 }
 
 const refusal = (status: number, error: string, extra: Record<string, unknown> = {}, retry?: string): Scripted => ({
-  status, body: { error, ...extra }, headers: retry === undefined ? {} : { "retry-after": retry },
+  status,
+  body: { error, ...extra },
+  headers: retry === undefined ? {} : { "retry-after": retry },
 });
 
 describe("the relay's answers to a listing", () => {
@@ -44,7 +51,11 @@ describe("the relay's answers to a listing", () => {
     ["no answer (offline, past 15 s)", null, { kind: "unavailable", reason: "offline" }],
     ["401 removed", refusal(401, "removed"), { kind: "unavailable", reason: "removed" }],
     ["401 a token it doesn't take", refusal(401, "unauthorized"), { kind: "unavailable", reason: "removed" }],
-    ["429 a device's requests for the day", refusal(429, "device_requests", { max: 400 }, "3600"), { kind: "unavailable", reason: "paused" }],
+    [
+      "429 a device's requests for the day",
+      refusal(429, "device_requests", { max: 400 }, "3600"),
+      { kind: "unavailable", reason: "paused" },
+    ],
     ["503 step 3 (off)", refusal(503, "relay_paused", {}, "600"), { kind: "unavailable", reason: "paused" }],
     ["503 not the relay's, without a time", { status: 503 }, { kind: "unavailable" }],
     ["404 (the relay switched off)", refusal(404, "not_found"), { kind: "unavailable" }],
@@ -53,7 +64,9 @@ describe("the relay's answers to a listing", () => {
   ] as const)("%s", async (_, answer, expected) => {
     const { backend, sent } = await scripted(() => answer);
     expect(await backend.list(null)).toEqual(expected);
-    expect(sent.map((request) => [request.method, request.path, request.timeoutMs])).toEqual([["GET", "files", LIST_MS]]);
+    expect(sent.map((request) => [request.method, request.path, request.timeoutMs])).toEqual([
+      ["GET", "files", LIST_MS],
+    ]);
   });
 
   it("asks with If-None-Match and the number it holds, and takes a 304 for that number as nothing changed", async () => {
@@ -74,18 +87,34 @@ describe("the relay's answers to an upload", () => {
     ["409 busy (another upload of this file runs)", refusal(409, "busy"), { kind: "failed" }],
     ["409 claim_lost", refusal(409, "claim_lost"), { kind: "failed" }],
     // Uploads only: the device still receives, which the problem `writes-paused` says (D628).
-    ["429 the device's uploads for the day", refusal(429, "device_puts", { max: 40 }, "3600"), { kind: "writes-paused" }],
-    ["429 the space's uploads for the day", refusal(429, "space_puts", { max: 100 }, "3600"), { kind: "writes-paused" }],
+    [
+      "429 the device's uploads for the day",
+      refusal(429, "device_puts", { max: 40 }, "3600"),
+      { kind: "writes-paused" },
+    ],
+    [
+      "429 the space's uploads for the day",
+      refusal(429, "space_puts", { max: 100 }, "3600"),
+      { kind: "writes-paused" },
+    ],
     ["503 step 2 (no writes)", refusal(503, "relay_paused", { scope: "writes" }, "600"), { kind: "writes-paused" }],
     ["503 step 3 (off)", refusal(503, "relay_paused", {}, "600"), { kind: "paused" }],
-    ["429 the device's requests for the day", refusal(429, "device_requests", { max: 400 }, "3600"), { kind: "paused" }],
+    [
+      "429 the device's requests for the day",
+      refusal(429, "device_requests", { max: 400 }, "3600"),
+      { kind: "paused" },
+    ],
     ["507 the space full", refusal(507, "space_full", { lone: true, max: 1_000_000 }), { kind: "full" }],
     ["507 the space's files", refusal(507, "too_many_files", { max: 400 }), { kind: "full" }],
     ["503 the relay's storage", refusal(503, "relay_storage_full", { scope: "writes" }), { kind: "full" }],
     ["413 a file over 4 MB", refusal(413, "too_large", { max: 4_000_000 }), { kind: "full" }],
     ["401 removed", refusal(401, "removed"), { kind: "removed" }],
     ["200 without its version", { status: 200, body: { version: 3 } }, { kind: "failed" }],
-    ["200 with its version and list_seq", { status: 200, body: { version: 3, list_seq: 9 } }, { kind: "ok", version: "3", seq: 9 }],
+    [
+      "200 with its version and list_seq",
+      { status: 200, body: { version: 3, list_seq: 9 } },
+      { kind: "ok", version: "3", seq: 9 },
+    ],
   ] as const)("%s", async (_, answer, expected) => {
     const { backend, sent } = await scripted(() => answer);
     expect(await backend.write(FILE.device, FILE.name, "{}")).toEqual(expected);
@@ -124,7 +153,11 @@ describe("the relay's answers to a read", () => {
     ["429 a device's rows read", refusal(429, "device_rows_read", {}, "600"), { kind: "refused", reason: "paused" }],
     ["503 not the relay's, without a time", { status: 503 }, { kind: "pending" }],
     ["401 removed", refusal(401, "removed"), { kind: "refused", reason: "removed" }],
-    ["200 with bytes whose first byte is no envelope this app knows (a newer app's)", { status: 200, body: "not sealed" }, { kind: "newer" }],
+    [
+      "200 with bytes whose first byte is no envelope this app knows (a newer app's)",
+      { status: 200, body: "not sealed" },
+      { kind: "newer" },
+    ],
   ] as const)("%s", async (_, answer, expected) => {
     const { backend } = await scripted(() => answer);
     expect(await backend.read(FILE, 20_000)).toEqual(expected);
@@ -173,12 +206,18 @@ describe("a refusal obeyed for its scope until its retry-after", () => {
   });
 
   it("is never longer than a day: a longer retry-after is cut, and one stored further ahead (a clock set back) has ended", async () => {
-    const { backend, sent, advance, secrets } = await scripted(() => refusal(503, "relay_paused", {}, String(10 * 86_400)));
+    const { backend, sent, advance, secrets } = await scripted(() =>
+      refusal(503, "relay_paused", {}, String(10 * 86_400)),
+    );
     await backend.list(null);
     expect((await relayKeychain(secrets).standing(SPACE)).pausedUntil).toBe(T0 + MAX_PAUSE_MS);
     advance(MAX_PAUSE_MS);
     await backend.list(null);
-    await relayKeychain(secrets).saveStanding(SPACE, { pausedUntil: T0 + 3 * MAX_PAUSE_MS, writesPausedUntil: null, removed: false });
+    await relayKeychain(secrets).saveStanding(SPACE, {
+      pausedUntil: T0 + 3 * MAX_PAUSE_MS,
+      writesPausedUntil: null,
+      removed: false,
+    });
     await backend.list(null);
     expect(sent).toHaveLength(3);
   });
@@ -187,8 +226,14 @@ describe("a refusal obeyed for its scope until its retry-after", () => {
     const { backend, sent, secrets } = await scripted(() => refusal(401, "removed"));
     await backend.list(null);
     expect(await backend.availability()).toEqual({ kind: "unavailable", reason: "removed" });
-    expect([await backend.list(null), await backend.write(FILE.device, FILE.name, "{}"), await backend.read(FILE, 20_000)]).toEqual([
-      { kind: "unavailable", reason: "removed" }, { kind: "removed" }, { kind: "refused", reason: "removed" },
+    expect([
+      await backend.list(null),
+      await backend.write(FILE.device, FILE.name, "{}"),
+      await backend.read(FILE, 20_000),
+    ]).toEqual([
+      { kind: "unavailable", reason: "removed" },
+      { kind: "removed" },
+      { kind: "refused", reason: "removed" },
     ]);
     expect(sent).toHaveLength(1);
     await relayKeychain(secrets).saveSpace({ ...SPACE, slot: "slot-2" });
@@ -198,7 +243,10 @@ describe("a refusal obeyed for its scope until its retry-after", () => {
   it("without the Keychain's item (a restored device) is `no-key`, and nothing is sent", async () => {
     const { backend, sent, secrets } = await scripted(() => ({ status: 304 }));
     await secrets.delete("relay.space");
-    expect([await backend.availability(), await backend.list(null)]).toEqual([{ kind: "unavailable", reason: "no-key" }, { kind: "unavailable", reason: "no-key" }]);
+    expect([await backend.availability(), await backend.list(null)]).toEqual([
+      { kind: "unavailable", reason: "no-key" },
+      { kind: "unavailable", reason: "no-key" },
+    ]);
     expect(sent).toEqual([]);
   });
 });

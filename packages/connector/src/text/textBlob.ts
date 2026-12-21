@@ -33,12 +33,24 @@ export const MAX_PIECE_PLAIN_BYTES = 512 * 1024;
 /** The place of a piece in the pack, named in its associated data. */
 export type PieceName = "directory" | `part:${number}` | `shard:${number}`;
 
-function associatedData(platform: Pick<Platform, "utf8Encode">, linkId: string, packId: Uint8Array, piece: PieceName): Uint8Array {
+function associatedData(
+  platform: Pick<Platform, "utf8Encode">,
+  linkId: string,
+  packId: Uint8Array,
+  piece: PieceName,
+): Uint8Array {
   return platform.utf8Encode(`studium-autopilot text v${TEXT_PACK_VERSION}\n${linkId}\n${base64url(packId)}\n${piece}`);
 }
 
 /** One piece's JSON, gzipped and sealed. */
-export async function sealPiece(platform: SealPlatform, key: Uint8Array, linkId: string, packId: Uint8Array, piece: PieceName, value: unknown): Promise<Uint8Array> {
+export async function sealPiece(
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  packId: Uint8Array,
+  piece: PieceName,
+  value: unknown,
+): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
   const packed = await platform.gzip(platform.utf8Encode(JSON.stringify(value)));
   const sealed = await platform.crypto.aesGcmEncrypt(key, iv, packed, associatedData(platform, linkId, packId, piece));
@@ -48,12 +60,28 @@ export async function sealPiece(platform: SealPlatform, key: Uint8Array, linkId:
   return blob;
 }
 
-export type PieceOpen = { kind: "ok"; value: unknown } | { kind: "undecryptable" } | { kind: "too-large" } | { kind: "invalid" };
+export type PieceOpen =
+  | { kind: "ok"; value: unknown }
+  | { kind: "undecryptable" }
+  | { kind: "too-large" }
+  | { kind: "invalid" };
 
 /** A piece opened and parsed; what it holds is checked by its reader. */
-export async function openPiece(platform: OpenPlatform, key: Uint8Array, linkId: string, packId: Uint8Array, piece: PieceName, blob: Uint8Array): Promise<PieceOpen> {
+export async function openPiece(
+  platform: OpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  packId: Uint8Array,
+  piece: PieceName,
+  blob: Uint8Array,
+): Promise<PieceOpen> {
   if (blob.length <= PIECE_OVERHEAD) return { kind: "undecryptable" };
-  const plain = await platform.crypto.aesGcmDecrypt(key, blob.subarray(0, IV_BYTES), blob.subarray(IV_BYTES), associatedData(platform, linkId, packId, piece));
+  const plain = await platform.crypto.aesGcmDecrypt(
+    key,
+    blob.subarray(0, IV_BYTES),
+    blob.subarray(IV_BYTES),
+    associatedData(platform, linkId, packId, piece),
+  );
   if (plain === null) return { kind: "undecryptable" };
   try {
     const packed = await platform.gunzip(plain, MAX_PIECE_PLAIN_BYTES);

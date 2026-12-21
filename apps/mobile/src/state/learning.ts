@@ -120,7 +120,14 @@ export interface ObsidianImportPreview {
 
 export interface LearningSessionSnapshot {
   /** Null when nothing is left today. */
-  card: { cardId: string; noteId: string; deckId: DeckId; face: CardFace; deckTitle: string; moduleCode: ModuleCode | null } | null;
+  card: {
+    cardId: string;
+    noteId: string;
+    deckId: DeckId;
+    face: CardFace;
+    deckTitle: string;
+    moduleCode: ModuleCode | null;
+  } | null;
   /** Next state per rating 1–4, for the interval under each button. */
   preview: RatingPreview | null;
   /** Cards of the session: done (answered, not coming back today) and still to come today, so `done + remaining` holds still. */

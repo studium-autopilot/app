@@ -13,7 +13,12 @@ import { agentLesson } from "./build";
 import { agentDate, otherKind, registrationDate } from "./dates";
 import type { AgentDate, AgentLesson } from "./types";
 
-export function centralLessons(timetable: Timetable, codes: ReadonlySet<ModuleCode>, from: IsoDate, to: IsoDate): AgentLesson[] {
+export function centralLessons(
+  timetable: Timetable,
+  codes: ReadonlySet<ModuleCode>,
+  from: IsoDate,
+  to: IsoDate,
+): AgentLesson[] {
   const series = timetable.series.filter((one) => one.moduleCode !== undefined && codes.has(one.moduleCode));
   return entriesBetween({ series, sessions: timetable.sessions }, from, to).map(agentLesson);
 }
@@ -27,7 +32,10 @@ export function centralDates(events: readonly StudyEvent[], today: IsoDate): Age
   for (const event of events) {
     if (event.cancelled) continue;
     if (event.category === "exam" && (event.end === undefined || event.end <= event.start)) {
-      rows.push({ ...agentDate(event, "exam", false), exam: { sitting: event.resit ? "resit" : "main", interimTest: event.interimTest } });
+      rows.push({
+        ...agentDate(event, "exam", false),
+        exam: { sitting: event.resit ? "resit" : "main", interimTest: event.interimTest },
+      });
       continue;
     }
     const kind = otherKind(event);
@@ -35,5 +43,7 @@ export function centralDates(events: readonly StudyEvent[], today: IsoDate): Age
   }
   const byId = new Map(events.map((event) => [event.id, event]));
   rows.push(...centralRegistrations(events, today).map((window) => registrationDate(window, byId)));
-  return rows.sort((a, b) => compareByTime({ date: a.date, minute: a.start, title: a.title }, { date: b.date, minute: b.start, title: b.title }));
+  return rows.sort((a, b) =>
+    compareByTime({ date: a.date, minute: a.start, title: a.title }, { date: b.date, minute: b.start, title: b.title }),
+  );
 }

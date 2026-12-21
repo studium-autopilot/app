@@ -104,20 +104,20 @@ export interface StudentFolder {
 
 export const studentFolder: StudentFolder | null = native
   ? {
-    info: (location) => native.info(location),
-    ensureLocal: (location, timeoutMs) => native.ensureLocal(location, timeoutMs),
-    makeDirectory: (location) => native.makeDirectory(location),
-    place: (from, to) => native.place(from, to),
-    placeNew: async (from, to) => {
-      if (native.placeNew) return native.placeNew(from, to);
-      if (await native.info(to)) throw new Error("placeNew: the name is taken");
-      await native.place(from, to);
-    },
-    remove: (location) => native.remove(location),
-    removeEmptyDirectory: (location) => native.removeEmptyDirectory(location),
-    list: (location) => native.list(location),
-    sha256: (location) => native.sha256(location),
-  }
+      info: (location) => native.info(location),
+      ensureLocal: (location, timeoutMs) => native.ensureLocal(location, timeoutMs),
+      makeDirectory: (location) => native.makeDirectory(location),
+      place: (from, to) => native.place(from, to),
+      placeNew: async (from, to) => {
+        if (native.placeNew) return native.placeNew(from, to);
+        if (await native.info(to)) throw new Error("placeNew: the name is taken");
+        await native.place(from, to);
+      },
+      remove: (location) => native.remove(location),
+      removeEmptyDirectory: (location) => native.removeEmptyDirectory(location),
+      list: (location) => native.list(location),
+      sha256: (location) => native.sha256(location),
+    }
   : null;
 
 /** The app's folder in iCloud Drive ("iCloud Drive › Studium Autopilot"). */
@@ -132,10 +132,10 @@ export interface ICloudDrive {
 
 export const iCloudDrive: ICloudDrive | null = native
   ? {
-    folder: () => native.iCloudDocuments(),
-    listed: (timeoutMs) => native.waitForICloudListing(timeoutMs),
-    uploadProblem: (uri) => native.uploadProblem(uri),
-  }
+      folder: () => native.iCloudDocuments(),
+      listed: (timeoutMs) => native.waitForICloudListing(timeoutMs),
+      uploadProblem: (uri) => native.uploadProblem(uri),
+    }
   : null;
 
 /**
@@ -143,4 +143,6 @@ export const iCloudDrive: ICloudDrive | null = native
  * true when the student picked a target. Null in binaries before runtime 3: the caller then shares them one after the other.
  */
 const shareFiles = native?.shareFiles ? native.shareFiles.bind(native) : null;
-export const shareTogether = shareFiles ? (locations: readonly string[]): Promise<boolean> => shareFiles([...locations]) : null;
+export const shareTogether = shareFiles
+  ? (locations: readonly string[]): Promise<boolean> => shareFiles([...locations])
+  : null;

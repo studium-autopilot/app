@@ -57,7 +57,12 @@ function grantedOnly(files: AppFileSystem, state: { folder: boolean }): AppFileS
 function open(env: TestEnvironment, at: number, device: ReturnType<typeof phone>): AppStoreHandle {
   const clock: Clock = { now: () => at };
   const deps = env.deps(clock);
-  const store = createAppStore({ ...deps, files: grantedOnly(deps.files, device.state), deviceMarker: device.deviceMarker, autoRefresh: false });
+  const store = createAppStore({
+    ...deps,
+    files: grantedOnly(deps.files, device.state),
+    deviceMarker: device.deviceMarker,
+    autoRefresh: false,
+  });
   stores.push(store);
   return store;
 }
@@ -91,7 +96,8 @@ function localFiles(snapshot: AppSnapshot): FileRow[] {
 /** The backup's database on a new phone: the file and its log, nothing else (no files, no marker, no folder's grant). */
 function restoredOnto(from: TestEnvironment): TestEnvironment {
   const env = createTestEnvironment();
-  for (const suffix of ["", "-wal"]) if (existsSync(from.dbPath + suffix)) copyFileSync(from.dbPath + suffix, env.dbPath + suffix);
+  for (const suffix of ["", "-wal"])
+    if (existsSync(from.dbPath + suffix)) copyFileSync(from.dbPath + suffix, env.dbPath + suffix);
   return env;
 }
 
@@ -156,7 +162,9 @@ describe("another folder picked on a phone whose marker is there", () => {
     await store.actions.refresh();
     const db = openNodeDb(env.dbPath);
     try {
-      expect(await db.get("SELECT COUNT(*) AS n FROM doc_document WHERE json_extract(data, '$.deletedAt') IS NOT NULL")).toEqual({ n: 0 });
+      expect(
+        await db.get("SELECT COUNT(*) AS n FROM doc_document WHERE json_extract(data, '$.deletedAt') IS NOT NULL"),
+      ).toEqual({ n: 0 });
     } finally {
       await db.close();
     }

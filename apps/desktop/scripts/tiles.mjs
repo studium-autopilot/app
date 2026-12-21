@@ -82,7 +82,8 @@ export function resize(image, width, height) {
 }
 
 /** The colour of the icon's top-left pixel, `#rrggbb`: its background, which fills the tiles round it and the manifest's. */
-export const backgroundOf = (icon) => `#${[...icon.data.subarray(0, 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+export const backgroundOf = (icon) =>
+  `#${[...icon.data.subarray(0, 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 
 /** A `width × height` tile: the background colour with the icon, scaled to the shorter side, in the middle. */
 export function tile(icon, width, height) {
@@ -93,7 +94,8 @@ export function tile(icon, width, height) {
   for (let at = 0; at < out.data.length; at += 4) out.data.set(fill, at);
   const left = Math.floor((width - side) / 2);
   const top = Math.floor((height - side) / 2);
-  for (let y = 0; y < side; y++) out.data.set(scaled.data.subarray(y * side * 4, (y + 1) * side * 4), ((top + y) * width + left) * 4);
+  for (let y = 0; y < side; y++)
+    out.data.set(scaled.data.subarray(y * side * 4, (y + 1) * side * 4), ((top + y) * width + left) * 4);
   return out;
 }
 

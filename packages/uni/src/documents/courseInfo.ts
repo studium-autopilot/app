@@ -19,7 +19,13 @@ import type { GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
 export async function saveGroups(store: DocumentStore, groups: readonly Membership[]): Promise<void> {
-  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({ refId, title, description, heading, ...(period ? { period } : {}) }));
+  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({
+    refId,
+    title,
+    description,
+    heading,
+    ...(period ? { period } : {}),
+  }));
   if (JSON.stringify(await store.groups()) !== JSON.stringify(rows)) await store.putGroups(rows);
 }
 
@@ -58,8 +64,15 @@ export async function myIliasGroups(store: DocumentStore, catalog: ProgrammeCata
   const codes = new Map(courses.map((course) => [course.refId, course.moduleCode]));
   const own = (text: string) => catalogModuleInText(catalog, text)?.code ?? null;
   return groups.map(({ refId, title, description, heading, period }) => ({
-    refId, title, description,
-    moduleCode: codes.get(courseOf.get(refId) ?? "") ?? own(title) ?? own(heading) ?? moduleCodeInText(title) ?? moduleCodeInText(heading),
+    refId,
+    title,
+    description,
+    moduleCode:
+      codes.get(courseOf.get(refId) ?? "") ??
+      own(title) ??
+      own(heading) ??
+      moduleCodeInText(title) ??
+      moduleCodeInText(heading),
     semester: semesterOfHeading(heading) ?? semesterOfHeading(title) ?? semesterOfHeading(description),
     period: period ?? null,
   }));
@@ -75,9 +88,13 @@ export async function iliasMemberships(store: DocumentStore, catalog: ProgrammeC
   const groups = await myIliasGroups(store, catalog);
   return [
     ...courses.flatMap((course) =>
-      course.moduleCode ? [{ moduleCode: course.moduleCode, semester: semesterOfHeading(course.title), period: course.period ?? null }] : [],
+      course.moduleCode
+        ? [{ moduleCode: course.moduleCode, semester: semesterOfHeading(course.title), period: course.period ?? null }]
+        : [],
     ),
-    ...groups.flatMap((group) => (group.moduleCode ? [{ moduleCode: group.moduleCode, semester: group.semester, period: group.period }] : [])),
+    ...groups.flatMap((group) =>
+      group.moduleCode ? [{ moduleCode: group.moduleCode, semester: group.semester, period: group.period }] : [],
+    ),
   ];
 }
 

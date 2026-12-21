@@ -28,7 +28,8 @@ function ipv6Groups(address: string): number[] | null {
   }
   const halves = text.split("::");
   if (halves.length > 2) return null;
-  const groups = (part: string) => (part === "" ? [] : part.split(":").map((group) => (/^[0-9a-f]{1,4}$/.test(group) ? parseInt(group, 16) : NaN)));
+  const groups = (part: string) =>
+    part === "" ? [] : part.split(":").map((group) => (/^[0-9a-f]{1,4}$/.test(group) ? parseInt(group, 16) : NaN));
   const head = groups(halves[0] ?? "");
   const tail = halves.length === 2 ? groups(halves[1] ?? "") : [];
   const missing = 8 - head.length - tail.length;
@@ -47,8 +48,12 @@ export function clientKey(address: string | undefined): string {
   const groups = ipv6Groups(address);
   if (groups === null) return address.toLowerCase();
   const [g0, g1, g2, g3, g4, g5, g6 = 0, g7 = 0] = groups;
-  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0xffff) return `${g6 >> 8}.${g6 & 255}.${g7 >> 8}.${g7 & 255}`;
-  return `${groups.slice(0, 4).map((group) => group.toString(16)).join(":")}::/64`;
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0xffff)
+    return `${g6 >> 8}.${g6 & 255}.${g7 >> 8}.${g7 & 255}`;
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.toString(16))
+    .join(":")}::/64`;
 }
 
 /** One limit's count of a key: the fixed window `start` began, its takes, and the window's before it. */
@@ -66,14 +71,16 @@ function rolled(count: Count | undefined, limit: Limit, now: number): Count {
 }
 
 /** The takes the sliding window ending at `now` holds: the last window's in the part it still covers, all of this one's. */
-const estimate = (count: Count, limit: Limit, now: number) => count.previous * (1 - (now - count.start) / limit.windowMs) + count.current;
+const estimate = (count: Count, limit: Limit, now: number) =>
+  count.previous * (1 - (now - count.start) / limit.windowMs) + count.current;
 
 /** Seconds until the estimate is under `limit.max` again, with no take meanwhile. */
 function waitOf(count: Count, limit: Limit, now: number): number {
   const { start, current, previous } = count;
   const { windowMs: window, max } = limit;
   // While this window's own takes stay under the maximum, the last window's weight falls far enough within it; else in the next.
-  const until = current < max ? start + window * (1 - (max - current) / previous) : start + window + window * (1 - max / current);
+  const until =
+    current < max ? start + window * (1 - (max - current) / previous) : start + window + window * (1 - max / current);
   return Math.max(1, Math.ceil((until - now) / 1000));
 }
 
@@ -88,7 +95,10 @@ export function createLimiter(limits: readonly Limit[], maxKeys = 10_000): Limit
       }
       seen.delete(key);
       if (seen.size >= maxKeys) seen.delete(seen.keys().next().value as string);
-      seen.set(key, counts.map((count) => ({ ...count, current: count.current + 1 })));
+      seen.set(
+        key,
+        counts.map((count) => ({ ...count, current: count.current + 1 })),
+      );
       return { ok: true };
     },
   };

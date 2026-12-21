@@ -9,7 +9,11 @@ import type { AnsweredTrack } from "../../state/store";
 import type { ObsidianAnswers } from "./obsidianLink";
 
 /** The Variante held for `programme`: the student's own pick for it, else the one Obsidian answered for it. */
-export function heldTrack(programme: ProgrammeId, picked: AnsweredTrack | null, fromObsidian: ObsidianAnswers | null): TrackChoice | null {
+export function heldTrack(
+  programme: ProgrammeId,
+  picked: AnsweredTrack | null,
+  fromObsidian: ObsidianAnswers | null,
+): TrackChoice | null {
   if (picked?.of === programme) return picked.id;
   return fromObsidian?.track !== undefined && obsidianProgramme(fromObsidian) === programme ? fromObsidian.track : null;
 }

@@ -41,7 +41,12 @@ function channel(first: Socket, host: string) {
   };
   const detach = (previous: Socket): void => {
     // The TLS socket reports errors from now on; an unhandled one on the plain socket would end the process.
-    previous.off("data", onData).off("end", onEnd).off("close", onEnd).off("error", onError).on("error", () => undefined);
+    previous
+      .off("data", onData)
+      .off("end", onEnd)
+      .off("close", onEnd)
+      .off("error", onError)
+      .on("error", () => undefined);
   };
   attach(socket);
 

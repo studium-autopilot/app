@@ -16,11 +16,13 @@ import { addDays, type IsoDate } from "../time/isoDate";
 import { AGENT_INFO_CHARS, DATE_DAYS_AFTER, DATE_DAYS_BEFORE, type AgentDate, type AgentDateKind } from "./types";
 
 /** ILIAS titles can carry a course's join password; central and own titles are checked or the student's. */
-export const agentTitle = (event: Pick<StudyEvent, "source" | "title">) => (event.source === "ilias" ? withoutPassword(event.title) : event.title);
+export const agentTitle = (event: Pick<StudyEvent, "source" | "title">) =>
+  event.source === "ilias" ? withoutPassword(event.title) : event.title;
 
 /** An event as an agent date row of `kind`. */
 export function agentDate(event: StudyEvent, kind: AgentDateKind, done: boolean): AgentDate {
-  const info = event.info === undefined || event.source === "ilias" ? undefined : truncate(event.info, AGENT_INFO_CHARS);
+  const info =
+    event.info === undefined || event.source === "ilias" ? undefined : truncate(event.info, AGENT_INFO_CHARS);
   return {
     id: event.id,
     kind,
@@ -72,10 +74,15 @@ export function registrationDate(window: Registration, events: ReadonlyMap<strin
  * Termine shows that entry, which has no row of its own for an agent. The talk's own are on its event row; they stay here only
  * where no such entry has any.
  */
-function windowEntryText(window: Registration, events: ReadonlyMap<string, StudyEvent>): Pick<AgentDate, "info" | "link"> {
+function windowEntryText(
+  window: Registration,
+  events: ReadonlyMap<string, StudyEvent>,
+): Pick<AgentDate, "info" | "link"> {
   const merged = window.eventIds.flatMap((id) => {
     const event = events.get(id);
-    return event && event.id !== window.event.id && isWindowEntry(event) ? [agentDate(event, "registration", window.registered)] : [];
+    return event && event.id !== window.event.id && isWindowEntry(event)
+      ? [agentDate(event, "registration", window.registered)]
+      : [];
   });
   const info = merged.find((entry) => entry.info)?.info;
   const link = merged.find((entry) => entry.link)?.link;
@@ -118,9 +125,15 @@ export function agentDates(data: StudyData, today: IsoDate): AgentDate[] {
   }
   for (const exam of examsInChosenSitting(data, today)) {
     if (!inWindow(exam.date, exam.date)) continue;
-    rows.push({ ...agentDate(exam.event, "exam", exam.done), exam: { sitting: exam.sitting, interimTest: exam.interimTest } });
+    rows.push({
+      ...agentDate(exam.event, "exam", exam.done),
+      exam: { sitting: exam.sitting, interimTest: exam.interimTest },
+    });
   }
   const byId = new Map([...data.events, ...(data.courseWindows ?? [])].map((event) => [event.id, event]));
-  for (const window of registrations(data, today, { horizon: to, closedSince: from })) rows.push(registrationDate(window, byId));
-  return rows.sort((a, b) => compareByTime({ date: a.date, minute: a.start, title: a.title }, { date: b.date, minute: b.start, title: b.title }));
+  for (const window of registrations(data, today, { horizon: to, closedSince: from }))
+    rows.push(registrationDate(window, byId));
+  return rows.sort((a, b) =>
+    compareByTime({ date: a.date, minute: a.start, title: a.title }, { date: b.date, minute: b.start, title: b.title }),
+  );
 }

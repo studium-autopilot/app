@@ -61,7 +61,12 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
     .slice(0, PERIODS);
   const exams = examsInChosenSitting(data, today).filter((exam) => !notStudentsExam(exam, data, today));
   const periodOf = (date: IsoDate) => periods.find(({ start, end }) => start <= date && date <= end);
-  const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
+  const timeline = studyTimeline(
+    data.profile,
+    data.calendar,
+    today,
+    trackRules(data.catalog, data.profile.track).regularStudySemesters,
+  );
   const semester = timeline.current.semester.name;
   const current = new Set<ModuleCode>();
   for (const module of data.catalog.modules) {
@@ -88,14 +93,19 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
       ),
   );
   const horizon = periods[periods.length - 1]?.end;
-  const outsidePeriods = exams.filter((exam) => !periodOf(exam.date) && exam.date >= today && (horizon === undefined || exam.date <= horizon));
+  const outsidePeriods = exams.filter(
+    (exam) => !periodOf(exam.date) && exam.date >= today && (horizon === undefined || exam.date <= horizon),
+  );
 
   const allWindows = examWindows(data, today);
   const monthStart = `${today.slice(0, 8)}01`;
   const windowsUntil = horizon ?? addDays(today, WINDOW_HORIZON_DAYS);
   // One band per window on the timeline: a course's copy of the central window has the same days.
   const windows = allWindows.filter(
-    (w, i) => windowEnd(w) >= monthStart && windowStart(w) <= windowsUntil && allWindows.findIndex((o) => o.from === w.from && o.until === w.until) === i,
+    (w, i) =>
+      windowEnd(w) >= monthStart &&
+      windowStart(w) <= windowsUntil &&
+      allWindows.findIndex((o) => o.from === w.from && o.until === w.until) === i,
   );
   const periodWindows = periods.map((period) => sittingWindow(period.sitting, period.start, allWindows));
 
@@ -113,10 +123,19 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
 
   // The modules this season is about: an exam date ahead or in a shown period, or still waiting for one.
   const mine = new Set<ModuleCode>([...dateToFollow, ...dueSomewhere]);
-  for (const exam of exams) if (exam.moduleCode !== undefined && !exam.interimTest && (periodOf(exam.date) || exam.date >= today)) mine.add(exam.moduleCode);
+  for (const exam of exams)
+    if (exam.moduleCode !== undefined && !exam.interimTest && (periodOf(exam.date) || exam.date >= today))
+      mine.add(exam.moduleCode);
   const chosen = new Set(exams.map((exam) => exam.event.id));
   const other = allExams(data, today).filter((exam) => {
-    if (exam.interimTest || exam.done || exam.moduleCode === undefined || chosen.has(exam.event.id) || !mine.has(exam.moduleCode)) return false;
+    if (
+      exam.interimTest ||
+      exam.done ||
+      exam.moduleCode === undefined ||
+      chosen.has(exam.event.id) ||
+      !mine.has(exam.moduleCode)
+    )
+      return false;
     const state = stateOf(data.modules, exam.moduleCode);
     return !(state && isDone(state.status));
   });
@@ -146,7 +165,14 @@ function examWindows(data: StudyData, today: IsoDate): Registration[] {
     const window = event.registration;
     if (window?.kind !== "exam" || (window.from === undefined && window.until === undefined)) continue;
     const closes = closingDay(event);
-    windows.push({ event, ...window, ...(closes !== undefined ? { closes } : {}), phase: phaseOf(event, today), registered: window.registered === true, eventIds: [event.id] });
+    windows.push({
+      event,
+      ...window,
+      ...(closes !== undefined ? { closes } : {}),
+      phase: phaseOf(event, today),
+      registered: window.registered === true,
+      eventIds: [event.id],
+    });
   }
   return windows.sort((a, b) => (windowStart(a) < windowStart(b) ? -1 : windowStart(a) > windowStart(b) ? 1 : 0));
 }

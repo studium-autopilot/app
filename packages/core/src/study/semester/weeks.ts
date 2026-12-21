@@ -4,7 +4,13 @@
  * break (the week of 21.12.2026 has two teaching days and counts; 28.12.–03.01. has none and doesn't).
  */
 import { addDays, daysBetween, mondayOf, weekday, type IsoDate } from "../../time/isoDate";
-import { semesterDates, type ExamPeriod, type LectureBreak, type SemesterCalendar, type SemesterDates } from "./calendar";
+import {
+  semesterDates,
+  type ExamPeriod,
+  type LectureBreak,
+  type SemesterCalendar,
+  type SemesterDates,
+} from "./calendar";
 import { semesterOfDate, type SemesterName } from "./semesterName";
 import { isTeachingDayIn } from "./teachingDays";
 
@@ -60,7 +66,10 @@ export function semesterWeeks(calendar: SemesterCalendar, name: SemesterName): S
       sunday,
       kind,
       lectureWeek: teaching ? count : null,
-      break: kind === "break" ? (semester.breaks.find((b) => b.start <= addDays(monday, 4) && b.end >= monday) ?? null) : null,
+      break:
+        kind === "break"
+          ? (semester.breaks.find((b) => b.start <= addDays(monday, 4) && b.end >= monday) ?? null)
+          : null,
       examPeriod: calendar.examPeriods.find((p) => p.start <= sunday && p.end >= monday) ?? null,
     });
   }
@@ -79,14 +88,19 @@ export type WeekPosition =
  * days before the study start). A break wins over everything, an exam period wins outside the lectures. The lecture-week number
  * follows the plan week, so on a Sunday it is already the coming week's number.
  */
-export function weekPosition(calendar: SemesterCalendar, date: IsoDate, semester: SemesterName = semesterOfDate(date)): WeekPosition {
+export function weekPosition(
+  calendar: SemesterCalendar,
+  date: IsoDate,
+  semester: SemesterName = semesterOfDate(date),
+): WeekPosition {
   const { semester: dates, weeks, total } = semesterWeeks(calendar, semester);
   const inBreak = dates.breaks.find((b) => b.start <= date && date <= b.end);
   if (inBreak) return { kind: "break", semester: dates, break: inBreak };
   const inLectures = dates.lectureStart <= date && date <= dates.lectureEnd;
   const period = calendar.examPeriods.find((p) => p.start <= date && date <= p.end) ?? null;
   if (period && !inLectures) return { kind: "examPeriod", semester: dates, period };
-  if (date < dates.lectureStart) return { kind: "beforeLectures", semester: dates, daysUntil: daysBetween(date, dates.lectureStart) };
+  if (date < dates.lectureStart)
+    return { kind: "beforeLectures", semester: dates, daysUntil: daysBetween(date, dates.lectureStart) };
   if (!inLectures) return { kind: "lectureFree", semester: dates };
   const target = planWeek(date).monday;
   let week = 1;

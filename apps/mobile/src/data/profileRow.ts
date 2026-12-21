@@ -44,7 +44,10 @@ function partsGaveWay(stored: Record<string, unknown>): boolean {
 }
 
 /** The profile a stored value holds (the default where there is none, a damaged field left out), and whether the first start is done. */
-export function decodeProfile(stored: Record<string, unknown> | undefined): { profile: StudyProfile; onboarded: boolean } {
+export function decodeProfile(stored: Record<string, unknown> | undefined): {
+  profile: StudyProfile;
+  onboarded: boolean;
+} {
   if (!stored) return { profile: EMPTY_PROFILE, onboarded: false };
   return {
     profile: {
@@ -55,9 +58,14 @@ export function decodeProfile(stored: Record<string, unknown> | undefined): { pr
       ...optional("programme", typeof stored.programme === "string" ? stored.programme : null),
       ...optional(
         "parts",
-        Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") && !partsGaveWay(stored) ? (stored.parts as string[]) : null,
+        Array.isArray(stored.parts) && stored.parts.every((id) => typeof id === "string") && !partsGaveWay(stored)
+          ? (stored.parts as string[])
+          : null,
       ),
-      ...optional("firstName", typeof stored.firstName === "string" && stored.firstName.trim() ? stored.firstName.trim() : null),
+      ...optional(
+        "firstName",
+        typeof stored.firstName === "string" && stored.firstName.trim() ? stored.firstName.trim() : null,
+      ),
     },
     onboarded: stored.onboarded === true,
   };
@@ -82,7 +90,9 @@ export function profileOf(row: SyncRow | null): { profile: StudyProfile; onboard
  */
 export async function writeProfileFields(db: SyncedTx, patch: ProfilePatch, stamp: Stamp): Promise<void> {
   const edit = stamp.at >= PROVISIONAL_BELOW;
-  await putSyncedRows(db, [writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit, [DEGREE_CHOICE])]);
+  await putSyncedRows(db, [
+    writeFields(await profileRow(db), KIND, KEY, patch, { t: stamp.at, device: stamp.by }, edit, [DEGREE_CHOICE]),
+  ]);
 }
 
 /** Every field of the profile at `at`, an absent optional one cleared: the demo's student. */
@@ -114,6 +124,8 @@ export async function settleOlderFirstStart(db: Db, device: string): Promise<voi
 export function provisionalHeld(row: SyncRow | null, device: string): number {
   if (!row) return 0;
   const { rest, fields } = fieldVersions(row);
-  const own = [row, ...(rest ? [rest] : []), ...fields].filter((version) => version.device === device && version.t > 1 && version.t < PROVISIONAL_BELOW);
+  const own = [row, ...(rest ? [rest] : []), ...fields].filter(
+    (version) => version.device === device && version.t > 1 && version.t < PROVISIONAL_BELOW,
+  );
   return Math.max(0, ...own.map((version) => version.t));
 }

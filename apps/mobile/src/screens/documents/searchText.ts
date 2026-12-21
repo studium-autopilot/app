@@ -7,7 +7,12 @@ type Snippet = Found["hits"][number]["pages"][number]["snippet"];
 /** "S. 12, 15": the best pages a file was found on, in page order, and how many more were found ("und 4 weitere"). */
 export function hitPages(pages: readonly { page: number }[], pageCount: number): string | null {
   if (!pages.length) return null;
-  const shown = pageRanges(pages.map((p) => p.page).sort((a, b) => a - b).map((page) => [page, page] as const));
+  const shown = pageRanges(
+    pages
+      .map((p) => p.page)
+      .sort((a, b) => a - b)
+      .map((page) => [page, page] as const),
+  );
   const more = pageCount - pages.length;
   return more > 0 ? `${shown} und ${more} weitere` : shown;
 }
@@ -41,7 +46,9 @@ export function correctedText(corrected: Found["corrected"], typed = "", found: 
 
 /** The words the hits' excerpts mark, as the documents spell them. */
 export function foundWords(hits: readonly { pages: readonly { snippet: Snippet }[] }[]): string[] {
-  return hits.flatMap((hit) => hit.pages.flatMap((page) => page.snippet.marks.map(([start, end]) => page.snippet.text.slice(start, end))));
+  return hits.flatMap((hit) =>
+    hit.pages.flatMap((page) => page.snippet.marks.map(([start, end]) => page.snippet.text.slice(start, end))),
+  );
 }
 
 /** Downloaded PDFs whose pages can't be found yet. */
@@ -90,7 +97,9 @@ export function focusSnippet(snippet: Snippet): Snippet {
     const at = from.findIndex((origin) => origin >= index);
     return at < 0 ? text.length : at;
   };
-  const marks = snippet.marks.map(([start, end]) => [to(start), to(end)] as [number, number]).filter(([start, end]) => end > start);
+  const marks = snippet.marks
+    .map(([start, end]) => [to(start), to(end)] as [number, number])
+    .filter(([start, end]) => end > start);
   const first = Math.min(...marks.map(([start]) => start), text.length);
   let start = Math.max(0, first - BEFORE);
   if (start > 0) {
@@ -107,6 +116,8 @@ export function focusSnippet(snippet: Snippet): Snippet {
   const lead = text.slice(start, end).length - text.slice(start, end).trimStart().length;
   return {
     text: shown,
-    marks: marks.filter(([s, e]) => s >= start && e <= end).map(([s, e]) => [s - start - lead, e - start - lead] as [number, number]),
+    marks: marks
+      .filter(([s, e]) => s >= start && e <= end)
+      .map(([s, e]) => [s - start - lead, e - start - lead] as [number, number]),
   };
 }

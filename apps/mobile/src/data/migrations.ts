@@ -237,14 +237,29 @@ export interface Migration {
   breaksOlder?: true;
 }
 
-export const MIGRATIONS: readonly Migration[] = [{ sql: V1 }, { sql: V2, breaksOlder: true }, { sql: V3 }, { sql: V4, breaksOlder: true }, { sql: V5, breaksOlder: true }, { sql: V6 }, { sql: V7 }, { sql: V8 }, { sql: V9 }, { sql: V10 }];
+export const MIGRATIONS: readonly Migration[] = [
+  { sql: V1 },
+  { sql: V2, breaksOlder: true },
+  { sql: V3 },
+  { sql: V4, breaksOlder: true },
+  { sql: V5, breaksOlder: true },
+  { sql: V6 },
+  { sql: V7 },
+  { sql: V8 },
+  { sql: V9 },
+  { sql: V10 },
+];
 
 /** `device_value` key: the oldest schema version that can read this database (the last migration that broke older readers). */
 export const SCHEMA_FLOOR_KEY = "schemaFloor";
 
 /** The database was migrated past a change this app can't read; only a newer app opens it. */
 export class NewerDatabaseError extends Error {
-  constructor(readonly version: number, readonly floor: number, readonly known: number) {
+  constructor(
+    readonly version: number,
+    readonly floor: number,
+    readonly known: number,
+  ) {
     super(`Database version ${version} needs app schema ${floor}; this app knows ${known}`);
     this.name = "NewerDatabaseError";
   }
@@ -269,7 +284,10 @@ export async function migrate(db: Db, migrations: readonly Migration[] = MIGRATI
     await db.transaction(async (tx) => {
       await tx.exec(migration.sql);
       if (migration.breaksOlder) {
-        await tx.run("INSERT OR REPLACE INTO device_value (key, value) VALUES (?, ?)", [SCHEMA_FLOOR_KEY, String(version + 1)]);
+        await tx.run("INSERT OR REPLACE INTO device_value (key, value) VALUES (?, ?)", [
+          SCHEMA_FLOOR_KEY,
+          String(version + 1),
+        ]);
       }
       await tx.exec(`PRAGMA user_version = ${version + 1}`);
     });

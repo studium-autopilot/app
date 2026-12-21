@@ -13,7 +13,14 @@ export function encodingsOf(bytes: Uint8Array): string[] {
   const url = base64url(bytes);
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
-  return [hex, url, url.replace(/-/g, "+").replace(/_/g, "/"), Array.from(bytes).join(","), JSON.stringify({ ...bytes }).slice(1, -1), binary];
+  return [
+    hex,
+    url,
+    url.replace(/-/g, "+").replace(/_/g, "/"),
+    Array.from(bytes).join(","),
+    JSON.stringify({ ...bytes }).slice(1, -1),
+    binary,
+  ];
 }
 
 /**
@@ -24,7 +31,9 @@ export function holdsSecret(text: string, secret: Uint8Array | string): boolean 
   if (typeof secret === "string") return text.includes(secret) || text.replace(/\s+/g, "").includes(secret);
   const lower = text.toLowerCase();
   const dense = lower.replace(/\s+/g, "");
-  return encodingsOf(secret).some((encoded) => lower.includes(encoded.toLowerCase()) || dense.includes(encoded.toLowerCase()));
+  return encodingsOf(secret).some(
+    (encoded) => lower.includes(encoded.toLowerCase()) || dense.includes(encoded.toLowerCase()),
+  );
 }
 
 /** Whether `bytes` hold `needle`'s bytes anywhere. */
@@ -70,7 +79,11 @@ function entriesOf(value: object): unknown[] {
 /** The members a class keeps behind getters on its prototypes (a `Request`'s url and headers), each with its name. */
 function gettersOf(value: object): [PropertyKey, unknown][] {
   const members: [PropertyKey, unknown][] = [];
-  for (let proto = Object.getPrototypeOf(value) as object | null; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto) as object | null) {
+  for (
+    let proto = Object.getPrototypeOf(value) as object | null;
+    proto && proto !== Object.prototype;
+    proto = Object.getPrototypeOf(proto) as object | null
+  ) {
     for (const key of Reflect.ownKeys(proto)) {
       if (!Object.getOwnPropertyDescriptor(proto, key)?.get) continue;
       try {
@@ -94,7 +107,8 @@ export function logText(value: unknown, seen: Set<object> = new Set()): string {
   if (seen.has(value)) return "";
   seen.add(value);
   if (value instanceof ArrayBuffer) return logText(new Uint8Array(value), seen);
-  if (ArrayBuffer.isView(value)) return Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)).join(",");
+  if (ArrayBuffer.isView(value))
+    return Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)).join(",");
   const parts = [stringOf(value)];
   if (value instanceof Error) parts.push(value.message, value.stack ?? "", logText(value.cause, seen));
   for (const entry of entriesOf(value)) parts.push(logText(entry, seen));

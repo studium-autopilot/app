@@ -19,7 +19,12 @@ export function settleSearch(search: Promise<DocumentSearch>, typed: string): Pr
  * The line in place of the documents for a search that lists none: the page's empty state, or, with modules found above
  * (`withModules`), a quiet line about the documents.
  */
-export function searchNotice(search: Exclude<SearchState, { kind: "ok" }>, withModules: boolean): { text: string; quiet: boolean } {
+export function searchNotice(
+  search: Exclude<SearchState, { kind: "ok" }>,
+  withModules: boolean,
+): { text: string; quiet: boolean } {
   if (search.kind === "failed") return { text: "Die Suche hat nicht geklappt. Versuch es noch einmal.", quiet: false };
-  return withModules ? { text: "Unterlagen ab 3 Buchstaben.", quiet: true } : { text: "Mindestens 3 Buchstaben.", quiet: false };
+  return withModules
+    ? { text: "Unterlagen ab 3 Buchstaben.", quiet: true }
+    : { text: "Mindestens 3 Buchstaben.", quiet: false };
 }

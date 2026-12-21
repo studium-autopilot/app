@@ -53,7 +53,11 @@ const round5 = (minutes: number) => Math.max(5, Math.round(minutes / 5) * 5);
 
 /** Time for a whole chapter: 2 minutes per page, else 20 per sub-chapter, else 45; times the time level; at least 15. */
 export function chapterMinutes(chapter: { pages: number | null; partCount: number; level: TimeLevel }): number {
-  const base = chapter.pages ? chapter.pages * MINUTES_PER_PAGE : chapter.partCount ? chapter.partCount * MINUTES_PER_PART : MINUTES_PER_CHAPTER;
+  const base = chapter.pages
+    ? chapter.pages * MINUTES_PER_PAGE
+    : chapter.partCount
+      ? chapter.partCount * MINUTES_PER_PART
+      : MINUTES_PER_CHAPTER;
   return round5(Math.max(15, base * TIME_FACTOR[chapter.level]));
 }
 
@@ -147,9 +151,20 @@ function chapterPicks(module: TodayModule, today: IsoDate): TodayPick[] {
     if (open.length) {
       const n = chapter.parts.length;
       const count = Math.min(open.length, Math.max(1, Math.ceil(to * n - EPS) - (n - open.length)));
-      out.push({ ...pick, to: (n - open.length + count) / n, parts: open.slice(0, count).map((p) => p.key), minutes: round5((chapter.minutes * count) / n) });
+      out.push({
+        ...pick,
+        to: (n - open.length + count) / n,
+        parts: open.slice(0, count).map((p) => p.key),
+        minutes: round5((chapter.minutes * count) / n),
+      });
     } else if (to < 1 - EPS) {
-      out.push({ ...pick, to, parts: [], part: chapter.minutes, minutes: round5(chapter.minutes * (to - chapter.share)) });
+      out.push({
+        ...pick,
+        to,
+        parts: [],
+        part: chapter.minutes,
+        minutes: round5(chapter.minutes * (to - chapter.share)),
+      });
     } else {
       out.push({ ...pick, to: 1, parts: [], minutes: round5(chapter.minutes * (1 - chapter.share)) });
     }
@@ -178,7 +193,9 @@ function todoPicks(todos: readonly Todo[], today: IsoDate): TodayPick[] {
 
 export function todayCandidates(modules: readonly TodayModule[], todos: readonly Todo[], today: IsoDate): TodayPick[] {
   const all = [...modules.flatMap((m) => chapterPicks(m, today)), ...todoPicks(todos, today)];
-  return all.sort((a, b) => a.rank - b.rank || compareIsoDate(a.due, b.due) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return all.sort(
+    (a, b) => a.rank - b.rank || compareIsoDate(a.due, b.due) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
 }
 
 /**
@@ -186,7 +203,11 @@ export function todayCandidates(modules: readonly TodayModule[], todos: readonly
  * minutes count as spent). Always one item when any time is left. A big chapter that would go far past the remaining time is
  * cut to it (`fit`); otherwise the last item may run a little over.
  */
-export function fillToday(candidates: readonly TodayPick[], budget: number, done: readonly TodayPick[] = []): TodayPick[] {
+export function fillToday(
+  candidates: readonly TodayPick[],
+  budget: number,
+  done: readonly TodayPick[] = [],
+): TodayPick[] {
   const checked = new Set(done.map((d) => d.id));
   const out: TodayPick[] = [];
   let sum = done.reduce((total, d) => total + d.minutes, 0);
@@ -194,7 +215,10 @@ export function fillToday(candidates: readonly TodayPick[], budget: number, done
     if (sum >= budget) break;
     if (checked.has(candidate.id)) continue;
     const open = budget - sum;
-    const pick = candidate.kind === "chapter" && candidate.minutes > 60 && candidate.minutes > open + 15 ? fit(candidate, open) : candidate;
+    const pick =
+      candidate.kind === "chapter" && candidate.minutes > 60 && candidate.minutes > open + 15
+        ? fit(candidate, open)
+        : candidate;
     out.push(pick);
     sum += pick.minutes;
   }
@@ -207,5 +231,10 @@ function fit(pick: ChapterPick, open: number): ChapterPick {
   if (!n) return { ...pick, part: pick.part ?? pick.minutes, minutes: Math.max(30, round5(open)) };
   const count = Math.max(1, Math.floor((n * (open + 15)) / pick.minutes));
   if (count >= n) return pick;
-  return { ...pick, parts: pick.parts.slice(0, count), to: pick.from + ((pick.to - pick.from) * count) / n, minutes: round5((pick.minutes * count) / n) };
+  return {
+    ...pick,
+    parts: pick.parts.slice(0, count),
+    to: pick.from + ((pick.to - pick.from) * count) / n,
+    minutes: round5((pick.minutes * count) / n),
+  };
 }

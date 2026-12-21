@@ -1,16 +1,54 @@
-import { daysBetween, isDone, type Exam, type GradeScale, type IsoDate, type ModuleState } from "@studium-autopilot/core";
+import {
+  daysBetween,
+  isDone,
+  type Exam,
+  type GradeScale,
+  type IsoDate,
+  type ModuleState,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { eventHref } from "../model/events";
-import { distance, guessWord, joinParts, keepParts, markLabel, MODULE_STATUS_LABEL, MODULE_STATUS_TONE, partRuns, PRESSED_OPACITY, shortDate, SPACE, timeRange, TONE_TEXT, Txt, TYPE, useLayout } from "../../ui";
+import {
+  distance,
+  guessWord,
+  joinParts,
+  keepParts,
+  markLabel,
+  MODULE_STATUS_LABEL,
+  MODULE_STATUS_TONE,
+  partRuns,
+  PRESSED_OPACITY,
+  shortDate,
+  SPACE,
+  timeRange,
+  TONE_TEXT,
+  Txt,
+  TYPE,
+  useLayout,
+} from "../../ui";
 import { headlineLeads, statusInHeader, type ModuleHeadline } from "./moduleHeadline";
 import { examFact } from "./studyModel";
 
 /** A part of the header that opens what it names. */
-function Opens({ children, onPress, label }: { children: ReactNode; onPress?: (() => void) | undefined; label?: string }) {
+function Opens({
+  children,
+  onPress,
+  label,
+}: {
+  children: ReactNode;
+  onPress?: (() => void) | undefined;
+  label?: string;
+}) {
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={SPACE.s} style={({ pressed }) => (pressed ? styles.pressed : null)}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={SPACE.s}
+      style={({ pressed }) => (pressed ? styles.pressed : null)}
+    >
       {children}
     </Pressable>
   ) : (
@@ -32,7 +70,14 @@ const examName = (exam: Exam) => (exam.sitting === "resit" ? "Nachholprüfung" :
  * page's ⋯ menu and from Modulinfo; the plan's state is its Lernplan's (≡ › Lernplan). Nothing where there is nothing to
  * say (a running module without an exam).
  */
-export function ModuleStanding({ state, headline, exam, examExpected, today, scale }: {
+export function ModuleStanding({
+  state,
+  headline,
+  exam,
+  examExpected,
+  today,
+  scale,
+}: {
   state: ModuleState | undefined;
   /** The module's grade scale (`moduleScale`). */
   scale: GradeScale;
@@ -55,7 +100,8 @@ export function ModuleStanding({ state, headline, exam, examExpected, today, sca
           : headline.kind === "pending"
             ? "Prüfung: Termin folgt"
             : null;
-  const examWhen = (e: Exam) => [shortDate(e.date, today), timeRange(e.startMinute, e.event.endMinute)].filter(Boolean).join(", ");
+  const examWhen = (e: Exam) =>
+    [shortDate(e.date, today), timeRange(e.startMinute, e.event.endMinute)].filter(Boolean).join(", ");
   const facts = [
     headline.kind === "exam" ? examWhen(headline.exam) : null,
     headline.kind === "exam" ? guessWord(headline.exam) : null,
@@ -75,7 +121,11 @@ export function ModuleStanding({ state, headline, exam, examExpected, today, sca
   // The facts break only between their parts, but between their words at the largest text sizes, where a part is longer than
   // a phone's line ("Mo 08.02., 12:00–13:30" broke inside the time).
   const factLine = facts.length ? joinParts(...facts) : null;
-  const [first, rest, last] = partRuns([leads ? null : statement, factLine && (largeText ? factLine : keepParts(factLine)), word]);
+  const [first, rest, last] = partRuns([
+    leads ? null : statement,
+    factLine && (largeText ? factLine : keepParts(factLine)),
+    word,
+  ]);
   const line =
     first || rest || last ? (
       <Txt tone="muted" tabular style={size}>

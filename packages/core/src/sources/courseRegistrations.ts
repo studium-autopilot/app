@@ -66,13 +66,20 @@ export function courseRegistrationEvents(input: CourseRegistrationInput, today: 
         events.push(eventOf(id, first, window, ids));
         continue;
       }
-      for (const series of carrying) if (chosen === undefined || series.id === chosen) events.push(eventOf(id, series, window, ids, series.group));
+      for (const series of carrying)
+        if (chosen === undefined || series.id === chosen) events.push(eventOf(id, series, window, ids, series.group));
     }
   }
   return events;
 }
 
-function eventOf(courseId: string, series: CourseSeries, window: RegistrationWindow, ids: Set<string>, group?: string): StudyEvent {
+function eventOf(
+  courseId: string,
+  series: CourseSeries,
+  window: RegistrationWindow,
+  ids: Set<string>,
+  group?: string,
+): StudyEvent {
   // Stable while Alma moves the window's end, so a ticked or hidden window stays so; two windows opening together keep theirs.
   const base = `central:enrollment/${shortHash([courseId, group ?? "", window.from, window.fromMinute].join("|"))}`;
   const id = ids.has(base) ? `${base}-${shortHash(windowKey(window))}` : base;
@@ -94,7 +101,13 @@ function eventOf(courseId: string, series: CourseSeries, window: RegistrationWin
     estimated: false,
     resit: false,
     interimTest: false,
-    registration: { kind: "course", from: window.from, ...fromMinute, until: window.until, untilMinute: window.untilMinute },
+    registration: {
+      kind: "course",
+      from: window.from,
+      ...fromMinute,
+      until: window.until,
+      untilMinute: window.untilMinute,
+    },
     course: { semester: series.semester, kind: series.kind, ...(group !== undefined ? { group } : {}) },
     enrollsIn: { semester: series.semester, title: series.title },
     ...(series.enrollment ? { sourceUrl: series.enrollment.url } : {}),

@@ -48,7 +48,10 @@ describe("navigation", () => {
       calls.length = 0;
       openPage("/termine");
       openPageLink("/kontakte");
-      expect(calls, os).toEqual(['push /termine {"dangerouslySingular":true}', 'push /kontakte {"dangerouslySingular":true}']);
+      expect(calls, os).toEqual([
+        'push /termine {"dangerouslySingular":true}',
+        'push /kontakte {"dangerouslySingular":true}',
+      ]);
     }
   });
 });

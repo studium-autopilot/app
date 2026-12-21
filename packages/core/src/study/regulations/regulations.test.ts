@@ -22,9 +22,13 @@ describe("regulations", () => {
       // Which PO a catalog is, with its source; a deadline after the first semester it applies to.
       expect(rules.po.sources.length, rules.catalogId).toBeGreaterThan(0);
       expect(rules.catalogId.endsWith(rules.po.name.replace(/\D/g, "")), rules.catalogId).toBe(true);
-      if (rules.po.from !== null && rules.po.until !== null) expect(rules.po.until.slice(0, 4) >= rules.po.from.slice(3, 7), rules.catalogId).toBe(true);
+      if (rules.po.from !== null && rules.po.until !== null)
+        expect(rules.po.until.slice(0, 4) >= rules.po.from.slice(3, 7), rules.catalogId).toBe(true);
     }
-    expect(GENERAL_PARTS.find((p) => p.id === "bed2015")?.withdrawal).toMatchObject({ writtenWorkingDays: 12, unconfirmed: true });
+    expect(GENERAL_PARTS.find((p) => p.id === "bed2015")?.withdrawal).toMatchObject({
+      writtenWorkingDays: 12,
+      unconfirmed: true,
+    });
     expect(examProcedureOf("msc-economics-po2023")?.withdrawal.unconfirmed).toBeUndefined();
   });
 

@@ -15,10 +15,12 @@ if (!hostname || !worker || extra.length > 0) {
   console.error("usage: cf-detach.mjs <hostname> <worker>");
   process.exit(2);
 }
-const mine = async () => (await customDomains(hostname)).filter((domain) => domain.hostname === hostname && domain.service === worker);
+const mine = async () =>
+  (await customDomains(hostname)).filter((domain) => domain.hostname === hostname && domain.service === worker);
 
 const attached = await mine();
-for (const domain of attached) await remove(`/accounts/${await account()}/workers/domains/${encodeURIComponent(domain.id)}`);
+for (const domain of attached)
+  await remove(`/accounts/${await account()}/workers/domains/${encodeURIComponent(domain.id)}`);
 if ((await mine()).length > 0) {
   console.error(`${hostname} is still ${worker}'s custom domain after the detach`);
   process.exit(1);

@@ -72,7 +72,11 @@ function relevantWithTimeline(
   if (event.cancelled) return false;
   // Own entries and ILIAS deadlines come from the student: they wrote them or are a member of the course.
   if (event.source === "own" || event.source === "ilias") return true;
-  if (event.orientationCohort !== undefined && (!hasOrientationExam(data.catalog) || event.orientationCohort !== studyStartOf(data.profile, today))) return false;
+  if (
+    event.orientationCohort !== undefined &&
+    (!hasOrientationExam(data.catalog) || event.orientationCohort !== studyStartOf(data.profile, today))
+  )
+    return false;
   if (event.moduleCode === undefined) return true;
   const module = catalogModule(data.catalog, event.moduleCode);
   if (module === undefined) return takesUncatalogued(data, event.moduleCode, event.start);
@@ -80,7 +84,12 @@ function relevantWithTimeline(
 }
 
 function buildTimeline(data: Pick<EventData, "catalog" | "calendar" | "profile">, today: IsoDate): StudyTimeline {
-  return studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
+  return studyTimeline(
+    data.profile,
+    data.calendar,
+    today,
+    trackRules(data.catalog, data.profile.track).regularStudySemesters,
+  );
 }
 
 /**
@@ -94,7 +103,12 @@ function buildTimeline(data: Pick<EventData, "catalog" | "calendar" | "profile">
  *   module without a semester yet). Compulsory modules placed in another semester (e.g. 3rd-semester J200/B250/B220 for a
  *   1st-semester student, or 1st-semester B110 for a 3rd-semester student) are another cohort's and stay out.
  */
-function takesCatalogued(module: ModuleFacts, event: StudyEvent, data: RelevanceData, timeline: () => StudyTimeline): boolean {
+function takesCatalogued(
+  module: ModuleFacts,
+  event: StudyEvent,
+  data: RelevanceData,
+  timeline: () => StudyTimeline,
+): boolean {
   const state = stateOf(data.modules, module.code);
   if (state?.status === "running" || state?.status === "registered" || state?.status === "failed") return true;
   const semester = eventSemester(event, data.calendar);
@@ -138,12 +152,19 @@ export function takesCourseIn(
   semester: SemesterName,
 ): boolean {
   const start = data.profile.studyStart;
-  const counts = (of: SemesterName | null): boolean => of === semester && (start === null || compareSemesters(of, start) >= 0);
-  if ((data.courseWindows ?? []).some((window) => window.moduleCode === code && counts(window.enrollsIn?.semester ?? window.course?.semester ?? null))) {
+  const counts = (of: SemesterName | null): boolean =>
+    of === semester && (start === null || compareSemesters(of, start) >= 0);
+  if (
+    (data.courseWindows ?? []).some(
+      (window) => window.moduleCode === code && counts(window.enrollsIn?.semester ?? window.course?.semester ?? null),
+    )
+  ) {
     return true;
   }
   if ((data.almaSeries ?? []).some((series) => series.moduleCode === code && counts(series.semester))) return true;
-  return (data.memberships ?? []).some((membership) => membership.moduleCode === code && counts(membershipSemester(membership)));
+  return (data.memberships ?? []).some(
+    (membership) => membership.moduleCode === code && counts(membershipSemester(membership)),
+  );
 }
 
 /**
@@ -169,7 +190,9 @@ function takesUncatalogued(data: TakingData, code: ModuleCode, date: IsoDate): b
     (of === nextSemester(semester, -1) || of === semester || of === nextSemester(semester)) &&
     (start === null || compareSemesters(of, start) >= 0);
   if ((data.almaSeries ?? []).some((series) => series.moduleCode === code && counts(series.semester))) return true;
-  return (data.memberships ?? []).some((membership) => membership.moduleCode === code && counts(membershipSemester(membership)));
+  return (data.memberships ?? []).some(
+    (membership) => membership.moduleCode === code && counts(membershipSemester(membership)),
+  );
 }
 
 export function eventStateOf(states: readonly EventState[], eventId: string): EventState | undefined {

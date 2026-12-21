@@ -3,7 +3,15 @@ import { StyleSheet, View } from "react-native";
 import { SPACE, Txt, useTheme } from "../../ui";
 
 /** A card's front, and with `revealed` its answer; cloze cards hide the active gap as "[…]" (or its hint) until revealed. */
-export function CardFaceView({ face, revealed, size = "large" }: { face: CardFace; revealed: boolean; size?: "large" | "small" }) {
+export function CardFaceView({
+  face,
+  revealed,
+  size = "large",
+}: {
+  face: CardFace;
+  revealed: boolean;
+  size?: "large" | "small";
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const variant = size === "large" ? "section" : "body";
@@ -38,7 +46,12 @@ export function CardFaceView({ face, revealed, size = "large" }: { face: CardFac
             );
           }
           return (
-            <Txt key={i} variant={variant} weight="semibold" style={{ backgroundColor: theme.tint(colors.accentText, "soft", colors.card) }}>
+            <Txt
+              key={i}
+              variant={variant}
+              weight="semibold"
+              style={{ backgroundColor: theme.tint(colors.accentText, "soft", colors.card) }}
+            >
               {segment.text}
             </Txt>
           );

@@ -58,7 +58,14 @@ describe("shellOpen allowlist and confinement", () => {
     await expect(revealDocuments([documents], opener.shell, [linked])).rejects.toThrow("path refused");
 
     const base = pathToFileURL(documents).href;
-    for (const bad of [`${base}/Folien.pdf:evil.exe`, `${base}/con`, `${base}/Folien.exe.`, `${base}/Folien.exe%20`, "file://server/share/x.pdf", "http://x/Folien.pdf"]) {
+    for (const bad of [
+      `${base}/Folien.pdf:evil.exe`,
+      `${base}/con`,
+      `${base}/Folien.exe.`,
+      `${base}/Folien.exe%20`,
+      "file://server/share/x.pdf",
+      "http://x/Folien.pdf",
+    ]) {
       await expect(openDocument([documents], opener, bad), bad).rejects.toThrow("path refused");
     }
     expect([...started, ...shown]).toEqual([]);

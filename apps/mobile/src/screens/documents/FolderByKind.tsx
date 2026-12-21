@@ -27,7 +27,15 @@ export interface FileSelection {
  * what their symbols show (module page declutter, round 3). A folder ILIAS showed unexpectedly says so; one not read yet, or
  * empty, says that instead of its parts. `roomy`: 17 pt titles on an iPad.
  */
-export function FolderByKind({ contents, today, selection }: { contents: FolderContents; today: IsoDate; selection: FileSelection }) {
+export function FolderByKind({
+  contents,
+  today,
+  selection,
+}: {
+  contents: FolderContents;
+  today: IsoDate;
+  selection: FileSelection;
+}) {
   const documents = useSnapshotSelector((s) => s.documents);
   const innerOf = (id: string) => documents.folder(id);
   const layout = folderLayout(contents, today, innerOf);
@@ -38,11 +46,17 @@ export function FolderByKind({ contents, today, selection }: { contents: FolderC
   const listed = kinds.sessions.length > 0 || kinds.shelf.length > 0 || kinds.items.length > 0 || hasRare(kinds.rare);
   return (
     <>
-      {folder.unreadable ? <IliasLine text="ILIAS zeigt diesen Ordner anders als erwartet." url={folder.iliasUrl} /> : null}
+      {folder.unreadable ? (
+        <IliasLine text="ILIAS zeigt diesen Ordner anders als erwartet." url={folder.iliasUrl} />
+      ) : null}
       {contents.page.length ? <PageText blocks={contents.page} change={contents.pageChange} /> : null}
       {empty ? (
         folder.pending ? (
-          <IliasLine text="Noch nicht abgerufen, die nächste Aktualisierung holt ihn." tone="muted" url={folder.iliasUrl} />
+          <IliasLine
+            text="Noch nicht abgerufen, die nächste Aktualisierung holt ihn."
+            tone="muted"
+            url={folder.iliasUrl}
+          />
         ) : folder.unreadable ? null : (
           <EmptyState text="Dieser Ordner ist leer." />
         )

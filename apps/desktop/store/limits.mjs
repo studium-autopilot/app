@@ -43,7 +43,9 @@ for (const file of ["listing.de.md", "certification-notes.md"]) {
       const longest = Math.max(...lines.map(length));
       const bad = lines.length > Number(limit[2]) || longest > max;
       if (bad) over += 1;
-      console.log(`${bad ? "OVER" : "ok  "} ${field}: ${lines.length} of ${limit[2]} lines, longest ${longest} of ${max}`);
+      console.log(
+        `${bad ? "OVER" : "ok  "} ${field}: ${lines.length} of ${limit[2]} lines, longest ${longest} of ${max}`,
+      );
     } else {
       const n = length(block[1]);
       if (n > max) over += 1;

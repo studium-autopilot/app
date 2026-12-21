@@ -28,7 +28,10 @@ const EDGE_LINES = 2;
 
 export function normalizePageText(text: string, pageNumber: number): string {
   // Join "Verfah-\nren" before folding case: a capital after the break ("Ost-\nWest") marks a real hyphen.
-  const joined = text.replace(/­/g, "").replace(/(\p{Ll})-[ \t]*\r?\n\s*(\p{Ll})/gu, "$1$2").toLowerCase();
+  const joined = text
+    .replace(/­/g, "")
+    .replace(/(\p{Ll})-[ \t]*\r?\n\s*(\p{Ll})/gu, "$1$2")
+    .toLowerCase();
   const lines = joined.split(/\r?\n/).filter((line) => line.trim() !== "");
   const value = lines
     .map((line, index) => {
@@ -54,7 +57,10 @@ export function pageKeys(texts: readonly string[]): number[] {
  * Pages of `after` (1-based) whose text `before` doesn't have, matched as a multiset; `removed` counts unmatched old pages beyond
  * those, which are taken as the changed pages' former selves.
  */
-export function changedPages(before: readonly number[], after: readonly number[]): { changed: number[]; removed: number } {
+export function changedPages(
+  before: readonly number[],
+  after: readonly number[],
+): { changed: number[]; removed: number } {
   const remaining = new Map<number, number>();
   for (const key of before) remaining.set(key, (remaining.get(key) ?? 0) + 1);
   const changed: number[] = [];

@@ -39,10 +39,16 @@ export interface PlanRowsModule {
 
 export type AgentChapterRows = { chapterList: AgentPlanChapter[] } | { chaptersLeftOut: true };
 
-const rowCount = (module: PlanRowsModule) => module.chapters.reduce((sum, chapter) => sum + 1 + chapter.parts.length, 0);
+const rowCount = (module: PlanRowsModule) =>
+  module.chapters.reduce((sum, chapter) => sum + 1 + chapter.parts.length, 0);
 
 /** A row, or null for a key the grammar can't name under `parent` (a chapter's id, or null for a chapter). */
-function row(module: PlanRowsModule, source: RowSource, parent: string | null, ticked: ReadonlySet<ChapterKey>): AgentPlanPart | null {
+function row(
+  module: PlanRowsModule,
+  source: RowSource,
+  parent: string | null,
+  ticked: ReadonlySet<ChapterKey>,
+): AgentPlanPart | null {
   const id = chapterIdOf(module.moduleCode, module.semester, source.key);
   const own = parent === null ? id : id?.startsWith(`${parent}/`) ? id.slice(parent.length + 1) : null;
   if (id === null || !isChapterIdSegment(own)) return null;
@@ -59,7 +65,11 @@ function row(module: PlanRowsModule, source: RowSource, parent: string | null, t
  * Each module's rows in the modules' order, from the stored ticks (`ticked`: a chapter's own tick, never its derived "done"),
  * within `rows` rows in all: a rung of the size ladder (`AGENT_PLAN_ROWS` above), never more than `AGENT_PLAN_ROWS`.
  */
-export function agentChapterRows(modules: readonly PlanRowsModule[], ticked: ReadonlySet<ChapterKey>, rows = AGENT_PLAN_ROWS): AgentChapterRows[] {
+export function agentChapterRows(
+  modules: readonly PlanRowsModule[],
+  ticked: ReadonlySet<ChapterKey>,
+  rows = AGENT_PLAN_ROWS,
+): AgentChapterRows[] {
   let left = Math.max(0, Math.min(AGENT_PLAN_ROWS, Math.floor(rows)));
   return modules.map((module): AgentChapterRows => {
     const cap = Math.min(AGENT_PLAN_MODULE_ROWS, left);
@@ -109,7 +119,8 @@ export async function fitChapterRows<T>(
   for (const [index, rows] of AGENT_PLAN_ROW_LADDER.entries()) {
     const built = build(rows);
     const sealed = await seal(built);
-    if (sealed.length <= AGENT_PLAN_SEALED_BYTES || index === AGENT_PLAN_ROW_LADDER.length - 1) return { built, sealed, rows };
+    if (sealed.length <= AGENT_PLAN_SEALED_BYTES || index === AGENT_PLAN_ROW_LADDER.length - 1)
+      return { built, sealed, rows };
   }
   throw new Error("The ladder has rungs");
 }

@@ -24,12 +24,30 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const keySkills = (ects: number): OwnCourse => ({ id: `uek${ects}`, title: "Kurs", ects, passed: true, block: "keySkills" });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const keySkills = (ects: number): OwnCourse => ({
+  id: `uek${ects}`,
+  title: "Kurs",
+  ects,
+  passed: true,
+  block: "keySkills",
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 
 describe("B.Ed. Geschichte, PO 2015 as amended 2018", () => {
-  const basics = ["Gesch_BE_GM_1", "Gesch_BE_GM_2", "Gesch_BE_GM_3", "Gesch_BE_GM_4", "Gesch_BE_GM_5", "Gesch_BE_AM_H3"];
+  const basics = [
+    "Gesch_BE_GM_1",
+    "Gesch_BE_GM_2",
+    "Gesch_BE_GM_3",
+    "Gesch_BE_GM_4",
+    "Gesch_BE_GM_5",
+    "Gesch_BE_AM_H3",
+  ];
 
   it("passes the five Grundmodule, one premodern Aufbaumodul and the Neuzeit one; the thesis only where it is written here", () => {
     expect(planCheck(bed, [...basics, "Gesch_BE_AM_H2"].map(planned), [], "withoutThesis").ok).toBe(true);
@@ -37,7 +55,9 @@ describe("B.Ed. Geschichte, PO 2015 as amended 2018", () => {
   });
 
   it("fails with both premodern Aufbaumodule: only one of them counts", () => {
-    const states = [...basics.filter((code) => code !== "Gesch_BE_AM_H3"), "Gesch_BE_AM_H1", "Gesch_BE_AM_H2"].map(planned);
+    const states = [...basics.filter((code) => code !== "Gesch_BE_AM_H3"), "Gesch_BE_AM_H1", "Gesch_BE_AM_H2"].map(
+      planned,
+    );
     expect(failing(planCheck(bed, states, [], "withoutThesis"))).toEqual([["premodernAdvanced", "over"]]);
   });
 
@@ -60,7 +80,10 @@ describe("B.Ed. Geschichte, PO 2015 as amended 2018", () => {
 
   it("has no Orientierungsprüfung, all exams by the 12th semester and no Zusatzleistungen", () => {
     expect(bed.rules.withoutThesis?.orientation).toBeUndefined();
-    expect(studyRulesOf("bed-geschichte-po2015")).toMatchObject({ allExamsBy: { studySemester: 12 }, additional: { maxEcts: 0 } });
+    expect(studyRulesOf("bed-geschichte-po2015")).toMatchObject({
+      allExamsBy: { studySemester: 12 },
+      additional: { maxEcts: 0 },
+    });
   });
 
   it("names the later deadline for an ancient language the Abitur doesn't show (AT B.Ed. § 1 Abs. 8)", () => {
@@ -140,7 +163,10 @@ describe("B.A. Geschichtswissenschaft, Hauptfach, PO 2024", () => {
   });
 
   it("sets no last semester and allows no Zusatzleistungen", () => {
-    expect(studyRulesOf("hf-geschichtswissenschaft-po2024")).toMatchObject({ allExamsBy: null, additional: { maxEcts: 0 } });
+    expect(studyRulesOf("hf-geschichtswissenschaft-po2024")).toMatchObject({
+      allExamsBy: null,
+      additional: { maxEcts: 0 },
+    });
     expect(hf.part).toMatchObject({ frame: "krpo2021", role: "major", subject: "geschichte" });
   });
 });
@@ -150,7 +176,9 @@ describe("B.A. Geschichtswissenschaft, Nebenfach, PO 2024", () => {
 
   it("passes the four Grundmodule and two of the three Aufbau-Teilmodule, and fails with one", () => {
     expect(planCheck(nf, [...grund, "Gesch_BA_AM_1N", "Gesch_BA_AM_2N"].map(planned), [], "standard").ok).toBe(true);
-    expect(failing(planCheck(nf, [...grund, "Gesch_BA_AM_3N"].map(planned), [], "standard"))).toEqual([["advanced", "under"]]);
+    expect(failing(planCheck(nf, [...grund, "Gesch_BA_AM_3N"].map(planned), [], "standard"))).toEqual([
+      ["advanced", "under"],
+    ]);
   });
 
   it("weights the Grundmodule 70 % by their CP and the Aufbaumodule 30 %, cut to two decimals", () => {
@@ -169,7 +197,10 @@ describe("B.A. Geschichtswissenschaft, Nebenfach, PO 2024", () => {
 
 describe("degrees with Geschichte", () => {
   it("B.A. Geschichtswissenschaft with Nebenfach BWL: Hauptfach 99 : Nebenfach 60, cut to one decimal", () => {
-    const degree = catalogOf({ programme: "hf-geschichtswissenschaft-po2024", parts: ["hf-geschichtswissenschaft-po2024", "nf-bwl-po2023"] });
+    const degree = catalogOf({
+      programme: "hf-geschichtswissenschaft-po2024",
+      parts: ["hf-geschichtswissenschaft-po2024", "nf-bwl-po2023"],
+    });
     expect(degree.id).toBe("krpo2021:hf-geschichtswissenschaft-po2024+nf-bwl-po2023");
     const states = [
       passed("Gesch_BA_GM_1", 1.0),
@@ -192,7 +223,10 @@ describe("degrees with Geschichte", () => {
   });
 
   it("B.Ed. Geschichte with Wirtschaftswissenschaft, thesis in Geschichte: 43 : 43 : 5, scaled while a part has no grades", () => {
-    const degree = catalogOf({ programme: "bed-geschichte-po2015", parts: ["bed-geschichte-po2015", "bed-wiwi-po2015"] });
+    const degree = catalogOf({
+      programme: "bed-geschichte-po2015",
+      parts: ["bed-geschichte-po2015", "bed-wiwi-po2015"],
+    });
     const states = [
       passed("Gesch_BE_GM_2", 2.0),
       passed("Gesch_BE_GM_3", 1.7),

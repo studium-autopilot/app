@@ -10,13 +10,25 @@ import { r2TextObjects, type R2BucketLike } from "./r2Text";
 
 export function d1Text(db: D1Database, bucket: R2BucketLike): TextStore {
   const objects = r2TextObjects(bucket);
-  const run = async (sql: string, ...values: unknown[]) => (await db.prepare(sql).bind(...values).run()).meta.changes;
+  const run = async (sql: string, ...values: unknown[]) =>
+    (
+      await db
+        .prepare(sql)
+        .bind(...values)
+        .run()
+    ).meta.changes;
   return {
     async claim(linkId, bytes, now, limits) {
       const changed = await run(
         `UPDATE links SET text_at = ?, text_bytes = ?, ${countOnDay("texts_today", "text_day")}
          WHERE id = ? AND (text_at IS NULL OR text_at <= ?) AND (text_day IS NOT ? OR texts_today < ?)`,
-        now, bytes, ...dayBinds(limits.day), linkId, now - limits.every, limits.day, limits.perDay,
+        now,
+        bytes,
+        ...dayBinds(limits.day),
+        linkId,
+        now - limits.every,
+        limits.day,
+        limits.perDay,
       );
       return changed === 1;
     },
@@ -32,7 +44,11 @@ export function d1Text(db: D1Database, bucket: R2BucketLike): TextStore {
       const changed = await run(
         `INSERT INTO r2_reads (day, reads) SELECT ?, ? WHERE ? <= ?
          ON CONFLICT (day) DO UPDATE SET reads = reads + excluded.reads WHERE reads + excluded.reads <= ?`,
-        day, reads, reads, max, max,
+        day,
+        reads,
+        reads,
+        max,
+        max,
       );
       return changed === 1;
     },

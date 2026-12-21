@@ -14,6 +14,10 @@ export function widgetsAvailable(): boolean {
   return false;
 }
 
-export function writeWidgetSnapshot(_snapshot: WidgetSnapshot, _learning?: WidgetLearning, _colourSet?: ColourSet): WidgetWrite {
+export function writeWidgetSnapshot(
+  _snapshot: WidgetSnapshot,
+  _learning?: WidgetLearning,
+  _colourSet?: ColourSet,
+): WidgetWrite {
   return "unavailable";
 }

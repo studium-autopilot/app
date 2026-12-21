@@ -21,7 +21,8 @@ export const TEXT_UPLOADS_A_DAY = 4;
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-const setText = (rt: Runtime, patch: Partial<DocumentTextValues>) => setConnector(rt, { text: { ...rt.device.connector.text, ...patch } });
+const setText = (rt: Runtime, patch: Partial<DocumentTextValues>) =>
+  setConnector(rt, { text: { ...rt.device.connector.text, ...patch } });
 
 /** The place in the student's folder as the assistant reads it, without `Documents/`. */
 const shownPath = (path: string) => path.replace(/^Documents\//, "");
@@ -31,12 +32,24 @@ const shownPath = (path: string) => path.replace(/^Documents\//, "");
  * some out), and their content hash: whatever changes the pack changes it (a new version, a file renamed or moved in ILIAS). The
  * student's own files aren't among them (`mirrorCandidates` reads the sync's rows only).
  */
-async function indexedDocuments(rt: Runtime, sha256: (bytes: Uint8Array) => Promise<Uint8Array>): Promise<{ documents: MirrorCandidate[]; hash: string }> {
+async function indexedDocuments(
+  rt: Runtime,
+  sha256: (bytes: Uint8Array) => Promise<Uint8Array>,
+): Promise<{ documents: MirrorCandidate[]; hash: string }> {
   const versions = await rt.search.versions();
   const documents = (await mirrorCandidates(rt.documentStore))
     .filter((candidate) => versions.has(candidate.id))
     .sort((a, b) => b.downloadedAt - a.downloadedAt || (a.id < b.id ? -1 : 1));
-  const content = JSON.stringify(documents.map((document) => [document.id, versions.get(document.id), document.path, document.title, document.moduleCode, document.changed]));
+  const content = JSON.stringify(
+    documents.map((document) => [
+      document.id,
+      versions.get(document.id),
+      document.path,
+      document.title,
+      document.moduleCode,
+      document.changed,
+    ]),
+  );
   return { documents, hash: hex(await sha256(new TextEncoder().encode(content))) };
 }
 
@@ -90,7 +103,14 @@ async function sendText(rt: Runtime): Promise<void> {
   const sources: TextSource[] = [];
   for (const document of documents) {
     const pages = await rt.search.allPages(document.id);
-    sources.push({ id: document.id, module: document.moduleCode, title: document.title, path: shownPath(document.path), changed: document.changed, pages });
+    sources.push({
+      id: document.id,
+      module: document.moduleCode,
+      title: document.title,
+      path: shownPath(document.path),
+      changed: document.changed,
+      pages,
+    });
   }
   // Signed out, or the documents changed, while their pages were read: nothing goes, the next run builds the pack anew.
   if (!rt.login.stored || (await indexedDocuments(rt, deps.sha256)).hash !== hash) return;
@@ -102,12 +122,23 @@ async function sendText(rt: Runtime): Promise<void> {
   if (!live()) return;
   const counted = { day: today, uploads: (text.day === today ? text.uploads : 0) + 1 };
   if (answer.kind === "ok") {
-    return setText(rt, { ...counted, hash, sentAt: now, at: answer.value.at, documents: built.documents, left: built.left, bytes: built.bytes.length, waitUntil: null, problem: null });
+    return setText(rt, {
+      ...counted,
+      hash,
+      sentAt: now,
+      at: answer.value.at,
+      documents: built.documents,
+      left: built.left,
+      bytes: built.bytes.length,
+      waitUntil: null,
+      problem: null,
+    });
   }
   if (answer.kind === "gone") return forgetLink(rt);
   if (answer.kind === "limited") return setText(rt, { waitUntil: now + answer.retryAfter * 1000 });
   if (answer.kind === "offline") return setText(rt, { problem: "offline" });
   // A server without text storage yet: asked again in a day, not at every refresh.
-  if (answer.status === 503 && answer.error === "text_off") return setText(rt, { problem: "off", waitUntil: now + 86_400_000 });
+  if (answer.status === 503 && answer.error === "text_off")
+    return setText(rt, { problem: "off", waitUntil: now + 86_400_000 });
   return setText(rt, { ...counted, problem: answer.status === 413 ? "too-large" : "server" });
 }

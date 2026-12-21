@@ -39,13 +39,14 @@ function elf(...aligns) {
 }
 
 describe("the release's Gradle block", () => {
-  const generated = "android {\n  buildTypes {\n    release {\n      signingConfig signingConfigs.debug\n    }\n  }\n}\n";
+  const generated =
+    "android {\n  buildTypes {\n    release {\n      signingConfig signingConfigs.debug\n    }\n  }\n}\n";
 
   it("sets the versionCode and signs the release with the upload key, its password read from its file by Gradle", () => {
     const gradle = releaseGradle(generated, 12);
     expect(gradle.startsWith(generated.trimEnd())).toBe(true);
     expect(gradle).toContain("defaultConfig { versionCode 12 }");
-    expect(gradle).toContain('buildTypes { release { signingConfig signingConfigs.upload } }');
+    expect(gradle).toContain("buildTypes { release { signingConfig signingConfigs.upload } }");
     expect(gradle).toContain('new File(saKeyDir, "upload-key.password").text.trim()');
     expect(gradle).toContain('System.getenv("SA_ANDROID_KEY_DIR")');
   });
@@ -99,15 +100,20 @@ describe("the permission allowlist", () => {
   });
 
   it("refuses what the allowlist doesn't name, and gives each listed permission a reason", () => {
-    expect(unlistedPermissions(usedPermissions(dump))).toEqual(["android.permission.CAMERA", "android.permission.READ_EXTERNAL_STORAGE"]);
+    expect(unlistedPermissions(usedPermissions(dump))).toEqual([
+      "android.permission.CAMERA",
+      "android.permission.READ_EXTERNAL_STORAGE",
+    ]);
     expect(unlistedPermissions(["android.permission.INTERNET"])).toEqual([]);
-    for (const [name, reason] of Object.entries(RELEASE.permissions)) expect({ name, reason: reason.length > 20 }).toEqual({ name, reason: true });
+    for (const [name, reason] of Object.entries(RELEASE.permissions))
+      expect({ name, reason: reason.length > 20 }).toEqual({ name, reason: true });
   });
 });
 
 describe("the manifest facts", () => {
   it("reads the package and versionCode", () => {
-    const out = "package: name='io.github.pdotwalt.studiumautopilot' versionCode='3' versionName='1.0.2' platformBuildVersionName='16'\n";
+    const out =
+      "package: name='io.github.pdotwalt.studiumautopilot' versionCode='3' versionName='1.0.2' platformBuildVersionName='16'\n";
     expect(badging(out)).toEqual({ package: "io.github.pdotwalt.studiumautopilot", versionCode: "3" });
   });
 
@@ -139,7 +145,10 @@ describe("the manifest facts", () => {
 
 describe("16 KB pages", () => {
   it("reads a zip's entries, stored and deflated", () => {
-    const file = zip([{ name: "a", data: Buffer.from("one") }, { name: "b", data: Buffer.from("two two two"), deflate: true }]);
+    const file = zip([
+      { name: "a", data: Buffer.from("one") },
+      { name: "b", data: Buffer.from("two two two"), deflate: true },
+    ]);
     const [a, b] = zipEntries(file);
     expect([a.name, a.method, a.data().toString()]).toEqual(["a", 0, "one"]);
     expect([b.name, b.method]).toEqual(["b", 8]);
@@ -182,24 +191,43 @@ describe("the licence list", () => {
   const report = [
     module("androidx.core", "core", "1.18.0", ["D:/gradle/caches/core-1.18.0.aar", "D:/gradle/transforms/classes.jar"]),
     module("androidx.compose.ui", "ui", "1.12.1", []),
-    module("host.exp.exponent", "expo.modules.sqlite", "58.0.15", ["D:/app/node_modules/expo-sqlite/local-maven-repo/x.aar"]),
+    module("host.exp.exponent", "expo.modules.sqlite", "58.0.15", [
+      "D:/app/node_modules/expo-sqlite/local-maven-repo/x.aar",
+    ]),
     module("com.squareup.okio", "okio-jvm", "3.16.0", ["/home/u/.gradle/okio-jvm-3.16.0.jar"]),
   ];
   const shipped = shippedModules(report);
   const origins = { "libappmodules.so": "react-native" };
   const packages = new Set(["react-native", "expo-sqlite"]);
   const check = (listed, apkNative = ["libappmodules.so", "libpdfium.so"], more = {}) =>
-    licenceListProblems({ shipped, listed: new Map(listed), apkNative: new Set(apkNative), artifactNative: new Set(["libpdfium.so"]), origins, packages, ...more });
-  const all = [["androidx.core:core", "1.18.0"], ["com.squareup.okio:okio-jvm", "3.16.0"]];
+    licenceListProblems({
+      shipped,
+      listed: new Map(listed),
+      apkNative: new Set(apkNative),
+      artifactNative: new Set(["libpdfium.so"]),
+      origins,
+      packages,
+      ...more,
+    });
+  const all = [
+    ["androidx.core:core", "1.18.0"],
+    ["com.squareup.okio:okio-jvm", "3.16.0"],
+  ];
 
   it("counts the modules with files outside node_modules: not a Multiplatform root or a BOM, not an Expo package's own AAR", () => {
     expect([...shipped]).toEqual(all);
   });
 
   it("reads the native libraries of an APK's lib/ and an AAR's jni/", () => {
-    const apk = zip([{ name: "lib/x86/liba.so", data: Buffer.from("") }, { name: "lib/arm64-v8a/liba.so", data: Buffer.from("") }, { name: "lib/x86/b.txt", data: Buffer.from("") }]);
+    const apk = zip([
+      { name: "lib/x86/liba.so", data: Buffer.from("") },
+      { name: "lib/arm64-v8a/liba.so", data: Buffer.from("") },
+      { name: "lib/x86/b.txt", data: Buffer.from("") },
+    ]);
     expect([...nativeNames(apk, "lib")]).toEqual(["liba.so"]);
-    expect([...nativeNames(zip([{ name: "jni/x86_64/libpdfium.so", data: Buffer.from("") }]), "jni")]).toEqual(["libpdfium.so"]);
+    expect([...nativeNames(zip([{ name: "jni/x86_64/libpdfium.so", data: Buffer.from("") }]), "jni")]).toEqual([
+      "libpdfium.so",
+    ]);
   });
 
   it("passes a list of exactly what ships", () => {
@@ -208,18 +236,32 @@ describe("the licence list", () => {
 
   it("refuses a module added, dropped or at another version", () => {
     expect(check([all[0]]).maven).toEqual(["com.squareup.okio:okio-jvm 3.16.0 ships but isn't listed"]);
-    expect(check([...all, ["com.example:gone", "1.0"]]).maven).toEqual(["com.example:gone 1.0 is listed but doesn't ship"]);
-    expect(check([all[0], ["com.squareup.okio:okio-jvm", "3.15.0"]]).maven).toEqual(["com.squareup.okio:okio-jvm ships at 3.16.0, listed at 3.15.0"]);
+    expect(check([...all, ["com.example:gone", "1.0"]]).maven).toEqual([
+      "com.example:gone 1.0 is listed but doesn't ship",
+    ]);
+    expect(check([all[0], ["com.squareup.okio:okio-jvm", "3.15.0"]]).maven).toEqual([
+      "com.squareup.okio:okio-jvm ships at 3.16.0, listed at 3.15.0",
+    ]);
   });
 
   it("refuses a native library from no artifact without its package, a package the list lacks, and an origin that doesn't ship", () => {
-    expect(check(all, ["libappmodules.so", "libpdfium.so", "libnew.so"]).native).toEqual(["libnew.so comes from no Maven artifact and nativeLibraries doesn't name it"]);
-    expect(check(all, undefined, { packages: new Set() }).native).toEqual(["libappmodules.so: nativeLibraries names react-native, which licenses.json doesn't list"]);
-    expect(check(all, ["libpdfium.so"]).native).toEqual(["nativeLibraries names libappmodules.so, which doesn't ship or comes from a Maven artifact"]);
+    expect(check(all, ["libappmodules.so", "libpdfium.so", "libnew.so"]).native).toEqual([
+      "libnew.so comes from no Maven artifact and nativeLibraries doesn't name it",
+    ]);
+    expect(check(all, undefined, { packages: new Set() }).native).toEqual([
+      "libappmodules.so: nativeLibraries names react-native, which licenses.json doesn't list",
+    ]);
+    expect(check(all, ["libpdfium.so"]).native).toEqual([
+      "nativeLibraries names libappmodules.so, which doesn't ship or comes from a Maven artifact",
+    ]);
   });
 
   it("names, for each native library android-release.json lists, a package of licenses.json", () => {
-    const listed = new Set(JSON.parse(readFileSync(new URL("../apps/mobile/assets/licenses.json", import.meta.url), "utf8")).packages.map((row) => row.name));
+    const listed = new Set(
+      JSON.parse(readFileSync(new URL("../apps/mobile/assets/licenses.json", import.meta.url), "utf8")).packages.map(
+        (row) => row.name,
+      ),
+    );
     expect(Object.values(RELEASE.nativeLibraries).filter((name) => !listed.has(name))).toEqual([]);
   });
 });

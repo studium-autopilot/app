@@ -4,8 +4,26 @@
  * import again changes nothing. Each log line becomes an event on the same card id; then every card is replayed from the whole
  * log, because the imported events sort before anything rated in the app.
  */
-import { newNoteId, parseCardText, planImport, readDeckFile, readPluginLogs, type Deck, type ExistingNote } from "@studium-autopilot/core";
-import { allEventIds, allNoteIds, insertEvent, loadLearning, putDeck, putNote, storedDecks, storedNotes, type StoredNote } from "../data/learningRepo";
+import {
+  newNoteId,
+  parseCardText,
+  planImport,
+  readDeckFile,
+  readPluginLogs,
+  type Deck,
+  type ExistingNote,
+} from "@studium-autopilot/core";
+import {
+  allEventIds,
+  allNoteIds,
+  insertEvent,
+  loadLearning,
+  putDeck,
+  putNote,
+  storedDecks,
+  storedNotes,
+  type StoredNote,
+} from "../data/learningRepo";
 import type { ObsidianFile, ObsidianImportPreview } from "../state/learning";
 import { replayAll } from "./learningLog";
 import { randomId } from "./randomId";
@@ -16,7 +34,12 @@ import type { Runtime } from "./runtime";
  * The vault's deck notes against the decks and notes `held` (in memory for the preview, as stored for the write) and `taken`,
  * every note id ever used.
  */
-function planDecks(random: () => number, files: readonly ObsidianFile[], held: { decks: readonly Deck[]; notes: readonly StoredNote[] }, taken: ReadonlyMap<string, string>) {
+function planDecks(
+  random: () => number,
+  files: readonly ObsidianFile[],
+  held: { decks: readonly Deck[]; notes: readonly StoredNote[] },
+  taken: ReadonlyMap<string, string>,
+) {
   const issued = new Set<string>();
   const newId = () => {
     const id = newNoteId(random, (candidate) => taken.has(candidate) || issued.has(candidate));
@@ -39,7 +62,10 @@ function planDecks(random: () => number, files: readonly ObsidianFile[], held: {
       made.set(sameAs, deckId);
       const parsed = parseCardText(deck.text);
       warnings += parsed.warnings.length;
-      const notes: ExistingNote[] = [...held.notes.filter((n) => n.deckId === deckId), ...planned.filter((n) => n.deckId === deckId)];
+      const notes: ExistingNote[] = [
+        ...held.notes.filter((n) => n.deckId === deckId),
+        ...planned.filter((n) => n.deckId === deckId),
+      ];
       const plan = planImport(notes, parsed.notes, newId, (id) => liveOwner.has(id) && liveOwner.get(id) !== deckId);
       for (const note of plan.add) liveOwner.set(note.id, deckId);
       planned.push(...plan.add.map((note) => ({ ...note, deckId })));
@@ -48,7 +74,10 @@ function planDecks(random: () => number, files: readonly ObsidianFile[], held: {
   return { decks, warnings };
 }
 
-export async function previewObsidianImport(rt: Runtime, files: readonly ObsidianFile[]): Promise<ObsidianImportPreview> {
+export async function previewObsidianImport(
+  rt: Runtime,
+  files: readonly ObsidianFile[],
+): Promise<ObsidianImportPreview> {
   const { random } = rt.deps;
   const { decks, warnings } = planDecks(random, files, rt.learning, await allNoteIds(rt.db));
   const logs = readPluginLogs(files.filter((file) => /\.jsonl$/i.test(file.name)));
@@ -70,7 +99,13 @@ export async function previewObsidianImport(rt: Runtime, files: readonly Obsidia
         const held = { decks: await storedDecks(tx), notes: await storedNotes(tx) };
         let position = held.decks.length;
         for (const { deck, deckId, plan, ...rest } of planDecks(random, files, held, await allNoteIds(tx)).decks) {
-          if (rest.new) await putDeck(tx, { id: deckId, title: deck.title, moduleCode: deck.moduleCode, paused: deck.paused }, position++, at);
+          if (rest.new)
+            await putDeck(
+              tx,
+              { id: deckId, title: deck.title, moduleCode: deck.moduleCode, paused: deck.paused },
+              position++,
+              at,
+            );
           for (const note of [...plan.add, ...plan.update]) await putNote(tx, { ...note, deckId }, at);
         }
         for (const event of events) await insertEvent(tx, event);

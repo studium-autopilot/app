@@ -24,8 +24,13 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const summary = (catalog: ProgrammeCatalog, modules: readonly ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01");
 const b = (n: number) => `EKW18-B ${n}`;
@@ -47,9 +52,20 @@ describe("B.A. Empirische Kulturwissenschaft Hauptfach, PO 2018", () => {
 
   it("weights the Bachelorarbeit 20 % and the other exams 80 % by LP, cut to one decimal; B 5 and the ÜK are ungraded (§ 25 Abs. 4)", () => {
     const grades: [string, number][] = [
-      [b(1), 2.0], [b(2), 1.7], [b(3), 2.3], [b(4), 1.3], [b(6), 2.7], [b(10), 1.0], [b(12), 2.0],
+      [b(1), 2.0],
+      [b(2), 1.7],
+      [b(3), 2.3],
+      [b(4), 1.3],
+      [b(6), 2.7],
+      [b(10), 1.0],
+      [b(12), 2.0],
     ];
-    const transcript = [...grades.map(([code, grade]) => passed(code, grade)), passed(b(5)), passed(b(15)), passed(b(13), 1.3)];
+    const transcript = [
+      ...grades.map(([code, grade]) => passed(code, grade)),
+      passed(b(5)),
+      passed(b(15)),
+      passed(b(13), 1.3),
+    ];
     // 9 · 2,0 + 9 · 1,7 + 6 · 2,3 + 12 · 1,3 + 12 · 2,7 + 12 · 1,0 + 15 · 2,0 = 137,1; 137,1 / 75 = 1,828.
     // 0,8 · 1,828 + 0,2 · 1,3 = 1,4624 + 0,26 = 1,7224, cut to 1,7 (§ 9 Abs. 2 and 6).
     expect(overallGrade(hf, transcript, "standard").grade).toBe(1.7);
@@ -65,7 +81,10 @@ describe("B.A. Empirische Kulturwissenschaft Hauptfach, PO 2018", () => {
       passing: { averageDecimals: 1, averageCut: true },
       inspection: { withinWeeks: null },
     });
-    expect(studyRulesOf("hf-empirische-kulturwissenschaft-po2018")?.po).toMatchObject({ name: "PO 2018", until: "2028-09-30" });
+    expect(studyRulesOf("hf-empirische-kulturwissenschaft-po2018")?.po).toMatchObject({
+      name: "PO 2018",
+      until: "2028-09-30",
+    });
   });
 });
 
@@ -83,9 +102,22 @@ describe("B.A. Empirische Kulturwissenschaft Nebenfach, PO 2018 (study plan of 2
   });
 
   it("takes the LP-weighted mean of all its modules, cut to one decimal (§ 25 Abs. 6)", () => {
-    const grades: [string, number][] = [[b(1), 2.0], [b(3), 2.3], [bnf(1), 1.7], [bnf(2), 2.7], [bnf(3), 1.3], [b(6), 3.0]];
+    const grades: [string, number][] = [
+      [b(1), 2.0],
+      [b(3), 2.3],
+      [bnf(1), 1.7],
+      [bnf(2), 2.7],
+      [bnf(3), 1.3],
+      [b(6), 3.0],
+    ];
     // 9 · 2,0 + 6 · 2,3 + 9 · 1,7 + 12 · 2,7 + 12 · 1,3 + 12 · 3,0 = 131,1; 131,1 / 60 = 2,185, cut to 2,1.
-    expect(overallGrade(nf, grades.map(([code, grade]) => passed(code, grade)), "standard").grade).toBe(2.1);
+    expect(
+      overallGrade(
+        nf,
+        grades.map(([code, grade]) => passed(code, grade)),
+        "standard",
+      ).grade,
+    ).toBe(2.1);
   });
 
   it("has an Orientierungsprüfung of B 1 and the same exam rules", () => {
@@ -109,7 +141,13 @@ describe("B.A. with Hauptfach EKW PO 2018 and Nebenfach BWL (frame ekw2018 with 
   });
 
   it("forms the Gesamtnote from both Fachnoten, cut to one decimal", () => {
-    const transcript = [passed(b(1), 2.0), passed(b(2), 1.7), passed(b(13), 1.3), passed("B110", 2.3), passed("S100", 1.7)];
+    const transcript = [
+      passed(b(1), 2.0),
+      passed(b(2), 1.7),
+      passed(b(13), 1.3),
+      passed("B110", 2.3),
+      passed("S100", 1.7),
+    ];
     const grade = overallGrade(degree, transcript, "standard");
     // Hauptfach: (9 · 2,0 + 9 · 1,7) / 18 = 1,85; 0,8 · 1,85 + 0,2 · 1,3 = 1,74 → 1,7.
     // Nebenfach BWL: (6 · 2,3 + 6 · 1,7) / 12 = 2,00. (2 · 1,7 + 1 · 2,00) / 3 = 1,8.
@@ -124,7 +162,13 @@ const krpoHf: ProgrammeCatalog = {
   id: "hf-erfunden-po2021",
   programme: "B.A. Erfunden",
   department: "erfunden",
-  part: { frame: "krpo2021", role: "major", subject: "erfunden", name: "Erfunden", sources: [{ doc: "Erfunden", kind: "ordinance" }] },
+  part: {
+    frame: "krpo2021",
+    role: "major",
+    subject: "erfunden",
+    name: "Erfunden",
+    sources: [{ doc: "Erfunden", kind: "ordinance" }],
+  },
   modules: [
     { ...hf.modules[0]!, code: "HF-A", title: "HF-A", titleEn: "HF-A", ects: 87, graded: true },
     { ...hf.modules[0]!, code: "HF-BA", title: "HF-BA", titleEn: "HF-BA", ects: 12, graded: true },
@@ -141,13 +185,22 @@ const krpoHf: ProgrammeCatalog = {
       additionalMaxEcts: 0,
       blocks: [
         { id: "core", name: "Pflicht", ects: { min: 87, max: 87 }, pool: { kind: "modules", codes: ["HF-A"] } },
-        { id: "keySkills", name: "Überfachliche berufsfeldorientierte Kompetenzen", ects: { min: 21, max: 21 }, pool: { kind: "own", module: "HF-UK" } },
+        {
+          id: "keySkills",
+          name: "Überfachliche berufsfeldorientierte Kompetenzen",
+          ects: { min: 21, max: 21 },
+          pool: { kind: "own", module: "HF-UK" },
+        },
         { id: "abschluss", name: "Abschluss", ects: { min: 12, max: 12 }, pool: { kind: "modules", codes: ["HF-BA"] } },
       ],
       sums: [],
       grade: { groups: [{ blocks: ["core", "abschluss"], weight: 1 }] },
       thesis: "HF-BA",
-      modelPlan: [{ kind: "module", studySemester: 1, ects: 87, code: "HF-A" }, { kind: "module", studySemester: 6, ects: 12, code: "HF-BA" }, { kind: "block", studySemester: 1, ects: 21, blocks: ["keySkills"] }],
+      modelPlan: [
+        { kind: "module", studySemester: 1, ects: 87, code: "HF-A" },
+        { kind: "module", studySemester: 6, ects: 12, code: "HF-BA" },
+        { kind: "block", studySemester: 1, ects: 21, blocks: ["keySkills"] },
+      ],
     },
   },
   gaps: [],
@@ -181,7 +234,10 @@ describe("course titles of a PO 2018 student", () => {
     expect(catalogModuleInText(degree, "B 1 Einführung in die EKW (Vorlesung)")?.code).toBe("EKW18-B 1");
     expect(titleModuleCode(degree, "Region: Exkursionsseminar (B 6)")).toBe("EKW18-B 6");
     expect(catalogModuleInText(degree, "B 13 Angeleitete BA-Studiengruppe")?.code).toBe("EKW18-B 13");
-    const po2025 = catalogOf({ programme: "hf-empirische-kulturwissenschaft-po2025", parts: ["hf-empirische-kulturwissenschaft-po2025"] });
+    const po2025 = catalogOf({
+      programme: "hf-empirische-kulturwissenschaft-po2025",
+      parts: ["hf-empirische-kulturwissenschaft-po2025"],
+    });
     expect(titleModuleCode(po2025, "B 1 Einführung in die EKW (Vorlesung)")).toBe("EKW-B 1");
     // A PO 2025 code in a title is that module, never the PO 2018 student's own B 1 inside it.
     expect(catalogModuleInText(degree, "EKW-B 1 Grundlagen der Empirischen Kulturwissenschaft I")).toBeNull();
@@ -202,7 +258,10 @@ describe("B.A. Empirische Kulturwissenschaft PO 2018, recommended semesters", ()
     for (const catalog of [hf, nf]) {
       for (const module of catalog.modules) {
         if (module.offered.length !== 1) continue;
-        expect([module.code, module.recommendedSemester % 2 === 1 ? "winter" : "summer"], catalog.id).toEqual([module.code, module.offered[0]]);
+        expect([module.code, module.recommendedSemester % 2 === 1 ? "winter" : "summer"], catalog.id).toEqual([
+          module.code,
+          module.offered[0],
+        ]);
       }
     }
   });

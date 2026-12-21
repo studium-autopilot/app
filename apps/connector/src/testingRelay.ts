@@ -11,8 +11,28 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
-import { createRelay, inviteGate, metered, openGate, type RelayDb, type RelayDeps, type Usage } from "@studium-autopilot/relay/server";
-import { DAY_MS, DEFAULT_BUDGET, FAKE_START, fakeAppAttestGate, isolateOver, relayRequestOf, responseOf, TEST_OPEN, worldBucket, type World, type WorldOptions } from "@studium-autopilot/relay/testing";
+import {
+  createRelay,
+  inviteGate,
+  metered,
+  openGate,
+  type RelayDb,
+  type RelayDeps,
+  type Usage,
+} from "@studium-autopilot/relay/server";
+import {
+  DAY_MS,
+  DEFAULT_BUDGET,
+  FAKE_START,
+  fakeAppAttestGate,
+  isolateOver,
+  relayRequestOf,
+  responseOf,
+  TEST_OPEN,
+  worldBucket,
+  type World,
+  type WorldOptions,
+} from "@studium-autopilot/relay/testing";
 import { r2SyncBucket, type R2SyncBucket } from "./relayBucket";
 import { INVITE, PEPPER, platform } from "./testing";
 import { bridgedD1, D1_EXECUTOR } from "./testingD1";
@@ -57,7 +77,12 @@ export default {
  * Miniflare with the D1 executor on the relay's schema (binding `DB` there) and the bucket `SYNC`; `seed` puts a one-byte object
  * under each key inside workerd.
  */
-export async function relayStorage(): Promise<{ mf: Miniflare; db: RelayDb; r2: R2SyncBucket; seed(keys: string[]): Promise<void> }> {
+export async function relayStorage(): Promise<{
+  mf: Miniflare;
+  db: RelayDb;
+  r2: R2SyncBucket;
+  seed(keys: string[]): Promise<void>;
+}> {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       modules: [
@@ -77,9 +102,19 @@ export async function relayStorage(): Promise<{ mf: Miniflare; db: RelayDb; r2: 
     get: (key) => bucket.get(key),
     delete: (keys) => bucket.delete(keys),
     async list(options = {}) {
-      const response = await mf.dispatchFetch("http://r2.test/r2/list", { method: "POST", body: JSON.stringify(options) });
-      const page = (await response.json()) as { objects: { key: string; uploaded: number }[]; truncated: boolean; cursor?: string };
-      return { ...page, objects: page.objects.map((object) => ({ key: object.key, uploaded: new Date(object.uploaded) })) };
+      const response = await mf.dispatchFetch("http://r2.test/r2/list", {
+        method: "POST",
+        body: JSON.stringify(options),
+      });
+      const page = (await response.json()) as {
+        objects: { key: string; uploaded: number }[];
+        truncated: boolean;
+        cursor?: string;
+      };
+      return {
+        ...page,
+        objects: page.objects.map((object) => ({ key: object.key, uploaded: new Date(object.uploaded) })),
+      };
     },
   };
   const seed = async (keys: string[]) => {
@@ -115,7 +150,11 @@ export async function miniflareWorld(options: WorldOptions = {}): Promise<Minifl
     platform,
     clock,
     pepper: PEPPER,
-    gates: [inviteGate({ platform, invite: INVITE }), openGate({ platform, terms: TEST_OPEN }), fakeAppAttestGate(platform)],
+    gates: [
+      inviteGate({ platform, invite: INVITE }),
+      openGate({ platform, terms: TEST_OPEN }),
+      fakeAppAttestGate(platform),
+    ],
     log: (entry) => void logs.push(entry),
     alert: (kind, numbers) => void alerts.push({ kind, numbers }),
   };
@@ -127,7 +166,9 @@ export async function miniflareWorld(options: WorldOptions = {}): Promise<Minifl
     logs,
     r2,
     async fetch(input, init) {
-      const answer = await relay.fetch(await relayRequestOf(new Request(input, init)), { waitUntil: (promise) => void pending.push(promise) });
+      const answer = await relay.fetch(await relayRequestOf(new Request(input, init)), {
+        waitUntil: (promise) => void pending.push(promise),
+      });
       return responseOf(answer);
     },
     async settled() {
@@ -150,7 +191,13 @@ export async function miniflareWorld(options: WorldOptions = {}): Promise<Minifl
       } while (cursor);
       return keys.sort();
     },
-    rows: async <T>(sql: string, ...values: (string | number | null)[]) => (await db.prepare(sql).bind(...values).all<T>()).results,
+    rows: async <T>(sql: string, ...values: (string | number | null)[]) =>
+      (
+        await db
+          .prepare(sql)
+          .bind(...values)
+          .all<T>()
+      ).results,
     plant: async (key, bytes) => void (await r2.put(key, bytes, { customMetadata: { v: "0" } })),
     flush: async () => void (await relay.flush()),
     isolate: () => isolateOver(createRelay(deps), pending),

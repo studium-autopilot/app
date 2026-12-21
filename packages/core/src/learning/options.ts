@@ -80,20 +80,27 @@ const MAX_STEPS = 10;
 /** A year, in minutes. */
 const MAX_STEP = 525_600;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const isSteps = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.length <= MAX_STEPS && value.every((m) => typeof m === "number" && m > 0 && m <= MAX_STEP);
+  Array.isArray(value) &&
+  value.length <= MAX_STEPS &&
+  value.every((m) => typeof m === "number" && m > 0 && m <= MAX_STEP);
 
 /** A stored value field by field: what is missing or invalid takes its default, so a damaged row never stops learning. */
 export function normalizeLearningOptions(raw: unknown): LearningOptions {
   const value = isRecord(raw) ? raw : {};
   const out: LearningOptions = { ...DEFAULT_LEARNING_OPTIONS };
-  for (const [key, [min, max]] of Object.entries(OPTION_RANGES) as [keyof typeof OPTION_RANGES, readonly [number, number]][]) {
+  for (const [key, [min, max]] of Object.entries(OPTION_RANGES) as [
+    keyof typeof OPTION_RANGES,
+    readonly [number, number],
+  ][]) {
     const n = value[key];
     if (typeof n === "number" && Number.isInteger(n) && n >= min && n <= max) out[key] = n;
   }
   const retention = value.desiredRetention;
-  if (typeof retention === "number" && retention >= RETENTION_RANGE[0] && retention <= RETENTION_RANGE[1]) out.desiredRetention = retention;
+  if (typeof retention === "number" && retention >= RETENTION_RANGE[0] && retention <= RETENTION_RANGE[1])
+    out.desiredRetention = retention;
   if (isSteps(value.learningSteps)) out.learningSteps = value.learningSteps;
   if (isSteps(value.relearningSteps)) out.relearningSteps = value.relearningSteps;
   if (typeof value.burySiblings === "boolean") out.burySiblings = value.burySiblings;
@@ -105,7 +112,10 @@ const UNIT_MINUTES: Readonly<Record<string, number>> = { s: 1 / 60, m: 1, h: 60,
 
 /** Steps as Anki writes them, "1m 10m 1h 1d" (a bare number is minutes); null when a part isn't a time or there are too many. */
 export function parseSteps(text: string): number[] | null {
-  const parts = text.trim().split(/[\s;]+/).filter(Boolean);
+  const parts = text
+    .trim()
+    .split(/[\s;]+/)
+    .filter(Boolean);
   const steps: number[] = [];
   for (const part of parts) {
     const match = /^(\d+(?:[.,]\d+)?)([smhd]?)$/i.exec(part);
@@ -119,7 +129,13 @@ export function parseSteps(text: string): number[] | null {
 
 export function formatSteps(steps: readonly number[]): string {
   const one = (m: number) =>
-    m >= 1440 && m % 1440 === 0 ? `${m / 1440}d` : m >= 60 && m % 60 === 0 ? `${m / 60}h` : Number.isInteger(m) ? `${m}m` : `${Math.round(m * 60)}s`;
+    m >= 1440 && m % 1440 === 0
+      ? `${m / 1440}d`
+      : m >= 60 && m % 60 === 0
+        ? `${m / 60}h`
+        : Number.isInteger(m)
+          ? `${m}m`
+          : `${Math.round(m * 60)}s`;
   return steps.map(one).join(" ");
 }
 
@@ -133,14 +149,24 @@ export interface OptionsVersion {
 export function readOptionVersions(raw: unknown): OptionsVersion[] {
   const list = isRecord(raw) && Array.isArray(raw.versions) ? raw.versions : [];
   return list
-    .filter((v): v is { from: number; options: unknown } => isRecord(v) && typeof v.from === "number" && Number.isFinite(v.from))
+    .filter(
+      (v): v is { from: number; options: unknown } =>
+        isRecord(v) && typeof v.from === "number" && Number.isFinite(v.from),
+    )
     .map((v) => ({ from: v.from, options: normalizeLearningOptions(v.options) }))
     .sort((a, b) => a.from - b.from);
 }
 
 /** The stored row: every version without the fixed parts. */
-export function optionVersionsRow(versions: readonly OptionsVersion[]): { versions: { from: number; options: EditableOptions }[] } {
-  return { versions: versions.map(({ from, options: { fuzz: _fuzz, weights: _weights, ...editable } }) => ({ from, options: editable })) };
+export function optionVersionsRow(versions: readonly OptionsVersion[]): {
+  versions: { from: number; options: EditableOptions }[];
+} {
+  return {
+    versions: versions.map(({ from, options: { fuzz: _fuzz, weights: _weights, ...editable } }) => ({
+      from,
+      options: editable,
+    })),
+  };
 }
 
 /** The options an event at `t` is scheduled with. */
@@ -154,8 +180,16 @@ export function optionsAt(versions: readonly OptionsVersion[], t: number): Learn
 export const currentOptions = (versions: readonly OptionsVersion[]): LearningOptions =>
   versions[versions.length - 1]?.options ?? DEFAULT_LEARNING_OPTIONS;
 
-const SCHEDULING: readonly (keyof EditableOptions)[] = ["desiredRetention", "learningSteps", "relearningSteps", "maximumInterval", "dayStartHour", "leechThreshold"];
-const same = (a: unknown, b: unknown) => (Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => x === b[i]) : a === b);
+const SCHEDULING: readonly (keyof EditableOptions)[] = [
+  "desiredRetention",
+  "learningSteps",
+  "relearningSteps",
+  "maximumInterval",
+  "dayStartHour",
+  "leechThreshold",
+];
+const same = (a: unknown, b: unknown) =>
+  Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => x === b[i]) : a === b;
 
 /**
  * The earliest time from which `after` schedules an event differently from `before` (limits, goal and order don't schedule), or
@@ -163,7 +197,9 @@ const same = (a: unknown, b: unknown) => (Array.isArray(a) && Array.isArray(b) ?
  * already applied here, every card is replayed (docs/learning.md › App integration).
  */
 export function optionsChangedFrom(before: readonly OptionsVersion[], after: readonly OptionsVersion[]): number | null {
-  const starts = [...new Set([Number.MIN_SAFE_INTEGER, ...before.map((v) => v.from), ...after.map((v) => v.from)])].sort((a, b) => a - b);
+  const starts = [
+    ...new Set([Number.MIN_SAFE_INTEGER, ...before.map((v) => v.from), ...after.map((v) => v.from)]),
+  ].sort((a, b) => a - b);
   for (const t of starts) {
     const a = optionsAt(before, t);
     const b = optionsAt(after, t);
@@ -177,7 +213,12 @@ export function optionsChangedFrom(before: readonly OptionsVersion[], after: rea
  * sync), so no cached state was computed with options it doesn't have. Limits and order only, or nothing learned since the
  * newest version began: that version is changed in place, so trying out values doesn't grow the row.
  */
-export function withOptions(versions: readonly OptionsVersion[], patch: Partial<EditableOptions>, now: number, lastEventT: number): OptionsVersion[] {
+export function withOptions(
+  versions: readonly OptionsVersion[],
+  patch: Partial<EditableOptions>,
+  now: number,
+  lastEventT: number,
+): OptionsVersion[] {
   const last = versions[versions.length - 1];
   const options = normalizeLearningOptions({ ...(last?.options ?? DEFAULT_LEARNING_OPTIONS), ...patch });
   if (last && (lastEventT < last.from || SCHEDULING.every((key) => same(last.options[key], options[key])))) {

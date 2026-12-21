@@ -9,7 +9,15 @@ import type { SemesterName } from "../semester/semesterName";
 export type ModuleStatus = "open" | "planned" | "registered" | "running" | "passed" | "failed" | "recognised";
 
 /** In the order of a module's life, for pickers. */
-export const MODULE_STATUSES: readonly ModuleStatus[] = ["open", "planned", "registered", "running", "passed", "failed", "recognised"];
+export const MODULE_STATUSES: readonly ModuleStatus[] = [
+  "open",
+  "planned",
+  "registered",
+  "running",
+  "passed",
+  "failed",
+  "recognised",
+];
 
 /** The student's state of one module. Absent rows mean `open` with defaults. */
 export interface ModuleState {

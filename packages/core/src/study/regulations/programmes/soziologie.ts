@@ -5,7 +5,8 @@
  */
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 const BT_HF = { doc: "BT Hauptfach Soziologie 2023", kind: "ordinance" as const, url: `${AMTLBEK}2023/` };
 const BT_NF = { doc: "BT Nebenfach Soziologie 2023", kind: "ordinance" as const, url: `${AMTLBEK}2023/` };
@@ -30,10 +31,14 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachnote: 25 % Abschlussmodul (Bachelorarbeit), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
+      wording:
+        "Fachnote: 25 % Abschlussmodul (Bachelorarbeit), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_HF, ref: "§ 12", page: "S. 269 f." }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [
+        { ...BT_HF, ref: "§ 12", page: "S. 269 f." },
+        { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" },
+      ],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
@@ -49,7 +54,10 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_NF, ref: "§ 7", page: "S. 273" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [
+        { ...BT_NF, ref: "§ 7", page: "S. 273" },
+        { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" },
+      ],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...KRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 92" }] },
   },
@@ -59,14 +67,18 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "WS 2018/19",
       until: "2028-09-30",
-      sources: [{ ...BT_18, ref: "§ 12 S. 2", page: "S. 293" }, { ...BT_HF, ref: "§ 13 S. 3", page: "S. 270" }],
+      sources: [
+        { ...BT_18, ref: "§ 12 S. 2", page: "S. 293" },
+        { ...BT_HF, ref: "§ 13 S. 3", page: "S. 270" },
+      ],
     },
     procedure: "soz-ba2018",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Regelmäßige und erfolgreiche Teilnahme an So-B1, So-B2, So-B3.1, So-B3.2, So-B4.1, So-B4.2, So-B4.3, So-B5.1 und So-B5.2",
+        wording:
+          "Regelmäßige und erfolgreiche Teilnahme an So-B1, So-B2, So-B3.1, So-B3.2, So-B4.1, So-B4.2, So-B4.3, So-B5.1 und So-B5.2",
         ects: null,
         sources: [{ ...BT_18, ref: "§ 9 Abs. 1", page: "S. 292" }],
       },
@@ -74,10 +86,14 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachnote: 25 % Prüfungsmodul (So-B8), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
+      wording:
+        "Fachnote: 25 % Prüfungsmodul (So-B8), 75 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne So-B6 und So-B7",
       decimals: 2,
       cut: true,
-      sources: [{ ...BT_18, ref: "§ 11 Abs. 1 und 3", page: "S. 292" }, { ...AT_18, ref: "§ 17 Abs. 2 und 3 S. 2", page: "S. 275" }],
+      sources: [
+        { ...BT_18, ref: "§ 11 Abs. 1 und 3", page: "S. 292" },
+        { ...AT_18, ref: "§ 17 Abs. 2 und 3 S. 2", page: "S. 275" },
+      ],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...AT_18, ref: "§ 1 Abs. 6 S. 8", page: "S. 267" }] },
   },
@@ -87,7 +103,10 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "WS 2018/19",
       until: "2028-09-30",
-      sources: [{ ...BT_18, ref: "§ 12 S. 2", page: "S. 293" }, { ...BT_NF, ref: "§ 8 S. 3", page: "S. 273" }],
+      sources: [
+        { ...BT_18, ref: "§ 12 S. 2", page: "S. 293" },
+        { ...BT_NF, ref: "§ 8 S. 3", page: "S. 273" },
+      ],
     },
     procedure: "soz-ba2018",
     allExamsBy: null,
@@ -98,7 +117,10 @@ export const SOZIOLOGIE_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
       cut: true,
-      sources: [{ ...BT_18, ref: "§ 11 Abs. 2 und 3", page: "S. 292" }, { ...AT_18, ref: "§ 17 Abs. 2 und 3 S. 2", page: "S. 275" }],
+      sources: [
+        { ...BT_18, ref: "§ 11 Abs. 2 und 3", page: "S. 292" },
+        { ...AT_18, ref: "§ 17 Abs. 2 und 3 S. 2", page: "S. 275" },
+      ],
     },
     additional: { maxEcts: 0, wording: NO_ADDITIONAL, sources: [{ ...AT_18, ref: "§ 1 Abs. 6 S. 8", page: "S. 267" }] },
   },

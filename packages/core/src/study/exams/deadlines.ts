@@ -41,7 +41,13 @@ export function deadlines(data: EventData, today: IsoDate, withinDays?: number):
  * registration that opened before the week and closes in it belongs to it too. Each as it stands on `asOf` (the week's
  * Monday, or today within the week or after it): running then, or over.
  */
-export function deadlinesBetween(data: EventData, today: IsoDate, from: IsoDate, to: IsoDate, asOf: IsoDate): Deadline[] {
+export function deadlinesBetween(
+  data: EventData,
+  today: IsoDate,
+  from: IsoDate,
+  to: IsoDate,
+  asOf: IsoDate,
+): Deadline[] {
   const result = openDeadlineEvents(data, today)
     .filter(({ event }) => event.start <= to && lastDay(event) >= from)
     .map(({ event, twin }) => deadlineAt(event, asOf, twin));
@@ -86,6 +92,9 @@ function deadlineAt(event: StudyEvent, asOf: IsoDate, twin: StudyEvent | undefin
 
 function sortDeadlines(list: Deadline[]): Deadline[] {
   return list.sort((a, b) =>
-    compareByTime({ date: a.keyDate, minute: a.keyMinute, title: a.event.title }, { date: b.keyDate, minute: b.keyMinute, title: b.event.title }),
+    compareByTime(
+      { date: a.keyDate, minute: a.keyMinute, title: a.event.title },
+      { date: b.keyDate, minute: b.keyMinute, title: b.event.title },
+    ),
   );
 }

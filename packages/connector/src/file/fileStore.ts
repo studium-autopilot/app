@@ -11,7 +11,16 @@ export type FileKind = "apns" | "fcm" | "desktop";
 export const FILE_KINDS: readonly FileKind[] = ["apns", "fcm", "desktop"];
 
 /** Why the device can't send a file it was asked for (`POST /v1/files/<id>/unavailable`); the app names the closest. */
-export const FILE_UNAVAILABLE = ["not_downloaded", "too_large", "needs_vpn", "unknown_document", "bad_pages", "unsupported_type", "device_locked", "failed"] as const;
+export const FILE_UNAVAILABLE = [
+  "not_downloaded",
+  "too_large",
+  "needs_vpn",
+  "unknown_document",
+  "bad_pages",
+  "unsupported_type",
+  "device_locked",
+  "failed",
+] as const;
 export type FileUnavailable = (typeof FILE_UNAVAILABLE)[number];
 
 export type FileState = "waiting" | "claimed" | "stored" | "unavailable";
@@ -71,7 +80,12 @@ export interface FileStore {
    * one of the link's `perDay` on `day`. `early`: nothing to do (woken less than `again` ago, or the device answers it now);
    * `limited`: the link's day. So every upload a device makes takes a request or a wake of one, each counted.
    */
-  wake(id: string, linkId: string, mark: string, rules: DayRule<string> & { now: number; again: number; stale: number }): Promise<"woken" | "early" | "limited">;
+  wake(
+    id: string,
+    linkId: string,
+    mark: string,
+    rules: DayRule<string> & { now: number; again: number; stale: number },
+  ): Promise<"woken" | "early" | "limited">;
   /**
    * The wake that `mark` took (its `ask` or `wake`) didn't reach the device: the request, still `waiting`, is marked given back
    * (`answeredAt` = `now`), so a call that shared the wake stops waiting for a device nobody woke. The wake's time stays: the next
@@ -88,7 +102,12 @@ export interface FileStore {
    * against the `maxStored` everyone's copies may hold, by the statement that writes. `gone`: no such request waits (another
    * link's, run out, answered, claimed); `spent`: the day's uploads; `full`: no room until older copies go (`evict`).
    */
-  claim(id: string, linkId: string, upload: { bytes: number; mark: string; now: number }, rules: DayRule<number> & { maxStored: number }): Promise<"claimed" | "gone" | "spent" | "full">;
+  claim(
+    id: string,
+    linkId: string,
+    upload: { bytes: number; mark: string; now: number },
+    rules: DayRule<number> & { maxStored: number },
+  ): Promise<"claimed" | "gone" | "spent" | "full">;
   /** Writes the copy of the claim `mark` made; false when the platform refused it (a body shorter or longer than its length, a storage failure). */
   put(id: string, mark: string, body: PassedBody): Promise<boolean>;
   /** The claim `mark` made is stored now; false when its request went meanwhile (its link deleted, run out, swept, evicted). */
@@ -109,7 +128,12 @@ export interface FileStore {
    * Sets the link's device, `every` ms or more after its last change, checked as it writes: `same` when nothing changes (nothing
    * written), `limited` when it changed less than `every` ago, `gone` when the link is.
    */
-  register(linkId: string, device: FileDevice, now: number, every: number): Promise<"set" | "same" | "limited" | "gone">;
+  register(
+    linkId: string,
+    device: FileDevice,
+    now: number,
+    every: number,
+  ): Promise<"set" | "same" | "limited" | "gone">;
   /**
    * The link takes no requests any more (its app said so, or a build without files was installed). With `seen`, only while the
    * registration is still that one: a build without files ends the registration its call read, never one an updated app made

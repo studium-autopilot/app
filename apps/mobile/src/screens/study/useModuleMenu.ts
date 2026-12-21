@@ -51,7 +51,14 @@ export function useModuleMenu({
       alma: () => (alma ? void Linking.openURL(alma) : undefined),
     };
     showActionSheet(
-      { options: [...choices.map((choice) => MODULE_MENU_LABEL[choice]), "Abbrechen"], cancelButtonIndex: choices.length, message: joinParts(fileCount ? count(fileCount, "Unterlage", "Unterlagen") : null, refreshFact(connections, today)) },
+      {
+        options: [...choices.map((choice) => MODULE_MENU_LABEL[choice]), "Abbrechen"],
+        cancelButtonIndex: choices.length,
+        message: joinParts(
+          fileCount ? count(fileCount, "Unterlage", "Unterlagen") : null,
+          refreshFact(connections, today),
+        ),
+      },
       (index) => {
         const choice = choices[index];
         if (choice) run[choice]();

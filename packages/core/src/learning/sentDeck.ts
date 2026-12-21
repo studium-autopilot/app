@@ -82,7 +82,12 @@ export function readSentDeck(text: string): SentDeckResult {
   const shift = <T extends { line: number }>(r: T): T => ({ ...r, line: r.line + offset });
   const lost = read.lost.map(shift);
   const kept = read.kept.map(shift);
-  const notes: SentNote[] = read.notes.map((note) => ({ ...note, id: null, line: note.line + offset, lastLine: note.lastLine + offset }));
+  const notes: SentNote[] = read.notes.map((note) => ({
+    ...note,
+    id: null,
+    line: note.line + offset,
+    lastLine: note.lastLine + offset,
+  }));
 
   if (read.cards > SENT_DECK_CAPS.cards) return overCap("cards", read.cards);
   if (lost.length) return { kind: "linesLost", lost: lost.sort((a, b) => a.line - b.line), kept };
@@ -90,7 +95,12 @@ export function readSentDeck(text: string): SentDeckResult {
   return { kind: "deck", notes, cards: read.cards, kept };
 }
 
-const overCap = (cap: SentDeckCap, actual: number): SentDeckResult => ({ kind: "overCap", cap, max: SENT_DECK_CAPS[cap], actual });
+const overCap = (cap: SentDeckCap, actual: number): SentDeckResult => ({
+  kind: "overCap",
+  cap,
+  max: SENT_DECK_CAPS[cap],
+  actual,
+});
 
 interface Reading {
   notes: ParsedNote[];
@@ -144,7 +154,9 @@ function cardPerLine(lines: readonly string[], note: ParsedNote): ParsedNote[] |
 }
 
 /** Every parser warning is either lost, kept or moot here; a new warning code doesn't compile until it is sorted in. */
-function classify(code: ParseWarningCode): { lost: LostLineCode; kept?: never } | { kept: KeptLineCode; lost?: never } | null {
+function classify(
+  code: ParseWarningCode,
+): { lost: LostLineCode; kept?: never } | { kept: KeptLineCode; lost?: never } | null {
   switch (code) {
     case "ignoredText":
     case "emptySide":
@@ -174,7 +186,13 @@ function misreadLines(lines: readonly string[], note: ParsedNote): ReportedLine<
   const question = content.findIndex((line) => isQuestion(line.trim()));
   // Of the parser's cleaning only dropping invisible characters can make or break a gap or a separator, and few lines hold one.
   const text = content.map((line) => (hasInvisible(line) ? cleanText(line) : line.trim()));
-  const parts = question < 0 ? [[0, text.length]] : [[0, question], [question + 1, text.length]];
+  const parts =
+    question < 0
+      ? [[0, text.length]]
+      : [
+          [0, question],
+          [question + 1, text.length],
+        ];
   for (const [part, [start = 0, end = 0]] of parts.entries()) {
     const partText = text.slice(start, end);
     const masked = maskClozes(partText.join("\n"));
@@ -186,7 +204,8 @@ function misreadLines(lines: readonly string[], note: ParsedNote): ReportedLine<
     for (let i = start; i < end; i++) {
       const line = text[i] ?? "";
       const ungapped = masked.slice(at, at + line.length);
-      const gapAfterQuestion = part === 1 && codeUngapped.slice(at, at + line.length) !== coded.slice(at, at + line.length);
+      const gapAfterQuestion =
+        part === 1 && codeUngapped.slice(at, at + line.length) !== coded.slice(at, at + line.length);
       at += line.length + 1;
       const number = note.line + i;
       // A gap that closes is masked; an opening left over has no `}}` after it, so one appended closes it.

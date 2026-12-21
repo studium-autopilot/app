@@ -46,7 +46,8 @@ export function createCredentials(store: SecretStore): Credentials {
     mailFrom: () => store.get(MAIL_FROM),
     setMailFrom: (address) => store.set(MAIL_FROM, address),
     async clear() {
-      for (const key of [USER_NAME, PASSWORD, feedKey("ilias-calendar"), feedKey("alma-timetable"), MAIL_FROM]) await store.delete(key);
+      for (const key of [USER_NAME, PASSWORD, feedKey("ilias-calendar"), feedKey("alma-timetable"), MAIL_FROM])
+        await store.delete(key);
     },
   };
 }

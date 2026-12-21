@@ -23,8 +23,13 @@ try {
   process.exit(2);
 }
 if (top.configPath === undefined || resolve(top.configPath) !== resolve("wrangler.toml")) {
-  const redirect = top.userConfigPath !== top.configPath ? `, redirected from ${top.userConfigPath ?? "no config"} by .wrangler/deploy/config.json` : "";
-  console.error(`wrangler deploy would read ${top.configPath ?? "no config"}${redirect}, not ${resolve("wrangler.toml")}`);
+  const redirect =
+    top.userConfigPath !== top.configPath
+      ? `, redirected from ${top.userConfigPath ?? "no config"} by .wrangler/deploy/config.json`
+      : "";
+  console.error(
+    `wrangler deploy would read ${top.configPath ?? "no config"}${redirect}, not ${resolve("wrangler.toml")}`,
+  );
   process.exit(3);
 }
 const found = refusals(top);

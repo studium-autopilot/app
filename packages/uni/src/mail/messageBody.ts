@@ -13,11 +13,16 @@ const LIMITS = { maxChars: MAIL_LIMITS.textMaxChars, maxBlocks: MAIL_LIMITS.bloc
 export function readBody(part: BodyPart | null, source: BodySource, raw: Uint8Array | null, cut: boolean): BodyText {
   if (!part || source === "none" || !raw) return { blocks: [], text: "", truncated: cut };
   const text = decodeCharset(decodeTransfer(raw, part.encoding), part.params.get("charset") ?? null);
-  const body = source === "html"
-    ? htmlToBlocks(text, LIMITS)
-    : plainToBlocks(text, {
-        flowed: (part.params.get("format") ?? "").toLowerCase() === "flowed",
-        delSp: (part.params.get("delsp") ?? "").toLowerCase() === "yes",
-      }, LIMITS);
+  const body =
+    source === "html"
+      ? htmlToBlocks(text, LIMITS)
+      : plainToBlocks(
+          text,
+          {
+            flowed: (part.params.get("format") ?? "").toLowerCase() === "flowed",
+            delSp: (part.params.get("delsp") ?? "").toLowerCase() === "yes",
+          },
+          LIMITS,
+        );
   return { ...body, truncated: body.truncated || cut };
 }

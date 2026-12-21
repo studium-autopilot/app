@@ -20,7 +20,8 @@ export async function relayMembers(rt: Runtime, since: number | null): Promise<M
   const keeper = keeperOf(rt);
   if ("reason" in keeper) return keeper;
   const listed = await keepProblem(rt, await keeper.members(since));
-  if (listed.kind === "members" && rt.device.relay.devices !== listed.members.length) await setRelay(rt, { devices: listed.members.length });
+  if (listed.kind === "members" && rt.device.relay.devices !== listed.members.length)
+    await setRelay(rt, { devices: listed.members.length });
   return listed;
 }
 

@@ -105,13 +105,20 @@ const CatalogSchema = v.object({
   part: v.exactOptional(PartSchema),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),
-  areas: v.array(v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.exactOptional(v.boolean()) })),
+  areas: v.array(
+    v.object({ id: v.string(), name: v.string(), tags: v.array(v.string()), anyModule: v.exactOptional(v.boolean()) }),
+  ),
   tracks: v.array(v.object({ id: v.string(), name: v.string() })),
   undecidedTrack: v.string(),
   trackChoiceStudySemester: v.exactOptional(count),
   rules: byId(TrackRulesSchema),
   grades: v.union([
-    v.object({ kind: v.exactOptional(v.literal("grade")), steps: v.array(v.number()), passedUpTo: v.number(), decimals: count }),
+    v.object({
+      kind: v.exactOptional(v.literal("grade")),
+      steps: v.array(v.number()),
+      passedUpTo: v.number(),
+      decimals: count,
+    }),
     v.object({
       kind: v.literal("points"),
       max: v.number(),
@@ -129,7 +136,10 @@ export type CatalogResult = { kind: "ok"; catalog: ProgrammeCatalog } | { kind: 
 export function parseCatalog(raw: unknown): CatalogResult {
   const result = v.safeParse(CatalogSchema, raw);
   if (!result.success) {
-    return { kind: "invalid", issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "catalog"}: ${issue.message}`) };
+    return {
+      kind: "invalid",
+      issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "catalog"}: ${issue.message}`),
+    };
   }
   const issues = catalogIssues(result.output);
   return issues.length ? { kind: "invalid", issues } : { kind: "ok", catalog: result.output };

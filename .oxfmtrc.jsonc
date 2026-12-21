@@ -44,16 +44,5 @@
     "**/*.yaml",
     "**/*.toml",
     "**/*.css",
-
-    // Staged rollout: remove one workspace per dedicated reformat PR (record its commit in .git-blame-ignore-revs).
-    "apps/connector/**",
-    "apps/desktop/**",
-    "apps/mobile/**",
-    "packages/connector/**",
-    "packages/core/**",
-    "packages/demo/**",
-    "packages/relay/**",
-    "packages/uni/**",
-    "scripts/**",
   ],
 }

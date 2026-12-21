@@ -6,13 +6,21 @@
  */
 import type { RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 
 export const AT_BED = { doc: "AT B.Ed. 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
 export const AT_MED = { doc: "AT M.Ed. 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 
 /** The exam procedures' paragraphs, the same in both general parts (`generalParts.ts`). */
-type ProcedureRef = "§ 10 Abs. 4" | "§ 14 Abs. 3, § 18 Abs. 1" | "§ 19 Abs. 1 und 2" | "§ 25 Abs. 1 und 4" | "§ 25 Abs. 2" | "§ 25 Abs. 3" | "§ 28 Abs. 2 und 3";
+type ProcedureRef =
+  | "§ 10 Abs. 4"
+  | "§ 14 Abs. 3, § 18 Abs. 1"
+  | "§ 19 Abs. 1 und 2"
+  | "§ 25 Abs. 1 und 4"
+  | "§ 25 Abs. 2"
+  | "§ 25 Abs. 3"
+  | "§ 28 Abs. 2 und 3";
 
 const BED_PAGES = {
   // Structure, subjects and the thesis's place.

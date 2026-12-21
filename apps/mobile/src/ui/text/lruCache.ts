@@ -2,7 +2,10 @@
  * A cache of at most `limit` entries that drops the least recently used first: a Map keeps its keys in insertion order, so a hit
  * moves its key to the end and the first key is the oldest.
  */
-export function lruCache<V>(limit: number): { get: (key: string, make: (key: string) => V) => V; readonly size: number } {
+export function lruCache<V>(limit: number): {
+  get: (key: string, make: (key: string) => V) => V;
+  readonly size: number;
+} {
   const entries = new Map<string, V>();
   return {
     get(key, make) {

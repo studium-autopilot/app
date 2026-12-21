@@ -44,7 +44,10 @@ function readFiles(veranstaltungen: unknown, termine: unknown, fetchedAt: number
 }
 
 /** Fixed files (the demo's in dev mode and tests), read once. */
-export function centralFromFiles(files: { "veranstaltungen.json": unknown; "termine.json": unknown }, clock: Clock): CentralSource {
+export function centralFromFiles(
+  files: { "veranstaltungen.json": unknown; "termine.json": unknown },
+  clock: Clock,
+): CentralSource {
   let view: CentralView | null | undefined;
   return {
     async load() {
@@ -55,7 +58,11 @@ export function centralFromFiles(files: { "veranstaltungen.json": unknown; "term
 }
 
 /** GitHub Pages through `fetchCentralData`, kept `CENTRAL_MAX_AGE_MS`. */
-export function centralFromFetch(deps: CentralFetchDeps, maxAgeMs = CENTRAL_MAX_AGE_MS, runningMs = CENTRAL_RUNNING_MS): CentralSource {
+export function centralFromFetch(
+  deps: CentralFetchDeps,
+  maxAgeMs = CENTRAL_MAX_AGE_MS,
+  runningMs = CENTRAL_RUNNING_MS,
+): CentralSource {
   let kept: CentralView | null = null;
   let checked = -Infinity;
   const json: Partial<Record<"veranstaltungen.json" | "termine.json", unknown>> = {};

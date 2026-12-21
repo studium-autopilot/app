@@ -39,9 +39,7 @@ export function LoginSettings() {
           onPress={() => router.push("/uni-login")}
         />
       </RowGroup>
-      {demo ? (
-        <SignOutButton />
-      ) : null}
+      {demo ? <SignOutButton /> : null}
     </>
   );
 }

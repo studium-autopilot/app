@@ -3,7 +3,17 @@
  * Tübingen and write Berlin); UTC converts via `core/time`; any other zone uses its VTIMEZONE in the file, which ILIAS writes
  * for the zone a student set there. A zone this can't place is unknown, never guessed.
  */
-import { berlinToUtc, daysInMonth, isIsoDate, isoFromParts, toBerlin, toDayNumber, weekday, type BerlinTime, type IsoDate } from "@studium-autopilot/core";
+import {
+  berlinToUtc,
+  daysInMonth,
+  isIsoDate,
+  isoFromParts,
+  toBerlin,
+  toDayNumber,
+  weekday,
+  type BerlinTime,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import type { IcsDateTime, IcsObservance, IcsTimezone, IcsZone } from "./parse";
 
 export type Timezones = ReadonlyMap<string, IcsTimezone>;
@@ -13,7 +23,8 @@ const MS_PER_DAY = 86_400_000;
 
 const UTC_NAMES = ["utc", "etc/utc", "gmt", "etc/gmt"];
 
-const isBerlin = (zone: IcsZone) => zone.kind === "floating" || (zone.kind === "tzid" && zone.tzid.toLowerCase() === "europe/berlin");
+const isBerlin = (zone: IcsZone) =>
+  zone.kind === "floating" || (zone.kind === "tzid" && zone.tzid.toLowerCase() === "europe/berlin");
 
 /** Whether times in this zone can be placed at all (so expansion can warn once instead of per occurrence). */
 export function isKnownZone(zone: IcsZone, timezones: Timezones): boolean {
@@ -63,7 +74,10 @@ const DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
  */
 function onsetsAround(observance: IcsObservance, year: number): number[] | null {
   const first = toDayNumber(observance.start.date) * 1440 + observance.start.minute;
-  const onsets = [first, ...observance.rdates.map((r) => toDayNumber(r.date) * 1440 + (r.minute ?? observance.start.minute))];
+  const onsets = [
+    first,
+    ...observance.rdates.map((r) => toDayNumber(r.date) * 1440 + (r.minute ?? observance.start.minute)),
+  ];
   if (!observance.rrule) return onsets;
   const parts = Object.fromEntries(
     observance.rrule.split(";").map((part) => part.split("=").map((s) => s.trim().toUpperCase()) as [string, string]),

@@ -25,13 +25,23 @@ export function OnboardingProgress({ index, count }: { index: number; count: num
         fill.setValue(target);
         return null;
       }
-      return Animated.timing(fill, { toValue: target, duration: FILL_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+      return Animated.timing(fill, {
+        toValue: target,
+        duration: FILL_MS,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      });
     });
     const running = moves.filter((move): move is Animated.CompositeAnimation => move !== null);
     if (running.length) Animated.parallel(running).start();
   }, [index, count, reduce]);
   return (
-    <View style={styles.bar} accessible accessibilityRole="progressbar" accessibilityLabel={`Schritt ${index} von ${count}`}>
+    <View
+      style={styles.bar}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Schritt ${index} von ${count}`}
+    >
       {fills.current.slice(0, count).map((fill, i) => (
         <View key={i} style={[styles.segment, { backgroundColor: colors.border }]}>
           <Animated.View style={[styles.fill, { backgroundColor: colors.accentText, transform: [{ scaleX: fill }] }]} />

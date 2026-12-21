@@ -41,7 +41,10 @@ export interface MirrorWorld {
 }
 
 /** The demo signed in and refreshed once, the mirror not set up yet. */
-export async function demoWithServer(start: WebMirrorStart = "up", options: { env?: TestEnvironment; server?: WebMirrorServer } = {}): Promise<MirrorWorld> {
+export async function demoWithServer(
+  start: WebMirrorStart = "up",
+  options: { env?: TestEnvironment; server?: WebMirrorServer } = {},
+): Promise<MirrorWorld> {
   let now = NOON;
   const clock: Clock = { now: () => now };
   const env = options.env ?? createTestEnvironment();
@@ -58,9 +61,19 @@ export async function demoWithServer(start: WebMirrorStart = "up", options: { en
 }
 
 /** The blobs and the manifest the stand-in holds. */
-export function onServer(server: WebMirrorServer): { blobs: string[]; manifest: { writer: string; pending: number; files: { path: string; sha256: string; edited: boolean; module: string | null }[] } | null } {
+export function onServer(server: WebMirrorServer): {
+  blobs: string[];
+  manifest: {
+    writer: string;
+    pending: number;
+    files: { path: string; sha256: string; edited: boolean; module: string | null }[];
+  } | null;
+} {
   const prefix = "studium-autopilot/blobs/";
-  const blobs = [...server.files.keys()].filter((path) => path.startsWith(prefix)).map((path) => path.slice(prefix.length)).sort();
+  const blobs = [...server.files.keys()]
+    .filter((path) => path.startsWith(prefix))
+    .map((path) => path.slice(prefix.length))
+    .sort();
   const text = server.files.get("studium-autopilot/manifest.json");
   return { blobs, manifest: text ? JSON.parse(new TextDecoder().decode(text)) : null };
 }

@@ -27,7 +27,8 @@ export interface MirrorPlan {
 
 const expectedMs = (size: number) => MIRROR_REQUEST_RESERVE_MS + (size / MIRROR_BYTES_PER_SECOND) * 1000;
 
-const oldestFirst = (a: MirrorEntry, b: MirrorEntry) => a.downloadedAt - b.downloadedAt || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+const oldestFirst = (a: MirrorEntry, b: MirrorEntry) =>
+  a.downloadedAt - b.downloadedAt || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /**
  * Uploads in the queue's order that fit the budget. One that doesn't fit is skipped, not waited for: a large file left for the
@@ -52,7 +53,11 @@ export function planMirror({ entries: all, known, budgetMs }: MirrorPlanInput): 
 }
 
 /** The manifest for what the server holds now: only entries whose blob is up, and how many still wait. */
-export function manifestFor(all: readonly MirrorEntry[], known: ReadonlySet<string>, writer: string): { text: string; named: number } {
+export function manifestFor(
+  all: readonly MirrorEntry[],
+  known: ReadonlySet<string>,
+  writer: string,
+): { text: string; named: number } {
   const entries = withinMirrorLimit(all);
   const up = entries.filter((entry) => known.has(entry.sha256));
   return { text: mirrorManifest(up, { writer, pending: entries.length - up.length }), named: up.length };

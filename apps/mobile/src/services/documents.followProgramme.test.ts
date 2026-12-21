@@ -11,7 +11,12 @@ import { createTestEnvironment } from "./testing/nodeDeps";
 const T0 = Date.UTC(2026, 10, 16, 13, 0);
 const PIR = "ma-peace-research-and-international-relations-po2024";
 // A group the crawl never reached (no container row): its module comes from its title, read with the student's catalog.
-const GROUP = { refId: "9001", title: "M13 Peace Education, Tutorial 1", description: "", heading: "Wintersemester 2026/27" };
+const GROUP = {
+  refId: "9001",
+  title: "M13 Peace Education, Tutorial 1",
+  description: "",
+  heading: "Wintersemester 2026/27",
+};
 
 const runtimes: Runtime[] = [];
 const reported: Array<[string, string]> = [];
@@ -32,7 +37,8 @@ async function runtimeWithGroup({ built = true } = {}): Promise<Runtime> {
   } finally {
     await db.close();
   }
-  const onError = (error: unknown, step: string) => void reported.push([step, error instanceof Error ? error.message : String(error)]);
+  const onError = (error: unknown, step: string) =>
+    void reported.push([step, error instanceof Error ? error.message : String(error)]);
   const rt = await openRuntime({ ...deps(), onError }, publishedCalendar(), () => undefined);
   runtimes.push(rt);
   if (built) await refreshDocumentsView(rt);

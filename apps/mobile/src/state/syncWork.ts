@@ -27,14 +27,24 @@ export interface SyncTiming {
 }
 
 /** iCloud: writes cost nothing, so a sync follows a few seconds after the last change. */
-export const ICLOUD_TIMING: SyncTiming = { writeDelayMs: 3_000, maxWriteWaitMs: null, foregroundEveryMs: 0, readsWithinMs: null };
+export const ICLOUD_TIMING: SyncTiming = {
+  writeDelayMs: 3_000,
+  maxWriteWaitMs: null,
+  foregroundEveryMs: 0,
+  readsWithinMs: null,
+};
 /**
  * Our relay: every write counts against the free plan (R0's measurements), so it writes a minute after the last change and at
  * most 15 minutes after the first: a continuous learning session uploads every 15 minutes, and another device open meanwhile sees
  * its changes up to that late. Going to the background still writes at once. A sync's listing and reads end within 45 s of its
  * start, however slowly the relay answers; the uploads after them keep their own limits (`relayBackend.ts`).
  */
-export const RELAY_TIMING: SyncTiming = { writeDelayMs: 60_000, maxWriteWaitMs: 15 * 60_000, foregroundEveryMs: 60_000, readsWithinMs: 45_000 };
+export const RELAY_TIMING: SyncTiming = {
+  writeDelayMs: 60_000,
+  maxWriteWaitMs: 15 * 60_000,
+  foregroundEveryMs: 60_000,
+  readsWithinMs: 45_000,
+};
 
 /**
  * Whether coming to the foreground syncs, `last` the time of the last one it did (null: none yet): every time where the timing says
@@ -124,7 +134,11 @@ export interface SyncWorkOptions {
   lock: SyncLock;
 }
 
-export function syncWork(backend: SyncBackend | undefined, hooks: SyncHooks, { key, timing, lock }: SyncWorkOptions): SyncWork {
+export function syncWork(
+  backend: SyncBackend | undefined,
+  hooks: SyncHooks,
+  { key, timing, lock }: SyncWorkOptions,
+): SyncWork {
   let running: Promise<void> | null = null;
   let again = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -165,7 +179,8 @@ export function syncWork(backend: SyncBackend | undefined, hooks: SyncHooks, { k
       hooks.emit();
       try {
         const outcome = await runSync(r, sync, readsEnd(r), key);
-        if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents)) await hooks.merged(r, outcome.merged);
+        if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents))
+          await hooks.merged(r, outcome.merged);
       } catch (error) {
         hooks.report(error);
       } finally {
@@ -208,11 +223,14 @@ export function syncWork(backend: SyncBackend | undefined, hooks: SyncHooks, { k
       const first = since ?? now;
       clear();
       since = first;
-      timer = setTimeout(() => {
-        timer = null;
-        since = null;
-        void work.run(r);
-      }, Math.max(0, due - now));
+      timer = setTimeout(
+        () => {
+          timer = null;
+          since = null;
+          void work.run(r);
+        },
+        Math.max(0, due - now),
+      );
     },
     waiting: () => timer !== null,
     async foreground(r) {
@@ -228,10 +246,11 @@ export function syncWork(backend: SyncBackend | undefined, hooks: SyncHooks, { k
     },
     listen(r) {
       // iCloud reports this device's own uploads too, about once a second while one runs: they bring nothing to read.
-      unlisten ??= backend?.onChange((devices) => {
-        if (devices !== null && devices.every((device) => device === r.device.deviceId)) return;
-        work.schedule(r, CHANGE_DELAY_MS);
-      }) ?? null;
+      unlisten ??=
+        backend?.onChange((devices) => {
+          if (devices !== null && devices.every((device) => device === r.device.deviceId)) return;
+          work.schedule(r, CHANGE_DELAY_MS);
+        }) ?? null;
     },
     async setOn(r, on) {
       await setSync(r, key, { on, problem: null });

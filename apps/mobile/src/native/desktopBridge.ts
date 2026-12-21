@@ -13,8 +13,21 @@
  * imports nothing itself) and the relay keeper's outcomes (`services/relay/keeper.ts`). The shapes below match `SqlParams` (`data/db.ts`), `FolderEntry` and `LocalState` (`documentFiles.ts`),
  * which the typecheck of `desktopDeps.ts` holds them to.
  */
-import type { DownloadResponse, MailServer, TextResponse, TransportRequest, UniErrorKind } from "@studium-autopilot/uni";
-import type { CodeOutcome, CreateOutcome, JoinOutcome, MembersOutcome, RelayOutcome, RemoveOutcome } from "../services/relay/keeper";
+import type {
+  DownloadResponse,
+  MailServer,
+  TextResponse,
+  TransportRequest,
+  UniErrorKind,
+} from "@studium-autopilot/uni";
+import type {
+  CodeOutcome,
+  CreateOutcome,
+  JoinOutcome,
+  MembersOutcome,
+  RelayOutcome,
+  RemoveOutcome,
+} from "../services/relay/keeper";
 import type { SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "../services/sync/backend";
 
 type SqlParams = readonly (string | number | null | Uint8Array)[];
@@ -225,6 +238,9 @@ export interface DesktopBridge {
 
 /** The bridge when the page runs inside the Windows app, else null (the web harness, a browser). */
 export function desktopBridge(): DesktopBridge | null {
-  const candidate = typeof window === "undefined" ? undefined : (window as unknown as Record<string, unknown>)[DESKTOP_BRIDGE_NAME];
-  return candidate && typeof candidate === "object" && (candidate as { version?: unknown }).version === 1 ? (candidate as DesktopBridge) : null;
+  const candidate =
+    typeof window === "undefined" ? undefined : (window as unknown as Record<string, unknown>)[DESKTOP_BRIDGE_NAME];
+  return candidate && typeof candidate === "object" && (candidate as { version?: unknown }).version === 1
+    ? (candidate as DesktopBridge)
+    : null;
 }

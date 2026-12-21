@@ -13,7 +13,8 @@ export type UsualSlot = { room?: string; startMinute: number } | null | undefine
 export function exceptionText(item: GridItem, usual: UsualSlot): string | null {
   if (item.cancelReason) return "Fällt aus";
   if (item.status !== "changed") return null;
-  if (usual && usual.startMinute !== item.startMinute) return `${time(item.startMinute)} statt ${time(usual.startMinute)}`;
+  if (usual && usual.startMinute !== item.startMinute)
+    return `${time(item.startMinute)} statt ${time(usual.startMinute)}`;
   if (item.room) return usual?.room ? `${keepRoom(item.room)} statt ${keepRoom(usual.room)}` : keepRoom(item.room);
   return "geändert";
 }
@@ -42,7 +43,8 @@ export function roomChanged(item: GridItem, usual: UsualSlot): boolean {
 export function exceptionForms(item: GridItem, usual: UsualSlot, style: RoomStyle, width = Infinity): string[] {
   if (item.cancelReason) return ["Fällt aus"];
   if (item.status !== "changed") return [];
-  if (usual && usual.startMinute !== item.startMinute) return [`${time(item.startMinute)} statt ${time(usual.startMinute)}`, `ab ${time(item.startMinute)}`];
+  if (usual && usual.startMinute !== item.startMinute)
+    return [`${time(item.startMinute)} statt ${time(usual.startMinute)}`, `ab ${time(item.startMinute)}`];
   if (!item.room) return ["geändert"];
   const form = (room: string) => keepRoom(roomFit(room, width, "bold", style) ?? roomForm(room, style));
   const room = form(item.room);
@@ -83,6 +85,8 @@ export function unofficialForms(hint: UnofficialHint, style: RoomStyle, width = 
   if (hint.cancelled) return [`Fällt aus${UNOFFICIAL_MARK}`];
   const form = (room: string) => keepRoom(roomFit(room, width, "bold", style) ?? roomForm(room, style));
   const { room, ...times } = hint;
-  const forms = [unofficialWords(hint, form), unofficialWords(times), room !== undefined ? form(room) : ""].filter(Boolean);
+  const forms = [unofficialWords(hint, form), unofficialWords(times), room !== undefined ? form(room) : ""].filter(
+    Boolean,
+  );
   return forms.filter((one, i) => forms.indexOf(one) === i).map((one) => `${one}${UNOFFICIAL_MARK}`);
 }

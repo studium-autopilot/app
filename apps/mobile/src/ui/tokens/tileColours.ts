@@ -27,7 +27,13 @@ export function tileColours(theme: Theme, category: Category, tinted: boolean): 
   if (theme.colourSet === "obsidian") {
     const amber = tinted || category === "deadline";
     const background = tinted ? mix(colors.warnBar, colors.card, OBSIDIAN_TILE_TINT) : colors.card;
-    return { background, border: colors.frame, edge: amber ? colors.warnBar : colors.text, label: amber ? theme.ink(colors.warn, background) : null, bar: undefined };
+    return {
+      background,
+      border: colors.frame,
+      edge: amber ? colors.warnBar : colors.text,
+      label: amber ? theme.ink(colors.warn, background) : null,
+      bar: undefined,
+    };
   }
   const colour = tinted ? colors.warn : theme.categories[category];
   return {

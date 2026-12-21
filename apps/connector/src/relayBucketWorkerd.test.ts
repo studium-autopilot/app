@@ -8,14 +8,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PutOutcome } from "./testingBucketWorker";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const COMPATIBILITY_DATE = /^compatibility_date = "([\d-]+)"/m.exec(readFileSync(join(HERE, "..", "wrangler.toml"), "utf8"))?.[1];
+const COMPATIBILITY_DATE = /^compatibility_date = "([\d-]+)"/m.exec(
+  readFileSync(join(HERE, "..", "wrangler.toml"), "utf8"),
+)?.[1];
 const WITHIN_MS = 1_000;
 const LENGTH = 4_096;
 
 let mf: Miniflare;
 const logs: string[] = [];
 interface TestBucket {
-  get(key: string): Promise<{ size: number; customMetadata?: Record<string, string>; arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  get(
+    key: string,
+  ): Promise<{ size: number; customMetadata?: Record<string, string>; arrayBuffer(): Promise<ArrayBuffer> } | null>;
   put(key: string, value: Uint8Array, options: { customMetadata: Record<string, string> }): Promise<unknown>;
 }
 let bucket: TestBucket;
@@ -23,7 +27,13 @@ let bucket: TestBucket;
 beforeAll(async () => {
   const bundled = await build({
     entryPoints: [join(HERE, "testingBucketWorker.ts")],
-    bundle: true, write: false, format: "esm", platform: "browser", target: "es2022", conditions: ["workerd", "worker", "browser"], logLevel: "silent",
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    target: "es2022",
+    conditions: ["workerd", "worker", "browser"],
+    logLevel: "silent",
   });
   mf = new Miniflare(
     convertV4MiniflareOptions({
@@ -40,12 +50,22 @@ afterAll(() => mf?.dispose());
 
 const bytes = (n: number) => new Uint8Array(n).fill(7);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const whole = (n: number) => new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes(n)); c.close(); } });
+const whole = (n: number) =>
+  new ReadableStream<Uint8Array>({
+    start(c) {
+      c.enqueue(bytes(n));
+      c.close();
+    },
+  });
 const BODIES = {
   exact: () => whole(LENGTH),
   short: () => whole(LENGTH - 1),
   long: () => whole(LENGTH + 1),
-  stall: () => new ReadableStream<Uint8Array>({ start: (c) => void c.enqueue(bytes(LENGTH / 2)), pull: () => new Promise(() => undefined) }),
+  stall: () =>
+    new ReadableStream<Uint8Array>({
+      start: (c) => void c.enqueue(bytes(LENGTH / 2)),
+      pull: () => new Promise(() => undefined),
+    }),
 } as const;
 
 let keys = 0;
@@ -53,7 +73,9 @@ const newKey = () => `space/path-${++keys}`;
 
 async function put(kind: keyof typeof BODIES, key: string, version = 2): Promise<PutOutcome> {
   const url = `https://relay.test/put?key=${encodeURIComponent(key)}&length=${LENGTH}&within=${WITHIN_MS}&version=${version}`;
-  const init = { method: "PUT", body: BODIES[kind](), duplex: "half" } as unknown as Parameters<Miniflare["dispatchFetch"]>[1];
+  const init = { method: "PUT", body: BODIES[kind](), duplex: "half" } as unknown as Parameters<
+    Miniflare["dispatchFetch"]
+  >[1];
   const res = await mf.dispatchFetch(url, init);
   expect(res.status).toBe(200);
   return (await res.json()) as PutOutcome;

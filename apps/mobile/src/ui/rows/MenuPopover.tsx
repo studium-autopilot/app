@@ -93,7 +93,14 @@ export function MenuPopover<K extends string>({
   if (!shown) return null;
   const place = menuPlace(anchor, screen);
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent accessibilityLabel={label} onRequestClose={onClose}>
+    <Modal
+      transparent
+      visible
+      animationType="none"
+      statusBarTranslucent
+      accessibilityLabel={label}
+      onRequestClose={onClose}
+    >
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -134,7 +141,9 @@ export function MenuPopover<K extends string>({
                   ]}
                 >
                   <View style={styles.tick}>
-                    {chosen ? <Icon name="checkmark" size={ICON.chevron} color={colors.text} weight="semibold" /> : null}
+                    {chosen ? (
+                      <Icon name="checkmark" size={ICON.chevron} color={colors.text} weight="semibold" />
+                    ) : null}
                   </View>
                   <Txt style={styles.optionText}>{option.label}</Txt>
                 </Pressable>

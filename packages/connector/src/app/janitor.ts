@@ -32,14 +32,17 @@ const TEXT_BATCH = 1_000;
  * delete failed stay until the next run (`keep`). A link seen between this and the sweep stays too, and its row must then name no
  * pack (`removed`).
  */
-async function removeStaleTexts(store: ConnectorStore, cutoffs: SweepCutoffs): Promise<{ keep: string[]; removed: string[] }> {
+async function removeStaleTexts(
+  store: ConnectorStore,
+  cutoffs: SweepCutoffs,
+): Promise<{ keep: string[]; removed: string[] }> {
   if (!store.text || !store.staleLinks) return { keep: [], removed: [] };
   const stale = await store.staleLinks(cutoffs);
   const keep: string[] = [];
   const removed: string[] = [];
   for (let at = 0; at < stale.length; at += TEXT_BATCH) {
     const batch = stale.slice(at, at + TEXT_BATCH);
-    (await store.text.remove(batch) ? removed : keep).push(...batch);
+    ((await store.text.remove(batch)) ? removed : keep).push(...batch);
   }
   return { keep, removed };
 }
@@ -53,6 +56,14 @@ export async function sweep(store: ConnectorStore, clock: Clock): Promise<SweepC
     unusedClientsSince: now - UNUSED_CLIENT_MS,
   };
   const { keep, removed } = await removeStaleTexts(store, cutoffs);
-  const counts = await store.sweep({ ...cutoffs, ...(keep.length ? { keep } : {}), ...(removed.length ? { textsRemoved: removed } : {}) });
-  return { ...counts, decks: await store.inbox.deleteExpired(now), planChanges: (await store.plans?.deleteExpired(now)) ?? 0 };
+  const counts = await store.sweep({
+    ...cutoffs,
+    ...(keep.length ? { keep } : {}),
+    ...(removed.length ? { textsRemoved: removed } : {}),
+  });
+  return {
+    ...counts,
+    decks: await store.inbox.deleteExpired(now),
+    planChanges: (await store.plans?.deleteExpired(now)) ?? 0,
+  };
 }

@@ -11,6 +11,14 @@ export const LA_ROMANISTIK_SHAPES: readonly CodeShape[] = [
     pattern:
       "(?:(?:FRA|SPA)_BE_(?:FWE|FD|BA|[LS] III K|[LSP] I{1,3}|(?:LKW|SW) (?:I{1,2}|III[ab])|SP I{1,3})|(?:FRA|SPA)_MED_(?:FD|LK?|SK?|WV|MA))(?![A-Za-zÄÖÜäöüß]| K[0-9])",
     inText: true,
-    examples: ["FRA_BE_FWE", "FRA_BE_L III K", "SPA_BE_P II", "SPA_BE_LKW IIIa", "FRA_BE_SP III", "FRA_MED_SK", "SPA_MED_WV"],
+    examples: [
+      "FRA_BE_FWE",
+      "FRA_BE_L III K",
+      "SPA_BE_P II",
+      "SPA_BE_LKW IIIa",
+      "FRA_BE_SP III",
+      "FRA_MED_SK",
+      "SPA_MED_WV",
+    ],
   },
 ];

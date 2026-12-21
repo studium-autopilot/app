@@ -80,7 +80,10 @@ const DEFAULT_HOURS = [8, 18] as const;
 function blockOf(entry: TimetableEntry): { start: number; end: number } {
   const { startMinute, endMinute } = entry.session;
   if (entry.series.kind !== "lecture") return { start: startMinute, end: endMinute };
-  return { start: startMinute % 60 === 15 ? startMinute - 15 : startMinute, end: endMinute % 60 === 45 ? endMinute + 15 : endMinute };
+  return {
+    start: startMinute % 60 === 15 ? startMinute - 15 : startMinute,
+    end: endMinute % 60 === 45 ? endMinute + 15 : endMinute,
+  };
 }
 
 function cancelReason(entry: TimetableEntry, semester: SemesterDates): CancelReason | null {
@@ -109,7 +112,11 @@ function hourBounds(entries: readonly TimetableEntry[]): { start: number; end: n
 }
 
 /** Courses of the semester whose first held session lies after this week: one pale box at their first slot. */
-function placeholders(semesterEntries: readonly TimetableEntry[], week: readonly TimetableEntry[], monday: IsoDate): TimetableEntry[] {
+function placeholders(
+  semesterEntries: readonly TimetableEntry[],
+  week: readonly TimetableEntry[],
+  monday: IsoDate,
+): TimetableEntry[] {
   const sunday = addDays(monday, 6);
   const present = new Set(week.map((entry) => entry.series.id));
   const first = new Map<string, TimetableEntry>();
@@ -119,35 +126,67 @@ function placeholders(semesterEntries: readonly TimetableEntry[], week: readonly
   }
   return [...first.values()]
     .filter((entry) => entry.session.date > sunday)
-    .map((entry) => ({ ...entry, session: { ...entry.session, date: addDays(monday, weekday(entry.session.date) - 1) } }));
+    .map((entry) => ({
+      ...entry,
+      session: { ...entry.session, date: addDays(monday, weekday(entry.session.date) - 1) },
+    }));
 }
 
 export function weekGrid(timetable: Timetable, calendar: SemesterCalendar, monday: IsoDate, now: BerlinTime): WeekGrid {
   const semesterName = semesterOfDate(addDays(monday, 4));
   const semester = semesterDates(calendar, semesterName);
-  const semesterEntries = entriesBetween(timetable, semester.start, semester.end).filter((e) => e.series.semester === semesterName);
+  const semesterEntries = entriesBetween(timetable, semester.start, semester.end).filter(
+    (e) => e.series.semester === semesterName,
+  );
   const week = entriesBetween(timetable, monday, addDays(monday, 6));
   const bounds = hourBounds([...semesterEntries, ...week]);
-  const base = { monday, isoWeek: isoWeek(monday).week, weeksFromToday: weeksBetween(mondayOf(now.date), monday), semester: semesterName };
-  const takesPlace = week.some((entry) => cancelReason(entry, semester) !== "break" && cancelReason(entry, semester) !== "dayOff");
+  const base = {
+    monday,
+    isoWeek: isoWeek(monday).week,
+    weeksFromToday: weeksBetween(mondayOf(now.date), monday),
+    semester: semesterName,
+  };
+  const takesPlace = week.some(
+    (entry) => cancelReason(entry, semester) !== "break" && cancelReason(entry, semester) !== "dayOff",
+  );
   if (!takesPlace) {
     const days = [0, 1, 2, 3, 4].map((i) => addDays(monday, i));
-    return { ...base, days, startMinute: bounds.start, endMinute: bounds.end, items: [], hasOnline: false, empty: emptyWeek(semester, monday) };
+    return {
+      ...base,
+      days,
+      startMinute: bounds.start,
+      endMinute: bounds.end,
+      items: [],
+      hasOnline: false,
+      empty: emptyWeek(semester, monday),
+    };
   }
   const later = placeholders(semesterEntries, week, monday);
-  const weekend = [5, 6].map((i) => addDays(monday, i)).filter((day) => week.some((entry) => entry.session.date === day));
+  const weekend = [5, 6]
+    .map((i) => addDays(monday, i))
+    .filter((day) => week.some((entry) => entry.session.date === day));
   const days = [...[0, 1, 2, 3, 4].map((i) => addDays(monday, i)), ...weekend];
   const colours = moduleColours(timetable, semesterName);
-  const all = [...week.map((entry) => ({ entry, placeholder: false })), ...later.map((entry) => ({ entry, placeholder: true }))]
-    .filter(({ entry }) => days.includes(entry.session.date));
+  const all = [
+    ...week.map((entry) => ({ entry, placeholder: false })),
+    ...later.map((entry) => ({ entry, placeholder: true })),
+  ].filter(({ entry }) => days.includes(entry.session.date));
   const blocks = all.map(({ entry }) => blockOf(entry));
-  const lanes = layoutLanes(all.map(({ entry, placeholder }, i) => ({ day: entry.session.date, ...(blocks[i] ?? blockOf(entry)), placeholder })));
+  const lanes = layoutLanes(
+    all.map(({ entry, placeholder }, i) => ({
+      day: entry.session.date,
+      ...(blocks[i] ?? blockOf(entry)),
+      placeholder,
+    })),
+  );
   const items: GridItem[] = all.map(({ entry, placeholder }, i) => {
     const { session, series } = entry;
     const block = blocks[i] ?? blockOf(entry);
     const reason = placeholder ? null : cancelReason(entry, semester);
     const today = session.date === now.date && !placeholder;
-    const firstDate = later.includes(entry) ? semesterEntries.find((e) => e.series.id === series.id && e.session.status !== "cancelled")?.session.date : undefined;
+    const firstDate = later.includes(entry)
+      ? semesterEntries.find((e) => e.series.id === series.id && e.session.status !== "cancelled")?.session.date
+      : undefined;
     return {
       ...(lanes[i] ?? { lane: 0, lanes: 1, aside: false, leaveRoom: false }),
       seriesId: series.id,
@@ -174,7 +213,15 @@ export function weekGrid(timetable: Timetable, calendar: SemesterCalendar, monda
       now: today && reason === null && session.startMinute <= now.minute && now.minute < session.endMinute,
     };
   });
-  return { ...base, days, startMinute: bounds.start, endMinute: bounds.end, items, hasOnline: items.some((i) => i.online), empty: null };
+  return {
+    ...base,
+    days,
+    startMinute: bounds.start,
+    endMinute: bounds.end,
+    items,
+    hasOnline: items.some((i) => i.online),
+    empty: null,
+  };
 }
 
 /** The grid with each item's `shortCode` where the student's catalog shortens its code (`moduleShortCode`). */

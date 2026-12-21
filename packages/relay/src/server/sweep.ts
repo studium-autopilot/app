@@ -27,7 +27,9 @@ export interface SweepReport {
 async function owned(deps: RelayDeps, keys: readonly string[]): Promise<Set<string>> {
   const parts = keys.flatMap((key) => {
     const [space, path, version, ...rest] = key.split("/");
-    return space && path && version && rest.length === 0 && /^\d{1,15}$/.test(version) ? [{ key, space, path, version: Number(version) }] : [];
+    return space && path && version && rest.length === 0 && /^\d{1,15}$/.test(version)
+      ? [{ key, space, path, version: Number(version) }]
+      : [];
   });
   if (parts.length === 0) return new Set();
   const rows = await rowsOf<{ key: string }>(
@@ -43,7 +45,9 @@ async function owned(deps: RelayDeps, keys: readonly string[]): Promise<Set<stri
 }
 
 export async function runSweep(deps: RelayDeps, maxPages: number, pageSize = SWEEP_PAGE): Promise<SweepReport> {
-  const [state] = await rowsOf<{ sweep_cursor: string | null; sweep_started: number | null }>(deps.db.prepare("SELECT sweep_cursor, sweep_started FROM relay_totals WHERE id = 1"));
+  const [state] = await rowsOf<{ sweep_cursor: string | null; sweep_started: number | null }>(
+    deps.db.prepare("SELECT sweep_cursor, sweep_started FROM relay_totals WHERE id = 1"),
+  );
   const now = deps.clock.now();
   let cursor = state?.sweep_cursor ?? null;
   let started = state?.sweep_started ?? null;
@@ -66,6 +70,9 @@ export async function runSweep(deps: RelayDeps, maxPages: number, pageSize = SWE
       break;
     }
   }
-  await deps.db.prepare("UPDATE relay_totals SET sweep_cursor = ?1, sweep_started = ?2 WHERE id = 1").bind(cursor, started).run();
+  await deps.db
+    .prepare("UPDATE relay_totals SET sweep_cursor = ?1, sweep_started = ?2 WHERE id = 1")
+    .bind(cursor, started)
+    .run();
   return report;
 }

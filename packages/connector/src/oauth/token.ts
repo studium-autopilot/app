@@ -31,8 +31,17 @@ const RETRIES = 3;
 const REFRESHES_PER_DAY = 100;
 
 const NO_STORE = { "cache-control": "no-store", pragma: "no-cache" };
-export const oauthError = (status: number, error: string, description?: string, headers: Readonly<Record<string, string>> = {}): HttpResponse =>
-  jsonResponse(status, { error, ...(description ? { error_description: description } : {}) }, { ...NO_STORE, ...headers });
+export const oauthError = (
+  status: number,
+  error: string,
+  description?: string,
+  headers: Readonly<Record<string, string>> = {},
+): HttpResponse =>
+  jsonResponse(
+    status,
+    { error, ...(description ? { error_description: description } : {}) },
+    { ...NO_STORE, ...headers },
+  );
 
 async function exchangeCode(deps: ServerDeps, form: Params, resource: string): Promise<HttpResponse> {
   const now = deps.clock.now();
@@ -46,11 +55,18 @@ async function exchangeCode(deps: ServerDeps, form: Params, resource: string): P
   }
   if (record.resource !== resource) return oauthError(400, "invalid_grant");
   const target = form.get("resource");
-  if (target !== undefined && (target.length !== 1 || !sameResource(target[0] as string, resource))) return oauthError(400, "invalid_target");
+  if (target !== undefined && (target.length !== 1 || !sameResource(target[0] as string, resource)))
+    return oauthError(400, "invalid_target");
   const verifier = single(form, "code_verifier") ?? "";
   const challenge = base64url(await deps.platform.crypto.sha256(deps.platform.utf8Encode(verifier)));
   if (!VERIFIER.test(verifier) || challenge !== record.challenge) return oauthError(400, "invalid_grant");
-  const key = await unwrapKey(deps.platform, deps.platform.utf8Encode(code), "authorization", record.linkId, record.key);
+  const key = await unwrapKey(
+    deps.platform,
+    deps.platform.utf8Encode(code),
+    "authorization",
+    record.linkId,
+    record.key,
+  );
   if (key === null) return oauthError(400, "invalid_grant");
 
   const id = randomId(deps.platform);
@@ -71,7 +87,8 @@ async function exchangeCode(deps: ServerDeps, form: Params, resource: string): P
     refreshesToday: 0,
     tokens: issued.tokens,
   };
-  if (!(await deps.store.createGrant(grant, MAX_GRANTS))) return oauthError(400, "invalid_grant", "The student has the most connections already.");
+  if (!(await deps.store.createGrant(grant, MAX_GRANTS)))
+    return oauthError(400, "invalid_grant", "The student has the most connections already.");
   return jsonResponse(200, issued.response, NO_STORE);
 }
 
@@ -83,9 +100,13 @@ async function refresh(deps: ServerDeps, form: Params, resource: string): Promis
   for (let attempt = 0; attempt < RETRIES; attempt++) {
     const now = deps.clock.now();
     const grant = await deps.store.grant(grantId);
-    if (grant === null || grant.endedAt !== null || grant.client.id !== requestClient(deps.platform, form)) return oauthError(400, "invalid_grant");
+    if (grant === null || grant.endedAt !== null || grant.client.id !== requestClient(deps.platform, form))
+      return oauthError(400, "invalid_grant");
     const target = form.get("resource");
-    if (grant.resource !== resource || (target !== undefined && (target.length !== 1 || !sameResource(target[0] as string, resource)))) {
+    if (
+      grant.resource !== resource ||
+      (target !== undefined && (target.length !== 1 || !sameResource(target[0] as string, resource)))
+    ) {
       return oauthError(400, "invalid_target");
     }
     const match = matchRefresh(grant.tokens, hash, now);
@@ -97,7 +118,9 @@ async function refresh(deps: ServerDeps, form: Params, resource: string): Promis
     // Not invalid_grant: the token stays good, and a client keeps it for later (MCP's SDK drops it on invalid_grant).
     const day = berlinToday(deps.clock);
     if (grant.refreshDay === day && grant.refreshesToday >= REFRESHES_PER_DAY) {
-      return oauthError(429, "temporarily_unavailable", "Too many refreshes today; try again later.", { "retry-after": "3600" });
+      return oauthError(429, "temporarily_unavailable", "Too many refreshes today; try again later.", {
+        "retry-after": "3600",
+      });
     }
     const key = await unwrapKey(deps.platform, deps.platform.utf8Encode(token), "refresh", grant.id, match.slot.key);
     if (key === null) return oauthError(400, "invalid_grant");
@@ -106,8 +129,12 @@ async function refresh(deps: ServerDeps, form: Params, resource: string): Promis
         ? await issueTokens(deps.platform, grant, key, grant.tokens, now, {
             redeemed: { ...match.slot, expiresAt: now + LIFETIMES.refreshIdle, replays: 0 },
           })
-        : await issueTokens(deps.platform, grant, key, grant.tokens, now, { alongside: true, redeemed: { ...match.slot, replays: match.slot.replays + 1 } });
-    if (await deps.store.updateTokens(grant, issued.tokens, issued.refreshExpiresAt, now, day)) return jsonResponse(200, issued.response, NO_STORE);
+        : await issueTokens(deps.platform, grant, key, grant.tokens, now, {
+            alongside: true,
+            redeemed: { ...match.slot, replays: match.slot.replays + 1 },
+          });
+    if (await deps.store.updateTokens(grant, issued.tokens, issued.refreshExpiresAt, now, day))
+      return jsonResponse(200, issued.response, NO_STORE);
   }
   return oauthError(503, "temporarily_unavailable");
 }
@@ -115,7 +142,8 @@ async function refresh(deps: ServerDeps, form: Params, resource: string): Promis
 export async function token(deps: ServerDeps, request: HttpRequest): Promise<HttpResponse> {
   if (request.method !== "POST") return oauthError(405, "invalid_request");
   const form = formOf(request);
-  if (form === null) return oauthError(400, "invalid_request", "Send the parameters as application/x-www-form-urlencoded.");
+  if (form === null)
+    return oauthError(400, "invalid_request", "Send the parameters as application/x-www-form-urlencoded.");
   const { resource } = serverOf(request);
   switch (single(form, "grant_type")) {
     case "authorization_code":

@@ -30,7 +30,10 @@ export function nameKey(text: string): string {
  * The course's files and folders by name (`nameKey`), every folder below `top` included: a file where exactly one carries the
  * name (the sheet itself, one tap to it), else a folder where exactly one does. A name two files share stands for neither.
  */
-export function placesByName(top: FolderTree | null, folderOf: (id: string) => FolderTree | null): Map<string, NamedPlace> {
+export function placesByName(
+  top: FolderTree | null,
+  folderOf: (id: string) => FolderTree | null,
+): Map<string, NamedPlace> {
   const files = new Map<string, FileRow[]>();
   const folders = new Map<string, FolderRow[]>();
   const add = <T>(map: Map<string, T[]>, key: string, value: T) => map.set(key, [...(map.get(key) ?? []), value]);
@@ -46,7 +49,8 @@ export function placesByName(top: FolderTree | null, folderOf: (id: string) => F
   };
   visit(top);
   const places = new Map<string, NamedPlace>();
-  for (const [key, [folder, ...more]] of folders) if (folder && !more.length) places.set(key, { kind: "folder", folder });
+  for (const [key, [folder, ...more]] of folders)
+    if (folder && !more.length) places.set(key, { kind: "folder", folder });
   for (const [key, [file, ...more]] of files) {
     if (file && !more.length) places.set(key, { kind: "file", file });
     // Two files of one name: the folder of that name, if any, would be a guess at which.

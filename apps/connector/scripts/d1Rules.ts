@@ -37,7 +37,11 @@ export type FilledComparison = SizeComparison | { kind: "lagging" };
  * yet: `lagging`, asked again, never a pass. Its own growth tells that at any size; the tolerance can't from about 100 MB on,
  * where the probe's growth lies within the 1 %, and a stale answer's missing megabyte would tip a size_after ½ % high over it.
  */
-export function compareFilled(before: { sizeAfter: number; info: number }, sizeAfter: number, info: unknown): FilledComparison {
+export function compareFilled(
+  before: { sizeAfter: number; info: number },
+  sizeAfter: number,
+  info: unknown,
+): FilledComparison {
   const check = compareSizes(sizeAfter, info);
   const unmoved = typeof info === "number" && Math.abs(info - before.info) <= 4 * PAGE;
   return check.kind === "beyond" && unmoved && sizeAfter - before.sizeAfter > 4 * PAGE ? { kind: "lagging" } : check;
@@ -74,9 +78,11 @@ const isInsight = (row: unknown): row is Insight => {
  * answers a list of such rows, but another version or another analytics answer may not, and the comparison is advice only.
  */
 export function readInsights(answer: unknown): { ok: true; rows: Insight[] } | { ok: false; problem: string } {
-  if (!Array.isArray(answer)) return { ok: false, problem: `not a list but ${answer === null ? "null" : typeof answer}` };
+  if (!Array.isArray(answer))
+    return { ok: false, problem: `not a list but ${answer === null ? "null" : typeof answer}` };
   const odd = answer.findIndex((row) => !isInsight(row));
-  if (odd >= 0) return { ok: false, problem: `row ${odd + 1} of ${answer.length} has no query as text or no counts as numbers` };
+  if (odd >= 0)
+    return { ok: false, problem: `row ${odd + 1} of ${answer.length} has no query as text or no counts as numbers` };
   return { ok: true, rows: answer as Insight[] };
 }
 
@@ -84,7 +90,8 @@ export function readInsights(answer: unknown): { ok: true; rows: Insight[] } | {
 export const fold = (sql: string) => sql.replace(/\s+/g, " ").trim();
 
 /** The statements that write rows in the e2e: the ones insights is asked about. */
-export const writing = (reference: Record<string, Counted>) => Object.entries(reference).filter(([, count]) => count.written > 0);
+export const writing = (reference: Record<string, Counted>) =>
+  Object.entries(reference).filter(([, count]) => count.written > 0);
 
 /** Whether insights lists every statement that writes, so that waiting longer for its lag brings nothing more. */
 export const allListed = (reference: Record<string, Counted>, insights: readonly Insight[]) => {
@@ -93,7 +100,10 @@ export const allListed = (reference: Record<string, Counted>, insights: readonly
 };
 
 /** Each statement that writes, Miniflare's rows per run beside D1's, and a line for each that differs or that insights lacks. */
-export function compareWrites(reference: Record<string, Counted>, insights: readonly Insight[]): { rows: WriteRow[]; advisory: string[] } {
+export function compareWrites(
+  reference: Record<string, Counted>,
+  insights: readonly Insight[],
+): { rows: WriteRow[]; advisory: string[] } {
   const seen = new Map(insights.map((row) => [fold(row.query), row]));
   const advisory: string[] = [];
   const rows = writing(reference).map(([sql, count]) => {
@@ -101,7 +111,10 @@ export function compareWrites(reference: Record<string, Counted>, insights: read
     const miniflare = count.written / count.runs;
     const d1 = live && live.numberOfTimesRun > 0 ? live.totalRowsWritten / live.numberOfTimesRun : null;
     if (d1 === null) advisory.push(`not in insights: ${sql.slice(0, 60)}…`);
-    else if (d1 !== miniflare) advisory.push(`writes differ: ${sql.slice(0, 60)}… Miniflare ${miniflare}, D1 ${round(d1)} (${live?.totalRowsWritten} rows in ${live?.numberOfTimesRun} runs)`);
+    else if (d1 !== miniflare)
+      advisory.push(
+        `writes differ: ${sql.slice(0, 60)}… Miniflare ${miniflare}, D1 ${round(d1)} (${live?.totalRowsWritten} rows in ${live?.numberOfTimesRun} runs)`,
+      );
     return { sql, miniflare_per_run: miniflare, d1_per_run: d1, d1_runs: live?.numberOfTimesRun ?? 0 };
   });
   return { rows, advisory };

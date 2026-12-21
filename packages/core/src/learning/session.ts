@@ -78,7 +78,10 @@ export function startSession(plan: DayPlan, states: ReadonlyMap<CardId, CardStat
 }
 
 const firstLearning = (s: StudySession) =>
-  s.learning.reduce<{ id: CardId; dueAt: number } | null>((best, c) => (!best || c.dueAt < best.dueAt ? c : best), null);
+  s.learning.reduce<{ id: CardId; dueAt: number } | null>(
+    (best, c) => (!best || c.dueAt < best.dueAt ? c : best),
+    null,
+  );
 
 export function nextCard(s: StudySession, now: number): NextCard {
   const first = firstLearning(s);
@@ -150,7 +153,8 @@ export function undoLastAnswer(s: StudySession): { session: StudySession; answer
   const answer = s.answers[s.answers.length - 1];
   if (!answer) return null;
   const learning = s.learning.filter((c) => c.id !== answer.cardId);
-  if (answer.before && stepToday(answer.before, s.ends)) learning.push({ id: answer.cardId, dueAt: answer.before.dueAt });
+  if (answer.before && stepToday(answer.before, s.ends))
+    learning.push({ id: answer.cardId, dueAt: answer.before.dueAt });
   const session: StudySession = {
     ...s,
     newQueue: answer.queue === "new" ? [answer.cardId, ...s.newQueue] : s.newQueue,
@@ -181,22 +185,26 @@ export function refreshSession(
 ): { session: StudySession; currentQueue: QueueKind | null } {
   const fresh = startSession(plan, states);
   // Past the end of the learning day the plan is a new day's: yesterday's counters, answers and choice stay with yesterday.
-  const kept: StudySession = plan.ends !== old.ends ? fresh : {
-    ...fresh,
-    start: { new: fresh.newQueue.length + old.shown.new, due: fresh.dueQueue.length + old.shown.due },
-    shown: old.shown,
-    answers: old.answers,
-    correct: old.correct,
-    timeMs: old.timeMs,
-    pastGoal: old.pastGoal,
-  };
+  const kept: StudySession =
+    plan.ends !== old.ends
+      ? fresh
+      : {
+          ...fresh,
+          start: { new: fresh.newQueue.length + old.shown.new, due: fresh.dueQueue.length + old.shown.due },
+          shown: old.shown,
+          answers: old.answers,
+          correct: old.correct,
+          timeMs: old.timeMs,
+          pastGoal: old.pastGoal,
+        };
   // The plan's count holds this session's done cards too; the other ones were done elsewhere or before.
   const session: StudySession = { ...kept, doneBefore: Math.max(0, plan.doneToday - sessionCounts(kept).done) };
   let currentQueue: QueueKind | null = null;
   if (current !== null) {
     if (session.newQueue.includes(current)) currentQueue = "new";
     else if (session.dueQueue.includes(current)) currentQueue = "due";
-    else if (session.learning.some((c) => c.id === current && c.dueAt <= now + LEARN_AHEAD_MS)) currentQueue = "learning";
+    else if (session.learning.some((c) => c.id === current && c.dueAt <= now + LEARN_AHEAD_MS))
+      currentQueue = "learning";
   }
   return { session, currentQueue };
 }

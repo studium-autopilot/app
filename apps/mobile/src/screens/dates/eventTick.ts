@@ -7,7 +7,14 @@
  * which leaves only that group's date. Switching it off after that clears the dates the list no longer shows as well, with their
  * twins: left ticked, they would silence the sheet again once the group changes or Alma cancels it.
  */
-import { eventStateOf, forMyGroups, sameSubmission, submissionTwins, type EventState, type StudyEvent } from "@studium-autopilot/core";
+import {
+  eventStateOf,
+  forMyGroups,
+  sameSubmission,
+  submissionTwins,
+  type EventState,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import type { DeviceWord } from "../settings/storageText";
 
 export interface EventTick {
@@ -24,7 +31,12 @@ export interface EventTick {
  * `events` as Termine lists them (`calendarEvents`), so the switch pairs what Termine strikes; `groupDates` every weekday's date
  * of the sheets before the list kept the student's group's (`StudyData.groupDates`).
  */
-export function eventTick(event: StudyEvent, events: readonly StudyEvent[], states: readonly EventState[], groupDates: readonly StudyEvent[] = []): EventTick {
+export function eventTick(
+  event: StudyEvent,
+  events: readonly StudyEvent[],
+  states: readonly EventState[],
+  groupDates: readonly StudyEvent[] = [],
+): EventTick {
   const twin = submissionTwins(events).get(event.id);
   const others = sameSubmission(events)(event);
   const ticked = (other: StudyEvent) => eventStateOf(states, other.id)?.done === true;
@@ -60,6 +72,10 @@ const TICK_HIDES: Readonly<Record<DeviceWord, string>> = {
 /** The switch's line: what a tick does, and through which half it came. */
 export function tickDetail(tick: EventTick, device: DeviceWord): string {
   if (!tick.done) return "offen";
-  const via = tick.viaTwin ? (tick.viaTwin.source === "ilias" ? "mit der ILIAS-Abgabe abgehakt" : "mit der Frist der zentralen Daten abgehakt") : "abgehakt";
+  const via = tick.viaTwin
+    ? tick.viaTwin.source === "ilias"
+      ? "mit der ILIAS-Abgabe abgehakt"
+      : "mit der Frist der zentralen Daten abgehakt"
+    : "abgehakt";
   return `${via}, nicht mehr in ${TICK_HIDES[device]}`;
 }

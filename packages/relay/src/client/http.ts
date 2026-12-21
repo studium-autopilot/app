@@ -47,7 +47,8 @@ export interface SpaceSecret extends RelayCredential {
   key: Uint8Array;
 }
 
-export const authorizationOf = (credential: RelayCredential): string => `Bearer ${credential.space}.${credential.slot}.${credential.token}`;
+export const authorizationOf = (credential: RelayCredential): string =>
+  `Bearer ${credential.space}.${credential.slot}.${credential.token}`;
 
 /** A setup step's time limit: each is one small request. */
 export const SETUP_MS = 20_000;
@@ -90,7 +91,11 @@ export interface SetupFailed {
   answer: ClientAnswer | null;
 }
 
-export const failed = (reason: SetupFailure, answer: ClientAnswer | null = null): SetupFailed => ({ kind: "failed", reason, answer });
+export const failed = (reason: SetupFailure, answer: ClientAnswer | null = null): SetupFailed => ({
+  kind: "failed",
+  reason,
+  answer,
+});
 
 /** The answer's JSON object, or null. */
 export function bodyOf(platform: RelayPlatform, answer: ClientAnswer): Record<string, unknown> | null {
@@ -98,15 +103,28 @@ export function bodyOf(platform: RelayPlatform, answer: ClientAnswer): Record<st
   if (text === null) return null;
   try {
     const value: unknown = JSON.parse(text);
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
 }
 
 /** A request with the device's credential. */
-export const asMember = (deps: ClientDeps, credential: RelayCredential, request: Omit<ClientRequest, "timeoutMs" | "headers"> & { headers?: Record<string, string> }) =>
-  deps.http({ ...request, headers: { ...request.headers, authorization: authorizationOf(credential) }, timeoutMs: SETUP_MS });
+export const asMember = (
+  deps: ClientDeps,
+  credential: RelayCredential,
+  request: Omit<ClientRequest, "timeoutMs" | "headers"> & { headers?: Record<string, string> },
+) =>
+  deps.http({
+    ...request,
+    headers: { ...request.headers, authorization: authorizationOf(credential) },
+    timeoutMs: SETUP_MS,
+  });
 
 /** A JSON body. */
-export const jsonBody = (value: unknown): Pick<ClientRequest, "headers" | "body"> => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(value) });
+export const jsonBody = (value: unknown): Pick<ClientRequest, "headers" | "body"> => ({
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(value),
+});

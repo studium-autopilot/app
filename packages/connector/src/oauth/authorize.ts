@@ -39,7 +39,8 @@ async function show(deps: ServerDeps, request: HttpRequest): Promise<HttpRespons
   const client = redirectUri === null ? null : clientFor(resolved, redirectUri);
   if (client === null || redirectUri === null) return page(deps, { kind: "error", reason: "bad-redirect" });
   const state = single(query, "state");
-  if ((state?.length ?? 0) > MAX_STATE || (query.get("state")?.length ?? 0) > 1) return page(deps, { kind: "error", reason: "bad-request", client });
+  if ((state?.length ?? 0) > MAX_STATE || (query.get("state")?.length ?? 0) > 1)
+    return page(deps, { kind: "error", reason: "bad-request", client });
 
   const { issuer, resource } = serverOf(request);
   const back = (error: string, description?: string) =>
@@ -52,22 +53,34 @@ async function show(deps: ServerDeps, request: HttpRequest): Promise<HttpRespons
     return back("invalid_request", "PKCE with S256 is required.");
   }
   const targets = query.get("resource") ?? [];
-  if (targets.length > 1 || (targets.length === 1 && !sameResource(targets[0] as string, resource))) return back("invalid_target");
+  if (targets.length > 1 || (targets.length === 1 && !sameResource(targets[0] as string, resource)))
+    return back("invalid_target");
 
   const nonce = randomId(deps.platform);
   const expiresAt = deps.clock.now() + LIFETIMES.session;
   // A known client may be approved in the app too, while its switch is on: the request's token goes into the sign-in, which links to it.
   const target = redirectHost(redirectUri);
-  const approval = deps.approveInApp === true && approvable(client)
-    ? await sealApprovalToken(deps.platform, deps.pepper, issuer, {
-        id: randomId(deps.platform),
-        client: client.host,
-        kind: client.kind,
-        to: client.kind === "web" && target !== client.host ? target : null,
-        expiresAt,
-      })
-    : null;
-  const session: AuthorizeSession = { client, redirectUri, state, challenge, resource, scope: SCOPE, nonce, expiresAt, ...(approval ? { approval } : {}) };
+  const approval =
+    deps.approveInApp === true && approvable(client)
+      ? await sealApprovalToken(deps.platform, deps.pepper, issuer, {
+          id: randomId(deps.platform),
+          client: client.host,
+          kind: client.kind,
+          to: client.kind === "web" && target !== client.host ? target : null,
+          expiresAt,
+        })
+      : null;
+  const session: AuthorizeSession = {
+    client,
+    redirectUri,
+    state,
+    challenge,
+    resource,
+    scope: SCOPE,
+    nonce,
+    expiresAt,
+    ...(approval ? { approval } : {}),
+  };
   const sealed = await sealSession(deps.platform, deps.pepper, issuer, session);
   return page(deps, consentView(sealed, session, request.header("user-agent")), {
     "set-cookie": `${SESSION_COOKIE}=${nonce}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${LIFETIMES.session / 1000}`,
@@ -78,7 +91,8 @@ async function submit(deps: ServerDeps, request: HttpRequest): Promise<HttpRespo
   const now = deps.clock.now();
   const form = formOf(request);
   const sealed = form === null ? null : single(form, "session");
-  const found = sealed === null ? null : await openSession(deps.platform, deps.pepper, serverOf(request).issuer, sealed, now);
+  const found =
+    sealed === null ? null : await openSession(deps.platform, deps.pepper, serverOf(request).issuer, sealed, now);
   if (form === null || sealed === null || found === null || cookie(request, SESSION_COOKIE) !== found.nonce) {
     return page(deps, { kind: "error", reason: "expired" });
   }
@@ -90,11 +104,19 @@ async function submit(deps: ServerDeps, request: HttpRequest): Promise<HttpRespo
   const lookup = code === null ? null : await pairingLookup(deps.platform, deps.pepper, code);
   const pairing = lookup === null ? null : await deps.store.pairing(lookup, now);
   const places = pairing === null ? null : await deps.store.grantPlaces(pairing.linkId, MAX_GRANTS);
-  if (places !== null && places.taken >= places.places) return page(deps, { kind: "error", reason: "full", client, places: places.places });
+  if (places !== null && places.taken >= places.places)
+    return page(deps, { kind: "error", reason: "full", client, places: places.places });
   const taken = pairing === null || lookup === null ? null : await deps.store.takePairing(lookup, now);
-  if (taken === null || code === null) return page(deps, consentView(sealed, found, request.header("user-agent"), true));
+  if (taken === null || code === null)
+    return page(deps, consentView(sealed, found, request.header("user-agent"), true));
 
-  const linkKey = await unwrapKey(deps.platform, pairingSecret(deps.platform, deps.pepper, code), "pairing", taken.linkId, taken.key);
+  const linkKey = await unwrapKey(
+    deps.platform,
+    pairingSecret(deps.platform, deps.pepper, code),
+    "pairing",
+    taken.linkId,
+    taken.key,
+  );
   if (linkKey === null) return page(deps, { kind: "error", reason: "internal", client });
   return finishSignIn(deps, request, found, taken.linkId, linkKey);
 }

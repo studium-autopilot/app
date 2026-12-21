@@ -46,7 +46,9 @@ export const TEXT_ERRORS = {
     hint: "Answer from the other tools; they open again at 00:00 UTC.",
   },
   noWords: (ignored: readonly string[]) => ({
-    message: ignored.length ? `Every word of the query is too short or too common to search: ${ignored.join(", ")}.` : "The query has no words to search.",
+    message: ignored.length
+      ? `Every word of the query is too short or too common to search: ${ignored.join(", ")}.`
+      : "The query has no words to search.",
     hint: "Search for more specific words (a term, a name, a formula's name), or leave query out to list the documents.",
   }),
   unknownDocument: (id: string) => ({

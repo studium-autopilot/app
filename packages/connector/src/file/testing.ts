@@ -13,7 +13,8 @@ export function counting(from: number, platform: Platform = nodePlatform()): Pla
   return { ...platform, crypto: { ...platform.crypto, randomBytes } };
 }
 
-export const hex = (bytes: Uint8Array): string => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+export const hex = (bytes: Uint8Array): string =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 export const sha256Hex = async (bytes: Uint8Array): Promise<string> => hex(await nodePlatform().crypto.sha256(bytes));
 

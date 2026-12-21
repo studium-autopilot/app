@@ -3,7 +3,21 @@ import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { PlanModule } from "../../services/planView";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { Button, cardKinds, cardsForToday, count, DenseRow, joinParts, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, RowGroup, shortDate, SPACE, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  cardKinds,
+  cardsForToday,
+  count,
+  DenseRow,
+  joinParts,
+  PLAN_STATUS_LABEL,
+  PLAN_STATUS_TONE,
+  RowGroup,
+  shortDate,
+  SPACE,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { AssistantChangesLine } from "./AssistantChangesLine";
@@ -91,7 +105,11 @@ function StartButtons({ semester, modules }: { semester: SemesterName; modules: 
   const first = modules.find((m) => m.status.kind === "behind");
   return (
     <View style={styles.buttons}>
-      <Button label="Ab heute planen" variant="recommended" onPress={() => void actions.setPlanSettings({ start: { semester, from: mondayOf(today) } })} />
+      <Button
+        label="Ab heute planen"
+        variant="recommended"
+        onPress={() => void actions.setPlanSettings({ start: { semester, from: mondayOf(today) } })}
+      />
       <Button
         label="Schon gelernt"
         variant="quiet"
@@ -136,7 +154,10 @@ function ModuleRow({ module }: { module: PlanModule }) {
       title={moduleShort(study.catalog, module.moduleCode)}
       block={codeBlock(module.moduleCode)}
       states={states}
-      meta={joinParts(understoodOf(counts), `Prüfung ${module.examEstimated ? "ca. " : ""}${shortDate(module.exam, today)}`)}
+      meta={joinParts(
+        understoodOf(counts),
+        `Prüfung ${module.examEstimated ? "ca. " : ""}${shortDate(module.exam, today)}`,
+      )}
       end={{ kind: "chevron" }}
       onPress={() => router.push({ pathname: "/lernplan/[code]", params: { code: module.moduleCode } })}
     />

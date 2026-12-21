@@ -1,10 +1,25 @@
-import { GROUP_LINK_DOMAINS, isAllowedLink, type IsoDate, type SourceChannel, type SourceGroup, type SourceWebsite } from "@studium-autopilot/core";
+import {
+  GROUP_LINK_DOMAINS,
+  isAllowedLink,
+  type IsoDate,
+  type SourceChannel,
+  type SourceGroup,
+  type SourceWebsite,
+} from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { DISABLED_OPACITY, Icon, ICON, RADIUS, Row, RowGroup, SPACE, SYMBOL_DISC, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChannelIcon, ChannelStrip } from "./ChannelIcon";
-import { CHANNEL_KIND_LABEL, channelsSpoken, channelState, GROUP_KIND_LABEL, groupsByKind, websiteHostLine, websiteSpoken } from "./sourceText";
+import {
+  CHANNEL_KIND_LABEL,
+  channelsSpoken,
+  channelState,
+  GROUP_KIND_LABEL,
+  groupsByKind,
+  websiteHostLine,
+  websiteSpoken,
+} from "./sourceText";
 
 /**
  * The groups to follow, under their kind (as in the onboarding's step), each with its channels' symbols. The circle follows a
@@ -12,7 +27,15 @@ import { CHANNEL_KIND_LABEL, channelsSpoken, channelState, GROUP_KIND_LABEL, gro
  * tapping on it, not when choosing it"), then the group's websites, each opening in the browser (Philip, 20.11.: "website link
  * needed maybe several", D97). The export checks every website the day it publishes the file.
  */
-export function GroupRows({ groups, followed, onFollow }: { groups: readonly SourceGroup[]; followed: ReadonlySet<string>; onFollow: (id: string, follows: boolean) => void }) {
+export function GroupRows({
+  groups,
+  followed,
+  onFollow,
+}: {
+  groups: readonly SourceGroup[];
+  followed: ReadonlySet<string>;
+  onFollow: (id: string, follows: boolean) => void;
+}) {
   const { today } = useNow();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const fold = (id: string) =>
@@ -36,16 +59,32 @@ export function GroupRows({ groups, followed, onFollow }: { groups: readonly Sou
                 accessibilityLabel={`${group.name}, ${channelsSpoken(group.channels)}`}
                 expanded={expanded}
                 onPress={() => fold(group.id)}
-                end={{ kind: "select", checked: on, onToggle: () => onFollow(group.id, !on), label: `${group.name} folgen` }}
+                end={{
+                  kind: "select",
+                  checked: on,
+                  onToggle: () => onFollow(group.id, !on),
+                  label: `${group.name} folgen`,
+                }}
               />
             );
             if (!expanded) return [row];
             const read = group.channels.length
-              ? group.channels.map((channel) => <ChannelRow key={`${group.id}:${channel.kind}`} channel={channel} today={today} />)
+              ? group.channels.map((channel) => (
+                  <ChannelRow key={`${group.id}:${channel.kind}`} channel={channel} today={today} />
+                ))
               : // In the channels' column, so the websites under it start where it does.
-                [<Row key={`${group.id}:none`} title="Der Abgleich liest diese Gruppe noch nicht." leading={<View style={[styles.indent, styles.slot]} />} dimmed />];
+                [
+                  <Row
+                    key={`${group.id}:none`}
+                    title="Der Abgleich liest diese Gruppe noch nicht."
+                    leading={<View style={[styles.indent, styles.slot]} />}
+                    dimmed
+                  />,
+                ];
             // A group stored by a reader before websites has none until the next refresh reads the file again.
-            const websites = (group.websites ?? []).map((website) => <WebsiteRow key={`${group.id}:${website.url}`} website={website} />);
+            const websites = (group.websites ?? []).map((website) => (
+              <WebsiteRow key={`${group.id}:${website.url}`} website={website} />
+            ));
             return [row, ...read, ...websites];
           })}
         </RowGroup>
@@ -65,7 +104,14 @@ function ChannelRow({ channel, today }: { channel: SourceChannel; today: IsoDate
       meta={state.text}
       metaTone={state.tone}
       leading={
-        <View style={[styles.indent, styles.disc, { backgroundColor: theme.tint(colour, "soft", theme.colors.card) }, state.dim ? styles.dim : null]}>
+        <View
+          style={[
+            styles.indent,
+            styles.disc,
+            { backgroundColor: theme.tint(colour, "soft", theme.colors.card) },
+            state.dim ? styles.dim : null,
+          ]}
+        >
           <ChannelIcon kind={channel.kind} size={ICON.symbol} color={colour} />
         </View>
       }
@@ -106,6 +152,12 @@ function openGroupWebsite(url: string): void {
 const styles = StyleSheet.create({
   indent: { marginLeft: SPACE.l },
   slot: { width: SYMBOL_DISC },
-  disc: { width: SYMBOL_DISC, height: SYMBOL_DISC, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  disc: {
+    width: SYMBOL_DISC,
+    height: SYMBOL_DISC,
+    borderRadius: RADIUS.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dim: { opacity: DISABLED_OPACITY },
 });

@@ -14,11 +14,68 @@ import { linkify, mergeSpans, safeHref, spansText, styledSpan, type SpanStyle } 
 import type { MailBlock, MailSpan } from "./types";
 
 // Not "head": a mail that never closes it would have its whole body inside; its title, styles and scripts are skipped anyway.
-const SKIP = new Set(["title", "script", "style", "template", "xml", "input", "select", "textarea", "button", "option",
-  "iframe", "frame", "frameset", "object", "embed", "video", "audio", "canvas", "svg", "math", "map", "area", "meta", "link"]);
-const BLOCK = new Set(["address", "article", "aside", "blockquote", "center", "dd", "details", "div", "dl", "dt", "fieldset",
-  "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "li", "main", "nav", "ol", "p", "pre",
-  "section", "summary", "table", "ul", "body", "html"]);
+const SKIP = new Set([
+  "title",
+  "script",
+  "style",
+  "template",
+  "xml",
+  "input",
+  "select",
+  "textarea",
+  "button",
+  "option",
+  "iframe",
+  "frame",
+  "frameset",
+  "object",
+  "embed",
+  "video",
+  "audio",
+  "canvas",
+  "svg",
+  "math",
+  "map",
+  "area",
+  "meta",
+  "link",
+]);
+const BLOCK = new Set([
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "center",
+  "dd",
+  "details",
+  "div",
+  "dl",
+  "dt",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "li",
+  "main",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "summary",
+  "table",
+  "ul",
+  "body",
+  "html",
+]);
 const HEADING = /^h[1-6]$/;
 const CELL_SEPARATOR = " · ";
 
@@ -182,7 +239,8 @@ function trimSpans(spans: MailSpan[]): MailSpan[] {
 function blockOf(spans: MailSpan[], context: Context): MailBlock {
   const block = context.block;
   if (context.quoteDepth > 0) {
-    const marker = typeof block === "object" && !block.emitted ? (block.ordinal !== null ? `${block.ordinal}. ` : "• ") : "";
+    const marker =
+      typeof block === "object" && !block.emitted ? (block.ordinal !== null ? `${block.ordinal}. ` : "• ") : "";
     if (typeof block === "object") block.emitted = true;
     return { kind: "quote", spans: marker ? [{ text: marker }, ...spans] : spans, depth: context.quoteDepth };
   }
@@ -247,9 +305,14 @@ export function blocksText(blocks: readonly MailBlock[]): string {
   for (const block of blocks) {
     const text = block.kind === "rule" ? "----" : spansText(block.spans.map(withAddress));
     const line =
-      block.kind === "item" ? `${"  ".repeat(block.depth - 1)}${block.ordinal !== null ? `${block.ordinal}.` : "-"} ${text}`
-      : block.kind === "quote" ? text.split("\n").map((row) => `${">".repeat(block.depth)} ${row}`.trimEnd()).join("\n")
-      : text;
+      block.kind === "item"
+        ? `${"  ".repeat(block.depth - 1)}${block.ordinal !== null ? `${block.ordinal}.` : "-"} ${text}`
+        : block.kind === "quote"
+          ? text
+              .split("\n")
+              .map((row) => `${">".repeat(block.depth)} ${row}`.trimEnd())
+              .join("\n")
+          : text;
     if (parts.length) parts.push(previous === "item" && block.kind === "item" ? "\n" : "\n\n");
     parts.push(line);
     previous = block.kind;

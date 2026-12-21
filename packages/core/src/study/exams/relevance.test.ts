@@ -10,7 +10,12 @@ const today = "2026-12-11";
 const orientationDeadline = deadline("2028-09-30", "Orientierungsprüfung: Frist", { orientationCohort: "WS 2026/27" });
 
 function concerns(programme: string, track: string, studyStart = "WS 2026/27"): boolean {
-  const data = { catalog: bundledCatalog(programme), calendar, profile: profile({ programme, track, studyStart }), modules: [] };
+  const data = {
+    catalog: bundledCatalog(programme),
+    calendar,
+    profile: profile({ programme, track, studyStart }),
+    modules: [],
+  };
   return isRelevantEvent(orientationDeadline, data, today);
 }
 
@@ -21,11 +26,21 @@ describe("isRelevantEvent", () => {
     expect(concerns("nf-vwl-po2023", "standard")).toBe(true);
     // The Triple Degree has one too, which its catalog can't express (`unchecked`): the programme's other tracks say so.
     expect(concerns("bsc-ie-po2023", "tripleDegree")).toBe(true);
-    for (const [programme, track] of [["msc-economics-po2023", "standard"], ["med-wirtschaftswissenschaft-po2018", "withThesis"], ["bed-wiwi-po2015", "withoutThesis"], [OTHER_PROGRAMME, "all"]] as const) {
+    for (const [programme, track] of [
+      ["msc-economics-po2023", "standard"],
+      ["med-wirtschaftswissenschaft-po2018", "withThesis"],
+      ["bed-wiwi-po2015", "withoutThesis"],
+      [OTHER_PROGRAMME, "all"],
+    ] as const) {
       expect(concerns(programme, track), programme).toBe(false);
     }
     // Another department's programme with an Orientierungsprüfung of its own: the central deadline is the Fachbereich's.
-    const elsewhere = { catalog: { ...bundledCatalog("ecoba-po2023"), department: "physik" }, calendar, profile: profile({ track: "economics", studyStart: "WS 2026/27" }), modules: [] };
+    const elsewhere = {
+      catalog: { ...bundledCatalog("ecoba-po2023"), department: "physik" },
+      calendar,
+      profile: profile({ track: "economics", studyStart: "WS 2026/27" }),
+      modules: [],
+    };
     expect(isRelevantEvent(orientationDeadline, elsewhere, today)).toBe(false);
   });
 
@@ -34,19 +49,35 @@ describe("isRelevantEvent", () => {
     const own = vwl.rules.standard?.orientation;
     if (!own) throw new Error("the Nebenfach VWL has an Orientierungsprüfung");
     const deadlines = { ...own, kind: "moduleDeadline" as const };
-    const withRules = (catalog: ProgrammeCatalog, orientation: OrientationRule, parts?: TrackRules["parts"]): ProgrammeCatalog => ({
+    const withRules = (
+      catalog: ProgrammeCatalog,
+      orientation: OrientationRule,
+      parts?: TrackRules["parts"],
+    ): ProgrammeCatalog => ({
       ...catalog,
       rules: { standard: { ...(catalog.rules.standard as TrackRules), orientation, ...(parts ? { parts } : {}) } },
     });
     const sees = (catalog: ProgrammeCatalog) =>
-      isRelevantEvent(orientationDeadline, { catalog, calendar, profile: profile({ track: "standard", studyStart: "WS 2026/27" }), modules: [] }, today);
+      isRelevantEvent(
+        orientationDeadline,
+        { catalog, calendar, profile: profile({ track: "standard", studyStart: "WS 2026/27" }), modules: [] },
+        today,
+      );
     expect(sees(withRules(vwl, deadlines))).toBe(false);
     // A degree made of parts: the Fachbereich's part with an Orientierungsprüfung brings it; module deadlines, or the same rule in
     // another department's part, don't.
     const part = (id: string, department: string) => ({ id, role: "minor" as const, name: id, department });
     const degree = (rules: [OrientationRule, OrientationRule], departments: [string, string]): ProgrammeCatalog => ({
-      ...withRules(vwl, { ...own, kind: "moduleDeadline" }, rules.map((orientation) => ({ track: "standard", blocks: [], totalEcts: 60, orientation }))),
-      composition: { frame: "krpo2021", parts: [part("hf-x-po2021", departments[0]), part("nf-vwl-po2023", departments[1])], missing: [] },
+      ...withRules(
+        vwl,
+        { ...own, kind: "moduleDeadline" },
+        rules.map((orientation) => ({ track: "standard", blocks: [], totalEcts: 60, orientation })),
+      ),
+      composition: {
+        frame: "krpo2021",
+        parts: [part("hf-x-po2021", departments[0]), part("nf-vwl-po2023", departments[1])],
+        missing: [],
+      },
     });
     expect(sees(degree([deadlines, own], ["soziologie", "wiwi"]))).toBe(true);
     expect(sees(degree([own, deadlines], ["soziologie", "wiwi"]))).toBe(false);
@@ -80,16 +111,60 @@ describe("isRelevantEvent", () => {
 
     // Taking J200 early (Alma, ILIAS, active status, or plannedSemester) or taking a focus elective in Alma/ILIAS brings its WS exam back.
     const j200Exam = exam("2027-01-29", "J200");
-    expect(isRelevantEvent(j200Exam, { ...baFirst, almaSeries: [series("j200", { moduleCode: "J200", semester: "WS 2026/27" })] }, today)).toBe(true);
-    expect(isRelevantEvent(j200Exam, { ...baFirst, memberships: [{ moduleCode: "J200", semester: "WS 2026/27", period: null }] }, today)).toBe(true);
-    expect(isRelevantEvent(j200Exam, { ...baFirst, modules: [state("J200", { status: "running" })] }, today)).toBe(true);
-    expect(isRelevantEvent(j200Exam, { ...baFirst, modules: [state("J200", { status: "planned", plannedSemester: "WS 2026/27" })] }, today)).toBe(true);
-    expect(isRelevantEvent(exam("2027-02-01", "B321"), { ...baFirst, almaSeries: [series("b321", { moduleCode: "B321", semester: "WS 2026/27" })] }, today)).toBe(true);
+    expect(
+      isRelevantEvent(
+        j200Exam,
+        { ...baFirst, almaSeries: [series("j200", { moduleCode: "J200", semester: "WS 2026/27" })] },
+        today,
+      ),
+    ).toBe(true);
+    expect(
+      isRelevantEvent(
+        j200Exam,
+        { ...baFirst, memberships: [{ moduleCode: "J200", semester: "WS 2026/27", period: null }] },
+        today,
+      ),
+    ).toBe(true);
+    expect(isRelevantEvent(j200Exam, { ...baFirst, modules: [state("J200", { status: "running" })] }, today)).toBe(
+      true,
+    );
+    expect(
+      isRelevantEvent(
+        j200Exam,
+        { ...baFirst, modules: [state("J200", { status: "planned", plannedSemester: "WS 2026/27" })] },
+        today,
+      ),
+    ).toBe(true);
+    expect(
+      isRelevantEvent(
+        exam("2027-02-01", "B321"),
+        { ...baFirst, almaSeries: [series("b321", { moduleCode: "B321", semester: "WS 2026/27" })] },
+        today,
+      ),
+    ).toBe(true);
 
     // Postponing a 1st-semester module or scheduling an elective in a later semester hides its WS 2026/27 exam.
-    expect(isRelevantEvent(exam("2027-02-10", "E101"), { ...baFirst, modules: [state("E101", { status: "planned", plannedSemester: "WS 2027/28" })] }, today)).toBe(false);
-    expect(isRelevantEvent(exam("2027-02-01", "E313"), { ...baFirst, modules: [state("E313", { status: "planned", plannedSemester: "WS 2027/28" })] }, today)).toBe(false);
-    expect(isRelevantEvent(exam("2027-02-01", "E313"), { ...baFirst, modules: [state("E313", { status: "planned" })] }, today)).toBe(true);
+    expect(
+      isRelevantEvent(
+        exam("2027-02-10", "E101"),
+        { ...baFirst, modules: [state("E101", { status: "planned", plannedSemester: "WS 2027/28" })] },
+        today,
+      ),
+    ).toBe(false);
+    expect(
+      isRelevantEvent(
+        exam("2027-02-01", "E313"),
+        { ...baFirst, modules: [state("E313", { status: "planned", plannedSemester: "WS 2027/28" })] },
+        today,
+      ),
+    ).toBe(false);
+    expect(
+      isRelevantEvent(
+        exam("2027-02-01", "E313"),
+        { ...baFirst, modules: [state("E313", { status: "planned" })] },
+        today,
+      ),
+    ).toBe(true);
   });
 
   it("drops 1st-semester dates for a 3rd-semester student unless retaken, while keeping this semester's passed and retake exams", () => {
@@ -103,9 +178,30 @@ describe("isRelevantEvent", () => {
     expect(isRelevantEvent(b110Exam, third, today)).toBe(false);
     expect(isRelevantEvent(j200Exam, third, today)).toBe(true);
     // Passed in WS 2025/26 stays out; passed in WS 2026/27 or on a later attempt stays for exam history; failed/registered/own stay.
-    expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "passed", grade: 2.3, plannedSemester: "WS 2025/26" })] }, today)).toBe(false);
-    expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "passed", grade: 1.7, plannedSemester: "WS 2026/27" })] }, today)).toBe(true);
-    expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "passed", grade: 2.3, plannedSemester: "WS 2025/26", attempt: 2 })] }, today)).toBe(true);
+    expect(
+      isRelevantEvent(
+        b110Exam,
+        { ...third, modules: [state("B110", { status: "passed", grade: 2.3, plannedSemester: "WS 2025/26" })] },
+        today,
+      ),
+    ).toBe(false);
+    expect(
+      isRelevantEvent(
+        b110Exam,
+        { ...third, modules: [state("B110", { status: "passed", grade: 1.7, plannedSemester: "WS 2026/27" })] },
+        today,
+      ),
+    ).toBe(true);
+    expect(
+      isRelevantEvent(
+        b110Exam,
+        {
+          ...third,
+          modules: [state("B110", { status: "passed", grade: 2.3, plannedSemester: "WS 2025/26", attempt: 2 })],
+        },
+        today,
+      ),
+    ).toBe(true);
     expect(isRelevantEvent(b110Exam, { ...third, modules: [state("B110", { status: "failed" })] }, today)).toBe(true);
     expect(isRelevantEvent(exam("2027-02-06", "B110", { source: "own" }), third, today)).toBe(true);
 
@@ -128,7 +224,12 @@ describe("isRelevantEvent", () => {
     };
     expect(visibleEvents(tickedData, "2027-02-10").map((e) => e.id)).toEqual([tickedExam.id]);
     expect(examOf(tickedData, "2027-02-10", "B110")?.event.id).toBe(tickedExam.id);
-    expect(visibleEvents({ ...tickedData, eventStates: [eventState(tickedExam.id, { done: true, hidden: true })] }, "2027-02-10")).toEqual([]);
+    expect(
+      visibleEvents(
+        { ...tickedData, eventStates: [eventState(tickedExam.id, { done: true, hidden: true })] },
+        "2027-02-10",
+      ),
+    ).toEqual([]);
     expect(visibleEvents({ ...tickedData, events: [{ ...tickedExam, cancelled: true }] }, "2027-02-10")).toEqual([]);
   });
 });

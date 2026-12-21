@@ -81,14 +81,24 @@ export function ModuleFiles({
   const lock = loginLock(uniLogin);
   const contents = documents.folder(moduleFolderId(code));
   const tally = contents ? [contents.folder.fileCount, contents.folder.newCount, contents.folder.newVersionCount] : [];
-  const own = useOwnFiles(code, [...tally, settings.documentStorage.active, settings.documentStorage.moving, ownRound].join());
+  const own = useOwnFiles(
+    code,
+    [...tally, settings.documentStorage.active, settings.documentStorage.moving, ownRound].join(),
+  );
   const ilias = contents !== null || running;
   const note = storageProblem(settings.documentStorage, deviceWord());
   const add = useAddOwnFiles(code, own.reload);
   // Outside the university without eduVPN the line says why; a running refresh shows its progress there again.
   const vpn = refreshProblem === "vpn-required" && !refreshRunning;
-  const line = vpn ? <VpnNotice scope="documents" short /> : refreshRunning || refreshProblem || !lastSuccessAt ? <RefreshLine /> : null;
-  const ownRow = selection.selecting || !own.files.length ? null : <OwnFilesRow key="own" code={code} files={own.files.length} roomy={false} />;
+  const line = vpn ? (
+    <VpnNotice scope="documents" short />
+  ) : refreshRunning || refreshProblem || !lastSuccessAt ? (
+    <RefreshLine />
+  ) : null;
+  const ownRow =
+    selection.selecting || !own.files.length ? null : (
+      <OwnFilesRow key="own" code={code} files={own.files.length} roomy={false} />
+    );
   const folder = ilias && lock !== "none";
   return (
     <Section gap={SPACE.m}>
@@ -105,7 +115,13 @@ export function ModuleFiles({
           {note}
         </Txt>
       ) : null}
-      {ilias && lock ? <LockCard lock={lock} title="Unterlagen aus ILIAS" text={`Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`} /> : null}
+      {ilias && lock ? (
+        <LockCard
+          lock={lock}
+          title="Unterlagen aus ILIAS"
+          text={`Mit deinem Uni-Login landen die Unterlagen deiner Kurse geordnet ${documentsLanding(deviceWord())}.`}
+        />
+      ) : null}
       {/* A module without a course in ILIAS and without own files (a passed one from before the app): the empty state and the way to add one. */}
       {!ilias && !own.files.length && !selection.selecting ? (
         <EmptyState text="Noch keine Unterlagen." action={{ label: "Datei hinzufügen", onPress: () => void add() }} />

@@ -34,7 +34,10 @@ export function PageMenuList({
   onMeasure?: (metrics: DrawnMenuMetrics) => void;
 }) {
   const { colors } = useTheme();
-  const { study, timetable, settings } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }), shallowEqual);
+  const { study, timetable, settings } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }),
+    shallowEqual,
+  );
   const actions = useActions();
   const { today } = useNow();
   const active = openInMenu(usePathname());
@@ -95,7 +98,11 @@ export function PageMenuList({
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
         styles.row,
         { borderRadius: rowRadius },
-        isActive ? { backgroundColor: colors.accentSoft } : hovered || pressed ? { backgroundColor: colors.surface2 } : null,
+        isActive
+          ? { backgroundColor: colors.accentSoft }
+          : hovered || pressed
+            ? { backgroundColor: colors.surface2 }
+            : null,
       ]}
       accessibilityRole="button"
       accessibilityLabel={label}

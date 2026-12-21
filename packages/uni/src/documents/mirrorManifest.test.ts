@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { mirrorCandidates, mirrorEntry, mirrorManifest, readManifest, type MirrorCandidate } from "./mirrorManifest";
 import { B110_FOLDER, createHarness, oneCourse, pdf, type PageItem } from "./testing";
 
-const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({ ref, type: "file", title, props });
+const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({
+  ref,
+  type: "file",
+  title,
+  props,
+});
 const asSynced = (c: MirrorCandidate) => mirrorEntry(c, { sha256: c.synced.sha256, size: c.synced.bytes });
 
 describe("mirror manifest", () => {
@@ -21,13 +26,23 @@ describe("mirror manifest", () => {
     h.clock.advance(3_600_000);
     await h.sync();
     const candidates = await mirrorCandidates(h.store);
-    expect(candidates.map((c) => [c.id, c.path, c.moduleCode])).toEqual([["1001", `${B110_FOLDER}/B110 Folien.pdf`, "B110"]]);
+    expect(candidates.map((c) => [c.id, c.path, c.moduleCode])).toEqual([
+      ["1001", `${B110_FOLDER}/B110 Folien.pdf`, "B110"],
+    ]);
   });
 
   it("writes deterministic sorted manifests, marks edited hashes and validates readManifest", () => {
     const mk = (id: string, path: string, sha: string): MirrorCandidate => ({
-      id, path, moduleCode: "S100", title: id, iliasUrl: null, changed: "2026-11-20", newPages: null, removed: false,
-      synced: { sha256: sha, bytes: 10, modifiedAt: 1 }, downloadedAt: 1,
+      id,
+      path,
+      moduleCode: "S100",
+      title: id,
+      iliasUrl: null,
+      changed: "2026-11-20",
+      newPages: null,
+      removed: false,
+      synced: { sha256: sha, bytes: 10, modifiedAt: 1 },
+      downloadedAt: 1,
     });
     const a = asSynced(mk("1", "Documents/S100/b.pdf", "b".repeat(64)));
     const b = mirrorEntry(mk("2", "Documents/S100/a.pdf", "a".repeat(64)), { sha256: "c".repeat(64), size: 12 });
@@ -39,7 +54,10 @@ describe("mirror manifest", () => {
       ["S100/b.pdf", false, "b".repeat(64)],
     ]);
     expect(readManifest(text)).toEqual({ writer: "w1", blobs: ["c".repeat(64), "b".repeat(64)] });
-    expect(readManifest('{"format":1,"writer":"abc","files":[{"sha256":"../../etc/passwd"}]}')).toEqual({ writer: "abc", blobs: [] });
+    expect(readManifest('{"format":1,"writer":"abc","files":[{"sha256":"../../etc/passwd"}]}')).toEqual({
+      writer: "abc",
+      blobs: [],
+    });
     expect(readManifest('{"format":2,"writer":"abc","files":[]}')).toBeNull();
   });
 });

@@ -4,11 +4,26 @@ export { downloadDocument, type DownloadDocumentResult } from "./tap";
 export { recoverAfterLaunch, recoverAfterRestore, removeDownloads } from "./localFiles";
 export { sameContent } from "./syncedFile";
 export { ownFilePath, ownFiles } from "./ownFiles";
-export { MIRROR_MAX_BYTES, mirrorCandidates, mirrorEntry, readManifest, type MirrorCandidate, type MirrorEntry } from "./mirrorManifest";
+export {
+  MIRROR_MAX_BYTES,
+  mirrorCandidates,
+  mirrorEntry,
+  readManifest,
+  type MirrorCandidate,
+  type MirrorEntry,
+} from "./mirrorManifest";
 export { manifestFor, planMirror } from "./mirrorPlan";
 export { nameKey } from "./names";
 export { rowsInWeek } from "./weekPlan";
-export { MARK_END, MARK_START, searchDocuments, updateSearchIndex, type IndexedPage, type SearchIndex, type Snippet } from "./search";
+export {
+  MARK_END,
+  MARK_START,
+  searchDocuments,
+  updateSearchIndex,
+  type IndexedPage,
+  type SearchIndex,
+  type Snippet,
+} from "./search";
 export { iliasMemberships, myIliasGroups, objectModules, type IliasGroup } from "./courseInfo";
 export { documentsView, markSeen } from "./queries";
 export type { ChangeView, DocumentView, FolderEntry, FolderView, ItemView } from "./views";

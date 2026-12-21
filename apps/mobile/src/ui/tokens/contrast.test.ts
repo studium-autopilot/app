@@ -11,7 +11,12 @@ const pairs = LOOKS.flatMap((look) => {
   const p = PALETTES[look];
   const surfaces = { bg: p.bg, card: p.card, surface2: p.surface2 };
   const text = (["text", "muted", "faint"] as const).flatMap((tone) =>
-    Object.entries(surfaces).map(([name, surface]) => ({ look, what: `${tone} on ${name}`, ratio: contrast(p[tone], surface), least: 4.5 })),
+    Object.entries(surfaces).map(([name, surface]) => ({
+      look,
+      what: `${tone} on ${name}`,
+      ratio: contrast(p[tone], surface),
+      least: 4.5,
+    })),
   );
   const marks = [
     { what: "progress on track", fg: p.progress, bg: p.track },

@@ -14,6 +14,11 @@ export function examTileTime(exam: Pick<Exam, "date" | "startMinute">, today: Is
  * The line under an iPad tile's date: which exam it is, by its module's code and short name ("B290 Global Strategy"; the code
  * alone said little beside the iPhone's "Klausur Global Strategy", review o3), the distance, the time when it is near, the sitting, and whether the date is estimated.
  */
-export function examTileSub(exam: Pick<Exam, "date" | "startMinute" | "estimated" | "unofficial">, name: string, sitting: string | null, today: IsoDate): string {
+export function examTileSub(
+  exam: Pick<Exam, "date" | "startMinute" | "estimated" | "unofficial">,
+  name: string,
+  sitting: string | null,
+  today: IsoDate,
+): string {
   return joinParts(name, distance(exam.date, today), examTileTime(exam, today), sitting, guessWord(exam));
 }

@@ -15,11 +15,21 @@ import type { D1Database } from "./d1Store";
 
 type Row = Record<string, unknown>;
 
-const entryFrom = (row: Row): PlanStoreEntry => ({ id: row.id as string, grantId: row.grant_id as string, sentAt: row.sent_at as number, expiresAt: row.expires_at as number });
-const changeFrom = (row: Row, linkId: string): PlanRecord => ({ ...entryFrom(row), linkId, sealed: fromBase64(row.change as string) });
+const entryFrom = (row: Row): PlanStoreEntry => ({
+  id: row.id as string,
+  grantId: row.grant_id as string,
+  sentAt: row.sent_at as number,
+  expiresAt: row.expires_at as number,
+});
+const changeFrom = (row: Row, linkId: string): PlanRecord => ({
+  ...entryFrom(row),
+  linkId,
+  sealed: fromBase64(row.change as string),
+});
 
 /** Served: a change of a grant the student acknowledged and that hasn't ended, not run out; oldest first (the rowid breaks ties). */
-const SERVED = "FROM plan_inbox p JOIN grants g ON g.id = p.grant_id WHERE p.link_id = ? AND g.acknowledged_at IS NOT NULL AND g.ended_at IS NULL AND p.expires_at > ?";
+const SERVED =
+  "FROM plan_inbox p JOIN grants g ON g.id = p.grant_id WHERE p.link_id = ? AND g.acknowledged_at IS NOT NULL AND g.ended_at IS NULL AND p.expires_at > ?";
 const OLDEST_FIRST = "ORDER BY p.sent_at, p.rowid";
 
 export function d1PlanInbox(db: D1Database): PlanInboxStore {
@@ -65,11 +75,21 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
                AND (SELECT COALESCE(SUM(sealed_bytes), 0) FROM plan_inbox WHERE link_id = l.id AND expires_at > ?) + ? <= ?`,
           )
           .bind(
-            change.id, change.sentAt, change.expiresAt, toBase64(change.sealed), change.sealed.length,
-            change.grantId, change.linkId,
-            rules.day, rules.day, rules.perDay,
-            rules.now, rules.maxEntries,
-            rules.now, change.sealed.length, rules.maxBytes,
+            change.id,
+            change.sentAt,
+            change.expiresAt,
+            toBase64(change.sealed),
+            change.sealed.length,
+            change.grantId,
+            change.linkId,
+            rules.day,
+            rules.day,
+            rules.perDay,
+            rules.now,
+            rules.maxEntries,
+            rules.now,
+            change.sealed.length,
+            rules.maxBytes,
           ),
         db
           .prepare(
@@ -83,15 +103,24 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
     // At most five wait, so at most five are served; the limit keeps a listing the app reads whatever happened to the table
     // (`planEntriesOf` reads more than five as unreadable).
     async listed(linkId, now) {
-      const { results } = await db.prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} ${OLDEST_FIRST} LIMIT ?`).bind(linkId, now, MAX_PLAN_ENTRIES).all<Row>();
+      const { results } = await db
+        .prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} ${OLDEST_FIRST} LIMIT ?`)
+        .bind(linkId, now, MAX_PLAN_ENTRIES)
+        .all<Row>();
       return results.map(entryFrom);
     },
     async served(id, linkId, now) {
-      const row = await db.prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at, p.change ${SERVED} AND p.id = ?`).bind(linkId, now, id).first<Row>();
+      const row = await db
+        .prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at, p.change ${SERVED} AND p.id = ?`)
+        .bind(linkId, now, id)
+        .first<Row>();
       return row === null ? null : changeFrom(row, linkId);
     },
     async remove(id, linkId) {
-      return (await db.prepare("DELETE FROM plan_inbox WHERE link_id = ? AND id = ?").bind(linkId, id).run()).meta.changes > 0;
+      return (
+        (await db.prepare("DELETE FROM plan_inbox WHERE link_id = ? AND id = ?").bind(linkId, id).run()).meta.changes >
+        0
+      );
     },
     async deleteExpired(now) {
       return (await db.prepare("DELETE FROM plan_inbox WHERE expires_at <= ?").bind(now).run()).meta.changes;

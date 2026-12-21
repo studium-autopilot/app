@@ -17,13 +17,22 @@ export const documents: ToolDefinition = {
     module: { kind: "module", description: FIELD_TEXT.module },
     days: { kind: "integer", min: 1, max: 60, fallback: 14, description: FIELD_TEXT.documentDays },
   },
-  outputSchema: output({ as_of: O, since: S, files: A, items: A, course_pages: A, clamped: B, truncated: B, next: S }, ["as_of", "since"]),
+  outputSchema: output({ as_of: O, since: S, files: A, items: A, course_pages: A, clamped: B, truncated: B, next: S }, [
+    "as_of",
+    "since",
+  ]),
   run(args, { record, clock }) {
     const snapshot = record.snapshot;
     const found = snapshot.documents;
     if (!found) {
       const omitted = snapshot.omitted?.includes("documents");
-      return { ok: false, error: toolError("not_available", omitted ? ERRORS.omitted("new ILIAS documents", "Unterlagen") : ERRORS.noUniLogin("ILIAS documents")) };
+      return {
+        ok: false,
+        error: toolError(
+          "not_available",
+          omitted ? ERRORS.omitted("new ILIAS documents", "Unterlagen") : ERRORS.noUniLogin("ILIAS documents"),
+        ),
+      };
     }
     const filter = resolveModules(args.modules("module"), snapshot);
     if (!filter.ok) return filter;
@@ -32,13 +41,31 @@ export const documents: ToolDefinition = {
     const keep = (row: { date: string; module?: string }) => row.date >= since && matches(filter.codes, row.module);
     const body = compact({
       since,
-      files: found.files
+      files: found.files.filter(keep).map((file) =>
+        compact({
+          title: file.title,
+          module: file.module,
+          folder: file.folder,
+          kind: file.kind,
+          changed_pages: pages(file.changedPages),
+          date: file.date,
+          link: file.link,
+        }),
+      ),
+      items: found.items
         .filter(keep)
-        .map((file) => compact({ title: file.title, module: file.module, folder: file.folder, kind: file.kind, changed_pages: pages(file.changedPages), date: file.date, link: file.link })),
-      items: found.items.filter(keep).map((item) => compact({ kind: item.kind, title: item.title, module: item.module, date: item.date, link: item.link })),
-      course_pages: found.coursePages
-        .filter(keep)
-        .map((page) => compact({ course: page.course, module: page.module, excerpt: page.excerpt, date: page.date, link: page.link })),
+        .map((item) =>
+          compact({ kind: item.kind, title: item.title, module: item.module, date: item.date, link: item.link }),
+        ),
+      course_pages: found.coursePages.filter(keep).map((page) =>
+        compact({
+          course: page.course,
+          module: page.module,
+          excerpt: page.excerpt,
+          date: page.date,
+          link: page.link,
+        }),
+      ),
       clamped: args.clamped,
     });
     const value = fitList(personal(record, clock.now(), body), "files", () => NEXT.narrow("documents"));

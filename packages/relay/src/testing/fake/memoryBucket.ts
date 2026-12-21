@@ -36,7 +36,10 @@ export function memoryBucket(clock: Clock): MemoryBucket {
     async list({ cursor, limit }) {
       const keys = [...objects.keys()].sort().filter((key) => cursor === null || key > cursor);
       const page = keys.slice(0, limit);
-      const listed: ListedObject[] = page.map((key) => ({ key, uploaded: (objects.get(key) as MemoryObject).uploaded }));
+      const listed: ListedObject[] = page.map((key) => ({
+        key,
+        uploaded: (objects.get(key) as MemoryObject).uploaded,
+      }));
       return { objects: listed, cursor: keys.length > limit ? (page.at(-1) as string) : null };
     },
   };

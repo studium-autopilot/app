@@ -3,7 +3,19 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { Button, DenseRow, EmptyState, LockCard, RowGroup, type RowState, Screen, Segmented, SPACE, Txt, useTheme } from "../../ui";
+import {
+  Button,
+  DenseRow,
+  EmptyState,
+  LockCard,
+  RowGroup,
+  type RowState,
+  Screen,
+  Segmented,
+  SPACE,
+  Txt,
+  useTheme,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { loadFolder, useFolder } from "./mailSession";
 import { FOLDER_LABEL, NO_SUBJECT, failureText, listTime, rowPerson } from "./mailText";
@@ -42,7 +54,11 @@ export function MailboxScreen() {
     actions: mailbox ? [{ icon: "square.and.pencil" as const, label: "Neue Mail", onPress: compose }] : [],
     below: mailbox ? (
       <Segmented
-        options={FOLDERS.map((key) => ({ key, label: FOLDER_LABEL[key], news: key === "inbox" ? (inbox.unseen ?? 0) : 0 }))}
+        options={FOLDERS.map((key) => ({
+          key,
+          label: FOLDER_LABEL[key],
+          news: key === "inbox" ? (inbox.unseen ?? 0) : 0,
+        }))}
         value={folder}
         onChange={setFolder}
       />
@@ -60,7 +76,11 @@ export function MailboxScreen() {
   if (access.kind === "no-login" || access.kind === "refused") {
     return (
       <Screen head={head}>
-        <LockCard title="Uni-Postfach" text="Mit deinem Uni-Login liest und schreibst du hier deine Uni-Mails." lock={access.kind === "refused" ? "refused" : "none"} />
+        <LockCard
+          title="Uni-Postfach"
+          text="Mit deinem Uni-Login liest und schreibst du hier deine Uni-Mails."
+          lock={access.kind === "refused" ? "refused" : "none"}
+        />
       </Screen>
     );
   }
@@ -98,7 +118,11 @@ function FolderList({ mailbox, folder }: { mailbox: Mailbox; folder: MailFolder 
         </RowGroup>
       ) : null}
       {view.older !== null && view.mails.length ? (
-        <Button label="Ältere laden" busy={view.loading === "more"} onPress={() => void loadFolder(mailbox, folder, "more", clock.now())} />
+        <Button
+          label="Ältere laden"
+          busy={view.loading === "more"}
+          onPress={() => void loadFolder(mailbox, folder, "more", clock.now())}
+        />
       ) : null}
     </View>
   );
@@ -120,7 +144,10 @@ function MailRow({ mail, today }: { mail: MailSummary; today: string }) {
   const subject = mail.subject || NO_SUBJECT;
   const time = listTime(mail.receivedAt, today);
   // The dot stands on the name's line (19 pt, scaled with the text), not in the middle of a two-line row.
-  const dot = { marginTop: ((19 - DOT) / 2) * Math.min(fontScale, 2), backgroundColor: mail.seen ? "transparent" : colors.info };
+  const dot = {
+    marginTop: ((19 - DOT) / 2) * Math.min(fontScale, 2),
+    backgroundColor: mail.seen ? "transparent" : colors.info,
+  };
   return (
     <DenseRow
       title={person}
@@ -128,11 +155,19 @@ function MailRow({ mail, today }: { mail: MailSummary; today: string }) {
       states={states}
       aside={time}
       leading={<View style={[styles.dot, dot]} />}
-      below={<Txt variant="denseTitle" weight={mail.seen ? "regular" : undefined}>{subject}</Txt>}
+      below={
+        <Txt variant="denseTitle" weight={mail.seen ? "regular" : undefined}>
+          {subject}
+        </Txt>
+      }
       inline
       end={{ kind: "chevron" }}
-      onPress={() => router.push({ pathname: "/postfach/[uid]", params: { uid: String(mail.uid), ordner: mail.folder } })}
-      accessibilityLabel={[mail.seen ? null : "Ungelesen", person, subject, time, ...states.map((s) => s.label)].filter(Boolean).join(", ")}
+      onPress={() =>
+        router.push({ pathname: "/postfach/[uid]", params: { uid: String(mail.uid), ordner: mail.folder } })
+      }
+      accessibilityLabel={[mail.seen ? null : "Ungelesen", person, subject, time, ...states.map((s) => s.label)]
+        .filter(Boolean)
+        .join(", ")}
     />
   );
 }

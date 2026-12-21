@@ -7,8 +7,27 @@
 import { ALMA_PATHS } from "@studium-autopilot/uni";
 import type { DemoDay } from "../dates";
 import type { DocumentRevision } from "../documents/files";
-import { DEMO_USERNAME, calendarReply, html, notFound, query, redirect, type DemoReply, type DemoRequest } from "../http";
-import { ALMA_FEED_HASH, ALMA_FEED_USER, ALMA_START, almaEnrollmentsPage, almaHomePage, almaRejectedPage, almaStartPage, almaTimetablePage, type DemoRegistration } from "./pages";
+import {
+  DEMO_USERNAME,
+  calendarReply,
+  html,
+  notFound,
+  query,
+  redirect,
+  type DemoReply,
+  type DemoRequest,
+} from "../http";
+import {
+  ALMA_FEED_HASH,
+  ALMA_FEED_USER,
+  ALMA_START,
+  almaEnrollmentsPage,
+  almaHomePage,
+  almaRejectedPage,
+  almaStartPage,
+  almaTimetablePage,
+  type DemoRegistration,
+} from "./pages";
 import { almaEmptyFeed, almaTimetableFeed, DEMO_EXCEPTIONS, type AlmaException, type AlmaSeries } from "./timetable";
 
 export function createAlmaServer(deps: {
@@ -36,7 +55,11 @@ export function createAlmaServer(deps: {
     if (path === ALMA_PATHS.timetableFeed) {
       const ok = query(request, "user") === ALMA_FEED_USER && query(request, "hash") === ALMA_FEED_HASH;
       // A dead link gets what the real Alma sends: a complete calendar without events.
-      return calendarReply(ok && !deps.empty ? almaTimetableFeed(deps.day(), deps.revision?.() ?? 2, deps.extra, deps.exceptions ?? DEMO_EXCEPTIONS) : almaEmptyFeed());
+      return calendarReply(
+        ok && !deps.empty
+          ? almaTimetableFeed(deps.day(), deps.revision?.() ?? 2, deps.extra, deps.exceptions ?? DEMO_EXCEPTIONS)
+          : almaEmptyFeed(),
+      );
     }
     if (path === ALMA_PATHS.loginAction) {
       const category = query(request, "category");

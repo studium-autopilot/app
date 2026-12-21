@@ -26,7 +26,8 @@ const isBlob = (value: unknown): value is string => {
   const bytes = fromBase64url(value);
   return bytes !== null && bytes.length > BOX_OVERHEAD && bytes.length <= LIMITS.joinBlobBytes;
 };
-const isSealedLabel = (value: unknown): value is string => typeof value === "string" && fromBase64url(value)?.length === BOX_OVERHEAD + LABEL_BYTES;
+const isSealedLabel = (value: unknown): value is string =>
+  typeof value === "string" && fromBase64url(value)?.length === BOX_OVERHEAD + LABEL_BYTES;
 
 /** Another space's open join under the same lookup: the index on it is unique, so the new one would fail the statement. */
 const TAKEN = "SELECT 1 FROM relay_space WHERE join_lookup = ?2 AND id <> ?1";
@@ -44,11 +45,21 @@ export async function openJoinRoute(deps: RelayDeps, request: RelayRequest): Pro
       `UPDATE relay_space SET join_lookup = ?2, join_blob = ?3, join_until = ?4, joins = CASE WHEN join_day = ?5 THEN joins + 1 ELSE 1 END, join_day = ?5
        WHERE id = ?1 AND devices < ?6 AND (join_day IS NOT ?5 OR joins < ?7) AND NOT EXISTS (${TAKEN})`,
     )
-    .bind(auth.device.space, body?.lookup as string, body?.blob as string, until, day, LIMITS.devices, LIMITS.joinsPerDay)
+    .bind(
+      auth.device.space,
+      body?.lookup as string,
+      body?.blob as string,
+      until,
+      day,
+      LIMITS.devices,
+      LIMITS.joinsPerDay,
+    )
     .run();
   if (meta.changes === 1) return json(201, { expires_at: until });
   const [space] = await rowsOf<{ devices: number; taken: number }>(
-    deps.db.prepare(`SELECT devices, EXISTS (${TAKEN}) AS taken FROM relay_space WHERE id = ?1`).bind(auth.device.space, body?.lookup as string),
+    deps.db
+      .prepare(`SELECT devices, EXISTS (${TAKEN}) AS taken FROM relay_space WHERE id = ?1`)
+      .bind(auth.device.space, body?.lookup as string),
   );
   if (space && space.devices >= LIMITS.devices) return refusal(409, "devices_full", { max: LIMITS.devices });
   if (space?.taken) return refusal(409, "join_taken");
@@ -60,17 +71,30 @@ export async function openJoinRoute(deps: RelayDeps, request: RelayRequest): Pro
  * attested gate that is on, over `joinClientData` of its challenge and the new token: then its challenge, else null. Anything
  * else is no, logged by kind.
  */
-async function attestsJoin(deps: RelayDeps, attestation: unknown, token: string): Promise<{ space: string; expiresAt: number } | null> {
+async function attestsJoin(
+  deps: RelayDeps,
+  attestation: unknown,
+  token: string,
+): Promise<{ space: string; expiresAt: number } | null> {
   if (attestation === undefined) return null;
-  const { challenge, proof } = (typeof attestation === "object" && attestation !== null ? attestation : {}) as Record<string, unknown>;
-  const kind = typeof proof === "object" && proof !== null && !Array.isArray(proof) ? (proof as Record<string, unknown>).kind : undefined;
+  const { challenge, proof } = (typeof attestation === "object" && attestation !== null ? attestation : {}) as Record<
+    string,
+    unknown
+  >;
+  const kind =
+    typeof proof === "object" && proof !== null && !Array.isArray(proof)
+      ? (proof as Record<string, unknown>).kind
+      : undefined;
   const read = await readChallenge(deps, challenge);
   const gate = deps.gates.find((one) => one.kind === kind);
   if (!gate || read === null || read.kind !== kind) {
     deps.log({ relay: "join_attest_refused", reason: read === null ? "challenge" : "gate" });
     return null;
   }
-  const verdict = await gate.verify({ clientData: await joinClientData(deps.platform, challenge as string, token), proof: proof as Record<string, unknown> });
+  const verdict = await gate.verify({
+    clientData: await joinClientData(deps.platform, challenge as string, token),
+    proof: proof as Record<string, unknown>,
+  });
   if (verdict.ok && verdict.class === "attested") return read;
   deps.log({ relay: "join_attest_refused", gate: gate.kind, reason: verdict.ok ? "class" : verdict.reason });
   return null;
@@ -86,7 +110,11 @@ export async function claimJoinRoute(deps: RelayDeps, request: RelayRequest): Pr
   if (!isLookup(body?.lookup) || !isToken(body?.token)) return refusal(400, "invalid_request");
   const lookup = body.lookup as string;
   const now = deps.clock.now();
-  const [open] = await rowsOf<{ id: string; join_blob: string }>(deps.db.prepare("SELECT id, join_blob FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2").bind(lookup, now));
+  const [open] = await rowsOf<{ id: string; join_blob: string }>(
+    deps.db
+      .prepare("SELECT id, join_blob FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2")
+      .bind(lookup, now),
+  );
   if (!open) return refusal(404, "no_join");
   const upgrade = await attestsJoin(deps, body?.attestation, body.token as string);
   const slot = newId(deps.platform);
@@ -106,7 +134,9 @@ export async function claimJoinRoute(deps: RelayDeps, request: RelayRequest): Pr
       ? [
           ...markUsed(deps, upgrade, open.id, slot),
           deps.db
-            .prepare(`UPDATE relay_totals SET open_spaces = open_spaces - 1 WHERE id = 1 AND ${lifts} AND EXISTS (SELECT 1 FROM relay_space WHERE id = ?1 AND class = 'open')`)
+            .prepare(
+              `UPDATE relay_totals SET open_spaces = open_spaces - 1 WHERE id = 1 AND ${lifts} AND EXISTS (SELECT 1 FROM relay_space WHERE id = ?1 AND class = 'open')`,
+            )
             .bind(open.id, slot, upgrade.space),
         ]
       : []),
@@ -130,7 +160,9 @@ export async function labelRoute(deps: RelayDeps, request: RelayRequest): Promis
   if (!isSealedLabel(label)) return refusal(400, "invalid_request");
   const { space, slot } = auth.device;
   await deps.db.batch([
-    deps.db.prepare("UPDATE relay_device SET label = ?3, seen_day = ?4 WHERE space = ?1 AND slot = ?2").bind(space, slot, label, today(deps)),
+    deps.db
+      .prepare("UPDATE relay_device SET label = ?3, seen_day = ?4 WHERE space = ?1 AND slot = ?2")
+      .bind(space, slot, label, today(deps)),
     deps.db.prepare("UPDATE relay_space SET list_seq = list_seq + 1 WHERE id = ?1").bind(space),
   ]);
   return empty(204);

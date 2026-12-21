@@ -41,7 +41,11 @@ export function nativeAppAttest(): AppAttest {
       } catch (error) {
         // Only the error's kind, never anything else it carries.
         const code = String((error as { code?: unknown } | null)?.code ?? "");
-        return code.includes("UNSUPPORTED") ? { kind: "unsupported" } : code.includes("SERVER_UNAVAILABLE") ? { kind: "unavailable" } : { kind: "failed" };
+        return code.includes("UNSUPPORTED")
+          ? { kind: "unsupported" }
+          : code.includes("SERVER_UNAVAILABLE")
+            ? { kind: "unavailable" }
+            : { kind: "failed" };
       }
     },
   };

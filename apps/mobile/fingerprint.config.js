@@ -28,7 +28,11 @@ const ANDROID_ONLY = {
   /** Top-level keys of the Expo config. */
   configKeys: ["android", "androidStatusBar", "androidNavigationBar"],
   /** Options of a config plugin that only its Android half reads, by plugin; "*" for every plugin (Expo's `android: {…}`). */
-  pluginOptions: { "*": ["android"], "expo-widgets": ["enableAndroid"], "expo-secure-store": ["configureAndroidBackup"] },
+  pluginOptions: {
+    "*": ["android"],
+    "expo-widgets": ["enableAndroid"],
+    "expo-secure-store": ["configureAndroidBackup"],
+  },
   /** The folder of local config plugins that change only the Android project; a plugin listed from here is left out too. */
   pluginFolder: "plugins/android",
 };
@@ -39,7 +43,9 @@ const MARK = Symbol.for("studium-autopilot.fingerprint");
 function platform() {
   const value = process.env.SA_FINGERPRINT_PLATFORM;
   if (value === undefined || value === "ios" || value === "android") return value;
-  throw new Error(`SA_FINGERPRINT_PLATFORM is "${value}": set it to ios or android, or leave it unset for both platforms`);
+  throw new Error(
+    `SA_FINGERPRINT_PLATFORM is "${value}": set it to ios or android, or leave it unset for both platforms`,
+  );
 }
 
 function fromPluginFolder(name) {
@@ -64,7 +70,9 @@ function withoutAndroidOnly(contents) {
       return [];
     }
     if (options == null || typeof options !== "object" || Array.isArray(options)) return [plugin];
-    const drop = [...ANDROID_ONLY.pluginOptions["*"], ...(ANDROID_ONLY.pluginOptions[name] ?? [])].filter((key) => key in options);
+    const drop = [...ANDROID_ONLY.pluginOptions["*"], ...(ANDROID_ONLY.pluginOptions[name] ?? [])].filter(
+      (key) => key in options,
+    );
     if (drop.length === 0) return [plugin];
     changed = true;
     const kept = Object.entries(options).filter(([key]) => !drop.includes(key));

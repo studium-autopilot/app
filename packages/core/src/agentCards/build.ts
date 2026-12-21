@@ -71,7 +71,12 @@ function noteEntry(note: Note, rank: number, input: AgentCardsInput, ratings: Re
 }
 
 function deckFields(deck: Deck) {
-  return { id: deck.id, title: deck.title, ...(deck.moduleCode !== null ? { module: deck.moduleCode } : {}), ...(deck.paused ? { paused: true } : {}) };
+  return {
+    id: deck.id,
+    title: deck.title,
+    ...(deck.moduleCode !== null ? { module: deck.moduleCode } : {}),
+    ...(deck.paused ? { paused: true } : {}),
+  };
 }
 
 export function buildAgentCards(input: AgentCardsInput): AgentCardsBuilt {

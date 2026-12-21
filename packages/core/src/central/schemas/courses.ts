@@ -65,8 +65,16 @@ const pointInTime = v.pipe(
 
 const enrollmentWindow = v.pipe(
   v.object({ beginn: pointInTime, ende: pointInTime }, "not-object"),
-  v.check(({ beginn, ende }) => ende.date > beginn.date || (ende.date === beginn.date && ende.minute > beginn.minute), "end-before-start"),
-  v.transform(({ beginn, ende }): RegistrationWindow => ({ from: beginn.date, fromMinute: beginn.minute, until: ende.date, untilMinute: ende.minute })),
+  v.check(
+    ({ beginn, ende }) => ende.date > beginn.date || (ende.date === beginn.date && ende.minute > beginn.minute),
+    "end-before-start",
+  ),
+  v.transform(({ beginn, ende }): RegistrationWindow => ({
+    from: beginn.date,
+    fromMinute: beginn.minute,
+    until: ende.date,
+    untilMinute: ende.minute,
+  })),
 );
 
 const MAX_ENROLLMENT_WINDOWS = 10;
@@ -170,14 +178,18 @@ export const v1CourseSchema = v.pipe(
   v.check((e) => e.rhythmus !== "Einzeltermin" || e.zeitraum.from === e.zeitraum.until, "single-date-range"),
   v.check((e) => V1_WEEKDAYS[weekday(e.zeitraum.from) - 1] === e.tag, "weekday-mismatch"),
   v.check(
-    (e) => (e.aenderungen ?? []).every((c) => c.datum >= addDays(e.zeitraum.from, -31) && c.datum <= addDays(e.zeitraum.until, 31)),
+    (e) =>
+      (e.aenderungen ?? []).every(
+        (c) => c.datum >= addDays(e.zeitraum.from, -31) && c.datum <= addDays(e.zeitraum.until, 31),
+      ),
     "change-outside",
   ),
   v.transform((e) => ({
     ...e,
-    bezeichnung: NAMED_KINDS.includes(e.art) && e.bezeichnung && !TEACHING_KINDS.includes(e.bezeichnung.toLowerCase())
-      ? e.bezeichnung
-      : undefined,
+    bezeichnung:
+      NAMED_KINDS.includes(e.art) && e.bezeichnung && !TEACHING_KINDS.includes(e.bezeichnung.toLowerCase())
+        ? e.bezeichnung
+        : undefined,
     // Order doesn't matter to anyone; dates outside the series can't cancel a session of it.
     ausfall: [...new Set(e.ausfall ?? [])].filter((d) => d >= e.zeitraum.from && d <= e.zeitraum.until).sort(),
     aenderungen: e.aenderungen ?? [],

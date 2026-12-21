@@ -30,6 +30,11 @@ export type SpaceKeysResult = { kind: "ok"; keys: SpaceKeys } | { kind: "invalid
 
 export async function deriveSpaceKeys(platform: RelayPlatform, spaceKey: Uint8Array): Promise<SpaceKeysResult> {
   if (spaceKey.length !== SPACE_KEY_BYTES) return { kind: "invalid", reason: "length" };
-  const [file, name, path, label] = await Promise.all(["file", "name", "path", "label"].map((info) => relayKey(platform, spaceKey, info)));
-  return { kind: "ok", keys: { file: file as Uint8Array, name: name as Uint8Array, path: path as Uint8Array, label: label as Uint8Array } };
+  const [file, name, path, label] = await Promise.all(
+    ["file", "name", "path", "label"].map((info) => relayKey(platform, spaceKey, info)),
+  );
+  return {
+    kind: "ok",
+    keys: { file: file as Uint8Array, name: name as Uint8Array, path: path as Uint8Array, label: label as Uint8Array },
+  };
 }

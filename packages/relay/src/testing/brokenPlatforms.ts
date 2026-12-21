@@ -8,7 +8,10 @@ import type { SelfCheckStep } from "../selfCheck";
 
 const TAG_BYTES = 16;
 
-const withAes = (platform: RelayPlatform, aes: Pick<RelayCrypto, "aesGcmEncrypt" | "aesGcmDecrypt">): RelayPlatform => ({
+const withAes = (
+  platform: RelayPlatform,
+  aes: Pick<RelayCrypto, "aesGcmEncrypt" | "aesGcmDecrypt">,
+): RelayPlatform => ({
   ...platform,
   crypto: { ...platform.crypto, ...aes },
 });
@@ -28,7 +31,10 @@ export const cutToLength = (platform: RelayPlatform): RelayPlatform =>
   withAes(platform, {
     aesGcmEncrypt: platform.crypto.aesGcmEncrypt,
     async aesGcmDecrypt(key, iv, ciphertext, aad) {
-      return (await platform.crypto.aesGcmDecrypt(key, iv, ciphertext, aad))?.subarray(0, ciphertext.length - TAG_BYTES) ?? null;
+      return (
+        (await platform.crypto.aesGcmDecrypt(key, iv, ciphertext, aad))?.subarray(0, ciphertext.length - TAG_BYTES) ??
+        null
+      );
     },
   });
 
@@ -49,7 +55,12 @@ export const tagSwapped = (platform: RelayPlatform): RelayPlatform =>
       return Uint8Array.from([...sealed.subarray(-TAG_BYTES), ...sealed.subarray(0, -TAG_BYTES)]);
     },
     aesGcmDecrypt: (key, iv, ciphertext, aad) =>
-      platform.crypto.aesGcmDecrypt(key, iv, Uint8Array.from([...ciphertext.subarray(TAG_BYTES), ...ciphertext.subarray(0, TAG_BYTES)]), aad),
+      platform.crypto.aesGcmDecrypt(
+        key,
+        iv,
+        Uint8Array.from([...ciphertext.subarray(TAG_BYTES), ...ciphertext.subarray(0, TAG_BYTES)]),
+        aad,
+      ),
   });
 
 /**
@@ -65,7 +76,12 @@ export function wrongPast(limit: number): (platform: RelayPlatform) => RelayPlat
         return plain.length > limit ? flipped(sealed) : sealed;
       },
       aesGcmDecrypt: (key, iv, ciphertext, aad) =>
-        platform.crypto.aesGcmDecrypt(key, iv, ciphertext.length - TAG_BYTES > limit ? flipped(ciphertext) : ciphertext, aad),
+        platform.crypto.aesGcmDecrypt(
+          key,
+          iv,
+          ciphertext.length - TAG_BYTES > limit ? flipped(ciphertext) : ciphertext,
+          aad,
+        ),
     });
 }
 
@@ -75,7 +91,8 @@ export const cesu8 = (platform: RelayPlatform): RelayPlatform => ({
   utf8Encode(text) {
     const out: number[] = [];
     for (const unit of Array.from({ length: text.length }, (_, i) => text.charCodeAt(i))) {
-      if (unit >= 0xd800 && unit <= 0xdfff) out.push(0xe0 | (unit >> 12), 0x80 | ((unit >> 6) & 0x3f), 0x80 | (unit & 0x3f));
+      if (unit >= 0xd800 && unit <= 0xdfff)
+        out.push(0xe0 | (unit >> 12), 0x80 | ((unit >> 6) & 0x3f), 0x80 | (unit & 0x3f));
       else out.push(...platform.utf8Encode(String.fromCharCode(unit)));
     }
     return Uint8Array.from(out);

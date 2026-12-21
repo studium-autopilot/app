@@ -2,7 +2,8 @@ import { useEffect, type ComponentRef, type RefObject } from "react";
 import type { View } from "react-native";
 import type { DialogFocusOptions } from "./useDialogFocus";
 
-const FOCUSABLE = 'button:not([disabled]), [role="button"]:not([aria-disabled="true"]), [href], [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'button:not([disabled]), [role="button"]:not([aria-disabled="true"]), [href], [tabindex]:not([tabindex="-1"])';
 
 function focusablesIn(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0);
@@ -25,7 +26,9 @@ export function useDialogFocus(
       const root = containerRef.current as unknown as HTMLElement | null;
       if (!root || typeof root.querySelectorAll !== "function") return;
       const items = focusablesIn(root);
-      const preferred = items.find((el) => el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true");
+      const preferred = items.find(
+        (el) => el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true",
+      );
       (preferred ?? items[0])?.focus();
     });
     const onKeyDown = (event: KeyboardEvent) => {
@@ -36,7 +39,13 @@ export function useDialogFocus(
       const idx = items.indexOf(document.activeElement as HTMLElement);
       if (event.key === "Tab") {
         event.preventDefault();
-        const next = event.shiftKey ? (idx <= 0 ? items.length - 1 : idx - 1) : idx < 0 || idx >= items.length - 1 ? 0 : idx + 1;
+        const next = event.shiftKey
+          ? idx <= 0
+            ? items.length - 1
+            : idx - 1
+          : idx < 0 || idx >= items.length - 1
+            ? 0
+            : idx + 1;
         items[next]?.focus();
         return;
       }

@@ -14,7 +14,8 @@ import { Button, RowGroup, SettingRow, Txt, useToast } from "../../ui";
 
 type Code = { code: string; expiresAt: number; startedAt: number; before: ReadonlySet<string> };
 
-const symbolOf = (label: string | null): SFSymbol => (label === "iPad" ? "ipad" : label === "Windows-PC" ? "desktopcomputer" : "iphone");
+const symbolOf = (label: string | null): SFSymbol =>
+  label === "iPad" ? "ipad" : label === "Windows-PC" ? "desktopcomputer" : "iphone";
 
 /**
  * `/abgleich` on a device that is set up (docs/sync.md › The relay's switch): "Gerät hinzufügen" with its code card, the devices
@@ -40,7 +41,9 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
 
   /** The list again; asked with the number held, so an unchanged one is a 304. True when it changed. */
   const load = useCallback(async (): Promise<Member[] | null> => {
-    const listed = await actions.relayDevices(seq.current).catch(() => ({ kind: "failed", reason: "offline" }) as const);
+    const listed = await actions
+      .relayDevices(seq.current)
+      .catch(() => ({ kind: "failed", reason: "offline" }) as const);
     if (!alive()) return null;
     if (listed.kind === "failed") setListFailed(listed.reason);
     if (listed.kind !== "members") return null;
@@ -79,7 +82,9 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
     return () => subscription.remove();
   }, []);
 
-  const joined = code ? members.filter((member) => !code.before.has(member.slot)).map((member) => member.label ?? "Neues Gerät") : [];
+  const joined = code
+    ? members.filter((member) => !code.before.has(member.slot)).map((member) => member.label ?? "Neues Gerät")
+    : [];
   const waiting = code !== null && joined.length === 0;
   useEffect(() => {
     if (!code || !waiting || !inFront) return;
@@ -116,7 +121,9 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
         text: confirm.action,
         style: "destructive",
         onPress: () => {
-          void run(which, () => (which === "reconnect" ? actions.reconnectRelay(label) : actions.deleteRelayOnServer())).then((done) => {
+          void run(which, () =>
+            which === "reconnect" ? actions.reconnectRelay(label) : actions.deleteRelayOnServer(),
+          ).then((done) => {
             if (!done.ran || !alive()) return;
             const outcome = done.value;
             if (outcome.kind === "failed") return toast({ text: RELAY_FAILURE_TEXT[outcome.reason] });
@@ -136,10 +143,27 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
   return (
     <>
       {code ? (
-        <RelayCode code={code.code} expiresAt={code.expiresAt} now={clock.now()} today={today} joined={joined} renewing={busy === "code"} onRenew={() => void issue()} />
+        <RelayCode
+          code={code.code}
+          expiresAt={code.expiresAt}
+          now={clock.now()}
+          today={today}
+          joined={joined}
+          renewing={busy === "code"}
+          onRenew={() => void issue()}
+        />
       ) : (
         <RowGroup label="Gerät hinzufügen">
-          <SettingRow symbol="plus.circle" title="Code anzeigen" detail={ADD_DEVICE_DETAIL[deviceWord()]} tone="accent" active={false} chevron={false} onPress={() => void issue()} disabled={busy !== null} />
+          <SettingRow
+            symbol="plus.circle"
+            title="Code anzeigen"
+            detail={ADD_DEVICE_DETAIL[deviceWord()]}
+            tone="accent"
+            active={false}
+            chevron={false}
+            onPress={() => void issue()}
+            disabled={busy !== null}
+          />
         </RowGroup>
       )}
       <RowGroup label="Deine Geräte">
@@ -161,8 +185,24 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
         </Txt>
       ) : null}
       <View>
-        {settings.relay.canCreate ? <Button label="Alle Geräte trennen und neu verbinden" variant="quiet" destructive busy={busy === "reconnect"} disabled={busy !== null} onPress={() => ask("reconnect")} /> : null}
-        <Button label="Vom Server löschen" variant="quiet" destructive busy={busy === "delete"} disabled={busy !== null} onPress={() => ask("delete")} />
+        {settings.relay.canCreate ? (
+          <Button
+            label="Alle Geräte trennen und neu verbinden"
+            variant="quiet"
+            destructive
+            busy={busy === "reconnect"}
+            disabled={busy !== null}
+            onPress={() => ask("reconnect")}
+          />
+        ) : null}
+        <Button
+          label="Vom Server löschen"
+          variant="quiet"
+          destructive
+          busy={busy === "delete"}
+          disabled={busy !== null}
+          onPress={() => ask("delete")}
+        />
       </View>
     </>
   );

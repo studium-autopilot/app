@@ -41,7 +41,8 @@ export default {
 /** A statement as it crosses: its values already tagged. */
 type Sent = { sql: string; params: unknown[] | null };
 
-const refused = (value: unknown) => new Error(`D1_TYPE_ERROR: Type '${typeof value}' not supported for value '${String(value)}'`);
+const refused = (value: unknown) =>
+  new Error(`D1_TYPE_ERROR: Type '${typeof value}' not supported for value '${String(value)}'`);
 const isByte = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 255;
 
 /**
@@ -84,6 +85,10 @@ export function bridgedD1(mf: Miniflare): D1Database {
   });
   return {
     prepare: (sql) => statement({ sql, params: null }),
-    batch: (statements) => send(statements.map((one) => (one as ReturnType<typeof statement>).sent), "batch"),
+    batch: (statements) =>
+      send(
+        statements.map((one) => (one as ReturnType<typeof statement>).sent),
+        "batch",
+      ),
   };
 }

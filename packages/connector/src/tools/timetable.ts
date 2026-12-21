@@ -20,7 +20,10 @@ export const timetable: ToolDefinition = {
     module: { kind: "module", description: FIELD_TEXT.module },
     changes_only: { kind: "boolean", description: FIELD_TEXT.changesOnly },
   },
-  outputSchema: output({ as_of: O, from: S, to: S, lessons: A, changes: A, unofficial: A, note: S, clamped: B, truncated: B, next: S }, ["as_of"]),
+  outputSchema: output(
+    { as_of: O, from: S, to: S, lessons: A, changes: A, unofficial: A, note: S, clamped: B, truncated: B, next: S },
+    ["as_of"],
+  ),
   run(args, { record, clock }) {
     const snapshot = record.snapshot;
     const filter = resolveModules(args.modules("module"), snapshot);
@@ -33,11 +36,17 @@ export const timetable: ToolDefinition = {
       const unofficial = snapshot.lessons
         .filter((lesson) => lesson.unofficial && lesson.date >= today && matches(filter.codes, lesson.module))
         .map((lesson) => lessonRow(lesson, names));
-      return { ok: true, value: personal(record, clock.now(), { changes: open, ...(unofficial.length ? { unofficial } : {}) }) };
+      return {
+        ok: true,
+        value: personal(record, clock.now(), { changes: open, ...(unofficial.length ? { unofficial } : {}) }),
+      };
     }
     const from = args.day("from") ?? today;
     const to = addDays(from, args.integer("days") - 1);
-    const known = { from: addDays(snapshot.today, -LESSON_DAYS_BEFORE), to: addDays(snapshot.today, LESSON_DAYS_AFTER) };
+    const known = {
+      from: addDays(snapshot.today, -LESSON_DAYS_BEFORE),
+      to: addDays(snapshot.today, LESSON_DAYS_AFTER),
+    };
     const lessons = snapshot.lessons
       .filter((lesson) => lesson.date >= from && lesson.date <= to && matches(filter.codes, lesson.module))
       .map((lesson) => lessonRow(lesson, names));
@@ -49,8 +58,11 @@ export const timetable: ToolDefinition = {
       note: from < known.from || to > known.to ? NEXT.known(known.from, known.to) : undefined,
       clamped: args.clamped,
     });
-    const value = fitGroups<{ date: string }>(personal(record, clock.now(), body), "lessons", (lesson) => lesson.date, (day) =>
-      NEXT.rest("timetable", `from=${day} days=${daysBetween(day, to) + 1}`),
+    const value = fitGroups<{ date: string }>(
+      personal(record, clock.now(), body),
+      "lessons",
+      (lesson) => lesson.date,
+      (day) => NEXT.rest("timetable", `from=${day} days=${daysBetween(day, to) + 1}`),
     );
     return { ok: true, value };
   },

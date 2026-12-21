@@ -40,9 +40,15 @@ function contentLine(line: string): ContentLine | null {
     if (eq < 0) return null;
     let end = eq + 1;
     let quoted = false;
-    for (; end < line.length && (quoted || (line[end] !== ";" && line[end] !== ":")); end++) if (line[end] === '"') quoted = !quoted;
+    for (; end < line.length && (quoted || (line[end] !== ";" && line[end] !== ":")); end++)
+      if (line[end] === '"') quoted = !quoted;
     if (quoted) return null;
-    params[line.slice(i + 1, eq).trim().toUpperCase()] = line.slice(eq + 1, end).replace(/^"([^"]*)".*$/, "$1");
+    params[
+      line
+        .slice(i + 1, eq)
+        .trim()
+        .toUpperCase()
+    ] = line.slice(eq + 1, end).replace(/^"([^"]*)".*$/, "$1");
     i = end;
   }
   if (line[i] !== ":") return null;

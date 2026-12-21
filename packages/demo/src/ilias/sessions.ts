@@ -3,7 +3,14 @@
  * sessions carry their slides as material; later ones are still empty, as on Ovidius. A session's ref id derives from its
  * date, so a session keeps its id while the window moves on.
  */
-import { addDays, mondayOf, publishedCalendar, semesterDates, toDayNumber, type IsoDate } from "@studium-autopilot/core";
+import {
+  addDays,
+  mondayOf,
+  publishedCalendar,
+  semesterDates,
+  toDayNumber,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { lectureWeek, type DemoDay } from "../dates";
 import { slides } from "../documents/files";
 import type { CourseNode, FileNode, SessionNode } from "./tree";
@@ -32,7 +39,8 @@ export function weeklySessions(day: DemoDay, spec: WeeklySessions): SessionNode[
   const sessions: SessionNode[] = [];
   // The whole semester: from the first lecture week to the last one that has a topic.
   const current = lectureWeek(addDays(day.week, spec.weekday - 1));
-  const [from, to] = spec.wholeSemester && current !== null ? [1 - current, spec.topics.length - current] : [-PAST_WEEKS, 1];
+  const [from, to] =
+    spec.wholeSemester && current !== null ? [1 - current, spec.topics.length - current] : [-PAST_WEEKS, 1];
   for (let week = from; week <= to; week++) {
     const date: IsoDate = addDays(day.week, week * 7 + spec.weekday - 1);
     const number = lectureWeek(date) ?? week + PAST_WEEKS + 1;
@@ -78,7 +86,8 @@ export function weekPlan(
     rows: topics.map((topic, index) => {
       const monday = addDays(first, index * 7);
       const sheet = index > 0 && index < topics.length - 1 ? { text: `Blatt ${index}`, href: links.sheets } : "";
-      const recording = toDayNumber(monday) < toDayNumber(day.today) ? { text: "Aufzeichnung", href: links.recording(index + 1) } : "";
+      const recording =
+        toDayNumber(monday) < toDayNumber(day.today) ? { text: "Aufzeichnung", href: links.recording(index + 1) } : "";
       return [String(index + 1), german(monday), topic, sheet, recording];
     }),
   };

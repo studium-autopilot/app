@@ -68,7 +68,12 @@ export function serverOf(request: HttpRequest): { issuer: string; resource: stri
 /** A `resource` parameter names this MCP URL: scheme and host in any case, the path exactly. */
 export function sameResource(value: string, resource: string): boolean {
   const parsed = parseUrl(value);
-  return parsed !== null && parsed.query === "" && parsed.fragment === "" && `${parsed.scheme}://${parsed.authority.toLowerCase()}${parsed.path}` === resource;
+  return (
+    parsed !== null &&
+    parsed.query === "" &&
+    parsed.fragment === "" &&
+    `${parsed.scheme}://${parsed.authority.toLowerCase()}${parsed.path}` === resource
+  );
 }
 
 /** `uri` with `values` appended to its query. */

@@ -102,7 +102,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     const state = stateOf(states, module.code);
     return state !== undefined && isDone(state.status);
   });
-  const counted = done.filter((module) => module.countsTowardDegree && stateOf(states, module.code)?.additional !== true);
+  const counted = done.filter(
+    (module) => module.countsTowardDegree && stateOf(states, module.code)?.additional !== true,
+  );
   const perBlock = new Map<BlockId, number[]>(rules.blocks.map((block) => [block.id, []]));
   // Only what a block of the track takes counts toward the total, as the blocks show it.
   for (const module of counted) {
@@ -114,7 +116,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   const courses = ownBlocks.map((block) => {
     const standIn = block.pool.kind === "own" ? block.pool.module : undefined;
     const replaced = standIn !== undefined && counted.some((module) => module.code === standIn);
-    const passed = sum(data.courses.filter((c) => c.passed && (c.block ?? ownBlocks[0]?.id) === block.id).map((c) => c.ects));
+    const passed = sum(
+      data.courses.filter((c) => c.passed && (c.block ?? ownBlocks[0]?.id) === block.id).map((c) => c.ects),
+    );
     const counts = replaced ? 0 : Math.min(block.ects.max, passed);
     perBlock.get(block.id)?.push(counts);
     return { block: block.id, passed, counted: counts, max: block.ects.max };
@@ -125,7 +129,13 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   const kept = countedEcts(rules, new Map(rules.blocks.map((block) => [block.id, sum(perBlock.get(block.id) ?? [])])));
   const blocks = rules.blocks.map((block) => {
     const count = kept.blocks.get(block.id);
-    return { block: block.id, earned: sum([count?.capped ?? 0]), done: count?.done ?? 0, min: block.ects.min, max: block.ects.max };
+    return {
+      block: block.id,
+      earned: sum([count?.capped ?? 0]),
+      done: count?.done ?? 0,
+      min: block.ects.min,
+      max: block.ects.max,
+    };
   });
   const countedIn = (ids: readonly BlockId[]) => sum(ids.map((id) => kept.blocks.get(id)?.counted ?? 0));
   const parts = rules.parts?.map((part): PartEcts => ({
@@ -134,17 +144,26 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     orientation: part.orientation ? orientation(data, codes, part.orientation, today) : null,
   }));
   const earned = sum([...kept.blocks.values()].map((count) => count.counted));
-  const sumsOk = rules.sums.every((rule) => rule.blocks.reduce((total, id) => total + (kept.blocks.get(id)?.counted ?? 0), 0) >= rule.min - EPSILON);
+  const sumsOk = rules.sums.every(
+    (rule) => rule.blocks.reduce((total, id) => total + (kept.blocks.get(id)?.counted ?? 0), 0) >= rule.min - EPSILON,
+  );
   return {
     earned,
     total: rules.totalEcts,
-    complete: earned >= rules.totalEcts - EPSILON && blocks.every((block) => block.earned >= block.min - EPSILON) && sumsOk,
+    complete:
+      earned >= rules.totalEcts - EPSILON && blocks.every((block) => block.earned >= block.min - EPSILON) && sumsOk,
     blocks,
-    sumsOver: kept.sums.filter((rule) => rule.done > rule.max + EPSILON).map((rule) => ({ ...rule, done: sum([rule.done]) })),
+    sumsOver: kept.sums
+      .filter((rule) => rule.done > rule.max + EPSILON)
+      .map((rule) => ({ ...rule, done: sum([rule.done]) })),
     courses,
     additional: sum(done.filter((module) => !counted.includes(module)).map((module) => module.ects)),
     additionalMax: rules.additionalMaxEcts,
-    orientation: parts ? together(parts.flatMap((p) => p.orientation ?? [])) : rules.orientation ? orientation(data, codes, rules.orientation, today) : null,
+    orientation: parts
+      ? together(parts.flatMap((p) => p.orientation ?? []))
+      : rules.orientation
+        ? orientation(data, codes, rules.orientation, today)
+        : null,
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
     ...(parts ? { parts } : {}),
   };
@@ -177,9 +196,14 @@ function orientation(
   today: IsoDate,
 ): OrientationStatus {
   const passed = counted.filter((code) => rule.modules.includes(code));
-  const ectsOf = (codes: readonly ModuleCode[]) => sum(codes.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
+  const ectsOf = (codes: readonly ModuleCode[]) =>
+    sum(codes.map((code) => data.catalog.modules.find((m) => m.code === code)?.ects ?? 0));
   // What a group still lacks can't come from another group, so it stays open in the total too.
-  const shortfall = sum((rule.groups ?? []).map((group) => Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code))))));
+  const shortfall = sum(
+    (rule.groups ?? []).map((group) =>
+      Math.max(0, group.requiredEcts - ectsOf(passed.filter((code) => group.modules.includes(code)))),
+    ),
+  );
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
   return {

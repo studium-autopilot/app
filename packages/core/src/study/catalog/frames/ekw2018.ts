@@ -10,9 +10,22 @@ import type { Frame } from "./types";
 
 const LESEFASSUNG =
   "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/";
-const AMTLBEK_2018 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/";
-const po = (ref: string, page: string): RuleSource => ({ doc: "PO B.A. Empirische Kulturwissenschaft 2018 (Lesefassung)", ref, page, kind: "ordinance", url: LESEFASSUNG });
-const a18 = (ref: string, page: string): RuleSource => ({ doc: "Fünfte Änderung PO B.A. EKW 2018", ref, page, kind: "ordinance", url: AMTLBEK_2018 });
+const AMTLBEK_2018 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/";
+const po = (ref: string, page: string): RuleSource => ({
+  doc: "PO B.A. Empirische Kulturwissenschaft 2018 (Lesefassung)",
+  ref,
+  page,
+  kind: "ordinance",
+  url: LESEFASSUNG,
+});
+const a18 = (ref: string, page: string): RuleSource => ({
+  doc: "Fünfte Änderung PO B.A. EKW 2018",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2018,
+});
 
 export const EKW_2018: Frame = {
   id: "ekw2018",
@@ -33,7 +46,8 @@ export const EKW_2018: Frame = {
     weights: { major: 2, minor: 1 },
     decimals: 1,
     cut: true,
-    wording: "Fachnote des Hauptfachs zweifach, des Nebenfachs einfach gewichtet; eine Dezimalstelle, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs zweifach, des Nebenfachs einfach gewichtet; eine Dezimalstelle, alle weiteren gestrichen",
     // § 26 Abs. 1 says nothing of decimals. § 9 Abs. 6 applies Abs. 2 (one decimal, the rest cut) and Abs. 3 to "die Gesamtnoten
     // (§§ 22, 25, 30 u. 38)", a list older than the numbering: § 26 isn't named, § 30 is the Master's admission, there is no § 38.
     // Read as every Gesamtnote, § 26's included (gap `gesamtnoteCut` in the Hauptfach's catalog).

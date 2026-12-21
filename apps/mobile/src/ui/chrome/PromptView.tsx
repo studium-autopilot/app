@@ -19,21 +19,45 @@ const ALERT_WIDTH = 420;
  * last button that doesn't cancel; the back button, Escape and a tap on the scrim run the cancel button. Without `field` it is
  * the Windows app's alert (`alertModel`), which only a button closes where none cancels.
  */
-export function PromptView({ prompt, onAnswer }: { prompt: PromptModel; onAnswer: (button: number | null, value: string) => void }) {
+export function PromptView({
+  prompt,
+  onAnswer,
+}: {
+  prompt: PromptModel;
+  onAnswer: (button: number | null, value: string) => void;
+}) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [value, setValue] = useState(prompt.initial);
   const dismiss = () => (staysOpen(prompt) ? undefined : onAnswer(prompt.cancel, value));
   useEscape(dismiss);
   return (
-    <Modal transparent visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={dismiss}>
+    <Modal
+      transparent
+      visible
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={dismiss}
+    >
       <View style={styles.fill}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: SCRIM }]} onPress={dismiss} accessible={false} importantForAccessibility="no" />
+        <Pressable
+          style={[StyleSheet.absoluteFill, { backgroundColor: SCRIM }]}
+          onPress={dismiss}
+          accessible={false}
+          importantForAccessibility="no"
+        />
         <View
           accessibilityViewIsModal
           role={prompt.field ? "dialog" : "alertdialog"}
           aria-label={Platform.OS === "web" ? prompt.title : undefined}
-          style={[styles.dialog, { backgroundColor: colors.card, width: Math.min(prompt.field ? MAX_WIDTH : ALERT_WIDTH, width - 2 * SPACE.xl) }]}
+          style={[
+            styles.dialog,
+            {
+              backgroundColor: colors.card,
+              width: Math.min(prompt.field ? MAX_WIDTH : ALERT_WIDTH, width - 2 * SPACE.xl),
+            },
+          ]}
         >
           <View accessible accessibilityRole="header">
             <Txt variant="section">{prompt.title}</Txt>

@@ -34,7 +34,12 @@ const TOKEN_MS = 50 * 60_000;
 const KEEP_S = 3_600;
 
 /** The alert the student sees and taps, which lights the screen as any notification does (`active`, not time-sensitive). */
-const apsOf = (assistant: string) => ({ alert: { body: noticeBody(assistant) }, "mutable-content": 1, "interruption-level": "active", category: NOTICE_CATEGORY });
+const apsOf = (assistant: string) => ({
+  alert: { body: noticeBody(assistant) },
+  "mutable-content": 1,
+  "interruption-level": "active",
+  category: NOTICE_CATEGORY,
+});
 
 /** The configuration from the Worker's secrets, or null when any is missing or malformed (then nothing is pushed). */
 export async function apnsConfig(env: ApnsEnv): Promise<ApnsConfig | null> {
@@ -63,7 +68,12 @@ export function apnsSender(config: ApnsConfig, fetcher: PushFetch, now: () => nu
   const providerToken = (): Promise<string> => {
     if (provider === null || now() - provider.at >= TOKEN_MS) {
       const at = now();
-      const token = signJwt(config.key, "ES256", { kid: config.keyId }, { iss: config.teamId, iat: Math.floor(at / 1000) });
+      const token = signJwt(
+        config.key,
+        "ES256",
+        { kid: config.keyId },
+        { iss: config.teamId, iat: Math.floor(at / 1000) },
+      );
       provider = { token, at };
       // A signing that failed isn't kept: the next push signs again.
       token.catch(() => {

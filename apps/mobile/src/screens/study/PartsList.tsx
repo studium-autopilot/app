@@ -1,7 +1,20 @@
 import { isDone, trackRules, type EctsSummary, type PlanCheck, type StudyData } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Card, count, decimal, Icon, ICON, joinParts, RangeBar, RowGroup, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Card,
+  count,
+  decimal,
+  Icon,
+  ICON,
+  joinParts,
+  RangeBar,
+  RowGroup,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { ModuleRow } from "./ModuleRow";
 import { byBlock, type ModuleItem } from "./studyModel";
 import { sumSurplusNotes, surplusNote } from "./surplus";
@@ -15,7 +28,13 @@ const span = (min: number, max: number) => (min === max ? `${max}` : `${min}–$
  * parts lists each part's blocks under the part's name, since two subjects' blocks often share one ("Fachwissenschaft"). A block
  * (or blocks under a common limit) with more passed than counts says so and how the student chooses what counts.
  */
-export function PartsList({ study, ects, plan, items, onOpen }: {
+export function PartsList({
+  study,
+  ects,
+  plan,
+  items,
+  onOpen,
+}: {
   study: StudyData;
   ects: EctsSummary;
   plan: PlanCheck;
@@ -29,7 +48,9 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
   const rules = trackRules(study.catalog, study.profile.track);
   const blocks = [
     ...rules.blocks.map((block) => ({ id: block.id, name: block.name, range: block.ects })),
-    ...(groups.some((g) => g.key === "outside") ? [{ id: "outside", name: groups.find((g) => g.key === "outside")?.label ?? "", range: null }] : []),
+    ...(groups.some((g) => g.key === "outside")
+      ? [{ id: "outside", name: groups.find((g) => g.key === "outside")?.label ?? "", range: null }]
+      : []),
   ];
   // Where a part's blocks begin, its name; null for a single programme.
   const partHead = (id: string, index: number): string | null => {
@@ -40,21 +61,29 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
   };
   const nameOf = (id: string) => blocks.find((b) => b.id === id)?.name ?? id;
   const sumNotes = sumSurplusNotes(ects, nameOf);
-  const ordered = (list: readonly ModuleItem[]) => [...list.filter((i) => !isDone(i.state?.status ?? "open")), ...list.filter((i) => isDone(i.state?.status ?? "open"))];
+  const ordered = (list: readonly ModuleItem[]) => [
+    ...list.filter((i) => !isDone(i.state?.status ?? "open")),
+    ...list.filter((i) => isDone(i.state?.status ?? "open")),
+  ];
 
   return (
     <Card label="Teile" flush>
       {blocks.map((block, index) => {
         const counted = ects.blocks.find((b) => b.block === block.id);
         const earned = counted?.earned ?? 0;
-        const surplus = block.range && counted && counted.done > earned ? surplusNote(counted.done, block.range.max) : null;
+        const surplus =
+          block.range && counted && counted.done > earned ? surplusNote(counted.done, block.range.max) : null;
         const check = plan.blocks.find((b) => b.block === block.id);
         const planned = Math.max(earned, check?.ects ?? 0);
         const modules = groups.find((g) => g.key === block.id)?.items ?? [];
         const expanded = open === block.id;
         const chosen = check?.count && `${check.count.planned} / ${count(check.count.required, "Modul", "Module")}`;
         const numbers = block.range
-          ? joinParts(`${decimal(earned)} / ${span(block.range.min, block.range.max)} ECTS`, planned > earned && `${decimal(planned)} geplant`, chosen)
+          ? joinParts(
+              `${decimal(earned)} / ${span(block.range.min, block.range.max)} ECTS`,
+              planned > earned && `${decimal(planned)} geplant`,
+              chosen,
+            )
           : count(modules.length, "Modul", "Module");
         const head = partHead(block.id, index);
         return (
@@ -71,7 +100,11 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
               accessibilityRole={modules.length ? "button" : undefined}
               accessibilityState={modules.length ? { expanded } : undefined}
               accessibilityLabel={`${block.name}: ${numbers}${surplus ? `. ${surplus}` : ""}`}
-              style={({ pressed }) => [styles.head, { paddingHorizontal: pad }, pressed ? { backgroundColor: colors.surface2 } : null]}
+              style={({ pressed }) => [
+                styles.head,
+                { paddingHorizontal: pad },
+                pressed ? { backgroundColor: colors.surface2 } : null,
+              ]}
             >
               <View style={styles.line}>
                 <Txt variant="title500" style={styles.flex}>
@@ -80,10 +113,24 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
                 <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
                   {numbers}
                 </Txt>
-                {modules.length ? <Icon name={expanded ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
+                {modules.length ? (
+                  <Icon
+                    name={expanded ? "chevron.up" : "chevron.down"}
+                    size={ICON.chevron}
+                    color={colors.faint}
+                    weight="semibold"
+                  />
+                ) : null}
               </View>
               {block.range ? (
-                <RangeBar done={earned} planned={planned} min={block.range.min} max={block.range.max} warn={check?.state === "over" || surplus !== null} height={6} />
+                <RangeBar
+                  done={earned}
+                  planned={planned}
+                  min={block.range.min}
+                  max={block.range.max}
+                  warn={check?.state === "over" || surplus !== null}
+                  height={6}
+                />
               ) : null}
               {surplus ? (
                 <Txt variant="meta" tone="warn">
@@ -102,7 +149,10 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
         );
       })}
       {sumNotes.map((note) => (
-        <View key={note} style={[styles.divided, styles.note, { borderTopColor: colors.border, paddingHorizontal: pad }]}>
+        <View
+          key={note}
+          style={[styles.divided, styles.note, { borderTopColor: colors.border, paddingHorizontal: pad }]}
+        >
           <Txt variant="meta" tone="warn">
             {note}
           </Txt>

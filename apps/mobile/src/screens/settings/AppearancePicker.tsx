@@ -34,12 +34,35 @@ function MiniPage({ look, style }: { look: Look; style?: object }) {
  * One preview and its name, centred in a third of the row; the chosen one framed in the accent, the others in `borderStrong`, so
  * a dark preview on a dark page keeps its edge.
  */
-function Choice({ label, chosen, onPress, height, children }: { label: string; chosen: boolean; onPress: () => void; height: number; children: ReactNode }) {
+function Choice({
+  label,
+  chosen,
+  onPress,
+  height,
+  children,
+}: {
+  label: string;
+  chosen: boolean;
+  onPress: () => void;
+  height: number;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
   return (
     <View style={styles.third}>
-      <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: chosen }} accessibilityLabel={label} style={styles.choice}>
-        <View style={[styles.frame, { height, borderColor: chosen ? colors.accentText : colors.borderStrong, borderWidth: chosen ? 2 : 1 }]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: chosen }}
+        accessibilityLabel={label}
+        style={styles.choice}
+      >
+        <View
+          style={[
+            styles.frame,
+            { height, borderColor: chosen ? colors.accentText : colors.borderStrong, borderWidth: chosen ? 2 : 1 },
+          ]}
+        >
           {children}
         </View>
         <Txt variant={chosen ? "rowTitle" : "body"} tone={chosen ? "accentText" : "muted"} center fit>
@@ -57,7 +80,13 @@ function Choice({ label, chosen, onPress, height, children }: { label: string; c
  * sets its appearance choices: on an iPad previews at a control's size from the left left the row's right half empty, and
  * centred on the bare page they lost the left edge the cards share (review o3).
  */
-export function AppearancePicker({ value, onChange }: { value: Appearance; onChange: (appearance: Appearance) => void }) {
+export function AppearancePicker({
+  value,
+  onChange,
+}: {
+  value: Appearance;
+  onChange: (appearance: Appearance) => void;
+}) {
   const { pad } = useLayout();
   const { colourSet } = useTheme();
   const light = lookOf("light", colourSet);

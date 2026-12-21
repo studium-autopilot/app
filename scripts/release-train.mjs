@@ -109,7 +109,10 @@ export function existingArtifacts({ recordsDir, commit, version, ledger }) {
   const androidLine = latest(ledger, "android-binary", (entry) => entry.commit === commit && entry.version === version);
   const aabFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, commit, ".aab");
   const apkFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, commit, ".apk");
-  const android = androidLine && aabFile ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, aabFile, apkFile } : undefined;
+  const android =
+    androidLine && aabFile
+      ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, aabFile, apkFile }
+      : undefined;
   const winLine = latest(ledger, "windows-store", (entry) => entry.commit === commit && entry.version === version);
   const winPath = winLine && join(dirname(recordsDir), "desktop", winLine.file);
   const windows = winLine && existsSync(winPath) ? { file: winLine.file, appx: winPath } : undefined;
@@ -117,7 +120,20 @@ export function existingArtifacts({ recordsDir, commit, version, ledger }) {
 }
 
 /** Philip's two-phase checklist: test on Philip's TestFlight first, then promote all three platforms together. */
-export function checklist({ version, commit, iosBuild, appx, sha256, ledger, android, aabFile, aabSha256, apkFile, apkSha256, dryRun }) {
+export function checklist({
+  version,
+  commit,
+  iosBuild,
+  appx,
+  sha256,
+  ledger,
+  android,
+  aabFile,
+  aabSha256,
+  apkFile,
+  apkSha256,
+  dryRun,
+}) {
   const send = dryRun ? " (dry run: a real train would ask for this)" : "";
   const buildLabel = iosBuild ? `build ${iosBuild}` : "the new TestFlight build";
   const lines = [
@@ -127,18 +143,32 @@ export function checklist({ version, commit, iosBuild, appx, sha256, ledger, and
     `2. Promote ${version} to all platforms together once tested:`,
     `[ ] App Store Connect: submit ${buildLabel} (${version}) for App Store release.${send}`,
   ];
-  const storeDone = latest(ledger, "windows-store", (entry) => entry.step === "submitted" && entry.commit === commit && entry.version === version);
+  const storeDone = latest(
+    ledger,
+    "windows-store",
+    (entry) => entry.step === "submitted" && entry.commit === commit && entry.version === version,
+  );
   if (!storeDone) {
     lines.push(`[ ] Partner Center: upload ${appx} in a new submission of Studium Autopilot${send}`);
     lines.push(`    sha256 ${sha256}; certification takes up to 3 days.`);
     lines.push(`    Afterwards: scripts/release.sh record windows-store ${basename(appx)}`);
   }
-  const playDone = android && latest(ledger, "google-play", (entry) => entry.track === "production" && Number(entry.versionCode) === Number(android.versionCode));
+  const playDone =
+    android &&
+    latest(
+      ledger,
+      "google-play",
+      (entry) => entry.track === "production" && Number(entry.versionCode) === Number(android.versionCode),
+    );
   if (!playDone) {
     if (android) {
-      lines.push(`[ ] Google Play Console: upload ${aabFile ?? `artifacts/android/studium-autopilot-${android.versionCode}-*.aab`} (versionCode ${android.versionCode})${send}`);
+      lines.push(
+        `[ ] Google Play Console: upload ${aabFile ?? `artifacts/android/studium-autopilot-${android.versionCode}-*.aab`} (versionCode ${android.versionCode})${send}`,
+      );
       if (aabSha256) lines.push(`    sha256 ${aabSha256}`);
-      lines.push(`    Afterwards: scripts/release.sh record google-play ${android.versionCode} production  (or internal / closed)`);
+      lines.push(
+        `    Afterwards: scripts/release.sh record google-play ${android.versionCode} production  (or internal / closed)`,
+      );
       if (apkFile) {
         lines.push(`    Optional direct APK fallback: ${apkFile}${apkSha256 ? ` (sha256 ${apkSha256})` : ""}`);
       }
@@ -148,11 +178,14 @@ export function checklist({ version, commit, iosBuild, appx, sha256, ledger, and
     }
   }
   lines.push("");
-  lines.push(`Note: no OTA update was published. Once ${version} is live in the App Store, freeze any older iOS runtime that no longer gets updates (docs/device-setup.md › Frozen runtimes).`);
+  lines.push(
+    `Note: no OTA update was published. Once ${version} is live in the App Store, freeze any older iOS runtime that no longer gets updates (docs/device-setup.md › Frozen runtimes).`,
+  );
   return lines;
 }
 
-const sh = (command, args) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const sh = (command, args) =>
+  execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const factsAt = (commit) => configFacts(sh("git", ["show", `${commit}:apps/mobile/app.config.ts`]));
 const refuse = (lines) => {
   for (const line of lines) console.error(`train: ${line}`);
@@ -163,7 +196,9 @@ function preflight(recordsDir, commit, runsFile) {
   try {
     sh("git", ["merge-base", "--is-ancestor", commit, "origin/main"]);
   } catch {
-    refuse([`${commit} isn't on origin/main: a train ships only a commit of main (git fetch, then a commit of origin/main)`]);
+    refuse([
+      `${commit} isn't on origin/main: a train ships only a commit of main (git fetch, then a commit of origin/main)`,
+    ]);
   }
   console.log(`ok: ${commit.slice(0, 9)} is on origin/main`);
   const runs = JSON.parse(readFileSync(runsFile, "utf8"));
@@ -177,7 +212,9 @@ function preflight(recordsDir, commit, runsFile) {
   const prior = ledger.some((entry) => VERSIONED_CHANNELS.has(entry.channel) && entry.commit !== commit);
   console.log(`ok: version ${version}${prior ? " is higher than every earlier release in the ledger" : ""}`);
   if (!ledger.some((entry) => entry.channel === "windows-store")) {
-    console.log("    the ledger has no Store package: one submitted without the train is recorded with `release.sh record windows-store <appx>`");
+    console.log(
+      "    the ledger has no Store package: one submitted without the train is recorded with `release.sh record windows-store <appx>`",
+    );
   }
 }
 
@@ -197,7 +234,8 @@ function plan(recordsDir, commit) {
 }
 
 /** The current Android runtime's build (`{ versionCode, commit }`) from the records, or undefined. */
-const androidBuild = (recordsDir, runtime) => readRecords(recordsDir).find(({ name }) => name === `runtime-${runtime}.json`)?.record.builds?.android;
+const androidBuild = (recordsDir, runtime) =>
+  readRecords(recordsDir).find(({ name }) => name === `runtime-${runtime}.json`)?.record.builds?.android;
 
 function main([command, ...args]) {
   if (command === "preflight" && args.length === 3) return preflight(...args);
@@ -209,7 +247,14 @@ function main([command, ...args]) {
   }
   if (command === "package" && args.length === 3) {
     const [recordsDir, commit, appx] = args;
-    const entry = { channel: "windows-store", step: "package", version: factsAt(commit).version, commit, file: basename(appx), sha256: fileSha256(appx) };
+    const entry = {
+      channel: "windows-store",
+      step: "package",
+      version: factsAt(commit).version,
+      commit,
+      file: basename(appx),
+      sha256: fileSha256(appx),
+    };
     return console.log(JSON.stringify(appendEntry(recordsDir, entry)));
   }
   if (command === "checklist" && (args.length === 3 || (args.length === 4 && args[3] === "--dry-run"))) {
@@ -219,8 +264,10 @@ function main([command, ...args]) {
     const found = existingArtifacts({ recordsDir, commit, version: facts.version, ledger });
     const recordAndroid = facts.android && androidBuild(recordsDir, facts.android);
     const android = found.android ?? (recordAndroid && recordAndroid.commit === commit ? recordAndroid : undefined);
-    const aabFile = found.android?.aabFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".aab"));
-    const apkFile = found.android?.apkFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".apk"));
+    const aabFile =
+      found.android?.aabFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".aab"));
+    const apkFile =
+      found.android?.apkFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".apk"));
     const lines = checklist({
       version: facts.version,
       commit,
@@ -237,7 +284,9 @@ function main([command, ...args]) {
     });
     return console.log(lines.join("\n"));
   }
-  console.error("usage: node scripts/release-train.mjs preflight <records dir> <commit> <runs> | plan <records dir> <commit> | fingerprints <file> <commit> | package <records dir> <commit> <appx> | checklist <records dir> <commit> <appx> [--dry-run]");
+  console.error(
+    "usage: node scripts/release-train.mjs preflight <records dir> <commit> <runs> | plan <records dir> <commit> | fingerprints <file> <commit> | package <records dir> <commit> <appx> | checklist <records dir> <commit> <appx> [--dry-run]",
+  );
   process.exit(2);
 }
 

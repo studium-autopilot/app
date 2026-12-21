@@ -12,7 +12,11 @@ export const WEB_MIRROR_STARTS = ["up", "offline", "full", "login", "other-devic
 export type WebMirrorStart = (typeof WEB_MIRROR_STARTS)[number];
 
 /** What the harness's steps type into the sheet. */
-export const WEB_MIRROR_LOGIN = { address: "https://dav.example.org/ablage/", user: "student", password: "app-passwort" } as const;
+export const WEB_MIRROR_LOGIN = {
+  address: "https://dav.example.org/ablage/",
+  user: "student",
+  password: "app-passwort",
+} as const;
 
 export interface WebMirrorServer {
   readonly address: string;
@@ -31,7 +35,10 @@ const encoder = new TextEncoder();
 /** Another device's manifest, as one would have written it. */
 const OTHER_MANIFEST = '{"format":1,"writer":"anderes-geraet","pending":0,"files":[]}\n';
 
-export function createWebMirror(start: WebMirrorStart = "up", login: { address: string; user: string; password: string } = WEB_MIRROR_LOGIN): WebMirrorServer {
+export function createWebMirror(
+  start: WebMirrorStart = "up",
+  login: { address: string; user: string; password: string } = WEB_MIRROR_LOGIN,
+): WebMirrorServer {
   const { address } = login;
   const files = new Map<string, Uint8Array>();
   const folders = new Set<string>([""]);
@@ -43,10 +50,15 @@ export function createWebMirror(start: WebMirrorStart = "up", login: { address: 
   const expected = basicAuthorization(login.user, start === "login" ? `${login.password}-anders` : login.password);
   const parentOf = (path: string) => path.replace(/[^/]+\/?$/, "");
   const server: WebMirrorServer = {
-    address, files, folders, requests, state: start,
+    address,
+    files,
+    folders,
+    requests,
+    state: start,
     async fetch(url, init) {
       if (server.state === "offline") throw new TypeError("Network request failed");
-      if (init.redirect !== "error" || init.credentials !== "omit") throw new Error("the app must refuse redirects and cookies");
+      if (init.redirect !== "error" || init.credentials !== "omit")
+        throw new Error("the app must refuse redirects and cookies");
       if (server.state === "redirect") throw new TypeError("redirect mode is set to error");
       if (!url.startsWith(address)) throw new TypeError("Network request failed");
       const path = url.slice(address.length);

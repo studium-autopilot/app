@@ -21,7 +21,12 @@ export interface QuietWeek {
   nextTeachingWeek: IsoDate | null;
 }
 
-export function quietWeek(timetable: Timetable, calendar: SemesterCalendar, monday: IsoDate, now: BerlinTime): QuietWeek {
+export function quietWeek(
+  timetable: Timetable,
+  calendar: SemesterCalendar,
+  monday: IsoDate,
+  now: BerlinTime,
+): QuietWeek {
   const friday = addDays(monday, 4);
   const sunday = addDays(monday, 6);
   const examPeriod = calendar.examPeriods.find((p) => p.start <= sunday && p.end >= monday) ?? null;

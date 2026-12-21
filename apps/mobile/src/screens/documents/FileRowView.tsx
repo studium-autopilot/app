@@ -49,7 +49,18 @@ export interface FileRowViewProps {
  * S. 5–7" as coloured words before its date (and its type when it isn't a PDF); long press for its type, pages and size, Teilen,
  * Als gelesen, In ILIAS.
  */
-export function FileRowView({ file, today, selecting, selected, onOpen, onToggle, onShare, onSeen, found, roomy = true }: FileRowViewProps) {
+export function FileRowView({
+  file,
+  today,
+  selecting,
+  selected,
+  onOpen,
+  onToggle,
+  onShare,
+  onSeen,
+  found,
+  roomy = true,
+}: FileRowViewProps) {
   const { colors } = useTheme();
   const meta = joinParts(found?.module ?? null, fileMeta(file, today, found?.pages ?? null));
   const iliasUrl = file.iliasUrl;
@@ -61,7 +72,12 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
   const longPress = () =>
     showActionSheet(
       // What the row leaves out, here: "PDF · 4 Seiten · 3 KB".
-      { options: [...choices.map((choice) => choice.label), "Abbrechen"], cancelButtonIndex: choices.length, title: fileTitle(file), message: fileDetails(file) },
+      {
+        options: [...choices.map((choice) => choice.label), "Abbrechen"],
+        cancelButtonIndex: choices.length,
+        title: fileTitle(file),
+        message: fileDetails(file),
+      },
       (index) => choices[index]?.run(),
     );
   return (
@@ -69,7 +85,10 @@ export function FileRowView({ file, today, selecting, selected, onOpen, onToggle
       roomy={roomy}
       leading={<Icon name={fileSymbol(file.extension)} size={ICON.row} color={colors.muted} />}
       title={plainFileTitle(file)}
-      states={[...filePills(file), ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
+      states={[
+        ...filePills(file),
+        ...(file.change?.kind === "description" ? [{ label: "Text geändert", tone: "info" as const }] : []),
+      ]}
       meta={meta}
       below={found ? found.snippet : <FileNote file={file} />}
       inline={!found}

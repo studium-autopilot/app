@@ -105,7 +105,14 @@ export function parseCardText(input: string): ParsedText {
 const join = (lines: readonly Line[]) => cleanText(lines.map((l) => l.text).join("\n"));
 const lastId = (lines: readonly Line[]) => [...lines].reverse().find((l) => l.id)?.id ?? null;
 
-function addNote(out: ParsedText, kind: NoteKind, front: string, back: string, lines: readonly Line[], chapter: string | null) {
+function addNote(
+  out: ParsedText,
+  kind: NoteKind,
+  front: string,
+  back: string,
+  lines: readonly Line[],
+  chapter: string | null,
+) {
   const first = lines[0] as Line;
   const last = lines[lines.length - 1] as Line;
   if (!front || (!back && kind !== "cloze")) {
@@ -146,7 +153,8 @@ function readBlock(block: readonly Line[], chapter: string | null, out: ParsedTe
     let end = j + 1;
     while (end < block.length && matches[end]?.kind !== "separator") end++;
     const lines = block.slice(j, end);
-    if (cardLines > 1) for (const extra of lines.slice(1)) out.warnings.push({ code: "mergedLine", line: extra.number });
+    if (cardLines > 1)
+      for (const extra of lines.slice(1)) out.warnings.push({ code: "mergedLine", line: extra.number });
     const head = lines[0] as Line;
     const front = cleanText(stripListMarker(head.text.slice(0, match.index)));
     const rest = [{ ...head, text: head.text.slice(match.index + match.length) }, ...lines.slice(1)];

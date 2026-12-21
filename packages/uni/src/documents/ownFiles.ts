@@ -50,8 +50,10 @@ function iliasFolderTitles(tree: DocumentTree, top: string): Map<string, string>
     if (!path?.startsWith(`${top}/`) || title === "") return;
     if (live || !titles.has(nameKey(path))) titles.set(nameKey(path), title);
   };
-  for (const course of tree.courses.values()) if (course.subfolder !== "") name(rootPath(course), course.title, course.removedAt === null);
-  for (const row of tree.containers.values()) if (row.parentId !== null) name(containerPath(tree, row.id), row.title, row.removedAt === null);
+  for (const course of tree.courses.values())
+    if (course.subfolder !== "") name(rootPath(course), course.title, course.removedAt === null);
+  for (const row of tree.containers.values())
+    if (row.parentId !== null) name(containerPath(tree, row.id), row.title, row.removedAt === null);
   return titles;
 }
 
@@ -73,7 +75,12 @@ export async function ownFiles(deps: OwnFilesDeps, code: ModuleCode): Promise<Ow
       if (!entry.directory) {
         if (!ilias.has(nameKey(path))) found.push({ path, name: entry.name, folder, folderTitles });
       } else if (depth < MAX_DEPTH) {
-        await walk(path, joinPath(folder, entry.name), [...folderTitles, titles.get(nameKey(path)) ?? entry.name], depth + 1);
+        await walk(
+          path,
+          joinPath(folder, entry.name),
+          [...folderTitles, titles.get(nameKey(path)) ?? entry.name],
+          depth + 1,
+        );
       }
     }
   };

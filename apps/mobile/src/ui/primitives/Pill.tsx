@@ -13,8 +13,20 @@ export function Pill({ label, tone = "neutral", symbol }: { label: string; tone?
   const { colors } = theme;
   const colour = tone === "neutral" ? colors.muted : tone === "accent" ? colors.accentText : colors[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: theme.tint(colour, "soft", colors.card), borderColor: tone === "accent" ? colour : theme.tint(colour, "chip", colors.card) }]}>
-      {symbol ? <Icon name={symbol} size={ICON.inline} color={colour} /> : <View style={[styles.dot, { backgroundColor: colour }]} />}
+    <View
+      style={[
+        styles.pill,
+        {
+          backgroundColor: theme.tint(colour, "soft", colors.card),
+          borderColor: tone === "accent" ? colour : theme.tint(colour, "chip", colors.card),
+        },
+      ]}
+    >
+      {symbol ? (
+        <Icon name={symbol} size={ICON.inline} color={colour} />
+      ) : (
+        <View style={[styles.dot, { backgroundColor: colour }]} />
+      )}
       <Txt variant="small" tone="text" numberOfLines={1}>
         {label}
       </Txt>

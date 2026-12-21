@@ -6,8 +6,25 @@
  */
 import { concatBytes } from "../bytes";
 import type { SealPlatform } from "../snapshotBlob";
-import { MAX_SEALED_DIRECTORY_BYTES, MAX_SEALED_PART_BYTES, MAX_SEALED_SHARD_BYTES, MAX_TEXT_PACK_BYTES, PACK_ID_BYTES, sealPiece, TEXT_HEADER_BYTES, writeHeader, type PieceName } from "./textBlob";
-import { directoryJson, MAX_DOCUMENTS, MAX_PAGES, type DirectoryDocument, type DirectoryShard, type TextDirectory } from "./textDirectory";
+import {
+  MAX_SEALED_DIRECTORY_BYTES,
+  MAX_SEALED_PART_BYTES,
+  MAX_SEALED_SHARD_BYTES,
+  MAX_TEXT_PACK_BYTES,
+  PACK_ID_BYTES,
+  sealPiece,
+  TEXT_HEADER_BYTES,
+  writeHeader,
+  type PieceName,
+} from "./textBlob";
+import {
+  directoryJson,
+  MAX_DOCUMENTS,
+  MAX_PAGES,
+  type DirectoryDocument,
+  type DirectoryShard,
+  type TextDirectory,
+} from "./textDirectory";
 import { documentWords, indexEntries, shardRuns, shardText, type ShardEntry } from "./textIndex";
 
 /** A document as the app hands it over: its page texts and what the directory names. */
@@ -72,7 +89,13 @@ function pageRuns(pages: readonly string[]): [number, number][] {
  * A run of pages sealed as the pack's next part, split in halves until each fits (a single page cut until it does). Parts are
  * numbered in the pack's order, which the reader counts from the directory; a seal that didn't fit takes no number.
  */
-async function sealRun(seal: Seal, pages: string[], from: number, to: number, counter: { parts: number }): Promise<Sealed[]> {
+async function sealRun(
+  seal: Seal,
+  pages: string[],
+  from: number,
+  to: number,
+  counter: { parts: number },
+): Promise<Sealed[]> {
   const bytes = await seal(`part:${counter.parts}`, pages.slice(from, to + 1));
   if (bytes.length <= MAX_SEALED_PART_BYTES) {
     counter.parts++;
@@ -83,7 +106,10 @@ async function sealRun(seal: Seal, pages: string[], from: number, to: number, co
     return sealRun(seal, pages, from, to, counter);
   }
   const middle = (from + to) >> 1;
-  return [...(await sealRun(seal, pages, from, middle, counter)), ...(await sealRun(seal, pages, middle + 1, to, counter))];
+  return [
+    ...(await sealRun(seal, pages, from, middle, counter)),
+    ...(await sealRun(seal, pages, middle + 1, to, counter)),
+  ];
 }
 
 /** Shards of the index, each run split in halves until it fits. */
@@ -109,7 +135,14 @@ async function sealShards(seal: Seal, entries: readonly ShardEntry[]): Promise<{
 }
 
 /** The pack of the first `count` prepared documents: index, directory, layout. */
-async function assemble(seal: Seal, packId: Uint8Array, prepared: readonly Prepared[], count: number, total: number, built: number): Promise<Uint8Array> {
+async function assemble(
+  seal: Seal,
+  packId: Uint8Array,
+  prepared: readonly Prepared[],
+  count: number,
+  total: number,
+  built: number,
+): Promise<Uint8Array> {
   const chosen = prepared.slice(0, count);
   const pages = chosen.reduce((sum, document) => sum + document.source.pages.length, 0);
   const { entries, common } = indexEntries(
@@ -130,12 +163,26 @@ async function assemble(seal: Seal, packId: Uint8Array, prepared: readonly Prepa
     path: source.path,
     changed: source.changed,
     pages: source.pages.length,
-    parts: parts.map((part) => ({ from: part.from, to: part.to, at: place(part.bytes.length), length: part.bytes.length })),
+    parts: parts.map((part) => ({
+      from: part.from,
+      to: part.to,
+      at: place(part.bytes.length),
+      length: part.bytes.length,
+    })),
   }));
-  const shardPlaces: DirectoryShard[] = shards.map((shard) => ({ first: shard.first, at: place(shard.bytes.length), length: shard.bytes.length }));
+  const shardPlaces: DirectoryShard[] = shards.map((shard) => ({
+    first: shard.first,
+    at: place(shard.bytes.length),
+    length: shard.bytes.length,
+  }));
   const directory: TextDirectory = { v: 1, built, documents, shards: shardPlaces, common, left: total - count };
   const sealed = await seal("directory", directoryJson(directory));
-  return concatBytes(writeHeader(packId, sealed.length), sealed, ...chosen.flatMap((document) => document.parts.map((part) => part.bytes)), ...shards.map((shard) => shard.bytes));
+  return concatBytes(
+    writeHeader(packId, sealed.length),
+    sealed,
+    ...chosen.flatMap((document) => document.parts.map((part) => part.bytes)),
+    ...shards.map((shard) => shard.bytes),
+  );
 }
 
 /**
@@ -167,13 +214,19 @@ export async function buildTextPack(
     prepared.push({ source: { ...source, pages }, parts, words: documentWords(pages), bytes });
   }
   // No text at all (nothing downloaded yet, or only scans): an empty pack, so the assistant is told there is none.
-  if (prepared.length === 0) return { bytes: await assemble(seal, packId, prepared, 0, 0, options.built), documents: 0, left: 0 };
+  if (prepared.length === 0)
+    return { bytes: await assemble(seal, packId, prepared, 0, 0, options.built), documents: 0, left: 0 };
   // The most documents known to fit (with their pack), and the fewest known not to.
   let best: BuiltTextPack | null = null;
   let tooMany = prepared.length + 1;
   // A first guess: the index and directory take about a third of what the parts take.
   let count = 0;
-  for (let parts = TEXT_HEADER_BYTES; count < prepared.length && (parts + (prepared[count] as Prepared).bytes) * INDEX_SHARE <= maxBytes; count++) parts += (prepared[count] as Prepared).bytes;
+  for (
+    let parts = TEXT_HEADER_BYTES;
+    count < prepared.length && (parts + (prepared[count] as Prepared).bytes) * INDEX_SHARE <= maxBytes;
+    count++
+  )
+    parts += (prepared[count] as Prepared).bytes;
   count = Math.max(count, Math.min(1, prepared.length));
   for (let round = 0; round < MAX_ROUNDS && count > (best?.documents ?? 0) && count < tooMany; round++) {
     const bytes = await assemble(seal, packId, prepared, count, withText.length, options.built);
@@ -190,8 +243,10 @@ export async function buildTextPack(
     const over = (bytes.length - maxBytes) * 1.05;
     let dropped = 0;
     let next = count;
-    while (next > 1 && dropped < over) dropped += ((prepared[--next] as Prepared).bytes * bytes.length) / Math.max(parts, 1);
-    if (directoryLength > MAX_SEALED_DIRECTORY_BYTES) next = Math.min(next, Math.floor((count * MAX_SEALED_DIRECTORY_BYTES) / directoryLength / 1.05));
+    while (next > 1 && dropped < over)
+      dropped += ((prepared[--next] as Prepared).bytes * bytes.length) / Math.max(parts, 1);
+    if (directoryLength > MAX_SEALED_DIRECTORY_BYTES)
+      next = Math.min(next, Math.floor((count * MAX_SEALED_DIRECTORY_BYTES) / directoryLength / 1.05));
     count = Math.max(Math.min(next, count - 1), (best?.documents ?? 0) + 1);
   }
   return best;

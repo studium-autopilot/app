@@ -5,7 +5,20 @@ import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
 import { chosenRowWarn } from "./chosenRowInk";
-import { Footnote, Icon, ICON, LINE_GAP, RADIUS, RowGroup, SettingSymbol, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Footnote,
+  Icon,
+  ICON,
+  LINE_GAP,
+  RADIUS,
+  RowGroup,
+  SettingSymbol,
+  SPACE,
+  TAP,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { TOPIC_GROUPS, topicHref, topicState, TOPICS, type Topic, type TopicId } from "./topics";
 
 /** Shown under the list, where Einstellungen always ended. */
@@ -47,7 +60,14 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
   const { ms } = useNow();
   const followedGroups = interests.groups.filter((group) => interests.followedGroups.has(group.id)).length;
   const assistant = assistantState(connector, ms);
-  const state = topicState(topic.id, { login: loginState, notifications, central: centralState, followedGroups, assistant, desktop: desktopScreens() });
+  const state = topicState(topic.id, {
+    login: loginState,
+    notifications,
+    central: centralState,
+    followedGroups,
+    assistant,
+    desktop: desktopScreens(),
+  });
   const selected = place.kind === "sidebar" && place.selected === topic.id;
   const stateView = state ? (
     <Txt
@@ -80,7 +100,9 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
         {largeText ? stateView : null}
       </View>
       {largeText ? null : stateView}
-      {place.kind === "list" ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
+      {place.kind === "list" ? (
+        <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
+      ) : null}
     </Pressable>
   );
 }
@@ -110,7 +132,12 @@ function ProfileRow({ place, onPress }: { place: Place; onPress: () => void }) {
       ]}
     >
       {selected ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
-      <View style={[styles.monogram, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: colors.surface2 }]}>
+      <View
+        style={[
+          styles.monogram,
+          { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: colors.surface2 },
+        ]}
+      >
         {name ? (
           <Txt variant="area" hyphens={false}>
             {name.slice(0, 1).toUpperCase()}
@@ -127,7 +154,9 @@ function ProfileRow({ place, onPress }: { place: Place; onPress: () => void }) {
           {PROFILE_LINE}
         </Txt>
       </View>
-      {place.kind === "list" ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
+      {place.kind === "list" ? (
+        <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
+      ) : null}
     </Pressable>
   );
 }
@@ -161,7 +190,15 @@ export function TopicList() {
  * topic down to the bottom margin; the chosen topic is marked, a tap shows another beside it. The note that the app is no
  * official offer of the university closes it.
  */
-export function TopicSidebar({ selected, onSelect, width }: { selected: TopicId; onSelect: (id: TopicId) => void; width: number }) {
+export function TopicSidebar({
+  selected,
+  onSelect,
+  width,
+}: {
+  selected: TopicId;
+  onSelect: (id: TopicId) => void;
+  width: number;
+}) {
   const { colors } = useTheme();
   const place: Place = { kind: "sidebar", selected, onSelect };
   return (

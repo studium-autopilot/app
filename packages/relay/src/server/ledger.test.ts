@@ -22,7 +22,10 @@ async function slowFlushes() {
     },
     run: () => statement.run(),
   });
-  const db: RelayDb = { prepare: (sql) => (/^INSERT INTO relay_day/.test(sql) ? held(inner.prepare(sql)) : inner.prepare(sql)), batch: (s) => inner.batch(s) };
+  const db: RelayDb = {
+    prepare: (sql) => (/^INSERT INTO relay_day/.test(sql) ? held(inner.prepare(sql)) : inner.prepare(sql)),
+    batch: (s) => inner.batch(s),
+  };
   return {
     db,
     async next() {

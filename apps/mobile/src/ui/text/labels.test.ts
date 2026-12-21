@@ -20,7 +20,12 @@ describe("milestoneLabel", () => {
 
   it("never calls module deadlines an Orientierungsprüfung", () => {
     expect(milestoneLabel(ecoba, "economics", "orientation")).toBe("Orientierungsprüfung");
-    const deadlines = withOrientation({ kind: "moduleDeadline", modules: ["B110"], requiredEcts: 6, deadlineStudySemester: 3 });
+    const deadlines = withOrientation({
+      kind: "moduleDeadline",
+      modules: ["B110"],
+      requiredEcts: 6,
+      deadlineStudySemester: 3,
+    });
     expect(milestoneLabel(deadlines, "economics", "orientation")).toBe("Fristmodule");
   });
 

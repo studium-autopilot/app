@@ -46,13 +46,30 @@ export function FolderScreen() {
   });
   const visibleFiles = [...contents.files, ...inlined];
   const iliasUrl = folder.iliasUrl;
-  const barTitle = folder.session ? sessionPageTitle(folder.session, today) : isTop ? folderTitle(folder) : folder.title;
+  const barTitle = folder.session
+    ? sessionPageTitle(folder.session, today)
+    : isTop
+      ? folderTitle(folder)
+      : folder.title;
   // What the rows below carry as "neu" or "Text geändert" is listed there, not twice (as on the module page).
   const fresh = documents.newFiles.filter((file) => file.topFolderId === folder.id);
-  const news = isTop ? newsOffPage(documents.changes.filter((change) => change.moduleId === folder.id), fresh, pageEntryKeys(contents, (id) => documents.folder(id))) : null;
+  const news = isTop
+    ? newsOffPage(
+        documents.changes.filter((change) => change.moduleId === folder.id),
+        fresh,
+        pageEntryKeys(contents, (id) => documents.folder(id)),
+      )
+    : null;
   const top = news ? (
     <>
-      <ChangeList changes={news.changes} files={news.files} total={fresh.length} today={today} onFolder={openFolder} onMore={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: folder.id } })} />
+      <ChangeList
+        changes={news.changes}
+        files={news.files}
+        total={fresh.length}
+        today={today}
+        onFolder={openFolder}
+        onMore={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: folder.id } })}
+      />
       <CoursePages pages={documents.coursePages.filter((page) => page.folderId === folder.id)} withWeek />
     </>
   ) : null;
@@ -64,7 +81,9 @@ export function FolderScreen() {
         back: true,
         below: isTop ? undefined : <FolderContext contents={contents} today={today} />,
         actions: [
-          ...(iliasUrl ? [{ icon: "safari" as const, label: "In ILIAS öffnen", onPress: () => void Linking.openURL(iliasUrl) }] : []),
+          ...(iliasUrl
+            ? [{ icon: "safari" as const, label: "In ILIAS öffnen", onPress: () => void Linking.openURL(iliasUrl) }]
+            : []),
           ...(visibleFiles.length
             ? [
                 {

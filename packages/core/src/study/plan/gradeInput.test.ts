@@ -26,7 +26,8 @@ describe("grade input (BRPO § 19 (1))", () => {
     expect(parseDecimalGrade("1,85", scale)).toEqual({ kind: "grade", value: 1.85 });
     expect(parseDecimalGrade("2,4", scale)).toEqual({ kind: "grade", value: 2.4 });
     expect(parseDecimalGrade("", scale)).toEqual({ kind: "empty" });
-    for (const text of ["4,5", "0,9", "5", "1,234", "zwei"]) expect(parseDecimalGrade(text, scale), text).toEqual({ kind: "invalid" });
+    for (const text of ["4,5", "0,9", "5", "1,234", "zwei"])
+      expect(parseDecimalGrade(text, scale), text).toEqual({ kind: "invalid" });
   });
 
   it("asks for a grade step after an exam, any decimal grade when recognised, nothing otherwise (bug B1)", () => {

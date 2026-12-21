@@ -33,7 +33,17 @@ export function Stroke({ from, to, colour }: { from: Point; to: Point; colour: s
   );
 }
 
-export function Station({ station, at, selected, onPress }: { station: StationView; at: Point; selected: boolean; onPress: () => void }) {
+export function Station({
+  station,
+  at,
+  selected,
+  onPress,
+}: {
+  station: StationView;
+  at: Point;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const tone = station.extra ? colors.warn : colors.accentText;
@@ -77,9 +87,26 @@ export function Station({ station, at, selected, onPress }: { station: StationVi
 /** A milestone's diamond: filled when done, dashed when optional, its edge in the colour of its state. Also the key's swatch. */
 export function Diamond({ state, open = false }: { state: DiamondState; open?: boolean }) {
   const { colors } = useTheme();
-  const edge = state === "done" ? colors.good : state === "missed" ? colors.bad : state === "option" ? colors.muted : state === "passed" ? colors.faint : colors.accentText;
+  const edge =
+    state === "done"
+      ? colors.good
+      : state === "missed"
+        ? colors.bad
+        : state === "option"
+          ? colors.muted
+          : state === "passed"
+            ? colors.faint
+            : colors.accentText;
   const fill = state === "done" ? colors.good : open ? colors.accentSoft : colors.card;
-  return <View style={[styles.diamond, { borderColor: edge, backgroundColor: fill, borderStyle: state === "option" ? "dashed" : "solid" }, open ? styles.diamondOpen : null]} />;
+  return (
+    <View
+      style={[
+        styles.diamond,
+        { borderColor: edge, backgroundColor: fill, borderStyle: state === "option" ? "dashed" : "solid" },
+        open ? styles.diamondOpen : null,
+      ]}
+    />
+  );
 }
 
 export function Goal({ at, reached, late, label }: { at: Point; reached: boolean; late: boolean; label: string }) {
@@ -87,7 +114,11 @@ export function Goal({ at, reached, late, label }: { at: Point; reached: boolean
   const { colors } = theme;
   const tone = late ? colors.warn : reached ? colors.good : colors.accentText;
   return (
-    <View accessible accessibilityLabel={label} style={[styles.goal, { left: at.x - 22, top: at.y - 22, backgroundColor: theme.tint(tone, "chip", colors.card) }]}>
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.goal, { left: at.x - 22, top: at.y - 22, backgroundColor: theme.tint(tone, "chip", colors.card) }]}
+    >
       <View style={[styles.goalInner, { borderColor: tone, backgroundColor: reached ? tone : colors.card }]}>
         <Icon name="graduationcap.fill" size={ICON.row} color={reached ? colors.onAccent : tone} />
       </View>
@@ -102,10 +133,16 @@ export function Pin({ at, pill, width }: { at: Point; pill: Box; width: number }
   const right = pill.left >= at.x;
   return (
     <>
-      <View pointerEvents="none" style={[styles.pinHalo, { left: at.x - 8, top: at.y - 8, backgroundColor: colors.accentSoft }]} />
+      <View
+        pointerEvents="none"
+        style={[styles.pinHalo, { left: at.x - 8, top: at.y - 8, backgroundColor: colors.accentSoft }]}
+      />
       {/* The progress fill, not the accent: the dark Obsidian accent is a button's fill, below 3:1 on the card (review C1). Its eye
           is a hole in the card's colour, which reads on every look's pin. */}
-      <View pointerEvents="none" style={[styles.pin, { left: at.x - 9, top: at.y - 9 * Math.SQRT2 - 9, backgroundColor: colors.progress }]}>
+      <View
+        pointerEvents="none"
+        style={[styles.pin, { left: at.x - 9, top: at.y - 9 * Math.SQRT2 - 9, backgroundColor: colors.progress }]}
+      >
         <View style={[styles.pinEye, { backgroundColor: colors.card }]} />
       </View>
       <View
@@ -113,7 +150,11 @@ export function Pin({ at, pill, width }: { at: Point; pill: Box; width: number }
         style={[
           styles.pill,
           { top: pill.top, height: pill.height, backgroundColor: colors.accent },
-          over ? { left: pill.left, width: pill.width, alignItems: "center" } : right ? { left: pill.left } : { right: width - pill.left - pill.width },
+          over
+            ? { left: pill.left, width: pill.width, alignItems: "center" }
+            : right
+              ? { left: pill.left }
+              : { right: width - pill.left - pill.width },
         ]}
       >
         <Txt variant="label" tone="onAccent" numberOfLines={1}>
@@ -124,7 +165,17 @@ export function Pin({ at, pill, width }: { at: Point; pill: Box; width: number }
   );
 }
 
-export function Label({ box, lines, tone, onPress }: { box: Box; lines: readonly [string, string]; tone: "text" | "accentText" | "warn" | "good"; onPress?: () => void }) {
+export function Label({
+  box,
+  lines,
+  tone,
+  onPress,
+}: {
+  box: Box;
+  lines: readonly [string, string];
+  tone: "text" | "accentText" | "warn" | "good";
+  onPress?: () => void;
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -149,12 +200,34 @@ const styles = StyleSheet.create({
   station: { position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   halo: { position: "absolute", width: 40, height: 40, borderRadius: RADIUS.pill },
   chosen: { position: "absolute", width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: 1.5 },
-  leave: { width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5, borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
+  leave: {
+    width: RING,
+    height: RING,
+    borderRadius: RING / 2,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   label: { alignItems: "center" },
   diamond: { width: 11, height: 11, borderWidth: 1.5, transform: [{ rotate: "45deg" }] },
   diamondOpen: { width: 13, height: 13, borderWidth: 2 },
-  goal: { position: "absolute", width: 44, height: 44, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
-  goalInner: { width: 34, height: 34, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  goal: {
+    position: "absolute",
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  goalInner: {
+    width: 34,
+    height: 34,
+    borderRadius: RADIUS.pill,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   pinHalo: { position: "absolute", width: 16, height: 16, borderRadius: RADIUS.pill },
   pin: {
     position: "absolute",

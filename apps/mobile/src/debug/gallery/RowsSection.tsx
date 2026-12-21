@@ -45,7 +45,12 @@ export function RowsSection() {
           block={{ code: "S100", color: moduleColour(look, 1) }}
           states={chapterDone ? [{ label: "erledigt", tone: "good" }] : [{ label: "überfällig", tone: "warn" }]}
           meta="45 Min."
-          end={{ kind: "check", checked: chapterDone, onToggle: () => setChapterDone((v) => !v), label: "Kapitel abhaken" }}
+          end={{
+            kind: "check",
+            checked: chapterDone,
+            onToggle: () => setChapterDone((v) => !v),
+            label: "Kapitel abhaken",
+          }}
           onPress={() => setChapterDone((v) => !v)}
         />
         <DenseRow
@@ -69,7 +74,10 @@ export function RowsSection() {
         <Row
           symbol={{ name: "calendar", color: colors.accentText }}
           title="B.Sc. Economics and Business Administration"
-          pills={[{ label: "neu", tone: "info" }, { label: "Pflicht", tone: "accent" }]}
+          pills={[
+            { label: "neu", tone: "info" },
+            { label: "Pflicht", tone: "accent" },
+          ]}
           meta={joinParts("180 ECTS", "6 Semester")}
           end={{ kind: "pick", picked }}
           onPress={() => setPicked((v) => !v)}
@@ -82,7 +90,12 @@ export function RowsSection() {
           end={{ kind: "chevron" }}
           onPress={() => undefined}
         />
-        <CompactRow title="@studium-autopilot/core" detail="Reine Logik ohne RN" state="Aktiv" onPress={() => undefined} />
+        <CompactRow
+          title="@studium-autopilot/core"
+          detail="Reine Logik ohne RN"
+          state="Aktiv"
+          onPress={() => undefined}
+        />
       </RowGroup>
 
       <RowGroup label="Einstellungen & Formular">
@@ -98,20 +111,8 @@ export function RowsSection() {
           picked={appearance === "light"}
           onPress={() => setAppearance("light")}
         />
-        <SettingRow
-          symbol="moon"
-          title="Dunkel"
-          picked={appearance === "dark"}
-          onPress={() => setAppearance("dark")}
-        />
-        <SettingRow
-          symbol="lock"
-          title="Uni-Login"
-          state="Gesperrt"
-          detail="Passwort prüfen"
-          tone="warn"
-          disabled
-        />
+        <SettingRow symbol="moon" title="Dunkel" picked={appearance === "dark"} onPress={() => setAppearance("dark")} />
+        <SettingRow symbol="lock" title="Uni-Login" state="Gesperrt" detail="Passwort prüfen" tone="warn" disabled />
         <SwitchRow
           title="Vor der Vorlesung planen"
           detail="Ordnet Kapitel vor dem Vorlesungstermin ein"

@@ -27,7 +27,9 @@ export interface PageSectionsProps {
 export function PageSections({ blocks, change, today, week }: PageSectionsProps) {
   const see = useSeenOnLeave();
   const layout = pageLayout(blocks, change?.units ?? []);
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(layout.sections.filter((s) => s.open).map((s) => s.index)));
+  const [open, setOpen] = useState<ReadonlySet<number>>(
+    () => new Set(layout.sections.filter((s) => s.open).map((s) => s.index)),
+  );
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
   const toggle = (section: SectionView) => {
     const next = new Set(open);
@@ -86,7 +88,11 @@ function SectionRow({ section, open, onPress }: { section: SectionView; open: bo
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      style={({ pressed }) => [styles.row, { borderTopColor: colors.border }, pressed ? { backgroundColor: colors.surface2 } : null]}
+      style={({ pressed }) => [
+        styles.row,
+        { borderTopColor: colors.border },
+        pressed ? { backgroundColor: colors.surface2 } : null,
+      ]}
     >
       <View style={styles.flex}>
         <View style={styles.titleLine}>
@@ -122,7 +128,11 @@ function EditRow({ units, head, onExpand }: { units: readonly UnitChange[]; head
         }}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        style={({ pressed }) => [styles.row, { borderTopColor: colors.border }, pressed ? { backgroundColor: colors.surface2 } : null]}
+        style={({ pressed }) => [
+          styles.row,
+          { borderTopColor: colors.border },
+          pressed ? { backgroundColor: colors.surface2 } : null,
+        ]}
       >
         <View style={styles.flex}>
           {head}
@@ -139,7 +149,9 @@ function EditRow({ units, head, onExpand }: { units: readonly UnitChange[]; head
 function ChangeBox({ units }: { units: readonly UnitChange[] }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.box, { backgroundColor: colors.card, borderColor: colors.frame, borderLeftColor: colors.info }]}>
+    <View
+      style={[styles.box, { backgroundColor: colors.card, borderColor: colors.frame, borderLeftColor: colors.info }]}
+    >
       <UnitChanges units={units} />
     </View>
   );
@@ -150,7 +162,12 @@ const styles = StyleSheet.create({
   changeLine: { flexDirection: "row", alignItems: "center", gap: SPACE.s, flexWrap: "wrap" },
   section: { gap: SPACE.s },
   row: {
-    flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.m,
+    minHeight: TAP,
+    paddingVertical: SPACE.s,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   titleLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.s, rowGap: SPACE.xs },
   title: { flexShrink: 1 },

@@ -14,12 +14,10 @@ import {
   type ProgrammeFamily,
   type SemesterName,
 } from "@studium-autopilot/core";
-import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
-import { type AnsweredTrack, shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { Button, gradeDraft, SPACE, targetHint, useLayout, useReduceMotion } from "../../ui";
+import { Animated, Easing, Linking } from "react-native";
+import { shallowEqual, useActions, useSnapshotSelector, type AnsweredTrack } from "../../state/store";
+import { gradeDraft, targetHint, useLayout, useReduceMotion } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
@@ -29,12 +27,31 @@ import { useUniLogin } from "../settings/UniLoginForm";
 import { FolderStep, useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
 import { heldTrack, obsidianFor } from "./heldTrack";
-import { StackedFrame, WideFrame, type Anchor, type FrameParts } from "./OnboardingFrame";
+import { anchorOf, OnboardingAction } from "./OnboardingAction";
+import { StackedFrame, WideFrame, type FrameParts } from "./OnboardingFrame";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
-import { furthestOf, neighbour, obsidianLeftOut, obsidianTaken, onboardingSteps, shownStep, stepCount, summarySteps, type OnboardingStep } from "./onboardingSteps";
-import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
-import { AboutStep, InterestsStep, LoginStep, PoStep, ProgrammeStep, StartStep, StorageStep, TrackStep } from "./OnboardingStepViews";
+import {
+  furthestOf,
+  neighbour,
+  obsidianLeftOut,
+  obsidianTaken,
+  onboardingSteps,
+  shownStep,
+  stepCount,
+  summarySteps,
+  type OnboardingStep,
+} from "./onboardingSteps";
+import {
+  AboutStep,
+  InterestsStep,
+  LoginStep,
+  PoStep,
+  ProgrammeStep,
+  StartStep,
+  StorageStep,
+  TrackStep,
+} from "./OnboardingStepViews";
 import { PartStep } from "./PartStep";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
@@ -44,8 +61,6 @@ import { WelcomeStep } from "./WelcomeStep";
 /** How far a step slides in from the side it comes from, and how long it takes. */
 const SLIDE = 24;
 const SLIDE_MS = 260;
-/** The step's button on an iPad, where it follows the step instead of spanning the phone: a clear target, not a bar. */
-const REGULAR_BUTTON = 240;
 
 /**
  * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, the Nebenfach or second subject of a degree made
@@ -71,7 +86,16 @@ const REGULAR_BUTTON = 240;
  */
 export function OnboardingScreen() {
   const actions = useActions();
-  const { study, interests, ready, onboarded, settings } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, ready: s.ready, onboarded: s.onboarded, settings: s.settings }), shallowEqual);
+  const { study, interests, ready, onboarded, settings } = useSnapshotSelector(
+    (s) => ({
+      study: s.study,
+      interests: s.interests,
+      ready: s.ready,
+      onboarded: s.onboarded,
+      settings: s.settings,
+    }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const { regular, wide } = useLayout();
   const reduce = useReduceMotion();
@@ -85,7 +109,9 @@ export function OnboardingScreen() {
   const [firstName, setFirstName] = useState("");
   const [targetGrade, setTargetGrade] = useState("");
   /** "Mein Studiengang fehlt": its name from the university's list, which the programme step's button waits for (`MissingProgramme`). */
-  const [missingName, setMissingName] = useState(() => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "");
+  const [missingName, setMissingName] = useState(
+    () => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "",
+  );
   const [motion] = useState(() => new Animated.Value(1));
   const [direction, setDirection] = useState<1 | -1>(1);
   /** The answers from Obsidian, null without a link; the steps of them the student opened again stay in the path. */
@@ -129,9 +155,11 @@ export function OnboardingScreen() {
     // the Variante only under the PO it was answered for: this closure may be the one a sign-in started with, from before an
     // Obsidian link changed the programme, and a start tap's move may still be on its way.
     const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
-    void actions.completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: programmeId } }).finally(() => {
-      finishing.current = false;
-    });
+    void actions
+      .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: programmeId } })
+      .finally(() => {
+        finishing.current = false;
+      });
   };
   // Held here, not in the step: "Verbinden" is the step's button, pinned where Weiter is.
   const login = useUniLogin(() => finish());
@@ -158,14 +186,20 @@ export function OnboardingScreen() {
   // Each step slides in a little from the side it comes from; under Reduce Motion it fades in place.
   useEffect(() => {
     motion.setValue(0);
-    Animated.timing(motion, { toValue: 1, duration: SLIDE_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(motion, {
+      toValue: 1,
+      duration: SLIDE_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
   }, [step, motion]);
 
   /** Vorname and Zielnote, both optional, stored as their step is left either way, as Einstellungen' sheets store them. */
   const storeAbout = () => {
     const name = firstName.trim() || undefined;
     if (name !== study.profile.firstName) void actions.answerFirstStart({ firstName: name });
-    if (!other && grade.kind === "grade" && grade.value !== study.profile.targetGrade) void actions.answerFirstStart({ targetGrade: grade.value });
+    if (!other && grade.kind === "grade" && grade.value !== study.profile.targetGrade)
+      void actions.answerFirstStart({ targetGrade: grade.value });
   };
   const goTo = (next: OnboardingStep) => {
     // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
@@ -190,7 +224,8 @@ export function OnboardingScreen() {
    * The programme, with the parts of the degree it heads (the stored ones that still fit it kept, `partsOfPick`); a single
    * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
    */
-  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) => void actions.answerFirstStart({ programme, parts });
+  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) =>
+    void actions.answerFirstStart({ programme, parts });
   /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
   const pickPart = (subject: ProgrammeFamily | null) => {
     if (!degree) return;
@@ -217,18 +252,35 @@ export function OnboardingScreen() {
     ) : step === "programme" ? (
       <ProgrammeStep
         onPicked={(picked) => pickProgramme(poOfFamily(picked, programmeId, studyStart, today))}
-        missing={{ picked: other, onPick: () => pickProgramme(OTHER_PROGRAMME), name: missingName, onName: setMissingName }}
+        missing={{
+          picked: other,
+          onPick: () => pickProgramme(OTHER_PROGRAMME),
+          name: missingName,
+          onName: setMissingName,
+        }}
       />
     ) : step === "part" ? (
-      degree ? <PartStep degree={degree} onPicked={pickPart} /> : null
+      degree ? (
+        <PartStep degree={degree} onPicked={pickPart} />
+      ) : null
     ) : step === "start" ? (
       <StartStep value={studyStart} onChange={changeStart} />
     ) : step === "po" ? (
-      family ? <PoStep family={family} choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} /> : null
+      family ? (
+        <PoStep family={family} choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} />
+      ) : null
     ) : step === "track" ? (
       <TrackStep value={track ?? "open"} onChange={(id) => setPicked({ id, of: programmeId })} />
     ) : step === "about" ? (
-      <AboutStep name={firstName} onName={setFirstName} grade={targetGrade} onGrade={setTargetGrade} hint={targetHint(study.catalog.grades)} gradeProblem={grade.kind === "invalid"} withGrade={!other} />
+      <AboutStep
+        name={firstName}
+        onName={setFirstName}
+        grade={targetGrade}
+        onGrade={setTargetGrade}
+        hint={targetHint(study.catalog.grades)}
+        gradeProblem={grade.kind === "invalid"}
+        withGrade={!other}
+      />
     ) : step === "interests" ? (
       <InterestsStep />
     ) : step === "storage" && folder ? (
@@ -239,47 +291,27 @@ export function OnboardingScreen() {
     ) : (
       <LoginStep fields={login.fields} remedy={login.remedy} />
     );
-  const buttonStyle = regular ? styles.regularButton : null;
   // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
   const pull = () => {
     setNoObsidian(false);
     Linking.openURL(OBSIDIAN_PULL_URL).catch(() => setNoObsidian(true));
   };
-  const action =
-    step === "login" ? (
-      <View style={regular ? styles.besideButtons : styles.stackedButtons}>
-        <Button label="Verbinden" variant="main" wide={!regular} style={buttonStyle} {...login.connect} />
-        <Button label="Später" variant="quiet" wide={!regular} onPress={finish} />
-      </View>
-    ) : step === "welcome" && fromObsidian === null ? (
-      // A third button takes a line of its own under the row: beside the two it ran out of a wide window.
-      <View style={regular ? styles.welcomeButtons : styles.stackedButtons}>
-        <View style={regular ? styles.besideButtons : styles.stackedButtons}>
-          <Button label="Los geht’s" variant="main" wide={!regular} style={buttonStyle} onPress={() => go(1)} />
-          {welcomeOffersObsidian(desktopScreens()) ? <Button label="Von Obsidian umsteigen" variant="quiet" wide={!regular} onPress={pull} /> : null}
-        </View>
-        {welcomeOffersJoin(desktopScreens(), settings.relay) ? (
-          <Button
-            label="Ich nutze die App schon auf einem anderen Gerät"
-            variant="quiet"
-            wide={!regular}
-            flush={regular ? "leading" : undefined}
-            onPress={() => router.push("/verbinden")}
-          />
-        ) : null}
-      </View>
-    ) : step === "storage" && folder && folder.state?.kind !== "ready" ? (
-      <Button label="Ordner wählen" variant="main" wide={!regular} style={buttonStyle} disabled={folder.state === null} onPress={() => void folder.pick()} />
-    ) : (
-      <Button
-        label={step === "welcome" ? "Los geht’s" : "Weiter"}
-        variant="main"
-        wide={!regular}
-        style={buttonStyle}
-        disabled={(step === "about" && grade.kind === "invalid" && !other) || (step === "programme" && missingUnnamed)}
-        onPress={() => go(1)}
-      />
-    );
+  const action = (
+    <OnboardingAction
+      step={step}
+      regular={regular}
+      fromObsidian={fromObsidian}
+      relay={settings.relay}
+      loginConnect={login.connect}
+      folder={folder}
+      continueDisabled={
+        (step === "about" && grade.kind === "invalid" && !other) || (step === "programme" && missingUnnamed)
+      }
+      onGo={go}
+      onFinish={finish}
+      onPullObsidian={pull}
+    />
+  );
   const draft: OnboardingDraft = {
     studyStart,
     track: track ?? "open",
@@ -299,33 +331,20 @@ export function OnboardingScreen() {
     action,
     summary:
       step === "welcome" && !taken.length ? null : (
-        <OnboardingSummary steps={summarySteps(steps, step, furthest, beside, taken)} current={beside ? step : null} draft={draft} onOpen={open} />
+        <OnboardingSummary
+          steps={summarySteps(steps, step, furthest, beside, taken)}
+          current={beside ? step : null}
+          draft={draft}
+          onOpen={open}
+        />
       ),
     motion: {
       opacity: motion,
-      transform: [{ translateX: reduce ? 0 : motion.interpolate({ inputRange: [0, 1], outputRange: [direction * SLIDE, 0] }) }],
+      transform: [
+        { translateX: reduce ? 0 : motion.interpolate({ inputRange: [0, 1], outputRange: [direction * SLIDE, 0] }) },
+      ],
     },
   };
   if (beside) return <WideFrame parts={parts} welcome={step === "welcome"} />;
   return <StackedFrame parts={parts} anchor={anchorOf(step, regular)} />;
 }
-
-/**
- * Where a stacked step stands. On a phone at the bottom, over Weiter, except the Studiengang: its degrees switch lists of 2 to
- * 10 rows, and a list that grew upward would move the switch under the finger (design.md: switching never moves the control);
- * and the part step, a list as long as the subjects that combine, read from the top as the Studiengang's.
- * On an iPad, whose button follows the step, from the top; the welcome in the middle.
- */
-function anchorOf(step: OnboardingStep, regular: boolean): Anchor {
-  if (regular) return step === "welcome" ? "centre" : "top";
-  return step === "programme" || step === "part" ? "top" : "bottom";
-}
-
-const styles = StyleSheet.create({
-  regularButton: { minWidth: REGULAR_BUTTON },
-  // Side by side while they fit, the next one under where it doesn't (large text on an iPad: "Von Obsidian umsteigen" beside
-  // "Los geht’s"). Across the column, so the wrap and a label's second line measure against its width, not the row's own.
-  besideButtons: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
-  stackedButtons: { alignSelf: "stretch", gap: SPACE.xs },
-  welcomeButtons: { gap: SPACE.xs },
-});

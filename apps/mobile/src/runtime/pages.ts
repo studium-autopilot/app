@@ -29,7 +29,10 @@ const PROGRAMME_PAGES: ReadonlySet<string> = new Set(["/lernplan", "/pruefungen"
 /** ≡'s two lists of pages, without the programme's pages where the app doesn't have it (`other`). */
 export function menuPages(other: boolean): { study: readonly StudyPage[]; campus: readonly CampusPage[] } {
   if (!other) return { study: STUDY_PAGES, campus: CAMPUS_PAGES };
-  return { study: STUDY_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)), campus: CAMPUS_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)) };
+  return {
+    study: STUDY_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)),
+    campus: CAMPUS_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)),
+  };
 }
 
 type StudyPage = (typeof STUDY_PAGES)[number];
@@ -39,7 +42,11 @@ type CampusPage = (typeof CAMPUS_PAGES)[number];
 export const PAGES = [...STUDY_PAGES, ...CAMPUS_PAGES] as const;
 
 /** Einstellungen, a page like the others since ≡ lists it (Obsidian's "Einstellungen & Hilfe" was a page in its sidebar). */
-export const SETTINGS_PAGE = { href: "/einstellungen", label: "Einstellungen", symbol: "gearshape" } as const satisfies { href: string; label: string; symbol: SFSymbol };
+export const SETTINGS_PAGE = {
+  href: "/einstellungen",
+  label: "Einstellungen",
+  symbol: "gearshape",
+} as const satisfies { href: string; label: string; symbol: SFSymbol };
 
 export type PageHref = (typeof PAGES)[number]["href"] | typeof SETTINGS_PAGE.href;
 
@@ -53,7 +60,14 @@ const UNDER_STUDY: ReadonlySet<string> = new Set(["musterplan", "suche"]);
 export function openInMenu(pathname: string): { page: PageHref | null; module: string | null } {
   const [first = "", second, third] = pathname.split("/").filter(Boolean);
   // A module's Modulinfo (`/studium/info/[code]`) highlights its module, as its page does.
-  const code = first === "studium" ? (second === "info" ? third : second && !UNDER_STUDY.has(second) ? second : undefined) : undefined;
+  const code =
+    first === "studium"
+      ? second === "info"
+        ? third
+        : second && !UNDER_STUDY.has(second)
+          ? second
+          : undefined
+      : undefined;
   const module = code === undefined ? null : decodeComponent(code);
   if (module) return { page: null, module };
   return { page: [...PAGES, SETTINGS_PAGE].find((p) => p.href === `/${first}`)?.href ?? null, module: null };
@@ -78,7 +92,8 @@ export function replacedPath(path: string): string {
   if (module?.[1]) return segment(module[1]) ? `/studium/${module[1]}` : "/studium";
   // Only one segment: `folder=../abgleich` opened a sheet outside Unterlagen.
   const course = /^\/unterlagen\/kursseite\?(?:[^#]*&)?folder=([^&#]*)/.exec(route);
-  if (course?.[1] !== undefined) return /^[^/?&#]+$/.test(course[1]) && segment(course[1]) ? `/unterlagen/${course[1]}` : "/studium";
+  if (course?.[1] !== undefined)
+    return /^[^/?&#]+$/.test(course[1]) && segment(course[1]) ? `/unterlagen/${course[1]}` : "/studium";
   return /^\/unterlagen(?:\/kursseite)?\/?(?:[?#]|$)/.test(route) ? "/studium" : path;
 }
 

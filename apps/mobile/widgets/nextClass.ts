@@ -5,7 +5,15 @@
  */
 import { addDays, planWeek, type BerlinTime, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
 import { roomForm } from "../src/ui/charts/pure";
-import { COURSE_KIND_LABEL, joinParts, shortDate, time, timeRange, unofficialLabel, weekdayShort } from "../src/ui/text";
+import {
+  COURSE_KIND_LABEL,
+  joinParts,
+  shortDate,
+  time,
+  timeRange,
+  unofficialLabel,
+  weekdayShort,
+} from "../src/ui/text";
 import type { ClassItem, ClassProps } from "./props";
 import { emptyWeekText } from "./today";
 
@@ -15,7 +23,8 @@ export function nextSession(snapshot: WidgetSnapshot, at: BerlinTime): WidgetSes
   for (const session of snapshot.weeks.flatMap((week) => week.sessions)) {
     if (session.placeholder || session.cancelReason !== null) continue;
     if (session.date < at.date || (session.date === at.date && session.endMinute <= at.minute)) continue;
-    if (!next || session.date < next.date || (session.date === next.date && session.startMinute < next.startMinute)) next = session;
+    if (!next || session.date < next.date || (session.date === next.date && session.startMinute < next.startMinute))
+      next = session;
   }
   return next;
 }
@@ -25,7 +34,13 @@ function classItem(session: WidgetSession, at: BerlinTime): ClassItem {
   const code = session.moduleCode ?? kind;
   const today = session.date === at.date;
   const running = today && session.startMinute <= at.minute;
-  const day = running ? "jetzt" : today ? "heute" : session.date === addDays(at.date, 1) ? "morgen" : weekdayShort(session.date);
+  const day = running
+    ? "jetzt"
+    : today
+      ? "heute"
+      : session.date === addDays(at.date, 1)
+        ? "morgen"
+        : weekdayShort(session.date);
   const range = timeRange(session.startMinute, session.endMinute);
   const when = running
     ? `jetzt bis ${time(session.endMinute)}`

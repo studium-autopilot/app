@@ -10,12 +10,22 @@ const I = "https://ovidius.uni-tuebingen.de";
 describe("calendar subscription", () => {
   const MODAL = `${I}/ilias.php?baseClass=ildashboardgui&cmdNode=x1:y2&cmdClass=ilcalendarsubscriptiongui&cmd=getModalForSubscription&category_id=0&seed=2026-11-01&cmdMode=asynch`;
   it("finds the modal address in the page script, also in JSON escaping", () => {
-    expect(readSubscriptionModalUrl(parseHtml(calendar), `${I}/ilias.php?baseClass=ildashboardgui&cmdClass=ilcalendarinboxgui`)).toMatchObject({ kind: "ok", value: MODAL });
-    const json = calendar.replace('"ajaxRenderUrl":"ilias.php?baseClass=ildashboardgui&cmdNode=x1:y2&cmdClass=ilcalendarsubscriptiongui',
-      '"ajaxRenderUrl":"\\/ilias.php?baseClass=ildashboardgui\\u0026cmdNode=x1:y2\\u0026cmdClass=ilcalendarsubscriptiongui');
+    expect(
+      readSubscriptionModalUrl(
+        parseHtml(calendar),
+        `${I}/ilias.php?baseClass=ildashboardgui&cmdClass=ilcalendarinboxgui`,
+      ),
+    ).toMatchObject({ kind: "ok", value: MODAL });
+    const json = calendar.replace(
+      '"ajaxRenderUrl":"ilias.php?baseClass=ildashboardgui&cmdNode=x1:y2&cmdClass=ilcalendarsubscriptiongui',
+      '"ajaxRenderUrl":"\\/ilias.php?baseClass=ildashboardgui\\u0026cmdNode=x1:y2\\u0026cmdClass=ilcalendarsubscriptiongui',
+    );
     expect(json).toContain("\\u0026cmdClass");
     expect(readSubscriptionModalUrl(parseHtml(json), `${I}/`)).toMatchObject({ kind: "ok", value: MODAL });
-    expect(readSubscriptionModalUrl(parseHtml(calendar.split("ilcalendarsubscriptiongui").join("ilcalendarxgui")), `${I}/`).kind).toBe("unknown");
+    expect(
+      readSubscriptionModalUrl(parseHtml(calendar.split("ilcalendarsubscriptiongui").join("ilcalendarxgui")), `${I}/`)
+        .kind,
+    ).toBe("unknown");
     expect(readSubscriptionModalUrl(parseHtml(iliasLogin), `${I}/`).kind).toBe("login");
   });
 

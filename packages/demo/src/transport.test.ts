@@ -9,8 +9,18 @@ describe("demo transport smoke", () => {
     expect(await setup.verify()).toEqual({ kind: "done", outcome: { kind: "ok", passwordSent: true } });
     expect(await demoSetup(MONDAY, "zxabc01").verify()).toEqual({ kind: "done", outcome: { kind: "rejected" } });
     const transport = createDemoTransport({ clock: MONDAY });
-    await expect(transport.text({ url: "https://example.org/", method: "GET", headers: {}, body: null, redirect: "follow", timeoutMs: 1, maxBytes: 1e6, signal: null }))
-      .rejects.toMatchObject({ kind: "network" });
+    await expect(
+      transport.text({
+        url: "https://example.org/",
+        method: "GET",
+        headers: {},
+        body: null,
+        redirect: "follow",
+        timeoutMs: 1,
+        maxBytes: 1e6,
+        signal: null,
+      }),
+    ).rejects.toMatchObject({ kind: "network" });
   });
 
   it("crawls every demo ILIAS container and downloads valid PDF/ZIP bytes", async () => {
@@ -30,7 +40,10 @@ describe("demo transport smoke", () => {
     const iliasUrl = await setup.client.calendarFeedUrl();
     expect(iliasUrl.kind).toBe("ok");
     const almaUrl = await setup.alma.timetableFeedUrl();
-    expect(almaUrl).toMatchObject({ kind: "ok", value: expect.stringContaining("individualTimetableCalendarExport.faces?user=") });
+    expect(almaUrl).toMatchObject({
+      kind: "ok",
+      value: expect.stringContaining("individualTimetableCalendarExport.faces?user="),
+    });
     expect((await setup.alma.enrollments()).kind).toBe("ok");
     const login = almaPasswordLogin({ username: "someone", readPassword: async () => "x" });
     expect(await login.logIn(setup.almaSession, null)).toEqual({ kind: "rejected" });

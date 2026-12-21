@@ -67,9 +67,18 @@ const FLUSH = `INSERT INTO relay_day (day, requests, unauthenticated, rows_read,
 const READ = `SELECT b.step, b.until, b.reasons, t.bytes, CASE WHEN t.put_day = ?1 THEN t.puts ELSE 0 END AS puts, d.requests, d.unauthenticated,
     d.rows_read, d.rows_written, d.r2_reads, d.r2_lists, d.creations
   FROM relay_totals t JOIN relay_brake b ON b.id = 1 LEFT JOIN relay_day d ON d.day = ?1 WHERE t.id = 1`;
-const RAISE = "UPDATE relay_brake SET step = ?2, until = ?3, reasons = ?4 WHERE id = 1 AND (until <= ?1 OR step < ?2) RETURNING step";
+const RAISE =
+  "UPDATE relay_brake SET step = ?2, until = ?3, reasons = ?4 WHERE id = 1 AND (until <= ?1 OR step < ?2) RETURNING step";
 
-type DayRow = { requests: number | null; unauthenticated: number | null; rows_read: number | null; rows_written: number | null; r2_reads: number | null; r2_lists: number | null; creations: number | null };
+type DayRow = {
+  requests: number | null;
+  unauthenticated: number | null;
+  rows_read: number | null;
+  rows_written: number | null;
+  r2_reads: number | null;
+  r2_lists: number | null;
+  creations: number | null;
+};
 
 const batchOf = (row: DayRow): Batch & { creations: number } => ({
   requests: row.requests ?? 0,
@@ -162,13 +171,24 @@ export function createLedger(deps: RelayDeps): Ledger {
     const on = day;
     const raisesBefore = raises;
     try {
-      const [row] = await rowsOf<DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number }>(meter.db.prepare(READ).bind(on));
+      const [row] = await rowsOf<
+        DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number }
+      >(meter.db.prepare(READ).bind(on));
       if (!row) return;
-      const stored: BrakeRow = { step: Math.min(3, Math.max(0, row.step)) as Step, until: row.until, reasons: row.reasons };
+      const stored: BrakeRow = {
+        step: Math.min(3, Math.max(0, row.step)) as Step,
+        until: row.until,
+        reasons: row.reasons,
+      };
       // A read this isolate raised the brake during may answer the row from before the raise: it never takes the raise back.
       const now = deps.clock.now();
       const storedStep = stored.until > now ? stored.step : 0;
-      if (raises === raisesBefore || storedStep > inForce(now) || (storedStep === inForce(now) && stored.until >= brake.until)) brake = stored;
+      if (
+        raises === raisesBefore ||
+        storedStep > inForce(now) ||
+        (storedStep === inForce(now) && stored.until >= brake.until)
+      )
+        brake = stored;
       known.bytes = row.bytes;
       if (on === day) known.puts = Math.max(known.puts, row.puts);
       takeDay(on, row);
@@ -215,7 +235,8 @@ export function createLedger(deps: RelayDeps): Ledger {
     raises++;
     try {
       const raised = (await rowsOf(meter.db.prepare(RAISE).bind(now, step, until, reasons))).length === 1;
-      if (raised) deps.alert?.(["", "relay_new_paused", "relay_writes_paused", "relay_off"][step] ?? "relay_off", { step });
+      if (raised)
+        deps.alert?.(["", "relay_new_paused", "relay_writes_paused", "relay_off"][step] ?? "relay_off", { step });
       return raised;
     } catch {
       deps.log({ relay_brake_raise: "failed" });
@@ -231,7 +252,11 @@ export function createLedger(deps: RelayDeps): Ledger {
       // Off is held without asking D1 until it ends; otherwise the brake row is read at most once a minute.
       if (inForce(now) < 3 && now - readAt >= BRAKE_READ_MS) await read();
       const sum = totals();
-      return { step: Math.max(inForce(now), brakeStep(budgetCounts(sum)).step) as Step, until: Math.max(brake.until, nextUtcMidnight(deps)), totals: sum };
+      return {
+        step: Math.max(inForce(now), brakeStep(budgetCounts(sum)).step) as Step,
+        until: Math.max(brake.until, nextUtcMidnight(deps)),
+        totals: sum,
+      };
     },
     add(counts) {
       for (const key of KEYS) batch[key] += counts[key] ?? 0;

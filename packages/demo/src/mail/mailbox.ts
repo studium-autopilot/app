@@ -55,7 +55,12 @@ interface Stored {
 
 export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
   const { clock, scenario } = deps;
-  const stored: Stored[] = mailsOf(scenario).map((mail) => ({ mail, receivedAt: receivedAt(mail, clock), seen: mail.seen, answered: mail.answered ?? false }));
+  const stored: Stored[] = mailsOf(scenario).map((mail) => ({
+    mail,
+    receivedAt: receivedAt(mail, clock),
+    seen: mail.seen,
+    answered: mail.answered ?? false,
+  }));
   let nextUid = 200;
 
   const summary = (s: Stored): MailSummary => ({
@@ -71,7 +76,8 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
     hasAttachments: (s.mail.attachments?.length ?? 0) > 0,
     size: 2_000 + plainText(s.mail.blocks).length + (s.mail.attachments?.length ?? 0) * 40_000,
   });
-  const find = (folder: MailFolder, uid: number) => stored.find((s) => s.mail.folder === folder && s.mail.uid === uid) ?? null;
+  const find = (folder: MailFolder, uid: number) =>
+    stored.find((s) => s.mail.folder === folder && s.mail.uid === uid) ?? null;
   const pdfOf = (s: Stored, index: number) => {
     const attachment = s.mail.attachments?.[index];
     return attachment ? pdfDocument(attachment.pages, { landscape: false, header: attachment.header }) : null;
@@ -130,7 +136,9 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
       // The server refuses the message: nothing is sent, nothing lands in Gesendet.
       if (scenario === "fails") return { kind: "refused", code: "554" };
       const uid = nextUid++;
-      const replied = stored.find((s) => mail.inReplyTo !== null && `<demo-${s.mail.folder}-${s.mail.uid}@example.org>` === mail.inReplyTo);
+      const replied = stored.find(
+        (s) => mail.inReplyTo !== null && `<demo-${s.mail.folder}-${s.mail.uid}@example.org>` === mail.inReplyTo,
+      );
       if (replied) replied.answered = true;
       const blocks: MailBlock[] = mail.text
         .split(/\n{2,}/)

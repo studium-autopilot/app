@@ -11,12 +11,35 @@ import type { AppActions } from "./store";
 
 type StudyActions = Pick<
   AppActions,
-  | "updateProfile" | "choosePo" | "chooseFamily" | "chooseParts" | "answerFirstStart" | "followFirstStart" | "sendSuggestion" | "askForProgramme" | "setModuleState" | "saveOwnCourse" | "deleteOwnCourse" | "setEventState" | "addOwnEvent"
-  | "updateOwnEvent" | "deleteOwnEvent" | "setSeriesHidden" | "followGroup" | "hideTopic" | "chooseGroup" | "addTodo"
-  | "setTodoDone" | "deleteTodo"
+  | "updateProfile"
+  | "choosePo"
+  | "chooseFamily"
+  | "chooseParts"
+  | "answerFirstStart"
+  | "followFirstStart"
+  | "sendSuggestion"
+  | "askForProgramme"
+  | "setModuleState"
+  | "saveOwnCourse"
+  | "deleteOwnCourse"
+  | "setEventState"
+  | "addOwnEvent"
+  | "updateOwnEvent"
+  | "deleteOwnEvent"
+  | "setSeriesHidden"
+  | "followGroup"
+  | "hideTopic"
+  | "chooseGroup"
+  | "addTodo"
+  | "setTodoDone"
+  | "deleteTodo"
 >;
 
-export function studyActions(act: Act, actOnDates: Act, suggestions: { postJson?: PostJson; appVersion: string }): StudyActions {
+export function studyActions(
+  act: Act,
+  actOnDates: Act,
+  suggestions: { postJson?: PostJson; appVersion: string },
+): StudyActions {
   const { postJson, appVersion } = suggestions;
   return {
     updateProfile: actOnDates((r, patch) => study.writeProfile(r, patch, "edit")),

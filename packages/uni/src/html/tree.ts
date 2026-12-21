@@ -32,11 +32,54 @@ interface MutableElement extends ElementNode {
   readonly children: HtmlNode[];
 }
 
-const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const VOID = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
 const RAW_TEXT = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes"]);
 const ESCAPABLE_RAW_TEXT = new Set(["textarea", "title"]);
-const CLOSES_P = new Set(["address", "article", "aside", "blockquote", "details", "div", "dl", "fieldset", "figcaption", "figure",
-  "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul"]);
+const CLOSES_P = new Set([
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "details",
+  "div",
+  "dl",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "main",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "ul",
+]);
 const P_SCOPE = ["td", "th", "table", "caption", "button", "template"];
 const TABLE_PARTS = new Set(["td", "th", "tr", "tbody", "thead", "tfoot", "caption"]);
 const CELL_SCOPE = ["td", "th", "table", "caption", "template"];
@@ -67,16 +110,26 @@ function createAttrs(): Record<string, string> {
 }
 
 /** Attributes from `index` (after the tag name) up to ">". */
-function readAttributes(html: string, index: number): { attrs: Record<string, string>; end: number; selfClosing: boolean } {
+function readAttributes(
+  html: string,
+  index: number,
+): { attrs: Record<string, string>; end: number; selfClosing: boolean } {
   const attrs = createAttrs();
   const length = html.length;
   let i = index;
   let selfClosing = false;
   while (i < length) {
     const c = html.charAt(i);
-    if (WHITESPACE.test(c)) { i++; continue; }
+    if (WHITESPACE.test(c)) {
+      i++;
+      continue;
+    }
     if (c === ">") return { attrs, end: i + 1, selfClosing };
-    if (c === "/") { selfClosing = html.charAt(i + 1) === ">"; i++; continue; }
+    if (c === "/") {
+      selfClosing = html.charAt(i + 1) === ">";
+      i++;
+      continue;
+    }
     selfClosing = false;
     const start = i;
     i++; // the first character may be "=" (as in the HTML standard)
@@ -129,14 +182,20 @@ export function parseHtml(input: string): ElementNode {
   };
   const addText = (text: string): void => {
     if (!text) return;
-    top().children.push({ type: "text", text: /[^\t\n\f\r ]/.test(text) || topmost("pre") ? decodeEntities(text) : " " });
+    top().children.push({
+      type: "text",
+      text: /[^\t\n\f\r ]/.test(text) || topmost("pre") ? decodeEntities(text) : " ",
+    });
   };
 
   const length = html.length;
   let i = 0;
   while (i < length) {
     const lt = html.indexOf("<", i);
-    if (lt < 0) { addText(html.slice(i)); break; }
+    if (lt < 0) {
+      addText(html.slice(i));
+      break;
+    }
     if (lt > i) addText(html.slice(i, lt));
     i = lt;
     if (html.startsWith("<!--", i)) {
@@ -153,7 +212,11 @@ export function parseHtml(input: string): ElementNode {
     if (next === "/") {
       END_TAG.lastIndex = i;
       const match = END_TAG.exec(html);
-      if (!match) { addText("<"); i++; continue; }
+      if (!match) {
+        addText("<");
+        i++;
+        continue;
+      }
       const close = html.indexOf(">", i);
       i = close < 0 ? length : close + 1;
       const name = (match[1] ?? "").toLowerCase();
@@ -166,7 +229,11 @@ export function parseHtml(input: string): ElementNode {
     }
     START_TAG.lastIndex = i;
     const match = START_TAG.exec(html);
-    if (!match) { addText("<"); i++; continue; }
+    if (!match) {
+      addText("<");
+      i++;
+      continue;
+    }
     const name = (match[1] ?? "").toLowerCase();
     const attributes = readAttributes(html, i + match[0].length);
     i = attributes.end;

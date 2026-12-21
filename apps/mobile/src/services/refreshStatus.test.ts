@@ -9,8 +9,18 @@ import type { Runtime } from "./runtime";
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const running = (progress: Refresh["progress"]): Refresh => ({
-  running: true, step: "documents", progress, connected: true, downloaded: 0, runs: 1, counted: false, watched: true, outcome: null, lastSuccessAt: null,
-  problem: null, closed: null,
+  running: true,
+  step: "documents",
+  progress,
+  connected: true,
+  downloaded: 0,
+  runs: 1,
+  counted: false,
+  watched: true,
+  outcome: null,
+  lastSuccessAt: null,
+  problem: null,
+  closed: null,
 });
 
 describe("the downloads' total", () => {
@@ -23,8 +33,15 @@ describe("the downloads' total", () => {
     let note: SyncNote | null = noteAfter(null, running(first), null);
     note = noteAfter(running(first), refresh, note);
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
-    const line = refreshFact({ refresh, uniLogin: { state: "verified", stored: true, userName: null, pausedUntil: null, interactive: null } }, "2026-12-14");
-    expect([noteText, line, refreshRunningText(refreshFiles(refresh))]).toEqual(["Lade 0 von 2 …", "Lade 0 von 2 …", "Lade 0 von 2 …"]);
+    const line = refreshFact(
+      { refresh, uniLogin: { state: "verified", stored: true, userName: null, pausedUntil: null, interactive: null } },
+      "2026-12-14",
+    );
+    expect([noteText, line, refreshRunningText(refreshFiles(refresh))]).toEqual([
+      "Lade 0 von 2 …",
+      "Lade 0 von 2 …",
+      "Lade 0 von 2 …",
+    ]);
   });
 
   it("keeps the count through the calendar read after the documents, the same in the note, the documents line and the menu", () => {
@@ -40,7 +57,10 @@ describe("the downloads' total", () => {
     note = noteAfter(null, rt.refresh, note);
     const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
-    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual(["Lade 0 von 2 …", "Lade 0 von 2 …"]);
+    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual([
+      "Lade 0 von 2 …",
+      "Lade 0 von 2 …",
+    ]);
   });
 
   it("keeps the count through a listing after it showed, the same in the note, the documents line and the menu", () => {
@@ -53,20 +73,36 @@ describe("the downloads' total", () => {
     note = noteAfter(null, rt.refresh, note);
     const uniLogin = { state: "verified" as const, stored: true, userName: null, pausedUntil: null, interactive: null };
     const noteText = note?.kind === "loading" ? refreshRunningText(note.files) : null;
-    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual(["Lade 1 von 3 …", "Lade 1 von 3 …"]);
+    expect([noteText, refreshFact({ refresh: rt.refresh, uniLogin }, "2026-12-14")]).toEqual([
+      "Lade 1 von 3 …",
+      "Lade 1 von 3 …",
+    ]);
   });
 
   it("counts the demo's second sync on from the first, once", () => {
     const counts = chainedCounts();
-    expect(counts.of({ listed: 3, toList: 0, downloaded: 2, queued: 0 })).toEqual({ listed: 3, toList: 0, downloaded: 2, queued: 0 });
+    expect(counts.of({ listed: 3, toList: 0, downloaded: 2, queued: 0 })).toEqual({
+      listed: 3,
+      toList: 0,
+      downloaded: 2,
+      queued: 0,
+    });
     counts.ended({ listed: 3, downloaded: 2 });
-    expect(counts.of({ listed: 1, toList: 2, downloaded: 1, queued: 1 })).toEqual({ listed: 4, toList: 2, downloaded: 3, queued: 1 });
+    expect(counts.of({ listed: 1, toList: 2, downloaded: 1, queued: 1 })).toEqual({
+      listed: 4,
+      toList: 2,
+      downloaded: 3,
+      queued: 1,
+    });
     counts.ended({ listed: 2, downloaded: 2 });
     expect(counts.of({ listed: 0, toList: 0, downloaded: 0, queued: 0 })).toMatchObject({ listed: 5, downloaded: 4 });
   });
 
   it("counts afresh while the listing still runs", () => {
-    const listing = heldProgress({ listed: 2, toList: 3, downloaded: 1, queued: 4 }, { listed: 3, toList: 2, downloaded: 1, queued: 2 });
+    const listing = heldProgress(
+      { listed: 2, toList: 3, downloaded: 1, queued: 4 },
+      { listed: 3, toList: 2, downloaded: 1, queued: 2 },
+    );
     expect(listing).toEqual({ listed: 3, toList: 2, downloaded: 1, queued: 2 });
   });
 });

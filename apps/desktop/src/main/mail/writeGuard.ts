@@ -71,7 +71,8 @@ export function createWriteGuard(server: MailServer, placeholder: string): Write
   const keep = Math.max(...patterns.map((pattern) => pattern.length)) - 1;
   let tail = Buffer.alloc(0);
   /** `starting`: STARTTLS was written, nothing more may go until the handshake. */
-  let phase: "plain" | "starting" | "before-login" | "after-login" | "refused" = server === "imap" ? "before-login" : "plain";
+  let phase: "plain" | "starting" | "before-login" | "after-login" | "refused" =
+    server === "imap" ? "before-login" : "plain";
   /** IMAP tags of the commands before the login, compared without case (a server may too). */
   const usedTags = new Set<string>();
 

@@ -9,6 +9,11 @@
     "typecheck": "tsc -b",
     "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/core"
   },
-  "dependencies": { "valibot": "1.5.0" },
-  "devDependencies": { "ts-fsrs": "6.0.0", "vitest": "^5.1.0" }
+  "dependencies": {
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "ts-fsrs": "6.0.0",
+    "vitest": "^5.1.0"
+  }
 }

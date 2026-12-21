@@ -15,20 +15,44 @@ import { createSession } from "@studium-autopilot/uni";
 import { createWorker, log, platform, VERSION, type Sources } from "./app";
 import { devAuthenticator } from "./devStore";
 
-const CENTRAL: DemoCentralFiles = { "termine.json": termine, "veranstaltungen.json": veranstaltungen, "semester.json": semester, "angebote.json": angebote };
+const CENTRAL: DemoCentralFiles = {
+  "termine.json": termine,
+  "veranstaltungen.json": veranstaltungen,
+  "semester.json": semester,
+  "angebote.json": angebote,
+};
 
 /** Built on the first request, as Workers want: nothing runs at module scope but definitions. */
 let dev: { sources: Sources; demo: ReturnType<typeof createMcpHandler> } | null = null;
 function devWorld() {
   if (dev) return dev;
   const transport = createDemoTransport({ clock: systemClock });
-  const session = createSession({ service: "mensa", transport, throttle: { acquire: async () => () => undefined }, userAgent: `studium-autopilot-connector/${VERSION}` });
-  const sources: Sources = { central: centralFromFiles(CENTRAL, systemClock), mensa: createMensaSource({ session, clock: systemClock }) };
-  dev = { sources, demo: createMcpHandler({ ...PERSONAL, ...sources, auth: devAuthenticator(platform, systemClock, CENTRAL), clock: systemClock, version: VERSION, log }) };
+  const session = createSession({
+    service: "mensa",
+    transport,
+    throttle: { acquire: async () => () => undefined },
+    userAgent: `studium-autopilot-connector/${VERSION}`,
+  });
+  const sources: Sources = {
+    central: centralFromFiles(CENTRAL, systemClock),
+    mensa: createMensaSource({ session, clock: systemClock }),
+  };
+  dev = {
+    sources,
+    demo: createMcpHandler({
+      ...PERSONAL,
+      ...sources,
+      auth: devAuthenticator(platform, systemClock, CENTRAL),
+      clock: systemClock,
+      version: VERSION,
+      log,
+    }),
+  };
   return dev;
 }
 
-const isDemoCall = (url: string, authorization: string | null) => new URL(url).pathname === "/mcp" && authorization?.trim() === "Bearer dev";
+const isDemoCall = (url: string, authorization: string | null) =>
+  new URL(url).pathname === "/mcp" && authorization?.trim() === "Bearer dev";
 
 export default createWorker(
   () => devWorld().sources,

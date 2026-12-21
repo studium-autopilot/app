@@ -27,9 +27,18 @@ function base64Bytes(text: string): number[] | null {
 /** Strict UTF-8: null for malformed or overlong sequences. */
 function utf8(bytes: readonly number[]): string | null {
   let out = "";
-  for (let i = 0; i < bytes.length; ) {
+  for (let i = 0; i < bytes.length;) {
     const first = bytes[i] as number;
-    const length = first < 0x80 ? 1 : first >= 0xc2 && first < 0xe0 ? 2 : first >= 0xe0 && first < 0xf0 ? 3 : first >= 0xf0 && first < 0xf5 ? 4 : 0;
+    const length =
+      first < 0x80
+        ? 1
+        : first >= 0xc2 && first < 0xe0
+          ? 2
+          : first >= 0xe0 && first < 0xf0
+            ? 3
+            : first >= 0xf0 && first < 0xf5
+              ? 4
+              : 0;
     if (length === 0 || i + length > bytes.length) return null;
     let point = length === 1 ? first : first & (0xff >> (length + 1));
     for (let k = 1; k < length; k++) {
@@ -37,7 +46,11 @@ function utf8(bytes: readonly number[]): string | null {
       if ((next & 0xc0) !== 0x80) return null;
       point = (point << 6) | (next & 0x3f);
     }
-    if ((length === 3 && (point < 0x800 || (point >= 0xd800 && point <= 0xdfff))) || (length === 4 && (point < 0x10000 || point > 0x10ffff))) return null;
+    if (
+      (length === 3 && (point < 0x800 || (point >= 0xd800 && point <= 0xdfff))) ||
+      (length === 4 && (point < 0x10000 || point > 0x10ffff))
+    )
+      return null;
     out += String.fromCodePoint(point);
     i += length;
   }

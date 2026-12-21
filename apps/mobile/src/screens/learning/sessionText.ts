@@ -10,5 +10,8 @@ export function sessionProgress(mode: SessionMode, done: number, total: number):
 
 /** What a finished check says under its head: "20 abgefragt · 3 vergessen, wieder bei Lernen". */
 export function checkResult(done: number, forgotten: number): string {
-  return joinParts(`${count(done, "Karte", "Karten")} abgefragt`, forgotten ? `${forgotten} vergessen, wieder bei Lernen` : "alle gewusst");
+  return joinParts(
+    `${count(done, "Karte", "Karten")} abgefragt`,
+    forgotten ? `${forgotten} vergessen, wieder bei Lernen` : "alle gewusst",
+  );
 }

@@ -7,5 +7,7 @@ import type { AgendaItem } from "./studyModel";
  * day and time (`sessionFolderAt`). Null for a date that isn't a class, a class ILIAS has no session for, or one no folder fits.
  */
 export function sessionFolderOf(item: AgendaItem, folders: readonly FolderRow[]): FolderRow | null {
-  return item.kind === "session" && item.ilias ? sessionFolderAt(folders, item.session.date, item.session.startMinute) : null;
+  return item.kind === "session" && item.ilias
+    ? sessionFolderAt(folders, item.session.date, item.session.startMinute)
+    : null;
 }

@@ -24,18 +24,34 @@ const bed = bedJson as unknown as ProgrammeCatalog;
 const med = medJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
   { id: "1", title: "Rhetorik für Studierende", ects: 9, passed: true, block: "keySkills" },
   { id: "2", title: "Praktikum Verlag", ects: 12, passed: true, block: "keySkills" },
 ];
 const orientationOf = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
-  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
+  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01")
+    .orientation;
 
 describe("B.A. Germanistik, Hauptfach", () => {
-  const compulsory = ["GER-BA-01", "GER-BA-02", "GER-BA-03", "GER-BA-04", "GER-BA-05", "GER-BA-06", "GER-BA-07", "GER-BA-08", "GER-BA-12"];
+  const compulsory = [
+    "GER-BA-01",
+    "GER-BA-02",
+    "GER-BA-03",
+    "GER-BA-04",
+    "GER-BA-05",
+    "GER-BA-06",
+    "GER-BA-07",
+    "GER-BA-08",
+    "GER-BA-12",
+  ];
 
   it("passes a complete plan of 120 CP: one Spezialisierungsmodul and the überfachliche Kompetenzen", () => {
     const check = planCheck(hf, [...compulsory, "GER-BA-10"].map(planned), keySkills, "standard");
@@ -49,12 +65,25 @@ describe("B.A. Germanistik, Hauptfach", () => {
   });
 
   it("keeps the BT's Frist as a module deadline, no Orientierungsprüfung: two of the three Grundlagenmodule", () => {
-    expect(orientationOf(hf, [passed("GER-BA-01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, met: false });
-    expect(orientationOf(hf, [passed("GER-BA-01", 2.0), passed("GER-BA-03", 3.0)])).toMatchObject({ ects: 12, met: true });
+    expect(orientationOf(hf, [passed("GER-BA-01", 2.0)])).toMatchObject({
+      kind: "moduleDeadline",
+      ects: 6,
+      met: false,
+    });
+    expect(orientationOf(hf, [passed("GER-BA-01", 2.0), passed("GER-BA-03", 3.0)])).toMatchObject({
+      ects: 12,
+      met: true,
+    });
   });
 
   it("weights the Bachelorarbeit 20 % and the other graded modules 80 %, without the Grundlagenmodule, cut to two decimals", () => {
-    const transcript = [passed("GER-BA-12", 1.0), passed("GER-BA-04", 2.0), passed("GER-BA-09", 1.3), passed("GER-BA-01", 4.0), passed("GER-BA-07")];
+    const transcript = [
+      passed("GER-BA-12", 1.0),
+      passed("GER-BA-04", 2.0),
+      passed("GER-BA-09", 1.3),
+      passed("GER-BA-01", 4.0),
+      passed("GER-BA-07"),
+    ];
     // Rest: (9 · 2,0 + 18 · 1,3) / 27 = 41,4 / 27 = 1,5333…; Fachnote 0,2 · 1,0 + 0,8 · 1,5333… = 1,4266…, cut to 1,42.
     const grade = overallGrade(hf, transcript, "standard", keySkills);
     expect(grade.grade).toBe(1.42);
@@ -81,11 +110,20 @@ describe("B.A. Germanistik, Nebenfach", () => {
   });
 
   it("has the Hauptfach's Frist: two Grundlagenmodule by the end of the third semester", () => {
-    expect(orientationOf(nf, [passed("GER-BA-02", 1.7), passed("GER-BA-03", 2.3)])).toMatchObject({ kind: "moduleDeadline", ects: 12, met: true });
+    expect(orientationOf(nf, [passed("GER-BA-02", 1.7), passed("GER-BA-03", 2.3)])).toMatchObject({
+      kind: "moduleDeadline",
+      ects: 12,
+      met: true,
+    });
   });
 
   it("averages the graded modules by CP without the Grundlagenmodule", () => {
-    const transcript = [passed("GER-BA-04", 2.0), passed("GER-BA-05", 1.3), passed("GER-BA-14", 1.7), passed("GER-BA-01", 4.0)];
+    const transcript = [
+      passed("GER-BA-04", 2.0),
+      passed("GER-BA-05", 1.3),
+      passed("GER-BA-14", 1.7),
+      passed("GER-BA-01", 4.0),
+    ];
     // (9 · 2,0 + 9 · 1,3 + 12 · 1,7) / 30 = 50,1 / 30 = 1,67.
     expect(overallGrade(nf, transcript, "standard").grade).toBe(1.67);
   });
@@ -94,12 +132,25 @@ describe("B.A. Germanistik, Nebenfach", () => {
     // The CP alone can't tell: `groupTotals` already left out the ungraded module's 12 CP when the group still listed its block.
     expect(gradeGroups(nf, [], "standard").map((group) => group.blocks)).toEqual([["electives1", "electives2"]]);
     expect(gradeGroups(nf, [], "standard")).toMatchObject([{ ects: 0, total: 30 }]);
-    expect(gradeGroups(nf, [passed("GER-BA-04", 2.0), passed("GER-BA-13")], "standard")).toMatchObject([{ ects: 9, total: 30 }]);
+    expect(gradeGroups(nf, [passed("GER-BA-04", 2.0), passed("GER-BA-13")], "standard")).toMatchObject([
+      { ects: 9, total: 30 },
+    ]);
   });
 });
 
 describe("Deutsch, B.Ed.", () => {
-  const all = ["DEU-BE-1", "DEU-BE-2", "DEU-BE-3", "DEU-BE-4", "DEU-BE-5", "DEU-BE-6", "DEU-BE-7", "DEU-BE-8", "DEU-BE-9", "DEU-BE-10"];
+  const all = [
+    "DEU-BE-1",
+    "DEU-BE-2",
+    "DEU-BE-3",
+    "DEU-BE-4",
+    "DEU-BE-5",
+    "DEU-BE-6",
+    "DEU-BE-7",
+    "DEU-BE-8",
+    "DEU-BE-9",
+    "DEU-BE-10",
+  ];
 
   it("passes 81 CP without the Bachelorarbeit, 87 with it", () => {
     expect(planCheck(bed, all.map(planned), [], "withoutThesis").ok).toBe(true);
@@ -114,7 +165,13 @@ describe("Deutsch, B.Ed.", () => {
   });
 
   it("counts DEU-BE-8 and -9 twice and leaves out the Grundlagenmodule and the thesis, one decimal cut", () => {
-    const transcript = [passed("DEU-BE-4", 2.0), passed("DEU-BE-8", 1.0), passed("DEU-BE-1", 3.0), passed("DEU-BE-11", 1.0), passed("DEU-BE-7")];
+    const transcript = [
+      passed("DEU-BE-4", 2.0),
+      passed("DEU-BE-8", 1.0),
+      passed("DEU-BE-1", 3.0),
+      passed("DEU-BE-11", 1.0),
+      passed("DEU-BE-7"),
+    ];
     // (9 · 2,0 · 1 + 12 · 1,0 · 2) / (9 + 24) = 42 / 33 = 1,2727…, cut to 1,2.
     expect(overallGrade(bed, transcript, "withThesis").grade).toBe(1.2);
   });
@@ -142,7 +199,12 @@ describe("Deutsch, M.Ed.", () => {
   });
 
   it("averages the three modules by CP and leaves the Masterarbeit to the Gesamtnote", () => {
-    const transcript = [passed("DEU-ME-1", 2.3), passed("DEU-ME-2", 1.7), passed("DEU-ME-3", 1.0), passed("DEU-ME-4", 1.0)];
+    const transcript = [
+      passed("DEU-ME-1", 2.3),
+      passed("DEU-ME-2", 1.7),
+      passed("DEU-ME-3", 1.0),
+      passed("DEU-ME-4", 1.0),
+    ];
     // (13 · 2,3 + 9 · 1,7 + 6 · 1,0) / 28 = 51,2 / 28 = 1,828…, cut to 1,8.
     expect(overallGrade(med, transcript, "withThesis").grade).toBe(1.8);
   });
@@ -152,7 +214,13 @@ describe("composed degrees", () => {
   it("B.A. Germanistik with Nebenfach BWL weighs the Hauptfach 99 against 60, cut to one decimal", () => {
     const degree = catalogOf({ programme: "hf-germanistik-po2022", parts: ["hf-germanistik-po2022", "nf-bwl-po2023"] });
     expect(degree.rules.standard?.totalEcts).toBe(180);
-    const transcript = [passed("GER-BA-12", 1.0), passed("GER-BA-04", 2.3), passed("GER-BA-01", 1.0), passed("B110", 2.3), passed("S100", 1.7)];
+    const transcript = [
+      passed("GER-BA-12", 1.0),
+      passed("GER-BA-04", 2.3),
+      passed("GER-BA-01", 1.0),
+      passed("B110", 2.3),
+      passed("S100", 1.7),
+    ];
     // Hauptfach 0,2 · 1,0 + 0,8 · 2,3 = 2,04; Nebenfach (6 · 2,3 + 6 · 1,7) / 12 = 2,0; (99 · 2,04 + 60 · 2,0) / 159 = 2,0249… → 2,0.
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
     expect(grade.parts?.map((p) => p.mean)).toEqual([2.04, 2]);

@@ -27,12 +27,18 @@ export interface AlmaLoginForm {
 const REJECTED = ["Ihre Anmeldung war leider nicht erfolgreich"];
 const LOGOUT_LINK = /[?&]category=auth\.logout(&|$)/;
 
-const hasLogoutLink = (root: ElementNode) => !!findFirst(root, (e) => e.name === "a" && LOGOUT_LINK.test(attr(e, "href")));
+const hasLogoutLink = (root: ElementNode) =>
+  !!findFirst(root, (e) => e.name === "a" && LOGOUT_LINK.test(attr(e, "href")));
 
 /** Forms with the password field, except the hidden one on every logged-in page. */
 function loginForms(root: ElementNode): ElementNode[] {
-  return findAll(root, (e) => e.name === "form" && attr(e, "id") !== "sessionTimeoutLoginForm" &&
-    !!findFirst(e, (x) => x.name === "input" && attr(x, "name") === "fdsa"));
+  return findAll(
+    root,
+    (e) =>
+      e.name === "form" &&
+      attr(e, "id") !== "sessionTimeoutLoginForm" &&
+      !!findFirst(e, (x) => x.name === "input" && attr(x, "name") === "fdsa"),
+  );
 }
 
 export function almaPageKind(root: ElementNode): AlmaPageKind {
@@ -53,29 +59,51 @@ export function readAlmaLoginForm(root: ElementNode, url: string): AlmaLoginForm
   const element = candidates.find((form) => attr(form, "id") === "mobileLoginForm") ?? candidates[0];
   if (!element || !findFirst(element, (e) => e.name === "input" && attr(e, "name") === "asdf")) return null;
   // By its own fields too: two forms without id and name can't be told apart by those alone.
-  const form = readForms(root, url).find((candidate) => candidate.id === attr(element, "id") && candidate.name === attr(element, "name") &&
-    candidate.names.includes("asdf") && candidate.names.includes("fdsa"));
+  const form = readForms(root, url).find(
+    (candidate) =>
+      candidate.id === attr(element, "id") &&
+      candidate.name === attr(element, "name") &&
+      candidate.names.includes("asdf") &&
+      candidate.names.includes("fdsa"),
+  );
   if (!form || form.method !== "POST") return null;
   const action = normaliseAction(form.action);
   return action ? { action, fields: form.fields.filter(([name]) => name !== "asdf" && name !== "fdsa") } : null;
 }
 
 function errorMessages(root: ElementNode): string[] {
-  const boxes = findAll(root, (e) => hasClass(e, "error_infobox") || attr(e, "data-infobox-type").toLowerCase() === "error");
+  const boxes = findAll(
+    root,
+    (e) => hasClass(e, "error_infobox") || attr(e, "data-infobox-type").toLowerCase() === "error",
+  );
   return boxes.flatMap((box) => findAll(box, (e) => e.name === "li").map(textOf)).filter(Boolean);
 }
 
 /** Why the page after the login POST is not logged in. Only the known rejection message counts as "rejected". */
 export function classifyAlmaLoginFailure(root: ElementNode): AlmaLoginFailure {
   if (almaPageKind(root) === "login") {
-    return errorMessages(root).some((message) => REJECTED.some((start) => message.startsWith(start))) ? "rejected" : "unclear";
+    return errorMessages(root).some((message) => REJECTED.some((start) => message.startsWith(start)))
+      ? "rejected"
+      : "unclear";
   }
-  const visible = findAll(root, (e) => e.name === "input" && ["text", "number", "tel", ""].includes(attr(e, "type").toLowerCase()));
-  if (visible.some((e) => /otp|totp|einmal|zwei|second|mfa|2fa|\btan\b/i.test(`${attr(e, "name")} ${attr(e, "id")} ${attr(e, "autocomplete")}`))) {
+  const visible = findAll(
+    root,
+    (e) => e.name === "input" && ["text", "number", "tel", ""].includes(attr(e, "type").toLowerCase()),
+  );
+  if (
+    visible.some((e) =>
+      /otp|totp|einmal|zwei|second|mfa|2fa|\btan\b/i.test(
+        `${attr(e, "name")} ${attr(e, "id")} ${attr(e, "autocomplete")}`,
+      ),
+    )
+  ) {
     return "mfa";
   }
   const text = textOf(root).toLowerCase();
-  if (findFirst(root, (e) => e.name === "form") && /zustimm|einverstanden|nutzungsbedingungen|akzeptier|consent|terms of use|i agree/.test(text)) {
+  if (
+    findFirst(root, (e) => e.name === "form") &&
+    /zustimm|einverstanden|nutzungsbedingungen|akzeptier|consent|terms of use|i agree/.test(text)
+  ) {
     return "consent";
   }
   if (/wartung|maintenance|nicht erreichbar|nicht verfügbar|temporarily unavailable/.test(text)) return "maintenance";

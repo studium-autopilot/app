@@ -43,14 +43,20 @@ export const isAppUrl = (url: string): boolean => url === APP_ORIGIN || url.star
  * text to a program, which may split it), no user name or password, a host.
  */
 function webLink(url: string, schemes: readonly string[]): boolean {
-  if (typeof url !== "string" || [...url].some((character) => character <= " " || (character >= "\u007f" && character <= "\u009f"))) return false;
+  if (
+    typeof url !== "string" ||
+    [...url].some((character) => character <= " " || (character >= "\u007f" && character <= "\u009f"))
+  )
+    return false;
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
     return false;
   }
-  return schemes.includes(parsed.protocol) && parsed.hostname !== "" && parsed.username === "" && parsed.password === "";
+  return (
+    schemes.includes(parsed.protocol) && parsed.hostname !== "" && parsed.username === "" && parsed.password === ""
+  );
 }
 
 /** https links the student follows: to the system browser, never inside the app. */
@@ -75,7 +81,9 @@ const isPhoneLink = (url: string): boolean => /^tel:\+?\d{3,20}$/.test(url);
  * (Electron's `shell.openExternal`: Windows' program for the scheme), everything else is refused. A failure there (no program
  * for the scheme) is the student's PC's, and changes nothing in the app.
  */
-export function openOutside(openExternal: (url: string) => Promise<void>): (details: { url: string }) => { action: "deny" } {
+export function openOutside(
+  openExternal: (url: string) => Promise<void>,
+): (details: { url: string }) => { action: "deny" } {
   return ({ url }) => {
     if (isOpenedWebLink(url) || isMailLink(url) || isPhoneLink(url)) void openExternal(url).catch(() => undefined);
     return { action: "deny" };
@@ -102,7 +110,11 @@ export type GuardedContents = Pick<WebContents, "on" | "setWindowOpenHandler">;
  * (`will-redirect`) only within the app's own pages, never a `<webview>` (`will-attach-webview`, also off in `windowOptions`), and
  * a new window only outside the app (`openOutside`).
  */
-export function guardContents(contents: GuardedContents, switches: boolean, openExternal: (url: string) => Promise<void>): void {
+export function guardContents(
+  contents: GuardedContents,
+  switches: boolean,
+  openExternal: (url: string) => Promise<void>,
+): void {
   contents.on("will-navigate", (event: ElectronEvent, url: string) => {
     const to = navigationOf(url, switches);
     if (to === "stay") return;

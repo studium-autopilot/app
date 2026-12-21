@@ -45,7 +45,8 @@ export function problemOf(answer: { status: number } | null, ok: readonly number
   return "server";
 }
 
-const save = (rt: Runtime, values: Partial<MirrorValues>) => setDevice(rt, "mirror", { ...rt.device.mirror, ...values });
+const save = (rt: Runtime, values: Partial<MirrorValues>) =>
+  setDevice(rt, "mirror", { ...rt.device.mirror, ...values });
 
 /** A push that was ended (switched off, another server, signed out, the demo): it writes nothing more. */
 class Stopped extends Error {}
@@ -72,7 +73,8 @@ function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done
  */
 export function pushMirror(rt: Runtime, deadline: number): Promise<void> {
   if (rt.mirrorPushing) return rt.mirrorPushing;
-  if (!rt.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn)) return Promise.resolve();
+  if (!rt.login.stored || !rt.device.mirror.on || (rt.device.demo && !rt.deps.mirror?.standIn))
+    return Promise.resolve();
   const cancel = new AbortController();
   const run: Promise<void> = push(rt, deadline, cancel.signal)
     .catch(async (error: unknown) => {
@@ -111,7 +113,14 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const address = m.address;
   const live = () => {
     const now = rt.device.mirror;
-    if (cancel.aborted || !now.on || now.address !== address || !rt.login.stored || (rt.device.demo && !rt.deps.mirror?.standIn)) throw new Stopped();
+    if (
+      cancel.aborted ||
+      !now.on ||
+      now.address !== address ||
+      !rt.login.stored ||
+      (rt.device.demo && !rt.deps.mirror?.standIn)
+    )
+      throw new Stopped();
   };
   const writer = m.writer ?? "";
   const { entries, hashes } = await diskEntries(rt);
@@ -148,7 +157,11 @@ interface Push {
   writer: string;
 }
 
-async function contact(rt: Runtime, http: MirrorHttp, { deadline, signal, cancel, live, entries, hashes, writer, ...start }: Push): Promise<void> {
+async function contact(
+  rt: Runtime,
+  http: MirrorHttp,
+  { deadline, signal, cancel, live, entries, hashes, writer, ...start }: Push,
+): Promise<void> {
   const m = rt.device.mirror;
   let known = start.known;
   const wanted = new Set(entries.map((entry) => entry.sha256));
@@ -156,7 +169,8 @@ async function contact(rt: Runtime, http: MirrorHttp, { deadline, signal, cancel
     live();
     return save(rt, values);
   };
-  const stop = (problem: MirrorProblem, values: Partial<MirrorValues> = {}) => write({ ...values, hashes, problem, total: entries.length });
+  const stop = (problem: MirrorProblem, values: Partial<MirrorValues> = {}) =>
+    write({ ...values, hashes, problem, total: entries.length });
   // No answer because the budget ran out is no problem of the server's: the push stops there, and the next one goes on.
   const over = () => {
     live();
@@ -207,7 +221,13 @@ async function contact(rt: Runtime, http: MirrorHttp, { deadline, signal, cancel
     current[current.findIndex((entry) => entry.id === planned.id)] = blob.entry;
     if (known.has(blob.entry.sha256)) continue;
     live();
-    const put = await http({ method: "PUT", path: `blobs/${blob.entry.sha256}`, body: blob.bytes, contentType: "application/octet-stream", signal });
+    const put = await http({
+      method: "PUT",
+      path: `blobs/${blob.entry.sha256}`,
+      body: blob.bytes,
+      contentType: "application/octet-stream",
+      signal,
+    });
     if (put === null && over()) break;
     const problem = problemOf(put, [200, 201, 204]);
     if (problem) return stop(problem, { contactAt, known: [...known] });
@@ -224,11 +244,24 @@ async function contact(rt: Runtime, http: MirrorHttp, { deadline, signal, cancel
     live();
     // A time of its own, not the budget's, which may have run out: the blobs that went up get named.
     const tail = timedSignal(MANIFEST_PUT_MS, cancel);
-    const put = await http({ method: "PUT", path: "manifest.json", body: manifest.text, contentType: "application/json; charset=utf-8", signal: tail.signal }).finally(tail.done);
+    const put = await http({
+      method: "PUT",
+      path: "manifest.json",
+      body: manifest.text,
+      contentType: "application/json; charset=utf-8",
+      signal: tail.signal,
+    }).finally(tail.done);
     const problem = problemOf(put, [200, 201, 204]);
     if (problem) return stop(problem, { contactAt, known: [...known] });
   }
-  await write({ manifestSha: sha, takeOver: false, known: [...known], files: manifest.named, total: current.length, hashes });
+  await write({
+    manifestSha: sha,
+    takeOver: false,
+    known: [...known],
+    files: manifest.named,
+    total: current.length,
+    hashes,
+  });
 
   // Only once the new manifest is up: until then the old one names them.
   const named = new Set(current.map((entry) => entry.sha256));

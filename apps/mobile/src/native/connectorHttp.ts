@@ -11,7 +11,14 @@ const TIMEOUT_MS = 20_000;
 /** What of `fetch` this uses; the global one and expo/fetch both fit. */
 export type ConnectorFetch = (
   url: string,
-  init: { method: string; headers: Readonly<Record<string, string>>; body?: Uint8Array | string; credentials: "omit"; redirect: "error"; signal: AbortSignal },
+  init: {
+    method: string;
+    headers: Readonly<Record<string, string>>;
+    body?: Uint8Array | string;
+    credentials: "omit";
+    redirect: "error";
+    signal: AbortSignal;
+  },
 ) => Promise<{ status: number; url: string; headers: { get(name: string): string | null }; text(): Promise<string> }>;
 
 /**

@@ -16,6 +16,11 @@ describe("itemFacts", () => {
   });
 
   it("has no deadline for other properties", () => {
-    expect(itemFacts(["Verfügbarkeit: Heute, 12:00", "Freie Plätze: 5"], listedOn)).toEqual({ unread: null, joinUntil: null, freePlaces: 5, dueOn: null });
+    expect(itemFacts(["Verfügbarkeit: Heute, 12:00", "Freie Plätze: 5"], listedOn)).toEqual({
+      unread: null,
+      joinUntil: null,
+      freePlaces: 5,
+      dueOn: null,
+    });
   });
 });

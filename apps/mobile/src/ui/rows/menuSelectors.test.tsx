@@ -40,10 +40,13 @@ afterEach(() => {
 describe("MenuRow, MenuButton, and MenuPopover", () => {
   it("MenuRow renders trigger attributes, opens action sheet on compact Android, and suppresses duplicate/cancel selection", () => {
     const onChange = vi.fn();
-    const tree = renderUi(<MenuRow title="Prüfung" value="main" options={OPTIONS} onChange={onChange} detail="Ersttermin" />, {
-      os: "android",
-      width: 393,
-    });
+    const tree = renderUi(
+      <MenuRow title="Prüfung" value="main" options={OPTIONS} onChange={onChange} detail="Ersttermin" />,
+      {
+        os: "android",
+        width: 393,
+      },
+    );
     const trigger = tree.findByRole("button");
     expect(trigger.props.accessibilityLabel).toBe("Prüfung Haupttermin");
     expect(trigger.props["aria-haspopup"]).toBe("dialog");
@@ -55,7 +58,11 @@ describe("MenuRow, MenuButton, and MenuPopover", () => {
       { title: string; options: string[]; cancelButtonIndex: number },
       (i: number) => void,
     ];
-    expect(config).toEqual({ title: "Prüfung", options: ["✓ Haupttermin", "Nachholtermin", "Abbrechen"], cancelButtonIndex: 2 });
+    expect(config).toEqual({
+      title: "Prüfung",
+      options: ["✓ Haupttermin", "Nachholtermin", "Abbrechen"],
+      cancelButtonIndex: 2,
+    });
     callback(0);
     callback(2);
     expect(onChange).not.toHaveBeenCalled();
@@ -97,7 +104,15 @@ describe("MenuRow, MenuButton, and MenuPopover", () => {
 
     const tree = renderUi(
       <>
-        <MenuPopover open={false} label="Erster" anchor={null} options={OPTIONS} value="main" onSelect={onSelect1} onClose={onClose1} />
+        <MenuPopover
+          open={false}
+          label="Erster"
+          anchor={null}
+          options={OPTIONS}
+          value="main"
+          onSelect={onSelect1}
+          onClose={onClose1}
+        />
         <MenuPopover
           open
           label="Prüfung"

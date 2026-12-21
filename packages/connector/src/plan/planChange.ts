@@ -59,7 +59,8 @@ export function readPlanChange(value: unknown): PlanChange | null {
   if (raw.v !== 1 || Object.keys(raw).some((key) => !known.includes(key))) return null;
   const understood = idsOf(raw.understood);
   const notUnderstood = idsOf(raw.notUnderstood);
-  if (understood === null || notUnderstood === null || understood.length + notUnderstood.length > MAX_CHAPTER_IDS) return null;
+  if (understood === null || notUnderstood === null || understood.length + notUnderstood.length > MAX_CHAPTER_IDS)
+    return null;
   if (understood.some((id) => notUnderstood.includes(id))) return null;
   const ids = understood.length + notUnderstood.length > 0;
   const placed = isStoredModuleCode(raw.module) && isSemesterName(raw.semester);

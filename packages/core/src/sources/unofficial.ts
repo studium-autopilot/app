@@ -19,10 +19,15 @@ export function unofficialHint(said: UnofficialHint, session: Session): Unoffici
   const hint: UnofficialHint = {
     ...(said.cancelled ? { cancelled: true as const } : {}),
     ...(said.room !== undefined && !sameRoom(said.room, session.room) ? { room: said.room } : {}),
-    ...(times && said.startMinute !== undefined && said.startMinute !== session.startMinute ? { startMinute: said.startMinute } : {}),
-    ...(times && said.endMinute !== undefined && said.endMinute !== session.endMinute ? { endMinute: said.endMinute } : {}),
+    ...(times && said.startMinute !== undefined && said.startMinute !== session.startMinute
+      ? { startMinute: said.startMinute }
+      : {}),
+    ...(times && said.endMinute !== undefined && said.endMinute !== session.endMinute
+      ? { endMinute: said.endMinute }
+      : {}),
   };
   return Object.keys(hint).length ? hint : undefined;
 }
 
-const sameRoom = (a: string, b: string | undefined) => b !== undefined && titleKey(roomName(a)) === titleKey(roomName(b));
+const sameRoom = (a: string, b: string | undefined) =>
+  b !== undefined && titleKey(roomName(a)) === titleKey(roomName(b));

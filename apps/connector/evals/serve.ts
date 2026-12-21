@@ -26,7 +26,12 @@ function record(calls: RecordedCall[], body: string, answer: string) {
     // Non-JSON recorded as error below.
   }
   const text = parsed.result?.content?.map((part) => part.text ?? "").join("\n") ?? parsed.error?.message ?? answer;
-  calls.push({ tool: String(rpc.params?.name ?? ""), args: rpc.params?.arguments ?? {}, isError: parsed.result?.isError === true || parsed.error !== undefined, text });
+  calls.push({
+    tool: String(rpc.params?.name ?? ""),
+    args: rpc.params?.arguments ?? {},
+    isError: parsed.result?.isError === true || parsed.error !== undefined,
+    text,
+  });
 }
 
 export async function serve(handle: Handle): Promise<{ url: string; calls: RecordedCall[]; close(): Promise<void> }> {
@@ -54,5 +59,9 @@ export async function serve(handle: Handle): Promise<{ url: string; calls: Recor
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
-  return { url: `http://127.0.0.1:${port}/mcp`, calls, close: () => new Promise((resolve) => server.close(() => resolve())) };
+  return {
+    url: `http://127.0.0.1:${port}/mcp`,
+    calls,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
 }

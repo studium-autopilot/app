@@ -56,19 +56,35 @@ export function weekAgenda(data: EventData, today: IsoDate, monday: IsoDate): Ag
   const week: Week = { monday, sunday, asOf: today < monday ? monday : today };
   const rows: { row: AgendaRow; place: Place }[] = [];
   const add = (place: Place, row: (at: { date: IsoDate; minute?: number }) => AgendaRow) =>
-    rows.push({ place, row: row({ date: place.date, ...(place.minute !== undefined ? { minute: place.minute } : {}) }) });
-  for (const deadline of deadlinesBetween(data, today, monday, sunday, week.asOf)) add(placed(spanOf(deadline.event), week), (at) => ({ kind: "deadline", ...at, deadline }));
+    rows.push({
+      place,
+      row: row({ date: place.date, ...(place.minute !== undefined ? { minute: place.minute } : {}) }),
+    });
+  for (const deadline of deadlinesBetween(data, today, monday, sunday, week.asOf))
+    add(placed(spanOf(deadline.event), week), (at) => ({ kind: "deadline", ...at, deadline }));
   // Anmeldungen's windows that are open on a day of the week or close in it (`registrations`), each as it stands on the day the
   // week is seen from; one a deadline row stands for (its own entry, or the entry merged with it) is that row.
   const shown = new Set(rows.map(({ row }) => agendaRowEvent(row).id));
   for (const registration of registrations(data, today, { horizon: sunday, closedSince: monday })) {
     if (registration.registered || registration.eventIds.some((id) => shown.has(id))) continue;
-    const span: Span = { start: registration.from, end: registration.closes, startMinute: registration.fromMinute, endMinute: registration.untilMinute };
-    add(placed(span, week), (at) => ({ kind: "registration", ...at, registration: { ...registration, phase: phaseOn(registration, week.asOf) } }));
+    const span: Span = {
+      start: registration.from,
+      end: registration.closes,
+      startMinute: registration.fromMinute,
+      endMinute: registration.untilMinute,
+    };
+    add(placed(span, week), (at) => ({
+      kind: "registration",
+      ...at,
+      registration: { ...registration, phase: phaseOn(registration, week.asOf) },
+    }));
   }
   for (const exam of examsInChosenSitting(data, today)) {
     if (exam.done || exam.date < monday || exam.date > sunday) continue;
-    add({ date: exam.date, ...(exam.startMinute !== undefined ? { minute: exam.startMinute } : {}), through: false }, (at) => ({ kind: "exam", ...at, exam }));
+    add(
+      { date: exam.date, ...(exam.startMinute !== undefined ? { minute: exam.startMinute } : {}), through: false },
+      (at) => ({ kind: "exam", ...at, exam }),
+    );
   }
   for (const event of visibleEvents(data, today)) {
     if (!listedEvent(event) || eventStateOf(data.eventStates, event.id)?.done) continue;
@@ -81,7 +97,11 @@ export function weekAgenda(data: EventData, today: IsoDate, monday: IsoDate): Ag
       ? { date: within(week.asOf, week), through: end > sunday, until: end }
       : end < week.asOf
         ? placed(spanOf(event), week)
-        : { date: within(event.start, week), ...(event.startMinute !== undefined ? { minute: event.startMinute } : {}), through: false };
+        : {
+            date: within(event.start, week),
+            ...(event.startMinute !== undefined ? { minute: event.startMinute } : {}),
+            through: false,
+          };
     add(place, (at) => ({ kind: "event", ...at, event, running }));
   }
   return rows.sort(compare).map(({ row }) => row);
@@ -91,8 +111,12 @@ export function weekAgenda(data: EventData, today: IsoDate, monday: IsoDate): Ag
 function compare(a: { row: AgendaRow; place: Place }, b: { row: AgendaRow; place: Place }): number {
   if (a.row.date !== b.row.date) return a.row.date < b.row.date ? -1 : 1;
   if (a.place.through !== b.place.through) return a.place.through ? 1 : -1;
-  if (a.place.through && a.place.until !== b.place.until) return a.place.until === undefined ? 1 : b.place.until === undefined ? -1 : a.place.until < b.place.until ? -1 : 1;
-  return compareByTime({ date: a.row.date, minute: a.row.minute, title: agendaRowEvent(a.row).title }, { date: b.row.date, minute: b.row.minute, title: agendaRowEvent(b.row).title });
+  if (a.place.through && a.place.until !== b.place.until)
+    return a.place.until === undefined ? 1 : b.place.until === undefined ? -1 : a.place.until < b.place.until ? -1 : 1;
+  return compareByTime(
+    { date: a.row.date, minute: a.row.minute, title: agendaRowEvent(a.row).title },
+    { date: b.row.date, minute: b.row.minute, title: agendaRowEvent(b.row).title },
+  );
 }
 
 function spanOf(event: StudyEvent): Span {
@@ -112,7 +136,14 @@ function placed(span: Span, week: Week): Place {
   const day = end ?? (coming ? span.start : undefined) ?? week.asOf;
   const date = within(day, week);
   // The hour orders the rows of a day: a span's end hour on its last day, its start hour on its first (a single day's own).
-  const minute = date !== day ? undefined : end !== undefined && end !== span.start ? span.endMinute : day === span.start ? span.startMinute : undefined;
+  const minute =
+    date !== day
+      ? undefined
+      : end !== undefined && end !== span.start
+        ? span.endMinute
+        : day === span.start
+          ? span.startMinute
+          : undefined;
   return { date, ...(minute !== undefined ? { minute } : {}), through, until: span.end };
 }
 

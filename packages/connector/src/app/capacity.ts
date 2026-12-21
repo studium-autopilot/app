@@ -29,7 +29,9 @@ export const FULL_BYTES = 400_000_000;
  * The links and bytes stored when there is room for more, else null after the alert line: past `FULL_BYTES`, or the size not
  * reported, which would otherwise switch the check off without a word.
  */
-export async function roomLeft(deps: Pick<ServerDeps, "store" | "alert">): Promise<{ links: number; bytes: number } | null> {
+export async function roomLeft(
+  deps: Pick<ServerDeps, "store" | "alert">,
+): Promise<{ links: number; bytes: number } | null> {
   const { links, bytes } = await deps.store.usage();
   if (bytes === null) {
     deps.alert?.({ alert: "size_unknown" });

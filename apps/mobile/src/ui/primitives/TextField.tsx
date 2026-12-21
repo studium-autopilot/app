@@ -44,7 +44,11 @@ export function TextField({ label, problem, lines, multiline, autoFocus, ...rest
         {...fieldName(label, rest.accessibilityLabel)}
         style={[
           styles.input,
-          { color: colors.text, backgroundColor: colors.card, borderColor: problem ? colors.warn : colors.borderStrong },
+          {
+            color: colors.text,
+            backgroundColor: colors.card,
+            borderColor: problem ? colors.warn : colors.borderStrong,
+          },
           multiline ? { minHeight: height, textAlignVertical: "top" } : null,
         ]}
         {...rest}
@@ -60,5 +64,12 @@ export function TextField({ label, problem, lines, multiline, autoFocus, ...rest
 
 const styles = StyleSheet.create({
   field: { gap: SPACE.xs },
-  input: { fontSize: TYPE.body, minHeight: TAP, borderWidth: 1, borderRadius: RADIUS.control, paddingHorizontal: SPACE.m, paddingVertical: 10 },
+  input: {
+    fontSize: TYPE.body,
+    minHeight: TAP,
+    borderWidth: 1,
+    borderRadius: RADIUS.control,
+    paddingHorizontal: SPACE.m,
+    paddingVertical: 10,
+  },
 });

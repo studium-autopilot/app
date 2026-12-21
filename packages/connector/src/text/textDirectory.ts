@@ -79,12 +79,14 @@ export function directoryJson(directory: TextDirectory): unknown {
   };
 }
 
-const isCount = (value: unknown, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
+const isCount = (value: unknown, max: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
 
 /** A place inside a pack of `bodyBytes` after its directory, no longer than `max`. */
 function placeOf(at: unknown, length: unknown, bodyBytes: number, max: number): Place | null {
-  if (!isCount(at, MAX_TEXT_PACK_BYTES) || !isCount(length, max) || length <= PIECE_OVERHEAD || at + length > bodyBytes) return null;
+  if (!isCount(at, MAX_TEXT_PACK_BYTES) || !isCount(length, max) || length <= PIECE_OVERHEAD || at + length > bodyBytes)
+    return null;
   return { at, length };
 }
 
@@ -99,7 +101,14 @@ function readPart(value: unknown, pages: number, bodyBytes: number): TextPart | 
 function readDocument(value: unknown, bodyBytes: number): DirectoryDocument | null {
   if (typeof value !== "object" || value === null) return null;
   const { id, module, title, path, changed, pages, parts } = value as Record<string, unknown>;
-  if (!isText(id, MAX_ID) || id === "" || !isText(title, MAX_TITLE) || !isText(path, MAX_PATH) || !isCount(pages, MAX_PAGES)) return null;
+  if (
+    !isText(id, MAX_ID) ||
+    id === "" ||
+    !isText(title, MAX_TITLE) ||
+    !isText(path, MAX_PATH) ||
+    !isCount(pages, MAX_PAGES)
+  )
+    return null;
   if (module !== null && !isStoredModuleCode(module)) return null;
   if (changed !== null && !(typeof changed === "string" && ISO_DATE.test(changed))) return null;
   if (!Array.isArray(parts) || parts.length > pages) return null;
@@ -121,13 +130,28 @@ export function readDirectory(value: unknown, bodyBytes: number): TextDirectory 
   if (typeof value !== "object" || value === null) return null;
   const { v, built, documents, shards, common, left } = value as Record<string, unknown>;
   if (v !== 1 || !isCount(built, Number.MAX_SAFE_INTEGER) || !isCount(left, 1_000_000)) return null;
-  if (!Array.isArray(documents) || documents.length > MAX_DOCUMENTS || !Array.isArray(shards) || shards.length > MAX_SHARDS) return null;
-  if (!Array.isArray(common) || common.length > MAX_COMMON || !common.every((word) => isText(word, MAX_WORD))) return null;
+  if (
+    !Array.isArray(documents) ||
+    documents.length > MAX_DOCUMENTS ||
+    !Array.isArray(shards) ||
+    shards.length > MAX_SHARDS
+  )
+    return null;
+  if (!Array.isArray(common) || common.length > MAX_COMMON || !common.every((word) => isText(word, MAX_WORD)))
+    return null;
   const readDocuments = documents.map((document) => readDocument(document, bodyBytes));
   const readShards = shards.map((shard) => readShard(shard, bodyBytes));
   if (readDocuments.some((document) => document === null) || readShards.some((shard) => shard === null)) return null;
   const sorted = readShards as DirectoryShard[];
   // The search finds a word's shard by the first words, so they must rise.
-  if (sorted.some((shard, index) => index > 0 && !((sorted[index - 1] as DirectoryShard).first < shard.first))) return null;
-  return { v: 1, built, documents: readDocuments as DirectoryDocument[], shards: sorted, common: common as string[], left };
+  if (sorted.some((shard, index) => index > 0 && !((sorted[index - 1] as DirectoryShard).first < shard.first)))
+    return null;
+  return {
+    v: 1,
+    built,
+    documents: readDocuments as DirectoryDocument[],
+    shards: sorted,
+    common: common as string[],
+    left,
+  };
 }

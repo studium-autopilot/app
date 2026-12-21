@@ -6,7 +6,8 @@ import { SPACE, TYPE } from "../tokens/theme";
 const title = "Mitteilungen";
 const state = "Aus";
 /** The room the pair takes with the title in the 600 that rows draw it in. */
-const needed = (scale = 1) => textWidth(title, "semibold", TYPE.body * scale) + SPACE.s + textWidth(state, "regular", TYPE.body * scale);
+const needed = (scale = 1) =>
+  textWidth(title, "semibold", TYPE.body * scale) + SPACE.s + textWidth(state, "regular", TYPE.body * scale);
 
 describe("stateBeside", () => {
   it("keeps the state beside the title where both fit, and moves it under where they don't", () => {

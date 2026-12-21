@@ -19,7 +19,13 @@ const STAGGER_MS = 90;
  * them) and where the flashcards follow, since the link carries none. When "Von Obsidian umsteigen" found no Obsidian on this
  * device (`noObsidian`), the last line says so, and the student sets up here.
  */
-export function WelcomeStep({ fromObsidian = false, noObsidian = false }: { fromObsidian?: boolean; noObsidian?: boolean }) {
+export function WelcomeStep({
+  fromObsidian = false,
+  noObsidian = false,
+}: {
+  fromObsidian?: boolean;
+  noObsidian?: boolean;
+}) {
   const { regular } = useLayout();
   const reduce = useReduceMotion();
   const parts = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
@@ -30,7 +36,14 @@ export function WelcomeStep({ fromObsidian = false, noObsidian = false }: { from
     }
     Animated.stagger(
       STAGGER_MS,
-      parts.map((part) => Animated.timing(part, { toValue: 1, duration: ENTER_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true })),
+      parts.map((part) =>
+        Animated.timing(part, {
+          toValue: 1,
+          duration: ENTER_MS,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ),
     ).start();
   }, [parts, reduce]);
   const enter = (part: Animated.Value) => ({
@@ -41,9 +54,18 @@ export function WelcomeStep({ fromObsidian = false, noObsidian = false }: { from
   return (
     <View style={styles.welcome}>
       <Animated.View style={enter(parts[0] as Animated.Value)}>
-        <Image source={ICON} style={{ width: size, height: size, borderRadius: appIconRadius(size) }} accessibilityIgnoresInvertColors />
+        <Image
+          source={ICON}
+          style={{ width: size, height: size, borderRadius: appIconRadius(size) }}
+          accessibilityIgnoresInvertColors
+        />
       </Animated.View>
-      <Animated.View style={[styles.mark, enter(parts[1] as Animated.Value)]} accessible accessibilityRole="header" accessibilityLabel="Studium Autopilot">
+      <Animated.View
+        style={[styles.mark, enter(parts[1] as Animated.Value)]}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel="Studium Autopilot"
+      >
         <Txt variant="hero">Studium</Txt>
         <Txt variant="hero">Autopilot</Txt>
       </Animated.View>

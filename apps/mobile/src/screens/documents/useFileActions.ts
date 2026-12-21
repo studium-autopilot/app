@@ -23,7 +23,10 @@ export function useFileActions() {
         notice?.action === "login"
           ? { label: "Uni-Login eintragen", onPress: () => router.push("/uni-login") }
           : notice?.action === "eduvpn"
-            ? { label: eduVpnLink(desktopScreens(), Platform.OS).label, onPress: () => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url) }
+            ? {
+                label: eduVpnLink(desktopScreens(), Platform.OS).label,
+                onPress: () => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url),
+              }
             : notice?.action === "ilias" && url
               ? { label: "In ILIAS öffnen", onPress: () => void Linking.openURL(url) }
               : null;

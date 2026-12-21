@@ -44,7 +44,10 @@ export function MailBody({ blocks }: { blocks: readonly MailBlock[] }) {
         }
         if (block.kind === "quote") {
           return (
-            <View key={i} style={[styles.quote, { borderLeftColor: colors.borderStrong, marginLeft: (block.depth - 1) * SPACE.m }]}>
+            <View
+              key={i}
+              style={[styles.quote, { borderLeftColor: colors.borderStrong, marginLeft: (block.depth - 1) * SPACE.m }]}
+            >
               <Txt tone="muted" selectable>
                 {text}
               </Txt>
@@ -67,7 +70,12 @@ function Spans({ spans }: { spans: readonly MailSpan[] }) {
     <>
       {spans.map((span, i) => {
         const style = [span.bold ? styles.bold : null, span.italic ? styles.italic : null];
-        if (!span.href) return <Text key={i} style={style}>{span.text}</Text>;
+        if (!span.href)
+          return (
+            <Text key={i} style={style}>
+              {span.text}
+            </Text>
+          );
         const href = span.href;
         return (
           <Text

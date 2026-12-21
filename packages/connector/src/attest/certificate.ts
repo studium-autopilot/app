@@ -8,7 +8,20 @@
  */
 import { fromBase64, sameBytes } from "../bytes";
 import type { Platform } from "../crypto";
-import { bitStringBytes, booleanOf, children, contextTag, expect, oidOf, rawSignature, readWhole, serialHex, TAG, timeOf, type Tlv } from "./der";
+import {
+  bitStringBytes,
+  booleanOf,
+  children,
+  contextTag,
+  expect,
+  oidOf,
+  rawSignature,
+  readWhole,
+  serialHex,
+  TAG,
+  timeOf,
+  type Tlv,
+} from "./der";
 
 const EC_PUBLIC_KEY = "1.2.840.10045.2.1";
 const RSA_ENCRYPTION = "1.2.840.113549.1.1.1";
@@ -150,8 +163,19 @@ export async function signedBy(platform: Platform, cert: Certificate, issuer: Ce
   const key = issuer.key;
   if (!sameBytes(cert.issuer, issuer.subject)) return false;
   try {
-    if (signature?.kind === "ecdsa" && key.kind === "ec") return await platform.crypto.ecdsaVerify(key.curve, signature.hash, key.spki, rawSignature(signatureValue, key.size), tbs);
-    return signature?.kind === "rsa" && key.kind === "rsa" && (await platform.crypto.rsaVerify(signature.hash, key.spki, signatureValue, tbs));
+    if (signature?.kind === "ecdsa" && key.kind === "ec")
+      return await platform.crypto.ecdsaVerify(
+        key.curve,
+        signature.hash,
+        key.spki,
+        rawSignature(signatureValue, key.size),
+        tbs,
+      );
+    return (
+      signature?.kind === "rsa" &&
+      key.kind === "rsa" &&
+      (await platform.crypto.rsaVerify(signature.hash, key.spki, signatureValue, tbs))
+    );
   } catch {
     return false;
   }

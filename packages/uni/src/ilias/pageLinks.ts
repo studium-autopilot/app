@@ -51,8 +51,13 @@ function mailTarget(reference: string): LinkTarget | null {
   } catch {
     return null;
   }
-  const addresses = to.split(",").map((one) => one.trim()).filter(Boolean);
-  return addresses.length && addresses.every((one) => MAIL_ADDRESS.test(one)) ? { kind: "mail", address: addresses.join(", ") } : null;
+  const addresses = to
+    .split(",")
+    .map((one) => one.trim())
+    .filter(Boolean);
+  return addresses.length && addresses.every((one) => MAIL_ADDRESS.test(one))
+    ? { kind: "mail", address: addresses.join(", ") }
+    : null;
 }
 
 /**
@@ -85,7 +90,14 @@ export function lineRuns(line: string, index: number, links: readonly PageLink[]
   let at = 0;
   for (const link of links ?? []) {
     const { target } = link;
-    if (link.line !== index || target.kind === "other" || link.start < at || link.end <= link.start || link.end > line.length) continue;
+    if (
+      link.line !== index ||
+      target.kind === "other" ||
+      link.start < at ||
+      link.end <= link.start ||
+      link.end > line.length
+    )
+      continue;
     if (link.start > at) runs.push({ text: line.slice(at, link.start), target: null });
     runs.push({ text: line.slice(link.start, link.end), target });
     at = link.end;

@@ -15,10 +15,14 @@ import type { Runtime } from "../runtime";
 import { keeperOf, keepProblem, relayOff, setRelay } from "./common";
 import { failedWith, RELAY_CONSENT_VERSION, type JoinOutcome, type RelayOutcome } from "./keeper";
 
-
 /** A new member: the relay on with the consent agreed to, from nothing. */
 const switchOn = (rt: Runtime, devices: number | null) =>
-  setRelay(rt, { ...RELAY_DEFAULTS, on: true, consent: { version: RELAY_CONSENT_VERSION, at: rt.deps.clock.now() }, devices });
+  setRelay(rt, {
+    ...RELAY_DEFAULTS,
+    on: true,
+    consent: { version: RELAY_CONSENT_VERSION, at: rt.deps.clock.now() },
+    devices,
+  });
 
 /** "Zustimmen und einrichten": a new space with this device in it. */
 export async function setUpRelay(rt: Runtime, label: string): Promise<RelayOutcome> {

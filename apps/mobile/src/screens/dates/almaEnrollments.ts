@@ -61,29 +61,45 @@ export function seasonTargets(overview: ExamOverview, past: readonly Exam[]): Al
   for (const entry of overview.periods) {
     targets.push(...entry.exams.map((e) => examTarget(e, entry.period)));
     const undated = entry.period.sitting === "main" ? [...entry.due, ...overview.dateToFollow] : entry.due;
-    targets.push(...undated.map((code) => ({ code, semester: entry.period.semester, date: null, period: entry.period })));
+    targets.push(
+      ...undated.map((code) => ({ code, semester: entry.period.semester, date: null, period: entry.period })),
+    );
   }
   targets.push(...[...overview.outsidePeriods, ...past].map((e) => examTarget(e, null)));
   return targets.filter((t): t is AlmaTarget => t !== null);
 }
 
 /** Alma lists a module still without a date as registered in the period: a day of its entry falls in the period. */
-export function almaRegisteredIn(code: ModuleCode, period: ExamPeriod, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): boolean {
-  return almaExamState({ code, semester: period.semester, date: null, period }, enrollments, catalog)?.kind === "registered";
+export function almaRegisteredIn(
+  code: ModuleCode,
+  period: ExamPeriod,
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+): boolean {
+  return (
+    almaExamState({ code, semester: period.semester, date: null, period }, enrollments, catalog)?.kind === "registered"
+  );
 }
 
-export function almaExamState(target: AlmaTarget, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): AlmaExamState | null {
+export function almaExamState(
+  target: AlmaTarget,
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+): AlmaExamState | null {
   if (!enrollments || enrollments.semester === null || enrollments.semester !== target.semester) return null;
   const { on, semester } = enrollments;
   if (enrollments.state === "none") return { kind: "absent", on };
   if (enrollments.state !== "entries") return null;
   const exams = enrollments.exams ?? [];
   const entry = exams.find((e) => applies(e, target, semester, catalog));
-  if (entry) return entry.status === "other" ? { kind: "status", text: entry.statusText, on } : { kind: "registered", on };
-  const elsewhere = !enrollments.others?.length && exams.every((e) => {
-    const code = entryModule(e, catalog);
-    return code !== null && code !== target.code;
-  });
+  if (entry)
+    return entry.status === "other" ? { kind: "status", text: entry.statusText, on } : { kind: "registered", on };
+  const elsewhere =
+    !enrollments.others?.length &&
+    exams.every((e) => {
+      const code = entryModule(e, catalog);
+      return code !== null && code !== target.code;
+    });
   return elsewhere ? { kind: "absent", on } : null;
 }
 
@@ -91,16 +107,25 @@ export function almaExamState(target: AlmaTarget, enrollments: EnrollmentCheck |
  * An Alma timetable course is only bookmarked ("vorgemerkt") while the page holds no course of its semester: it listed nothing,
  * or exam registrations alone. A unit the app doesn't model may be the course's own enrollment, so with one it says nothing.
  */
-export function almaBookmarked(series: Pick<CourseSeries, "source" | "semester">, enrollments: EnrollmentCheck | null): boolean {
+export function almaBookmarked(
+  series: Pick<CourseSeries, "source" | "semester">,
+  enrollments: EnrollmentCheck | null,
+): boolean {
   if (series.source !== "alma" || !enrollments || enrollments.semester !== series.semester) return false;
   return enrollments.state === "none" || (enrollments.state === "entries" && !enrollments.others?.length);
 }
 
 /** The page's entries no exam of Prüfungen takes, and the units the app doesn't model. */
-export function almaLeftOver(targets: readonly AlmaTarget[], enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): AlmaLeftOver[] {
+export function almaLeftOver(
+  targets: readonly AlmaTarget[],
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+): AlmaLeftOver[] {
   if (enrollments?.state !== "entries") return [];
   const { semester } = enrollments;
-  const exams = (enrollments.exams ?? []).filter((e) => semester === null || !targets.some((t) => applies(e, t, semester, catalog)));
+  const exams = (enrollments.exams ?? []).filter(
+    (e) => semester === null || !targets.some((t) => applies(e, t, semester, catalog)),
+  );
   return [
     ...exams.map((e) => ({ title: e.title, status: e.statusText, date: e.dates[0] ?? null })),
     ...(enrollments.others ?? []).map((o) => ({ title: o.title, status: null, date: null })),
@@ -118,5 +143,7 @@ function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): ModuleCod
 function applies(entry: AlmaExamEntry, target: AlmaTarget, page: SemesterName, catalog: ProgrammeCatalog): boolean {
   if (entryModule(entry, catalog) !== target.code || (entry.semester ?? page) !== target.semester) return false;
   const { period } = target;
-  return entry.dates.some((day) => day === target.date || (period !== null && day >= period.start && day <= period.end));
+  return entry.dates.some(
+    (day) => day === target.date || (period !== null && day >= period.start && day <= period.end),
+  );
 }

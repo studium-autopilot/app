@@ -16,7 +16,12 @@ const DOT = 3;
  * path closes the bubble. VoiceOver reads stations and diamonds in the order of the path. Geometry in `journeyGeometry`, the
  * marks in `JourneyMarks`.
  */
-export function JourneyPath({ view, today, selected, onSelect }: {
+export function JourneyPath({
+  view,
+  today,
+  selected,
+  onSelect,
+}: {
   view: JourneyView;
   today: IsoDate;
   selected: string | null;
@@ -71,7 +76,14 @@ export function JourneyPath({ view, today, selected, onSelect }: {
             <View
               key={`d${index}`}
               pointerEvents="none"
-              style={[styles.dot, { left: dot.x - DOT / 2, top: dot.y - DOT / 2, backgroundColor: dot.at >= extraFrom ? late : colors.borderStrong }]}
+              style={[
+                styles.dot,
+                {
+                  left: dot.x - DOT / 2,
+                  top: dot.y - DOT / 2,
+                  backgroundColor: dot.at >= extraFrom ? late : colors.borderStrong,
+                },
+              ]}
             />
           ))}
           {layout.walked.map((segment, index) => (
@@ -79,12 +91,31 @@ export function JourneyPath({ view, today, selected, onSelect }: {
           ))}
           {/* Stations and diamonds in the order of the path, so VoiceOver reads them as the journey runs. */}
           {[
-            ...layout.stations.map((spot, index) => ({ at: spot.at, station: view.stations[index], spot, milestone: undefined })),
-            ...layout.diamonds.map((spot) => ({ at: spot.at, station: undefined, spot, milestone: view.milestones.find((m) => m.kind === spot.key) })),
+            ...layout.stations.map((spot, index) => ({
+              at: spot.at,
+              station: view.stations[index],
+              spot,
+              milestone: undefined,
+            })),
+            ...layout.diamonds.map((spot) => ({
+              at: spot.at,
+              station: undefined,
+              spot,
+              milestone: view.milestones.find((m) => m.kind === spot.key),
+            })),
           ]
             .sort((a, b) => a.at - b.at)
             .map(({ station, spot, milestone }) => {
-              if (station) return <Station key={station.key} station={station} at={spot} selected={selected === station.key} onPress={() => select(station.key)} />;
+              if (station)
+                return (
+                  <Station
+                    key={station.key}
+                    station={station}
+                    at={spot}
+                    selected={selected === station.key}
+                    onPress={() => select(station.key)}
+                  />
+                );
               if (!milestone) return null;
               return (
                 <Pressable
@@ -98,15 +129,30 @@ export function JourneyPath({ view, today, selected, onSelect }: {
                 </Pressable>
               );
             })}
-          <Goal at={layout.goal} reached={view.goal.reached} late={view.goal.late} label={view.goal.accessibilityLabel} />
+          <Goal
+            at={layout.goal}
+            reached={view.goal.reached}
+            late={view.goal.late}
+            label={view.goal.accessibilityLabel}
+          />
           {layout.pin ? <Pin at={layout.pin} pill={layout.pin.pill} width={layout.width} /> : null}
           {layout.stations.map((spot, index) => {
             const station = view.stations[index];
             return station ? (
-              <Label key={`l${station.key}`} box={spot.label} lines={station.lines} tone={station.extra ? "warn" : selected === station.key ? "accentText" : "text"} onPress={() => select(station.key)} />
+              <Label
+                key={`l${station.key}`}
+                box={spot.label}
+                lines={station.lines}
+                tone={station.extra ? "warn" : selected === station.key ? "accentText" : "text"}
+                onPress={() => select(station.key)}
+              />
             ) : null;
           })}
-          <Label box={layout.goal.label} lines={view.goal.lines} tone={view.goal.late ? "warn" : view.goal.reached ? "good" : "accentText"} />
+          <Label
+            box={layout.goal.label}
+            lines={view.goal.lines}
+            tone={view.goal.late ? "warn" : view.goal.reached ? "good" : "accentText"}
+          />
           {layout.diamonds.map((spot) => {
             const milestone = view.milestones.find((m) => m.kind === spot.key);
             if (!milestone || !spot.label) return null;
@@ -117,14 +163,28 @@ export function JourneyPath({ view, today, selected, onSelect }: {
             return (
               <Fragment key={`t${spot.key}`}>
                 {label.leader ? (
-                  <View pointerEvents="none" style={[styles.leader, { left: spot.x - 0.5, top: from, height: Math.max(0, spot.y - 8 - from), backgroundColor: colors[tone] }]} />
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      styles.leader,
+                      {
+                        left: spot.x - 0.5,
+                        top: from,
+                        height: Math.max(0, spot.y - 8 - from),
+                        backgroundColor: colors[tone],
+                      },
+                    ]}
+                  />
                 ) : null}
                 <Pressable
                   onPress={() => openMilestone(milestone.kind, milestone.semester)}
                   accessible={false}
                   importantForAccessibility="no-hide-descendants"
                   accessibilityElementsHidden
-                  style={[styles.abs, { left: label.left, top: label.top, width: label.width, alignItems: ALIGN[label.align] }]}
+                  style={[
+                    styles.abs,
+                    { left: label.left, top: label.top, width: label.width, alignItems: ALIGN[label.align] },
+                  ]}
                 >
                   <Txt variant="small" tone={tone} numberOfLines={1}>
                     {milestone.label}
@@ -140,7 +200,12 @@ export function JourneyPath({ view, today, selected, onSelect }: {
               importantForAccessibility="no-hide-descendants"
               style={[
                 styles.bubble,
-                { backgroundColor: colors.card, borderColor: colors.borderStrong, width: Math.min(240, layout.width), left: Math.max(0, Math.min(layout.width - Math.min(240, layout.width), openedSpot.x - 120)) },
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.borderStrong,
+                  width: Math.min(240, layout.width),
+                  left: Math.max(0, Math.min(layout.width - Math.min(240, layout.width), openedSpot.x - 120)),
+                },
                 openedSpot.y > 70 ? { bottom: layout.height - openedSpot.y + 14 } : { top: openedSpot.y + 14 },
               ]}
             >
@@ -166,5 +231,12 @@ const styles = StyleSheet.create({
   leader: { position: "absolute", width: 1 },
   dot: { position: "absolute", width: DOT, height: DOT, borderRadius: DOT / 2 },
   diamondHit: { position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  bubble: { position: "absolute", borderWidth: StyleSheet.hairlineWidth, borderRadius: RADIUS.control, paddingHorizontal: 10, paddingVertical: 6, gap: 2 },
+  bubble: {
+    position: "absolute",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: RADIUS.control,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 2,
+  },
 });

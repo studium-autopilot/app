@@ -6,9 +6,36 @@ import type { DiffRun } from "@studium-autopilot/uni";
  */
 const SENTENCE_END = /((\p{L}{2,})\.|\p{L}{2}[!?]|[)\]"“”»][.!?]|[!?])\s+(?=\p{Lu})/gu;
 /** Words that end in a dot without ending a sentence; a capital follows them in German ("Prof. Müller", "bzw. Upload"). */
-const ABBREVIATIONS = new Set(
-  ["prof", "dr", "hr", "fr", "bzw", "vgl", "inkl", "ggf", "evtl", "ca", "usw", "insb", "bspw", "sog", "zzgl", "bzgl", "abs", "kap", "st", "nr", "tel", "str", "hrsg", "aufl", "bd", "jh", "mio", "mrd"],
-);
+const ABBREVIATIONS = new Set([
+  "prof",
+  "dr",
+  "hr",
+  "fr",
+  "bzw",
+  "vgl",
+  "inkl",
+  "ggf",
+  "evtl",
+  "ca",
+  "usw",
+  "insb",
+  "bspw",
+  "sog",
+  "zzgl",
+  "bzgl",
+  "abs",
+  "kap",
+  "st",
+  "nr",
+  "tel",
+  "str",
+  "hrsg",
+  "aufl",
+  "bd",
+  "jh",
+  "mio",
+  "mrd",
+]);
 
 /**
  * A closed edit row's text: each part from the start of the sentence where its first change stands to the end of the sentence
@@ -26,14 +53,20 @@ function sentencesAround(runs: readonly DiffRun[]): DiffRun[] {
   while (runs[last]?.mark === "same") last--;
   const before = sentenceStart(text(runs.slice(0, first)), runs[first]?.text ?? "");
   const after = sentenceEnd(runs[last]?.text ?? "", text(runs.slice(last + 1)));
-  return [...(before ? [{ text: before, mark: "same" as const }] : []), ...runs.slice(first, last + 1), ...(after ? [{ text: after, mark: "same" as const }] : [])];
+  return [
+    ...(before ? [{ text: before, mark: "same" as const }] : []),
+    ...runs.slice(first, last + 1),
+    ...(after ? [{ text: after, mark: "same" as const }] : []),
+  ];
 }
 
 const text = (runs: readonly DiffRun[]) => runs.map((run) => run.text).join(" ");
 
 /** Where the sentences of `text` end, as the index after each one's last character; also where a week plan's topic splits (`courseWeek`). */
 export function sentenceEnds(text: string): number[] {
-  return [...text.matchAll(SENTENCE_END)].filter((match) => !ABBREVIATIONS.has(match[2]?.toLowerCase() ?? "")).map((match) => (match.index ?? 0) + (match[1]?.length ?? 0));
+  return [...text.matchAll(SENTENCE_END)]
+    .filter((match) => !ABBREVIATIONS.has(match[2]?.toLowerCase() ?? ""))
+    .map((match) => (match.index ?? 0) + (match[1]?.length ?? 0));
 }
 
 /** The unchanged words before a change from the start of their last sentence; none when the change begins a sentence. */

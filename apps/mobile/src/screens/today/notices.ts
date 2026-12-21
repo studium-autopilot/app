@@ -34,7 +34,13 @@ export function noticeRows(input: {
 }): NoticeRow[] {
   const { groups, ilias, newDocuments, always } = input;
   const rows: NoticeRow[] = [];
-  if (groups.length || ilias) rows.push({ kind: "changes", ...changesLine(groups, ilias, input.today), none: false, timetable: groups.length > 0 });
+  if (groups.length || ilias)
+    rows.push({
+      kind: "changes",
+      ...changesLine(groups, ilias, input.today),
+      none: false,
+      timetable: groups.length > 0,
+    });
   else if (always) {
     rows.push({
       kind: "changes",
@@ -45,7 +51,13 @@ export function noticeRows(input: {
       label: "Keine Änderungen im Stundenplan und in ILIAS",
     });
   }
-  if (newDocuments) rows.push({ kind: "documents", title: count(newDocuments, "neue Unterlage", "neue Unterlagen"), none: false, timetable: false });
+  if (newDocuments)
+    rows.push({
+      kind: "documents",
+      title: count(newDocuments, "neue Unterlage", "neue Unterlagen"),
+      none: false,
+      timetable: false,
+    });
   else if (always) rows.push({ kind: "documents", title: "Keine neuen Unterlagen", none: true, timetable: false });
   return rows;
 }

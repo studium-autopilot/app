@@ -86,11 +86,21 @@ export function PrimitivesSection() {
         <View style={styles.wrap}>
           <Button label="Bündig links" variant="quiet" flush="leading" onPress={() => setTaps((n) => n + 1)} />
           <View style={styles.stepper}>
-            <StepButton icon="minus" label="Weniger" disabled={step <= 0} onPress={() => setStep((s) => Math.max(0, s - 1))} />
+            <StepButton
+              icon="minus"
+              label="Weniger"
+              disabled={step <= 0}
+              onPress={() => setStep((s) => Math.max(0, s - 1))}
+            />
             <Txt variant="label" tabular>
               {count(step, "Punkt", "Punkte")}
             </Txt>
-            <StepButton icon="plus" label="Mehr" disabled={step >= 5} onPress={() => setStep((s) => Math.min(5, s + 1))} />
+            <StepButton
+              icon="plus"
+              label="Mehr"
+              disabled={step >= 5}
+              onPress={() => setStep((s) => Math.min(5, s + 1))}
+            />
           </View>
           <Txt variant="small" tone="muted">
             {count(taps, "Klick", "Klicks")}
@@ -100,7 +110,13 @@ export function PrimitivesSection() {
 
       <Card label="Kacheln & Marken">
         <TileGrid columns={2}>
-          <Tile label="Nächste Frist" value="Mi 18.11." sub={joinParts("Abgabe Blatt 4", "12:00")} category="deadline" highlight="warn" />
+          <Tile
+            label="Nächste Frist"
+            value="Mi 18.11."
+            sub={joinParts("Abgabe Blatt 4", "12:00")}
+            category="deadline"
+            highlight="warn"
+          />
           <Tile label="Lernplan" value="65 %" sub="13 von 20 Kapiteln" bar={0.65} category="learning" />
           <Tile label="Prüfungen" value="3" sub="nächste in 74 Tagen" category="exam" />
           <Tile label="Unterlagen" value="7 neu" sub="5 Kurse" category="documents" />
@@ -142,7 +158,10 @@ export function PrimitivesSection() {
         </NoticeLine>
       </Card>
 
-      <EmptyState text="Noch keine Einträge vorhanden." action={{ label: "Eintrag anlegen", onPress: () => setTaps((n) => n + 1) }} />
+      <EmptyState
+        text="Noch keine Einträge vorhanden."
+        action={{ label: "Eintrag anlegen", onPress: () => setTaps((n) => n + 1) }}
+      />
       <LockCard title="Postfach" text="Verbinde deinen Uni-Login, um Mails zu sehen." />
       <LockCard title="Postfach" text="Verbinde deinen Uni-Login." lock="refused" />
     </View>

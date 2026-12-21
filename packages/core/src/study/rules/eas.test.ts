@@ -23,13 +23,26 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const all = (catalog: ProgrammeCatalog) => catalog.modules.map((m) => planned(m.code));
 const failing = (catalog: ProgrammeCatalog, states: readonly ModuleState[], courses: readonly OwnCourse[] = []) =>
-  planCheck(catalog, states, courses, "standard").blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
-const course = (id: string, ects: number): OwnCourse => ({ id, title: `Kurs ${id}`, ects, passed: true, block: "keySkills" });
+  planCheck(catalog, states, courses, "standard")
+    .blocks.filter((b) => b.state !== "ok")
+    .map((b) => [b.block, b.state]);
+const course = (id: string, ects: number): OwnCourse => ({
+  id,
+  title: `Kurs ${id}`,
+  ects,
+  passed: true,
+  block: "keySkills",
+});
 const orientation = (catalog: ProgrammeCatalog, modules: readonly ModuleState[]) =>
-  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
+  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01")
+    .orientation;
 
 describe("B.A. English and American Studies, Hauptfach", () => {
   it("passes with every module and 18 CP of überfachliche Kompetenzen, and misses the ÜK courses", () => {
@@ -59,9 +72,20 @@ describe("B.A. English and American Studies, Hauptfach", () => {
   });
 
   it("asks for all of EAS_BA_01 and EAS_BA_04 by the end of the 3rd semester", () => {
-    expect(orientation(hf, [passed("EAS_BA_01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 9, required: 15, met: false });
-    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_02", 1.7)])).toMatchObject({ ects: 9, met: false });
-    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_04", 3.0)])).toMatchObject({ ects: 15, met: true });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0)])).toMatchObject({
+      kind: "moduleDeadline",
+      ects: 9,
+      required: 15,
+      met: false,
+    });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_02", 1.7)])).toMatchObject({
+      ects: 9,
+      met: false,
+    });
+    expect(orientation(hf, [passed("EAS_BA_01", 2.0), passed("EAS_BA_04", 3.0)])).toMatchObject({
+      ects: 15,
+      met: true,
+    });
   });
 });
 
@@ -85,14 +109,25 @@ describe("B.A. English and American Studies, Nebenfach", () => {
   });
 
   it("finds a printed EAS_BA_06 as the Nebenfach's 6-CP module, the Hauptfach's as its 9-CP one", () => {
-    expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EASNF-EAS_BA_06", ects: 6 });
+    expect(catalogModuleInText(nf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({
+      code: "EASNF-EAS_BA_06",
+      ects: 6,
+    });
     expect(moduleCodeInText("Klausur EASNF-EAS_BA_07")).toBe("EASNF-EAS_BA_07");
     expect(moduleCodeInText("EAS_BA_06 Advanced Module: Literary Studies")).toBeNull();
-    expect(catalogModuleInText(hf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({ code: "EAS_BA_06", ects: 9 });
+    expect(catalogModuleInText(hf, "EAS_BA_06 Advanced Module: Literary Studies")).toMatchObject({
+      code: "EAS_BA_06",
+      ects: 9,
+    });
   });
 
   it("has the Hauptfach's deadline for EAS_BA_01 and 04", () => {
-    expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 6, required: 15, met: false });
+    expect(orientation(nf, [passed("EAS_BA_04", 2.0)])).toMatchObject({
+      kind: "moduleDeadline",
+      ects: 6,
+      required: 15,
+      met: false,
+    });
   });
 });
 
@@ -100,7 +135,10 @@ describe("English and American Studies' code forms", () => {
   it("has the EAS_BA_ code form once among all forms", () => {
     // B.A. Anglistik/Amerikanistik PO 2016 (codeShapes/anglistik2016.ts) prints the same codes and adds the same form in its own
     // pull request, so each one alone holds. With both on main, the one merged second drops its copy.
-    expect(CODE_SHAPES.filter((shape) => shape.pattern === "EAS_BA_(?:0[1-9]|1[0-3])"), "drop the second EAS_BA_ form").toHaveLength(1);
+    expect(
+      CODE_SHAPES.filter((shape) => shape.pattern === "EAS_BA_(?:0[1-9]|1[0-3])"),
+      "drop the second EAS_BA_ form",
+    ).toHaveLength(1);
   });
 });
 
@@ -134,7 +172,10 @@ describe("B.A. with English and American Studies", () => {
     // Hauptfach 1,76 (above); Nebenfach BWL (6 · 2,0 + 6 · 1,7) / 12 = 1,85;
     // (99 · 1,76 + 60 · 1,85) / 159 = 285,24 / 159 = 1,793…, cut to 1,7.
     const grade = overallGrade(degree, transcript, degree.undecidedTrack);
-    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([[0, 1.76], [1, 1.85]]);
+    expect(grade.parts?.map((p) => [p.part, p.mean])).toEqual([
+      [0, 1.76],
+      [1, 1.85],
+    ]);
     expect(grade.parts?.[0]?.weight).toBeCloseTo(99 / 159, 9);
     expect(grade.parts?.[1]?.weight).toBeCloseTo(60 / 159, 9);
     expect(grade.grade).toBe(1.7);

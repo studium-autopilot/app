@@ -55,8 +55,10 @@ import { openUrlOf } from "./openUrl.js";
 export * from "react-native-web/dist/index";
 
 const { document } = globalThis;
-const BACKDROP = "position:fixed;inset:0;z-index:2147483647;display:flex;justify-content:center;background:rgba(0,0,0,.3);";
-const BOX = "display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;color:#000;font:15px system-ui,sans-serif;";
+const BACKDROP =
+  "position:fixed;inset:0;z-index:2147483647;display:flex;justify-content:center;background:rgba(0,0,0,.3);";
+const BOX =
+  "display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;color:#000;font:15px system-ui,sans-serif;";
 const BUTTON_STYLE = { cancel: "font-weight:600;", destructive: "color:#d70015;" };
 
 function element(tag, css, text) {
@@ -75,7 +77,10 @@ function present(role, { title, message, field, buttons, sheet }) {
   backdrop.setAttribute("role", role);
   backdrop.setAttribute("aria-modal", "true");
   if (title) backdrop.setAttribute("aria-label", title);
-  const box = element("div", BOX + (sheet ? "width:100%;max-width:500px;border-radius:14px 14px 0 0;" : "width:270px;border-radius:14px;"));
+  const box = element(
+    "div",
+    BOX + (sheet ? "width:100%;max-width:500px;border-radius:14px 14px 0 0;" : "width:270px;border-radius:14px;"),
+  );
   if (title) box.append(element("div", "font-weight:600;text-align:center;", title));
   if (message) box.append(element("div", "text-align:center;", message));
   const input = field ? element("input", "font:inherit;padding:6px;") : null;
@@ -100,7 +105,11 @@ function present(role, { title, message, field, buttons, sheet }) {
   }
   document.addEventListener("keydown", escape, true);
   for (const { text, style, disabled, run } of buttons) {
-    const button = element("button", `font:inherit;padding:10px;border:0;background:none;color:#007aff;${BUTTON_STYLE[style] ?? ""}`, text);
+    const button = element(
+      "button",
+      `font:inherit;padding:10px;border:0;background:none;color:#007aff;${BUTTON_STYLE[style] ?? ""}`,
+      text,
+    );
     button.type = "button";
     button.disabled = Boolean(disabled);
     button.addEventListener("click", () => {
@@ -114,7 +123,11 @@ function present(role, { title, message, field, buttons, sheet }) {
 }
 
 const choices = (buttons) =>
-  (buttons?.length ? buttons : [{ text: "OK" }]).map((button) => ({ text: button.text ?? "OK", style: button.style, run: button.onPress }));
+  (buttons?.length ? buttons : [{ text: "OK" }]).map((button) => ({
+    text: button.text ?? "OK",
+    style: button.style,
+    run: button.onPress,
+  }));
 
 Alert.alert = (title, message, buttons) => {
   if (desktopScreens()) return showDialog({ kind: "prompt", prompt: alertModel(title, message, buttons) });
@@ -124,10 +137,18 @@ Alert.alert = (title, message, buttons) => {
 Alert.prompt = (title, message, callbackOrButtons, type = "plain-text", defaultValue) => {
   const buttons =
     typeof callbackOrButtons === "function"
-      ? [{ text: "Abbrechen", style: "cancel" }, { text: "OK", onPress: callbackOrButtons }]
-      : callbackOrButtons?.length ? callbackOrButtons : [{ text: "OK" }];
+      ? [
+          { text: "Abbrechen", style: "cancel" },
+          { text: "OK", onPress: callbackOrButtons },
+        ]
+      : callbackOrButtons?.length
+        ? callbackOrButtons
+        : [{ text: "OK" }];
   if (desktopScreens()) {
-    const model = type === "default" ? alertModel(title, message, buttons) : promptModel(title, message, buttons, type, defaultValue);
+    const model =
+      type === "default"
+        ? alertModel(title, message, buttons)
+        : promptModel(title, message, buttons, type, defaultValue);
     return showDialog({ kind: "prompt", prompt: model });
   }
   const field = type === "default" ? null : { secure: type === "secure-text", value: defaultValue };
@@ -137,7 +158,8 @@ Alert.prompt = (title, message, callbackOrButtons, type = "plain-text", defaultV
 export const ActionSheetIOS = {
   showActionSheetWithOptions(sheet, callback) {
     if (desktopScreens()) {
-      const choose = (index) => (index ?? sheet.cancelButtonIndex) !== undefined && callback(index ?? sheet.cancelButtonIndex);
+      const choose = (index) =>
+        (index ?? sheet.cancelButtonIndex) !== undefined && callback(index ?? sheet.cancelButtonIndex);
       return showDialog({ kind: "sheet", sheet: sheetModel(sheet), choose });
     }
     const { options, title, message, cancelButtonIndex, destructiveButtonIndex, disabledButtonIndices } = sheet;
@@ -157,7 +179,13 @@ Linking.openURL = openUrlOf({ insideDesktopApp, open: (url) => webOpenUrl(url), 
 Linking.openSettings = async () => harnessLog("opened: app-settings:");
 
 /** ARIA has no "selected" for a button: a selected button or row is pressed, a selected radio checked. */
-const SELECTED = { tab: "aria-selected", option: "aria-selected", row: "aria-selected", gridcell: "aria-selected", radio: "aria-checked" };
+const SELECTED = {
+  tab: "aria-selected",
+  option: "aria-selected",
+  row: "aria-selected",
+  gridcell: "aria-selected",
+  radio: "aria-checked",
+};
 
 function ariaOf(state, role) {
   if (!state) return null;
@@ -171,7 +199,11 @@ function ariaOf(state, role) {
 }
 
 export const Pressable = React.forwardRef(function Pressable({ accessibilityState, ...props }, ref) {
-  return React.createElement(WebPressable, { ...ariaOf(accessibilityState, props.role ?? props.accessibilityRole), ...props, ref });
+  return React.createElement(WebPressable, {
+    ...ariaOf(accessibilityState, props.role ?? props.accessibilityRole),
+    ...props,
+    ref,
+  });
 });
 
 /** The thumb's colour in both states, unless the caller names one (React Native's `thumbColor` is for both). */
@@ -181,7 +213,13 @@ const SWITCH_SIZE = { height: 26, width: 44 };
 /** A disabled switch keeps react-native-web's grey thumb, which says it can't be switched. */
 export const Switch = React.forwardRef(function Switch({ style, thumbColor, activeThumbColor, ...props }, ref) {
   const thumb = thumbColor ?? (props.disabled ? undefined : THUMB);
-  return React.createElement(WebSwitch, { ...props, thumbColor: thumb, activeThumbColor: activeThumbColor ?? thumb, style: [SWITCH_SIZE, style], ref });
+  return React.createElement(WebSwitch, {
+    ...props,
+    thumbColor: thumb,
+    activeThumbColor: activeThumbColor ?? thumb,
+    style: [SWITCH_SIZE, style],
+    ref,
+  });
 });
 
 /** react-native-web's blur event already carries the field's text as `nativeEvent.text`, as iOS's end-editing event does. */
@@ -211,18 +249,29 @@ export function useWindowDimensions() {
  * in its Material font) keeps its size, as an SF Symbol of a given size does. A line that `adjustsFontSizeToFit` shrinks to fit
  * (`fitText.js`).
  */
-export const Text = React.forwardRef(function Text({ style, maxFontSizeMultiplier, allowFontScaling = true, adjustsFontSizeToFit, minimumFontScale, ...props }, ref) {
+export const Text = React.forwardRef(function Text(
+  { style, maxFontSizeMultiplier, allowFontScaling = true, adjustsFontSizeToFit, minimumFontScale, ...props },
+  ref,
+) {
   const fits = adjustsFontSizeToFit === true && props.numberOfLines === 1;
   const flat = (FONT_SCALE === 1 || !allowFontScaling) && !fits ? null : StyleSheet.flatten(style);
   const symbol = typeof flat?.fontFamily === "string" && flat.fontFamily.startsWith("MaterialSymbols");
-  if (!flat || symbol || (flat.fontSize === undefined && flat.lineHeight === undefined)) return React.createElement(WebText, { ...props, style, ref });
-  const scale = allowFontScaling ? Math.min(FONT_SCALE, maxFontSizeMultiplier > 0 ? maxFontSizeMultiplier : Infinity) : 1;
+  if (!flat || symbol || (flat.fontSize === undefined && flat.lineHeight === undefined))
+    return React.createElement(WebText, { ...props, style, ref });
+  const scale = allowFontScaling
+    ? Math.min(FONT_SCALE, maxFontSizeMultiplier > 0 ? maxFontSizeMultiplier : Infinity)
+    : 1;
   const grown = {
     ...flat,
     ...(typeof flat.fontSize === "number" ? { fontSize: flat.fontSize * scale } : null),
     ...(typeof flat.lineHeight === "number" ? { lineHeight: flat.lineHeight * scale } : null),
   };
-  return React.createElement(fits ? FitText : WebText, { ...props, ...(fits ? { minimumFontScale } : null), style: grown, ref });
+  return React.createElement(fits ? FitText : WebText, {
+    ...props,
+    ...(fits ? { minimumFontScale } : null),
+    style: grown,
+    ref,
+  });
 });
 
 /** When `__saPull` last pulled, on the app's clock (which runs on with real time after `--clock`). */
@@ -237,7 +286,9 @@ export const AccessibilityInfo = {
   },
   announceForAccessibility: (text) => {
     announce(text);
-    harnessLog(`announced: ${text}${pulledAt === null ? "" : ` (${((Date.now() - pulledAt) / 1000).toFixed(1)} s after the pull)`}`);
+    harnessLog(
+      `announced: ${text}${pulledAt === null ? "" : ` (${((Date.now() - pulledAt) / 1000).toFixed(1)} s after the pull)`}`,
+    );
   },
 };
 
@@ -252,7 +303,10 @@ const pulls = new Set();
 function pullTopmost() {
   const shown = [...pulls].filter(({ node }) => {
     const element = node();
-    return element?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) && element.getClientRects().length > 0;
+    return (
+      element?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) &&
+      element.getClientRects().length > 0
+    );
   });
   const top = shown.at(-1);
   if (!top) return false;
@@ -273,7 +327,11 @@ export function RefreshControl({ refreshing, onRefresh, tintColor, style, childr
   }, []);
   const scroll = React.Children.only(children);
   const band = refreshing
-    ? React.createElement(WebView, { pointerEvents: "none", style: shimStyles.band }, React.createElement(WebActivityIndicator, { color: tintColor }))
+    ? React.createElement(
+        WebView,
+        { pointerEvents: "none", style: shimStyles.band },
+        React.createElement(WebActivityIndicator, { color: tintColor }),
+      )
     : null;
   return React.createElement(
     WebView,
@@ -286,7 +344,15 @@ export function RefreshControl({ refreshing, onRefresh, tintColor, style, childr
 const shimStyles = StyleSheet.create({
   frame: { overflowX: "hidden", overflowY: "hidden" },
   open: { paddingTop: PULL_BAND },
-  band: { position: "absolute", top: 0, left: 0, right: 0, height: PULL_BAND, alignItems: "center", justifyContent: "center" },
+  band: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: PULL_BAND,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });
 
 export { Alert, Linking };

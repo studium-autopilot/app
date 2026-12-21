@@ -9,8 +9,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK_2012 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012", ref, page, kind: "ordinance", url: AMTLBEK_2012 });
+const AMTLBEK_2012 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2012,
+});
 
 export const UFG_2012: Frame = {
   id: "ufg2012",
@@ -29,7 +36,8 @@ export const UFG_2012: Frame = {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     sources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 945"), at("§ 22 Abs. 3 S. 2", "S. 941")],
   },
   combination: { sources: [at("§ 3 Abs. 2", "S. 931")] },

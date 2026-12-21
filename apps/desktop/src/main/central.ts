@@ -87,7 +87,12 @@ export function createCentralGet(deps: CentralFetchDeps): (url: string) => Promi
       let current = url;
       for (let hop = 0; ; hop++) {
         const response = await deps.fetch(current, {
-          method: "GET", headers: { accept: "application/json" }, body: null, redirect: "manual", credentials: "omit", signal: controller.signal,
+          method: "GET",
+          headers: { accept: "application/json" },
+          body: null,
+          redirect: "manual",
+          credentials: "omit",
+          signal: controller.signal,
         });
         if (answer !== null) clearTimeout(answer);
         answer = null;
@@ -95,7 +100,8 @@ export function createCentralGet(deps: CentralFetchDeps): (url: string) => Promi
         if (location === null) return { status: response.status, bytes: await readCapped(response, host) };
         await response.body?.cancel().catch(() => undefined);
         const next = URL.canParse(location, current) ? new URL(location, current).href : "";
-        if (hop + 1 >= MAX_HOPS || !isCentralUrl(next)) throw new UniError("blocked-host", { host: next ? hostOf(next) : host });
+        if (hop + 1 >= MAX_HOPS || !isCentralUrl(next))
+          throw new UniError("blocked-host", { host: next ? hostOf(next) : host });
         current = next;
       }
     } catch (error) {

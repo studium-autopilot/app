@@ -6,7 +6,16 @@
  * links), and a space made with it is `open`, limited until an attested device joins.
  */
 import { UNREADABLE, type Attester } from "./attester";
-import { expectedTries, noncesOf, OPEN_KIND, WORK_TRIES, workDone, workTermsOf, type WorkHashing, type WorkTerms } from "./work";
+import {
+  expectedTries,
+  noncesOf,
+  OPEN_KIND,
+  WORK_TRIES,
+  workDone,
+  workTermsOf,
+  type WorkHashing,
+  type WorkTerms,
+} from "./work";
 
 /** An attester of kind `open` under `terms`, which it also names to the device in a challenge's answer (`terms.work`). */
 export function openAttester(platform: WorkHashing, terms: WorkTerms): Attester {
@@ -26,10 +35,14 @@ export function openAttester(platform: WorkHashing, terms: WorkTerms): Attester 
  * `WORK_TRIES`; unset is off, anything else malformed (off, and the Worker says so): a work that is free or that a phone can't
  * finish within its challenge is never on.
  */
-export function openSwitch(text: string | undefined): { kind: "off" } | { kind: "on"; terms: WorkTerms } | { kind: "invalid" } {
+export function openSwitch(
+  text: string | undefined,
+): { kind: "off" } | { kind: "on"; terms: WorkTerms } | { kind: "invalid" } {
   if (text === undefined || text === "") return { kind: "off" };
   const match = /^([1-9]\d?)(?:x([1-9]\d?))?$/.exec(text);
-  const terms = match ? workTermsOf({ bits: Number(match[1]), parts: match[2] === undefined ? DEFAULT_PARTS : Number(match[2]) }) : null;
+  const terms = match
+    ? workTermsOf({ bits: Number(match[1]), parts: match[2] === undefined ? DEFAULT_PARTS : Number(match[2]) })
+    : null;
   return terms && expectedTries(terms) >= WORK_TRIES.min ? { kind: "on", terms } : { kind: "invalid" };
 }
 

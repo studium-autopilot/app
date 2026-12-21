@@ -22,7 +22,12 @@ const MAX_SCALE = 1.6;
 const LINE = 16;
 /** A centred number's box reaches this far past its estimated width on either side. */
 const LINE_PAD = 6;
-const LINE_TONE: Readonly<Record<LineLabel["kind"], TextTone>> = { today: "accentText", month: "muted", mark: "text", day: "muted" };
+const LINE_TONE: Readonly<Record<LineLabel["kind"], TextTone>> = {
+  today: "accentText",
+  month: "muted",
+  mark: "text",
+  day: "muted",
+};
 
 export interface PinText {
   /** "S100" */
@@ -78,7 +83,13 @@ export function ExamDayStrip({
   const size = compact ? PIN.compact : PIN.full;
   const pinWidth = size.width * scale;
   const pinHeight = size.height * scale;
-  const place = pinPlaces(strip.days.length, strip.pins.map((pin) => pin.index), width, { width: pinWidth, height: pinHeight }, { cell: CELL_GAP, pin: PIN_GAP });
+  const place = pinPlaces(
+    strip.days.length,
+    strip.pins.map((pin) => pin.index),
+    width,
+    { width: pinWidth, height: pinHeight },
+    { cell: CELL_GAP, pin: PIN_GAP },
+  );
   const { centre, rows: rowCount } = place;
   const pinsHeight = rowCount ? rowCount * pinHeight + STEM : 0;
   const topOf = (i: number) => place.tops[i] ?? 0;
@@ -89,7 +100,8 @@ export function ExamDayStrip({
   const fill = (day: StripDay): ViewStyle => {
     if (day.mark === "exam") return { backgroundColor: day.past ? c.other : c.exam };
     if (day.mark === "interim") return { backgroundColor: c.interimFill, borderWidth: 2, borderColor: c.interim };
-    if (day.mark === "other") return { backgroundColor: colors.card, borderWidth: 1, borderStyle: "dashed", borderColor: c.exam };
+    if (day.mark === "other")
+      return { backgroundColor: colors.card, borderWidth: 1, borderStyle: "dashed", borderColor: c.exam };
     return { backgroundColor: colors.surface2 };
   };
 
@@ -101,7 +113,15 @@ export function ExamDayStrip({
           {strip.pins.map((pin, i) => (
             <View
               key={`stem-${pin.exam.event.id}-${pin.state}`}
-              style={[styles.stem, { left: centre(pin.index) - 0.5, top: topOf(i) + pinHeight - 2, height: pinsHeight - topOf(i) - pinHeight + 2, backgroundColor: pin.state === "other" ? colors.border : colors.borderStrong }]}
+              style={[
+                styles.stem,
+                {
+                  left: centre(pin.index) - 0.5,
+                  top: topOf(i) + pinHeight - 2,
+                  height: pinsHeight - topOf(i) - pinHeight + 2,
+                  backgroundColor: pin.state === "other" ? colors.border : colors.borderStrong,
+                },
+              ]}
             />
           ))}
           {strip.pins.map((pin, i) => {
@@ -113,7 +133,16 @@ export function ExamDayStrip({
                 hitSlop={compact ? { top: 12, bottom: 12, left: 4, right: 4 } : 6}
                 accessibilityRole="button"
                 accessibilityLabel={t.label}
-                style={({ pressed }) => [styles.pin, { left: place.lefts[i] ?? 0, top: topOf(i), width: pinWidth, height: pinHeight - 2, backgroundColor: pressed ? colors.surface2 : colors.card }]}
+                style={({ pressed }) => [
+                  styles.pin,
+                  {
+                    left: place.lefts[i] ?? 0,
+                    top: topOf(i),
+                    width: pinWidth,
+                    height: pinHeight - 2,
+                    backgroundColor: pressed ? colors.surface2 : colors.card,
+                  },
+                ]}
               >
                 <View style={styles.code}>
                   <Swatch color={colourOf(pin.exam.moduleCode)} size={10} />
@@ -160,7 +189,12 @@ export function ExamDayStrip({
               tabular
               numberOfLines={1}
               center={label.align === "center"}
-              style={[styles.label, label.align === "center" ? { left: label.left - LINE_PAD, width: label.width + 2 * LINE_PAD } : { left: label.left }]}
+              style={[
+                styles.label,
+                label.align === "center"
+                  ? { left: label.left - LINE_PAD, width: label.width + 2 * LINE_PAD }
+                  : { left: label.left },
+              ]}
             >
               {label.text}
             </Txt>

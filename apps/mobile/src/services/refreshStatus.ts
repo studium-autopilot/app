@@ -42,7 +42,10 @@ export function showProgress(rt: Runtime, p: SyncProgress): void {
  * Several syncs in one documents step (the demo's second, `publishDemoVersion`) told as one: each counts on from those before, so
  * the note's counts never start again at 0. `of` turns a sync's progress into the step's; `ended` adds a finished sync's report.
  */
-export function chainedCounts(): { of: (p: SyncProgress) => SyncProgress; ended: (report: { listed: number; downloaded: number }) => void } {
+export function chainedCounts(): {
+  of: (p: SyncProgress) => SyncProgress;
+  ended: (report: { listed: number; downloaded: number }) => void;
+} {
   let before = { listed: 0, downloaded: 0 };
   return {
     of: (p) => ({ ...p, listed: before.listed + p.listed, downloaded: before.downloaded + p.downloaded }),

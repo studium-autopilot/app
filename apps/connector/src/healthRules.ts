@@ -37,7 +37,10 @@ const DAY_MS = 86_400_000;
 
 /** The secrets the Worker needs, by the names it has: also when D1 can't be read. */
 export function secretFindings(secrets: string[]): Finding[] {
-  return [...(secrets.includes("INVITE") ? [] : [{ name: "invite_unset" }]), ...(secrets.includes("PEPPER") ? [] : [{ name: "pepper_unset" }])];
+  return [
+    ...(secrets.includes("INVITE") ? [] : [{ name: "invite_unset" }]),
+    ...(secrets.includes("PEPPER") ? [] : [{ name: "pepper_unset" }]),
+  ];
 }
 
 export function judge(reading: Reading, limits: Limits): { alerts: Finding[]; warnings: Finding[] } {
@@ -53,23 +56,49 @@ export function judge(reading: Reading, limits: Limits): { alerts: Finding[]; wa
   if (sizeAfter === null) {
     if (reading.secrets !== null) alerts.push({ name: "size_unknown" });
   } else {
-    check(sizeAfter, limits.fullBytes, { name: "connector_full", bytes: sizeAfter }, { name: "connector_filling", bytes: sizeAfter, full_at: limits.fullBytes });
+    check(
+      sizeAfter,
+      limits.fullBytes,
+      { name: "connector_full", bytes: sizeAfter },
+      { name: "connector_filling", bytes: sizeAfter, full_at: limits.fullBytes },
+    );
   }
-  check(totals.links, limits.maxLinks, { name: "connector_full", links: totals.links }, { name: "links_filling", links: totals.links, full_at: limits.maxLinks });
+  check(
+    totals.links,
+    limits.maxLinks,
+    { name: "connector_full", links: totals.links },
+    { name: "links_filling", links: totals.links, full_at: limits.maxLinks },
+  );
   const today = Math.floor(reading.now / DAY_MS);
   const madeToday = totals.link_day === today ? totals.links_today : 0;
-  check(madeToday, limits.linksPerDay, { name: "links_today", links: madeToday }, { name: "links_today_filling", links: madeToday, stop_at: limits.linksPerDay });
+  check(
+    madeToday,
+    limits.linksPerDay,
+    { name: "links_today", links: madeToday },
+    { name: "links_today_filling", links: madeToday, stop_at: limits.linksPerDay },
+  );
   if (reading.expectLinks !== null && totals.links_counted > reading.expectLinks) {
     alerts.push({ name: "unexpected_links", links: totals.links_counted, expected: reading.expectLinks });
   }
-  if (totals.links_counted !== totals.links) warnings.push({ name: "links_count_drift", counted: totals.links_counted, totals: totals.links });
+  if (totals.links_counted !== totals.links)
+    warnings.push({ name: "links_count_drift", counted: totals.links_counted, totals: totals.links });
   if (reading.usage !== null && reading.usage.rowsRead === 0) {
     // The hourly sweep reads the totals row every hour, so a day without a read means the analytics didn't answer: `wrangler d1
     // info` reports 0 instead of failing when Cloudflare's GraphQL refuses the login, and D1's day can't be judged.
     warnings.push({ name: "usage_unreadable", rows_read_24h: 0 });
   } else if (reading.usage !== null) {
-    check(reading.usage.rowsWritten, WARN * limits.writesPerDay, { name: "writes_near_limit", rows_written_24h: reading.usage.rowsWritten, limit: limits.writesPerDay }, { name: "writes_rising", rows_written_24h: reading.usage.rowsWritten });
-    check(reading.usage.rowsRead, WARN * limits.readsPerDay, { name: "reads_near_limit", rows_read_24h: reading.usage.rowsRead, limit: limits.readsPerDay }, { name: "reads_rising", rows_read_24h: reading.usage.rowsRead });
+    check(
+      reading.usage.rowsWritten,
+      WARN * limits.writesPerDay,
+      { name: "writes_near_limit", rows_written_24h: reading.usage.rowsWritten, limit: limits.writesPerDay },
+      { name: "writes_rising", rows_written_24h: reading.usage.rowsWritten },
+    );
+    check(
+      reading.usage.rowsRead,
+      WARN * limits.readsPerDay,
+      { name: "reads_near_limit", rows_read_24h: reading.usage.rowsRead, limit: limits.readsPerDay },
+      { name: "reads_rising", rows_read_24h: reading.usage.rowsRead },
+    );
   }
   return { alerts, warnings };
 }
@@ -78,10 +107,19 @@ export function judge(reading: Reading, limits: Limits): { alerts: Finding[]; wa
  * `android-key`'s status list (`attestStatus.ts`), while its switch is on: `attest_status_stale` once the last successful check is
  * `alertAfterMs` old or there never was one, with its age in days and when the kind goes off.
  */
-export function statusFindings(checkedAt: number | null, now: number, alertAfterMs: number, offAfterMs: number): Finding[] {
+export function statusFindings(
+  checkedAt: number | null,
+  now: number,
+  alertAfterMs: number,
+  offAfterMs: number,
+): Finding[] {
   if (checkedAt !== null && now - checkedAt < alertAfterMs) return [];
   const off = { off_after_days: offAfterMs / DAY_MS };
-  return [checkedAt === null ? { name: "attest_status_stale", ...off } : { name: "attest_status_stale", days: Math.floor((now - checkedAt) / DAY_MS), ...off }];
+  return [
+    checkedAt === null
+      ? { name: "attest_status_stale", ...off }
+      : { name: "attest_status_stale", days: Math.floor((now - checkedAt) / DAY_MS), ...off },
+  ];
 }
 
 /**
@@ -134,7 +172,12 @@ export type RelayShare = Partial<Record<keyof AccountUsage, number>>;
  * for a day's limit, the projection to 00:00 UTC at the pace so far), and the brake step the shares call for: 1 at 70 % of any,
  * 2 at 85 % of any, 3 at 95 % of the requests or either of D1's rows. The relay's routes only: the connector is never braked.
  */
-export function judgeAccount(usage: AccountUsage, limits: AccountUsage, now: number, relay: RelayShare | null): { findings: Finding[]; step: 0 | 1 | 2 | 3; reasons: string[] } {
+export function judgeAccount(
+  usage: AccountUsage,
+  limits: AccountUsage,
+  now: number,
+  relay: RelayShare | null,
+): { findings: Finding[]; step: 0 | 1 | 2 | 3; reasons: string[] } {
   const keys = Object.keys(limits) as (keyof AccountUsage)[];
   const share = (key: keyof AccountUsage) => usage[key] / limits[key];
   const half = keys.filter((key) => share(key) >= 0.5);
@@ -152,7 +195,8 @@ export function judgeAccount(usage: AccountUsage, limits: AccountUsage, now: num
     }
     findings.push(finding);
   }
-  const at = (fraction: number, among: readonly (keyof AccountUsage)[] = keys) => among.filter((key) => share(key) >= fraction).map((key) => SHARED_NAMES[key]);
+  const at = (fraction: number, among: readonly (keyof AccountUsage)[] = keys) =>
+    among.filter((key) => share(key) >= fraction).map((key) => SHARED_NAMES[key]);
   const off = at(0.95, ["requests", "d1RowsRead", "d1RowsWritten"]);
   if (off.length > 0) return { findings, step: 3, reasons: off };
   if (at(0.85).length > 0) return { findings, step: 2, reasons: at(0.85) };
@@ -173,14 +217,18 @@ const STEP_KINDS = ["", "relay_new_paused", "relay_writes_paused", "relay_off"];
 /** Layer 1: `relay_budget_half` at half of any relay budget, `relay_creations_day` at half the day's creations, and the step in force. */
 export function judgeRelay(state: RelayState): Finding[] {
   const findings: Finding[] = [];
-  const half = Object.keys(state.budgets).filter((name) => name !== "creations" && (state.counts[name] ?? 0) >= 0.5 * (state.budgets[name] ?? Infinity));
+  const half = Object.keys(state.budgets).filter(
+    (name) => name !== "creations" && (state.counts[name] ?? 0) >= 0.5 * (state.budgets[name] ?? Infinity),
+  );
   if (half.length > 0) {
     const finding: Finding = { name: "relay_budget_half" };
-    for (const name of half) Object.assign(finding, { [name]: state.counts[name] ?? 0, [`${name}_budget`]: state.budgets[name] ?? 0 });
+    for (const name of half)
+      Object.assign(finding, { [name]: state.counts[name] ?? 0, [`${name}_budget`]: state.budgets[name] ?? 0 });
     findings.push(finding);
   }
   const creations = state.counts.creations ?? 0;
-  if (creations >= 0.5 * (state.budgets.creations ?? Infinity)) findings.push({ name: "relay_creations_day", creations, budget: state.budgets.creations ?? 0 });
+  if (creations >= 0.5 * (state.budgets.creations ?? Infinity))
+    findings.push({ name: "relay_creations_day", creations, budget: state.budgets.creations ?? 0 });
   const kind = STEP_KINDS[state.step];
   if (kind) findings.push({ name: kind, step: state.step, reasons: state.reasons });
   return findings;

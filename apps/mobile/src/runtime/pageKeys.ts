@@ -50,7 +50,11 @@ export type ReviewKey = { kind: "reveal" } | { kind: "rate"; button: number };
  * Space shows the answer; once it shows, 1 to 4 press the rating buttons in their order (Üben's two: 1 and 2), as Anki's keys
  * do. Nothing with a modifier, a held key's repeats, in a field or a dialog.
  */
-export function reviewKey(press: PageKeyPress, place: KeyPlace, card: { revealed: boolean; buttons: number }): ReviewKey | null {
+export function reviewKey(
+  press: PageKeyPress,
+  place: KeyPlace,
+  card: { revealed: boolean; buttons: number },
+): ReviewKey | null {
   if (press.repeat || press.isComposing || modifiers(press) || place.editing || place.dialog) return null;
   if (!card.revealed) return press.key === " " ? { kind: "reveal" } : null;
   const digit = /^[1-9]$/.test(press.key) ? Number(press.key) : 0;

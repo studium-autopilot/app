@@ -7,17 +7,27 @@ function ipad(width: number) {
   const safeBottom = 20;
   const margin = 20;
   const bar = navBar(safeBottom, 20);
-  const ends = landscapeEnds({ width, margin, gap: SPACE.m, menuLeft: width - 20 - NAV_BUTTON, clear: bar.clear, safeBottom });
+  const ends = landscapeEnds({
+    width,
+    margin,
+    gap: SPACE.m,
+    menuLeft: width - 20 - NAV_BUTTON,
+    clear: bar.clear,
+    safeBottom,
+  });
   // The rest (`screenRest`) ends `REST_GAP` over the safe area; each end lies that far above the screen's bottom edge, plus its own.
   const rest = safeBottom + REST_GAP;
   return { ends, bar, margin, safeBottom, weekEnd: rest + ends.week, listsEnd: rest + ends.inset };
 }
 
 describe("landscapeEnds", () => {
-  it.each([1376, 1180])("ends the week as far above the bottom edge as the page's sides are in (%i pt wide; it was 36 beside 20)", (width) => {
-    const { weekEnd, margin } = ipad(width);
-    expect(weekEnd).toBe(margin);
-  });
+  it.each([1376, 1180])(
+    "ends the week as far above the bottom edge as the page's sides are in (%i pt wide; it was 36 beside 20)",
+    (width) => {
+      const { weekEnd, margin } = ipad(width);
+      expect(weekEnd).toBe(margin);
+    },
+  );
 
   it("ends the lists 16 pt above ≡, never under it", () => {
     const { listsEnd, bar } = ipad(1376);
@@ -32,7 +42,14 @@ describe("landscapeEnds", () => {
 
   it("ends the week above ≡ as well where ≡ would reach over it", () => {
     const bar = navBar(20, 20);
-    const ends = landscapeEnds({ width: 1376, margin: 20, gap: SPACE.m, menuLeft: 900, clear: bar.clear, safeBottom: 20 });
+    const ends = landscapeEnds({
+      width: 1376,
+      margin: 20,
+      gap: SPACE.m,
+      menuLeft: 900,
+      clear: bar.clear,
+      safeBottom: 20,
+    });
     expect(ends.week).toBe(ends.inset);
     expect(ends.page).toBe(0);
   });

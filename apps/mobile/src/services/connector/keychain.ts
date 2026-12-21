@@ -20,7 +20,13 @@ function read(text: string | null): StoredLink | null {
   if (text === null) return null;
   try {
     const value = JSON.parse(text) as { v?: unknown; id?: unknown; secret?: unknown; key?: unknown };
-    if (value.v !== 1 || typeof value.id !== "string" || typeof value.secret !== "string" || typeof value.key !== "string") return null;
+    if (
+      value.v !== 1 ||
+      typeof value.id !== "string" ||
+      typeof value.secret !== "string" ||
+      typeof value.key !== "string"
+    )
+      return null;
     const key = fromBase64url(value.key);
     return key?.length === 32 ? { linkId: value.id, secret: value.secret, key } : null;
   } catch {
@@ -28,7 +34,8 @@ function read(text: string | null): StoredLink | null {
   }
 }
 
-const write = (link: StoredLink) => JSON.stringify({ v: 1, id: link.linkId, secret: link.secret, key: base64url(link.key) });
+const write = (link: StoredLink) =>
+  JSON.stringify({ v: 1, id: link.linkId, secret: link.secret, key: base64url(link.key) });
 
 export interface ConnectorKeychain {
   link(): Promise<StoredLink | null>;

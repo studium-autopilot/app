@@ -43,7 +43,8 @@ export function recipientOf(value: string | undefined): string | null {
 }
 
 /** The gate's row for a finding: a version's `ready` mail once per version, every other kind by its name. */
-export const gateKey = (finding: Finding) => (finding.name === "ready" ? `ready:${String(finding.version ?? "unknown")}` : finding.name);
+export const gateKey = (finding: Finding) =>
+  finding.name === "ready" ? `ready:${String(finding.version ?? "unknown")}` : finding.name;
 
 /** Until when a mail that went out holds its kind: `ready` for good, `weekly` six days, every other kind until 00:00 UTC. */
 function heldUntil(finding: Finding, now: number): number {
@@ -85,7 +86,13 @@ async function send(deps: MailDeps, target: Target, mail: MailInput): Promise<bo
  * warning (not the notices) once this run, with `mail_gate_failed` when D1 answered its read; requests and the daily check mail
  * nothing then. Never rejects.
  */
-export async function deliver(deps: MailDeps, found: Finding[], now: number, origin: Origin, numbers: Numbers | null = null): Promise<void> {
+export async function deliver(
+  deps: MailDeps,
+  found: Finding[],
+  now: number,
+  origin: Origin,
+  numbers: Numbers | null = null,
+): Promise<void> {
   try {
     // One finding per gate row: `connector_full` may come for the links and for the bytes, and is one mail with both.
     const byKey = new Map<string, Finding>();
@@ -111,7 +118,10 @@ export async function deliver(deps: MailDeps, found: Finding[], now: number, ori
     if (claimed.length === 0) return;
     // The check found these too, and they hold now: the gate only says they were mailed already (or are tried again within the
     // hour). Named in the mail, so the weekly and the `ready` mail never read "no alert" while one holds.
-    const holding = origin === "request" ? [] : findings.filter((finding) => !claimed.includes(finding) && severityOf(finding) !== "notice");
+    const holding =
+      origin === "request"
+        ? []
+        : findings.filter((finding) => !claimed.includes(finding) && severityOf(finding) !== "notice");
     if (!(await send(deps, target, { findings: claimed, now, numbers, holding }))) return;
     // Unrecorded, the claim's hour still holds each; then at most one more mail of that kind an hour.
     await deps.gate

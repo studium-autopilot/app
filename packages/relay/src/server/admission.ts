@@ -33,7 +33,8 @@ export type Admission = { kind: "admitted" } | { kind: "refused"; response: Rela
 const refused = (response: RelayResponse): Admission => ({ kind: "refused", response });
 
 /** Step 3: every relay path, before anything else. */
-export const offRefusal = (deps: RelayDeps, standing: Pick<Standing, "until">): RelayResponse => refusal(503, "relay_paused", {}, { "retry-after": secondsUntil(deps, standing.until) });
+export const offRefusal = (deps: RelayDeps, standing: Pick<Standing, "until">): RelayResponse =>
+  refusal(503, "relay_paused", {}, { "retry-after": secondsUntil(deps, standing.until) });
 
 /** `<space>.<slot>` of the request's credential as written, unchecked; null without one. */
 export function credentialKey(request: RelayRequest): string | null {
@@ -42,13 +43,21 @@ export function credentialKey(request: RelayRequest): string | null {
 }
 
 /** Whether the route `name` may run now; `deviceCap` is the cap this isolate holds the credential's device to, if any. */
-export function admit(deps: RelayDeps, standing: Standing, name: string, deviceCap: { error: string; until: number } | null): Admission {
+export function admit(
+  deps: RelayDeps,
+  standing: Standing,
+  name: string,
+  deviceCap: { error: string; until: number } | null,
+): Admission {
   const retry = (until: number) => ({ "retry-after": secondsUntil(deps, until) });
   if (UNAUTHENTICATED_ROUTES.has(name) && standing.unauthenticated >= BUDGETS.unauthenticated) {
     return refused(refusal(503, "relay_full", { scope: "new_devices" }, retry(nextUtcMidnight(deps))));
   }
-  if (standing.step >= 1 && NEW_DEVICE_ROUTES.has(name)) return refused(refusal(503, "relay_full", { scope: "new_devices" }, retry(standing.until)));
-  if (standing.step >= 2 && WRITE_ROUTES.has(name)) return refused(refusal(503, "relay_paused", { scope: "writes" }, retry(standing.until)));
-  if (deviceCap !== null && !UNAUTHENTICATED_ROUTES.has(name)) return refused(refusal(429, deviceCap.error, {}, retry(deviceCap.until)));
+  if (standing.step >= 1 && NEW_DEVICE_ROUTES.has(name))
+    return refused(refusal(503, "relay_full", { scope: "new_devices" }, retry(standing.until)));
+  if (standing.step >= 2 && WRITE_ROUTES.has(name))
+    return refused(refusal(503, "relay_paused", { scope: "writes" }, retry(standing.until)));
+  if (deviceCap !== null && !UNAUTHENTICATED_ROUTES.has(name))
+    return refused(refusal(429, deviceCap.error, {}, retry(deviceCap.until)));
   return { kind: "admitted" };
 }

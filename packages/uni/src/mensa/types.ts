@@ -5,7 +5,12 @@
  */
 import type { Address, IsoDate, Source, WeeklySlot } from "@studium-autopilot/core";
 
-export type CanteenId = "morgenstelle" | "wilhelmstrasse" | "cafeteria-morgenstelle" | "cafeteria-wilhelmstrasse" | "prinz-karl";
+export type CanteenId =
+  | "morgenstelle"
+  | "wilhelmstrasse"
+  | "cafeteria-morgenstelle"
+  | "cafeteria-wilhelmstrasse"
+  | "prinz-karl";
 
 export interface Canteen {
   id: CanteenId;

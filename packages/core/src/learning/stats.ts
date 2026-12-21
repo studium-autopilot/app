@@ -53,7 +53,12 @@ export function collectionStats(
   dayStartHour: number,
 ): CollectionStats {
   const ids = new Set(cards.map((c) => c.id));
-  const history = Array.from({ length: HISTORY_DAYS }, (): HistoryDay => ({ reviews: 0, correct: 0, newCards: 0, ms: 0 }));
+  const history = Array.from({ length: HISTORY_DAYS }, (): HistoryDay => ({
+    reviews: 0,
+    correct: 0,
+    newCards: 0,
+    ms: 0,
+  }));
   const stats: CollectionStats = {
     today: history[HISTORY_DAYS - 1]!,
     history,

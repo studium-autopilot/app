@@ -81,8 +81,10 @@ function rootsToList(run: CrawlState, type: "crs" | "grp"): { course: CourseRow;
   return [...run.tree.courses.values()]
     .filter((course) => course.type === type && course.removedAt === null && run.active.has(course.refId))
     .map((course) => ({ course, root: run.tree.containers.get(course.refId) }))
-    .filter((entry): entry is { course: CourseRow; root: ContainerRow } =>
-      entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id))
+    .filter(
+      (entry): entry is { course: CourseRow; root: ContainerRow } =>
+        entry.root !== undefined && entry.root.parentId === null && !run.visited.has(entry.root.id),
+    )
     .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
 }
 
@@ -93,7 +95,9 @@ function wantsDownload(run: CrawlState, document: DocumentRow, now: number): boo
   const outdated = document.file === "local" && document.fileListing !== document.listing;
   // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
   const retryBy = run.freshVideos.has(document.id) ? run.clock.now() : now;
-  return (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId);
+  return (
+    (document.file === "remote" || outdated) && document.retryAt <= retryBy && !isGone(run.tree, document.parentId)
+  );
 }
 
 /** Active courses first, then the memberships page order. */
@@ -112,7 +116,9 @@ export function downloadQueue(run: CrawlState, now = run.startedAt): DocumentRow
   const priority = byCoursePriority(run);
   return [...run.tree.documents.values()]
     .filter((document) => wantsDownload(run, document, now))
-    .sort((a, b) => priority(a.courseId) - priority(b.courseId) || b.firstSeenAt - a.firstSeenAt || a.position - b.position);
+    .sort(
+      (a, b) => priority(a.courseId) - priority(b.courseId) || b.firstSeenAt - a.firstSeenAt || a.position - b.position,
+    );
 }
 
 /**
@@ -122,7 +128,8 @@ export function downloadQueue(run: CrawlState, now = run.startedAt): DocumentRow
 function nextDownload(run: CrawlState, fresh: boolean): DocumentRow | null {
   for (const document of downloadQueue(run)) {
     if (run.downloading.has(document.id) || (fresh && !run.freshVideos.has(document.id))) continue;
-    const expectedMs = DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
+    const expectedMs =
+      DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
     if (remaining(run) >= expectedMs) return document;
   }
   return null;
@@ -134,7 +141,9 @@ function nextDownload(run: CrawlState, fresh: boolean): DocumentRow | null {
  */
 function dueAt(run: CrawlState, row: ContainerRow): number {
   const capped = run.active.has(row.courseId) && row.failures === 0;
-  return capped && row.listedAt !== null ? Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs) : row.nextVisitAt;
+  return capped && row.listedAt !== null
+    ? Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs)
+    : row.nextVisitAt;
 }
 
 /**
@@ -148,8 +157,13 @@ export function dueContainers(run: CrawlState): ContainerRow[] {
   const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
   return [...run.tree.containers.values()]
     .filter(isDue(run))
-    .sort((a, b) => rank(a) - rank(b) || dueAt(run, a) - dueAt(run, b) || priority(a.courseId) - priority(b.courseId) ||
-      a.position - b.position);
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        dueAt(run, a) - dueAt(run, b) ||
+        priority(a.courseId) - priority(b.courseId) ||
+        a.position - b.position,
+    );
 }
 
 /**
@@ -159,11 +173,16 @@ export function dueContainers(run: CrawlState): ContainerRow[] {
  */
 function isDue(run: CrawlState, asOfNow = false): (row: ContainerRow) => boolean {
   const now = run.clock.now();
-  return (row) => (row.parentId !== null || !run.active.has(row.courseId)) && !run.visited.has(row.id) && isVisitable(row) &&
-    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) && !isGone(run.tree, row.id);
+  return (row) =>
+    (row.parentId !== null || !run.active.has(row.courseId)) &&
+    !run.visited.has(row.id) &&
+    isVisitable(row) &&
+    dueAt(run, row) <= (asOfNow || run.scheduled.get(row.id) !== row.nextVisitAt ? now : run.startedAt) &&
+    !isGone(run.tree, row.id);
 }
 
-export const dueCount = (run: CrawlState, asOfNow = false) => [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
+export const dueCount = (run: CrawlState, asOfNow = false) =>
+  [...run.tree.containers.values()].filter(isDue(run, asOfNow)).length;
 
 /**
  * Pages the run still means to read, as far as it knows now (`SyncProgress.toList`): listings in flight, the active roots and the
@@ -218,4 +237,3 @@ function next(run: CrawlState, phase: "courses" | "rest"): Work | null {
   if (document) return { kind: "download", document };
   return listingOf(run, first);
 }
-

@@ -22,7 +22,15 @@ import { isValidAddress } from "./addresses";
 import { composeMail } from "./compose";
 import { failureOf } from "./failure";
 import { openImap, type ImapConnection } from "./imapConnection";
-import { appendToSent, listPage, readAttachment, readMessage, recentSenders, resolveFolders, type FolderNames } from "./imapOps";
+import {
+  appendToSent,
+  listPage,
+  readAttachment,
+  readMessage,
+  recentSenders,
+  resolveFolders,
+  type FolderNames,
+} from "./imapOps";
 import { openSmtp, type SmtpSession } from "./smtp";
 import { submitMail } from "./smtpSubmit";
 import type { Mailbox, MailFailure, MailResult, MailServer, MailSockets, OutgoingMail } from "./types";
@@ -65,14 +73,21 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
       ? { kind: "unavailable", error: attempt.outcome.error }
       : { kind: "login-failed", attempt };
 
-  async function login<T>(server: MailServer, trigger: Trigger, open: () => Promise<{ value: T | null; outcome: LoginOutcome }>): Promise<Ready<T>> {
+  async function login<T>(
+    server: MailServer,
+    trigger: Trigger,
+    open: () => Promise<{ value: T | null; outcome: LoginOutcome }>,
+  ): Promise<Ready<T>> {
     let value = null as T | null; // set inside the policy's callback
-    const attempt = await attemptWithPolicy({ service: "mail", store: deps.loginStore, clock: deps.clock, trigger }, async () => {
-      lastConnect[server] = deps.clock.now();
-      const opened = await open();
-      value = opened.value;
-      return opened.outcome;
-    });
+    const attempt = await attemptWithPolicy(
+      { service: "mail", store: deps.loginStore, clock: deps.clock, trigger },
+      async () => {
+        lastConnect[server] = deps.clock.now();
+        const opened = await open();
+        value = opened.value;
+        return opened.outcome;
+      },
+    );
     if (attempt.kind === "done" && attempt.outcome.kind === "ok" && value !== null) return { kind: "ok", value };
     return loginFailure(attempt);
   }
@@ -80,15 +95,24 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
   async function imap(): Promise<Ready<ImapConnection>> {
     if (imapFailed) return { kind: "login-failed", attempt: imapFailed };
     if (connection && !connection.closed && deps.clock.now() - connection.lastUsedAt > MAIL_LIMITS.idleCheckMs) {
-      const alive = await connection.command("NOOP", "NOOP").then((reply) => reply.status === "OK", () => false);
+      const alive = await connection.command("NOOP", "NOOP").then(
+        (reply) => reply.status === "OK",
+        () => false,
+      );
       if (!alive) await connection.logout();
     }
     if (connection && !connection.closed) return { kind: "ok", value: connection };
     connection = null;
     const last = lastConnect.imap;
-    if (last !== null && deps.clock.now() - last < MAIL_LIMITS.connectSpacingMs) return { kind: "unavailable", error: null };
+    if (last !== null && deps.clock.now() - last < MAIL_LIMITS.connectSpacingMs)
+      return { kind: "unavailable", error: null };
     const ready = await login("imap", deps.trigger, async () => {
-      const opened = await openImap({ sockets: deps.sockets, credentials: deps.credentials, clock: deps.clock, throttle });
+      const opened = await openImap({
+        sockets: deps.sockets,
+        credentials: deps.credentials,
+        clock: deps.clock,
+        throttle,
+      });
       return { value: opened.connection, outcome: opened.outcome };
     });
     if (ready.kind === "ok") connection = ready.value;
@@ -97,7 +121,10 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
   }
 
   /** Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. */
-  function withImap<T>(needFolders: boolean, work: (connection: ImapConnection, names: FolderNames) => Promise<MailResult<T>>): Promise<MailResult<T>> {
+  function withImap<T>(
+    needFolders: boolean,
+    work: (connection: ImapConnection, names: FolderNames) => Promise<MailResult<T>>,
+  ): Promise<MailResult<T>> {
     return serial(async () => {
       const ready = await imap();
       if (ready.kind !== "ok") return ready;
@@ -159,11 +186,17 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
 
   return {
     list: (folder, options) =>
-      withImap(folder !== "inbox", (open, names) => listPage(open, names, folder, { before: options.before ?? null, count: options.count })),
+      withImap(folder !== "inbox", (open, names) =>
+        listPage(open, names, folder, { before: options.before ?? null, count: options.count }),
+      ),
     open: (folder, uid) =>
-      withImap(folder !== "inbox", (open, names) => readMessage(open, names, folder, uid, { markSeen: true, bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes })),
+      withImap(folder !== "inbox", (open, names) =>
+        readMessage(open, names, folder, uid, { markSeen: true, bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes }),
+      ),
     attachment: (folder, uid, part) =>
-      withImap(folder !== "inbox", (open, names) => readAttachment(open, names, folder, uid, part, MAIL_LIMITS.attachmentMaxBytes)),
+      withImap(folder !== "inbox", (open, names) =>
+        readAttachment(open, names, folder, uid, part, MAIL_LIMITS.attachmentMaxBytes),
+      ),
     senderAddresses: () => withImap(true, (open, names) => recentSenders(open, names, SENDER_SAMPLE)),
     send: (mail) => serial(() => send(mail)),
     close: () =>

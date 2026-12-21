@@ -59,14 +59,25 @@ function execute(sql) {
     const [answer] = wrangler("d1", "execute", "DB", "--env=", ...target, "--json", "--command", sql);
     return { results: answer.results, meta: answer.meta };
   } catch (error) {
-    return { error: String(error.stderr ?? error.message).split("\n").find((line) => line.trim()) ?? "failed" };
+    return {
+      error:
+        String(error.stderr ?? error.message)
+          .split("\n")
+          .find((line) => line.trim()) ?? "failed",
+    };
   }
 }
 
 /** The database's size after a read (`size_after`), null where it isn't reported. */
 const size = () => ({ size_after: execute("SELECT COUNT(*) AS n FROM totals").meta?.size_after ?? null });
 
-const report = { measured_at: new Date().toISOString(), where: local ? "local" : "cloudflare", problems: [], unmeasured: [], advisory: [] };
+const report = {
+  measured_at: new Date().toISOString(),
+  where: local ? "local" : "cloudflare",
+  problems: [],
+  unmeasured: [],
+  advisory: [],
+};
 
 /**
  * The write comparison (`report.writes`, advisory lines). Advice only (D226): whatever goes wrong in it, a refusal, an answer of a
@@ -88,13 +99,29 @@ async function measureWrites() {
   for (let attempt = 0; attempt < 17; attempt++) {
     let answer;
     try {
-      answer = wrangler("d1", "insights", DATABASE, "--json", "--sort-by", "writes", "--limit", "200", "--time-period", "1d");
+      answer = wrangler(
+        "d1",
+        "insights",
+        DATABASE,
+        "--json",
+        "--sort-by",
+        "writes",
+        "--limit",
+        "200",
+        "--time-period",
+        "1d",
+      );
     } catch (error) {
       // D1's analytics answer through Cloudflare's GraphQL API, which may refuse a login: wrangler's OAuth login has no
       // analytics scope (it answered on 22.11.2026, docs/connector.md › Deploying › D1 measurements).
       // eslint-disable-next-line no-control-regex -- wrangler colours its errors even into a pipe
       const text = String(error.stderr ?? error.message).replace(/\x1b\[[0-9;]*m/g, "");
-      unread = `refused: ${text.split(/\r?\n/).find((line) => /error/i.test(line))?.replace(/^\s*X \[ERROR\]\s*/, "") ?? "no answer"}`;
+      unread = `refused: ${
+        text
+          .split(/\r?\n/)
+          .find((line) => /error/i.test(line))
+          ?.replace(/^\s*X \[ERROR\]\s*/, "") ?? "no answer"
+      }`;
       break;
     }
     const read = readInsights(answer);
@@ -138,18 +165,24 @@ if (!local) {
   if (before.size_after === null) {
     sizeMissing = true;
     report.problems.push("size_after missing: the Worker refuses every new link (size_unknown)");
-  }
-  else if (report.unmeasured.length === 0) {
+  } else if (report.unmeasured.length === 0) {
     const check = compareSizes(before.size_after, info);
     report.size.comparison = check;
-    if (check.kind === "no_size") report.unmeasured.push(`d1 info gave no database_size (${JSON.stringify(info ?? null)})`);
-    if (check.kind === "beyond") report.problems.push(`size_after ${before.size_after} and d1 info's ${info} are ${check.apart} bytes apart, more than the ${check.allowed} allowed: the Worker's 400 MB check reads another size than D1 reports`);
+    if (check.kind === "no_size")
+      report.unmeasured.push(`d1 info gave no database_size (${JSON.stringify(info ?? null)})`);
+    if (check.kind === "beyond")
+      report.problems.push(
+        `size_after ${before.size_after} and d1 info's ${info} are ${check.apart} bytes apart, more than the ${check.allowed} allowed: the Worker's 400 MB check reads another size than D1 reports`,
+      );
   }
 }
 
 const steps = [
   ["create", "CREATE TABLE IF NOT EXISTS phase3_probe (id INTEGER PRIMARY KEY, pad TEXT NOT NULL)"],
-  ["insert 1,000 rows of 1,000 bytes", "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 1000) INSERT INTO phase3_probe (pad) SELECT hex(randomblob(500)) FROM n"],
+  [
+    "insert 1,000 rows of 1,000 bytes",
+    "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 1000) INSERT INTO phase3_probe (pad) SELECT hex(randomblob(500)) FROM n",
+  ],
   ["delete them", "DELETE FROM phase3_probe"],
   ["drop the table", "DROP TABLE phase3_probe"],
 ];
@@ -160,7 +193,8 @@ const steps = [
  */
 async function compareAtFilled(filled) {
   const start = { sizeAfter: before.size_after, info: report.size.info_database_size };
-  if (local || typeof filled !== "number" || typeof start.sizeAfter !== "number" || typeof start.info !== "number") return;
+  if (local || typeof filled !== "number" || typeof start.sizeAfter !== "number" || typeof start.info !== "number")
+    return;
   let info;
   let check = { kind: "lagging" };
   for (let attempt = 0; attempt < 4 && check.kind === "lagging"; attempt++) {
@@ -168,21 +202,37 @@ async function compareAtFilled(filled) {
     try {
       info = wrangler("d1", "info", DATABASE, "--json").database_size;
     } catch (error) {
-      return void report.unmeasured.push(`d1 info failed at the probe's filled state: ${String(error.message).split(/\r?\n/)[0]}`);
+      return void report.unmeasured.push(
+        `d1 info failed at the probe's filled state: ${String(error.message).split(/\r?\n/)[0]}`,
+      );
     }
     check = compareFilled(start, filled, info);
   }
   report.size.filled = { size_after: filled, info_database_size: info ?? null, comparison: check };
-  if (check.kind === "lagging") report.unmeasured.push(`d1 info still gave ${info}, about its size before the probe's insert, 30 s after it (size_after ${filled}): not compared at the filled state`);
-  if (check.kind === "no_size") report.unmeasured.push(`d1 info gave no database_size at the probe's filled state (${JSON.stringify(info ?? null)})`);
-  if (check.kind === "beyond") report.problems.push(`with the probe's rows in, size_after ${filled} and d1 info's ${info} are ${check.apart} bytes apart, more than the ${check.allowed} allowed: the Worker's 400 MB check reads another size than D1 reports`);
+  if (check.kind === "lagging")
+    report.unmeasured.push(
+      `d1 info still gave ${info}, about its size before the probe's insert, 30 s after it (size_after ${filled}): not compared at the filled state`,
+    );
+  if (check.kind === "no_size")
+    report.unmeasured.push(
+      `d1 info gave no database_size at the probe's filled state (${JSON.stringify(info ?? null)})`,
+    );
+  if (check.kind === "beyond")
+    report.problems.push(
+      `with the probe's rows in, size_after ${filled} and d1 info's ${info} are ${check.apart} bytes apart, more than the ${check.allowed} allowed: the Worker's 400 MB check reads another size than D1 reports`,
+    );
 }
 
 report.reclaim = [{ step: "before", ...before }];
 for (const [index, [step, sql]] of steps.entries()) {
   const done = execute(sql);
   if (done.error) report.problems.push(`reclaim probe, ${step}: ${done.error}`);
-  report.reclaim.push({ step, rows_written: done.meta?.rows_written ?? null, size_after_of_statement: done.meta?.size_after ?? null, ...size() });
+  report.reclaim.push({
+    step,
+    rows_written: done.meta?.rows_written ?? null,
+    size_after_of_statement: done.meta?.size_after ?? null,
+    ...size(),
+  });
   // After the insert, before the delete.
   if (index === 1 && !done.error) await compareAtFilled(report.reclaim.at(-1).size_after);
 }
@@ -194,7 +244,11 @@ report.reclaim_summary = measured
       grown_by: grown,
       given_back_after_delete: filled - emptied,
       given_back_after_drop: filled - dropped,
-      verdict: !(grown > 0) ? "no growth measured" : filled - dropped >= 0.9 * grown ? "space comes back" : "space stays: Limits' sums are high-water marks",
+      verdict: !(grown > 0)
+        ? "no growth measured"
+        : filled - dropped >= 0.9 * grown
+          ? "space comes back"
+          : "space stays: Limits' sums are high-water marks",
     }
   : { verdict: "not measured: no size_after (the statements ran)" };
 if (!local && !measured) report.problems.push("reclaim probe: no size_after to measure with");
@@ -203,12 +257,20 @@ writeFileSync(join(out, "d1-measure.json"), JSON.stringify(report, null, 2));
 if (Array.isArray(report.writes)) {
   const same = report.writes.filter((row) => row.d1_per_run === row.miniflare_per_run).length;
   const missing = report.writes.filter((row) => row.d1_per_run === null).length;
-  console.log(`  writes, advisory (insights measure no write count; no stop): ${report.writes.length} statements, ${same} as on Miniflare, ${report.writes.length - same - missing} apart, ${missing} not in insights`);
+  console.log(
+    `  writes, advisory (insights measure no write count; no stop): ${report.writes.length} statements, ${same} as on Miniflare, ${report.writes.length - same - missing} apart, ${missing} not in insights`,
+  );
 } else if (typeof report.writes === "string") console.log(`  writes, advisory: ${report.writes}`);
-const within = (check) => (check?.kind === "within" ? ` (${check.apart} bytes apart, up to ${check.allowed} allowed)` : "");
-console.log(`  size: size_after ${before.size_after ?? (local ? "not reported by the local CLI" : "NOT REPORTED")}${report.size.info_database_size !== undefined ? `, d1 info ${report.size.info_database_size}${within(report.size.comparison)}` : ""}`);
+const within = (check) =>
+  check?.kind === "within" ? ` (${check.apart} bytes apart, up to ${check.allowed} allowed)` : "";
+console.log(
+  `  size: size_after ${before.size_after ?? (local ? "not reported by the local CLI" : "NOT REPORTED")}${report.size.info_database_size !== undefined ? `, d1 info ${report.size.info_database_size}${within(report.size.comparison)}` : ""}`,
+);
 const withRows = report.size.filled;
-if (withRows) console.log(`  size with the probe's rows in: size_after ${withRows.size_after}, d1 info ${withRows.info_database_size}${within(withRows.comparison)}`);
+if (withRows)
+  console.log(
+    `  size with the probe's rows in: size_after ${withRows.size_after}, d1 info ${withRows.info_database_size}${within(withRows.comparison)}`,
+  );
 console.log(`  reclaim: ${grown === null ? "" : `grew ${grown} bytes, `}${report.reclaim_summary.verdict}`);
 for (const problem of report.problems) console.log(`  PROBLEM ${problem}`);
 for (const gap of report.unmeasured) console.log(`  UNMEASURED ${gap}`);

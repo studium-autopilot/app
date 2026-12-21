@@ -60,7 +60,8 @@ export function createVault(file: string, cipher: Cipher): Vault {
       return itemsOf(await readFile(file, "utf8"));
     } catch (error) {
       // Only a missing file is an empty vault: one Windows won't let us read now must never be written over as if it were.
-      if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") return Object.create(null) as Record<string, string>;
+      if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT")
+        return Object.create(null) as Record<string, string>;
       throw error;
     }
   };
@@ -90,10 +91,12 @@ export function createVault(file: string, cipher: Cipher): Vault {
   const save = (entries: Record<string, string>): Promise<void> => {
     const snapshot = JSON.stringify(entries);
     // After the last write failed (its caller got the error) this one runs all the same: one refusal fails no later write.
-    writing = writing.catch(() => undefined).then(async () => {
-      await writeFile(`${file}.new`, snapshot, "utf8");
-      await rename(`${file}.new`, file);
-    });
+    writing = writing
+      .catch(() => undefined)
+      .then(async () => {
+        await writeFile(`${file}.new`, snapshot, "utf8");
+        await rename(`${file}.new`, file);
+      });
     return writing;
   };
 

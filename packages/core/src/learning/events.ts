@@ -19,7 +19,9 @@ export interface EventHeader {
   t: number;
 }
 
-export type CardEventBody = { kind: "rate"; cardId: CardId; rating: Rating; durationMs: number } | { kind: CardAction; cardId: CardId };
+export type CardEventBody =
+  | { kind: "rate"; cardId: CardId; rating: Rating; durationMs: number }
+  | { kind: CardAction; cardId: CardId };
 
 export type EventBody = CardEventBody | { kind: "undo"; target: EventId };
 
@@ -90,7 +92,13 @@ const HEADER = {
   t: v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(MAX_EVENT_TIME)),
 };
 const SCHEMA = v.variant("kind", [
-  v.object({ ...HEADER, kind: v.literal("rate"), cardId: CARD, rating: v.custom<Rating>(isRating), durationMs: v.optional(v.number(), 0) }),
+  v.object({
+    ...HEADER,
+    kind: v.literal("rate"),
+    cardId: CARD,
+    rating: v.custom<Rating>(isRating),
+    durationMs: v.optional(v.number(), 0),
+  }),
   v.object({ ...HEADER, kind: v.picklist(CARD_ACTIONS), cardId: CARD }),
   v.object({ ...HEADER, kind: v.literal("undo"), target: v.pipe(v.string(), v.minLength(3), v.maxLength(96)) }),
 ]);
@@ -105,7 +113,9 @@ export function decodeEvent(value: unknown): DecodedEvent {
   if (!isIdOf(raw.id, raw.device, raw.seq)) return { ok: false, reason: "id" };
   const header = { id: raw.id, device: raw.device, seq: raw.seq, t: raw.t };
   if (raw.kind === "rate") {
-    const durationMs = Number.isFinite(raw.durationMs) ? Math.min(Math.max(0, Math.round(raw.durationMs)), MAX_ANSWER_MS) : 0;
+    const durationMs = Number.isFinite(raw.durationMs)
+      ? Math.min(Math.max(0, Math.round(raw.durationMs)), MAX_ANSWER_MS)
+      : 0;
     return { ok: true, event: { ...header, kind: "rate", cardId: raw.cardId, rating: raw.rating, durationMs } };
   }
   if (raw.kind === "undo") return { ok: true, event: { ...header, kind: "undo", target: raw.target } };

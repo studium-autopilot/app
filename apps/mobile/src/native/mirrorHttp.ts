@@ -21,7 +21,14 @@ export type MirrorMethod = "HEAD" | "GET" | "PUT" | "DELETE" | "MKCOL";
 /** What of `fetch` this uses; the global one and expo/fetch both fit. */
 export type MirrorFetch = (
   url: string,
-  init: { method: MirrorMethod; headers: Readonly<Record<string, string>>; body?: Uint8Array | string; credentials: "omit"; redirect: "error"; signal: AbortSignal },
+  init: {
+    method: MirrorMethod;
+    headers: Readonly<Record<string, string>>;
+    body?: Uint8Array | string;
+    credentials: "omit";
+    redirect: "error";
+    signal: AbortSignal;
+  },
 ) => Promise<{ status: number; url: string; text(): Promise<string>; body?: { cancel(): Promise<void> } | null }>;
 
 export interface MirrorRequest {
@@ -72,8 +79,16 @@ export function parseMirrorAddress(text: string): string | null {
   const host = port?.[1] ?? "";
   const portNumber = port?.[2] === undefined ? null : Number(port[2]);
   if (!HOST.test(host) || (portNumber !== null && (portNumber < 1 || portNumber > 65_535))) return null;
-  const segments = (match[2] ?? "/").split("/").filter((segment) => segment !== "").map(canonicalSegment);
-  if (segments.some((segment) => segment === "." || segment === ".." || !PATH_SEGMENT.test(segment) || FORBIDDEN_ENCODED.test(segment))) {
+  const segments = (match[2] ?? "/")
+    .split("/")
+    .filter((segment) => segment !== "")
+    .map(canonicalSegment);
+  if (
+    segments.some(
+      (segment) =>
+        segment === "." || segment === ".." || !PATH_SEGMENT.test(segment) || FORBIDDEN_ENCODED.test(segment),
+    )
+  ) {
     return null;
   }
   const path = segments.length ? `/${segments.join("/")}/` : "/";
@@ -96,7 +111,11 @@ export function basicAuthorization(user: string, password: string): string | nul
  * HTTP to `address` (as `parseMirrorAddress` gave it). `authorization` reads the Keychain at each request; null (the password
  * is gone) sends nothing.
  */
-export function mirrorHttp(address: string, authorization: () => Promise<string | null>, send: MirrorFetch): MirrorHttp {
+export function mirrorHttp(
+  address: string,
+  authorization: () => Promise<string | null>,
+  send: MirrorFetch,
+): MirrorHttp {
   // An address stored before escapes were spelt one way still counts when only the case of their hex differs.
   const canonical = parseMirrorAddress(address);
   const root = canonical !== null && canonical === upperEscapes(address) ? `${canonical}${MIRROR_FOLDER}` : null;

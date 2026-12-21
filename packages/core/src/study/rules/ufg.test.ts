@@ -23,11 +23,19 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const asAdditional = (states: readonly ModuleState[], code: string) =>
+  states.map((s) => (s.code === code ? { ...s, additional: true } : s));
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const codes = (...numbers: number[]) => numbers.map((n) => `UFGAM_BA_${n}`);
-const keySkills: OwnCourse[] = [{ id: "sq", title: "Sprachkurs Französisch", ects: 21, passed: true, block: "keySkills" }];
+const keySkills: OwnCourse[] = [
+  { id: "sq", title: "Sprachkurs Französisch", ects: 21, passed: true, block: "keySkills" },
+];
 const minorOf = (frame: typeof UFG_2012) => {
   const slot = frame.slots.roles.find((s) => s.role === "minor");
   if (!slot) throw new Error(`${frame.id} has a minor slot`);
@@ -36,8 +44,16 @@ const minorOf = (frame: typeof UFG_2012) => {
 
 /** An invented Hauptfach student with every module graded. */
 const hfTranscript = [
-  passed("UFGAM_BA_1", 1.7), passed("UFGAM_BA_2", 2.3), passed("UFGAM_BA_3", 1.3), passed("UFGAM_BA_4", 2.0), passed("UFGAM_BA_5", 2.7),
-  passed("UFGAM_BA_6", 1.0), passed("UFGAM_BA_7", 1.3), passed("UFGAM_BA_8", 2.0), passed("UFGAM_BA_9", 1.7), passed("UFGAM_BA_10", 1.0),
+  passed("UFGAM_BA_1", 1.7),
+  passed("UFGAM_BA_2", 2.3),
+  passed("UFGAM_BA_3", 1.3),
+  passed("UFGAM_BA_4", 2.0),
+  passed("UFGAM_BA_5", 2.7),
+  passed("UFGAM_BA_6", 1.0),
+  passed("UFGAM_BA_7", 1.3),
+  passed("UFGAM_BA_8", 2.0),
+  passed("UFGAM_BA_9", 1.7),
+  passed("UFGAM_BA_10", 1.0),
   passed("UFGAM_BA_11", 1.3),
 ];
 
@@ -51,7 +67,9 @@ describe("B.A. Ur- und Frühgeschichtliche Archäologie Hauptfach, PO 2021", () 
   it("fails a plan without the courses of überfachliche Kompetenzen, or with the excavation module as a Zusatzleistung", () => {
     const plan = codes(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).map(planned);
     expect(failing(planCheck(hf, plan, [], "standard"))).toEqual([["keySkills", "under"]]);
-    expect(failing(planCheck(hf, asAdditional(plan, "UFGAM_BA_7"), keySkills, "standard"))).toEqual([["pflicht", "under"]]);
+    expect(failing(planCheck(hf, asAdditional(plan, "UFGAM_BA_7"), keySkills, "standard"))).toEqual([
+      ["pflicht", "under"],
+    ]);
   });
 
   it("weights the Bachelormodul 20 % and the other graded modules 80 % by LP (BT § 12 Abs. 1)", () => {
@@ -63,7 +81,10 @@ describe("B.A. Ur- und Frühgeschichtliche Archäologie Hauptfach, PO 2021", () 
   it("has no Orientierungsprüfung and follows its own AT 2012's exam rules", () => {
     expect(hf.rules.standard?.orientation).toBeUndefined();
     expect(nf.rules.standard?.orientation).toBeUndefined();
-    expect(examProcedureOf("hf-ufg-po2021")).toMatchObject({ id: "ufg-ba2012", retake: { maxAttempts: 3, fromPrevious: true } });
+    expect(examProcedureOf("hf-ufg-po2021")).toMatchObject({
+      id: "ufg-ba2012",
+      retake: { maxAttempts: 3, fromPrevious: true },
+    });
     expect(studyRulesOf("nf-ufg-po2021")?.po).toMatchObject({ from: "WS 2021/22", until: null });
   });
 });
@@ -77,8 +98,13 @@ describe("Nebenfach Ur- und Frühgeschichtliche Archäologie, PO 2021", () => {
 
   it("takes the LP-weighted mean of the graded exams (BT § 12 Abs. 2) and shares every module with the Hauptfach", () => {
     const transcript = [
-      passed("UFGAM_BA_1", 2.0), passed("UFGAM_BA_3", 1.7), passed("UFGAM_BA_4", 2.3), passed("UFGAM_BA_5", 1.3), passed("UFGAM_BA_6", 3.0),
-      passed("UFGAM_BA_7", 1.0), passed("UFGAM_BA_8", 2.7),
+      passed("UFGAM_BA_1", 2.0),
+      passed("UFGAM_BA_3", 1.7),
+      passed("UFGAM_BA_4", 2.3),
+      passed("UFGAM_BA_5", 1.3),
+      passed("UFGAM_BA_6", 3.0),
+      passed("UFGAM_BA_7", 1.0),
+      passed("UFGAM_BA_8", 2.7),
     ];
     // 9 · 2,0 + 9 · 1,7 + 9 · 2,3 + 9 · 1,3 + 9 · 3,0 + 9 · 1,0 + 6 · 2,7 = 117,9; 117,9 / 60 = 1,965, cut to 1,96.
     expect(overallGrade(nf, transcript, "standard").grade).toBe(1.96);
@@ -106,7 +132,9 @@ describe("Degrees with Ur- und Frühgeschichtliche Archäologie", () => {
 
   it("finds the student's module from an ILIAS title that prints its code, in the part and in the composed degree", () => {
     const degree = catalogOf({ programme: "hf-ufg-po2021", parts: ["hf-ufg-po2021", "nf-bwl-po2023"] });
-    expect(catalogModuleInText(degree, "UFGAM_BA_10 Kolloquium zur Bachelorarbeit WS 2026/27")?.code).toBe("UFGAM_BA_10");
+    expect(catalogModuleInText(degree, "UFGAM_BA_10 Kolloquium zur Bachelorarbeit WS 2026/27")?.code).toBe(
+      "UFGAM_BA_10",
+    );
     expect(catalogModuleInText(degree, "Vorlesung Neolithikum (UFGAM_BA_4)")?.code).toBe("UFGAM_BA_4");
     expect(catalogModuleInText(degree, "UFGAM_BA_1 Einführung, Tutorium")?.code).toBe("UFGAM_BA_1");
     expect(catalogModuleInText(nf, "UFGAM_BA_7 Übung Fundbearbeitung")?.code).toBe("UFGAM_BA_7");

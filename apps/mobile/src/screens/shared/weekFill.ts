@@ -12,8 +12,16 @@ const MISSING_LINE = 40;
  * the card, review 17.11.), so the week takes its own scale (`crowdedScale`) and the page scrolls. `missing`: the card shows the
  * line of missing exercise groups above the grid.
  */
-export function weekFill(input: { cardHeight: number | undefined; hours: number; hourHeight: number; missing: boolean }): number | undefined {
+export function weekFill(input: {
+  cardHeight: number | undefined;
+  hours: number;
+  hourHeight: number;
+  missing: boolean;
+}): number | undefined {
   if (input.cardHeight === undefined) return undefined;
-  const fill = Math.min(input.hours * MAX_HOUR_HEIGHT, input.cardHeight - CARD_CHROME - (input.missing ? MISSING_LINE : 0));
+  const fill = Math.min(
+    input.hours * MAX_HOUR_HEIGHT,
+    input.cardHeight - CARD_CHROME - (input.missing ? MISSING_LINE : 0),
+  );
   return fill >= input.hours * input.hourHeight ? fill : undefined;
 }

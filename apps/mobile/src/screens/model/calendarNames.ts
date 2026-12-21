@@ -5,7 +5,11 @@
  */
 import type { BreakKind, DayOff, DayOffKind, LectureBreak } from "@studium-autopilot/core";
 
-const BREAKS: Readonly<Record<BreakKind, string | null>> = { christmas: "Weihnachtspause", whitsun: "Pfingstpause", other: null };
+const BREAKS: Readonly<Record<BreakKind, string | null>> = {
+  christmas: "Weihnachtspause",
+  whitsun: "Pfingstpause",
+  other: null,
+};
 
 const DAYS_OFF: Readonly<Record<DayOffKind, string | null>> = {
   allSaints: "Allerheiligen",

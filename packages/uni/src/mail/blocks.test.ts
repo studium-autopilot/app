@@ -7,16 +7,22 @@ import type { MailBlock } from "./types";
 const LIMITS = { maxChars: 200_000, maxBlocks: 5_000 };
 const FIXED = { flowed: false, delSp: false };
 const html = (source: string) => htmlToBlocks(source, LIMITS);
-const texts = (blocks: readonly MailBlock[]) => blocks.map((b) => (b.kind === "rule" ? "---" : b.spans.map((s) => s.text).join("")));
+const texts = (blocks: readonly MailBlock[]) =>
+  blocks.map((b) => (b.kind === "rule" ? "---" : b.spans.map((s) => s.text).join("")));
 
 describe("mail content blocks", () => {
   it("linkifies safe schemes only and blocks javascript:/data: hrefs", () => {
     expect(linkify("Siehe https://example.org/a_(b). Mail erika@example.org")).toEqual([
-      { text: "Siehe " }, { text: "https://example.org/a_(b)", href: "https://example.org/a_(b)" },
-      { text: ". Mail " }, { text: "erika@example.org", href: "mailto:erika@example.org" },
+      { text: "Siehe " },
+      { text: "https://example.org/a_(b)", href: "https://example.org/a_(b)" },
+      { text: ". Mail " },
+      { text: "erika@example.org", href: "mailto:erika@example.org" },
     ]);
-    expect(["HTTPS://example.org", "mailto:a@example.org", "javascript:alert(1)", "data:text/html,x", "/relative"].map(safeHref))
-      .toEqual(["HTTPS://example.org", "mailto:a@example.org", null, null, null]);
+    expect(
+      ["HTTPS://example.org", "mailto:a@example.org", "javascript:alert(1)", "data:text/html,x", "/relative"].map(
+        safeHref,
+      ),
+    ).toEqual(["HTTPS://example.org", "mailto:a@example.org", null, null, null]);
   });
 
   it("turns plain text (including quotes and format=flowed) into bounded blocks", () => {
@@ -26,8 +32,9 @@ describe("mail content blocks", () => {
       { kind: "quote", spans: [{ text: "Zitat 1" }], depth: 1 },
       { kind: "quote", spans: [{ text: "Zitat 2" }], depth: 2 },
     ]);
-    expect(texts(plainToBlocks("Ein Satz, der \r\numgebrochen wurde.\r\n", { flowed: true, delSp: false }, LIMITS).blocks))
-      .toEqual(["Ein Satz, der umgebrochen wurde."]);
+    expect(
+      texts(plainToBlocks("Ein Satz, der \r\numgebrochen wurde.\r\n", { flowed: true, delSp: false }, LIMITS).blocks),
+    ).toEqual(["Ein Satz, der umgebrochen wurde."]);
     expect(plainToBlocks("x\n\n".repeat(100), FIXED, { maxChars: 1000, maxBlocks: 10 }).truncated).toBe(true);
   });
 
@@ -37,9 +44,19 @@ describe("mail content blocks", () => {
       <p>Sichtbar <img src="https://track.example/p.gif" width="1" height="1" alt="px"></p></body></html>`);
     expect(texts(hidden.blocks)).toEqual(["Sichtbar"]);
 
-    const formatted = html('<p><b>Klausur</b> <a href="https://example.org">Link</a> <a href="javascript:alert(1)">weg</a></p><blockquote>Zitat</blockquote>');
+    const formatted = html(
+      '<p><b>Klausur</b> <a href="https://example.org">Link</a> <a href="javascript:alert(1)">weg</a></p><blockquote>Zitat</blockquote>',
+    );
     expect(formatted.blocks).toEqual([
-      { kind: "paragraph", spans: [{ text: "Klausur", bold: true }, { text: " " }, { text: "Link", href: "https://example.org" }, { text: " weg" }] },
+      {
+        kind: "paragraph",
+        spans: [
+          { text: "Klausur", bold: true },
+          { text: " " },
+          { text: "Link", href: "https://example.org" },
+          { text: " weg" },
+        ],
+      },
       { kind: "quote", spans: [{ text: "Zitat" }], depth: 1 },
     ]);
 

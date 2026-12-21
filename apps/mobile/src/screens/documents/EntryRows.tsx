@@ -56,7 +56,12 @@ export function Disclosure({ open, symbol }: { open: boolean; symbol: "folder" |
   return (
     <View style={styles.disclosure}>
       <View style={styles.chevron}>
-        <Icon name={open ? "chevron.down" : "chevron.right"} size={ICON.chevron} color={colors.faint} weight="semibold" />
+        <Icon
+          name={open ? "chevron.down" : "chevron.right"}
+          size={ICON.chevron}
+          color={colors.faint}
+          weight="semibold"
+        />
       </View>
       <Icon name={symbol} size={ICON.row} color={colors.muted} />
     </View>
@@ -71,7 +76,17 @@ export const DISCLOSURE = 18;
  * folder's list (`inList`) its name is semibold beside the files' regular weight: the folders are where a student goes on to
  * the sheets and slides (module page declutter, round 3); in Studium's list of courses it stays regular, under the modules. A session folder reads like the timetable: "Sitzung 1 · Vektoren und Matrizen" with "Mo 12.10. · 10:15–11:45".
  */
-export function FolderEntryRow({ folder, today, title, inList = false, roomy = true, news = true, open, loose = false, onPress }: FolderEntryRowProps) {
+export function FolderEntryRow({
+  folder,
+  today,
+  title,
+  inList = false,
+  roomy = true,
+  news = true,
+  open,
+  loose = false,
+  onPress,
+}: FolderEntryRowProps) {
   const { colors } = useTheme();
   const { largeText } = useLayout();
   const line = folderLine(folder, today);
@@ -84,7 +99,9 @@ export function FolderEntryRow({ folder, today, title, inList = false, roomy = t
       roomy={roomy}
       inline
       lightTitle={!inList}
-      leading={node ? <Disclosure open={open} symbol="folder" /> : <Icon name="folder" size={ICON.row} color={colors.muted} />}
+      leading={
+        node ? <Disclosure open={open} symbol="folder" /> : <Icon name="folder" size={ICON.row} color={colors.muted} />
+      }
       title={shown}
       states={news ? folderPills(folder) : undefined}
       meta={meta}
@@ -102,7 +119,15 @@ export function FolderEntryRow({ folder, today, title, inList = false, roomy = t
  * Something the app can't show itself, its name in the regular weight as a file's: its type and properties, the description, and a tap that opens it in ILIAS. Opening it
  * sees its news. `kindNamed`: under a label that names its kind ("Gruppen"), the row doesn't say "Gruppe" again.
  */
-export function ItemRow({ item, roomy = true, kindNamed = false }: { item: ItemEntry; roomy?: boolean; kindNamed?: boolean }) {
+export function ItemRow({
+  item,
+  roomy = true,
+  kindNamed = false,
+}: {
+  item: ItemEntry;
+  roomy?: boolean;
+  kindNamed?: boolean;
+}) {
   const { colors } = useTheme();
   const { today } = useNow();
   const { markChangesSeen } = useActions();

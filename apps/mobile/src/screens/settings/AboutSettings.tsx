@@ -26,7 +26,10 @@ export function AboutSettings() {
           symbol="info.circle"
           title="Version"
           state={joinParts(Constants.expoConfig?.version ?? "–", demo ? "Demo" : null)}
-          detail={updateText({ enabled: Updates.isEnabled, embedded: Updates.isEmbeddedLaunch, createdAt: Updates.createdAt }, today)}
+          detail={updateText(
+            { enabled: Updates.isEnabled, embedded: Updates.isEmbeddedLaunch, createdAt: Updates.createdAt },
+            today,
+          )}
         />
       </RowGroup>
       {offersSuggestions(desktopScreens()) ? (
@@ -40,8 +43,19 @@ export function AboutSettings() {
         </RowGroup>
       ) : null}
       <RowGroup>
-        <SettingRow symbol="hand.raised" title="Datenschutz" detail="Was mit deinen Daten geschieht" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} />
-        <SettingRow symbol="doc.text" title="Lizenzen" state="MIT" detail="Für die App und ihre Open-Source-Teile" onPress={() => router.push("/lizenzen")} />
+        <SettingRow
+          symbol="hand.raised"
+          title="Datenschutz"
+          detail="Was mit deinen Daten geschieht"
+          onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+        />
+        <SettingRow
+          symbol="doc.text"
+          title="Lizenzen"
+          state="MIT"
+          detail="Für die App und ihre Open-Source-Teile"
+          onPress={() => router.push("/lizenzen")}
+        />
       </RowGroup>
     </>
   );

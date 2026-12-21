@@ -48,7 +48,9 @@ export async function relayDevice(world: RelayWorld, seed: number, connect = tru
     sentSince() {
       const mine = world.sent.slice(seen).filter((request) => request.headers.authorization === authorization);
       seen = world.sent.length;
-      return mine.map((request) => `${request.method} ${new URL(request.url).pathname.replace(/files\/[\w-]{22}$/, "files/:id")}`);
+      return mine.map(
+        (request) => `${request.method} ${new URL(request.url).pathname.replace(/files\/[\w-]{22}$/, "files/:id")}`,
+      );
     },
   };
   return device;

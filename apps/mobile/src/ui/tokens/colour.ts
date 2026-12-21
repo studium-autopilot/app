@@ -25,7 +25,10 @@ export function parseHex(hex: string): Rgb {
   };
 }
 
-const channel = (value: number) => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, "0");
+const channel = (value: number) =>
+  Math.round(Math.min(255, Math.max(0, value)))
+    .toString(16)
+    .padStart(2, "0");
 
 export function toHex({ r, g, b }: Rgb): string {
   return `#${channel(r)}${channel(g)}${channel(b)}`;
@@ -35,7 +38,11 @@ export function toHex({ r, g, b }: Rgb): string {
 export function mix(colour: string, base: string, share: number): string {
   const a = parseHex(colour);
   const b = parseHex(base);
-  return toHex({ r: a.r * share + b.r * (1 - share), g: a.g * share + b.g * (1 - share), b: a.b * share + b.b * (1 - share) });
+  return toHex({
+    r: a.r * share + b.r * (1 - share),
+    g: a.g * share + b.g * (1 - share),
+    b: a.b * share + b.b * (1 - share),
+  });
 }
 
 export function withAlpha(colour: string, alpha: number): string {

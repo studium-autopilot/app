@@ -10,7 +10,8 @@ import type { RelayPlatform } from "./platform";
 
 type Hashing = { crypto: Pick<RelayPlatform["crypto"], "sha256">; utf8Encode: RelayPlatform["utf8Encode"] };
 
-const tokenHash = async (platform: Hashing, token: string) => base64url(await platform.crypto.sha256(platform.utf8Encode(token)));
+const tokenHash = async (platform: Hashing, token: string) =>
+  base64url(await platform.crypto.sha256(platform.utf8Encode(token)));
 
 export async function spaceClientData(platform: Hashing, challenge: string, token: string): Promise<string> {
   return `studium-autopilot relay space v1\n${challenge}\n${await tokenHash(platform, token)}`;

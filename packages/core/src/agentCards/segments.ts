@@ -34,7 +34,14 @@ function noteTuple(entry: NoteEntry, chapter: number): unknown[] {
   return tuple;
 }
 
-const emptyInfo = (): Omit<AgentCardsSegmentInfo, "deck"> => ({ notes: 0, cards: 0, new: 0, lapsed: 0, leech: 0, earliestDue: null });
+const emptyInfo = (): Omit<AgentCardsSegmentInfo, "deck"> => ({
+  notes: 0,
+  cards: 0,
+  new: 0,
+  lapsed: 0,
+  leech: 0,
+  earliestDue: null,
+});
 
 export function cutDeck(deckId: string, entries: readonly NoteEntry[], cap = AGENT_CARDS_SEGMENT_BYTES): CutDeck {
   const head = `{"v":${AGENT_CARDS_VERSION},"deck":${JSON.stringify(deckId)},"chapters":[`;
@@ -86,7 +93,8 @@ export function cutDeck(deckId: string, entries: readonly NoteEntry[], cap = AGE
     info.new += entry.counts.new;
     info.lapsed += entry.counts.lapsed;
     info.leech += entry.counts.leech;
-    if (entry.earliestDue !== null && (info.earliestDue === null || entry.earliestDue < info.earliestDue)) info.earliestDue = entry.earliestDue;
+    if (entry.earliestDue !== null && (info.earliestDue === null || entry.earliestDue < info.earliestDue))
+      info.earliestDue = entry.earliestDue;
     return true;
   };
 

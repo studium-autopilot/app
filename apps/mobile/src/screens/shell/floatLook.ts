@@ -22,5 +22,7 @@ const LIFT = { button: { y: 2, light: 10, dark: 12 }, panel: { y: 6, light: 24, 
 /** The soft shadow of what floats over the pages (docs/design.md › Navigation, Sync note). */
 export function floatShadow({ colors, scheme }: Look, lift: keyof typeof LIFT = "button"): string {
   const { y, light, dark } = LIFT[lift];
-  return scheme === "dark" ? `0 ${y}px ${dark}px ${withAlpha(SHADOW_BLACK, SHADOW_INK.dark)}` : `0 ${y}px ${light}px ${withAlpha(colors.text, SHADOW_INK.light)}`;
+  return scheme === "dark"
+    ? `0 ${y}px ${dark}px ${withAlpha(SHADOW_BLACK, SHADOW_INK.dark)}`
+    : `0 ${y}px ${light}px ${withAlpha(colors.text, SHADOW_INK.light)}`;
 }

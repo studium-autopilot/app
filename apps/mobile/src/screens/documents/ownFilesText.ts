@@ -8,7 +8,10 @@ import { moduleLabel } from "../model/moduleNames";
  * Datenanalyse"); `unknown` for a code the catalog doesn't have, reachable only by a link, where "Datei hinzufügen" made a
  * folder for a module that doesn't exist. Such a page says what the module page and Modulinfo say and offers nothing to add.
  */
-export function ownFilesModule(catalog: ProgrammeCatalog, code: string | undefined): { kind: "module"; code: ModuleCode; label: string } | { kind: "unknown" } {
+export function ownFilesModule(
+  catalog: ProgrammeCatalog,
+  code: string | undefined,
+): { kind: "module"; code: ModuleCode; label: string } | { kind: "unknown" } {
   if (!code || !catalogModule(catalog, code)) return { kind: "unknown" };
   return { kind: "module", code, label: moduleLabel(catalog, code) };
 }
@@ -29,12 +32,18 @@ export function ownFileType(name: string): string {
  * per folder below it in the order found, labelled with its path ("Altklausuren › 2024") in the names the module page and the
  * folder pages use: ILIAS's title of a folder the sync made ("Codes/Skripte/…", on disk "Codes-Skripte-…"; final review).
  */
-export function ownFileGroups<T extends Pick<OwnFileRow, "folder" | "folderTitles">>(files: readonly T[]): { folder: string; label: string | null; files: T[] }[] {
+export function ownFileGroups<T extends Pick<OwnFileRow, "folder" | "folderTitles">>(
+  files: readonly T[],
+): { folder: string; label: string | null; files: T[] }[] {
   const groups = new Map<string, T[]>();
   for (const file of files) groups.set(file.folder, [...(groups.get(file.folder) ?? []), file]);
   return [...groups]
     .sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : 0))
-    .map(([folder, list]) => ({ folder, label: folder ? (list[0]?.folderTitles ?? []).join(" › ") : null, files: list }));
+    .map(([folder, list]) => ({
+      folder,
+      label: folder ? (list[0]?.folderTitles ?? []).join(" › ") : null,
+      files: list,
+    }));
 }
 
 /** The toast after "Datei hinzufügen": the name a file got when it isn't the one picked, and what failed. */

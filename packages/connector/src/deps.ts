@@ -20,7 +20,15 @@ export type PageView =
    * Approving in the app): `wait`, the address of the wait for the app's answer, and `open`, the link that opens the app on this
    * device, which a phone follows with the same tap.
    */
-  | { kind: "consent"; session: string; client: ClientInfo; formAction: string; redirectHost?: string; wrongCode?: true; approve?: { wait: string; open: string } }
+  | {
+      kind: "consent";
+      session: string;
+      client: ClientInfo;
+      formAction: string;
+      redirectHost?: string;
+      wrongCode?: true;
+      approve?: { wait: string; open: string };
+    }
   /**
    * The wait for the app's answer, reloaded after `refresh` seconds from `wait`: on a computer the QR code of `link` (the universal
    * link a phone's camera opens in the app), on a phone a button that opens the app with `open`; and the way back to the code form.

@@ -19,7 +19,8 @@ const TRAILING = /[.,;:!?'"’”»)\]]+$/;
 export function safeHref(href: string): string | null {
   const trimmed = href.trim();
   const lower = trimmed.slice(0, 8).toLowerCase();
-  if (lower.startsWith("https://") || lower.startsWith("http://")) return trimmed.length > lower.indexOf("//") + 2 ? trimmed : null;
+  if (lower.startsWith("https://") || lower.startsWith("http://"))
+    return trimmed.length > lower.indexOf("//") + 2 ? trimmed : null;
   if (lower.startsWith("mailto:")) return trimmed.length > 7 ? trimmed : null;
   return null;
 }
@@ -39,7 +40,11 @@ function linkIn(word: string): { start: number; end: number; href: string } | nu
     const start = lower.indexOf(scheme);
     if (start < 0) continue;
     let end = word.length;
-    for (let i = start; i < word.length; i++) if ('<>"'.includes(word.charAt(i))) { end = i; break; }
+    for (let i = start; i < word.length; i++)
+      if ('<>"'.includes(word.charAt(i))) {
+        end = i;
+        break;
+      }
     let link = word.slice(start, end);
     // Trailing punctuation belongs to the sentence; a closing parenthesis only when it has no opening one in the link.
     while (TRAILING.test(link)) {

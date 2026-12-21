@@ -9,7 +9,15 @@ import { base64url, fromBase64url } from "@studium-autopilot/connector/client";
 import { openBox, sealBox, type BoxFailure } from "./box";
 import { hmacSha256 } from "./hmac";
 import type { SpaceKeys } from "./keys";
-import { invalidFilePart, isFileName, isRelayId, MAX_ID_LENGTH, MAX_NAME_LENGTH, type FilePart, type FileRef } from "./parts";
+import {
+  invalidFilePart,
+  isFileName,
+  isRelayId,
+  MAX_ID_LENGTH,
+  MAX_NAME_LENGTH,
+  type FilePart,
+  type FileRef,
+} from "./parts";
 import type { RelayPlatform } from "./platform";
 import { decodeUtf8 } from "./text";
 import { withoutZeroPadding } from "./zeroPadding";
@@ -24,21 +32,30 @@ export const NAME_BYTES = MAX_ID_LENGTH + 1 + MAX_NAME_LENGTH;
 const PATH_ID = /^[A-Za-z0-9_-]{22}$/;
 
 /** A well-formed pathId: 22 base64url characters that decode to exactly 16 bytes (the last one's spare bits zero). */
-export const isPathId = (value: string): boolean => PATH_ID.test(value) && fromBase64url(value)?.length === PATH_ID_BYTES;
+export const isPathId = (value: string): boolean =>
+  PATH_ID.test(value) && fromBase64url(value)?.length === PATH_ID_BYTES;
 
 export type PathIdResult = { kind: "ok"; pathId: string } | { kind: "invalid"; part: Exclude<FilePart, "space"> };
 
 async function computePathId(platform: RelayPlatform, keys: SpaceKeys, device: string, name: string): Promise<string> {
-  return base64url((await hmacSha256(platform.crypto, keys.path, platform.utf8Encode(`${device}/${name}`))).subarray(0, PATH_ID_BYTES));
+  return base64url(
+    (await hmacSha256(platform.crypto, keys.path, platform.utf8Encode(`${device}/${name}`))).subarray(0, PATH_ID_BYTES),
+  );
 }
 
-export async function pathIdOf(platform: RelayPlatform, keys: SpaceKeys, device: string, name: string): Promise<PathIdResult> {
+export async function pathIdOf(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  device: string,
+  name: string,
+): Promise<PathIdResult> {
   if (!isRelayId(device)) return { kind: "invalid", part: "device" };
   if (!isFileName(name)) return { kind: "invalid", part: "name" };
   return { kind: "ok", pathId: await computePathId(platform, keys, device, name) };
 }
 
-const nameAad = (platform: RelayPlatform, space: string, pathId: string) => platform.utf8Encode(`studium-autopilot relay name v1\n${space}\n${pathId}`);
+const nameAad = (platform: RelayPlatform, space: string, pathId: string) =>
+  platform.utf8Encode(`studium-autopilot relay name v1\n${space}\n${pathId}`);
 
 export type NameSeal = { kind: "sealed"; pathId: string; sealedName: string } | { kind: "invalid"; part: FilePart };
 
@@ -64,7 +81,13 @@ export type NameOpen = { kind: "ok"; device: string; name: string } | { kind: "f
 
 const failed = (reason: NameFailure): NameOpen => ({ kind: "failed", reason });
 
-export async function openName(platform: RelayPlatform, keys: SpaceKeys, space: string, pathId: string, sealedName: string): Promise<NameOpen> {
+export async function openName(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  space: string,
+  pathId: string,
+  sealedName: string,
+): Promise<NameOpen> {
   if (!isRelayId(space) || !isPathId(pathId)) return failed("invalid-part");
   const bytes = fromBase64url(sealedName);
   if (bytes === null) return failed("format");
@@ -77,5 +100,7 @@ export async function openName(platform: RelayPlatform, keys: SpaceKeys, space: 
   const device = path.slice(0, slash);
   const name = path.slice(slash + 1);
   if (slash < 0 || !isRelayId(device) || !isFileName(name)) return failed("format");
-  return (await computePathId(platform, keys, device, name)) === pathId ? { kind: "ok", device, name } : failed("mismatch");
+  return (await computePathId(platform, keys, device, name)) === pathId
+    ? { kind: "ok", device, name }
+    : failed("mismatch");
 }

@@ -50,7 +50,8 @@ const installer =
     .map((name) => join(root, "artifacts/desktop", name))[0];
 if (!installer || !existsSync(installer)) fail("no installer: build one with `npm run dist -w apps/desktop`");
 const checkExe = join(root, "artifacts", "desktop-check", "win-unpacked", `${PRODUCT_NAME}.exe`);
-if (!existsSync(checkExe)) fail(`no install check's copy ${checkExe}: \`npm run dist -w apps/desktop\` builds it with the installer`);
+if (!existsSync(checkExe))
+  fail(`no install check's copy ${checkExe}: \`npm run dist -w apps/desktop\` builds it with the installer`);
 
 const appData = process.env.APPDATA ?? join(homedir(), "AppData", "Roaming");
 const localAppData = process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
@@ -58,7 +59,10 @@ const installDir = join(localAppData, "Programs", PACKAGE_NAME);
 const updaterCopy = join(localAppData, `${PACKAGE_NAME}-updater`);
 const exe = join(installDir, `${PRODUCT_NAME}.exe`);
 const startMenu = join(appData, "Microsoft", "Windows", "Start Menu", "Programs", `${PRODUCT_NAME}.lnk`);
-const powershell = (command) => spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", command], { encoding: "utf8" }).stdout.trim();
+const powershell = (command) =>
+  spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", command], {
+    encoding: "utf8",
+  }).stdout.trim();
 const realDocuments = join(powershell("[Environment]::GetFolderPath('MyDocuments')"), PRODUCT_NAME);
 const realAppData = join(appData, PRODUCT_NAME);
 const realFolders = () => [realDocuments, realAppData].filter((folder) => existsSync(folder));
@@ -70,7 +74,8 @@ function offMachineConnections() {
   );
   return out ? out.split(/\r?\n/) : [];
 }
-const appRunning = () => powershell(`(Get-CimInstance Win32_Process -Filter "Name='${PRODUCT_NAME}.exe'" | Measure-Object).Count`) !== "0";
+const appRunning = () =>
+  powershell(`(Get-CimInstance Win32_Process -Filter "Name='${PRODUCT_NAME}.exe'" | Measure-Object).Count`) !== "0";
 const accepts = (port) =>
   new Promise((resolve) => {
     const socket = connect({ host: "127.0.0.1", port }, () => {
@@ -80,7 +85,10 @@ const accepts = (port) =>
     socket.on("error", () => resolve(false));
   });
 /** An exe's whole fuse wire as `index=byte` entries (with the wire's version), the ones installer.mjs leaves alone included. */
-const fuseWire = async (path) => Object.entries(await getCurrentFuseWire(path)).map(([key, value]) => `${key}=${value}`).sort();
+const fuseWire = async (path) =>
+  Object.entries(await getCurrentFuseWire(path))
+    .map(([key, value]) => `${key}=${value}`)
+    .sort();
 
 /** Starts the installed exe with one switch: it has to exit with the refusal's code, and nothing it names may listen or appear. */
 async function refusedStart({ arg, port, folder }, env) {
@@ -99,16 +107,22 @@ async function refusedStart({ arg, port, folder }, env) {
   }
   await exited;
   if (port && (await accepts(port))) listened = true;
-  step(`${arg}: exit ${code} after ${Date.now() - begun} ms${port ? `, port ${port} ${listened ? "ACCEPTED" : "never accepted"}` : ""}${folder ? `, ${folder} ${existsSync(folder) ? "EXISTS" : "absent"}` : ""}`);
+  step(
+    `${arg}: exit ${code} after ${Date.now() - begun} ms${port ? `, port ${port} ${listened ? "ACCEPTED" : "never accepted"}` : ""}${folder ? `, ${folder} ${existsSync(folder) ? "EXISTS" : "absent"}` : ""}`,
+  );
   if (code !== REFUSED_EXIT) fail(`${arg}: exit ${code}, not ${REFUSED_EXIT}`);
   if (listened) fail(`${arg}: something listened on ${port}`);
   if (folder && existsSync(folder)) fail(`${arg}: ${folder} was made`);
   if (appRunning()) fail(`${arg}: a process of the app stayed`);
 }
 
-if (existsSync(installDir) || existsSync(startMenu) || existsSync(updaterCopy)) fail(`${PRODUCT_NAME} is installed already (${installDir}): leaving it alone`);
+if (existsSync(installDir) || existsSync(startMenu) || existsSync(updaterCopy))
+  fail(`${PRODUCT_NAME} is installed already (${installDir}): leaving it alone`);
 if (appRunning()) fail(`${PRODUCT_NAME}.exe is running`);
-if (realFolders().length > 0) fail(`the app's real folders exist (${realFolders().join(", ")}): a start the lock failed to refuse would write into them`);
+if (realFolders().length > 0)
+  fail(
+    `the app's real folders exist (${realFolders().join(", ")}): a start the lock failed to refuse would write into them`,
+  );
 step(`the real Documents\\${PRODUCT_NAME} and %APPDATA%\\${PRODUCT_NAME} are absent`);
 
 const profile = mkdtempSync(join(tmpdir(), "sa-desktop-install-"));
@@ -136,10 +150,17 @@ try {
   step(`no ${updaterCopy}`);
 
   const wire = await getCurrentFuseWire(exe);
-  const fuses = Object.fromEntries(Object.entries(FuseV1Options).filter(([name]) => Number.isNaN(Number(name))).map(([name, index]) => [name, wire[index] === 49 ? "on" : wire[index] === 48 ? "off" : "absent"]));
+  const fuses = Object.fromEntries(
+    Object.entries(FuseV1Options)
+      .filter(([name]) => Number.isNaN(Number(name)))
+      .map(([name, index]) => [name, wire[index] === 49 ? "on" : wire[index] === 48 ? "off" : "absent"]),
+  );
   step(`fuses ${JSON.stringify(fuses)}`);
   const wrong = Object.entries(fuseStates(FUSES)).filter(([name, state]) => fuses[name] !== state);
-  if (wrong.length > 0) fail(`fuses not as installer.mjs sets them: ${wrong.map(([name, state]) => `${name} ${fuses[name]}, not ${state}`).join("; ")}`);
+  if (wrong.length > 0)
+    fail(
+      `fuses not as installer.mjs sets them: ${wrong.map(([name, state]) => `${name} ${fuses[name]}, not ${state}`).join("; ")}`,
+    );
   step(`all ${Object.keys(FUSES).length} fuses installer.mjs sets are as set`);
 
   const asar = join(installDir, "resources", "app.asar");
@@ -147,16 +168,26 @@ try {
   const preferences = /contextIsolation: true,\s*nodeIntegration: false,\s*sandbox: true,/.test(main);
   step(`packaged window options contextIsolation true, nodeIntegration false, sandbox true: ${preferences}`);
   if (!preferences) fail("packaged window options");
-  const updater = ["app-update.yml", "dev-app-update.yml"].filter((name) => existsSync(join(installDir, "resources", name)));
-  if (updater.length > 0 || /electron-updater|autoUpdater/.test(main)) fail(`updater in the installed app: ${updater.join(", ")}`);
+  const updater = ["app-update.yml", "dev-app-update.yml"].filter((name) =>
+    existsSync(join(installDir, "resources", name)),
+  );
+  if (updater.length > 0 || /electron-updater|autoUpdater/.test(main))
+    fail(`updater in the installed app: ${updater.join(", ")}`);
   step("no app-update.yml and no updater in main.cjs");
 
   const checkAsar = join(dirname(checkExe), "resources", "app.asar");
   const release = { files: asarFiles(asar), main, fuses: await fuseWire(exe) };
-  const copy = { files: asarFiles(checkAsar), main: extractFile(checkAsar, "dist/main.cjs").toString("utf8"), fuses: await fuseWire(checkExe) };
+  const copy = {
+    files: asarFiles(checkAsar),
+    main: extractFile(checkAsar, "dist/main.cjs").toString("utf8"),
+    fuses: await fuseWire(checkExe),
+  };
   const problems = copyProblems(release, copy);
-  if (problems.length > 0) fail(`the install check's copy isn't the installed release but for SA_BUILD: ${problems.slice(0, 10).join("; ")}`);
-  step(`the install check's copy is the installed release but for SA_BUILD: ${release.files.size} files in app.asar, the fuses alike`);
+  if (problems.length > 0)
+    fail(`the install check's copy isn't the installed release but for SA_BUILD: ${problems.slice(0, 10).join("; ")}`);
+  step(
+    `the install check's copy is the installed release but for SA_BUILD: ${release.files.size} files in app.asar, the fuses alike`,
+  );
 
   const refusedFolder = join(profile, "refused", "x");
   const ports = [PORT + 1, PORT + 2];
@@ -164,20 +195,39 @@ try {
   if (realFolders().length > 0) fail(`a refused start made ${realFolders().join(", ")}`);
   step(`the installed app refused every switch; the real folders are still absent`);
 
-  spawn(checkExe, [`--sa-profile=${profile}`, `--sa-query=${QUERY}`, `--remote-debugging-port=${PORT}`], { env, stdio: "ignore" });
-  await until("the debugging port", async () => {
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
-    return browser !== undefined;
-  }, 60_000);
+  spawn(checkExe, [`--sa-profile=${profile}`, `--sa-query=${QUERY}`, `--remote-debugging-port=${PORT}`], {
+    env,
+    stdio: "ignore",
+  });
+  await until(
+    "the debugging port",
+    async () => {
+      browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
+      return browser !== undefined;
+    },
+    60_000,
+  );
   let page;
-  await until("the app's page", () => {
-    page = browser.contexts().flatMap((context) => context.pages()).find((candidate) => candidate.url().startsWith("app://studium"));
-    return page !== undefined;
-  }, 60_000);
+  await until(
+    "the app's page",
+    () => {
+      page = browser
+        .contexts()
+        .flatMap((context) => context.pages())
+        .find((candidate) => candidate.url().startsWith("app://studium"));
+      return page !== undefined;
+    },
+    60_000,
+  );
   await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
-  const reach = await page.evaluate(() => ({ bridge: typeof window.studiumDesktop, require: typeof window.require, node: typeof window.process?.versions?.node }));
+  const reach = await page.evaluate(() => ({
+    bridge: typeof window.studiumDesktop,
+    require: typeof window.require,
+    node: typeof window.process?.versions?.node,
+  }));
   step(`page ${JSON.stringify(reach)}`);
-  if (reach.bridge !== "object" || reach.require !== "undefined" || reach.node !== "undefined") fail("bridge without Node");
+  if (reach.bridge !== "object" || reach.require !== "undefined" || reach.node !== "undefined")
+    fail("bridge without Node");
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
   step(`Heute shows the next deadline (${await page.evaluate(() => document.title)})`);
   const connections = offMachineConnections();
@@ -198,11 +248,18 @@ try {
   uninstall();
   // The shortcuts go after the folder.
   // Minutes on a busy PC: the install alone took 11 on 01.12. while other builds ran.
-  await until("the install folder and the Start-menu entry to go", () => !existsSync(installDir) && !existsSync(startMenu), 900_000);
+  await until(
+    "the install folder and the Start-menu entry to go",
+    () => !existsSync(installDir) && !existsSync(startMenu),
+    900_000,
+  );
   if (existsSync(updaterCopy)) fail(`the uninstall left ${updaterCopy}`);
   step(`uninstalled: ${installDir} gone, Start-menu entry gone`);
-  if (!existsSync(documents) || readdirSync(documents).length === 0) fail("the profile's documents went with the uninstall");
-  step(`the profile's Documents\\${PRODUCT_NAME} stayed (${readdirSync(documents, { recursive: true }).length} entries)`);
+  if (!existsSync(documents) || readdirSync(documents).length === 0)
+    fail("the profile's documents went with the uninstall");
+  step(
+    `the profile's Documents\\${PRODUCT_NAME} stayed (${readdirSync(documents, { recursive: true }).length} entries)`,
+  );
 
   if (realFolders().length > 0) fail(`the real folders appeared: ${realFolders().join(", ")}`);
   step("the real Documents and %APPDATA% folders are still absent");
@@ -217,7 +274,9 @@ try {
   if (installed && existsSync(join(installDir, `Uninstall ${PRODUCT_NAME}.exe`))) {
     await until("the app's processes to end", () => !appRunning(), 30_000).catch(() => undefined);
     uninstall();
-    await until("the install folder to go", () => !existsSync(installDir), 900_000).catch(() => step(`${installDir} is still there`));
+    await until("the install folder to go", () => !existsSync(installDir), 900_000).catch(() =>
+      step(`${installDir} is still there`),
+    );
   }
   rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   step(`throwaway profile removed: ${!existsSync(profile)}`);

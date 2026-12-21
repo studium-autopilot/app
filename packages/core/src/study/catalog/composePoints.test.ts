@@ -89,7 +89,12 @@ describe("a Hauptfach in German grades with a Nebenfach in Punkten (KRPO 2021: 9
   });
 
   it("has no Zielnote outlook, however far either part is graded", () => {
-    for (const states of [[passed("H1", 1.7), passed("J1", 11)], [passed("H1", 1.7), passed("J1", 11), passed("J2", 9.25)], [...HF_DONE, passed("J1", 11)], [...HF_DONE, passed("J1", 11), passed("J2", 9.25)]]) {
+    for (const states of [
+      [passed("H1", 1.7), passed("J1", 11)],
+      [passed("H1", 1.7), passed("J1", 11), passed("J2", 9.25)],
+      [...HF_DONE, passed("J1", 11)],
+      [...HF_DONE, passed("J1", 11), passed("J2", 9.25)],
+    ]) {
       expect(targetOutlook(degree, states, "standard", 2.0)).toEqual({ kind: "none" });
     }
   });
@@ -97,12 +102,30 @@ describe("a Hauptfach in German grades with a Nebenfach in Punkten (KRPO 2021: 9
 
 describe("a degree all in German grades", () => {
   const hfRules = hf.rules.standard as TrackRules;
-  const halves = { ...hf, rules: { standard: { ...hfRules, grade: { groups: [{ blocks: ["core"], weight: 1 }, { blocks: ["thesis"], weight: 1 }] } } } };
+  const halves = {
+    ...hf,
+    rules: {
+      standard: {
+        ...hfRules,
+        grade: {
+          groups: [
+            { blocks: ["core"], weight: 1 },
+            { blocks: ["thesis"], weight: 1 },
+          ],
+        },
+      },
+    },
+  };
 
   it("leaves a thesis recognised without a grade out of the Hauptfach alone, not out of the degree", () => {
     // The Hauptfach's core and thesis weigh 1 : 1 in its Fachnote; HBA recognised without a grade leaves its half to core.
     const german = composedCatalog(KRPO_2021, [halves, { ...nf, grades: hf.grades }], []);
-    const states: ModuleState[] = [{ code: "HBA", status: "recognised" }, passed("H1", 1.7), passed("J1", 1.0), passed("J2", 1.0)];
+    const states: ModuleState[] = [
+      { code: "HBA", status: "recognised" },
+      passed("H1", 1.7),
+      passed("J1", 1.0),
+      passed("J2", 1.0),
+    ];
     // NF 1,0. HF core alone: (1,8 · 159 − 60 · 1,0) / 99 = 2,2848 from (54 · 1,7 + 33 · m) / 87, so m = 3,24… → 3,2. Spread
     // over the whole degree, the half left by HBA made it safe.
     expect(targetOutlook(german, states, "standard", 1.8)).toEqual({ kind: "needs", average: 3.2 });

@@ -20,7 +20,10 @@ import { VpnNotice } from "../shared/VpnNotice";
  * an update brings the programme. The search stays (the documents' text).
  */
 export function OtherProgrammeStudy() {
-  const { documents, uniLogin, settings } = useSnapshotSelector((s) => ({ documents: s.documents, uniLogin: s.connections.uniLogin, settings: s.settings }), shallowEqual);
+  const { documents, uniLogin, settings } = useSnapshotSelector(
+    (s) => ({ documents: s.documents, uniLogin: s.connections.uniLogin, settings: s.settings }),
+    shallowEqual,
+  );
   const pull = useRefresh("documents", true);
   const { today } = useNow();
   const courses = useMemo(() => otherIliasCourses(documents.modules, new Set()), [documents.modules]);
@@ -29,19 +32,39 @@ export function OtherProgrammeStudy() {
     <Screen
       keyboard
       {...pull}
-      head={{ title: "Studium", actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }] }}
+      head={{
+        title: "Studium",
+        actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }],
+      }}
     >
       <Section sections>
         <VpnNotice />
         <NoticeLine text={otherProgrammeLine(settings.programmeRequest, offersSuggestions(desktopScreens()))}>
-          <Button label="Studiengang ändern" icon="graduationcap" variant="quiet" small onPress={() => router.push("/studiengang")} />
+          <Button
+            label="Studiengang ändern"
+            icon="graduationcap"
+            variant="quiet"
+            small
+            onPress={() => router.push("/studiengang")}
+          />
         </NoticeLine>
         {lock ? (
-          <LockCard lock={lock} title="Kurse aus ILIAS" text="Mit deinem Uni-Login stehen hier deine Kurse und Gruppen aus ILIAS, mit ihren Unterlagen." />
+          <LockCard
+            lock={lock}
+            title="Kurse aus ILIAS"
+            text="Mit deinem Uni-Login stehen hier deine Kurse und Gruppen aus ILIAS, mit ihren Unterlagen."
+          />
         ) : courses.length ? (
           <RowGroup label="Kurse und Gruppen in ILIAS">
             {courses.map((folder) => (
-              <FolderEntryRow key={folder.id} folder={folder} today={today} title={folderTitle(folder)} news={false} onPress={() => openFolder(folder)} />
+              <FolderEntryRow
+                key={folder.id}
+                folder={folder}
+                today={today}
+                title={folderTitle(folder)}
+                news={false}
+                onPress={() => openFolder(folder)}
+              />
             ))}
           </RowGroup>
         ) : (

@@ -30,7 +30,12 @@ export function TopicSwitches() {
   return (
     <RowGroup label="Themen">
       {TOPICS.map((topic) => (
-        <SwitchRow key={topic} title={TOPIC_LABEL[topic]} value={!interests.hiddenTopics.has(topic)} onChange={(shown) => void actions.hideTopic(topic, !shown)} />
+        <SwitchRow
+          key={topic}
+          title={TOPIC_LABEL[topic]}
+          value={!interests.hiddenTopics.has(topic)}
+          onChange={(shown) => void actions.hideTopic(topic, !shown)}
+        />
       ))}
     </RowGroup>
   );
@@ -58,7 +63,11 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
       <TopicSwitches />
       {/* A group is followed with its circle, as in Quellen: one control for one choice in both places. */}
       {interests.groups.length ? (
-        <GroupRows groups={interests.groups} followed={interests.followedGroups} onFollow={(id, follows) => void actions.followGroup(id, follows)} />
+        <GroupRows
+          groups={interests.groups}
+          followed={interests.followedGroups}
+          onFollow={(id, follows) => void actions.followGroup(id, follows)}
+        />
       ) : null}
       <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
       {/* Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet. */}
@@ -67,7 +76,13 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
       </RowGroup>
       {offersSuggestions(desktopScreens()) ? (
         <View style={styles.start}>
-          <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })} />
+          <Button
+            label="Quelle fehlt?"
+            icon="plus.bubble"
+            variant="quiet"
+            small
+            onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })}
+          />
         </View>
       ) : null}
     </Sheet>

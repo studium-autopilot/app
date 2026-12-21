@@ -11,10 +11,14 @@ vi.mock("expo-file-system", () => ({
   File: class {
     static canPreview = async () => viewer.previewable;
     constructor(readonly uri: string) {}
-    get exists() { return viewer.exists.has(this.uri); }
+    get exists() {
+      return viewer.exists.has(this.uri);
+    }
     preview() {
       viewer.shown.push(this.uri);
-      return new Promise<void>((resolve) => { viewer.up = resolve; });
+      return new Promise<void>((resolve) => {
+        viewer.up = resolve;
+      });
     }
   },
 }));

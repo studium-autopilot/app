@@ -13,13 +13,27 @@ import { CONNECTOR_NAME } from "./assistantShots";
 export { shotFor } from "./assistantShots";
 
 /** The assistants the guide knows; `other` is any MCP client with OAuth (an IDE, …). */
-export type AssistantChoice = "claude" | "chatgpt" | "gemini" | "claudeCode" | "codex" | "antigravity" | "geminiCli" | "other";
+export type AssistantChoice =
+  | "claude"
+  | "chatgpt"
+  | "gemini"
+  | "claudeCode"
+  | "codex"
+  | "antigravity"
+  | "geminiCli"
+  | "other";
 
 /** Standard everyday assistants shown first in the picker. */
 export const STANDARD_CHOICES: readonly AssistantChoice[] = ["claude", "chatgpt", "gemini"];
 
 /** Optional terminal, IDE and generic MCP clients, folded behind "Weitere Programme (optional)" so students don't mistake them for required setup. */
-export const OPTIONAL_CHOICES: readonly AssistantChoice[] = ["claudeCode", "codex", "antigravity", "geminiCli", "other"];
+export const OPTIONAL_CHOICES: readonly AssistantChoice[] = [
+  "claudeCode",
+  "codex",
+  "antigravity",
+  "geminiCli",
+  "other",
+];
 
 export const ASSISTANT_CHOICES: readonly AssistantChoice[] = [...STANDARD_CHOICES, ...OPTIONAL_CHOICES];
 
@@ -213,15 +227,24 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
   claudeCode: {
     name: "Claude Code",
     where: "Im Terminal am Computer",
-    steps: terminalSteps("Claude Code", (url) => `claude mcp add --transport http --scope user ${SERVER_NAME} ${url}`, `claude mcp login ${SERVER_NAME}`),
+    steps: terminalSteps(
+      "Claude Code",
+      (url) => `claude mcp add --transport http --scope user ${SERVER_NAME} ${url}`,
+      `claude mcp login ${SERVER_NAME}`,
+    ),
     approvable: true,
-    inChat: "Stell einfach deine Frage – Claude Code nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
+    inChat:
+      "Stell einfach deine Frage – Claude Code nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von Anthropic", url: "https://code.claude.com/docs/de/mcp" },
   },
   codex: {
     name: "Codex",
     where: "Im Terminal am Computer",
-    steps: terminalSteps("Codex", (url) => `codex mcp add ${SERVER_NAME} --url ${url}`, `codex mcp login ${SERVER_NAME}`),
+    steps: terminalSteps(
+      "Codex",
+      (url) => `codex mcp add ${SERVER_NAME} --url ${url}`,
+      `codex mcp login ${SERVER_NAME}`,
+    ),
     approvable: true,
     inChat: "Stell einfach deine Frage – Codex nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von OpenAI", url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli" },
@@ -230,23 +253,32 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
     name: "Antigravity",
     where: "Im Terminal am Computer",
     steps: terminalSteps("Antigravity", (url) => `agy mcp add --type http ${SERVER_NAME} ${url}`, "/mcp", {
-      loginLead: "Starte Antigravity mit „agy“, gib diesen Befehl ein und wähle bei „studium-autopilot“ „Authenticate“.",
+      loginLead:
+        "Starte Antigravity mit „agy“, gib diesen Befehl ein und wähle bei „studium-autopilot“ „Authenticate“.",
       noBrowser: false,
-      afterSignIn: "Nach der Anmeldung zeigt dir Antigravity im Browser einen Code. Kopiere ihn ins Terminal und drücke Enter.",
+      afterSignIn:
+        "Nach der Anmeldung zeigt dir Antigravity im Browser einen Code. Kopiere ihn ins Terminal und drücke Enter.",
     }),
     approvable: true,
-    inChat: "Stell einfach deine Frage – Antigravity nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
+    inChat:
+      "Stell einfach deine Frage – Antigravity nutzt Studium Autopilot automatisch. Mit „/mcp“ prüfst du den Status.",
     help: { label: "Anleitung von Google", url: "https://antigravity.google/docs/mcp" },
   },
   geminiCli: {
     name: "Gemini CLI",
     where: "Im Terminal am Computer",
-    steps: terminalSteps("Gemini CLI", (url) => `gemini mcp add --transport http --scope user ${SERVER_NAME} ${url}`, `/mcp auth ${SERVER_NAME}`, {
-      loginLead: "Starte Gemini im Terminal mit „gemini“ und gib dann diesen Befehl ein.",
-      noBrowser: false,
-    }),
+    steps: terminalSteps(
+      "Gemini CLI",
+      (url) => `gemini mcp add --transport http --scope user ${SERVER_NAME} ${url}`,
+      `/mcp auth ${SERVER_NAME}`,
+      {
+        loginLead: "Starte Gemini im Terminal mit „gemini“ und gib dann diesen Befehl ein.",
+        noBrowser: false,
+      },
+    ),
     approvable: false,
-    inChat: "Stell einfach deine Frage – Gemini CLI nutzt Studium Autopilot automatisch. Mit „/mcp list“ prüfst du den Status.",
+    inChat:
+      "Stell einfach deine Frage – Gemini CLI nutzt Studium Autopilot automatisch. Mit „/mcp list“ prüfst du den Status.",
     help: { label: "Anleitung von Google", url: "https://geminicli.com/docs/tools/mcp-server/" },
   },
   other: {
@@ -280,4 +312,8 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
 };
 
 /** What the student can ask first, once connected: each answered from what the snapshot holds (docs/connector.md › Tools). */
-export const FIRST_QUESTIONS: readonly string[] = ["Was steht diese Woche an?", "Welche Fristen laufen bald ab?", "Was soll ich heute lernen?"];
+export const FIRST_QUESTIONS: readonly string[] = [
+  "Was steht diese Woche an?",
+  "Welche Fristen laufen bald ab?",
+  "Was soll ich heute lernen?",
+];

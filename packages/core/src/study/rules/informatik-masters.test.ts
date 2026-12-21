@@ -19,8 +19,16 @@ const info = infoJson as unknown as ProgrammeCatalog;
 const bio = bioJson as unknown as ProgrammeCatalog;
 const ml = mlJson as unknown as ProgrammeCatalog;
 
-const planned = (code: string, countsIn?: string): ModuleState => ({ code, status: "planned", ...(countsIn ? { countsIn } : {}) });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const planned = (code: string, countsIn?: string): ModuleState => ({
+  code,
+  status: "planned",
+  ...(countsIn ? { countsIn } : {}),
+});
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const course = (id: string, block: string, ects: number, grade?: number): OwnCourse => ({
   id,
   title: `Kurs ${id}`,
@@ -29,7 +37,8 @@ const course = (id: string, block: string, ects: number, grade?: number): OwnCou
   block,
   ...(grade !== undefined ? { grade } : {}),
 });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 
 describe("M.Sc. Informatik", () => {
   const prak = ["INFO-4194", "INFO-4210", "INFO-4211"];
@@ -40,7 +49,12 @@ describe("M.Sc. Informatik", () => {
   const areas = [...prak, ...tech, ...theo, ...wahl];
 
   it("passes 18 CP in each area, 18 in the focus and the thesis", () => {
-    const check = planCheck(info, [...areas, ...fokus, "INFO-4999"].map((code) => planned(code)), [], "fokus");
+    const check = planCheck(
+      info,
+      [...areas, ...fokus, "INFO-4999"].map((code) => planned(code)),
+      [],
+      "fokus",
+    );
     expect(failing(check)).toEqual([]);
     expect(check.ok).toBe(true);
   });
@@ -48,7 +62,16 @@ describe("M.Sc. Informatik", () => {
   it("counts a module many areas list where the student puts it", () => {
     // A fourth Praktische Informatik module overfills that area until it is moved to the focus.
     const states = [...areas, "BIO-4394", "BIO-4240", "BIO-4322", "INFO-4212", "INFO-4999"];
-    expect(failing(planCheck(info, states.map((code) => planned(code)), [], "fokus"))).toEqual(["prak", "fokus"]);
+    expect(
+      failing(
+        planCheck(
+          info,
+          states.map((code) => planned(code)),
+          [],
+          "fokus",
+        ),
+      ),
+    ).toEqual(["prak", "fokus"]);
     const moved = states.map((code) => planned(code, code === "INFO-4212" ? "fokus" : undefined));
     expect(planCheck(info, moved, [], "fokus").ok).toBe(true);
   });
@@ -67,12 +90,27 @@ describe("M.Sc. Informatik", () => {
 });
 
 describe("M.Sc. Bioinformatik", () => {
-  const core = ["BIO-4110", "BIO-4120", "BIO-4103", "BIO-4394", "BIO-4241", "BIO-4240", "BIO-4220", "MEDZ-4522", "BIO-4999"];
+  const core = [
+    "BIO-4110",
+    "BIO-4120",
+    "BIO-4103",
+    "BIO-4394",
+    "BIO-4241",
+    "BIO-4240",
+    "BIO-4220",
+    "MEDZ-4522",
+    "BIO-4999",
+  ];
   const variantA = [...core, "INFO-4194", "INFO-4413", "INFO-4312", "INFO-4315", "INFO-4316"];
   const life = [course("l1", "life", 9), course("l2", "life", 9)];
 
   it("passes Variante A: Informatik 30 CP, life sciences 18", () => {
-    const check = planCheck(bio, variantA.map((code) => planned(code)), life, "variantA");
+    const check = planCheck(
+      bio,
+      variantA.map((code) => planned(code)),
+      life,
+      "variantA",
+    );
     expect(failing(check)).toEqual([]);
     expect(check.ok).toBe(true);
   });
@@ -88,9 +126,23 @@ describe("M.Sc. Bioinformatik", () => {
   });
 
   it("fails Variante A's plan under Variante B, which has 9 CP Informatik and 27 Bioinformatik basics", () => {
-    expect(failing(planCheck(bio, variantA.map((code) => planned(code)), life, "variantB"))).toEqual(["bioInfo", "infoInfo", "life"]);
+    expect(
+      failing(
+        planCheck(
+          bio,
+          variantA.map((code) => planned(code)),
+          life,
+          "variantB",
+        ),
+      ),
+    ).toEqual(["bioInfo", "infoInfo", "life"]);
     const variantB = [...core, "INFO-4312", "INFO-4313"].map((code) => planned(code));
-    const courses = [course("b1", "bioInfo", 9), course("b2", "bioInfo", 9), course("b3", "bioInfo", 9), course("l1", "life", 12)];
+    const courses = [
+      course("b1", "bioInfo", 9),
+      course("b2", "bioInfo", 9),
+      course("b3", "bioInfo", 9),
+      course("l1", "life", 12),
+    ];
     expect(planCheck(bio, variantB, courses, "variantB").ok).toBe(true);
   });
 
@@ -123,7 +175,12 @@ describe("M.Sc. Machine Learning", () => {
   const expanded = [course("e1", "expanded", 6, 4.0), course("e2", "expanded", 6, 3.7)];
 
   it("passes Foundations 24, Diverse Topics 36, General Computer Science 18, Expanded Perspectives 12 and the thesis", () => {
-    const check = planCheck(ml, [...foundations, ...diverse, ...generalCs, "ML-4999"].map((code) => planned(code)), expanded, "standard");
+    const check = planCheck(
+      ml,
+      [...foundations, ...diverse, ...generalCs, "ML-4999"].map((code) => planned(code)),
+      expanded,
+      "standard",
+    );
     expect(failing(check)).toEqual([]);
     expect(check.ok).toBe(true);
   });

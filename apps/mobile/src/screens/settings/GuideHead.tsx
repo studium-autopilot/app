@@ -7,7 +7,17 @@ import { OnboardingProgress } from "../onboarding/OnboardingProgress";
  * segment per page, those done and the current one filled) with "3 von 8" beside it in words, then the page's title in the serif,
  * the one serif of the page. VoiceOver hears the bar's "Schritt 3 von 8" once; the words beside it are for the eye.
  */
-export function GuideHead({ index, count, title, onBack }: { index: number; count: number; title: string | null; onBack: (() => void) | null }) {
+export function GuideHead({
+  index,
+  count,
+  title,
+  onBack,
+}: {
+  index: number;
+  count: number;
+  title: string | null;
+  onBack: (() => void) | null;
+}) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   return (
@@ -15,7 +25,13 @@ export function GuideHead({ index, count, title, onBack }: { index: number; coun
       <View style={styles.line}>
         <View style={styles.back}>
           {onBack ? (
-            <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Zurück" hitSlop={8} style={styles.backHit}>
+            <Pressable
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Zurück"
+              hitSlop={8}
+              style={styles.backHit}
+            >
               <Icon name="chevron.backward" size={ICON.bar} color={colors.accentText} weight="semibold" />
             </Pressable>
           ) : null}

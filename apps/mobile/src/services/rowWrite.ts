@@ -16,7 +16,8 @@ import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
 import type { Runtime } from "./runtime";
 
-const totalChanges = async (tx: Db): Promise<number> => (await tx.get<{ n: number }>("SELECT total_changes() AS n"))?.n ?? 0;
+const totalChanges = async (tx: Db): Promise<number> =>
+  (await tx.get<{ n: number }>("SELECT total_changes() AS n"))?.n ?? 0;
 
 /**
  * `work` in one transaction; when it changed anything, sync hears of it (the stamper's `wrote`) and writes this device's files.
@@ -63,12 +64,18 @@ export interface StampedEvent<B extends EventBody> {
  * A card action (suspend, unsuspend, reset, bury) also comes after every event of its card, so it overrides one stamped ahead by a
  * device whose clock ran more than the skew cap fast; the clock itself moves no further than it would (`took` gets its own time).
  */
-export function writeEvent<B extends EventBody, T>(rt: Runtime, body: B, work: (tx: SyncedTx, stamped: StampedEvent<B>) => Promise<T>): Promise<T> {
+export function writeEvent<B extends EventBody, T>(
+  rt: Runtime,
+  body: B,
+  work: (tx: SyncedTx, stamped: StampedEvent<B>) => Promise<T>,
+): Promise<T> {
   const { stamper, deps } = rt;
   const loaded = rt.learning.clock.device;
   return syncedWrite(rt, async (tx) => {
     const device = await loadDeviceValue(tx, "deviceId", loaded);
-    const own = await tx.get<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM learning_event WHERE device = ?", [device]);
+    const own = await tx.get<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM learning_event WHERE device = ?", [
+      device,
+    ]);
     const clock: DeviceClock = { device, nextSeq: own?.seq == null ? 0 : own.seq + 1, lastT: stamper.last() };
     const stamped = stampEvent(clock, deps.clock.now(), body, deps.random);
     stamper.took(tx, stamped.event.t);
@@ -81,6 +88,8 @@ export function writeEvent<B extends EventBody, T>(rt: Runtime, body: B, work: (
 /** The time a card action must pass: one after its card's latest event; 0 for anything else. */
 async function cardActionFloor(tx: Db, body: EventBody): Promise<number> {
   if (body.kind === "rate" || body.kind === "undo") return 0;
-  const latest = await tx.get<{ t: number | null }>("SELECT MAX(t) AS t FROM learning_event WHERE card_id = ?", [body.cardId]);
+  const latest = await tx.get<{ t: number | null }>("SELECT MAX(t) AS t FROM learning_event WHERE card_id = ?", [
+    body.cardId,
+  ]);
   return latest?.t == null ? 0 : latest.t + 1;
 }

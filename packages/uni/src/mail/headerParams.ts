@@ -31,7 +31,8 @@ export function decodeParams(pairs: readonly (readonly [string, string | Uint8Ar
     const sections = byName.get(name) ?? { plain: null, parts: new Map() };
     byName.set(name, sections);
     if (match[2] === undefined && match[3] === undefined) sections.plain = value;
-    else if (sections.parts.size < MAX_SECTIONS) sections.parts.set(Number(match[2] ?? 0), { value, extended: match[3] === "*" });
+    else if (sections.parts.size < MAX_SECTIONS)
+      sections.parts.set(Number(match[2] ?? 0), { value, extended: match[3] === "*" });
   }
   const out = new Map<string, string>();
   for (const [name, sections] of byName) {
@@ -72,7 +73,8 @@ const SECTION_CHARS = 60;
  * `name*0*`, `name*1*`, … sections of at most 60 characters. Returns the pieces; the caller joins them with "; " and folding.
  */
 export function encodeParam(name: string, value: string): string[] {
-  if (/^[\x20-\x7e]*$/.test(value) && value.length <= SECTION_CHARS) return [`${name}="${value.replace(/["\\]/g, "\\$&")}"`];
+  if (/^[\x20-\x7e]*$/.test(value) && value.length <= SECTION_CHARS)
+    return [`${name}="${value.replace(/["\\]/g, "\\$&")}"`];
   const encoded: string[] = [];
   for (const byte of utf8Encode(value)) {
     const character = String.fromCharCode(byte);

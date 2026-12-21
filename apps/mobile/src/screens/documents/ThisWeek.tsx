@@ -3,7 +3,19 @@ import { useWindowDimensions, View } from "react-native";
 import type { LineRun } from "@studium-autopilot/uni";
 import type { CoursePage } from "../../state/documents";
 import { useSnapshotSelector } from "../../state/store";
-import { dateRange, DenseRow, joinParts, RowGroup, textScale, Txt, TYPE, typeset, useLayout, useLineRoom, useTheme } from "../../ui";
+import {
+  dateRange,
+  DenseRow,
+  joinParts,
+  RowGroup,
+  textScale,
+  Txt,
+  TYPE,
+  typeset,
+  useLayout,
+  useLineRoom,
+  useTheme,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { joinRuns, keptDetails, topicLines, weekDigest } from "./courseWeek";
 import { WHOLE_LINK } from "./pageLink";
@@ -14,14 +26,28 @@ import { namedDetails, placesByName } from "./weekNames";
 const NAME = "Diese Woche";
 
 /** A row's details, each kept whole only where it fits the line they are set in (`keptDetails`' room, measured here). */
-function WeekDetails({ details, places }: { details: readonly LineRun[][]; places: Parameters<typeof namedDetails>[1] }) {
+function WeekDetails({
+  details,
+  places,
+}: {
+  details: readonly LineRun[][];
+  places: Parameters<typeof namedDetails>[1];
+}) {
   const { fontScale } = useWindowDimensions();
   const texts = details.map((runs) => ({ text: runs.map((run) => run.text).join("") }));
-  const line = useLineRoom(texts, TYPE.meta * textScale("meta", fontScale), (text, room) => keptDetails([[{ text, target: null }]], room)[0]?.[0]?.text ?? text);
+  const line = useLineRoom(
+    texts,
+    TYPE.meta * textScale("meta", fontScale),
+    (text, room) => keptDetails([[{ text, target: null }]], room)[0]?.[0]?.text ?? text,
+  );
   return (
     <View onLayout={line.onLayout}>
       <Txt variant="meta" tone="muted">
-        <RunsText runs={joinRuns(namedDetails(keptDetails(details, line.room()), places))} shown={typeset} line={WHOLE_LINK.meta} />
+        <RunsText
+          runs={joinRuns(namedDetails(keptDetails(details, line.room()), places))}
+          shown={typeset}
+          line={WHOLE_LINK.meta}
+        />
       </Txt>
     </View>
   );
@@ -48,7 +74,10 @@ export function ThisWeek({ page, course, among = false }: { page: CoursePage; co
   const { largeText } = useLayout();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const rows = weekDigest(page, today);
-  const places = useMemo(() => placesByName(documents.folder(page.folderId), (id) => documents.folder(id)), [documents, page.folderId]);
+  const places = useMemo(
+    () => placesByName(documents.folder(page.folderId), (id) => documents.folder(id)),
+    [documents, page.folderId],
+  );
   if (!rows.length) return null;
   const flip = (key: string) => {
     const next = new Set(open);
@@ -89,7 +118,9 @@ export function ThisWeek({ page, course, among = false }: { page: CoursePage; co
             }
             end={rest ? { kind: "disclosure", open: shown } : undefined}
             onPress={rest ? () => flip(row.key) : undefined}
-            accessibilityLabel={rest ? `${among ? `${name}, ` : ""}${title}, ${shown ? "zuklappen" : "aufklappen"}` : undefined}
+            accessibilityLabel={
+              rest ? `${among ? `${name}, ` : ""}${title}, ${shown ? "zuklappen" : "aufklappen"}` : undefined
+            }
           />
         );
       })}

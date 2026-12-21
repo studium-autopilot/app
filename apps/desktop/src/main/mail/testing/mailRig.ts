@@ -6,8 +6,22 @@
  */
 import { connect } from "node:net";
 import type { IpcMain } from "electron";
-import { INITIAL_LOGIN_STATE, createImapMailbox, type LoginState, type MailSockets, type Mailbox } from "@studium-autopilot/uni";
-import { fakeImapServer, fakeMail, fakeSmtpServer, memoryStore, type FakeImapOptions, type FakeSmtpOptions, type ScriptedServer } from "../../../../../../packages/uni/src/mail/testing";
+import {
+  INITIAL_LOGIN_STATE,
+  createImapMailbox,
+  type LoginState,
+  type MailSockets,
+  type Mailbox,
+} from "@studium-autopilot/uni";
+import {
+  fakeImapServer,
+  fakeMail,
+  fakeSmtpServer,
+  memoryStore,
+  type FakeImapOptions,
+  type FakeSmtpOptions,
+  type ScriptedServer,
+} from "../../../../../../packages/uni/src/mail/testing";
 import type { DesktopMail } from "../../../../../mobile/src/native/desktopBridge";
 import { desktopMailSockets } from "../../../../../mobile/src/native/desktopMail";
 import { CHANNELS } from "../../../channels";
@@ -72,7 +86,10 @@ export async function mailRig(options: RigOptions = {}): Promise<MailRig> {
     ...(options.smtpCert !== undefined ? { cert: options.smtpCert } : {}),
     ...(options.afterStartTls !== undefined ? { afterStartTls: options.afterStartTls } : {}),
   });
-  const local: Record<string, number> = { "mailserv.uni-tuebingen.de": imap.port, "smtpserv.uni-tuebingen.de": smtp.port };
+  const local: Record<string, number> = {
+    "mailserv.uni-tuebingen.de": imap.port,
+    "smtpserv.uni-tuebingen.de": smtp.port,
+  };
   const dialled: string[] = [];
   const net = {
     dial(host: string, port: number) {
@@ -98,9 +115,16 @@ export async function mailRig(options: RigOptions = {}): Promise<MailRig> {
   });
 
   const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>();
-  const ipc = { handle: (channel: string, run: (event: unknown, ...args: unknown[]) => unknown) => handlers.set(channel, run), on: () => undefined };
-  registerIpc(ipc as unknown as IpcMain, { info: { documentsFolder: "", attachmentsFolder: "" }, mail: gate } as unknown as IpcDeps);
-  const invoke = <T>(channel: string, ...args: unknown[]) => Promise.resolve(handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args)) as Promise<T>;
+  const ipc = {
+    handle: (channel: string, run: (event: unknown, ...args: unknown[]) => unknown) => handlers.set(channel, run),
+    on: () => undefined,
+  };
+  registerIpc(
+    ipc as unknown as IpcMain,
+    { info: { documentsFolder: "", attachmentsFolder: "" }, mail: gate } as unknown as IpcDeps,
+  );
+  const invoke = <T>(channel: string, ...args: unknown[]) =>
+    Promise.resolve(handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args)) as Promise<T>;
   const bridge: DesktopMail = {
     open: (server) => invoke(CHANNELS.mailOpen, server),
     write: (id, bytes) => invoke(CHANNELS.mailWrite, id, bytes),
@@ -155,4 +179,5 @@ export async function mailRig(options: RigOptions = {}): Promise<MailRig> {
 }
 
 /** The PLAIN credential as base64, for looking for it in what was sent or read. */
-export const plainToken = (password: string, username = USER) => Buffer.from(`\u0000${username}\u0000${password}`, "utf8").toString("base64");
+export const plainToken = (password: string, username = USER) =>
+  Buffer.from(`\u0000${username}\u0000${password}`, "utf8").toString("base64");

@@ -8,7 +8,12 @@ import type { DemoUserData } from "../student/userData";
 export function largeUserData(data: DemoUserData, day: DemoDay): DemoUserData {
   return {
     ...data,
-    moduleStates: data.moduleStates.map((state) => (state.code === "S110" ? { code: "S110", status: "running", plannedSemester: day.winter } : state)),
-    groupChoices: [...data.groupChoices, { course: "WS 2026/27|S110|tutorial", seriesId: "central:ws-2026-27-s110-tutorium-2c44bba3" }],
+    moduleStates: data.moduleStates.map((state) =>
+      state.code === "S110" ? { code: "S110", status: "running", plannedSemester: day.winter } : state,
+    ),
+    groupChoices: [
+      ...data.groupChoices,
+      { course: "WS 2026/27|S110|tutorial", seriesId: "central:ws-2026-27-s110-tutorium-2c44bba3" },
+    ],
   };
 }

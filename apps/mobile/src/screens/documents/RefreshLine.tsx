@@ -19,7 +19,14 @@ export function RefreshLine() {
       <Txt variant="meta" tone={refresh.problem && !refresh.running ? "warn" : "muted"} style={styles.text} tabular>
         {text}
       </Txt>
-      <Button label="Aktualisieren" icon="arrow.clockwise" variant="quiet" small busy={refresh.running} onPress={() => void actions.refresh("documents")} />
+      <Button
+        label="Aktualisieren"
+        icon="arrow.clockwise"
+        variant="quiet"
+        small
+        busy={refresh.running}
+        onPress={() => void actions.refresh("documents")}
+      />
     </View>
   );
 }

@@ -11,7 +11,14 @@ const MAX_ANSWER = 64 * 1024;
 const OK: LoginOutcome = { kind: "ok", passwordSent: true };
 const REJECTED: LoginOutcome = { kind: "rejected" };
 const UNCLEAR: LoginOutcome = { kind: "unclear", passwordSent: true, step: "password", trace: "desktop-mail" };
-const unavailable = (status: number | null): LoginOutcome => ({ kind: "unavailable", passwordSent: true, step: "password", status, error: null, trace: "desktop-mail" });
+const unavailable = (status: number | null): LoginOutcome => ({
+  kind: "unavailable",
+  passwordSent: true,
+  step: "password",
+  status,
+  error: null,
+  trace: "desktop-mail",
+});
 
 const FAILED = /authentication fail/i;
 

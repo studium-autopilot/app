@@ -33,21 +33,27 @@ const MAX_LINE = 100;
 const CONTENTS =
   /^(?:inhalt(?:sverzeichnis|sübersicht)?|inhalte|gliederung|agenda|überblick|übersicht|outline|contents|table of contents|(?:vorlesungs|veranstaltungs|lehr)inhalte|themen(?:übersicht)?|aufbau der (?:vorlesung|veranstaltung)|kapitelübersicht)\s*:?$/i;
 // A slide's furniture around a list: page numbers, dates, links, copyright, the lecturer, the university.
-const FURNITURE = /^(?:\d{1,4}|(?:seite|folie|slide) \d+|\d{1,2}\.\d{1,2}\.\d{2,4})$|https?:\/\/|www\.|©|\(c\)|universität|university|prof\.|dr\./i;
+const FURNITURE =
+  /^(?:\d{1,4}|(?:seite|folie|slide) \d+|\d{1,2}\.\d{1,2}\.\d{2,4})$|https?:\/\/|www\.|©|\(c\)|universität|university|prof\.|dr\./i;
 const NUMBERED = /^\s*(?:\d{1,3}(?:\.\d{1,3})*[.:)]?|[IVXLC]{1,6}[.:)]|[A-Z][.)])\s+\S/;
 // Rows of a week plan or sessions that are no chapter.
 const NOT_A_CHAPTER =
   /^(?:-+|–|—|\/|x|tba|tbd|n\.\s?n\.)$|entfällt|ausfall|fällt aus|feiertag|vorlesungsfrei|weihnacht|keine (?:vorlesung|veranstaltung|sitzung)|klausur|prüfung|\bexam|organisator|fragestunde|wiederholung|q ?& ?a/i;
 const SLIDE_SET =
   /^(?:(vorlesung|vl|folien(?:satz)?|kapitel|kap\.|chapter|lecture|lec|slides?|teil|einheit|lektion|unit)\s*[-_ ]?\s*)?(\d{1,2})(?:\s*[-_:.–—)]\s*|\s+|$)(.*)$/i;
-const NOT_SLIDES = /übung|uebung|tutorium|tutorial|lösung|loesung|blatt|aufgabe|exercise|solution|klausur|exam|quiz|\btest\b|probe|organisator/i;
+const NOT_SLIDES =
+  /übung|uebung|tutorium|tutorial|lösung|loesung|blatt|aufgabe|exercise|solution|klausur|exam|quiz|\btest\b|probe|organisator/i;
 const SESSION_LABEL = /^(?:sitzung|vorlesung|vl|termin|woche|session|lecture|einheit)\s*\d+\s*[:.–—-]?\s*/i;
 
-const enough = (chapters: readonly DraftChapter[]) => chapters.length >= MIN_CHAPTERS && chapters.length <= MAX_OWN_CHAPTERS;
+const enough = (chapters: readonly DraftChapter[]) =>
+  chapters.length >= MIN_CHAPTERS && chapters.length <= MAX_OWN_CHAPTERS;
 
 /** The number of a slide set from its title ("Folien 03 Märkte", "VL_3", "03 – Märkte"); null for exercises and other files. */
 export function slideSetNumber(title: string): number | null {
-  const name = title.replace(/\.(?:pdf|pptx?|key)$/i, "").replace(/_/g, " ").trim();
+  const name = title
+    .replace(/\.(?:pdf|pptx?|key)$/i, "")
+    .replace(/_/g, " ")
+    .trim();
   if (NOT_SLIDES.test(name)) return null;
   const match = SLIDE_SET.exec(name);
   // A bare number with nothing after it ("3.pdf") names nothing.
@@ -60,7 +66,8 @@ function listChapters(lines: readonly string[]): DraftChapter[] {
   const numbered = kept.filter((line) => NUMBERED.test(line)).length;
   const joined: string[] = [];
   for (const line of kept) {
-    if (joined.length && numbered >= kept.length * 0.6 && !NUMBERED.test(line) && !/^\s/.test(line)) joined[joined.length - 1] += ` ${line.trim()}`;
+    if (joined.length && numbered >= kept.length * 0.6 && !NUMBERED.test(line) && !/^\s/.test(line))
+      joined[joined.length - 1] += ` ${line.trim()}`;
     else joined.push(line);
   }
   return parseChapterText(joined.join("\n"));
@@ -86,7 +93,9 @@ export function contentsSuggestion(documents: ChapterSources["contents"]): ListS
 export function weekTableSuggestion(tables: ChapterSources["tables"]): ListSuggestion | null {
   for (const rows of tables) {
     const head = rows[0]?.map((cell) => cell.trim().toLowerCase()) ?? [];
-    const column = head.findIndex((cell) => /^(?:thema|themen|inhalt|inhalte|topic|topics|content|vorlesungsinhalt|titel)\b/.test(cell));
+    const column = head.findIndex((cell) =>
+      /^(?:thema|themen|inhalt|inhalte|topic|topics|content|vorlesungsinhalt|titel)\b/.test(cell),
+    );
     if (column < 0) continue;
     const topics: string[] = [];
     for (const row of rows.slice(1)) {
@@ -94,7 +103,8 @@ export function weekTableSuggestion(tables: ChapterSources["tables"]): ListSugge
       if (cell && !NOT_A_CHAPTER.test(cell) && !topics.includes(cell)) topics.push(cell);
     }
     const chapters = parseChapterText(topics.join("\n"));
-    if (enough(chapters)) return { label: "Vorschlag aus der Wochentabelle in ILIAS", source: "aus der Wochentabelle in ILIAS", chapters };
+    if (enough(chapters))
+      return { label: "Vorschlag aus der Wochentabelle in ILIAS", source: "aus der Wochentabelle in ILIAS", chapters };
   }
   return null;
 }
@@ -105,14 +115,25 @@ export function slideSetSuggestion(files: ChapterSources["files"]): ListSuggesti
   for (const file of files) {
     const number = slideSetNumber(file.title);
     if (number === null || sets.has(number)) continue;
-    const name = file.title.replace(/\.(?:pdf|pptx?|key)$/i, "").replace(/_/g, " ").trim();
+    const name = file.title
+      .replace(/\.(?:pdf|pptx?|key)$/i, "")
+      .replace(/_/g, " ")
+      .trim();
     const rest = (SLIDE_SET.exec(name)?.[3] ?? "").replace(/^[-–—:.)\s]+/, "").trim();
     sets.set(number, { title: rest || name, pages: file.pages });
   }
   const chapters = [...sets.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([number, set]): DraftChapter => ({ number: String(number), title: set.title.slice(0, 140), pages: set.pages && set.pages <= 2000 ? set.pages : null, minutes: null, parts: [] }));
-  return enough(chapters) ? { label: "Vorschlag aus den Foliensätzen", source: "aus den Foliensätzen", chapters } : null;
+    .map(([number, set]): DraftChapter => ({
+      number: String(number),
+      title: set.title.slice(0, 140),
+      pages: set.pages && set.pages <= 2000 ? set.pages : null,
+      minutes: null,
+      parts: [],
+    }));
+  return enough(chapters)
+    ? { label: "Vorschlag aus den Foliensätzen", source: "aus den Foliensätzen", chapters }
+    : null;
 }
 
 /** The ILIAS sessions' topics in date order ("Sitzung 1: Vektoren und Matrizen" → "Vektoren und Matrizen"). */
@@ -123,12 +144,19 @@ export function sessionSuggestion(sessions: ChapterSources["sessions"]): ListSug
     if (topic && !NOT_A_CHAPTER.test(topic) && !topics.includes(topic)) topics.push(topic);
   }
   const chapters = parseChapterText(topics.join("\n"));
-  return enough(chapters) ? { label: "Vorschlag aus den ILIAS-Sitzungen", source: "aus den ILIAS-Sitzungen", chapters } : null;
+  return enough(chapters)
+    ? { label: "Vorschlag aus den ILIAS-Sitzungen", source: "aus den ILIAS-Sitzungen", chapters }
+    : null;
 }
 
 /** Every suggestion that has enough chapters, best first; one with the same chapters as a better one is left out. */
 export function suggestChapterLists(input: ChapterSources): ListSuggestion[] {
-  const found = [contentsSuggestion(input.contents), weekTableSuggestion(input.tables), slideSetSuggestion(input.files), sessionSuggestion(input.sessions)];
+  const found = [
+    contentsSuggestion(input.contents),
+    weekTableSuggestion(input.tables),
+    slideSetSuggestion(input.files),
+    sessionSuggestion(input.sessions),
+  ];
   const seen = new Set<string>();
   return found.filter((s): s is ListSuggestion => {
     if (!s) return false;

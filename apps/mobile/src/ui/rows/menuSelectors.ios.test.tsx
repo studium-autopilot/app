@@ -88,7 +88,14 @@ describe("iOS SwiftUI MenuButton.ios and MenuRow.ios adapters", () => {
   it("MenuRow.ios renders title, placeholder/value, detail, and forwards Picker selection", () => {
     const onChange = vi.fn();
     const emptyTree = renderUi(
-      <MenuRow title="Prüfung" value={null} placeholder="Wählen" options={OPTIONS} onChange={onChange} detail="Ersttermin" />,
+      <MenuRow
+        title="Prüfung"
+        value={null}
+        placeholder="Wählen"
+        options={OPTIONS}
+        onChange={onChange}
+        detail="Ersttermin"
+      />,
       { os: "ios" },
     );
     const picker = emptyTree.findByType("SwiftPicker");

@@ -53,7 +53,14 @@ describe("Nebenfach Rechtswissenschaft PO 2020", () => {
     const civil = [passed("A", 11), passed("Z1", 9), passed("Z2", 8.5), passed("Z3.1", 12), passed("Z4", 10.33)];
     expect(overallGrade(jura, civil, "civil").grade).toBe(10.21);
     // Strafrecht, small with G: 0,10 · 6 + 0,16 · 7,5 + 0,20 · 9 + 0,14 · 8 + 0,10 · 12 + 0,30 · 11 = 9,22.
-    const criminal = [passed("A", 6), passed("St1", 7.5), passed("St2", 9), passed("St3.4", 8), passed("G", 12), passed("St4", 11)];
+    const criminal = [
+      passed("A", 6),
+      passed("St1", 7.5),
+      passed("St2", 9),
+      passed("St3.4", 8),
+      passed("G", 12),
+      passed("St4", 11),
+    ];
     expect(overallGrade(jura, criminal, "criminal").grade).toBe(9.22);
     // Öffentliches Recht, large: 0,10 · 14 + 0,16 · 12 + 0,20 · 13,5 + 0,24 · 15 + 0,30 · 16 = 14,42.
     const publicLaw = [passed("A", 14), passed("Ö1", 12), passed("Ö2", 13.5), passed("Ö3.5", 15), passed("Ö4", 16)];
@@ -74,7 +81,10 @@ describe("Nebenfach Rechtswissenschaft PO 2020", () => {
     const states = [passed("A", 11), passed("Z1", 9), ...["Z2", "Z3.1", "Z4"].map(planned)];
     expect(targetOutlook(jura, states, "civil", 10)).toEqual({ kind: "needs", average: 10.09 });
     // Before the Wahlpflicht is chosen its 24 % count as none: (10 · 0,76 − 2,54) / 0,50 = 10,12, more than it will need.
-    expect(targetOutlook(jura, [passed("A", 11), passed("Z1", 9)], "civil", 10)).toEqual({ kind: "needs", average: 10.12 });
+    expect(targetOutlook(jura, [passed("A", 11), passed("Z1", 9)], "civil", 10)).toEqual({
+      kind: "needs",
+      average: 10.12,
+    });
   });
 
   it("finds a module by the code a title prints, never by A or G alone", () => {
@@ -86,24 +96,62 @@ describe("Nebenfach Rechtswissenschaft PO 2020", () => {
 
 /** An invented KRPO Hauptfach: 99 graded CP with its thesis and 21 CP überfachliche Kompetenzen; German grades, two decimals. */
 const module = (code: string, ects: number): ModuleFacts => ({
-  code, title: code, titleEn: code, ects, graded: true, areas: [], recommendedSemester: 1, offered: ["winter"], languages: ["de"],
-  assessment: "Klausur", countsTowardDegree: true,
+  code,
+  title: code,
+  titleEn: code,
+  ects,
+  graded: true,
+  areas: [],
+  recommendedSemester: 1,
+  offered: ["winter"],
+  languages: ["de"],
+  assessment: "Klausur",
+  countsTowardDegree: true,
 });
-const compulsory = (id: string, codes: string[], ects: number) => ({ id, name: id, ects: { min: ects, max: ects }, pool: { kind: "modules" as const, codes } });
+const compulsory = (id: string, codes: string[], ects: number) => ({
+  id,
+  name: id,
+  ects: { min: ects, max: ects },
+  pool: { kind: "modules" as const, codes },
+});
 const hf: ProgrammeCatalog = {
-  id: "hf-erfunden-test", programme: "B.A. Erfunden", university: "Universität Tübingen", department: "erfunden", faculty: "phil",
-  part: { frame: "krpo2021", role: "major", subject: "erfunden", name: "Erfunden", sources: [{ doc: "Erfunden", kind: "ordinance" }] },
-  sources: [], modules: [module("H1", 54), module("H2", 33), module("HBA", 12)], areas: [], tracks: [{ id: "standard", name: "B.A. Erfunden" }],
+  id: "hf-erfunden-test",
+  programme: "B.A. Erfunden",
+  university: "Universität Tübingen",
+  department: "erfunden",
+  faculty: "phil",
+  part: {
+    frame: "krpo2021",
+    role: "major",
+    subject: "erfunden",
+    name: "Erfunden",
+    sources: [{ doc: "Erfunden", kind: "ordinance" }],
+  },
+  sources: [],
+  modules: [module("H1", 54), module("H2", 33), module("HBA", 12)],
+  areas: [],
+  tracks: [{ id: "standard", name: "B.A. Erfunden" }],
   undecidedTrack: "standard",
   rules: {
     standard: {
-      totalEcts: 120, regularStudySemesters: 6, maxStudySemesters: 10, additionalMaxEcts: null,
-      blocks: [compulsory("core", ["H1", "H2"], 87), compulsory("thesis", ["HBA"], 12), { id: "keySkills", name: "ÜK", ects: { min: 21, max: 21 }, pool: { kind: "own" } }],
-      sums: [], grade: { groups: [{ blocks: ["core", "thesis"], weight: 1 }] }, thesis: "HBA",
+      totalEcts: 120,
+      regularStudySemesters: 6,
+      maxStudySemesters: 10,
+      additionalMaxEcts: null,
+      blocks: [
+        compulsory("core", ["H1", "H2"], 87),
+        compulsory("thesis", ["HBA"], 12),
+        { id: "keySkills", name: "ÜK", ects: { min: 21, max: 21 }, pool: { kind: "own" } },
+      ],
+      sums: [],
+      grade: { groups: [{ blocks: ["core", "thesis"], weight: 1 }] },
+      thesis: "HBA",
       modelPlan: [{ kind: "block", studySemester: 1, ects: 120, blocks: ["core", "thesis", "keySkills"] }],
     },
   },
-  grades: { ...wiwi.grades, decimals: 2 }, gaps: [], unchecked: [],
+  grades: { ...wiwi.grades, decimals: 2 },
+  gaps: [],
+  unchecked: [],
 };
 
 describe("a KRPO Hauptfach with the Nebenfach Rechtswissenschaft (99 : 60)", () => {
@@ -123,7 +171,14 @@ describe("a KRPO Hauptfach with the Nebenfach Rechtswissenschaft (99 : 60)", () 
   });
 
   it("forms no Gesamtnote and keeps the Fachnote in Punkten, cut to two decimals", () => {
-    const criminal = [passed("A", 6), passed("St1", 7.5), passed("St2", 9), passed("St3.4", 8), passed("G", 12), passed("St4", 11)];
+    const criminal = [
+      passed("A", 6),
+      passed("St1", 7.5),
+      passed("St2", 9),
+      passed("St3.4", 8),
+      passed("G", 12),
+      passed("St4", 11),
+    ];
     const grade = overallGrade(degree, [...hfDone, ...criminal], "criminal");
     // Hauptfach (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 1,851… → 1,85; Nebenfach 9,22 Punkte, as on its own above.
     expect(grade.parts?.map((part) => part.mean)).toEqual([1.85, 9.22]);

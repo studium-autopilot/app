@@ -37,7 +37,9 @@ export function adaptLiterature(entries: readonly V1Literature[]): ModuleLiterat
       works,
       reading: entry.lesen.map((row) => ({
         topic: row.zu,
-        places: columns.flatMap((w) => (row.stellen[w.id] ? [{ workId: w.id, text: row.stellen[w.id] as string }] : [])),
+        places: columns.flatMap((w) =>
+          row.stellen[w.id] ? [{ workId: w.id, text: row.stellen[w.id] as string }] : [],
+        ),
       })),
     };
   });
@@ -46,6 +48,7 @@ export function adaptLiterature(entries: readonly V1Literature[]): ModuleLiterat
 /** The newest list of a module, if any. */
 export function literatureOf(lists: readonly ModuleLiterature[], code: ModuleCode): ModuleLiterature | null {
   let newest: ModuleLiterature | null = null;
-  for (const list of lists) if (list.moduleCode === code && (!newest || compareSemesters(list.semester, newest.semester) > 0)) newest = list;
+  for (const list of lists)
+    if (list.moduleCode === code && (!newest || compareSemesters(list.semester, newest.semester) > 0)) newest = list;
   return newest;
 }

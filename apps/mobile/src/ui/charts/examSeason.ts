@@ -4,7 +4,17 @@
  * windows, periods, exams, today) and each period's day
  * strip with its pins. The plugin's "Klausurzeit" drew the same; here it comes from core's `examOverview`, the single source.
  */
-import { addDays, daysBetween, weekday, type Exam, type ExamOverview, type ExamPeriod, type IsoDate, type OverviewPeriod, type Registration } from "@studium-autopilot/core";
+import {
+  addDays,
+  daysBetween,
+  weekday,
+  type Exam,
+  type ExamOverview,
+  type ExamPeriod,
+  type IsoDate,
+  type OverviewPeriod,
+  type Registration,
+} from "@studium-autopilot/core";
 import { mix } from "../tokens/colour";
 import { count } from "../text/format";
 import type { Theme } from "../tokens/theme";
@@ -153,7 +163,11 @@ export interface Graded {
  * The season timeline; null when there is nothing ahead to draw (no period, exam or window). `graded` passes in the list's
  * results, so a mark never says less than the row beneath it.
  */
-export function examSeason(overview: ExamOverview, today: IsoDate, graded: Graded = new Set<string>()): ExamSeason | null {
+export function examSeason(
+  overview: ExamOverview,
+  today: IsoDate,
+  graded: Graded = new Set<string>(),
+): ExamSeason | null {
   const chosen = [...overview.outsidePeriods, ...overview.periods.flatMap((p) => p.exams)];
   const other = overview.periods.flatMap((p) => p.otherSitting);
   const ends = [
@@ -163,15 +177,24 @@ export function examSeason(overview: ExamOverview, today: IsoDate, graded: Grade
   ].filter((date) => date >= today);
   if (!ends.length) return null;
   const monthStart = `${today.slice(0, 8)}01`;
-  const from = overview.periods.map((p) => addDays(p.period.start, -LEAD_DAYS)).reduce((a, b) => (b < a ? b : a), monthStart);
-  const to = addDays(ends.reduce((a, b) => (a > b ? a : b)), TAIL_DAYS);
+  const from = overview.periods
+    .map((p) => addDays(p.period.start, -LEAD_DAYS))
+    .reduce((a, b) => (b < a ? b : a), monthStart);
+  const to = addDays(
+    ends.reduce((a, b) => (a > b ? a : b)),
+    TAIL_DAYS,
+  );
   const days = daysBetween(from, to) + 1;
   const start = (date: IsoDate) => Math.max(0, Math.min(1, daysBetween(from, date) / days));
   const end = (date: IsoDate) => Math.max(0, Math.min(1, (daysBetween(from, date) + 1) / days));
   const centre = (date: IsoDate) => (daysBetween(from, date) + 0.5) / days;
 
   const months: SeasonMonth[] = [];
-  for (let year = Number(from.slice(0, 4)), month = Number(from.slice(5, 7)); ; month === 12 ? ((month = 1), year++) : month++) {
+  for (
+    let year = Number(from.slice(0, 4)), month = Number(from.slice(5, 7));
+    ;
+    month === 12 ? ((month = 1), year++) : month++
+  ) {
     const first = `${year}-${String(month).padStart(2, "0")}-01`;
     if (first > to) break;
     const line = first >= from;
@@ -181,27 +204,36 @@ export function examSeason(overview: ExamOverview, today: IsoDate, graded: Grade
   // The card's first month, begun before it, keeps its name only where it has room before the next month's.
   if (months[0] && !months[0].line && (months[1]?.at ?? 1) < LABEL_ROOM) months.shift();
 
-  const windows = overview.windows.map(
-    (registration): SeasonWindow => ({
-      registration,
-      from: start(registration.from ?? registration.until ?? registration.event.start),
-      to: end(registration.until ?? registration.from ?? registration.event.start),
-    }),
-  );
+  const windows = overview.windows.map((registration): SeasonWindow => ({
+    registration,
+    from: start(registration.from ?? registration.until ?? registration.event.start),
+    to: end(registration.until ?? registration.from ?? registration.event.start),
+  }));
   const inRange = (exam: Exam) => exam.date >= from && exam.date <= to;
   // The other sitting first, so a hollow ring never covers an exam to write on the same day.
   const marks = [
     ...other.filter(inRange).map((exam) => ({ exam, at: centre(exam.date), state: "other" as const })),
-    ...chosen.filter(inRange).map((exam) => ({ exam, at: centre(exam.date), state: seasonMarkState(exam, today, graded) })),
+    ...chosen
+      .filter(inRange)
+      .map((exam) => ({ exam, at: centre(exam.date), state: seasonMarkState(exam, today, graded) })),
   ];
-  const next = chosen.filter((e) => e.open && !e.interimTest).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0] ?? null;
+  const next =
+    chosen
+      .filter((e) => e.open && !e.interimTest)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0] ?? null;
   return {
     from,
     to,
     months,
     today: centre(today),
     windows,
-    periods: overview.periods.map(({ period, registration, exams }) => ({ period, registration, exams, from: start(period.start), to: end(period.end) })),
+    periods: overview.periods.map(({ period, registration, exams }) => ({
+      period,
+      registration,
+      exams,
+      from: start(period.start),
+      to: end(period.end),
+    })),
     marks,
     next,
   };
@@ -235,7 +267,13 @@ export function periodStrip(entry: OverviewPeriod, today: IsoDate): PeriodStrip 
 }
 
 /** One cell per day from `start` to `end`, and a pin for each exam on them (Heute in the exam season: today to the last exam). */
-export function dayStrip(start: IsoDate, end: IsoDate, exams: readonly Exam[], otherSitting: readonly Exam[], today: IsoDate): PeriodStrip {
+export function dayStrip(
+  start: IsoDate,
+  end: IsoDate,
+  exams: readonly Exam[],
+  otherSitting: readonly Exam[],
+  today: IsoDate,
+): PeriodStrip {
   const pins = [
     ...exams.map((exam) => ({ exam, index: daysBetween(start, exam.date), state: markState(exam, today) })),
     ...otherSitting.map((exam) => ({ exam, index: daysBetween(start, exam.date), state: "other" as const })),
@@ -257,7 +295,9 @@ export function dayStrip(start: IsoDate, end: IsoDate, exams: readonly Exam[], o
 
 /** Where a strip's months begin: its first day and every first of a month after it, by day index (1 = January). */
 export function monthStarts(days: readonly StripDay[]): { index: number; month: number }[] {
-  return days.flatMap((day, index) => (index === 0 || day.date.endsWith("-01") ? [{ index, month: Number(day.date.slice(5, 7)) }] : []));
+  return days.flatMap((day, index) =>
+    index === 0 || day.date.endsWith("-01") ? [{ index, month: Number(day.date.slice(5, 7)) }] : [],
+  );
 }
 
 /**

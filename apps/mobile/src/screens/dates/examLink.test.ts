@@ -6,7 +6,10 @@ import { examLink, listsExam, type ExamsModel } from "./datesModel";
 const exam = (id: string) => ({ event: { id } }) as unknown as Exam;
 
 const model = {
-  overview: { outsidePeriods: [exam("ilias:zwischentest")], periods: [{ exams: [exam("central:b180")] }, { exams: [] }] },
+  overview: {
+    outsidePeriods: [exam("ilias:zwischentest")],
+    periods: [{ exams: [exam("central:b180")] }, { exams: [] }],
+  },
   past: [exam("central:s100")],
 } as unknown as ExamsModel;
 

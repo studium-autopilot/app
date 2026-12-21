@@ -22,7 +22,10 @@ export interface Keep {
   finish(): Promise<void>;
 }
 
-const HOSTS: Readonly<Record<string, KeepSource>> = { "ovidius.uni-tuebingen.de": "kanarie-ilias", "alma.uni-tuebingen.de": "kanarie-alma" };
+const HOSTS: Readonly<Record<string, KeepSource>> = {
+  "ovidius.uni-tuebingen.de": "kanarie-ilias",
+  "alma.uni-tuebingen.de": "kanarie-alma",
+};
 /** Query parameters that name a page; the rest (tokens, view state) is dropped from the index. */
 const NAMING = ["baseClass", "cmdClass", "cmd", "ref_id", "target", "_flowId"];
 
@@ -39,7 +42,9 @@ export function createKeep(dir: string, inner: Transport, clock: { now(): number
   const staging = (source: KeepSource) => join(dir, `.${source}.neu`);
   const started = new Set<KeepSource>();
   const pages: Record<KeepSource, { n: number; label: string; page: string; status: number }[]> = {
-    "kanarie-ilias": [], "kanarie-alma": [], "kanarie-feeds": [],
+    "kanarie-ilias": [],
+    "kanarie-alma": [],
+    "kanarie-feeds": [],
   };
   const results: Record<KeepSource, unknown[]> = { "kanarie-ilias": [], "kanarie-alma": [], "kanarie-feeds": [] };
   let label = "";
@@ -55,14 +60,24 @@ export function createKeep(dir: string, inner: Transport, clock: { now(): number
   async function keepPage(response: TextResponse): Promise<void> {
     const url = new URL(response.url);
     const source = HOSTS[url.host];
-    if (!source || !/html/i.test(response.headers["content-type"] ?? "") || /SAMLResponse|j_password/.test(response.body)) return;
+    if (
+      !source ||
+      !/html/i.test(response.headers["content-type"] ?? "") ||
+      /SAMLResponse|j_password/.test(response.body)
+    )
+      return;
     await begin(source);
     const n = pages[source].length + 1;
     const naming = NAMING.flatMap((key) => {
       const value = url.searchParams.get(key);
       return value ? [`${key}=${value}`] : [];
     });
-    pages[source].push({ n, label, page: `${url.pathname}${naming.length ? `?${naming.join("&")}` : ""}`, status: response.status });
+    pages[source].push({
+      n,
+      label,
+      page: `${url.pathname}${naming.length ? `?${naming.join("&")}` : ""}`,
+      status: response.status,
+    });
     await privateFile(join(staging(source), "roh", `${String(n).padStart(4, "0")}.html`), response.body);
   }
 
@@ -88,7 +103,10 @@ export function createKeep(dir: string, inner: Transport, clock: { now(): number
         const folder = staging(source);
         await privateFile(join(folder, "ergebnis", "index.json"), `${JSON.stringify(pages[source], null, 1)}\n`);
         await privateFile(join(folder, "ergebnis", "ergebnis.json"), `${JSON.stringify(results[source], null, 1)}\n`);
-        await privateFile(join(folder, "quelle.json"), `${JSON.stringify({ skript: "kanarie", abgelegt: new Date(clock.now()).toISOString() })}\n`);
+        await privateFile(
+          join(folder, "quelle.json"),
+          `${JSON.stringify({ skript: "kanarie", abgelegt: new Date(clock.now()).toISOString() })}\n`,
+        );
         await rm(join(dir, source), { recursive: true, force: true });
         await rename(folder, join(dir, source));
       }

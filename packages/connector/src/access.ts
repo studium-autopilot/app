@@ -24,10 +24,18 @@ async function load(platform: Platform, key: Uint8Array, link: LinkRecord): Prom
   if (link.snapshot === null || link.uploadedAt === null) return { kind: "none" };
   const read = await openSnapshot(platform, key, link.id, link.snapshot);
   if (read.kind !== "ok") return { kind: "unreadable" };
-  return { kind: "ok", record: { snapshot: read.snapshot, uploadedAt: link.uploadedAt, checkedAt: link.checkedAt ?? link.uploadedAt } };
+  return {
+    kind: "ok",
+    record: { snapshot: read.snapshot, uploadedAt: link.uploadedAt, checkedAt: link.checkedAt ?? link.uploadedAt },
+  };
 }
 
-export function grantAuthenticator(deps: { store: ConnectorStore; platform: Platform; clock: Clock; files?: FileWaking }): Authenticator {
+export function grantAuthenticator(deps: {
+  store: ConnectorStore;
+  platform: Platform;
+  clock: Clock;
+  files?: FileWaking;
+}): Authenticator {
   const { store, platform, clock } = deps;
   const textCalls = textCallLimiter();
   const textReads = readBudget();
@@ -49,12 +57,27 @@ export function grantAuthenticator(deps: { store: ConnectorStore; platform: Plat
       return {
         grantId: grant.id,
         snapshot: () => load(platform, key, link),
-        ...(link.decks ? { deck: deckSender({ inbox: store.inbox, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
+        ...(link.decks
+          ? { deck: deckSender({ inbox: store.inbox, platform, clock, key, linkId: link.id, grantId: grant.id }) }
+          : {}),
         ...(plans ? { plan: planWriter({ plans, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
         ...(plans && link.deletes ? { deletes: true as const } : {}),
-        ...(store.text && (link.textAt ?? null) !== null ? { text: textLoader({ text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }) } : {}),
+        ...(store.text && (link.textAt ?? null) !== null
+          ? { text: textLoader({ text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }) }
+          : {}),
         ...(store.files && deps.files && (link.fileKind ?? null) !== null
-          ? { file: fileFetcher({ files: store.files, platform, clock, key, link, client: grant.client, confirmed: grant.acknowledgedAt !== null, waking: deps.files }) }
+          ? {
+              file: fileFetcher({
+                files: store.files,
+                platform,
+                clock,
+                key,
+                link,
+                client: grant.client,
+                confirmed: grant.acknowledgedAt !== null,
+                waking: deps.files,
+              }),
+            }
           : {}),
       };
     },

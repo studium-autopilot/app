@@ -1,7 +1,32 @@
-import { bestGrade, overallGrade, passLimit, targetOn, targetOutlook, type GradeScale as Scale, type PartRole, type StudyData } from "@studium-autopilot/core";
+import {
+  bestGrade,
+  overallGrade,
+  passLimit,
+  targetOn,
+  targetOutlook,
+  type GradeScale as Scale,
+  type PartRole,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { averageOn, Card, decimal, type GradeMark, type GradeMarkKind, GradeScale, joinParts, Mark, percent, ProgressBar, Row, RowGroup, SPACE, Txt, typedGrade } from "../../ui";
+import {
+  averageOn,
+  Card,
+  decimal,
+  type GradeMark,
+  type GradeMarkKind,
+  GradeScale,
+  joinParts,
+  Mark,
+  percent,
+  ProgressBar,
+  Row,
+  RowGroup,
+  SPACE,
+  Txt,
+  typedGrade,
+} from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts, type GradePart } from "./studyModel";
 import { NO_GESAMTNOTE, noGesamtnoteBasis } from "./gradeScalesNote";
@@ -36,7 +61,15 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
 }
 
 /** Each part's Fachnote with how much of it is graded; `shares` with its share of the Gesamtnote. */
-function PartRows({ parts, shares, value }: { parts: readonly GradePart[]; shares: boolean; value: (part: GradePart) => string | null }) {
+function PartRows({
+  parts,
+  shares,
+  value,
+}: {
+  parts: readonly GradePart[];
+  shares: boolean;
+  value: (part: GradePart) => string | null;
+}) {
   return parts.map((part) => (
     <View
       key={part.name}
@@ -91,7 +124,8 @@ export function GradeCard({ study }: { study: StudyData }) {
   const target = targetOn(scale, profile.targetGrade);
   const parts = gradeParts(study);
   const apart = overall.mixedScales === true;
-  if (overall.grade === null && target === undefined && !(apart && parts.some((part) => part.mean !== null))) return null;
+  if (overall.grade === null && target === undefined && !(apart && parts.some((part) => part.mean !== null)))
+    return null;
   const outlook = targetOutlook(catalog, modules, profile.track, target, courses);
   // Every average here cut after the scale's decimals, never rounded (BRPO 2021 § 19 Abs. 3 Satz 3): the parts' means stay
   // uncut in the sum (BT § 13), so `grade` would show 1,77 beside a Gesamtnote of 1,76.
@@ -103,13 +137,23 @@ export function GradeCard({ study }: { study: StudyData }) {
   const weighted = parts.length > 1;
   const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
   // Each Fachnote at its part's own decimals, on its own scale where it has one (`GradePart.scale`): as its ordinance writes it.
-  const partValue = (part: GradePart) => (part.mean === null ? null : averageOn(part.mean, part.scale ?? scale, part.decimals));
+  const partValue = (part: GradePart) =>
+    part.mean === null ? null : averageOn(part.mean, part.scale ?? scale, part.decimals);
   const zielnote = (
     <RowGroup>
       {target !== undefined ? (
-        <Row title={`Zielnote ${typedGrade(target, scale)}`} meta={said} end={{ kind: "chevron" }} onPress={() => router.push("/zielnote")} />
+        <Row
+          title={`Zielnote ${typedGrade(target, scale)}`}
+          meta={said}
+          end={{ kind: "chevron" }}
+          onPress={() => router.push("/zielnote")}
+        />
       ) : (
-        <Row title="Zielnote" end={{ kind: "value", text: "Eintragen", tone: "accentText" }} onPress={() => router.push("/zielnote")} />
+        <Row
+          title="Zielnote"
+          end={{ kind: "value", text: "Eintragen", tone: "accentText" }}
+          onPress={() => router.push("/zielnote")}
+        />
       )}
     </RowGroup>
   );
@@ -138,7 +182,9 @@ export function GradeCard({ study }: { study: StudyData }) {
     );
   }
   const marks: GradeMark[] = [
-    ...(weighted ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }])) : []),
+    ...(weighted
+      ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }]))
+      : []),
     ...(target !== undefined ? [{ value: target, kind: "target" as const }] : []),
     ...(needed !== null ? [{ value: needed, kind: "needed" as const }] : []),
     ...(overall.grade !== null ? [{ value: overall.grade, kind: "overall" as const }] : []),
@@ -147,7 +193,9 @@ export function GradeCard({ study }: { study: StudyData }) {
     ...(overall.grade !== null ? [{ kind: "overall" as const, text: "Gesamtnote" }] : []),
     ...(target !== undefined ? [{ kind: "target" as const, text: `Zielnote ${typedGrade(target, scale)}` }] : []),
     ...(needed !== null ? [{ kind: "needed" as const, text: `nötig ${average(needed)}` }] : []),
-    ...(marks.some((mark) => mark.kind === "part") ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }] : []),
+    ...(marks.some((mark) => mark.kind === "part")
+      ? [{ kind: "part" as const, text: catalog.composition ? "Fachnoten" : "Teilnoten" }]
+      : []),
   ];
   return (
     <View style={styles.stack}>
@@ -178,7 +226,11 @@ export function GradeCard({ study }: { study: StudyData }) {
         />
         <Legend items={legend} />
         <View style={styles.parts}>
-          <PartRows parts={weighted ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))} shares={weighted} value={partValue} />
+          <PartRows
+            parts={weighted ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))}
+            shares={weighted}
+            value={partValue}
+          />
           <MissingParts missing={missing} />
         </View>
       </Card>

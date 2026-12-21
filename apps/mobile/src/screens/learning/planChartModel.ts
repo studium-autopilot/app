@@ -1,4 +1,11 @@
-import { addDays, isoWeek, type IsoDate, type ModuleCode, type SemesterChart, type TodayPick } from "@studium-autopilot/core";
+import {
+  addDays,
+  isoWeek,
+  type IsoDate,
+  type ModuleCode,
+  type SemesterChart,
+  type TodayPick,
+} from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule } from "../../services/planView";
 import { count, dateRange, joinParts, minutes, shortDate } from "../../ui/text";
 import { catchUpWeeks, type OverdueModule, type PlanWeeks } from "./planWeeksModel";
@@ -25,7 +32,10 @@ export interface WeekReadout {
  * below said "nichts fällig" and had Kapitel 2 a week later); the hours of a week are the work in it and may belong to a chapter
  * due later.
  */
-export function chaptersDue(modules: readonly PlanModule[], monday: IsoDate): { module: PlanModule; chapters: readonly number[] }[] {
+export function chaptersDue(
+  modules: readonly PlanModule[],
+  monday: IsoDate,
+): { module: PlanModule; chapters: readonly number[] }[] {
   return modules.flatMap((module) => {
     const chapters = module.weeks.find((w) => w.monday === monday)?.chapters ?? [];
     return chapters.length ? [{ module, chapters }] : [];
@@ -46,13 +56,21 @@ export function weekChapters(
   const week = chart.weeks[index];
   if (!week) return [];
   const sunday = addDays(week.monday, 6);
-  const due = chaptersDue(modules, week.monday).flatMap(({ module, chapters }) => chapters.map((chapter) => ({ moduleCode: module.moduleCode, chapter })));
+  const due = chaptersDue(modules, week.monday).flatMap(({ module, chapters }) =>
+    chapters.map((chapter) => ({ moduleCode: module.moduleCode, chapter })),
+  );
   const worked = week.modules.flatMap((load) => {
     const module = modules.find((m) => m.moduleCode === load.moduleCode);
-    return load.chapters.filter((i) => (module?.chapters[i]?.due ?? "") > sunday).map((chapter) => ({ moduleCode: load.moduleCode, chapter }));
+    return load.chapters
+      .filter((i) => (module?.chapters[i]?.due ?? "") > sunday)
+      .map((chapter) => ({ moduleCode: load.moduleCode, chapter }));
   });
   const seen = new Set<string>();
-  return [...late.map((r) => ({ ...r, later: false })), ...due.map((r) => ({ ...r, later: false })), ...worked.map((r) => ({ ...r, later: true }))].filter((r) => {
+  return [
+    ...late.map((r) => ({ ...r, later: false })),
+    ...due.map((r) => ({ ...r, later: false })),
+    ...worked.map((r) => ({ ...r, later: true })),
+  ].filter((r) => {
     const key = `${r.moduleCode}:${r.chapter}`;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -77,12 +95,24 @@ export interface RestRow {
  * and again under "Noch diese Woche"). `kept`: overdue chapters ticked while the page is open, which keep their place,
  * checked. Empty before the plan begins and after it ends.
  */
-export function restOfWeek(modules: readonly PlanModule[], chart: SemesterChart, picks: readonly TodayPick[], kept: ReadonlySet<string> = new Set()): RestRow[] {
+export function restOfWeek(
+  modules: readonly PlanModule[],
+  chart: SemesterChart,
+  picks: readonly TodayPick[],
+  kept: ReadonlySet<string> = new Set(),
+): RestRow[] {
   if (chart.currentWeek < 0) return [];
   const covered = new Map<string, number>();
-  for (const pick of picks) if (pick.kind === "chapter") covered.set(pick.key, Math.max(pick.to, covered.get(pick.key) ?? 0));
+  for (const pick of picks)
+    if (pick.kind === "chapter") covered.set(pick.key, Math.max(pick.to, covered.get(pick.key) ?? 0));
   const late = modules
-    .flatMap((m) => m.chapters.flatMap((c, chapter) => (c.flags.overdue && (c.share < 1 - 1e-6 || kept.has(c.key)) ? [{ moduleCode: m.moduleCode, chapter, due: c.due }] : [])))
+    .flatMap((m) =>
+      m.chapters.flatMap((c, chapter) =>
+        c.flags.overdue && (c.share < 1 - 1e-6 || kept.has(c.key))
+          ? [{ moduleCode: m.moduleCode, chapter, due: c.due }]
+          : [],
+      ),
+    )
     .map((item, order) => ({ ...item, order }))
     .sort((x, y) => x.due.localeCompare(y.due) || x.order - y.order)
     .map(({ moduleCode, chapter }) => ({ moduleCode, chapter }));
@@ -96,17 +126,32 @@ export function restOfWeek(modules: readonly PlanModule[], chart: SemesterChart,
 }
 
 /** A group's line: the chapters still open, their time left after today's rows to the quarter hour, and how many are overdue. */
-export function restSummary(rows: readonly { chapter: PlanChapter; after?: number }[]): { open: number; minutes: number; overdue: number } {
+export function restSummary(rows: readonly { chapter: PlanChapter; after?: number }[]): {
+  open: number;
+  minutes: number;
+  overdue: number;
+} {
   const open = rows.filter(({ chapter }) => chapter.share < 1 - 1e-6);
-  const left = open.reduce((sum, { chapter, after }) => sum + chapter.minutes * (1 - Math.max(chapter.share, after ?? 0)), 0);
-  return { open: open.length, minutes: open.length ? Math.max(15, Math.round(left / 15) * 15) : 0, overdue: open.filter(({ chapter }) => chapter.flags.overdue).length };
+  const left = open.reduce(
+    (sum, { chapter, after }) => sum + chapter.minutes * (1 - Math.max(chapter.share, after ?? 0)),
+    0,
+  );
+  return {
+    open: open.length,
+    minutes: open.length ? Math.max(15, Math.round(left / 15) * 15) : 0,
+    overdue: open.filter(({ chapter }) => chapter.flags.overdue).length,
+  };
 }
 
 /**
  * Per group of the rest of this week, the open chapters today's rows hold whole: overdue ones (Nachholen) and those due by Sunday
  * (Noch diese Woche). `restOfWeek` leaves them to Heute, so the group's rows don't show them, but the headline counts them.
  */
-export function heldToday(modules: readonly PlanModule[], chart: SemesterChart, picks: readonly TodayPick[]): { late: number; due: number } {
+export function heldToday(
+  modules: readonly PlanModule[],
+  chart: SemesterChart,
+  picks: readonly TodayPick[],
+): { late: number; due: number } {
   const rest = new Set(restOfWeek(modules, chart, picks).map((r) => `${r.moduleCode}:${r.chapter}`));
   const held = { late: 0, due: 0 };
   for (const row of restOfWeek(modules, chart, [])) {
@@ -122,16 +167,28 @@ export function heldToday(modules: readonly PlanModule[], chart: SemesterChart, 
  * its rows ticked "geschafft", unless today's rows still hold some of its chapters (`heldToday`): then how many ("1 Kapitel
  * heute"), so the group never reads done while the headline still counts them.
  */
-export function restLine(rows: readonly { chapter: PlanChapter; after?: number }[], held: number): { text: string; done: boolean } {
+export function restLine(
+  rows: readonly { chapter: PlanChapter; after?: number }[],
+  held: number,
+): { text: string; done: boolean } {
   const sum = restSummary(rows);
   if (sum.open) return { text: joinParts(count(sum.open, "Kapitel", "Kapitel"), minutes(sum.minutes)), done: false };
   return held ? { text: `${count(held, "Kapitel", "Kapitel")} heute`, done: false } : { text: "geschafft", done: true };
 }
 
 /** The readout line over the weeks for the picked one (`index` among the drawn weeks). */
-export function weekReadout(weeks: PlanWeeks, index: number, modules: readonly PlanModule[], today: IsoDate): WeekReadout {
+export function weekReadout(
+  weeks: PlanWeeks,
+  index: number,
+  modules: readonly PlanModule[],
+  today: IsoDate,
+): WeekReadout {
   const bar = weeks.weeks[index]!;
-  const title = joinParts(index === weeks.current && "Diese Woche", `KW ${isoWeek(bar.monday).week}`, dateRange(bar.monday, addDays(bar.monday, 6), today));
+  const title = joinParts(
+    index === weeks.current && "Diese Woche",
+    `KW ${isoWeek(bar.monday).week}`,
+    dateRange(bar.monday, addDays(bar.monday, 6), today),
+  );
   const chapters = joinParts(
     ...chaptersDue(modules, bar.monday).map(({ module, chapters: due }) => {
       const numbers = due.map((i) => module.chapters[i]?.number).filter(Boolean);
@@ -142,7 +199,8 @@ export function weekReadout(weeks: PlanWeeks, index: number, modules: readonly P
   const preparation = weeks.preparation && index >= weeks.preparation.from;
   return {
     title,
-    value: bar.planned >= 1 ? `${quarter(bar.planned)} geplant` : preparation ? "Prüfungsvorbereitung" : "nichts geplant",
+    value:
+      bar.planned >= 1 ? `${quarter(bar.planned)} geplant` : preparation ? "Prüfungsvorbereitung" : "nichts geplant",
     understood: bar.understood >= 1 ? `${quarter(bar.understood)} verstanden` : null,
     catchUp: bar.catchUp >= 1 ? `${quarter(bar.catchUp)} nachholen` : null,
     chapters,
@@ -169,7 +227,9 @@ export function standing(modules: readonly PlanModule[], chart: SemesterChart, t
   const allDone = modules.length > 0 && modules.every((m) => m.understood >= 1 - 1e-6);
   const monday = chart.currentWeek >= 0 ? chart.weeks[chart.currentWeek]!.monday : null;
   const sunday = monday ? addDays(monday, 6) : null;
-  const due = monday ? chaptersDue(modules, monday).flatMap(({ module, chapters }) => chapters.map((i) => module.chapters[i]!)) : [];
+  const due = monday
+    ? chaptersDue(modules, monday).flatMap(({ module, chapters }) => chapters.map((i) => module.chapters[i]!))
+    : [];
   const open = due.filter((c) => c.share < 1 - 1e-6).length;
   const weeks = catchUpWeeks(overdue);
   const lead =
@@ -189,9 +249,17 @@ export function standing(modules: readonly PlanModule[], chart: SemesterChart, t
 }
 
 /** A module's chapters as counted in its row: understood whole, overdue (due before this week, there and reached), all. */
-export function chapterCounts(chapters: readonly PlanChapter[]): { understood: number; overdue: number; total: number } {
+export function chapterCounts(chapters: readonly PlanChapter[]): {
+  understood: number;
+  overdue: number;
+  total: number;
+} {
   const open = chapters.filter((c) => c.share < 1 - 1e-6);
-  return { understood: chapters.length - open.length, overdue: open.filter((c) => c.flags.overdue).length, total: chapters.length };
+  return {
+    understood: chapters.length - open.length,
+    overdue: open.filter((c) => c.flags.overdue).length,
+    total: chapters.length,
+  };
 }
 
 /** The modules as the weeks' catch-up counts them. */
@@ -205,20 +273,28 @@ export function overdueModules(modules: readonly PlanModule[]): OverdueModule[] 
  */
 export function catchUpChapters(modules: readonly PlanModule[]): { moduleCode: ModuleCode; chapter: number }[][] {
   const overdue = modules
-    .flatMap((m) => m.chapters.flatMap((c, chapter) => (c.share < 1 - 1e-6 && c.flags.overdue ? [{ moduleCode: m.moduleCode, chapter, due: c.due }] : [])))
+    .flatMap((m) =>
+      m.chapters.flatMap((c, chapter) =>
+        c.share < 1 - 1e-6 && c.flags.overdue ? [{ moduleCode: m.moduleCode, chapter, due: c.due }] : [],
+      ),
+    )
     .map((item, order) => ({ ...item, order }))
     .sort((a, b) => a.due.localeCompare(b.due) || a.order - b.order);
   if (!overdue.length) return [];
   const weeks = catchUpWeeks(overdue.length);
   const per = Math.ceil(overdue.length / weeks);
-  return Array.from({ length: weeks }, (_, w) => overdue.slice(w * per, (w + 1) * per).map(({ moduleCode, chapter }) => ({ moduleCode, chapter })));
+  return Array.from({ length: weeks }, (_, w) =>
+    overdue.slice(w * per, (w + 1) * per).map(({ moduleCode, chapter }) => ({ moduleCode, chapter })),
+  );
 }
 
 /**
  * A module's chapters in list order as the strip draws them: understood, overdue, or open; `share` the part understood of a
  * chapter whose sub-chapters are partly ticked.
  */
-export function chapterCells(chapters: readonly PlanChapter[]): { key: string; state: "understood" | "overdue" | "open"; share: number }[] {
+export function chapterCells(
+  chapters: readonly PlanChapter[],
+): { key: string; state: "understood" | "overdue" | "open"; share: number }[] {
   return chapters.map((c) => ({
     key: c.key,
     state: c.share >= 1 - 1e-6 ? "understood" : c.flags.overdue ? "overdue" : "open",

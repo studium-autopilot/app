@@ -24,15 +24,21 @@ const hf23 = hf23Json as unknown as ProgrammeCatalog;
 const nf23 = nf23Json as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
   { id: "1", title: "Stimmbildung", ects: 6, passed: true, block: "keySkills" },
   { id: "2", title: "Praktikum Pressestelle", ects: 15, passed: true, block: "keySkills" },
 ];
 const orientationOf = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
-  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
+  ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01")
+    .orientation;
 
 describe("B.A. Allgemeine Rhetorik, Hauptfach PO 2026", () => {
   const all = ["RHT_BA-01", "RHT_BA-02", "RHT_BA-03", "RHT_BA-04", "RHT_BA-05", "RHT_BA-06", "RHT_BA-07", "RHT_BA-08"];
@@ -45,12 +51,25 @@ describe("B.A. Allgemeine Rhetorik, Hauptfach PO 2026", () => {
   });
 
   it("wants both Grundlagenmodule by the end of the fourth semester, a module deadline and no Orientierungsprüfung", () => {
-    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0)])).toMatchObject({ kind: "moduleDeadline", ects: 12, met: false });
-    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0), passed("RHT_BA-02", 1.7)])).toMatchObject({ ects: 24, met: true });
+    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0)])).toMatchObject({
+      kind: "moduleDeadline",
+      ects: 12,
+      met: false,
+    });
+    expect(orientationOf(hf26, [passed("RHT_BA-01", 2.0), passed("RHT_BA-02", 1.7)])).toMatchObject({
+      ects: 24,
+      met: true,
+    });
   });
 
   it("weighs the Prüfungsmodul 45 %, RHT_BA-02 and -05 10 % each and the mean of RHT_BA-01, -04, -06 and -07 35 %", () => {
-    const transcript = [passed("RHT_BA-08", 1.3), passed("RHT_BA-02", 2.0), passed("RHT_BA-05", 1.7), passed("RHT_BA-01", 2.3), passed("RHT_BA-04", 1.0)];
+    const transcript = [
+      passed("RHT_BA-08", 1.3),
+      passed("RHT_BA-02", 2.0),
+      passed("RHT_BA-05", 1.7),
+      passed("RHT_BA-01", 2.3),
+      passed("RHT_BA-04", 1.0),
+    ];
     // 0,45 · 1,3 + 0,1 · 2,0 + 0,1 · 1,7 + 0,35 · (12 · 2,3 + 9 · 1,0) / 21 = 0,585 + 0,2 + 0,17 + 0,61 = 1,565, cut to 1,56.
     expect(overallGrade(hf26, transcript, "standard", keySkills).grade).toBe(1.56);
   });
@@ -93,7 +112,12 @@ describe("B.A. Allgemeine Rhetorik, PO 2023", () => {
   });
 
   it("weighs the Nebenfach's RHT_BA-17 50 %, -16 10 %, the Rhetorikum's and the Orientierungsprüfung's modules 20 % each", () => {
-    const transcript = [passed("ARHT-RHT_BA-17", 1.3), passed("ARHT-RHT_BA-16", 2.0), passed("ARHT-RHT_BA-15", 1.7), passed("ARHT-RHT_BA-13", 2.7)];
+    const transcript = [
+      passed("ARHT-RHT_BA-17", 1.3),
+      passed("ARHT-RHT_BA-16", 2.0),
+      passed("ARHT-RHT_BA-15", 1.7),
+      passed("ARHT-RHT_BA-13", 2.7),
+    ];
     // 0,5 · 1,3 + 0,1 · 2,0 + 0,2 · 1,7 + 0,2 · 2,7 = 1,73.
     expect(overallGrade(nf23, transcript, "standard").grade).toBe(1.73);
     expect(orientationOf(nf23, [passed("ARHT-RHT_BA-12", 2.0), passed("ARHT-RHT_BA-13", 2.0)])).toMatchObject({
@@ -106,7 +130,10 @@ describe("B.A. Allgemeine Rhetorik, PO 2023", () => {
 
 describe("B.A. Allgemeine Rhetorik with Nebenfach BWL", () => {
   it("weighs the Hauptfach 99 against the Nebenfach's 60, cut to one decimal", () => {
-    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2026", parts: ["hf-allgemeine-rhetorik-po2026", "nf-bwl-po2023"] });
+    const degree = catalogOf({
+      programme: "hf-allgemeine-rhetorik-po2026",
+      parts: ["hf-allgemeine-rhetorik-po2026", "nf-bwl-po2023"],
+    });
     expect(degree.rules.standard?.totalEcts).toBe(180);
     const transcript = [
       passed("RHT_BA-08", 1.3),
@@ -129,7 +156,10 @@ describe("ILIAS titles with the codes the PO 2023 prints", () => {
     expect(catalogModuleInText(hf23, "RHT_BA-1 Einführung in die Rhetorik I (WS 2026/27)")?.code).toBe("ARHT-RHT_BA-1");
     expect(catalogModuleInText(hf23, "RHT_BA-10 Prüfungsmodul")?.code).toBe("ARHT-RHT_BA-10");
     expect(catalogModuleInText(nf23, "RHT_BA-13 Einführung in die Rhetorik II")?.code).toBe("ARHT-RHT_BA-13");
-    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2023", parts: ["hf-allgemeine-rhetorik-po2023", "nf-bwl-po2023"] });
+    const degree = catalogOf({
+      programme: "hf-allgemeine-rhetorik-po2023",
+      parts: ["hf-allgemeine-rhetorik-po2023", "nf-bwl-po2023"],
+    });
     expect(titleModuleCode(degree, "RHT_BA-7 Moderne Rhetorik")).toBe("ARHT-RHT_BA-7");
     expect(catalogModuleInText(hf26, "RHT_BA-01 Einführung in die Rhetorik I")?.code).toBe("RHT_BA-01");
   });

@@ -7,8 +7,16 @@ import { useNow } from "../model/useNow";
 import { emptyLogText, expiredWord } from "./refreshLogText";
 import { count, instant, joinParts, RowGroup, SettingRow, SheetScreen, Txt } from "../../ui";
 
-const KIND_WORD: Readonly<Record<RefreshKind, string>> = { background: "Im Hintergrund", auto: "Beim Öffnen", user: "Von dir" };
-const KIND_SYMBOL: Readonly<Record<RefreshKind, SFSymbol>> = { background: "moon", auto: "clock.arrow.circlepath", user: "hand.tap" };
+const KIND_WORD: Readonly<Record<RefreshKind, string>> = {
+  background: "Im Hintergrund",
+  auto: "Beim Öffnen",
+  user: "Von dir",
+};
+const KIND_SYMBOL: Readonly<Record<RefreshKind, SFSymbol>> = {
+  background: "moon",
+  auto: "clock.arrow.circlepath",
+  user: "hand.tap",
+};
 
 /** The steps `runRefresh` guards, as the log names them. */
 const STEP_WORD: Readonly<Record<string, string>> = {
@@ -23,7 +31,8 @@ function feedNotes(feeds: FeedLog | undefined): string[] {
   const notes: string[] = [];
   const { ilias, alma, enrollments, enrollmentOthers } = feeds ?? {};
   if (ilias?.unknownKind) notes.push(`${count(ilias.unknownKind, "ILIAS-Frist", "ILIAS-Fristen")} unbekannter Art`);
-  if (alma?.allDaySkipped) notes.push(`${count(alma.allDaySkipped, "ganztägiger Alma-Termin", "ganztägige Alma-Termine")} ausgelassen`);
+  if (alma?.allDaySkipped)
+    notes.push(`${count(alma.allDaySkipped, "ganztägiger Alma-Termin", "ganztägige Alma-Termine")} ausgelassen`);
   const warnings = (ilias?.warnings ?? 0) + (alma?.warnings ?? 0);
   if (warnings) notes.push(count(warnings, "Kalenderwarnung", "Kalenderwarnungen"));
   if (enrollments === "unknown") notes.push("Belegungen in Alma nicht erkannt");
@@ -37,8 +46,10 @@ function detailOf(run: RefreshRun): string {
   if (run.expired) parts.push(expiredWord(Platform.OS));
   parts.push(...feedNotes(run.feeds));
   // ILIAS listed objects of a type the app doesn't know yet.
-  if (run.unknownItems) parts.push(count(run.unknownItems, "Eintrag einer unbekannten Art", "Einträge einer unbekannten Art"));
-  if (run.failure) parts.push(`Fehler bei den ${STEP_WORD[run.failure.step] ?? run.failure.step} (${run.failure.error})`);
+  if (run.unknownItems)
+    parts.push(count(run.unknownItems, "Eintrag einer unbekannten Art", "Einträge einer unbekannten Art"));
+  if (run.failure)
+    parts.push(`Fehler bei den ${STEP_WORD[run.failure.step] ?? run.failure.step} (${run.failure.error})`);
   else if (run.problem) parts.push(refreshProblemText(run.problem, run.closed ?? null).replace(/\.$/, ""));
   return joinParts(...parts);
 }

@@ -4,7 +4,15 @@
  * web), gzip and gunzip from fflate (Hermes has no CompressionStream). The server opens and seals with WebCrypto and the web streams;
  * `sealing.test.ts` checks the two agree both ways.
  */
-import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, CryptoDigestAlgorithm, digest, getRandomValues } from "expo-crypto";
+import {
+  aesDecryptAsync,
+  aesEncryptAsync,
+  AESEncryptionKey,
+  AESSealedData,
+  CryptoDigestAlgorithm,
+  digest,
+  getRandomValues,
+} from "expo-crypto";
 import { Gunzip, gzipSync } from "fflate";
 import type { OpenPlatform, SealPlatform } from "@studium-autopilot/connector/client";
 import type { RelayPlatform } from "@studium-autopilot/relay";
@@ -19,7 +27,10 @@ export const sealPlatform: SealPlatform = {
   crypto: {
     randomBytes: (length) => getRandomValues(new Uint8Array(length)),
     async aesGcmEncrypt(key, iv, plaintext, aad) {
-      const sealed = await aesEncryptAsync(plaintext, await AESEncryptionKey.import(key), { nonce: { bytes: iv }, additionalData: aad });
+      const sealed = await aesEncryptAsync(plaintext, await AESEncryptionKey.import(key), {
+        nonce: { bytes: iv },
+        additionalData: aad,
+      });
       return sealed.ciphertext({ includeTag: true });
     },
   },
@@ -40,7 +51,8 @@ function cappedGunzip(data: Uint8Array, maxBytes: number): Uint8Array | null {
     if (length > maxBytes) over = true;
     else parts.push(chunk);
   });
-  for (let at = 0; at < data.length && !over; at += SLICE_BYTES) inflater.push(data.subarray(at, at + SLICE_BYTES), at + SLICE_BYTES >= data.length);
+  for (let at = 0; at < data.length && !over; at += SLICE_BYTES)
+    inflater.push(data.subarray(at, at + SLICE_BYTES), at + SLICE_BYTES >= data.length);
   if (over) return null;
   const out = new Uint8Array(length);
   let offset = 0;
@@ -91,7 +103,12 @@ export async function sha256Bytes(bytes: Uint8Array): Promise<Uint8Array> {
  * WebCrypto's, the Worker's and Windows'.
  */
 export const relayPlatform: RelayPlatform = {
-  crypto: { randomBytes: sealPlatform.crypto.randomBytes, aesGcmEncrypt: sealPlatform.crypto.aesGcmEncrypt, aesGcmDecrypt: openPlatform.crypto.aesGcmDecrypt, sha256: sha256Bytes },
+  crypto: {
+    randomBytes: sealPlatform.crypto.randomBytes,
+    aesGcmEncrypt: sealPlatform.crypto.aesGcmEncrypt,
+    aesGcmDecrypt: openPlatform.crypto.aesGcmDecrypt,
+    sha256: sha256Bytes,
+  },
   gzip: sealPlatform.gzip,
   gunzip: openPlatform.gunzip,
   utf8Encode: utf8.encode,

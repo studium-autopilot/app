@@ -11,14 +11,28 @@ export {
   type IliasDeadlineKind,
   type IliasDeadlineOptions,
 } from "./iliasDeadlines";
-export { iliasDateEvents, timetableSessions, type IliasCalendarEntry, type IliasDateOptions, type IliasGroupWindow } from "./iliasDates";
+export {
+  iliasDateEvents,
+  timetableSessions,
+  type IliasCalendarEntry,
+  type IliasDateOptions,
+  type IliasGroupWindow,
+} from "./iliasDates";
 export { mayContainPassword, withoutPassword } from "./password";
 export { lockScreenTitle } from "./lockScreen";
 export { isOnlineRoom } from "./online";
 export { roomName } from "./roomName";
 export { isRelevantSeries, type SeriesRelevanceData } from "./relevantSeries";
 export { courseRegistrationEvents, type CourseRegistrationInput } from "./courseRegistrations";
-export { courseToPick, firstUnsure, forMyGroups, groupCourseKey, myGroupDays, unsureSiblings, type MyGroupDays } from "./groupDates";
+export {
+  courseToPick,
+  firstUnsure,
+  forMyGroups,
+  groupCourseKey,
+  myGroupDays,
+  unsureSiblings,
+  type MyGroupDays,
+} from "./groupDates";
 export { compareText } from "./order";
 export {
   changeGroups,

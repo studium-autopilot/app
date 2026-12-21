@@ -9,7 +9,13 @@ const text = (p: string) => `<p class="ilc_Paragraph ilc_text_block_Standard">${
 async function synced(items: PageItem[] = []): Promise<Harness> {
   const h = createHarness();
   oneCourse(h, []);
-  serve(h, "1000", "crs", [{ ref: "1100", type: "fold", title: "Übungen", description: "Blätter jede Woche" }, ...items], text("Hörsaal 9."));
+  serve(
+    h,
+    "1000",
+    "crs",
+    [{ ref: "1100", type: "fold", title: "Übungen", description: "Blätter jede Woche" }, ...items],
+    text("Hörsaal 9."),
+  );
   serve(h, "1100", "fold", [], text("Abgabe freitags."));
   await h.sync();
   return h;
@@ -21,21 +27,36 @@ describe("text changes and new items", () => {
     expect(await h.store.changes()).toEqual([]);
 
     h.clock.advance(2 * DAY);
-    serve(h, "1000", "crs", [
-      { ref: "1100", type: "fold", title: "Übungen", description: "Blätter alle 2 Wochen" },
-      { ref: "1002", type: "frm", title: "Forum", props: ["Beiträge (Ungelesen): 3 (3)"] },
-      { ref: "1001", type: "tst", title: "Zwischentest 1" },
-    ], text("Hörsaal 21."));
+    serve(
+      h,
+      "1000",
+      "crs",
+      [
+        { ref: "1100", type: "fold", title: "Übungen", description: "Blätter alle 2 Wochen" },
+        { ref: "1002", type: "frm", title: "Forum", props: ["Beiträge (Ungelesen): 3 (3)"] },
+        { ref: "1001", type: "tst", title: "Zwischentest 1" },
+      ],
+      text("Hörsaal 21."),
+    );
     serve(h, "1100", "fold", [], text("Abgabe donnerstags."));
     await h.sync();
 
     const view = await documentsView(h.store);
     expect(view.changes.map((c) => c.id).sort()).toEqual(["description:1100", "new:1001", "page:1000", "page:1100"]);
-    expect(view.pageChanges.get("1100")?.units.map((u) => u.parts)).toEqual([[[
-      { text: "Abgabe", mark: "same" }, { text: "freitags.", mark: "removed" }, { text: "donnerstags.", mark: "added" },
-    ]]]);
+    expect(view.pageChanges.get("1100")?.units.map((u) => u.parts)).toEqual([
+      [
+        [
+          { text: "Abgabe", mark: "same" },
+          { text: "freitags.", mark: "removed" },
+          { text: "donnerstags.", mark: "added" },
+        ],
+      ],
+    ]);
 
-    await markChangesSeen(h.store, view.changes.map((c) => c.id));
+    await markChangesSeen(
+      h.store,
+      view.changes.map((c) => c.id),
+    );
     expect((await documentsView(h.store)).changes).toEqual([]);
   });
 });

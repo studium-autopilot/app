@@ -18,7 +18,11 @@ function stepCount(choice: AssistantChoice | null): number {
 }
 
 /** "3 von 8": the page's place among the guide's pages, counted from 1. */
-export function guidePosition(page: GuidePage, needsConsent: boolean, choice: AssistantChoice | null): { index: number; count: number } {
+export function guidePosition(
+  page: GuidePage,
+  needsConsent: boolean,
+  choice: AssistantChoice | null,
+): { index: number; count: number } {
   const before = needsConsent ? 2 : 1;
   const steps = stepCount(choice);
   const count = before + steps + 1;

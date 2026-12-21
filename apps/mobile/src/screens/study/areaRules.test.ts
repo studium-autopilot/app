@@ -2,7 +2,11 @@ import type { AreaCheck, Pool } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { ruleLines } from "./areaRules";
 
-const pool = (min: number, max: number) => ({ kind: "areas", count: { min, max }, perArea: { min: 12, max: 30 } }) as unknown as Extract<Pool, { kind: "areas" }>;
+const pool = (min: number, max: number) =>
+  ({ kind: "areas", count: { min, max }, perArea: { min: 12, max: 30 } }) as unknown as Extract<
+    Pool,
+    { kind: "areas" }
+  >;
 const check = (used: number) =>
   ({
     areas: [],

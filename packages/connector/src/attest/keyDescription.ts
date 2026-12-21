@@ -83,7 +83,9 @@ function applicationIdOf(element: Tlv | undefined): AttestationApplicationId | n
 
 /** The extension's value (the OCTET STRING's contents); throws on anything this reader doesn't accept. */
 export function parseKeyDescription(value: Uint8Array): KeyDescription {
-  const [version, attestationLevel, , keyMintLevel, challenge, , softwareEnforced, hardwareEnforced] = children(expect(readWhole(value), TAG.sequence));
+  const [version, attestationLevel, , keyMintLevel, challenge, , softwareEnforced, hardwareEnforced] = children(
+    expect(readWhole(value), TAG.sequence),
+  );
   smallInt(version);
   const software = authorizations(softwareEnforced);
   const hardware = authorizations(hardwareEnforced);

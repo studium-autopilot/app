@@ -18,9 +18,13 @@ const COVERED = / intercepts pointer events/;
  * the element Playwright names (`<button … aria-label="…">…</button> from <div …> subtree intercepts pointer events`), the tag
  * alone without a label. Null when the click failed for another reason (not visible, not enabled, not stable, detached).
  */
+// eslint-disable-next-line no-control-regex -- Playwright colours its call log.
+const ANSI_ESCAPE = /\x1b\[[0-9;]*m/g;
+
 export function coveredBy(error) {
-  // eslint-disable-next-line no-control-regex -- Playwright colours its call log.
-  const lines = String(error?.message ?? error).replace(/\x1b\[[0-9;]*m/g, "").split("\n");
+  const lines = String(error?.message ?? error)
+    .replace(ANSI_ESCAPE, "")
+    .split("\n");
   const line = lines.find((each) => COVERED.test(each));
   if (!line) return null;
   const element = /<([a-z][\w-]*)([^>]*)>/i.exec(line);
@@ -30,7 +34,8 @@ export function coveredBy(error) {
 }
 
 /** The middle of a box (Playwright's `boundingBox()`), or null for no box or one without area. */
-export const centreOf = (box) => (box && box.width > 0 && box.height > 0 ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null);
+export const centreOf = (box) =>
+  box && box.width > 0 && box.height > 0 ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
 
 /**
  * Runs in the page: whether `element` would be the topmost thing at `point` (or hold it) if it took touches, so whether what
@@ -105,7 +110,8 @@ async function pressTarget(page, target, { hold, timeout, info }) {
     const cover = coveredBy(error);
     if (cover === null) throw error;
     // Runs in the page; the element's own window, as the lint knows only Node's globals here.
-    const letsTouchesThrough = (element) => element.ownerDocument.defaultView.getComputedStyle(element).pointerEvents === "none";
+    const letsTouchesThrough = (element) =>
+      element.ownerDocument.defaultView.getComputedStyle(element).pointerEvents === "none";
     if (!(await target.evaluate(letsTouchesThrough))) throw error;
     await target.scrollIntoViewIfNeeded({ timeout });
     const point = centreOf(await target.boundingBox());

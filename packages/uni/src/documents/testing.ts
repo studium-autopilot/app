@@ -3,17 +3,24 @@
  * fake ILIAS (`fakeIlias.ts`), and container pages generated in the measured markup of `fixtures/ilias-pages/folder.html`.
  * Not part of the package API.
  */
-import { berlinToday, bundledCatalog, foldForSearch, shortHash, type Clock, type ProgrammeCatalog } from "@studium-autopilot/core";
+import {
+  berlinToday,
+  bundledCatalog,
+  foldForSearch,
+  shortHash,
+  type Clock,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 import type { ThrottleLimits } from "../config";
 import { createFakeTransport, type SentRequest } from "../http/fakeTransport";
 import { createSession } from "../http/session";
 import { createThrottle } from "../http/throttle";
 import { createVirtualTime } from "../http/virtualTime";
 import { createIliasClient, type IliasClient } from "../ilias/client";
-import { withPageHeader } from "../ilias/testing";
+
 import type { LoginAttempt } from "../login/attempt";
 import type { FileSystem, PageTexts } from "./fileSystem";
-import { I, route, type FakeIlias } from "./fakeIlias";
+import { route, type FakeIlias } from "./fakeIlias";
 import { MARK_END, MARK_START, type IndexedPage, type SearchIndex } from "./search";
 import { documentsView } from "./queries";
 import { createMemoryDocumentStore, type DocumentStore, type MemoryDocumentStore } from "./store";
@@ -37,7 +44,9 @@ export interface FakeFileSystem extends FileSystem {
 
 export const fakeSha = (content: string) => `${shortHash(content)}${shortHash(`#${content}`)}`.repeat(4);
 
-const encoder = new (globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }).TextEncoder();
+const encoder = new (
+  globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }
+).TextEncoder();
 
 export function createFakeFileSystem(files: Map<string, string>): FakeFileSystem {
   const dirs = new Set<string>();
@@ -123,88 +132,8 @@ export function pageTextsOf(files: Map<string, string>): PageTexts & { calls: st
 
 export const pdf = (...pages: string[]) => ["%PDF", ...pages].join("|");
 
-export interface PageItem {
-  ref: string;
-  type: "fold" | "file" | "sess" | "grp" | "copa" | "exc" | "frm" | "tst" | "mep";
-  title: string;
-  /** Shown properties; files default to "pdf, 1.2 MB, 12. Okt 2026, 09:31". */
-  props?: string[];
-  description?: string;
-  /** A group the student isn't in: its menu offers "join". */
-  join?: true;
-  /** Listed without a link, as ILIAS shows closed groups. */
-  unlinked?: true;
-}
-
-const ICONS: Readonly<Record<PageItem["type"], string>> = {
-  fold: "Ordner", file: "Datei", sess: "Sitzung", grp: "Gruppe", copa: "Inhaltsseite", exc: "Übung", frm: "Forum", tst: "Test",
-  mep: "Medienpool",
-};
-
-function itemLink(item: PageItem): string {
-  if (item.type === "file") return `${I}/ilias.php?baseClass=ilrepositorygui&amp;cmdNode=yt:oa&amp;cmdClass=ilObjFileGUI&amp;cmd=sendfile&amp;ref_id=${item.ref}`;
-  if (item.type === "sess") return `${I}/ilias.php?baseClass=ilrepositorygui&amp;cmd=infoScreen&amp;ref_id=${item.ref}`;
-  if (item.type === "mep") return `${I}/ilias.php?baseClass=ilMediaPoolPresentationGUI&amp;ref_id=${item.ref}&amp;cmd=`;
-  return `${I}/goto.php/${item.type}/${item.ref}`;
-}
-
-/**
- * A container page as ILIAS 10 renders it (structure of folder.html), with the permalink of `type`/`ref` and `pageHtml` as the
- * page-editor content above the items; `headerDescription` adds the page header with that description (`ilias-markup.md`).
- */
-export function containerPage(ref: string, type: string, items: readonly PageItem[], pageHtml = "", headerDescription?: string): string {
-  const page = itemsPage(ref, type, items, pageHtml);
-  return headerDescription === undefined ? page : withPageHeader(page, headerDescription);
-}
-
-function itemsPage(ref: string, type: string, items: readonly PageItem[], pageHtml: string): string {
-  const rows = items.map((item) => {
-    const props = item.props ?? (item.type === "file" ? ["pdf", "1.2 MB", "12. Okt 2026, 09:31"] : []);
-    const properties = props.length
-      ? `<div class="ilListItemSection il_ItemProperties">${props.map((p) => `<span class="il_ItemProperty">${p}&nbsp;&nbsp;</span>`).join("")}</div>`
-      : "";
-    const block = item.type === "sess" ? "sess" : "_other";
-    const title = item.unlinked ? item.title : `<a href="${itemLink(item)}" class="il_ContainerItemTitle">${item.title}</a>`;
-    const description = item.description ? `<div class="il_Description">${item.description}</div>` : "";
-    const join = item.join ? `<div class="il_ItemActions"><a href="${I}/ilias.php?baseClass=ilrepositorygui&amp;cmd=join&amp;ref_id=${item.ref}">Beitreten</a></div>` : "";
-    return `<li id="item_row_${block}-${item.ref}" class="ilCLI ilObjListRow">
-<div class="ilContainerListItemOuter" data-list-item-id="lg_div_${item.ref}_pref_${ref}" id="lg_div_${item.ref}_pref_${ref}">
-<div class="ilContainerListItemIcon"><img alt="${ICONS[item.type]}" src="./images/standard/icon_${item.type}.svg" class="ilListItemIcon" /></div>
-<div class="ilContainerListItemContent"><div class="il_ContainerListItem"><div class="il_ContainerItemTitle form-inline"><h3 class="il_ContainerItemTitle">
-${title}</h3></div>${description}${properties}${join}</div></div></div></li>`;
-  });
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8" /><title>Test</title></head><body><div class="il-layout-page">
-<header><ul class="il-maincontrols-metabar" role="menubar"><li role="none"><button class="btn btn-bulky">Benutzermenü</button></li></ul></header>
-<main class="il-layout-page-content"><div id="ilContentContainer"><div class="row"><div id="il_center_col" class="col-sm-12">
-<!--COPage-PageTop-->${pageHtml}
-<div id="bl_cntr_1" class="ilContainerBlock form-inline"><ul class="ilContainerItemsContainer">${rows.join("\n")}</ul></div>
-</div></div></div></main></div>
-<script>il.Util.addOnLoad(function() { document.getElementById("x").addEventListener('click', e => il.Footer.permalink.copyText("${I}/goto.php/${type}/${ref}")); });</script>
-</body></html>`;
-}
-
-export interface MembershipEntry {
-  ref: string;
-  type: "crs" | "grp";
-  title: string;
-  description?: string;
-  /** The "Veranstaltungszeitraum" text, e.g. "12. Okt 2026 - 5. Feb 2027". */
-  period?: string;
-}
-
-/** "Meine Kurse und Gruppen" in the structure of memberships.html (and the measured course period property). */
-export function membershipsPage(entries: readonly MembershipEntry[], heading = "Wintersemester 2026/27"): string {
-  const items = entries.map((entry) => `<li class="il-std-item-container"><div class="il-item il-std-item"><div class="media">
-<div class="media-left"><img class="icon custom medium" src="./images/standard/icon_${entry.type}.svg" alt="${entry.type === "crs" ? "Kurs" : "Gruppe"}"/></div>
-<div class="media-body"><h4 class="il-item-title"><a href="${I}/goto.php/${entry.type}/${entry.ref}">${entry.title}</a></h4>
-${entry.description ? `<div class="il-item-description">${entry.description}</div>` : ""}
-${entry.period ? `<hr class="il-item-divider" /><div class="row"><div class="col-md-6 il-multi-line-cap-3"><span class="il-item-property-name">Veranstaltungszeitraum</span><span class="il-item-property-value">${entry.period}</span></div></div>` : ""}</div></div></div></li>`);
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8" /><title>Meine Kurse</title></head><body><div class="il-layout-page">
-<header><ul class="il-maincontrols-metabar" role="menubar"><li role="none"><button class="btn btn-bulky">Benutzermenü</button></li></ul></header>
-<main class="il-layout-page-content"><div id="ilContentContainer"><div class="row"><div id="il_center_col" class="col-sm-12">
-<div class="il-panel-listing-std-container"><h2>${heading}</h2><div class="il-item-group"><div class="il-item-group-items"><ul>${items.join("\n")}</ul></div></div></div>
-</div></div></div></main></div></body></html>`;
-}
+import { containerPage, membershipsPage, type PageItem } from "./testingPages";
+export { containerPage, membershipsPage, type MembershipEntry, type PageItem } from "./testingPages";
 
 export interface Harness {
   ilias: FakeIlias;
@@ -247,7 +176,9 @@ export function createHarness(options: { loginResult?: LoginAttempt; network?: T
     }
     return ilias.intercept?.(request) ?? route(ilias, request);
   });
-  const throttle = options.network ? createThrottle(options.network, { clock, sleep }) : { acquire: async () => () => undefined };
+  const throttle = options.network
+    ? createThrottle(options.network, { clock, sleep })
+    : { acquire: async () => () => undefined };
   const session = createSession({ service: "ilias", transport, throttle, userAgent: "test" });
   const logins: LoginAttempt[] = [];
   const client = createIliasClient({
@@ -264,9 +195,29 @@ export function createHarness(options: { loginResult?: LoginAttempt; network?: T
   const pageTexts = pageTextsOf(transport.files);
   const catalog = bundledCatalog();
   return {
-    ilias, client, store, fs, pageTexts, clock, catalog, requests: transport.sent, logins, load, sleep, pass: (ms) => time.run(sleep(ms)),
+    ilias,
+    client,
+    store,
+    fs,
+    pageTexts,
+    clock,
+    catalog,
+    requests: transport.sent,
+    logins,
+    load,
+    sleep,
+    pass: (ms) => time.run(sleep(ms)),
     sync: (budgetMs = 600_000, onProgress) => {
-      const run = syncDocuments({ client, store, fs, pageTexts, clock, catalog, budget: { ms: budgetMs }, ...(onProgress ? { onProgress } : {}) });
+      const run = syncDocuments({
+        client,
+        store,
+        fs,
+        pageTexts,
+        clock,
+        catalog,
+        budget: { ms: budgetMs },
+        ...(onProgress ? { onProgress } : {}),
+      });
       return options.network ? time.run(run) : run;
     },
   };
@@ -276,11 +227,21 @@ export const B110_FOLDER = "Documents/B110 Einführung in die Betriebswirtschaft
 
 /** A world of one course "B110 …" (ref 1000) whose pages the test sets with `serve`. */
 export function oneCourse(h: Harness, rootItems: readonly PageItem[]): void {
-  h.ilias.pages.set("memberships", membershipsPage([{ ref: "1000", type: "crs", title: "B110 Einführung in die BWL" }]));
+  h.ilias.pages.set(
+    "memberships",
+    membershipsPage([{ ref: "1000", type: "crs", title: "B110 Einführung in die BWL" }]),
+  );
   serve(h, "1000", "crs", rootItems);
 }
 
-export function serve(h: Harness, ref: string, type: string, items: readonly PageItem[], pageHtml = "", headerDescription?: string): void {
+export function serve(
+  h: Harness,
+  ref: string,
+  type: string,
+  items: readonly PageItem[],
+  pageHtml = "",
+  headerDescription?: string,
+): void {
   h.ilias.pages.set(ref, containerPage(ref, type, items, pageHtml, headerDescription));
 }
 
@@ -291,7 +252,8 @@ export function documentFiles(fs: FakeFileSystem): string[] {
 
 /** One part of the Unterlagen view, for tests that look at one at a time. */
 export const viewModules = async (store: DocumentStore) => (await documentsView(store)).modules;
-export const viewRows = async (store: DocumentStore, node: string) => (await documentsView(store)).folders.get(node) ?? [];
+export const viewRows = async (store: DocumentStore, node: string) =>
+  (await documentsView(store)).folders.get(node) ?? [];
 export const viewNew = async (store: DocumentStore) => (await documentsView(store)).newDocuments;
 
 /** A row's name on disk, or an item's title. */
@@ -300,10 +262,15 @@ export const entryName = (row: FolderEntry) => (row.kind === "item" ? row.title 
 /** A `SearchIndex` in memory that splits and folds words as the app's SQLite index does; snippets are whole pages. */
 export function createMemorySearchIndex(): SearchIndex {
   const documents = new Map<string, { sha256: string; pages: readonly string[] }>();
-  const wordsOf = (text: string) => foldForSearch(text).split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
+  const wordsOf = (text: string) =>
+    foldForSearch(text)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word !== "");
   const byPages = () => {
     const counts = new Map<string, number>();
-    for (const { pages } of documents.values()) for (const page of pages) for (const word of new Set(wordsOf(page))) counts.set(word, (counts.get(word) ?? 0) + 1);
+    for (const { pages } of documents.values())
+      for (const page of pages)
+        for (const word of new Set(wordsOf(page))) counts.set(word, (counts.get(word) ?? 0) + 1);
     return [...counts].sort((a, b) => b[1] - a[1]).map(([word]) => word);
   };
   return {
@@ -311,8 +278,14 @@ export function createMemorySearchIndex(): SearchIndex {
     put: async (id, sha256, pages) => void documents.set(id, { sha256, pages: [...pages] }),
     remove: async (id) => void documents.delete(id),
     clear: async () => documents.clear(),
-    wordsContaining: async (part, limit) => byPages().filter((word) => word.includes(part)).slice(0, limit),
-    wordsOfLength: async (min, max, limit) => byPages().filter((word) => word.length >= min && word.length <= max).slice(0, limit),
+    wordsContaining: async (part, limit) =>
+      byPages()
+        .filter((word) => word.includes(part))
+        .slice(0, limit),
+    wordsOfLength: async (min, max, limit) =>
+      byPages()
+        .filter((word) => word.length >= min && word.length <= max)
+        .slice(0, limit),
     pages: async (groups, limit) => {
       const found: (IndexedPage & { marks: number })[] = [];
       for (const [documentId, { pages }] of documents) {
@@ -328,7 +301,10 @@ export function createMemorySearchIndex(): SearchIndex {
           found.push({ documentId, page: index + 1, snippet, marks });
         });
       }
-      return found.sort((a, b) => b.marks - a.marks).slice(0, limit).map(({ documentId, page, snippet }) => ({ documentId, page, snippet }));
+      return found
+        .sort((a, b) => b.marks - a.marks)
+        .slice(0, limit)
+        .map(({ documentId, page, snippet }) => ({ documentId, page, snippet }));
     },
   };
 }

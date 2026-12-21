@@ -17,7 +17,9 @@ describe("release launch-arg refusal", () => {
     });
     expect(launchOf([EXE], shipped)).toEqual(accepted);
     expect(launchOf([EXE, "C:\\Users\\student\\Downloads\\Folien.pdf"], shipped)).toEqual(accepted);
-    expect(launchOf([EXE, "--sa-profile=D:\\x", "--sa-query=?saDemo=1"], { ...shipped, build: "check" }).kind).toBe("accepted");
+    expect(launchOf([EXE, "--sa-profile=D:\\x", "--sa-query=?saDemo=1"], { ...shipped, build: "check" }).kind).toBe(
+      "accepted",
+    );
   });
 
   it("refuses app switches, Chromium/Node switches, non-file arguments, hidden Chromium switches, and packaged builds", () => {
@@ -37,8 +39,13 @@ describe("release launch-arg refusal", () => {
     ]) {
       expect(launchOf([EXE, arg], shipped), arg).toEqual({ kind: "refused", argument: arg });
     }
-    expect(launchOf([EXE, "C:\\Folien.pdf", "--remote-debugging-pipe"], shipped)).toEqual({ kind: "refused", argument: "--remote-debugging-pipe" });
-    expect(launchOf([EXE, "C:\\Folien.pdf"], { ...shipped, hasSwitch: (name) => name === "remote-debugging-port" })).toEqual({ kind: "refused", argument: "remote-debugging-port" });
+    expect(launchOf([EXE, "C:\\Folien.pdf", "--remote-debugging-pipe"], shipped)).toEqual({
+      kind: "refused",
+      argument: "--remote-debugging-pipe",
+    });
+    expect(
+      launchOf([EXE, "C:\\Folien.pdf"], { ...shipped, hasSwitch: (name) => name === "remote-debugging-port" }),
+    ).toEqual({ kind: "refused", argument: "remote-debugging-port" });
     expect(launchOf([ELECTRON, "--sa-profile=D:\\x"], { ...shipped, packaged: false }).kind).toBe("refused");
     expect(launchOf([EXE, "--sa-profile=D:\\x"], { ...shipped, build: "source" }).kind).toBe("refused");
   });

@@ -1,6 +1,17 @@
 /** Cross-device crypto/format agreement: WebCrypto (Windows/Worker) and expo-crypto (mobile) seal and open identical bytes. */
 import { describe, expect, it } from "vitest";
-import { newJoinCode, openFile, openJoin, openLabel, openName, pathIdOf, sealFile, sealJoin, sealLabel, sealName } from "@studium-autopilot/relay";
+import {
+  newJoinCode,
+  openFile,
+  openJoin,
+  openLabel,
+  openName,
+  pathIdOf,
+  sealFile,
+  sealJoin,
+  sealLabel,
+  sealName,
+} from "@studium-autopilot/relay";
 import {
   FILE,
   GCM_CASE_16,
@@ -24,16 +35,23 @@ import {
 } from "@studium-autopilot/relay/testing";
 import { relayPlatform as expo } from "./sealing";
 
-const PLATFORMS = [["WebCrypto", web], ["expo-crypto", expo]] as const;
+const PLATFORMS = [
+  ["WebCrypto", web],
+  ["expo-crypto", expo],
+] as const;
 const CODE = "K7Q2M9XH4T3RW8BZP6NA" as JoinCode;
 
 describe("WebCrypto vs expo-crypto platform agreement", () => {
   it.each(PLATFORMS)("RFC HMAC/HKDF vectors and AES-256-GCM test case 16 on %s", async (_, platform) => {
-    for (const { name, key, data, mac } of RFC4231) expect(hex(await hmacSha256(platform.crypto, key, data)), name).toBe(mac);
-    for (const { name, ikm, salt, info, length, okm } of RFC5869) expect(hex(await hkdfSha256(platform.crypto, ikm, salt, info, length)), name).toBe(okm);
+    for (const { name, key, data, mac } of RFC4231)
+      expect(hex(await hmacSha256(platform.crypto, key, data)), name).toBe(mac);
+    for (const { name, ikm, salt, info, length, okm } of RFC5869)
+      expect(hex(await hkdfSha256(platform.crypto, ikm, salt, info, length)), name).toBe(okm);
     const { key, iv, plain, aad, sealed } = GCM_CASE_16;
     expect(hex(await platform.crypto.aesGcmEncrypt(key, iv, plain, aad))).toBe(sealed);
-    expect(hex((await platform.crypto.aesGcmDecrypt(key, iv, fromHex(sealed), aad)) ?? new Uint8Array(0))).toBe(hex(plain));
+    expect(hex((await platform.crypto.aesGcmDecrypt(key, iv, fromHex(sealed), aad)) ?? new Uint8Array(0))).toBe(
+      hex(plain),
+    );
     expect(await platform.crypto.aesGcmDecrypt(key, iv, fromHex(sealed), aad.subarray(1))).toBeNull();
   });
 
@@ -45,7 +63,12 @@ describe("WebCrypto vs expo-crypto platform agreement", () => {
         const name = await sealName(golden(platform, IV.name), keys, MONTH);
         const label = await sealLabel(golden(platform, IV.label), keys, SLOT, "Windows-PC");
         const sealedLabel = label.kind === "sealed" ? label.sealedLabel : "";
-        const join = await sealJoin(golden(platform, IV.join), CODE, { space: SLOT.space, spaceKey: SPACE_KEY, slot: SLOT.slot, sealedLabel });
+        const join = await sealJoin(golden(platform, IV.join), CODE, {
+          space: SLOT.space,
+          spaceKey: SPACE_KEY,
+          slot: SLOT.slot,
+          sealedLabel,
+        });
         return {
           keyHex: [keys.file, keys.name, keys.path, keys.label].map(hex),
           file: file.kind === "sealed" ? hex(file.bytes) : file.kind,
@@ -63,25 +86,44 @@ describe("WebCrypto vs expo-crypto platform agreement", () => {
   });
 
   it("round-trips file, name, label and join in both directions, and rejects wrong AAD, wrong key or flipped bit", async () => {
-    for (const [sealer, opener] of [[expo, web], [web, expo]] as const) {
+    for (const [sealer, opener] of [
+      [expo, web],
+      [web, expo],
+    ] as const) {
       const keys = await keysOf(sealer);
       const text = `${TEXT}\n`.repeat(100);
       const file = await sealFile(sealer, keys, MONTH, text);
       expect(file.kind === "sealed" && (await openFile(opener, keys, MONTH, file.bytes))).toEqual({ kind: "ok", text });
       const name = await sealName(sealer, keys, MONTH);
-      expect(name.kind === "sealed" && (await openName(opener, keys, MONTH.space, name.pathId, name.sealedName))).toEqual({ kind: "ok", device: MONTH.device, name: MONTH.name });
+      expect(
+        name.kind === "sealed" && (await openName(opener, keys, MONTH.space, name.pathId, name.sealedName)),
+      ).toEqual({ kind: "ok", device: MONTH.device, name: MONTH.name });
       const label = await sealLabel(sealer, keys, SLOT, "iPad");
-      expect(label.kind === "sealed" && (await openLabel(opener, keys, SLOT, label.sealedLabel))).toEqual({ kind: "ok", label: "iPad" });
+      expect(label.kind === "sealed" && (await openLabel(opener, keys, SLOT, label.sealedLabel))).toEqual({
+        kind: "ok",
+        label: "iPad",
+      });
       const code = newJoinCode(sealer);
-      const payload = { space: SLOT.space, spaceKey: SPACE_KEY, slot: SLOT.slot, sealedLabel: label.kind === "sealed" ? label.sealedLabel : "" };
+      const payload = {
+        space: SLOT.space,
+        spaceKey: SPACE_KEY,
+        slot: SLOT.slot,
+        sealedLabel: label.kind === "sealed" ? label.sealedLabel : "",
+      };
       const join = await sealJoin(sealer, code, payload);
       expect(join.kind === "sealed" && (await openJoin(opener, code, join.blob))).toEqual({ kind: "ok", payload });
     }
     const keys = await keysOf(expo);
     const file = await sealFile(web, keys, FILE, TEXT);
     if (file.kind !== "sealed") throw new Error("sealed");
-    expect(await openFile(expo, keys, { ...FILE, space: "space-2" }, file.bytes)).toEqual({ kind: "failed", reason: "auth" });
-    expect(await openFile(expo, await keysOf(expo, counting(0x11, 32)), FILE, file.bytes)).toEqual({ kind: "failed", reason: "auth" });
+    expect(await openFile(expo, keys, { ...FILE, space: "space-2" }, file.bytes)).toEqual({
+      kind: "failed",
+      reason: "auth",
+    });
+    expect(await openFile(expo, await keysOf(expo, counting(0x11, 32)), FILE, file.bytes)).toEqual({
+      kind: "failed",
+      reason: "auth",
+    });
     const flipped = file.bytes.slice();
     flipped[file.bytes.length - 1]! ^= 0x80;
     expect(await openFile(expo, keys, FILE, flipped)).toEqual({ kind: "failed", reason: "auth" });

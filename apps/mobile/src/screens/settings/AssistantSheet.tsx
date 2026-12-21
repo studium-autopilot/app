@@ -10,7 +10,14 @@ import { AssistantConsent } from "./AssistantConsent";
 import { GUIDES, type AssistantChoice } from "./assistantGuide";
 import { AssistantDone, AssistantPick, AssistantStep } from "./AssistantGuideViews";
 import { createRenewalGate, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
-import { connectionDetail, connectionName, failureText, pairingLine, placesFull, placesFullLine } from "./assistantText";
+import {
+  connectionDetail,
+  connectionName,
+  failureText,
+  pairingLine,
+  placesFull,
+  placesFullLine,
+} from "./assistantText";
 import { watchCode } from "./codeWatch";
 import { GuideHead } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
@@ -44,7 +51,9 @@ export function AssistantSheet() {
   const { pad } = useLayout();
   const readOnly = lesen === "1";
   const [needsConsent] = useState(() => !connector.linked);
-  const [step, setStep] = useState<Step>(() => (readOnly || !connector.linked ? { kind: "consent" } : { kind: "working" }));
+  const [step, setStep] = useState<Step>(() =>
+    readOnly || !connector.linked ? { kind: "consent" } : { kind: "working" },
+  );
   const [choice, setChoice] = useState<AssistantChoice | null>(null);
   /** The step on screen once the code came, from 1; one past the assistant's last is the code's page. */
   const [at, setAt] = useState(1);
@@ -56,12 +65,21 @@ export function AssistantSheet() {
   const started = useRef(false);
 
   /** A step's work; a throw (the Keychain, the database) ends in a failure the student can retry, not in "Verbinde" for good. */
-  const attempt = useCallback((work: () => Promise<void>) => work().catch(() => setStep({ kind: "failed", text: failureText("broken", null) })), []);
+  const attempt = useCallback(
+    (work: () => Promise<void>) => work().catch(() => setStep({ kind: "failed", text: failureText("broken", null) })),
+    [],
+  );
 
   /** The code, or why none came; `before` holds the connections there were then, so the one the code makes shows as it comes. */
   const show = useCallback((outcome: CodeOutcome, before: readonly Connection[]) => {
-    if (outcome.kind === "failed") return setStep({ kind: "failed", text: failureText(outcome.reason, outcome.retryAfter) });
-    setStep({ kind: "code", code: outcome.code, url: outcome.connectorUrl, before: new Set(before.map((connection) => connection.id)) });
+    if (outcome.kind === "failed")
+      return setStep({ kind: "failed", text: failureText(outcome.reason, outcome.retryAfter) });
+    setStep({
+      kind: "code",
+      code: outcome.code,
+      url: outcome.connectorUrl,
+      before: new Set(before.map((connection) => connection.id)),
+    });
   }, []);
 
   /** A fresh code for this device's link, unless ended connections wait to be seen or every place is taken. */
@@ -83,7 +101,13 @@ export function AssistantSheet() {
   const used = line?.connected ?? false;
   useEffect(() => {
     if (step.kind !== "code" || used || !inFront) return;
-    return watchCode({ expiresAt: step.code.expiresAt, before: step.before, now: () => clock.now(), poll: actions.refreshConnections, expired: () => setTick((t) => t + 1) });
+    return watchCode({
+      expiresAt: step.code.expiresAt,
+      before: step.before,
+      now: () => clock.now(),
+      poll: actions.refreshConnections,
+      expired: () => setTick((t) => t + 1),
+    });
   }, [step, used, inFront, clock, actions]);
 
   /** The choice made: a linked device asks for its code now, once; the rest of the guide is that assistant's. */
@@ -138,10 +162,21 @@ export function AssistantSheet() {
 
   const steps = choice === null ? 0 : GUIDES[choice].steps.length;
   const page: GuidePage =
-    choice === null ? { kind: "pick" } : step.kind === "consent" ? { kind: "consent" } : step.kind === "code" && at > steps ? { kind: "code" } : { kind: "step", n: step.kind === "code" ? at : 1 };
+    choice === null
+      ? { kind: "pick" }
+      : step.kind === "consent"
+        ? { kind: "consent" }
+        : step.kind === "code" && at > steps
+          ? { kind: "code" }
+          : { kind: "step", n: step.kind === "code" ? at : 1 };
   const done = step.kind === "code" && choice !== null && line?.connected === true;
-  const back =
-    renewing ? null : step.kind === "code" && at > 1 ? () => setAt(at - 1) : page.kind !== "pick" && step.kind !== "working" ? () => setChoice(null) : null;
+  const back = renewing
+    ? null
+    : step.kind === "code" && at > 1
+      ? () => setAt(at - 1)
+      : page.kind !== "pick" && step.kind !== "working"
+        ? () => setChoice(null)
+        : null;
   // The code's page: a code that ran out while the student went through the steps is renewed first, so the page opens with the new
   // one, never struck; "Weiter" waits meanwhile. A failed renewal ends in the sheet's failure as any other.
   const next = () => {
@@ -157,38 +192,70 @@ export function AssistantSheet() {
   const { index, count } = guidePosition(page, needsConsent, choice);
   return (
     // A page of its own per step: the next one starts at its top, not where the student scrolled to reach "Weiter".
-    <SheetScreen key={page.kind === "step" ? `step-${page.n}` : page.kind} title="KI-Assistent" closeLabel={done ? "Fertig" : "Abbrechen"} gap={SPACE.m}>
-      {done ? null : <GuideHead index={index} count={count} title={titled ? guideTitle(page, choice) : null} onBack={back} />}
+    <SheetScreen
+      key={page.kind === "step" ? `step-${page.n}` : page.kind}
+      title="KI-Assistent"
+      closeLabel={done ? "Fertig" : "Abbrechen"}
+      gap={SPACE.m}
+    >
+      {done ? null : (
+        <GuideHead index={index} count={count} title={titled ? guideTitle(page, choice) : null} onBack={back} />
+      )}
       {page.kind === "pick" ? <AssistantPick onPick={pick} /> : null}
       {page.kind === "consent" ? (
         <>
           <AssistantConsent />
           <Privacy />
-          <Button label="Zustimmen und verbinden" variant="main" wide disabled={!connector.available} onPress={() => void agree()} />
+          <Button
+            label="Zustimmen und verbinden"
+            variant="main"
+            wide
+            disabled={!connector.available}
+            onPress={() => void agree()}
+          />
           {connector.available ? null : <Note text={failureText("unsupported", null)} pad={pad} />}
         </>
       ) : null}
-      {choice !== null && step.kind === "working" ? <Button label="Verbinde" variant="main" wide busy disabled onPress={() => undefined} /> : null}
+      {choice !== null && step.kind === "working" ? (
+        <Button label="Verbinde" variant="main" wide busy disabled onPress={() => undefined} />
+      ) : null}
       {choice !== null && step.kind === "ended" ? (
         <>
           <RowGroup label="Beendet, bevor du es gesehen hast">
             {ended.map((connection) => (
-              <SettingRow key={connection.id} symbol="exclamationmark.triangle" tone="warn" title={connectionName(connection)} detail={connectionDetail(connection, today)} chevron={false} />
+              <SettingRow
+                key={connection.id}
+                symbol="exclamationmark.triangle"
+                tone="warn"
+                title={connectionName(connection)}
+                detail={connectionDetail(connection, today)}
+                chevron={false}
+              />
             ))}
           </RowGroup>
           <Note text="Wenn du das nicht warst, hat jemand deinen Code benutzt. Gib Codes nie weiter." pad={pad} />
           <Button label="Verstanden, Code anzeigen" variant="main" wide onPress={() => void seen()} />
         </>
       ) : null}
-      {choice !== null && step.kind === "full" ? <Note text={`${placesFullLine(maxConnections)}. Trenne erst eine Verbindung in Einstellungen › KI-Assistenten.`} pad={pad} /> : null}
+      {choice !== null && step.kind === "full" ? (
+        <Note
+          text={`${placesFullLine(maxConnections)}. Trenne erst eine Verbindung in Einstellungen › KI-Assistenten.`}
+          pad={pad}
+        />
+      ) : null}
       {choice !== null && step.kind === "failed" ? (
         <>
           <Note text={step.text} pad={pad} warn />
-          <Button label="Noch einmal versuchen" onPress={() => void (connector.linked ? attempt(codeForLink) : agree())} />
+          <Button
+            label="Noch einmal versuchen"
+            onPress={() => void (connector.linked ? attempt(codeForLink) : agree())}
+          />
         </>
       ) : null}
       {done && choice !== null && line ? <AssistantDone choice={choice} names={line.names} onDone={close} /> : null}
-      {!done && choice !== null && step.kind === "code" && page.kind === "step" ? <AssistantStep choice={choice} n={page.n} url={step.url} busy={renewing} onNext={next} /> : null}
+      {!done && choice !== null && step.kind === "code" && page.kind === "step" ? (
+        <AssistantStep choice={choice} n={page.n} url={step.url} busy={renewing} onNext={next} />
+      ) : null}
       {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
         <AssistantCode
           choice={choice}
@@ -209,7 +276,11 @@ export function AssistantSheet() {
 export function Privacy() {
   return (
     <RowGroup>
-      <SettingRow symbol="hand.raised" title="Datenschutzerklärung" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} />
+      <SettingRow
+        symbol="hand.raised"
+        title="Datenschutzerklärung"
+        onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+      />
     </RowGroup>
   );
 }

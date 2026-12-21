@@ -23,8 +23,13 @@ const bed2015 = bed2015Json as unknown as ProgrammeCatalog;
 const med = medJson as unknown as ProgrammeCatalog;
 
 const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
 const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
   const found = catalog.modules.find((m) => m.code === code);
@@ -33,7 +38,19 @@ const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
 };
 
 describe("B.Ed. Biologie, PO 2024", () => {
-  const compulsory = ["Bio-BMZ", "Bio-BPT", "Bio-FD1", "Bio-BOT", "Bio-ZOO", "Bio-GMB", "Bio-MIB", "Bio-HUB", "Bio-TPH", "Bio-EBL", "Bio-FD2"];
+  const compulsory = [
+    "Bio-BMZ",
+    "Bio-BPT",
+    "Bio-FD1",
+    "Bio-BOT",
+    "Bio-ZOO",
+    "Bio-GMB",
+    "Bio-MIB",
+    "Bio-HUB",
+    "Bio-TPH",
+    "Bio-EBL",
+    "Bio-FD2",
+  ];
 
   it("passes a complete plan with Biochemie, 81 CP or 87 with the Bachelorarbeit", () => {
     const without = planCheck(bed2024, planned(...compulsory, "Bio-BCH"), [], "withoutThesis");
@@ -43,7 +60,9 @@ describe("B.Ed. Biologie, PO 2024", () => {
   });
 
   it("fails with both Chemie and Biochemie, and plans the thesis only in its track", () => {
-    expect(failing(planCheck(bed2024, planned(...compulsory, "Bio-CHE", "Bio-BCH"), [], "withoutThesis"))).toEqual([["chemistry", "over"]]);
+    expect(failing(planCheck(bed2024, planned(...compulsory, "Bio-CHE", "Bio-BCH"), [], "withoutThesis"))).toEqual([
+      ["chemistry", "over"],
+    ]);
     expect(inPlan(bed2024, moduleOf(bed2024, "Bio-BED"), undefined, "open")).toBe(false);
     expect(inPlan(bed2024, moduleOf(bed2024, "Bio-BED"), undefined, "withThesis")).toBe(true);
   });
@@ -55,13 +74,33 @@ describe("B.Ed. Biologie, PO 2024", () => {
   });
 
   it("has no Orientierungsprüfung", () => {
-    const summary = ectsSummary({ catalog: bed2024, calendar, profile: profile({ track: "withoutThesis" }), modules: [passed("Bio-BMZ", 2.0)], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      {
+        catalog: bed2024,
+        calendar,
+        profile: profile({ track: "withoutThesis" }),
+        modules: [passed("Bio-BMZ", 2.0)],
+        courses: [],
+      },
+      "2027-03-01",
+    );
     expect(summary.orientation).toBeNull();
   });
 });
 
 describe("B.Ed. Biologie, PO 2015", () => {
-  const compulsory = ["Bio101", "Bio121", "Bio139", "Bio104", "Bio122", "Bio111", "Bio126", "Bio125", "Bio127", "Bio140"];
+  const compulsory = [
+    "Bio101",
+    "Bio121",
+    "Bio139",
+    "Bio104",
+    "Bio122",
+    "Bio111",
+    "Bio126",
+    "Bio125",
+    "Bio127",
+    "Bio140",
+  ];
 
   it("passes a complete plan with Chemie, 81 CP or 87 with the Bachelorarbeit", () => {
     expect(planCheck(bed2015, planned(...compulsory, "Bio106"), [], "withoutThesis").ok).toBe(true);
@@ -89,7 +128,13 @@ describe("M.Ed. Biologie, PO 2024", () => {
   });
 
   it("gives the Fachnote from the graded modules only, without the Masterarbeit (BT § 8)", () => {
-    const states = [passed("Bio-EXL"), passed("Bio-FD3"), passed("Bio-BNE", 2.0), passed("Bio-VTM", 1.3), passed("Bio-MED", 1.0)];
+    const states = [
+      passed("Bio-EXL"),
+      passed("Bio-FD3"),
+      passed("Bio-BNE", 2.0),
+      passed("Bio-VTM", 1.3),
+      passed("Bio-MED", 1.0),
+    ];
     // Bio-EXL and Bio-FD3 are ungraded: (3 · 2,0 + 15 · 1,3) / 18 = 25,5 / 18 = 1,416…, cut to 1,4.
     expect(overallGrade(med, states, "withThesis").grade).toBe(1.4);
   });
@@ -109,7 +154,13 @@ describe("a B.Ed. of Biologie and Wirtschaftswissenschaft, the Bachelorarbeit in
   it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing or without a grade", () => {
     const degree = catalogOf({ programme: "bed-biologie-po2024", parts: ["bed-biologie-po2024", "bed-wiwi-po2015"] });
     expect(degree.id.startsWith("bed2015:bed-biologie-po2024+bed-wiwi-po2015")).toBe(true);
-    const states = [passed("Bio-BMZ", 2.0), passed("Bio-GMB", 1.7), passed("Bio-BED", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
+    const states = [
+      passed("Bio-BMZ", 2.0),
+      passed("Bio-GMB", 1.7),
+      passed("Bio-BED", 1.0),
+      passed("L100", 2.0),
+      passed("L101", 2.7),
+    ];
     const grade = overallGrade(degree, states, "withThesis+withoutThesis");
     // Biologie (6 · 2,0 + 9 · 1,7) / 15 = 1,82, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
     // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.

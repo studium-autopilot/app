@@ -38,12 +38,21 @@ export function readPages(text: string): PageRange | null | "bad" {
   return first >= 1 && first <= last && last <= MAX_PAGE ? [first, last] : "bad";
 }
 
-const uriOf = (id: string, pages: PageRange | null) => `studium-autopilot://document/${encodeURIComponent(id)}${pages === null ? "" : `?pages=${pagesText(pages)}`}`;
+const uriOf = (id: string, pages: PageRange | null) =>
+  `studium-autopilot://document/${encodeURIComponent(id)}${pages === null ? "" : `?pages=${pagesText(pages)}`}`;
 
 /** Why the file didn't come and what to do, and whether read_document has the document's text meanwhile (`text_available`). */
 function refusal(fetched: Exclude<FileFetch, { kind: "file" }>, textAvailable: boolean): ToolOutcome {
-  const fail = (code: Parameters<typeof toolError>[0], text: { message: string; hint: string }, reason: string, extra: { retry_after?: number } = {}) =>
-    ({ ok: false, error: toolError(code, withMeanwhile(text, textAvailable), { ...extra, reason, text_available: textAvailable }) }) as const;
+  const fail = (
+    code: Parameters<typeof toolError>[0],
+    text: { message: string; hint: string },
+    reason: string,
+    extra: { retry_after?: number } = {},
+  ) =>
+    ({
+      ok: false,
+      error: toolError(code, withMeanwhile(text, textAvailable), { ...extra, reason, text_available: textAvailable }),
+    }) as const;
   switch (fetched.kind) {
     case "unavailable":
       return fail("not_available", FILE_ERRORS.unavailable(fetched.reason), fetched.reason);
@@ -54,7 +63,9 @@ function refusal(fetched: Exclude<FileFetch, { kind: "file" }>, textAvailable: b
     case "unconfirmed":
       return fail("not_available", FILE_ERRORS.unconfirmed, "unconfirmed");
     case "limited":
-      return fail("rate_limited", FILE_ERRORS.limited(fetched.retryAfter), "limited", { retry_after: fetched.retryAfter });
+      return fail("rate_limited", FILE_ERRORS.limited(fetched.retryAfter), "limited", {
+        retry_after: fetched.retryAfter,
+      });
     case "busy":
       return fail("upstream_unavailable", FILE_ERRORS.busy, "busy");
     case "unreadable":
@@ -64,7 +75,11 @@ function refusal(fetched: Exclude<FileFetch, { kind: "file" }>, textAvailable: b
   }
 }
 
-function answer(document: DirectoryDocument, pages: PageRange | null, fetched: Extract<FileFetch, { kind: "file" }>): ToolOutcome {
+function answer(
+  document: DirectoryDocument,
+  pages: PageRange | null,
+  fetched: Extract<FileFetch, { kind: "file" }>,
+): ToolOutcome {
   const { about } = fetched;
   const value = {
     as_of: { source: "student's device", sent: instant(fetched.storedAt) },
@@ -80,7 +95,11 @@ function answer(document: DirectoryDocument, pages: PageRange | null, fetched: E
     ...(about.pages !== null ? { pages: about.pages } : {}),
     ...(pages !== null ? { range: pagesText(pages) } : {}),
   };
-  return { ok: true, value, file: { mark: fetched.mark, uri: uriOf(document.id, pages), mimeType: about.type, base64: fetched.base64 } };
+  return {
+    ok: true,
+    value,
+    file: { mark: fetched.mark, uri: uriOf(document.id, pages), mimeType: about.type, base64: fetched.base64 },
+  };
 }
 
 export const getDocument: ToolDefinition = {
@@ -93,14 +112,19 @@ export const getDocument: ToolDefinition = {
     document: { kind: "text", maxBytes: 100, description: FILE_FIELD_TEXT.document },
     pages: { kind: "text", optional: true, maxBytes: 20, description: FILE_FIELD_TEXT.pages },
   },
-  outputSchema: output({ as_of: O, document: S, title: S, module: S, path: S, name: S, type: S, bytes: I, pages: I, range: S }, ["as_of", "document", "name", "type", "bytes"]),
+  outputSchema: output(
+    { as_of: O, document: S, title: S, module: S, path: S, name: S, type: S, bytes: I, pages: I, range: S },
+    ["as_of", "document", "name", "type", "bytes"],
+  ),
   async run(args, context: FileContext) {
     const id = args.text("document").trim();
     const document = context.pack.directory.documents.find((candidate) => candidate.id === id);
     if (!document) return { ok: false, error: toolError("invalid_argument", TEXT_ERRORS.unknownDocument(id)) };
     const pages = readPages(args.text("pages"));
-    if (pages === "bad") return { ok: false, error: toolError("invalid_argument", FILE_ERRORS.badPages(args.text("pages"))) };
-    if (pages !== null && pages[1] > document.pages) return { ok: false, error: toolError("invalid_argument", FILE_ERRORS.pastEnd(document.pages)) };
+    if (pages === "bad")
+      return { ok: false, error: toolError("invalid_argument", FILE_ERRORS.badPages(args.text("pages"))) };
+    if (pages !== null && pages[1] > document.pages)
+      return { ok: false, error: toolError("invalid_argument", FILE_ERRORS.pastEnd(document.pages)) };
     const fetched = await context.file.fetch({ document: id, pages });
     return fetched.kind === "file" ? answer(document, pages, fetched) : refusal(fetched, document.parts.length > 0);
   },

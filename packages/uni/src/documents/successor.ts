@@ -13,7 +13,12 @@ import type { DocumentRow } from "./types";
 export const SUCCESSOR_WINDOW_MS = 14 * DAY_MS;
 
 /** The most recently removed document of `containerId` that `row` replaces, if any. */
-export function findPredecessor(tree: DocumentTree, containerId: string, row: DocumentRow, now: number): DocumentRow | null {
+export function findPredecessor(
+  tree: DocumentTree,
+  containerId: string,
+  row: DocumentRow,
+  now: number,
+): DocumentRow | null {
   const key = titleKey(row.title);
   let best: DocumentRow | null = null;
   for (const candidate of documentsIn(tree, containerId)) {
@@ -39,13 +44,19 @@ export async function adoptPredecessor(
   const keepFile = predecessor.file === "local" && predecessor.sha256 !== null && !taken.has(nameKey(predecessor.name));
   await insertDocument(deps.store, deps.tree, {
     ...row,
-    name: keepFile ? predecessor.name : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id, deps.catalog), taken),
+    name: keepFile
+      ? predecessor.name
+      : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id, deps.catalog), taken),
     deletedAt: predecessor.deletedAt,
     ...(keepFile
       ? {
-        file: "local", sha256: predecessor.sha256, bytes: predecessor.bytes, fileModifiedAt: predecessor.fileModifiedAt,
-        extension: predecessor.extension, downloadedAt: predecessor.downloadedAt,
-      }
+          file: "local",
+          sha256: predecessor.sha256,
+          bytes: predecessor.bytes,
+          fileModifiedAt: predecessor.fileModifiedAt,
+          extension: predecessor.extension,
+          downloadedAt: predecessor.downloadedAt,
+        }
       : {}),
   });
   const state = await deps.store.state(predecessor.id);

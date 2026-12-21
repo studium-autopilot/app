@@ -98,7 +98,8 @@ export async function connectWire(net: MailNet, server: MailServer, events: Wire
   const onEnd = () => events.end();
   const onError = () => events.failed(new UniError("network", { host }));
   const attach = (target: Socket) => target.on("data", onData).on("end", onEnd).on("close", onEnd).on("error", onError);
-  const detach = (target: Socket) => target.off("data", onData).off("end", onEnd).off("close", onEnd).off("error", onError);
+  const detach = (target: Socket) =>
+    target.off("data", onData).off("end", onEnd).off("close", onEnd).off("error", onError);
   attach(socket);
 
   return {

@@ -35,7 +35,10 @@ export interface Profile {
 export const DOCUMENTS_FOLDER_NAME = "Studium Autopilot";
 const TEMP_FOLDER_NAME = "Studium Autopilot";
 
-export function profileOf(paths: { userData: string; documents: string; temp: string }, profileFolder: string | null): Profile {
+export function profileOf(
+  paths: { userData: string; documents: string; temp: string },
+  profileFolder: string | null,
+): Profile {
   const userData = profileFolder ? join(profileFolder, "userData") : paths.userData;
   const documentsRoot = profileFolder ? join(profileFolder, "Documents") : paths.documents;
   const tempRoot = profileFolder ? join(profileFolder, "Temp") : paths.temp;

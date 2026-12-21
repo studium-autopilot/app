@@ -59,7 +59,10 @@ const channels = v.pipe(
 );
 
 const website = v.object({
-  url: v.pipe(v.string(), v.check((url: string) => isAllowedLink(url, GROUP_LINK_DOMAINS))),
+  url: v.pipe(
+    v.string(),
+    v.check((url: string) => isAllowedLink(url, GROUP_LINK_DOMAINS)),
+  ),
   titel: requiredLine(60),
 });
 
@@ -72,7 +75,8 @@ const websites = v.pipe(
     const valid: V1Website[] = [];
     for (const item of Array.isArray(value) ? value : []) {
       const parsed = v.safeParse(website, item);
-      if (parsed.success && !valid.some((w) => w.url === parsed.output.url) && valid.length < MAX_WEBSITES) valid.push(parsed.output);
+      if (parsed.success && !valid.some((w) => w.url === parsed.output.url) && valid.length < MAX_WEBSITES)
+        valid.push(parsed.output);
     }
     return valid;
   }),

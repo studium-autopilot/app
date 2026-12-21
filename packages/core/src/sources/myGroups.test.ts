@@ -5,10 +5,28 @@ import { courseGroups, NO_GROUP, withMyGroups, type IliasGroupText } from "./myG
 
 const SEMESTER = "WS 2026/27";
 const series = (id: string, kind: CourseSeries["kind"], extra: Partial<CourseSeries> = {}): CourseSeries => ({
-  id, source: "central", moduleCode: "X100", kind, title: "Übung", semester: SEMESTER, ...extra,
+  id,
+  source: "central",
+  moduleCode: "X100",
+  kind,
+  title: "Übung",
+  semester: SEMESTER,
+  ...extra,
 });
-const session = (seriesId: string, date: string, start: number, end: number, extra: Partial<Session> = {}): Session => ({
-  seriesId, date, startMinute: start, endMinute: end, online: false, status: "normal", ...extra,
+const session = (
+  seriesId: string,
+  date: string,
+  start: number,
+  end: number,
+  extra: Partial<Session> = {},
+): Session => ({
+  seriesId,
+  date,
+  startMinute: start,
+  endMinute: end,
+  online: false,
+  status: "normal",
+  ...extra,
 });
 const CENTRAL: Timetable = {
   series: [
@@ -31,15 +49,39 @@ const CENTRAL: Timetable = {
 const NO_ALMA: Timetable = { series: [], sessions: [] };
 const X100 = `${SEMESTER}|X100|tutorial`;
 const Y200 = `${SEMESTER}|Y200|exercise`;
-const ilias = (title: string, moduleCode = "X100"): IliasGroupText => ({ title, description: "", moduleCode, semester: null });
+const ilias = (title: string, moduleCode = "X100"): IliasGroupText => ({
+  title,
+  description: "",
+  moduleCode,
+  semester: null,
+});
 
 describe("courseGroups and withMyGroups", () => {
   it("prioritises Alma > ILIAS > student choice, handles declined courses, and lists ambiguous candidates", () => {
-    const alma: Timetable = { series: [series("alma:x100-tut", "tutorial", { source: "alma", group: "Gruppe 6" })], sessions: [] };
-    expect(courseGroups(CENTRAL, alma, [ilias("Gruppe 4: Dienstag 10 - 12")], new Map([[X100, "central:x100-t4"]]), SEMESTER)[0]?.mine)
-      .toEqual({ seriesId: "alma:x100-tut", via: "alma", label: "Gruppe 6" });
+    const alma: Timetable = {
+      series: [series("alma:x100-tut", "tutorial", { source: "alma", group: "Gruppe 6" })],
+      sessions: [],
+    };
+    expect(
+      courseGroups(
+        CENTRAL,
+        alma,
+        [ilias("Gruppe 4: Dienstag 10 - 12")],
+        new Map([[X100, "central:x100-t4"]]),
+        SEMESTER,
+      )[0]?.mine,
+    ).toEqual({ seriesId: "alma:x100-tut", via: "alma", label: "Gruppe 6" });
 
-    const [x100, y200] = courseGroups(CENTRAL, NO_ALMA, [ilias("Gruppe 4: Dienstag 10 - 12")], new Map([[X100, "central:x100-t4"], [Y200, NO_GROUP]]), SEMESTER);
+    const [x100, y200] = courseGroups(
+      CENTRAL,
+      NO_ALMA,
+      [ilias("Gruppe 4: Dienstag 10 - 12")],
+      new Map([
+        [X100, "central:x100-t4"],
+        [Y200, NO_GROUP],
+      ]),
+      SEMESTER,
+    );
     expect(x100?.mine).toEqual({ seriesId: "central:x100-t5", via: "ilias", label: "Gruppe 4" });
     expect(y200).toMatchObject({ mine: null, declined: true });
 
@@ -55,7 +97,9 @@ describe("courseGroups and withMyGroups", () => {
       iliasCancelled: { seriesId: "central:y200-u3", via: "ilias", cancelled: true },
     });
     const mine = withMyGroups(CENTRAL, picked);
-    expect(mine.sessions.filter((s) => s.seriesId.startsWith("central:y200")).map((s) => [s.seriesId, s.status])).toEqual([
+    expect(
+      mine.sessions.filter((s) => s.seriesId.startsWith("central:y200")).map((s) => [s.seriesId, s.status]),
+    ).toEqual([
       ["central:y200-u1", "normal"],
       ["central:y200-u3", "cancelled"],
     ]);

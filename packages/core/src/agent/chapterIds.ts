@@ -64,6 +64,9 @@ export function resolveChapterId(chapters: readonly AgentPlanChapter[], id: stri
   if (matches.length === 1) return { kind: "found", id: matches[0]! };
   if (matches.length > 1) return { kind: "ambiguous", ids: matches };
   const slash = id.indexOf("/");
-  const leftOut = slash >= 0 ? chapters.some((chapter) => chapter.id === id.slice(0, slash) && chapter.partsLeftOut) : chapters.some((chapter) => chapter.partsLeftOut);
+  const leftOut =
+    slash >= 0
+      ? chapters.some((chapter) => chapter.id === id.slice(0, slash) && chapter.partsLeftOut)
+      : chapters.some((chapter) => chapter.partsLeftOut);
   return leftOut ? { kind: "left-out" } : { kind: "unknown" };
 }

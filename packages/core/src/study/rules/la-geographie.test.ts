@@ -24,7 +24,11 @@ const med = medJson as unknown as ProgrammeCatalog;
 const bsc = bscJson as unknown as ProgrammeCatalog;
 
 const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
 const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
   const found = catalog.modules.find((m) => m.code === code);
@@ -33,7 +37,21 @@ const moduleOf = (catalog: ProgrammeCatalog, code: string) => {
 };
 
 describe("B.Ed. Geographie, PO 2021", () => {
-  const subject = ["GEO 12", "GEO 13", "GEO 21", "GEO 23", "GEO 24", "GEO 11", "GEO 31", "GEO 22", "GEO 63", "GEO 32", "GEO 33", "GEO 65", "GEO 66"];
+  const subject = [
+    "GEO 12",
+    "GEO 13",
+    "GEO 21",
+    "GEO 23",
+    "GEO 24",
+    "GEO 11",
+    "GEO 31",
+    "GEO 22",
+    "GEO 63",
+    "GEO 32",
+    "GEO 33",
+    "GEO 65",
+    "GEO 66",
+  ];
 
   it("passes a complete plan with 81 CP, or 87 with the Bachelorarbeit", () => {
     const without = planCheck(bed, planned(...subject), [], "withoutThesis");
@@ -60,7 +78,16 @@ describe("B.Ed. Geographie, PO 2021", () => {
   });
 
   it("has no Orientierungsprüfung", () => {
-    const summary = ectsSummary({ catalog: bed, calendar, profile: profile({ track: "withoutThesis" }), modules: [passed("GEO 12", 2.0)], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      {
+        catalog: bed,
+        calendar,
+        profile: profile({ track: "withoutThesis" }),
+        modules: [passed("GEO 12", 2.0)],
+        courses: [],
+      },
+      "2027-03-01",
+    );
     expect(summary.orientation).toBeNull();
   });
 });
@@ -94,9 +121,18 @@ describe("the M.Ed. Masterarbeit in Geographie", () => {
 
 describe("a B.Ed. of Geographie and Wirtschaftswissenschaft, the Bachelorarbeit in Geographie", () => {
   it("composes from the bundled parts and weighs the Fachnoten 43 % each and the thesis 5 % (AT § 21 Abs. 2), the Bildungswissenschaften missing or without a grade", () => {
-    const degree = catalogOf({ programme: "bed-geographie-po2021", parts: ["bed-geographie-po2021", "bed-wiwi-po2015"] });
+    const degree = catalogOf({
+      programme: "bed-geographie-po2021",
+      parts: ["bed-geographie-po2021", "bed-wiwi-po2015"],
+    });
     expect(degree.id.startsWith("bed2015:bed-geographie-po2021+bed-wiwi-po2015")).toBe(true);
-    const states = [passed("GEO 12", 1.7), passed("GEO 13", 2.0), passed("GEO 67", 1.0), passed("L100", 2.0), passed("L101", 2.7)];
+    const states = [
+      passed("GEO 12", 1.7),
+      passed("GEO 13", 2.0),
+      passed("GEO 67", 1.0),
+      passed("L100", 2.0),
+      passed("L101", 2.7),
+    ];
     const grade = overallGrade(degree, states, "withThesis+withoutThesis");
     // Geographie (6 · 1,7 + 6 · 2,0) / 12 = 1,85, cut to 1,8. Wirtschaftswissenschaft (9 · 2,0 + 9 · 2,7) / 18 = 2,35, cut to 2,3.
     // (0,43 · 1,8 + 0,43 · 2,3 + 0,05 · 1,0) / 0,91 = 1,992, cut to 1,9: the weights scale to the parts with grades.

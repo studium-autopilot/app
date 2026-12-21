@@ -22,7 +22,17 @@ export interface SheetAction {
  * at twice the size on a phone up to 390 pt; a 393 pt phone keeps them in the row), the action takes a line of its own under the
  * cancel, at the right as before (`sheetBarLayout`).
  */
-export function SheetBar({ title, closeLabel, onClose, action }: { title: string; closeLabel: string; onClose: () => void; action?: SheetAction }) {
+export function SheetBar({
+  title,
+  closeLabel,
+  onClose,
+  action,
+}: {
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  action?: SheetAction;
+}) {
   const { colors } = useTheme();
   const { side } = useLayout();
   const { fontScale } = useWindowDimensions();
@@ -32,13 +42,19 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
   const inset = Math.max(SPACE.l, side);
   // The ends as wide as their labels (at least `SIDE_MIN`), and the title's words, at the size `Txt` draws them.
   const size = TYPE.body * textScale("body", fontScale);
-  const end = (label: string | null, face: "regular" | "semibold") => Math.max(SIDE_MIN, label ? textWidth(label, face, size) : 0);
+  const end = (label: string | null, face: "regular" | "semibold") =>
+    Math.max(SIDE_MIN, label ? textWidth(label, face, size) : 0);
   const start = end(cancels ? closeLabel : null, "regular");
   const finish = end(action ? action.label : cancels ? null : closeLabel, "semibold");
   const { words, space } = titleWords(title, size);
   const under = layout !== "row";
   const close = (
-    <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" style={[styles.side, cancels ? styles.start : styles.end]}>
+    <Pressable
+      onPress={onClose}
+      hitSlop={12}
+      accessibilityRole="button"
+      style={[styles.side, cancels ? styles.start : styles.end]}
+    >
       <Txt variant={cancels ? "body" : "rowTitle"} tone="accentText" numberOfLines={1}>
         {closeLabel}
       </Txt>
@@ -48,7 +64,11 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
   // in reading order ("Fertig" first), as it is drawn.
   const titleText = (
     <View accessible accessibilityRole="header" style={under ? null : styles.title}>
-      <Txt variant="rowTitle" style={under ? styles.titleUnder : styles.titleText} numberOfLines={under ? undefined : TITLE_LINES}>
+      <Txt
+        variant="rowTitle"
+        style={under ? styles.titleUnder : styles.titleText}
+        numberOfLines={under ? undefined : TITLE_LINES}
+      >
         {title}
       </Txt>
     </View>
@@ -60,7 +80,12 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
       hitSlop={12}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!action.disabled }}
-      style={[styles.side, styles.end, layout === "stacked" ? styles.ownLine : null, { opacity: action.disabled ? DISABLED_OPACITY : 1 }]}
+      style={[
+        styles.side,
+        styles.end,
+        layout === "stacked" ? styles.ownLine : null,
+        { opacity: action.disabled ? DISABLED_OPACITY : 1 },
+      ]}
     >
       <Txt variant="rowTitle" tone="accentText" numberOfLines={1}>
         {action.label}
@@ -68,11 +93,29 @@ export function SheetBar({ title, closeLabel, onClose, action }: { title: string
     </Pressable>
   ) : null;
   // What the bar draws, and nothing else: the row's gaps are what `sheetBarLayout` counted.
-  const drawn = sheetBarParts(layout, { cancels, close, title: titleText, action: actionButton, empty: () => <View style={styles.side} /> });
+  const drawn = sheetBarParts(layout, {
+    cancels,
+    close,
+    title: titleText,
+    action: actionButton,
+    empty: () => <View style={styles.side} />,
+  });
   return (
     <View
       style={[styles.bar, { borderBottomColor: colors.border, paddingHorizontal: inset }]}
-      onLayout={(e) => setLayout(sheetBarLayout({ width: e.nativeEvent.layout.width - 2 * inset, start, end: finish, words, space, gap: SPACE.s, action: !!action }))}
+      onLayout={(e) =>
+        setLayout(
+          sheetBarLayout({
+            width: e.nativeEvent.layout.width - 2 * inset,
+            start,
+            end: finish,
+            words,
+            space,
+            gap: SPACE.s,
+            action: !!action,
+          }),
+        )
+      }
     >
       <View style={styles.row}>
         {drawn.row.map(({ part, element }) => (
@@ -91,7 +134,13 @@ const SIDE_MIN = 72;
 const styles = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth },
   // 56 pt with the bar's line, as one row; the ends apart where the title is under (in the row it fills the space between).
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.s, minHeight: 56 - StyleSheet.hairlineWidth },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACE.s,
+    minHeight: 56 - StyleSheet.hairlineWidth,
+  },
   title: { flex: 1 },
   titleText: { textAlign: "center" },
   titleUnder: { textAlign: "center", paddingBottom: SPACE.m },

@@ -23,7 +23,10 @@ type Body = Record<string, unknown> | null;
  * The attester a request names in `kind` (the challenge's body, a link's attestation), absent meaning App Attest; a refusal when
  * the kind is malformed (400) or off (403 `<kind>_off`). `open` is the link's own (`openLink`), never the registry's.
  */
-export function attesterFor(deps: ServerDeps, kind: unknown): { ok: true; attester: Attester } | { ok: false; status: number; error: string } {
+export function attesterFor(
+  deps: ServerDeps,
+  kind: unknown,
+): { ok: true; attester: Attester } | { ok: false; status: number; error: string } {
   const named = kind ?? DEFAULT_KIND;
   if (!isProofKind(named)) return { ok: false, status: 400, error: "invalid_request" };
   const attester = named === OPEN_KIND ? (deps.openLink?.attester ?? null) : attesterOf(deps.attesters ?? [], named);
@@ -37,14 +40,20 @@ export async function linkGate(deps: ServerDeps, body: Body): Promise<LinkGate> 
     const uninvited = await inviteRefusal(deps, body?.invite);
     return uninvited === null ? { ok: true, id: null, kind: null } : { ok: false, response: uninvited };
   }
-  const proof = typeof attestation === "object" && attestation !== null && !Array.isArray(attestation) ? (attestation as Record<string, unknown>) : null;
+  const proof =
+    typeof attestation === "object" && attestation !== null && !Array.isArray(attestation)
+      ? (attestation as Record<string, unknown>)
+      : null;
   // The switch before the shape, as before kinds: an app gets `app_attest_off` whatever it sent while App Attest is off.
   const found = attesterFor(deps, proof?.kind);
   if (!found.ok) return refused(found.status, found.error);
   if (proof === null) return refused(400, "invalid_request");
   const id = await challengeLink(deps, proof.challenge);
   if (id === null) return refused(403, "challenge_expired");
-  const clientData = linkClientData(proof.challenge as string, typeof body?.upload_secret === "string" ? body.upload_secret : "");
+  const clientData = linkClientData(
+    proof.challenge as string,
+    typeof body?.upload_secret === "string" ? body.upload_secret : "",
+  );
   const check = await found.attester.verify(proof, clientData, deps.clock.now());
   const kind = found.attester.kind;
   if (check.ok) return { ok: true, id, kind };

@@ -5,7 +5,14 @@
  * answered (acknowledge, or
  * Trennen), and "Alle trennen und löschen", which waits in the Keychain while the server can't be reached.
  */
-import { base64url, linkClientData, type Connection, type LinkClient, type LinkCreated, type PairingCode } from "@studium-autopilot/connector/client";
+import {
+  base64url,
+  linkClientData,
+  type Connection,
+  type LinkClient,
+  type LinkCreated,
+  type PairingCode,
+} from "@studium-autopilot/connector/client";
 import type { CreationProof } from "@studium-autopilot/relay";
 import { NO_CONNECTOR } from "../../data/deviceRepo";
 import type { AppSnapshot } from "../../state/store";
@@ -40,7 +47,11 @@ export async function connectAssistant(rt: Runtime, snapshot: AppSnapshot): Prom
     await deleteLink(rt, link).catch((error: unknown) => rt.deps.onError?.(error, "connector"));
     return failed("broken");
   }
-  return { kind: "code", code: { code: created.code, expiresAt: created.expiresAt }, connectorUrl: created.connectorUrl };
+  return {
+    kind: "code",
+    code: { code: created.code, expiresAt: created.expiresAt },
+    connectorUrl: created.connectorUrl,
+  };
 }
 
 type Made = { kind: "made"; created: LinkCreated; key: Uint8Array; secret: string } | LinkFailed;
@@ -51,10 +62,16 @@ async function appAttestLink(deps: ConnectorDeps, client: LinkClient): Promise<M
   if (challenge.kind !== "ok") return failure(challenge);
   const key = deps.seal.crypto.randomBytes(32);
   const secret = base64url(deps.seal.crypto.randomBytes(32));
-  const attested = await deps.attest.attest(await deps.sha256(deps.seal.utf8Encode(linkClientData(challenge.value.challenge, secret))));
+  const attested = await deps.attest.attest(
+    await deps.sha256(deps.seal.utf8Encode(linkClientData(challenge.value.challenge, secret))),
+  );
   if (attested.kind === "unsupported") return failed("unsupported");
   if (attested.kind !== "ok") return failed("apple");
-  const created = await client.link({ key, secret, attestation: { challenge: challenge.value.challenge, keyId: attested.keyId, object: attested.object } });
+  const created = await client.link({
+    key,
+    secret,
+    attestation: { challenge: challenge.value.challenge, keyId: attested.keyId, object: attested.object },
+  });
   return created.kind === "ok" ? { kind: "made", created: created.value, key, secret } : failure(created);
 }
 
@@ -72,7 +89,14 @@ async function keep(rt: Runtime, link: StoredLink, maxConnections: number): Prom
     await keychainOf(rt).saveLink(link);
     rt.connectorLinked = true;
     const now = rt.deps.clock.now();
-    await setConnector(rt, { ...NO_CONNECTOR, maxConnections, consentedAt: now, consentVersion: CONSENT_VERSION, contactAt: now, deletedAfter: now + KEPT_WITHOUT_CONTACT_MS });
+    await setConnector(rt, {
+      ...NO_CONNECTOR,
+      maxConnections,
+      consentedAt: now,
+      consentVersion: CONSENT_VERSION,
+      contactAt: now,
+      deletedAfter: now + KEPT_WITHOUT_CONTACT_MS,
+    });
     return true;
   } catch (error) {
     rt.deps.onError?.(error, "connector");
@@ -192,5 +216,6 @@ export const CHECK_IN_AFTER_MS = 60 * 60_000;
 export async function checkIn(rt: Runtime): Promise<void> {
   await retryDeletion(rt);
   const last = rt.device.connector.contactAt;
-  if (rt.connectorLinked && (last === null || rt.deps.clock.now() - last >= CHECK_IN_AFTER_MS)) await refreshConnections(rt);
+  if (rt.connectorLinked && (last === null || rt.deps.clock.now() - last >= CHECK_IN_AFTER_MS))
+    await refreshConnections(rt);
 }

@@ -27,18 +27,44 @@ export function readPushTarget(value: unknown): PushTarget | null {
   if (typeof value !== "object" || value === null) return null;
   const { kind, token, sandbox } = value as Record<string, unknown>;
   if (typeof token !== "string" || token.length > MAX_PUSH_TOKEN) return null;
-  if (kind === "apns" && APNS_TOKEN.test(token) && (sandbox === undefined || typeof sandbox === "boolean")) return { kind, token, sandbox: sandbox === true };
+  if (kind === "apns" && APNS_TOKEN.test(token) && (sandbox === undefined || typeof sandbox === "boolean"))
+    return { kind, token, sandbox: sandbox === true };
   return kind === "fcm" && FCM_TOKEN.test(token) ? { kind, token } : null;
 }
 
 /** The app's side: its push address, sealed for its link. */
-export function sealPushTarget(platform: JsonSealPlatform, key: Uint8Array, linkId: string, target: PushTarget): Promise<Uint8Array> {
+export function sealPushTarget(
+  platform: JsonSealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  target: PushTarget,
+): Promise<Uint8Array> {
   if (readPushTarget(target) === null) throw new Error("Not a push target.");
-  return sealJson(platform, key, PUSH_TARGET_VERSION, associatedData(linkId), target.kind === "apns" ? { kind: target.kind, token: target.token, sandbox: target.sandbox } : { kind: target.kind, token: target.token });
+  return sealJson(
+    platform,
+    key,
+    PUSH_TARGET_VERSION,
+    associatedData(linkId),
+    target.kind === "apns"
+      ? { kind: target.kind, token: target.token, sandbox: target.sandbox }
+      : { kind: target.kind, token: target.token },
+  );
 }
 
 /** The target, or null when it doesn't open under K for this link or isn't one. */
-export async function openPushTarget(platform: JsonOpenPlatform, key: Uint8Array, linkId: string, blob: Uint8Array): Promise<PushTarget | null> {
-  const opened = await openJson(platform, key, PUSH_TARGET_VERSION, associatedData(linkId), blob, MAX_SEALED_PUSH_BYTES);
+export async function openPushTarget(
+  platform: JsonOpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  blob: Uint8Array,
+): Promise<PushTarget | null> {
+  const opened = await openJson(
+    platform,
+    key,
+    PUSH_TARGET_VERSION,
+    associatedData(linkId),
+    blob,
+    MAX_SEALED_PUSH_BYTES,
+  );
   return opened.kind === "ok" ? readPushTarget(opened.value) : null;
 }

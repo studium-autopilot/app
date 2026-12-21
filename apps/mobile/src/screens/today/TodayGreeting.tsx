@@ -59,7 +59,12 @@ export function TodayGreeting({ today, minute, name, second }: TodayGreetingProp
     <View style={styles.head}>
       <View style={under ? null : styles.row}>
         {/* No line limit: where a font runs wider than the estimate, it wraps after the comma or between the name's words, never "…". */}
-        <View accessible accessibilityRole="header" accessibilityLabel={sentence(head.greeting)} style={under ? null : styles.grow}>
+        <View
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={sentence(head.greeting)}
+          style={under ? null : styles.grow}
+        >
           <Txt variant="display" hyphens={false} style={[styles.greeting, type]}>
             {under ? head.greeting : lines.slice(0, head.beside).join("\n")}
           </Txt>

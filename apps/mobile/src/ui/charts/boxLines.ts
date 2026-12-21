@@ -69,7 +69,10 @@ function wordPieces(word: string, width: number, face: Face, minPiece: number): 
   const count = parts.length;
   // From each syllable on: the best way to set the rest, by how far its widest piece runs over, then how many pieces, then how
   // many of its breaks fall at a joint.
-  const best: Array<{ pieces: string[]; over: number; joints: number } | null> = Array.from({ length: count + 1 }, () => null);
+  const best: Array<{ pieces: string[]; over: number; joints: number } | null> = Array.from(
+    { length: count + 1 },
+    () => null,
+  );
   best[count] = { pieces: [], over: 0, joints: 0 };
   for (let from = count - 1; from >= 0; from--) {
     for (let to = count; to > from; to--) {
@@ -81,7 +84,8 @@ function wordPieces(word: string, width: number, face: Face, minPiece: number): 
       const joints = rest.joints + (to < count && /[s-]$/.test(piece) ? 1 : 0);
       const now = best[from];
       const score = [-over, -(rest.pieces.length + 1), joints];
-      if (!now || compareScores(score, [-now.over, -now.pieces.length, now.joints]) > 0) best[from] = { pieces: [text, ...rest.pieces], over, joints };
+      if (!now || compareScores(score, [-now.over, -now.pieces.length, now.joints]) > 0)
+        best[from] = { pieces: [text, ...rest.pieces], over, joints };
     }
   }
   return best[0]?.pieces ?? [word];
@@ -179,7 +183,8 @@ function withoutBrackets(text: string): string {
 }
 
 /** Words a shortened name never ends on: it would read as cut. */
-const DANGLING = /^(in|im|der|die|das|des|den|dem|und|für|von|vom|zur|zum|mit|auf|an|am|the|of|and|for|on|to|with|a|&|[-–:,])$/i;
+const DANGLING =
+  /^(in|im|der|die|das|des|den|dem|und|für|von|vom|zur|zum|mit|auf|an|am|the|of|and|for|on|to|with|a|&|[-–:,])$/i;
 
 /**
  * The beginning of a name too long for the lines a box has, in whole words, never ending on "und" or on half a word: a syllable
@@ -215,7 +220,14 @@ export function nameHead(name: string, width: number, face: Face, max: number, m
  * never broken; a set whose number stays with its word wins. With a `kind`, the room with it ahead ("Übung · HS 22", a shared
  * box's line) comes first where it fits: in a shared box nothing else tells a lecture from an exercise (review 17.11.).
  */
-export function roomSet(room: string, width: number, face: Face, max: number, style: RoomStyle, kind: string | null = null): { lines: string[]; rank: number } | null {
+export function roomSet(
+  room: string,
+  width: number,
+  face: Face,
+  max: number,
+  style: RoomStyle,
+  kind: string | null = null,
+): { lines: string[]; rank: number } | null {
   if (max <= 0) return null;
   const form = roomFit(room, width, face, style);
   if (!form) return null;
@@ -223,7 +235,11 @@ export function roomSet(room: string, width: number, face: Face, max: number, st
   const sets = forms.flatMap((text, i) =>
     wholeSets(text, width, face)
       .filter((lines) => lines.length <= max)
-      .map((lines) => ({ lines, rank: forms.length - i, score: [lines.some((line, at) => at > 0 && /^\d/.test(line)) ? 0 : 1, forms.length - i, -lines.length] })),
+      .map((lines) => ({
+        lines,
+        rank: forms.length - i,
+        score: [lines.some((line, at) => at > 0 && /^\d/.test(line)) ? 0 : 1, forms.length - i, -lines.length],
+      })),
   );
   let best: (typeof sets)[number] | null = null;
   for (const set of sets) if (!best || compareScores(set.score, best.score) > 0) best = set;

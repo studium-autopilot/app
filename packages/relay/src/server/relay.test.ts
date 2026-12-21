@@ -4,7 +4,16 @@
  * run the same suites on Miniflare's D1 and R2 (`apps/connector/src/relayWorld.test.ts`).
  */
 import { fakeRelay } from "../testing/fake/fakeRelay";
-import { brakeSuite, capSuite, claimSuite, janitorSuite, openSuite, sweepSuite, usageSuite, type StartWorld } from "../testing/suites";
+import {
+  brakeSuite,
+  capSuite,
+  claimSuite,
+  janitorSuite,
+  openSuite,
+  sweepSuite,
+  usageSuite,
+  type StartWorld,
+} from "../testing/suites";
 
 const start: StartWorld = (options) => fakeRelay(options);
 

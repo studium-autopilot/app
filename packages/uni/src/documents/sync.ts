@@ -13,33 +13,28 @@
  * aborted; none of these, nor an unrecognised page, ever marks anything removed or a course complete.
  */
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
-import { createRunQueue, type RunQueue } from "../alma/session";
+import { createRunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
-import { isUniError, noAnswerOf } from "../errors";
-import { readFailed } from "../html/read";
+
 import type { AbortSignalLike } from "../http/transport";
-import { containerTarget, type IliasClient } from "../ilias/client";
-import type { ContainerListing } from "../ilias/listing";
-import { isKnownItemType } from "../ilias/objectType";
-import { atOnce, createTurns, type Turns } from "./atOnce";
-import {
-  downloadQueue, downloadsLeft, dueCount, PAGE_RESERVE_MS, pagesToList, remaining, take, type CrawlEnd, type CrawlState, type Work,
-} from "./crawlOrder";
+import { type IliasClient } from "../ilias/client";
+
+import { atOnce, createTurns } from "./atOnce";
+import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
-import { AUTO_DOWNLOAD_MAX_BYTES, DOWNLOAD_LEASE_MS, downloadFile, type DownloadResult, type RunStop } from "./download";
+import { DOWNLOAD_LEASE_MS } from "./download";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
-import { ownListingDescription } from "./description";
-import { applyListing, CHANGES_COMPARABLE_SINCE, isVisitable, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE, settleFormerRoots } from "./reconcile";
+
+import { isVisitable, LISTING_VERSION, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
-import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, emptyReport, type SyncReport, type SyncStop } from "./report";
-import { holdRunBack, noteStop, type RunStops } from "./runStops";
-import { activeCourses, listingRetryDelay, nextRevisit, REVISIT } from "./schedule";
+import { countProblem, emptyReport, type SyncReport, type SyncStop } from "./report";
+import { holdRunBack, noteStop } from "./runStops";
+import { activeCourses } from "./schedule";
 import type { DocumentStore } from "./store";
-import { noteText, watchesChanges } from "./textChanges";
+
 import { isGone, loadTree, saveContainer, saveCourse, type DocumentTree } from "./tree";
-import type { ContainerRow, DocumentRow, ListingProblem } from "./types";
 
 export interface SyncBudget {
   /** Milliseconds this run may use, measured with `clock`. */
@@ -73,141 +68,7 @@ export interface SyncDeps {
 }
 
 /** Why a run ends early, before it becomes the report's `SyncStop`. */
-type Stop = RunStop | CrawlEnd;
-
-interface Run extends SyncDeps, CrawlState, RunStops {
-  signal: AbortSignalLike | null;
-  report: SyncReport;
-  /** The downloads' changes to the tree, the files and the store, one at a time. */
-  local: RunQueue;
-  /**
-   * What each page says, applied in the order the pages were asked for: a slower answer asked first (a parent, or the folder a
-   * file was just moved out of) is never overtaken by a newer answer about the same objects.
-   */
-  listingTurns: Turns;
-}
-
-/** Transport errors: some end the run, the rest count as a problem of this listing. */
-function thrownStop(error: unknown): RunStop | ListingProblem {
-  if (!isUniError(error)) throw error;
-  if (error.kind === "aborted") return { reason: "aborted" };
-  const noAnswer = noAnswerOf(error);
-  if (noAnswer) return { reason: noAnswer };
-  return error.kind === "blocked-host" ? "blocked-host" : "unknown";
-}
-
-/** A failed listing keeps everything known and only delays the next visit. */
-async function listingFailed(run: Run, id: string, problem: ListingProblem): Promise<null> {
-  const container = run.tree.containers.get(id);
-  if (!container) return null;
-  const failures = container.failures + 1;
-  const nextVisitAt = run.clock.now() + listingRetryDelay(failures);
-  await saveContainer(run.store, run.tree, { ...container, failures, nextVisitAt, problem });
-  countProblem(run.report.problems.listings, problem);
-  return null;
-}
-
-/**
- * Lists one container: its page at once with other work, what it says in its turn. A stop (no login, a 429/5xx, no network) is
- * returned at once, not in its turn, so no new piece is taken after it; its turn passes empty.
- */
-async function listOne(run: Run, container: ContainerRow): Promise<Stop | null> {
-  run.visited.add(container.id);
-  const turn = run.listingTurns();
-  let next: Read;
-  try {
-    next = await readOne(run, container);
-  } catch (error) {
-    void turn(async () => null);
-    throw error;
-  }
-  if ("stop" in next) {
-    void turn(async () => null);
-    return next.stop;
-  }
-  // In `local` too, with the backoff a stop writes at once (`doWork`), so neither overwrites the other's sync state.
-  return turn(() => run.local(next.apply));
-}
-
-/** A page's outcome: a stop that ends the run, or what to do with the page in its turn. */
-type Read = { stop: Stop } | { apply: () => Promise<null> };
-
-async function readOne(run: Run, container: ContainerRow): Promise<Read> {
-  let read: Awaited<ReturnType<IliasClient["container"]>>;
-  try {
-    const target = containerTarget(container);
-    read = target ? await run.client.container(target, run.signal) : readFailed("unknown", "id");
-  } catch (error) {
-    const stop = thrownStop(error);
-    if (typeof stop !== "string") return { stop };
-    return { apply: () => listingFailed(run, container.id, stop) };
-  }
-  if (read.kind === "login") return { stop: { reason: "login", attempt: null } };
-  if (read.kind === "login-failed") return { stop: { reason: "login", attempt: read.attempt } };
-  if (read.kind === "unavailable") return { stop: { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds } };
-  if (read.kind !== "ok") {
-    const problem = read.kind;
-    return { apply: () => listingFailed(run, container.id, problem) };
-  }
-  const listing = read.value;
-  return { apply: () => applyRead(run, container.id, listing) };
-}
-
-/** What one `ok` listing says, recorded. */
-async function applyRead(run: Run, id: string, listing: ContainerListing): Promise<null> {
-  const container = run.tree.containers.get(id);
-  // Gone while its page was read (its parent's listing, read at the same time, no longer has it): nothing it says counts.
-  if (!container || isGone(run.tree, id)) return null;
-  const now = run.clock.now();
-  run.report.listed++;
-
-  // Decided before the listing changes anything: whether this container is past its baseline.
-  const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
-  const result = await applyListing({ fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog }, container, listing.items);
-  const fresh = run.tree.containers.get(container.id) ?? container;
-  const maxMs = run.active.has(fresh.courseId) ? REVISIT.activeMaxMs : REVISIT.quietMaxMs;
-  const schedule = nextRevisit(fresh.listedAt === null ? null : fresh.intervalMs, result.changed, now, maxMs);
-  for (const item of listing.items) if (!isKnownItemType(item.type)) countUnknownType(run.report, item.type);
-  await noteText(note, "page", fresh.id, fresh.courseId, fresh.page, listing.page);
-  // A course root's description is its course row's; every other container keeps the full text its own page shows.
-  const pageDescription = listing.description;
-  const description = fresh.parentId === null ? fresh.description : ownListingDescription(fresh, pageDescription);
-  const describes = container.listingVersion >= PAGE_DESCRIPTIONS_SINCE ? note : null;
-  await noteText(describes, "description", fresh.id, fresh.courseId, fresh.description, description);
-  await saveContainer(run.store, run.tree, {
-    ...fresh, ...schedule, listedAt: now, changedAt: result.changed ? now : fresh.changedAt, failures: 0, problem: null, page: listing.page,
-    description, pageDescription, listingVersion: LISTING_VERSION,
-  });
-  // Until a course was crawled completely once, what it reveals is the first sync, not news.
-  const firstSync = (run.tree.courses.get(fresh.courseId)?.completeAt ?? null) === null;
-  countAdded(run.report, run.tree, fresh.courseId, result.added.length, firstSync);
-  countRemoved(run.report, run.tree, fresh.courseId, result.removed.length);
-  if (result.layoutChanged) await applyLayout({ fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now });
-  for (const video of result.freshVideos) run.freshVideos.add(video);
-  return null;
-}
-
-/** Tells the app how far the run is (`SyncProgress`); without a listener nothing is counted (`?.()` skips the arguments). */
-const tell = (run: Run): void =>
-  run.onProgress?.({ listed: run.report.listed, toList: pagesToList(run), downloaded: run.report.downloaded, queued: downloadsLeft(run) });
-
-async function downloadOne(run: Run, document: DocumentRow): Promise<RunStop | null> {
-  let result: DownloadResult;
-  try {
-    const halt = { note: (stop: RunStop) => noteStop(run, stop), stopped: () => run.stopped };
-    result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
-  } finally {
-    run.downloading.delete(document.id);
-  }
-  if (result.kind === "stopped") return result.stop;
-  if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
-  if (result.kind === "downloaded") {
-    run.report.downloaded++;
-    if (result.newVersion) countNewVersion(run.report, run.tree, document.id, result.newVersion);
-  }
-  tell(run);
-  return null;
-}
+import { downloadOne, listOne, tell, thrownStop, type Run, type Stop } from "./syncRun";
 
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
@@ -270,7 +131,11 @@ async function crawl(run: Run): Promise<Stop | null> {
   const courseStop = await inTurn(run, "courses");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
-    run.report.removedCourses += await placeGroups(layoutDeps, memberships.value.groups, memberships.value.courses.length);
+    run.report.removedCourses += await placeGroups(
+      layoutDeps,
+      memberships.value.groups,
+      memberships.value.courses.length,
+    );
     await saveGroups(run.store, memberships.value.groups);
     run.active = activeCourses(run.tree, run.startedAt);
   }
@@ -289,14 +154,16 @@ const GIVE_UP_FAILURES = 3;
 /** Makes every container due once after `LISTING_VERSION` grew. */
 async function relistOnce(store: DocumentStore, tree: DocumentTree, now: number): Promise<void> {
   if ((await store.syncState()).listingVersion >= LISTING_VERSION) return;
-  for (const row of [...tree.containers.values()]) if (row.nextVisitAt > now) await saveContainer(store, tree, { ...row, nextVisitAt: now });
+  for (const row of [...tree.containers.values()])
+    if (row.nextVisitAt > now) await saveContainer(store, tree, { ...row, nextVisitAt: now });
   await store.updateSyncState((state) => ({ ...state, listingVersion: LISTING_VERSION }));
 }
 
 /** Every container the crawl would visit has been listed `ok` and isn't failing now, apart from those given up on. */
 function courseComplete(tree: DocumentTree, courseId: string): boolean {
   for (const row of tree.containers.values()) {
-    if (row.courseId !== courseId || !isVisitable(row) || isGone(tree, row.id) || row.failures >= GIVE_UP_FAILURES) continue;
+    if (row.courseId !== courseId || !isVisitable(row) || isGone(tree, row.id) || row.failures >= GIVE_UP_FAILURES)
+      continue;
     if (row.listedAt === null || row.failures > 0) return false;
   }
   return true;
@@ -311,7 +178,10 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   }
   // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
   const end = run.clock.now();
-  run.report.pending = { containers: dueCount(run, true) + run.skippedRoots, downloads: downloadQueue(run, end).length };
+  run.report.pending = {
+    containers: dueCount(run, true) + run.skippedRoots,
+    downloads: downloadQueue(run, end).length,
+  };
   // Of the pieces' stops the first met, not the first returned (a 429's download may still clean up while a later login fails).
   const told = run.unreachable ?? run.stopped ?? stop;
   // Met before any piece ran (the memberships page): counted here.
@@ -319,7 +189,8 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const held = await holdRunBack(run);
   if (held) {
     const { until, answer } = held;
-    const reported: SyncStop = told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: answer.status, until };
+    const reported: SyncStop =
+      told && told.reason !== "unavailable" ? told : { reason: "unavailable", status: answer.status, until };
     return { ...run.report, stop: reported, finishedAt: now };
   }
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
@@ -343,11 +214,30 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     return { ...report, stop: { reason: "backoff", until: state.backoffUntil } };
   }
   const run: Run = {
-    ...deps, tree, signal: deps.signal ?? null, startedAt, deadline: startedAt + deps.budget.ms, report, visited: new Set(),
-    freshVideos: new Set(), skippedRoots: 0, active: new Set(), local: createRunQueue(), listingTurns: createTurns(),
-    width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)), downloading: new Set(), listing: 0, rootsClosed: new Set(),
-    groupsAhead: true, scheduled: new Map(), ended: null, stopped: null, unavailable: [], unreachable: null,
-    registered: null, holding: null,
+    ...deps,
+    tree,
+    signal: deps.signal ?? null,
+    startedAt,
+    deadline: startedAt + deps.budget.ms,
+    report,
+    visited: new Set(),
+    freshVideos: new Set(),
+    skippedRoots: 0,
+    active: new Set(),
+    local: createRunQueue(),
+    listingTurns: createTurns(),
+    width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)),
+    downloading: new Set(),
+    listing: 0,
+    rootsClosed: new Set(),
+    groupsAhead: true,
+    scheduled: new Map(),
+    ended: null,
+    stopped: null,
+    unavailable: [],
+    unreachable: null,
+    registered: null,
+    holding: null,
   };
   await settleFormerRoots({ ...local, catalog: deps.catalog });
   await applyLayout({ ...local, catalog: deps.catalog });

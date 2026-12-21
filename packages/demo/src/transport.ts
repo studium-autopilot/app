@@ -9,8 +9,20 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import {
-  ALMA_HOST, IDP_HOST, ILIAS_HOST, MENSA_HOST, UNI_WEB_HOST, UniError, hostOf, resolveUrl,
-  type AbortSignalLike, type DownloadRequest, type DownloadResponse, type TextResponse, type Transport, type TransportRequest,
+  ALMA_HOST,
+  IDP_HOST,
+  ILIAS_HOST,
+  MENSA_HOST,
+  UNI_WEB_HOST,
+  UniError,
+  hostOf,
+  resolveUrl,
+  type AbortSignalLike,
+  type DownloadRequest,
+  type DownloadResponse,
+  type TextResponse,
+  type Transport,
+  type TransportRequest,
 } from "@studium-autopilot/uni";
 import { createAlmaServer } from "./alma/server";
 import { demoDay } from "./dates";
@@ -103,14 +115,18 @@ export function createDemoTransport(options: DemoTransportOptions): DemoTranspor
       const place = network();
       // No answer at all, as the closed network gives one; only a short first-answer limit is waited out (`wait`).
       if (place === "offline" || (place === "outside" && CAMPUS_ONLY.has(host))) {
-        if (hop === 0 && options.wait && request.answerTimeoutMs !== undefined) await waitOut(options.wait, request.answerTimeoutMs, request.signal);
+        if (hop === 0 && options.wait && request.answerTimeoutMs !== undefined)
+          await waitOut(options.wait, request.answerTimeoutMs, request.signal);
         throw new UniError(request.signal?.aborted ? "aborted" : "timeout", { host });
       }
-      if (place === "slow" && hop === 0 && CAMPUS_ONLY.has(host) && options.wait) await waitOut(options.wait, SLOW_ANSWER_MS, request.signal);
+      if (place === "slow" && hop === 0 && CAMPUS_ONLY.has(host) && options.wait)
+        await waitOut(options.wait, SLOW_ANSWER_MS, request.signal);
       const server = url.startsWith("https://") ? servers[host] : undefined;
       if (!server) throw new UniError("network", { host });
       await Promise.resolve(); // answers arrive asynchronously, as from the network
-      const reply = server(demoRequest(method, url, body, request.anonymous ? new Map() : (jar.get(host) ?? new Map())));
+      const reply = server(
+        demoRequest(method, url, body, request.anonymous ? new Map() : (jar.get(host) ?? new Map())),
+      );
       if (reply.setCookies && !request.anonymous) {
         const cookies = jar.get(host) ?? new Map<string, string>();
         for (const [name, value] of Object.entries(reply.setCookies)) cookies.set(name, value);
@@ -167,7 +183,9 @@ function waitOut(wait: (ms: number) => Promise<void>, ms: number, signal: AbortS
   if (!signal) return wait(ms);
   return new Promise((done) => {
     signal.addEventListener("abort", done);
-    void wait(ms).then(done, done).finally(() => signal.removeEventListener("abort", done));
+    void wait(ms)
+      .then(done, done)
+      .finally(() => signal.removeEventListener("abort", done));
   });
 }
 

@@ -40,7 +40,12 @@ export function openNodeDb(path = ":memory:", alive: (sql: string, params: SqlPa
       database.exec(sql);
     },
     run: async (sql, params) => (killed(sql, params) ? never : Number(prepared(sql).run(...values(params)).changes)),
-    all: async <T>(sql: string, params: SqlParams) => (killed(sql, params) ? never : prepared(sql).all(...values(params)).map((row) => plain<T>(row))),
+    all: async <T>(sql: string, params: SqlParams) =>
+      killed(sql, params)
+        ? never
+        : prepared(sql)
+            .all(...values(params))
+            .map((row) => plain<T>(row)),
     get: async <T>(sql: string, params: SqlParams) => {
       if (killed(sql, params)) return never;
       const row = prepared(sql).get(...values(params));

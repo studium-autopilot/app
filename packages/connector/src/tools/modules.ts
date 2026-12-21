@@ -22,11 +22,15 @@ export interface Known {
  */
 function knownModules(snapshot: AgentSnapshot): Known[] {
   const known = new Map<ModuleCode, Known>(
-    snapshot.modules.map((module) => [module.code, { code: module.code, name: module.name, own: module.inPlan || module.status !== "open" }]),
+    snapshot.modules.map((module) => [
+      module.code,
+      { code: module.code, name: module.name, own: module.inPlan || module.status !== "open" },
+    ]),
   );
   const decks = (snapshot.cards?.decks ?? []).map((deck) => ({ module: deck.module, title: deck.name }));
   for (const row of [...snapshot.lessons, ...snapshot.dates, ...decks]) {
-    if (row.module !== undefined && !known.has(row.module)) known.set(row.module, { code: row.module, name: row.title, own: true });
+    if (row.module !== undefined && !known.has(row.module))
+      known.set(row.module, { code: row.module, name: row.title, own: true });
   }
   return [...known.values()];
 }
@@ -90,7 +94,8 @@ export function resolveAmong(words: readonly string[], known: readonly Known[]):
     const key = nameKey(word);
     const named = key.length >= 3 ? known.filter((module) => nameKey(module.name).includes(key)) : [];
     const preferred = named.some((module) => module.own) ? named.filter((module) => module.own) : named;
-    if (!preferred.length) return { ok: false, error: toolError("unknown_module", ERRORS.unknownModule(word, closest(word, known))) };
+    if (!preferred.length)
+      return { ok: false, error: toolError("unknown_module", ERRORS.unknownModule(word, closest(word, known))) };
     for (const module of preferred) codes.add(module.code);
   }
   return { ok: true, codes };

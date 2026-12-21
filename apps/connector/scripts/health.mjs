@@ -38,7 +38,13 @@ const RELAY_DATABASE = "studium-autopilot-relay";
 const RELAY_SQL = `SELECT d.requests, d.unauthenticated, d.rows_read, d.rows_written, d.r2_reads, d.r2_lists, d.creations, t.bytes,
   CASE WHEN t.put_day = strftime('%Y-%m-%d', 'now') THEN t.puts ELSE 0 END AS puts, b.step, b.until, b.reasons
   FROM relay_totals t JOIN relay_brake b ON b.id = 1 LEFT JOIN relay_day d ON d.day = strftime('%Y-%m-%d', 'now') WHERE t.id = 1`;
-const LIMITS = { maxLinks: MAX_LINKS, linksPerDay: LINKS_PER_DAY, fullBytes: FULL_BYTES, writesPerDay: 100_000, readsPerDay: 5_000_000 };
+const LIMITS = {
+  maxLinks: MAX_LINKS,
+  linksPerDay: LINKS_PER_DAY,
+  fullBytes: FULL_BYTES,
+  writesPerDay: 100_000,
+  readsPerDay: 5_000_000,
+};
 
 const connector = join(dirname(fileURLToPath(import.meta.url)), "..");
 const wrangler = join(connector, "..", "..", "node_modules", "wrangler", "bin", "wrangler.js");
@@ -62,30 +68,48 @@ function relayFindings(row) {
   const own = brakeStep(counts);
   const held = row.until > now ? row.step : 0;
   const [step, reasons] = held >= own.step ? [held, row.reasons] : [own.step, own.reasons.join(",")];
-  const findings = judgeRelay({ counts: { ...counts, unauthenticated: row.unauthenticated ?? 0 }, budgets: { ...BUDGETS }, step, reasons });
+  const findings = judgeRelay({
+    counts: { ...counts, unauthenticated: row.unauthenticated ?? 0 },
+    budgets: { ...BUDGETS },
+    step,
+    reasons,
+  });
   const isStep = (finding) => ["relay_new_paused", "relay_writes_paused", "relay_off"].includes(finding.name);
   return { counts, alerts: findings.filter(isStep), warnings: findings.filter((finding) => !isStep(finding)) };
 }
 
 /** wrangler's JSON answer: stdout from its first `[` or `{` (it may print a banner before). */
 function run(...command) {
-  const out = execFileSync(process.execPath, [wrangler, ...command], { cwd: connector, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
+  const out = execFileSync(process.execPath, [wrangler, ...command], {
+    cwd: connector,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+  });
   const start = out.search(/^[[{]/m);
   if (start < 0) throw new Error(`no JSON from wrangler ${command.slice(0, 2).join(" ")}`);
   return JSON.parse(out.slice(start));
 }
 
 const now = Date.now();
-const report = { checked_at: new Date(now).toISOString(), where: local ? "local" : "cloudflare", alerts: [], warnings: [], numbers: {} };
+const report = {
+  checked_at: new Date(now).toISOString(),
+  where: local ? "local" : "cloudflare",
+  alerts: [],
+  warnings: [],
+  numbers: {},
+};
 
 try {
   const target = local ? ["--local", "--persist-to", option("--persist-to") ?? ""] : ["--remote"];
-  const sql = "SELECT links, links_today, link_day, clients, registrations, registration_day, (SELECT COUNT(*) FROM links) AS links_counted, (SELECT COUNT(*) FROM grants) AS grants FROM totals";
+  const sql =
+    "SELECT links, links_today, link_day, clients, registrations, registration_day, (SELECT COUNT(*) FROM links) AS links_counted, (SELECT COUNT(*) FROM grants) AS grants FROM totals";
   const [answer] = run("d1", "execute", "DB", "--env=", ...target, "--json", "--command", sql);
   const totals = answer?.results?.[0] ?? {};
   const sizeAfter = typeof answer?.meta?.size_after === "number" ? answer.meta.size_after : null;
   Object.assign(report.numbers, totals, { size_after: sizeAfter });
-  if (local && sizeAfter === null) report.numbers.size_after_note = "the local CLI reports no size_after; the Worker's binding and D1's API do";
+  if (local && sizeAfter === null)
+    report.numbers.size_after_note = "the local CLI reports no size_after; the Worker's binding and D1's API do";
 
   let secrets = null;
   let usage = null;
@@ -94,14 +118,27 @@ try {
     report.numbers.secrets = secrets;
     try {
       const info = run("d1", "info", DATABASE, "--json");
-      for (const key of ["database_size", "rows_written_24h", "rows_read_24h", "write_queries_24h", "read_queries_24h", "num_tables", "jurisdiction"]) report.numbers[key] = info[key] ?? null;
-      if (sizeAfter !== null && typeof info.database_size === "number") report.numbers.size_after_minus_info = sizeAfter - info.database_size;
+      for (const key of [
+        "database_size",
+        "rows_written_24h",
+        "rows_read_24h",
+        "write_queries_24h",
+        "read_queries_24h",
+        "num_tables",
+        "jurisdiction",
+      ])
+        report.numbers[key] = info[key] ?? null;
+      if (sizeAfter !== null && typeof info.database_size === "number")
+        report.numbers.size_after_minus_info = sizeAfter - info.database_size;
       usage = { rowsWritten: info.rows_written_24h ?? 0, rowsRead: info.rows_read_24h ?? 0 };
       if (withRelay) {
         const relayInfo = run("d1", "info", RELAY_DATABASE, "--json");
         report.numbers.relay_rows_written_24h = relayInfo.rows_written_24h ?? null;
         report.numbers.relay_rows_read_24h = relayInfo.rows_read_24h ?? null;
-        usage = { rowsWritten: usage.rowsWritten + (relayInfo.rows_written_24h ?? 0), rowsRead: usage.rowsRead + (relayInfo.rows_read_24h ?? 0) };
+        usage = {
+          rowsWritten: usage.rowsWritten + (relayInfo.rows_written_24h ?? 0),
+          rowsRead: usage.rowsRead + (relayInfo.rows_read_24h ?? 0),
+        };
       }
     } catch (error) {
       // Its 24-hour sums come from Cloudflare's GraphQL analytics, which the OAuth login may not reach: the rest still counts.
@@ -109,7 +146,10 @@ try {
       report.warnings.push({ name: "usage_unreadable", error: String(error?.message ?? error).split(/\r?\n/)[0] });
     }
   }
-  const { alerts, warnings } = judge({ totals, sizeAfter, secrets, usage, expectLinks: expectLinks === null ? null : Number(expectLinks), now }, LIMITS);
+  const { alerts, warnings } = judge(
+    { totals, sizeAfter, secrets, usage, expectLinks: expectLinks === null ? null : Number(expectLinks), now },
+    LIMITS,
+  );
   report.alerts = alerts;
   report.warnings.push(...warnings);
   if (withRelay) {

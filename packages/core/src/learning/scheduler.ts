@@ -56,7 +56,13 @@ function outcomes(card: CardState, ctx: RatingContext): (rating: Rating) => Card
   const mem = (rating: Rating) => (memory[rating] ??= nextMemoryState(o.weights, previous, elapsed, rating));
   const factor = o.fuzz ? seededUnit(`${ctx.cardId}:${card.reps}`) : null;
   const interval = (rating: Rating, minimum: number) =>
-    fuzzedInterval(intervalForRetention(o.weights, mem(rating).stability, o.desiredRetention), minimum, o.maximumInterval, elapsed, factor);
+    fuzzedInterval(
+      intervalForRetention(o.weights, mem(rating).stability, o.desiredRetention),
+      minimum,
+      o.maximumInterval,
+      elapsed,
+      factor,
+    );
 
   const base = (rating: Rating): CardState => ({
     ...card,
@@ -68,7 +74,9 @@ function outcomes(card: CardState, ctx: RatingContext): (rating: Rating) => Card
   });
   const step = (rating: Rating, phase: "learning" | "relearning", index: number, minutes: number): CardState => {
     const dueAt =
-      minutes >= 1440 ? learningDayStart(today + Math.round(minutes / 1440), hour) : now + Math.round(minutes * MS_PER_MINUTE);
+      minutes >= 1440
+        ? learningDayStart(today + Math.round(minutes / 1440), hour)
+        : now + Math.round(minutes * MS_PER_MINUTE);
     return { ...base(rating), phase, step: index, dueAt, dueDay: 0 };
   };
   const review = (rating: Rating, days: number): CardState => ({
@@ -89,7 +97,10 @@ function outcomes(card: CardState, ctx: RatingContext): (rating: Rating) => Card
       if (rating === 4) return review(4, interval(4, good() + 1));
       const lapses = card.lapses + 1;
       const first = o.relearningSteps[0];
-      const lapsed = first !== undefined ? { ...step(1, "relearning", 0, first), intervalDays: interval(1, 1) } : review(1, interval(1, 1));
+      const lapsed =
+        first !== undefined
+          ? { ...step(1, "relearning", 0, first), intervalDays: interval(1, 1) }
+          : review(1, interval(1, 1));
       return { ...lapsed, lapses, leech: card.leech || becomesLeech(lapses, o.leechThreshold) };
     };
   }

@@ -23,13 +23,19 @@ export interface TimeoutProbe {
 }
 
 export function createTimeoutProbe(deps: { session: Session; clock: Clock }): TimeoutProbe {
-  if (deps.session.service !== "uni-web") throw new Error("createTimeoutProbe: needs a session of the university's website");
+  if (deps.session.service !== "uni-web")
+    throw new Error("createTimeoutProbe: needs a session of the university's website");
   let answeredAt: number | null = null;
   let running: Promise<boolean> | null = null;
 
   const probe = async (): Promise<boolean> => {
     try {
-      await deps.session.fetchPage({ url: UNI_WEB_PROBE_URL, redirect: "manual", maxBytes: LIMITS.probeMaxBytes, timeoutMs: LIMITS.probeTimeoutMs });
+      await deps.session.fetchPage({
+        url: UNI_WEB_PROBE_URL,
+        redirect: "manual",
+        maxBytes: LIMITS.probeMaxBytes,
+        timeoutMs: LIMITS.probeTimeoutMs,
+      });
     } catch (error) {
       // Too large still means the server answered; anything else (no connection, its own timeout) means it didn't.
       if (!isUniError(error) || error.kind !== "too-large") return false;

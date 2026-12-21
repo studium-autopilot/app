@@ -33,7 +33,10 @@ describe("sendProgrammeRequest", () => {
   async function updatedWith(request: ProgrammeRequest) {
     const env = createTestEnvironment();
     const posted: string[] = [];
-    const deps = () => ({ ...env.deps({ now: () => T0 }), postJson: async (_url: string, json: string) => (posted.push(json), 201) });
+    const deps = () => ({
+      ...env.deps({ now: () => T0 }),
+      postJson: async (_url: string, json: string) => (posted.push(json), 201),
+    });
     const before = await openRuntime(deps(), publishedCalendar(), () => undefined);
     await setDevice(before, "programmeRequest", request);
     await closeRuntime(before);

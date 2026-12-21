@@ -46,8 +46,10 @@ export async function submitMail(
 ): Promise<MailResult<null>> {
   try {
     // Checked here too, not only by the caller: a line break in an address would smuggle a command into the session.
-    if (![envelope.from, ...envelope.recipients].every(isValidAddress)) throw new MailProtocolError("SMTP invalid-address");
-    if (session.sizeLimit !== null && bytes.length > session.sizeLimit) return { kind: "too-large", bytes: bytes.length };
+    if (![envelope.from, ...envelope.recipients].every(isValidAddress))
+      throw new MailProtocolError("SMTP invalid-address");
+    if (session.sizeLimit !== null && bytes.length > session.sizeLimit)
+      return { kind: "too-large", bytes: bytes.length };
     const size = session.extensions.has("SIZE") ? ` SIZE=${bytes.length}` : "";
     const mail = await smtpCommand(session, `MAIL FROM:<${envelope.from}>${size}`);
     if (mail.code !== 250) return failure(mail, bytes.length);
@@ -68,7 +70,8 @@ export async function submitMail(
     const data = await smtpCommand(session, "DATA");
     if (data.code !== 354) return failure(data, bytes.length);
     const stuffed = dotStuff(bytes);
-    for (let i = 0; i < stuffed.length; i += WRITE_CHUNK) await session.socket.write(stuffed.subarray(i, Math.min(stuffed.length, i + WRITE_CHUNK)));
+    for (let i = 0; i < stuffed.length; i += WRITE_CHUNK)
+      await session.socket.write(stuffed.subarray(i, Math.min(stuffed.length, i + WRITE_CHUNK)));
     const done = await smtpReply(session, MAIL_LIMITS.submitTimeoutMs);
     return done.code === 250 ? { kind: "ok", value: null } : failure(done, bytes.length);
   } finally {

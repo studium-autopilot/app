@@ -20,15 +20,13 @@ const examPeriodSchema = v.pipe(
     "not-object",
   ),
   v.check((p) => p.bis >= p.von, "end-before-start"),
-  v.transform(
-    (p): ExamPeriod => ({
-      semester: p.semester,
-      sitting: p.art === "Haupttermin" ? "main" : "resit",
-      start: p.von,
-      end: p.bis,
-      estimated: p.status === "geschätzt",
-    }),
-  ),
+  v.transform((p): ExamPeriod => ({
+    semester: p.semester,
+    sitting: p.art === "Haupttermin" ? "main" : "resit",
+    start: p.von,
+    end: p.bis,
+    estimated: p.status === "geschätzt",
+  })),
 );
 
 export function parseExamPeriods(semesterJson: unknown): ListParse<ExamPeriod> {

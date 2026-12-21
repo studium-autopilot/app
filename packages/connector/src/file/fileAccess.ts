@@ -80,7 +80,8 @@ export interface FileFetcherDeps {
 /** A request whose last wake's push didn't go out (`unwake`): nobody woke the device. */
 const givenBack = (row: FileRequestRecord): boolean => row.state === "waiting" && row.answeredAt !== null;
 
-const untilMidnight = (clock: Clock): number => Math.max(1, Math.ceil((berlinToUtc(addDays(berlinToday(clock), 1), 0) - clock.now()) / 1000));
+const untilMidnight = (clock: Clock): number =>
+  Math.max(1, Math.ceil((berlinToUtc(addDays(berlinToday(clock), 1), 0) - clock.now()) / 1000));
 
 export function fileFetcher(deps: FileFetcherDeps): FileAccess {
   const { files, platform, clock, key, link, client, waking } = deps;
@@ -96,12 +97,22 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
       await files.release(row.id, link.id, row.mark, clock.now());
       return { kind: "unreadable" };
     }
-    return { kind: "file", about: opened.about, base64: opened.chunks, storedAt: row.answeredAt ?? row.pushedAt, mark: `file-${randomId(platform)}` };
+    return {
+      kind: "file",
+      about: opened.about,
+      base64: opened.chunks,
+      storedAt: row.answeredAt ?? row.pushedAt,
+      mark: `file-${randomId(platform)}`,
+    };
   }
 
   /** The answer a row already holds, or null while it waits. */
   const answered = (row: FileRequestRecord): Promise<FileFetch> | FileFetch | null =>
-    row.state === "stored" ? serve(row) : row.state === "unavailable" ? { kind: "unavailable", reason: row.reason ?? "failed" } : null;
+    row.state === "stored"
+      ? serve(row)
+      : row.state === "unavailable"
+        ? { kind: "unavailable", reason: row.reason ?? "failed" }
+        : null;
 
   /**
    * Wakes the phone for the wake `mark` took; true when the push went out. One that didn't is given back (`unwake`): a call
@@ -114,7 +125,10 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
     const sealed = link.filePush ?? null;
     if (!waking.pusher || sealed === null || device !== "phone") return false;
     const target = await openPushTarget(platform, key, link.id, sealed);
-    const result = target === null ? "failed" : await waking.pusher.push(target, { id, assistant: { kind: client.kind, host: client.host }, expiresAt });
+    const result =
+      target === null
+        ? "failed"
+        : await waking.pusher.push(target, { id, assistant: { kind: client.kind, host: client.host }, expiresAt });
     if (result === "sent") return true;
     if (result === "gone") await files.forgetPush(link.id, sealed);
     await files.unwake(id, link.id, mark, clock.now());
@@ -122,21 +136,36 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
   }
 
   /** Writes the request or wakes it again; what to do next (the mark of a wake this call took and its expiry), or the answer. */
-  async function ask(id: string, request: FileRequest, row: FileRequestRecord | null): Promise<{ wake: string | null; expiresAt: number } | FileFetch> {
+  async function ask(
+    id: string,
+    request: FileRequest,
+    row: FileRequestRecord | null,
+  ): Promise<{ wake: string | null; expiresAt: number } | FileFetch> {
     const now = clock.now();
     const day = berlinToday(clock);
     const mark = randomId(platform);
     if (row === null) {
       const expiresAt = now + COPY_MS;
       const sealed = await sealFileRequest(platform, key, link.id, id, request);
-      const asked = await files.ask({ id, linkId: link.id, sealed, expiresAt, mark }, { now, day, perDay: FILES_PER_DAY, maxWaiting: MAX_WAITING });
+      const asked = await files.ask(
+        { id, linkId: link.id, sealed, expiresAt, mark },
+        { now, day, perDay: FILES_PER_DAY, maxWaiting: MAX_WAITING },
+      );
       if (asked === "limited") return { kind: "limited", retryAfter: untilMidnight(clock) };
       if (asked === "full") return { kind: "busy" };
       if (asked === "gone") return { kind: "ended" };
       return { wake: asked === "asked" ? mark : null, expiresAt };
     }
-    const woken = await files.wake(id, link.id, mark, { now, day, perDay: FILES_PER_DAY, again: AGAIN_MS, stale: CLAIM_MS });
-    return woken === "limited" ? { kind: "limited", retryAfter: untilMidnight(clock) } : { wake: woken === "woken" ? mark : null, expiresAt: row.expiresAt };
+    const woken = await files.wake(id, link.id, mark, {
+      now,
+      day,
+      perDay: FILES_PER_DAY,
+      again: AGAIN_MS,
+      stale: CLAIM_MS,
+    });
+    return woken === "limited"
+      ? { kind: "limited", retryAfter: untilMidnight(clock) }
+      : { wake: woken === "woken" ? mark : null, expiresAt: row.expiresAt };
   }
 
   return {
@@ -150,9 +179,12 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
       }
       // A copy within its hour, or the device's "can't" of the last half minute, answers without waking anyone; so does a wake of
       // the last half minute whose push didn't go out.
-      const recent = row !== null && (row.state === "stored" || (row.state === "unavailable" && (row.answeredAt ?? 0) > clock.now() - AGAIN_MS));
+      const recent =
+        row !== null &&
+        (row.state === "stored" || (row.state === "unavailable" && (row.answeredAt ?? 0) > clock.now() - AGAIN_MS));
       if (row !== null && recent) return (await answered(row)) as FileFetch;
-      if (row !== null && givenBack(row) && row.pushedAt > clock.now() - AGAIN_MS) return { kind: "no_answer", device, woken: false };
+      if (row !== null && givenBack(row) && row.pushedAt > clock.now() - AGAIN_MS)
+        return { kind: "no_answer", device, woken: false };
       const next = await ask(id, request, row);
       if ("kind" in next) return next;
       // Not woken by this call: woken by another a moment ago, which the wait shares (one whose push didn't go out answered above),
@@ -176,7 +208,8 @@ export function fileFetcher(deps: FileFetcherDeps): FileAccess {
         if (current === null) return { kind: "ended" };
         // The wake this call shared was given back while its push was on the way, or the claim it waited on was taken back (another
         // call's wake of a claim that died) for a device nobody pushed: either way nobody woke it.
-        if (givenBack(current) || (!pushed && current.state === "waiting")) return { kind: "no_answer", device, woken: false };
+        if (givenBack(current) || (!pushed && current.state === "waiting"))
+          return { kind: "no_answer", device, woken: false };
         const done = answered(current);
         if (done !== null) return done;
       }

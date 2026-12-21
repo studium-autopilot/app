@@ -32,7 +32,10 @@ export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: Qui
   const { colors } = useTheme();
   const { pad } = useLayout();
   // Whether a week has sessions doesn't depend on the hour: worked out once a day.
-  const quiet = useMemo(() => quietWeek(timetable, study.calendar, monday, { date: today, minute: 0 }), [timetable, study.calendar, monday, today]);
+  const quiet = useMemo(
+    () => quietWeek(timetable, study.calendar, monday, { date: today, minute: 0 }),
+    [timetable, study.calendar, monday, today],
+  );
   const rows = useMemo(
     () => weekAgenda(study, today, monday).filter((row) => !(row.kind === "event" && repeatsHeading(row.event, empty))),
     [study, today, monday, empty],
@@ -41,7 +44,10 @@ export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: Qui
   const next = quiet.nextTeachingWeek;
   const leads = next !== null && onShowWeek !== undefined;
   const [expanded, setExpanded] = useState(false);
-  const items = rows.map((row, index) => ({ key: `${row.kind}-${row.date}-${index}`, node: <CompactAgendaRow row={row} today={today} /> }));
+  const items = rows.map((row, index) => ({
+    key: `${row.kind}-${row.date}-${index}`,
+    node: <CompactAgendaRow row={row} today={today} />,
+  }));
   return (
     <View style={styles.wrap}>
       <View style={styles.what}>
@@ -54,8 +60,19 @@ export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: Qui
       </View>
       {rows.length ? (
         // The rows reach the card's edges, as a list in a card does; last in it, its bottom too.
-        <View style={[styles.rows, { marginHorizontal: -pad, marginBottom: leads || !last ? 0 : -pad, borderTopColor: colors.border }]}>
-          <FitRows rows={items} expanded={expanded} onExpand={setExpanded} moreLabel={(n) => count(n, "weiterer Eintrag", "weitere Einträge")} limit={ROWS_SHOWN} />
+        <View
+          style={[
+            styles.rows,
+            { marginHorizontal: -pad, marginBottom: leads || !last ? 0 : -pad, borderTopColor: colors.border },
+          ]}
+        >
+          <FitRows
+            rows={items}
+            expanded={expanded}
+            onExpand={setExpanded}
+            moreLabel={(n) => count(n, "weiterer Eintrag", "weitere Einträge")}
+            limit={ROWS_SHOWN}
+          />
         </View>
       ) : (
         // In the meta line's size: it closes what the line above says, it doesn't outweigh it.
@@ -66,7 +83,13 @@ export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: Qui
       {next !== null && leads ? (
         <View style={styles.next}>
           {/* The quiet button's own padding pulled back, so its words start where the lines above do. */}
-          <Button label="Zur nächsten Vorlesungswoche" variant="quiet" small flush="leading" onPress={() => onShowWeek?.(next)} />
+          <Button
+            label="Zur nächsten Vorlesungswoche"
+            variant="quiet"
+            small
+            flush="leading"
+            onPress={() => onShowWeek?.(next)}
+          />
           <Txt variant="small" tone="muted" tabular>
             {joinParts(`KW ${isoWeek(next).week}`, dateRange(next, addDays(next, 4), today))}
           </Txt>

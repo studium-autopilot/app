@@ -1,13 +1,33 @@
-import { addDays, chooseShare, MAX_DAILY_MINUTES, mondayOf, semesterOfDate, targetAsGrade } from "@studium-autopilot/core";
+import {
+  addDays,
+  chooseShare,
+  MAX_DAILY_MINUTES,
+  mondayOf,
+  semesterOfDate,
+  targetAsGrade,
+} from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { joinParts, MenuRow, minutes, RowGroup, Segmented, Sheet, shortDate, SPACE, SwitchRow, Txt, weekdayLong } from "../../ui";
+import {
+  joinParts,
+  MenuRow,
+  minutes,
+  RowGroup,
+  Segmented,
+  Sheet,
+  shortDate,
+  SPACE,
+  SwitchRow,
+  Txt,
+  weekdayLong,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 
 const SHARES = ["60", "70", "80"] as const;
 const MINUTE_CHOICES = Array.from({ length: 360 / 15 + 1 }, (_, i) => i * 15).filter((m) => m <= MAX_DAILY_MINUTES);
 /** Quarter hours, plus a stored value between them. */
-const choicesWith = (value: number) => (MINUTE_CHOICES.includes(value) ? MINUTE_CHOICES : [...MINUTE_CHOICES, value].sort((x, y) => x - y));
+const choicesWith = (value: number) =>
+  MINUTE_CHOICES.includes(value) ? MINUTE_CHOICES : [...MINUTE_CHOICES, value].sort((x, y) => x - y);
 
 /** The Lernplan's settings, for all modules: when everything should be understood, pre-learning, study time, plan start. */
 export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -15,7 +35,9 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
   const actions = useActions();
   const { today } = useNow();
   const { settings } = plan;
-  const share = settings.sharePercent ?? Math.round(chooseShare(null, targetAsGrade(study.catalog.grades, study.profile.targetGrade)).share * 100);
+  const share =
+    settings.sharePercent ??
+    Math.round(chooseShare(null, targetAsGrade(study.catalog.grades, study.profile.targetGrade)).share * 100);
   const semester = semesterOfDate(today);
   const monday = mondayOf(today);
   const from = settings.start?.semester === semester ? settings.start.from : null;
@@ -29,7 +51,10 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
             onChange={(key) => void actions.setPlanSettings({ sharePercent: Number(key) })}
           />
           <Txt variant="meta" tone="muted">
-            {joinParts("der Zeit bis zur Prüfung", ...plan.modules.map((m) => `${m.moduleCode} bis ${shortDate(m.target, today)}`))}
+            {joinParts(
+              "der Zeit bis zur Prüfung",
+              ...plan.modules.map((m) => `${m.moduleCode} bis ${shortDate(m.target, today)}`),
+            )}
           </Txt>
         </View>
       </RowGroup>
@@ -47,7 +72,9 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
             { key: "start", label: "mit Semesterbeginn" },
             { key: "week", label: from && from !== monday ? `ab ${shortDate(from, today)}` : "ab dieser Woche" },
           ]}
-          onChange={(key) => void actions.setPlanSettings({ start: { semester, from: key === "week" ? (from ?? monday) : null } })}
+          onChange={(key) =>
+            void actions.setPlanSettings({ start: { semester, from: key === "week" ? (from ?? monday) : null } })
+          }
         />
       </RowGroup>
       <RowGroup label="Lernzeit">
@@ -57,7 +84,9 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
             title={weekdayLong(addDays(monday, i))}
             value={String(value)}
             options={choicesWith(value).map((m) => ({ key: String(m), label: m ? minutes(m) : "keine" }))}
-            onChange={(key) => void actions.setPlanSettings({ minutes: settings.minutes.map((m, j) => (j === i ? Number(key) : m)) })}
+            onChange={(key) =>
+              void actions.setPlanSettings({ minutes: settings.minutes.map((m, j) => (j === i ? Number(key) : m)) })
+            }
           />
         ))}
       </RowGroup>

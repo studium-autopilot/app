@@ -34,9 +34,12 @@ export function useMeasuredRows() {
   const [drawn, setDrawn] = useState<DrawnHeights>({ layout: "", heights: {} });
   // This frame's reports, taken in at its end; a report in another layout drops those of the one before.
   const batch = useRef<{ layout: string; reports: Record<string, number>; frame: number } | null>(null);
-  useEffect(() => () => {
-    if (batch.current) cancelAnimationFrame(batch.current.frame);
-  }, []);
+  useEffect(
+    () => () => {
+      if (batch.current) cancelAnimationFrame(batch.current.frame);
+    },
+    [],
+  );
   return (layout: string, parts: readonly ListPart[], lineOf: string) => {
     const heights = drawn.layout === layout ? drawn.heights : {};
     const report = (id: string, height: number) => {
@@ -55,7 +58,10 @@ export function useMeasuredRows() {
     };
     const measure = (id: string): MeasureModifiers => [onGeometryChange(({ height }) => report(id, height))];
     const line = heights[text(lineOf)] ?? null;
-    const rows = measuredRows(parts.map(({ id, row }) => ({ height: heights[id], row, text: row ? heights[text(id)] : undefined })), line);
+    const rows = measuredRows(
+      parts.map(({ id, row }) => ({ height: heights[id], row, text: row ? heights[text(id)] : undefined })),
+      line,
+    );
     return { rows, line, measure, measureText: (id: string) => measure(text(id)) };
   };
 }

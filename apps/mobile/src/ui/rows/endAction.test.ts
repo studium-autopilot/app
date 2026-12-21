@@ -30,8 +30,12 @@ describe("endAction", () => {
 describe("endState", () => {
   const toggle = () => undefined;
   it("reads a labelled check that toggles as checked, not selected", () => {
-    expect(endState({ kind: "check", checked: true, label: "Kapitel abhaken", onToggle: toggle })).toEqual({ checked: true });
-    expect(endState({ kind: "check", checked: false, label: "Kapitel abhaken", onToggle: toggle })).toEqual({ checked: false });
+    expect(endState({ kind: "check", checked: true, label: "Kapitel abhaken", onToggle: toggle })).toEqual({
+      checked: true,
+    });
+    expect(endState({ kind: "check", checked: false, label: "Kapitel abhaken", onToggle: toggle })).toEqual({
+      checked: false,
+    });
   });
 
   it("reads a choice made as selected", () => {

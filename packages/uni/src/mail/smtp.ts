@@ -63,7 +63,11 @@ async function exchange(channel: SmtpChannel, line: string, timeoutMs: number): 
 }
 
 /** One command line and its reply code. */
-export async function smtpCommand(channel: SmtpChannel, line: string, timeoutMs: number = MAIL_LIMITS.readTimeoutMs): Promise<SmtpReply> {
+export async function smtpCommand(
+  channel: SmtpChannel,
+  line: string,
+  timeoutMs: number = MAIL_LIMITS.readTimeoutMs,
+): Promise<SmtpReply> {
   const { code, enhanced } = await exchange(channel, line, timeoutMs);
   return { code, enhanced };
 }
@@ -85,7 +89,10 @@ function extensionsOf(answer: Answer): Map<string, string[]> {
   const words = new Map<string, string[]>();
   for (const line of answer.lines.slice(1)) {
     const [keyword = "", ...rest] = line.trim().split(/\s+/);
-    words.set(keyword.toUpperCase(), rest.map((word) => word.toUpperCase()));
+    words.set(
+      keyword.toUpperCase(),
+      rest.map((word) => word.toUpperCase()),
+    );
   }
   return words;
 }
@@ -109,9 +116,11 @@ export async function openSmtp(deps: SmtpDeps): Promise<{ outcome: LoginOutcome;
   };
   const unavailable = (status: number | null, error: UniErrorKind | null) =>
     stop({ kind: "unavailable", passwordSent, step, status, error, trace: trace.toString() });
-  const unclear = (detail: string) => stop({ kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${detail}]` });
+  const unclear = (detail: string) =>
+    stop({ kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${detail}]` });
   /** A reply that isn't the expected one: 4xx is an outage, anything else unknown. */
-  const unexpected = (reply: SmtpReply, detail: string) => (reply.code >= 400 && reply.code < 500 ? unavailable(reply.code, null) : unclear(detail));
+  const unexpected = (reply: SmtpReply, detail: string) =>
+    reply.code >= 400 && reply.code < 500 ? unavailable(reply.code, null) : unclear(detail);
   const say = async (line: string, kind: string): Promise<Answer> => {
     if (!channel) throw new MailClosedError();
     const answer = await exchange(channel, line, MAIL_LIMITS.readTimeoutMs);
@@ -145,8 +154,13 @@ export async function openSmtp(deps: SmtpDeps): Promise<{ outcome: LoginOutcome;
     step = "password";
     passwordSent = true;
     const auth = await say(`AUTH PLAIN ${base64Encode(utf8Encode(`\u0000${username}\u0000${password}`))}`, "auth");
-    if (auth.code === 235) return { outcome: { kind: "ok", passwordSent }, session: { ...channel, extensions: new Set(extensions.keys()), sizeLimit } };
-    if (auth.code === 535 && (auth.enhanced === "5.7.8" || /authentication fail/i.test(auth.lines.join(" ")))) return await stop({ kind: "rejected" });
+    if (auth.code === 235)
+      return {
+        outcome: { kind: "ok", passwordSent },
+        session: { ...channel, extensions: new Set(extensions.keys()), sizeLimit },
+      };
+    if (auth.code === 535 && (auth.enhanced === "5.7.8" || /authentication fail/i.test(auth.lines.join(" "))))
+      return await stop({ kind: "rejected" });
     if (auth.code === 334) {
       // The server ignored the initial response and asks for it: cancel, never answer.
       await channel.socket.write(byteStringToBytes("*\r\n"));
@@ -158,10 +172,16 @@ export async function openSmtp(deps: SmtpDeps): Promise<{ outcome: LoginOutcome;
     if (isUniError(error) || error instanceof MailClosedError) {
       const kind = isUniError(error) ? error.kind : null;
       trace.add(step, 0, kind ?? "closed");
-      return { outcome: { kind: "unavailable", passwordSent, step, status: null, error: kind, trace: trace.toString() }, session: null };
+      return {
+        outcome: { kind: "unavailable", passwordSent, step, status: null, error: kind, trace: trace.toString() },
+        session: null,
+      };
     }
     if (error instanceof MailProtocolError) {
-      return { outcome: { kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${error.signature}]` }, session: null };
+      return {
+        outcome: { kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${error.signature}]` },
+        session: null,
+      };
     }
     throw error;
   }

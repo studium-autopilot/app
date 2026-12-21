@@ -35,11 +35,17 @@ export interface AreaCheck {
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Null for a track without an areas block. */
-export function areaCheck(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice): AreaCheck | null {
+export function areaCheck(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  choice: TrackChoice,
+): AreaCheck | null {
   const block = trackRules(catalog, choice).blocks.find((b) => b.pool.kind === "areas");
   if (!block || block.pool.kind !== "areas") return null;
   const pool = block.pool;
-  const tallies = new Map<AreaId, { ects: number; modules: ModuleCode[] }>(catalog.areas.map((area) => [area.id, { ects: 0, modules: [] }]));
+  const tallies = new Map<AreaId, { ects: number; modules: ModuleCode[] }>(
+    catalog.areas.map((area) => [area.id, { ects: 0, modules: [] }]),
+  );
   const unassigned: ModuleCode[] = [];
   for (const module of catalog.modules) {
     const assigned = assignment(catalog, module, stateOf(states, module.code), choice);

@@ -44,14 +44,18 @@ export function stepError({ kind, value, role, field, files }, { hasTime, sizeOf
   if (kind === "scroll" && !Number.isFinite(Number(value))) return `--scroll takes pixels: ${value}`;
   if ((kind === "wait" || kind === "clock") && !(Number(value) >= 0)) return `--${kind} takes milliseconds: ${value}`;
   if (kind === "clock" && !hasTime) return "--clock needs --time: the app's clock is the harness's only then";
-  if (kind === "shot" && !/^[a-z0-9-]+$/.test(value)) return `--shot takes a name of letters, digits and dashes: ${value}`;
+  if (kind === "shot" && !/^[a-z0-9-]+$/.test(value))
+    return `--shot takes a name of letters, digits and dashes: ${value}`;
   if (kind === "link" && !value.startsWith("/")) return `--link takes the link's path, from its first /: ${value}`;
   if (kind === "resize" && !sizeOf(value)) return `--resize takes a viewport's name or WxH: ${value}`;
   if (CHECK_KINDS.includes(kind) && !checkOf(kind, value)) return `--${kind} takes a text that isn't empty: "${value}"`;
-  if (role !== undefined && !PRESSES.includes(kind)) return `--role goes before --tap, --tap-exact or --long-press, not --${kind}`;
-  if (files !== undefined && !PRESSES.includes(kind)) return `--files goes before --tap, --tap-exact or --long-press, not --${kind}`;
+  if (role !== undefined && !PRESSES.includes(kind))
+    return `--role goes before --tap, --tap-exact or --long-press, not --${kind}`;
+  if (files !== undefined && !PRESSES.includes(kind))
+    return `--files goes before --tap, --tap-exact or --long-press, not --${kind}`;
   const missing = files?.split(",").find((path) => path === "" || !exists(path));
-  if (missing !== undefined) return `--files takes files separated by commas: ${missing === "" ? `"${files}" has an empty one` : `no file ${missing}`}`;
+  if (missing !== undefined)
+    return `--files takes files separated by commas: ${missing === "" ? `"${files}" has an empty one` : `no file ${missing}`}`;
   if (field !== undefined && kind !== "type") return `--field goes before --type, not --${kind}`;
   return null;
 }

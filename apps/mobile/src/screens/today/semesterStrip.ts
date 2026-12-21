@@ -28,7 +28,13 @@ const ORDER: readonly StripKind[] = ["lecture", "break", "exam", "free"];
 export function semesterStrip(semester: SemesterWeeks, today: IsoDate): SemesterStrip {
   const plan = planWeek(today);
   const weeks = semester.weeks.map((week): StripWeek => {
-    const kind: StripKind = week.examPeriod ? "exam" : week.kind === "lecture" ? "lecture" : week.kind === "break" ? "break" : "free";
+    const kind: StripKind = week.examPeriod
+      ? "exam"
+      : week.kind === "lecture"
+        ? "lecture"
+        : week.kind === "break"
+          ? "break"
+          : "free";
     return { monday: week.monday, kind, past: week.monday < plan.monday, now: week.monday === plan.monday };
   });
   const drawn = new Set(weeks.map((week) => week.kind));

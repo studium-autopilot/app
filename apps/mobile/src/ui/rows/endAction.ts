@@ -11,7 +11,14 @@ interface ToggleEnd {
  * VoiceOver and TalkBack read a pressable row as one button, the check circle inside it too, so the circle can't be reached on its
  * own. The row then carries the circle's toggle as an action of its own (swipe up or down, the actions menu) and its state.
  */
-export function endAction(end: ToggleEnd | null | undefined, pressable: boolean): { accessibilityActions: AccessibilityActionInfo[]; onAccessibilityAction: (event: AccessibilityActionEvent) => void; checked: boolean } | null {
+export function endAction(
+  end: ToggleEnd | null | undefined,
+  pressable: boolean,
+): {
+  accessibilityActions: AccessibilityActionInfo[];
+  onAccessibilityAction: (event: AccessibilityActionEvent) => void;
+  checked: boolean;
+} | null {
   const toggle = end?.onToggle;
   if (!pressable || !end || !toggle) return null;
   return {
@@ -24,7 +31,10 @@ export function endAction(end: ToggleEnd | null | undefined, pressable: boolean)
 }
 
 /** A row's end as the row's own state reads it. */
-type StateEnd = { kind: "check" | "select"; checked: boolean; label?: string; onToggle?: () => void } | { kind: "pick"; picked: boolean } | { kind: string };
+type StateEnd =
+  | { kind: "check" | "select"; checked: boolean; label?: string; onToggle?: () => void }
+  | { kind: "pick"; picked: boolean }
+  | { kind: string };
 
 /**
  * What a pressable row's state says of its end: a choice made ("Auswählen", the checkmark of one of several, a list's unlabelled

@@ -19,18 +19,25 @@ export const ENDED_TOKENS = JSON.stringify({ access: [], refresh: [], redeemed: 
 const STALE_LINKS = `SELECT id FROM links WHERE text_at IS NOT NULL AND (seen_at <= ?1 OR (paired_at <= ?2 AND id NOT IN (
   SELECT link_id FROM grants WHERE NOT (refresh_expires_at <= ?3 AND acknowledged_at IS NOT NULL))))`;
 
-export function d1Janitor(db: D1Database): Pick<ConnectorStore, "deleteExpired" | "sweep"> & { staleLinks(cutoffs: SweepCutoffs): Promise<string[]> } {
+export function d1Janitor(
+  db: D1Database,
+): Pick<ConnectorStore, "deleteExpired" | "sweep"> & { staleLinks(cutoffs: SweepCutoffs): Promise<string[]> } {
   const changes = (result: { meta: { changes: number } } | undefined) => result?.meta.changes ?? 0;
   return {
     async staleLinks(cutoffs) {
-      const { results } = await db.prepare(STALE_LINKS).bind(cutoffs.unseenSince, cutoffs.unpairedSince, cutoffs.now).all<{ id: string }>();
+      const { results } = await db
+        .prepare(STALE_LINKS)
+        .bind(cutoffs.unseenSince, cutoffs.unpairedSince, cutoffs.now)
+        .all<{ id: string }>();
       return results.map((row) => row.id);
     },
     async deleteExpired(cutoffs) {
       const [pending, approvals, clients] = await db.batch([
         db.prepare("DELETE FROM pending WHERE expires_at <= ?").bind(cutoffs.now),
         expiredApprovals(db, cutoffs.now),
-        db.prepare("DELETE FROM clients WHERE created_at <= ? AND id NOT IN (SELECT client_id FROM grants)").bind(cutoffs.unusedClientsSince),
+        db
+          .prepare("DELETE FROM clients WHERE created_at <= ? AND id NOT IN (SELECT client_id FROM grants)")
+          .bind(cutoffs.unusedClientsSince),
         recountClients(db),
       ]);
       return { pending: changes(pending) + changes(approvals), clients: changes(clients) };
@@ -43,22 +50,41 @@ export function d1Janitor(db: D1Database): Pick<ConnectorStore, "deleteExpired" 
       // First: a link whose pack the janitor deleted but which was seen since, so it stays, names none (unless it uploaded anew).
       const [, pending, approvals, ended, grants, unseen, unpaired, clients] = await db.batch([
         db
-          .prepare("UPDATE links SET text_at = NULL, text_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND text_at <= ?")
+          .prepare(
+            "UPDATE links SET text_at = NULL, text_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND text_at <= ?",
+          )
           .bind(JSON.stringify(cutoffs.textsRemoved ?? []), cutoffs.now),
         db.prepare("DELETE FROM pending WHERE expires_at <= ?").bind(cutoffs.now),
         expiredApprovals(db, cutoffs.now),
         db
-          .prepare("UPDATE grants SET tokens = ?, ended_at = ?, version = version + 1 WHERE refresh_expires_at <= ? AND acknowledged_at IS NULL AND ended_at IS NULL")
+          .prepare(
+            "UPDATE grants SET tokens = ?, ended_at = ?, version = version + 1 WHERE refresh_expires_at <= ? AND acknowledged_at IS NULL AND ended_at IS NULL",
+          )
           .bind(ENDED_TOKENS, cutoffs.now, cutoffs.now),
-        db.prepare("DELETE FROM grants WHERE refresh_expires_at <= ? AND acknowledged_at IS NOT NULL").bind(cutoffs.now),
-        db.prepare("DELETE FROM links WHERE seen_at <= ? AND id NOT IN (SELECT value FROM json_each(?))").bind(cutoffs.unseenSince, keep),
-        db.prepare("DELETE FROM links WHERE paired_at <= ? AND id NOT IN (SELECT link_id FROM grants) AND id NOT IN (SELECT value FROM json_each(?))").bind(cutoffs.unpairedSince, keep),
-        db.prepare("DELETE FROM clients WHERE created_at <= ? AND id NOT IN (SELECT client_id FROM grants)").bind(cutoffs.unusedClientsSince),
+        db
+          .prepare("DELETE FROM grants WHERE refresh_expires_at <= ? AND acknowledged_at IS NOT NULL")
+          .bind(cutoffs.now),
+        db
+          .prepare("DELETE FROM links WHERE seen_at <= ? AND id NOT IN (SELECT value FROM json_each(?))")
+          .bind(cutoffs.unseenSince, keep),
+        db
+          .prepare(
+            "DELETE FROM links WHERE paired_at <= ? AND id NOT IN (SELECT link_id FROM grants) AND id NOT IN (SELECT value FROM json_each(?))",
+          )
+          .bind(cutoffs.unpairedSince, keep),
+        db
+          .prepare("DELETE FROM clients WHERE created_at <= ? AND id NOT IN (SELECT client_id FROM grants)")
+          .bind(cutoffs.unusedClientsSince),
         // Once a night the link count is taken afresh (a row read per link), so it can't drift from the table.
         db.prepare("UPDATE totals SET links = (SELECT COUNT(*) FROM links)"),
         recountClients(db),
       ]);
-      return { pending: changes(pending) + changes(approvals), grants: changes(ended) + changes(grants), links: changes(unseen) + changes(unpaired), clients: changes(clients) };
+      return {
+        pending: changes(pending) + changes(approvals),
+        grants: changes(ended) + changes(grants),
+        links: changes(unseen) + changes(unpaired),
+        clients: changes(clients),
+      };
     },
   };
 }

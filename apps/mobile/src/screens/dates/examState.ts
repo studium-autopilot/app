@@ -20,9 +20,19 @@ export interface ExamRegistration {
 }
 
 /** `alma`: never for an interim test, which no registration in Alma covers. */
-export function examRegistration(exam: Exam, window: Registration | null, alma: AlmaExamState | null): ExamRegistration {
+export function examRegistration(
+  exam: Exam,
+  window: Registration | null,
+  alma: AlmaExamState | null,
+): ExamRegistration {
   const registered = exam.moduleStatus === "registered" || (!exam.interimTest && alma?.kind === "registered");
-  const missing = !registered && !exam.interimTest && !exam.done && window !== null && window.phase !== "upcoming" && alma?.kind === "absent";
+  const missing =
+    !registered &&
+    !exam.interimTest &&
+    !exam.done &&
+    window !== null &&
+    window.phase !== "upcoming" &&
+    alma?.kind === "absent";
   return { registered, alma: exam.interimTest ? null : alma, missing, window };
 }
 
@@ -35,7 +45,11 @@ export interface Readiness {
 }
 
 /** How ready the student is for a module's exam; null when the module has neither a plan nor a deck. */
-export function examReadiness(code: ModuleCode, plans: readonly PlanModule[], decks: readonly DeckRow[]): Readiness | null {
+export function examReadiness(
+  code: ModuleCode,
+  plans: readonly PlanModule[],
+  decks: readonly DeckRow[],
+): Readiness | null {
   const plan = plans.find((p) => p.moduleCode === code);
   const own = decks.filter((row) => row.deck.moduleCode === code && !row.deck.paused);
   if (!plan && !own.length) return null;
@@ -92,14 +106,21 @@ export function resultOpen(exam: Exam, registration: ExamRegistration, result: E
  * exam, never for an interim test); the attempt on an exam still ahead (an earlier exam of the module
  * was another attempt); "Zwischentest" only where the title doesn't say it.
  */
-export function examPills(exam: Exam, title: string, registration: ExamRegistration, result: ExamResult | undefined, attempt: number | undefined): StatePill[] {
+export function examPills(
+  exam: Exam,
+  title: string,
+  registration: ExamRegistration,
+  result: ExamResult | undefined,
+  attempt: number | undefined,
+): StatePill[] {
   const pills: StatePill[] = [];
   if (result) pills.push(RESULT_PILL[result]);
   else if (resultOpen(exam, registration, result)) pills.push({ label: "Ergebnis offen", tone: "neutral" });
   else if (registration.registered && !exam.interimTest) pills.push({ label: "angemeldet", tone: "good" });
   else if (registration.alma?.kind === "status") pills.push({ label: registration.alma.text, tone: "warn" });
   else if (registration.missing) pills.push({ label: "nicht angemeldet", tone: "warn" });
-  if (attempt !== undefined && attempt >= 2 && exam.open && !exam.interimTest) pills.push({ label: `${attempt}. Versuch`, tone: attempt >= 3 ? "warn" : "neutral" });
+  if (attempt !== undefined && attempt >= 2 && exam.open && !exam.interimTest)
+    pills.push({ label: `${attempt}. Versuch`, tone: attempt >= 3 ? "warn" : "neutral" });
   if (exam.interimTest && !/zwischentest/i.test(title)) pills.push({ label: "Zwischentest", tone: "info" });
   return pills;
 }

@@ -8,7 +8,15 @@ import * as v from "valibot";
 import { isAllowedLink, moduleCode, optionalLine, requiredLine, semesterName } from "../fields";
 import { parseListFile, type ListParse } from "../listFile";
 
-const LINK_DOMAINS: readonly string[] = ["uni-tuebingen.de", "ibs-bw.de", "doi.org", "core-econ.org", "springer.com", "pearson.de", "proquest.com"];
+const LINK_DOMAINS: readonly string[] = [
+  "uni-tuebingen.de",
+  "ibs-bw.de",
+  "doi.org",
+  "core-econ.org",
+  "springer.com",
+  "pearson.de",
+  "proquest.com",
+];
 const SECRET_PARAM = /[?&](?:token|sid|session|sessionid|jsessionid|phpsessid|ticket|key|auth|signature)=/i;
 const WORK_ID = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 /** A K10plus record number (PPN): 7–13 characters, digits with an `X` check digit allowed at the end. */
@@ -18,7 +26,10 @@ const link = v.union(
   [
     v.object({
       text: requiredLine(40),
-      url: v.pipe(v.string("type"), v.check((url: string) => isAllowedLink(url, LINK_DOMAINS) && !SECRET_PARAM.test(url), "link")),
+      url: v.pipe(
+        v.string("type"),
+        v.check((url: string) => isAllowedLink(url, LINK_DOMAINS) && !SECRET_PARAM.test(url), "link"),
+      ),
     }),
     v.object({ text: requiredLine(40), unterlage: v.looseObject({}) }),
   ],
@@ -79,6 +90,9 @@ export function parseLiteratureFile(json: unknown): ListParse<V1Literature> {
     key: "module",
     maxEntries: 60,
     entry: v1LiteratureSchema,
-    idOf: (entry) => (typeof entry.code === "string" && typeof entry.semester === "string" ? `${entry.code}|${entry.semester}` : undefined),
+    idOf: (entry) =>
+      typeof entry.code === "string" && typeof entry.semester === "string"
+        ? `${entry.code}|${entry.semester}`
+        : undefined,
   });
 }

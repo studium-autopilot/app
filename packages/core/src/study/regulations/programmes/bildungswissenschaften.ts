@@ -7,13 +7,22 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 
 const BT_BED = { doc: "BT B.Ed. Bildungswissenschaften", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
-const BT_BED_2020 = { doc: "BT B.Ed. Bildungswissenschaften (Änderung 2020)", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
+const BT_BED_2020 = {
+  doc: "BT B.Ed. Bildungswissenschaften (Änderung 2020)",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2020/`,
+};
 const BT_IV = { doc: "BT IV B.Ed. Vorleistungen Masterstudium", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
 const BT_MED = { doc: "BT M.Ed. Bildungswissenschaften", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
-const BT_MED_2020 = { doc: "BT M.Ed. Bildungswissenschaften (Änderung 2020)", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
+const BT_MED_2020 = {
+  doc: "BT M.Ed. Bildungswissenschaften (Änderung 2020)",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2020/`,
+};
 
 export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
   {
@@ -22,7 +31,8 @@ export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
     procedure: "bed2015",
     allExamsBy: {
       studySemester: 12,
-      wording: "Wer die Frist in den Bildungswissenschaften überschreitet, verliert den Prüfungsanspruch für den ganzen B.Ed.",
+      wording:
+        "Wer die Frist in den Bildungswissenschaften überschreitet, verliert den Prüfungsanspruch für den ganzen B.Ed.",
       sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")],
     },
     trackChoice: null,
@@ -33,12 +43,20 @@ export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
       wording: "Abschlussnote: Schnitt von Bildungswissenschaft I und II nach ECTS gewichtet",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED, ref: "§ 7 S. 1", page: "S. 495" }, { ...BT_BED, ref: "§ 7 S. 2", page: "S. 495" }, atBed("§ 14 Abs. 3 S. 2")],
+      sources: [
+        { ...BT_BED, ref: "§ 7 S. 1", page: "S. 495" },
+        { ...BT_BED, ref: "§ 7 S. 2", page: "S. 495" },
+        atBed("§ 14 Abs. 3 S. 2"),
+      ],
     },
     additional: {
       maxEcts: 24,
-      wording: "nur Module des M.Ed. vorab (BWS-ME 2 bis 6), ab 150 CP, über beide Fächer und die Bildungswissenschaften zusammen",
-      sources: [{ ...BT_BED_2020, ref: "§ 3 Abs. 3", page: "S. 320 f." }, { ...BT_IV, ref: "§ 1 Abs. 2", page: "S. 366" }],
+      wording:
+        "nur Module des M.Ed. vorab (BWS-ME 2 bis 6), ab 150 CP, über beide Fächer und die Bildungswissenschaften zusammen",
+      sources: [
+        { ...BT_BED_2020, ref: "§ 3 Abs. 3", page: "S. 320 f." },
+        { ...BT_IV, ref: "§ 1 Abs. 2", page: "S. 366" },
+      ],
     },
   },
   {
@@ -48,18 +66,23 @@ export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "WS 2018/19",
       until: null,
-      sources: [{ ...BT_MED, ref: "§ 9 S. 2", page: "S. 833" }, { ...BT_MED_2020, ref: "Art. 2 S. 2 bis 5", page: "S. 111 f." }],
+      sources: [
+        { ...BT_MED, ref: "§ 9 S. 2", page: "S. 833" },
+        { ...BT_MED_2020, ref: "Art. 2 S. 2 bis 5", page: "S. 111 f." },
+      ],
     },
     procedure: "med2018",
     allExamsBy: {
       studySemester: 8,
-      wording: "Ohne das Schulpraxissemester; wer die Frist in den Bildungswissenschaften überschreitet, verliert den Prüfungsanspruch für den ganzen M.Ed.",
+      wording:
+        "Ohne das Schulpraxissemester; wer die Frist in den Bildungswissenschaften überschreitet, verliert den Prüfungsanspruch für den ganzen M.Ed.",
       sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")],
     },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bestandenes Schulpraxissemester; bei einer Arbeit im Bereich Sprachliche Heterogenität auch mindestens 6 CP dieses Bereichs in BWS-ME 6",
+        wording:
+          "Bestandenes Schulpraxissemester; bei einer Arbeit im Bereich Sprachliche Heterogenität auch mindestens 6 CP dieses Bereichs in BWS-ME 6",
         ects: null,
         sources: [atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5"), { ...BT_MED_2020, ref: "§ 6", page: "S. 111 f." }],
       },
@@ -70,8 +93,17 @@ export const BILDUNGSWISSENSCHAFTEN_RULES: readonly StudyRules[] = [
       wording: "Abschlussnote: Schnitt der benoteten Module BWS-ME 2 bis 5 nach ECTS gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 8 S. 1", page: "S. 832 f." }, { ...BT_MED, ref: "§ 8 S. 2", page: "S. 833" }, atMed("§ 14 Abs. 3 S. 2"), atMed("§ 21 Abs. 2 S. 1")],
+      sources: [
+        { ...BT_MED, ref: "§ 8 S. 1", page: "S. 832 f." },
+        { ...BT_MED, ref: "§ 8 S. 2", page: "S. 833" },
+        atMed("§ 14 Abs. 3 S. 2"),
+        atMed("§ 21 Abs. 2 S. 1"),
+      ],
     },
-    additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
+    additional: {
+      maxEcts: 21,
+      wording: "über beide Fächer und die Bildungswissenschaften zusammen",
+      sources: [atMed("§ 1 Abs. 4 S. 4")],
+    },
   },
 ];

@@ -70,7 +70,11 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
       title="Importieren"
       closeLabel="Abbrechen"
       // In the bar as every form's commit, visible above the keyboard and a long text.
-      action={{ label: busy ? "Wird übernommen …" : "Übernehmen", onPress: () => void apply(), disabled: !current || !!nothing || busy }}
+      action={{
+        label: busy ? "Wird übernommen …" : "Übernehmen",
+        onPress: () => void apply(),
+        disabled: !current || !!nothing || busy,
+      }}
       keyboard
       gap={SPACE.l}
     >
@@ -83,14 +87,36 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
           </Txt>
         ) : null}
       </View>
-      <TextField label="Text" value={text} onChangeText={(t) => { setText(t); setSource(null); }} multiline lines={8} placeholder={"Frage :: Antwort\nBegriff ::: Erklärung\nDie {{c1::Lücke}} im Satz."} autoCapitalize="none" autoCorrect={false} />
+      <TextField
+        label="Text"
+        value={text}
+        onChangeText={(t) => {
+          setText(t);
+          setSource(null);
+        }}
+        multiline
+        lines={8}
+        placeholder={"Frage :: Antwort\nBegriff ::: Erklärung\nDie {{c1::Lücke}} im Satz."}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
       {preview ? (
         <Card label="Vorschau">
-          <Txt variant="rowTitle" tabular>{importCounts(preview)}</Txt>
+          <Txt variant="rowTitle" tabular>
+            {importCounts(preview)}
+          </Txt>
           {preview.warnings.slice(0, 12).map((w, i) => (
-            <Txt key={i} variant="meta" tone="warn">{`Zeile ${w.line}: ${IMPORT_WARNING_TEXT[w.reason] ?? w.reason}`}</Txt>
+            <Txt
+              key={i}
+              variant="meta"
+              tone="warn"
+            >{`Zeile ${w.line}: ${IMPORT_WARNING_TEXT[w.reason] ?? w.reason}`}</Txt>
           ))}
-          {preview.warnings.length > 12 ? <Txt variant="meta" tone="muted">{moreWarnings(preview.warnings.length - 12)}</Txt> : null}
+          {preview.warnings.length > 12 ? (
+            <Txt variant="meta" tone="muted">
+              {moreWarnings(preview.warnings.length - 12)}
+            </Txt>
+          ) : null}
         </Card>
       ) : null}
     </SheetScreen>

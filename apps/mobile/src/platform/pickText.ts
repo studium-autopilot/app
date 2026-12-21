@@ -6,7 +6,10 @@ import { File } from "expo-file-system";
  * cancelled. The only file reads the screens do: the text goes straight to `previewImport` or `previewObsidianImport`.
  */
 export async function pickText(): Promise<{ name: string; text: string } | null> {
-  const result = await DocumentPicker.getDocumentAsync({ type: ["text/*", "public.plain-text", "public.text", "*/*"], copyToCacheDirectory: true });
+  const result = await DocumentPicker.getDocumentAsync({
+    type: ["text/*", "public.plain-text", "public.text", "*/*"],
+    copyToCacheDirectory: true,
+  });
   if (result.canceled) return null;
   const asset = result.assets[0];
   if (!asset) return null;
@@ -16,7 +19,13 @@ export async function pickText(): Promise<{ name: string; text: string } | null>
 
 /** Several text files at once (an Obsidian vault's deck notes and review logs); empty when cancelled. */
 export async function pickTexts(): Promise<{ name: string; text: string }[]> {
-  const result = await DocumentPicker.getDocumentAsync({ type: ["text/*", "public.plain-text", "public.text", "*/*"], copyToCacheDirectory: true, multiple: true });
+  const result = await DocumentPicker.getDocumentAsync({
+    type: ["text/*", "public.plain-text", "public.text", "*/*"],
+    copyToCacheDirectory: true,
+    multiple: true,
+  });
   if (result.canceled) return [];
-  return Promise.all(result.assets.map(async (asset) => ({ name: asset.name, text: await new File(asset.uri).text() })));
+  return Promise.all(
+    result.assets.map(async (asset) => ({ name: asset.name, text: await new File(asset.uri).text() })),
+  );
 }

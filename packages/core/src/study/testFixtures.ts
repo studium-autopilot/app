@@ -103,7 +103,12 @@ export function catalogWith(...modules: ModuleFacts[]): ProgrammeCatalog {
 }
 
 /** An invented module of the Schwerpunkte: on no list of any track, counting in its areas. */
-export function focusModule(code: string, areas: readonly string[], ects: number, overrides: Partial<ModuleFacts> = {}): ModuleFacts {
+export function focusModule(
+  code: string,
+  areas: readonly string[],
+  ects: number,
+  overrides: Partial<ModuleFacts> = {},
+): ModuleFacts {
   return {
     code,
     title: `Beispiel ${code}`,
@@ -124,9 +129,23 @@ export function series(id: string, overrides: Partial<CourseSeries> = {}): Cours
   return { id, source: "alma", kind: "lecture", title: `Kurs ${id}`, semester: "WS 2026/27", ...overrides };
 }
 
-export function session(seriesId: string, date: IsoDate, start: string, end: string, overrides: Partial<Session> = {}): Session {
+export function session(
+  seriesId: string,
+  date: IsoDate,
+  start: string,
+  end: string,
+  overrides: Partial<Session> = {},
+): Session {
   const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
-  return { seriesId, date, startMinute: minutes(start), endMinute: minutes(end), online: false, status: "normal", ...overrides };
+  return {
+    seriesId,
+    date,
+    startMinute: minutes(start),
+    endMinute: minutes(end),
+    online: false,
+    status: "normal",
+    ...overrides,
+  };
 }
 
 export function at(date: IsoDate, clock: string): BerlinTime {

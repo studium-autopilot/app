@@ -3,7 +3,8 @@
  * live region a screen reader (Narrator, NVDA) reads, hidden from sight. One region for the page, holding only the latest text:
  * it is emptied first and filled a moment later, so the same words said twice are read twice.
  */
-const HIDDEN = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;";
+const HIDDEN =
+  "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;";
 const SETTLE_MS = 50;
 
 let region = null;

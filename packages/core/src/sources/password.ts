@@ -8,9 +8,28 @@ import { cleanLine, nfkc } from "../text";
 /** One optional separator between letters catches "Pass-wort" and "P a s s w o r t". */
 const loose = (word: string) => [...word].map((ch) => (ch === " " ? "\\s+" : ch)).join("[\\s._-]?");
 const STRONG_WORDS = [
-  "passwort", "passwört", "passwoert", "password", "passwd", "pwd", "kennwort", "kennwört", "kennwoert",
-  "passcode", "kenncode", "zugangscode", "einschreibecode", "beitrittscode", "mot de passe", "enrolment key",
-  "enrollment key", "zugangsdaten", "einschreibeschlüssel", "beitrittsschlüssel", "zugangsschlüssel", "kursschlüssel",
+  "passwort",
+  "passwört",
+  "passwoert",
+  "password",
+  "passwd",
+  "pwd",
+  "kennwort",
+  "kennwört",
+  "kennwoert",
+  "passcode",
+  "kenncode",
+  "zugangscode",
+  "einschreibecode",
+  "beitrittscode",
+  "mot de passe",
+  "enrolment key",
+  "enrollment key",
+  "zugangsdaten",
+  "einschreibeschlüssel",
+  "beitrittsschlüssel",
+  "zugangsschlüssel",
+  "kursschlüssel",
   "schlüsselwort",
 ];
 /** A strong marker, its plural or genitive, but not the start of a longer word ("Passwortsicherheit"). */

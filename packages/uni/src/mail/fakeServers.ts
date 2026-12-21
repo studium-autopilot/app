@@ -51,8 +51,15 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
       for (const match of items.matchAll(/BODY\.PEEK\[([^\]]*)\](?:<(\d+)\.(\d+)>)?/g)) {
         const section = match[1] ?? "";
         const content = mail.parts[section];
-        const sliced = content === undefined ? null : match[2] !== undefined ? content.slice(Number(match[2]), Number(match[2]) + Number(match[3])) : content;
-        out.push(`BODY[${section}]${match[2] !== undefined ? `<${match[2]}>` : ""} ${sliced === null ? "NIL" : literal(sliced)}`);
+        const sliced =
+          content === undefined
+            ? null
+            : match[2] !== undefined
+              ? content.slice(Number(match[2]), Number(match[2]) + Number(match[3]))
+              : content;
+        out.push(
+          `BODY[${section}]${match[2] !== undefined ? `<${match[2]}>` : ""} ${sliced === null ? "NIL" : literal(sliced)}`,
+        );
       }
       return `* ${sequence} FETCH (${out.join(" ")})\r\n`;
     };
@@ -73,13 +80,20 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
         if (auth) {
           const [, user, password] = bytesToByteString(base64Decode(auth[1] ?? "")).split("\u0000");
           authenticated = user === options.username && password === options.password;
-          return authenticated ? ok("[CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS] Success") : `${tag} NO authentication failure\r\n`;
+          return authenticated
+            ? ok("[CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS] Success")
+            : `${tag} NO authentication failure\r\n`;
         }
         if (/^LOGOUT$/i.test(command)) return { reply: `* BYE logging out\r\n${ok()}`, close: true };
-        if (/^(NOOP|CAPABILITY)$/i.test(command)) return command === "CAPABILITY" ? `* CAPABILITY ${options.capabilities ?? IMAP_CAPABILITIES}\r\n${ok()}` : ok();
+        if (/^(NOOP|CAPABILITY)$/i.test(command))
+          return command === "CAPABILITY"
+            ? `* CAPABILITY ${options.capabilities ?? IMAP_CAPABILITIES}\r\n${ok()}`
+            : ok();
         if (!authenticated) return `${tag} BAD not authenticated\r\n`;
         if (/^LIST /i.test(command)) {
-          const lines = Object.keys(options.folders).map((name) => `* LIST (${options.attributes?.[name] ?? "\\HasNoChildren"}) "/" "${name}"\r\n`);
+          const lines = Object.keys(options.folders).map(
+            (name) => `* LIST (${options.attributes?.[name] ?? "\\HasNoChildren"}) "/" "${name}"\r\n`,
+          );
           return lines.join("") + ok();
         }
         const select = /^(SELECT|EXAMINE) "([^"]+)"$/i.exec(command);
@@ -96,7 +110,11 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
         if (search) {
           const criteria = search[1] ?? "";
           const uids = mails()
-            .filter((mail) => (criteria === "UNSEEN" ? !mail.flags.includes("\\Seen") : criteria === "ALL" || inSet(mail.uid, criteria.replace(/^UID /, ""))))
+            .filter((mail) =>
+              criteria === "UNSEEN"
+                ? !mail.flags.includes("\\Seen")
+                : criteria === "ALL" || inSet(mail.uid, criteria.replace(/^UID /, "")),
+            )
             .map((mail) => mail.uid);
           return `* SEARCH${uids.map((uid) => ` ${uid}`).join("")}\r\n${ok()}`;
         }
@@ -125,7 +143,14 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
             collect: { bytes: Number(append[3]) + 2 },
             onBytes: (bytes) => {
               const uid = Math.max(0, ...folder.map((mail) => mail.uid)) + 1;
-              folder.push({ uid, flags: (append[2] ?? "").split(" ").filter(Boolean), date: "11-Nov-2026 10:00:00 +0100", envelope: "NIL", bodystructure: "NIL", parts: { "": bytes.slice(0, -2) } });
+              folder.push({
+                uid,
+                flags: (append[2] ?? "").split(" ").filter(Boolean),
+                date: "11-Nov-2026 10:00:00 +0100",
+                envelope: "NIL",
+                bodystructure: "NIL",
+                parts: { "": bytes.slice(0, -2) },
+              });
               return ok(`[APPENDUID 7 ${uid}] done`);
             },
           };
@@ -156,7 +181,8 @@ export function fakeSmtpServer(options: FakeSmtpOptions): () => ScriptedServer {
       const intercepted = options.intercept?.(line, connection);
       if (intercepted) return intercepted;
       if (/^EHLO /i.test(line)) {
-        if (!connection.tls) return `250-smtp.example.org\r\n250-PIPELINING\r\n${options.starttls === false ? "" : "250-STARTTLS\r\n"}250 8BITMIME\r\n`;
+        if (!connection.tls)
+          return `250-smtp.example.org\r\n250-PIPELINING\r\n${options.starttls === false ? "" : "250-STARTTLS\r\n"}250 8BITMIME\r\n`;
         return "250-smtp.example.org\r\n250-PIPELINING\r\n250-SIZE 62914560\r\n250-AUTH PLAIN LOGIN\r\n250-ENHANCEDSTATUSCODES\r\n250 8BITMIME\r\n";
       }
       if (/^STARTTLS$/i.test(line)) return "220 2.0.0 Ready to start TLS\r\n";
@@ -170,7 +196,10 @@ export function fakeSmtpServer(options: FakeSmtpOptions): () => ScriptedServer {
       }
       if (/^MAIL FROM:/i.test(line)) return "250 2.1.0 Ok\r\n";
       const rcpt = /^RCPT TO:<([^>]*)>$/i.exec(line);
-      if (rcpt) return options.refuse?.includes(rcpt[1] ?? "") ? "550 5.1.1 Recipient address rejected\r\n" : "250 2.1.5 Ok\r\n";
+      if (rcpt)
+        return options.refuse?.includes(rcpt[1] ?? "")
+          ? "550 5.1.1 Recipient address rejected\r\n"
+          : "250 2.1.5 Ok\r\n";
       if (/^DATA$/i.test(line)) {
         return {
           reply: "354 End data with <CR><LF>.<CR><LF>\r\n",

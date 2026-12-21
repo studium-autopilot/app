@@ -13,10 +13,16 @@ export const MONTH: FileRef = { ...FILE, name: "learning-2026-11.jsonl" };
 export const SLOT = { space: FILE.space, slot: "slot-1" };
 export const TEXT = '{"v":1,"rows":[["todo","t1",{"title":"Übungsblatt 3"}]]}';
 
-export const IV = { file: counting(0xa0, 12), name: counting(0xb0, 12), label: counting(0xc0, 12), join: counting(0xd0, 12) };
+export const IV = {
+  file: counting(0xa0, 12),
+  name: counting(0xb0, 12),
+  label: counting(0xc0, 12),
+  join: counting(0xd0, 12),
+};
 
 /** `platform` drawing `ivs` in order and gzipping in stored blocks: what the goldens are sealed with. */
-export const golden = (platform: RelayPlatform, ...ivs: Uint8Array[]): RelayPlatform => withGzip(scriptedRandom(platform, ...ivs), storedGzip);
+export const golden = (platform: RelayPlatform, ...ivs: Uint8Array[]): RelayPlatform =>
+  withGzip(scriptedRandom(platform, ...ivs), storedGzip);
 
 export async function keysOf(platform: RelayPlatform, spaceKey = SPACE_KEY): Promise<SpaceKeys> {
   const derived = await deriveSpaceKeys(platform, spaceKey);

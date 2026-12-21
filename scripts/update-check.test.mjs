@@ -27,7 +27,12 @@ function update(runtime, bundlePath, key = privateKey) {
   const manifest = JSON.stringify({
     id: ID,
     runtimeVersion: runtime,
-    launchAsset: { hash: createHash("sha256").update(bundle).digest("base64url"), key: "entry", fileExtension: ".bundle", url: `${ID}/${bundlePath}` },
+    launchAsset: {
+      hash: createHash("sha256").update(bundle).digest("base64url"),
+      key: "entry",
+      fileExtension: ".bundle",
+      url: `${ID}/${bundlePath}`,
+    },
     assets: [],
   });
   const sig = sign("sha256", Buffer.from(manifest), key).toString("base64");
@@ -109,10 +114,26 @@ describe("update-check.mjs", () => {
   // Pages runs the Browser Integrity Check on custom domains too, and it can't be switched off: a device it refuses stays on its
   // embedded bundle, so the check fails where Node's own agent would still be served.
   it.each([
-    ["a challenge page", { path: "/runtime-4/manifest.json", status: 403, challenge: true }, "answers iOS's user agent with a challenge (HTTP 403)"],
-    ["a challenge beside a 200", { path: "/runtime-4/manifest.json", status: 200, challenge: true }, "with a challenge (HTTP 200)"],
-    ["a bare 403", { path: "/runtime-4/manifest.json", status: 403, challenge: false }, "HTTP 403 for iOS's user agent"],
-    ["a 403 for the bundle", { path: `/runtime-4/${ID}/${RUNTIMES[4].bundlePath}`, status: 403, challenge: false }, "HTTP 403 for iOS's user agent"],
+    [
+      "a challenge page",
+      { path: "/runtime-4/manifest.json", status: 403, challenge: true },
+      "answers iOS's user agent with a challenge (HTTP 403)",
+    ],
+    [
+      "a challenge beside a 200",
+      { path: "/runtime-4/manifest.json", status: 200, challenge: true },
+      "with a challenge (HTTP 200)",
+    ],
+    [
+      "a bare 403",
+      { path: "/runtime-4/manifest.json", status: 403, challenge: false },
+      "HTTP 403 for iOS's user agent",
+    ],
+    [
+      "a 403 for the bundle",
+      { path: `/runtime-4/${ID}/${RUNTIMES[4].bundlePath}`, status: 403, challenge: false },
+      "HTTP 403 for iOS's user agent",
+    ],
   ])("fails when the host refuses iOS's user agent with %s", async (_, refusal, message) => {
     cacheControl = "no-cache";
     refuse = { ...refusal, agent: IOS };
@@ -125,12 +146,15 @@ describe("update-check.mjs", () => {
     }
   });
 
-  it.each(["public, max-age=0, must-revalidate", "no-cache-later", undefined])("fails with cache-control %s", async (value) => {
-    cacheControl = value;
-    const result = await check();
-    expect(result.code).toBe(1);
-    expect(result.stderr).toContain(`cache-control is ${value ?? null}, without no-cache`);
-  });
+  it.each(["public, max-age=0, must-revalidate", "no-cache-later", undefined])(
+    "fails with cache-control %s",
+    async (value) => {
+      cacheControl = value;
+      const result = await check();
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain(`cache-control is ${value ?? null}, without no-cache`);
+    },
+  );
 
   it("checks Android's runtime as an Android device asks: expo-platform android, OkHttp's user agent", async () => {
     cacheControl = "no-cache";
@@ -138,16 +162,35 @@ describe("update-check.mjs", () => {
     const result = await check({ platform: "android" });
     expect(result.stderr).toBe("");
     expect(result.stdout).toBe(`ok: update ${ID} for runtime a1, 1 files, no-cache\n`);
-    expect(requests.map(({ url: path }) => path)).toEqual(["/runtime-a1/manifest.json", `/runtime-a1/${ID}/${RUNTIMES.a1.bundlePath}`]);
+    expect(requests.map(({ url: path }) => path)).toEqual([
+      "/runtime-a1/manifest.json",
+      `/runtime-a1/${ID}/${RUNTIMES.a1.bundlePath}`,
+    ]);
     for (const { agent } of requests) expect(agent).toMatch(OKHTTP);
     expect(requests[0].platform).toBe("android");
   });
 
   it.each([
-    ["a challenge page", { path: "/runtime-a1/manifest.json", status: 403, challenge: true }, "answers Android's user agent with a challenge (HTTP 403)"],
-    ["a challenge beside a 200", { path: "/runtime-a1/manifest.json", status: 200, challenge: true }, "with a challenge (HTTP 200)"],
-    ["a bare 403", { path: "/runtime-a1/manifest.json", status: 403, challenge: false }, "HTTP 403 for Android's user agent"],
-    ["a 403 for the bundle", { path: `/runtime-a1/${ID}/${RUNTIMES.a1.bundlePath}`, status: 403, challenge: false }, "HTTP 403 for Android's user agent"],
+    [
+      "a challenge page",
+      { path: "/runtime-a1/manifest.json", status: 403, challenge: true },
+      "answers Android's user agent with a challenge (HTTP 403)",
+    ],
+    [
+      "a challenge beside a 200",
+      { path: "/runtime-a1/manifest.json", status: 200, challenge: true },
+      "with a challenge (HTTP 200)",
+    ],
+    [
+      "a bare 403",
+      { path: "/runtime-a1/manifest.json", status: 403, challenge: false },
+      "HTTP 403 for Android's user agent",
+    ],
+    [
+      "a 403 for the bundle",
+      { path: `/runtime-a1/${ID}/${RUNTIMES.a1.bundlePath}`, status: 403, challenge: false },
+      "HTTP 403 for Android's user agent",
+    ],
   ])("fails when the host refuses OkHttp's user agent with %s", async (_, refusal, message) => {
     cacheControl = "no-cache";
     refuse = { ...refusal, agent: OKHTTP };

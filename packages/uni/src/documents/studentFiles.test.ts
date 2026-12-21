@@ -3,7 +3,12 @@ import { removeDownloads } from "./localFiles";
 import { markSeen } from "./queries";
 import { B110_FOLDER, createHarness, documentFiles, oneCourse, pdf, type Harness, type PageItem } from "./testing";
 
-const file = (ref: string, title: string, date = "12. Okt 2026, 09:31"): PageItem => ({ ref, type: "file", title, props: ["pdf", "1.2 MB", date] });
+const file = (ref: string, title: string, date = "12. Okt 2026, 09:31"): PageItem => ({
+  ref,
+  type: "file",
+  title,
+  props: ["pdf", "1.2 MB", date],
+});
 const V1 = pdf("Titel", "Inhalt A", "Inhalt B");
 const V2 = pdf("Titel", "Inhalt A", "Inhalt B geändert");
 const PATH = `${B110_FOLDER}/B110 Folien.pdf`;
@@ -51,7 +56,10 @@ describe("student-modified files are never overwritten or deleted", () => {
     for (const [k, body] of h.ilias.files) fresh.ilias.files.set(k, body);
     await fresh.sync();
     expect(documentFiles(fresh.fs)).toEqual([NEXT, PATH]);
-    expect(fresh.store.dump().documents.find((r) => r.id === "1001")).toMatchObject({ name: "B110 Folien (neue Fassung).pdf", file: "local" });
+    expect(fresh.store.dump().documents.find((r) => r.id === "1001")).toMatchObject({
+      name: "B110 Folien (neue Fassung).pdf",
+      file: "local",
+    });
   });
 
   it("never overwrites a student's file at a renamed target and ignores files renamed in the Files app", async () => {

@@ -42,7 +42,10 @@ export interface BoxFrame {
   gap: number;
 }
 
-type FrameItem = Pick<GridItem, "kind" | "exception" | "cancelReason" | "placeholder" | "online" | "now" | "blockStart" | "blockEnd">;
+type FrameItem = Pick<
+  GridItem,
+  "kind" | "exception" | "cancelReason" | "placeholder" | "online" | "now" | "blockStart" | "blockEnd"
+>;
 
 /**
  * The frame of `item`'s box at `width`, and for a box shorter than an hour at its `height`, for text drawn `scale` times its 12 pt
@@ -81,11 +84,26 @@ export function frameText(frame: BoxFrame, width: number): number {
  * which iOS and the web grow with the text as they grow its size (`Txt`'s `maxFontSizeMultiplier`), the 14 pt of a short box too.
  */
 export function frameLines(frame: BoxFrame, height: number, scale = 1): number {
-  return Math.max(1, Math.floor((height - 2 * frame.padY - 2 * frame.edgeY + frame.gap) / (frame.line * scale + frame.gap)));
+  return Math.max(
+    1,
+    Math.floor((height - 2 * frame.padY - 2 * frame.edgeY + frame.gap) / (frame.line * scale + frame.gap)),
+  );
 }
 
 /** What `parallelEntries` reads of a session: a week's `GridItem`, or a widget's session (`widgets/weekShared.ts`). */
-export type EntryItem = Pick<GridItem, "moduleCode" | "shortCode" | "title" | "kind" | "room" | "cancelReason" | "exception" | "unofficial" | "placeholder" | "startsOn">;
+export type EntryItem = Pick<
+  GridItem,
+  | "moduleCode"
+  | "shortCode"
+  | "title"
+  | "kind"
+  | "room"
+  | "cancelReason"
+  | "exception"
+  | "unofficial"
+  | "placeholder"
+  | "startsOn"
+>;
 
 /** The most lines an hour grows for a name: a title longer than that shows its first words (`nameHead`). */
 const MOST_NAME_LINES = 5;
@@ -100,7 +118,12 @@ const MOST_NAME_LINES = 5;
  * in the grid's form (`style`), as a box of its own writes it ("HS 21ⓘ"; "Kupferbau, Hörsaal 21ⓘ" ran past every iPhone's
  * shared box); without one, as the chat said it.
  */
-export function parallelEntries<T extends EntryItem>(items: readonly T[], nameOf: (item: T) => string, named: boolean, style?: RoomStyle): ParallelEntry[] {
+export function parallelEntries<T extends EntryItem>(
+  items: readonly T[],
+  nameOf: (item: T) => string,
+  named: boolean,
+  style?: RoomStyle,
+): ParallelEntry[] {
   const room = style ? (text: string) => roomForm(text, style) : undefined;
   const keys = new Map<string, string>();
   return items.map((item) => {
@@ -157,7 +180,15 @@ export function twinsOf(items: readonly GridItem[]): ReadonlySet<GridItem> {
   const twins = new Set<GridItem>();
   for (const a of items) {
     for (const b of items) {
-      if (a !== b && a.moduleCode && a.moduleCode === b.moduleCode && a.column === b.column && a.blockStart < b.blockEnd && b.blockStart < a.blockEnd) twins.add(a);
+      if (
+        a !== b &&
+        a.moduleCode &&
+        a.moduleCode === b.moduleCode &&
+        a.column === b.column &&
+        a.blockStart < b.blockEnd &&
+        b.blockStart < a.blockEnd
+      )
+        twins.add(a);
     }
   }
   return twins;
@@ -169,11 +200,20 @@ export function twinsOf(items: readonly GridItem[]): ReadonlySet<GridItem> {
  * name, and each session's room (`parallelNeed`). Rooms in the grid's form (`style`); the text at the size the boxes draw it,
  * `scale` times 12 pt, in lines that grow with it (`gridBoxContent`).
  */
-export function boxNeed(items: readonly GridItem[], width: number, nameOf: (item: GridItem) => string, named: boolean, twins: ReadonlySet<GridItem>, style: RoomStyle, scale = 1): BoxNeed {
+export function boxNeed(
+  items: readonly GridItem[],
+  width: number,
+  nameOf: (item: GridItem) => string,
+  named: boolean,
+  twins: ReadonlySet<GridItem>,
+  style: RoomStyle,
+  scale = 1,
+): BoxNeed {
   const only = items.length === 1 ? items[0] : undefined;
   if (!only) return parallelNeed(parallelEntries(items, nameOf, named, style), width, style, scale);
   const frame = boxFrame(only, width, named, undefined, scale);
-  const height = (lines: number) => 2 * frame.padY + 2 * frame.edgeY + lines * (frame.line * scale + frame.gap) - frame.gap;
+  const height = (lines: number) =>
+    2 * frame.padY + 2 * frame.edgeY + lines * (frame.line * scale + frame.gap) - frame.gap;
   // A name with a word no line holds whole asks no more lines: more hours wouldn't show it either.
   const count = nameLineCount(nameOf(only), frameText(frame, width) / scale);
   const lines = Number.isFinite(count) ? Math.min(MOST_NAME_LINES, count) : 1;
@@ -183,7 +223,8 @@ export function boxNeed(items: readonly GridItem[], width: number, nameOf: (item
   for (let more = 0; more <= 3; more++) {
     const content = gridBoxContent(only, nameOf(only), null, width, height(lines + more), named, style, true, scale);
     if (content.kind) must ??= height(lines + more);
-    if (must !== null && (content.room || content.note || (!only.room && !only.online))) return { must, want: height(lines + more) };
+    if (must !== null && (content.room || content.note || (!only.room && !only.online)))
+      return { must, want: height(lines + more) };
   }
   return { must: must ?? height(lines), want: must ?? height(lines) };
 }
@@ -211,7 +252,17 @@ const KIND: Readonly<Record<GridItem["kind"], string | null>> = {
  * names its module, never under the default (`BoxContent.size`): every box names its module (Philip, 16.11.), and the sheet a
  * tap opens has everything at the student's size.
  */
-export function gridBoxContent(item: GridItem, name: string, usual: UsualSlot, width: number, height: number, named: boolean, style: RoomStyle, twin = false, scale = 1): BoxContent {
+export function gridBoxContent(
+  item: GridItem,
+  name: string,
+  usual: UsualSlot,
+  width: number,
+  height: number,
+  named: boolean,
+  style: RoomStyle,
+  twin = false,
+  scale = 1,
+): BoxContent {
   const at = (size: number) => boxContentAt(item, name, usual, width, height, named, style, twin, size);
   const content = at(scale);
   if (names(content)) return content;
@@ -230,7 +281,17 @@ const SIZE_STEP = 0.05;
 const names = (content: BoxContent) => content.code || content.head !== null || content.name.length > 0;
 
 /** `gridBoxContent` with the text at `scale` times 12 pt. */
-function boxContentAt(item: GridItem, name: string, usual: UsualSlot, width: number, height: number, named: boolean, style: RoomStyle, twin: boolean, scale: number): BoxContent {
+function boxContentAt(
+  item: GridItem,
+  name: string,
+  usual: UsualSlot,
+  width: number,
+  height: number,
+  named: boolean,
+  style: RoomStyle,
+  twin: boolean,
+  scale: number,
+): BoxContent {
   const frame = boxFrame(item, width, named, height, scale);
   // What 12 pt text of this width takes the room the box has at the drawn size.
   const text = frameText(frame, width) / scale;

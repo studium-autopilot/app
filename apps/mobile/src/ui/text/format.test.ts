@@ -18,7 +18,11 @@ describe("format academic & Berlin-time invariants", () => {
     expect(shortDate("2027-09-30", TODAY)).toBe("Do 30.09.");
     expect(shortDate("2028-02-06", TODAY)).toBe("06.02.2028");
     expect(shortDate("2026-09-30", TODAY)).toBe("30.09.2026");
-    expect([distance(TODAY, TODAY), distance("2026-11-10", TODAY), distance("2026-11-08", TODAY)]).toEqual(["heute", "morgen", "gestern"]);
+    expect([distance(TODAY, TODAY), distance("2026-11-10", TODAY), distance("2026-11-08", TODAY)]).toEqual([
+      "heute",
+      "morgen",
+      "gestern",
+    ]);
   });
 
   it("formats instants in Berlin wall time", () => {

@@ -25,13 +25,27 @@ const bed2026 = bed2026Json as unknown as ProgrammeCatalog;
 const med2018 = med2018Json as unknown as ProgrammeCatalog;
 
 const planned = (...codes: string[]): ModuleState[] => codes.map((code) => ({ code, status: "planned" }));
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const total = (check: ReturnType<typeof planCheck>) => check.blocks.reduce((sum, b) => sum + b.ects, 0);
 const be = (...numbers: number[]) => numbers.map((n) => `SPW-BE-${n}`);
 const shared = be(3, 4, 5, 6, 7, 8, 9, 10, 11);
 const earnedOf = (catalog: ProgrammeCatalog, codes: readonly string[]) =>
-  ectsSummary({ catalog, calendar, profile: profile({ track: "withoutThesis" }), modules: codes.map((code) => passed(code, 2.0)), courses: [] }, "2027-03-01");
+  ectsSummary(
+    {
+      catalog,
+      calendar,
+      profile: profile({ track: "withoutThesis" }),
+      modules: codes.map((code) => passed(code, 2.0)),
+      courses: [],
+    },
+    "2027-03-01",
+  );
 
 describe("B.Ed. Sport, PO 2026", () => {
   const subject = [...be(0, 1, 2), ...shared];
@@ -47,20 +61,41 @@ describe("B.Ed. Sport, PO 2026", () => {
 
   it("is short of 81 CP with TuP 7 still open, and asks a grade for TuP 2 but none for TuP 7", () => {
     // Every block is fixed, so a plan can't miss a choice: what a student gets wrong is a module left open.
-    const summary = earnedOf(bed2026, subject.filter((code) => code !== "SPW-BE-10"));
+    const summary = earnedOf(
+      bed2026,
+      subject.filter((code) => code !== "SPW-BE-10"),
+    );
     expect(summary.earned).toBe(75);
     expect(summary.blocks.find((b) => b.block === "practice")).toMatchObject({ earned: 42, min: 48 });
-    expect(overallGrade(bed2026, [passed("SPW-BE-5"), passed("SPW-BE-10"), passed("SPW-BE-11", 2.0)], "withoutThesis").missing).toEqual(["SPW-BE-5"]);
+    expect(
+      overallGrade(bed2026, [passed("SPW-BE-5"), passed("SPW-BE-10"), passed("SPW-BE-11", 2.0)], "withoutThesis")
+        .missing,
+    ).toEqual(["SPW-BE-5"]);
   });
 
   it("gives the Fachnote by CP with one decimal, TuP 7 and the thesis outside (BT § 9)", () => {
-    const states = [passed("SPW-BE-0", 2.0), passed("SPW-BE-3", 1.3), passed("SPW-BE-10"), passed("SPW-BE-11", 2.7), passed("SPW-BE-12", 1.0)];
+    const states = [
+      passed("SPW-BE-0", 2.0),
+      passed("SPW-BE-3", 1.3),
+      passed("SPW-BE-10"),
+      passed("SPW-BE-11", 2.7),
+      passed("SPW-BE-12", 1.0),
+    ];
     // (4 · 2,0 + 12 · 1,3 + 9 · 2,7) / 25 = 47,9 / 25 = 1,916, cut to 1,9.
     expect(overallGrade(bed2026, states, "withThesis").grade).toBe(1.9);
   });
 
   it("has no Orientierungsprüfung", () => {
-    const summary = ectsSummary({ catalog: bed2026, calendar, profile: profile({ track: "withoutThesis" }), modules: [passed("SPW-BE-0", 2.0)], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      {
+        catalog: bed2026,
+        calendar,
+        profile: profile({ track: "withoutThesis" }),
+        modules: [passed("SPW-BE-0", 2.0)],
+        courses: [],
+      },
+      "2027-03-01",
+    );
     expect(summary.orientation).toBeNull();
   });
 });
@@ -147,7 +182,11 @@ describe("composed B.Ed. Sport and Wirtschaftswissenschaft", () => {
   });
 
   it("weighs the two Fachnoten 43 : 43 and the Bachelorarbeit 5 while the Bildungswissenschaften have no grade", () => {
-    const grade = overallGrade(degree, [passed("SPW-BE-11", 2.0), passed("SPW-BE-3", 1.0), passed("L100", 2.3), passed("SPW-BE-12", 1.7)], inSport);
+    const grade = overallGrade(
+      degree,
+      [passed("SPW-BE-11", 2.0), passed("SPW-BE-3", 1.0), passed("L100", 2.3), passed("SPW-BE-12", 1.7)],
+      inSport,
+    );
     // Sport (9 · 2,0 + 12 · 1,0) / 21 = 1,428… → 1,4; Wirtschaftswissenschaft 2,3; (43 · 1,4 + 43 · 2,3 + 5 · 1,7) / 91 = 167,6 / 91 = 1,841… → 1,8.
     expect(grade.parts?.filter((p) => p.mean !== null).map((p) => p.mean)).toEqual([1.4, 2.3, 1.7]);
     expect(grade.grade).toBe(1.8);

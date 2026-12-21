@@ -71,9 +71,14 @@ export function fileRequestsOf(body: unknown): ListedFileRequest[] | null {
   const list = typeof body === "object" && body !== null ? (body as { requests?: unknown }).requests : undefined;
   if (!Array.isArray(list)) return null;
   const read = list.map((entry: unknown) => {
-    const { id, request, expires } = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
+    const { id, request, expires } = (typeof entry === "object" && entry !== null ? entry : {}) as Record<
+      string,
+      unknown
+    >;
     const sealed = typeof request === "string" ? fromBase64url(request) : null;
-    return typeof id === "string" && sealed !== null && typeof expires === "number" ? { id, sealed, expiresAt: expires } : null;
+    return typeof id === "string" && sealed !== null && typeof expires === "number"
+      ? { id, sealed, expiresAt: expires }
+      : null;
   });
   return read.every((entry) => entry !== null) ? (read as ListedFileRequest[]) : null;
 }
@@ -88,7 +93,8 @@ export const MAX_PLAN_ENTRIES = 5;
 export const MAX_SEALED_PLAN_BYTES = 1_536;
 
 /** The text whose SHA-256 the app attests its new key over: the challenge and the upload secret it is about to send. */
-export const linkClientData = (challenge: string, uploadSecret: string): string => `studium-autopilot link v1\n${challenge}\n${uploadSecret}`;
+export const linkClientData = (challenge: string, uploadSecret: string): string =>
+  `studium-autopilot link v1\n${challenge}\n${uploadSecret}`;
 
 export interface Connection {
   id: string;
@@ -163,12 +169,22 @@ export interface LinkState {
 
 const KINDS: readonly ClientKind[] = ["web", "local", "registered"];
 type Json = Record<string, unknown>;
-const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
-const isTime = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-const isText = (value: unknown, max = 512): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isTime = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const isText = (value: unknown, max = 512): value is string =>
+  typeof value === "string" && value.length > 0 && value.length <= max;
 
 function connectionOf(value: unknown): Connection | null {
-  if (!isObject(value) || !isText(value.id, 64) || !isText(value.client, 260) || !KINDS.includes(value.kind as ClientKind) || !isTime(value.since)) return null;
+  if (
+    !isObject(value) ||
+    !isText(value.id, 64) ||
+    !isText(value.client, 260) ||
+    !KINDS.includes(value.kind as ClientKind) ||
+    !isTime(value.since)
+  )
+    return null;
   if (value.refreshed !== null && value.refreshed !== undefined && !isTime(value.refreshed)) return null;
   if (value.ended !== undefined && !isTime(value.ended)) return null;
   return {
@@ -190,7 +206,14 @@ export function connectionsOf(value: unknown): Connection[] | null {
 }
 
 function deckEntryOf(value: unknown): SentDeckEntry | null {
-  if (!isObject(value) || !isText(value.id, 64) || !isText(value.connection, 64) || !isTime(value.sent) || !isTime(value.expires)) return null;
+  if (
+    !isObject(value) ||
+    !isText(value.id, 64) ||
+    !isText(value.connection, 64) ||
+    !isTime(value.sent) ||
+    !isTime(value.expires)
+  )
+    return null;
   return { id: value.id, connection: value.connection, sent: value.sent, expires: value.expires };
 }
 
@@ -226,15 +249,30 @@ export function sentDeckOf(body: unknown): SentDeckBlob | null {
 }
 
 export function pairingCodeOf(body: unknown): PairingCode | null {
-  if (!isObject(body) || typeof body.code !== "string" || !/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{2}$/.test(body.code) || !isTime(body.code_expires_at)) return null;
+  if (
+    !isObject(body) ||
+    typeof body.code !== "string" ||
+    !/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{2}$/.test(body.code) ||
+    !isTime(body.code_expires_at)
+  )
+    return null;
   return { code: body.code, expiresAt: body.code_expires_at };
 }
 
 export function linkCreatedOf(body: unknown): LinkCreated | null {
   const code = pairingCodeOf(body);
-  if (!code || !isObject(body) || !isText(body.link_id, 64) || !isText(body.connector_url) || !/^https?:\/\/[^\s]+\/mcp$/.test(body.connector_url)) return null;
+  if (
+    !code ||
+    !isObject(body) ||
+    !isText(body.link_id, 64) ||
+    !isText(body.connector_url) ||
+    !/^https?:\/\/[^\s]+\/mcp$/.test(body.connector_url)
+  )
+    return null;
   const maxConnections = maxConnectionsOf(body.max_connections);
-  return maxConnections === null ? null : { ...code, linkId: body.link_id, connectorUrl: body.connector_url, maxConnections };
+  return maxConnections === null
+    ? null
+    : { ...code, linkId: body.link_id, connectorUrl: body.connector_url, maxConnections };
 }
 
 export function linkStateOf(body: unknown): LinkState | null {
@@ -245,23 +283,40 @@ export function linkStateOf(body: unknown): LinkState | null {
   const plan = planEntriesOf(body.plan);
   if (!connections || maxConnections === null || !decks || !plan) return null;
   const optional = (value: unknown) => (isTime(value) ? value : null);
-  return { created: body.created, uploaded: optional(body.uploaded), checked: optional(body.checked), deletedAfter: body.deleted_after, connections, maxConnections, decks, plan };
+  return {
+    created: body.created,
+    uploaded: optional(body.uploaded),
+    checked: optional(body.checked),
+    deletedAfter: body.deleted_after,
+    connections,
+    maxConnections,
+    decks,
+    plan,
+  };
 }
 
 /** An upload's or heartbeat's answer: the connections, which carry what is new, their places, the deck and the plan changes waiting. */
-export function contactOf(body: unknown): { at: number; connections: Connection[]; maxConnections: number; decks: SentDeckEntry[]; plan: PlanEntry[] } | null {
+export function contactOf(
+  body: unknown,
+): { at: number; connections: Connection[]; maxConnections: number; decks: SentDeckEntry[]; plan: PlanEntry[] } | null {
   if (!isObject(body)) return null;
   const at = isTime(body.uploaded) ? body.uploaded : body.checked;
   const connections = connectionsOf(body.connections);
   const maxConnections = maxConnectionsOf(body.max_connections);
   const decks = decksOf(body.decks);
   const plan = planEntriesOf(body.plan);
-  return isTime(at) && connections && maxConnections !== null && decks && plan ? { at, connections, maxConnections, decks, plan } : null;
+  return isTime(at) && connections && maxConnections !== null && decks && plan
+    ? { at, connections, maxConnections, decks, plan }
+    : null;
 }
 
 /** A link's challenge; `terms`: what the answer says besides it, for the proof (an `open` challenge's `work`). */
-export function challengeOf(body: unknown): { challenge: string; expiresAt: number; terms: Record<string, unknown> } | null {
+export function challengeOf(
+  body: unknown,
+): { challenge: string; expiresAt: number; terms: Record<string, unknown> } | null {
   if (!isObject(body) || !isText(body.challenge, 128) || !isTime(body.expires_at)) return null;
-  const terms = Object.fromEntries(Object.entries(body).filter(([name]) => name !== "challenge" && name !== "expires_at"));
+  const terms = Object.fromEntries(
+    Object.entries(body).filter(([name]) => name !== "challenge" && name !== "expires_at"),
+  );
   return { challenge: body.challenge, expiresAt: body.expires_at, terms };
 }

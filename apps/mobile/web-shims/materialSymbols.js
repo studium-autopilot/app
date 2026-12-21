@@ -8,7 +8,6 @@
 
 /** SF Symbol → Material Symbol, the same on web and Android unless `ANDROID` names Android's own. */
 const MATERIAL = {
-
   accessibility: "accessibility",
   archivebox: "inventory_2",
   "arrow.clockwise": "refresh",

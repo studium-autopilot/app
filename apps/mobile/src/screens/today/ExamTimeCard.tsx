@@ -21,8 +21,23 @@ import { cardShared, examPin, soonExams, type ExamTime } from "./examTime";
  * since most exams have no row and the line under the strip drops a day that would collide (review U8 R2-1); they are tall enough
  * to tap (R2-3), and each opens its exam.
  */
-export function ExamTimeCard({ time, today, accessory, stripWidth, compact = false }: { time: ExamTime; today: IsoDate; accessory: ReactNode; stripWidth?: number; compact?: boolean }) {
-  const { study, plan, learning } = useSnapshotSelector((s) => ({ study: s.study, plan: s.plan, learning: s.learning }), shallowEqual);
+export function ExamTimeCard({
+  time,
+  today,
+  accessory,
+  stripWidth,
+  compact = false,
+}: {
+  time: ExamTime;
+  today: IsoDate;
+  accessory: ReactNode;
+  stripWidth?: number;
+  compact?: boolean;
+}) {
+  const { study, plan, learning } = useSnapshotSelector(
+    (s) => ({ study: s.study, plan: s.plan, learning: s.learning }),
+    shallowEqual,
+  );
   const openExam = useOpenExam();
   const { regular, pad } = useLayout();
   const colourOf = useModuleColour();
@@ -36,13 +51,26 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
       title,
       registration,
       pills: examPills(exam, title, registration, undefined, attempt),
-      readiness: exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
-      withdrawBy: withdrawDay(moduleProcedureOf(study.catalog, exam.moduleCode), study.catalog, exam, registration.registered, today),
+      readiness:
+        exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
+      withdrawBy: withdrawDay(
+        moduleProcedureOf(study.catalog, exam.moduleCode),
+        study.catalog,
+        exam,
+        registration.registered,
+        today,
+      ),
     };
   });
   const shared = cardShared(rows, time.exams);
 
-  const pinText = ({ exam }: StripPin) => examPin(exam, exam.interimTest || !exam.moduleCode ? exam.event.title : moduleLabel(study.catalog, exam.moduleCode), today, compact);
+  const pinText = ({ exam }: StripPin) =>
+    examPin(
+      exam,
+      exam.interimTest || !exam.moduleCode ? exam.event.title : moduleLabel(study.catalog, exam.moduleCode),
+      today,
+      compact,
+    );
 
   const sharedWord = shared ? (
     <Txt variant="meta" tone={TONE_TEXT[shared.tone]} weight="semibold" numberOfLines={1}>
@@ -51,11 +79,32 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
   ) : null;
 
   return (
-    <Card label="Prüfungszeit" accessory={shared ? <>{sharedWord}{accessory}</> : accessory} flush>
+    <Card
+      label="Prüfungszeit"
+      accessory={
+        shared ? (
+          <>
+            {sharedWord}
+            {accessory}
+          </>
+        ) : (
+          accessory
+        )
+      }
+      flush
+    >
       {/* With no row under it the strip ends the card, at the card's own inset. */}
       <View style={[styles.strip, { paddingHorizontal: pad }, rows.length ? null : { paddingBottom: pad }]}>
         {/* One-line pins only where every exam has a row with its day. */}
-        <ExamDayStrip strip={time.strip} colourOf={colourOf} text={pinText} compact={!regular && !compact} months estimate={stripWidth} onPress={(exam) => openExam(exam.event.id)} />
+        <ExamDayStrip
+          strip={time.strip}
+          colourOf={colourOf}
+          text={pinText}
+          compact={!regular && !compact}
+          months
+          estimate={stripWidth}
+          onPress={(exam) => openExam(exam.event.id)}
+        />
       </View>
       {rows.length ? (
         <RowGroup bare>

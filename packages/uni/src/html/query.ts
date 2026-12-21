@@ -3,9 +3,44 @@ import type { ElementNode, HtmlNode } from "./tree";
 
 export type ElementTest = (element: ElementNode) => boolean;
 
-const BLOCK = new Set(["address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt", "fieldset", "figcaption", "figure",
-  "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "table",
-  "tbody", "td", "th", "thead", "tr", "ul"]);
+const BLOCK = new Set([
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "br",
+  "dd",
+  "div",
+  "dl",
+  "dt",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "li",
+  "main",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "tbody",
+  "td",
+  "th",
+  "thead",
+  "tr",
+  "ul",
+]);
 const HIDDEN_TEXT = new Set(["script", "style", "template", "noscript"]);
 
 function isElement(node: HtmlNode | null | undefined): node is ElementNode {
@@ -75,8 +110,14 @@ export function textOf(node: HtmlNode | null): string {
   while (pending.length) {
     const item = pending.pop();
     if (item === undefined) break;
-    if (item === " ") { parts.push(" "); continue; }
-    if (item.type === "text") { parts.push(item.text); continue; }
+    if (item === " ") {
+      parts.push(" ");
+      continue;
+    }
+    if (item.type === "text") {
+      parts.push(item.text);
+      continue;
+    }
     if (HIDDEN_TEXT.has(item.name)) continue;
     const block = BLOCK.has(item.name);
     if (block) pending.push(" ");

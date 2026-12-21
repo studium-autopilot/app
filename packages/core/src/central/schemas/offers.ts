@@ -5,7 +5,18 @@
 import * as v from "valibot";
 import { parseClock } from "../../time/berlin";
 import type { IsoDate } from "../../time/isoDate";
-import { clock, contractDate, entryId, flag, groupRef, isAllowedLink, isContractDate, optionalLine, requiredLine, topic } from "../fields";
+import {
+  clock,
+  contractDate,
+  entryId,
+  flag,
+  groupRef,
+  isAllowedLink,
+  isContractDate,
+  optionalLine,
+  requiredLine,
+  topic,
+} from "../fields";
 import { parseListFile, type ListParse } from "../listFile";
 
 /** Offers link only to the university's own pages, stricter than `quelle_url` of events. */
@@ -45,7 +56,10 @@ export const v1OfferSchema = v.pipe(
       bis: v.optional(clock),
       ort: optionalLine(120),
       online: flag,
-      url: v.pipe(v.string("type"), v.check((value: string) => isAllowedLink(value, OFFER_LINK_DOMAINS), "link")),
+      url: v.pipe(
+        v.string("type"),
+        v.check((value: string) => isAllowedLink(value, OFFER_LINK_DOMAINS), "link"),
+      ),
       anmeldung: v.optional(registration),
       gruppe: groupRef,
       thema: topic,

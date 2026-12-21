@@ -23,7 +23,17 @@ export function namedMarks(unit: number, grow: number): boolean {
  * module's code (an interim test a teaching chip with its edge), centred on its week; on narrow ones (a phone) a dot, an interim
  * test a square, with the code beside it (`markRows`). Stacked where two would touch.
  */
-export function PlanMarks({ weeks, unit, width, grow }: { weeks: readonly BarWeek[]; unit: number; width: number; grow: number }) {
+export function PlanMarks({
+  weeks,
+  unit,
+  width,
+  grow,
+}: {
+  weeks: readonly BarWeek[];
+  unit: number;
+  width: number;
+  grow: number;
+}) {
   const theme = useTheme();
   const exam = chipColours(theme.look, "exam");
   const test = chipColours(theme.look, "uni");
@@ -37,7 +47,12 @@ export function PlanMarks({ weeks, unit, width, grow }: { weeks: readonly BarWee
   // A chip as wide as a week less the gap between chips, so neighbouring weeks share a row.
   const chip = { width: Math.min(unit - 3, 64), height: Math.round(18 * grow) };
   const placed = named
-    ? chipRows(marks.map((m) => m.week), unit, chip.width, width).map((p) => ({ ...p, flipped: false }))
+    ? chipRows(
+        marks.map((m) => m.week),
+        unit,
+        chip.width,
+        width,
+      ).map((p) => ({ ...p, flipped: false }))
     : markRows(
         marks.map((m) => m.week),
         marks.map((m) => DOT + SPACE.xs + m.code.length * LETTER * grow),
@@ -69,9 +84,24 @@ export function PlanMarks({ weeks, unit, width, grow }: { weeks: readonly BarWee
           );
         }
         // The phone month's shapes: an exam a filled dot, an interim test a square in the teaching mark; the code beside it.
-        const shape = <View style={[styles.dot, mark.kind === "exam" ? { backgroundColor: examDot, borderRadius: DOT / 2 } : { backgroundColor: test.mark }]} />;
+        const shape = (
+          <View
+            style={[
+              styles.dot,
+              mark.kind === "exam"
+                ? { backgroundColor: examDot, borderRadius: DOT / 2 }
+                : { backgroundColor: test.mark },
+            ]}
+          />
+        );
         return (
-          <View key={key} style={[styles.mark, { left, top: row * (line + 3), height: line, flexDirection: flipped ? "row-reverse" : "row" }]}>
+          <View
+            key={key}
+            style={[
+              styles.mark,
+              { left, top: row * (line + 3), height: line, flexDirection: flipped ? "row-reverse" : "row" },
+            ]}
+          >
             {shape}
             <Txt variant="label" tabular>
               {mark.code}
@@ -87,7 +117,21 @@ export function PlanMarks({ weeks, unit, width, grow }: { weeks: readonly BarWee
  * The chart's legend, the states and marks drawn as in the chart: verstanden (when a week has any), offen, nachholen (when a week
  * catches up), Prüfung and Zwischentest in the shape the marks take, Pause where the word didn't fit in its band.
  */
-export function PlanLegend({ done, late, exams, tests, named, pause }: { done: boolean; late: boolean; exams: boolean; tests: boolean; named: boolean; pause: boolean }) {
+export function PlanLegend({
+  done,
+  late,
+  exams,
+  tests,
+  named,
+  pause,
+}: {
+  done: boolean;
+  late: boolean;
+  exams: boolean;
+  tests: boolean;
+  named: boolean;
+  pause: boolean;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const marks = planColours(theme.look);
@@ -95,15 +139,53 @@ export function PlanLegend({ done, late, exams, tests, named, pause }: { done: b
   const test = chipColours(theme.look, "uni");
   return (
     <View style={styles.legend}>
-      {done ? <Entry mark={<View style={[styles.swatch, { backgroundColor: marks.understood }]} />} text="verstanden" /> : null}
+      {done ? (
+        <Entry mark={<View style={[styles.swatch, { backgroundColor: marks.understood }]} />} text="verstanden" />
+      ) : null}
       <Entry mark={<View style={[styles.swatch, styles.open, { borderColor: marks.open }]} />} text="offen" />
-      {late ? <Entry mark={<View style={[styles.swatch, marks.overdueOutlined ? [styles.open, { borderColor: marks.overdue }] : { backgroundColor: marks.overdue }]} />} text="nachholen" /> : null}
+      {late ? (
+        <Entry
+          mark={
+            <View
+              style={[
+                styles.swatch,
+                marks.overdueOutlined
+                  ? [styles.open, { borderColor: marks.overdue }]
+                  : { backgroundColor: marks.overdue },
+              ]}
+            />
+          }
+          text="nachholen"
+        />
+      ) : null}
       {exams ? (
-        <Entry mark={<View style={named ? [styles.chipSwatch, { backgroundColor: exam.fill }] : [styles.swatch, { backgroundColor: marks.exam, borderRadius: RADIUS.pill }]} />} text="Prüfung" />
+        <Entry
+          mark={
+            <View
+              style={
+                named
+                  ? [styles.chipSwatch, { backgroundColor: exam.fill }]
+                  : [styles.swatch, { backgroundColor: marks.exam, borderRadius: RADIUS.pill }]
+              }
+            />
+          }
+          text="Prüfung"
+        />
       ) : null}
       {tests ? (
         <Entry
-          mark={<View style={named ? [styles.chipSwatch, { backgroundColor: test.fill, borderLeftWidth: CATEGORY_EDGE, borderLeftColor: test.mark }] : [styles.swatch, { backgroundColor: test.mark }]} />}
+          mark={
+            <View
+              style={
+                named
+                  ? [
+                      styles.chipSwatch,
+                      { backgroundColor: test.fill, borderLeftWidth: CATEGORY_EDGE, borderLeftColor: test.mark },
+                    ]
+                  : [styles.swatch, { backgroundColor: test.mark }]
+              }
+            />
+          }
           text="Zwischentest"
         />
       ) : null}
@@ -133,7 +215,13 @@ function Entry({ mark, text }: { mark: ReactNode; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  chip: { position: "absolute", borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 },
+  chip: {
+    position: "absolute",
+    borderRadius: RADIUS.chip,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
   mark: { position: "absolute", alignItems: "center", gap: SPACE.xs },
   dot: { width: DOT, height: DOT },
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },

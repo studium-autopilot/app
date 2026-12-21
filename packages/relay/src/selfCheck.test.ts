@@ -15,11 +15,19 @@ describe("the platform's self-check", () => {
 
   it("names each format step and fails closed on throwing, unverified, or unbounded-gunzip platforms", async () => {
     for (const step of ["name", "label", "join"] as const) {
-      expect(await checkPlatform(aadDropped(web, (aad) => aad.startsWith(`studium-autopilot relay ${step} `)))).toEqual({ kind: "failed", step });
+      expect(await checkPlatform(aadDropped(web, (aad) => aad.startsWith(`studium-autopilot relay ${step} `)))).toEqual(
+        { kind: "failed", step },
+      );
     }
-    const throwing: RelayPlatform = { ...web, crypto: { ...web.crypto, aesGcmDecrypt: () => Promise.reject(new Error("native AES failed")) } };
+    const throwing: RelayPlatform = {
+      ...web,
+      crypto: { ...web.crypto, aesGcmDecrypt: () => Promise.reject(new Error("native AES failed")) },
+    };
     expect(await checkPlatform(throwing)).toEqual({ kind: "failed", step: "file" });
-    expect(await checkPlatform({ ...web, gunzip: (data) => web.gunzip(data, Number.MAX_SAFE_INTEGER) })).toEqual({ kind: "failed", step: "file" });
+    expect(await checkPlatform({ ...web, gunzip: (data) => web.gunzip(data, Number.MAX_SAFE_INTEGER) })).toEqual({
+      kind: "failed",
+      step: "file",
+    });
     const sealedBy = new Map<string, Uint8Array>();
     const unverified: RelayPlatform = {
       ...web,
@@ -29,7 +37,8 @@ describe("the platform's self-check", () => {
           sealedBy.set(iv.join(","), plain.slice());
           return web.crypto.aesGcmEncrypt(key, iv, plain, aad);
         },
-        aesGcmDecrypt: async (key, iv, data, aad) => (await web.crypto.aesGcmDecrypt(key, iv, data, aad)) ?? sealedBy.get(iv.join(",")) ?? null,
+        aesGcmDecrypt: async (key, iv, data, aad) =>
+          (await web.crypto.aesGcmDecrypt(key, iv, data, aad)) ?? sealedBy.get(iv.join(",")) ?? null,
       },
     };
     expect(await checkPlatform(unverified)).toEqual({ kind: "failed", step: "file" });

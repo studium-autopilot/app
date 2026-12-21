@@ -25,7 +25,10 @@ export function shownLicences<T extends LicenceRow>(rows: readonly T[], desktop:
 
 /** A row's text: its one text, or its parts with a blank line between them. */
 export function licenceText(list: LicenceList, row: LicenceRow): string {
-  return [row.text].flat().map((index) => list.texts[index]).join("\n\n");
+  return [row.text]
+    .flat()
+    .map((index) => list.texts[index])
+    .join("\n\n");
 }
 
 /** `list` with `more`'s rows after its own (Android's Maven libraries), their text numbers moved past `list`'s texts. */

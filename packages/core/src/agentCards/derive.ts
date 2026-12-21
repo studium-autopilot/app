@@ -44,14 +44,20 @@ export function agentDueDay(state: CardState, dayStartHour: number): number | nu
 }
 
 /** `paused`: the card's deck is paused. `dayStartHour` from the index. */
-export function deriveAgentCard(stats: AgentCardStats, paused: boolean, now: number, dayStartHour: number): AgentCardNow {
+export function deriveAgentCard(
+  stats: AgentCardStats,
+  paused: boolean,
+  now: number,
+  dayStartHour: number,
+): AgentCardNow {
   const state = cardState(stats, dayStartHour);
   const today = learningDay(now, dayStartHour);
   const dueDay = agentDueDay(state, dayStartHour);
   const status = cardStatus(state, today, paused);
   return {
     // A learnt card's FSRS due day passing makes it no more due than the deck page shows it: due only on its review day.
-    status: status === "due" || status === "scheduled" ? (dueDay !== null && dueDay <= today ? "due" : "scheduled") : status,
+    status:
+      status === "due" || status === "scheduled" ? (dueDay !== null && dueDay <= today ? "due" : "scheduled") : status,
     due: dueDay !== null ? fromDayNumber(dueDay) : null,
     recall: recallChance(state, now, dayStartHour),
   };

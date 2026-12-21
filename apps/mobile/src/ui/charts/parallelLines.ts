@@ -83,7 +83,11 @@ interface Form {
  * "Tutorium", "ab 13.01." dropped this week's room, review 17.11.).
  */
 const FORMS: readonly Form[] = [2, 1, 0]
-  .flatMap((rooms) => [true, false].flatMap((kinds) => [true, false].flatMap((codes) => [true, false].map((later) => ({ rooms, kinds, codes, later }) as Form))))
+  .flatMap((rooms) =>
+    [true, false].flatMap((kinds) =>
+      [true, false].flatMap((codes) => [true, false].map((later) => ({ rooms, kinds, codes, later }) as Form)),
+    ),
+  )
   .filter((form) => form.rooms === 2 || !form.kinds);
 
 /**
@@ -96,8 +100,19 @@ const FORMS: readonly Form[] = [2, 1, 0]
  * (Philip, 11.11.). `scale`: the size the box draws its text at over the 12 pt `textWidth` measures (`textScale("small",
  * fontScale)`): the text is measured against the width over it, and its lines, which grow with it, counted at that size.
  */
-export function parallelLayout(entries: readonly ParallelEntry[], width: number, height: number, style: RoomStyle, scale = 1): ParallelLayout {
-  return parallelSet(entries, (width - parallelFrame(width).inset) / scale, Math.max(1, Math.floor((height - PAD) / (PARALLEL_LINE * scale))), style);
+export function parallelLayout(
+  entries: readonly ParallelEntry[],
+  width: number,
+  height: number,
+  style: RoomStyle,
+  scale = 1,
+): ParallelLayout {
+  return parallelSet(
+    entries,
+    (width - parallelFrame(width).inset) / scale,
+    Math.max(1, Math.floor((height - PAD) / (PARALLEL_LINE * scale))),
+    style,
+  );
 }
 
 /** The modules a shared box names; the line under them counts the sessions it doesn't (`moreLine`). */
@@ -123,14 +138,22 @@ export function moreLine(groups: readonly ParallelGroup[], sessions: number, wid
   const hidden = sessions - groups.reduce((sum, group) => sum + group.members.length, 0);
   if (hidden <= 0) return null;
   const words = `+${hidden} ${plural(hidden, "weiterer", "weitere")}`;
-  return { text: textWidth(words, "semibold") <= width ? words : `+${hidden}`, label: count(hidden, "weiterer Termin", "weitere Termine") };
+  return {
+    text: textWidth(words, "semibold") <= width ? words : `+${hidden}`,
+    label: count(hidden, "weiterer Termin", "weitere Termine"),
+  };
 }
 
 /**
  * `parallelLayout` for `lines` lines of text `text` wide (measured at 12 pt, as `textWidth`): what the large widget's shared box
  * says, whose frame and lines are the widget's own (`widgets/weekShared.ts`).
  */
-export function parallelSet(entries: readonly ParallelEntry[], text: number, lines: number, style: RoomStyle): ParallelLayout {
+export function parallelSet(
+  entries: readonly ParallelEntry[],
+  text: number,
+  lines: number,
+  style: RoomStyle,
+): ParallelLayout {
   const modules = groupsOf(entries);
   const heads: Heads = new Map();
   for (const form of formsFor(entries)) {
@@ -153,7 +176,25 @@ export function parallelSet(entries: readonly ParallelEntry[], text: number, lin
     for (const members of modules) {
       if (entries[members[0] ?? 0]?.note) continue;
       const name = firstWords(entries[members[0] ?? 0]?.name ?? "", text, Math.max(1, room));
-      if (name.length) return { groups: [{ members, content: { code: false, head: null, name, kind: null, note: null, room: null, roomInline: null, used: name.length }, details: [] }] };
+      if (name.length)
+        return {
+          groups: [
+            {
+              members,
+              content: {
+                code: false,
+                head: null,
+                name,
+                kind: null,
+                note: null,
+                room: null,
+                roomInline: null,
+                used: name.length,
+              },
+              details: [],
+            },
+          ],
+        };
     }
     return { groups: [] };
   }
@@ -170,7 +211,12 @@ export function parallelSet(entries: readonly ParallelEntry[], text: number, lin
  * lines each) and the note of a session set apart ("Fällt aus"; for a course that begins later its start); `want`, each
  * session's room on lines under it as well, in the grid's form; at the size the box draws its text (`parallelLayout`'s `scale`).
  */
-export function parallelNeed(entries: readonly ParallelEntry[], width: number, style: RoomStyle, scale = 1): { must: number; want: number } {
+export function parallelNeed(
+  entries: readonly ParallelEntry[],
+  width: number,
+  style: RoomStyle,
+  scale = 1,
+): { must: number; want: number } {
   const text = (width - parallelFrame(width).inset) / scale;
   const modules = groupsOf(entries);
   const heads: Heads = new Map();
@@ -196,7 +242,14 @@ function groupsOf(entries: readonly ParallelEntry[]): number[][] {
 }
 
 /** Every module in `form`, and the lines they take; null where one can't be said that way. */
-function layoutAs(entries: readonly ParallelEntry[], modules: readonly number[][], text: number, form: Form, style: RoomStyle, heads: Heads): { groups: ParallelGroup[]; used: number } | null {
+function layoutAs(
+  entries: readonly ParallelEntry[],
+  modules: readonly number[][],
+  text: number,
+  form: Form,
+  style: RoomStyle,
+  heads: Heads,
+): { groups: ParallelGroup[]; used: number } | null {
   const groups: ParallelGroup[] = [];
   let used = 0;
   for (const members of modules) {
@@ -209,14 +262,30 @@ function layoutAs(entries: readonly ParallelEntry[], modules: readonly number[][
 }
 
 /** One module in `form`, in the fewest lines; null where it can't be said that way (its code, its room's kind, a room inline). */
-function groupAs(entries: readonly ParallelEntry[], members: readonly number[], text: number, form: Form, style: RoomStyle, heads: Heads): { group: ParallelGroup; used: number } | null {
+function groupAs(
+  entries: readonly ParallelEntry[],
+  members: readonly number[],
+  text: number,
+  form: Form,
+  style: RoomStyle,
+  heads: Heads,
+): { group: ParallelGroup; used: number } | null {
   const first = entries[members[0] ?? 0];
   if (!first) return null;
   const note = first.note;
   if (note && first.later && !form.later) {
     const set = noteSet(note.text, text, note.face);
     if (!set) return null;
-    const content: BoxContent = { code: false, head: null, name: [], kind: null, note: set, room: null, roomInline: null, used: set.length };
+    const content: BoxContent = {
+      code: false,
+      head: null,
+      name: [],
+      kind: null,
+      note: set,
+      room: null,
+      roomInline: null,
+      used: set.length,
+    };
     return { group: { members: [...members], content, details: [] }, used: set.length };
   }
   const code = form.codes ? first.code : null;
@@ -224,7 +293,8 @@ function groupAs(entries: readonly ParallelEntry[], members: readonly number[], 
   if (!heads.has(key)) heads.set(key, headOf(first, code, text, style));
   const head = heads.get(key) ?? null;
   if (!head || (code && !head.code)) return null;
-  if (note || form.rooms === 0) return { group: { members: [...members], content: head, details: [] }, used: head.used };
+  if (note || form.rooms === 0)
+    return { group: { members: [...members], content: head, details: [] }, used: head.used };
   const rooms = members.map((i) => entries[i]!);
   if (form.rooms === 1) {
     // After the name on its line: one room only, the whole line at the box's size to the eye.
@@ -249,7 +319,15 @@ function groupAs(entries: readonly ParallelEntry[], members: readonly number[], 
     details.push(set?.lines ?? []);
   }
   const used = head.used + details.reduce((sum, lines) => sum + lines.length, 0);
-  if (rooms.length === 1) return { group: { members: [...members], content: { ...head, room: details[0]?.length ? details[0] : null, used }, details: [] }, used };
+  if (rooms.length === 1)
+    return {
+      group: {
+        members: [...members],
+        content: { ...head, room: details[0]?.length ? details[0] : null, used },
+        details: [],
+      },
+      used,
+    };
   return { group: { members: [...members], content: head, details }, used };
 }
 
@@ -270,10 +348,30 @@ function headOf(first: ParallelEntry, code: string | null, text: number, style: 
     if (code) return null;
     const name = firstWords(first.name, text, SHARED_NAME_LINES);
     if (!name.length) return null;
-    return { code: false, head: null, name, kind: null, note, room: null, roomInline: null, used: name.length + (note?.length ?? 0) };
+    return {
+      code: false,
+      head: null,
+      name,
+      kind: null,
+      note,
+      room: null,
+      roomInline: null,
+      used: name.length + (note?.length ?? 0),
+    };
   }
   for (let lines = 1; lines <= SHARED_NAME_LINES + 1 + ROOM_LINES; lines++) {
-    const content = boxContent({ code, shortCode: code ? (first.shortCode ?? null) : null, name: first.name, room: null, style, note: first.note ? [first.note.text] : [], noteFace: first.note?.face ?? "regular", kind: null, width: text, lines });
+    const content = boxContent({
+      code,
+      shortCode: code ? (first.shortCode ?? null) : null,
+      name: first.name,
+      room: null,
+      style,
+      note: first.note ? [first.note.text] : [],
+      noteFace: first.note?.face ?? "regular",
+      kind: null,
+      width: text,
+      lines,
+    });
     if (whole(content, first.name) && (!code || content.code) && (!note || content.note)) return content;
   }
   return null;
@@ -303,4 +401,3 @@ function noteSet(text: string, width: number, face: Face): string[] | null {
   if (linesFit(shrunk, width / SHRINK, face)) return shrunk;
   return linesFit(lines, width, face) ? lines : null;
 }
-

@@ -33,12 +33,17 @@ describe("the Material symbols of the web export, the Windows app and Android (m
   BUILT_NAMES.forEach((name) => used.set(name, "BUILT_NAMES"));
 
   it.each(PLATFORMS)("has a glyph on %s for every SF Symbol the app names", (platform) => {
-    const missing = [...used].filter(([name]) => materialSymbol(name, platform) === null).map(([name, file]) => `${name} (${file})`).sort();
+    const missing = [...used]
+      .filter(([name]) => materialSymbol(name, platform) === null)
+      .map(([name, file]) => `${name} (${file})`)
+      .sort();
     expect(missing, "each needs a Material glyph in web-shims/materialSymbols.js").toEqual([]);
   });
 
   it.each(PLATFORMS)("maps only to glyphs the bundled font has, on %s", (platform) => {
-    const unknown = [...SF_NAMES].map((name) => [name, materialSymbol(name, platform)?.glyph]).filter(([, glyph]) => glyph !== undefined && !(glyph in GLYPHS));
+    const unknown = [...SF_NAMES]
+      .map((name) => [name, materialSymbol(name, platform)?.glyph])
+      .filter(([, glyph]) => glyph !== undefined && !(glyph in GLYPHS));
     expect(unknown).toEqual([]);
   });
 
@@ -50,9 +55,18 @@ describe("the Material symbols of the web export, the Windows app and Android (m
   });
 
   it("names Android's own glyph where it has one, the web's elsewhere", () => {
-    expect(["web", "android"].map((platform) => materialSymbol("ellipsis.circle", platform)?.glyph)).toEqual(["more_horiz", "more_vert"]);
-    expect(["web", "android"].map((platform) => materialSymbol("square.and.arrow.up", platform)?.glyph)).toEqual(["ios_share", "share"]);
-    expect(["web", "android"].map((platform) => materialSymbol("chevron.backward", platform)?.glyph)).toEqual(["chevron_left", "arrow_back"]);
+    expect(["web", "android"].map((platform) => materialSymbol("ellipsis.circle", platform)?.glyph)).toEqual([
+      "more_horiz",
+      "more_vert",
+    ]);
+    expect(["web", "android"].map((platform) => materialSymbol("square.and.arrow.up", platform)?.glyph)).toEqual([
+      "ios_share",
+      "share",
+    ]);
+    expect(["web", "android"].map((platform) => materialSymbol("chevron.backward", platform)?.glyph)).toEqual([
+      "chevron_left",
+      "arrow_back",
+    ]);
     expect(materialSymbol("chevron.right", "android")).toEqual(materialSymbol("chevron.right", "web"));
     expect(materialSymbol("doc.badge.gearshape", "android")).toBeNull();
     expect(materialSymbol("constructor", "web")).toBeNull();
@@ -60,6 +74,8 @@ describe("the Material symbols of the web export, the Windows app and Android (m
 
   it("takes the filled font from the copy whose code points expo-symbols draws with", () => {
     const font = "@expo-google-fonts/material-symbols/400Regular_Filled";
-    expect(createRequire(path.join(here, "expo-symbols.js")).resolve(font)).toBe(createRequire(`${symbolsBuild}/`).resolve(font));
+    expect(createRequire(path.join(here, "expo-symbols.js")).resolve(font)).toBe(
+      createRequire(`${symbolsBuild}/`).resolve(font),
+    );
   });
 });

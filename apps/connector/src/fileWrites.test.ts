@@ -28,12 +28,21 @@ describe("the files' routes and calls", () => {
     const meter = metered(raw);
     // R2 refuses the files' uploads while `refusing.on`.
     const refusing = { on: false };
-    const bucket: R2BucketLike = { ...hookedBucket(texts, {}), put: async (key, value) => (refusing.on && key.startsWith("file/") ? null : texts.put(key, value)) };
+    const bucket: R2BucketLike = {
+      ...hookedBucket(texts, {}),
+      put: async (key, value) => (refusing.on && key.startsWith("file/") ? null : texts.put(key, value)),
+    };
     // A phone's pushes fail (the service refused, or no credentials): each wake is given back (`unwake`).
     const pusher: FilePusher = { push: async () => "failed" };
-    const server = testServer(raw, undefined, { store: d1Store(meter.db, bucket), files: { sleep: async () => undefined, pusher } });
+    const server = testServer(raw, undefined, {
+      store: d1Store(meter.db, bucket),
+      files: { sleep: async () => undefined, pusher },
+    });
     /** Rows written while `send` runs, R2's read budget left out: that is the text calls' (above). */
-    const written = () => [...meter.statements].filter(([sql]) => !sql.includes("r2_reads")).reduce((sum, [, count]) => sum + count.written, 0);
+    const written = () =>
+      [...meter.statements]
+        .filter(([sql]) => !sql.includes("r2_reads"))
+        .reduce((sum, [, count]) => sum + count.written, 0);
     const rows: Record<string, number> = {};
     const measure = async (name: string, send: () => Promise<HttpResponse | { status: number }>, status: number) => {
       const before = written();
@@ -42,7 +51,10 @@ describe("the files' routes and calls", () => {
     };
     const student = await connectedStudent(server);
     const { link } = student;
-    expect((await appCall(server, link, "PUT", "/v1/text", { passed: await packBytes(undefined, link.id, link.key) })).status).toBe(200);
+    expect(
+      (await appCall(server, link, "PUT", "/v1/text", { passed: await packBytes(undefined, link.id, link.key) }))
+        .status,
+    ).toBe(200);
     const call = (args: Record<string, unknown>) => () => toolText(server, student.access, "get_document", args);
     const listed = async () => fileRequestsOf(json(await appCall(server, link, "GET", "/v1/files"))) ?? [];
 
@@ -56,7 +68,14 @@ describe("the files' routes and calls", () => {
     await measure("get_document, served from the copy", call({ document: "9001" }), 200);
     await measure("get_document, another request", call({ document: "9002" }), 200);
     const [second] = await listed();
-    await measure("POST /v1/files/:id/unavailable", () => appCall(server, link, "POST", `/v1/files/${second?.id}/unavailable`, { body: JSON.stringify({ reason: "failed" }) }), 204);
+    await measure(
+      "POST /v1/files/:id/unavailable",
+      () =>
+        appCall(server, link, "POST", `/v1/files/${second?.id}/unavailable`, {
+          body: JSON.stringify({ reason: "failed" }),
+        }),
+      204,
+    );
     server.advance(30_000);
     await measure("get_document, waking a request again", call({ document: "9002" }), 200);
     // Claimed, then released and answered failed.
@@ -66,15 +85,26 @@ describe("the files' routes and calls", () => {
     // A claim whose upload died (written here unmetered, as its claim was above) is woken again a minute on.
     await call({ document: "9003" })();
     const [third] = await listed();
-    await raw.prepare("UPDATE file_requests SET state = 'claimed', bytes = 1000, answered_at = ?, mark = 'died' WHERE id = ?").bind(server.now(), third?.id).run();
+    await raw
+      .prepare("UPDATE file_requests SET state = 'claimed', bytes = 1000, answered_at = ?, mark = 'died' WHERE id = ?")
+      .bind(server.now(), third?.id)
+      .run();
     await raw.prepare("UPDATE file_totals SET stored = stored + 1000").run();
     server.advance(60_000);
     await measure("get_document, waking a claim that never became a copy", call({ document: "9003" }), 200);
-    await measure("GET /v1/link, from a build without files", () => appCall(server, link, "GET", "/v1/link", { headers: { [FILES_HEADER]: "0" } }), 200);
+    await measure(
+      "GET /v1/link, from a build without files",
+      () => appCall(server, link, "GET", "/v1/link", { headers: { [FILES_HEADER]: "0" } }),
+      200,
+    );
     server.advance(3_600_000);
     // The files' part of the hourly sweep alone: the rest of the janitor is `credentialWrites.test.ts`'s.
     const files = d1Store(meter.db, bucket).files;
-    await measure("the hourly sweep, three requests and a copy", async () => ((await files?.sweep(server.now())) === 3 ? { status: 200 } : { status: 500 }), 200);
+    await measure(
+      "the hourly sweep, three requests and a copy",
+      async () => ((await files?.sweep(server.now())) === 3 ? { status: 200 } : { status: 500 }),
+      200,
+    );
     // An upload that makes room deletes the oldest copies first (`evict`): the same deletion the sweep would make of them, once.
     // The app registers again (the call above ended it), an hour after the last change, and the client refreshes its token.
     expect((await registerDevice(server, link, "desktop")).status).toBe(204);
@@ -84,12 +114,20 @@ describe("the files' routes and calls", () => {
       const [request] = await listed();
       expect((await uploadFile(server, link, request?.id as string)).status).toBe(200);
     }
-    await measure("an upload's room: two copies evicted", async () => ((await files?.evict(Number.MAX_SAFE_INTEGER)) === true ? { status: 200 } : { status: 500 }), 200);
+    await measure(
+      "an upload's room: two copies evicted",
+      async () => ((await files?.evict(Number.MAX_SAFE_INTEGER)) === true ? { status: 200 } : { status: 500 }),
+      200,
+    );
     // A phone registered an hour on, whose push fails: the new request, then its wake given back.
     server.advance(3_600_000);
     expect((await registerDevice(server, link)).status).toBe(204);
     const phone = await refreshed(server, later);
-    await measure("get_document, a new request whose push failed", () => toolText(server, phone.access, "get_document", { document: "9001" }), 200);
+    await measure(
+      "get_document, a new request whose push failed",
+      () => toolText(server, phone.access, "get_document", { document: "9001" }),
+      200,
+    );
 
     expect(rows).toEqual({
       "PUT /v1/files/device": 1,
@@ -116,13 +154,21 @@ describe("the files' routes and calls", () => {
     // whichever call makes it, and happens once.
     // The registration changed once an hour, ended between by a call without the announcement, and its address forgotten once
     // between (one row, as a registration). Then with the rest, under 8 %.
-    const ask = Math.max(rows["get_document, a new request"]!, rows["get_document, waking a claim that never became a copy"]!, rows["get_document, a new request whose push failed"]!);
+    const ask = Math.max(
+      rows["get_document, a new request"]!,
+      rows["get_document, waking a claim that never became a copy"]!,
+      rows["get_document, a new request whose push failed"]!,
+    );
     const upload = Math.max(rows["PUT /v1/files/:id"]!, rows["PUT /v1/files/:id, R2 refuses it"]!);
     const swept = (rows["the hourly sweep, three requests and a copy"]! - 1) / 3 + 1;
     expect((rows["an upload's room: two copies evicted"]! - 1) / 2 + 1).toBeLessThanOrEqual(swept);
-    const filesDay = 2 * FILES_PER_DAY * (ask + upload + swept) + 24 * (2 * rows["PUT /v1/files/device"]! + rows["GET /v1/link, from a build without files"]!);
+    const filesDay =
+      2 * FILES_PER_DAY * (ask + upload + swept) +
+      24 * (2 * rows["PUT /v1/files/device"]! + rows["GET /v1/link, from a build without files"]!);
     const day = CREDENTIAL_DAY + filesDay;
-    console.log(`the files at their limits: ${filesDay} rows a UTC day; one credential at every limit: ${day}, ${((100 * day) / DAILY_WRITES).toFixed(3)} % of D1 Free's ${DAILY_WRITES}`);
+    console.log(
+      `the files at their limits: ${filesDay} rows a UTC day; one credential at every limit: ${day}, ${((100 * day) / DAILY_WRITES).toFixed(3)} % of D1 Free's ${DAILY_WRITES}`,
+    );
     expect(filesDay).toBe(446);
     expect(day).toBeLessThan(0.08 * DAILY_WRITES);
   });

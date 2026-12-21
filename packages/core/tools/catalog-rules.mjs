@@ -75,7 +75,11 @@ export const RULES = {
     none: { compulsory: 60, profile: 36, focus: 63, keySkills: 9, thesis: 12 },
   },
   // Orientierungsprüfung: 24 ECTS from these six modules (§ 8 (1) BT) by the end of the 4th study semester (§ 11 BT).
-  orientation: { modules: ["B110", "S100", "S110", "E101", "S111", "B200"], requiredEcts: 24, deadlineStudySemester: 4 },
+  orientation: {
+    modules: ["B110", "S100", "S110", "E101", "S111", "B200"],
+    requiredEcts: 24,
+    deadlineStudySemester: 4,
+  },
   // Key-skills courses (SQ100, 9 ECTS, § 4 BT) count up to that size until SQ100 itself is passed.
   keySkills: { module: "SQ100", maxEcts: 9 },
   // Additional modules (§ 2 (3) BT, BRPO § 2 (5)): up to 30 ECTS, in the transcript, never in the grade.

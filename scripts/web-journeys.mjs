@@ -86,7 +86,13 @@ async function runJourney({ journey, settings, steps }) {
   for (const viewport of settings.viewports) {
     const file = shotName(viewport, shotRoute(settings));
     try {
-      const opened = await openPage(browser, settings, { base: server.base, viewport, scale: settings.textScale, errorsPath: join(dir, `${file}.errors.txt`), log });
+      const opened = await openPage(browser, settings, {
+        base: server.base,
+        viewport,
+        scale: settings.textScale,
+        errorsPath: join(dir, `${file}.errors.txt`),
+        log,
+      });
       if (!opened.ready) fail(`  ${viewport}: the screen never signalled ready`);
       await capture(opened.page, join(dir, file));
       const shot = (suffix) => capture(opened.page, join(dir, `${file}.${suffix}`));
@@ -101,7 +107,13 @@ async function runJourney({ journey, settings, steps }) {
     }
   }
   writeFileSync(join(dir, "log.txt"), `${lines.join("\n")}\n`);
-  return { id: journey.id, ok: failures.length === 0, seconds: (Date.now() - started) / 1000, failure: failures[0], consoleErrors };
+  return {
+    id: journey.id,
+    ok: failures.length === 0,
+    seconds: (Date.now() - started) / 1000,
+    failure: failures[0],
+    consoleErrors,
+  };
 }
 
 const width = Math.max(...plans.map((plan) => plan.journey.id.length));
@@ -111,7 +123,8 @@ const worker = async () => {
   for (let plan = queue.shift(); plan; plan = queue.shift()) {
     const verdict = await runJourney(plan);
     verdicts.push(verdict);
-    const errors = verdict.consoleErrors > 0 ? ` · ${verdict.consoleErrors} console errors (${plan.journey.id}/*.errors.txt)` : "";
+    const errors =
+      verdict.consoleErrors > 0 ? ` · ${verdict.consoleErrors} console errors (${plan.journey.id}/*.errors.txt)` : "";
     const line = `${verdict.id.padEnd(width)}  ${verdict.ok ? "ok    " : "FAILED"}  ${verdict.seconds.toFixed(1).padStart(5)} s${verdict.ok ? "" : `  ${verdict.failure}`}${errors}`;
     (verdict.ok ? console.log : console.error)(line);
   }
@@ -125,6 +138,8 @@ try {
 
 const failed = verdicts.filter((verdict) => !verdict.ok);
 const seconds = ((Date.now() - t0) / 1000).toFixed(1);
-console.log(`${verdicts.length} journeys: ${verdicts.length - failed.length} ok, ${failed.length} failed (${seconds} s, ${Math.min(jobs, plans.length)} at a time) · ${out}`);
+console.log(
+  `${verdicts.length} journeys: ${verdicts.length - failed.length} ok, ${failed.length} failed (${seconds} s, ${Math.min(jobs, plans.length)} at a time) · ${out}`,
+);
 if (failed.length > 0) console.error(`FAILED: ${failed.map((verdict) => verdict.id).join(", ")}`);
 process.exit(failed.length > 0 ? 1 : 0);

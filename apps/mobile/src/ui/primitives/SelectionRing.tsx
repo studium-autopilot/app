@@ -11,7 +11,15 @@ const WIDTH = 1.5;
  */
 export function SelectionRing({ radius, over = 0 }: { radius: number; over?: number }) {
   const { selectionRing } = useTheme();
-  return <View pointerEvents="none" style={[styles.ring, { top: -over, right: -over, bottom: -over, left: -over, borderRadius: radius, borderColor: selectionRing }]} />;
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.ring,
+        { top: -over, right: -over, bottom: -over, left: -over, borderRadius: radius, borderColor: selectionRing },
+      ]}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

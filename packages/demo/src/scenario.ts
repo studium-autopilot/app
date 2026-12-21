@@ -43,5 +43,10 @@ export function demoScenariosOf(query: (name: string) => string | null): DemoSce
   const mail = oneOf(MAIL_SCENARIOS, query("saMail"));
   const reminder = query("saReminder") === "1";
   if (!central && !mensa && !mail && !reminder) return null;
-  return { ...(central ? { central } : {}), ...(mensa ? { mensa } : {}), ...(mail ? { mail } : {}), ...(reminder ? { reminder: true as const } : {}) };
+  return {
+    ...(central ? { central } : {}),
+    ...(mensa ? { mensa } : {}),
+    ...(mail ? { mail } : {}),
+    ...(reminder ? { reminder: true as const } : {}),
+  };
 }

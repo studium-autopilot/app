@@ -3,7 +3,17 @@
  * in-memory version below serves tests and the demo mode. Reads return copies, so callers never share mutable rows with the
  * store, and `put*` replaces the whole row.
  */
-import type { ChangeRow, ContainerRow, CourseRow, DocumentRow, DocumentStateRow, GroupRow, ItemRow, PageKeysRow, SyncStateRow } from "./types";
+import type {
+  ChangeRow,
+  ContainerRow,
+  CourseRow,
+  DocumentRow,
+  DocumentStateRow,
+  GroupRow,
+  ItemRow,
+  PageKeysRow,
+  SyncStateRow,
+} from "./types";
 
 export interface DocumentStore {
   courses(): Promise<CourseRow[]>;
@@ -50,7 +60,12 @@ export interface DocumentStore {
   deleteChange(id: string): Promise<void>;
 }
 
-export const EMPTY_SYNC_STATE: SyncStateRow = { backoffUntil: null, unavailableRuns: 0, moving: null, listingVersion: 0 };
+export const EMPTY_SYNC_STATE: SyncStateRow = {
+  backoffUntil: null,
+  unavailableRuns: 0,
+  moving: null,
+  listingVersion: 0,
+};
 
 const copy = <T>(row: T): T => JSON.parse(JSON.stringify(row)) as T;
 
@@ -114,7 +129,8 @@ export function createMemoryDocumentStore(): MemoryDocumentStore {
     },
     putPageKeys: async (row) => void pageKeys.set(keyOf(row.documentId, row.sha256), copy(row)),
     deletePageKeys: async (documentId, keep) => {
-      for (const [key, row] of pageKeys) if (row.documentId === documentId && !keep.includes(row.sha256)) pageKeys.delete(key);
+      for (const [key, row] of pageKeys)
+        if (row.documentId === documentId && !keep.includes(row.sha256)) pageKeys.delete(key);
     },
     syncState: async () => copy(syncState),
     updateSyncState: async (change) => {

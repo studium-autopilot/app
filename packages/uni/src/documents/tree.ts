@@ -22,7 +22,12 @@ export interface DocumentTree {
 /** A container chain longer than this is broken data (a cycle), not ILIAS. */
 const MAX_DEPTH = 64;
 
-export function buildTree(rows: { courses: CourseRow[]; containers: ContainerRow[]; documents: DocumentRow[]; items?: ItemRow[] }): DocumentTree {
+export function buildTree(rows: {
+  courses: CourseRow[];
+  containers: ContainerRow[];
+  documents: DocumentRow[];
+  items?: ItemRow[];
+}): DocumentTree {
   const tree: DocumentTree = {
     courses: new Map(rows.courses.map((row) => [row.refId, row])),
     containers: new Map(),
@@ -39,11 +44,21 @@ export function buildTree(rows: { courses: CourseRow[]; containers: ContainerRow
 }
 
 export async function loadTree(store: DocumentStore): Promise<DocumentTree> {
-  const [courses, containers, documents, items] = await Promise.all([store.courses(), store.containers(), store.documents(), store.items()]);
+  const [courses, containers, documents, items] = await Promise.all([
+    store.courses(),
+    store.containers(),
+    store.documents(),
+    store.items(),
+  ]);
   return buildTree({ courses, containers, documents, items });
 }
 
-function link(index: Map<string, Set<string>>, parentId: string | null, id: string, previous: string | null | undefined): void {
+function link(
+  index: Map<string, Set<string>>,
+  parentId: string | null,
+  id: string,
+  previous: string | null | undefined,
+): void {
   if (previous !== undefined && previous !== null) index.get(previous)?.delete(id);
   if (parentId === null) return;
   const set = index.get(parentId) ?? new Set<string>();
@@ -66,7 +81,8 @@ export function setItem(tree: DocumentTree, row: ItemRow): void {
   tree.items.set(row.id, row);
 }
 
-const byPosition = <T extends { position: number; id: string }>(a: T, b: T) => a.position - b.position || (a.id < b.id ? -1 : 1);
+const byPosition = <T extends { position: number; id: string }>(a: T, b: T) =>
+  a.position - b.position || (a.id < b.id ? -1 : 1);
 
 export function containersIn(tree: DocumentTree, parentId: string): ContainerRow[] {
   return Array.from(tree.childContainers.get(parentId) ?? [], (id) => tree.containers.get(id))
@@ -121,7 +137,8 @@ export function holdsName(document: DocumentRow): boolean {
 export function takenNames(tree: DocumentTree, parentId: string, exceptId: string | null = null): Set<string> {
   const taken = new Set<string>();
   for (const row of containersIn(tree, parentId)) if (row.id !== exceptId) taken.add(nameKey(row.name));
-  for (const row of documentsIn(tree, parentId)) if (row.id !== exceptId && holdsName(row)) taken.add(nameKey(row.name));
+  for (const row of documentsIn(tree, parentId))
+    if (row.id !== exceptId && holdsName(row)) taken.add(nameKey(row.name));
   return taken;
 }
 
@@ -158,7 +175,12 @@ export async function saveItem(store: DocumentStore, tree: DocumentTree, row: It
  * Applies `patch` to the stored row rather than to the tree's copy: an on-tap download may have changed the file fields since
  * the tree was loaded. The tree follows the result.
  */
-export async function patchDocument(store: DocumentStore, tree: DocumentTree, id: string, patch: Partial<DocumentRow>): Promise<DocumentRow> {
+export async function patchDocument(
+  store: DocumentStore,
+  tree: DocumentTree,
+  id: string,
+  patch: Partial<DocumentRow>,
+): Promise<DocumentRow> {
   const current = (await store.document(id)) ?? tree.documents.get(id);
   if (!current) throw new Error("patchDocument: unknown document");
   const next: DocumentRow = { ...current, ...patch, id };

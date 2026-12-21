@@ -27,9 +27,11 @@ export interface FileRequest {
   pages: PageRange | null;
 }
 
-const associatedData = (linkId: string, requestId: string) => `studium-autopilot file request v${FILE_REQUEST_VERSION}\n${linkId}\n${requestId}`;
+const associatedData = (linkId: string, requestId: string) =>
+  `studium-autopilot file request v${FILE_REQUEST_VERSION}\n${linkId}\n${requestId}`;
 
-const isPage = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_PAGE;
+const isPage = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_PAGE;
 
 /** The request as JSON holds it, or null when it isn't one. */
 export function readFileRequest(value: unknown): FileRequest | null {
@@ -43,18 +45,41 @@ export function readFileRequest(value: unknown): FileRequest | null {
 }
 
 /** `5-7`, or `5` for one page: how the tool reads it and the id names it. */
-export const pagesText = (pages: PageRange): string => (pages[0] === pages[1] ? `${pages[0]}` : `${pages[0]}-${pages[1]}`);
+export const pagesText = (pages: PageRange): string =>
+  pages[0] === pages[1] ? `${pages[0]}` : `${pages[0]}-${pages[1]}`;
 
-export function sealFileRequest(platform: JsonSealPlatform, key: Uint8Array, linkId: string, requestId: string, request: FileRequest): Promise<Uint8Array> {
+export function sealFileRequest(
+  platform: JsonSealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  request: FileRequest,
+): Promise<Uint8Array> {
   if (readFileRequest(request) === null) throw new Error("Not a file request.");
-  return sealJson(platform, key, FILE_REQUEST_VERSION, associatedData(linkId, requestId), { document: request.document, pages: request.pages });
+  return sealJson(platform, key, FILE_REQUEST_VERSION, associatedData(linkId, requestId), {
+    document: request.document,
+    pages: request.pages,
+  });
 }
 
 export type FileRequestOpen = { kind: "ok"; request: FileRequest } | { kind: "undecryptable" } | { kind: "invalid" };
 
 /** The device's side: the request it was asked to answer. */
-export async function openFileRequest(platform: JsonOpenPlatform, key: Uint8Array, linkId: string, requestId: string, blob: Uint8Array): Promise<FileRequestOpen> {
-  const opened = await openJson(platform, key, FILE_REQUEST_VERSION, associatedData(linkId, requestId), blob, MAX_SEALED_REQUEST_BYTES);
+export async function openFileRequest(
+  platform: JsonOpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  blob: Uint8Array,
+): Promise<FileRequestOpen> {
+  const opened = await openJson(
+    platform,
+    key,
+    FILE_REQUEST_VERSION,
+    associatedData(linkId, requestId),
+    blob,
+    MAX_SEALED_REQUEST_BYTES,
+  );
   if (opened.kind !== "ok") return opened;
   const request = readFileRequest(opened.value);
   return request === null ? { kind: "invalid" } : { kind: "ok", request };
@@ -64,8 +89,16 @@ export async function openFileRequest(platform: JsonOpenPlatform, key: Uint8Arra
  * The request's id: 16 bytes of HMAC-SHA256 under K, as base64url, the shape of every id here. Only the server makes it (the app
  * has no HMAC to give), so the device never needs it but as the push and the listing name it.
  */
-export async function fileRequestId(platform: Pick<Platform, "utf8Encode"> & { crypto: Pick<ConnectorCrypto, "hmacSha256"> }, key: Uint8Array, linkId: string, request: FileRequest): Promise<string> {
+export async function fileRequestId(
+  platform: Pick<Platform, "utf8Encode"> & { crypto: Pick<ConnectorCrypto, "hmacSha256"> },
+  key: Uint8Array,
+  linkId: string,
+  request: FileRequest,
+): Promise<string> {
   const pages = request.pages === null ? "all" : pagesText(request.pages);
-  const mac = await platform.crypto.hmacSha256(key, platform.utf8Encode(`studium-autopilot file request id v1\n${linkId}\n${request.document}\n${pages}`));
+  const mac = await platform.crypto.hmacSha256(
+    key,
+    platform.utf8Encode(`studium-autopilot file request id v1\n${linkId}\n${request.document}\n${pages}`),
+  );
   return base64url(mac.subarray(0, 16));
 }

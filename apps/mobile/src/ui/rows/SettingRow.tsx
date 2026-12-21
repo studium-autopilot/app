@@ -80,14 +80,32 @@ export function SettingSymbol({ name, tone }: { name: SFSymbol; tone: SettingTon
  * und / Stundenplan"). 44 pt without a detail, about 60 with one. Where the title and the state don't fit on one line (large text
  * sizes, `stateBeside`), the state moves under the title.
  */
-export function SettingRow({ symbol, title, state, detail, tone = "muted", active = true, onPress, chevron = true, toggle, picked, disabled = false }: SettingRowProps) {
+export function SettingRow({
+  symbol,
+  title,
+  state,
+  detail,
+  tone = "muted",
+  active = true,
+  onPress,
+  chevron = true,
+  toggle,
+  picked,
+  disabled = false,
+}: SettingRowProps) {
   const { colors } = useTheme();
   const { largeText, pad, width, margin } = useLayout();
   const { fontScale } = useWindowDimensions();
   // The text's column, measured; until then a card across the page.
   const [column, setColumn] = useState(width - 2 * margin - 2 * pad - SETTING_SYMBOL - SPACE.m);
   const choice = picked !== undefined;
-  const trailing = toggle ? SWITCH_WIDTH + SPACE.s : choice ? CHECK + SPACE.s : (onPress && chevron) || chevron === "room" ? CHEVRON + SPACE.s : 0;
+  const trailing = toggle
+    ? SWITCH_WIDTH + SPACE.s
+    : choice
+      ? CHECK + SPACE.s
+      : (onPress && chevron) || chevron === "room"
+        ? CHEVRON + SPACE.s
+        : 0;
   const under = Boolean(state) && (largeText || !stateBeside(title, state ?? "", column - trailing, fontScale));
   const stateColour = tone === "accent" ? "accentText" : tone === "warn" ? "warn" : "muted";
   const stateView = state ? (
@@ -103,9 +121,22 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
       disabled={!press || disabled}
       accessibilityLabel={names.row}
       accessibilityRole={toggle ? "switch" : choice ? "radio" : press ? "button" : undefined}
-      accessibilityState={toggle ? { checked: toggle.value, disabled } : choice ? { checked: picked, disabled } : disabled ? { disabled } : undefined}
+      accessibilityState={
+        toggle
+          ? { checked: toggle.value, disabled }
+          : choice
+            ? { checked: picked, disabled }
+            : disabled
+              ? { disabled }
+              : undefined
+      }
       pointerEvents={disabled ? "none" : "auto"}
-      style={({ pressed }) => [styles.row, { paddingHorizontal: pad }, pressed && !toggle ? { backgroundColor: colors.surface2 } : null, disabled ? styles.blocked : null]}
+      style={({ pressed }) => [
+        styles.row,
+        { paddingHorizontal: pad },
+        pressed && !toggle ? { backgroundColor: colors.surface2 } : null,
+        disabled ? styles.blocked : null,
+      ]}
     >
       <SettingSymbol name={symbol} tone={symbolTone(active, tone)} />
       <View style={styles.body} onLayout={(e) => setColumn(e.nativeEvent.layout.width)}>
@@ -126,7 +157,9 @@ export function SettingRow({ symbol, title, state, detail, tone = "muted", activ
             />
           ) : null}
           {choice ? (
-            <View style={styles.check}>{picked ? <Icon name="checkmark" size={CHECK} color={colors.accentText} weight="semibold" /> : null}</View>
+            <View style={styles.check}>
+              {picked ? <Icon name="checkmark" size={CHECK} color={colors.accentText} weight="semibold" /> : null}
+            </View>
           ) : onPress && chevron && !toggle ? (
             <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
           ) : chevron === "room" ? (
@@ -151,7 +184,13 @@ const SWITCH_WIDTH = 51;
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m, minHeight: TAP, paddingVertical: SPACE.s },
-  symbol: { width: SETTING_SYMBOL, height: SETTING_SYMBOL, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  symbol: {
+    width: SETTING_SYMBOL,
+    height: SETTING_SYMBOL,
+    borderRadius: RADIUS.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   body: { flex: 1, gap: LINE_GAP, minHeight: SETTING_SYMBOL, justifyContent: "center" },
   line: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: SETTING_SYMBOL },
   title: { flexShrink: 1, flexGrow: 1 },

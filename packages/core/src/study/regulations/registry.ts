@@ -8,7 +8,8 @@ import { GENERAL_PARTS } from "./generalParts";
 import { PROGRAMME_RULES } from "./programmes/index";
 import type { ExamProcedure, StudyRules } from "./types";
 
-const own = (catalogId: string): StudyRules | null => PROGRAMME_RULES.find((rules) => rules.catalogId === catalogId) ?? null;
+const own = (catalogId: string): StudyRules | null =>
+  PROGRAMME_RULES.find((rules) => rules.catalogId === catalogId) ?? null;
 
 const composed = new Map<string, StudyRules | null>();
 

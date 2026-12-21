@@ -19,10 +19,17 @@ export const PLACEHOLDER_IDENTITY = Object.freeze({
 });
 
 /** The five values Partner Center gives (research step 8); `reservedName` is the name Philip reserves (step 7). */
-export const PARTNER_CENTER_FIELDS = ["identityName", "publisher", "publisherDisplayName", "packageFamilyName", "storeId"];
+export const PARTNER_CENTER_FIELDS = [
+  "identityName",
+  "publisher",
+  "publisherDisplayName",
+  "packageFamilyName",
+  "storeId",
+];
 
 /** The fields of `identity` that still hold the placeholder. */
-export const placeholdersLeft = (identity) => PARTNER_CENTER_FIELDS.filter((field) => identity[field] === PLACEHOLDER_IDENTITY[field]);
+export const placeholdersLeft = (identity) =>
+  PARTNER_CENTER_FIELDS.filter((field) => identity[field] === PLACEHOLDER_IDENTITY[field]);
 
 /**
  * The publisher id in a package family name (`<Name>_<id>`), as Windows derives it: the first 8 bytes of the SHA-256 of the
@@ -47,16 +54,21 @@ export function identityProblems(identity) {
   // makeappx takes 3 to 50 letters, digits, dots and dashes. Partner Center's names are <publisher>.<app>, often but not always
   // after the account's number (`ngrok.ngrok`, `OpenAI.Codex`); the family name below ties the name to the publisher.
   if (!/^[A-Za-z0-9-]+\.[A-Za-z0-9.-]+$/.test(identityName ?? "") || identityName.length > 50) {
-    problems.push(`identityName ${JSON.stringify(identityName)} isn't <publisher>.<app>, at most 50 letters, digits, dots or dashes`);
+    problems.push(
+      `identityName ${JSON.stringify(identityName)} isn't <publisher>.<app>, at most 50 letters, digits, dots or dashes`,
+    );
   }
   const publisherFits = GUID.test(/^CN=(.+)$/.exec(publisher ?? "")?.[1] ?? "");
   if (!publisherFits) problems.push(`publisher ${JSON.stringify(publisher)} isn't CN=<GUID>`);
   if (!publisherDisplayName?.trim()) problems.push("publisherDisplayName is empty");
   // The family name is checked against a publisher of the right shape only: otherwise that problem says it.
   if (publisherFits && packageFamilyName !== `${identityName}_${publisherId(publisher)}`) {
-    problems.push(`packageFamilyName ${JSON.stringify(packageFamilyName)} isn't ${identityName}_${publisherId(publisher)}, which the identity name and publisher give`);
+    problems.push(
+      `packageFamilyName ${JSON.stringify(packageFamilyName)} isn't ${identityName}_${publisherId(publisher)}, which the identity name and publisher give`,
+    );
   }
-  if (!/^9[A-Z0-9]{11}$/.test(storeId ?? "")) problems.push(`storeId ${JSON.stringify(storeId)} isn't 9 and eleven capital letters or digits`);
+  if (!/^9[A-Z0-9]{11}$/.test(storeId ?? ""))
+    problems.push(`storeId ${JSON.stringify(storeId)} isn't 9 and eleven capital letters or digits`);
   if (!reservedName?.trim()) problems.push("reservedName is empty");
   return problems;
 }
@@ -68,8 +80,14 @@ export function identityProblems(identity) {
  */
 export function storeVersion(version) {
   const parts = version.split(".");
-  if (parts.length !== 3 || parts.some((part) => !/^(0|[1-9]\d*)$/.test(part) || Number(part) > 65535) || parts[0] === "0") {
-    throw new Error(`version ${JSON.stringify(version)}: the Store needs x.y.z with x at least 1 and each part at most 65535`);
+  if (
+    parts.length !== 3 ||
+    parts.some((part) => !/^(0|[1-9]\d*)$/.test(part) || Number(part) > 65535) ||
+    parts[0] === "0"
+  ) {
+    throw new Error(
+      `version ${JSON.stringify(version)}: the Store needs x.y.z with x at least 1 and each part at most 65535`,
+    );
   }
   return `${version}.0`;
 }

@@ -40,7 +40,12 @@ describe("a synced write", () => {
   it("asks for a sync when it changed something, and not when it changed nothing", async () => {
     let asked = 0;
     const env = createTestEnvironment();
-    const rt = await openRuntime(env.deps({ now: () => T0 }), publishedCalendar(), () => undefined, () => void asked++);
+    const rt = await openRuntime(
+      env.deps({ now: () => T0 }),
+      publishedCalendar(),
+      () => undefined,
+      () => void asked++,
+    );
     runtimes.push(rt);
     await writeRows(rt, async () => undefined);
     expect(asked).toBe(0);
@@ -52,12 +57,20 @@ describe("a synced write", () => {
     let asked = 0;
     let now = T0;
     const env = createTestEnvironment();
-    const rt = await openRuntime(env.deps({ now: () => now }), publishedCalendar(), () => undefined, () => void asked++);
+    const rt = await openRuntime(
+      env.deps({ now: () => now }),
+      publishedCalendar(),
+      () => undefined,
+      () => void asked++,
+    );
     runtimes.push(rt);
     const tick = { key: "B110:1", moduleCode: "B110", done: true };
     // The tick keeps who set it and when, as a move does.
     const kept = weighed({ origin: "student", at: T0 - MIN });
-    const row = () => rt.db.get("SELECT value, deleted, updated_at, updated_by, origin, effective_at FROM user_row WHERE kind = 'tick'");
+    const row = () =>
+      rt.db.get(
+        "SELECT value, deleted, updated_at, updated_by, origin, effective_at FROM user_row WHERE kind = 'tick'",
+      );
     await writeRows(rt, (tx, at) => putTick(tx, tick, at, kept));
     const written = await row();
     now += MIN;
@@ -98,7 +111,12 @@ describe("a synced write", () => {
 
   it("numbers two events asked for at once apart: each reads the log's number in its own transaction", async () => {
     const env = createTestEnvironment();
-    const rt = await openRuntime(env.deps({ now: () => T0 }), publishedCalendar(), () => undefined, () => undefined);
+    const rt = await openRuntime(
+      env.deps({ now: () => T0 }),
+      publishedCalendar(),
+      () => undefined,
+      () => undefined,
+    );
     runtimes.push(rt);
     await Promise.all([rateCard(rt, "c1", 3, 1_000), rateCard(rt, "c2", 3, 1_000), cardAction(rt, "c3", "suspend")]);
     const own = (await allEvents(rt.db)).filter((event) => event.device === rt.device.deviceId);
@@ -107,7 +125,12 @@ describe("a synced write", () => {
 
   it("writes an event under the id the database holds, not a copy in memory from before a rename", async () => {
     const env = createTestEnvironment();
-    const rt = await openRuntime(env.deps({ now: () => T0 }), publishedCalendar(), () => undefined, () => undefined);
+    const rt = await openRuntime(
+      env.deps({ now: () => T0 }),
+      publishedCalendar(),
+      () => undefined,
+      () => undefined,
+    );
     runtimes.push(rt);
     await rateCard(rt, "c1", 3, 1_000);
     const renamed = newDeviceId(rt);
@@ -119,11 +142,27 @@ describe("a synced write", () => {
 
   it("stamps a card action after its card's latest event, one ahead past the skew cap too, without moving the clock that far", async () => {
     const env = createTestEnvironment();
-    const rt = await openRuntime(env.deps({ now: () => T0 }), publishedCalendar(), () => undefined, () => undefined);
+    const rt = await openRuntime(
+      env.deps({ now: () => T0 }),
+      publishedCalendar(),
+      () => undefined,
+      () => undefined,
+    );
     runtimes.push(rt);
     const ahead = T0 + DAY;
     // A rating of a device whose clock ran a day fast.
-    await mergeWrite(rt, (tx) => insertEvent(tx, { id: "dFast00000001:0.a1b2c3d4", device: "dFast00000001", seq: 0, t: ahead, kind: "rate", cardId: "c1", rating: 3, durationMs: 1_000 }));
+    await mergeWrite(rt, (tx) =>
+      insertEvent(tx, {
+        id: "dFast00000001:0.a1b2c3d4",
+        device: "dFast00000001",
+        seq: 0,
+        t: ahead,
+        kind: "rate",
+        cardId: "c1",
+        rating: 3,
+        durationMs: 1_000,
+      }),
+    );
     await cardAction(rt, "c1", "suspend");
     const suspend = (await allEvents(rt.db)).find((event) => event.kind === "suspend");
     expect(suspend?.t).toBe(ahead + 1);
@@ -131,6 +170,8 @@ describe("a synced write", () => {
     expect(rt.stamper.last()).toBeLessThan(ahead);
     // A rating stays at the device's own time.
     await rateCard(rt, "c2", 3, 1_000);
-    expect((await allEvents(rt.db)).find((event) => event.kind === "rate" && event.cardId === "c2")?.t).toBeLessThan(ahead);
+    expect((await allEvents(rt.db)).find((event) => event.kind === "rate" && event.cardId === "c2")?.t).toBeLessThan(
+      ahead,
+    );
   });
 });

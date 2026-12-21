@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { connectionAlertQueue, type AlertAnswer } from "./connectionAlertQueue";
 
 const connection = (id: string, extra: Partial<Connection> = {}): Connection => ({
-  id, client: "claude.ai", kind: "web", since: 0, refreshed: null, new: true, ended: null, ...extra,
+  id,
+  client: "claude.ai",
+  kind: "web",
+  since: 0,
+  refreshed: null,
+  new: true,
+  ended: null,
+  ...extra,
 });
 
 function queue(serverEnds: boolean | "throws") {
@@ -11,7 +18,10 @@ function queue(serverEnds: boolean | "throws") {
   const told: string[] = [];
   let answer: ((choice: AlertAnswer) => void) | null = null;
   const alerts = connectionAlertQueue({
-    show: (next, answered) => { shown.push(next.id); answer = answered; },
+    show: (next, answered) => {
+      shown.push(next.id);
+      answer = answered;
+    },
     end: async () => {
       if (serverEnds === "throws") throw new Error("database");
       return serverEnds;

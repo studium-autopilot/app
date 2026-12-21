@@ -86,7 +86,13 @@ const TYPO_CANDIDATES = 20_000;
 
 /** The distinct words of a query, folded; the index splits text the same way, at everything but letters and digits. */
 function queryTerms(query: string): string[] {
-  return [...new Set(foldForSearch(query).split(/[^\p{L}\p{N}]+/u).filter((term) => term !== ""))];
+  return [
+    ...new Set(
+      foldForSearch(query)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((term) => term !== ""),
+    ),
+  ];
 }
 
 /** Optimal string alignment distance (insertions, deletions, substitutions, swaps of neighbours), or `max + 1` once over `max`. */
@@ -100,7 +106,8 @@ export function editDistance(a: string, b: string, max: number): number {
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       let value = Math.min((previous[j] ?? 0) + 1, (current[j - 1] ?? 0) + 1, (previous[j - 1] ?? 0) + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) value = Math.min(value, (before[j - 2] ?? 0) + 1);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        value = Math.min(value, (before[j - 2] ?? 0) + 1);
       current[j] = value;
       best = Math.min(best, value);
     }
@@ -213,7 +220,9 @@ export async function updateSearchIndex(deps: UpdateSearchIndexDeps): Promise<{ 
   const wanted = [...tree.documents.values()].filter(indexable);
   const current = new Map(wanted.map((row) => [row.id, row.sha256]));
   for (const [id, sha] of versions) if (current.get(id) !== sha) await deps.index.remove(id);
-  const queue = wanted.filter((row) => versions.get(row.id) !== row.sha256).sort((a, b) => (b.downloadedAt ?? 0) - (a.downloadedAt ?? 0));
+  const queue = wanted
+    .filter((row) => versions.get(row.id) !== row.sha256)
+    .sort((a, b) => (b.downloadedAt ?? 0) - (a.downloadedAt ?? 0));
   let indexed = 0;
   for (const row of queue) {
     if (deps.clock.now() >= deadline) break;

@@ -4,7 +4,9 @@ import { sumSurplusNotes, surplusNote } from "./surplus";
 
 describe("surplus notes", () => {
   it("says what was passed, what counts and how to choose", () => {
-    expect(surplusNote(18, 12)).toBe("18 ECTS bestanden, es zählen höchstens 12 ECTS. Was nicht zählen soll, markierst du als Zusatzleistung.");
+    expect(surplusNote(18, 12)).toBe(
+      "18 ECTS bestanden, es zählen höchstens 12 ECTS. Was nicht zählen soll, markierst du als Zusatzleistung.",
+    );
     expect(surplusNote(16.5, 15)).toMatch(/^16,5 ECTS bestanden, es zählen höchstens 15 ECTS\./);
   });
 

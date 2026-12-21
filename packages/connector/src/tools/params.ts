@@ -5,7 +5,15 @@
  * clear meaning is refused by name: an unknown argument would otherwise drop a filter and answer with everything. A `text` is
  * the one kind that may be required, and its caps are checked here, before a tool parses it.
  */
-import { isModuleCode, parseChapterIds, parseDeckIds, utf8Length, type Clock, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import {
+  isModuleCode,
+  parseChapterIds,
+  parseDeckIds,
+  utf8Length,
+  type Clock,
+  type IsoDate,
+  type ModuleCode,
+} from "@studium-autopilot/core";
 import { readDay } from "../format";
 import { DELETE_ERRORS } from "../plan/deleteText";
 import { PLAN_ERRORS } from "../plan/planText";
@@ -60,7 +68,9 @@ export function inputSchema(params: Params): Record<string, unknown> {
     if (param.kind === "choice") return { type: "string", enum: param.values, description: param.description };
     return { type: "string", description: param.description };
   };
-  const required = Object.entries(params).filter(([, param]) => isRequired(param)).map(([name]) => name);
+  const required = Object.entries(params)
+    .filter(([, param]) => isRequired(param))
+    .map(([name]) => name);
   return {
     type: "object",
     properties: Object.fromEntries(Object.entries(params).map(([name, param]) => [name, property(param)])),
@@ -69,11 +79,15 @@ export function inputSchema(params: Params): Record<string, unknown> {
 }
 
 type Read = { ok: true; value: unknown; clamped?: boolean } | { ok: false; error: ToolError };
-const fail = (message: { message: string; hint: string }): Read => ({ ok: false, error: toolError("invalid_argument", message) });
+const fail = (message: { message: string; hint: string }): Read => ({
+  ok: false,
+  error: toolError("invalid_argument", message),
+});
 
 function readInteger(name: string, raw: unknown, param: Extract<Param, { kind: "integer" }>): Read {
   const number = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : raw;
-  if (typeof number !== "number" || !Number.isInteger(number)) return fail(ERRORS.wrongType(name, `a whole number from ${param.min} to ${param.max}`));
+  if (typeof number !== "number" || !Number.isInteger(number))
+    return fail(ERRORS.wrongType(name, `a whole number from ${param.min} to ${param.max}`));
   const value = Math.min(param.max, Math.max(param.min, number));
   return { ok: true, value, clamped: value !== number };
 }
@@ -87,9 +101,20 @@ function readFlag(name: string, raw: unknown): Read {
 }
 
 function readModules(name: string, raw: unknown): Read {
-  const parts = typeof raw === "string" ? [raw] : Array.isArray(raw) && raw.every((item) => typeof item === "string") ? (raw as string[]) : null;
+  const parts =
+    typeof raw === "string"
+      ? [raw]
+      : Array.isArray(raw) && raw.every((item) => typeof item === "string")
+        ? (raw as string[])
+        : null;
   if (parts === null) return fail(ERRORS.wrongType(name, "a module code or name"));
-  return { ok: true, value: parts.flatMap((part) => part.split(/[,;]/)).map((part) => part.trim()).filter(Boolean) };
+  return {
+    ok: true,
+    value: parts
+      .flatMap((part) => part.split(/[,;]/))
+      .map((part) => part.trim())
+      .filter(Boolean),
+  };
 }
 
 /** Lines as `readSentDeck` counts them: CRLF and CR are line breaks too, and a final one starts no line. */
@@ -103,9 +128,11 @@ function readText(name: string, raw: unknown, param: Extract<Param, { kind: "tex
   if (typeof raw !== "string") return fail(ERRORS.wrongType(name, "text"));
   if (raw.trim() === "") return param.optional ? { ok: true, value: "" } : fail(ERRORS.required(name));
   const bytes = param.maxBytes === undefined ? 0 : utf8Length(raw);
-  if (param.maxBytes !== undefined && bytes > param.maxBytes) return fail(ERRORS.tooLong(name, `${param.maxBytes} bytes`, `${bytes} bytes`));
+  if (param.maxBytes !== undefined && bytes > param.maxBytes)
+    return fail(ERRORS.tooLong(name, `${param.maxBytes} bytes`, `${bytes} bytes`));
   const lines = param.maxLines === undefined ? 0 : lineCount(raw);
-  if (param.maxLines !== undefined && lines > param.maxLines) return fail(ERRORS.tooLong(name, `${param.maxLines} lines`, `${lines} lines`));
+  if (param.maxLines !== undefined && lines > param.maxLines)
+    return fail(ERRORS.tooLong(name, `${param.maxLines} lines`, `${lines} lines`));
   return { ok: true, value: raw };
 }
 
@@ -118,7 +145,9 @@ function readModuleCode(name: string, raw: unknown): Read {
   const text = raw.replace(/\s+/g, "");
   if (text === "") return { ok: true, value: null };
   const upper = text.toUpperCase();
-  const qds = upper.replace(/^QDS-?/, "QDS-").replace(/(\d)([A-Z])$/, (_, digit: string, letter: string) => `${digit}${letter.toLowerCase()}`);
+  const qds = upper
+    .replace(/^QDS-?/, "QDS-")
+    .replace(/(\d)([A-Z])$/, (_, digit: string, letter: string) => `${digit}${letter.toLowerCase()}`);
   const spaced = raw.trim().replace(/\s+/g, " ");
   const candidates = [text, spaced, upper, upper.replace(/[._-]+/g, ""), qds];
   const code = candidates.find((candidate) => isModuleCode(candidate));
@@ -126,14 +155,24 @@ function readModuleCode(name: string, raw: unknown): Read {
 }
 
 function readChapterIds(name: string, raw: unknown): Read {
-  const parts = typeof raw === "string" ? [raw] : Array.isArray(raw) && raw.every((item) => typeof item === "string") ? (raw as string[]) : null;
+  const parts =
+    typeof raw === "string"
+      ? [raw]
+      : Array.isArray(raw) && raw.every((item) => typeof item === "string")
+        ? (raw as string[])
+        : null;
   if (parts === null) return fail(ERRORS.wrongType(name, "chapter ids separated by commas"));
   const read = parseChapterIds(parts.join(","));
   return read.kind === "ok" ? { ok: true, value: read.ids } : fail(PLAN_ERRORS.badChapterId(name, read.token));
 }
 
 function readDeckIds(name: string, raw: unknown): Read {
-  const parts = typeof raw === "string" ? [raw] : Array.isArray(raw) && raw.every((item) => typeof item === "string") ? (raw as string[]) : null;
+  const parts =
+    typeof raw === "string"
+      ? [raw]
+      : Array.isArray(raw) && raw.every((item) => typeof item === "string")
+        ? (raw as string[])
+        : null;
   if (parts === null) return fail(ERRORS.wrongType(name, "deck ids separated by commas"));
   const read = parseDeckIds(parts.join(","));
   return read.kind === "ok" ? { ok: true, value: read.ids } : fail(DELETE_ERRORS.badDeckId(name, read.token));
@@ -157,19 +196,27 @@ function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read
       return readDeckIds(name, raw);
     case "day": {
       const day = typeof raw === "string" ? readDay(raw, clock) : null;
-      return day === null ? fail(ERRORS.badDay(name, typeof raw === "string" ? raw : JSON.stringify(raw))) : { ok: true, value: day };
+      return day === null
+        ? fail(ERRORS.badDay(name, typeof raw === "string" ? raw : JSON.stringify(raw)))
+        : { ok: true, value: day };
     }
     case "choice": {
       // A number where a choice is one (`share: 60`) is that choice.
       const text = typeof raw === "string" || typeof raw === "number" ? String(raw).trim().toLowerCase() : "";
       const value = param.values.find((choice) => choice === text);
-      return value === undefined ? fail(ERRORS.badChoice(name, typeof raw === "string" ? raw : JSON.stringify(raw), param.values)) : { ok: true, value };
+      return value === undefined
+        ? fail(ERRORS.badChoice(name, typeof raw === "string" ? raw : JSON.stringify(raw), param.values))
+        : { ok: true, value };
     }
   }
 }
 
 /** Arguments as sent (object, JSON text of one, null or absent) → `Arguments`, or the first problem as a tool error. */
-export function readArguments(params: Params, raw: unknown, clock: Clock): { ok: true; args: Arguments } | { ok: false; error: ToolError } {
+export function readArguments(
+  params: Params,
+  raw: unknown,
+  clock: Clock,
+): { ok: true; args: Arguments } | { ok: false; error: ToolError } {
   const accepted = Object.keys(params);
   let input: unknown = raw ?? {};
   if (typeof input === "string") {
@@ -179,10 +226,12 @@ export function readArguments(params: Params, raw: unknown, clock: Clock): { ok:
       return { ok: false, error: toolError("invalid_argument", ERRORS.argumentsNotObject(accepted)) };
     }
   }
-  if (typeof input !== "object" || input === null || Array.isArray(input)) return { ok: false, error: toolError("invalid_argument", ERRORS.argumentsNotObject(accepted)) };
+  if (typeof input !== "object" || input === null || Array.isArray(input))
+    return { ok: false, error: toolError("invalid_argument", ERRORS.argumentsNotObject(accepted)) };
   const entries = Object.entries(input as Record<string, unknown>);
   const unknown = entries.map(([key]) => key).filter((key) => !Object.hasOwn(params, key));
-  if (unknown.length) return { ok: false, error: toolError("invalid_argument", ERRORS.unknownArguments(unknown.slice(0, 5), accepted)) };
+  if (unknown.length)
+    return { ok: false, error: toolError("invalid_argument", ERRORS.unknownArguments(unknown.slice(0, 5), accepted)) };
   const values = new Map<string, unknown>();
   let clamped = false;
   for (const [name, value] of entries) {
@@ -204,11 +253,13 @@ export function readArguments(params: Params, raw: unknown, clock: Clock): { ok:
     ok: true,
     args: {
       clamped,
-      integer: (name) => (values.get(name) as number | undefined) ?? (spec(name) as Extract<Param, { kind: "integer" }>).fallback,
+      integer: (name) =>
+        (values.get(name) as number | undefined) ?? (spec(name) as Extract<Param, { kind: "integer" }>).fallback,
       day: (name) => (values.get(name) as IsoDate | undefined) ?? null,
       modules: (name) => (values.get(name) as string[] | undefined) ?? [],
       flag: (name) => (values.get(name) as boolean | undefined) ?? false,
-      choice: (name) => (values.get(name) as string | undefined) ?? (spec(name) as Extract<Param, { kind: "choice" }>).fallback,
+      choice: (name) =>
+        (values.get(name) as string | undefined) ?? (spec(name) as Extract<Param, { kind: "choice" }>).fallback,
       text: (name) => (spec(name).kind === "text" ? ((values.get(name) as string | undefined) ?? "") : ""),
       moduleCode: (name) => (values.get(name) as ModuleCode | null | undefined) ?? null,
       chapterIds: (name) => (values.get(name) as string[] | undefined) ?? [],

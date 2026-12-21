@@ -24,7 +24,10 @@ const open = (deckId: string, draft = false) =>
  * before Übernehmen. With a link, the page asks the server for one when it gets focus and the server's last word is a minute old.
  */
 export function DecksScreen() {
-  const { learning, connector } = useSnapshotSelector((s) => ({ learning: s.learning, connector: s.connector }), shallowEqual);
+  const { learning, connector } = useSnapshotSelector(
+    (s) => ({ learning: s.learning, connector: s.connector }),
+    shallowEqual,
+  );
   const actions = useActions();
   const { linked } = connector;
   useFocusEffect(useCallback(() => void (linked && actions.checkSentDecks()), [actions, linked]));
@@ -39,7 +42,10 @@ export function DecksScreen() {
   const add = () =>
     chooseFrom(undefined, [
       { label: "Neuer Stapel", onPress: () => create("open") },
-      { label: "Aus Obsidian übernehmen", onPress: () => router.push({ pathname: "/import", params: { obsidian: "1" } }) },
+      {
+        label: "Aus Obsidian übernehmen",
+        onPress: () => router.push({ pathname: "/import", params: { obsidian: "1" } }),
+      },
     ]);
   const empty = !learning.decks.length;
   return (
@@ -58,7 +64,11 @@ export function DecksScreen() {
         <AssistantChangesLine decks />
         <DeckArrivalsLine />
         <SentDecks />
-        {empty ? <DecksEmpty onCreate={() => create("open")} onImport={() => create("import")} onOpen={open} /> : <DeckList onOpen={open} />}
+        {empty ? (
+          <DecksEmpty onCreate={() => create("open")} onImport={() => create("import")} onOpen={open} />
+        ) : (
+          <DeckList onOpen={open} />
+        )}
       </Screen>
       <LearningOptionsSheet visible={options} onClose={() => setOptions(false)} />
       <NewDeckSheet

@@ -24,15 +24,28 @@ export function SourcesContent() {
       <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
       {interests.groups.length ? (
         <>
-          <GroupRows groups={interests.groups} followed={interests.followedGroups} onFollow={(id, follows) => void actions.followGroup(id, follows)} />
+          <GroupRows
+            groups={interests.groups}
+            followed={interests.followedGroups}
+            onFollow={(id, follows) => void actions.followGroup(id, follows)}
+          />
           <Footnote>{groupNote(desktopScreens())}</Footnote>
         </>
       ) : (
-        <EmptyState text="Die Gruppen kommen mit den zentralen Daten." action={{ label: "Aktualisieren", onPress: () => void actions.refresh("central") }} />
+        <EmptyState
+          text="Die Gruppen kommen mit den zentralen Daten."
+          action={{ label: "Aktualisieren", onPress: () => void actions.refresh("central") }}
+        />
       )}
       {offersSuggestions(desktopScreens()) ? (
         <View style={styles.start}>
-          <Button label="Quelle fehlt?" icon="plus.bubble" variant="quiet" small onPress={() => router.push({ pathname: "/wunsch", params: { kind: "source" } })} />
+          <Button
+            label="Quelle fehlt?"
+            icon="plus.bubble"
+            variant="quiet"
+            small
+            onPress={() => router.push({ pathname: "/wunsch", params: { kind: "source" } })}
+          />
         </View>
       ) : null}
     </>

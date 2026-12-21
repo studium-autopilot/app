@@ -23,7 +23,13 @@ afterEach(async () => {
 
 const studyOf = (store: AppStoreHandle) => {
   const snap = store.getSnapshot();
-  return { onboarded: snap.onboarded, profile: snap.study.profile, modules: snap.study.modules, todos: snap.todos, decks: snap.learning.decks };
+  return {
+    onboarded: snap.onboarded,
+    profile: snap.study.profile,
+    modules: snap.study.modules,
+    todos: snap.todos,
+    decks: snap.learning.decks,
+  };
 };
 
 describe("two devices of one student", () => {
@@ -32,11 +38,15 @@ describe("two devices of one student", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.ready;
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: { id: "economics", of: "ecoba-po2023" } });
+    await phone.store.actions.completeOnboarding({
+      studyStart: "WS 2025/26",
+      track: { id: "economics", of: "ecoba-po2023" },
+    });
     await phone.store.actions.addTodo({ text: "Übungsblatt 3 abgeben" });
     await phone.store.actions.setModuleState("B110", { status: "passed", grade: 1.7 });
     const deck = await phone.store.actions.addDeck({ title: "Makro", moduleCode: null });
-    for (const front of ["BIP", "Inflation", "Zins"]) await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
+    for (const front of ["BIP", "Inflation", "Zins"])
+      await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
     await learn(phone.store, deck, [3, 1], 1);
     await phone.store.sync();
 
@@ -97,7 +107,13 @@ describe("two devices of one student", () => {
     const old = track(openDevice(clock, null));
     await old.store.ready;
     expect(old.store.getSnapshot().onboarded).toBe(false);
-    expect(old.store.getSnapshot().settings.sync).toEqual({ supported: false, on: true, running: false, lastSyncAt: null, problem: null });
+    expect(old.store.getSnapshot().settings.sync).toEqual({
+      supported: false,
+      on: true,
+      running: false,
+      lastSyncAt: null,
+      problem: null,
+    });
     await old.store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
     await old.store.actions.addTodo({ text: "Nur hier" });
     await old.store.actions.setSync(true);
@@ -125,7 +141,9 @@ describe("two devices of one student", () => {
     await vi.advanceTimersByTimeAsync(1_500);
     await until(() => expect([...cloud.files.keys()].filter((path) => path.endsWith("/state.json"))).toHaveLength(1));
     // The iPad hears the change and merges it a second later, without being asked.
-    await until(() => expect(ipad.store.getSnapshot().todos.map((todo) => todo.text)).toEqual(["Mensa-Karte aufladen"]));
+    await until(() =>
+      expect(ipad.store.getSnapshot().todos.map((todo) => todo.text)).toEqual(["Mensa-Karte aufladen"]),
+    );
     expect(ipad.store.getSnapshot().onboarded).toBe(true);
   });
 
@@ -147,7 +165,8 @@ describe("two devices of one student", () => {
     const phone = track(openDevice(clock, cloud));
     await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     const deck = await phone.store.actions.addDeck({ title: "Makro", moduleCode: null });
-    for (const front of ["BIP", "Inflation"]) await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
+    for (const front of ["BIP", "Inflation"])
+      await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
     await phone.store.sync();
     const ipad = track(openDevice(clock, cloud));
     await ipad.store.ready;
@@ -179,7 +198,12 @@ describe("two devices of one student", () => {
     expect(phone.listings()).toBe(listed);
 
     const todo = (text: string, t: number): SyncRow => ({
-      kind: "todo", key: "pad1", value: JSON.stringify({ id: "pad1", text, done: false, position: 1 }), t, device: "dPad", deleted: false,
+      kind: "todo",
+      key: "pad1",
+      value: JSON.stringify({ id: "pad1", text, done: false, position: 1 }),
+      t,
+      device: "dPad",
+      deleted: false,
     });
     cloud.put("dPad", STATE_FILE, encodeStateFile("dPad", [todo("Auf dem iPad notiert", T0 + MIN)]).text);
     await vi.advanceTimersByTimeAsync(500);
@@ -187,7 +211,14 @@ describe("two devices of one student", () => {
     await vi.advanceTimersByTimeAsync(900);
     expect(phone.listings()).toBe(listed);
     await vi.advanceTimersByTimeAsync(200);
-    await until(() => expect(phone.store.getSnapshot().todos.map((one) => one.text).sort()).toEqual(["Auf dem iPad geändert", "Mensa-Karte aufladen"]));
+    await until(() =>
+      expect(
+        phone.store
+          .getSnapshot()
+          .todos.map((one) => one.text)
+          .sort(),
+      ).toEqual(["Auf dem iPad geändert", "Mensa-Karte aufladen"]),
+    );
     // The merge rewrote the phone's own file; that upload brought no further sync either.
     await vi.advanceTimersByTimeAsync(10_000);
     expect(phone.listings()).toBe(listed + 1);

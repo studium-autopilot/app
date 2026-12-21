@@ -71,9 +71,15 @@ export function leftFor(report: SyncReport | null, expired: AbortSignal | undefi
  * downloaded something or left less, and with enough of the task's time left for a round. A file that never fits a round (one
  * of unknown size counts as 50 MB) leaves the same work each time: the rounds end instead of listing ILIAS again for nothing.
  */
-export function nextRound(last: RefreshRun | undefined, startedAt: number, now: number, before?: RefreshRun): BackgroundRound | null {
+export function nextRound(
+  last: RefreshRun | undefined,
+  startedAt: number,
+  now: number,
+  before?: RefreshRun,
+): BackgroundRound | null {
   if (!last || last.kind !== "background" || last.startedAt < startedAt || !last.left || last.expired) return null;
-  if (before && last.downloads <= before.downloads && last.left >= (before.left ?? Number.POSITIVE_INFINITY)) return null;
+  if (before && last.downloads <= before.downloads && last.left >= (before.left ?? Number.POSITIVE_INFINITY))
+    return null;
   const budgetMs = Math.min(ROUND_BUDGET_MS, startedAt + TASK_LIMIT_MS - now);
   return budgetMs >= MIN_ROUND_MS ? { taskStartedAt: last.startedAt, budgetMs } : null;
 }
@@ -97,8 +103,14 @@ export function foldRound(task: RefreshRun, round: RefreshRun): RefreshRun {
 }
 
 /** The log with `run` on top, `kept` lines at most; a round of the background task goes into its task's line. */
-export function logRun(runs: readonly RefreshRun[], run: RefreshRun, round: BackgroundRound | undefined, kept: number): RefreshRun[] {
+export function logRun(
+  runs: readonly RefreshRun[],
+  run: RefreshRun,
+  round: BackgroundRound | undefined,
+  kept: number,
+): RefreshRun[] {
   const [task, ...older] = runs;
-  if (round && task?.kind === "background" && task.startedAt === round.taskStartedAt) return [foldRound(task, run), ...older];
+  if (round && task?.kind === "background" && task.startedAt === round.taskStartedAt)
+    return [foldRound(task, run), ...older];
   return [run, ...runs].slice(0, kept);
 }

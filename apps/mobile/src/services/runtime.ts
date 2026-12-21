@@ -3,8 +3,22 @@
  * small, so the snapshot is built from memory), and the device-local status. Fields are replaced, never mutated, so the
  * snapshot can memoise on identity. Created once per app by `createAppStore`.
  */
-import type { Clock, CourseMembership, HttpBytes, PostJson, ProgrammeCatalog, SemesterCalendar, WidgetSnapshot } from "@studium-autopilot/core";
-import { createDemoTransport, type DemoNetwork, type DemoScenarios, type DemoTransport, type DemoVariant } from "@studium-autopilot/demo";
+import type {
+  Clock,
+  CourseMembership,
+  HttpBytes,
+  PostJson,
+  ProgrammeCatalog,
+  SemesterCalendar,
+  WidgetSnapshot,
+} from "@studium-autopilot/core";
+import {
+  createDemoTransport,
+  type DemoNetwork,
+  type DemoScenarios,
+  type DemoTransport,
+  type DemoVariant,
+} from "@studium-autopilot/demo";
 import {
   createHostContact,
   createSession,
@@ -221,9 +235,14 @@ export interface Runtime {
   changed(): void;
 }
 
-export const sleepFor = (rt: Runtime): Sleep => rt.deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+export const sleepFor = (rt: Runtime): Sleep =>
+  rt.deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 
-export async function setDevice<K extends keyof DeviceValues>(rt: Runtime, key: K, value: DeviceValues[K]): Promise<void> {
+export async function setDevice<K extends keyof DeviceValues>(
+  rt: Runtime,
+  key: K,
+  value: DeviceValues[K],
+): Promise<void> {
   rt.device = { ...rt.device, [key]: value };
   await saveDeviceValue(rt.db, key, value);
 }
@@ -276,7 +295,12 @@ function contactOf(rt: Runtime): HostContact {
 /** The probe of the university's website (`createTimeoutProbe`) over the current mode's transport. */
 function probeOf(rt: Runtime): TimeoutProbe {
   rt.timeoutProbe ??= createTimeoutProbe({
-    session: createSession({ service: "uni-web", transport: transportOf(rt), throttle: throttlesOf(rt).uniWeb, userAgent: userAgent(rt.deps.appVersion) }),
+    session: createSession({
+      service: "uni-web",
+      transport: transportOf(rt),
+      throttle: throttlesOf(rt).uniWeb,
+      userAgent: userAgent(rt.deps.appVersion),
+    }),
     clock: rt.deps.clock,
   });
   return rt.timeoutProbe;
@@ -294,11 +318,21 @@ const renewalStoreOf = (rt: Runtime): FeedRenewalStore => ({
 
 /** The Studierendenwerk's meal plans: public, no login; the demo's invented canteens in demo mode. */
 export function mensaSession(rt: Runtime): Session {
-  return createSession({ service: "mensa", transport: transportOf(rt), throttle: throttlesOf(rt).mensa, userAgent: userAgent(rt.deps.appVersion), contact: contactOf(rt) });
+  return createSession({
+    service: "mensa",
+    transport: transportOf(rt),
+    throttle: throttlesOf(rt).mensa,
+    userAgent: userAgent(rt.deps.appVersion),
+    contact: contactOf(rt),
+  });
 }
 
 /** University access for one piece of work; null without a stored login. */
-export function accessOf(rt: Runtime, trigger: Trigger, override?: { userName: string; password: string }): UniAccess | null {
+export function accessOf(
+  rt: Runtime,
+  trigger: Trigger,
+  override?: { userName: string; password: string },
+): UniAccess | null {
   const userName = override?.userName ?? rt.login.userName;
   if (!userName || (!override && !rt.login.stored)) return null;
   return createUniAccess({

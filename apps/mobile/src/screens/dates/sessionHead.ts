@@ -39,12 +39,18 @@ const VIA: Readonly<Record<MyGroup["via"], { after: string; alone: string }>> = 
   choice: { after: ", selbst gewählt", alone: "deine Gruppe, selbst gewählt" },
 };
 
-export function sessionHead(catalog: ProgrammeCatalog, series: CourseSeries, { bookmarked, via }: SessionContext = {}): SessionHead {
+export function sessionHead(
+  catalog: ProgrammeCatalog,
+  series: CourseSeries,
+  { bookmarked, via }: SessionContext = {},
+): SessionHead {
   const code = series.moduleCode;
   const named = series.kind === "other" && code !== undefined && !repeatsModule(catalog, series);
   const group = groupLabel(series.group);
   const groupFact = via ? (group ? `${group}${VIA[via].after}` : VIA[via].alone) : group;
-  const facts = [groupFact, bookmarked ? "in Alma nur vorgemerkt" : null].filter((fact): fact is string => fact !== null);
+  const facts = [groupFact, bookmarked ? "in Alma nur vorgemerkt" : null].filter(
+    (fact): fact is string => fact !== null,
+  );
   return {
     title: code ? moduleLabel(catalog, code) : series.title,
     kind: withCourseLanguage(named ? series.title : COURSE_KIND_LABEL[series.kind], series.language),
@@ -60,7 +66,8 @@ function namesOtherKind(series: CourseSeries): boolean {
 }
 
 /** Words that name a kind of course or join it to the module's name: "Übung zu", "Tutorial on", "Microeconomics II - Tutorial". */
-const KIND_WORDS = /(?<![\p{L}\p{N}])(?:übung|übungen|uebung|tutorium|tutorien|tutorial|exercise|vorlesung|lecture|seminar|kolloquium|colloquium|zu|zum|zur|on|for|in|der|des|die)(?![\p{L}\p{N}])/giu;
+const KIND_WORDS =
+  /(?<![\p{L}\p{N}])(?:übung|übungen|uebung|tutorium|tutorien|tutorial|exercise|vorlesung|lecture|seminar|kolloquium|colloquium|zu|zum|zur|on|for|in|der|des|die)(?![\p{L}\p{N}])/giu;
 
 /** The title says nothing but the module and kinds of course: without the module's names and those words no letter is left. */
 function repeatsModule(catalog: ProgrammeCatalog, series: CourseSeries): boolean {

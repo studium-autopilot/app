@@ -14,5 +14,13 @@ export interface IconProps {
 /** SF Symbol in the line style; colour from the theme (muted by default). */
 export function Icon({ name, size = ICON.row, color, weight = "regular", style }: IconProps) {
   const { colors } = useTheme();
-  return <SymbolView name={name} size={size} tintColor={color ?? colors.muted} weight={weight} style={[{ width: size, height: size }, style]} />;
+  return (
+    <SymbolView
+      name={name}
+      size={size}
+      tintColor={color ?? colors.muted}
+      weight={weight}
+      style={[{ width: size, height: size }, style]}
+    />
+  );
 }

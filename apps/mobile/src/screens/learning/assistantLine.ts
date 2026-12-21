@@ -17,7 +17,8 @@ export interface AssistantLine {
   undoable: boolean;
 }
 
-const names = (list: readonly string[]) => (list.length < 2 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} und ${list.at(-1)}`);
+const names = (list: readonly string[]) =>
+  list.length < 2 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} und ${list.at(-1)}`;
 
 /**
  * Who sent what a line shows: „Von deinem Assistenten (claude.ai)“, „Von claude.ai und chatgpt.com“ when several connections did,
@@ -58,9 +59,15 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
-    decks.length === 1 ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht` : decks.length ? `${count(decks.length, "Stapel", "Stapel")} gelöscht` : null,
+    decks.length === 1
+      ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht`
+      : decks.length
+        ? `${count(decks.length, "Stapel", "Stapel")} gelöscht`
+        : null,
     decksGone ? `${count(decksGone, "Stapel", "Stapel")} gab es schon nicht mehr` : null,
-    decksKept ? `${count(decksKept, "Stapel", "Stapel")} hattest du seitdem selbst geändert, ${plural(decksKept, "er bleibt", "sie bleiben")}` : null,
+    decksKept
+      ? `${count(decksKept, "Stapel", "Stapel")} hattest du seitdem selbst geändert, ${plural(decksKept, "er bleibt", "sie bleiben")}`
+      : null,
     missing ? `${count(missing, "Kapitel", "Kapitel")} nicht mehr in deiner Liste` : null,
     kept ? `${count(kept, "Kapitel", "Kapitel")} hattest du selbst geändert` : null,
     opened.some((record) => record.shareKept) ? "„Alles verstanden nach“ hattest du selbst geändert" : null,
@@ -70,12 +77,16 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
 }
 
 /** Whether the records shown at `now` deleted a deck: then the line shows under Karteikarten too. */
-export const deletedDecks = (records: readonly AssistantChange[], now: number): boolean => shownChanges(records, now).some((record) => (record.decks?.length ?? 0) > 0);
+export const deletedDecks = (records: readonly AssistantChange[], now: number): boolean =>
+  shownChanges(records, now).some((record) => (record.decks?.length ?? 0) > 0);
 
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
 export function undoToast({ undone, kept, shareKept }: UndoOutcome): string {
   const items = kept + (shareKept ? 1 : 0);
-  if (!undone) return items ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst geändert.` : "Nichts rückgängig gemacht.";
+  if (!undone)
+    return items
+      ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst geändert.`
+      : "Nichts rückgängig gemacht.";
   const chapters = kept ? count(kept, "Kapitel", "Kapitel") : null;
   const share = shareKept ? "„Alles verstanden nach“" : null;
   if (!chapters && !share) return "Rückgängig gemacht.";

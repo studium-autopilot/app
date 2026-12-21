@@ -8,7 +8,8 @@ import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 import { AT_CHEMIE_2014, BRPO, BT_CHEMIE_2014, BT_CHEMIE_2025 } from "./mathnatSources";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
 const BT_BED_CHEMIE_2015 = ordinance("BT B.Ed. Chemie 2015", 2015);
@@ -31,13 +32,19 @@ const VORLEISTUNGEN = "nur Module des M.Ed. vorab: CLAM, VPC";
 export const CHEMIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-chemie-po2025",
-    po: { name: "PO 2025", from: "SS 2025", until: null, sources: [{ ...BT_CHEMIE_2025, ref: "§ 15 S. 2", page: "S. 24" }] },
+    po: {
+      name: "PO 2025",
+      from: "SS 2025",
+      until: null,
+      sources: [{ ...BT_CHEMIE_2025, ref: "§ 15 S. 2", page: "S. 24" }],
+    },
     procedure: "brpo2021-uni",
     allExamsBy: { studySemester: 10, sources: [{ ...BT_CHEMIE_2025, ref: "§ 13", page: "S. 24" }] },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "AL1, AL2, AC1, AC2, AC4, OC1–OC4, AN3, TC, PC1–PC3, P und M bestanden, die Laborpraktika von AC3, OC5 und PC4 bestanden, in der Regel 4 CP überfachliche Kompetenzen",
+        wording:
+          "AL1, AL2, AC1, AC2, AC4, OC1–OC4, AN3, TC, PC1–PC3, P und M bestanden, die Laborpraktika von AC3, OC5 und PC4 bestanden, in der Regel 4 CP überfachliche Kompetenzen",
         ects: null,
         sources: [{ ...BT_CHEMIE_2025, ref: "§ 11", page: "S. 23" }],
       },
@@ -48,21 +55,40 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       wording: "Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_CHEMIE_2025, ref: "§ 14", page: "S. 24" }, { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" }],
+      sources: [
+        { ...BT_CHEMIE_2025, ref: "§ 14", page: "S. 24" },
+        { ...BRPO, ref: "§ 35 Abs. 2", page: "S. 86" },
+      ],
     },
-    additional: { maxEcts: 0, wording: "Der BT sieht keine zusätzlichen CP vor", sources: [{ ...BRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 70" }] },
+    additional: {
+      maxEcts: 0,
+      wording: "Der BT sieht keine zusätzlichen CP vor",
+      sources: [{ ...BRPO, ref: "§ 2 Abs. 5 S. 1", page: "S. 70" }],
+    },
   },
   {
     catalogId: "bsc-chemie-po2014",
-    po: { name: "PO 2014", from: "WS 2014/15", until: "2029-03-31", sources: [{ ...BT_CHEMIE_2014, ref: "§ 13 S. 2", page: "S. 75" }, { ...BT_CHEMIE_2025, ref: "§ 15 S. 3", page: "S. 24" }] },
+    po: {
+      name: "PO 2014",
+      from: "WS 2014/15",
+      until: "2029-03-31",
+      sources: [
+        { ...BT_CHEMIE_2014, ref: "§ 13 S. 2", page: "S. 75" },
+        { ...BT_CHEMIE_2025, ref: "§ 15 S. 3", page: "S. 24" },
+      ],
+    },
     procedure: "chemie-bsc-at2014",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Orientierungsprüfung, 12 CP überfachliche Kompetenzen, Allgemeine Chemie, Anorganische Chemie 1, Organische Chemie 1, Physikalische Chemie 1, Physik und Mathematik",
+        wording:
+          "Orientierungsprüfung, 12 CP überfachliche Kompetenzen, Allgemeine Chemie, Anorganische Chemie 1, Organische Chemie 1, Physikalische Chemie 1, Physik und Mathematik",
         ects: null,
-        sources: [{ ...AT_CHEMIE_2014, ref: "§ 20", page: "S. 61 f." }, { ...BT_CHEMIE_2014, ref: "§ 10", page: "S. 74" }],
+        sources: [
+          { ...AT_CHEMIE_2014, ref: "§ 20", page: "S. 61 f." },
+          { ...BT_CHEMIE_2014, ref: "§ 10", page: "S. 74" },
+        ],
       },
       allocation: null,
     },
@@ -71,13 +97,21 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       wording: "Schnitt aller benoteten Module nach CP gewichtet, Soft Skills mit 2 CP",
       decimals: 2,
       cut: true,
-      sources: [{ ...BT_CHEMIE_2014, ref: "§ 12", page: "S. 75" }, { ...AT_CHEMIE_2014, ref: "§ 26 mit § 19 Abs. 3 S. 2", page: "S. 65, 61" }],
+      sources: [
+        { ...BT_CHEMIE_2014, ref: "§ 12", page: "S. 75" },
+        { ...AT_CHEMIE_2014, ref: "§ 26 mit § 19 Abs. 3 S. 2", page: "S. 65, 61" },
+      ],
     },
     additional: null,
   },
   {
     catalogId: "bed-chemie-po2025",
-    po: { name: "PO 2025", from: "WS 2025/26", until: null, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 2", page: "S. 12" }] },
+    po: {
+      name: "PO 2025",
+      from: "WS 2025/26",
+      until: null,
+      sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 2", page: "S. 12" }],
+    },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
@@ -85,16 +119,28 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: BALA_ADMISSION,
         ects: null,
-        sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, atBed("§ 15 Nr. 3")],
+        sources: [
+          { ...BT_BED_CHEMIE_2025, ref: "§ 9", page: "S. 11" },
+          { ...MHB_BED_CHEMIE, ref: "BALA" },
+          atBed("§ 15 Nr. 3"),
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 11", page: "S. 12" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
-      sources: [{ ...BT_BED_CHEMIE_2025, ref: "§ 3 Abs. 4", page: "S. 10" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_CHEMIE_2025, ref: "§ 3 Abs. 4", page: "S. 10" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
@@ -103,7 +149,10 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       name: "PO 2015",
       from: "WS 2015/16",
       until: "2029-10-31",
-      sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 9 S. 2", page: "S. 503" }, { ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 3", page: "S. 12" }],
+      sources: [
+        { ...BT_BED_CHEMIE_2015, ref: "§ 9 S. 2", page: "S. 503" },
+        { ...BT_BED_CHEMIE_2025, ref: "§ 12 S. 3", page: "S. 12" },
+      ],
     },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
@@ -112,23 +161,40 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       admission: {
         wording: BALA_ADMISSION_2015,
         ects: null,
-        sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" }, { ...MHB_BED_CHEMIE, ref: "BALA" }, atBed("§ 15 Nr. 3")],
+        sources: [
+          { ...BT_BED_CHEMIE_2015, ref: "§ 6", page: "S. 503" },
+          { ...MHB_BED_CHEMIE, ref: "BALA" },
+          atBed("§ 15 Nr. 3"),
+        ],
         // The BT 2015 leaves it to a handbook the department never published for PO 2015: read from the 2025 handbook.
         unconfirmed: true,
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_BED_CHEMIE_2015, ref: "§ 8", page: "S. 503" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
     additional: {
       maxEcts: 22,
       wording: VORLEISTUNGEN,
-      sources: [{ ...BT_BED_CHEMIE_2020, ref: "§ 3 Abs. 4 (neu)", page: "S. 324" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_CHEMIE_2020, ref: "§ 3 Abs. 4 (neu)", page: "S. 324" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
     catalogId: "med-chemie-po2018",
-    po: { name: "PO 2018", from: "WS 2018/19", until: null, sources: [{ ...BT_MED_CHEMIE, ref: "§ 9 S. 2", page: "S. 838" }] },
+    po: {
+      name: "PO 2018",
+      from: "WS 2018/19",
+      until: null,
+      sources: [{ ...BT_MED_CHEMIE, ref: "§ 9 S. 2", page: "S. 838" }],
+    },
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
@@ -141,7 +207,12 @@ export const CHEMIE_RULES: readonly StudyRules[] = [
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_MED_CHEMIE, ref: "§ 8", page: "S. 837" }, atMed("§ 14 Abs. 2"), atMed("§ 14 Abs. 3 S. 2")],
+    },
     additional: { maxEcts: 21, wording: "über alle Bereiche zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
   },
 ];

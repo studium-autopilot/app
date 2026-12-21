@@ -2,7 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openSnapshot, webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 import { openDeck, sealDeck, sealSnapshot, type DeckPayload } from "@studium-autopilot/connector/client";
 import { agentSnapshot, berlinToUtc, type AgentSnapshot } from "@studium-autopilot/core";
-import { deriveSpaceKeys, newJoinCode, openFile, openJoin, openLabel, openName, sealFile, sealJoin, sealLabel, sealName } from "@studium-autopilot/relay";
+import {
+  deriveSpaceKeys,
+  newJoinCode,
+  openFile,
+  openJoin,
+  openLabel,
+  openName,
+  sealFile,
+  sealJoin,
+  sealLabel,
+  sealName,
+} from "@studium-autopilot/relay";
 import { planData } from "../services/testing/planData";
 import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { onAndroid9 } from "./testing/android9Aes";
@@ -18,7 +29,16 @@ const clock = { now: () => berlinToUtc("2026-11-23", 600) };
 
 function snapshot(): AgentSnapshot {
   return agentSnapshot(
-    { study: planData([]), timetable: { series: [], sessions: [] }, changes: [], todos: [], status: { lastRefreshAt: null, problem: null, uniLogin: "none" }, plan: null, cards: null, documents: null },
+    {
+      study: planData([]),
+      timetable: { series: [], sessions: [] },
+      changes: [],
+      todos: [],
+      status: { lastRefreshAt: null, problem: null, uniLogin: "none" },
+      plan: null,
+      cards: null,
+      documents: null,
+    },
     clock,
   );
 }
@@ -28,20 +48,28 @@ describe("sealing with expo-crypto", () => {
     const key = sealPlatform.crypto.randomBytes(32);
     const built = snapshot();
     const sealed = await sealSnapshot(sealPlatform, key, "link-a", built);
-    expect(await openSnapshot(server, key, "link-a", sealed)).toEqual({ kind: "ok", snapshot: JSON.parse(JSON.stringify(built)) });
+    expect(await openSnapshot(server, key, "link-a", sealed)).toEqual({
+      kind: "ok",
+      snapshot: JSON.parse(JSON.stringify(built)),
+    });
     expect((await openSnapshot(server, key, "link-b", sealed)).kind).toBe("undecryptable");
     expect((await openSnapshot(server, new Uint8Array(32), "link-a", sealed)).kind).toBe("undecryptable");
   });
 
   it("puts ciphertext and tag after the version byte and a fresh 12-byte IV", async () => {
     const key = new Uint8Array(32).fill(7);
-    const [one, two] = await Promise.all([sealSnapshot(sealPlatform, key, "link-a", snapshot()), sealSnapshot(sealPlatform, key, "link-a", snapshot())]);
+    const [one, two] = await Promise.all([
+      sealSnapshot(sealPlatform, key, "link-a", snapshot()),
+      sealSnapshot(sealPlatform, key, "link-a", snapshot()),
+    ]);
     expect(one?.[0]).toBe(1);
     expect(one?.subarray(1, 13)).not.toEqual(two?.subarray(1, 13));
   });
 
   it("hashes as SHA-256", async () => {
-    const hex = Array.from(await sha256Bytes(new TextEncoder().encode("abc")), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const hex = Array.from(await sha256Bytes(new TextEncoder().encode("abc")), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
     expect(hex).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   });
 });
@@ -65,7 +93,9 @@ describe("opening a sent deck with expo-crypto and fflate", () => {
     expect(await openDeck(openPlatform, key, "link-a", "deck-1", sealed)).toEqual({ kind: "ok", deck });
     expect((await openDeck(openPlatform, key, "link-b", "deck-1", sealed)).kind).toBe("undecryptable");
     expect((await openDeck(openPlatform, key, "link-a", "deck-2", sealed)).kind).toBe("undecryptable");
-    expect((await openDeck(openPlatform, new Uint8Array(32).fill(9), "link-a", "deck-1", sealed)).kind).toBe("undecryptable");
+    expect((await openDeck(openPlatform, new Uint8Array(32).fill(9), "link-a", "deck-1", sealed)).kind).toBe(
+      "undecryptable",
+    );
     const changed = sealed.slice();
     changed[20] = (changed[20] ?? 0) ^ 1;
     expect((await openDeck(openPlatform, key, "link-a", "deck-1", changed)).kind).toBe("undecryptable");
@@ -113,7 +143,12 @@ describe("opening on Android 9 and older, whose expo-crypto returns 16 zero byte
     const label = await sealLabel(relayPlatform, keys, slot, "Pixel");
     if (file.kind !== "sealed" || name.kind !== "sealed" || label.kind !== "sealed") throw new Error("sealed");
     const code = newJoinCode(relayPlatform);
-    const payload = { space: ref.space, spaceKey: new Uint8Array(32).fill(3), slot: slot.slot, sealedLabel: label.sealedLabel };
+    const payload = {
+      space: ref.space,
+      spaceKey: new Uint8Array(32).fill(3),
+      slot: slot.slot,
+      sealedLabel: label.sealedLabel,
+    };
     const join = await sealJoin(relayPlatform, code, payload);
     if (join.kind !== "sealed") throw new Error("sealed");
     const deckKey = server.crypto.randomBytes(32);

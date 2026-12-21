@@ -15,5 +15,12 @@ export const MODULE_MENU_LABEL: Readonly<Record<ModuleMenuChoice, string>> = {
  * last the ways out: its course in ILIAS and its page in Alma, each only where the module has one.
  */
 export function moduleMenu(has: { files: boolean; ilias: boolean; alma: boolean }): ModuleMenuChoice[] {
-  return [...(has.files ? (["select"] as const) : []), "add", "refresh", "status", ...(has.ilias ? (["ilias"] as const) : []), ...(has.alma ? (["alma"] as const) : [])];
+  return [
+    ...(has.files ? (["select"] as const) : []),
+    "add",
+    "refresh",
+    "status",
+    ...(has.ilias ? (["ilias"] as const) : []),
+    ...(has.alma ? (["alma"] as const) : []),
+  ];
 }

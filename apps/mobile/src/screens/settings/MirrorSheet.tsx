@@ -31,38 +31,46 @@ export function MirrorSheet() {
   const run = async (kind: "check" | "save") => {
     if (demo) return;
     setResult(null);
-    const done = await runAction(kind, () => (kind === "check" ? actions.checkMirrorLogin(login) : actions.enableMirror(login)));
+    const done = await runAction(kind, () =>
+      kind === "check" ? actions.checkMirrorLogin(login) : actions.enableMirror(login),
+    );
     if (!done.ran || !alive()) return;
     const outcome = done.value;
     if (kind === "save" && (outcome === "ok" || outcome === "other-device")) {
-      toast({ text: outcome === "ok" ? "Eingeschaltet. Die App kopiert deine Unterlagen." : CHECK_TEXT["other-device"] });
+      toast({
+        text: outcome === "ok" ? "Eingeschaltet. Die App kopiert deine Unterlagen." : CHECK_TEXT["other-device"],
+      });
       close();
       return;
     }
     setResult(outcome);
   };
   const forget = () =>
-    Alert.alert("Server entfernen?", "Adresse, Benutzername und Passwort gehen von diesem Gerät. Die Kopie auf dem Server bleibt.", [
-      { text: "Abbrechen", style: "cancel" },
-      {
-        text: "Entfernen",
-        style: "destructive",
-        onPress: () =>
-          void runAction("save", () => actions.forgetMirror()).then((done) => {
-            if (!done.ran || !alive()) return;
-            toast({ text: "Server entfernt." });
-            close();
-          }),
-      },
-    ]);
+    Alert.alert(
+      "Server entfernen?",
+      "Adresse, Benutzername und Passwort gehen von diesem Gerät. Die Kopie auf dem Server bleibt.",
+      [
+        { text: "Abbrechen", style: "cancel" },
+        {
+          text: "Entfernen",
+          style: "destructive",
+          onPress: () =>
+            void runAction("save", () => actions.forgetMirror()).then((done) => {
+              if (!done.ran || !alive()) return;
+              toast({ text: "Server entfernt." });
+              close();
+            }),
+        },
+      ],
+    );
 
   return (
     <SheetScreen title="Eigener Server" closeLabel="Abbrechen" keyboard>
       {mirror.setUp ? null : (
         <>
           <Txt variant="body" style={{ paddingHorizontal: pad }}>
-            Die App kopiert deine Unterlagen aus ILIAS auf einen WebDAV-Server, der dir gehört, etwa deinen eigenen VPS. Ein Programm dort
-            gibt sie deinem KI-Assistenten.
+            Die App kopiert deine Unterlagen aus ILIAS auf einen WebDAV-Server, der dir gehört, etwa deinen eigenen VPS.
+            Ein Programm dort gibt sie deinem KI-Assistenten.
           </Txt>
           {MIRROR_CONSENT_PARTS.map((part) => (
             <RowGroup key={part.label} label={part.label}>
@@ -93,7 +101,17 @@ export function MirrorSheet() {
           placeholder="https://dav.example.org/ablage"
           returnKeyType="next"
         />
-        <TextField label="Benutzername" value={user} onChangeText={setUser} editable={!demo} autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="username" returnKeyType="next" />
+        <TextField
+          label="Benutzername"
+          value={user}
+          onChangeText={setUser}
+          editable={!demo}
+          autoCapitalize="none"
+          autoCorrect={false}
+          textContentType="username"
+          autoComplete="username"
+          returnKeyType="next"
+        />
         <TextField
           label={mirror.setUp ? "Passwort (neu eingeben)" : "Passwort"}
           value={password}
@@ -118,9 +136,17 @@ export function MirrorSheet() {
           disabled={!complete || busy !== null}
           onPress={() => void run("save")}
         />
-        <Button label="Verbindung prüfen" wide busy={busy === "check"} disabled={!complete || busy !== null} onPress={() => void run("check")} />
+        <Button
+          label="Verbindung prüfen"
+          wide
+          busy={busy === "check"}
+          disabled={!complete || busy !== null}
+          onPress={() => void run("check")}
+        />
       </View>
-      {mirror.setUp ? <Button label="Server entfernen" variant="quiet" destructive disabled={busy !== null} onPress={forget} /> : null}
+      {mirror.setUp ? (
+        <Button label="Server entfernen" variant="quiet" destructive disabled={busy !== null} onPress={forget} />
+      ) : null}
     </SheetScreen>
   );
 }

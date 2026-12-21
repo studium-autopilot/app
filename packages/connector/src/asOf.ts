@@ -36,4 +36,3 @@ export function asOf(record: SnapshotRecord, now: number): AsOf {
     ...(warnings.length ? { warning: warnings.join(" ") } : {}),
   };
 }
-

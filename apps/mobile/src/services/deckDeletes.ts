@@ -5,7 +5,17 @@
  * the deletion took, where nothing brought them back since.
  */
 import type { Deck, DeckId } from "@studium-autopilot/core";
-import { deleteDeck, deletedDeck, deletedNote, deleteNote, putDeck, putNote, storedDecks, storedNotes, type StoredNote } from "../data/learningRepo";
+import {
+  deleteDeck,
+  deletedDeck,
+  deletedNote,
+  deleteNote,
+  putDeck,
+  putNote,
+  storedDecks,
+  storedNotes,
+  type StoredNote,
+} from "../data/learningRepo";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
 import type { DeletedDeck } from "../state/assistantChanges";
@@ -35,7 +45,12 @@ async function editedSince(tx: SyncedTx, deckId: DeckId, sent: number): Promise<
  * The decks of `ids` that are there, each with its notes, in the order named. `gone`: those that weren't (deleted already);
  * `kept`: those the student changed after the deletion was `sent`, which stay.
  */
-export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly DeckId[], sent: number): Promise<{ deleted: DeletedDeck[]; gone: number; kept: number }> {
+export async function deleteNamedDecks(
+  tx: SyncedTx,
+  at: Stamp,
+  ids: readonly DeckId[],
+  sent: number,
+): Promise<{ deleted: DeletedDeck[]; gone: number; kept: number }> {
   const live = new Map((await storedDecks(tx)).map((deck) => [deck.id, deck]));
   const deleted: DeletedDeck[] = [];
   let kept = 0;
@@ -52,10 +67,23 @@ export async function deleteNamedDecks(tx: SyncedTx, at: Stamp, ids: readonly De
 }
 
 /** Whether the row's tombstone is still the one `deletion` wrote (its stamp, time and device); true for a record without one. */
-async function sameTombstone(tx: SyncedTx, kind: "deck" | "note", key: string, deletion: DeletedDeck): Promise<boolean> {
+async function sameTombstone(
+  tx: SyncedTx,
+  kind: "deck" | "note",
+  key: string,
+  deletion: DeletedDeck,
+): Promise<boolean> {
   if (deletion.at === undefined) return true;
-  const row = await tx.get<{ updated_at: number; updated_by: string }>("SELECT updated_at, updated_by FROM user_row WHERE kind = ? AND key = ? AND deleted = 1", [kind, key]);
-  return row !== undefined && row !== null && row.updated_at === deletion.at && (deletion.by === undefined || row.updated_by === deletion.by);
+  const row = await tx.get<{ updated_at: number; updated_by: string }>(
+    "SELECT updated_at, updated_by FROM user_row WHERE kind = ? AND key = ? AND deleted = 1",
+    [kind, key],
+  );
+  return (
+    row !== undefined &&
+    row !== null &&
+    row.updated_at === deletion.at &&
+    (deletion.by === undefined || row.updated_by === deletion.by)
+  );
 }
 
 /**
@@ -63,7 +91,11 @@ async function sameTombstone(tx: SyncedTx, kind: "deck" | "note", key: string, d
  * still deleted by it and still its own. A deck or card someone brought back meanwhile, or deleted again since (the student's own
  * Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
  */
-export async function restoreDecks(tx: SyncedTx, at: Stamp, decks: readonly DeletedDeck[]): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
+export async function restoreDecks(
+  tx: SyncedTx,
+  at: Stamp,
+  decks: readonly DeletedDeck[],
+): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
   const restored: Deck[] = [];
   const notes: StoredNote[] = [];
   for (const one of decks) {

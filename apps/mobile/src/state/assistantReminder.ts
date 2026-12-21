@@ -17,7 +17,13 @@ export interface AssistantReminder {
 }
 
 /** Whether the card may show on this device at all, from the connector's state. */
-export function reminderOffered(input: { available: boolean; linked: boolean; deleting: boolean; demo: boolean; demoShows: boolean }): boolean {
+export function reminderOffered(input: {
+  available: boolean;
+  linked: boolean;
+  deleting: boolean;
+  demo: boolean;
+  demoShows: boolean;
+}): boolean {
   return input.available && !input.linked && !input.deleting && (!input.demo || input.demoShows);
 }
 

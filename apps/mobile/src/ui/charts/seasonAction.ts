@@ -27,7 +27,12 @@ export interface SeasonAction {
 /** An exam today or tomorrow outranks a registration that runs on: that day nothing else is done. */
 const EXAM_FIRST_DAYS = 1;
 
-export function seasonAction(periods: readonly ActionPeriod[], next: Exam | null, examName: (exam: Exam) => string, today: IsoDate): SeasonAction | null {
+export function seasonAction(
+  periods: readonly ActionPeriod[],
+  next: Exam | null,
+  examName: (exam: Exam) => string,
+  today: IsoDate,
+): SeasonAction | null {
   const exam = next ? { text: `${examName(next)} ${distance(next.date, today)}`, warn: false } : null;
   const examIn = next ? daysBetween(today, next.date) : null;
   if (exam && examIn === 0) return exam;
@@ -38,10 +43,15 @@ export function seasonAction(periods: readonly ActionPeriod[], next: Exam | null
   if (exam && examIn !== null && examIn <= EXAM_FIRST_DAYS && left !== 0) return exam;
   if (open) {
     const state = left === null ? null : left === 0 ? "nur noch heute" : `noch ${count(left, "Tag", "Tage")}`;
-    return { text: joinParts(`${count(open.unregistered, "Prüfung", "Prüfungen")} nicht angemeldet`, state), warn: last !== undefined && endsSoon(last, today) };
+    return {
+      text: joinParts(`${count(open.unregistered, "Prüfung", "Prüfungen")} nicht angemeldet`, state),
+      warn: last !== undefined && endsSoon(last, today),
+    };
   }
   const opens = (w: Registration) => w.from ?? w.event.start;
-  const coming = needed.flatMap((p) => (p.registration?.phase === "upcoming" ? [p.registration] : [])).sort((a, b) => (opens(a) < opens(b) ? -1 : 1))[0];
+  const coming = needed
+    .flatMap((p) => (p.registration?.phase === "upcoming" ? [p.registration] : []))
+    .sort((a, b) => (opens(a) < opens(b) ? -1 : 1))[0];
   if (coming && (!next || opens(coming) <= next.date)) {
     return { text: joinParts(`Anmeldung ab ${shortDate(opens(coming), today)}`, guessWord(coming.event)), warn: false };
   }
@@ -49,5 +59,8 @@ export function seasonAction(periods: readonly ActionPeriod[], next: Exam | null
   const period = periods.map((p) => p.period).find((p) => p.start > today);
   if (!period) return null;
   const name = period.sitting === "resit" ? "Nachholtermin" : "Haupttermin";
-  return { text: joinParts(`${name} ab ${shortDate(period.start, today)}`, period.estimated && "geschätzt"), warn: false };
+  return {
+    text: joinParts(`${name} ab ${shortDate(period.start, today)}`, period.estimated && "geschätzt"),
+    warn: false,
+  };
 }

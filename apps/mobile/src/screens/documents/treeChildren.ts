@@ -25,7 +25,10 @@ export type TreeChild =
   | { kind: "rare"; rare: RareKinds };
 
 /** The folder's contents as `folderLayout` and `documents.folder` give them. */
-export type TreeContents = Pick<FolderContents, "folder" | "order" | "folders" | "files" | "items" | "page" | "pageChange">;
+export type TreeContents = Pick<
+  FolderContents,
+  "folder" | "order" | "folders" | "files" | "items" | "page" | "pageChange"
+>;
 
 /** A folder's children in the tree; `page`: whether its own page text is a node (the module's own is the Kursseite instead). */
 export function treeChildren(contents: TreeContents, today: IsoDate, innerOf: InnerOf, page = true): TreeChild[] {
@@ -35,7 +38,8 @@ export function treeChildren(contents: TreeContents, today: IsoDate, innerOf: In
   // A page emptied since it was seen keeps its row until then: it is counted, and the row shows what went.
   if (page && (contents.page.length || contents.pageChange)) head.push({ kind: "page", folderId: folder.id });
   if (showsNothing(contents)) {
-    if (!folder.unreadable) head.push({ kind: "note", note: folder.pending ? "pending" : "empty", url: folder.iliasUrl });
+    if (!folder.unreadable)
+      head.push({ kind: "note", note: folder.pending ? "pending" : "empty", url: folder.iliasUrl });
     return head;
   }
   const layout = folderLayout(contents, today, innerOf);
@@ -71,7 +75,8 @@ export function treeChildren(contents: TreeContents, today: IsoDate, innerOf: In
   return [...head, ...ordered(body), ...(hasRare(rare) ? [{ kind: "rare" as const, rare }] : [])];
 }
 
-const sessionStart = (folder: FolderRow) => `${folder.session?.date ?? ""} ${String(folder.session?.startMinute ?? 0).padStart(4, "0")}`;
+const sessionStart = (folder: FolderRow) =>
+  `${folder.session?.date ?? ""} ${String(folder.session?.startMinute ?? 0).padStart(4, "0")}`;
 
 const label = (child: TreeChild) => (child.kind === "folder" ? child.folder.title : undefined);
 
@@ -87,10 +92,17 @@ export function ordered(children: readonly TreeChild[]): TreeChild[] {
     if (child.kind === "folder" && last?.[0]?.kind === "folder") last.push(child);
     else runs.push([child]);
   }
-  const turned = runs.flatMap((run) => (run[0]?.kind === "folder" ? latestFirst(run.map((child) => ({ child, label: label(child) }))).map(({ child }) => child) : run));
+  const turned = runs.flatMap((run) =>
+    run[0]?.kind === "folder"
+      ? latestFirst(run.map((child) => ({ child, label: label(child) }))).map(({ child }) => child)
+      : run,
+  );
   const solves = turned.filter((child) => holdsSolutions(label(child)));
   if (!solves.length) return turned;
   const rest = turned.filter((child) => !holdsSolutions(label(child)));
-  const after = rest.reduce((at, child, index) => (child.kind === "folder" || child.kind === "file" ? index + 1 : at), 0);
+  const after = rest.reduce(
+    (at, child, index) => (child.kind === "folder" || child.kind === "file" ? index + 1 : at),
+    0,
+  );
   return [...rest.slice(0, after), ...solves, ...rest.slice(after)];
 }

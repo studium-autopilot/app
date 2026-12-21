@@ -9,10 +9,23 @@ const PASSWORD_TITLE = "Statistik (Passwort: Igel42)";
 const documents: AgentDocuments = {
   files: [
     { title: PASSWORD_TITLE, module: "S110", folder: "Übung", kind: "new", date: "2026-11-13" },
-    { title: "Folien Kapitel 3", module: "B110", folder: "Vorlesung (PW: Igel42)", kind: "new_version", changedPages: [[2, 3]], date: "2026-11-12" },
+    {
+      title: "Folien Kapitel 3",
+      module: "B110",
+      folder: "Vorlesung (PW: Igel42)",
+      kind: "new_version",
+      changedPages: [[2, 3]],
+      date: "2026-11-12",
+    },
   ],
   items: [{ kind: "webr", title: PASSWORD_TITLE, date: "2026-11-12" }],
-  coursePages: [{ course: PASSWORD_TITLE, excerpt: "Zugang zum Kurs mit Passwort:\nIgel42\n\nNächster Termin: HS 21", date: "2026-11-12" }],
+  coursePages: [
+    {
+      course: PASSWORD_TITLE,
+      excerpt: "Zugang zum Kurs mit Passwort:\nIgel42\n\nNächster Termin: HS 21",
+      date: "2026-11-12",
+    },
+  ],
 };
 
 function input(overrides: Partial<AgentSnapshotInput> = {}): AgentSnapshotInput {
@@ -20,7 +33,12 @@ function input(overrides: Partial<AgentSnapshotInput> = {}): AgentSnapshotInput 
     study: studyData({
       modules: [state("B110", { status: "passed", grade: 2.3, attempt: 1 }), state("S100", { status: "running" })],
       events: [
-        deadline("2026-11-20", PASSWORD_TITLE, { source: "ilias", id: "ilias:exc/1", moduleCode: "S110", startMinute: 720 }),
+        deadline("2026-11-20", PASSWORD_TITLE, {
+          source: "ilias",
+          id: "ilias:exc/1",
+          moduleCode: "S110",
+          startMinute: 720,
+        }),
         deadline("2026-11-16", "Abgabe Blatt 2", { id: "central:done", moduleCode: "B110" }),
         exam("2027-02-08", "S100", { startMinute: 540, info: "x".repeat(400) }),
         event({ start: "2026-11-25", title: "Infoabend Auslandssemester" }),
@@ -69,7 +87,10 @@ describe("agent snapshot", () => {
     const json: unknown = JSON.parse(JSON.stringify(snapshot));
     expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json as AgentSnapshot });
     expect(parseAgentSnapshot({ ...(json as object), v: 2 })).toEqual({ kind: "unsupported-version", version: 2 });
-    expect(parseAgentSnapshot({ ...(json as object), lessons: [{ date: "17.11.2026" }] })).toMatchObject({ kind: "invalid", path: "lessons.0.date" });
+    expect(parseAgentSnapshot({ ...(json as object), lessons: [{ date: "17.11.2026" }] })).toMatchObject({
+      kind: "invalid",
+      path: "lessons.0.date",
+    });
     expect(parseAgentSnapshot("text")).toEqual({ kind: "invalid", path: "" });
   });
 
@@ -86,13 +107,25 @@ describe("agent snapshot", () => {
   it("names the parts of a degree the Gesamtnote leaves out, once each, and nothing for a whole programme", () => {
     expect(snapshot.progress.grade.partsMissing).toBeUndefined();
     const study = input().study;
-    const composition = { frame: "krpo2021", parts: [{ id: study.catalog.id, role: "major" as const, name: "Hauptfach", department: null }], missing: ["minor", "minor"] as const };
-    const composed = agentSnapshot(input({ study: { ...study, catalog: { ...study.catalog, composition } } }), clockAt("2026-11-17", "14:02"));
+    const composition = {
+      frame: "krpo2021",
+      parts: [{ id: study.catalog.id, role: "major" as const, name: "Hauptfach", department: null }],
+      missing: ["minor", "minor"] as const,
+    };
+    const composed = agentSnapshot(
+      input({ study: { ...study, catalog: { ...study.catalog, composition } } }),
+      clockAt("2026-11-17", "14:02"),
+    );
     expect(composed.progress.grade.partsMissing).toEqual(["minor"]);
     const json: unknown = JSON.parse(JSON.stringify(composed));
     expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json as AgentSnapshot });
     const progress = (json as AgentSnapshot).progress;
-    expect(parseAgentSnapshot({ ...(json as object), progress: { ...progress, grade: { ...progress.grade, partsMissing: ["thesis"] } } })).toMatchObject({
+    expect(
+      parseAgentSnapshot({
+        ...(json as object),
+        progress: { ...progress, grade: { ...progress.grade, partsMissing: ["thesis"] } },
+      }),
+    ).toMatchObject({
       kind: "invalid",
       path: "progress.grade.partsMissing.0",
     });

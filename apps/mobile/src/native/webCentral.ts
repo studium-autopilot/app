@@ -11,7 +11,9 @@ import { DEMO_CENTRAL_FILES, DEMO_CENTRAL_MANIFEST } from "../services/demoCentr
 export function bundledCentralGet(sha256: (bytes: Uint8Array) => Promise<string>): (url: string) => Promise<HttpBytes> {
   const encoder = new TextEncoder();
   const bodies = new Map<string, Uint8Array>(
-    CENTRAL_FILE_NAMES.flatMap((name) => (DEMO_CENTRAL_FILES[name] === undefined ? [] : [[name, encoder.encode(JSON.stringify(DEMO_CENTRAL_FILES[name]))]])),
+    CENTRAL_FILE_NAMES.flatMap((name) =>
+      DEMO_CENTRAL_FILES[name] === undefined ? [] : [[name, encoder.encode(JSON.stringify(DEMO_CENTRAL_FILES[name]))]],
+    ),
   );
   let manifest: Promise<Uint8Array> | null = null;
   const manifestBytes = async (): Promise<Uint8Array> => {

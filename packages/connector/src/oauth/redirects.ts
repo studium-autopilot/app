@@ -41,7 +41,8 @@ export function redirectKind(uri: string): RedirectKind | null {
   // A `:` with no port after it reads as no port to some parsers and as an error to others.
   if (parsed.authority.endsWith(":") || !goodPort(portOf(parsed))) return null;
   if (parsed.scheme === "http" && LOOPBACK_HOSTS.has(host)) return "loopback";
-  if (parsed.scheme !== "https" || LOOPBACK_HOSTS.has(host) || (!host.startsWith("[") && !DNS_NAME.test(host))) return null;
+  if (parsed.scheme !== "https" || LOOPBACK_HOSTS.has(host) || (!host.startsWith("[") && !DNS_NAME.test(host)))
+    return null;
   return "web";
 }
 

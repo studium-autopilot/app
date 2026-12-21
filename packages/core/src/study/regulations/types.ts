@@ -90,7 +90,8 @@ export interface ExamProcedure {
   noShow: Sourced;
   retake: RetakeRule;
   /** The pass limit: up to a German grade (`passedUpTo`), or from a number of Punkte (`passedFrom`, `GradeScale` `points`). */
-  passing: Sourced & ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
+  passing: Sourced &
+    ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
   inspection: InspectionRule;
   reconsideration: Sourced | null;
   /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. */

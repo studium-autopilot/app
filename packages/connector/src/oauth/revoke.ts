@@ -14,14 +14,19 @@ import { oauthError } from "./token";
 export async function revoke(deps: ServerDeps, request: HttpRequest): Promise<HttpResponse> {
   if (request.method !== "POST") return emptyResponse(405, { allow: "POST" });
   const form = formOf(request);
-  if (form === null) return oauthError(400, "invalid_request", "Send the parameters as application/x-www-form-urlencoded.");
+  if (form === null)
+    return oauthError(400, "invalid_request", "Send the parameters as application/x-www-form-urlencoded.");
   // `client_id` twice names no client, which must not read as "none named", which revokes any client's token.
   if (repeated(form, "client_id")) return oauthError(400, "invalid_request", "client_id was sent more than once.");
   const token = single(form, "token") ?? "";
   const grantId = tokenOwner(token);
   const grant = grantId === null ? null : await deps.store.grant(grantId);
   const clientId = single(form, "client_id");
-  if (grant !== null && (clientId === null || clientId === grant.client.id) && holdsToken(grant.tokens, await hashSecret(deps.platform, token))) {
+  if (
+    grant !== null &&
+    (clientId === null || clientId === grant.client.id) &&
+    holdsToken(grant.tokens, await hashSecret(deps.platform, token))
+  ) {
     await deps.store.endGrant(grant.id, deps.clock.now());
   }
   return emptyResponse(200);

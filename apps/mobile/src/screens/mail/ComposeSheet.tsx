@@ -1,4 +1,14 @@
-import { forwardSubject, parseAddressList, replyRecipients, replyReferences, replySubject, type MailAddress, type MailFolder, type MailMessage, type OutgoingAttachment } from "@studium-autopilot/uni";
+import {
+  forwardSubject,
+  parseAddressList,
+  replyRecipients,
+  replyReferences,
+  replySubject,
+  type MailAddress,
+  type MailFolder,
+  type MailMessage,
+  type OutgoingAttachment,
+} from "@studium-autopilot/uni";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -16,9 +26,12 @@ type Mode = "neu" | "antworten" | "allen" | "weiterleiten";
 const ATTACHMENTS_MAX_BYTES = 25_000_000;
 
 /** An attachment of the new mail: picked from Files, or one of a forwarded mail's, fetched when sending. */
-type Draft = { kind: "picked"; file: OutgoingAttachment } | { kind: "original"; part: string; fileName: string; mimeType: string; encodedSize: number };
+type Draft =
+  | { kind: "picked"; file: OutgoingAttachment }
+  | { kind: "original"; part: string; fileName: string; mimeType: string; encodedSize: number };
 
-const sizeOf = (draft: Draft) => (draft.kind === "picked" ? draft.file.bytes.length : Math.round((draft.encodedSize * 3) / 4));
+const sizeOf = (draft: Draft) =>
+  draft.kind === "picked" ? draft.file.bytes.length : Math.round((draft.encodedSize * 3) / 4);
 
 /**
  * Neue Mail, Antworten, Allen antworten, Weiterleiten: Von, An, Kopie, Blindkopie, Betreff, the text and attachments from
@@ -29,18 +42,25 @@ export function ComposeSheet() {
   const params = useLocalSearchParams<{ modus?: string }>();
   const access = useMailAccess();
   // The mail a reply quotes is read once the mailbox is known: before, it could be another login's.
-  if (!access) return <SheetScreen title={titleOf(modeOf(params.modus))} closeLabel="Abbrechen">{null}</SheetScreen>;
+  if (!access)
+    return (
+      <SheetScreen title={titleOf(modeOf(params.modus))} closeLabel="Abbrechen">
+        {null}
+      </SheetScreen>
+    );
   return <ComposeForm access={access} />;
 }
 
-const modeOf = (modus: string | undefined): Mode => (["antworten", "allen", "weiterleiten"] as const).find((m) => m === modus) ?? "neu";
+const modeOf = (modus: string | undefined): Mode =>
+  (["antworten", "allen", "weiterleiten"] as const).find((m) => m === modus) ?? "neu";
 const titleOf = (mode: Mode) => (mode === "neu" ? "Neue Mail" : mode === "weiterleiten" ? "Weiterleiten" : "Antworten");
 
 function ComposeForm({ access }: { access: MailAccess }) {
   const params = useLocalSearchParams<{ modus?: string; ordner?: string; uid?: string; an?: string }>();
   const mode = modeOf(params.modus);
   const mailbox = access.kind === "ready" ? access.mailbox : null;
-  const original: MailMessage | null = mode === "neu" ? null : openedMail(mailbox, (params.ordner ?? "inbox") as MailFolder, Number(params.uid));
+  const original: MailMessage | null =
+    mode === "neu" ? null : openedMail(mailbox, (params.ordner ?? "inbox") as MailFolder, Number(params.uid));
   const actions = useActions();
   const toast = useToast();
 
@@ -77,7 +97,8 @@ function ComposeForm({ access }: { access: MailAccess }) {
   const ownAddress = own.length === 1 ? own[0]!.address.toLowerCase() : null;
   useEffect(() => {
     if (mode !== "allen" || !ownAddress) return;
-    const without = (field: string) => addressField(parseAddressList(field).addresses.filter((a) => a.address.toLowerCase() !== ownAddress));
+    const without = (field: string) =>
+      addressField(parseAddressList(field).addresses.filter((a) => a.address.toLowerCase() !== ownAddress));
     setTo((t) => without(t));
     setCc((c) => without(c));
   }, [mode, ownAddress]);
@@ -87,7 +108,13 @@ function ComposeForm({ access }: { access: MailAccess }) {
 
   const add = async () => {
     const { files, tooLarge } = await pickFiles(ATTACHMENTS_MAX_BYTES - total);
-    setAttachments((all) => [...all, ...files.map((file): Draft => ({ kind: "picked", file: { fileName: file.name, mimeType: file.mimeType, bytes: file.bytes } }))]);
+    setAttachments((all) => [
+      ...all,
+      ...files.map((file): Draft => ({
+        kind: "picked",
+        file: { fileName: file.name, mimeType: file.mimeType, bytes: file.bytes },
+      })),
+    ]);
     if (tooLarge.length) toast({ text: `Zu groß für eine Mail: ${tooLarge.join(", ")}.` });
   };
 
@@ -95,9 +122,13 @@ function ComposeForm({ access }: { access: MailAccess }) {
     if (!mailbox) return;
     const sender = own[0];
     if (own.length !== 1 || !sender) return setProblem("Trag bei Von deine Uni-Adresse ein.");
-    if (!recipients.to.addresses.length && !recipients.cc.addresses.length && !recipients.bcc.addresses.length) return setProblem("Trag bei An mindestens eine Adresse ein.");
+    if (!recipients.to.addresses.length && !recipients.cc.addresses.length && !recipients.bcc.addresses.length)
+      return setProblem("Trag bei An mindestens eine Adresse ein.");
     if (invalid.length) return setProblem(`Das ist keine Mail-Adresse: ${invalid.join(", ")}.`);
-    if (total > ATTACHMENTS_MAX_BYTES) return setProblem(`Die Anhänge sind zusammen zu groß (${fileSize(total)}, höchstens ${fileSize(ATTACHMENTS_MAX_BYTES)}).`);
+    if (total > ATTACHMENTS_MAX_BYTES)
+      return setProblem(
+        `Die Anhänge sind zusammen zu groß (${fileSize(total)}, höchstens ${fileSize(ATTACHMENTS_MAX_BYTES)}).`,
+      );
     setProblem(null);
     setSending(true);
     touch(mailbox);
@@ -120,7 +151,9 @@ function ComposeForm({ access }: { access: MailAccess }) {
         bcc: recipients.bcc.addresses,
         subject,
         text,
-        ...(original && (mode === "antworten" || mode === "allen") ? replyReferences(original) : { inReplyTo: null, references: [] }),
+        ...(original && (mode === "antworten" || mode === "allen")
+          ? replyReferences(original)
+          : { inReplyTo: null, references: [] }),
         attachments: files,
       });
       if (result.kind !== "ok") return setProblem(failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt.");
@@ -137,26 +170,74 @@ function ComposeForm({ access }: { access: MailAccess }) {
   if (access.kind !== "ready") {
     return (
       <SheetScreen title={title} closeLabel="Abbrechen">
-        <Txt tone="muted">{access.kind === "no-module" ? "Das Postfach kommt mit der nächsten App-Version." : "Zum Schreiben braucht die App deinen Uni-Login."}</Txt>
+        <Txt tone="muted">
+          {access.kind === "no-module"
+            ? "Das Postfach kommt mit der nächsten App-Version."
+            : "Zum Schreiben braucht die App deinen Uni-Login."}
+        </Txt>
       </SheetScreen>
     );
   }
   return (
-    <SheetScreen title={title} closeLabel="Abbrechen" keyboard gap={SPACE.l} action={{ label: sending ? "Sendet …" : "Senden", onPress: () => void send(), disabled: sending || !mailbox }}>
+    <SheetScreen
+      title={title}
+      closeLabel="Abbrechen"
+      keyboard
+      gap={SPACE.l}
+      action={{ label: sending ? "Sendet …" : "Senden", onPress: () => void send(), disabled: sending || !mailbox }}
+    >
       {problem ? <Txt tone="warn">{problem}</Txt> : null}
       <View style={styles.fields}>
-        <TextField label="Von" value={from} onChangeText={setFrom} placeholder="vorname.nachname@student.uni-tuebingen.de" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" />
-        <TextField label="An" value={to} onChangeText={setTo} autoFocus={mode === "neu" && !params.an} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
+        <TextField
+          label="Von"
+          value={from}
+          onChangeText={setFrom}
+          placeholder="vorname.nachname@student.uni-tuebingen.de"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="emailAddress"
+        />
+        <TextField
+          label="An"
+          value={to}
+          onChangeText={setTo}
+          autoFocus={mode === "neu" && !params.an}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+        />
         {copies ? (
           <>
-            <TextField label="Kopie" value={cc} onChangeText={setCc} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
-            <TextField label="Blindkopie" value={bcc} onChangeText={setBcc} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
+            <TextField
+              label="Kopie"
+              value={cc}
+              onChangeText={setCc}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+            />
+            <TextField
+              label="Blindkopie"
+              value={bcc}
+              onChangeText={setBcc}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+            />
           </>
         ) : (
           <Button label="Kopie und Blindkopie" variant="quiet" small flush="leading" onPress={() => setCopies(true)} />
         )}
         <TextField label="Betreff" value={subject} onChangeText={setSubject} />
-        <TextField label="Text" value={text} onChangeText={setText} multiline lines={10} autoFocus={mode === "antworten" || mode === "allen"} />
+        <TextField
+          label="Text"
+          value={text}
+          onChangeText={setText}
+          multiline
+          lines={10}
+          autoFocus={mode === "antworten" || mode === "allen"}
+        />
       </View>
       {/* Labelled as the fields are, at the margin: a group's caps label stood a step in from them. */}
       <View style={styles.attachments}>
@@ -165,17 +246,31 @@ function ComposeForm({ access }: { access: MailAccess }) {
         </Txt>
         <RowGroup framed={false}>
           {attachments.map((draft, i) => {
-          const name = draft.kind === "picked" ? draft.file.fileName : draft.fileName;
-          const meta = draft.kind === "picked" ? attachmentMeta(name, draft.file.mimeType, Math.ceil((draft.file.bytes.length * 4) / 3)) : attachmentMeta(name, draft.mimeType, draft.encodedSize);
-          return (
-            <Row
-              key={`${name}-${i}`}
-              title={name}
-              meta={meta}
-              dense
-              end={{ kind: "node", node: <Button label="Entfernen" variant="quiet" small accessibilityLabel={`${name} entfernen`} onPress={() => setAttachments((all) => all.filter((_, j) => j !== i))} /> }}
-            />
-          );
+            const name = draft.kind === "picked" ? draft.file.fileName : draft.fileName;
+            const meta =
+              draft.kind === "picked"
+                ? attachmentMeta(name, draft.file.mimeType, Math.ceil((draft.file.bytes.length * 4) / 3))
+                : attachmentMeta(name, draft.mimeType, draft.encodedSize);
+            return (
+              <Row
+                key={`${name}-${i}`}
+                title={name}
+                meta={meta}
+                dense
+                end={{
+                  kind: "node",
+                  node: (
+                    <Button
+                      label="Entfernen"
+                      variant="quiet"
+                      small
+                      accessibilityLabel={`${name} entfernen`}
+                      onPress={() => setAttachments((all) => all.filter((_, j) => j !== i))}
+                    />
+                  ),
+                }}
+              />
+            );
           })}
         </RowGroup>
         <Button label="Anhang hinzufügen" icon="paperclip" onPress={() => void add()} />
@@ -185,7 +280,10 @@ function ComposeForm({ access }: { access: MailAccess }) {
 }
 
 /** The fields a reply or forward starts with. */
-function start(mode: Mode, original: MailMessage | null): { to: string; cc: string; subject: string; text: string; attachments: Draft[] } {
+function start(
+  mode: Mode,
+  original: MailMessage | null,
+): { to: string; cc: string; subject: string; text: string; attachments: Draft[] } {
   if (!original || mode === "neu") return { to: "", cc: "", subject: "", text: "", attachments: [] };
   const { summary } = original;
   if (mode === "weiterleiten") {
@@ -194,7 +292,13 @@ function start(mode: Mode, original: MailMessage | null): { to: string; cc: stri
       cc: "",
       subject: forwardSubject(summary.subject),
       text: `\n\n${forwarded(summary, original.text)}`,
-      attachments: original.attachments.map((a): Draft => ({ kind: "original", part: a.part, fileName: a.fileName, mimeType: a.mimeType, encodedSize: a.encodedSize })),
+      attachments: original.attachments.map((a): Draft => ({
+        kind: "original",
+        part: a.part,
+        fileName: a.fileName,
+        mimeType: a.mimeType,
+        encodedSize: a.encodedSize,
+      })),
     };
   }
   // A reply to one's own sent mail goes to its recipients; the student's address leaves reply-all once the sheet knows it.

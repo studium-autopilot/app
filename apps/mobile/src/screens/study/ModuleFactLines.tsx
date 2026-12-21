@@ -11,7 +11,9 @@ function factLine(module: ModuleFacts, running: boolean): string {
     module.recommendedSemester > 0 ? `${module.recommendedSemester}. FS` : null,
     !running && module.offered.length ? module.offered.map((term) => TERMS[term]).join(" und ") : null,
     assessment(module.assessment),
-    module.languages.length && module.languages.join() !== "de" ? module.languages.map((language) => LANGUAGES[language]).join(" und ") : null,
+    module.languages.length && module.languages.join() !== "de"
+      ? module.languages.map((language) => LANGUAGES[language]).join(" und ")
+      : null,
     module.graded || /\bunbenotet\b/i.test(module.assessment) ? null : "unbenotet",
   );
 }
@@ -20,9 +22,24 @@ function factLine(module: ModuleFacts, running: boolean): string {
  * A module's facts as the handbook's chips said them, then in `faint` where it stands in the regulations: one line (wrapping
  * between its parts) at the top of the module's Modulinfo.
  */
-export function ModuleFactLines({ catalog, module, state, track, running }: { catalog: ProgrammeCatalog; module: ModuleFacts; state: ModuleState | undefined; track: TrackChoice; running: boolean }) {
+export function ModuleFactLines({
+  catalog,
+  module,
+  state,
+  track,
+  running,
+}: {
+  catalog: ProgrammeCatalog;
+  module: ModuleFacts;
+  state: ModuleState | undefined;
+  track: TrackChoice;
+  running: boolean;
+}) {
   const regulations = regulationLine(catalog, module, state, track);
-  const [facts, regulationRun] = partRuns([keepParts(factLine(module, running)), regulations && keepParts(regulations)]);
+  const [facts, regulationRun] = partRuns([
+    keepParts(factLine(module, running)),
+    regulations && keepParts(regulations),
+  ]);
   return (
     <Txt variant="meta" tone="muted">
       {facts}

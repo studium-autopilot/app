@@ -220,6 +220,7 @@ export default {
     {
       files: [
         "apps/desktop/scripts/smoke.mjs",
+        "apps/desktop/scripts/smokeRelay.mjs",
         "apps/desktop/scripts/install-check.mjs",
         "apps/desktop/store/shoot.mjs",
       ],

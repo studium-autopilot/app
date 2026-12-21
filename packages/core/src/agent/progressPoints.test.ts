@@ -16,7 +16,11 @@ const TODAY = "2026-12-14";
 
 describe("the snapshot of a Nebenfach in Punkten", () => {
   it("on its own carries its grades, Gesamtnote, Zielnote and outlook in Punkten, none of them as a German grade", () => {
-    const data = studyData({ catalog: NF_POINTS, profile: profile({ track: "standard", targetGrade: 10 }), modules: [passed("J1", 11)] });
+    const data = studyData({
+      catalog: NF_POINTS,
+      profile: profile({ track: "standard", targetGrade: 10 }),
+      modules: [passed("J1", 11)],
+    });
     const j1 = agentModules(data).find((m) => m.code === "J1");
     expect(j1).toMatchObject({ points: 11 });
     expect(j1).not.toHaveProperty("grade");
@@ -33,7 +37,11 @@ describe("the snapshot of a Nebenfach in Punkten", () => {
   it("beside a Hauptfach in German grades has no Gesamtnote and gives each Fachnote on its own scale", () => {
     const degree = composedCatalog(KRPO_2021, [HF_GERMAN, NF_POINTS], []);
     const states = [passed("H1", 1.7), passed("H2", 2.3), passed("HBA", 1.3), passed("J1", 11), passed("J2", 9.25)];
-    const data = studyData({ catalog: degree, profile: profile({ track: "standard", targetGrade: 2.0 }), modules: states });
+    const data = studyData({
+      catalog: degree,
+      profile: profile({ track: "standard", targetGrade: 2.0 }),
+      modules: states,
+    });
     const modules = agentModules(data);
     expect(modules.find((m) => m.code === "H1")).toMatchObject({ grade: 1.7 });
     expect(modules.find((m) => m.code === "J1")).toMatchObject({ points: 11 });

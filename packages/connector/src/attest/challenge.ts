@@ -14,7 +14,8 @@ export const CHALLENGE_MS = 5 * 60_000;
 
 type Deps = Pick<ServerDeps, "platform" | "pepper" | "clock">;
 
-const mac = (deps: Deps, id: string, expiresAt: number) => deps.platform.crypto.hmacSha256(deps.pepper, deps.platform.utf8Encode(`app-attest-challenge\n${id}\n${expiresAt}`));
+const mac = (deps: Deps, id: string, expiresAt: number) =>
+  deps.platform.crypto.hmacSha256(deps.pepper, deps.platform.utf8Encode(`app-attest-challenge\n${id}\n${expiresAt}`));
 
 export async function issueChallenge(deps: Deps): Promise<{ challenge: string; expiresAt: number }> {
   const id = randomId(deps.platform);

@@ -70,7 +70,10 @@ function unauthorized(request: HttpRequest, presented: boolean): HttpResponse {
   const challenge = `Bearer resource_metadata="${resourceMetadataUrl(serverOf(request).issuer)}"${presented ? ', error="invalid_token"' : ""}`;
   return jsonResponse(
     401,
-    { error: presented ? "invalid_token" : "unauthorized", error_description: "A valid Studium Autopilot connector token is required." },
+    {
+      error: presented ? "invalid_token" : "unauthorized",
+      error_description: "A valid Studium Autopilot connector token is required.",
+    },
     { "www-authenticate": challenge },
   );
 }
@@ -82,7 +85,11 @@ const bearer = (value: string | null) => {
 
 export function createMcpHandler(deps: McpDeps): (request: HttpRequest) => Promise<HttpResponse> {
   async function handle(request: HttpRequest, note: Partial<LogEntry>): Promise<HttpResponse> {
-    if (request.header("origin") !== null) return jsonResponse(403, { jsonrpc: "2.0", error: { code: RPC.invalidRequest, message: "Browser requests are not allowed." } });
+    if (request.header("origin") !== null)
+      return jsonResponse(403, {
+        jsonrpc: "2.0",
+        error: { code: RPC.invalidRequest, message: "Browser requests are not allowed." },
+      });
     if (request.method !== "POST") return emptyResponse(405, { allow: "POST" });
     let access: Access | null = null;
     if (deps.auth !== null) {
@@ -90,7 +97,8 @@ export function createMcpHandler(deps: McpDeps): (request: HttpRequest) => Promi
       access = token === null ? null : await deps.auth.authenticate(token, serverOf(request).resource);
       if (access === null) return unauthorized(request, request.header("authorization") !== null);
     }
-    if (utf8Length(request.body) > MAX_REQUEST_BYTES) return rpcError(413, null, RPC.invalidRequest, "Request too large.");
+    if (utf8Length(request.body) > MAX_REQUEST_BYTES)
+      return rpcError(413, null, RPC.invalidRequest, "Request too large.");
 
     let body: unknown;
     try {
@@ -107,11 +115,19 @@ export function createMcpHandler(deps: McpDeps): (request: HttpRequest) => Promi
     note.era = era.era.kind;
     if (message.id === undefined) return emptyResponse(202);
 
-    const limited = access !== null && deps.limiter ? deps.limiter.take(access.grantId, deps.clock.now()) : { ok: true as const };
+    const limited =
+      access !== null && deps.limiter ? deps.limiter.take(access.grantId, deps.clock.now()) : { ok: true as const };
     if (!limited.ok) {
-      if (message.method !== "tools/call") return rpcError(429, message.id, RPC.internal, `Too many requests; try again in ${limited.retryAfter} s.`);
+      if (message.method !== "tools/call")
+        return rpcError(429, message.id, RPC.internal, `Too many requests; try again in ${limited.retryAfter} s.`);
       note.error = "rate_limited";
-      return rpcResult(message.id, callResult({ ok: false, error: toolError("rate_limited", ERRORS.rateLimited(limited.retryAfter), { retry_after: limited.retryAfter }) }));
+      return rpcResult(
+        message.id,
+        callResult({
+          ok: false,
+          error: toolError("rate_limited", ERRORS.rateLimited(limited.retryAfter), { retry_after: limited.retryAfter }),
+        }),
+      );
     }
     const result = await answer(deps, access, era.era, message);
     if (result.kind === "error") return rpcError(result.status, message.id, result.code, result.message);

@@ -13,7 +13,9 @@ export function WebChrome(): null {
   const { colors } = useTheme();
   useEffect(() => {
     const { document } = globalThis;
-    const sheet = document.getElementById(STYLE_ID) ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: STYLE_ID }));
+    const sheet =
+      document.getElementById(STYLE_ID) ??
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: STYLE_ID }));
     sheet.textContent = webChromeCss({ thumb: colors.faint, focus: colors.accentText, gap: colors.card });
   }, [colors.faint, colors.accentText, colors.card]);
   return null;

@@ -12,7 +12,11 @@ import { fitList, MAX_RESULT_BYTES, toolError, utf8Length, type Json } from "./r
 import { A, B, compact, O, output, S } from "./rows";
 import type { ToolDefinition } from "./types";
 
-const diet = (meal: Meal) => [...(meal.vegan ? ["vegan"] : meal.vegetarian ? ["vegetarian"] : []), ...meal.meats, ...(meal.alcohol ? ["alcohol"] : [])];
+const diet = (meal: Meal) => [
+  ...(meal.vegan ? ["vegan"] : meal.vegetarian ? ["vegetarian"] : []),
+  ...meal.meats,
+  ...(meal.alcohol ? ["alcohol"] : []),
+];
 
 const mealRow = (meal: Meal): Json =>
   compact({
@@ -43,17 +47,47 @@ export const mensa: ToolDefinition = {
   personal: false,
   openWorld: true,
   params: {
-    canteen: { kind: "choice", values: CANTEENS.map((canteen) => canteen.id), fallback: DEFAULT_CANTEEN, description: FIELD_TEXT.canteen },
+    canteen: {
+      kind: "choice",
+      values: CANTEENS.map((canteen) => canteen.id),
+      fallback: DEFAULT_CANTEEN,
+      description: FIELD_TEXT.canteen,
+    },
     date: { kind: "day", description: FIELD_TEXT.mensaDate },
   },
-  outputSchema: output({ fetched_at: S, canteen: O, date: S, weekday: S, meals: A, truncated: B, next: S }, ["fetched_at", "canteen", "date", "meals"]),
+  outputSchema: output({ fetched_at: S, canteen: O, date: S, weekday: S, meals: A, truncated: B, next: S }, [
+    "fetched_at",
+    "canteen",
+    "date",
+    "meals",
+  ]),
   async run(args, { clock, mensa: source }) {
     const id = args.choice("canteen") as CanteenId;
     const canteen = canteenOf(id);
     const date = args.day("date") ?? berlinToday(clock);
-    if (!canteen) return { ok: false, error: toolError("invalid_argument", ERRORS.badChoice("canteen", id, CANTEENS.map((c) => c.id))) };
+    if (!canteen)
+      return {
+        ok: false,
+        error: toolError(
+          "invalid_argument",
+          ERRORS.badChoice(
+            "canteen",
+            id,
+            CANTEENS.map((c) => c.id),
+          ),
+        ),
+      };
     if (canteen.closed) {
-      return { ok: false, error: toolError("not_available", ERRORS.canteenClosed(canteen.name, CANTEENS.filter((c) => !c.closed).map((c) => c.id))) };
+      return {
+        ok: false,
+        error: toolError(
+          "not_available",
+          ERRORS.canteenClosed(
+            canteen.name,
+            CANTEENS.filter((c) => !c.closed).map((c) => c.id),
+          ),
+        ),
+      };
     }
     const plan = await source.plan(id);
     if (plan.kind === "unavailable") return { ok: false, error: toolError("upstream_unavailable", ERRORS.mensaDown) };
@@ -62,9 +96,20 @@ export const mensa: ToolDefinition = {
     if (!day?.meals.length) {
       const first = plan.days[0]?.date;
       const last = plan.days[plan.days.length - 1]?.date;
-      return { ok: false, error: toolError("not_available", ERRORS.noMeals(canteen.name, dayLabel(date), first && last ? `${first} to ${last}` : null)) };
+      return {
+        ok: false,
+        error: toolError(
+          "not_available",
+          ERRORS.noMeals(canteen.name, dayLabel(date), first && last ? `${first} to ${last}` : null),
+        ),
+      };
     }
-    const head = cleanJson({ fetched_at: instant(plan.fetchedAt), canteen: { id, name: canteen.name }, date, weekday: weekdayOf(date) });
+    const head = cleanJson({
+      fetched_at: instant(plan.fetchedAt),
+      canteen: { id, name: canteen.name },
+      date,
+      weekday: weekdayOf(date),
+    });
     const value = { ...head, meals: rowsUpToCap(day.meals) };
     return { ok: true, value: fitList(value, "meals", () => NEXT.mensaRest) };
   },

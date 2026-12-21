@@ -12,7 +12,17 @@ import { catalog, POINTS } from "../testFixtures";
 import { chooseShare } from "../../studyPlan/target";
 import { catalogIssues } from "./check";
 import type { TrackRules } from "./types";
-import { asGoodAs, asGrade, bestGrade, moduleScale, passes, passLimit, targetAsGrade, targetOn, type PointsScale } from "./gradeScale";
+import {
+  asGoodAs,
+  asGrade,
+  bestGrade,
+  moduleScale,
+  passes,
+  passLimit,
+  targetAsGrade,
+  targetOn,
+  type PointsScale,
+} from "./gradeScale";
 
 /** Catalogs on points, which the test of the German scale below leaves out. */
 const ON_POINTS: readonly string[] = ["nf-rechtswissenschaft-po2020"];
@@ -28,13 +38,33 @@ describe("the order of a scale", () => {
     expect(asGoodAs(POINTS, 9.49, 9.5)).toBe(false);
     expect(asGoodAs(catalog.grades, 1.7, 2.0)).toBe(true);
     expect(asGoodAs(catalog.grades, 2.3, 2.0)).toBe(false);
-    expect([passes(POINTS, 4), passes(POINTS, 3.99), passes(catalog.grades, 4), passes(catalog.grades, 5)]).toEqual([true, false, true, false]);
+    expect([passes(POINTS, 4), passes(POINTS, 3.99), passes(catalog.grades, 4), passes(catalog.grades, 5)]).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
   });
 });
 
 describe("the points' table (AT § 18 (5))", () => {
   it("turns each range of points into its grade, the bounds included", () => {
-    const pairs: [number, number][] = [[18, 1.0], [14, 1.0], [13.99, 1.3], [11.5, 1.3], [11.49, 1.7], [10.5, 1.7], [9.83, 2.0], [9.49, 2.3], [7.5, 2.7], [6.49, 3.3], [4.5, 3.7], [4, 4.0], [3.99, 5.0], [0, 5.0]];
+    const pairs: [number, number][] = [
+      [18, 1.0],
+      [14, 1.0],
+      [13.99, 1.3],
+      [11.5, 1.3],
+      [11.49, 1.7],
+      [10.5, 1.7],
+      [9.83, 2.0],
+      [9.49, 2.3],
+      [7.5, 2.7],
+      [6.49, 3.3],
+      [4.5, 3.7],
+      [4, 4.0],
+      [3.99, 5.0],
+      [0, 5.0],
+    ];
     for (const [points, grade] of pairs) expect(asGrade(POINTS, points), String(points)).toBe(grade);
   });
 
@@ -42,15 +72,29 @@ describe("the points' table (AT § 18 (5))", () => {
     const nf = NF_POINTS;
     const withTable = (toGrade: PointsScale["toGrade"]) => ({ ...nf, grades: { ...POINTS, toGrade } });
     expect(catalogIssues(nf)).toEqual([]);
-    expect(catalogIssues(withTable([{ from: 14, grade: -1 }, ...POINTS.toGrade.slice(1)]))).toEqual(["points: toGrade entry 0 is no German grade"]);
-    expect(catalogIssues(withTable([...POINTS.toGrade.slice(0, -1), { from: 0, grade: 6 }]))).toEqual([`points: toGrade entry ${POINTS.toGrade.length - 1} is no German grade`]);
-    expect(catalogIssues(withTable(POINTS.toGrade.slice(0, -1)))).toEqual(["points: toGrade must run from max down to 0"]);
+    expect(catalogIssues(withTable([{ from: 14, grade: -1 }, ...POINTS.toGrade.slice(1)]))).toEqual([
+      "points: toGrade entry 0 is no German grade",
+    ]);
+    expect(catalogIssues(withTable([...POINTS.toGrade.slice(0, -1), { from: 0, grade: 6 }]))).toEqual([
+      `points: toGrade entry ${POINTS.toGrade.length - 1} is no German grade`,
+    ]);
+    expect(catalogIssues(withTable(POINTS.toGrade.slice(0, -1)))).toEqual([
+      "points: toGrade must run from max down to 0",
+    ]);
   });
 
   it("refuses own courses on a catalog on points: they are graded on German grades", () => {
     const rules = NF_POINTS.rules.standard as TrackRules;
-    const own = { ...rules, blocks: [...rules.blocks, { id: "own", name: "Eigene", ects: { min: 0, max: 6 }, pool: { kind: "own" as const } }] };
-    expect(catalogIssues({ ...NF_POINTS, rules: { standard: own } })).toContain("points: own courses are graded on German grades only");
+    const own = {
+      ...rules,
+      blocks: [
+        ...rules.blocks,
+        { id: "own", name: "Eigene", ects: { min: 0, max: 6 }, pool: { kind: "own" as const } },
+      ],
+    };
+    expect(catalogIssues({ ...NF_POINTS, rules: { standard: own } })).toContain(
+      "points: own courses are graded on German grades only",
+    );
   });
 
   it("leaves a German grade as it is", () => {
@@ -64,13 +108,15 @@ describe("grade input on points", () => {
     expect(parseGrade("9,25", POINTS)).toEqual({ kind: "grade", value: 9.25 });
     expect(parseGrade("0", POINTS)).toEqual({ kind: "grade", value: 0 });
     expect(parseGrade("18", POINTS)).toEqual({ kind: "grade", value: 18 });
-    for (const text of ["19", "9,255", "-1", "elf", "1,7,"]) expect(parseGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+    for (const text of ["19", "9,255", "-1", "elf", "1,7,"])
+      expect(parseGrade(text, POINTS), text).toEqual({ kind: "invalid" });
   });
 
   it("takes a Zielnote or a recognised grade from the pass limit to 18", () => {
     expect(parseDecimalGrade("9,5", POINTS)).toEqual({ kind: "grade", value: 9.5 });
     expect(parseDecimalGrade("4", POINTS)).toEqual({ kind: "grade", value: 4 });
-    for (const text of ["3,5", "18,5", "2,0x"]) expect(parseDecimalGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+    for (const text of ["3,5", "18,5", "2,0x"])
+      expect(parseDecimalGrade(text, POINTS), text).toEqual({ kind: "invalid" });
   });
 
   it("drops a Zielnote typed on the other scale", () => {
@@ -93,12 +139,23 @@ describe("every bundled catalog and degree not on points", () => {
   it("composes without a part on its own scale, so its grade, Fachnoten and outlook take the German paths", () => {
     for (const frame of FRAMES) {
       const slot = partSlot(frame);
-      for (const head of PROGRAMMES.filter((p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role)) {
-        const picks = [null, ...(slot ? partOptions(frame, slot, [head.id]).map((p) => p.id) : [])].filter((pick) => pick === null || !ON_POINTS.includes(pick));
+      for (const head of PROGRAMMES.filter(
+        (p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role,
+      )) {
+        const picks = [null, ...(slot ? partOptions(frame, slot, [head.id]).map((p) => p.id) : [])].filter(
+          (pick) => pick === null || !ON_POINTS.includes(pick),
+        );
         for (const pick of picks) {
           const degree = catalogOf({ programme: head.id, parts: [head.id, ...(pick ? [pick] : [])] });
-          expect(degree.composition?.parts.some((part) => part.scale), degree.id).toBe(false);
-          for (const rules of Object.values(degree.rules)) expect(rules.grade.parts?.some((part) => part.scale), degree.id).toBe(false);
+          expect(
+            degree.composition?.parts.some((part) => part.scale),
+            degree.id,
+          ).toBe(false);
+          for (const rules of Object.values(degree.rules))
+            expect(
+              rules.grade.parts?.some((part) => part.scale),
+              degree.id,
+            ).toBe(false);
         }
       }
     }

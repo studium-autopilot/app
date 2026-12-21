@@ -45,7 +45,8 @@ async function get(target, extra = {}) {
     },
   });
   const mitigated = answer.headers.get("cf-mitigated");
-  if (mitigated) throw new Error(`${target}: Cloudflare answers ${name}'s user agent with a ${mitigated} (HTTP ${answer.status})`);
+  if (mitigated)
+    throw new Error(`${target}: Cloudflare answers ${name}'s user agent with a ${mitigated} (HTTP ${answer.status})`);
   if (answer.status === 403) throw new Error(`${target}: HTTP 403 for ${name}'s user agent (Browser Integrity Check?)`);
   if (!answer.ok) throw new Error(`${target}: HTTP ${answer.status}`);
   return answer;
@@ -62,14 +63,20 @@ const directives = (cacheControl ?? "").split(",").map((directive) => directive.
 if (!directives.includes("no-cache")) throw new Error(`cache-control is ${cacheControl}, without no-cache`);
 
 // expo-signature is a structured-field dictionary: sig="…", keyid="…", alg="…".
-const fields = Object.fromEntries([...(response.headers.get("expo-signature") ?? "").matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+const fields = Object.fromEntries(
+  [...(response.headers.get("expo-signature") ?? "").matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+);
 if (!fields.sig) throw new Error("no expo-signature header");
-if (fields.keyid !== metadata[1]) throw new Error(`expo-signature keyid is ${fields.keyid}, app.config.ts says ${metadata[1]}`);
-if (fields.alg !== metadata[2]) throw new Error(`expo-signature alg is ${fields.alg}, app.config.ts says ${metadata[2]}`);
-if (!verify("sha256", Buffer.from(body), certificate, Buffer.from(fields.sig, "base64"))) throw new Error("signature doesn't verify");
+if (fields.keyid !== metadata[1])
+  throw new Error(`expo-signature keyid is ${fields.keyid}, app.config.ts says ${metadata[1]}`);
+if (fields.alg !== metadata[2])
+  throw new Error(`expo-signature alg is ${fields.alg}, app.config.ts says ${metadata[2]}`);
+if (!verify("sha256", Buffer.from(body), certificate, Buffer.from(fields.sig, "base64")))
+  throw new Error("signature doesn't verify");
 
 const manifest = JSON.parse(body);
-if (manifest.runtimeVersion !== urlRuntime) throw new Error(`manifest is for runtime ${manifest.runtimeVersion}, the URL for ${urlRuntime}`);
+if (manifest.runtimeVersion !== urlRuntime)
+  throw new Error(`manifest is for runtime ${manifest.runtimeVersion}, the URL for ${urlRuntime}`);
 if (expectedId && manifest.id !== expectedId) throw new Error(`serves update ${manifest.id}, not ${expectedId}`);
 // `expo export` puts each platform's bundle under _expo/static/js/<platform>/.
 if (!new URL(manifest.launchAsset.url, url).pathname.includes(`/static/js/${platform}/`)) {
@@ -77,7 +84,11 @@ if (!new URL(manifest.launchAsset.url, url).pathname.includes(`/static/js/${plat
 }
 for (const asset of [manifest.launchAsset, ...manifest.assets]) {
   const file = await get(new URL(asset.url, url));
-  const hash = createHash("sha256").update(Buffer.from(await file.arrayBuffer())).digest("base64url");
+  const hash = createHash("sha256")
+    .update(Buffer.from(await file.arrayBuffer()))
+    .digest("base64url");
   if (hash !== asset.hash) throw new Error(`${asset.url}: hash differs`);
 }
-console.log(`ok: update ${manifest.id} for runtime ${manifest.runtimeVersion}, ${1 + manifest.assets.length} files, ${cacheControl}`);
+console.log(
+  `ok: update ${manifest.id} for runtime ${manifest.runtimeVersion}, ${1 + manifest.assets.length} files, ${cacheControl}`,
+);

@@ -61,7 +61,9 @@ function outcome(scale: GradeScale, target: number, slices: readonly Slice[], cu
   const best = bestGrade(scale);
   if (!asGoodAs(scale, best, average)) return { kind: "unreachable" };
   // The rounding's own slack is finer than this one, so a mean just past the best grade is held at it.
-  const needed = points ? Math.min(ceilDecimals(average, scale.decimals), best) : Math.max(truncateDecimals(average, scale.decimals), best);
+  const needed = points
+    ? Math.min(ceilDecimals(average, scale.decimals), best)
+    : Math.max(truncateDecimals(average, scale.decimals), best);
   return { kind: "needs", average: needed };
 }
 
@@ -77,7 +79,12 @@ export function targetOutlook(
   const aim = targetOn(catalog.grades, target);
   if (aim === undefined || grade.grade === null) return { kind: "none" };
   const totals = groupTotals(catalog, states, choice, courses);
-  const slices = grade.groups.map((group, index) => ({ weight: group.weight, total: totals[index] ?? 0, graded: group.ects, mean: group.mean ?? 0 }));
+  const slices = grade.groups.map((group, index) => ({
+    weight: group.weight,
+    total: totals[index] ?? 0,
+    graded: group.ects,
+    mean: group.mean ?? 0,
+  }));
   const parts = trackRules(catalog, choice).grade.parts;
   if (!parts) return outcome(catalog.grades, aim, slices, grade.grade);
   return outcome(catalog.grades, aim, partSlices(grade, slices, parts), grade.grade);
@@ -93,6 +100,15 @@ function ownShare(groups: readonly Slice[], share: number): Slice[] {
 }
 
 /** A degree made of parts: each part's groups weighed with its whole share (`ownShare`). */
-function partSlices(grade: OverallGrade, slices: readonly Slice[], parts: NonNullable<ReturnType<typeof trackRules>["grade"]["parts"]>): Slice[] {
-  return parts.flatMap((part, index) => ownShare(part.groups.flatMap((g) => (slices[g] ? [slices[g] as Slice] : [])), grade.parts?.[index]?.weight ?? 0));
+function partSlices(
+  grade: OverallGrade,
+  slices: readonly Slice[],
+  parts: NonNullable<ReturnType<typeof trackRules>["grade"]["parts"]>,
+): Slice[] {
+  return parts.flatMap((part, index) =>
+    ownShare(
+      part.groups.flatMap((g) => (slices[g] ? [slices[g] as Slice] : [])),
+      grade.parts?.[index]?.weight ?? 0,
+    ),
+  );
 }

@@ -32,7 +32,11 @@ export const CHANNELS = {
   /** An Android release `release.sh build --platform android` made; uploads nothing. */
   "android-binary": { runtime: RUNTIME_ANDROID, versionCode: COUNT },
   /** The Store package: `package` when the train built it for submission, `submitted` once Philip uploaded it. */
-  "windows-store": { step: /^(package|submitted)$/, file: /^Studium-Autopilot-[0-9.]+-[0-9a-f]+\.appx$/, sha256: SHA256 },
+  "windows-store": {
+    step: /^(package|submitted)$/,
+    file: /^Studium-Autopilot-[0-9.]+-[0-9a-f]+\.appx$/,
+    sha256: SHA256,
+  },
   /** An AAB uploaded to Google Play Console (`internal`, `closed`, or `production` track). */
   "google-play": { versionCode: COUNT, track: /^(internal|closed|production)$/, sha256: SHA256 },
   /** The universal APK published for download, and where (legacy/fallback beside Google Play). */
@@ -62,7 +66,11 @@ export function entryProblem(entry) {
 export function appendEntry(dir, entry, at = new Date().toISOString()) {
   const problem = entryProblem(entry);
   if (problem) throw new Error(`release ledger: ${problem}`);
-  const line = { channel: entry.channel, at, ...Object.fromEntries(Object.entries(entry).filter(([name]) => name !== "channel" && name !== "at")) };
+  const line = {
+    channel: entry.channel,
+    at,
+    ...Object.fromEntries(Object.entries(entry).filter(([name]) => name !== "channel" && name !== "at")),
+  };
   mkdirSync(dir, { recursive: true });
   appendFileSync(join(dir, LEDGER_FILE), `${JSON.stringify(line)}\n`);
   return line;

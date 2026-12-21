@@ -40,23 +40,40 @@ const ERRORS: Readonly<Record<Exclude<PageError, "full">, string>> = {
   "unknown-client": "Diese Anwendung hat sich nicht ausgewiesen. Starte das Verbinden im Assistenten neu.",
   "bad-redirect": "Die Anfrage passt nicht zu der Anwendung, die sie stellt. Gib hier keinen Code ein.",
   "bad-request": "Die Anfrage ist unvollständig. Starte das Verbinden im Assistenten neu.",
-  expired: "Diese Anmeldung ist abgelaufen oder gehört zu einem anderen Browser. Starte das Verbinden im Assistenten neu.",
+  expired:
+    "Diese Anmeldung ist abgelaufen oder gehört zu einem anderen Browser. Starte das Verbinden im Assistenten neu.",
   unlinked: "Die Verbindung wurde in der App gerade gelöscht. Verbinde die App neu und hol dir dort einen neuen Code.",
   internal: "Etwas ist schiefgegangen. Hol dir in der App einen neuen Code und versuch es noch einmal.",
 };
 
 /** Numbers up to twelve in words, as German writes them; a link's own cap (docs/connector.md › Pairing) may be larger. */
-const WORDS: Readonly<Record<number, string>> = { 2: "zwei", 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben", 8: "acht", 9: "neun", 10: "zehn", 11: "elf", 12: "zwölf" };
+const WORDS: Readonly<Record<number, string>> = {
+  2: "zwei",
+  3: "drei",
+  4: "vier",
+  5: "fünf",
+  6: "sechs",
+  7: "sieben",
+  8: "acht",
+  9: "neun",
+  10: "zehn",
+  11: "elf",
+  12: "zwölf",
+};
 
 // A tombstone holds a place until the app shows it, so "three connected" could be false: the page sends the student to the app.
 const full = (places: number) =>
   `Es sind schon ${WORDS[places] ?? places} Verbindungen eingetragen, beendete mitgezählt. Öffne die App unter Einstellungen › KI-Assistenten: Dort entfernst du beendete Verbindungen oder trennst eine, die du nicht mehr brauchst. Dann versuch es noch einmal.`;
 
 function consent(view: Extract<PageView, { kind: "consent" }>): HttpResponse {
-  const wrong = view.wrongCode ? `<p class="error">Der Code stimmt nicht oder ist abgelaufen. Schau in der App nach und gib ihn noch einmal ein.</p>` : "";
+  const wrong = view.wrongCode
+    ? `<p class="error">Der Code stimmt nicht oder ist abgelaufen. Schau in der App nach und gib ihn noch einmal ein.</p>`
+    : "";
   // A known client may be approved in the app: that is the way the page offers first, the code the other. On a phone the page
   // script opens the app with the tap itself and goes on to the wait page (`pageScript.ts`); without it the link goes there.
-  const approve = view.approve ? `<a class="button" href="${esc(view.approve.wait)}" data-open="${esc(view.approve.open)}">In der App bestätigen</a>` : "";
+  const approve = view.approve
+    ? `<a class="button" href="${esc(view.approve.wait)}" data-open="${esc(view.approve.open)}">In der App bestätigen</a>`
+    : "";
   const body =
     asking(view.client, view.redirectHost) +
     `<p>${SUMMARY}</p><details><summary>Alles, was es liest</summary><p>${READS}</p></details>` +
@@ -74,5 +91,11 @@ export function renderPage(view: PageView): HttpResponse {
   if (view.kind === "consent") return consent(view);
   if (view.kind === "approval-wait" || view.kind === "approval-open") return approvalPage(view);
   const text = view.reason === "full" ? full(view.places) : ERRORS[view.reason];
-  return respond(400, html("Verbinden nicht möglich – Studium Autopilot", `<h1>Verbinden nicht möglich</h1><p class="error">${esc(text)}</p>`));
+  return respond(
+    400,
+    html(
+      "Verbinden nicht möglich – Studium Autopilot",
+      `<h1>Verbinden nicht möglich</h1><p class="error">${esc(text)}</p>`,
+    ),
+  );
 }

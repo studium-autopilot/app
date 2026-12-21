@@ -6,13 +6,22 @@
  * `device_not_verified`) moves the link to the fallback once, with one more challenge; never back, never twice, and never for any
  * other failure, which ends the try as it is. An iPhone or iPad links through App Attest instead (`link.ts`).
  */
-import { linkClientData, OPEN_KIND, type Call, type LinkClient, type LinkCreated } from "@studium-autopilot/connector/client";
+import {
+  linkClientData,
+  OPEN_KIND,
+  type Call,
+  type LinkClient,
+  type LinkCreated,
+} from "@studium-autopilot/connector/client";
 import type { CreationGate, CreationProof } from "@studium-autopilot/relay";
 import { linkFailed, linkFailureOf, type LinkFailed, type LinkFailure } from "./linkFailure";
 
 export type Made = { kind: "made"; created: LinkCreated } | LinkFailed;
 
-type Tried = { kind: "made"; created: LinkCreated } | { kind: "call"; call: Exclude<Call<unknown>, { kind: "ok" }> } | { kind: "no-proof"; unsupported: boolean };
+type Tried =
+  | { kind: "made"; created: LinkCreated }
+  | { kind: "call"; call: Exclude<Call<unknown>, { kind: "ok" }> }
+  | { kind: "no-proof"; unsupported: boolean };
 
 /** What the link gate answers for a kind whose switch is off: `android-key` is `android_key_off` (`kindOff` on the server). */
 const offError = (kind: string) => `${kind.replace(/-/g, "_")}_off`;
@@ -22,7 +31,11 @@ async function through(client: LinkClient, gate: CreationGate, key: Uint8Array, 
   if (challenge.kind !== "ok") return { kind: "call", call: challenge };
   const proved = await gate.prove(linkClientData(challenge.value.challenge, secret), challenge.value.terms);
   if (proved.kind === "failed") return { kind: "no-proof", unsupported: proved.reason === "gate-unsupported" };
-  const created = await client.link({ key, secret, proof: { challenge: challenge.value.challenge, proof: proved.proof } });
+  const created = await client.link({
+    key,
+    secret,
+    proof: { challenge: challenge.value.challenge, proof: proved.proof },
+  });
   return created.kind === "ok" ? { kind: "made", created: created.value } : { kind: "call", call: created };
 }
 
@@ -33,10 +46,16 @@ function movesOn(tried: Tried, gate: CreationGate): boolean {
 }
 
 /** A proof this device couldn't give, by the gate it tried: the work's, or an attestation's (never Apple's: that is `link.ts`). */
-const noProof = (gate: CreationGate, unsupported: boolean): LinkFailure => (unsupported ? "unsupported" : gate.kind === OPEN_KIND ? "work" : "other-attest");
+const noProof = (gate: CreationGate, unsupported: boolean): LinkFailure =>
+  unsupported ? "unsupported" : gate.kind === OPEN_KIND ? "work" : "other-attest";
 
 /** A new link with `key` and `secret` (K and U), through `proof`'s gates; or why none was made. */
-export async function linkThroughGates(client: LinkClient, proof: CreationProof, key: Uint8Array, secret: string): Promise<Made> {
+export async function linkThroughGates(
+  client: LinkClient,
+  proof: CreationProof,
+  key: Uint8Array,
+  secret: string,
+): Promise<Made> {
   const creation = proof.creation();
   if (creation.kind !== "gate") return linkFailed("unsupported");
   let gate = creation.gate;

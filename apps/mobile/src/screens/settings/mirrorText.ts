@@ -64,7 +64,12 @@ export function shownAddress(address: string): string {
  */
 export function mirrorStatus(mirror: MirrorSnapshot, today: IsoDate): { text: string; warn: boolean } {
   if (mirror.paused) return { text: "Nicht im Demo-Modus", warn: false };
-  const files = mirror.total === 0 ? "Noch keine Unterlagen" : mirror.files === mirror.total ? count(mirror.total, "Unterlage", "Unterlagen") : `${mirror.files} von ${count(mirror.total, "Unterlage", "Unterlagen")}`;
+  const files =
+    mirror.total === 0
+      ? "Noch keine Unterlagen"
+      : mirror.files === mirror.total
+        ? count(mirror.total, "Unterlage", "Unterlagen")
+        : `${mirror.files} von ${count(mirror.total, "Unterlage", "Unterlagen")}`;
   if (mirror.pushing) return { text: joinParts("Kopiert …", mirror.total ? files : null), warn: false };
   switch (mirror.problem) {
     case "unreachable":
@@ -83,5 +88,13 @@ export function mirrorStatus(mirror: MirrorSnapshot, today: IsoDate): { text: st
       break;
   }
   if (!mirror.on) return { text: "Aus, die Kopie auf dem Server bleibt", warn: false };
-  return { text: joinParts(files, mirror.completeAt !== null && mirror.files === mirror.total ? `vollständig ${instant(mirror.completeAt, today)}` : null), warn: false };
+  return {
+    text: joinParts(
+      files,
+      mirror.completeAt !== null && mirror.files === mirror.total
+        ? `vollständig ${instant(mirror.completeAt, today)}`
+        : null,
+    ),
+    warn: false,
+  };
 }

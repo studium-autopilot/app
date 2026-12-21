@@ -41,7 +41,13 @@ export interface CatalogPart {
  */
 export type GradeScale =
   | { kind?: "grade"; steps: readonly number[]; passedUpTo: number; decimals: number }
-  | { kind: "points"; max: number; passedFrom: number; decimals: number; toGrade: readonly { from: number; grade: number }[] };
+  | {
+      kind: "points";
+      max: number;
+      passedFrom: number;
+      decimals: number;
+      toGrade: readonly { from: number; grade: number }[];
+    };
 
 /**
  * The student's degree made of parts, on the catalog the app composes from them: the frame, the parts it has catalogs for in the
@@ -206,7 +212,11 @@ export interface TrackRules {
    * `factor`: each weight multiplies its group's graded ECTS in one ECTS-weighted mean instead of being the group's share
    * ("die Masterarbeit zählt doppelt", "Mathematik mit dem halben Gewicht"), which stays exact while grades are missing.
    */
-  grade: { groups: readonly { blocks: readonly BlockId[]; weight: number }[]; weighting?: "share" | "factor"; parts?: readonly GradePart[] };
+  grade: {
+    groups: readonly { blocks: readonly BlockId[]; weight: number }[];
+    weighting?: "share" | "factor";
+    parts?: readonly GradePart[];
+  };
   /**
    * A composed degree's Orientierungsprüfung: every part's modules and ECTS, the earliest deadline (the safe side), one group per
    * part, so a reader of one rule never reads it as met early. Each part's own rule is in `parts`.

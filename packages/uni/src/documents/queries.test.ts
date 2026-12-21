@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { documentsView, markFolderSeen, markSeen } from "./queries";
-import { B110_FOLDER, containerPage, createHarness, entryName, oneCourse, pdf, serve, viewModules, viewNew, viewRows, type PageItem } from "./testing";
+import {
+  B110_FOLDER,
+  containerPage,
+  createHarness,
+  entryName,
+  oneCourse,
+  pdf,
+  serve,
+  viewModules,
+  viewNew,
+  viewRows,
+  type PageItem,
+} from "./testing";
 
 const file = (ref: string, title: string): PageItem => ({ ref, type: "file", title });
 
@@ -13,7 +25,12 @@ describe("documentsView and seen state", () => {
       { ref: "1300", type: "fold", title: "Wartend" },
       { ref: "1001", type: "frm", title: "Forum", props: ["Beiträge (Ungelesen): 4 (1)"] },
     ]);
-    h.ilias.pages.set("1100", containerPage("1100", "fold", [file("1101", "Blatt")]).split("il_ContainerItemTitle").join("c-title"));
+    h.ilias.pages.set(
+      "1100",
+      containerPage("1100", "fold", [file("1101", "Blatt")])
+        .split("il_ContainerItemTitle")
+        .join("c-title"),
+    );
     serve(h, "1200", "copa", [], '<p class="ilc_Paragraph ilc_text_block_Standard">Bitte lesen.</p>');
     h.ilias.intercept = (r) => (/ref_id=1300\b/.test(r.url) ? { status: 503, body: "" } : null);
     await h.sync();
@@ -40,7 +57,8 @@ describe("documentsView and seen state", () => {
     h.clock.advance(60_000);
     await h.sync();
     expect((await viewNew(h.store)).map((v) => [v.id, v.path])).toEqual([
-      ["1002", `${B110_FOLDER}/B110 Zwei.pdf`], ["1001", `${B110_FOLDER}/B110 Eins.pdf`],
+      ["1002", `${B110_FOLDER}/B110 Zwei.pdf`],
+      ["1001", `${B110_FOLDER}/B110 Eins.pdf`],
     ]);
     expect(await markSeen(h.store, ["1002"], h.clock)).toBe(1);
     expect(await markFolderSeen(h.store, "module:B110", h.clock)).toBe(2);
@@ -50,8 +68,11 @@ describe("documentsView and seen state", () => {
     oneCourse(h, []);
     h.clock.advance(60_000);
     await h.sync();
-    expect((await viewRows(h.store, "module:B110")).map((r) => [entryName(r), r.kind === "document" && r.removed])).toEqual([
-      ["B110 Eins.pdf", true], ["B110 Zwei.pdf", true],
+    expect(
+      (await viewRows(h.store, "module:B110")).map((r) => [entryName(r), r.kind === "document" && r.removed]),
+    ).toEqual([
+      ["B110 Eins.pdf", true],
+      ["B110 Zwei.pdf", true],
     ]);
   });
 });

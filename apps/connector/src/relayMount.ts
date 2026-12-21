@@ -12,7 +12,19 @@
  */
 import type { Attester, Platform, WorkTerms } from "@studium-autopilot/connector";
 import { systemClock, type Clock } from "@studium-autopilot/core";
-import { attestedGate, createRelay, inviteGate, LIMITS, openGate, SYNC_PREFIX, type Relay, type RelayDb, type RelayRequest, type RelayResponse, type SpaceGate } from "@studium-autopilot/relay/server";
+import {
+  attestedGate,
+  createRelay,
+  inviteGate,
+  LIMITS,
+  openGate,
+  SYNC_PREFIX,
+  type Relay,
+  type RelayDb,
+  type RelayRequest,
+  type RelayResponse,
+  type SpaceGate,
+} from "@studium-autopilot/relay/server";
 import type { Fetcher } from "./analytics";
 import type { Finding } from "./healthRules";
 import type { OpenEnv } from "./openSwitches";
@@ -60,13 +72,25 @@ export interface MountConfig<E> {
 async function relayRequestOf(request: Request): Promise<RelayRequest | null> {
   const path = new URL(request.url).pathname;
   const streamed = request.method === "PUT" && path.startsWith(`${SYNC_PREFIX}files/`);
-  const read = streamed || request.method === "GET" || request.method === "HEAD" ? new Uint8Array() : await readCapped(request, LIMITS.bodyBytes);
+  const read =
+    streamed || request.method === "GET" || request.method === "HEAD"
+      ? new Uint8Array()
+      : await readCapped(request, LIMITS.bodyBytes);
   if (read === null) return null;
-  return { method: request.method, path, header: (name) => request.headers.get(name), text: new TextDecoder().decode(read), body: streamed ? request.body : null };
+  return {
+    method: request.method,
+    path,
+    header: (name) => request.headers.get(name),
+    text: new TextDecoder().decode(read),
+    body: streamed ? request.body : null,
+  };
 }
 
 const responseOf = (answer: RelayResponse) =>
-  new Response(answer.body === null ? null : typeof answer.body === "string" ? answer.body : (answer.body.stream as BodyInit), { status: answer.status, headers: answer.headers });
+  new Response(
+    answer.body === null ? null : typeof answer.body === "string" ? answer.body : (answer.body.stream as BodyInit),
+    { status: answer.status, headers: answer.headers },
+  );
 
 export function relayMount<E extends RelayEnv & object>(config: MountConfig<E>) {
   const clock = config.clock ?? systemClock;
@@ -79,7 +103,10 @@ export function relayMount<E extends RelayEnv & object>(config: MountConfig<E>) 
     if (!list) {
       const invite = config.inviteOf(env);
       const open = config.openOf(env);
-      const fixed = [...(open ? [openGate({ platform: config.platform, terms: open })] : []), ...(invite ? [inviteGate({ platform: config.platform, invite })] : [])];
+      const fixed = [
+        ...(open ? [openGate({ platform: config.platform, terms: open })] : []),
+        ...(invite ? [inviteGate({ platform: config.platform, invite })] : []),
+      ];
       gateLists.set(env, (list = { gates: [], fixed }));
     }
     const attested = config.attestersOf(env).map((attester) => {
@@ -96,21 +123,40 @@ export function relayMount<E extends RelayEnv & object>(config: MountConfig<E>) 
       const gates = gatesOf(env);
       const ready = pepper && env.RELAY && env.SYNC;
       const alert = (kind: string, numbers: Record<string, number>) => config.alert?.(env, { name: kind, ...numbers });
-      relays.set(env, ready ? createRelay({ db: env.RELAY as RelayDb, bucket: r2SyncBucket(env.SYNC as R2SyncBucket, clock), platform: config.platform, clock, pepper, gates, log: config.log, alert }) : null);
+      relays.set(
+        env,
+        ready
+          ? createRelay({
+              db: env.RELAY as RelayDb,
+              bucket: r2SyncBucket(env.SYNC as R2SyncBucket, clock),
+              platform: config.platform,
+              clock,
+              pepper,
+              gates,
+              log: config.log,
+              alert,
+            })
+          : null,
+      );
     }
     return relays.get(env) ?? null;
   };
 
   return {
     /** Whether the relay answers `request`: one of its paths, with the switch on. */
-    handles: (request: Request, env: E): boolean => env.SYNC_RELAY === "on" && new URL(request.url).pathname.startsWith(SYNC_PREFIX),
+    handles: (request: Request, env: E): boolean =>
+      env.SYNC_RELAY === "on" && new URL(request.url).pathname.startsWith(SYNC_PREFIX),
     async fetch(request: Request, env: E, context?: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
       const relay = relayOf(env);
-      if (relay === null) return Response.json({ error: "relay_off" }, { status: 503, headers: { "cache-control": "no-store" } });
+      if (relay === null)
+        return Response.json({ error: "relay_off" }, { status: 503, headers: { "cache-control": "no-store" } });
       gatesOf(env);
       const incoming = await relayRequestOf(request);
-      if (incoming === null) return Response.json({ error: "too_large" }, { status: 413, headers: { "cache-control": "no-store" } });
-      return responseOf(await relay.fetch(incoming, context ?? { waitUntil: (promise) => void promise.catch(() => undefined) }));
+      if (incoming === null)
+        return Response.json({ error: "too_large" }, { status: 413, headers: { "cache-control": "no-store" } });
+      return responseOf(
+        await relay.fetch(incoming, context ?? { waitUntil: (promise) => void promise.catch(() => undefined) }),
+      );
     },
     /** The relay's part of a cron run, after the connector's: nothing while the switch is off, nor while the relay is off. */
     async cron(env: E, daily: boolean): Promise<void> {
@@ -120,13 +166,30 @@ export function relayMount<E extends RelayEnv & object>(config: MountConfig<E>) 
       const ran = await relay.cron(daily, RELAY_CRON_BUDGET);
       if (ran === null) return config.log({ relay_cron: daily ? "daily" : "hourly", skipped: "relay_off" });
       const { joins, released, devices, lone, open, stopped, usage } = ran.janitor;
-      config.log({ relay_cron: daily ? "daily" : "hourly", joins, released, devices, lone, open, stopped, rows_written: usage.rowsWritten, swept: ran.sweep?.deleted ?? 0 });
+      config.log({
+        relay_cron: daily ? "daily" : "hourly",
+        joins,
+        released,
+        devices,
+        lone,
+        open,
+        stopped,
+        rows_written: usage.rowsWritten,
+        swept: ran.sweep?.deleted ?? 0,
+      });
     },
     /** The relay's findings for the cron's health check (`relayHealth.ts`); never rejects. */
     findings(env: E, daily: boolean): Promise<Finding[]> {
       const on = env.SYNC_RELAY === "on";
       const fetcher: Fetcher = config.fetcher ?? ((input, init) => fetch(input, init));
-      return relayFindings({ env, relay: on ? relayOf(env) : null, on, fetcher, now: clock.now(), hourly: !daily }).catch(() => [{ name: "analytics_failed", reason: "other" }]);
+      return relayFindings({
+        env,
+        relay: on ? relayOf(env) : null,
+        on,
+        fetcher,
+        now: clock.now(),
+        hourly: !daily,
+      }).catch(() => [{ name: "analytics_failed", reason: "other" }]);
     },
   };
 }

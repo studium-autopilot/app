@@ -4,7 +4,11 @@ import { DEVICE_BUDGETS, type Usage } from "../../server";
 import { inviteSpace, joinSpace, listFiles } from "../fake/client";
 import { DAY_MS, type StartWorld, type World } from "./world";
 
-export function usageSuite(name: string, start: StartWorld, _options: { countsRows: boolean; usage?: (world: World) => Usage }): void {
+export function usageSuite(
+  name: string,
+  start: StartWorld,
+  _options: { countsRows: boolean; usage?: (world: World) => Usage },
+): void {
   describe(`the counters: ${name}`, () => {
     let world: World;
     beforeAll(async () => void (world = await start()), 120_000);
@@ -24,7 +28,13 @@ export function usageSuite(name: string, start: StartWorld, _options: { countsRo
       expect(served).toBe(DEVICE_BUDGETS.requests);
       expect(await refused.json()).toEqual({ error: "device_requests", max: DEVICE_BUDGETS.requests });
       expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
-      expect((await world.isolate().fetch(`${world.origin}/v1/sync/files`, { headers: { authorization: second.authorization } })).status).toBe(429);
+      expect(
+        (
+          await world
+            .isolate()
+            .fetch(`${world.origin}/v1/sync/files`, { headers: { authorization: second.authorization } })
+        ).status,
+      ).toBe(429);
       expect((await listFiles(world.fetch, world.origin, first)).status).toBe(200);
       world.advance(DAY_MS);
       expect((await listFiles(world.fetch, world.origin, second)).status).toBe(200);

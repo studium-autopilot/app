@@ -17,7 +17,10 @@ export interface DocumentColours {
   edge: string;
 }
 
-export function documentColours(look: Look, colours: { info: string; module: string; neutral: string }): DocumentColours {
+export function documentColours(
+  look: Look,
+  colours: { info: string; module: string; neutral: string },
+): DocumentColours {
   return {
     news: mark(look, colours.info, "strong"),
     files: mark(look, colours.module, "middle"),

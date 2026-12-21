@@ -59,7 +59,8 @@ export function createExpoDeps(): AppStoreDeps {
     ...(iCloudDrive ? { iCloud: iCloudDrive } : {}),
     // The sync names files relative to the container; PDFKit wants the file URI, and a file evicted from iCloud Drive its bytes.
     mailSockets: nativeMailSockets(),
-    pageTexts: async (path) => ((await files.ensureLocal(path)) === "local" ? pageTexts(files.uri(path)) : "unavailable"),
+    pageTexts: async (path) =>
+      (await files.ensureLocal(path)) === "local" ? pageTexts(files.uri(path)) : "unavailable",
     notifier: createExpoNotifier(),
     widgets: (snapshot, learning, colourSet) => void writeWidgetSnapshot(snapshot, learning, colourSet),
     random: secureRandom,
@@ -69,7 +70,9 @@ export function createExpoDeps(): AppStoreDeps {
     connector: {
       origin: CONNECTOR_ORIGIN,
       // expo/fetch's signal is the platform's own AbortController's; it types the init by its own lib.
-      http: connectorHttp(CONNECTOR_ORIGIN, (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit })),
+      http: connectorHttp(CONNECTOR_ORIGIN, (url, init) =>
+        fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
+      ),
       attest: nativeAppAttest(),
       // Android proves a link through its key attestation, then `open`; iOS has none and links through App Attest.
       ...(linkProof ? { proof: linkProof } : {}),
@@ -84,7 +87,9 @@ export function createExpoDeps(): AppStoreDeps {
         standInConnector(require("./webConnector") as typeof WebConnector, clock, connectorStart)
       : {}),
     // expo/fetch holds the body in memory (its `File` body too): files go up to 50 MB (docs/mirror.md › HTTP).
-    mirror: { fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }) },
+    mirror: {
+      fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
+    },
     ...(iCloudSync ? { sync: iCloudSync } : {}),
     // Android debug builds only, for the acceptance run's two emulators (`debug/emulatorRelay.ts`); no build wires the relay yet.
     ...(process.env.EXPO_PUBLIC_SA_DEBUG === "1" && Platform.OS === "android"
@@ -104,6 +109,13 @@ function standInConnector(
   clock: AppStoreDeps["clock"],
   start: string,
 ): Pick<AppStoreDeps, "connector"> {
-  if (!module.WEB_CONNECTOR_STARTS.includes(start)) throw new Error(`-saConnector ${start}: not a state of the stand-in (webConnector.ts)`);
-  return { connector: module.webConnector(clock, start as WebConnector.WebConnectorStart, { seal: sealPlatform, open: openPlatform, sha256: sha256Bytes }) };
+  if (!module.WEB_CONNECTOR_STARTS.includes(start))
+    throw new Error(`-saConnector ${start}: not a state of the stand-in (webConnector.ts)`);
+  return {
+    connector: module.webConnector(clock, start as WebConnector.WebConnectorStart, {
+      seal: sealPlatform,
+      open: openPlatform,
+      sha256: sha256Bytes,
+    }),
+  };
 }

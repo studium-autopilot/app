@@ -26,7 +26,12 @@ export interface PlanCheck {
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-export function planCheck(catalog: ProgrammeCatalog, states: readonly ModuleState[], courses: readonly OwnCourse[], choice: TrackChoice): PlanCheck {
+export function planCheck(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  courses: readonly OwnCourse[],
+  choice: TrackChoice,
+): PlanCheck {
   const rules = trackRules(catalog, choice);
   const ects = new Map<BlockId, number>(rules.blocks.map((block) => [block.id, 0]));
   const modules = new Map<BlockId, number>();
@@ -50,7 +55,14 @@ export function planCheck(catalog: ProgrammeCatalog, states: readonly ModuleStat
     const tooMany = required !== undefined && planned > required;
     const tooFew = required !== undefined && planned < required;
     const state = value > block.ects.max || tooMany ? "over" : value < block.ects.min || tooFew ? "under" : "ok";
-    return { block: block.id, ects: value, min: block.ects.min, max: block.ects.max, ...(required !== undefined ? { count: { planned, required } } : {}), state };
+    return {
+      block: block.id,
+      ects: value,
+      min: block.ects.min,
+      max: block.ects.max,
+      ...(required !== undefined ? { count: { planned, required } } : {}),
+      state,
+    };
   });
   const sums = rules.sums.map((sum) => {
     const value = round1(sum.blocks.reduce((total, id) => total + (ects.get(id) ?? 0), 0));

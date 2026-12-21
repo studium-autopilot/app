@@ -38,5 +38,10 @@ export function menuPlacement(
   const bottom = button.bottom + button.size + MENU_GAP;
   const room = window.height - insets.top - MENU_GAP - bottom;
   const width = window.width - insets.left - MENU_GAP - button.right;
-  return { right: button.right, bottom, width: Math.max(0, Math.min(list.width, width)), height: Math.max(0, shownHeight(list.rows, room, list.line)) };
+  return {
+    right: button.right,
+    bottom,
+    width: Math.max(0, Math.min(list.width, width)),
+    height: Math.max(0, shownHeight(list.rows, room, list.line)),
+  };
 }

@@ -25,7 +25,9 @@ export interface ConnectionAlertDeps {
   noticeRead(): Promise<void>;
 }
 
-export function connectionAlertQueue(deps: ConnectionAlertDeps): { offer(connections: readonly Connection[], notice?: boolean): void } {
+export function connectionAlertQueue(deps: ConnectionAlertDeps): {
+  offer(connections: readonly Connection[], notice?: boolean): void;
+} {
   const shown = new Set<string>();
   let open = false;
   let noticeShown = false;

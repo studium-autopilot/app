@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { createClock, stampEvent, type DeviceClock } from "../learning/clock";
 import type { EventBody, LearningEvent } from "../learning/events";
 import { optionsChangedFrom, withOptions } from "../learning/options";
-import { decodeEventFile, encodeEventFile, eventFileName, eventMonth, eventMonthSpan, monthOfEventFile } from "./eventFile";
+import {
+  decodeEventFile,
+  encodeEventFile,
+  eventFileName,
+  eventMonth,
+  eventMonthSpan,
+  monthOfEventFile,
+} from "./eventFile";
 
 const noTag = () => 0;
 const MIN = 60_000;
@@ -30,19 +37,34 @@ describe("event files", () => {
       clock = r.clock;
       return r.event;
     };
-    const events = [next(T0, { kind: "rate", cardId: "k1", rating: 3, durationMs: 4000 }), next(T0 + MIN, { kind: "suspend", cardId: "k2" })];
+    const events = [
+      next(T0, { kind: "rate", cardId: "k1", rating: 3, durationMs: 4000 }),
+      next(T0 + MIN, { kind: "suspend", cardId: "k2" }),
+    ];
     const text = encodeEventFile([...events].reverse());
     expect(decodeEventFile(text)).toEqual({ kind: "ok", events, skipped: 0, altered: 0 });
-    expect(decodeEventFile(`${text}not json\n{"id":"dPhone:9","device":"dPhone","seq":9,"t":1,"kind":"star","cardId":"k1"}\n`))
-      .toEqual({ kind: "ok", events, skipped: 2, altered: 0 });
-    expect(decodeEventFile(`{"v":1}\n${JSON.stringify({ ...events[0], durationMs: -5 })}\n`)).toMatchObject({ kind: "ok", skipped: 0, altered: 1 });
+    expect(
+      decodeEventFile(
+        `${text}not json\n{"id":"dPhone:9","device":"dPhone","seq":9,"t":1,"kind":"star","cardId":"k1"}\n`,
+      ),
+    ).toEqual({ kind: "ok", events, skipped: 2, altered: 0 });
+    expect(decodeEventFile(`{"v":1}\n${JSON.stringify({ ...events[0], durationMs: -5 })}\n`)).toMatchObject({
+      kind: "ok",
+      skipped: 0,
+      altered: 1,
+    });
     expect(decodeEventFile("")).toEqual({ kind: "unreadable" });
-    expect(decodeEventFile(`{"v":2}\n${JSON.stringify(stamp("dX", 1, { kind: "bury", cardId: "k" }))}\n`)).toEqual({ kind: "newer", version: 2 });
+    expect(decodeEventFile(`{"v":2}\n${JSON.stringify(stamp("dX", 1, { kind: "bury", cardId: "k" }))}\n`)).toEqual({
+      kind: "newer",
+      version: 2,
+    });
   });
 
   it("reports when another device's options change scheduling", () => {
     const v1 = withOptions([], { desiredRetention: 0.85 }, T0, 0);
     expect(optionsChangedFrom(v1, withOptions(v1, { newTotal: 5 }, T0 + MIN, T0 + MIN))).toBeNull();
-    expect(optionsChangedFrom(v1, withOptions(v1, { learningSteps: [5] }, T0 + 10 * MIN, T0 + 5 * MIN))).toBe(T0 + 10 * MIN);
+    expect(optionsChangedFrom(v1, withOptions(v1, { learningSteps: [5] }, T0 + 10 * MIN, T0 + 5 * MIN))).toBe(
+      T0 + 10 * MIN,
+    );
   });
 });

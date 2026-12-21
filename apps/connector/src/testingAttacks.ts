@@ -30,7 +30,11 @@ export function metered(db: D1Database) {
     totals.read += meta?.rows_read ?? 0;
     const key = sql.replace(/\s+/g, " ").trim();
     const count = statements.get(key) ?? { runs: 0, written: 0, read: 0 };
-    statements.set(key, { runs: count.runs + 1, written: count.written + (meta?.rows_written ?? 0), read: count.read + (meta?.rows_read ?? 0) });
+    statements.set(key, {
+      runs: count.runs + 1,
+      written: count.written + (meta?.rows_written ?? 0),
+      read: count.read + (meta?.rows_read ?? 0),
+    });
   };
   const wrap = (statement: D1Statement, sql: string): Metered => ({
     raw: statement,
@@ -68,7 +72,9 @@ export function metered(db: D1Database) {
 }
 
 /** The demo snapshot with `change` applied to a deep copy. */
-export async function variant(change: (snapshot: AgentSnapshot & Record<string, unknown>) => void): Promise<AgentSnapshot> {
+export async function variant(
+  change: (snapshot: AgentSnapshot & Record<string, unknown>) => void,
+): Promise<AgentSnapshot> {
   const copy = structuredClone(await demoSnapshot()) as AgentSnapshot & Record<string, unknown>;
   change(copy);
   return copy;

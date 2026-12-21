@@ -15,7 +15,9 @@ import { treeChildren, type TreeChild, type TreeNote } from "./treeChildren";
 export type InnerContents = (id: string) => FolderContents | null;
 
 /** Something new below the folder, or changed in it: new files, new versions, new ILIAS objects, edited texts. */
-export function holdsNew(folder: Pick<FolderRow, "newCount" | "newVersionCount" | "newItemCount" | "textChangeCount">): boolean {
+export function holdsNew(
+  folder: Pick<FolderRow, "newCount" | "newVersionCount" | "newItemCount" | "textChangeCount">,
+): boolean {
   return folder.newCount + folder.newVersionCount + folder.newItemCount + folder.textChangeCount > 0;
 }
 
@@ -26,17 +28,23 @@ export const freshFolder = (folder: FolderRow) => holdsNew(folder) || folder.cha
  * What "Unterlagen" counts on the module page's switch: what is tinted inside, from the module folder's own counts (new files
  * and versions, new ILIAS objects, edited texts, the Kursseite's among them).
  */
-export const newCount = (module: Pick<FolderRow, "newCount" | "newVersionCount" | "newItemCount" | "textChangeCount">) =>
-  module.newCount + module.newVersionCount + module.newItemCount + module.textChangeCount;
+export const newCount = (
+  module: Pick<FolderRow, "newCount" | "newVersionCount" | "newItemCount" | "textChangeCount">,
+) => module.newCount + module.newVersionCount + module.newItemCount + module.textChangeCount;
 
 /**
  * The sessions "Sitzungen" opens to: the one whose Unterlagen a student opens now (`sessionShelf`) and every one with something
  * new or changed, by date; `all` counts them for "Alle 14 Sitzungen" when some are left out, else null.
  */
-export function sessionNodes(folders: readonly FolderRow[], today: IsoDate): { shown: FolderRow[]; all: number | null } {
+export function sessionNodes(
+  folders: readonly FolderRow[],
+  today: IsoDate,
+): { shown: FolderRow[]; all: number | null } {
   const cells = sessionCells(folders, today);
   const shelf = sessionShelf(cells, today);
-  const shown = cells.filter((cell) => shelf.rows.includes(cell) || freshFolder(cell.folder)).map((cell) => cell.folder);
+  const shown = cells
+    .filter((cell) => shelf.rows.includes(cell) || freshFolder(cell.folder))
+    .map((cell) => cell.folder);
   return { shown, all: shown.length < cells.length ? cells.length : null };
 }
 
@@ -77,7 +85,9 @@ export interface TreeInput {
 /** A folder's child parts, one level: what opening it shows; a folder the snapshot hasn't read says so. */
 function childrenOf(input: TreeInput, folder: FolderRow): TreeChild[] {
   const inner = input.innerOf(folder.id);
-  return inner ? treeChildren(inner, input.today, input.innerOf) : [{ kind: "note", note: folder.pending ? "pending" : "empty", url: folder.iliasUrl }];
+  return inner
+    ? treeChildren(inner, input.today, input.innerOf)
+    : [{ kind: "note", note: folder.pending ? "pending" : "empty", url: folder.iliasUrl }];
 }
 
 /** A folder's row, open or closed; open, its own change counts as seen. */
@@ -92,7 +102,8 @@ export const folderRow = (folder: FolderRow, depth: number, open: boolean): Tree
 });
 
 /** The changes the rows show the student: the open folders' own (`seen`). */
-export const seenChanges = (rows: readonly TreeRow[]) => rows.flatMap((row) => (row.kind === "folder" && row.seen ? [row.seen] : []));
+export const seenChanges = (rows: readonly TreeRow[]) =>
+  rows.flatMap((row) => (row.kind === "folder" && row.seen ? [row.seen] : []));
 
 function rowOf(child: TreeChild, depth: number, parentId: string, isOpen: (key: string) => boolean): TreeRow {
   switch (child.kind) {
@@ -103,7 +114,15 @@ function rowOf(child: TreeChild, depth: number, parentId: string, isOpen: (key: 
     case "folder":
       return folderRow(child.folder, depth, isOpen(folderKey(child.folder.id)));
     case "sessions":
-      return { key: sessionsKey(parentId), depth, kind: "sessions", folders: child.folders, open: isOpen(sessionsKey(parentId)), parentId, fixed: false };
+      return {
+        key: sessionsKey(parentId),
+        depth,
+        kind: "sessions",
+        folders: child.folders,
+        open: isOpen(sessionsKey(parentId)),
+        parentId,
+        fixed: false,
+      };
     case "file":
       return { key: `file:${child.file.id}`, depth, kind: "file", file: child.file };
     case "item":
@@ -119,7 +138,12 @@ export function rowsInside(input: TreeInput, row: TreeRow, isOpen: (key: string)
   if (row.kind === "sessions") {
     const { shown, all } = sessionNodes(row.folders, input.today);
     const rows = shown.map((folder) => rowOf({ kind: "folder", folder }, depth, row.parentId, isOpen));
-    return all === null ? rows : [...rows, { key: `allSessions:${row.parentId}`, depth, kind: "allSessions", parentId: row.parentId, count: all }];
+    return all === null
+      ? rows
+      : [
+          ...rows,
+          { key: `allSessions:${row.parentId}`, depth, kind: "allSessions", parentId: row.parentId, count: all },
+        ];
   }
   if (row.kind !== "folder") return [];
   return childrenOf(input, row.folder).map((child) => rowOf(child, depth, row.folder.id, isOpen));
@@ -128,7 +152,9 @@ export function rowsInside(input: TreeInput, row: TreeRow, isOpen: (key: string)
 /** The root's rows: the Kursseite, the module's own folder's children, its own files before "Weiteres". */
 function rootRows(input: TreeInput, isOpen: (key: string) => boolean): TreeRow[] {
   const id = input.root.folder.id;
-  const rows = treeChildren(input.root, input.today, input.innerOf, !input.coursePage).map((child) => rowOf(child, 0, id, isOpen));
+  const rows = treeChildren(input.root, input.today, input.innerOf, !input.coursePage).map((child) =>
+    rowOf(child, 0, id, isOpen),
+  );
   const head: TreeRow[] = input.coursePage ? [{ key: "coursePage", depth: 0, kind: "coursePage" }] : [];
   if (!input.own) return [...head, ...rows];
   const rare = rows.findIndex((row) => row.kind === "rare");

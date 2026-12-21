@@ -41,7 +41,11 @@ export interface FakeHost {
 }
 
 /** The fake server's side of one connection: lines, literals and DATA as packages/uni's scripted sockets handle them. */
-function engine(scripted: ScriptedServer, connection: ScriptedConnection, io: { send(text: string): void; upgrade(): void; end(): void }) {
+function engine(
+  scripted: ScriptedServer,
+  connection: ScriptedConnection,
+  io: { send(text: string): void; upgrade(): void; end(): void },
+) {
   let pending = "";
   let collecting: { answer: Answer; buffer: string } | null = null;
   return (input: string): void => {
@@ -51,7 +55,12 @@ function engine(scripted: ScriptedServer, connection: ScriptedConnection, io: { 
       if (collecting && want) {
         collecting.buffer += pending;
         pending = "";
-        const at = "bytes" in want ? (collecting.buffer.length >= want.bytes ? want.bytes : -1) : collecting.buffer.indexOf(want.until);
+        const at =
+          "bytes" in want
+            ? collecting.buffer.length >= want.bytes
+              ? want.bytes
+              : -1
+            : collecting.buffer.indexOf(want.until);
         if (at < 0) return;
         const body = collecting.buffer.slice(0, at);
         pending = collecting.buffer.slice("bytes" in want ? at : at + want.until.length);
@@ -111,7 +120,8 @@ export async function hostFake(make: () => ScriptedServer, options: FakeHostOpti
     if (options.server === "imap") toTls();
     else raw.on("data", onData);
     // The greeting goes out once TLS is up (IMAP) or at once (SMTP).
-    if (socket instanceof TLSSocket) socket.once("secure", () => socket.write(Buffer.from(scripted.greeting, "latin1")));
+    if (socket instanceof TLSSocket)
+      socket.once("secure", () => socket.write(Buffer.from(scripted.greeting, "latin1")));
     else socket.write(Buffer.from(scripted.greeting, "latin1"));
   };
 

@@ -17,7 +17,14 @@ import {
   type StudyEvent,
   type Timetable,
 } from "@studium-autopilot/core";
-import { almaTimetable, fetchFeed, iliasCalendar, type FeedFetch, type FeedId, type RenewResult } from "@studium-autopilot/uni";
+import {
+  almaTimetable,
+  fetchFeed,
+  iliasCalendar,
+  type FeedFetch,
+  type FeedId,
+  type RenewResult,
+} from "@studium-autopilot/uni";
 import type { Credentials } from "../native/credentials";
 import type { FeedLog, RefreshProblem } from "../state/connections";
 import { problemOfError, problemOfRead, type Service } from "./problems";
@@ -33,7 +40,10 @@ export interface FeedDeps {
 /** What a reader makes of a feed's text: null for "not this feed"; `empty` for a calendar without timed events. */
 type Reading<T> = { value: T; empty: boolean } | null;
 
-type Attempt<T> = { kind: "read"; value: T; empty: boolean } | { kind: "dead" } | { kind: "problem"; problem: RefreshProblem };
+type Attempt<T> =
+  | { kind: "read"; value: T; empty: boolean }
+  | { kind: "dead" }
+  | { kind: "problem"; problem: RefreshProblem };
 
 /**
  * Fetches a feed and reads it, renewing a dead or missing link once. With `emptyIsDead` an empty calendar is checked first.
@@ -79,7 +89,8 @@ async function readFeed<T>(
   // The same link again: the empty calendar is real (a semester without courses).
   if (renewed.kind === "unchanged" && first.kind === "read") return { kind: "ok", value: first.value };
   // Tried within the day: keep what is stored and try tomorrow.
-  if (renewed.kind !== "renewed") return stored === null || first.kind === "read" ? { kind: "none" } : { kind: "problem", problem: changed };
+  if (renewed.kind !== "renewed")
+    return stored === null || first.kind === "read" ? { kind: "none" } : { kind: "problem", problem: changed };
   await deps.credentials.setFeedUrl(feed, renewed.url);
   const second = await attempt(renewed.url);
   if (second.kind === "read") return { kind: "ok", value: second.value };
@@ -119,7 +130,10 @@ export function refreshIliasCalendar(
     if (result.kind !== "calendar") return null;
     const { deadlines, unknownKind, windows, entries } = result.counts;
     const log = { deadlines, unknownKind, dates: windows + entries, warnings: result.warnings.length };
-    const dates = iliasDateEvents(result.windows, result.entries, { moduleCodeOf, isTimetabled: timetableSessions(await ready) });
+    const dates = iliasDateEvents(result.windows, result.entries, {
+      moduleCodeOf,
+      isTimetabled: timetableSessions(await ready),
+    });
     const events = [...iliasDeadlineEvents(result.deadlines, { moduleCodeOf, catalog }), ...dates];
     return { value: { events, complete: result.complete, log }, empty: false };
   };
@@ -127,7 +141,12 @@ export function refreshIliasCalendar(
 }
 
 /** `stored`: the Alma timetable the app has; an empty feed replaces a non-empty one only after the link was checked. */
-export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: ProgrammeCatalog, stored: Timetable): Promise<FeedResult<AlmaTimetableRead>> {
+export function refreshAlmaTimetable(
+  deps: FeedDeps,
+  until: IsoDate,
+  catalog: ProgrammeCatalog,
+  stored: Timetable,
+): Promise<FeedResult<AlmaTimetableRead>> {
   const moduleCodeOf = moduleByTitle(catalog);
   return readFeed(
     deps,
@@ -135,7 +154,11 @@ export function refreshAlmaTimetable(deps: FeedDeps, until: IsoDate, catalog: Pr
     (text) => {
       const result = almaTimetable(text, { until, catalog, moduleCodeOf });
       if (result.kind !== "timetable") return null;
-      const log = { sessions: result.timetable.sessions.length, allDaySkipped: result.allDaySkipped, warnings: result.warnings.length };
+      const log = {
+        sessions: result.timetable.sessions.length,
+        allDaySkipped: result.allDaySkipped,
+        warnings: result.warnings.length,
+      };
       return { value: { timetable: result.timetable, log }, empty: result.timetable.sessions.length === 0 };
     },
     stored.sessions.length > 0,

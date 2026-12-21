@@ -14,6 +14,11 @@
     "typecheck": "tsc -b",
     "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/demo"
   },
-  "dependencies": { "@studium-autopilot/core": "workspace:*", "@studium-autopilot/uni": "workspace:*" },
-  "devDependencies": { "vitest": "^5.1.0" }
+  "dependencies": {
+    "@studium-autopilot/core": "workspace:*",
+    "@studium-autopilot/uni": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
 }

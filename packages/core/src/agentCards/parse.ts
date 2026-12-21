@@ -22,9 +22,11 @@ type Fields = Record<string, unknown>;
 
 const KINDS: readonly NoteKind[] = ["basic", "reversed", "cloze"];
 const fail = (...path: Path): { ok: false; path: Path } => ({ ok: false, path });
-const isObject = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Fields =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string";
-const isCount = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 function readJson(json: string): unknown {
   try {
@@ -59,9 +61,18 @@ export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsInd
   const segments: AgentCardsSegmentInfo[] = [];
   for (let i = 0; i < rawSegments.length; i++) {
     const s: unknown = rawSegments[i];
-    if (!Array.isArray(s) || s.length !== 7 || !s.every(isCount) || (s[0] as number) >= rawDecks.length) return fail("segments", i);
+    if (!Array.isArray(s) || s.length !== 7 || !s.every(isCount) || (s[0] as number) >= rawDecks.length)
+      return fail("segments", i);
     const [deck, notes, cards, fresh, lapsed, leech, due] = s as number[];
-    segments.push({ deck: deck!, notes: notes!, cards: cards!, new: fresh!, lapsed: lapsed!, leech: leech!, earliestDue: due || null });
+    segments.push({
+      deck: deck!,
+      notes: notes!,
+      cards: cards!,
+      new: fresh!,
+      lapsed: lapsed!,
+      leech: leech!,
+      earliestDue: due || null,
+    });
   }
   const decks: AgentCardsDeck[] = [];
   for (let i = 0; i < rawDecks.length; i++) {
@@ -73,7 +84,8 @@ export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsInd
     if (!Array.isArray(tooLarge) || !tooLarge.every(isText)) return fail("decks", i, "tooLarge");
     const first = d.first as number;
     const count = d.segments as number;
-    if (first + count > segments.length || segments.slice(first, first + count).some((s) => s.deck !== i)) return fail("decks", i, "segments");
+    if (first + count > segments.length || segments.slice(first, first + count).some((s) => s.deck !== i))
+      return fail("decks", i, "segments");
     decks.push({
       id: d.id as string,
       title: d.title as string,
@@ -96,7 +108,13 @@ export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsInd
     if (!isObject(d)) return fail("leftOut", i);
     const bad = badDeckField(d, ["notes", "cards"]);
     if (bad) return fail("leftOut", i, bad);
-    const { id, title, module, notes, cards } = d as { id: string; title: string; module?: string; notes: number; cards: number };
+    const { id, title, module, notes, cards } = d as {
+      id: string;
+      title: string;
+      module?: string;
+      notes: number;
+      cards: number;
+    };
     leftOut.push({ id, title, module: module ?? null, paused: d.paused === true, notes, cards });
   }
   return { ok: true, value: { v: AGENT_CARDS_VERSION, dayStartHour: hour, decks, segments, leftOut } };
@@ -106,7 +124,9 @@ function cardText(note: { kind: NoteKind; front: string; back: string }, ord: nu
   const face = cardFace(note, ord);
   if (face.kind === "cloze") return { kind: "cloze", text: note.front, gap: ord, extra: note.back };
   if (note.kind === "basic") return { kind: "basic", front: face.prompt, back: face.answer };
-  return ord === 1 ? { kind: "reversed", front: face.prompt, back: face.answer, side: "reverse" } : { kind: "reversed", front: face.prompt, back: face.answer };
+  return ord === 1
+    ? { kind: "reversed", front: face.prompt, back: face.answer, side: "reverse" }
+    : { kind: "reversed", front: face.prompt, back: face.answer };
 }
 
 export function parseAgentCardsSegment(json: string): AgentCardsRead<AgentCardsSegment> {

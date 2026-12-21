@@ -1,5 +1,14 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -168,7 +177,10 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
     // Mutate two files locally and interrupt the push after the first blob upload, before manifest.json updates.
     writeFileSync(join(recordsDir, "releases.jsonl"), '{"channel":"ios-binary"}\n{"channel":"android-binary"}\n');
     writeFileSync(join(siteDir, "signatures/runtime-8.sig"), "sig=new\n");
-    expect(verifyBackup({ recordsDir, siteDir, store }).changed).toEqual(["builds/releases.jsonl", "update-site/signatures/runtime-8.sig"]);
+    expect(verifyBackup({ recordsDir, siteDir, store }).changed).toEqual([
+      "builds/releases.jsonl",
+      "update-site/signatures/runtime-8.sig",
+    ]);
 
     let putsInFailedRun = 0;
     const failingStore = {
@@ -183,7 +195,11 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
 
     // Previous manifest and every one of its blobs must still restore cleanly into a fresh directory.
     const recovered = makeDir();
-    const pulled = pullBackup({ recordsDir: join(recovered, "builds"), siteDir: join(recovered, "update-site"), store });
+    const pulled = pullBackup({
+      recordsDir: join(recovered, "builds"),
+      siteDir: join(recovered, "update-site"),
+      store,
+    });
     expect(pulled).toEqual({ restored: 7, updatedAt: "2026-12-21T12:05:00Z" });
     expect(readFileSync(join(recovered, "builds/releases.jsonl"), "utf8")).toBe('{"channel":"ios-binary"}\n');
     expect(readFileSync(join(recovered, "update-site/signatures/runtime-8.sig"), "utf8")).toBe("sig=abc\n");
@@ -207,7 +223,12 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
     mkdirSync(join(linkedDest, "update-site/public"), { recursive: true });
     if (trySymlink(evilTarget, join(linkedDest, "update-site/public/runtime-8"), "junction")) {
       expect(() =>
-        pullBackup({ recordsDir: join(linkedDest, "builds"), siteDir: join(linkedDest, "update-site"), store, force: true }),
+        pullBackup({
+          recordsDir: join(linkedDest, "builds"),
+          siteDir: join(linkedDest, "update-site"),
+          store,
+          force: true,
+        }),
       ).toThrow(/symlink/);
       expect(existsSync(join(evilTarget, "manifest.json"))).toBe(false);
     }
@@ -228,9 +249,9 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
     const manifest = JSON.parse(store.objects.get("manifest.json").toString("utf8"));
     store.objects.set(objectKeyFor(manifest.files["builds/releases.jsonl"].sha256), Buffer.from("corrupted"));
     const cleanDest = makeDir();
-    expect(() => pullBackup({ recordsDir: join(cleanDest, "builds"), siteDir: join(cleanDest, "update-site"), store })).toThrow(
-      /integrity mismatch/,
-    );
+    expect(() =>
+      pullBackup({ recordsDir: join(cleanDest, "builds"), siteDir: join(cleanDest, "update-site"), store }),
+    ).toThrow(/integrity mismatch/);
     expect(existsSync(join(cleanDest, "builds/releases.jsonl"))).toBe(false);
   });
 

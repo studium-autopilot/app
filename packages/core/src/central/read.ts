@@ -49,7 +49,8 @@ type Readers = { [K in CentralFileName]: (json: unknown, isTeachingDay: IsTeachi
 const READERS: Readers = {
   "termine.json": (json) => list(parseEventsFile(json), adaptEvents),
   "semester.json": (json) => list(parseExamPeriods(json), (periods) => [...periods]),
-  "veranstaltungen.json": (json, isTeachingDay) => list(parseCoursesFile(json), (entries) => adaptCourses(entries, isTeachingDay)),
+  "veranstaltungen.json": (json, isTeachingDay) =>
+    list(parseCoursesFile(json), (entries) => adaptCourses(entries, isTeachingDay)),
   "kapitel.json": (json) => list(parseChaptersFile(json), adaptChapterLists),
   "angebote.json": (json) => list(parseOffersFile(json), adaptOffers),
   "literatur.json": (json) => list(parseLiteratureFile(json), adaptLiterature),
@@ -57,7 +58,11 @@ const READERS: Readers = {
 };
 
 /** `isTeachingDay` expands course series: a regular date without teaching (break, day off) is a cancelled session. */
-export function readCentralFile<K extends CentralFileName>(name: K, json: unknown, isTeachingDay: IsTeachingDay): CentralRead<CentralData[K]> {
+export function readCentralFile<K extends CentralFileName>(
+  name: K,
+  json: unknown,
+  isTeachingDay: IsTeachingDay,
+): CentralRead<CentralData[K]> {
   return READERS[name](json, isTeachingDay);
 }
 

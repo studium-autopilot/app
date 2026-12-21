@@ -13,10 +13,33 @@ export interface IliasDateTime {
 }
 
 const MONTHS: Readonly<Record<string, number>> = {
-  jan: 1, feb: 2, "mär": 3, mae: 3, mrz: 3, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10,
-  nov: 11, dez: 12, dec: 12,
+  jan: 1,
+  feb: 2,
+  mär: 3,
+  mae: 3,
+  mrz: 3,
+  mar: 3,
+  apr: 4,
+  mai: 5,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  okt: 10,
+  oct: 10,
+  nov: 11,
+  dez: 12,
+  dec: 12,
 };
-const RELATIVE: Readonly<Record<string, number>> = { heute: 0, today: 0, gestern: -1, yesterday: -1, morgen: 1, tomorrow: 1 };
+const RELATIVE: Readonly<Record<string, number>> = {
+  heute: 0,
+  today: 0,
+  gestern: -1,
+  yesterday: -1,
+  morgen: 1,
+  tomorrow: 1,
+};
 const DAY_PATTERN =
   /^\s*(?:(heute|today|gestern|yesterday|morgen|tomorrow)|(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]{3,})\.?\s+(\d{4})|(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2}))/i;
 const TIME_PATTERN = /^,?\s*(\d{1,2}):(\d{2})\b/;
@@ -81,7 +104,9 @@ export function parseIliasPeriod(text: string): { start: IsoDate; end: IsoDate }
   if (from === undefined || to === undefined || more.length) return null;
   const start = readDay(from.trim(), null);
   const end = readDay(to.trim(), null);
-  return start && end && start.rest.trim() === "" && start.date <= end.date ? { start: start.date, end: end.date } : null;
+  return start && end && start.rest.trim() === "" && start.date <= end.date
+    ? { start: start.date, end: end.date }
+    : null;
 }
 
 /** "1.11 MB", "345 KB", "1,5 GB", "12.345 Bytes" → bytes (ILIAS counts in steps of 1000), else null. */
@@ -93,12 +118,13 @@ export function parseIliasSize(text: string): number | null {
   const isBytes = unit.startsWith("B");
   const point = digits.lastIndexOf(".");
   const comma = digits.lastIndexOf(",");
-  if (point >= 0 && comma >= 0) digits = point > comma ? digits.replace(/,/g, "") : digits.replace(/\./g, "").replace(",", ".");
+  if (point >= 0 && comma >= 0)
+    digits = point > comma ? digits.replace(/,/g, "") : digits.replace(/\./g, "").replace(",", ".");
   else if (comma >= 0) digits = /,\d{3}$/.test(digits) && isBytes ? digits.replace(/,/g, "") : digits.replace(",", ".");
   else if (point >= 0 && /\.\d{3}$/.test(digits) && isBytes) digits = digits.replace(/\./g, "");
   const value = Number.parseFloat(digits);
   if (!(value >= 0)) return null;
-  const factor = isBytes ? 1 : ({ K: 1e3, M: 1e6, G: 1e9, T: 1e12 } as Record<string, number>)[unit.charAt(0)] ?? 1;
+  const factor = isBytes ? 1 : (({ K: 1e3, M: 1e6, G: 1e9, T: 1e12 } as Record<string, number>)[unit.charAt(0)] ?? 1);
   return Math.round(value * factor);
 }
 
@@ -149,8 +175,16 @@ export function parseSessionTitle(rawTitle: string, today: IsoDate | null): Sess
   }
   const title = rest.replace(/^\s*:\s*/, "").trim();
   let timePart = day.rest.slice(0, day.rest.length - rest.length);
-  if (relativeEnd && endDate) timePart = timePart.slice(0, relativeEnd.at) + endDate + timePart.slice(relativeEnd.at + relativeEnd.length);
+  if (relativeEnd && endDate)
+    timePart = timePart.slice(0, relativeEnd.at) + endDate + timePart.slice(relativeEnd.at + relativeEnd.length);
   timePart = timePart.replace(/\s+$/, "");
   const prefix = day.date + timePart;
-  return { date: day.date, startMinute, endDate, endMinute, title, stableTitle: title ? `${prefix}: ${title}` : prefix };
+  return {
+    date: day.date,
+    startMinute,
+    endDate,
+    endMinute,
+    title,
+    stableTitle: title ? `${prefix}: ${title}` : prefix,
+  };
 }

@@ -41,17 +41,32 @@ export interface SheetStart {
   choices: readonly ListChoice[];
 }
 
-export function sheetStart(moduleCode: ModuleCode, semester: SemesterName, lists: { central: readonly ChapterList[]; own: readonly OwnList[] }): SheetStart {
-  const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) => l.moduleCode === moduleCode && l.semester === semester;
+export function sheetStart(
+  moduleCode: ModuleCode,
+  semester: SemesterName,
+  lists: { central: readonly ChapterList[]; own: readonly OwnList[] },
+): SheetStart {
+  const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) =>
+    l.moduleCode === moduleCode && l.semester === semester;
   const stored = lists.own.find(same);
   const central = lists.central.find(same);
-  if (stored && (stored.active || !central)) return { editing: true, previous: stored.chapters, choices: [{ label: "", text: chapterText(stored.chapters), source: stored.source }] };
+  if (stored && (stored.active || !central))
+    return {
+      editing: true,
+      previous: stored.chapters,
+      choices: [{ label: "", text: chapterText(stored.chapters), source: stored.source }],
+    };
   if (central) {
     const copy = ownFromCentral(central);
-    return { editing: true, previous: copy, choices: [{ label: "", text: chapterText(copy), source: "aus der zentralen Liste" }] };
+    return {
+      editing: true,
+      previous: copy,
+      choices: [{ label: "", text: chapterText(copy), source: "aus der zentralen Liste" }],
+    };
   }
   // Other semesters' lists, newest first, the own one before the central one of the same semester.
-  const other = (l: { moduleCode: ModuleCode; semester: SemesterName }) => l.moduleCode === moduleCode && l.semester !== semester;
+  const other = (l: { moduleCode: ModuleCode; semester: SemesterName }) =>
+    l.moduleCode === moduleCode && l.semester !== semester;
   const earlier = [
     ...lists.own.filter(other).map((l) => ({ semester: l.semester, chapters: l.chapters })),
     ...lists.central.filter(other).map((l) => ({ semester: l.semester, chapters: ownFromCentral(l) })),
@@ -61,14 +76,21 @@ export function sheetStart(moduleCode: ModuleCode, semester: SemesterName, lists
     .map((l, i) => ({ ...l, i }))
     .sort((a, b) => compareSemesters(b.semester, a.semester) || a.i - b.i)
     .filter((l) => !seen.has(l.semester) && Boolean(seen.add(l.semester)))
-    .map((l): ListChoice => ({ label: `Liste aus ${l.semester}`, text: chapterText(l.chapters), source: `aus der Liste von ${l.semester}` }));
+    .map((l): ListChoice => ({
+      label: `Liste aus ${l.semester}`,
+      text: chapterText(l.chapters),
+      source: `aus der Liste von ${l.semester}`,
+    }));
   return { editing: false, previous: [], choices };
 }
 
 /** The suggestions found on the device after the module's lists of other semesters (the student's own work first). */
 export function withSuggestions(start: SheetStart, found: readonly ListSuggestion[]): readonly ListChoice[] {
   if (start.editing) return start.choices;
-  return [...start.choices, ...found.map((s): ListChoice => ({ label: s.label, text: chapterText(s.chapters), source: s.source }))];
+  return [
+    ...start.choices,
+    ...found.map((s): ListChoice => ({ label: s.label, text: chapterText(s.chapters), source: s.source })),
+  ];
 }
 
 /**
@@ -78,7 +100,11 @@ export function withSuggestions(start: SheetStart, found: readonly ListSuggestio
 export function startHint(start: SheetStart, found: ListSuggestion | undefined, desktop: boolean): string {
   const first = start.choices[0];
   if (first?.label) return `${first.label} übernehmen`;
-  return found ? `Vorschlag: ${count(found.chapters.length, "Kapitel", "Kapitel")} ${found.source}` : desktop ? "Kapitel eingeben" : "Kapitel eintippen";
+  return found
+    ? `Vorschlag: ${count(found.chapters.length, "Kapitel", "Kapitel")} ${found.source}`
+    : desktop
+      ? "Kapitel eingeben"
+      : "Kapitel eintippen";
 }
 
 /** The line under the field: "6 Kapitel · etwa 11 Std.", or what keeps the list from being saved. */
@@ -92,16 +118,34 @@ export function textSummary(text: string): { line: string; chapters: number; pro
         ? `Höchstens ${MAX_OWN_PARTS} Unterkapitel je Kapitel`
         : null;
   const time = minutes >= 120 ? `etwa ${Math.round(minutes / 60)} Std.` : `etwa ${minutes} Min.`;
-  return { line: drafts.length ? joinParts(count(drafts.length, "Kapitel", "Kapitel"), time) : "", chapters: drafts.length, problem };
+  return {
+    line: drafts.length ? joinParts(count(drafts.length, "Kapitel", "Kapitel"), time) : "",
+    chapters: drafts.length,
+    problem,
+  };
 }
 
 /**
  * How many chapters with a tick (on them or a sub-chapter, `touched`) the text leaves out: saving asks first. The ticks stay
  * stored, so "Rückgängig" brings them back with the chapters.
  */
-export function removedTicked(moduleCode: ModuleCode, semester: SemesterName, previous: readonly OwnChapter[], text: string, touched: ReadonlySet<ChapterKey>): number {
+export function removedTicked(
+  moduleCode: ModuleCode,
+  semester: SemesterName,
+  previous: readonly OwnChapter[],
+  text: string,
+  touched: ReadonlySet<ChapterKey>,
+): number {
   let n = 0;
   const kept = new Set(draftChapters(previous, parseChapterText(text), () => `~${n++}`).map((c) => c.id));
-  const keyed = ownChapterList({ moduleCode, semester, chapters: previous, source: "", since: null, active: true, kept: false }).chapters;
+  const keyed = ownChapterList({
+    moduleCode,
+    semester,
+    chapters: previous,
+    source: "",
+    since: null,
+    active: true,
+    kept: false,
+  }).chapters;
   return previous.filter((c, i) => !kept.has(c.id) && touched.has(keyed[i]!.key)).length;
 }

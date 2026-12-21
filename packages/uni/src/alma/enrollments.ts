@@ -9,7 +9,15 @@
  * dropped, never guessed into an exam's state. A table outside the units makes the page `unknown`, so the app never shows a
  * state it guessed.
  */
-import { formatSemesterName, isIsoDate, isSemesterName, moduleCodeInText, type IsoDate, type ModuleCode, type SemesterName } from "@studium-autopilot/core";
+import {
+  formatSemesterName,
+  isIsoDate,
+  isSemesterName,
+  moduleCodeInText,
+  type IsoDate,
+  type ModuleCode,
+  type SemesterName,
+} from "@studium-autopilot/core";
 import { byId, closest, findAll, findFirst, hasAttr, hasClass, textOf } from "../html/query";
 import { readFailed, readOk, type Read } from "../html/read";
 import type { ElementNode } from "../html/tree";
@@ -76,7 +84,10 @@ export function readEnrollments(root: ElementNode): Read<AlmaEnrollments> {
     if (read.kind === "exam") exams.push(...read.entries);
     else others.push({ title: read.title });
   }
-  return readOk({ kind: "entries", semester, exams, others }, `${signature};units=${units.length};exams=${exams.length};others=${others.length}`);
+  return readOk(
+    { kind: "entries", semester, exams, others },
+    `${signature};units=${units.length};exams=${exams.length};others=${others.length}`,
+  );
 }
 
 function readUnit(unit: ElementNode): { kind: "exam"; entries: AlmaExamEntry[] } | { kind: "other"; title: string } {

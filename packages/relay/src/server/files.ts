@@ -24,7 +24,9 @@ export async function listRoute(deps: RelayDeps, request: RelayRequest): Promise
   // One batch, so the ETag is the list_seq of exactly these rows.
   const [seq, files, devices] = await deps.db.batch([
     deps.db.prepare("SELECT list_seq, class FROM relay_space WHERE id = ?1").bind(space),
-    deps.db.prepare("SELECT path, name, version, size FROM relay_file WHERE space = ?1 AND version IS NOT NULL").bind(space),
+    deps.db
+      .prepare("SELECT path, name, version, size FROM relay_file WHERE space = ?1 AND version IS NOT NULL")
+      .bind(space),
     deps.db.prepare("SELECT slot, label, seen_day FROM relay_device WHERE space = ?1").bind(space),
   ]);
   const row = seq?.results?.[0] as { list_seq?: number; class?: string } | undefined;
@@ -35,8 +37,17 @@ export async function listRoute(deps: RelayDeps, request: RelayRequest): Promise
     {
       list_seq: current,
       ...(row?.class === "open" ? { open: true } : {}),
-      files: ((files?.results ?? []) as FileRow[]).map((row) => ({ id: row.path, name: row.name, version: row.version, size: row.size })),
-      devices: ((devices?.results ?? []) as DeviceRow[]).map((row) => ({ slot: row.slot, label: row.label, seen: row.seen_day })),
+      files: ((files?.results ?? []) as FileRow[]).map((row) => ({
+        id: row.path,
+        name: row.name,
+        version: row.version,
+        size: row.size,
+      })),
+      devices: ((devices?.results ?? []) as DeviceRow[]).map((row) => ({
+        slot: row.slot,
+        label: row.label,
+        seen: row.seen_day,
+      })),
     },
     { etag: etagOf(current) },
   );

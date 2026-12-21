@@ -53,23 +53,46 @@ export function ObsidianImportSheet() {
   return (
     <SheetScreen title="Aus Obsidian übernehmen" closeLabel="Abbrechen" gap={SPACE.l}>
       <Txt tone="muted">
-        Wähle in deinem Obsidian-Tresor die Stapel im Ordner „Karteikarten“ und deinen Lernstand in „System/Daten/Karteikarten“.
+        Wähle in deinem Obsidian-Tresor die Stapel im Ordner „Karteikarten“ und deinen Lernstand in
+        „System/Daten/Karteikarten“.
       </Txt>
       <Button label={files.length ? "Weitere Dateien" : "Dateien wählen"} icon="folder" onPress={() => void pick()} />
       {files.length ? (
-        <Txt variant="meta" tone="muted">{obsidianFiles(decks, logs)}</Txt>
+        <Txt variant="meta" tone="muted">
+          {obsidianFiles(decks, logs)}
+        </Txt>
       ) : null}
       {preview ? (
         <Card label="Vorschau">
           <Txt variant="rowTitle" tabular>
             {obsidianCounts(preview)}
           </Txt>
-          <Txt variant="meta" tone="muted" tabular>{`${count(preview.ratings, "Bewertung", "Bewertungen")} aus deinem Lernstand`}</Txt>
-          {skipped ? <Txt variant="meta" tone="warn">{skippedEntries(skipped)}</Txt> : null}
-          {preview.skipped.textWarnings ? <Txt variant="meta" tone="muted">{`${count(preview.skipped.textWarnings, "Textstelle ergibt", "Textstellen ergeben")} keine Karte.`}</Txt> : null}
+          <Txt
+            variant="meta"
+            tone="muted"
+            tabular
+          >{`${count(preview.ratings, "Bewertung", "Bewertungen")} aus deinem Lernstand`}</Txt>
+          {skipped ? (
+            <Txt variant="meta" tone="warn">
+              {skippedEntries(skipped)}
+            </Txt>
+          ) : null}
+          {preview.skipped.textWarnings ? (
+            <Txt
+              variant="meta"
+              tone="muted"
+            >{`${count(preview.skipped.textWarnings, "Textstelle ergibt", "Textstellen ergeben")} keine Karte.`}</Txt>
+          ) : null}
         </Card>
       ) : null}
-      <Button label="Übernehmen" variant="main" wide busy={busy} disabled={!preview || preview.decks + preview.ratings === 0} onPress={() => void apply()} />
+      <Button
+        label="Übernehmen"
+        variant="main"
+        wide
+        busy={busy}
+        disabled={!preview || preview.decks + preview.ratings === 0}
+        onPress={() => void apply()}
+      />
     </SheetScreen>
   );
 }

@@ -8,8 +8,12 @@ import type { ApprovalProblem } from "../../services/connector/approval";
 import { placesFullLine } from "./assistantText";
 
 /** The head under „Verbinden mit“: the name in large type and the lines under it, word for word as the page shows them. */
-export function approvalHead(request: Pick<ApprovalRequest, "client" | "kind" | "to">): { name: string; lines: string[] } {
-  if (request.kind === "local") return { name: "ein Programm auf deinem Rechner", lines: [`Herausgeber: ${request.client}`] };
+export function approvalHead(request: Pick<ApprovalRequest, "client" | "kind" | "to">): {
+  name: string;
+  lines: string[];
+} {
+  if (request.kind === "local")
+    return { name: "ein Programm auf deinem Rechner", lines: [`Herausgeber: ${request.client}`] };
   return { name: request.client, lines: request.to !== null ? [`Der Zugang geht an: ${request.to}`] : [] };
 }
 
@@ -20,17 +24,23 @@ export function approvalGives(request: Pick<ApprovalRequest, "client" | "kind">)
 }
 
 /** Against the one-tap phishing: only a sign-in the student started themselves. */
-export const APPROVAL_WARNING = "Tippe nur auf Ja, wenn du diese Anmeldung gerade selbst begonnen hast. Hat dir jemand einen Link oder QR-Code geschickt, tippe auf Nein.";
+export const APPROVAL_WARNING =
+  "Tippe nur auf Ja, wenn du diese Anmeldung gerade selbst begonnen hast. Hat dir jemand einen Link oder QR-Code geschickt, tippe auf Nein.";
 
 /** Every place is taken: why Ja isn't offered, and what to do. */
-export const approvalFull = (maxConnections: number): string => `${placesFullLine(maxConnections)}. Trenne erst eine Verbindung in Einstellungen › KI-Assistenten.`;
+export const approvalFull = (maxConnections: number): string =>
+  `${placesFullLine(maxConnections)}. Trenne erst eine Verbindung in Einstellungen › KI-Assistenten.`;
 
 /** After the answer: where it goes on. */
 export const APPROVED = { title: "Bestätigt", text: "Wechsle zurück in den Browser, dort geht es weiter." } as const;
-export const DECLINED = { title: "Abgelehnt", text: "Die Anmeldung im Browser ist beendet. Es ist nichts verbunden." } as const;
+export const DECLINED = {
+  title: "Abgelehnt",
+  text: "Die Anmeldung im Browser ist beendet. Es ist nichts verbunden.",
+} as const;
 
 /** A device without a link: the consent first, then the question. */
-export const APPROVAL_FIRST_LINK = "Diese App ist noch mit keinem KI-Assistenten verbunden. Lies zuerst, was er darf; danach bestätigst du die Anmeldung.";
+export const APPROVAL_FIRST_LINK =
+  "Diese App ist noch mit keinem KI-Assistenten verbunden. Lies zuerst, was er darf; danach bestätigst du die Anmeldung.";
 
 /** Why the request can't be answered here, and what to do: no two the same (`approvalText.test.ts`). */
 export function approvalStopText(problem: Exclude<ApprovalProblem, "unlinked">): string {

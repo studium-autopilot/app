@@ -9,10 +9,14 @@ import { parseAgentSnapshot, type AgentSnapshot, type AgentSnapshotRead } from "
 import type { ConnectorCrypto, Platform } from "./crypto";
 
 /** What sealing needs: the app has no gunzip and no HMAC to give, so it passes only these. */
-export type SealPlatform = Pick<Platform, "gzip" | "utf8Encode"> & { crypto: Pick<ConnectorCrypto, "randomBytes" | "aesGcmEncrypt"> };
+export type SealPlatform = Pick<Platform, "gzip" | "utf8Encode"> & {
+  crypto: Pick<ConnectorCrypto, "randomBytes" | "aesGcmEncrypt">;
+};
 
 /** What opening needs: the app passes AES-GCM from expo-crypto and gunzip from fflate. */
-export type OpenPlatform = Pick<Platform, "gunzip" | "utf8Decode" | "utf8Encode"> & { crypto: Pick<ConnectorCrypto, "aesGcmDecrypt"> };
+export type OpenPlatform = Pick<Platform, "gunzip" | "utf8Decode" | "utf8Encode"> & {
+  crypto: Pick<ConnectorCrypto, "aesGcmDecrypt">;
+};
 
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
@@ -21,12 +25,21 @@ export const BLOB_OVERHEAD = 1 + IV_BYTES + TAG_BYTES;
 /** Thirteen times the plan's worst case of 150 KB of JSON; far below a Worker's 128 MB. */
 export const MAX_PLAIN_BYTES = 2 * 1024 * 1024;
 
-export async function packJson(platform: Pick<Platform, "gzip" | "utf8Encode">, value: unknown): Promise<{ json: string; packed: Uint8Array }> {
+export async function packJson(
+  platform: Pick<Platform, "gzip" | "utf8Encode">,
+  value: unknown,
+): Promise<{ json: string; packed: Uint8Array }> {
   const json = JSON.stringify(value);
   return { json, packed: await platform.gzip(platform.utf8Encode(json)) };
 }
 
-export async function sealGzipBlob(platform: SealPlatform, key: Uint8Array, version: number, packed: Uint8Array, aad: Uint8Array): Promise<Uint8Array> {
+export async function sealGzipBlob(
+  platform: SealPlatform,
+  key: Uint8Array,
+  version: number,
+  packed: Uint8Array,
+  aad: Uint8Array,
+): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
   const sealed = await platform.crypto.aesGcmEncrypt(key, iv, packed, aad);
   const blob = new Uint8Array(1 + IV_BYTES + sealed.length);
@@ -36,7 +49,11 @@ export async function sealGzipBlob(platform: SealPlatform, key: Uint8Array, vers
   return blob;
 }
 
-export type GzipBlobOpen = { kind: "ok"; json: unknown } | { kind: "undecryptable" } | { kind: "too-large" } | { kind: "invalid" };
+export type GzipBlobOpen =
+  | { kind: "ok"; json: unknown }
+  | { kind: "undecryptable" }
+  | { kind: "too-large" }
+  | { kind: "invalid" };
 
 export async function openGzipBlob(
   platform: OpenPlatform,
@@ -46,10 +63,16 @@ export async function openGzipBlob(
   opts: { version?: number; minBytes?: number; maxBlobBytes?: number; maxPlainBytes: number },
 ): Promise<GzipBlobOpen> {
   const minBytes = opts.minBytes ?? BLOB_OVERHEAD;
-  if (blob.length <= minBytes || (opts.maxBlobBytes !== undefined && blob.length > opts.maxBlobBytes)) return { kind: "undecryptable" };
+  if (blob.length <= minBytes || (opts.maxBlobBytes !== undefined && blob.length > opts.maxBlobBytes))
+    return { kind: "undecryptable" };
   const version = blob[0] as number;
   if (opts.version !== undefined && version !== opts.version) return { kind: "undecryptable" };
-  const plain = await platform.crypto.aesGcmDecrypt(key, blob.subarray(1, 1 + IV_BYTES), blob.subarray(1 + IV_BYTES), aad(version));
+  const plain = await platform.crypto.aesGcmDecrypt(
+    key,
+    blob.subarray(1, 1 + IV_BYTES),
+    blob.subarray(1 + IV_BYTES),
+    aad(version),
+  );
   if (plain === null) return { kind: "undecryptable" };
   try {
     const packed = await platform.gunzip(plain, opts.maxPlainBytes);
@@ -68,14 +91,24 @@ function associatedData(platform: Pick<Platform, "utf8Encode">, linkId: string, 
   return aad;
 }
 
-export async function sealSnapshot(platform: SealPlatform, key: Uint8Array, linkId: string, snapshot: AgentSnapshot): Promise<Uint8Array> {
+export async function sealSnapshot(
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  snapshot: AgentSnapshot,
+): Promise<Uint8Array> {
   const { packed } = await packJson(platform, snapshot);
   return sealGzipBlob(platform, key, snapshot.v, packed, associatedData(platform, linkId, snapshot.v));
 }
 
 export type SnapshotOpen = AgentSnapshotRead | { kind: "undecryptable" } | { kind: "too-large" };
 
-export async function openSnapshot(platform: Platform, key: Uint8Array, linkId: string, blob: Uint8Array): Promise<SnapshotOpen> {
+export async function openSnapshot(
+  platform: Platform,
+  key: Uint8Array,
+  linkId: string,
+  blob: Uint8Array,
+): Promise<SnapshotOpen> {
   const opened = await openGzipBlob(platform, key, blob, (version) => associatedData(platform, linkId, version), {
     minBytes: 1 + IV_BYTES,
     maxPlainBytes: MAX_PLAIN_BYTES,

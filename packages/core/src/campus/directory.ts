@@ -8,11 +8,18 @@ import type { CampusDirectory, Contact, WeeklySlot } from "./types";
  * Hosts the directory may link to: the university and the Fachschaft (as the central data), the Studierendenwerk and the two
  * booking services the Studienfachberatung uses. Every link the page opens passes `isAllowedLink` with these.
  */
-export const CAMPUS_LINK_DOMAINS: readonly string[] = ["uni-tuebingen.de", "ffwtuebingen.de", "my-stuwe.de", "supersaas.de", "etermin.net"];
+export const CAMPUS_LINK_DOMAINS: readonly string[] = [
+  "uni-tuebingen.de",
+  "ffwtuebingen.de",
+  "my-stuwe.de",
+  "supersaas.de",
+  "etermin.net",
+];
 
 const shownTo = (degree: Degree) => (entry: { for?: readonly Degree[] }) => !entry.for || entry.for.includes(degree);
 /** The university's entries, and a department's only for its own students. */
-const ofDepartment = (department: string | null) => (entry: { department?: string }) => entry.department === undefined || entry.department === department;
+const ofDepartment = (department: string | null) => (entry: { department?: string }) =>
+  entry.department === undefined || entry.department === department;
 
 function forDegree(contact: Contact, degree: Degree): Contact {
   const people = contact.people?.filter(shownTo(degree));
@@ -51,7 +58,13 @@ export function groupSlots(slots: readonly WeeklySlot[]): SlotGroup[] {
     const key = `${slot.start}-${slot.end ?? ""}`;
     const group = groups.get(key);
     if (group) group.weekdays.push(slot.weekday);
-    else groups.set(key, slot.end === undefined ? { weekdays: [slot.weekday], start: slot.start } : { weekdays: [slot.weekday], start: slot.start, end: slot.end });
+    else
+      groups.set(
+        key,
+        slot.end === undefined
+          ? { weekdays: [slot.weekday], start: slot.start }
+          : { weekdays: [slot.weekday], start: slot.start, end: slot.end },
+      );
   }
   return [...groups.values()]
     .map((group) => ({ ...group, weekdays: [...new Set(group.weekdays)].sort((a, b) => a - b) }))

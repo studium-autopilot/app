@@ -14,7 +14,14 @@ import { base64url, fromBase64, sameBytes } from "../bytes";
 import type { Platform } from "../crypto";
 import { UNREADABLE, type Attester } from "./attester";
 import { ATTRIBUTE, parseCertificate, signedBy, type Certificate } from "./certificate";
-import { GOOGLE_ROOT_KEYS, GOOGLE_ROOT_SERIALS, GOOGLE_RSA_ROOT_KEY, pinOf, SELF_SIGNED_BOOT_KEYS, SOFTWARE_ROOT_KEYS } from "./googleRoots";
+import {
+  GOOGLE_ROOT_KEYS,
+  GOOGLE_ROOT_SERIALS,
+  GOOGLE_RSA_ROOT_KEY,
+  pinOf,
+  SELF_SIGNED_BOOT_KEYS,
+  SOFTWARE_ROOT_KEYS,
+} from "./googleRoots";
 import { KEY_DESCRIPTION_OID, parseKeyDescription } from "./keyDescription";
 import { statusUsable, type StatusSource } from "./revocation";
 
@@ -77,7 +84,8 @@ export async function verifyKeyAttestation(
 ): Promise<KeyAttestCheck> {
   const refuse = (reason: KeyAttestRefusal): KeyAttestCheck => ({ ok: false, reason });
   const { chain, now } = input;
-  if (chain.length < 3 || chain.length > MAX_CERTS || chain.some((der) => der.length > MAX_CERT_BYTES)) return refuse("format");
+  if (chain.length < 3 || chain.length > MAX_CERTS || chain.some((der) => der.length > MAX_CERT_BYTES))
+    return refuse("format");
   let certs: Certificate[];
   try {
     certs = chain.map(parseCertificate);
@@ -91,8 +99,14 @@ export async function verifyKeyAttestation(
   const length = lengthOf(certs[certs.length - 2]!);
   if (certs.length !== length) return refuse("shape");
   // Only the leaf may carry the extension: one further up was added by whoever extended a genuine chain.
-  if (!leaf.extensions.has(KEY_DESCRIPTION_OID) || certs.slice(1).some((cert) => cert.extensions.has(KEY_DESCRIPTION_OID))) return refuse("extension");
-  const signed = await Promise.all(certs.slice(0, -1).map((cert, index) => signedBy(platform, cert, certs[index + 1]!)));
+  if (
+    !leaf.extensions.has(KEY_DESCRIPTION_OID) ||
+    certs.slice(1).some((cert) => cert.extensions.has(KEY_DESCRIPTION_OID))
+  )
+    return refuse("extension");
+  const signed = await Promise.all(
+    certs.slice(0, -1).map((cert, index) => signedBy(platform, cert, certs[index + 1]!)),
+  );
   if (signed.includes(false)) return refuse("chain");
   const factory = length === 4 && rootKey === GOOGLE_RSA_ROOT_KEY;
   for (const cert of certs.slice(1, -1)) {
@@ -114,15 +128,24 @@ export async function verifyKeyAttestation(
   if (description.origin !== 0) return refuse("origin");
   if (!sameBytes(description.challenge, input.challenge)) return refuse("challenge");
   if (!applicationId?.packages.includes(config.packageName)) return refuse("app");
-  if (!applicationId.signatureDigests.some((digest) => config.signingCertDigests.has(base64url(digest)))) return refuse("signer");
+  if (!applicationId.signatureDigests.some((digest) => config.signingCertDigests.has(base64url(digest))))
+    return refuse("signer");
   if (!rootOfTrust?.deviceLocked) return refuse("boot");
   const boot = rootOfTrust.verifiedBootState;
-  if (boot !== "verified" && !(boot === "self-signed" && SELF_SIGNED_BOOT_KEYS.has(base64url(rootOfTrust.verifiedBootKey.subarray(0, 12))))) return refuse("boot");
+  if (
+    boot !== "verified" &&
+    !(boot === "self-signed" && SELF_SIGNED_BOOT_KEYS.has(base64url(rootOfTrust.verifiedBootKey.subarray(0, 12))))
+  )
+    return refuse("boot");
   return { ok: true };
 }
 
 /** The production check for `packageName` signed with one of `digests` (SHA-256 of a signing certificate): Google's roots. */
-export const googleAndroidKey = (packageName: string, digests: readonly Uint8Array[]): AndroidKeyConfig => ({ packageName, signingCertDigests: new Set(digests.map(base64url)), roots: GOOGLE_ROOT_KEYS });
+export const googleAndroidKey = (packageName: string, digests: readonly Uint8Array[]): AndroidKeyConfig => ({
+  packageName,
+  signingCertDigests: new Set(digests.map(base64url)),
+  roots: GOOGLE_ROOT_KEYS,
+});
 
 /**
  * Kind `android-key` for both gates: the proof is `{chain}`, the certificates as standard base64 DER, leaf first; the app made the
@@ -133,7 +156,10 @@ export function androidKeyAttester(platform: Platform, config: AndroidKeyConfig,
     kind: "android-key",
     async verify(proof, clientData, now) {
       const texts = proof.chain;
-      const chain = Array.isArray(texts) && texts.length <= MAX_CERTS && texts.join("").length <= MAX_CHAIN_TEXT ? texts.map((text) => (typeof text === "string" ? fromBase64(text) : null)) : [null];
+      const chain =
+        Array.isArray(texts) && texts.length <= MAX_CERTS && texts.join("").length <= MAX_CHAIN_TEXT
+          ? texts.map((text) => (typeof text === "string" ? fromBase64(text) : null))
+          : [null];
       if (chain.includes(null)) return { ok: false, reason: UNREADABLE };
       const challenge = await platform.crypto.sha256(platform.utf8Encode(clientData));
       return verifyKeyAttestation(platform, config, status, { chain: chain as Uint8Array[], challenge, now });

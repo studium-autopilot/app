@@ -34,16 +34,21 @@ export interface SheetModel {
   cancel: SheetRow | null;
 }
 
-export function sheetModel({ options, title, message, cancelButtonIndex, destructiveButtonIndex, disabledButtonIndices }: ActionSheetOptions): SheetModel {
+export function sheetModel({
+  options,
+  title,
+  message,
+  cancelButtonIndex,
+  destructiveButtonIndex,
+  disabledButtonIndices,
+}: ActionSheetOptions): SheetModel {
   const destructive = new Set([destructiveButtonIndex ?? []].flat());
-  const all = options.map(
-    (label, index): SheetRow => ({
-      index,
-      label,
-      role: index === cancelButtonIndex ? "cancel" : destructive.has(index) ? "destructive" : "default",
-      disabled: disabledButtonIndices?.includes(index) ?? false,
-    }),
-  );
+  const all = options.map((label, index): SheetRow => ({
+    index,
+    label,
+    role: index === cancelButtonIndex ? "cancel" : destructive.has(index) ? "destructive" : "default",
+    disabled: disabledButtonIndices?.includes(index) ?? false,
+  }));
   return {
     ...(title ? { title } : {}),
     ...(message ? { message } : {}),
@@ -62,7 +67,13 @@ export interface PromptButton {
 export type PromptType = "plain-text" | "secure-text";
 
 /** A dialog with a text field and `buttons`; dismissing it runs the cancel button. */
-export type ShowPrompt = (title: string, message: string | undefined, buttons: PromptButton[], type?: PromptType, defaultValue?: string) => void;
+export type ShowPrompt = (
+  title: string,
+  message: string | undefined,
+  buttons: PromptButton[],
+  type?: PromptType,
+  defaultValue?: string,
+) => void;
 
 /** The prompt as Android draws it: Return runs `submit` (the last button that doesn't cancel), the back button `cancel`. */
 export interface PromptModel {
@@ -77,8 +88,18 @@ export interface PromptModel {
   submit: number | null;
 }
 
-export function promptModel(title: string, message: string | undefined, buttons: PromptButton[], type: PromptType = "plain-text", defaultValue = ""): PromptModel {
-  const rows = buttons.map(({ text, style, onPress }) => ({ label: text, role: style ?? "default", run: (value: string) => onPress?.(value) }));
+export function promptModel(
+  title: string,
+  message: string | undefined,
+  buttons: PromptButton[],
+  type: PromptType = "plain-text",
+  defaultValue = "",
+): PromptModel {
+  const rows = buttons.map(({ text, style, onPress }) => ({
+    label: text,
+    role: style ?? "default",
+    run: (value: string) => onPress?.(value),
+  }));
   const cancel = rows.findIndex((row) => row.role === "cancel");
   const submit = rows.map((row) => row.role !== "cancel").lastIndexOf(true);
   return {
@@ -98,7 +119,11 @@ export function promptModel(title: string, message: string | undefined, buttons:
  * lone button is also what Escape or a click beside it runs, as an alert can't close without its answer. With several buttons and
  * none that cancels, `cancel` stays null and only a button closes it (`PromptView`).
  */
-export function alertModel(title: string, message: string | undefined, buttons: PromptButton[] | undefined): PromptModel {
+export function alertModel(
+  title: string,
+  message: string | undefined,
+  buttons: PromptButton[] | undefined,
+): PromptModel {
   const model = promptModel(title, message, buttons?.length ? buttons : [{ text: "OK" }]);
   const lone = model.buttons.length === 1 ? 0 : null;
   return { ...model, field: false, cancel: model.cancel ?? lone };

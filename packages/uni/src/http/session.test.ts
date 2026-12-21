@@ -22,7 +22,12 @@ function testClock() {
 function setup(server: FakeServer, service: "ilias" | "alma" = "ilias", finalUrl: "report" | "omit" = "report") {
   const transport = createFakeTransport(server, { finalUrl });
   const { clock, sleep } = testClock();
-  const session = createSession({ service, transport, throttle: createThrottle(THROTTLE[service], { clock, sleep }), userAgent: "UA/1" });
+  const session = createSession({
+    service,
+    transport,
+    throttle: createThrottle(THROTTLE[service], { clock, sleep }),
+    userAgent: "UA/1",
+  });
   return { transport, session, clock };
 }
 
@@ -32,9 +37,14 @@ describe("createSession", () => {
   it("blocks disallowed request URLs and host tricks before anything goes out", async () => {
     const { transport, session } = setup(() => html("x"));
     for (const url of [
-      "https://evil.example/", "http://ovidius.uni-tuebingen.de/", `${A}/alma/`, "/relativ",
-      "https://ovidius.uni-tuebingen.de.evil.example/", "https://ovidius.uni-tuebingen.de@evil.example/",
-      "https://ovidius.uni-tuebingen.de:8443/", "https://ovidius%2Euni-tuebingen.de/",
+      "https://evil.example/",
+      "http://ovidius.uni-tuebingen.de/",
+      `${A}/alma/`,
+      "/relativ",
+      "https://ovidius.uni-tuebingen.de.evil.example/",
+      "https://ovidius.uni-tuebingen.de@evil.example/",
+      "https://ovidius.uni-tuebingen.de:8443/",
+      "https://ovidius%2Euni-tuebingen.de/",
     ]) {
       expect(isAllowedUrl(url, SERVICE_HOSTS.ilias), url).toBe(false);
       await expect(session.fetchPage({ url }), url).rejects.toSatisfy(blocked);
@@ -44,23 +54,39 @@ describe("createSession", () => {
   });
 
   it("checks the final URL after redirects and refuses a transport omitting it", async () => {
-    const { session, transport } = setup(routes({ "GET ovidius.uni-tuebingen.de/a": redirect("https://evil.example/b") }));
+    const { session, transport } = setup(
+      routes({ "GET ovidius.uni-tuebingen.de/a": redirect("https://evil.example/b") }),
+    );
     await expect(session.fetchPage({ url: `${I}/a` })).rejects.toSatisfy(blocked);
     expect(transport.sent.map((sent) => sent.url)).toEqual([`${I}/a`]);
     const alma = setup(routes({ "GET alma.uni-tuebingen.de/x": redirect(`${I}/ilias.php`) }), "alma");
     await expect(alma.session.fetchPage({ url: `${A}/x` })).rejects.toSatisfy(blocked);
-    await expect(setup(() => html("x"), "ilias", "omit").session.fetchPage({ url: `${I}/x` })).rejects.toMatchObject({ kind: "protocol" });
+    await expect(setup(() => html("x"), "ilias", "omit").session.fetchPage({ url: `${I}/x` })).rejects.toMatchObject({
+      kind: "protocol",
+    });
   });
 
   it("posts forms, handles manual redirects, enforces maxBytes/abort and wraps errors without secrets", async () => {
-    const { transport, session } = setup(routes({
-      "POST ovidius.uni-tuebingen.de/Shibboleth.sso/SAML2/POST": redirect("/ilias.php?cmd=show", 302, { setCookies: ["s=1; Path=/"] }),
-      "GET ovidius.uni-tuebingen.de/ilias.php": html("Dashboard"),
-      "POST idp.uni-tuebingen.de/idp/x": redirect("/idp/y", 307),
-      "GET ovidius.uni-tuebingen.de/big": html("x".repeat(50)),
-    }));
-    const page = await session.fetchPage({ url: `${I}/Shibboleth.sso/SAML2/POST`, form: [["SAMLResponse", "VEVT+/=="]] });
-    expect([page.status, page.url, page.body, transport.sent[0]?.headers.cookie]).toEqual([200, `${I}/ilias.php?cmd=show`, "Dashboard", undefined]);
+    const { transport, session } = setup(
+      routes({
+        "POST ovidius.uni-tuebingen.de/Shibboleth.sso/SAML2/POST": redirect("/ilias.php?cmd=show", 302, {
+          setCookies: ["s=1; Path=/"],
+        }),
+        "GET ovidius.uni-tuebingen.de/ilias.php": html("Dashboard"),
+        "POST idp.uni-tuebingen.de/idp/x": redirect("/idp/y", 307),
+        "GET ovidius.uni-tuebingen.de/big": html("x".repeat(50)),
+      }),
+    );
+    const page = await session.fetchPage({
+      url: `${I}/Shibboleth.sso/SAML2/POST`,
+      form: [["SAMLResponse", "VEVT+/=="]],
+    });
+    expect([page.status, page.url, page.body, transport.sent[0]?.headers.cookie]).toEqual([
+      200,
+      `${I}/ilias.php?cmd=show`,
+      "Dashboard",
+      undefined,
+    ]);
     expect(transport.sent[1]?.cookies).toBe("s=1");
     const manual = await session.fetchPage({ url: `${P}/idp/x`, form: [["a", "b"]], redirect: "manual" });
     expect([manual.status, manual.headers.location]).toEqual([307, "/idp/y"]);
@@ -78,14 +104,22 @@ describe("createSession", () => {
   });
 
   it("downloads to the destination, checks final URL and clears only the service's cookies", async () => {
-    const { session, transport } = setup(routes({
-      "GET ovidius.uni-tuebingen.de/goto.php/file/7/download": redirect("/ilias.php?cmd=sendfile&ref_id=7"),
-      "GET ovidius.uni-tuebingen.de/ilias.php": { status: 200, headers: { "content-type": "application/pdf" }, body: "%PDF-1.7" },
-      "GET ovidius.uni-tuebingen.de/away": redirect("https://evil.example/file.pdf"),
-    }));
+    const { session, transport } = setup(
+      routes({
+        "GET ovidius.uni-tuebingen.de/goto.php/file/7/download": redirect("/ilias.php?cmd=sendfile&ref_id=7"),
+        "GET ovidius.uni-tuebingen.de/ilias.php": {
+          status: 200,
+          headers: { "content-type": "application/pdf" },
+          body: "%PDF-1.7",
+        },
+        "GET ovidius.uni-tuebingen.de/away": redirect("https://evil.example/file.pdf"),
+      }),
+    );
     const file = await session.download({ url: `${I}/goto.php/file/7/download`, destination: "tmp/1", maxBytes: 100 });
     expect([file.status, file.bytes, transport.files.get("tmp/1")]).toEqual([200, 8, "%PDF-1.7"]);
-    await expect(session.download({ url: `${I}/away`, destination: "tmp/2", maxBytes: 100 })).rejects.toSatisfy(blocked);
+    await expect(session.download({ url: `${I}/away`, destination: "tmp/2", maxBytes: 100 })).rejects.toSatisfy(
+      blocked,
+    );
     await session.clearCookies();
     expect(transport.cleared).toBe(1);
   });
@@ -95,7 +129,12 @@ describe("createThrottle", () => {
   it("allows at most four ILIAS requests in parallel, >= 250 ms apart", async () => {
     const { clock, sleep } = testClock();
     const throttle = createThrottle(THROTTLE.ilias, { clock, sleep });
-    const held = [await throttle.acquire(), await throttle.acquire(), await throttle.acquire(), await throttle.acquire()];
+    const held = [
+      await throttle.acquire(),
+      await throttle.acquire(),
+      await throttle.acquire(),
+      await throttle.acquire(),
+    ];
     expect(clock.t).toBe(750);
     let fifthStarted = false;
     const fifth = throttle.acquire().then((release) => ((fifthStarted = true), release));
@@ -109,15 +148,20 @@ describe("createThrottle", () => {
   });
 
   it("keeps Alma at one request per 2 s, holding the slot through redirects", async () => {
-    const { transport, session, clock } = setup(routes({
-      "GET alma.uni-tuebingen.de/a": redirect("/b"),
-      "GET alma.uni-tuebingen.de/b": html("ok"),
-    }), "alma");
+    const { transport, session, clock } = setup(
+      routes({
+        "GET alma.uni-tuebingen.de/a": redirect("/b"),
+        "GET alma.uni-tuebingen.de/b": html("ok"),
+      }),
+      "alma",
+    );
     const stamps: number[] = [];
-    await Promise.all([1, 2, 3].map(async () => {
-      await session.fetchPage({ url: `${A}/a` });
-      stamps.push(clock.t);
-    }));
+    await Promise.all(
+      [1, 2, 3].map(async () => {
+        await session.fetchPage({ url: `${A}/a` });
+        stamps.push(clock.t);
+      }),
+    );
     expect(transport.sent).toHaveLength(6);
     expect(stamps).toEqual([0, 2000, 4000]);
   });

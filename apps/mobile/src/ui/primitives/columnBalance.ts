@@ -39,7 +39,8 @@ export function evenColumns(heights: readonly number[], columns: number): number
     if (best && longest > best.longest + 0.5) return;
     if (n === tallestFirst.length) {
       const shortest = Math.min(...sums);
-      if (!best || longest < best.longest - 0.5 || shortest > best.shortest + 0.5) best = { longest, shortest, column: [...column] };
+      if (!best || longest < best.longest - 0.5 || shortest > best.shortest + 0.5)
+        best = { longest, shortest, column: [...column] };
       return;
     }
     const item = tallestFirst[n] as number;
@@ -52,12 +53,16 @@ export function evenColumns(heights: readonly number[], columns: number): number
   };
   visit(0, 0);
   const chosen = (best as { column: number[] } | null)?.column ?? column;
-  const split = inOrder(Array.from({ length: count }, (_, c) => heights.map((_, i) => i).filter((i) => chosen[i] === c)));
+  const split = inOrder(
+    Array.from({ length: count }, (_, c) => heights.map((_, i) => i).filter((i) => chosen[i] === c)),
+  );
   const length = (items: readonly number[]) => items.reduce((sum, i) => sum + (heights[i] ?? 0), 0);
   const lengths = split.map(length);
   const shortest = lengths.indexOf(Math.min(...lengths));
   const clearly = lengths.every((l, i) => i === shortest || l - (lengths[shortest] ?? 0) >= SHORT_BY);
-  return clearly && split[shortest]?.length ? [...split.filter((_, i) => i !== shortest), split[shortest] as number[]] : split;
+  return clearly && split[shortest]?.length
+    ? [...split.filter((_, i) => i !== shortest), split[shortest] as number[]]
+    : split;
 }
 
 /** A column this much shorter than every other goes last (`evenColumns`). */
@@ -65,5 +70,7 @@ const SHORT_BY = 24;
 
 /** Each column in the items' order, the columns by their first item (empty ones last). */
 function inOrder(columns: number[][]): number[][] {
-  return columns.map((items) => [...items].sort((a, b) => a - b)).sort((a, b) => (a[0] ?? Infinity) - (b[0] ?? Infinity));
+  return columns
+    .map((items) => [...items].sort((a, b) => a - b))
+    .sort((a, b) => (a[0] ?? Infinity) - (b[0] ?? Infinity));
 }

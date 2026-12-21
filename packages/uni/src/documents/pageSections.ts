@@ -17,7 +17,8 @@ export interface PageSection {
 /** A line over a list or table is a title only when it is short. */
 const TITLE_MAX = 60;
 
-export const linesText = (lines: PageLines): string => collapseWhitespace(lines.filter((line): line is string => line !== null).join(" "));
+export const linesText = (lines: PageLines): string =>
+  collapseWhitespace(lines.filter((line): line is string => line !== null).join(" "));
 
 /** The title a block gives its section, or null when it doesn't start one. `next` is the block after it. */
 export function sectionTitle(block: PageBlock, next: PageBlock | undefined): string | null {

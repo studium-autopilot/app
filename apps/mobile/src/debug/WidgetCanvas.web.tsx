@@ -21,8 +21,34 @@ interface Node {
   props: { children?: unknown; modifiers?: Modifier[]; spacing?: number; alignment?: string; cornerRadius?: number };
 }
 
-const VIEWS = ["VStack", "HStack", "ZStack", "Text", "Spacer", "Rectangle", "RoundedRectangle", "Circle", "AccessoryWidgetBackground"];
-const MODIFIERS = ["accessibilityLabel", "background", "border", "clipShape", "containerBackground", "dynamicTypeSize", "font", "foregroundStyle", "frame", "layoutPriority", "lineLimit", "minimumScaleFactor", "monospacedDigit", "padding", "strikethrough"];
+const VIEWS = [
+  "VStack",
+  "HStack",
+  "ZStack",
+  "Text",
+  "Spacer",
+  "Rectangle",
+  "RoundedRectangle",
+  "Circle",
+  "AccessoryWidgetBackground",
+];
+const MODIFIERS = [
+  "accessibilityLabel",
+  "background",
+  "border",
+  "clipShape",
+  "containerBackground",
+  "dynamicTypeSize",
+  "font",
+  "foregroundStyle",
+  "frame",
+  "layoutPriority",
+  "lineLimit",
+  "minimumScaleFactor",
+  "monospacedDigit",
+  "padding",
+  "strikethrough",
+];
 const SHAPES = new Set(["Rectangle", "RoundedRectangle", "Circle", "AccessoryWidgetBackground"]);
 
 const jsx = (type: unknown, config: Node["props"]): Node => ({ type: String(type), props: config });
@@ -46,10 +72,16 @@ function layoutOf(name: string): Layout | null {
 }
 
 const childrenOf = (value: unknown): (Node | string)[] =>
-  Array.isArray(value) ? value.flatMap(childrenOf) : value === null || value === undefined || typeof value === "boolean" ? [] : [typeof value === "object" ? (value as Node) : String(value)];
+  Array.isArray(value)
+    ? value.flatMap(childrenOf)
+    : value === null || value === undefined || typeof value === "boolean"
+      ? []
+      : [typeof value === "object" ? (value as Node) : String(value)];
 
-const argsOf = (node: Node, name: string): unknown[][] => (node.props.modifiers ?? []).filter((m) => m?.m === name).map((m) => m.a);
-const frames = (node: Node) => argsOf(node, "frame").map((a) => (a[0] ?? {}) as Record<string, number | string | undefined>);
+const argsOf = (node: Node, name: string): unknown[][] =>
+  (node.props.modifiers ?? []).filter((m) => m?.m === name).map((m) => m.a);
+const frames = (node: Node) =>
+  argsOf(node, "frame").map((a) => (a[0] ?? {}) as Record<string, number | string | undefined>);
 
 /**
  * Whether a view takes all the width (`h`) or height (`v`) it is offered, as SwiftUI sizes it, in a stack along `axis`: a shape
@@ -64,7 +96,9 @@ function greedy(node: Node | string, axis: "row" | "column" | "z"): { h: boolean
   if (SHAPES.has(node.type)) own = { h: true, v: true };
   else if (node.type === "Spacer") own = { h: axis === "row", v: axis === "column" };
   else if (node.type.endsWith("Stack")) {
-    const inner = childrenOf(node.props.children).map((child) => greedy(child, node.type === "HStack" ? "row" : node.type === "VStack" ? "column" : "z"));
+    const inner = childrenOf(node.props.children).map((child) =>
+      greedy(child, node.type === "HStack" ? "row" : node.type === "VStack" ? "column" : "z"),
+    );
     own = { h: inner.some((g) => g.h), v: inner.some((g) => g.v) };
   }
   return { h: open.h || (own.h && !fixed.h), v: open.v || (own.v && !fixed.v) };
@@ -79,7 +113,13 @@ function placed(alignment: unknown): ViewStyle {
   };
 }
 
-const WEIGHT: Record<string, TextStyle["fontWeight"]> = { regular: "400", medium: "500", semibold: "600", bold: "700", heavy: "800" };
+const WEIGHT: Record<string, TextStyle["fontWeight"]> = {
+  regular: "400",
+  medium: "500",
+  semibold: "600",
+  bold: "700",
+  heavy: "800",
+};
 
 function colourOf(value: unknown, scheme: "light" | "dark"): string | undefined {
   if (typeof value === "string") return value;
@@ -98,7 +138,12 @@ function boxStyle(node: Node, axis: "row" | "column" | "z", scheme: "light" | "d
   }
   for (const [p] of argsOf(node, "padding")) {
     const pad = (p ?? {}) as Record<string, number>;
-    Object.assign(style, { paddingTop: pad.top ?? pad.vertical ?? pad.all, paddingBottom: pad.bottom ?? pad.vertical ?? pad.all, paddingLeft: pad.leading ?? pad.horizontal ?? pad.all, paddingRight: pad.trailing ?? pad.horizontal ?? pad.all });
+    Object.assign(style, {
+      paddingTop: pad.top ?? pad.vertical ?? pad.all,
+      paddingBottom: pad.bottom ?? pad.vertical ?? pad.all,
+      paddingLeft: pad.leading ?? pad.horizontal ?? pad.all,
+      paddingRight: pad.trailing ?? pad.horizontal ?? pad.all,
+    });
   }
   for (const [fill, shape] of argsOf(node, "background")) {
     style.backgroundColor = colourOf(fill, scheme);
@@ -108,7 +153,8 @@ function boxStyle(node: Node, axis: "row" | "column" | "z", scheme: "light" | "d
     const { content, width } = stroke as { content: string; width: number };
     Object.assign(style, { borderColor: content, borderWidth: width });
   }
-  for (const [, radius] of argsOf(node, "clipShape")) Object.assign(style, { borderRadius: radius, overflow: "hidden" });
+  for (const [, radius] of argsOf(node, "clipShape"))
+    Object.assign(style, { borderRadius: radius, overflow: "hidden" });
   const grows = greedy(node, axis);
   const along = axis === "row" ? grows.h : grows.v;
   const across = axis === "row" ? grows.v : grows.h;
@@ -188,7 +234,12 @@ function draw(node: Node | string, key: number, axis: "row" | "column" | "z", sc
           flexDirection: direction,
           gap: node.type === "Spacer" ? 0 : (node.props.spacing ?? 8),
           ...(frames(node).some((f) => f.alignment !== undefined) ? {} : { justifyContent: "center" }),
-          alignItems: align === "leading" || align === "top" ? "flex-start" : align === "trailing" || align === "bottom" ? "flex-end" : "center",
+          alignItems:
+            align === "leading" || align === "top"
+              ? "flex-start"
+              : align === "trailing" || align === "bottom"
+                ? "flex-end"
+                : "center",
         };
   return (
     <View key={key} style={[stack, box]}>
@@ -201,10 +252,20 @@ function draw(node: Node | string, key: number, axis: "row" | "column" | "z", sc
 export function WidgetCanvasWeb({ name, family, scheme, props }: WidgetCanvasProps) {
   const tree = useMemo(() => {
     const layout = layoutOf(name);
-    return layout ? layout(props, { widgetFamily: family, colorScheme: scheme, showsWidgetContainerBackground: !family.startsWith("accessory") }) : null;
+    return layout
+      ? layout(props, {
+          widgetFamily: family,
+          colorScheme: scheme,
+          showsWidgetContainerBackground: !family.startsWith("accessory"),
+        })
+      : null;
   }, [name, family, scheme, props]);
   const root = tree && typeof tree === "object" ? (tree as Node) : null;
-  return <View style={{ flex: 1, padding: family.startsWith("accessory") ? 0 : 16 }}>{root ? draw(root, 0, "column", scheme) : null}</View>;
+  return (
+    <View style={{ flex: 1, padding: family.startsWith("accessory") ? 0 : 16 }}>
+      {root ? draw(root, 0, "column", scheme) : null}
+    </View>
+  );
 }
 
 export const WidgetCanvas = WidgetCanvasWeb;

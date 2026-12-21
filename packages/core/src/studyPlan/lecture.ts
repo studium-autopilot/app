@@ -7,7 +7,11 @@
  */
 import { addDays, daysBetween, mondayOf, type IsoDate } from "../time/isoDate";
 
-export function reachedFlags(lectureDates: readonly (IsoDate | null)[], today: IsoDate, lectureEnd: IsoDate | null = null): boolean[] {
+export function reachedFlags(
+  lectureDates: readonly (IsoDate | null)[],
+  today: IsoDate,
+  lectureEnd: IsoDate | null = null,
+): boolean[] {
   const tracked = lectureDates.some((date) => date !== null);
   const over = lectureEnd !== null && today > lectureEnd;
   return lectureDates.map((date) => over || !tracked || (date !== null && date <= today));

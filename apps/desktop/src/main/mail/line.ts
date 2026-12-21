@@ -54,7 +54,10 @@ const MAX_READ_WAIT_MS = 10 * 60_000;
 
 /** The login line with the stored password, as packages/uni writes it. */
 function loginLine(server: MailServer, tag: string | null, login: StoredLogin): { line: Buffer; token: Buffer } {
-  const token = Buffer.from(Buffer.from(`\u0000${login.username.trim()}\u0000${login.password}`, "utf8").toString("base64"), "latin1");
+  const token = Buffer.from(
+    Buffer.from(`\u0000${login.username.trim()}\u0000${login.password}`, "utf8").toString("base64"),
+    "latin1",
+  );
   const head = server === "imap" ? `${tag} AUTHENTICATE PLAIN ` : "AUTH PLAIN ";
   return { line: Buffer.concat([Buffer.from(head, "latin1"), token, Buffer.from("\r\n", "latin1")]), token };
 }

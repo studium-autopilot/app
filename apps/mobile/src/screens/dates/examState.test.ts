@@ -4,11 +4,26 @@ import { examRegistration, examResults } from "./examState";
 
 function exam(date: string, code: string, overrides: Partial<Exam> = {}): Exam {
   const event = { id: `${code}-${date}`, title: `Klausur ${code}`, start: date } as StudyEvent;
-  return { event, moduleCode: code, date, sitting: "main", interimTest: false, estimated: false, done: false, open: true, ...overrides };
+  return {
+    event,
+    moduleCode: code,
+    date,
+    sitting: "main",
+    interimTest: false,
+    estimated: false,
+    done: false,
+    open: true,
+    ...overrides,
+  };
 }
 
 const window = (phase: Registration["phase"]): Registration => ({
-  event: { id: "w" } as StudyEvent, from: "2026-12-07", until: "2027-01-18", phase, registered: false, eventIds: ["w"],
+  event: { id: "w" } as StudyEvent,
+  from: "2026-12-07",
+  until: "2027-01-18",
+  phase,
+  registered: false,
+  eventIds: ["w"],
 });
 
 describe("examRegistration", () => {
@@ -16,11 +31,19 @@ describe("examRegistration", () => {
 
   it("prefers student registration, takes Alma registration except for interim tests, and flags missing only when open/closed & absent", () => {
     const s100 = exam("2027-02-08", "S100", { moduleStatus: "registered" });
-    expect(examRegistration(s100, window("open"), { kind: "absent", on: read })).toMatchObject({ registered: true, missing: false });
+    expect(examRegistration(s100, window("open"), { kind: "absent", on: read })).toMatchObject({
+      registered: true,
+      missing: false,
+    });
 
     const b180 = exam("2027-01-30", "B180", { moduleStatus: "running" });
-    expect(examRegistration(b180, window("open"), { kind: "registered", on: read })).toMatchObject({ registered: true, missing: false });
-    expect(examRegistration({ ...b180, interimTest: true }, window("open"), { kind: "registered", on: read })).toMatchObject({ registered: false, alma: null });
+    expect(examRegistration(b180, window("open"), { kind: "registered", on: read })).toMatchObject({
+      registered: true,
+      missing: false,
+    });
+    expect(
+      examRegistration({ ...b180, interimTest: true }, window("open"), { kind: "registered", on: read }),
+    ).toMatchObject({ registered: false, alma: null });
 
     const absent = { kind: "absent", on: read } as const;
     expect(examRegistration(b180, window("open"), absent).missing).toBe(true);

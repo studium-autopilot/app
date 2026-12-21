@@ -8,12 +8,15 @@ const NO_BREAK_SPACE = " ";
 const pieces = (word: string) => typeset(word).split(SOFT_HYPHEN);
 
 describe("typeset", () => {
-  it.each(["Gleichungssysteme", "Buchungssätze", "persönlichen", "Administration"])("leaves at least three letters on either side of a break in %s", (word) => {
-    const set = pieces(word);
-    expect(set.join("")).toBe(word);
-    expect(set[0]?.length).toBeGreaterThanOrEqual(3);
-    expect(set[set.length - 1]?.length).toBeGreaterThanOrEqual(3);
-  });
+  it.each(["Gleichungssysteme", "Buchungssätze", "persönlichen", "Administration"])(
+    "leaves at least three letters on either side of a break in %s",
+    (word) => {
+      const set = pieces(word);
+      expect(set.join("")).toBe(word);
+      expect(set[0]?.length).toBeGreaterThanOrEqual(3);
+      expect(set[set.length - 1]?.length).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it('drops the breaks too near an end ("Gleichungssyste-me", "Bu-chungssätze", "Ad-ministration") and keeps the others', () => {
     expect(pieces("Gleichungssysteme").join("-")).toBe("Glei-chungs-sys-teme");

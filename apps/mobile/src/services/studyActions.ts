@@ -26,13 +26,11 @@ import {
   type SemesterName,
   type StudyEvent,
   type StudyProfile,
-  type Todo,
 } from "@studium-autopilot/core";
 import {
   deleteGroupChoice,
   deleteOwnCourse as deleteOwnCourseRow,
   deleteOwnEvent as deleteOwnEventRow,
-  deleteTodo as deleteTodoRow,
   putEventState,
   putFollowedGroup,
   putGroupChoice,
@@ -41,17 +39,17 @@ import {
   putModuleState,
   putOwnCourse,
   putOwnEvent,
-  putTodo,
   loadUserState,
 } from "../data/userRepo";
 import { profileOf, profileRow, provisionalHeld, writeProfileFields, type ProfilePatch } from "../data/profileRow";
-import { followProgramme } from "./documents";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
+import { followProgramme } from "./documents";
 import type { AnsweredTrack, OwnEventInput } from "../state/store";
 import { randomId } from "./randomId";
 import { syncedWrite, writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
+export { addTodo, deleteTodo, keepTodo, setTodoDone, writeTodoDone } from "./todoActions";
 
 /**
  * Who writes the profile. An answer of the first start is provisional (docs/sync.md › First start): the student may have set up
@@ -77,7 +75,12 @@ export type ProfileSource = "firstStart" | "edit";
  * onboarded; this check covers the merge that commits between that look and the write. `onlyIf` drops the write unless the
  * stored profile still is what the caller's choice was made for.
  */
-export async function writeProfile(rt: Runtime, patch: ProfilePatch, source: ProfileSource, onlyIf?: (stored: StudyProfile) => boolean): Promise<void> {
+export async function writeProfile(
+  rt: Runtime,
+  patch: ProfilePatch,
+  source: ProfileSource,
+  onlyIf?: (stored: StudyProfile) => boolean,
+): Promise<void> {
   await profileWrite(rt, patch, source, onlyIf);
 }
 
@@ -103,15 +106,26 @@ export async function followFirstStart(rt: Runtime, from: SemesterName, to: Seme
  * student finished, sync, Obsidian, or this check) asks for its own, also where the two POs share track ids (B.A.
  * Erziehungswissenschaft PO 2018 and Soziale Arbeit und Weiterbildung PO 2026): the same id needn't be the same answer.
  */
-export async function completeFirstStart(rt: Runtime, studyStart: SemesterName, track: "open" | AnsweredTrack): Promise<void> {
+export async function completeFirstStart(
+  rt: Runtime,
+  studyStart: SemesterName,
+  track: "open" | AnsweredTrack,
+): Promise<void> {
   await profileWrite(
     rt,
     (stored) => {
       const today = berlinToday(rt.deps.clock);
-      const programme = stored.programme === undefined ? undefined : poForStart(stored.programme, studyStart, studyStart, today);
+      const programme =
+        stored.programme === undefined ? undefined : poForStart(stored.programme, studyStart, studyStart, today);
       const parts = movedParts(stored, studyStart, studyStart, today);
       const kept = track !== "open" && track.of === programmeOf({ programme }) ? track.id : "open";
-      return { studyStart, onboarded: true, ...(programme !== stored.programme ? { programme } : {}), ...(parts ? { parts } : {}), track: kept };
+      return {
+        studyStart,
+        onboarded: true,
+        ...(programme !== stored.programme ? { programme } : {}),
+        ...(parts ? { parts } : {}),
+        track: kept,
+      };
     },
     "firstStart",
   );
@@ -147,7 +161,12 @@ export async function chooseFamily(rt: Runtime, family: ProgrammeFamily): Promis
  * A degree's parts with each part's PO moved with the study start as a single programme's moves (`partsForStart`); null for a
  * single programme or where no part's PO moves.
  */
-function movedParts(profile: StudyProfile, from: SemesterName | null, to: SemesterName, today: IsoDate): ProgrammeId[] | null {
+function movedParts(
+  profile: StudyProfile,
+  from: SemesterName | null,
+  to: SemesterName,
+  today: IsoDate,
+): ProgrammeId[] | null {
   if (!degreeOf(profile) || !profile.parts) return null;
   const parts = partsForStart(profile.parts, from, to, today);
   return parts.some((id, i) => id !== profile.parts?.[i]) ? parts : null;
@@ -195,7 +214,11 @@ async function profileWrite(
       fields.parts = parts;
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
     }
-    await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
+    await writeProfileFields(
+      tx,
+      fields,
+      source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx),
+    );
     return profileOf(await profileRow(tx));
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
@@ -224,7 +247,11 @@ export async function choosePo(rt: Runtime, po: ProgrammeId): Promise<void> {
   });
 }
 
-export async function setModuleState(rt: Runtime, code: ModuleCode, patch: Partial<Omit<ModuleState, "code">>): Promise<void> {
+export async function setModuleState(
+  rt: Runtime,
+  code: ModuleCode,
+  patch: Partial<Omit<ModuleState, "code">>,
+): Promise<void> {
   const next = await writeRows(rt, async (tx, at) => {
     const current = (await loadUserState(tx)).modules.find((m) => m.code === code) ?? { code, status: "open" as const };
     const state: ModuleState = { ...current, ...patch, code };
@@ -233,7 +260,10 @@ export async function setModuleState(rt: Runtime, code: ModuleCode, patch: Parti
     await putModuleState(tx, state, at);
     return state;
   });
-  rt.user = { ...rt.user, modules: [...rt.user.modules.filter((m) => m.code !== code), next].sort((a, b) => (a.code < b.code ? -1 : 1)) };
+  rt.user = {
+    ...rt.user,
+    modules: [...rt.user.modules.filter((m) => m.code !== code), next].sort((a, b) => (a.code < b.code ? -1 : 1)),
+  };
 }
 
 /** Adds an own course (id null) or replaces one; returns its id. */
@@ -339,46 +369,11 @@ export async function setTopicHidden(rt: Runtime, topic: EventTopic, hidden: boo
 
 /** The student's group of a course (`CourseGroups.key`); null forgets the choice. Their ILIAS group, if any, still wins. */
 export async function chooseGroup(rt: Runtime, courseKey: string, seriesId: string | null): Promise<void> {
-  await writeRows(rt, (tx, at) => (seriesId === null ? deleteGroupChoice(tx, courseKey, at) : putGroupChoice(tx, courseKey, seriesId, at)));
+  await writeRows(rt, (tx, at) =>
+    seriesId === null ? deleteGroupChoice(tx, courseKey, at) : putGroupChoice(tx, courseKey, seriesId, at),
+  );
   const next = new Map(rt.user.groupChoices);
   if (seriesId === null) next.delete(courseKey);
   else next.set(courseKey, seriesId);
   rt.user = { ...rt.user, groupChoices: next };
-}
-
-export async function addTodo(rt: Runtime, input: { text: string; moduleCode?: ModuleCode; due?: IsoDate }): Promise<void> {
-  const todo: Todo = {
-    id: `todo-${randomId(rt.deps.random)}`,
-    text: input.text.trim(),
-    ...(input.moduleCode ? { moduleCode: input.moduleCode } : {}),
-    ...(input.due ? { due: input.due } : {}),
-    done: false,
-  };
-  // Last in the list as stored: a to-do another device added a moment ago keeps its place.
-  await writeRows(rt, async (tx, at) => putTodo(tx, todo, (await loadUserState(tx)).todos.length, at));
-  rt.user = { ...rt.user, todos: [...rt.user.todos.filter((t) => t.id !== todo.id), todo] };
-}
-
-/** A to-do as stored, done or not, inside the caller's transaction; null when there is none. */
-export async function writeTodoDone(tx: SyncedTx, at: Stamp, id: string, done: boolean): Promise<Todo | null> {
-  const todos = (await loadUserState(tx)).todos;
-  const index = todos.findIndex((t) => t.id === id);
-  const todo = todos[index];
-  if (!todo) return null;
-  const changed = { ...todo, done };
-  await putTodo(tx, changed, index, at);
-  return changed;
-}
-
-export const keepTodo = (rt: Runtime, next: Todo | null) => {
-  if (next) rt.user = { ...rt.user, todos: rt.user.todos.map((t) => (t.id === next.id ? next : t)) };
-};
-
-export async function setTodoDone(rt: Runtime, id: string, done: boolean): Promise<void> {
-  keepTodo(rt, await writeRows(rt, (tx, at) => writeTodoDone(tx, at, id, done)));
-}
-
-export async function deleteTodo(rt: Runtime, id: string): Promise<void> {
-  await writeRows(rt, (tx, at) => deleteTodoRow(tx, id, at));
-  rt.user = { ...rt.user, todos: rt.user.todos.filter((t) => t.id !== id) };
 }

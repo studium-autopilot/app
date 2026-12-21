@@ -30,7 +30,9 @@ export function requestState(request: Request, sends: boolean): string | null {
  * the regulations fill are away (`ui/pages.ts`); the courses below it are all there is.
  */
 export function otherProgrammeLine(request: Request, sends: boolean): string {
-  const missing = request ? `${request.programme} ist noch nicht in der App.` : "Dein Studiengang ist noch nicht in der App.";
+  const missing = request
+    ? `${request.programme} ist noch nicht in der App.`
+    : "Dein Studiengang ist noch nicht in der App.";
   const state = requestState(request, sends);
   return `${missing} Module, Noten, ECTS und Lernplan folgen mit dem Studiengang.${state ? ` ${state}` : ""}`;
 }
@@ -42,7 +44,8 @@ export function missingProgrammeAction(sends: boolean): string {
 
 /** Under the field for the programme's name at the first start: where the name goes (`sends` as above) and what the app leaves out. */
 export function missingProgrammeNote(sends: boolean): string {
-  const without = "Bis er in der App ist, hast du Unterlagen, Termine, Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
+  const without =
+    "Bis er in der App ist, hast du Unterlagen, Termine, Karteikarten und Postfach, aber keine Module, Noten und ECTS.";
   return sends ? `Geht ohne deinen Namen an den Entwickler, sobald du online bist. ${without}` : without;
 }
 

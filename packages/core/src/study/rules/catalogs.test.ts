@@ -11,7 +11,9 @@ import { parseCatalog } from "../catalog/load";
 import type { ProgrammeCatalog } from "./types";
 
 const files = import.meta.glob<{ default: unknown }>("../../../data/catalogs/*.json", { eager: true });
-const catalogs = Object.entries(files).map(([path, file]) => [path.split("/").pop() ?? path, file.default as ProgrammeCatalog] as const);
+const catalogs = Object.entries(files).map(
+  ([path, file]) => [path.split("/").pop() ?? path, file.default as ProgrammeCatalog] as const,
+);
 
 describe("bundled programme catalogs", () => {
   it("are there, one file per id", () => {
@@ -33,7 +35,9 @@ describe("bundled programme catalogs", () => {
   }
 
   it("use module codes the app recognises in ILIAS and Alma titles, or say which they don't", () => {
-    const unknown = catalogs.flatMap(([, catalog]) => catalog.modules.filter((m) => !isModuleCode(m.code)).map((m) => `${catalog.id} ${m.code}`));
+    const unknown = catalogs.flatMap(([, catalog]) =>
+      catalog.modules.filter((m) => !isModuleCode(m.code)).map((m) => `${catalog.id} ${m.code}`),
+    );
     expect(unknown).toEqual([]);
   });
 
@@ -75,11 +79,19 @@ describe("bundled programme catalogs", () => {
   });
 
   it("keep Wirtschaftswissenschaft's code forms to its modules: the central data are keyed by them", () => {
-    const wiwiForm = new RegExp(`^(?:${CODE_SHAPES.filter((s) => s.department === CENTRAL_DEPARTMENT).map((s) => s.pattern).join("|")})$`);
-    const wiwiCodes = new Set(catalogs.filter(([, c]) => c.department === CENTRAL_DEPARTMENT).flatMap(([, c]) => c.modules.map((m) => m.code)));
+    const wiwiForm = new RegExp(
+      `^(?:${CODE_SHAPES.filter((s) => s.department === CENTRAL_DEPARTMENT)
+        .map((s) => s.pattern)
+        .join("|")})$`,
+    );
+    const wiwiCodes = new Set(
+      catalogs.filter(([, c]) => c.department === CENTRAL_DEPARTMENT).flatMap(([, c]) => c.modules.map((m) => m.code)),
+    );
     const foreign = catalogs
       .filter(([, c]) => c.department !== CENTRAL_DEPARTMENT)
-      .flatMap(([, c]) => c.modules.filter((m) => wiwiForm.test(m.code) && !wiwiCodes.has(m.code)).map((m) => `${c.id} ${m.code}`));
+      .flatMap(([, c]) =>
+        c.modules.filter((m) => wiwiForm.test(m.code) && !wiwiCodes.has(m.code)).map((m) => `${c.id} ${m.code}`),
+      );
     expect(foreign).toEqual([]);
   });
 });

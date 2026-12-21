@@ -17,7 +17,9 @@ export function openCreation(platform: RelayPlatform, pause: () => Promise<void>
       const work = workTermsOf(terms.work);
       if (work === null) return { kind: "failed", reason: "gate-failed" };
       const nonces = await solveWork(platform, clientData, work, pause);
-      return nonces === null ? { kind: "failed", reason: "gate-failed" } : { kind: "proof", proof: { kind: OPEN_KIND, work: nonces } };
+      return nonces === null
+        ? { kind: "failed", reason: "gate-failed" }
+        : { kind: "proof", proof: { kind: OPEN_KIND, work: nonces } };
     },
   };
 }

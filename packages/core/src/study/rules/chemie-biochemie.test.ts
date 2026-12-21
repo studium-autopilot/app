@@ -26,7 +26,11 @@ const advanced = advancedJson as unknown as ProgrammeCatalog;
 const biochemistry = biochemistryJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const course = (id: string, block: string, ects: number, grade?: number): OwnCourse => ({
   id,
   title: `Kurs ${id}`,
@@ -35,22 +39,48 @@ const course = (id: string, block: string, ects: number, grade?: number): OwnCou
   block,
   ...(grade !== undefined ? { grade } : {}),
 });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const summary = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01");
 
 it("are consistent catalogs", () => {
-  for (const catalog of [chemie2025, chemie2014, biochemie, advanced, biochemistry]) expect(catalogIssues(catalog), catalog.id).toEqual([]);
+  for (const catalog of [chemie2025, chemie2014, biochemie, advanced, biochemistry])
+    expect(catalogIssues(catalog), catalog.id).toEqual([]);
 });
 
 describe("B.Sc. Chemie, PO 2025", () => {
-  const compulsory = ["AL1", "AL2", "AC1", "AC2", "AC3", "AC4", "OC1", "OC2", "OC3", "OC4", "OC5", "PC1", "PC2", "PC3", "AN3", "CHE-TC", "PC4", "CHE-P", "CHE-M"];
+  const compulsory = [
+    "AL1",
+    "AL2",
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "OC1",
+    "OC2",
+    "OC3",
+    "OC4",
+    "OC5",
+    "PC1",
+    "PC2",
+    "PC3",
+    "AN3",
+    "CHE-TC",
+    "PC4",
+    "CHE-P",
+    "CHE-M",
+  ];
   const states = [...compulsory, "CHE-SK", "CHE-BA"].map(planned);
 
   it("passes the complete plan of 180 ECTS, every module compulsory", () => {
     const check = planCheck(chemie2025, states, [], "standard");
     expect(check.ok).toBe(true);
-    expect(check.blocks.map((b) => [b.block, b.ects])).toEqual([["pflicht", 156], ["softSkills", 12], ["abschluss", 12]]);
+    expect(check.blocks.map((b) => [b.block, b.ects])).toEqual([
+      ["pflicht", 156],
+      ["softSkills", 12],
+      ["abschluss", 12],
+    ]);
   });
 
   it("takes every graded module by its ECTS and leaves Soft Skills out", () => {
@@ -66,12 +96,25 @@ describe("B.Sc. Chemie, PO 2025", () => {
 });
 
 describe("B.Sc. Chemie, PO 2014", () => {
-  const modules = ["CHE-AL", "CHE-AC1", "CHE-AC2", "CHE-OC1", "CHE-OC2", "CHE-PC1", "CHE-PC2", "CHE-P", "CHE-M", "CHE14-SK", "CHE-BA"];
+  const modules = [
+    "CHE-AL",
+    "CHE-AC1",
+    "CHE-AC2",
+    "CHE-OC1",
+    "CHE-OC2",
+    "CHE-PC1",
+    "CHE-PC2",
+    "CHE-P",
+    "CHE-M",
+    "CHE14-SK",
+    "CHE-BA",
+  ];
 
   it("passes its eleven modules, shares P, M and the thesis with PO 2025, and sets no last semester", () => {
     expect(planCheck(chemie2014, modules.map(planned), [], "standard").ok).toBe(true);
     const facts = (catalog: ProgrammeCatalog, code: string) => catalog.modules.find((m) => m.code === code);
-    for (const code of ["CHE-P", "CHE-M", "CHE-BA"]) expect(facts(chemie2014, code)?.ects, code).toBe(facts(chemie2025, code)?.ects);
+    for (const code of ["CHE-P", "CHE-M", "CHE-BA"])
+      expect(facts(chemie2014, code)?.ects, code).toBe(facts(chemie2025, code)?.ects);
     expect(summary(chemie2014, []).finalDeadline).toBeNull();
   });
 
@@ -83,9 +126,26 @@ describe("B.Sc. Chemie, PO 2014", () => {
 });
 
 describe("B.Sc. Biochemie, SPO 2014", () => {
-  const core = ["BC-1", "BC-2", "BC-3", "BC-6", "BC-7", "BC-8a", "BC-8b", "BC-9a", "BC-9b", "BC-10a", "BC-10b", "BC-12"];
+  const core = [
+    "BC-1",
+    "BC-2",
+    "BC-3",
+    "BC-6",
+    "BC-7",
+    "BC-8a",
+    "BC-8b",
+    "BC-9a",
+    "BC-9b",
+    "BC-10a",
+    "BC-10b",
+    "BC-12",
+  ];
   const states = [...core, "BC-4", "BC-5", "BC-11", "BC-13", "BC-14", "BC-17", "BC-18"].map(planned);
-  const electives = [course("w1", "wahlpflichtBiochemie", 12), course("w2", "wahlpflichtBiochemie", 6), course("n", "wahlpflichtNaturwissenschaften", 6)];
+  const electives = [
+    course("w1", "wahlpflichtBiochemie", 12),
+    course("w2", "wahlpflichtBiochemie", 6),
+    course("n", "wahlpflichtNaturwissenschaften", 6),
+  ];
   const softSkills = course("s", "softSkills", 21);
 
   it("passes a complete plan with 18 + 6 ECTS of Wahlpflicht", () => {
@@ -95,14 +155,23 @@ describe("B.Sc. Biochemie, SPO 2014", () => {
   });
 
   it("fails with more than 12 ECTS of other natural sciences", () => {
-    const tooMuch = [course("w", "wahlpflichtBiochemie", 9), course("n", "wahlpflichtNaturwissenschaften", 15), softSkills];
-    expect(failing(planCheck(biochemie, states, tooMuch, "standard"))).toEqual(["wahlpflichtBiochemie", "wahlpflichtNaturwissenschaften"]);
+    const tooMuch = [
+      course("w", "wahlpflichtBiochemie", 9),
+      course("n", "wahlpflichtNaturwissenschaften", 15),
+      softSkills,
+    ];
+    expect(failing(planCheck(biochemie, states, tooMuch, "standard"))).toEqual([
+      "wahlpflichtBiochemie",
+      "wahlpflichtNaturwissenschaften",
+    ]);
   });
 
   it("leaves the further compulsory modules out of the grade", () => {
     const transcript = [passed("BC-1", 2.0), passed("BC-4", 1.0), passed("BC-18", 1.0)];
     // (12 · 2,0 + 12 · 1,0 + 6 · 3,0) / 30 = 54 / 30 = 1,8; BC-4 doesn't count.
-    expect(overallGrade(biochemie, transcript, "standard", [course("w", "wahlpflichtBiochemie", 6, 3.0)]).grade).toBe(1.8);
+    expect(overallGrade(biochemie, transcript, "standard", [course("w", "wahlpflichtBiochemie", 6, 3.0)]).grade).toBe(
+      1.8,
+    );
   });
 
   it("needs BC-1 and BC-2 for the Orientierungsprüfung and sets no last semester", () => {
@@ -153,7 +222,13 @@ describe("M.Sc. Advanced Biochemistry, PO 2026", () => {
   });
 
   it("weights thesis 34 %, Advanced Biochemistry 34 % and the courses' mean 32 %", () => {
-    const transcript = [passed("BCH-M-ABC", 2.0), passed("BCH-M-EC-BCH", 1.3), passed("BCH-M-EC2", 1.7), passed("BCH-M-LABTUE"), passed("BCH-M-MSC", 1.0)];
+    const transcript = [
+      passed("BCH-M-ABC", 2.0),
+      passed("BCH-M-EC-BCH", 1.3),
+      passed("BCH-M-EC2", 1.7),
+      passed("BCH-M-LABTUE"),
+      passed("BCH-M-MSC", 1.0),
+    ];
     // Courses (1,3 + 1,7) / 2 = 1,5; Gesamtnote 0,34 · 1,0 + 0,34 · 2,0 + 0,32 · 1,5 = 1,5.
     expect(overallGrade(advanced, transcript, "standard", []).grade).toBe(1.5);
   });
@@ -163,7 +238,14 @@ describe("M.Sc. Biochemistry, PO 2012", () => {
   const codes = ["BCM12-1", "BCM12-2", "BCM12-3", "BCM12-5", "BCM12-6a", "BCM12-6b", "BCM12-6c", "BCM12-7"];
 
   it("passes with 12 ECTS of own electives and fails without them", () => {
-    expect(planCheck(biochemistry, codes.map(planned), [course("e1", "electives", 6), course("e2", "electives", 6)], "standard").ok).toBe(true);
+    expect(
+      planCheck(
+        biochemistry,
+        codes.map(planned),
+        [course("e1", "electives", 6), course("e2", "electives", 6)],
+        "standard",
+      ).ok,
+    ).toBe(true);
     expect(failing(planCheck(biochemistry, codes.map(planned), [], "standard"))).toEqual(["electives"]);
   });
 
@@ -185,6 +267,8 @@ describe("M.Sc. Biochemistry and Advanced Biochemistry, one programme under two 
     expect(poChoices(family, "WS 2025/26", "2026-12-12")).toHaveLength(2);
     expect(defaultPo(family, "WS 2026/27", "2026-12-12")).toBe("msc-advanced-biochemistry-po2026");
     // After 31.03.2030 its students study under PO 2026.
-    expect(poChoices(family, "WS 2025/26", "2030-04-01").map((po) => po.id)).toEqual(["msc-advanced-biochemistry-po2026"]);
+    expect(poChoices(family, "WS 2025/26", "2030-04-01").map((po) => po.id)).toEqual([
+      "msc-advanced-biochemistry-po2026",
+    ]);
   });
 });

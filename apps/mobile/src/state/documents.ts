@@ -182,7 +182,12 @@ export type DocumentSearch =
        * A match in the title first, then by the best page; the best 50. `pages` holds a file's best five pages, `pageCount` all
        * pages found ("S. 3, 7, 9, 12, 15 und 4 weitere").
        */
-      hits: readonly { file: FileRow; titleMatch: boolean; pages: readonly { page: number; snippet: Snippet }[]; pageCount: number }[];
+      hits: readonly {
+        file: FileRow;
+        titleMatch: boolean;
+        pages: readonly { page: number; snippet: Snippet }[];
+        pageCount: number;
+      }[];
       /** Files found beyond `hits` ("Die 50 besten von 73 Treffern"). */
       more: number;
       /** False when the search stopped at its limit of 300 pages: the counts are lower bounds, a narrower search finds the rest. */
@@ -238,7 +243,9 @@ export interface PickedUpload {
  * How "Datei hinzufügen" ended: `busy` while the files move between the device and iCloud Drive; else the names the files got
  * (`renamed` when a taken name was numbered or the disk couldn't take a character) and how many failed.
  */
-export type AddedFiles = { kind: "busy" } | { kind: "done"; added: readonly { name: string; renamed: boolean }[]; failed: number };
+export type AddedFiles =
+  | { kind: "busy" }
+  | { kind: "done"; added: readonly { name: string; renamed: boolean }[]; failed: number };
 
 /**
  * A file made ready for QuickLook or the share sheet (`prepareFile`): "pending" while iCloud is still downloading it (or the

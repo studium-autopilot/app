@@ -5,7 +5,23 @@
  */
 import { atLuminance, contrast, luminance, mix, shade } from "./colour";
 import { OBSIDIAN_AMBER, OBSIDIAN_ROOM_SHARE, OBSIDIAN_TINT } from "./obsidianPalette";
-import { CATEGORY_COLOURS, EVENT_KIND_COLOURS, PALETTES, WARN_FILL, WARN_MARK, colourSetOf, moduleColour, perLook, schemeOf, type Category, type ColourSet, type EventKind, type Look, type Palette, type Scheme } from "./palette";
+import {
+  CATEGORY_COLOURS,
+  EVENT_KIND_COLOURS,
+  PALETTES,
+  WARN_FILL,
+  WARN_MARK,
+  colourSetOf,
+  moduleColour,
+  perLook,
+  schemeOf,
+  type Category,
+  type ColourSet,
+  type EventKind,
+  type Look,
+  type Palette,
+  type Scheme,
+} from "./palette";
 
 export * from "./palette";
 
@@ -58,7 +74,11 @@ function thinned(look: Look, colour: string, kind: TintKind, base: string, share
   const scheme = schemeOf(look);
   if (colourSetOf(look) === "app") return mix(fillBase(scheme, colour, kind), base, share ?? TINT[scheme][kind]);
   // Amber's fills start from the template's amber, not from the shade of it that writes.
-  return mix(colour === PALETTES[look].warn ? OBSIDIAN_AMBER[scheme] : colour, base, share ?? OBSIDIAN_TINT[scheme][kind]);
+  return mix(
+    colour === PALETTES[look].warn ? OBSIDIAN_AMBER[scheme] : colour,
+    base,
+    share ?? OBSIDIAN_TINT[scheme][kind],
+  );
 }
 
 /** Small text needs 4.5:1 (WCAG AA). */
@@ -71,7 +91,8 @@ const MIN_TEXT = 4.5;
 export function ink(look: Look, colour: string, background: string): string {
   if (contrast(colour, background) >= MIN_TEXT + 0.05) return colour;
   const level = luminance(background);
-  const target = schemeOf(look) === "light" ? (level + 0.05) / (MIN_TEXT + 0.15) - 0.05 : (MIN_TEXT + 0.15) * (level + 0.05) - 0.05;
+  const target =
+    schemeOf(look) === "light" ? (level + 0.05) / (MIN_TEXT + 0.15) - 0.05 : (MIN_TEXT + 0.15) * (level + 0.05) - 0.05;
   return atLuminance(colour, Math.max(0, Math.min(1, target)));
 }
 
@@ -179,7 +200,9 @@ function markColours(look: Look): Readonly<Record<MarkKey, string>> {
   const scheme = schemeOf(look);
   const warn = scheme === "light" ? WARN_MARK : PALETTES[look].warn;
   const base: Record<MarkKey, string> = { ...CATEGORY_COLOURS[look], deadline: warn, good, warn, bad, info, event };
-  const entries = (Object.keys(base) as MarkKey[]).map((key) => [key, mark(look, base[key], markStep(key, scheme))] as const);
+  const entries = (Object.keys(base) as MarkKey[]).map(
+    (key) => [key, mark(look, base[key], markStep(key, scheme))] as const,
+  );
   return Object.fromEntries(entries) as Record<MarkKey, string>;
 }
 
@@ -232,7 +255,15 @@ export const TYPE = {
  * above the serif inside a page (`metric`, a card's "Tag 407") so it still reads as the page's name; Heute's greeting keeps
  * `display`.
  */
-export const TYPE_COMPACT = { section: 18, area: 18, metric: 22, display: 28, largeTitle: 30, title: 24, hero: 44 } as const;
+export const TYPE_COMPACT = {
+  section: 18,
+  area: 18,
+  metric: 22,
+  display: 28,
+  largeTitle: 30,
+  title: 24,
+  hero: 44,
+} as const;
 
 /** The display serif's line height: Vollkorn's ascenders and descenders need about 1.3 em. */
 export const displayLineHeight = (size: number) => Math.round(size * 1.3);

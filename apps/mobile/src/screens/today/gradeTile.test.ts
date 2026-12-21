@@ -8,13 +8,26 @@ const POINTS: GradeScale = {
   max: 18,
   passedFrom: 4,
   decimals: 2,
-  toGrade: [{ from: 14, grade: 1 }, { from: 4, grade: 4 }, { from: 0, grade: 5 }],
+  toGrade: [
+    { from: 14, grade: 1 },
+    { from: 4, grade: 4 },
+    { from: 0, grade: 5 },
+  ],
 };
-const overall = (grade: number | null, missing: string[] = []): OverallGrade => ({ grade, groups: [], invalid: [], missing });
+const overall = (grade: number | null, missing: string[] = []): OverallGrade => ({
+  grade,
+  groups: [],
+  invalid: [],
+  missing,
+});
 
 describe("gradeTile", () => {
   it("shows a mean in Punkten with its unit, cut to the scale's decimals, and the Zielnote in Punkten", () => {
-    expect(gradeTile(overall(10.339), 14, POINTS)).toEqual({ value: "10,33 P.", words: false, sub: "Zielnote 14 Punkte" });
+    expect(gradeTile(overall(10.339), 14, POINTS)).toEqual({
+      value: "10,33 P.",
+      words: false,
+      sub: "Zielnote 14 Punkte",
+    });
   });
 
   it("shows a German grade without a unit, to the scale's decimals as Studium does", () => {
@@ -25,14 +38,26 @@ describe("gradeTile", () => {
   });
 
   it("says there is no grade yet, with the grades missing or else the Zielnote below", () => {
-    expect(gradeTile(overall(null, ["J1"]), 14, POINTS)).toEqual({ value: "noch keine Note", words: true, sub: "1 Note fehlt" });
-    expect(gradeTile(overall(null), 14, POINTS)).toEqual({ value: "noch keine Note", words: true, sub: "Zielnote 14 Punkte" });
+    expect(gradeTile(overall(null, ["J1"]), 14, POINTS)).toEqual({
+      value: "noch keine Note",
+      words: true,
+      sub: "1 Note fehlt",
+    });
+    expect(gradeTile(overall(null), 14, POINTS)).toEqual({
+      value: "noch keine Note",
+      words: true,
+      sub: "Zielnote 14 Punkte",
+    });
     expect(gradeTile(overall(null), null, GRADES)).toEqual({ value: "noch keine Note", words: true });
   });
 
   it("says a degree with a Fachnote in Punkten has no Gesamtnote, whatever is graded or missing", () => {
     const mixed = (missing: string[]): OverallGrade => ({ ...overall(null, missing), mixedScales: true });
-    expect(gradeTile(mixed(["J1"]), 2, GRADES)).toEqual({ value: "keine Gesamtnote", words: true, sub: "1 Note fehlt" });
+    expect(gradeTile(mixed(["J1"]), 2, GRADES)).toEqual({
+      value: "keine Gesamtnote",
+      words: true,
+      sub: "1 Note fehlt",
+    });
     expect(gradeTile(mixed([]), 2, GRADES)).toEqual({ value: "keine Gesamtnote", words: true });
   });
 });

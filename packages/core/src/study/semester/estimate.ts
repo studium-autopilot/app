@@ -54,8 +54,22 @@ export function estimateSemester(name: SemesterName): SemesterDates {
   const easterMonday = addDays(easterSunday(id.year), 1);
   const lectureStart = !winter && monday === easterMonday ? addDays(monday, 1) : monday;
   const breaks: LectureBreak[] = winter
-    ? [{ kind: "christmas", start: isoFromParts(id.year, 12, 23), end: isoFromParts(id.year + 1, 1, 6), estimated: true }]
-    : [{ kind: "whitsun", start: addDays(easterSunday(id.year), 50), end: addDays(easterSunday(id.year), 55), estimated: true }];
+    ? [
+        {
+          kind: "christmas",
+          start: isoFromParts(id.year, 12, 23),
+          end: isoFromParts(id.year + 1, 1, 6),
+          estimated: true,
+        },
+      ]
+    : [
+        {
+          kind: "whitsun",
+          start: addDays(easterSunday(id.year), 50),
+          end: addDays(easterSunday(id.year), 55),
+          estimated: true,
+        },
+      ];
   const inBreak = (date: IsoDate) => breaks.some((b) => b.start <= date && date <= b.end);
   const daysOff: DayOff[] = [...holidays(id.year), ...holidays(id.year + 1)]
     .filter((h) => lectureStart <= h.date && h.date <= lectureEnd && !inBreak(h.date))

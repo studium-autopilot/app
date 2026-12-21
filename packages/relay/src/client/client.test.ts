@@ -25,9 +25,15 @@ describe("a device's steps for its space", () => {
     expect(listed.kind === "members" && listed.members.map((one) => [one.label, one.self])).toEqual([["iPhone", true]]);
     const sent = JSON.stringify(world.sent.map((r) => [r.headers, typeof r.body === "string" ? r.body : ""]));
     expect(sent).not.toContain(base64url(phone.key));
-    expect(world.sent.filter((r) => typeof r.body === "string" && r.body.includes(phone.token)).map((r) => r.path)).toEqual(["space"]);
+    expect(
+      world.sent.filter((r) => typeof r.body === "string" && r.body.includes(phone.token)).map((r) => r.path),
+    ).toEqual(["space"]);
 
-    const stolen: CreationGate = { kind: "app-attest", prove: (data, terms) => attested.prove(`${data.slice(0, data.lastIndexOf("\n"))}\n${base64url(new Uint8Array(32).fill(1))}`, terms) };
+    const stolen: CreationGate = {
+      kind: "app-attest",
+      prove: (data, terms) =>
+        attested.prove(`${data.slice(0, data.lastIndexOf("\n"))}\n${base64url(new Uint8Array(32).fill(1))}`, terms),
+    };
     expect(await createSpace(world.device(), stolen)).toMatchObject({ kind: "failed", reason: "proof" });
   });
 
@@ -59,9 +65,17 @@ describe("a device's steps for its space", () => {
       async http(request) {
         const answer = await deps.http(request);
         if (request.path !== "join/claim" || !answer || answer.status !== 201) return answer;
-        const theirs = await deps.http({ ...request, body: JSON.stringify({ ...JSON.parse(String(request.body)), lookup: otherLookup }) });
+        const theirs = await deps.http({
+          ...request,
+          body: JSON.stringify({ ...JSON.parse(String(request.body)), lookup: otherLookup }),
+        });
         const blob = theirs ? JSON.parse(new TextDecoder().decode(theirs.body)).blob : "";
-        return { ...answer, body: new TextEncoder().encode(JSON.stringify({ ...JSON.parse(new TextDecoder().decode(answer.body)), blob })) };
+        return {
+          ...answer,
+          body: new TextEncoder().encode(
+            JSON.stringify({ ...JSON.parse(new TextDecoder().decode(answer.body)), blob }),
+          ),
+        };
       },
     };
     expect(await claimJoin(swapping, nextIssued.code)).toMatchObject({ kind: "failed", reason: "broken" });

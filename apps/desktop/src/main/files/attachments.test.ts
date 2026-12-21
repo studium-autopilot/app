@@ -55,12 +55,18 @@ describe("mail attachments and downloaded document marking", () => {
     await files.move("tmp/document-sync/a.part", "Documents/S100/Folien.pdf");
     expect(marked.has(join(documents, "S100", "Folien.pdf"))).toBe(true);
 
-    expect(await openDocument([documents, attachments], opener, uri(join(attachments, "k3x9", "Merkblatt.pdf")))).toBe("opened");
-    expect(await openDocument([documents, attachments], opener, uri(join(attachments, "k3x9", "rechnung.pdf.exe")))).toBe("opened");
+    expect(await openDocument([documents, attachments], opener, uri(join(attachments, "k3x9", "Merkblatt.pdf")))).toBe(
+      "opened",
+    );
+    expect(
+      await openDocument([documents, attachments], opener, uri(join(attachments, "k3x9", "rechnung.pdf.exe"))),
+    ).toBe("opened");
     expect(started).toEqual([join(attachments, "k3x9", "Merkblatt.pdf")]);
     expect(shown).toEqual([join(attachments, "k3x9", "rechnung.pdf.exe")]);
 
     writeFileSync(join(base, "outside", "secret.txt"), "x");
-    await expect(openDocument([documents, attachments], opener, uri(join(base, "outside", "secret.txt")))).rejects.toThrow("path refused");
+    await expect(
+      openDocument([documents, attachments], opener, uri(join(base, "outside", "secret.txt"))),
+    ).rejects.toThrow("path refused");
   });
 });

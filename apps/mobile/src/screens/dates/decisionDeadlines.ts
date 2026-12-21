@@ -6,7 +6,14 @@
  * it is still ahead for.
  * Only days from today on.
  */
-import { addDays, type Exam, type ExamOverview, type ExamProcedure, type IsoDate, type Registration } from "@studium-autopilot/core";
+import {
+  addDays,
+  type Exam,
+  type ExamOverview,
+  type ExamProcedure,
+  type IsoDate,
+  type Registration,
+} from "@studium-autopilot/core";
 
 export type DecisionDeadline =
   | { kind: "registration"; date: IsoDate; window: Registration; sitting: "main" | "resit" | null; exam: Exam | null }
@@ -26,7 +33,13 @@ export interface DeadlineInput {
 
 const lastDay = (window: Registration): IsoDate | undefined => window.closes ?? window.until;
 
-export function decisionDeadlines({ overview, procedureOf, today, registered, withdrawBy }: DeadlineInput): DecisionDeadline[] {
+export function decisionDeadlines({
+  overview,
+  procedureOf,
+  today,
+  registered,
+  withdrawBy,
+}: DeadlineInput): DecisionDeadline[] {
   const out: DecisionDeadline[] = [];
   const periodWindows = new Set<Registration>();
   for (const entry of overview.periods) {
@@ -36,12 +49,15 @@ export function decisionDeadlines({ overview, procedureOf, today, registered, wi
     periodWindows.add(window);
     out.push({ kind: "registration", date: day, window, sitting: entry.period.sitting, exam: null });
   }
-  const exams = [...overview.outsidePeriods, ...overview.periods.flatMap((p) => p.exams)].filter((e) => e.open && !e.interimTest && e.moduleCode);
+  const exams = [...overview.outsidePeriods, ...overview.periods.flatMap((p) => p.exams)].filter(
+    (e) => e.open && !e.interimTest && e.moduleCode,
+  );
   const ownWindows = new Set<Registration>();
   for (const exam of exams) {
     const window = overview.registrationOf[exam.event.id];
     const day = window && lastDay(window);
-    if (!window || !day || day < today || periodWindows.has(window) || ownWindows.has(window) || registered(exam)) continue;
+    if (!window || !day || day < today || periodWindows.has(window) || ownWindows.has(window) || registered(exam))
+      continue;
     ownWindows.add(window);
     out.push({ kind: "registration", date: day, window, sitting: null, exam });
   }
@@ -54,7 +70,9 @@ export function decisionDeadlines({ overview, procedureOf, today, registered, wi
   const applications = exams.flatMap((exam) => {
     const weeks = procedureOf(exam)?.disadvantage?.weeksBefore;
     const date = weeks ? addDays(exam.date, -7 * weeks) : null;
-    return weeks && date && !exam.estimated && date >= today ? [{ kind: "disadvantage" as const, date, exam, weeks }] : [];
+    return weeks && date && !exam.estimated && date >= today
+      ? [{ kind: "disadvantage" as const, date, exam, weeks }]
+      : [];
   });
   const next = applications.sort((a, b) => (a.exam.date < b.exam.date ? -1 : a.exam.date > b.exam.date ? 1 : 0))[0];
   if (next) out.push(next);

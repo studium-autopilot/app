@@ -33,16 +33,24 @@ function resolveModule(base: string, platform: string): string | null {
 
 /** Every file of the app's own code a build for `platform` bundles, from the router's screens. */
 function bundled(platform: string): Set<string> {
-  const roots = filesUnder(join(MOBILE, "app")).filter((path) => /\.tsx?$/.test(path) && !/\.(web|ios|android)\.tsx?$/.test(path) && !path.includes(".test."));
+  const roots = filesUnder(join(MOBILE, "app")).filter(
+    (path) => /\.tsx?$/.test(path) && !/\.(web|ios|android)\.tsx?$/.test(path) && !path.includes(".test."),
+  );
   const seen = new Set<string>();
-  const queue = roots.map((path) => resolveModule(path.replace(/\.tsx?$/, ""), platform)).filter((path): path is string => path !== null);
+  const queue = roots
+    .map((path) => resolveModule(path.replace(/\.tsx?$/, ""), platform))
+    .filter((path): path is string => path !== null);
   while (queue.length > 0) {
     const file = queue.pop()!;
     if (seen.has(file)) continue;
     seen.add(file);
     const source = readFileSync(file, "utf8");
     for (const [, specifier] of source.matchAll(/(?:from|import|require)\s*\(?\s*["']([^"']+)["']/g)) {
-      const base = specifier!.startsWith("@/") ? join(MOBILE, "src", specifier!.slice(2)) : specifier!.startsWith(".") ? resolve(dirname(file), specifier!) : null;
+      const base = specifier!.startsWith("@/")
+        ? join(MOBILE, "src", specifier!.slice(2))
+        : specifier!.startsWith(".")
+          ? resolve(dirname(file), specifier!)
+          : null;
       const target = base && resolveModule(base, platform);
       if (target && target.startsWith(MOBILE) && !target.includes("node_modules")) queue.push(target);
     }
@@ -53,19 +61,24 @@ function bundled(platform: string): Set<string> {
 /** The bundled files that call the memory store (its definition in `credentials.ts` is no call). */
 function callers(platform: string): string[] {
   return [...bundled(platform)]
-    .filter((file) => /\bmemorySecretStore\s*\(/.test(readFileSync(file, "utf8").replace(/export function memorySecretStore\s*\(/, "")))
+    .filter((file) =>
+      /\bmemorySecretStore\s*\(/.test(readFileSync(file, "utf8").replace(/export function memorySecretStore\s*\(/, "")),
+    )
     .map((file) => relative(MOBILE, file).replaceAll("\\", "/"));
 }
 
 describe("secrets on a device", () => {
-  it.each(["ios", "android"])("never go to memory: no module a %s build bundles calls memorySecretStore", (platform) => {
-    const files = bundled(platform);
-    // The walk reaches the device's deps and its secret store, so an empty answer means something.
-    expect([...files].map((file) => relative(MOBILE, file).replaceAll("\\", "/"))).toEqual(
-      expect.arrayContaining(["src/native/expoDeps.ts", "src/native/expoSecrets.ts", "src/native/credentials.ts"]),
-    );
-    expect(callers(platform)).toEqual([]);
-  });
+  it.each(["ios", "android"])(
+    "never go to memory: no module a %s build bundles calls memorySecretStore",
+    (platform) => {
+      const files = bundled(platform);
+      // The walk reaches the device's deps and its secret store, so an empty answer means something.
+      expect([...files].map((file) => relative(MOBILE, file).replaceAll("\\", "/"))).toEqual(
+        expect.arrayContaining(["src/native/expoDeps.ts", "src/native/expoSecrets.ts", "src/native/credentials.ts"]),
+      );
+      expect(callers(platform)).toEqual([]);
+    },
+  );
 
   it("the walk finds the web harness's memory store, so it would find one on a device", () => {
     expect(callers("web")).toContain("src/native/expoDeps.web.ts");
@@ -79,8 +92,10 @@ describe("secrets on a device", () => {
         calls.push(`get ${key} ${options.keychainAccessible}`);
         return "v";
       },
-      setItemAsync: async (key: string, value: string, options: { keychainAccessible: string }) => void calls.push(`set ${key}=${value} ${options.keychainAccessible}`),
-      deleteItemAsync: async (key: string, options: { keychainAccessible: string }) => void calls.push(`delete ${key} ${options.keychainAccessible}`),
+      setItemAsync: async (key: string, value: string, options: { keychainAccessible: string }) =>
+        void calls.push(`set ${key}=${value} ${options.keychainAccessible}`),
+      deleteItemAsync: async (key: string, options: { keychainAccessible: string }) =>
+        void calls.push(`delete ${key} ${options.keychainAccessible}`),
     }));
     const { createKeychainStore } = await import("./expoSecrets");
     const store = createKeychainStore();

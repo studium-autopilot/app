@@ -12,11 +12,25 @@ export function lookStyle(theme: Theme, look: CellLook): ViewStyle {
     // Brightness first (Philip's 3:1): done takes the strong mark's thick edge and frame, running and failed the middle mark's
     // frame (failed with the thick edge too), planned a hairline, open a dashed one; the tint behind the code only adds the hue.
     case "done":
-      return { backgroundColor: theme.tint(colors.good, "soft", colors.card), borderColor: theme.marks.good, borderWidth: 1.5, borderLeftWidth: 5 };
+      return {
+        backgroundColor: theme.tint(colors.good, "soft", colors.card),
+        borderColor: theme.marks.good,
+        borderWidth: 1.5,
+        borderLeftWidth: 5,
+      };
     case "running":
-      return { backgroundColor: theme.tint(colors.info, "soft", colors.card), borderColor: theme.marks.info, borderWidth: 1.5 };
+      return {
+        backgroundColor: theme.tint(colors.info, "soft", colors.card),
+        borderColor: theme.marks.info,
+        borderWidth: 1.5,
+      };
     case "failed":
-      return { backgroundColor: theme.tint(colors.bad, "soft", colors.card), borderColor: theme.marks.bad, borderWidth: 1.5, borderLeftWidth: 5 };
+      return {
+        backgroundColor: theme.tint(colors.bad, "soft", colors.card),
+        borderColor: theme.marks.bad,
+        borderWidth: 1.5,
+        borderLeftWidth: 5,
+      };
     case "planned":
       return { backgroundColor: colors.card, borderColor: colors.borderStrong };
     case "extra":

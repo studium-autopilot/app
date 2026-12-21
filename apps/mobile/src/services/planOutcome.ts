@@ -16,12 +16,20 @@
  * be theirs (`kept`, `shareKept`); a newer change's value stays without a word.
  */
 import type { PlanChange } from "@studium-autopilot/connector/client";
-import { chapterKey, normalizePlanSettings, understoodGroup, type AgentShare, type ChapterList, type PlanSettings } from "@studium-autopilot/core";
+import {
+  chapterKey,
+  normalizePlanSettings,
+  understoodGroup,
+  type AgentShare,
+  type ChapterList,
+  type PlanSettings,
+} from "@studium-autopilot/core";
 import type { TickRow, TickWrite, Written } from "../data/userRepo";
 import type { AssistantChange, ChangedTick } from "../state/assistantChanges";
 
 const SHARES: readonly AgentShare[] = [60, 70, 80];
-export const shareOf = (settings: PlanSettings): AgentShare | null => SHARES.find((share) => share === settings.sharePercent) ?? null;
+export const shareOf = (settings: PlanSettings): AgentShare | null =>
+  SHARES.find((share) => share === settings.sharePercent) ?? null;
 
 /** The change as the app received it: null when it didn't open or wasn't a change (`broken`). */
 export interface ReceivedChange {
@@ -56,7 +64,13 @@ interface TickItems {
   kept: number;
 }
 
-function tickItems(change: PlanChange, lists: readonly ChapterList[], stored: StoredPlan, sent: number, late: boolean): TickItems {
+function tickItems(
+  change: PlanChange,
+  lists: readonly ChapterList[],
+  stored: StoredPlan,
+  sent: number,
+  late: boolean,
+): TickItems {
   const none: TickItems = { ticks: [], rows: [], missing: 0, kept: 0 };
   if (!change.module || !change.semester) return none;
   const { module, semester } = change;
@@ -119,9 +133,23 @@ function tickItems(change: PlanChange, lists: readonly ChapterList[], stored: St
 }
 
 /** What a change does to the stored state: the ticks and settings to write, and its record. */
-export function planOutcome(received: ReceivedChange, lists: readonly ChapterList[], stored: StoredPlan, now: number): PlanOutcome {
+export function planOutcome(
+  received: ReceivedChange,
+  lists: readonly ChapterList[],
+  stored: StoredPlan,
+  now: number,
+): PlanOutcome {
   const { change, sent } = received;
-  const base = { id: received.id, from: received.from, sent, appliedAt: now, rows: [] as ChangedTick[], missing: 0, kept: 0, shareKept: false };
+  const base = {
+    id: received.id,
+    from: received.from,
+    sent,
+    appliedAt: now,
+    rows: [] as ChangedTick[],
+    missing: 0,
+    kept: 0,
+    shareKept: false,
+  };
   if (!change) return { ticks: [], settings: null, changed: false, record: { ...base, module: null, broken: true } };
   const { ticks, rows, missing, kept } = tickItems(change, lists, stored, sent, received.late);
   let settings: PlanSettings | null = null;
@@ -137,7 +165,20 @@ export function planOutcome(received: ReceivedChange, lists: readonly ChapterLis
       share = [before, change.share];
     }
   }
-  return { ticks, settings, ...said({ ...base, module: change.module ?? null, rows, ...(share ? { share } : {}), missing, kept, shareKept, broken: false }) };
+  return {
+    ticks,
+    settings,
+    ...said({
+      ...base,
+      module: change.module ?? null,
+      rows,
+      ...(share ? { share } : {}),
+      missing,
+      kept,
+      shareKept,
+      broken: false,
+    }),
+  };
 }
 
 /** Whether a record changes the plan, and the record where it says anything. */
@@ -152,9 +193,17 @@ function said(record: AssistantChange): Pick<PlanOutcome, "changed" | "record"> 
  * change counts from this device's stamp, and a version held counts from later) neither changed the plan nor goes into the
  * record, so the line doesn't name it and Rückgängig doesn't take it back.
  */
-export function asWritten(outcome: PlanOutcome, ticks: ReadonlySet<string>, shareWritten: boolean): Pick<PlanOutcome, "changed" | "record"> {
+export function asWritten(
+  outcome: PlanOutcome,
+  ticks: ReadonlySet<string>,
+  shareWritten: boolean,
+): Pick<PlanOutcome, "changed" | "record"> {
   const { record } = outcome;
   if (!record || record.broken) return { changed: outcome.changed, record };
   const { share, ...rest } = record;
-  return said({ ...rest, rows: record.rows.filter(([key]) => ticks.has(key)), ...(share && shareWritten ? { share } : {}) });
+  return said({
+    ...rest,
+    rows: record.rows.filter(([key]) => ticks.has(key)),
+    ...(share && shareWritten ? { share } : {}),
+  });
 }

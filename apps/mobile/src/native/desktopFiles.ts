@@ -24,7 +24,9 @@ async function addPicked(files: DesktopBridge["files"], fromUri: string, to: str
   if (top !== "Documents" && top !== "Device") throw new Error("addFile outside the student's folder");
   if (await files.exists(to)) throw new Error("addFile: the name is taken");
   const blob = await (await fetch(fromUri)).blob();
-  const random = [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const random = [...crypto.getRandomValues(new Uint8Array(8))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
   const staged = `tmp/eigene/${random}`;
   try {
     const writer = await files.openWriter(staged);
@@ -63,7 +65,8 @@ export function createDesktopFiles(bridge: DesktopBridge): AppFileSystem {
   return {
     uri(path) {
       const [top = "", ...rest] = path.split("/");
-      if (path.startsWith(`${DESKTOP_ATTACHMENTS}/`)) return fileUri(bridge.attachmentsFolder, path.slice(DESKTOP_ATTACHMENTS.length + 1).split("/"));
+      if (path.startsWith(`${DESKTOP_ATTACHMENTS}/`))
+        return fileUri(bridge.attachmentsFolder, path.slice(DESKTOP_ATTACHMENTS.length + 1).split("/"));
       // Only the student's folder and the attachments have a place the student can open; downloads in flight don't.
       return top === "Documents" || top === "Device" ? fileUri(bridge.documentsFolder, rest) : "";
     },

@@ -79,7 +79,10 @@ export interface DesktopInfo {
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */
-export type PushChannel = typeof CHANNELS.uniAnswered | typeof CHANNELS.relaySyncRequest | typeof CHANNELS.relayQuitting;
+export type PushChannel =
+  | typeof CHANNELS.uniAnswered
+  | typeof CHANNELS.relaySyncRequest
+  | typeof CHANNELS.relayQuitting;
 
 /** The one synchronous channel the preload calls before the page runs. */
 export type SyncChannel = typeof CHANNELS.info;

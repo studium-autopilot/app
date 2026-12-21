@@ -18,8 +18,14 @@ export function obsidianFiles(decks: number, logs: number): string {
 }
 
 /** "2 Stapel (1 neu) · 40 Karten neu · 3 aktualisiert" */
-export function obsidianCounts(preview: Pick<ObsidianImportPreview, "decks" | "newDecks" | "added" | "updated">): string {
-  return joinParts(`${count(preview.decks, "Stapel", "Stapel")} (${preview.newDecks} neu)`, `${count(preview.added, "Karte", "Karten")} neu`, `${preview.updated} aktualisiert`);
+export function obsidianCounts(
+  preview: Pick<ObsidianImportPreview, "decks" | "newDecks" | "added" | "updated">,
+): string {
+  return joinParts(
+    `${count(preview.decks, "Stapel", "Stapel")} (${preview.newDecks} neu)`,
+    `${count(preview.added, "Karte", "Karten")} neu`,
+    `${preview.updated} aktualisiert`,
+  );
 }
 
 /** Log lines the import leaves out: "2 Einträge im Lernstand gehören zu keiner Karte und bleiben weg." */

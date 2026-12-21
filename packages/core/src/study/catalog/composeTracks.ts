@@ -21,11 +21,18 @@ export interface ComposedTrack {
 const carries = (catalog: ProgrammeCatalog, track: TrackId) => forTrack(catalog.rules, track).thesis !== undefined;
 
 function product(parts: readonly ProgrammeCatalog[]): TrackId[][] {
-  return parts.reduce<TrackId[][]>((combos, part) => combos.flatMap((combo) => part.tracks.map((track) => [...combo, track.id])), [[]]);
+  return parts.reduce<TrackId[][]>(
+    (combos, part) => combos.flatMap((combo) => part.tracks.map((track) => [...combo, track.id])),
+    [[]],
+  );
 }
 
 /** The composed tracks, the one to use while the student hasn't chosen first: the thesis in the earliest part that can carry it. */
-export function composedTracks(frame: Frame, parts: readonly ProgrammeCatalog[], missing: readonly PartRole[]): ComposedTrack[] {
+export function composedTracks(
+  frame: Frame,
+  parts: readonly ProgrammeCatalog[],
+  missing: readonly PartRole[],
+): ComposedTrack[] {
   const roles = frame.thesis.roles;
   const elsewhere = missing.some((role) => roles.includes(role));
   const choices = parts.map((part) => part.tracks.length > 1);
@@ -33,7 +40,9 @@ export function composedTracks(frame: Frame, parts: readonly ProgrammeCatalog[],
     const carriers = tracks.flatMap((track, index) => (parts[index] && carries(parts[index], track) ? [index] : []));
     const [first] = carriers;
     const allowed =
-      carriers.length === 1 ? roles.includes(parts[first as number]?.part?.role as PartRole) : carriers.length === 0 && (elsewhere || roles.length === 0);
+      carriers.length === 1
+        ? roles.includes(parts[first as number]?.part?.role as PartRole)
+        : carriers.length === 0 && (elsewhere || roles.length === 0);
     const off = tracks.filter((track, index) => index !== first && track !== parts[index]?.undecidedTrack).length;
     return { tracks, thesisPart: first ?? null, allowed, order, off };
   });
@@ -43,7 +52,12 @@ export function composedTracks(frame: Frame, parts: readonly ProgrammeCatalog[],
     .sort((a, b) => (a.thesisPart ?? Infinity) - (b.thesisPart ?? Infinity) || a.off - b.off || a.order - b.order)
     .map(({ tracks, thesisPart }) => {
       const chosen = tracks.filter((_, index) => choices[index]);
-      return { id: chosen.length > 0 ? chosen.join("+") : (tracks[0] as TrackId), name: trackName(parts, tracks, thesisPart, choices), tracks, thesisPart };
+      return {
+        id: chosen.length > 0 ? chosen.join("+") : (tracks[0] as TrackId),
+        name: trackName(parts, tracks, thesisPart, choices),
+        tracks,
+        thesisPart,
+      };
     });
 }
 
@@ -51,11 +65,22 @@ export function composedTracks(frame: Frame, parts: readonly ProgrammeCatalog[],
  * The names of the parts' tracks where a part has a choice, a part's track without the thesis left out where another part carries
  * it: "Bachelorarbeit in Englisch", as the Lehramt subjects name their thesis tracks. A degree without a choice: its first part's.
  */
-function trackName(parts: readonly ProgrammeCatalog[], tracks: readonly TrackId[], thesisPart: number | null, choices: readonly boolean[]): string {
+function trackName(
+  parts: readonly ProgrammeCatalog[],
+  tracks: readonly TrackId[],
+  thesisPart: number | null,
+  choices: readonly boolean[],
+): string {
   const names = tracks.flatMap((track, index) => {
     const part = parts[index];
     if (!part || !choices[index]) return [];
-    if (thesisPart !== null && index !== thesisPart && !carries(part, track) && part.tracks.some((t) => carries(part, t.id))) return [];
+    if (
+      thesisPart !== null &&
+      index !== thesisPart &&
+      !carries(part, track) &&
+      part.tracks.some((t) => carries(part, t.id))
+    )
+      return [];
     return [part.tracks.find((t) => t.id === track)?.name ?? track];
   });
   const first = parts[0];

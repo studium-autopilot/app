@@ -7,8 +7,26 @@
  * Alma's as given; the merge with the central timetable corrects nominal c.t. hours. A series keeps the link to its course page
  * in Alma, rebuilt from its ids, and Alma's description of the course as a note when it says more than the course type.
  */
-import type { CourseKind, CourseSeries, IsoDate, ModuleCode, ProgrammeCatalog, Session, Timetable } from "@studium-autopilot/core";
-import { cleanLine, compareText, courseKindOf, isOnlineRoom, moduleCodeInText, semesterOfDate, shortHash, titleKey, titleModuleCode } from "@studium-autopilot/core";
+import type {
+  CourseKind,
+  CourseSeries,
+  IsoDate,
+  ModuleCode,
+  ProgrammeCatalog,
+  Session,
+  Timetable,
+} from "@studium-autopilot/core";
+import {
+  cleanLine,
+  compareText,
+  courseKindOf,
+  isOnlineRoom,
+  moduleCodeInText,
+  semesterOfDate,
+  shortHash,
+  titleKey,
+  titleModuleCode,
+} from "@studium-autopilot/core";
 import { ALMA_HOST, ALMA_PATHS } from "../config";
 import { isAllowedUrl, parseUrl, queryParam } from "../http/url";
 import { expandCalendar, type Occurrence } from "./expand";
@@ -81,7 +99,10 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
     // Alma's DESCRIPTION often only repeats the course type ("Vorlesung"); a note says more. A part of a course that Alma
     // describes on its own (B110's "Übungsteil zur Vorlesung" beside its lecture, same title and type) is a series of its own.
     const described = cleanLine(master?.description ?? "");
-    const note = titleKey(described) !== titleKey(master?.category ?? "") && titleKey(described) !== titleKey(title) ? described : "";
+    const note =
+      titleKey(described) !== titleKey(master?.category ?? "") && titleKey(described) !== titleKey(title)
+        ? described
+        : "";
     const id = `alma:${shortHash(`${semester}|${titleKey(title)}${note ? `|${titleKey(note)}` : ""}`)}`;
     let one = series.get(id);
     if (!one) {
@@ -91,8 +112,15 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
       const kind = kindOf(master?.category ?? "", title);
       const sourceUrl = almaCourseLink(master?.url ?? "");
       one = {
-        id, source: "alma", ...(moduleCode ? { moduleCode } : {}), kind, title, ...(group ? { group } : {}), semester,
-        ...(sourceUrl ? { sourceUrl } : {}), ...(note ? { note } : {}),
+        id,
+        source: "alma",
+        ...(moduleCode ? { moduleCode } : {}),
+        kind,
+        title,
+        ...(group ? { group } : {}),
+        semester,
+        ...(sourceUrl ? { sourceUrl } : {}),
+        ...(note ? { note } : {}),
       };
       series.set(id, one);
     }
@@ -107,7 +135,8 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
     const one = seriesFor(occurrence.uid, occurrence.event.summary, occurrence.date);
     if (!one) continue;
     const room = cleanLine(occurrence.event.location) || undefined;
-    const endMinute = occurrence.endDate > occurrence.date ? 1440 : Math.max(occurrence.startMinute, occurrence.endMinute);
+    const endMinute =
+      occurrence.endDate > occurrence.date ? 1440 : Math.max(occurrence.startMinute, occurrence.endMinute);
     const session: Session = {
       seriesId: one.id,
       date: occurrence.date,
@@ -120,7 +149,8 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
       ...(occurrence.uid ? { appointment: shortHash(occurrence.uid) } : {}),
     };
     const list = bySeries.get(one.id) ?? [];
-    if (!list.some((item) => item.session.date === session.date && item.session.startMinute === session.startMinute)) list.push({ occurrence, session });
+    if (!list.some((item) => item.session.date === session.date && item.session.startMinute === session.startMinute))
+      list.push({ occurrence, session });
     bySeries.set(one.id, list);
   }
 
@@ -129,18 +159,28 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
   for (const excluded of expansion.excluded) {
     if (excluded.startMinute === null) continue;
     const one = seriesFor(excluded.uid, "", excluded.date);
-    if (one) excludedBySeries.set(one.id, [...(excludedBySeries.get(one.id) ?? []), { date: excluded.date, startMinute: excluded.startMinute, uid: excluded.uid }]);
+    if (one)
+      excludedBySeries.set(one.id, [
+        ...(excludedBySeries.get(one.id) ?? []),
+        { date: excluded.date, startMinute: excluded.startMinute, uid: excluded.uid },
+      ]);
   }
   for (const [id, list] of bySeries) {
-    const usual = usualSlot(list.filter((item) => item.occurrence.origin === "rule" || item.occurrence.origin === "single"));
+    const usual = usualSlot(
+      list.filter((item) => item.occurrence.origin === "rule" || item.occurrence.origin === "single"),
+    );
     const hasRule = list.some((item) => item.occurrence.origin === "rule");
     const excluded = excludedBySeries.get(id) ?? [];
     const excludedDays = new Set(excluded.map((e) => e.date));
-    const liveDays = new Set(list.filter((item) => item.session.status !== "cancelled").map((item) => item.session.date));
+    const liveDays = new Set(
+      list.filter((item) => item.session.status !== "cancelled").map((item) => item.session.date),
+    );
     for (const { occurrence, session } of list) {
       if (session.status === "cancelled") sessions.push(session);
-      else if (occurrence.origin === "override" || (excludedDays.has(session.date) && occurrence.origin !== "rule")) sessions.push(changed(session, usual));
-      else if (hasRule && occurrence.origin !== "rule" && !isUsual(session, usual)) sessions.push({ ...session, status: "extra" });
+      else if (occurrence.origin === "override" || (excludedDays.has(session.date) && occurrence.origin !== "rule"))
+        sessions.push(changed(session, usual));
+      else if (hasRule && occurrence.origin !== "rule" && !isUsual(session, usual))
+        sessions.push({ ...session, status: "extra" });
       else sessions.push(session);
     }
     for (const gone of excluded) {
@@ -158,8 +198,15 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
       });
     }
   }
-  sessions.sort((a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId));
-  return { kind: "timetable", timetable: { series: [...series.values()], sessions }, allDaySkipped, warnings: expansion.warnings };
+  sessions.sort(
+    (a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId),
+  );
+  return {
+    kind: "timetable",
+    timetable: { series: [...series.values()], sessions },
+    allDaySkipped,
+    warnings: expansion.warnings,
+  };
 }
 
 /** The slot most regular sessions have: time and room. */
@@ -168,7 +215,14 @@ function usualSlot(items: readonly { session: Session }[]): Slot | null {
   for (const { session } of items) {
     if (session.status === "cancelled") continue;
     const key = `${session.startMinute}|${session.endMinute}|${session.room ?? ""}`;
-    const entry = counts.get(key) ?? { slot: { startMinute: session.startMinute, endMinute: session.endMinute, ...(session.room ? { room: session.room } : {}) }, n: 0 };
+    const entry = counts.get(key) ?? {
+      slot: {
+        startMinute: session.startMinute,
+        endMinute: session.endMinute,
+        ...(session.room ? { room: session.room } : {}),
+      },
+      n: 0,
+    };
     entry.n++;
     counts.set(key, entry);
   }

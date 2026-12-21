@@ -25,7 +25,11 @@ export function almaPasswordLogin(credentials: Credentials): Login {
   return { service: "alma", logIn: (session, signal) => logInToAlma(session, credentials, signal) };
 }
 
-async function logInToAlma(session: Session, credentials: Credentials, signal: AbortSignalLike | null): Promise<LoginOutcome> {
+async function logInToAlma(
+  session: Session,
+  credentials: Credentials,
+  signal: AbortSignalLike | null,
+): Promise<LoginOutcome> {
   const username = credentials.username.trim();
   if (!username) return { kind: "missing-credentials" };
   const trace = createLoginTrace();
@@ -33,7 +37,12 @@ async function logInToAlma(session: Session, credentials: Credentials, signal: A
   let passwordSent = false;
   const load = async (at: LoginStep, url: string, form?: FormField[]) => {
     step = at;
-    const page = await session.fetchPage({ url, ...(form ? { form } : {}), redirect: form ? "manual" : "follow", signal });
+    const page = await session.fetchPage({
+      url,
+      ...(form ? { form } : {}),
+      redirect: form ? "manual" : "follow",
+      signal,
+    });
     const root = parseHtml(page.body);
     trace.add(at, page.status, almaPageKind(root));
     return { page, root };
@@ -42,7 +51,12 @@ async function logInToAlma(session: Session, credentials: Credentials, signal: A
     unavailableStatus(page.status, page.headers, ALMA_BRAKES)
       ? { kind: "unavailable", passwordSent, step, status: page.status, error: null, trace: trace.toString() }
       : null;
-  const unclear = (detail: string): LoginOutcome => ({ kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${detail}]` });
+  const unclear = (detail: string): LoginOutcome => ({
+    kind: "unclear",
+    passwordSent,
+    step,
+    trace: `${trace.toString()} [${detail}]`,
+  });
 
   try {
     const start = await load("start", ALMA_ORIGIN + ALMA_PATHS.start);
@@ -68,12 +82,27 @@ async function logInToAlma(session: Session, credentials: Credentials, signal: A
     const failure = classifyAlmaLoginFailure(answer.root);
     if (failure === "rejected") return { kind: "rejected" };
     if (failure === "mfa" || failure === "consent") return { kind: "interactive", reason: failure };
-    if (failure === "maintenance") return { kind: "unavailable", passwordSent, step, status: answer.page.status, error: null, trace: trace.toString() };
+    if (failure === "maintenance")
+      return {
+        kind: "unavailable",
+        passwordSent,
+        step,
+        status: answer.page.status,
+        error: null,
+        trace: trace.toString(),
+      };
     return unclear(`${failure};${almaSignature(answer.root)}`);
   } catch (error) {
     if (!isUniError(error)) throw error;
     if (error.kind === "blocked-host") return unclear("blocked-host");
-    return { kind: "unavailable", passwordSent, step, status: error.status, error: error.kind, trace: trace.toString() };
+    return {
+      kind: "unavailable",
+      passwordSent,
+      step,
+      status: error.status,
+      error: error.kind,
+      trace: trace.toString(),
+    };
   }
 }
 
@@ -112,12 +141,17 @@ export interface Alma {
 export function createAlma(deps: AlmaDeps): Alma {
   const { session } = deps;
 
-  async function runOnce<T>(work: (get: AlmaFetch) => Promise<AlmaResult<T>>, signal: AbortSignalLike | null): Promise<AlmaResult<T>> {
+  async function runOnce<T>(
+    work: (get: AlmaFetch) => Promise<AlmaResult<T>>,
+    signal: AbortSignalLike | null,
+  ): Promise<AlmaResult<T>> {
     const attempt = await deps.logIn(session, signal);
     if (!loggedIn(attempt)) return { kind: "login-failed", attempt };
     const get: AlmaFetch = async (url) => {
       const page = await session.fetchPage({ url, signal });
-      return unavailableStatus(page.status, page.headers, ALMA_BRAKES) ?? { kind: "page", page, root: parseHtml(page.body) };
+      return (
+        unavailableStatus(page.status, page.headers, ALMA_BRAKES) ?? { kind: "page", page, root: parseHtml(page.body) }
+      );
     };
     try {
       return await work(get);

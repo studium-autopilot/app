@@ -1,5 +1,14 @@
 import { Host, HStack, Image, Menu, Picker, Text } from "@expo/ui/swift-ui";
-import { contentShape, font, foregroundStyle, frame, lineLimit, pickerStyle, shapes, tag } from "@expo/ui/swift-ui/modifiers";
+import {
+  contentShape,
+  font,
+  foregroundStyle,
+  frame,
+  lineLimit,
+  pickerStyle,
+  shapes,
+  tag,
+} from "@expo/ui/swift-ui/modifiers";
 import { ICON } from "../tokens/iconSize";
 import { SPACE, TAP } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
@@ -31,19 +40,40 @@ export function MenuButton<K extends string>({
       <Menu
         label={
           hushed ? (
-            <HStack spacing={2} modifiers={[frame({ minWidth: TAP, minHeight: TAP }), contentShape(shapes.rectangle())]}>
+            <HStack
+              spacing={2}
+              modifiers={[frame({ minWidth: TAP, minHeight: TAP }), contentShape(shapes.rectangle())]}
+            >
               <Image systemName="clock" size={ICON.chevron} color={colors.faint} />
               <Image systemName="chevron.up.chevron.down" size={ICON.chevron} color={colors.faint} modifiers={[MARK]} />
             </HStack>
           ) : (
             <HStack spacing={SPACE.xs} modifiers={[frame({ minHeight: TAP }), contentShape(shapes.rectangle())]}>
-              <Text modifiers={[font({ textStyle: "footnote", weight: "semibold" }), foregroundStyle(colors.accentText), lineLimit(1)]}>{current}</Text>
-              <Image systemName="chevron.up.chevron.down" size={ICON.chevron} color={colors.accentText} modifiers={[MARK]} />
+              <Text
+                modifiers={[
+                  font({ textStyle: "footnote", weight: "semibold" }),
+                  foregroundStyle(colors.accentText),
+                  lineLimit(1),
+                ]}
+              >
+                {current}
+              </Text>
+              <Image
+                systemName="chevron.up.chevron.down"
+                size={ICON.chevron}
+                color={colors.accentText}
+                modifiers={[MARK]}
+              />
             </HStack>
           )
         }
       >
-        <Picker<string> label={label} selection={value} onSelectionChange={(key) => onChange(key as K)} modifiers={[pickerStyle("inline")]}>
+        <Picker<string>
+          label={label}
+          selection={value}
+          onSelectionChange={(key) => onChange(key as K)}
+          modifiers={[pickerStyle("inline")]}
+        >
           {options.map((option) => (
             <Text key={option.key} modifiers={[tag(option.key)]}>
               {option.label}

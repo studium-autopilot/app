@@ -14,16 +14,25 @@ export function brakeSuite(name: string, start: StartWorld, _options: { countsRo
     afterAll(() => world?.dispose?.());
 
     const url = (path: string) => `${world.origin}/v1/sync/${path}`;
-    const post = (path: string, body: unknown) => world.fetch(url(path), { method: "POST", headers: json, body: JSON.stringify(body) });
+    const post = (path: string, body: unknown) =>
+      world.fetch(url(path), { method: "POST", headers: json, body: JSON.stringify(body) });
     const put = (member: Member) => putFile(world.fetch, world.origin, member, newPathId(), sealedBytes(1), 29 + 4096);
     const day = async () => {
       await world.settled();
       await world.flush();
-      return (await world.rows<{ day: string; requests: number; unauthenticated: number }>("SELECT day, requests, unauthenticated FROM relay_day ORDER BY day DESC LIMIT 1"))[0]!;
+      return (
+        await world.rows<{ day: string; requests: number; unauthenticated: number }>(
+          "SELECT day, requests, unauthenticated FROM relay_day ORDER BY day DESC LIMIT 1",
+        )
+      )[0]!;
     };
     const setBrake = async (step: number) => {
       const until = (toDayNumber((await day()).day as IsoDate) + 1) * DAY_MS;
-      await world.rows("UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1", step, step === 0 ? 0 : until);
+      await world.rows(
+        "UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1",
+        step,
+        step === 0 ? 0 : until,
+      );
       world.advance(BRAKE_READ_MS);
     };
 
@@ -52,7 +61,12 @@ export function brakeSuite(name: string, start: StartWorld, _options: { countsRo
       const member = await inviteSpace(world.fetch, world.origin, world.invite);
       const etag = (await listFiles(world.fetch, world.origin, member)).headers.get("etag") ?? "";
       const before = await day();
-      await world.rows("UPDATE relay_day SET requests = ?1, unauthenticated = ?2 WHERE day = ?3", BUDGETS.requests - 5, BUDGETS.unauthenticated - 2, before.day);
+      await world.rows(
+        "UPDATE relay_day SET requests = ?1, unauthenticated = ?2 WHERE day = ?3",
+        BUDGETS.requests - 5,
+        BUDGETS.unauthenticated - 2,
+        before.day,
+      );
       world.advance(BRAKE_READ_MS);
       // Unauthenticated flood past sub-budget refuses challenge but leaves devices syncing.
       for (let i = 0; i < 2; i++) expect((await post("challenge", { kind: "invite" })).status).toBe(200);
@@ -62,7 +76,9 @@ export function brakeSuite(name: string, start: StartWorld, _options: { countsRo
       for (let i = 0; i < 4; i++) await listFiles(world.fetch, world.origin, member, etag);
       expect((await listFiles(world.fetch, world.origin, member, etag)).status).toBe(503);
       await world.settled();
-      expect((await world.isolate().fetch(url("files"), { headers: { authorization: member.authorization } })).status).toBe(503);
+      expect(
+        (await world.isolate().fetch(url("files"), { headers: { authorization: member.authorization } })).status,
+      ).toBe(503);
       world.advance(DAY_MS);
       expect((await listFiles(world.fetch, world.origin, member, etag)).status).toBe(304);
     });

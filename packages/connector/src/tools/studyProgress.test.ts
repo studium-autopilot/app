@@ -19,21 +19,44 @@ const ORIENTATION = { met: false, ects: 6, required: 18, deadline: "2027-03-31" 
 
 describe("study_progress orientation", () => {
   it("says module deadlines a Besonderer Teil sets apart from an Orientierungsprüfung", async () => {
-    const out = await progressOf((progress) => ({ ...progress, orientation: { ...ORIENTATION, kind: "moduleDeadline" } }));
-    expect(out.orientation).toEqual({ kind: "module_deadlines", status: "open", ects: 6, required: 18, due: "2027-03-31", note: NOTES.moduleDeadlines });
+    const out = await progressOf((progress) => ({
+      ...progress,
+      orientation: { ...ORIENTATION, kind: "moduleDeadline" },
+    }));
+    expect(out.orientation).toEqual({
+      kind: "module_deadlines",
+      status: "open",
+      ects: 6,
+      required: 18,
+      due: "2027-03-31",
+      note: NOTES.moduleDeadlines,
+    });
     expect(NOTES.moduleDeadlines).toMatch(/^Not an Orientierungsprüfung/);
   });
 
   it("reads an app's orientation without a kind, from before kinds, as the Orientierungsprüfung it always was", async () => {
     const out = await progressOf((progress) => ({ ...progress, orientation: { ...ORIENTATION, met: true } }));
-    expect(out.orientation).toEqual({ kind: "orientierungspruefung", status: "met", ects: 6, required: 18, due: "2027-03-31" });
+    expect(out.orientation).toEqual({
+      kind: "orientierungspruefung",
+      status: "met",
+      ects: 6,
+      required: 18,
+      due: "2027-03-31",
+    });
   });
 });
 
 describe("study_progress grade", () => {
   it("names the parts a degree's Gesamtnote leaves out, with a note on what that means", async () => {
-    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: 2.3, partsMissing: ["minor", "subject"] } }));
-    expect(out.grade).toMatchObject({ current: 2.3, parts_left_out: ["Nebenfach", "Zweites Fach"], note: NOTES.partsLeftOut });
+    const out = await progressOf((progress) => ({
+      ...progress,
+      grade: { ...progress.grade, current: 2.3, partsMissing: ["minor", "subject"] },
+    }));
+    expect(out.grade).toMatchObject({
+      current: 2.3,
+      parts_left_out: ["Nebenfach", "Zweites Fach"],
+      note: NOTES.partsLeftOut,
+    });
   });
 
   it("names each missing part once, however often a snapshot repeats it", async () => {
@@ -43,10 +66,16 @@ describe("study_progress grade", () => {
   });
 
   it("names the missing parts without the note where the grade shows no number they would change", async () => {
-    const out = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: null, outlook: "none", partsMissing: ["minor"] } }));
+    const out = await progressOf((progress) => ({
+      ...progress,
+      grade: { ...progress.grade, current: null, outlook: "none", partsMissing: ["minor"] },
+    }));
     expect(out.grade).toMatchObject({ parts_left_out: ["Nebenfach"] });
     expect(Object.keys(out.grade as object)).not.toContain("note");
-    const outlook = await progressOf((progress) => ({ ...progress, grade: { ...progress.grade, current: null, outlook: "safe", partsMissing: ["minor"] } }));
+    const outlook = await progressOf((progress) => ({
+      ...progress,
+      grade: { ...progress.grade, current: null, outlook: "safe", partsMissing: ["minor"] },
+    }));
     expect(outlook.grade).toMatchObject({ note: NOTES.partsLeftOut });
   });
 

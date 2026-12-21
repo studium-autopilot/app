@@ -41,8 +41,19 @@ export interface Issued {
   response: TokenResponse;
 }
 
-async function slot(platform: Platform, token: string, purpose: "access" | "refresh", grantId: string, key: Uint8Array, expiresAt: number): Promise<TokenSlot> {
-  return { hash: await hashSecret(platform, token), expiresAt, key: await wrapKey(platform, platform.utf8Encode(token), purpose, grantId, key) };
+async function slot(
+  platform: Platform,
+  token: string,
+  purpose: "access" | "refresh",
+  grantId: string,
+  key: Uint8Array,
+  expiresAt: number,
+): Promise<TokenSlot> {
+  return {
+    hash: await hashSecret(platform, token),
+    expiresAt,
+    key: await wrapKey(platform, platform.utf8Encode(token), purpose, grantId, key),
+  };
 }
 
 export const latestRefresh = (tokens: GrantTokens): number =>
@@ -65,7 +76,10 @@ export async function issueTokens(
   const accessExpiresAt = now + LIFETIMES.access;
   const refreshSlot = await slot(platform, refresh, "refresh", grant.id, key, now + LIFETIMES.refreshIdle);
   const tokens: GrantTokens = {
-    access: [...(before?.access ?? []).filter((one) => one.expiresAt > now).slice(-OLDER_ACCESS), await slot(platform, access, "access", grant.id, key, accessExpiresAt)],
+    access: [
+      ...(before?.access ?? []).filter((one) => one.expiresAt > now).slice(-OLDER_ACCESS),
+      await slot(platform, access, "access", grant.id, key, accessExpiresAt),
+    ],
     refresh: options.alongside ? [...(before?.refresh ?? []).slice(-REPLAYS), refreshSlot] : [refreshSlot],
     redeemed: options.redeemed !== undefined ? options.redeemed : (before?.redeemed ?? null),
     issued: [...(before?.issued ?? []), refreshSlot.hash].slice(-ISSUED),
@@ -73,7 +87,13 @@ export async function issueTokens(
   return {
     tokens,
     refreshExpiresAt: latestRefresh(tokens),
-    response: { access_token: access, token_type: "Bearer", expires_in: Math.max(1, Math.floor((accessExpiresAt - now) / 1000)), refresh_token: refresh, scope: grant.scope },
+    response: {
+      access_token: access,
+      token_type: "Bearer",
+      expires_in: Math.max(1, Math.floor((accessExpiresAt - now) / 1000)),
+      refresh_token: refresh,
+      scope: grant.scope,
+    },
   };
 }
 
@@ -100,4 +120,6 @@ export function matchRefresh(tokens: GrantTokens, hash: string, now: number): Re
 
 /** True when `hash` is any live secret of the grant (for revocation). */
 export const holdsToken = (tokens: GrantTokens, hash: string): boolean =>
-  tokens.access.some((one) => one.hash === hash) || tokens.refresh.some((one) => one.hash === hash) || tokens.redeemed?.hash === hash;
+  tokens.access.some((one) => one.hash === hash) ||
+  tokens.refresh.some((one) => one.hash === hash) ||
+  tokens.redeemed?.hash === hash;

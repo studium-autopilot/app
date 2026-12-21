@@ -38,24 +38,59 @@ export function RareScreen() {
   useEffect(() => see(waiting), [see, waitingKey]);
   const context = contents ? folderContext(contents, today) : null;
   const top = contents?.ancestors.length === 0;
-  const whose = contents && context ? joinParts(context.moduleCode ? moduleLabel(study.catalog, context.moduleCode) : (context.course ?? folderTitle(contents.folder)), top ? null : contents.folder.title) : "";
+  const whose =
+    contents && context
+      ? joinParts(
+          context.moduleCode
+            ? moduleLabel(study.catalog, context.moduleCode)
+            : (context.course ?? folderTitle(contents.folder)),
+          top ? null : contents.folder.title,
+        )
+      : "";
   // A group says its kind once several stand on the page; alone, the row's own meta does.
-  const several = rare ? rare.places.length + Number(rare.empty.length > 0) + Number(rare.removed.length > 0) > 1 : false;
+  const several = rare
+    ? rare.places.length + Number(rare.empty.length > 0) + Number(rare.removed.length > 0) > 1
+    : false;
   return (
-    <Screen head={{ title: "Weiteres", back: true, below: whose ? <ModuleLine code={context?.moduleCode ?? null} text={whose} /> : undefined }}>
+    <Screen
+      head={{
+        title: "Weiteres",
+        back: true,
+        below: whose ? <ModuleLine code={context?.moduleCode ?? null} text={whose} /> : undefined,
+      }}
+    >
       {rare && hasRare(rare) ? (
         <View style={{ gap: stack }}>
           {rare.places.map((group) => (
-            <RowGroup key={group.type} label={several ? (group.items.length > 1 ? itemTypePlural(group.type) : itemTypeLabel(group.type)) : undefined}>
+            <RowGroup
+              key={group.type}
+              label={
+                several ? (group.items.length > 1 ? itemTypePlural(group.type) : itemTypeLabel(group.type)) : undefined
+              }
+            >
               {group.items.map((item) => (
                 <ItemRow key={item.id} item={item} kindNamed={several} />
               ))}
             </RowGroup>
           ))}
           {rare.empty.length ? (
-            <RowGroup label={several ? (rare.empty.every((folder) => folder.empty) ? "Leere Ordner" : "Ordner ohne Unterlagen") : undefined}>
+            <RowGroup
+              label={
+                several
+                  ? rare.empty.every((folder) => folder.empty)
+                    ? "Leere Ordner"
+                    : "Ordner ohne Unterlagen"
+                  : undefined
+              }
+            >
               {rare.empty.map((folder) => (
-                <FolderEntryRow key={folder.id} folder={folder} today={today} inList onPress={() => openFolder(folder)} />
+                <FolderEntryRow
+                  key={folder.id}
+                  folder={folder}
+                  today={today}
+                  inList
+                  onPress={() => openFolder(folder)}
+                />
               ))}
             </RowGroup>
           ) : null}

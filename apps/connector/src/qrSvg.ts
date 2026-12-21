@@ -14,14 +14,15 @@ export function qrModules(text: string): { size: number; modules: Uint8Array } {
   return { size: Math.round(Math.sqrt(modules.length)), modules };
 }
 
-const attribute = (text: string) => text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char);
+const attribute = (text: string) =>
+  text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char);
 
 /** `text` as an SVG of one path: each run of dark modules in a row is one rectangle. `label` names it for screen readers. */
 export function qrSvg(text: string, label: string): string {
   const { size, modules } = qrModules(text);
   const runs: string[] = [];
   for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; ) {
+    for (let x = 0; x < size;) {
       if (!modules[y * size + x]) {
         x++;
         continue;

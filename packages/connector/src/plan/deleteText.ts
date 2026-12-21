@@ -34,7 +34,10 @@ const listed = (decks: readonly ListedDeck[]) =>
 
 export const DELETE_ERRORS = {
   required: { message: "decks is required.", hint: "Name the decks to delete by the ids study_plan lists for them." },
-  tooManyDecks: (count: number, max: number) => ({ message: `decks names ${count} ids; at most ${max}.`, hint: "Split them into several calls." }),
+  tooManyDecks: (count: number, max: number) => ({
+    message: `decks names ${count} ids; at most ${max}.`,
+    hint: "Split them into several calls.",
+  }),
   badDeckId: (name: string, token: string) => ({
     message: `${name}: ${JSON.stringify(token)} is not a deck id.`,
     hint: "Use the ids study_plan lists for the decks (deck-…), separated by commas, not the decks' names.",

@@ -113,11 +113,19 @@ export function boxText(session: WidgetSession, width: number, lines: number, co
     lines,
   });
   const line = (text: string, tone: WeekLine["tone"], after = ""): WeekLine => ({ text, tone, after });
-  const name = content.name.map((text, i) => line(text, "name", i === content.name.length - 1 ? (content.roomInline ?? "") : ""));
+  const name = content.name.map((text, i) =>
+    line(text, "name", i === content.name.length - 1 ? (content.roomInline ?? "") : ""),
+  );
   if (content.code) name.unshift(line(content.shortCode ?? code ?? "", "name"));
-  const said = [...name, ...(content.note ?? []).map((text) => line(text, "note")), ...(content.room ?? []).map((text) => line(text, "room"))];
+  const said = [
+    ...name,
+    ...(content.note ?? []).map((text) => line(text, "note")),
+    ...(content.room ?? []).map((text) => line(text, "room")),
+  ];
   if (said.length || !code) return said;
   // Not even the code fits whole: it shrinks to fit (`minScale`), without its programme's prefix where the whole would need more
   // and the catalog shortens it (`WidgetSession.shortCode`).
-  return [line(textWidth(code, "semibold") * WEEK_LAYOUT.minScale <= measured ? code : (session.shortCode ?? code), "name")];
+  return [
+    line(textWidth(code, "semibold") * WEEK_LAYOUT.minScale <= measured ? code : (session.shortCode ?? code), "name"),
+  ];
 }

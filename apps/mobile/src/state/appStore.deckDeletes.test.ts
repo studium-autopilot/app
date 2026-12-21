@@ -7,7 +7,17 @@ import { consentNotice } from "../screens/settings/consentText";
 import type { AssistantChange } from "./assistantChanges";
 import { shownChanges } from "./assistantChanges";
 import { openNodeDb } from "../data/testing/nodeDb";
-import { atConsent, closeStore, closeStores, DEMO_REFRESH_TEST_MS, FIRST_REFRESH_MS, linked, NOON, open, platform } from "./testing/connectorStore";
+import {
+  atConsent,
+  closeStore,
+  closeStores,
+  DEMO_REFRESH_TEST_MS,
+  FIRST_REFRESH_MS,
+  linked,
+  NOON,
+  open,
+  platform,
+} from "./testing/connectorStore";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
 
@@ -25,7 +35,10 @@ const deckIds = (store: Store) => store.getSnapshot().learning.decks.map((row) =
 async function renamedFirst() {
   const opened = await open({ start: "plan-decks" });
   await opened.store.actions.saveUniLogin("demo", "x");
-  await vi.waitFor(() => expect(opened.store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON }), { timeout: FIRST_REFRESH_MS });
+  await vi.waitFor(
+    () => expect(opened.store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON }),
+    { timeout: FIRST_REFRESH_MS },
+  );
   opened.advance(2 * HOUR);
   await opened.store.actions.updateDeck(WEB_DELETED_DECK, { title: "Mathe" });
   opened.advance(-HOUR);
@@ -40,9 +53,16 @@ describe("decks an assistant deletes", () => {
     // A link made now announces that its plan changes may delete decks, and its snapshot names each deck's id.
     const upload = server.requests.find((request) => request.method === "PUT" && request.url.endsWith("/v1/snapshot"));
     expect([upload?.headers[PLAN_HEADER], upload?.headers[DECK_DELETES_HEADER]]).toEqual(["1", "1"]);
-    const link = JSON.parse(server.requests.find((request) => request.url.endsWith("/v1/link") && request.method === "POST")?.body as string) as { key: string };
+    const link = JSON.parse(
+      server.requests.find((request) => request.url.endsWith("/v1/link") && request.method === "POST")?.body as string,
+    ) as { key: string };
     const stored = upload?.headers.authorization?.slice("Bearer ".length).split(".")[0] as string;
-    const opened = await openSnapshot(platform, fromBase64url(link.key) as Uint8Array, stored, upload?.body as Uint8Array);
+    const opened = await openSnapshot(
+      platform,
+      fromBase64url(link.key) as Uint8Array,
+      stored,
+      upload?.body as Uint8Array,
+    );
     expect(opened.kind === "ok" && opened.snapshot.cards?.decks.map((deck) => deck.id)).toContain(WEB_DELETED_DECK);
 
     // The upload's answer listed the change from claude.ai, confirmed: applied at once (and asking again finds nothing new).
@@ -60,7 +80,9 @@ describe("decks an assistant deletes", () => {
     expect(await store.actions.undoAssistantChanges()).toEqual({ undone: 1, kept: 0, shareKept: false });
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
     expect(store.getSnapshot().learning.notes(WEB_DELETED_DECK).length).toBeGreaterThan(0);
-    expect(store.getSnapshot().learning.decks.find((row) => row.deck.id === WEB_DELETED_DECK)?.cardCount).toBeGreaterThan(0);
+    expect(
+      store.getSnapshot().learning.decks.find((row) => row.deck.id === WEB_DELETED_DECK)?.cardCount,
+    ).toBeGreaterThan(0);
     expect(store.getSnapshot().assistantChanges).toEqual([]);
   });
 
@@ -105,15 +127,24 @@ describe("decks an assistant deletes", () => {
     await opened.store.actions.checkPlanChanges();
     await closeStore(opened.store);
     const db = openNodeDb(opened.env.dbPath);
-    const notes = await db.all<{ key: string }>("SELECT key FROM user_row WHERE kind = 'note' AND deleted = 1 AND json_extract(value, '$.deckId') = ? ORDER BY key", [WEB_DELETED_DECK]);
+    const notes = await db.all<{ key: string }>(
+      "SELECT key FROM user_row WHERE kind = 'note' AND deleted = 1 AND json_extract(value, '$.deckId') = ? ORDER BY key",
+      [WEB_DELETED_DECK],
+    );
     const later = notes[0]?.key as string;
     // A later tombstone of one card: the student's Löschen of that card on another device, synced in.
-    await db.run("UPDATE user_row SET updated_at = updated_at + 60000, updated_by = 'other-device' WHERE kind = 'note' AND key = ?", [later]);
+    await db.run(
+      "UPDATE user_row SET updated_at = updated_at + 60000, updated_by = 'other-device' WHERE kind = 'note' AND key = ?",
+      [later],
+    );
     await db.close();
     const again = await open({ env: opened.env, server: opened.server });
     await again.store.actions.undoAssistantChanges();
     expect(deckIds(again.store)).toContain(WEB_DELETED_DECK);
-    const back = again.store.getSnapshot().learning.notes(WEB_DELETED_DECK).map((note) => note.id);
+    const back = again.store
+      .getSnapshot()
+      .learning.notes(WEB_DELETED_DECK)
+      .map((note) => note.id);
     expect([back.length, back.includes(later)]).toEqual([notes.length - 1, false]);
   });
 
@@ -122,7 +153,9 @@ describe("decks an assistant deletes", () => {
     const { store, clock } = await renamedFirst();
     await store.actions.checkPlanChanges();
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
-    expect(assistantLine(store.getSnapshot().assistantChanges, clock.now())?.meta).toBe("1 Stapel hattest du seitdem selbst geändert, er bleibt");
+    expect(assistantLine(store.getSnapshot().assistantChanges, clock.now())?.meta).toBe(
+      "1 Stapel hattest du seitdem selbst geändert, er bleibt",
+    );
   });
 
   it("announces only plan changes for a link at consent 5, so no deletion is sent, until the notice is OK'd", async () => {
@@ -139,7 +172,9 @@ describe("decks an assistant deletes", () => {
     await opened.store.actions.checkPlanChanges();
     expect(opened.server.routes()).toContain("GET /v1/plan/planWeb000000000000000");
     expect(deckIds(opened.store)).toContain(WEB_DELETED_DECK);
-    expect(assistantLine(opened.store.getSnapshot().assistantChanges, opened.clock.now())?.title).toBe("Eine Änderung deines Assistenten ließ sich nicht öffnen.");
+    expect(assistantLine(opened.store.getSnapshot().assistantChanges, opened.clock.now())?.title).toBe(
+      "Eine Änderung deines Assistenten ließ sich nicht öffnen.",
+    );
   });
 
   it("names deck deletion in the consent 5 notice", () => {
@@ -149,11 +184,23 @@ describe("decks an assistant deletes", () => {
 
   it("keeps a record that deleted decks for its 7 days, beyond the 10 the line keeps", () => {
     const record = (i: number, decks: boolean): AssistantChange => ({
-      id: `c${i}`, from: null, sent: i, appliedAt: NOON + i * HOUR, module: null, rows: [], missing: 0, kept: 0, shareKept: false, broken: false,
+      id: `c${i}`,
+      from: null,
+      sent: i,
+      appliedAt: NOON + i * HOUR,
+      module: null,
+      rows: [],
+      missing: 0,
+      kept: 0,
+      shareKept: false,
+      broken: false,
       ...(decks ? { decks: [{ id: "deck-a1", title: "Mathe", notes: [] }] } : {}),
     });
     const records = [record(0, true), ...Array.from({ length: 12 }, (_, i) => record(i + 1, false))];
-    expect(shownChanges(records, NOON + 20 * HOUR).map((one) => one.id)).toEqual([...Array.from({ length: 10 }, (_, i) => `c${12 - i}`), "c0"]);
+    expect(shownChanges(records, NOON + 20 * HOUR).map((one) => one.id)).toEqual([
+      ...Array.from({ length: 10 }, (_, i) => `c${12 - i}`),
+      "c0",
+    ]);
     expect(shownChanges(records, NOON + 8 * 24 * HOUR)).toEqual([]);
   });
 });

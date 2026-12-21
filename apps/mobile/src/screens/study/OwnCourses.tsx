@@ -3,7 +3,20 @@ import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { Button, decimal, ects, freeGrade, joinParts, Row, RowGroup, SafariEnd, showActionSheet, SPACE, TextField, useLayout } from "../../ui";
+import {
+  Button,
+  decimal,
+  ects,
+  freeGrade,
+  joinParts,
+  Row,
+  RowGroup,
+  SafariEnd,
+  showActionSheet,
+  SPACE,
+  TextField,
+  useLayout,
+} from "../../ui";
 
 /** ECTS of one course: halves and tenths as the handbooks give them, at most a whole semester. */
 function parseEcts(text: string): number | null {
@@ -30,9 +43,15 @@ export function OwnCourses({ block }: { block: Block }) {
   const rules = trackRules(study.catalog, study.profile.track);
   // Courses without a block (SQ courses entered before own courses had one) belong to the track's first own block.
   const first = rules.blocks.find((b) => b.pool.kind === "own")?.id;
-  const summary = ectsSummary(study, today).courses.find((c) => c.block === block.id) ?? { passed: 0, max: block.ects.max };
+  const summary = ectsSummary(study, today).courses.find((c) => c.block === block.id) ?? {
+    passed: 0,
+    max: block.ects.max,
+  };
   const graded = rules.grade.groups.some((group) => group.blocks.includes(block.id));
-  const faq = block.pool.kind === "own" && block.pool.module !== undefined ? study.catalog.sources.find((source) => source.id === "faq") : undefined;
+  const faq =
+    block.pool.kind === "own" && block.pool.module !== undefined
+      ? study.catalog.sources.find((source) => source.id === "faq")
+      : undefined;
   const courses = study.courses
     .filter((course) => (course.block ?? first) === block.id)
     .sort((a, b) => Number(b.passed) - Number(a.passed) || a.title.localeCompare(b.title, "de"));
@@ -53,12 +72,23 @@ export function OwnCourses({ block }: { block: Block }) {
   const submit = () => {
     if (!ready || value === null) return;
     const passed = study.courses.find((course) => course.id === editing)?.passed ?? false;
-    void actions.saveOwnCourse(editing, { title, ects: value, passed, block: block.id, ...(grade.kind === "grade" ? { grade: grade.value } : {}) });
+    void actions.saveOwnCourse(editing, {
+      title,
+      ects: value,
+      passed,
+      block: block.id,
+      ...(grade.kind === "grade" ? { grade: grade.value } : {}),
+    });
     reset();
   };
   const longPress = (course: OwnCourse) =>
     showActionSheet(
-      { options: ["Bearbeiten", "Löschen", "Abbrechen"], destructiveButtonIndex: 1, cancelButtonIndex: 2, title: course.title },
+      {
+        options: ["Bearbeiten", "Löschen", "Abbrechen"],
+        destructiveButtonIndex: 1,
+        cancelButtonIndex: 2,
+        title: course.title,
+      },
       (index) => {
         if (index === 0) {
           setEditing(course.id);
@@ -84,13 +114,29 @@ export function OwnCourses({ block }: { block: Block }) {
           <Row
             key={course.id}
             title={course.title}
-            meta={joinParts(ects(course.ects), course.grade !== undefined ? `Note ${freeGrade(course.grade)}` : null, course.passed ? "bestanden" : "geplant")}
-            end={{ kind: "check", checked: course.passed, onToggle: () => save(course, { passed: !course.passed }), label: "Bestanden" }}
+            meta={joinParts(
+              ects(course.ects),
+              course.grade !== undefined ? `Note ${freeGrade(course.grade)}` : null,
+              course.passed ? "bestanden" : "geplant",
+            )}
+            end={{
+              kind: "check",
+              checked: course.passed,
+              onToggle: () => save(course, { passed: !course.passed }),
+              label: "Bestanden",
+            }}
             onLongPress={() => longPress(course)}
           />
         ))}
         {summary.passed > summary.max ? <Row title={`Es zählen höchstens ${ects(summary.max)}.`} /> : null}
-        {faq ? <Row title="Welche Kurse zählen" meta="FAQ des Fachbereichs" end={{ kind: "node", node: <SafariEnd /> }} onPress={() => void Linking.openURL(faq.url)} /> : null}
+        {faq ? (
+          <Row
+            title="Welche Kurse zählen"
+            meta="FAQ des Fachbereichs"
+            end={{ kind: "node", node: <SafariEnd /> }}
+            onPress={() => void Linking.openURL(faq.url)}
+          />
+        ) : null}
       </RowGroup>
       <RowGroup label={editing ? "Kurs ändern" : "Kurs hinzufügen"}>
         <View style={[styles.form, { paddingHorizontal: pad }]}>

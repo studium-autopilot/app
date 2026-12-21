@@ -9,8 +9,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Asien- und Orientwissenschaften 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Asien- und Orientwissenschaften 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2012/`,
+});
 
 export const AOW_2012: Frame = {
   id: "aow2012",
@@ -20,7 +27,11 @@ export const AOW_2012: Frame = {
       { role: "major", count: 1 },
       { role: "minor", count: 1, accepts: "any" },
     ],
-    sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 1089"), at("§ 1 Abs. 7", "S. 1090"), at("§ 3 Abs. 1 und 2 S. 1", "S. 1090")],
+    sources: [
+      at("§ 1 Abs. 5 S. 1 und 3", "S. 1089"),
+      at("§ 1 Abs. 7", "S. 1090"),
+      at("§ 3 Abs. 1 und 2 S. 1", "S. 1090"),
+    ],
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; its grade is inside the
   // Hauptfach's Fachnote by the Besonderer Teil.
@@ -29,7 +40,8 @@ export const AOW_2012: Frame = {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     sources: [at("§ 29 Abs. 2", "S. 1104"), at("§ 22 Abs. 3 S. 2", "S. 1100")],
   },
   combination: { sources: [at("§ 3 Abs. 2 S. 5 und 6", "S. 1090")] },

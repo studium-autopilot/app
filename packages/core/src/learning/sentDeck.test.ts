@@ -5,7 +5,8 @@ const deck = (result: SentDeckResult) => {
   if (result.kind !== "deck") throw new Error(`expected deck, got ${JSON.stringify(result)}`);
   return result;
 };
-const lost = (result: SentDeckResult) => (result.kind === "linesLost" ? result.lost.map((l) => `${l.code}@${l.line}`) : result.kind);
+const lost = (result: SentDeckResult) =>
+  result.kind === "linesLost" ? result.lost.map((l) => `${l.code}@${l.line}`) : result.kind;
 const lines = (n: number, line: (i: number) => string) => Array.from({ length: n }, (_, i) => line(i)).join("\n");
 
 describe("readSentDeck", () => {
@@ -22,10 +23,25 @@ describe("readSentDeck", () => {
   it("enforces byte, line, and card caps", () => {
     const full = `Frage :: ${"ä".repeat(7_995)}x`;
     expect(deck(readSentDeck(full)).cards).toBe(1);
-    expect(readSentDeck(`${full}x`)).toEqual({ kind: "overCap", cap: "bytes", max: SENT_DECK_CAPS.bytes, actual: 16_001 });
-    expect(readSentDeck(lines(401, (i) => `W${i} :: w${i}`))).toEqual({ kind: "overCap", cap: "lines", max: SENT_DECK_CAPS.lines, actual: 401 });
+    expect(readSentDeck(`${full}x`)).toEqual({
+      kind: "overCap",
+      cap: "bytes",
+      max: SENT_DECK_CAPS.bytes,
+      actual: 16_001,
+    });
+    expect(readSentDeck(lines(401, (i) => `W${i} :: w${i}`))).toEqual({
+      kind: "overCap",
+      cap: "lines",
+      max: SENT_DECK_CAPS.lines,
+      actual: 401,
+    });
     const cloze = (n: number) => Array.from({ length: n }, (_, i) => `{{c${i + 1}::w${i}}}`).join(" ");
-    expect(readSentDeck(`${lines(300, (i) => `W${i} ::: w${i}`)}\n\n${cloze(401)}`)).toEqual({ kind: "overCap", cap: "cards", max: SENT_DECK_CAPS.cards, actual: 1_001 });
+    expect(readSentDeck(`${lines(300, (i) => `W${i} ::: w${i}`)}\n\n${cloze(401)}`)).toEqual({
+      kind: "overCap",
+      cap: "cards",
+      max: SENT_DECK_CAPS.cards,
+      actual: 1_001,
+    });
   });
 
   it("flags lost lines: front matter, inner code blocks, unclosed clozes, and mixed blocks", () => {

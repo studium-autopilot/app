@@ -66,7 +66,12 @@ export async function runSync(
   // Told nothing changed since the listing this device holds, it takes that listing (with its own writes since).
   const listing: SyncListing | null =
     answer.kind === "listing"
-      ? { files: answer.files, complete: answer.complete, seq: answer.seq, ...(answer.devices !== undefined ? { devices: answer.devices, open: answer.open === true } : {}) }
+      ? {
+          files: answer.files,
+          complete: answer.complete,
+          seq: answer.seq,
+          ...(answer.devices !== undefined ? { devices: answer.devices, open: answer.open === true } : {}),
+        }
       : answer.kind === "unchanged"
         ? held
         : null;
@@ -80,7 +85,14 @@ export async function runSync(
   // (an own file that didn't come) leaves no mark of the other account or the older app behind. What this device learnt of the
   // other devices' files (`carried` and the rest) goes with the marks: nothing of the old files licenses a write of the new ones.
   if (availability.kind === "ready" && !sameAccount) {
-    await set({ ...NO_OWN_FILES, ...NO_CARRIED, account: availability.account, read: {}, listed: null, format: SYNC_FORMAT });
+    await set({
+      ...NO_OWN_FILES,
+      ...NO_CARRIED,
+      account: availability.account,
+      read: {},
+      listed: null,
+      format: SYNC_FORMAT,
+    });
   } else if (rt.device[key].format !== SYNC_FORMAT) {
     await set({ read: {}, format: SYNC_FORMAT, coveredState: null, carried: {} });
   } else if (rt.device[key].carried === null) {
@@ -98,26 +110,48 @@ export async function runSync(
   // rows, so what this device wrote or left covered there goes, and the state is written whole, in this sync or the next.
   const marks = incoming.ownStateUnreadable ? { ...stored, wroteState: null, coveredState: null } : stored;
   // This device's own state file holds what it never wrote: another device writes this folder under the same id.
-  const foreign = incoming.ownState !== null && marks.wroteState !== null && ![marks.wroteState, marks.writingState].includes(incoming.ownState);
+  const foreign =
+    incoming.ownState !== null &&
+    marks.wroteState !== null &&
+    ![marks.wroteState, marks.writingState].includes(incoming.ownState);
   // The covered state rests on the other devices' files as this device read them: with one of them gone or gone back it doesn't
   // any more. It goes in the same step as the marks of what was read, also when no own file is written in this sync (its own one
   // didn't come), so the next sync writes the state whole. A backend whose writes cost nothing (iCloud) has none: this device
   // writes its state file after every merge that changed it.
-  const { lost, coveredState, covering } = foreign || !backend.skipEchoWrites ? UNCOVERED : await covered(rt, marks, incoming, listing);
+  const { lost, coveredState, covering } =
+    foreign || !backend.skipEchoWrites ? UNCOVERED : await covered(rt, marks, incoming, listing);
   const merged = await merge(rt, incoming, foreign ? newDeviceId(rt) : null);
   // What the reads showed of the other devices' months is recorded wherever their read marks are (`carry.ts`): a file marked read
   // isn't read again, so a lack it showed and nothing recorded would never be carried.
   const observe = (writes: boolean) =>
-    carry ? carryFolders(rt, backend, { key, listing, months: incoming.months, devices: listing.devices ?? stored.devices, writes }) : null;
+    carry
+      ? carryFolders(rt, backend, {
+          key,
+          listing,
+          months: incoming.months,
+          devices: listing.devices ?? stored.devices,
+          writes,
+        })
+      : null;
   if (merged.renamed) {
     const seen = await observe(false);
     if (!syncing(rt, key)) return { kind: "skipped" };
-    await set({ read: incoming.read, problem: null, notWhole: notWholeAfter(stored.notWhole, incoming.months, me), ...(seen ? seen.values : {}) });
+    await set({
+      read: incoming.read,
+      problem: null,
+      notWhole: notWholeAfter(stored.notWhole, incoming.months, me),
+      ...(seen ? seen.values : {}),
+    });
     return { kind: "synced", merged };
   }
   for (const path of lost) delete incoming.read[path];
   const own = {
-    ...marks, key, covering, coveredState, read: incoming.read, months: incoming.months,
+    ...marks,
+    key,
+    covering,
+    coveredState,
+    read: incoming.read,
+    months: incoming.months,
     starting: (hash: string) => set({ writingState: hash }),
   };
   const written = incoming.ownPending ? null : await writeOwnFiles(rt, backend, own, listing);
@@ -135,13 +169,18 @@ export async function runSync(
     // This device holds what it wrote: a file at the version the backend answered isn't read back.
     read: without({ ...incoming.read, ...ownVersions(writes) }, carried?.dropped ?? []),
     listed: nextListing(listing, writes),
-    ...(written ? { wroteState: written.wroteState, coveredState: written.coveredState, wroteMonths: written.wroteMonths } : { wroteState: marks.wroteState, coveredState }),
+    ...(written
+      ? { wroteState: written.wroteState, coveredState: written.coveredState, wroteMonths: written.wroteMonths }
+      : { wroteState: marks.wroteState, coveredState }),
     ...(carried ? carried.values : {}),
     notWhole: notWholeAfter(stored.notWhole, incoming.months, me),
     lastSyncAt: complete ? rt.deps.clock.now() : marks.lastSyncAt,
     ...(listing.devices !== undefined ? { devices: listing.devices, open: listing.open === true } : {}),
     // The backend's refusal of this device first (a write's, then a read's), then no room, then a newer app's files.
-    problem: refused === "removed" || refused === "paused" || refused === "writes-paused" ? refused : (incoming.refused ?? (full ? "full" : incoming.newer ? "newer-app" : null)),
+    problem:
+      refused === "removed" || refused === "paused" || refused === "writes-paused"
+        ? refused
+        : (incoming.refused ?? (full ? "full" : incoming.newer ? "newer-app" : null)),
   });
   return { kind: "synced", merged };
 }
@@ -178,7 +217,12 @@ function seenOf(row: SyncRow): { seenAt: number; seenSha: string | null } | null
   } catch {
     return null;
   }
-  if (!isRecord(value) || typeof value.seenAt !== "number" || !(typeof value.seenSha === "string" || value.seenSha === null)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.seenAt !== "number" ||
+    !(typeof value.seenSha === "string" || value.seenSha === null)
+  )
+    return null;
   return { seenAt: value.seenAt, seenSha: value.seenSha };
 }
 
@@ -192,7 +236,10 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
   const onboardedBefore = rt.user.onboarded;
   const reloaded = await mergeWrite(rt, async (tx) => {
     const held = new Map((await allRows(tx)).map((row): [string, SyncRow] => [rowId(row), row]));
-    const rows = rowsToApply(held, incoming.rows.filter((row) => row.kind !== SEEN_KIND));
+    const rows = rowsToApply(
+      held,
+      incoming.rows.filter((row) => row.kind !== SEEN_KIND),
+    );
     const optionsBefore = await loadOptionVersions(tx);
     await putSyncedRows(tx, rows);
     const events = await mergeEvents(tx, incoming.events, optionsBefore);
@@ -205,7 +252,8 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
       // Before the commit, as the stamps above: a write queued behind this transaction stamps under the new id.
       rt.stamper.rename(renamed);
     }
-    if (!renamed && rows.length === 0 && events.added === 0 && !events.replayedAll) return { rows, events, renamed, state: null };
+    if (!renamed && rows.length === 0 && events.added === 0 && !events.replayedAll)
+      return { rows, events, renamed, state: null };
     const user = await loadUserState(tx);
     return { rows, events, renamed, state: { user, learning: await loadLearning(tx, renamed ?? rt.device.deviceId) } };
   });
@@ -218,7 +266,8 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
   const seen: SyncRow[] = [];
   for (const row of mergeRows(incoming.rows.filter((one) => one.kind === SEEN_KIND)).values()) {
     const value = seenOf(row);
-    if (value && (await rt.documentStore.applySeen({ id: row.key, ...value, t: row.t, by: row.device }))) seen.push(row);
+    if (value && (await rt.documentStore.applySeen({ id: row.key, ...value, t: row.t, by: row.device })))
+      seen.push(row);
   }
   if (seen.length > 0) await refreshDocumentsView(rt);
   rt.stamper.observe(latestStamp(seen));
@@ -229,4 +278,3 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
     renamed: reloaded.renamed !== null,
   };
 }
-

@@ -49,13 +49,17 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
  * What the regulations' early deadline is. A part's Besonderer Teil may set deadlines for single modules instead of an
  * Orientierungsprüfung (KRPO 2021 § 32), which an assistant must not call one; an app before kinds sent only the former.
  */
-const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = { orientationExam: "orientierungspruefung", moduleDeadline: "module_deadlines" };
+const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = {
+  orientationExam: "orientierungspruefung",
+  moduleDeadline: "module_deadlines",
+};
 
 /**
  * Whether the grade shows a number the missing parts would change (`current`, an outlook): only then does `parts_left_out` need
  * its note. A degree without any (one with a Fachnote in Punkten has no Gesamtnote) carries the list alone.
  */
-const qualifies = (row: { current?: number; outlook?: string }) => row.current !== undefined || (row.outlook !== undefined && row.outlook !== "none");
+const qualifies = (row: { current?: number; outlook?: string }) =>
+  row.current !== undefined || (row.outlook !== undefined && row.outlook !== "none");
 
 const PUNKTE = "punkte";
 
@@ -67,11 +71,31 @@ type Grade = AgentProgress["grade"];
  */
 function gradeRow(grade: Grade) {
   const groups = grade.groups.map((group) =>
-    compact({ weight: group.weight, ects: group.ects, mean: group.points ?? group.mean ?? undefined, scale: group.points === undefined ? undefined : PUNKTE }),
+    compact({
+      weight: group.weight,
+      ects: group.ects,
+      mean: group.points ?? group.mean ?? undefined,
+      scale: group.points === undefined ? undefined : PUNKTE,
+    }),
   );
-  const parts = grade.parts?.map((part) => compact({ name: part.name, grade: part.points ?? part.grade, scale: part.points === undefined ? undefined : PUNKTE, ects: part.ects }));
+  const parts = grade.parts?.map((part) =>
+    compact({
+      name: part.name,
+      grade: part.points ?? part.grade,
+      scale: part.points === undefined ? undefined : PUNKTE,
+      ects: part.ects,
+    }),
+  );
   const own = grade.points ?? onGermanScale(grade);
-  return compact({ scale: grade.points ? PUNKTE : undefined, current: own.current ?? undefined, target: own.target, outlook: own.outlook, needs: own.needs, groups, parts });
+  return compact({
+    scale: grade.points ? PUNKTE : undefined,
+    current: own.current ?? undefined,
+    target: own.target,
+    outlook: own.outlook,
+    needs: own.needs,
+    groups,
+    parts,
+  });
 }
 
 /**
@@ -88,7 +112,12 @@ const GERMAN_PASS = 4;
 
 /** The notes a result needs: why there is no Gesamtnote, and what Punkte are, each only where it applies. */
 function gradeNote(grade: Grade | undefined, modules: readonly AgentModule[]): string | undefined {
-  const punkte = modules.some((module) => module.points !== undefined) || (grade !== undefined && (grade.points !== undefined || grade.groups.some((g) => g.points !== undefined) || grade.parts?.some((p) => p.points !== undefined)));
+  const punkte =
+    modules.some((module) => module.points !== undefined) ||
+    (grade !== undefined &&
+      (grade.points !== undefined ||
+        grade.groups.some((g) => g.points !== undefined) ||
+        grade.parts?.some((p) => p.points !== undefined)));
   const notes = [grade?.mixedScales ? NOTES.noOverall : "", punkte ? NOTES.punkte : ""].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }
@@ -98,49 +127,96 @@ export const studyProgress: ToolDefinition = {
   ...TOOL_TEXT.study_progress,
   personal: true,
   params: { module: { kind: "module", description: FIELD_TEXT.module } },
-  outputSchema: output({ as_of: O, programme: O, ects: O, grade: O, orientation: O, areas: A, milestones: A, modules: A, note: S, truncated: B, next: S }, ["as_of", "programme"]),
+  outputSchema: output(
+    {
+      as_of: O,
+      programme: O,
+      ects: O,
+      grade: O,
+      orientation: O,
+      areas: A,
+      milestones: A,
+      modules: A,
+      note: S,
+      truncated: B,
+      next: S,
+    },
+    ["as_of", "programme"],
+  ),
   run(args, { record, clock: now }) {
     const snapshot = record.snapshot;
     const words = args.modules("module");
     const filter = resolveModules(words, snapshot);
     if (!filter.ok) return filter;
     const { profile, progress } = snapshot;
-    const programme = compact({ name: profile.programme.name, study_semester: profile.studySemester ?? undefined, track: profile.track ?? undefined });
+    const programme = compact({
+      name: profile.programme.name,
+      study_semester: profile.studySemester ?? undefined,
+      track: profile.track ?? undefined,
+    });
     if (filter.codes !== null) {
       const picked = snapshot.modules.filter((module) => matches(filter.codes, module.code));
       const modules = picked.map((module) => moduleRow(module, snapshot, true));
       const body = compact({ programme, modules, note: gradeNote(undefined, picked) });
-      return { ok: true, value: fitList(personal(record, now.now(), body), "modules", () => NEXT.narrow("study_progress")) };
+      return {
+        ok: true,
+        value: fitList(personal(record, now.now(), body), "modules", () => NEXT.narrow("study_progress")),
+      };
     }
     const { ects, grade, orientation, areas, milestones } = progress;
     const listed = snapshot.modules.filter((module) => module.inPlan || module.status !== "open");
     const row = gradeRow(grade);
-    const value = personal(record, now.now(), compact({
-      programme,
-      ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
-      grade: compact({
-        ...row,
-        // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
-        parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
-        note: grade.partsMissing?.length && qualifies(row) ? NOTES.partsLeftOut : undefined,
+    const value = personal(
+      record,
+      now.now(),
+      compact({
+        programme,
+        ects: {
+          done: ects.earned,
+          required: ects.total,
+          by_block: ects.blocks.map((block) => ({
+            name: block.name,
+            done: block.earned,
+            min: block.min,
+            max: block.max,
+          })),
+        },
+        grade: compact({
+          ...row,
+          // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
+          parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
+          note: grade.partsMissing?.length && qualifies(row) ? NOTES.partsLeftOut : undefined,
+        }),
+        orientation: orientation
+          ? compact({
+              kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
+              status: orientation.met ? "met" : "open",
+              ects: orientation.ects,
+              required: orientation.required,
+              due: orientation.deadline,
+              note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
+            })
+          : undefined,
+        areas: areas?.map((area) => ({
+          name: area.name,
+          ects: area.ects,
+          min: area.min,
+          max: area.max,
+          state: area.state,
+        })),
+        milestones: milestones.map((milestone) =>
+          compact({
+            kind: milestone.kind,
+            date: milestone.date,
+            state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open",
+            past: milestone.past,
+            estimated: milestone.estimated,
+          }),
+        ),
+        modules: listed.map((module) => moduleRow(module, snapshot, false)),
+        note: gradeNote(grade, listed),
       }),
-      orientation: orientation
-        ? compact({
-            kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
-            status: orientation.met ? "met" : "open",
-            ects: orientation.ects,
-            required: orientation.required,
-            due: orientation.deadline,
-            note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
-          })
-        : undefined,
-      areas: areas?.map((area) => ({ name: area.name, ects: area.ects, min: area.min, max: area.max, state: area.state })),
-      milestones: milestones.map((milestone) =>
-        compact({ kind: milestone.kind, date: milestone.date, state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open", past: milestone.past, estimated: milestone.estimated }),
-      ),
-      modules: listed.map((module) => moduleRow(module, snapshot, false)),
-      note: gradeNote(grade, listed),
-    }));
+    );
     return { ok: true, value: fitList(value, "modules", () => NEXT.narrow("study_progress")) };
   },
 };

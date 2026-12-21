@@ -48,7 +48,9 @@ export type AttestRefusal =
   /** A development key where only production is accepted, or no App Attest AAGUID. */
   | "environment";
 
-export type AttestationCheck = { ok: true; environment: "production" | "development" } | { ok: false; reason: AttestRefusal };
+export type AttestationCheck =
+  | { ok: true; environment: "production" | "development" }
+  | { ok: false; reason: AttestRefusal };
 
 /** `cert` was signed by `issuer`: issuer names match and the signature verifies under the issuer's key. */
 /** The nonce the credential certificate carries: SEQUENCE { [1] { OCTET STRING } }. */
@@ -71,7 +73,11 @@ interface AuthData {
 function readAuthData(bytes: Uint8Array): AuthData | null {
   // rpIdHash 32, flags 1, counter 4, AAGUID 16, credential id length 2, credential id, then its COSE key.
   if (bytes.length < 55) return null;
-  const counter = ((bytes[33] as number) << 24) + ((bytes[34] as number) << 16) + ((bytes[35] as number) << 8) + (bytes[36] as number);
+  const counter =
+    ((bytes[33] as number) << 24) +
+    ((bytes[34] as number) << 16) +
+    ((bytes[35] as number) << 8) +
+    (bytes[36] as number);
   const length = ((bytes[53] as number) << 8) + (bytes[54] as number);
   if (55 + length > bytes.length || !((bytes[32] as number) & 0x40)) return null;
   return {
@@ -132,8 +138,15 @@ export async function verifyAttestation(
   if (!parsed) return refuse("format");
   const { leaf, intermediate } = parsed;
   // Apple's CAs say they are; Android's attestation certificates often don't, so only App Attest asks.
-  if (!intermediate.ca || !root.ca || !(await signedBy(platform, leaf, intermediate)) || !(await signedBy(platform, intermediate, root))) return refuse("chain");
-  if ([leaf, intermediate, root].some((cert) => input.now < cert.notBefore || input.now > cert.notAfter)) return refuse("expired");
+  if (
+    !intermediate.ca ||
+    !root.ca ||
+    !(await signedBy(platform, leaf, intermediate)) ||
+    !(await signedBy(platform, intermediate, root))
+  )
+    return refuse("chain");
+  if ([leaf, intermediate, root].some((cert) => input.now < cert.notBefore || input.now > cert.notAfter))
+    return refuse("expired");
 
   let nonce: Uint8Array | null;
   try {
@@ -143,13 +156,23 @@ export async function verifyAttestation(
   }
   const expected = await platform.crypto.sha256(concatBytes(parsed.authData, input.clientDataHash));
   if (!nonce || !equal(nonce, expected)) return refuse("nonce");
-  if (leaf.key.kind !== "ec" || leaf.key.curve !== "P-256" || !equal(await platform.crypto.sha256(leaf.key.point), input.keyId)) return refuse("key");
+  if (
+    leaf.key.kind !== "ec" ||
+    leaf.key.curve !== "P-256" ||
+    !equal(await platform.crypto.sha256(leaf.key.point), input.keyId)
+  )
+    return refuse("key");
 
   const authData = readAuthData(parsed.authData);
   if (!authData) return refuse("format");
   if (!equal(authData.rpIdHash, await platform.crypto.sha256(platform.utf8Encode(config.appId)))) return refuse("app");
   if (authData.counter !== 0) return refuse("counter");
-  const environment = authData.aaguid === AAGUID.production ? "production" : authData.aaguid === AAGUID.development ? "development" : null;
+  const environment =
+    authData.aaguid === AAGUID.production
+      ? "production"
+      : authData.aaguid === AAGUID.development
+        ? "development"
+        : null;
   if (environment === null || (environment === "development" && !config.development)) return refuse("environment");
   if (!equal(authData.credentialId, input.keyId)) return refuse("key");
   return { ok: true, environment };
@@ -164,7 +187,10 @@ export function appAttester(platform: Platform, config: AppAttestConfig): Attest
     kind: "app-attest",
     async verify(proof, clientData, now) {
       const keyId = typeof proof.key_id === "string" ? fromBase64(proof.key_id) : null;
-      const object = typeof proof.object === "string" && proof.object.length <= MAX_ATTESTATION_TEXT ? fromBase64(proof.object) : null;
+      const object =
+        typeof proof.object === "string" && proof.object.length <= MAX_ATTESTATION_TEXT
+          ? fromBase64(proof.object)
+          : null;
       if (keyId === null || keyId.length !== 32 || object === null) return { ok: false, reason: UNREADABLE };
       const clientDataHash = await platform.crypto.sha256(platform.utf8Encode(clientData));
       const check = await verifyAttestation(platform, config, { object, keyId, clientDataHash, now });

@@ -67,7 +67,12 @@ export function holdsInJson(text: Uint8Array): boolean {
 
 /** The sealed file at its largest: what `PUT /v1/files/<id>` takes, and the most R2 keeps of one. */
 export const MAX_SEALED_FILE_BYTES =
-  1 + LENGTH_BYTES + MAX_ABOUT_JSON + PIECE_OVERHEAD + MAX_CHUNKS * (LENGTH_BYTES + PIECE_OVERHEAD) + base64Length(MAX_FILE_BYTES);
+  1 +
+  LENGTH_BYTES +
+  MAX_ABOUT_JSON +
+  PIECE_OVERHEAD +
+  MAX_CHUNKS * (LENGTH_BYTES + PIECE_OVERHEAD) +
+  base64Length(MAX_FILE_BYTES);
 /** The smallest that can be one: the version byte, a description and one chunk of one character group. */
 export const MIN_SEALED_FILE_BYTES = 1 + 2 * (LENGTH_BYTES + PIECE_OVERHEAD) + 4 + 4;
 
@@ -83,16 +88,21 @@ export interface FileAbout {
 }
 
 /** What sealing needs: AES-GCM and random bytes, which the app's expo-crypto has, and UTF-8. */
-export type FileSealPlatform = Pick<Platform, "utf8Encode"> & { crypto: Pick<ConnectorCrypto, "randomBytes" | "aesGcmEncrypt"> };
+export type FileSealPlatform = Pick<Platform, "utf8Encode"> & {
+  crypto: Pick<ConnectorCrypto, "randomBytes" | "aesGcmEncrypt">;
+};
 /** What opening needs. */
-export type FileOpenPlatform = Pick<Platform, "utf8Encode" | "utf8Decode"> & { crypto: Pick<ConnectorCrypto, "aesGcmDecrypt"> };
+export type FileOpenPlatform = Pick<Platform, "utf8Encode" | "utf8Decode"> & {
+  crypto: Pick<ConnectorCrypto, "aesGcmDecrypt">;
+};
 
 type Piece = "about" | `chunk:${number}:${"more" | "last"}`;
 
 const associatedData = (platform: Pick<Platform, "utf8Encode">, linkId: string, requestId: string, piece: Piece) =>
   platform.utf8Encode(`studium-autopilot file v${FILE_BLOB_VERSION}\n${linkId}\n${requestId}\n${piece}`);
 
-const isCount = (value: unknown, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= max;
+const isCount = (value: unknown, max: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= max;
 
 /** The description as JSON holds it, or null when it isn't one. */
 export function readFileAbout(value: unknown): FileAbout | null {
@@ -104,9 +114,21 @@ export function readFileAbout(value: unknown): FileAbout | null {
   return { name, type: type as FileType, bytes, pages };
 }
 
-async function sealPiece(platform: FileSealPlatform, key: Uint8Array, linkId: string, requestId: string, piece: Piece, plain: Uint8Array): Promise<Uint8Array> {
+async function sealPiece(
+  platform: FileSealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  piece: Piece,
+  plain: Uint8Array,
+): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
-  const sealed = await platform.crypto.aesGcmEncrypt(key, iv, plain, associatedData(platform, linkId, requestId, piece));
+  const sealed = await platform.crypto.aesGcmEncrypt(
+    key,
+    iv,
+    plain,
+    associatedData(platform, linkId, requestId, piece),
+  );
   const out = new Uint8Array(LENGTH_BYTES + IV_BYTES + sealed.length);
   new DataView(out.buffer).setUint32(0, IV_BYTES + sealed.length);
   out.set(iv, LENGTH_BYTES);
@@ -118,17 +140,43 @@ async function sealPiece(platform: FileSealPlatform, key: Uint8Array, linkId: st
  * The device's side: `file` (exactly `about.bytes`) sealed for the link's request. `chunkBytes`, a multiple of 3, is what each
  * chunk holds of the file; a smaller one keeps less in memory at once.
  */
-export async function sealFile(platform: FileSealPlatform, key: Uint8Array, linkId: string, requestId: string, about: FileAbout, file: Uint8Array, chunkBytes = CHUNK_FILE_BYTES): Promise<Uint8Array> {
-  if (readFileAbout(about) === null || file.length !== about.bytes) throw new Error("The description doesn't fit the file.");
-  if (!Number.isInteger(chunkBytes) || chunkBytes <= 0 || chunkBytes % 3 !== 0 || base64Length(chunkBytes) > MAX_CHUNK_TEXT) throw new Error("A chunk holds a multiple of 3 bytes, at most 786,432.");
+export async function sealFile(
+  platform: FileSealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  about: FileAbout,
+  file: Uint8Array,
+  chunkBytes = CHUNK_FILE_BYTES,
+): Promise<Uint8Array> {
+  if (readFileAbout(about) === null || file.length !== about.bytes)
+    throw new Error("The description doesn't fit the file.");
+  if (
+    !Number.isInteger(chunkBytes) ||
+    chunkBytes <= 0 ||
+    chunkBytes % 3 !== 0 ||
+    base64Length(chunkBytes) > MAX_CHUNK_TEXT
+  )
+    throw new Error("A chunk holds a multiple of 3 bytes, at most 786,432.");
   const count = Math.ceil(file.length / chunkBytes);
   if (count > MAX_CHUNKS) throw new Error(`At most ${MAX_CHUNKS} chunks.`);
-  const json = platform.utf8Encode(JSON.stringify({ name: about.name, type: about.type, bytes: about.bytes, pages: about.pages }));
+  const json = platform.utf8Encode(
+    JSON.stringify({ name: about.name, type: about.type, bytes: about.bytes, pages: about.pages }),
+  );
   if (json.length > MAX_ABOUT_JSON) throw new Error("The description is too long.");
   const pieces = [await sealPiece(platform, key, linkId, requestId, "about", json)];
   for (let index = 0; index < count; index++) {
     const text = base64Ascii(file.subarray(index * chunkBytes, (index + 1) * chunkBytes));
-    pieces.push(await sealPiece(platform, key, linkId, requestId, `chunk:${index}:${index === count - 1 ? "last" : "more"}`, text));
+    pieces.push(
+      await sealPiece(
+        platform,
+        key,
+        linkId,
+        requestId,
+        `chunk:${index}:${index === count - 1 ? "last" : "more"}`,
+        text,
+      ),
+    );
   }
   const out = new Uint8Array(1 + pieces.reduce((total, piece) => total + piece.length, 0));
   out[0] = FILE_BLOB_VERSION;
@@ -145,7 +193,10 @@ export async function sealFile(platform: FileSealPlatform, key: Uint8Array, link
  * it). `undecryptable`: a piece doesn't open under K for this link, request and place; `invalid`: the layout, the description or
  * the chunks' sizes aren't a file's.
  */
-export type FileOpen = { kind: "ok"; about: FileAbout; chunks: Uint8Array[]; length: number } | { kind: "undecryptable" } | { kind: "invalid" };
+export type FileOpen =
+  | { kind: "ok"; about: FileAbout; chunks: Uint8Array[]; length: number }
+  | { kind: "undecryptable" }
+  | { kind: "invalid" };
 
 /** The place of the piece at `at`, or null when the bytes there can't be one of at most `max` plaintext bytes. */
 function pieceAt(blob: Uint8Array, at: number, max: number): { start: number; end: number } | null {
@@ -156,12 +207,31 @@ function pieceAt(blob: Uint8Array, at: number, max: number): { start: number; en
   return { start, end: start + length };
 }
 
-const openPiece = (platform: FileOpenPlatform, key: Uint8Array, linkId: string, requestId: string, piece: Piece, sealed: Uint8Array) =>
-  platform.crypto.aesGcmDecrypt(key, sealed.subarray(0, IV_BYTES), sealed.subarray(IV_BYTES), associatedData(platform, linkId, requestId, piece));
+const openPiece = (
+  platform: FileOpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  piece: Piece,
+  sealed: Uint8Array,
+) =>
+  platform.crypto.aesGcmDecrypt(
+    key,
+    sealed.subarray(0, IV_BYTES),
+    sealed.subarray(IV_BYTES),
+    associatedData(platform, linkId, requestId, piece),
+  );
 
 /** The server's side: the file the device stored for the link's request, opened piece by piece. */
-export async function openFile(platform: FileOpenPlatform, key: Uint8Array, linkId: string, requestId: string, blob: Uint8Array): Promise<FileOpen> {
-  if (blob.length < MIN_SEALED_FILE_BYTES || blob.length > MAX_SEALED_FILE_BYTES || blob[0] !== FILE_BLOB_VERSION) return { kind: "invalid" };
+export async function openFile(
+  platform: FileOpenPlatform,
+  key: Uint8Array,
+  linkId: string,
+  requestId: string,
+  blob: Uint8Array,
+): Promise<FileOpen> {
+  if (blob.length < MIN_SEALED_FILE_BYTES || blob.length > MAX_SEALED_FILE_BYTES || blob[0] !== FILE_BLOB_VERSION)
+    return { kind: "invalid" };
   const head = pieceAt(blob, 1, MAX_ABOUT_JSON);
   if (head === null) return { kind: "invalid" };
   const json = await openPiece(platform, key, linkId, requestId, "about", blob.subarray(head.start, head.end));
@@ -176,7 +246,7 @@ export async function openFile(platform: FileOpenPlatform, key: Uint8Array, link
   const expected = base64Length(about.bytes);
   const chunks: Uint8Array[] = [];
   let length = 0;
-  for (let at = head.end; at < blob.length; ) {
+  for (let at = head.end; at < blob.length;) {
     const place = pieceAt(blob, at, MAX_CHUNK_TEXT);
     if (place === null || chunks.length === MAX_CHUNKS) return { kind: "invalid" };
     const piece: Piece = `chunk:${chunks.length}:${place.end === blob.length ? "last" : "more"}`;

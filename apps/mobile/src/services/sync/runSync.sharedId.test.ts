@@ -28,7 +28,9 @@ afterEach(async () => {
 
 /** Every rating a device's log holds, as what was rated when: a rating held twice shows twice. */
 const ratings = async (rt: Runtime) =>
-  (await allEvents(rt.db)).flatMap((event) => (event.kind === "rate" ? [`${event.cardId}@${event.t}:${event.rating}`] : [])).sort();
+  (await allEvents(rt.db))
+    .flatMap((event) => (event.kind === "rate" ? [`${event.cardId}@${event.t}:${event.rating}`] : []))
+    .sort();
 
 /** An iPhone with two cards that synced once, and its database moved to a second iPhone: both open with one id. */
 async function transfer(start: number) {
@@ -103,8 +105,20 @@ describe("two iPhones with one device id, after a transfer that carried the cont
   });
 
   it.each([
-    ["the old iPhone rates on into the next month", [["old", "A", 4], ["old", "B", 2]]],
-    ["both rate again in the next month, the old iPhone later", [["new", "A", 2], ["old", "B", 4]]],
+    [
+      "the old iPhone rates on into the next month",
+      [
+        ["old", "A", 4],
+        ["old", "B", 2],
+      ],
+    ],
+    [
+      "both rate again in the next month, the old iPhone later",
+      [
+        ["new", "A", 2],
+        ["old", "B", 4],
+      ],
+    ],
   ] as const)("keeps every rating once when %s", async (_, december) => {
     // 30 Nov, 22:00 Berlin: both rate once, one month file for both.
     const d = await transfer(Date.UTC(2026, 10, 30, 21, 0));
@@ -166,7 +180,11 @@ describe("two iPhones with one device id, after a transfer that carried the cont
     await runSync(phone.rt, cloud.backend());
     const oldId = phone.rt.device.deviceId;
     // The other iPhone with this id wrote the folder since.
-    const foreign = JSON.stringify({ v: 1, device: oldId, rows: [["deck", deck, now + 1, oldId, false, '{"title":"Mikro"}']] });
+    const foreign = JSON.stringify({
+      v: 1,
+      device: oldId,
+      rows: [["deck", deck, now + 1, oldId, false, '{"title":"Mikro"}']],
+    });
     cloud.put(oldId, STATE_FILE, foreign);
     now += MIN;
     await runSync(phone.rt, cloud.backend());
@@ -195,7 +213,10 @@ describe("two iPhones with one device id, after a transfer that carried the cont
     const deck = await addDeck(phone.rt, { title: "Makro", moduleCode: null });
     await runSync(phone.rt, cloud.backend());
     const oldId = phone.rt.device.deviceId;
-    const rows = [["deck", deck, now + 1, oldId, 0, { title: "Mikro" }], ["documentSeen", "1001", now + 1, oldId, 0, { seenAt: 1, seenSha: "a" }]];
+    const rows = [
+      ["deck", deck, now + 1, oldId, 0, { title: "Mikro" }],
+      ["documentSeen", "1001", now + 1, oldId, 0, { seenAt: 1, seenSha: "a" }],
+    ];
     cloud.put(oldId, STATE_FILE, JSON.stringify({ v: 1, device: oldId, rows }));
     now += MIN;
     // The merge committed; the app is killed while it takes in the acknowledgments, before the sync stores its marks.
@@ -239,7 +260,13 @@ describe("two iPhones with one device id, after a transfer that carried the cont
     // Another deck; the app is killed right after its state file was written, before the sync kept the file's hash.
     await addDeck(phone.rt, { title: "Mikro", moduleCode: null });
     const base = cloud.backend();
-    const killed = { ...base, write: async (device: string, name: string, text: string) => (await base.write(device, name, text), Promise.reject(new Error("killed"))) };
+    const killed = {
+      ...base,
+      write: async (device: string, name: string, text: string) => (
+        await base.write(device, name, text),
+        Promise.reject(new Error("killed"))
+      ),
+    };
     await expect(runSync(phone.rt, killed)).rejects.toThrow("killed");
     await closeRuntime(phone.rt);
     now += MIN;

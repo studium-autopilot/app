@@ -37,7 +37,11 @@ export const originOf = (row: SyncRow): string => row.origin ?? "student";
 /** The row in the one form every device writes and reads: `origin` and `effectiveAt` only where they aren't the defaults. */
 export function canonicalRow(row: SyncRow): SyncRow {
   const { origin, effectiveAt: from, ...rest } = row;
-  return { ...rest, ...(origin !== undefined && origin !== "student" ? { origin } : {}), ...(from !== undefined && from !== row.t ? { effectiveAt: from } : {}) };
+  return {
+    ...rest,
+    ...(origin !== undefined && origin !== "student" ? { origin } : {}),
+    ...(from !== undefined && from !== row.t ? { effectiveAt: from } : {}),
+  };
 }
 
 /** One key per row across kinds. */
@@ -67,7 +71,12 @@ const mergeVersions = (a: SyncRow, b: SyncRow): SyncRow => {
 
 const sameRow = (a: SyncRow, b: SyncRow): boolean =>
   a === b ||
-  (a.value === b.value && a.t === b.t && a.device === b.device && a.deleted === b.deleted && originOf(a) === originOf(b) && effectiveAt(a) === effectiveAt(b));
+  (a.value === b.value &&
+    a.t === b.t &&
+    a.device === b.device &&
+    a.deleted === b.deleted &&
+    originOf(a) === originOf(b) &&
+    effectiveAt(a) === effectiveAt(b));
 
 /** Every row of the sets, each as its merged version: commutative, associative and idempotent. */
 export function mergeRows(...sets: readonly (readonly SyncRow[])[]): Map<string, SyncRow> {

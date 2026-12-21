@@ -19,7 +19,8 @@ export const MAX_TEXT_BYTES = 32 * 1024 * 1024;
 export const isSealedFileLength = (length: number): boolean =>
   Number.isSafeInteger(length) && length >= BOX_OVERHEAD + PAD_BLOCK && (length - BOX_OVERHEAD) % PAD_BLOCK === 0;
 
-const fileAad = (platform: RelayPlatform, ref: FileRef) => platform.utf8Encode(`studium-autopilot relay file v1\n${ref.space}\n${ref.device}\n${ref.name}`);
+const fileAad = (platform: RelayPlatform, ref: FileRef) =>
+  platform.utf8Encode(`studium-autopilot relay file v1\n${ref.space}\n${ref.device}\n${ref.name}`);
 
 export type FileSeal =
   | { kind: "sealed"; bytes: Uint8Array }
@@ -29,13 +30,21 @@ export type FileSeal =
   /** The text starts with U+FEFF, which opening refuses (`text.ts`); the sync's JSON never does. */
   | { kind: "byte-order-mark" };
 
-export async function sealFile(platform: RelayPlatform, keys: SpaceKeys, ref: FileRef, text: string): Promise<FileSeal> {
+export async function sealFile(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  ref: FileRef,
+  text: string,
+): Promise<FileSeal> {
   const part = invalidFilePart(ref);
   if (part) return { kind: "invalid", part };
   if (startsWithByteOrderMark(text)) return { kind: "byte-order-mark" };
   const plain = platform.utf8Encode(text);
   if (plain.length > MAX_TEXT_BYTES) return { kind: "too-large" };
-  return { kind: "sealed", bytes: await sealBox(platform, keys.file, pad(await platform.gzip(plain)), fileAad(platform, ref)) };
+  return {
+    kind: "sealed",
+    bytes: await sealBox(platform, keys.file, pad(await platform.gzip(plain)), fileAad(platform, ref)),
+  };
 }
 
 /**
@@ -49,7 +58,12 @@ export type FileOpen = { kind: "ok"; text: string } | { kind: "failed"; reason: 
 
 const failed = (reason: FileFailure): FileOpen => ({ kind: "failed", reason });
 
-export async function openFile(platform: RelayPlatform, keys: SpaceKeys, ref: FileRef, bytes: Uint8Array): Promise<FileOpen> {
+export async function openFile(
+  platform: RelayPlatform,
+  keys: SpaceKeys,
+  ref: FileRef,
+  bytes: Uint8Array,
+): Promise<FileOpen> {
   if (invalidFilePart(ref)) return failed("invalid-part");
   if (bytes.length > 0 && bytes[0] !== BOX_VERSION) return failed("version");
   if (!isSealedFileLength(bytes.length)) return failed("format");

@@ -64,7 +64,9 @@ function cookieHostOf(url: string): { host: string; https: boolean } {
 }
 
 function reachOf(host: string): readonly string[] {
-  const hosts = Object.values(SERVICE_HOSTS).filter((list) => list.includes(host)).flat();
+  const hosts = Object.values(SERVICE_HOSTS)
+    .filter((list) => list.includes(host))
+    .flat();
   return hosts.length ? Array.from(new Set(hosts)) : [host];
 }
 
@@ -117,8 +119,7 @@ function parse(url: string, line: string, now: number): Cookie | null {
       // A Secure cookie only from a secure answer (RFC 6265bis 5.6).
       if (!https) return null;
       cookie.secure = true;
-    }
-    else if (key === "path" && value.startsWith("/")) cookie.path = value;
+    } else if (key === "path" && value.startsWith("/")) cookie.path = value;
     else if (key === "max-age" && /^-?\d+$/.test(value)) maxAge = Number(value);
     else if (key === "expires") cookie.expiresAt = parseCookieDate(value) ?? cookie.expiresAt;
   }
@@ -130,7 +131,8 @@ export function createCookieJar(): CookieJar {
   const cookies = new Map<string, Cookie>();
   const keyOf = (c: Cookie) => `${c.domain}|${c.path}|${c.name}`;
   const live = (c: Cookie, now: number) => c.expiresAt === null || c.expiresAt > now;
-  const reaches = (c: Cookie, host: string) => host !== "" && (c.hostOnly ? c.domain === host : domainMatches(host, c.domain) && c.reach.includes(host));
+  const reaches = (c: Cookie, host: string) =>
+    host !== "" && (c.hostOnly ? c.domain === host : domainMatches(host, c.domain) && c.reach.includes(host));
 
   return {
     store(url, setCookies, now) {

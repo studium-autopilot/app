@@ -26,7 +26,10 @@ describe("connecting the uni login", () => {
     stores.push(store);
     expect(await store.actions.saveUniLogin("zxabc02", "typo")).toBe("rejected");
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "verified", userName: "zxabc01" });
-    expect([await env.secrets.get("uni.username"), await env.secrets.get("uni.password")]).toEqual(["zxabc01", "still-works"]);
+    expect([await env.secrets.get("uni.username"), await env.secrets.get("uni.password")]).toEqual([
+      "zxabc01",
+      "still-works",
+    ]);
   });
 
   it("shows a pause as over once its time has passed, with nothing else changed", async () => {
@@ -38,7 +41,10 @@ describe("connecting the uni login", () => {
     await env.secrets.set("uni.password", "still-works");
     const db = openNodeDb(env.dbPath);
     const fresh = { pausedUntil: null, interactive: null };
-    const paused = { rejectedAt: null, services: { ilias: { ...fresh, pausedUntil: now + 3_600_000 }, alma: fresh, mail: fresh } };
+    const paused = {
+      rejectedAt: null,
+      services: { ilias: { ...fresh, pausedUntil: now + 3_600_000 }, alma: fresh, mail: fresh },
+    };
     await db.run("INSERT OR REPLACE INTO device_value (key, value) VALUES ('loginState', ?)", [JSON.stringify(paused)]);
     await db.close();
     const store = createAppStore({ ...env.deps(clock), autoRefresh: false });
@@ -52,7 +58,10 @@ describe("connecting the uni login", () => {
 });
 
 describe("the result of a new Uni-Login", () => {
-  const done = (outcome: Extract<LoginAttempt, { kind: "done" }>["outcome"]): LoginAttempt => ({ kind: "done", outcome });
+  const done = (outcome: Extract<LoginAttempt, { kind: "done" }>["outcome"]): LoginAttempt => ({
+    kind: "done",
+    outcome,
+  });
   const unavailable = (status: number | null, error: "network" | "timeout" | "vpn-required" | null) =>
     done({ kind: "unavailable", passwordSent: true, step: "password", status, error, trace: "" });
 
@@ -78,7 +87,11 @@ describe("the result of a new Uni-Login", () => {
   it("doesn't call a login without credentials rejected", async () => {
     expect(outcomeOf(done({ kind: "missing-credentials" }))).toBe("incomplete");
     const env = createTestEnvironment();
-    const store = createAppStore({ ...env.deps(MONDAY), transport: createDemoTransport({ clock: MONDAY }), autoRefresh: false });
+    const store = createAppStore({
+      ...env.deps(MONDAY),
+      transport: createDemoTransport({ clock: MONDAY }),
+      autoRefresh: false,
+    });
     stores.push(store);
     expect(await store.actions.saveUniLogin("zxabc01", "")).toBe("incomplete");
     expect(await store.actions.saveUniLogin("  ", "secret")).toBe("incomplete");

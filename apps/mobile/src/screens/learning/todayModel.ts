@@ -20,20 +20,39 @@ export interface TodayRow {
  * says when it is due instead ("bis So 22.11."; review o4 #7: Heute tagged it while the headline didn't count it).
  */
 export function todayRows(plan: PlanSnapshot, todos: readonly Todo[], today: IsoDate): TodayRow[] {
-  const rows = [...plan.today.map((pick) => ({ pick, done: false })), ...plan.done.map((pick) => ({ pick, done: true }))];
-  rows.sort((a, b) => a.pick.rank - b.pick.rank || (a.pick.due < b.pick.due ? -1 : a.pick.due > b.pick.due ? 1 : 0) || (a.pick.id < b.pick.id ? -1 : 1));
+  const rows = [
+    ...plan.today.map((pick) => ({ pick, done: false })),
+    ...plan.done.map((pick) => ({ pick, done: true })),
+  ];
+  rows.sort(
+    (a, b) =>
+      a.pick.rank - b.pick.rank ||
+      (a.pick.due < b.pick.due ? -1 : a.pick.due > b.pick.due ? 1 : 0) ||
+      (a.pick.id < b.pick.id ? -1 : 1),
+  );
   return rows.map(({ pick, done }): TodayRow => {
     if (pick.kind === "todo") {
-      return { pick, done, title: todos.find((t) => t.id === pick.todoId)?.text ?? "To-do", meta: joinParts(minutes(pick.minutes), `fällig ${shortDate(pick.due, today)}`), overdue: false };
+      return {
+        pick,
+        done,
+        title: todos.find((t) => t.id === pick.todoId)?.text ?? "To-do",
+        meta: joinParts(minutes(pick.minutes), `fällig ${shortDate(pick.due, today)}`),
+        overdue: false,
+      };
     }
-    const chapter = plan.modules.find((m) => m.moduleCode === pick.moduleCode)?.chapters.find((c) => c.key === pick.key);
+    const chapter = plan.modules
+      .find((m) => m.moduleCode === pick.moduleCode)
+      ?.chapters.find((c) => c.key === pick.key);
     const overdue = Boolean(chapter && chapter.flags.overdue && chapter.share < 1 - 1e-6);
     const parts = chapter ? chapter.parts.filter((p) => pick.parts.includes(p.key)).map((p) => p.number) : [];
     const size =
       pick.part !== undefined
         ? `heute ${minutes(pick.minutes)} von ${minutes(pick.part)}`
         : parts.length
-          ? joinParts(`Unterkapitel ${parts.length > 1 ? `${parts[0]}–${parts[parts.length - 1]}` : parts[0]}`, minutes(pick.minutes))
+          ? joinParts(
+              `Unterkapitel ${parts.length > 1 ? `${parts[0]}–${parts[parts.length - 1]}` : parts[0]}`,
+              minutes(pick.minutes),
+            )
           : minutes(pick.minutes);
     return {
       pick,
@@ -66,7 +85,9 @@ export function todayRest(plan: PlanSnapshot): RestGroup[] {
   const rows = restOfWeek(plan.modules, plan.chart, [...plan.today, ...plan.done]).flatMap((rest) => {
     const module = plan.modules.find((m) => m.moduleCode === rest.moduleCode);
     const chapter = module?.chapters[rest.chapter];
-    return module && chapter && rest.after === undefined && chapter.share < 1 - 1e-6 ? [{ module, chapter, later: rest.later }] : [];
+    return module && chapter && rest.after === undefined && chapter.share < 1 - 1e-6
+      ? [{ module, chapter, later: rest.later }]
+      : [];
   });
   return (["late", "due"] as const).flatMap((key) => {
     const group = rows.filter((row) => row.chapter.flags.overdue === (key === "late"));
@@ -100,7 +121,9 @@ export function learningTile(plan: PlanTotals, cards: number): { value: string; 
   const progress = todayProgress(plan).text;
   if (open > 0) return { value: minutes(open), sub: joinParts(progress, due) };
   if (due) return plan.spent > 0 ? { value: due, sub: `${minutes(plan.spent)} abgehakt` } : { value: due };
-  return plan.spent > 0 ? { value: "geschafft", sub: `${minutes(plan.spent)} abgehakt` } : { value: "nichts eingeplant" };
+  return plan.spent > 0
+    ? { value: "geschafft", sub: `${minutes(plan.spent)} abgehakt` }
+    : { value: "nichts eingeplant" };
 }
 
 /**

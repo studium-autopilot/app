@@ -26,7 +26,12 @@ export function createWebFiles(sha256: (bytes: Uint8Array) => Promise<string>): 
 
   const full = (path: string) => {
     const [top = "", ...rest] = path.split("/");
-    const base = top === "Device" || (top === "Documents" && active === "device") ? "Device" : top === "Documents" ? "iCloud" : top;
+    const base =
+      top === "Device" || (top === "Documents" && active === "device")
+        ? "Device"
+        : top === "Documents"
+          ? "iCloud"
+          : top;
     return [base, ...rest].filter(Boolean).join("/");
   };
   const addParents = (path: string) => {
@@ -46,7 +51,8 @@ export function createWebFiles(sha256: (bytes: Uint8Array) => Promise<string>): 
       const [name = "", ...below] = file.slice(prefix.length).split("/");
       names.set(name, below.length > 0 || (names.get(name) ?? false));
     }
-    for (const dir of dirs) if (dir !== path && dir.startsWith(prefix)) names.set(dir.slice(prefix.length).split("/")[0] ?? "", true);
+    for (const dir of dirs)
+      if (dir !== path && dir.startsWith(prefix)) names.set(dir.slice(prefix.length).split("/")[0] ?? "", true);
     names.delete("");
     return names;
   };

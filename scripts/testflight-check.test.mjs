@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { audienceProblem, audienceSummary } from "./testflight-check.mjs";
 
 const philip = { name: "Team (Expo)", isInternalGroup: true, publicLinkEnabled: false, testerCount: 1 };
-const tester = (testerCount, more = {}) => ({ name: "Tester", isInternalGroup: false, publicLinkEnabled: false, testerCount, ...more });
+const tester = (testerCount, more = {}) => ({
+  name: "Tester",
+  isInternalGroup: false,
+  publicLinkEnabled: false,
+  testerCount,
+  ...more,
+});
 
 describe("audienceProblem", () => {
   it("takes Philip's group alone, or with the Tester group of at most one tester", () => {

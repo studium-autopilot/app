@@ -4,13 +4,40 @@ import { CODE_SHAPES } from "./moduleCodeShapes";
 
 describe("isModuleCode", () => {
   it("accepts the catalogue's forms", () => {
-    for (const code of ["B110", "SQ100", "DS320", "BA302", "B3X1", "E371A", "CM5_02", "MA5_10", "WE4_01", "QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"]) {
+    for (const code of [
+      "B110",
+      "SQ100",
+      "DS320",
+      "BA302",
+      "B3X1",
+      "E371A",
+      "CM5_02",
+      "MA5_10",
+      "WE4_01",
+      "QDS-FO1",
+      "QDS-EC1a",
+      "QDS-EC10",
+      "QDS-MT",
+    ]) {
       expect(isModuleCode(code), code).toBe(true);
     }
   });
 
   it("rejects anything else", () => {
-    for (const code of ["b110", "B11", "B1100", "WS26", "ABCDE100", " B110", "CM5_2", "MA6_02", "WE5_01", "QDS-F1", "QDS-FO123", "QDS-MX"]) {
+    for (const code of [
+      "b110",
+      "B11",
+      "B1100",
+      "WS26",
+      "ABCDE100",
+      " B110",
+      "CM5_2",
+      "MA6_02",
+      "WE5_01",
+      "QDS-F1",
+      "QDS-FO123",
+      "QDS-MX",
+    ]) {
       expect(isModuleCode(code), code).toBe(false);
     }
   });
@@ -25,7 +52,7 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("QDS-EC1a Econometrics I")).toBe("QDS-EC1a");
   });
 
-  it("finds a Biology Master's code behind the \"Bio-\" its handbooks print before it", () => {
+  it('finds a Biology Master\'s code behind the "Bio-" its handbooks print before it', () => {
     expect(moduleCodeInText("Bio-BEE-008 Field Work")).toBe("BEE-008");
     expect(moduleCodeInText("BEE-008 Field Work")).toBe("BEE-008");
     expect(moduleCodeInText("Bio-MIB-207 Microbiome Study")).toBe("MIB-207");

@@ -102,8 +102,16 @@ export function createStudyView(): StudyView {
       choices: ReadonlyMap<string, string>,
       today: IsoDate,
     ): readonly StudyEvent[] => {
-      const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
-      return courseRegistrationEvents({ central, alma, relevance: { catalog, profile, modules, timeline }, hidden, choices }, today);
+      const timeline = studyTimeline(
+        profile,
+        calendar,
+        today,
+        trackRules(catalog, profile.track).regularStudySemesters,
+      );
+      return courseRegistrationEvents(
+        { central, alma, relevance: { catalog, profile, modules, timeline }, hidden, choices },
+        today,
+      );
     },
   );
 
@@ -121,22 +129,45 @@ export function createStudyView(): StudyView {
       choices: ReadonlyMap<string, string>,
       today: IsoDate,
     ): { mine: Timetable; courses: readonly CourseGroups[] } => {
-      const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
+      const timeline = studyTimeline(
+        profile,
+        calendar,
+        today,
+        trackRules(catalog, profile.track).regularStudySemesters,
+      );
       const relevance = { catalog, profile, modules, timeline };
-      const relevant = new Set(central.series.filter((series) => isRelevantSeries(series, relevance, today)).map((series) => series.id));
-      const mine = { series: central.series.filter((s) => relevant.has(s.id)), sessions: central.sessions.filter((s) => relevant.has(s.seriesId)) };
+      const relevant = new Set(
+        central.series.filter((series) => isRelevantSeries(series, relevance, today)).map((series) => series.id),
+      );
+      const mine = {
+        series: central.series.filter((s) => relevant.has(s.id)),
+        sessions: central.sessions.filter((s) => relevant.has(s.seriesId)),
+      };
       return { mine, courses: courseGroups(mine, alma, ilias, choices, semesterOfDate(today)) };
     },
   );
-  const groupDays = memo((courses: readonly CourseGroups[], alma: Timetable): MyGroupDays => myGroupDays(courses, alma));
+  const groupDays = memo((courses: readonly CourseGroups[], alma: Timetable): MyGroupDays =>
+    myGroupDays(courses, alma),
+  );
 
   const followed = memo(
-    (central: readonly StudyEvent[], offers: readonly StudyEvent[], interests: Interests, ilias: readonly StudyEvent[]): readonly StudyEvent[] =>
-      [...central, ...offers, ...ilias].filter((event) => isFollowed(event, interests)),
+    (
+      central: readonly StudyEvent[],
+      offers: readonly StudyEvent[],
+      interests: Interests,
+      ilias: readonly StudyEvent[],
+    ): readonly StudyEvent[] => [...central, ...offers, ...ilias].filter((event) => isFollowed(event, interests)),
   );
-  const events = memo((dates: readonly StudyEvent[], own: readonly StudyEvent[], days: MyGroupDays): readonly StudyEvent[] => [...forMyGroups(dates, days), ...own]);
+  const events = memo(
+    (dates: readonly StudyEvent[], own: readonly StudyEvent[], days: MyGroupDays): readonly StudyEvent[] => [
+      ...forMyGroups(dates, days),
+      ...own,
+    ],
+  );
   // Every weekday's date of a sheet, also those `forMyGroups` left out: a tick switched off clears them too (`StudyData.groupDates`).
-  const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] => dates.filter((event) => event.forGroups !== undefined));
+  const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] =>
+    dates.filter((event) => event.forGroups !== undefined),
+  );
 
   const study = memo(
     (
@@ -151,7 +182,19 @@ export function createStudyView(): StudyView {
       courseWindows: readonly StudyEvent[],
       sheets: readonly StudyEvent[],
       almaSeries: readonly CourseSeries[],
-    ): StudyData => ({ catalog, calendar, profile, modules, events: all, eventStates, courses, memberships, courseWindows, groupDates: sheets, almaSeries }),
+    ): StudyData => ({
+      catalog,
+      calendar,
+      profile,
+      modules,
+      events: all,
+      eventStates,
+      courses,
+      memberships,
+      courseWindows,
+      groupDates: sheets,
+      almaSeries,
+    }),
   );
 
   const timetable = memo(
@@ -164,7 +207,17 @@ export function createStudyView(): StudyView {
       ilias: readonly IliasGroupText[],
       choices: ReadonlyMap<string, string>,
     ): TimetableView => {
-      const { mine, courses } = groups(central, alma, data.catalog, data.calendar, data.profile, data.modules, ilias, choices, today);
+      const { mine, courses } = groups(
+        central,
+        alma,
+        data.catalog,
+        data.calendar,
+        data.profile,
+        data.modules,
+        ilias,
+        choices,
+        today,
+      );
       const merged = mergeTimetables({ alma, central: withMyGroups(mine, courses), centralAll: central });
       return { timetable: { ...merged, hiddenSeries: hidden }, courses };
     },
@@ -174,11 +227,43 @@ export function createStudyView(): StudyView {
     calendar,
     study: (input) => {
       const { central, alma } = input.timetables;
-      const windows = enrollments(central, alma, input.catalog, input.calendar, input.profile, input.modules, input.hiddenSeries, input.groupChoices, input.today);
-      const { courses } = groups(central, alma, input.catalog, input.calendar, input.profile, input.modules, input.iliasGroups, input.groupChoices, input.today);
+      const windows = enrollments(
+        central,
+        alma,
+        input.catalog,
+        input.calendar,
+        input.profile,
+        input.modules,
+        input.hiddenSeries,
+        input.groupChoices,
+        input.today,
+      );
+      const { courses } = groups(
+        central,
+        alma,
+        input.catalog,
+        input.calendar,
+        input.profile,
+        input.modules,
+        input.iliasGroups,
+        input.groupChoices,
+        input.today,
+      );
       const dates = followed(input.central, input.offers, input.interests, input.ilias);
       const all = events(dates, input.own, groupDays(courses, alma));
-      return study(input.catalog, input.calendar, input.profile, input.modules, all, input.eventStates, input.courses, input.memberships, windows, groupDates(dates), alma.series);
+      return study(
+        input.catalog,
+        input.calendar,
+        input.profile,
+        input.modules,
+        all,
+        input.eventStates,
+        input.courses,
+        input.memberships,
+        windows,
+        groupDates(dates),
+        alma.series,
+      );
     },
     timetable,
   };

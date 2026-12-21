@@ -7,7 +7,14 @@
  * courses (docs/demo.md says what Studium's semesters then read). Zielnote 2,0 against a Gesamtnote of 1,81, so the Zielnote
  * reads "Erreicht"; a better one typed in the harness reads "Nicht erreicht". Every grade is invented.
  */
-import { nextSemester, semesterOfDate, type Clock, type EventState, type ModuleState, type SemesterName } from "@studium-autopilot/core";
+import {
+  nextSemester,
+  semesterOfDate,
+  type Clock,
+  type EventState,
+  type ModuleState,
+  type SemesterName,
+} from "@studium-autopilot/core";
 import { demoDay } from "../dates";
 import type { DemoUserData } from "../student/userData";
 
@@ -19,12 +26,33 @@ type Passed = readonly [code: string, grade: number, semester: number, countsIn?
  * the thesis' 12, 30 ECTS a semester and 21 in the sixth; the key skills' 9 are the three courses of `DONE_COURSES`.
  */
 const PASSED: readonly Passed[] = [
-  ["B110", 2.3, 1], ["E101", 1.7, 1], ["S100", 2.7, 1], ["S110", 2.0, 1], ["B180", 2.0, 1],
-  ["B130", 2.3, 2], ["B200", 3.0, 2], ["E130", 1.3, 2], ["E170", 2.0, 2], ["S111", 2.7, 2],
-  ["B240", 2.3, 3], ["E210", 1.7, 3], ["E230", 1.3, 3], ["S220", 2.0, 3], ["E311", 1.7, 3],
-  ["E313", 1.3, 4], ["E314", 1.7, 4], ["E315", 2.0, 4], ["E333", 1.3, 4], ["B220", 2.3, 4, "electiveStudies"],
-  ["E374", 1.3, 5], ["E375", 1.7, 5], ["E376", 2.0, 5], ["B290", 1.7, 5, "electiveStudies"], ["B250", 2.0, 5, "electiveStudies"],
-  ["E330", 1.7, 6], ["BA302", 1.3, 6],
+  ["B110", 2.3, 1],
+  ["E101", 1.7, 1],
+  ["S100", 2.7, 1],
+  ["S110", 2.0, 1],
+  ["B180", 2.0, 1],
+  ["B130", 2.3, 2],
+  ["B200", 3.0, 2],
+  ["E130", 1.3, 2],
+  ["E170", 2.0, 2],
+  ["S111", 2.7, 2],
+  ["B240", 2.3, 3],
+  ["E210", 1.7, 3],
+  ["E230", 1.3, 3],
+  ["S220", 2.0, 3],
+  ["E311", 1.7, 3],
+  ["E313", 1.3, 4],
+  ["E314", 1.7, 4],
+  ["E315", 2.0, 4],
+  ["E333", 1.3, 4],
+  ["B220", 2.3, 4, "electiveStudies"],
+  ["E374", 1.3, 5],
+  ["E375", 1.7, 5],
+  ["E376", 2.0, 5],
+  ["B290", 1.7, 5, "electiveStudies"],
+  ["B250", 2.0, 5, "electiveStudies"],
+  ["E330", 1.7, 6],
+  ["BA302", 1.3, 6],
 ];
 
 const DONE_COURSES = [
@@ -46,7 +74,12 @@ export function doneUserData(clock: Clock, hidden: readonly string[]): DemoUserD
   return {
     profile: { studyStart, track: "economics", leaveSemesters: [], targetGrade: 2.0 },
     moduleStates: PASSED.map(([code, grade, n, countsIn]): ModuleState => ({
-      code, status: "passed", grade, attempt: 1, plannedSemester: semester(n), ...(countsIn ? { countsIn } : {}),
+      code,
+      status: "passed",
+      grade,
+      attempt: 1,
+      plannedSemester: semester(n),
+      ...(countsIn ? { countsIn } : {}),
     })),
     courses: DONE_COURSES,
     todos: [],

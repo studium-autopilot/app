@@ -47,7 +47,10 @@ export function planWeeks(chart: SemesterChart, modules: readonly OverdueModule[
   const late = new Set(modules.filter((m) => m.overdue > 0).map((m) => m.moduleCode));
   const overdue = chart.weeks
     .slice(0, Math.max(0, chart.currentWeek))
-    .reduce((sum, week) => sum + week.modules.reduce((n, load) => n + (late.has(load.moduleCode) ? load.overdue : 0), 0), 0);
+    .reduce(
+      (sum, week) => sum + week.modules.reduce((n, load) => n + (late.has(load.moduleCode) ? load.overdue : 0), 0),
+      0,
+    );
   const chapters = modules.reduce((n, m) => n + m.overdue, 0);
   const shown = chart.weeks.slice(from);
   const spread = Math.min(shown.length, catchUpWeeks(chapters));
@@ -104,7 +107,13 @@ export function hourTicks(maxMinutes: number): { hours: number; ticks: { hours: 
  * wide) but kept inside the `width` of the weeks, and takes the first row where it doesn't touch the chip before it. In week
  * order, so a row reads left to right.
  */
-export function chipRows(weeks: readonly number[], unit: number, chip: number, width: number, gap = 3): { left: number; row: number }[] {
+export function chipRows(
+  weeks: readonly number[],
+  unit: number,
+  chip: number,
+  width: number,
+  gap = 3,
+): { left: number; row: number }[] {
   const ends: number[] = [];
   const order = weeks.map((week, i) => ({ week, i })).sort((a, b) => a.week - b.week || a.i - b.i);
   const placed = weeks.map(() => ({ left: 0, row: 0 }));
@@ -124,7 +133,14 @@ export function chipRows(weeks: readonly number[], unit: number, chip: number, w
  * the code would run past the weeks' right end (review o4 #8: unlabelled dots). Each takes the first row where it doesn't touch
  * the mark before it, in the order they stand.
  */
-export function markRows(weeks: readonly number[], widths: readonly number[], unit: number, width: number, dot = 8, gap = 4): { left: number; row: number; flipped: boolean }[] {
+export function markRows(
+  weeks: readonly number[],
+  widths: readonly number[],
+  unit: number,
+  width: number,
+  dot = 8,
+  gap = 4,
+): { left: number; row: number; flipped: boolean }[] {
   const placed = weeks.map((week, i) => {
     const centre = (week + 0.5) * unit;
     const w = widths[i] ?? dot;
@@ -158,7 +174,10 @@ export function axisNow(firstMonth: number | null, grow: number, space = 8): key
  * The longest stretch of `span` (in week units) that no break crosses, where "Prüfungsvorbereitung" stands: its bracket ran
  * through "Pause" where the break lies in the weeks of exam preparation (review of round O5). Null when breaks cover it all.
  */
-export function freeStretch(span: { from: number; to: number }, breaks: readonly { from: number; to: number }[]): { from: number; to: number } | null {
+export function freeStretch(
+  span: { from: number; to: number },
+  breaks: readonly { from: number; to: number }[],
+): { from: number; to: number } | null {
   let best: { from: number; to: number } | null = null;
   let from = span.from;
   for (const b of [...breaks].sort((x, y) => x.from - y.from)) {

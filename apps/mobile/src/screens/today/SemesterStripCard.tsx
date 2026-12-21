@@ -4,11 +4,34 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { semesterStrip, type StripKind, type StripWeek } from "./semesterStrip";
 import { stripColours } from "./stripColours";
 import { semesterValue } from "./TodayTiles";
-import { capsHeadBeside, Card, enclosing, joinParts, RADIUS, SPACE, textScale, Txt, TYPE, useLayout, useTheme, WeekBox } from "../../ui";
+import {
+  capsHeadBeside,
+  Card,
+  enclosing,
+  joinParts,
+  RADIUS,
+  SPACE,
+  textScale,
+  Txt,
+  TYPE,
+  useLayout,
+  useTheme,
+  WeekBox,
+} from "../../ui";
 
-const LABEL: Readonly<Record<StripKind, string>> = { lecture: "Vorlesungszeit", break: "Pause", exam: "Prüfungen", free: "vorlesungsfrei" };
+const LABEL: Readonly<Record<StripKind, string>> = {
+  lecture: "Vorlesungszeit",
+  break: "Pause",
+  exam: "Prüfungen",
+  free: "vorlesungsfrei",
+};
 /** On a phone the legend is one line: shorter words, "ca." for an estimated exam period. */
-const SHORT_LABEL: Readonly<Record<StripKind, string>> = { lecture: "Vorlesung", break: "Pause", exam: "Prüfungen", free: "frei" };
+const SHORT_LABEL: Readonly<Record<StripKind, string>> = {
+  lecture: "Vorlesung",
+  break: "Pause",
+  exam: "Prüfungen",
+  free: "frei",
+};
 const STRIP_LABEL = "Semesterverlauf";
 const CELL = 18;
 const COMPACT_CELL = 14;
@@ -27,14 +50,30 @@ const NOW_GAP = 1.5;
  * over the cells, the legend in one line under them; the line goes under "Semesterverlauf" where the two don't fit side by side
  * (`capsHeadBeside`: the accessibility text sizes).
  */
-export function SemesterStripCard({ weeks, position, studySemester, today, compact }: { weeks: SemesterWeeks; position: WeekPosition; studySemester: number | null; today: IsoDate; compact?: boolean }) {
+export function SemesterStripCard({
+  weeks,
+  position,
+  studySemester,
+  today,
+  compact,
+}: {
+  weeks: SemesterWeeks;
+  position: WeekPosition;
+  studySemester: number | null;
+  today: IsoDate;
+  compact?: boolean;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const { width, margin, pad } = useLayout();
   const { fontScale } = useWindowDimensions();
   const strip = semesterStrip(weeks, today);
   const where = semesterValue(position, today);
-  const palette = stripColours(theme.look, { lecture: theme.eventKinds.uni, exam: theme.eventKinds.exam, neutral: colors.muted });
+  const palette = stripColours(theme.look, {
+    lecture: theme.eventKinds.uni,
+    exam: theme.eventKinds.exam,
+    neutral: colors.muted,
+  });
   const cell = compact ? COMPACT_CELL : CELL;
   const drawn = (week: StripWeek) => palette[week.past ? "behind" : "ahead"][week.kind];
   const title = joinParts(weeks.semester.name, studySemester ? `${studySemester}. FS` : null);
@@ -55,7 +94,11 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
               <WeekBox look={palette.ahead[kind]} style={styles.swatch} />
             )}
             <Txt variant="small" tone="muted">
-              {kind === "exam" && strip.examEstimated ? (compact ? `${SHORT_LABEL.exam} (ca.)` : `${LABEL.exam} (geschätzt)`) : (compact ? SHORT_LABEL : LABEL)[kind]}
+              {kind === "exam" && strip.examEstimated
+                ? compact
+                  ? `${SHORT_LABEL.exam} (ca.)`
+                  : `${LABEL.exam} (geschätzt)`
+                : (compact ? SHORT_LABEL : LABEL)[kind]}
             </Txt>
           </View>
           {kind === "lecture" && past && !compact ? (
@@ -77,7 +120,11 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
     </View>
   );
   const cells = (
-    <View style={[styles.weeks, { height: cell + 2 * NOW_RISE }]} accessible accessibilityLabel={`Semesterverlauf ${title}: ${where.value}, ${where.sub}`}>
+    <View
+      style={[styles.weeks, { height: cell + 2 * NOW_RISE }]}
+      accessible
+      accessibilityLabel={`Semesterverlauf ${title}: ${where.value}, ${where.sub}`}
+    >
       {strip.weeks.map((week) =>
         week.now ? (
           <View key={week.monday} style={[styles.now, { borderColor: colors.text, backgroundColor: colors.card }]}>
@@ -94,7 +141,13 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
     const meta = joinParts(where.value, where.sub.replace(/ Vorlesungen$/, ""));
     // The card spans the page: the window less the page's margins and the card's padding and frame.
     const room = width - 2 * margin - 2 * pad - 2 * StyleSheet.hairlineWidth;
-    const beside = capsHeadBeside({ label: STRIP_LABEL, meta, room, labelSize: TYPE.caps * textScale("caps", fontScale), metaSize: TYPE.meta * textScale("meta", fontScale) });
+    const beside = capsHeadBeside({
+      label: STRIP_LABEL,
+      meta,
+      room,
+      labelSize: TYPE.caps * textScale("caps", fontScale),
+      metaSize: TYPE.meta * textScale("meta", fontScale),
+    });
     return (
       <Card compact>
         {/* The label never gives up its width; beside it, a line the estimate thought shorter wraps between its words. */}
@@ -144,6 +197,12 @@ const styles = StyleSheet.create({
   week: { flex: 1, borderRadius: RADIUS.cell, overflow: "hidden" },
   // This week: taller, a ring in the text colour, a gap of card colour between ring and fill.
   // Concentric: the ring runs round the fill at one distance, at the corners too.
-  now: { flex: 1, alignSelf: "stretch", borderRadius: enclosing(RADIUS.mark, NOW_RING + NOW_GAP), borderWidth: NOW_RING, padding: NOW_GAP },
+  now: {
+    flex: 1,
+    alignSelf: "stretch",
+    borderRadius: enclosing(RADIUS.mark, NOW_RING + NOW_GAP),
+    borderWidth: NOW_RING,
+    padding: NOW_GAP,
+  },
   fill: { flex: 1, borderRadius: RADIUS.mark, overflow: "hidden" },
 });

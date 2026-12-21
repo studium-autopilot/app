@@ -63,7 +63,11 @@ describe("Schwerpunkte", () => {
   });
 
   it("counts only planned modules; a module put in an area it can't count in is listed as unassigned", () => {
-    const result = check("economics", ["X311"], [state("E313", { status: "planned", countsIn: "marketing" }), state("X312")]);
+    const result = check(
+      "economics",
+      ["X311"],
+      [state("E313", { status: "planned", countsIn: "marketing" }), state("X312")],
+    );
     expect(ectsByArea(result)).toEqual({ economicPolicy: 24 });
     expect(result.unassigned).toEqual(["E313"]);
     expect(result.areas).toHaveLength(11);
@@ -82,7 +86,9 @@ describe("Schwerpunkte", () => {
   });
 
   it("counts recognised, planned and running modules alike", () => {
-    const states = (["recognised", "running", "planned", "registered"] as const).map((status, i) => state(["E311", "E313", "E314", "E315"][i] as string, { status }));
+    const states = (["recognised", "running", "planned", "registered"] as const).map((status, i) =>
+      state(["E311", "E313", "E314", "E315"][i] as string, { status }),
+    );
     expect(area("economics", states)).toEqual({ economicPolicy: 24 });
   });
 });

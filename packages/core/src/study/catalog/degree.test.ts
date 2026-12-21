@@ -8,7 +8,18 @@ import { describe, expect, it } from "vitest";
 import { studyRulesOf } from "../regulations/registry";
 import { catalogIssues } from "../rules/check";
 import { trackRules } from "../rules/track";
-import { catalogOf, choosesThesisPart, degreeOf, headedDegree, partOptions, partsForStart, partSlot, partsOfPick, partsWith, withPart } from "./degree";
+import {
+  catalogOf,
+  choosesThesisPart,
+  degreeOf,
+  headedDegree,
+  partOptions,
+  partsForStart,
+  partSlot,
+  partsOfPick,
+  partsWith,
+  withPart,
+} from "./degree";
 import { FRAMES } from "./frames/index";
 import { KRPO_2021 } from "./frames/krpo2021";
 import { BED_2015, MED_2018 } from "./frames/lehramt";
@@ -47,9 +58,15 @@ describe("degreeOf", () => {
 
   it("caps a Lehramt degree's additional CP for the degree as a whole, never as the sum of its parts' caps", () => {
     // B.Ed. BT IV § 1 Abs. 2 S. 1: 24 CP in both subjects and the Bildungswissenschaften together; M.Ed. AT § 1 Abs. 4 S. 4: 21.
-    for (const [programme, cap] of [[BED, 24], [MED, 21]] as const) {
+    for (const [programme, cap] of [
+      [BED, 24],
+      [MED, 21],
+    ] as const) {
       const catalog = catalogOf({ programme, parts: [programme] });
-      expect(catalog.tracks.map((t) => trackRules(catalog, t.id).additionalMaxEcts), programme).toEqual(catalog.tracks.map(() => cap));
+      expect(
+        catalog.tracks.map((t) => trackRules(catalog, t.id).additionalMaxEcts),
+        programme,
+      ).toEqual(catalog.tracks.map(() => cap));
     }
   });
 
@@ -57,7 +74,8 @@ describe("degreeOf", () => {
     // The Bildungswissenschaften are never picked: a second catalog in one frame (a new PO) would leave the slot missing for
     // every new degree until degreeOf picks between them, by the study start as a single programme's PO is.
     for (const frame of FRAMES) {
-      for (const slot of frame.slots.roles.filter((s) => s.role === "education")) expect(partOptions(frame, slot, []).length, frame.id).toBeLessThanOrEqual(1);
+      for (const slot of frame.slots.roles.filter((s) => s.role === "education"))
+        expect(partOptions(frame, slot, []).length, frame.id).toBeLessThanOrEqual(1);
     }
   });
 
@@ -88,7 +106,8 @@ describe("partOptions", () => {
   });
 
   it("never offers a part of the same Fachgebiet as one chosen", () => {
-    for (const p of partOptions(BED_2015, partSlot(BED_2015) ?? minor, [BED])) expect(p.part?.subject).not.toBe("wirtschaftswissenschaft");
+    for (const p of partOptions(BED_2015, partSlot(BED_2015) ?? minor, [BED]))
+      expect(p.part?.subject).not.toBe("wirtschaftswissenschaft");
   });
 });
 
@@ -98,7 +117,9 @@ describe("the picker's step per part", () => {
     expect(partSlot(BED_2015)?.role).toBe("subject");
     expect(partSlot(MED_2018)?.role).toBe("subject");
     for (const frame of FRAMES) {
-      const chosen = frame.slots.roles.filter((slot) => slot.role !== "education").reduce((n, slot) => n + slot.count, 0);
+      const chosen = frame.slots.roles
+        .filter((slot) => slot.role !== "education")
+        .reduce((n, slot) => n + slot.count, 0);
       expect(chosen, frame.id).toBeLessThanOrEqual(2);
     }
   });
@@ -128,7 +149,11 @@ describe("the picker's step per part", () => {
     expect(partsOfPick(stored, "nf-bwl-po2023")).toBeUndefined();
     expect(partsOfPick({ programme: "ecoba-po2023" }, BED)?.[0]).toBe(BED);
     // A B.Ed. subject's partners don't fit an M.Ed. head.
-    expect(partsOfPick({ programme: BED, parts: [BED, "bed-x-po2015"] }, MED)?.every((id) => id === MED || roleOf(id) === "education")).toBe(true);
+    expect(
+      partsOfPick({ programme: BED, parts: [BED, "bed-x-po2015"] }, MED)?.every(
+        (id) => id === MED || roleOf(id) === "education",
+      ),
+    ).toBe(true);
   });
 
   it("keeps a B.Ed. from before parts a single programme when it is picked again, and a degree's parts when the degree is", () => {
@@ -141,7 +166,10 @@ describe("the picker's step per part", () => {
   });
 
   it("moves each part's PO with the study start, an id the app lacks kept", () => {
-    expect(partsForStart([BED, "bed-unbekannt-po2030"], "WS 2024/25", "WS 2025/26", "2026-01-10")).toEqual([BED, "bed-unbekannt-po2030"]);
+    expect(partsForStart([BED, "bed-unbekannt-po2030"], "WS 2024/25", "WS 2025/26", "2026-01-10")).toEqual([
+      BED,
+      "bed-unbekannt-po2030",
+    ]);
   });
 
   it("asks where the thesis goes only where more than one part may carry it", () => {
@@ -164,7 +192,9 @@ describe("partsWith", () => {
 describe("every degree of bundled parts", () => {
   for (const frame of FRAMES) {
     const slot = partSlot(frame);
-    for (const head of PROGRAMMES.filter((p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role)) {
+    for (const head of PROGRAMMES.filter(
+      (p) => p.part?.frame === frame.id && p.part.role === frame.slots.roles[0]?.role,
+    )) {
       // Each pick of the picker's step, and "Mein Fach fehlt"; the given slots fill themselves.
       const picks = [null, ...(slot ? partOptions(frame, slot, [head.id]).map((p) => p.id) : [])];
       for (const pick of picks) {
@@ -175,9 +205,13 @@ describe("every degree of bundled parts", () => {
           const rules = studyRulesOf(catalog.id);
           expect(rules?.po).toEqual(studyRulesOf(head.id)?.po);
           expect(rules?.grade.decimals).toBe(frame.grade.decimals);
-          for (const track of catalog.tracks) expect(catalog.rules[track.id]?.maxStudySemesters ?? null).toBe(rules?.allExamsBy?.studySemester ?? null);
+          for (const track of catalog.tracks)
+            expect(catalog.rules[track.id]?.maxStudySemesters ?? null).toBe(rules?.allExamsBy?.studySemester ?? null);
           // Studium › Regeln says the cap the ECTS bar counts with.
-          for (const track of catalog.tracks) expect(rules?.additional?.maxEcts ?? null, track.id).toBe(catalog.rules[track.id]?.additionalMaxEcts ?? null);
+          for (const track of catalog.tracks)
+            expect(rules?.additional?.maxEcts ?? null, track.id).toBe(
+              catalog.rules[track.id]?.additionalMaxEcts ?? null,
+            );
         });
       }
     }

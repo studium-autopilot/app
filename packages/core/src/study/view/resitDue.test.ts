@@ -24,7 +24,10 @@ const degree = (major: ProgrammeCatalog, minor: ProgrammeCatalog): ProgrammeCata
 
 /** Both modules failed in the Haupttermin of WS 2026/27, each in its second attempt; Prüfungen's Nachholtermin card on 09.03. */
 function resitAfterSecondAttempt(catalog: ProgrammeCatalog) {
-  const modules = [state("B110", { status: "failed", attempt: 2 }), state("ISCL-BA-01", { status: "failed", attempt: 2 })];
+  const modules = [
+    state("B110", { status: "failed", attempt: 2 }),
+    state("ISCL-BA-01", { status: "failed", attempt: 2 }),
+  ];
   const events = [exam("2027-01-30", "B110"), exam("2027-01-30", "ISCL-BA-01")];
   return examOverview(studyData({ catalog, modules, events }), "2027-03-09").periods[0];
 }
@@ -38,7 +41,11 @@ describe("resitDue in a degree made of parts", () => {
 
   it("still lists a first failed attempt in a part with two", () => {
     const overview = examOverview(
-      studyData({ catalog: degree(ecoba, cl), modules: [state("ISCL-BA-01", { status: "failed", attempt: 1 })], events: [exam("2027-01-30", "ISCL-BA-01")] }),
+      studyData({
+        catalog: degree(ecoba, cl),
+        modules: [state("ISCL-BA-01", { status: "failed", attempt: 1 })],
+        events: [exam("2027-01-30", "ISCL-BA-01")],
+      }),
       "2027-03-09",
     );
     expect(overview.periods[0]?.due).toEqual(["ISCL-BA-01"]);

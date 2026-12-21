@@ -58,7 +58,11 @@ export interface IliasDateOptions {
 
 const BASE = { optional: false, estimated: false, resit: false, interimTest: false } as const;
 
-export function iliasDateEvents(windows: readonly IliasGroupWindow[], entries: readonly IliasCalendarEntry[], options: IliasDateOptions = {}): StudyEvent[] {
+export function iliasDateEvents(
+  windows: readonly IliasGroupWindow[],
+  entries: readonly IliasCalendarEntry[],
+  options: IliasDateOptions = {},
+): StudyEvent[] {
   const moduleOf = (ref: string | null) => (ref === null ? null : (options.moduleCodeOf?.(ref) ?? null));
   const events = new Map<string, StudyEvent>();
 
@@ -68,7 +72,8 @@ export function iliasDateEvents(windows: readonly IliasGroupWindow[], entries: r
     const moduleCode = moduleOf(window.ref);
     const title = withoutPassword(window.title);
     const startMinute = window.from !== undefined ? window.fromMinute : window.untilMinute;
-    const end = window.from !== undefined && window.until !== undefined && window.until > window.from ? window.until : undefined;
+    const end =
+      window.from !== undefined && window.until !== undefined && window.until > window.from ? window.until : undefined;
     events.set(`ilias:grp/${window.ref}/registration`, {
       ...BASE,
       id: `ilias:grp/${window.ref}/registration`,
@@ -99,7 +104,11 @@ export function iliasDateEvents(windows: readonly IliasGroupWindow[], entries: r
     const moduleCode = moduleOf(entry.ref);
     const timed = entry.startMinute !== null;
     const slot = { startMinute: entry.startMinute ?? 0, endMinute: entry.endMinute ?? 0 };
-    const teaching = entry.type === "sess" && timed && moduleCode !== null && options.isTimetabled?.(moduleCode, entry.date, slot) === true;
+    const teaching =
+      entry.type === "sess" &&
+      timed &&
+      moduleCode !== null &&
+      options.isTimetabled?.(moduleCode, entry.date, slot) === true;
     const time = entry.startMinute !== null ? `T${formatClock(entry.startMinute).replace(":", "")}` : "";
     const id = `ilias:${entry.type ?? "event"}/${entry.ref ?? "-"}/${shortHash(titleKey(title))}/${entry.date}${time}`;
     if (events.has(id)) continue;
@@ -120,11 +129,15 @@ export function iliasDateEvents(windows: readonly IliasGroupWindow[], entries: r
       cancelled: entry.cancelled,
     });
   }
-  return [...events.values()].sort((a, b) => compareText(a.start, b.start) || (a.startMinute ?? -1) - (b.startMinute ?? -1) || compareText(a.id, b.id));
+  return [...events.values()].sort(
+    (a, b) => compareText(a.start, b.start) || (a.startMinute ?? -1) - (b.startMinute ?? -1) || compareText(a.id, b.id),
+  );
 }
 
 /** `isTimetabled` over timetables (Alma and central, every group): a session of the module that day in the same slot. */
-export function timetableSessions(timetables: readonly Timetable[]): (moduleCode: ModuleCode, date: IsoDate, slot: Slot) => boolean {
+export function timetableSessions(
+  timetables: readonly Timetable[],
+): (moduleCode: ModuleCode, date: IsoDate, slot: Slot) => boolean {
   const slots = new Map<string, Slot[]>();
   for (const timetable of timetables) {
     const moduleOf = new Map(timetable.series.map((series) => [series.id, series.moduleCode]));

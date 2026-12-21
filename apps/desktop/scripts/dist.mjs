@@ -33,14 +33,28 @@ Object.assign(process.env, NO_SIGNING_SEARCH);
 const version = appVersion(readFileSync(join(root, "apps/mobile/app.config.ts"), "utf8"));
 console.log(`dist: Studium Autopilot ${version} from ${commit}`);
 
-const web = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--web", "--release"], { env, stdio: "inherit" });
+const web = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--web", "--release"], {
+  env,
+  stdio: "inherit",
+});
 if (web.status !== 0) process.exit(web.status ?? 1);
 
 // `artifacts/` is ignored by git and the lint; `dist/` would end up inside the next installer.
 const output = join(root, "artifacts", "desktop");
 rmSync(output, { recursive: true, force: true });
-const configArgs = { version, commit, icon: join(root, "apps/mobile/assets/icon.png"), include: join(here, "installer.nsh"), output };
-const artifacts = await buildInstaller({ projectDir: here, targets: Platform.WINDOWS.createTarget(), config: builderConfig(configArgs), publish: "never" });
+const configArgs = {
+  version,
+  commit,
+  icon: join(root, "apps/mobile/assets/icon.png"),
+  include: join(here, "installer.nsh"),
+  output,
+};
+const artifacts = await buildInstaller({
+  projectDir: here,
+  targets: Platform.WINDOWS.createTarget(),
+  config: builderConfig(configArgs),
+  publish: "never",
+});
 
 const installer = artifacts.find((path) => path.endsWith(".exe"));
 if (!installer) throw new Error(`dist: no installer among ${artifacts.join(", ")}`);
@@ -54,8 +68,15 @@ const main = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--ch
 if (main.status !== 0) process.exit(main.status ?? 1);
 const checkOutput = join(root, "artifacts", "desktop-check");
 rmSync(checkOutput, { recursive: true, force: true });
-await buildInstaller({ projectDir: here, targets: Platform.WINDOWS.createTarget(), config: checkConfig(configArgs, checkOutput), publish: "never" });
-console.log(`dist: the install check's copy ${join(checkOutput, "win-unpacked")} (takes launch switches: never pass it on)`);
+await buildInstaller({
+  projectDir: here,
+  targets: Platform.WINDOWS.createTarget(),
+  config: checkConfig(configArgs, checkOutput),
+  publish: "never",
+});
+console.log(
+  `dist: the install check's copy ${join(checkOutput, "win-unpacked")} (takes launch switches: never pass it on)`,
+);
 // `dist/main.cjs` back as the release, so nothing packed from `dist/` later (`dist:store`, by hand) takes the check's switches.
 const back = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--release"], { env, stdio: "inherit" });
 if (back.status !== 0) process.exit(back.status ?? 1);

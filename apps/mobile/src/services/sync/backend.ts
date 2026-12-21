@@ -47,8 +47,7 @@ export type SyncReason = "offline" | "removed" | "no-key" | "paused";
 
 export type SyncAvailability =
   /** `account`: a key for the cloud account; another account's files are other files. */
-  | { kind: "ready"; account: string }
-  | { kind: "unavailable"; reason?: SyncReason };
+  { kind: "ready"; account: string } | { kind: "unavailable"; reason?: SyncReason };
 
 export type SyncList =
   | ({ kind: "listing" } & SyncListing)

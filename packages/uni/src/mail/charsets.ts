@@ -9,18 +9,39 @@ import { isUtf8, utf8Decode } from "./bytes";
 
 /** ISO-8859-15 differs from ISO-8859-1 in eight positions (€ Š š Ž ž Œ œ Ÿ). */
 const LATIN_9: Readonly<Record<number, number>> = {
-  0xa4: 0x20ac, 0xa6: 0x0160, 0xa8: 0x0161, 0xb4: 0x017d, 0xb8: 0x017e, 0xbc: 0x0152, 0xbd: 0x0153, 0xbe: 0x0178,
+  0xa4: 0x20ac,
+  0xa6: 0x0160,
+  0xa8: 0x0161,
+  0xb4: 0x017d,
+  0xb8: 0x017e,
+  0xbc: 0x0152,
+  0xbd: 0x0153,
+  0xbe: 0x0178,
 };
 
 type Charset = "utf-8" | "us-ascii" | "windows-1252" | "iso-8859-15";
 
 const LABELS: Readonly<Record<string, Charset>> = {
-  "utf-8": "utf-8", utf8: "utf-8", "unicode-1-1-utf-8": "utf-8",
-  "us-ascii": "us-ascii", ascii: "us-ascii", "ansi_x3.4-1968": "us-ascii", "iso646-us": "us-ascii",
-  "iso-8859-1": "windows-1252", iso8859_1: "windows-1252", "iso8859-1": "windows-1252", "iso_8859-1": "windows-1252",
-  latin1: "windows-1252", l1: "windows-1252", "windows-1252": "windows-1252", cp1252: "windows-1252",
+  "utf-8": "utf-8",
+  utf8: "utf-8",
+  "unicode-1-1-utf-8": "utf-8",
+  "us-ascii": "us-ascii",
+  ascii: "us-ascii",
+  "ansi_x3.4-1968": "us-ascii",
+  "iso646-us": "us-ascii",
+  "iso-8859-1": "windows-1252",
+  iso8859_1: "windows-1252",
+  "iso8859-1": "windows-1252",
+  "iso_8859-1": "windows-1252",
+  latin1: "windows-1252",
+  l1: "windows-1252",
+  "windows-1252": "windows-1252",
+  cp1252: "windows-1252",
   "x-cp1252": "windows-1252",
-  "iso-8859-15": "iso-8859-15", "iso8859-15": "iso-8859-15", "iso_8859-15": "iso-8859-15", "latin-9": "iso-8859-15",
+  "iso-8859-15": "iso-8859-15",
+  "iso8859-15": "iso-8859-15",
+  "iso_8859-15": "iso-8859-15",
+  "latin-9": "iso-8859-15",
   l9: "iso-8859-15",
 };
 

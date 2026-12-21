@@ -22,7 +22,9 @@ function keyPlace(): KeyPlace {
   return {
     editing: input || tag === "TEXTAREA" || tag === "SELECT" || focused?.isContentEditable === true,
     picker,
-    typed: (text && (focused as HTMLInputElement).value !== "") || (focused?.isContentEditable === true && (focused.textContent ?? "") !== ""),
+    typed:
+      (text && (focused as HTMLInputElement).value !== "") ||
+      (focused?.isContentEditable === true && (focused.textContent ?? "") !== ""),
     // Any dialog, menu or panel open, as the web harness finds one (`scripts/web-steps.mjs`): Esc is theirs.
     dialog: document.querySelector("[role=dialog], [role=alertdialog], [aria-modal=true], [role=menu]") !== null,
   };

@@ -33,12 +33,17 @@ if (workerds) {
 }
 
 export default {
-  async fetch(request: Request, env: { SYNC: R2SyncBucket }, context: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: { SYNC: R2SyncBucket },
+    context: { waitUntil(promise: Promise<unknown>): void },
+  ): Promise<Response> {
     const url = new URL(request.url);
     const numberOf = (name: string) => Number(url.searchParams.get(name));
     const [length, withinMs, version] = [numberOf("length"), numberOf("within"), numberOf("version")];
     const key = url.searchParams.get("key") ?? "";
-    if (!request.body || !key || [length, withinMs, version].some((n) => !Number.isSafeInteger(n))) return new Response("bad", { status: 400 });
+    if (!request.body || !key || [length, withinMs, version].some((n) => !Number.isSafeInteger(n)))
+      return new Response("bad", { status: 400 });
     const clock = { now: () => Date.now() };
     made.length = 0;
     const started = Date.now();

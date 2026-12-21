@@ -21,7 +21,10 @@ export function fullDescription(listText: string, pageText: string): string {
  * The description after the container's own listing. A row that shows its page's earlier text had a list text that agreed with it,
  * so the page's current text decides. A page that shows none keeps what the row has: the parent's listing says whether it is gone.
  */
-export function ownListingDescription(row: Pick<ContainerRow, "description" | "pageDescription">, pageText: string): string {
+export function ownListingDescription(
+  row: Pick<ContainerRow, "description" | "pageDescription">,
+  pageText: string,
+): string {
   if (pageText === "") return row.description;
   if (row.pageDescription !== "" && row.description === row.pageDescription) return pageText;
   return fullDescription(row.description, pageText);

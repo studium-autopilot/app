@@ -20,7 +20,10 @@ const fieldFocused = () => TextInput.State.currentlyFocusedInput() != null;
  * gets it cleared, and a keyboard that went away while the app was inactive (the screenshot and TestFlight feedback screens)
  * may have left no event behind.
  */
-export function useKeyboardRoom(active: boolean): { bottom: number; check: (event: NativeSyntheticEvent<NativeScrollEvent>) => void } {
+export function useKeyboardRoom(active: boolean): {
+  bottom: number;
+  check: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+} {
   const [own, setOwn] = useState(0);
   // The inset last committed, which a nudge sets the other value than (`nudgedInset`).
   const committed = useRef(0);

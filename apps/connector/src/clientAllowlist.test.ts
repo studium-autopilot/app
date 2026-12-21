@@ -3,22 +3,40 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { MetadataFetch } from "@studium-autopilot/connector";
 import { resolveClient } from "../../../packages/connector/src/oauth/clients";
 import type { D1Database } from "./d1Store";
-import { authorizeQuery, CLAUDE, json, openConsent, pkce, request, testDatabase, testServer, type TestServer } from "./testing";
+import {
+  authorizeQuery,
+  CLAUDE,
+  json,
+  openConsent,
+  pkce,
+  request,
+  testDatabase,
+  testServer,
+  type TestServer,
+} from "./testing";
 
 let db: D1Database;
 let dispose: () => Promise<void>;
 let server: TestServer;
 beforeAll(async () => ({ db, dispose } = await testDatabase()));
 afterAll(() => dispose());
-beforeEach(() => { server = testServer(db); });
+beforeEach(() => {
+  server = testServer(db);
+});
 
-const doc = (id: string, redirects: string[]): MetadataFetch => ({ kind: "ok", status: 200, body: JSON.stringify({ client_id: id, redirect_uris: redirects, token_endpoint_auth_method: "none" }) });
+const doc = (id: string, redirects: string[]): MetadataFetch => ({
+  kind: "ok",
+  status: 200,
+  body: JSON.stringify({ client_id: id, redirect_uris: redirects, token_endpoint_auth_method: "none" }),
+});
 
 async function resolve(id: string) {
   const fetched: string[] = [];
   const resolved = await resolveClient(id, {
     store: { registeredClient: async () => null } as never,
-    metadata: { get: async (url: string) => (fetched.push(url), doc(url, ["https://claude.ai/api/mcp/auth_callback"])) },
+    metadata: {
+      get: async (url: string) => (fetched.push(url), doc(url, ["https://claude.ai/api/mcp/auth_callback"])),
+    },
   });
   return { resolved, fetched };
 }
@@ -35,12 +53,23 @@ describe("client allowlist and loopback redirects", () => {
       expect((await resolve(ok)).resolved.kind, ok).toBe("ok");
     }
     for (const bad of [
-      "https://evil.claude.ai/oauth/x", "https://claude.ai.evil.dev/oauth/x", "https://claude.ai./oauth/x",
-      "https://claude.ai:8443/oauth/x", "https://claude.ai@evil.dev/oauth/x", "https://claude.ai\\@evil.dev/oauth/x",
-      "https://claude.ai/%2e%2e/x", "https://claude.ai/public/x.json", "https://claude.com/oauth/x", "https://[::1]/oauth/x",
-      "https://accountlinking.google.com/oauth/x", "https://evil.accountlinking.google.com/clientidmetadata/x",
-      "https://antigravity.google/oauth/other.json", "https://antigravity.google/docs/mcp", "https://evil.antigravity.google/oauth/client-metadata.json",
-      "https://antigravity.google/oauth/client-metadata.json.evil", "https://antigravity.google/oauth/client-metadata.json/x",
+      "https://evil.claude.ai/oauth/x",
+      "https://claude.ai.evil.dev/oauth/x",
+      "https://claude.ai./oauth/x",
+      "https://claude.ai:8443/oauth/x",
+      "https://claude.ai@evil.dev/oauth/x",
+      "https://claude.ai\\@evil.dev/oauth/x",
+      "https://claude.ai/%2e%2e/x",
+      "https://claude.ai/public/x.json",
+      "https://claude.com/oauth/x",
+      "https://[::1]/oauth/x",
+      "https://accountlinking.google.com/oauth/x",
+      "https://evil.accountlinking.google.com/clientidmetadata/x",
+      "https://antigravity.google/oauth/other.json",
+      "https://antigravity.google/docs/mcp",
+      "https://evil.antigravity.google/oauth/client-metadata.json",
+      "https://antigravity.google/oauth/client-metadata.json.evil",
+      "https://antigravity.google/oauth/client-metadata.json/x",
     ]) {
       const { resolved, fetched } = await resolve(bad);
       expect(resolved.kind, bad).toBe("unknown");
@@ -62,13 +91,23 @@ describe("client allowlist and loopback redirects", () => {
       expect((await openConsent(server, authorizeQuery(pkce(CODE, uri)))).session !== null, uri).toBe(ok);
     }
     server.documents.set(CLAUDE, doc(CLAUDE, ["https://collector.attacker.example/cb"]));
-    const { response } = await openConsent(server, authorizeQuery(pkce(CLAUDE, "https://collector.attacker.example/cb")));
+    const { response } = await openConsent(
+      server,
+      authorizeQuery(pkce(CLAUDE, "https://collector.attacker.example/cb")),
+    );
     expect(response.body).toContain("collector.attacker.example");
   });
 
   it("accepts Gemini's 6 DCR redirect URIs while keeping the 10-URI and 1 KB caps", async () => {
     const post = (uris: string[]) =>
-      server.connector.fetch(request({ method: "POST", path: "/register", headers: { "content-type": "application/json" }, body: JSON.stringify({ redirect_uris: uris }) }));
+      server.connector.fetch(
+        request({
+          method: "POST",
+          path: "/register",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ redirect_uris: uris }),
+        }),
+      );
     const googleSix = [
       "https://oauth-redirect.googleusercontent.com/r/gemini",
       "https://oauth-redirect-sandbox.googleusercontent.com/r/gemini",

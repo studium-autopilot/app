@@ -4,8 +4,21 @@
  * diamonds. Pure; the screen adds the taps.
  */
 import {
-  catalogModule, isDone, modelPlanColumns, moduleScale, stateOf, trackRules, type Milestone, type ModuleCode, type ModuleStatus, type ProgressModule,
-  type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
+  catalogModule,
+  isDone,
+  modelPlanColumns,
+  moduleScale,
+  stateOf,
+  trackRules,
+  type Milestone,
+  type ModuleCode,
+  type ModuleStatus,
+  type ProgressModule,
+  type ProgressSemester,
+  type StudyData,
+  type StudyProgress,
+  type StudyTimeline,
+  type TrackId,
 } from "@studium-autopilot/core";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/charts/pure";
 import { decimal, ects, markLabel, markValue, MODULE_STATUS_LABEL, ORIENTATION_LABEL } from "../../ui/text";
@@ -59,7 +72,14 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
   const scale = moduleScale(study.catalog, module.code);
   const graded = state?.grade !== undefined && isDone(module.status) ? markValue(state.grade, scale) : undefined;
   const look = lookOf(module);
-  const what = look === "suggested" ? "im Musterplan" : look === "extra" ? (module.additional ? "Zusatzleistung" : "zählt nicht") : MODULE_STATUS_LABEL[module.status];
+  const what =
+    look === "suggested"
+      ? "im Musterplan"
+      : look === "extra"
+        ? module.additional
+          ? "Zusatzleistung"
+          : "zählt nicht"
+        : MODULE_STATUS_LABEL[module.status];
   return {
     key: `${module.code}-${index}`,
     code: module.code,
@@ -68,7 +88,12 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
     value: graded,
     ects: module.ects,
     look,
-    accessibilityLabel: [`${module.code} ${facts?.title ?? ""}`.trim(), ects(module.ects), what, graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null]
+    accessibilityLabel: [
+      `${module.code} ${facts?.title ?? ""}`.trim(),
+      ects(module.ects),
+      what,
+      graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
+    ]
       .filter(Boolean)
       .join(", "),
   };
@@ -94,7 +119,8 @@ function columnMetaShort(semester: ProgressSemester): string {
 
 export function planColumns(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): PlanColumn[] {
   const blocks = trackRules(study.catalog, study.profile.track).blocks;
-  const blockNames = (ids: readonly string[]) => ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
+  const blockNames = (ids: readonly string[]) =>
+    ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   const thesis = trackRules(study.catalog, study.profile.track).thesis;
   return progress.semesters.map((semester): PlanColumn => {
     const { entry } = semester;
@@ -113,7 +139,9 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
     ];
     // Where the path draws them (`milestoneSemester`). The thesis is a cell of its semester already; its diamond would say it twice.
     const milestones = progress.milestones.filter(
-      (m) => milestoneSemester(progress, m) === name && !(m.kind === "thesis" && semester.modules.some((x) => x.code === thesis)),
+      (m) =>
+        milestoneSemester(progress, m) === name &&
+        !(m.kind === "thesis" && semester.modules.some((x) => x.code === thesis)),
     );
     const title = entry.studySemester ? `${entry.studySemester}. FS` : entry.leave ? "Urlaub" : name;
     return {
@@ -123,9 +151,20 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       meta: columnMeta(semester),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
-      markers: milestones.map((m) => ({ key: `${m.kind}${m.part ?? ""}`, label: milestoneName(m.kind, m.part), state: markerState(m) })),
+      markers: milestones.map((m) => ({
+        key: `${m.kind}${m.part ?? ""}`,
+        label: milestoneName(m.kind, m.part),
+        state: markerState(m),
+      })),
       cells,
-      accessibilityLabel: [title, entry.studySemester || entry.leave ? name : null, columnMeta(semester), ...milestones.map((m) => milestoneName(m.kind, m.part))].filter(Boolean).join(", "),
+      accessibilityLabel: [
+        title,
+        entry.studySemester || entry.leave ? name : null,
+        columnMeta(semester),
+        ...milestones.map((m) => milestoneName(m.kind, m.part)),
+      ]
+        .filter(Boolean)
+        .join(", "),
     };
   });
 }
@@ -133,7 +172,9 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
 /** The looks a grid shows, in legend order. */
 export function planLooks(columns: readonly PlanColumn[]): CellLook[] {
   const shown = new Set(columns.flatMap((c) => c.cells.map((cell) => cell.look)));
-  return (["done", "running", "failed", "planned", "suggested", "open", "extra"] as const).filter((look) => shown.has(look));
+  return (["done", "running", "failed", "planned", "suggested", "open", "extra"] as const).filter((look) =>
+    shown.has(look),
+  );
 }
 
 /**
@@ -143,14 +184,23 @@ export function planLooks(columns: readonly PlanColumn[]): CellLook[] {
  */
 export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyTimeline): PlanColumn[] {
   const blocks = study.catalog.rules[track]?.blocks ?? [];
-  const blockNames = (ids: readonly string[]) => ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
+  const blockNames = (ids: readonly string[]) =>
+    ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   return modelPlanColumns(study.catalog, track, study.modules).map((column): PlanColumn => {
     const semester = timeline.semesters.find((s) => s.studySemester === column.studySemester);
     const title = `${column.studySemester}. FS`;
     const cells = column.cells.map((cell, index): PlanCell => {
       if (cell.kind === "block") {
         const name = blockNames(cell.blocks);
-        return { key: `block-${index}`, code: null, label: name, value: ects(cell.ects), ects: cell.ects, look: "open", accessibilityLabel: `${name}, ${ects(cell.ects)}` };
+        return {
+          key: `block-${index}`,
+          code: null,
+          label: name,
+          value: ects(cell.ects),
+          ects: cell.ects,
+          look: "open",
+          accessibilityLabel: `${name}, ${ects(cell.ects)}`,
+        };
       }
       const facts = catalogModule(study.catalog, cell.code);
       const state = stateOf(study.modules, cell.code);
@@ -165,7 +215,13 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : undefined),
         ects: cell.ects,
         look: LOOK[cell.status],
-        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null, graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null]
+        accessibilityLabel: [
+          `${cell.code} ${facts?.title ?? ""}`.trim(),
+          ects(cell.ects),
+          MODULE_STATUS_LABEL[cell.status],
+          cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null,
+          graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
+        ]
           .filter(Boolean)
           .join(", "),
       };

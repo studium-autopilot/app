@@ -1,4 +1,11 @@
-import { headedDegree, isOtherProgramme, OTHER_PROGRAMME, partSlot, poOfFamily, programmeOf } from "@studium-autopilot/core";
+import {
+  headedDegree,
+  isOtherProgramme,
+  OTHER_PROGRAMME,
+  partSlot,
+  poOfFamily,
+  programmeOf,
+} from "@studium-autopilot/core";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
@@ -34,7 +41,19 @@ export function ProgrammeSheet() {
   };
   if (partStep) return <PartSheet />;
   return (
-    <SheetScreen title="Studiengang" keyboard action={missing ? { label: missingProgrammeAction(offersSuggestions(desktopScreens())), onPress: send, disabled: requestableProgramme(name) === null } : undefined}>
+    <SheetScreen
+      title="Studiengang"
+      keyboard
+      action={
+        missing
+          ? {
+              label: missingProgrammeAction(offersSuggestions(desktopScreens())),
+              onPress: send,
+              disabled: requestableProgramme(name) === null,
+            }
+          : undefined
+      }
+    >
       <ProgrammeStep
         onPicked={(family) => {
           // The same programme keeps its PO; another one takes the PO the stored study start puts the student under, worked out
@@ -42,7 +61,9 @@ export function ProgrammeSheet() {
           // "noch offen" (`writeProfile`).
           const written = actions.chooseFamily(family);
           // A degree with a part to choose goes on to it once stored, so the part page shows this one's parts.
-          const degree = headedDegree({ programme: poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today) });
+          const degree = headedDegree({
+            programme: poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today),
+          });
           if (degree && partSlot(degree.frame)) void written.then(() => setPartStep(true));
           else goBack("/einstellungen");
         }}

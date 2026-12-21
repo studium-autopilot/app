@@ -21,7 +21,10 @@ interface Fold {
 
 /** The Kursseite's sections by their titles, or with several courses the courses' names. */
 function courseMeta(pages: readonly CoursePage[]): string | undefined {
-  const names = pages.length > 1 ? pages.map((page) => page.courseName) : pageLayout(pages[0]?.blocks ?? [], []).sections.flatMap((s) => (s.title ? [s.title] : []));
+  const names =
+    pages.length > 1
+      ? pages.map((page) => page.courseName)
+      : pageLayout(pages[0]?.blocks ?? [], []).sections.flatMap((s) => (s.title ? [s.title] : []));
   return joinParts(...names) || undefined;
 }
 
@@ -35,7 +38,12 @@ function courseMeta(pages: readonly CoursePage[]): string | undefined {
  * here doesn't repeat it. The semester's weeks are Heute's (Philip, 17.11.: not here as well).
  */
 export function ModuleReference({ code, facts }: { code: ModuleCode; facts: ReactNode }) {
-  const { study, timetable, documents, literature: allLiterature } = useSnapshotSelector(
+  const {
+    study,
+    timetable,
+    documents,
+    literature: allLiterature,
+  } = useSnapshotSelector(
     (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents, literature: s.literature }),
     shallowEqual,
   );
@@ -56,13 +64,18 @@ export function ModuleReference({ code, facts }: { code: ModuleCode; facts: Reac
   const main = works.filter((work) => !work.further);
   const further = works.length - main.length;
   const folds: Fold[] = [
-    ...(pages.length ? [{ key: "page", title: "Kursseite", meta: courseMeta(pages), body: <CoursePages pages={pages} /> }] : []),
+    ...(pages.length
+      ? [{ key: "page", title: "Kursseite", meta: courseMeta(pages), body: <CoursePages pages={pages} /> }]
+      : []),
     ...(literature && works.length
       ? [
           {
             key: "literature",
             title: "Literatur",
-            meta: joinParts(...main.map((work) => authorsOf(work.citation)), further ? count(further, "weiteres Werk", "weitere Werke") : null),
+            meta: joinParts(
+              ...main.map((work) => authorsOf(work.citation)),
+              further ? count(further, "weiteres Werk", "weitere Werke") : null,
+            ),
             body: <ModuleLiterature list={literature} />,
           },
         ]
@@ -71,7 +84,15 @@ export function ModuleReference({ code, facts }: { code: ModuleCode; facts: Reac
   // One card of rows; an open row's body stands under it across the width, and the rows after it go on in a card of their own.
   const parts: ReactNode[] = [];
   let rows: ReactElement[] = [
-    <DenseRow key="status" inline title="Status" meta={MODULE_STATUS_LABEL[status]} end={{ kind: "chevron" }} onPress={() => router.push({ pathname: "/modulstatus", params: { code } })} accessibilityLabel={`Status ${MODULE_STATUS_LABEL[status]}, ändern`} />,
+    <DenseRow
+      key="status"
+      inline
+      title="Status"
+      meta={MODULE_STATUS_LABEL[status]}
+      end={{ kind: "chevron" }}
+      onPress={() => router.push({ pathname: "/modulstatus", params: { code } })}
+      accessibilityLabel={`Status ${MODULE_STATUS_LABEL[status]}, ändern`}
+    />,
   ];
   for (const fold of folds) {
     const shown = open.has(fold.key);
@@ -87,14 +108,27 @@ export function ModuleReference({ code, facts }: { code: ModuleCode; facts: Reac
       />,
     );
     if (shown) {
-      parts.push(<RowGroup key={`rows:${fold.key}`}>{rows}</RowGroup>, <View key={`body:${fold.key}`}>{fold.body}</View>);
+      parts.push(
+        <RowGroup key={`rows:${fold.key}`}>{rows}</RowGroup>,
+        <View key={`body:${fold.key}`}>{fold.body}</View>,
+      );
       rows = [];
     }
   }
   // What to read per chapter, after the works it reads in (module page redesign, 30.11.: beside the Lernplan it was a third of
   // the column and the literature's own list).
   rows.push(...reading.rows);
-  if (alma) rows.push(<DenseRow key="alma" inline title="In Alma öffnen" meta="Termine, Gruppen, Belegung" end={{ kind: "safari" }} onPress={() => void Linking.openURL(alma)} />);
+  if (alma)
+    rows.push(
+      <DenseRow
+        key="alma"
+        inline
+        title="In Alma öffnen"
+        meta="Termine, Gruppen, Belegung"
+        end={{ kind: "safari" }}
+        onPress={() => void Linking.openURL(alma)}
+      />,
+    );
   if (rows.length) parts.push(<RowGroup key="rows:end">{rows}</RowGroup>);
   return (
     <View style={{ gap: stack }}>

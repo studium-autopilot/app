@@ -14,14 +14,31 @@ const buffer = (bytes: Uint8Array) => bytes as Uint8Array<ArrayBuffer>;
 
 /** WebCrypto's own HMAC-SHA256, to hold the package's against. An empty key is HMAC's 64 zero bytes (WebCrypto refuses one). */
 export async function nativeHmac(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
-  const imported = await subtle.importKey("raw", buffer(key.length ? key : new Uint8Array(64)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const imported = await subtle.importKey(
+    "raw",
+    buffer(key.length ? key : new Uint8Array(64)),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   return new Uint8Array(await subtle.sign("HMAC", imported, buffer(data)));
 }
 
 /** WebCrypto's own HKDF-SHA256. */
-export async function nativeHkdf(secret: Uint8Array, salt: Uint8Array, info: Uint8Array, length: number): Promise<Uint8Array> {
+export async function nativeHkdf(
+  secret: Uint8Array,
+  salt: Uint8Array,
+  info: Uint8Array,
+  length: number,
+): Promise<Uint8Array> {
   const imported = await subtle.importKey("raw", buffer(secret), "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: buffer(salt), info: buffer(info) }, imported, length * 8));
+  return new Uint8Array(
+    await subtle.deriveBits(
+      { name: "HKDF", hash: "SHA-256", salt: buffer(salt), info: buffer(info) },
+      imported,
+      length * 8,
+    ),
+  );
 }
 
 /** `platform` with `randomBytes` handing out `chunks` in order (each of the length asked for), then failing. */
@@ -41,12 +58,17 @@ export function scriptedRandom(platform: RelayPlatform, ...chunks: Uint8Array[])
 }
 
 /** `platform` with `gzip` replaced (a fixed gzip, a bomb). */
-export const withGzip = (platform: RelayPlatform, gzip: (data: Uint8Array) => Uint8Array): RelayPlatform => ({ ...platform, gzip: async (data) => gzip(data) });
+export const withGzip = (platform: RelayPlatform, gzip: (data: Uint8Array) => Uint8Array): RelayPlatform => ({
+  ...platform,
+  gzip: async (data) => gzip(data),
+});
 
 /** `count` bytes counting up from `start`, wrapping at 256. */
-export const counting = (start: number, count: number): Uint8Array => Uint8Array.from({ length: count }, (_, i) => (start + i) & 0xff);
+export const counting = (start: number, count: number): Uint8Array =>
+  Uint8Array.from({ length: count }, (_, i) => (start + i) & 0xff);
 
-export const hex = (bytes: Uint8Array): string => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+export const hex = (bytes: Uint8Array): string =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 export function fromHex(text: string): Uint8Array {
   const clean = text.replace(/\s/g, "");

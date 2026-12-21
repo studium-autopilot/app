@@ -22,14 +22,16 @@ type Mod<T> = (config: unknown) => Promise<{ modResults: T }>;
 type Manifest = { manifest: { application: { $: Record<string, string> }[] } };
 
 /** The database `data/expoDb.ts` opens, with its write-ahead log, in expo-sqlite's folder of the app's files. */
-const DATABASE = /const DATABASE_NAME = "([^"]+)"/.exec(readFileSync(join(__dirname, "src/data/expoDb.ts"), "utf8"))?.[1];
+const DATABASE = /const DATABASE_NAME = "([^"]+)"/.exec(
+  readFileSync(join(__dirname, "src/data/expoDb.ts"), "utf8"),
+)?.[1];
 const FILES = [`SQLite/${DATABASE}`, `SQLite/${DATABASE}-wal`];
 
 const rules = withBackupRules.backupRules();
 
 /** The `<include>`s inside `section` of `xml` (the whole file without one), each as "domain:path" with its flags. */
 function includes(xml: string, section?: string): { file: string; flags: string | null }[] {
-  const body = section ? new RegExp(`<${section}[^>]*>([\\s\\S]*?)</${section}>`).exec(xml)?.[1] ?? "" : xml;
+  const body = section ? (new RegExp(`<${section}[^>]*>([\\s\\S]*?)</${section}>`).exec(xml)?.[1] ?? "") : xml;
   expect(body).not.toMatch(/<exclude/);
   return [...body.matchAll(/<include ([^>]*)\/>/g)].map(([, attributes]) => {
     const attribute = (name: string) => new RegExp(`${name}="([^"]*)"`).exec(attributes ?? "")?.[1] ?? null;
@@ -47,15 +49,33 @@ describe("Android's backup rules", () => {
     expect(plugins).toContainEqual(["expo-secure-store", { configureAndroidBackup: false }]);
     expect(plugins).not.toContain("expo-secure-store");
     // Expo runs a later-registered manifest step first: registered before every library, this one has the last word.
-    const first = plugins.findIndex((plugin) => !(typeof plugin === "string" && plugin.startsWith("./plugins/android/")));
+    const first = plugins.findIndex(
+      (plugin) => !(typeof plugin === "string" && plugin.startsWith("./plugins/android/")),
+    );
     expect(plugins.indexOf(PLUGIN)).toBeLessThan(first);
   });
 
   it("point the manifest at the app's two rules files, over whatever a library wrote", async () => {
-    const secureStore = { "android:fullBackupContent": "@xml/secure_store_backup_rules", "android:dataExtractionRules": "@xml/secure_store_data_extraction_rules" };
-    const manifest: Manifest = { manifest: { application: [{ $: { "android:name": ".MainApplication", "android:allowBackup": "false", ...secureStore } }] } };
-    const modRequest = { platform: "android", modName: "manifest", projectRoot: ".", nextMod: async (next: unknown) => next };
-    const { modResults } = await withBackupRules(config).mods.android.manifest({ ...config, modResults: manifest, modRequest });
+    const secureStore = {
+      "android:fullBackupContent": "@xml/secure_store_backup_rules",
+      "android:dataExtractionRules": "@xml/secure_store_data_extraction_rules",
+    };
+    const manifest: Manifest = {
+      manifest: {
+        application: [{ $: { "android:name": ".MainApplication", "android:allowBackup": "false", ...secureStore } }],
+      },
+    };
+    const modRequest = {
+      platform: "android",
+      modName: "manifest",
+      projectRoot: ".",
+      nextMod: async (next: unknown) => next,
+    };
+    const { modResults } = await withBackupRules(config).mods.android.manifest({
+      ...config,
+      modResults: manifest,
+      modRequest,
+    });
     expect(modResults.manifest.application[0]?.$).toEqual({
       "android:name": ".MainApplication",
       "android:allowBackup": "true",
@@ -88,7 +108,13 @@ describe("Android's backup rules", () => {
 
   it("are written where the manifest finds them at prebuild", async () => {
     const root = mkdtempSync(join(tmpdir(), "sa-backup-"));
-    const modRequest = { platform: "android", modName: "dangerous", projectRoot: root, platformProjectRoot: root, nextMod: async (next: unknown) => next };
+    const modRequest = {
+      platform: "android",
+      modName: "dangerous",
+      projectRoot: root,
+      platformProjectRoot: root,
+      nextMod: async (next: unknown) => next,
+    };
     await withBackupRules(config).mods.android.dangerous({ ...config, modResults: {}, modRequest });
     for (const [path, contents] of Object.entries(rules)) {
       expect(readFileSync(join(root, "app/src/main/res", path), "utf8")).toBe(contents);

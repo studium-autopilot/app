@@ -4,7 +4,10 @@ import type { FolderContents, FolderRow } from "../../state/documents";
 /** A link in a teacher's page that the app opens: an address on the web or in ILIAS, or a mail address. */
 export type PageLinkTarget = NonNullable<LineRun["target"]>;
 
-export type LinkDestination = { kind: "folder"; row: FolderRow } | { kind: "browser"; url: string } | { kind: "mail"; to: string };
+export type LinkDestination =
+  | { kind: "folder"; row: FolderRow }
+  | { kind: "browser"; url: string }
+  | { kind: "mail"; to: string };
 
 /** A link this short as set ("Blatt 11", "Aufzeichnung") stays on one line: split, the underline ran on under the space at the break. */
 const ONE_LINE = 24;
@@ -33,7 +36,10 @@ export function linkName(shown: string, line: number = WHOLE_LINK.body): string 
  * own screen (the files at hand, no second login in Safari); a mail address opens a new mail to it in the app's Postfach, as a
  * mailto link in a mail does; every other address opens in Safari. The app itself never fetches a link's target.
  */
-export function linkDestination(target: PageLinkTarget, folder: (id: string) => FolderContents | null): LinkDestination {
+export function linkDestination(
+  target: PageLinkTarget,
+  folder: (id: string) => FolderContents | null,
+): LinkDestination {
   if (target.kind === "mail") return { kind: "mail", to: target.address };
   const shown = target.kind === "ilias" && target.refId !== null ? folder(target.refId) : null;
   return shown ? { kind: "folder", row: shown.folder } : { kind: "browser", url: target.url };

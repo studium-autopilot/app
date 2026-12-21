@@ -2,9 +2,19 @@ import { describe, expect, it } from "vitest";
 import { parseEventsFile } from "./schemas/events";
 
 const EVENT = {
-  id: "2026-10-12-vorlesungsbeginn-ws-2026-27", titel: "Vorlesungsbeginn WS 2026/27", datum: "2026-10-12",
-  bis: "", uhrzeit: "", ort: "", kategorie: "Semester", status: "offiziell", code: "",
-  quelle_url: "https://uni-tuebingen.de/studium/", quelle_text: "", info: "", geprueft: "2026-10-14",
+  id: "2026-10-12-vorlesungsbeginn-ws-2026-27",
+  titel: "Vorlesungsbeginn WS 2026/27",
+  datum: "2026-10-12",
+  bis: "",
+  uhrzeit: "",
+  ort: "",
+  kategorie: "Semester",
+  status: "offiziell",
+  code: "",
+  quelle_url: "https://uni-tuebingen.de/studium/",
+  quelle_text: "",
+  info: "",
+  geprueft: "2026-10-14",
 };
 
 function events(...entries: unknown[]) {
@@ -22,7 +32,12 @@ describe("termine.json schema", () => {
       { ...EVENT, id: "b-1" },
     );
     expect(list.entries).toHaveLength(1);
-    expect(list.entries[0]).toMatchObject({ id: "a-1", ort: "Raum 1", uhrzeit: { start: 600, end: 690 }, bis: undefined });
+    expect(list.entries[0]).toMatchObject({
+      id: "a-1",
+      ort: "Raum 1",
+      uhrzeit: { start: 600, end: 690 },
+      bis: undefined,
+    });
     expect(list.rejected.map((r) => r.code)).toEqual(["duplicate-id", "date", "duplicate-id"]);
   });
 
@@ -37,6 +52,9 @@ describe("termine.json schema", () => {
       expect(events({ ...EVENT, ...change }).rejected[0]?.code).toBe(code);
     }
     expect(parseEventsFile({ schema: 2, termine: [] })).toEqual({ ok: false, reason: "schema-version" });
-    expect(parseEventsFile({ schema: 1, termine: Array.from({ length: 2001 }, () => EVENT) })).toEqual({ ok: false, reason: "too-many-entries" });
+    expect(parseEventsFile({ schema: 1, termine: Array.from({ length: 2001 }, () => EVENT) })).toEqual({
+      ok: false,
+      reason: "too-many-entries",
+    });
   });
 });

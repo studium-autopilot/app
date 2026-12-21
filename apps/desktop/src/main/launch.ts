@@ -72,7 +72,8 @@ export interface LaunchContext {
  * Whether this build takes launch switches: a build from source run by Electron's own exe, and the install check's build. Never
  * the release, also when its exe is renamed to Electron's, and never a packaged build that isn't the check's.
  */
-export const takesSwitches = (build: BuildKind, packaged: boolean): boolean => build === "check" || (build === "source" && !packaged);
+export const takesSwitches = (build: BuildKind, packaged: boolean): boolean =>
+  build === "check" || (build === "source" && !packaged);
 
 /**
  * An argument Windows passes to an app: a file path (a file dropped on it, "Öffnen mit"), which the app ignores. Never a switch:
@@ -85,7 +86,9 @@ export function launchOf(argv: readonly string[], context: LaunchContext): Launc
   const args = argv.slice(context.firstArg);
   if (!takesSwitches(context.build, context.packaged)) {
     const stray = args.find((arg) => !isFilePath(arg)) ?? CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
-    return stray === undefined ? { kind: "accepted", profileFolder: null, query: "" } : { kind: "refused", argument: stray };
+    return stray === undefined
+      ? { kind: "accepted", profileFolder: null, query: "" }
+      : { kind: "refused", argument: stray };
   }
   const value = (prefix: string) => args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? "";
   const query = value(QUERY);

@@ -41,8 +41,13 @@ export function encodeStateFile(device: string, rows: Iterable<SyncRow>): { text
       continue;
     }
     const { origin, effectiveAt } = canonicalRow(row);
-    const written = origin !== undefined || effectiveAt !== undefined ? `,${JSON.stringify(origin ?? "student")},${effectiveAt ?? row.t}` : "";
-    tuples.push(`[${JSON.stringify(row.kind)},${JSON.stringify(row.key)},${row.t},${JSON.stringify(row.device)},${row.deleted ? 1 : 0},${value}${written}]`);
+    const written =
+      origin !== undefined || effectiveAt !== undefined
+        ? `,${JSON.stringify(origin ?? "student")},${effectiveAt ?? row.t}`
+        : "";
+    tuples.push(
+      `[${JSON.stringify(row.kind)},${JSON.stringify(row.key)},${row.t},${JSON.stringify(row.device)},${row.deleted ? 1 : 0},${value}${written}]`,
+    );
   }
   const text = `{"v":${STATE_FILE_VERSION},"device":${JSON.stringify(device)},"rows":[\n${tuples.join(",\n")}\n]}\n`;
   return { text, skipped };
@@ -81,7 +86,8 @@ export function decodeStateFile(text: string): DecodedStateFile {
 }
 
 /** A row's time: never past `MAX_EVENT_TIME`, or a row from a wrong clock would win every merge until then. */
-const isTime = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_EVENT_TIME;
+const isTime = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_EVENT_TIME;
 
 function rowOf(tuple: unknown): SyncRow | null {
   if (!Array.isArray(tuple) || tuple.length < 6) return null;
@@ -91,5 +97,14 @@ function rowOf(tuple: unknown): SyncRow | null {
   if (!isTime(t) || !isTime(from)) return null;
   if (typeof origin !== "string" || origin.length === 0 || origin.length > MAX_ORIGIN) return null;
   if (!isDeviceId(device) || (deleted !== 0 && deleted !== 1) || value === undefined) return null;
-  return canonicalRow({ kind, key, t, device, deleted: deleted === 1, value: JSON.stringify(value), origin, effectiveAt: from });
+  return canonicalRow({
+    kind,
+    key,
+    t,
+    device,
+    deleted: deleted === 1,
+    value: JSON.stringify(value),
+    origin,
+    effectiveAt: from,
+  });
 }

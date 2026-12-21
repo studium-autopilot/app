@@ -43,29 +43,67 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
         <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
           <AccessoryWidgetBackground />
           <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
-            <Text modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}>{lock ? lock.code : "Frist"}</Text>
-            <Text modifiers={[font({ size: 22, weight: "semibold", design: "rounded" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5)]}>
+            <Text
+              modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}
+            >
+              {lock ? lock.code : "Frist"}
+            </Text>
+            <Text
+              modifiers={[
+                font({ size: 22, weight: "semibold", design: "rounded" }),
+                monospacedDigit(),
+                lineLimit(1),
+                minimumScaleFactor(0.5),
+              ]}
+            >
               {lock ? lock.dialValue : "–"}
             </Text>
-            {lock && lock.dialUnit ? <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{lock.dialUnit}</Text> : null}
+            {lock && lock.dialUnit ? (
+              <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
+                {lock.dialUnit}
+              </Text>
+            ) : null}
           </VStack>
         </ZStack>
       );
     }
     return (
-      <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}>
-        <Text modifiers={[font({ size: lock && lock.headSize ? lock.headSize : 15, weight: "semibold" }), lineLimit(lock && lock.headLines ? lock.headLines : 1), minimumScaleFactor(0.85)]}>
+      <VStack
+        alignment="leading"
+        spacing={0}
+        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+      >
+        <Text
+          modifiers={[
+            font({ size: lock && lock.headSize ? lock.headSize : 15, weight: "semibold" }),
+            lineLimit(lock && lock.headLines ? lock.headLines : 1),
+            minimumScaleFactor(0.85),
+          ]}
+        >
           {lock ? lock.head : "Nächste Frist"}
         </Text>
-        <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>{lock ? lock.countdown : empty}</Text>
-        {lock && lock.stamp ? <Text modifiers={[font({ size: 13 }), monospacedDigit(), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{lock.stamp}</Text> : null}
+        <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
+          {lock ? lock.countdown : empty}
+        </Text>
+        {lock && lock.stamp ? (
+          <Text modifiers={[font({ size: 13 }), monospacedDigit(), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
+            {lock.stamp}
+          </Text>
+        ) : null}
       </VStack>
     );
   }
   if (!props || !props.colours) {
     return (
-      <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground({ type: "material", material: "regular" }, "widget")]}>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>Noch keine Termine</Text>
+      <VStack
+        modifiers={[
+          frame({ maxWidth: Infinity, maxHeight: Infinity }),
+          containerBackground({ type: "material", material: "regular" }, "widget"),
+        ]}
+      >
+        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>
+          Noch keine Termine
+        </Text>
       </VStack>
     );
   }
@@ -85,7 +123,14 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
     <VStack alignment="leading" spacing={0} modifiers={[fill, containerBackground(s.fill, "widget")]}>
       <HStack spacing={6}>
         <Circle modifiers={[foregroundStyle(s.edge), frame({ width: 8, height: 8 })]} />
-        <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(s.text), lineLimit(1), minimumScaleFactor(0.8)]}>
+        <Text
+          modifiers={[
+            font({ size: 12, weight: "semibold" }),
+            foregroundStyle(s.text),
+            lineLimit(1),
+            minimumScaleFactor(0.8),
+          ]}
+        >
           {item.label}
         </Text>
       </HStack>
@@ -101,14 +146,38 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
         {item.title}
       </Text>
       <Spacer minLength={0} />
-      <Text modifiers={[font({ family: props.colours.displayFont, size: 26 }), dynamicTypeSize("large"), foregroundStyle(c.text), lineLimit(1), minimumScaleFactor(0.6)]}>
+      <Text
+        modifiers={[
+          font({ family: props.colours.displayFont, size: 26 }),
+          dynamicTypeSize("large"),
+          foregroundStyle(c.text),
+          lineLimit(1),
+          minimumScaleFactor(0.6),
+        ]}
+      >
         {item.day}
       </Text>
-      <Text modifiers={[font({ size: 13 }), monospacedDigit(), foregroundStyle(c.muted), lineLimit(1), minimumScaleFactor(0.8)]}>
+      <Text
+        modifiers={[
+          font({ size: 13 }),
+          monospacedDigit(),
+          foregroundStyle(c.muted),
+          lineLimit(1),
+          minimumScaleFactor(0.8),
+        ]}
+      >
         {item.meta}
       </Text>
       {item.note ? (
-        <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(s.text), lineLimit(1), minimumScaleFactor(0.8), padding({ top: 2 })]}>
+        <Text
+          modifiers={[
+            font({ size: 12, weight: "semibold" }),
+            foregroundStyle(s.text),
+            lineLimit(1),
+            minimumScaleFactor(0.8),
+            padding({ top: 2 }),
+          ]}
+        >
           {item.note}
         </Text>
       ) : null}

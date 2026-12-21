@@ -7,15 +7,41 @@
  */
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const BT = { doc: "BT B.A. Ur- und Frühgeschichtliche Archäologie 2012", kind: "ordinance" as const, url: `${AMTLBEK}2012/` };
-const BT_2020 = { doc: "BT B.A. Ur- und Frühgeschichtliche Archäologie, Erste Änderungssatzung 2020", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
-const AT = { doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012", kind: "ordinance" as const, url: `${AMTLBEK}2012/` };
-const ZPA = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
-const MHB = { doc: "Modulhandbuch B.A. Ur- und Frühgeschichtliche Archäologie 2021", kind: "modelPlan" as const, url: ZPA };
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const BT = {
+  doc: "BT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2012/`,
+};
+const BT_2020 = {
+  doc: "BT B.A. Ur- und Frühgeschichtliche Archäologie, Erste Änderungssatzung 2020",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2020/`,
+};
+const AT = {
+  doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2012/`,
+};
+const ZPA =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+const MHB = {
+  doc: "Modulhandbuch B.A. Ur- und Frühgeschichtliche Archäologie 2021",
+  kind: "modelPlan" as const,
+  url: ZPA,
+};
 
-const PO_2021 = { name: "PO 2021", from: "WS 2021/22" as const, until: null, sources: [{ ...BT_2020, ref: "Art. 2 S. 2", page: "S. 793" }] };
-const AT_GRADE = [{ ...AT, ref: "§ 29 Abs. 2", page: "S. 945" }, { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 941" }];
+const PO_2021 = {
+  name: "PO 2021",
+  from: "WS 2021/22" as const,
+  until: null,
+  sources: [{ ...BT_2020, ref: "Art. 2 S. 2", page: "S. 793" }],
+};
+const AT_GRADE = [
+  { ...AT, ref: "§ 29 Abs. 2", page: "S. 945" },
+  { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 941" },
+];
 
 export const UFG_RULES: readonly StudyRules[] = [
   {
@@ -28,13 +54,17 @@ export const UFG_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Regelmäßige und erfolgreiche Teilnahme an den Modulen bis zum 5. Fachsemester (UFGAM_BA_1 bis 10)",
         ects: null,
-        sources: [{ ...BT_2020, ref: "Art. 1 Nr. 4 (§ 10 Abs. 1)", page: "S. 793" }, { ...MHB, ref: "UFGAM_BA_11, Teilnahmevoraussetzungen", page: "S. 22" }],
+        sources: [
+          { ...BT_2020, ref: "Art. 1 Nr. 4 (§ 10 Abs. 1)", page: "S. 793" },
+          { ...MHB, ref: "UFGAM_BA_11, Teilnahmevoraussetzungen", page: "S. 22" },
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachnote: 20 % Bachelormodul, 80 % Schnitt der übrigen benoteten Module nach LP, ohne überfachliche Kompetenzen",
+      wording:
+        "Fachnote: 20 % Bachelormodul, 80 % Schnitt der übrigen benoteten Module nach LP, ohne überfachliche Kompetenzen",
       decimals: 2,
       cut: null,
       sources: [{ ...BT, ref: "§ 12 Abs. 1", page: "S. 955" }, ...AT_GRADE],

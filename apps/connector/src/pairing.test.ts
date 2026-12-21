@@ -1,14 +1,31 @@
 /** Pairing code security: single-use, 10-min expiry, 3-grant cap, browser session cookie & CSP binding, and new-connection acknowledgement. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { D1Database } from "./d1Store";
-import { appCall, authorizeQuery, connect, json, linkDevice, newCode, openConsent, pkce, redirectParams, submitCode, testDatabase, testServer, upload, type TestServer } from "./testing";
+import {
+  appCall,
+  authorizeQuery,
+  connect,
+  json,
+  linkDevice,
+  newCode,
+  openConsent,
+  pkce,
+  redirectParams,
+  submitCode,
+  testDatabase,
+  testServer,
+  upload,
+  type TestServer,
+} from "./testing";
 
 let db: D1Database;
 let dispose: () => Promise<void>;
 let server: TestServer;
 beforeAll(async () => ({ db, dispose } = await testDatabase()));
 afterAll(() => dispose());
-beforeEach(() => { server = testServer(db); });
+beforeEach(() => {
+  server = testServer(db);
+});
 
 async function consent() {
   const pairing = pkce();
@@ -36,7 +53,9 @@ describe("pairing code and browser session security", () => {
     expect(response.headers["x-frame-options"]).toBe("DENY");
     expect(response.headers["content-security-policy"]).toContain("frame-ancestors 'none'");
     expect(response.headers["set-cookie"]).toMatch(/^__Host-sa-session=.*; Secure; HttpOnly; SameSite=Strict/);
-    expect((await submitCode(server, session, link.code, "other-browser-cookie")).body).toContain("gehört zu einem anderen Browser");
+    expect((await submitCode(server, session, link.code, "other-browser-cookie")).body).toContain(
+      "gehört zu einem anderen Browser",
+    );
 
     for (let i = 0; i < 3; i++) await connect(server, i === 0 ? link.code : await newCode(server, link));
     const fourth = await newCode(server, link);
@@ -47,6 +66,8 @@ describe("pairing code and browser session security", () => {
     expect(listed[0]?.new).toBe(true);
     expect((await appCall(server, link, "POST", `/v1/link/grant/${listed[0]!.id}/acknowledge`)).status).toBe(204);
     expect((await appCall(server, link, "DELETE", `/v1/link/grant/${listed[1]!.id}`)).status).toBe(204);
-    expect(redirectParams(await submitCode(server, (await consent()).session, fourth)).code).toEqual(expect.any(String));
+    expect(redirectParams(await submitCode(server, (await consent()).session, fourth)).code).toEqual(
+      expect.any(String),
+    );
   });
 });

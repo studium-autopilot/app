@@ -56,7 +56,6 @@ export async function excludeFromBackup(_locations: readonly string[]): Promise<
 
 export const iCloudDrive: ICloudDrive | null = null;
 
-
 export function androidDocumentFiles(native: AndroidDocumentFilesModule): {
   studentFolder: AndroidStudentFolder;
   deviceMarker: DeviceMarker;
@@ -87,10 +86,12 @@ export function androidDocumentFiles(native: AndroidDocumentFilesModule): {
         if ((error as { code?: unknown } | null)?.code === "ERR_NO_FOLDER") swept = null;
       },
     ));
-  const afterSweep = <A extends unknown[], R>(operation: (...args: A) => Promise<R>) => async (...args: A): Promise<R> => {
-    await sweep();
-    return operation(...args);
-  };
+  const afterSweep =
+    <A extends unknown[], R>(operation: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      await sweep();
+      return operation(...args);
+    };
   const folderChoice: FolderChoice = {
     state: async () => remember(await native.folder()),
     pick: async () => {

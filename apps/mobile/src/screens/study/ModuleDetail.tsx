@@ -1,4 +1,12 @@
-import { catalogModule, examOf, moduleScale, semesterModules, stateOf, trackRules, type ModuleCode } from "@studium-autopilot/core";
+import {
+  catalogModule,
+  examOf,
+  moduleScale,
+  semesterModules,
+  stateOf,
+  trackRules,
+  type ModuleCode,
+} from "@studium-autopilot/core";
 import { useMemo, type MutableRefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
@@ -43,7 +51,10 @@ export function ModuleDetail({
   /** The page calls it as it scrolls: the parts let go of the length they hold across a switch (`ModuleParts`). */
   release?: MutableRefObject<((below: number) => void) | null>;
 }) {
-  const { study, timetable, documents } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, documents: s.documents }), shallowEqual);
+  const { study, timetable, documents } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents }),
+    shallowEqual,
+  );
   const { today, now } = useNow();
   const { colors } = useTheme();
   const { gap, stack, regular } = useLayout();
@@ -52,8 +63,14 @@ export function ModuleDetail({
   const tree = useTreeMemory();
   const area = regular ? SPACE.xxl : SPACE.xl;
   const state = stateOf(study.modules, code);
-  const agenda = useMemo(() => moduleAgenda(study, timetable, code, today, now.minute), [study, timetable, code, today, now.minute]);
-  const running = useMemo(() => semesterModules(study, today, timetable).includes(code), [study, timetable, code, today]);
+  const agenda = useMemo(
+    () => moduleAgenda(study, timetable, code, today, now.minute),
+    [study, timetable, code, today, now.minute],
+  );
+  const running = useMemo(
+    () => semesterModules(study, today, timetable).includes(code),
+    [study, timetable, code, today],
+  );
   const contents = documents.folder(moduleFolderId(code));
   const folders = contents?.folders ?? [];
   const module = catalogModule(study.catalog, code);
@@ -62,12 +79,22 @@ export function ModuleDetail({
   const examExpected = hasExam(study.catalog, module);
   const exam = examExpected ? examOf(study, today, code) : null;
   const headline = moduleHeadline(state, exam, examExpected, running);
-  const week = documents.coursePages.some((page) => page.folderId === moduleFolderId(code) && weekDigest(page, today).length > 0);
-  const coursesBlock = trackRules(study.catalog, study.profile.track).blocks.find(({ pool }) => pool.kind === "own" && pool.module === code);
+  const week = documents.coursePages.some(
+    (page) => page.folderId === moduleFolderId(code) && weekDigest(page, today).length > 0,
+  );
+  const coursesBlock = trackRules(study.catalog, study.profile.track).blocks.find(
+    ({ pool }) => pool.kind === "own" && pool.module === code,
+  );
   const overview = (
     <View style={{ gap: area }}>
       {agenda.length || week ? (
-        <ModuleNext agenda={agenda} today={today} minute={now.minute} folders={folders} week={week ? <ModuleWeekPlan code={code} /> : null} />
+        <ModuleNext
+          agenda={agenda}
+          today={today}
+          minute={now.minute}
+          folders={folders}
+          week={week ? <ModuleWeekPlan code={code} /> : null}
+        />
       ) : null}
       {coursesBlock ? (
         <View style={{ gap: stack }}>
@@ -77,17 +104,40 @@ export function ModuleDetail({
       <ModuleInfoRow code={code} />
     </View>
   );
-  const files = <ModuleFiles code={code} running={running} today={today} head={sideBySide} selection={selection} ownRound={ownRound} tree={tree} />;
+  const files = (
+    <ModuleFiles
+      code={code}
+      running={running}
+      today={today}
+      head={sideBySide}
+      selection={selection}
+      ownRound={ownRound}
+      tree={tree}
+    />
+  );
 
   return (
     <View style={{ gap }}>
-      <ModuleStanding state={state} headline={headline} exam={exam} examExpected={examExpected} today={today} scale={moduleScale(study.catalog, code)} />
+      <ModuleStanding
+        state={state}
+        headline={headline}
+        exam={exam}
+        examExpected={examExpected}
+        today={today}
+        scale={moduleScale(study.catalog, code)}
+      />
       {/* A hairline across the page closes where the module stands, the first level, before the parts begin. */}
       <View style={[styles.rule, { backgroundColor: colors.border }]} />
       {sideBySide ? (
         <ModuleColumns left={overview} right={files} gap={gap} />
       ) : (
-        <ModuleParts overview={overview} files={files} news={contents ? newCount(contents.folder) : 0} selecting={selection?.selecting ?? false} release={release} />
+        <ModuleParts
+          overview={overview}
+          files={files}
+          news={contents ? newCount(contents.folder) : 0}
+          selecting={selection?.selecting ?? false}
+          release={release}
+        />
       )}
     </View>
   );

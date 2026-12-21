@@ -106,9 +106,13 @@ export function createFakeTransport(server: FakeServer, options: { finalUrl?: "r
       };
     },
   });
-  const tagged = <R extends TransportRequest>(request: R): R => ({ ...request, headers: { ...request.headers, [MODE_HEADER]: request.redirect } });
+  const tagged = <R extends TransportRequest>(request: R): R => ({
+    ...request,
+    headers: { ...request.headers, [MODE_HEADER]: request.redirect },
+  });
   // "omit" breaks the contract on purpose: the session must refuse a response without a final URL.
-  const reported = <R extends { url: string }>(response: R): R => (options.finalUrl === "omit" ? { ...response, url: "" } : response);
+  const reported = <R extends { url: string }>(response: R): R =>
+    options.finalUrl === "omit" ? { ...response, url: "" } : response;
 
   return {
     sent,
@@ -126,12 +130,21 @@ export function createFakeTransport(server: FakeServer, options: { finalUrl?: "r
 }
 
 /** A session over a fake transport, without throttle delays. */
-export function fakeSession(server: FakeServer, service: SessionService = "ilias", options: { finalUrl?: "report" | "omit" } = {}): {
+export function fakeSession(
+  server: FakeServer,
+  service: SessionService = "ilias",
+  options: { finalUrl?: "report" | "omit" } = {},
+): {
   session: Session;
   transport: FakeTransport;
 } {
   const transport = createFakeTransport(server, options);
-  const session = createSession({ service, transport, throttle: { acquire: async () => () => undefined }, userAgent: "test" });
+  const session = createSession({
+    service,
+    transport,
+    throttle: { acquire: async () => () => undefined },
+    userAgent: "test",
+  });
   return { session, transport };
 }
 

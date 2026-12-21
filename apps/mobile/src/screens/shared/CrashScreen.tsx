@@ -55,6 +55,13 @@ export class RenderGuard extends Component<{ children: ReactNode }, CrashState> 
 
 const styles = StyleSheet.create({
   page: { alignItems: "center", justifyContent: "center", padding: SPACE.xl },
-  card: { gap: SPACE.m, padding: SPACE.l, borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth, width: "100%", maxWidth: 420 },
+  card: {
+    gap: SPACE.m,
+    padding: SPACE.l,
+    borderRadius: RADIUS.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    width: "100%",
+    maxWidth: 420,
+  },
   actions: { gap: SPACE.s, marginTop: SPACE.s },
 });

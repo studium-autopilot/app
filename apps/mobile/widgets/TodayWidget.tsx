@@ -28,8 +28,15 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
   "widget";
   if (!props || !props.colours) {
     return (
-      <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground({ type: "material", material: "regular" }, "widget")]}>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>Noch keine Termine</Text>
+      <VStack
+        modifiers={[
+          frame({ maxWidth: Infinity, maxHeight: Infinity }),
+          containerBackground({ type: "material", material: "regular" }, "widget"),
+        ]}
+      >
+        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>
+          Noch keine Termine
+        </Text>
       </VStack>
     );
   }
@@ -45,9 +52,28 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
         <RoundedRectangle cornerRadius={2} modifiers={[foregroundStyle(s.edge), frame({ width: 4, height: 30 })]} />
         <VStack alignment="leading" spacing={1}>
           <HStack spacing={6} alignment="firstTextBaseline">
-            <Text modifiers={[font({ size: 13, weight: "semibold" }), monospacedDigit(), foregroundStyle(c.text), lineLimit(1), layoutPriority(1)]}>{row.time}</Text>
+            <Text
+              modifiers={[
+                font({ size: 13, weight: "semibold" }),
+                monospacedDigit(),
+                foregroundStyle(c.text),
+                lineLimit(1),
+                layoutPriority(1),
+              ]}
+            >
+              {row.time}
+            </Text>
             {row.detail ? (
-              <Text modifiers={[font({ size: 12 }), foregroundStyle(row.flagged ? s.text : c.muted), lineLimit(1), minimumScaleFactor(0.85)]}>{row.detail}</Text>
+              <Text
+                modifiers={[
+                  font({ size: 12 }),
+                  foregroundStyle(row.flagged ? s.text : c.muted),
+                  lineLimit(1),
+                  minimumScaleFactor(0.85),
+                ]}
+              >
+                {row.detail}
+              </Text>
             ) : null}
           </HStack>
           <Text modifiers={titleModifiers}>{row.title}</Text>
@@ -66,13 +92,23 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
   ];
 
   return (
-    <HStack spacing={12} alignment="top" modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground(c.card, "widget")]}>
-      <VStack alignment="leading" spacing={props.rowGap ? props.rowGap : 6} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" })]}>
+    <HStack
+      spacing={12}
+      alignment="top"
+      modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground(c.card, "widget")]}
+    >
+      <VStack
+        alignment="leading"
+        spacing={props.rowGap ? props.rowGap : 6}
+        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" })]}
+      >
         {/* "+ 2 weitere" beside the heading: under three rows it ran past a 158 pt high widget's foot. */}
         <HStack spacing={6} modifiers={[frame({ maxWidth: Infinity, alignment: "leading" })]}>
           <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>{props.heading}</Text>
           <Spacer minLength={0} />
-          {props.more ? <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted), lineLimit(1)]}>{props.more}</Text> : null}
+          {props.more ? (
+            <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted), lineLimit(1)]}>{props.more}</Text>
+          ) : null}
         </HStack>
         {props.sessions.length > 0 ? (
           props.sessions.map(sessionView)
@@ -82,7 +118,16 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
       </VStack>
       {deadline ? (
         <VStack alignment="leading" spacing={2} modifiers={tileModifiers}>
-          <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(tile.text), lineLimit(1), minimumScaleFactor(0.8)]}>{deadline.label}</Text>
+          <Text
+            modifiers={[
+              font({ size: 12, weight: "semibold" }),
+              foregroundStyle(tile.text),
+              lineLimit(1),
+              minimumScaleFactor(0.8),
+            ]}
+          >
+            {deadline.label}
+          </Text>
           <Text
             modifiers={[
               font({ size: deadline.titleSize ? deadline.titleSize : 15, weight: "semibold" }),
@@ -94,10 +139,39 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
             {deadline.title}
           </Text>
           <Spacer minLength={0} />
-          <Text modifiers={[font({ family: props.colours.displayFont, size: 20 }), dynamicTypeSize("large"), foregroundStyle(c.text), lineLimit(1), minimumScaleFactor(0.6)]}>{deadline.day}</Text>
-          <Text modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(c.muted), lineLimit(1), minimumScaleFactor(0.7)]}>{deadline.meta}</Text>
+          <Text
+            modifiers={[
+              font({ family: props.colours.displayFont, size: 20 }),
+              dynamicTypeSize("large"),
+              foregroundStyle(c.text),
+              lineLimit(1),
+              minimumScaleFactor(0.6),
+            ]}
+          >
+            {deadline.day}
+          </Text>
+          <Text
+            modifiers={[
+              font({ size: 12 }),
+              monospacedDigit(),
+              foregroundStyle(c.muted),
+              lineLimit(1),
+              minimumScaleFactor(0.7),
+            ]}
+          >
+            {deadline.meta}
+          </Text>
           {deadline.note ? (
-            <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(tile.text), lineLimit(1), minimumScaleFactor(0.7)]}>{deadline.note}</Text>
+            <Text
+              modifiers={[
+                font({ size: 12, weight: "semibold" }),
+                foregroundStyle(tile.text),
+                lineLimit(1),
+                minimumScaleFactor(0.7),
+              ]}
+            >
+              {deadline.note}
+            </Text>
           ) : null}
         </VStack>
       ) : (

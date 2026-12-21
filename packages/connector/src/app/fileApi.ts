@@ -16,7 +16,16 @@ import { DEVICE_EVERY_MS, MAX_STORED, UPLOADS_PER_DAY } from "../file/fileRules"
 import { FILE_KINDS, FILE_UNAVAILABLE, type FileKind, type FileStore, type FileUnavailable } from "../file/fileStore";
 import { MAX_SEALED_PUSH_BYTES } from "../file/pushTarget";
 import { SEALED_JSON_OVERHEAD } from "../file/sealedJson";
-import { emptyResponse, failResponse as fail, jsonResponse, lengthRefusal, readJsonBody as readJson, retryResponse as retryIn, type HttpRequest, type HttpResponse } from "../http";
+import {
+  emptyResponse,
+  failResponse as fail,
+  jsonResponse,
+  lengthRefusal,
+  readJsonBody as readJson,
+  retryResponse as retryIn,
+  type HttpRequest,
+  type HttpResponse,
+} from "../http";
 import { isId, randomId } from "../keys";
 import type { LinkRecord } from "../store";
 
@@ -48,29 +57,45 @@ export async function followFiles(deps: ServerDeps, request: HttpRequest, link: 
 }
 
 /** The device's registration: its kind, and for APNs and FCM its address sealed under K (`sealPushTarget`), or none yet. */
-async function register(deps: ServerDeps, files: FileStore, request: HttpRequest, link: LinkRecord): Promise<HttpResponse> {
+async function register(
+  deps: ServerDeps,
+  files: FileStore,
+  request: HttpRequest,
+  link: LinkRecord,
+): Promise<HttpResponse> {
   if (request.header(FILES_HEADER) !== "1") return fail(400, "files_header_required");
   const body = readJson(request);
   const kind = body?.kind;
-  if (typeof kind !== "string" || !(FILE_KINDS as readonly string[]).includes(kind)) return fail(400, "invalid_request");
+  if (typeof kind !== "string" || !(FILE_KINDS as readonly string[]).includes(kind))
+    return fail(400, "invalid_request");
   let push: Uint8Array | null = null;
   if (body?.push !== undefined && body.push !== null) {
     push = typeof body.push === "string" && kind !== "desktop" ? fromBase64url(body.push) : null;
-    if (push === null || push.length <= SEALED_JSON_OVERHEAD || push.length > MAX_SEALED_PUSH_BYTES) return fail(400, "invalid_request");
+    if (push === null || push.length <= SEALED_JSON_OVERHEAD || push.length > MAX_SEALED_PUSH_BYTES)
+      return fail(400, "invalid_request");
   }
   const now = deps.clock.now();
   const set = await files.register(link.id, { kind: kind as FileKind, push }, now, DEVICE_EVERY_MS);
   if (set === "gone") return fail(404, "not_found");
-  if (set === "limited") return retryIn(429, "rate_limited", Math.max(1, Math.ceil(((link.fileAt ?? now) + DEVICE_EVERY_MS - now) / 1000)));
+  if (set === "limited")
+    return retryIn(429, "rate_limited", Math.max(1, Math.ceil(((link.fileAt ?? now) + DEVICE_EVERY_MS - now) / 1000)));
   return emptyResponse(204);
 }
 
 async function list(deps: ServerDeps, files: FileStore, link: LinkRecord): Promise<HttpResponse> {
   const waiting = await files.waiting(link.id, deps.clock.now());
-  return jsonResponse(200, { requests: waiting.map((entry) => ({ id: entry.id, request: base64url(entry.sealed), expires: entry.expiresAt })) });
+  return jsonResponse(200, {
+    requests: waiting.map((entry) => ({ id: entry.id, request: base64url(entry.sealed), expires: entry.expiresAt })),
+  });
 }
 
-async function upload(deps: ServerDeps, files: FileStore, request: HttpRequest, id: string, link: LinkRecord): Promise<HttpResponse> {
+async function upload(
+  deps: ServerDeps,
+  files: FileStore,
+  request: HttpRequest,
+  id: string,
+  link: LinkRecord,
+): Promise<HttpResponse> {
   const body = request.passed;
   if (body === undefined) return lengthRefusal(request, MAX_SEALED_FILE_BYTES);
   if (body.length > MAX_SEALED_FILE_BYTES) return fail(413, "too_large");
@@ -78,16 +103,24 @@ async function upload(deps: ServerDeps, files: FileStore, request: HttpRequest, 
   const now = deps.clock.now();
   const mark = randomId(deps.platform);
   // Each claim on the clock as it runs: an eviction between two may have taken the day past midnight.
-  const claim = (at: number) => files.claim(id, link.id, { bytes: body.length, mark, now: at }, { day: Math.floor(at / DAY_MS), perDay: UPLOADS_PER_DAY, maxStored: MAX_STORED });
+  const claim = (at: number) =>
+    files.claim(
+      id,
+      link.id,
+      { bytes: body.length, mark, now: at },
+      { day: Math.floor(at / DAY_MS), perDay: UPLOADS_PER_DAY, maxStored: MAX_STORED },
+    );
   // A copy R2 didn't delete goes at the next hourly sweep; the alert says R2 failed meanwhile.
   const release = async () => {
-    if (!(await files.release(id, link.id, mark, deps.clock.now()))) deps.alert?.({ alert: "failed", endpoint: "/v1/files" });
+    if (!(await files.release(id, link.id, mark, deps.clock.now())))
+      deps.alert?.({ alert: "failed", endpoint: "/v1/files" });
   };
   let claimed = await claim(now);
   // Everyone's copies are at their cap: the oldest go to make room, once.
   if (claimed === "full" && (await files.evict(body.length))) claimed = await claim(deps.clock.now());
   if (claimed === "gone") return fail(404, "not_found");
-  if (claimed === "spent") return retryIn(503, "uploads_today", Math.max(1, Math.ceil((DAY_MS - (deps.clock.now() % DAY_MS)) / 1000)));
+  if (claimed === "spent")
+    return retryIn(503, "uploads_today", Math.max(1, Math.ceil((DAY_MS - (deps.clock.now() % DAY_MS)) / 1000)));
   if (claimed === "full") return retryIn(503, "files_full", 60);
   if (!(await files.put(id, mark, body))) {
     await release();
@@ -101,14 +134,28 @@ async function upload(deps: ServerDeps, files: FileStore, request: HttpRequest, 
   return jsonResponse(200, { at: now });
 }
 
-async function decline(deps: ServerDeps, files: FileStore, request: HttpRequest, id: string, link: LinkRecord): Promise<HttpResponse> {
+async function decline(
+  deps: ServerDeps,
+  files: FileStore,
+  request: HttpRequest,
+  id: string,
+  link: LinkRecord,
+): Promise<HttpResponse> {
   const reason = readJson(request)?.reason;
-  if (typeof reason !== "string" || !(FILE_UNAVAILABLE as readonly string[]).includes(reason)) return fail(400, "invalid_request");
-  return (await files.decline(id, link.id, reason as FileUnavailable, deps.clock.now())) ? emptyResponse(204) : fail(404, "not_found");
+  if (typeof reason !== "string" || !(FILE_UNAVAILABLE as readonly string[]).includes(reason))
+    return fail(400, "invalid_request");
+  return (await files.decline(id, link.id, reason as FileUnavailable, deps.clock.now()))
+    ? emptyResponse(204)
+    : fail(404, "not_found");
 }
 
 /** The routes `isFileRoute` names, for the link the credential named. */
-export async function fileRoute(deps: ServerDeps, request: HttpRequest, path: string, link: LinkRecord): Promise<HttpResponse> {
+export async function fileRoute(
+  deps: ServerDeps,
+  request: HttpRequest,
+  path: string,
+  link: LinkRecord,
+): Promise<HttpResponse> {
   const files = deps.store.files;
   if (!files) return fail(503, "files_off");
   const [, id, reason] = PATH.exec(path) ?? [];

@@ -30,7 +30,10 @@ export function readTimetableFeedLink(root: ElementNode): Read<string> {
   if (kind !== "logged-in") return readFailed("unknown", signature);
   const found = new Set<string>();
   for (const element of findAll(root, (e) => e.name === "textarea" || !!attr(e, "data-page-permalink"))) {
-    for (const candidate of [element.name === "textarea" ? textOf(element) : "", attr(element, "data-page-permalink").trim()]) {
+    for (const candidate of [
+      element.name === "textarea" ? textOf(element) : "",
+      attr(element, "data-page-permalink").trim(),
+    ]) {
       if (isAlmaTimetableFeedUrl(candidate)) found.add(candidate);
     }
   }

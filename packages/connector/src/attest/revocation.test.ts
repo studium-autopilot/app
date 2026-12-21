@@ -11,23 +11,53 @@ import { compactStatus, MIN_STATUS_ENTRIES, revokedSet, STATUS_OFF_MS, statusUsa
 import { androidAuthority } from "./testing";
 
 const listOf = (count: number, extra: Record<string, unknown> = {}) =>
-  JSON.stringify({ entries: { ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`${(i + 1).toString(16)}`, { status: "REVOKED", reason: "KEY_COMPROMISE" }])), ...extra } });
+  JSON.stringify({
+    entries: {
+      ...Object.fromEntries(
+        Array.from({ length: count }, (_, i) => [
+          `${(i + 1).toString(16)}`,
+          { status: "REVOKED", reason: "KEY_COMPROMISE" },
+        ]),
+      ),
+      ...extra,
+    },
+  });
 
 describe("the status list", () => {
   it("keeps the revoked and suspended serials, sorted, one per line", () => {
-    const compact = compactStatus(listOf(MIN_STATUS_ENTRIES, { ff01: { status: "SUSPENDED" }, ff02: { status: "OK" }, "00ab": { status: "REVOKED" }, "AB": { status: "REVOKED" } }));
+    const compact = compactStatus(
+      listOf(MIN_STATUS_ENTRIES, {
+        ff01: { status: "SUSPENDED" },
+        ff02: { status: "OK" },
+        "00ab": { status: "REVOKED" },
+        AB: { status: "REVOKED" },
+      }),
+    );
     const serials = compact?.split("\n") ?? [];
     expect(serials).toHaveLength(MIN_STATUS_ENTRIES + 2);
     expect(serials).toEqual([...serials].sort());
     const revoked = revokedSet(compact ?? "");
     // A whole line only, the first and the last included; never a part of one.
-    expect(["ff01", "ff0", "f01", serials[0], serials.at(-1)].map((serial) => revoked.has(serial ?? ""))).toEqual([true, false, false, true, true]);
+    expect(["ff01", "ff0", "f01", serials[0], serials.at(-1)].map((serial) => revoked.has(serial ?? ""))).toEqual([
+      true,
+      false,
+      false,
+      true,
+      true,
+    ]);
     expect(revoked.has("ab")).toBe(true);
     for (const left of ["ff02", "00ab", "AB"]) expect(serials).not.toContain(left);
   });
 
   it("keeps a serial written in capitals or with leading zeros as the certificate reader writes it, once", () => {
-    const compact = compactStatus(listOf(MIN_STATUS_ENTRIES, { "00AB": { status: "REVOKED" }, ab: { status: "SUSPENDED" }, "000": { status: "REVOKED" }, x1: { status: "REVOKED" } }));
+    const compact = compactStatus(
+      listOf(MIN_STATUS_ENTRIES, {
+        "00AB": { status: "REVOKED" },
+        ab: { status: "SUSPENDED" },
+        "000": { status: "REVOKED" },
+        x1: { status: "REVOKED" },
+      }),
+    );
     const serials = compact?.split("\n") ?? [];
     expect(serials.filter((serial) => serial === "ab")).toHaveLength(1);
     expect(serials).toContain("0");
@@ -37,7 +67,8 @@ describe("the status list", () => {
 
   it("refuses a list under 100 entries and a body that isn't the list", () => {
     expect(compactStatus(listOf(MIN_STATUS_ENTRIES - 1))).toBeNull();
-    for (const body of ["", "{", "null", "[]", '{"entries": []}', '{"entries": "x"}', "<html>"]) expect(compactStatus(body)).toBeNull();
+    for (const body of ["", "{", "null", "[]", '{"entries": []}', '{"entries": "x"}', "<html>"])
+      expect(compactStatus(body)).toBeNull();
   });
 
   it("is usable for 14 days after its last successful check", () => {
@@ -61,6 +92,7 @@ describe("Google's root file", () => {
     const pem = `-----BEGIN CERTIFICATE-----\n${btoa(String.fromCharCode(...ca.above[2]!))}\n-----END CERTIFICATE-----`;
     expect(await rootsDiffer(platform, JSON.stringify([...pems, pem]))).toBe(true);
     expect(await rootsDiffer(platform, JSON.stringify(pems.slice(1)))).toBe(true);
-    for (const body of ["", "{}", "[]", "[1]", '["no pem"]', "<html>"]) expect(await rootsDiffer(platform, body), body).toBeNull();
+    for (const body of ["", "{}", "[]", "[1]", '["no pem"]', "<html>"])
+      expect(await rootsDiffer(platform, body), body).toBeNull();
   });
 });

@@ -29,5 +29,11 @@ export function planColours(look: Look): PlanColours {
   const obsidian = colourSetOf(look) === "obsidian";
   // The Obsidian set's marks are the template's colours themselves, without steps: there overdue stays filled, as in the template.
   const overdueOutlined = !obsidian && markStep("warn", schemeOf(look)) === markStep("good", schemeOf(look));
-  return { understood: marks.good, overdue: marks.warn, overdueOutlined, open: marks.neutral, exam: obsidian ? exam.mark : exam.fill };
+  return {
+    understood: marks.good,
+    overdue: marks.warn,
+    overdueOutlined,
+    open: marks.neutral,
+    exam: obsidian ? exam.mark : exam.fill,
+  };
 }

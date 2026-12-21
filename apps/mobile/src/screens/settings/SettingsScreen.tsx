@@ -55,7 +55,11 @@ function SettingsSplit({ topic }: { topic: Topic }) {
   return (
     <Screen head={{ title: "Einstellungen" }} endInside={room}>
       <View onLayout={rest.measure} style={[styles.split, { gap, minHeight: rest.value ?? undefined }]}>
-        <TopicSidebar selected={topic.id} onSelect={(id) => router.setParams({ thema: id })} width={sidebarWidth(width, largeText)} />
+        <TopicSidebar
+          selected={topic.id}
+          onSelect={(id) => router.setParams({ thema: id })}
+          width={sidebarWidth(width, largeText)}
+        />
         <View style={[styles.pane, { gap, paddingBottom: room }]}>
           <AreaHead>{topic.title}</AreaHead>
           <TopicContent id={topic.id} />

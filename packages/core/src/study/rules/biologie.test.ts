@@ -24,7 +24,11 @@ const mib = mibJson as unknown as ProgrammeCatalog;
 const bee = beeJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const course = (id: string, block: string, ects: number, grade?: number): OwnCourse => ({
   id,
   title: `Kurs ${id}`,
@@ -33,10 +37,24 @@ const course = (id: string, block: string, ects: number, grade?: number): OwnCou
   block,
   ...(grade !== undefined ? { grade } : {}),
 });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 
 describe("B.Sc. Biologie, PO 2024", () => {
-  const compulsory = ["Bio-BMZ", "Bio-BPT", "Bio-BOT", "Bio-ZOO", "Bio-ETH", "Bio-GMB", "Bio-MIB", "Bio-PPH", "Bio-TPH", "Bio-BUB", "Bio-MBE", "Bio-ECB"];
+  const compulsory = [
+    "Bio-BMZ",
+    "Bio-BPT",
+    "Bio-BOT",
+    "Bio-ZOO",
+    "Bio-ETH",
+    "Bio-GMB",
+    "Bio-MIB",
+    "Bio-PPH",
+    "Bio-TPH",
+    "Bio-BUB",
+    "Bio-MBE",
+    "Bio-ECB",
+  ];
   const half = ["Bio-BCH", "Bio-CHE", "Bio-MAT", "Bio-PHY"];
   // Schwerpunktmodule: 12 + 12 + 6 = 30 CP, all graded.
   const focus = ["Bio-EVE01", "Bio-IZB01", "Bio-FBB02"];
@@ -102,28 +120,49 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
     const thesis = `${prefix}-100`;
 
     it(`${prefix}: passes a complete plan with 12 CP in the Interdisciplinary Study Area`, () => {
-      const check = planCheck(catalog, [...compulsory, thesis].map(planned), [course("isa", "interdisciplinaryStudyArea", 12)], "standard");
+      const check = planCheck(
+        catalog,
+        [...compulsory, thesis].map(planned),
+        [course("isa", "interdisciplinaryStudyArea", 12)],
+        "standard",
+      );
       expect(failing(check)).toEqual([]);
       expect(check.ok).toBe(true);
     });
 
     it(`${prefix}: fails without the Interdisciplinary Study Area`, () => {
-      expect(failing(planCheck(catalog, [...compulsory, thesis].map(planned), [], "standard"))).toEqual([["interdisciplinaryStudyArea", "under"]]);
+      expect(failing(planCheck(catalog, [...compulsory, thesis].map(planned), [], "standard"))).toEqual([
+        ["interdisciplinaryStudyArea", "under"],
+      ]);
     });
 
     it(`${prefix}: counts the thesis twice and leaves the Interdisciplinary Study Area out (BT § 13)`, () => {
       const states = [
-        ...compulsory.map((code) => (code.endsWith("-002") ? passed(code, 1.0) : code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 2.0))),
+        ...compulsory.map((code) =>
+          code.endsWith("-002")
+            ? passed(code, 1.0)
+            : code.endsWith("-003") || code.endsWith("-004")
+              ? passed(code)
+              : passed(code, 2.0),
+        ),
         passed(thesis, 1.3),
       ];
       // Graded modules: 48 CP at 2,0 and 15 CP at 1,0 = 111; the thesis 30 CP twice at 1,3 = 78.
       // (111 + 78) / (63 + 60) = 189 / 123 = 1,5365…, cut to 1,53; the ISA's 1,0 changes nothing.
-      expect(overallGrade(catalog, states, "standard", [course("isa", "interdisciplinaryStudyArea", 12, 1.0)]).grade).toBe(1.53);
+      expect(
+        overallGrade(catalog, states, "standard", [course("isa", "interdisciplinaryStudyArea", 12, 1.0)]).grade,
+      ).toBe(1.53);
     });
 
     it(`${prefix}: keeps the thesis at twice its CP when a module is recognised without a grade`, () => {
       const states: ModuleState[] = [
-        ...compulsory.map((code) => (code.endsWith("-002") ? { code, status: "recognised" as const } : code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 1.0))),
+        ...compulsory.map((code) =>
+          code.endsWith("-002")
+            ? { code, status: "recognised" as const }
+            : code.endsWith("-003") || code.endsWith("-004")
+              ? passed(code)
+              : passed(code, 1.0),
+        ),
         passed(thesis, 4.0),
       ];
       // 48 CP at 1,0 against 60 at 4,0: 288 / 108 = 2,666…, cut to 2,66.
@@ -133,7 +172,9 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
 
   it("CIB: reports the thesis's share and the mean it still needs", () => {
     const compulsory = ["001", "002", "003", "004", "005", "006", "007", "008"].map((n) => `CIB-${n}`);
-    const states = compulsory.map((code) => (code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 2.0)));
+    const states = compulsory.map((code) =>
+      code.endsWith("-003") || code.endsWith("-004") ? passed(code) : passed(code, 2.0),
+    );
     // 63 graded CP against the thesis's 2 · 30: shares 63/123 and 60/123; for 1,7 the thesis needs (1,7 · 123 − 126) / 60 = 1,385.
     expect(overallGrade(cib, states, "standard").groups.map((g) => g.weight)).toEqual([63 / 123, 60 / 123]);
     expect(targetOutlook(cib, states, "standard", 1.7)).toEqual({ kind: "needs", average: 1.38 });
@@ -149,11 +190,24 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
   });
 
   it("rejects a factor rule with a block in two groups, no groups, or a factor outside (0, 10]", () => {
-    const withGrade = (grade: object) => ({ ...cib, rules: { standard: { ...cib.rules.standard, grade } } }) as unknown as ProgrammeCatalog;
-    const thesisTwice = { weighting: "factor", groups: [{ blocks: ["compulsory", "thesis"], weight: 1 }, { blocks: ["thesis"], weight: 2 }] };
+    const withGrade = (grade: object) =>
+      ({ ...cib, rules: { standard: { ...cib.rules.standard, grade } } }) as unknown as ProgrammeCatalog;
+    const thesisTwice = {
+      weighting: "factor",
+      groups: [
+        { blocks: ["compulsory", "thesis"], weight: 1 },
+        { blocks: ["thesis"], weight: 2 },
+      ],
+    };
     expect(catalogIssues(withGrade(thesisTwice))).toEqual(["standard: grade: block thesis in more than one group"]);
     expect(catalogIssues(withGrade({ weighting: "factor", groups: [] }))).toEqual(["standard: grade: no groups"]);
-    const huge = { weighting: "factor", groups: [{ blocks: ["compulsory"], weight: 1e308 }, { blocks: ["thesis"], weight: 2 }] };
+    const huge = {
+      weighting: "factor",
+      groups: [
+        { blocks: ["compulsory"], weight: 1e308 },
+        { blocks: ["thesis"], weight: 2 },
+      ],
+    };
     expect(catalogIssues(withGrade(huge))).toEqual(["standard: grade factors must lie in (0, 10]"]);
     expect(catalogIssues(cib)).toEqual([]);
   });
@@ -162,7 +216,7 @@ describe("M.Sc. Cellular and Immunological Biosciences and Microbiology and Infe
 describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
   const compulsory = ["BEE-001", "BEE-002", "BEE-003", "BEE-004", "BEE-005", "BEE-006", "BEE-007", "BEE-008"];
 
-  it("finds BEE-008 in a title as the handbook prints it, \"Bio-BEE-008\", and as the catalog writes it", () => {
+  it('finds BEE-008 in a title as the handbook prints it, "Bio-BEE-008", and as the catalog writes it', () => {
     expect(catalogModuleInText(bee, "Bio-BEE-008 Field Work (SoSe 2027)")?.code).toBe("BEE-008");
     expect(catalogModuleInText(bee, "BEE-008 Field Work (SoSe 2027)")?.code).toBe("BEE-008");
     // Not the B.Sc.'s Mikrobiologie: a Master's module printed with "Bio-" names no module of the B.Sc. catalog.
@@ -171,15 +225,28 @@ describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
   });
 
   it("passes a complete plan with 24 CP in the Interdisciplinary Study Area", () => {
-    const check = planCheck(bee, [...compulsory, "BEE-100"].map(planned), [course("isa", "interdisciplinaryStudyArea", 24)], "standard");
+    const check = planCheck(
+      bee,
+      [...compulsory, "BEE-100"].map(planned),
+      [course("isa", "interdisciplinaryStudyArea", 24)],
+      "standard",
+    );
     expect(failing(check)).toEqual([]);
     expect(check.ok).toBe(true);
   });
 
   it("is short of 120 CP with a compulsory module still missing, and counts the ISA once when BEE-009 is done", () => {
     // Every block is fixed, so a plan can't miss a choice: what a student gets wrong is a module left open.
-    const states = [...compulsory.filter((code) => code !== "BEE-006"), "BEE-009", "BEE-100"].map((code) => passed(code, 2.0));
-    const data = { catalog: bee, calendar, profile: profile({ track: "standard" }), modules: states, courses: [course("isa", "interdisciplinaryStudyArea", 24, 1.0)] };
+    const states = [...compulsory.filter((code) => code !== "BEE-006"), "BEE-009", "BEE-100"].map((code) =>
+      passed(code, 2.0),
+    );
+    const data = {
+      catalog: bee,
+      calendar,
+      profile: profile({ track: "standard" }),
+      modules: states,
+      courses: [course("isa", "interdisciplinaryStudyArea", 24, 1.0)],
+    };
     const summary = ectsSummary(data, "2027-03-01");
     expect(summary.earned).toBe(108);
     expect(summary.blocks.find((b) => b.block === "compulsory")).toMatchObject({ earned: 54, min: 66 });
@@ -189,12 +256,17 @@ describe("M.Sc. Biodiversity, Ecology and Evolution, PO 2024", () => {
     const states = [...compulsory.map((code) => passed(code, 2.0)), passed("BEE-100", 1.3)];
     // 66 CP at 2,0 = 132; ISA 24 CP at 1,7 = 40,8; the thesis 30 CP twice at 1,3 = 78.
     // (132 + 40,8 + 78) / (90 + 60) = 250,8 / 150 = 1,672, cut to 1,67.
-    expect(overallGrade(bee, states, "standard", [course("isa", "interdisciplinaryStudyArea", 24, 1.7)]).grade).toBe(1.67);
+    expect(overallGrade(bee, states, "standard", [course("isa", "interdisciplinaryStudyArea", 24, 1.7)]).grade).toBe(
+      1.67,
+    );
   });
 
   it("counts only the graded CP of the Interdisciplinary Study Area", () => {
     const states = [...compulsory.map((code) => passed(code, 1.0)), passed("BEE-100", 4.0)];
-    const isa = [course("graded", "interdisciplinaryStudyArea", 12, 1.0), course("ungraded", "interdisciplinaryStudyArea", 12)];
+    const isa = [
+      course("graded", "interdisciplinaryStudyArea", 12, 1.0),
+      course("ungraded", "interdisciplinaryStudyArea", 12),
+    ];
     // 78 graded CP at 1,0 against 60 at 4,0: 318 / 138 = 2,304…, cut to 2,30.
     expect(overallGrade(bee, states, "standard", isa).grade).toBe(2.3);
   });

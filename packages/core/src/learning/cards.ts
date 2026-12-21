@@ -74,5 +74,7 @@ export type CardFace =
 /** What a card shows. For cloze cards the app hides the active gap on the front and reveals it on the back. */
 export function cardFace(note: Pick<Note, "kind" | "front" | "back">, ord: number): CardFace {
   if (note.kind === "cloze") return { kind: "cloze", segments: clozeSegments(note.front, ord), extra: note.back };
-  return ord === 1 ? { kind: "text", prompt: note.back, answer: note.front } : { kind: "text", prompt: note.front, answer: note.back };
+  return ord === 1
+    ? { kind: "text", prompt: note.back, answer: note.front }
+    : { kind: "text", prompt: note.front, answer: note.back };
 }

@@ -29,7 +29,11 @@ export interface HttpResponse {
 /** Requests larger than this are refused before parsing: every real MCP request is a few hundred bytes. */
 export const MAX_REQUEST_BYTES = 65_536;
 
-export function jsonResponse(status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): HttpResponse {
+export function jsonResponse(
+  status: number,
+  body: unknown,
+  headers: Readonly<Record<string, string>> = {},
+): HttpResponse {
   return {
     status,
     headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
@@ -41,8 +45,12 @@ export function emptyResponse(status: number, headers: Readonly<Record<string, s
   return { status, headers: { "cache-control": "no-store", ...headers }, body: "" };
 }
 
-export const failResponse = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}): HttpResponse =>
-  jsonResponse(status, { error, ...extra }, headers);
+export const failResponse = (
+  status: number,
+  error: string,
+  extra: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
+): HttpResponse => jsonResponse(status, { error, ...extra }, headers);
 
 export const retryResponse = (status: number, error: string, seconds: number): HttpResponse =>
   failResponse(status, error, { retry_after: seconds }, { "retry-after": `${seconds}` });

@@ -24,7 +24,8 @@ export interface Member {
  */
 function random(length: number): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(length);
-  for (let at = 0; at < length; at += 65_536) globalThis.crypto.getRandomValues(out.subarray(at, Math.min(length, at + 65_536)));
+  for (let at = 0; at < length; at += 65_536)
+    globalThis.crypto.getRandomValues(out.subarray(at, Math.min(length, at + 65_536)));
   return out;
 }
 export const newToken = (): string => base64url(random(32));
@@ -36,10 +37,19 @@ export const newSealedLabel = (): string => base64url(random(61));
 /** Bytes of a length sealing makes: 29 around `blocks` 4 KiB blocks. */
 export const sealedBytes = (blocks: number): Uint8Array<ArrayBuffer> => random(29 + blocks * 4096);
 
-const memberOf = (space: string, slot: string, token: string): Member => ({ space, slot, token, authorization: `Bearer ${space}.${slot}.${token}` });
+const memberOf = (space: string, slot: string, token: string): Member => ({
+  space,
+  slot,
+  token,
+  authorization: `Bearer ${space}.${slot}.${token}`,
+});
 
 const post = (fetch: Fetch, origin: string, path: string, body: unknown, authorization?: string) =>
-  fetch(`${origin}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(authorization ? { authorization } : {}) }, body: JSON.stringify(body) });
+  fetch(`${origin}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(authorization ? { authorization } : {}) },
+    body: JSON.stringify(body),
+  });
 
 async function expectStatus(response: Response, status: number, what: string): Promise<unknown> {
   const text = await response.text();
@@ -49,22 +59,48 @@ async function expectStatus(response: Response, status: number, what: string): P
 
 /** A new space made through the invite gate, and its first device. */
 export async function inviteSpace(fetch: Fetch, origin: string, invite: string): Promise<Member> {
-  const { challenge } = (await expectStatus(await post(fetch, origin, "/v1/sync/challenge", { kind: "invite" }), 200, "challenge")) as { challenge: string };
+  const { challenge } = (await expectStatus(
+    await post(fetch, origin, "/v1/sync/challenge", { kind: "invite" }),
+    200,
+    "challenge",
+  )) as { challenge: string };
   const token = newToken();
-  const made = (await expectStatus(await post(fetch, origin, "/v1/sync/space", { challenge, token, proof: { kind: "invite", invite } }), 201, "space")) as { space: string; slot: string };
+  const made = (await expectStatus(
+    await post(fetch, origin, "/v1/sync/space", { challenge, token, proof: { kind: "invite", invite } }),
+    201,
+    "space",
+  )) as { space: string; slot: string };
   return memberOf(made.space, made.slot, token);
 }
 
 /** SHA-256 and UTF-8 as a device's platform gives them, for the work and the client data. */
-const hashing = { crypto: { sha256: async (data: Uint8Array) => new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", data as Uint8Array<ArrayBuffer>)) }, utf8Encode: (text: string) => new TextEncoder().encode(text) };
+const hashing = {
+  crypto: {
+    sha256: async (data: Uint8Array) =>
+      new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", data as Uint8Array<ArrayBuffer>)),
+  },
+  utf8Encode: (text: string) => new TextEncoder().encode(text),
+};
 
 /** A challenge of `kind` and what its answer says besides it (an `open` challenge's `work`). */
-export async function challengeOf(fetch: Fetch, origin: string, kind: string): Promise<{ challenge: string; work?: WorkTerms }> {
-  return (await expectStatus(await post(fetch, origin, "/v1/sync/challenge", { kind }), 200, "challenge")) as { challenge: string; work?: WorkTerms };
+export async function challengeOf(
+  fetch: Fetch,
+  origin: string,
+  kind: string,
+): Promise<{ challenge: string; work?: WorkTerms }> {
+  return (await expectStatus(await post(fetch, origin, "/v1/sync/challenge", { kind }), 200, "challenge")) as {
+    challenge: string;
+    work?: WorkTerms;
+  };
 }
 
 /** The nonces of an `open` proof over the space's client data for `challenge` and `token`, under the challenge's terms. */
-export async function openWork(challenge: string, token: string, terms: WorkTerms, clientData = spaceClientData): Promise<number[]> {
+export async function openWork(
+  challenge: string,
+  token: string,
+  terms: WorkTerms,
+  clientData = spaceClientData,
+): Promise<number[]> {
   const nonces = await solveWork(hashing, await clientData(hashing, challenge, token), terms, async () => undefined);
   if (nonces === null) throw new Error("no nonce solves the work");
   return nonces;
@@ -75,7 +111,9 @@ export async function openWork(challenge: string, token: string, terms: WorkTerm
  * that counts every bit refuses them. The work's format written out again from docs/relay.md, not taken from the solver.
  */
 export async function shortWork(challenge: string, token: string, terms: WorkTerms): Promise<number[]> {
-  const seed = await hashing.crypto.sha256(hashing.utf8Encode(`studium-autopilot open work v1\n${await spaceClientData(hashing, challenge, token)}`));
+  const seed = await hashing.crypto.sha256(
+    hashing.utf8Encode(`studium-autopilot open work v1\n${await spaceClientData(hashing, challenge, token)}`),
+  );
   const zeros = (hash: Uint8Array) => {
     let bits = 0;
     while (bits < 32 && ((hash[bits >> 3] ?? 0) & (0x80 >> (bits & 7))) === 0) bits++;
@@ -103,7 +141,11 @@ export async function openSpace(fetch: Fetch, origin: string): Promise<Member> {
   if (!work) throw new Error("an open challenge without its work");
   const token = newToken();
   const proof = { kind: "open", work: await openWork(challenge, token, work) };
-  const made = (await expectStatus(await post(fetch, origin, "/v1/sync/space", { challenge, token, proof }), 201, "space")) as { space: string; slot: string };
+  const made = (await expectStatus(
+    await post(fetch, origin, "/v1/sync/space", { challenge, token, proof }),
+    201,
+    "space",
+  )) as { space: string; slot: string };
   return memberOf(made.space, made.slot, token);
 }
 
@@ -112,9 +154,17 @@ export async function openSpace(fetch: Fetch, origin: string): Promise<Member> {
  * `joinClientData` of an `app-attest` challenge and its token, or over `clientData`, or a challenge of `challengeKind`, where a
  * test passes another.
  */
-export async function joinAttestation(fetch: Fetch, origin: string, token: string, clientData = joinClientData, challengeKind = "app-attest"): Promise<Record<string, unknown>> {
+export async function joinAttestation(
+  fetch: Fetch,
+  origin: string,
+  token: string,
+  clientData = joinClientData,
+  challengeKind = "app-attest",
+): Promise<Record<string, unknown>> {
   const { challenge } = await challengeOf(fetch, origin, challengeKind);
-  const attested = await fakeAttest(await hashing.crypto.sha256(hashing.utf8Encode(await clientData(hashing, challenge, token))));
+  const attested = await fakeAttest(
+    await hashing.crypto.sha256(hashing.utf8Encode(await clientData(hashing, challenge, token))),
+  );
   if (attested.kind !== "ok") throw new Error("the stand-in didn't attest");
   return { challenge, proof: { kind: "app-attest", key_id: attested.keyId, object: attested.object } };
 }
@@ -123,29 +173,65 @@ export async function joinAttestation(fetch: Fetch, origin: string, token: strin
  * `member` opens a join and a new device takes it: the new member, with its label sent. `attest`: the new device attests itself
  * with the claim (`joinAttestation`, or what the test passes for its token).
  */
-export async function joinSpace(fetch: Fetch, origin: string, member: Member, attest?: true | ((token: string) => Promise<unknown>)): Promise<Member> {
+export async function joinSpace(
+  fetch: Fetch,
+  origin: string,
+  member: Member,
+  attest?: true | ((token: string) => Promise<unknown>),
+): Promise<Member> {
   const lookup = newToken();
-  await expectStatus(await post(fetch, origin, "/v1/sync/join", { lookup, blob: base64url(random(200)) }, member.authorization), 201, "join");
+  await expectStatus(
+    await post(fetch, origin, "/v1/sync/join", { lookup, blob: base64url(random(200)) }, member.authorization),
+    201,
+    "join",
+  );
   const token = newToken();
-  const attestation = attest === undefined ? undefined : attest === true ? await joinAttestation(fetch, origin, token) : await attest(token);
+  const attestation =
+    attest === undefined
+      ? undefined
+      : attest === true
+        ? await joinAttestation(fetch, origin, token)
+        : await attest(token);
   const claim = { lookup, token, ...(attestation === undefined ? {} : { attestation }) };
-  const claimed = (await expectStatus(await post(fetch, origin, "/v1/sync/join/claim", claim), 201, "claim")) as { space: string; slot: string };
+  const claimed = (await expectStatus(await post(fetch, origin, "/v1/sync/join/claim", claim), 201, "claim")) as {
+    space: string;
+    slot: string;
+  };
   const joined = memberOf(claimed.space, claimed.slot, token);
-  const labelled = await fetch(`${origin}/v1/sync/label`, { method: "PUT", headers: { authorization: joined.authorization, "content-type": "application/json" }, body: JSON.stringify({ label: newSealedLabel() }) });
+  const labelled = await fetch(`${origin}/v1/sync/label`, {
+    method: "PUT",
+    headers: { authorization: joined.authorization, "content-type": "application/json" },
+    body: JSON.stringify({ label: newSealedLabel() }),
+  });
   await expectStatus(labelled, 204, "label");
   return joined;
 }
 
-export const putFile = (fetch: Fetch, origin: string, member: Member, pathId: string, body: Uint8Array | ReadableStream<Uint8Array>, length: number, name = newSealedName()) =>
+export const putFile = (
+  fetch: Fetch,
+  origin: string,
+  member: Member,
+  pathId: string,
+  body: Uint8Array | ReadableStream<Uint8Array>,
+  length: number,
+  name = newSealedName(),
+) =>
   fetch(`${origin}/v1/sync/files/${pathId}`, {
     method: "PUT",
-    headers: { authorization: member.authorization, "content-length": String(length), "content-type": "application/octet-stream", [NAME_HEADER]: name },
+    headers: {
+      authorization: member.authorization,
+      "content-length": String(length),
+      "content-type": "application/octet-stream",
+      [NAME_HEADER]: name,
+    },
     body: body as RequestInit["body"],
     ...(body instanceof Uint8Array ? {} : { duplex: "half" }),
   } as RequestInit);
 
 export const listFiles = (fetch: Fetch, origin: string, member: Member, etag?: string) =>
-  fetch(`${origin}/v1/sync/files`, { headers: { authorization: member.authorization, ...(etag ? { "if-none-match": etag } : {}) } });
+  fetch(`${origin}/v1/sync/files`, {
+    headers: { authorization: member.authorization, ...(etag ? { "if-none-match": etag } : {}) },
+  });
 
 export interface Listing {
   list_seq: number;
@@ -165,7 +251,10 @@ export async function listing(fetch: Fetch, origin: string, member: Member): Pro
  * That holds only where the stream is handed to the relay in-process (the fake, `production.fetch` in Node); over a socket the
  * HTTP client pulls it, and `taken` would resolve before the claim.
  */
-export function heldBody(bytes: Uint8Array, head: number): { stream: ReadableStream<Uint8Array>; taken: Promise<void>; release(): void; fail(): void } {
+export function heldBody(
+  bytes: Uint8Array,
+  head: number,
+): { stream: ReadableStream<Uint8Array>; taken: Promise<void>; release(): void; fail(): void } {
   let go: (value: "go" | "fail") => void = () => undefined;
   const gate = new Promise<"go" | "fail">((resolve) => (go = resolve));
   let took: () => void = () => undefined;

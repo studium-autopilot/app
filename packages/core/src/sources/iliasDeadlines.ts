@@ -44,7 +44,10 @@ export interface IliasDeadlineOptions {
   catalog?: ProgrammeCatalog;
 }
 
-export function iliasDeadlineEvents(deadlines: readonly IliasDeadline[], options: IliasDeadlineOptions = {}): StudyEvent[] {
+export function iliasDeadlineEvents(
+  deadlines: readonly IliasDeadline[],
+  options: IliasDeadlineOptions = {},
+): StudyEvent[] {
   const unique = new Map<string, { deadline: IliasDeadline; title: string; base: string }>();
   for (const deadline of deadlines) {
     const title = withoutPassword(deadline.title);
@@ -63,7 +66,9 @@ export function iliasDeadlineEvents(deadlines: readonly IliasDeadline[], options
     .map(({ deadline, title, base }) => {
       const day = `${base}/${deadline.date}`;
       const key = (perDay.get(day) ?? 0) > 1 ? `${day}T${formatClock(deadline.minute).replace(":", "")}` : day;
-      const moduleCode = options.moduleCodeOf?.(deadline.ref) ?? (options.catalog ? titleModuleCode(options.catalog, title) : moduleCodeInText(title));
+      const moduleCode =
+        options.moduleCodeOf?.(deadline.ref) ??
+        (options.catalog ? titleModuleCode(options.catalog, title) : moduleCodeInText(title));
       const event: StudyEvent = {
         id: `ilias:${key}`,
         source: "ilias",
@@ -81,7 +86,9 @@ export function iliasDeadlineEvents(deadlines: readonly IliasDeadline[], options
       };
       return event;
     })
-    .sort((a, b) => compareText(a.start, b.start) || (a.startMinute ?? 0) - (b.startMinute ?? 0) || compareText(a.id, b.id));
+    .sort(
+      (a, b) => compareText(a.start, b.start) || (a.startMinute ?? 0) - (b.startMinute ?? 0) || compareText(a.id, b.id),
+    );
 }
 
 /**

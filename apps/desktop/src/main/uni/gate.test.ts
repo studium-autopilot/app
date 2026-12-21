@@ -5,7 +5,10 @@ import { DASHBOARD, ILIAS, get, html, redirect, rig } from "./testing/fakeUniver
 const hostsReached = (hops: { url: string }[]) => hops.map((hop) => new URL(hop.url).host);
 
 async function blocked(work: Promise<unknown>): Promise<string> {
-  const error = await work.then(() => null, (caught: unknown) => caught);
+  const error = await work.then(
+    () => null,
+    (caught: unknown) => caught,
+  );
   expect(error).toBeInstanceOf(UniError);
   return (error as UniError).kind;
 }
@@ -30,7 +33,9 @@ describe("uni gate host allowlist and throttling (rule 10)", () => {
     expect(await blocked(foreign.gate.text(get(`${ILIAS}/ilias.php`), null))).toBe("blocked-host");
     expect(hostsReached(foreign.hops)).toEqual(["ovidius.uni-tuebingen.de"]);
 
-    const cross = rig({ "GET ovidius.uni-tuebingen.de/ilias.php": redirect("https://alma.uni-tuebingen.de/alma/pages/x.xhtml") });
+    const cross = rig({
+      "GET ovidius.uni-tuebingen.de/ilias.php": redirect("https://alma.uni-tuebingen.de/alma/pages/x.xhtml"),
+    });
     expect(await blocked(cross.gate.text(get(`${ILIAS}/ilias.php`), null))).toBe("blocked-host");
     expect(hostsReached(cross.hops)).toEqual(["ovidius.uni-tuebingen.de"]);
   });
@@ -45,7 +50,12 @@ describe("uni gate host allowlist and throttling (rule 10)", () => {
 
     const ALMA = "https://alma.uni-tuebingen.de/alma/pages/plan/individualTimetable.xhtml";
     const times: number[] = [];
-    const box = rig({ "GET alma.uni-tuebingen.de/alma/pages/plan/individualTimetable.xhtml": () => (times.push(box.clock.now()), html("<html></html>")) });
+    const box = rig({
+      "GET alma.uni-tuebingen.de/alma/pages/plan/individualTimetable.xhtml": () => (
+        times.push(box.clock.now()),
+        html("<html></html>")
+      ),
+    });
     await Promise.all([ALMA, ALMA, ALMA].map((u) => box.gate.text(get(u), null)));
     expect(times.slice(1).map((t, i) => t - times[i]!)).toEqual([2000, 2000]);
   });

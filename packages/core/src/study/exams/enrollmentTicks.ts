@@ -11,11 +11,16 @@ import { eventStateOf } from "./relevance";
 
 function courseOf(event: StudyEvent): string | undefined {
   const course = event.enrollsIn;
-  return course && event.moduleCode !== undefined ? `${course.semester}|${event.moduleCode}|${titleKey(course.title)}` : undefined;
+  return course && event.moduleCode !== undefined
+    ? `${course.semester}|${event.moduleCode}|${titleKey(course.title)}`
+    : undefined;
 }
 
 /** Whether an event is ticked off: itself, or another of `events` that enrolls in the same course. */
-export function tickedWindows(events: readonly StudyEvent[], states: readonly EventState[]): (event: StudyEvent) => boolean {
+export function tickedWindows(
+  events: readonly StudyEvent[],
+  states: readonly EventState[],
+): (event: StudyEvent) => boolean {
   const ticked = (event: StudyEvent) => eventStateOf(states, event.id)?.done === true;
   const courses = new Set(events.filter(ticked).map(courseOf));
   return (event) => {

@@ -8,7 +8,19 @@
  * another (a Nebenfach in Punkten) keeps its own for its modules and its Fachnote, and the degree then has no Gesamtnote.
  */
 import type { ModuleCode } from "../../moduleCode";
-import type { Block, BlockId, GradePart, GradeScale, ModelPlanEntry, OrientationRule, PartRole, Pool, ProgrammeCatalog, TrackPart, TrackRules } from "../rules/types";
+import type {
+  Block,
+  BlockId,
+  GradePart,
+  GradeScale,
+  ModelPlanEntry,
+  OrientationRule,
+  PartRole,
+  Pool,
+  ProgrammeCatalog,
+  TrackPart,
+  TrackRules,
+} from "../rules/types";
 import { composedTracks, type ComposedTrack } from "./composeTracks";
 import type { Frame } from "./frames/types";
 import { forTrack } from "./lookup";
@@ -29,11 +41,19 @@ const ownScale = (parts: readonly ProgrammeCatalog[], index: number): GradeScale
 
 function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool, prefix: string): Pool {
   if (given.kind === "any") {
-    const fixed = new Set(rules.blocks.flatMap(({ pool: p }) => (p.kind === "modules" ? p.codes : p.kind === "own" && p.module ? [p.module] : [])));
-    return { kind: "choose", codes: part.modules.filter((m) => m.countsTowardDegree && !fixed.has(m.code)).map((m) => m.code) };
+    const fixed = new Set(
+      rules.blocks.flatMap(({ pool: p }) =>
+        p.kind === "modules" ? p.codes : p.kind === "own" && p.module ? [p.module] : [],
+      ),
+    );
+    return {
+      kind: "choose",
+      codes: part.modules.filter((m) => m.countsTowardDegree && !fixed.has(m.code)).map((m) => m.code),
+    };
   }
   if (given.kind !== "areas" || prefix === "") return given;
-  const keyed = <T>(record: Readonly<Record<string, T>> | undefined) => record && Object.fromEntries(Object.entries(record).map(([id, v]) => [prefix + id, v]));
+  const keyed = <T>(record: Readonly<Record<string, T>> | undefined) =>
+    record && Object.fromEntries(Object.entries(record).map(([id, v]) => [prefix + id, v]));
   const ranges = keyed(given.ranges);
   const required = given.required?.map((id) => prefix + id);
   return { ...given, ...(ranges ? { ranges } : {}), ...(required ? { required } : {}) };
@@ -41,7 +61,11 @@ function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool, prefix: st
 
 /** The block of a track that holds its thesis module. */
 const thesisBlock = (rules: TrackRules): Block | undefined =>
-  rules.thesis === undefined ? undefined : rules.blocks.find(({ pool: p }) => (p.kind === "modules" || p.kind === "choose") && p.codes.includes(rules.thesis as ModuleCode));
+  rules.thesis === undefined
+    ? undefined
+    : rules.blocks.find(
+        ({ pool: p }) => (p.kind === "modules" || p.kind === "choose") && p.codes.includes(rules.thesis as ModuleCode),
+      );
 
 /**
  * The parts' Orientierungsprüfungen as one rule: all modules and ECTS, the earliest deadline, each part's groups (a part without
@@ -60,7 +84,8 @@ function orientation(rules: readonly (OrientationRule | undefined)[]): Orientati
   };
 }
 
-const sumOrNull = (values: readonly (number | null)[]) => (values.some((v) => v === null) ? null : values.reduce<number>((t, v) => t + (v ?? 0), 0));
+const sumOrNull = (values: readonly (number | null)[]) =>
+  values.some((v) => v === null) ? null : values.reduce<number>((t, v) => t + (v ?? 0), 0);
 
 function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: ComposedTrack): TrackRules {
   const own = parts.map((part, index) => forTrack(part.rules, track.tracks[index] as string));
@@ -75,7 +100,13 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     const part = parts[index] as ProgrammeCatalog;
     const prefix = prefixOf(parts, index);
     const ids = rules.blocks.map((block) => prefix + block.id);
-    blocks.push(...rules.blocks.map((block) => ({ ...block, id: prefix + block.id, pool: pool(part, rules, block.pool, prefix) })));
+    blocks.push(
+      ...rules.blocks.map((block) => ({
+        ...block,
+        id: prefix + block.id,
+        pool: pool(part, rules, block.pool, prefix),
+      })),
+    );
     const first = groups.length;
     for (const group of rules.grade.groups) {
       // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; a group of nothing else keeps its
@@ -87,7 +118,10 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     const weight = frame.grade.weights[role];
     const scale = ownScale(parts, index);
     if (weight !== undefined) {
-      const unweighed = frame.grade.unweighed?.role === role ? (frame.grade.unweighed.ects.find((e) => e.partEcts === rules.totalEcts)?.ects ?? 0) : 0;
+      const unweighed =
+        frame.grade.unweighed?.role === role
+          ? (frame.grade.unweighed.ects.find((e) => e.partEcts === rules.totalEcts)?.ects ?? 0)
+          : 0;
       gradeParts.push({
         part: index,
         groups: rules.grade.groups.map((_, offset) => first + offset),
@@ -97,18 +131,30 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
         ...(scale ? { scale } : {}),
       });
     }
-    trackParts.push({ track: track.tracks[index] as string, blocks: ids, totalEcts: rules.totalEcts, ...(rules.orientation ? { orientation: rules.orientation } : {}) });
+    trackParts.push({
+      track: track.tracks[index] as string,
+      blocks: ids,
+      totalEcts: rules.totalEcts,
+      ...(rules.orientation ? { orientation: rules.orientation } : {}),
+    });
   });
   if (thesis && thesisWeight !== null && track.thesisPart !== null) {
     const holder = parts[track.thesisPart] as ProgrammeCatalog;
     groups.push({ blocks: [prefixOf(parts, track.thesisPart) + thesis.id], weight: 1 });
-    gradeParts.push({ part: "thesis", groups: [groups.length - 1], weight: thesisWeight, decimals: holder.grades.decimals });
+    gradeParts.push({
+      part: "thesis",
+      groups: [groups.length - 1],
+      weight: thesisWeight,
+      decimals: holder.grades.decimals,
+    });
   }
   const last = own.flatMap((rules) => (rules.maxStudySemesters === null ? [] : [rules.maxStudySemesters]));
   const composedOrientation = orientation(own.map((rules) => rules.orientation));
   const plan = own.flatMap((rules, index): ModelPlanEntry[] => {
     const prefix = prefixOf(parts, index);
-    return rules.modelPlan.map((entry) => (entry.kind === "block" ? { ...entry, blocks: entry.blocks.map((id) => prefix + id) } : entry));
+    return rules.modelPlan.map((entry) =>
+      entry.kind === "block" ? { ...entry, blocks: entry.blocks.map((id) => prefix + id) } : entry,
+    );
   });
   const milestones = own.flatMap((rules) => rules.milestones ?? []);
   return {
@@ -117,7 +163,9 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     maxStudySemesters: last.length > 0 ? Math.min(...last) : null,
     additionalMaxEcts: frame.additional?.maxEcts ?? sumOrNull(own.map((rules) => rules.additionalMaxEcts)),
     blocks,
-    sums: own.flatMap((rules, index) => rules.sums.map((sum) => ({ ...sum, blocks: sum.blocks.map((id) => prefixOf(parts, index) + id) }))),
+    sums: own.flatMap((rules, index) =>
+      rules.sums.map((sum) => ({ ...sum, blocks: sum.blocks.map((id) => prefixOf(parts, index) + id) })),
+    ),
     grade: { groups, parts: gradeParts },
     ...(composedOrientation ? { orientation: composedOrientation } : {}),
     ...(carrier?.thesis !== undefined ? { thesis: carrier.thesis } : {}),
@@ -128,7 +176,11 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
 }
 
 /** The catalog of a degree from its parts' catalogs, in the frame's order; `missing`: the slots the app has no catalog for. */
-export function composedCatalog(frame: Frame, parts: readonly ProgrammeCatalog[], missing: readonly PartRole[]): ProgrammeCatalog {
+export function composedCatalog(
+  frame: Frame,
+  parts: readonly ProgrammeCatalog[],
+  missing: readonly PartRole[],
+): ProgrammeCatalog {
   const [head] = parts;
   if (!head) throw new Error("A degree needs a part");
   const modules = new Map<ModuleCode, ProgrammeCatalog["modules"][number]>();
@@ -140,13 +192,21 @@ export function composedCatalog(frame: Frame, parts: readonly ProgrammeCatalog[]
       const areas = module.areas.map((id) => prefix + id);
       const held = modules.get(module.code);
       if (!held) counted[index]?.push(module.code);
-      modules.set(module.code, held ? { ...held, areas: [...new Set([...held.areas, ...areas])] } : { ...module, areas });
+      modules.set(
+        module.code,
+        held ? { ...held, areas: [...new Set([...held.areas, ...areas])] } : { ...module, areas },
+      );
     }
   });
   const tracks = composedTracks(frame, parts, missing);
-  const choice = parts.flatMap((part) => (part.trackChoiceStudySemester === undefined ? [] : [part.trackChoiceStudySemester]));
+  const choice = parts.flatMap((part) =>
+    part.trackChoiceStudySemester === undefined ? [] : [part.trackChoiceStudySemester],
+  );
   return {
-    id: composedId(frame.id, parts.map((part) => part.id)),
+    id: composedId(
+      frame.id,
+      parts.map((part) => part.id),
+    ),
     programme: parts.map((part) => part.programme).join(" + "),
     university: head.university,
     department: head.department,
@@ -167,9 +227,13 @@ export function composedCatalog(frame: Frame, parts: readonly ProgrammeCatalog[]
       }),
       missing,
     },
-    sources: parts.flatMap((part, index) => part.sources.map((source) => ({ ...source, id: prefixOf(parts, index) + source.id }))),
+    sources: parts.flatMap((part, index) =>
+      part.sources.map((source) => ({ ...source, id: prefixOf(parts, index) + source.id })),
+    ),
     modules: [...modules.values()],
-    areas: parts.flatMap((part, index) => part.areas.map((area) => ({ ...area, id: prefixOf(parts, index) + area.id }))),
+    areas: parts.flatMap((part, index) =>
+      part.areas.map((area) => ({ ...area, id: prefixOf(parts, index) + area.id })),
+    ),
     tracks: tracks.map(({ id, name }) => ({ id, name })),
     undecidedTrack: (tracks[0] as ComposedTrack).id,
     ...(choice.length > 0 ? { trackChoiceStudySemester: Math.min(...choice) } : {}),

@@ -91,7 +91,9 @@ describe("SSRF on the CIMD fetch", () => {
     const streamed = fetcher(async () => {
       const chunk = new TextEncoder().encode("y".repeat(1024));
       let sent = 0;
-      const body = new ReadableStream<Uint8Array>({ pull: (controller) => (sent++ < 100 ? controller.enqueue(chunk) : controller.close()) });
+      const body = new ReadableStream<Uint8Array>({
+        pull: (controller) => (sent++ < 100 ? controller.enqueue(chunk) : controller.close()),
+      });
       return new Response(body, { status: 200 });
     });
     expect(await streamed.get("https://tool.example/client")).toEqual({ kind: "failed", reason: "too-large" });
@@ -102,7 +104,9 @@ describe("SSRF on the CIMD fetch", () => {
   it("gives up after 3 seconds", async () => {
     const slow = fetcher(
       (_url, init) =>
-        new Promise<Response>((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(init.signal?.reason ?? new Error("aborted")))),
+        new Promise<Response>((_resolve, reject) =>
+          init.signal?.addEventListener("abort", () => reject(init.signal?.reason ?? new Error("aborted"))),
+        ),
     );
     const started = performance.now();
     expect(await slow.get("https://tool.example/client")).toEqual({ kind: "failed", reason: "timeout" });

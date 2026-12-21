@@ -46,7 +46,10 @@ export const DEFAULT_BUDGET: CronBudget = { statements: 40, rowsWritten: 1_000, 
 /** `bucket` as `WorldOptions` asks: with `lateBodies`, every deadline it is given is lifted. */
 export function worldBucket(bucket: RelayBucket, options: WorldOptions = {}): RelayBucket {
   if (!options.lateBodies) return bucket;
-  return { ...bucket, put: (key, body, length, version) => bucket.put(key, body, length, version, Number.MAX_SAFE_INTEGER) };
+  return {
+    ...bucket,
+    put: (key, body, length, version) => bucket.put(key, body, length, version, Number.MAX_SAFE_INTEGER),
+  };
 }
 
 export const MINUTE_MS = 60_000;

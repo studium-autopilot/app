@@ -15,7 +15,13 @@ export interface ConnectorCrypto {
    * ECDSA over `data` with the key in `spki` (DER SubjectPublicKeyInfo); `signature` is r ‖ s, each the curve's size. False for
    * a wrong signature and for a key that doesn't import on that curve. App Attest's certificates (`attest/`).
    */
-  ecdsaVerify(curve: "P-256" | "P-384", hash: "SHA-256" | "SHA-384", spki: Uint8Array, signature: Uint8Array, data: Uint8Array): Promise<boolean>;
+  ecdsaVerify(
+    curve: "P-256" | "P-384",
+    hash: "SHA-256" | "SHA-384",
+    spki: Uint8Array,
+    signature: Uint8Array,
+    data: Uint8Array,
+  ): Promise<boolean>;
   /**
    * RSASSA-PKCS1-v1_5 over `data` with the RSA key in `spki`; `signature` as the certificate carries it. False for a wrong
    * signature and for a key that doesn't import. Google's RSA root and factory intermediates of Android key attestation (`attest/`).

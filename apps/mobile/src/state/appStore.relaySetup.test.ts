@@ -15,7 +15,11 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const todos = (device: RelayStore) => device.store.getSnapshot().todos.map((todo) => todo.text).sort();
+const todos = (device: RelayStore) =>
+  device.store
+    .getSnapshot()
+    .todos.map((todo) => todo.text)
+    .sort();
 const relay = (device: RelayStore) => device.store.getSnapshot().settings.relay;
 
 /** A phone with the relay set up and a pad joined with its code. */
@@ -25,7 +29,10 @@ async function pair(world: RelayWorld): Promise<[RelayStore, RelayStore]> {
   const issued = await phone.store.actions.issueRelayCode("iPhone");
   if (issued.kind !== "code") throw new Error(issued.reason);
   const pad = await relayStore(world);
-  expect(await pad.store.actions.joinRelay(issued.code.toLowerCase(), "iPad")).toEqual({ kind: "joined", by: "iPhone" });
+  expect(await pad.store.actions.joinRelay(issued.code.toLowerCase(), "iPad")).toEqual({
+    kind: "joined",
+    by: "iPhone",
+  });
   await Promise.all([phone.store.sync(), pad.store.sync()]);
   return [phone, pad];
 }
@@ -57,18 +64,34 @@ describe("the relay's setup on a device", () => {
     expect(issued).toMatchObject({ kind: "code", expiresAt: world.clock.now() + 10 * 60_000 });
     const pad = await relayStore(world);
     await pad.store.actions.addTodo({ text: "Vom iPad" });
-    expect(await pad.store.actions.joinRelay(issued.kind === "code" ? issued.code : "", "iPad")).toEqual({ kind: "joined", by: "iPhone" });
+    expect(await pad.store.actions.joinRelay(issued.kind === "code" ? issued.code : "", "iPad")).toEqual({
+      kind: "joined",
+      by: "iPhone",
+    });
     await pad.store.sync();
     await phone.store.sync();
-    expect([todos(phone), todos(pad)]).toEqual([["Vom Telefon", "Vom iPad"], ["Vom Telefon", "Vom iPad"]]);
+    expect([todos(phone), todos(pad)]).toEqual([
+      ["Vom Telefon", "Vom iPad"],
+      ["Vom Telefon", "Vom iPad"],
+    ]);
     const listed = await phone.store.actions.relayDevices(null);
-    expect(listed.kind === "members" && listed.members.map((one) => [one.label, one.self])).toEqual([["iPhone", true], ["iPad", false]]);
+    expect(listed.kind === "members" && listed.members.map((one) => [one.label, one.self])).toEqual([
+      ["iPhone", true],
+      ["iPad", false],
+    ]);
     expect([relay(phone).devices, relay(pad).devices]).toEqual([2, 2]);
     // Asked again with its number while nothing changed: one 304.
-    expect(await phone.store.actions.relayDevices(listed.kind === "members" ? listed.seq : null)).toEqual({ kind: "unchanged" });
+    expect(await phone.store.actions.relayDevices(listed.kind === "members" ? listed.seq : null)).toEqual({
+      kind: "unchanged",
+    });
     // Pad and phone hold the same S, each its own slot and token.
     const [a, b] = [await phone.space(), await pad.space()];
-    expect([a?.space === b?.space, a?.slot === b?.slot, a?.token === b?.token, a?.key.join() === b?.key.join()]).toEqual([true, false, false, true]);
+    expect([
+      a?.space === b?.space,
+      a?.slot === b?.slot,
+      a?.token === b?.token,
+      a?.key.join() === b?.key.join(),
+    ]).toEqual([true, false, false, true]);
   });
 
   it("Entfernen: the other device is told at its next sync and sends nothing more", async () => {
@@ -117,11 +140,19 @@ describe("the relay's setup on a device", () => {
     expect(await phone.store.actions.reconnectRelay("iPhone")).toEqual({ kind: "ok" });
     await phone.store.sync();
     const now = await phone.space();
-    expect([now?.space === old?.space, now?.key.join() === old?.key.join(), relay(phone).devices, relay(phone).problem]).toEqual([false, false, 1, null]);
+    expect([
+      now?.space === old?.space,
+      now?.key.join() === old?.key.join(),
+      relay(phone).devices,
+      relay(phone).problem,
+    ]).toEqual([false, false, 1, null]);
     await pad.store.sync();
     expect(relay(pad).problem).toBe("removed");
     const issued = await phone.store.actions.issueRelayCode("iPhone");
-    expect(await pad.store.actions.joinRelay(issued.kind === "code" ? issued.code : "", "iPad")).toEqual({ kind: "joined", by: "iPhone" });
+    expect(await pad.store.actions.joinRelay(issued.kind === "code" ? issued.code : "", "iPad")).toEqual({
+      kind: "joined",
+      by: "iPhone",
+    });
     expect((await pad.space())?.space).toBe(now?.space);
     expect(await world.fake.rows("SELECT id FROM relay_space")).toEqual([{ id: now?.space }]);
   });
@@ -154,7 +185,10 @@ describe("the relay's setup on a device", () => {
     await phone.store.actions.addTodo({ text: "Nach dem letzten Code" });
     const before = phone.sent().length;
     await phone.store.sync();
-    expect([phone.sent().slice(before), relay(phone).problem]).toEqual([["GET /v1/sync/files", "PUT /v1/sync/files/:id"], null]);
+    expect([phone.sent().slice(before), relay(phone).problem]).toEqual([
+      ["GET /v1/sync/files", "PUT /v1/sync/files/:id"],
+      null,
+    ]);
     expect((await phone.store.actions.relayDevices(null)).kind).toBe("members");
   });
 
@@ -184,7 +218,10 @@ describe("the relay's setup on a device", () => {
     expect(pad.sent()).toEqual([]);
 
     const refusing = await relayStore(world, {
-      secrets: (inner) => ({ ...inner, set: async (k, v) => (k === "relay.space" ? Promise.reject(new Error("Keychain locked")) : inner.set(k, v)) }),
+      secrets: (inner) => ({
+        ...inner,
+        set: async (k, v) => (k === "relay.space" ? Promise.reject(new Error("Keychain locked")) : inner.set(k, v)),
+      }),
     });
     expect(await refusing.store.actions.setUpRelay("iPhone")).toEqual({ kind: "failed", reason: "broken" });
     expect(await world.fake.rows("SELECT slot FROM relay_device")).toEqual([]);
@@ -192,10 +229,14 @@ describe("the relay's setup on a device", () => {
 
   it("starts a space only through a gate (App Attest or open where unsupported) and joins by code", async () => {
     const world = await relayWorld();
-    const mac = await relayStore(world, { attest: { supported: () => false, attest: async () => ({ kind: "unsupported" }) } });
+    const mac = await relayStore(world, {
+      attest: { supported: () => false, attest: async () => ({ kind: "unsupported" }) },
+    });
     expect(await mac.store.actions.setUpRelay("Mac")).toEqual({ kind: "ok" });
     expect(await world.fake.rows("SELECT class FROM relay_space")).toEqual([{ class: "open" }]);
-    const flaky = await relayStore(world, { attest: { supported: () => true, attest: async () => ({ kind: "unavailable" }) } });
+    const flaky = await relayStore(world, {
+      attest: { supported: () => true, attest: async () => ({ kind: "unavailable" }) },
+    });
     expect(await flaky.store.actions.setUpRelay("iPhone")).toEqual({ kind: "failed", reason: "attest" });
     expect(relay(flaky).on).toBe(false);
   });

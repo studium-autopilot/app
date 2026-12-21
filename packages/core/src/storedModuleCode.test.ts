@@ -5,7 +5,8 @@ import { isStoredModuleCode, MAX_STORED_CODE } from "./storedModuleCode";
 
 describe("a module code as a stored record carries it", () => {
   it("keeps every code this build knows", () => {
-    for (const code of CODE_SHAPES.flatMap((shape) => shape.examples)) expect(isStoredModuleCode(code), code).toBe(true);
+    for (const code of CODE_SHAPES.flatMap((shape) => shape.examples))
+      expect(isStoredModuleCode(code), code).toBe(true);
   });
 
   it("keeps the forms a newer build may write, with spaces, dots and umlauts", () => {

@@ -23,7 +23,8 @@ export function wordSpans(text) {
   const spans = [];
   let start = -1;
   for (let i = 0; i <= text.length; i++) {
-    const breakable = i === text.length || /[\t\n\r \u1680\u2000-\u2006\u2008-\u200b\u2028\u2029\u205f\u3000]/.test(text[i]);
+    const breakable =
+      i === text.length || /[\t\n\r \u1680\u2000-\u2006\u2008-\u200b\u2028\u2029\u205f\u3000]/.test(text[i]);
     if (!breakable && start < 0) start = i;
     else if (breakable && start >= 0) {
       spans.push({ start, end: i });
@@ -50,7 +51,11 @@ export function lineNumbers(boxes) {
   const lines = [];
   return boxes.map((box) => {
     if (!box || box.bottom - box.top <= 0) return null;
-    const found = lines.findIndex((line) => Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >= Math.min(line.bottom - line.top, box.bottom - box.top) / 2);
+    const found = lines.findIndex(
+      (line) =>
+        Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >=
+        Math.min(line.bottom - line.top, box.bottom - box.top) / 2,
+    );
     if (found >= 0) return found;
     lines.push({ top: box.top, bottom: box.bottom });
     return lines.length - 1;
@@ -88,9 +93,13 @@ export function markedWord(word, breaks) {
  */
 export function exceeded(box, clips) {
   const slackY = (box.bottom - box.top) / 3;
-  return clips.find((clip) =>
-    (clip.x && (box.left < clip.left - 1 || box.right > clip.right + 1)) ||
-    (clip.y && (box.top < clip.top - slackY || box.bottom > clip.bottom + slackY))) ?? null;
+  return (
+    clips.find(
+      (clip) =>
+        (clip.x && (box.left < clip.left - 1 || box.right > clip.right + 1)) ||
+        (clip.y && (box.top < clip.top - slackY || box.bottom > clip.bottom + slackY)),
+    ) ?? null
+  );
 }
 
 /** Runs in the page: every visible text of the current layout, checked. */
@@ -132,7 +141,15 @@ export function probeLayout() {
       const box = at.getBoundingClientRect();
       const left = box.left + at.clientLeft;
       const top = box.top + at.clientTop;
-      const clip = { element: at, left, top, right: left + at.clientWidth, bottom: top + at.clientHeight, x: false, y: false };
+      const clip = {
+        element: at,
+        left,
+        top,
+        right: left + at.clientWidth,
+        bottom: top + at.clientHeight,
+        x: false,
+        y: false,
+      };
       if (x && ["hidden", "clip"].includes(s.overflowX)) clip.x = true;
       if (y && ["hidden", "clip"].includes(s.overflowY)) clip.y = true;
       if (clip.x || clip.y) clips.push(clip);
@@ -140,7 +157,8 @@ export function probeLayout() {
       if (["auto", "scroll"].includes(s.overflowY)) y = false;
       if (s.position === "fixed") break;
     }
-    const scrolls = document.scrollingElement && document.scrollingElement.scrollHeight > document.scrollingElement.clientHeight + 1;
+    const scrolls =
+      document.scrollingElement && document.scrollingElement.scrollHeight > document.scrollingElement.clientHeight + 1;
     if (x || (y && !scrolls)) clips.push({ element: null, ...view, x, y: y && !scrolls });
     return clips;
   };
@@ -148,14 +166,19 @@ export function probeLayout() {
   const shown = (root, clips) => {
     const box = root.getBoundingClientRect();
     if (box.width < 0.5 || box.height < 0.5) return false;
-    return clips.filter((clip) => clip.element !== root).every((clip) =>
-      (!clip.x || (Math.min(box.right, clip.right) - Math.max(box.left, clip.left) > 0.5)) &&
-      (!clip.y || (Math.min(box.bottom, clip.bottom) - Math.max(box.top, clip.top) > 0.5)));
+    return clips
+      .filter((clip) => clip.element !== root)
+      .every(
+        (clip) =>
+          (!clip.x || Math.min(box.right, clip.right) - Math.max(box.left, clip.left) > 0.5) &&
+          (!clip.y || Math.min(box.bottom, clip.bottom) - Math.max(box.top, clip.top) > 0.5),
+      );
   };
 
   /** Where Chromium may break the word on its own: the indexes that start a line when it stands in a box of no width. */
   const measurer = document.createElement("div");
-  measurer.style.cssText = "position:absolute;left:0;top:0;width:0;visibility:hidden;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:manual;line-break:auto;";
+  measurer.style.cssText =
+    "position:absolute;left:0;top:0;width:0;visibility:hidden;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:manual;line-break:auto;";
   document.body.append(measurer);
   const allowedBreaks = (word, element) => {
     const s = style(element);
@@ -206,10 +229,15 @@ export function probeLayout() {
         failures.push({ kind, text: said, word: plain(word) });
       }
       if (new Set(lineNumbers(boxes)).size <= 1) continue;
-      const starts = lineStarts(lineNumbers(Array.from({ length: word.length }, (_, i) => boxesOf(start + i, start + i + 1)[0] ?? null)));
-      const parts = Array.from({ length: word.length }, (_, i) => i).filter((i) => i > 0 && at[start + i][0] !== at[start + i - 1][0]);
+      const starts = lineStarts(
+        lineNumbers(Array.from({ length: word.length }, (_, i) => boxesOf(start + i, start + i + 1)[0] ?? null)),
+      );
+      const parts = Array.from({ length: word.length }, (_, i) => i).filter(
+        (i) => i > 0 && at[start + i][0] !== at[start + i - 1][0],
+      );
       const breaks = emergencyBreaks(starts, [...allowedBreaks(word, at[start][0].parentElement), ...parts]);
-      if (breaks.length > 0) failures.push({ kind: "broken", text: said, word: plain(word), marked: markedWord(word, breaks) });
+      if (breaks.length > 0)
+        failures.push({ kind: "broken", text: said, word: plain(word), marked: markedWord(word, breaks) });
     }
   }
   measurer.remove();

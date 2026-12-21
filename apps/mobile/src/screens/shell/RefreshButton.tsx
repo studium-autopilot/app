@@ -34,13 +34,25 @@ export function RefreshButton({ right, bottom }: { right: number; bottom: number
       accessibilityState={{ busy: running }}
       style={({ pressed }) => [
         styles.button,
-        { right, bottom, minHeight: NAV_FOOTPRINT, backgroundColor: hovered ? colors.accentSoft : floatSurface(theme), boxShadow: floatShadow(theme) },
+        {
+          right,
+          bottom,
+          minHeight: NAV_FOOTPRINT,
+          backgroundColor: hovered ? colors.accentSoft : floatSurface(theme),
+          boxShadow: floatShadow(theme),
+        },
         // The keyboard's place, as the system draws it round a focused control: a ring outside the capsule.
         focused ? { outlineColor: colors.accentText, outlineStyle: "solid", outlineWidth: 2, outlineOffset: 2 } : null,
         pressed ? { opacity: PRESSED_OPACITY } : null,
       ]}
     >
-      <View style={styles.mark}>{running ? <ActivityIndicator size="small" color={colors.muted} /> : <Icon name="arrow.clockwise" size={ICON.symbol} color={colors.text} weight="semibold" />}</View>
+      <View style={styles.mark}>
+        {running ? (
+          <ActivityIndicator size="small" color={colors.muted} />
+        ) : (
+          <Icon name="arrow.clockwise" size={ICON.symbol} color={colors.text} weight="semibold" />
+        )}
+      </View>
       <Txt variant="meta" weight="semibold">
         Aktualisieren
       </Txt>
@@ -70,7 +82,12 @@ export function useRefreshKeys(active: boolean): void {
 
 const styles = StyleSheet.create({
   button: {
-    position: "absolute", flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s,
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.s,
+    paddingHorizontal: SPACE.l,
+    paddingVertical: SPACE.s,
     borderRadius: RADIUS.pill,
   },
   // As wide as the spinner, so the label stays put while it turns.

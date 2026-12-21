@@ -15,7 +15,13 @@ import type { IsoDate } from "../../time/isoDate";
 import { seriesDates } from "../../study/semester/teachingDays";
 import { isOnlineRoom } from "../../sources/online";
 import { unofficialHint } from "../../sources/unofficial";
-import { V1_WEEKDAYS, type V1Course, type V1CourseChange, type V1CourseKind, type V1UnofficialHint } from "../schemas/courses";
+import {
+  V1_WEEKDAYS,
+  type V1Course,
+  type V1CourseChange,
+  type V1CourseKind,
+  type V1UnofficialHint,
+} from "../schemas/courses";
 import type { Timetable } from "../../study/timetable/sessions";
 import { compareText } from "../../sources/order";
 
@@ -48,7 +54,9 @@ export function adaptCourses(entries: readonly V1Course[], isTeachingDay: IsTeac
     series.set(one.id, known ? joined(known, one) : one);
     sessions.push(...sessionsOf(entry, one.id, isTeachingDay));
   }
-  sessions.sort((a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId));
+  sessions.sort(
+    (a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId),
+  );
   return { series: [...series.values()], sessions };
 }
 
@@ -63,13 +71,16 @@ export function seriesOf(entry: V1Course): CourseSeries {
     title: entry.bezeichnung ?? entry.titel,
     ...(entry.gruppe ? { group: entry.gruppe } : {}),
     semester: entry.semester,
-    ...(entry.belegfristen.length ? { enrollment: { windows: sortedWindows(entry.belegfristen), url: entry.quelle_url } } : {}),
+    ...(entry.belegfristen.length
+      ? { enrollment: { windows: sortedWindows(entry.belegfristen), url: entry.quelle_url } }
+      : {}),
     ...(entry.abgesagt ? { cancelled: true as const } : {}),
     ...(entry.sprache ? { language: entry.sprache } : {}),
   };
 }
 
-const windowKey = (w: RegistrationWindow) => `${w.from}|${String(w.fromMinute).padStart(4, "0")}|${w.until}|${String(w.untilMinute).padStart(4, "0")}`;
+const windowKey = (w: RegistrationWindow) =>
+  `${w.from}|${String(w.fromMinute).padStart(4, "0")}|${w.until}|${String(w.untilMinute).padStart(4, "0")}`;
 
 /** By opening, each window once. */
 function sortedWindows(windows: readonly RegistrationWindow[]): RegistrationWindow[] {
@@ -111,13 +122,15 @@ function sessionsOf(entry: V1Course, seriesId: string, isTeachingDay: IsTeaching
     // A break or day off comes first: the series doesn't run, whatever else is listed for that day.
     const breakDay = !single && !isTeachingDay(date) && !(change && !change.zusatz);
     if (breakDay) out.push(session(entry, seriesId, date, "cancelled", undefined, "break"));
-    else if (entry.abgesagt || cancelled.has(date)) out.push(session(entry, seriesId, date, "cancelled", undefined, "source"));
+    else if (entry.abgesagt || cancelled.has(date))
+      out.push(session(entry, seriesId, date, "cancelled", undefined, "source"));
     else if (change && !change.zusatz) out.push(session(entry, seriesId, date, "changed", change));
     else out.push(session(entry, seriesId, date, "normal"));
   }
   for (const change of changes.values()) {
     if (change.zusatz) out.push(session(entry, seriesId, change.datum, "extra", change));
-    else if (!regularSet.has(change.datum) && !cancelled.has(change.datum)) out.push(session(entry, seriesId, change.datum, "changed", change));
+    else if (!regularSet.has(change.datum) && !cancelled.has(change.datum))
+      out.push(session(entry, seriesId, change.datum, "changed", change));
   }
   return entry.inoffiziell.length ? out.map((one) => withUnofficial(one, entry.inoffiziell)) : out;
 }
@@ -129,7 +142,9 @@ function sessionsOf(entry: V1Course, seriesId: string, isTeachingDay: IsTeaching
 function withUnofficial(one: Session, hints: readonly V1UnofficialHint[]): Session {
   const applying = hints
     .filter((hint) => (hint.day !== undefined ? hint.day === one.date : hint.from <= one.date))
-    .sort((a, b) => Number(a.day !== undefined) - Number(b.day !== undefined) || compareText(a.from ?? "", b.from ?? ""));
+    .sort(
+      (a, b) => Number(a.day !== undefined) - Number(b.day !== undefined) || compareText(a.from ?? "", b.from ?? ""),
+    );
   if (!applying.length) return one;
   const said = applying.reduce<UnofficialHint>((all, { day: _day, from: _from, ...hint }) => ({ ...all, ...hint }), {});
   const hint = unofficialHint(said, one);
@@ -145,7 +160,10 @@ function session(
   cancelledBy?: Session["cancelledBy"],
 ): Session {
   const shift = entry.ct ? CT_MINUTES : 0;
-  const times = (start: number, end: number) => ({ startMinute: start + shift, endMinute: Math.max(start + shift, end - shift) });
+  const times = (start: number, end: number) => ({
+    startMinute: start + shift,
+    endMinute: Math.max(start + shift, end - shift),
+  });
   const usualRoom = roomOn(entry, date);
   const room = change?.raum ?? usualRoom;
   return {
@@ -155,7 +173,9 @@ function session(
     ...(room ? { room } : {}),
     online: isOnlineRoom(room),
     status,
-    ...(status === "changed" ? { usual: { ...(usualRoom ? { room: usualRoom } : {}), ...times(entry.von, entry.bis) } } : {}),
+    ...(status === "changed"
+      ? { usual: { ...(usualRoom ? { room: usualRoom } : {}), ...times(entry.von, entry.bis) } }
+      : {}),
     ...(cancelledBy ? { cancelledBy } : {}),
     ...(entry.bemerkung ? { remark: entry.bemerkung } : {}),
   };

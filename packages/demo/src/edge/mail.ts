@@ -18,7 +18,11 @@ export const EDGE_MAIL: DemoMail = {
     { kind: "paragraph", spans: [{ text: "Hallo," }] },
     {
       kind: "paragraph",
-      spans: [{ text: "Fragen zur Hausarbeit bitte an " }, { text: "sekretariat@wiwi.example.org", href: "mailto:sekretariat@wiwi.example.org" }, { text: "." }],
+      spans: [
+        { text: "Fragen zur Hausarbeit bitte an " },
+        { text: "sekretariat@wiwi.example.org", href: "mailto:sekretariat@wiwi.example.org" },
+        { text: "." },
+      ],
     },
   ],
 };

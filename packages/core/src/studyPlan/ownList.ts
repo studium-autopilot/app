@@ -16,15 +16,15 @@ import { isSemesterName, type SemesterName } from "../study/semester/semesterNam
 import { titleKey } from "../text";
 import { isIsoDate, type IsoDate } from "../time/isoDate";
 import { chapterKey, isChapterIdSegment, partKey } from "./keys";
-import { chapterMinutes } from "./today";
+
 import type { ChapterList } from "./types";
 
 export const MAX_OWN_CHAPTERS = 40;
 export const MAX_OWN_PARTS = 40;
-const MAX_TITLE = 140;
-const MAX_SOURCE = 120;
-const MAX_PAGES = 2000;
-const MAX_MINUTES = 1200;
+export const MAX_TITLE = 140;
+export const MAX_SOURCE = 120;
+export const MAX_PAGES = 2000;
+export const MAX_MINUTES = 1200;
 
 export interface OwnPart {
   id: string;
@@ -75,97 +75,7 @@ export interface DraftChapter {
 /** The user row's key: one own list per module and semester. */
 export const ownListKey = (moduleCode: ModuleCode, semester: SemesterName): string => `${moduleCode}:${semester}`;
 
-const BULLET = /^[-–—•*·▪◦➢►▶■□\uf0a7\uf0b7\uf0d8\uf0fc]\s*/;
-const LABEL = /^(?:kapitel|kap\.|chapter|teil|lektion|einheit|unit)\s+(?=[0-9IVXLC])/i;
-// "1", "1.", "2.1", "2.1." and "3:" or "3)"; Roman numerals and single letters only with a mark ("IV.", "A)"), so "CV erstellen"
-// stays a title.
-const NUMBER = /^(?:(\d{1,3}(?:\.\d{1,3})*)[.:)]?|([IVXLC]{1,6})[.:)]|([A-Z])[.)])\s+/;
-// After "Kapitel" any number counts ("Kapitel IV Märkte").
-const LABELLED = /^(?:(\d{1,3}(?:\.\d{1,3})*)|([IVXLC]{1,6})|([A-Z]))[.:)]?\s+/;
-const DASH = /^[-–—:]\s+/;
-// A contents page's page number behind dot leaders or a wide gap: where the chapter begins, not how long it is.
-const LEADER = /\s*(?:\.{2,}|…+|\s{3,})\s*\d{1,4}\s*$/;
-const AMOUNT = /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
-
-interface Line {
-  sub: boolean;
-  number: string | null;
-  title: string;
-  pages: number | null;
-  minutes: number | null;
-}
-
-function readLine(raw: string): Line | null {
-  const indent = /^[\t \u00a0]+/.exec(raw)?.[0].length ?? 0;
-  let text = raw.trim().replace(BULLET, "");
-  const labelled = LABEL.test(text);
-  text = text.replace(LABEL, "");
-  const number = (labelled ? LABELLED : NUMBER).exec(text);
-  const found = number ? (number[1] ?? number[2] ?? number[3] ?? null) : null;
-  if (number) text = text.slice(number[0].length);
-  text = text.replace(DASH, "").replace(LEADER, "");
-  let pages: number | null = null;
-  let minutes: number | null = null;
-  for (let amount = AMOUNT.exec(text); amount; amount = AMOUNT.exec(text)) {
-    const value = Number(amount[1]!.replace(",", "."));
-    const unit = amount[2]!.toLowerCase();
-    if (/^(s\.|seiten|folien)$/.test(unit)) pages ??= Math.round(value);
-    else if (/^min/.test(unit)) minutes ??= Math.round(value);
-    else minutes ??= Math.round(value * 60);
-    text = text.slice(0, amount.index);
-  }
-  const title = text.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim();
-  // A bare number is a page number or a numbering left over, not a chapter.
-  if (!title || /^[\d.:)]+$/.test(title)) return null;
-  return {
-    sub: indent > 0,
-    number: found,
-    title,
-    pages: pages && pages <= MAX_PAGES ? pages : null,
-    minutes: minutes && minutes <= MAX_MINUTES ? minutes : null,
-  };
-}
-
-/**
- * The text as chapters: a line per chapter, sub-chapters indented or numbered under it; empty lines and lines without a title
- * left out. A sub-chapter's pages and minutes count for its chapter when the chapter line has none.
- */
-export function parseChapterText(text: string): DraftChapter[] {
-  const chapters: { number: string | null; title: string; pages: number | null; minutes: number | null; parts: (DraftPart & { pages: number | null; minutes: number | null })[] }[] = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const line = readLine(raw);
-    if (!line) continue;
-    const chapter = chapters.at(-1);
-    const parent = chapter ? (chapter.number ?? String(chapters.length)) : null;
-    const under = parent !== null && line.number !== null && line.number.startsWith(`${parent}.`);
-    if (chapter && (line.sub || under)) chapter.parts.push({ number: line.number, title: line.title, pages: line.pages, minutes: line.minutes });
-    else chapters.push({ number: line.number, title: line.title, pages: line.pages, minutes: line.minutes, parts: [] });
-  }
-  const sum = (values: readonly (number | null)[]) => (values.some((v) => v !== null) ? values.reduce<number>((s, v) => s + (v ?? 0), 0) : null);
-  return chapters.map((c) => ({
-    number: c.number,
-    title: c.title,
-    pages: c.pages ?? sum(c.parts.map((p) => p.pages)),
-    minutes: c.minutes ?? sum(c.parts.map((p) => p.minutes)),
-    parts: c.parts.map((p) => ({ number: p.number, title: p.title })),
-  }));
-}
-
-/** The chapters as the text `parseChapterText` reads back: "2 Märkte · 28 S. · 90 Min.", sub-chapters indented. */
-export function chapterText(chapters: readonly DraftChapter[]): string {
-  const numbered = (number: string | null, title: string) => (number ? `${number} ${title}` : title);
-  return chapters
-    .flatMap((c) => [
-      [numbered(c.number, c.title), c.pages ? `${c.pages} S.` : null, c.minutes ? `${c.minutes} Min.` : null].filter(Boolean).join(" · "),
-      ...c.parts.map((p) => `  ${numbered(p.number, p.title)}`),
-    ])
-    .join("\n");
-}
-
-/** The time a chapter takes in the plan: the student's own minutes, else by pages, sub-chapters or 45 minutes. */
-export function draftMinutes(chapter: Pick<DraftChapter, "pages" | "minutes" | "parts">): number {
-  return chapter.minutes ?? chapterMinutes({ pages: chapter.pages, partCount: chapter.parts.length, level: "normal" });
-}
+export { chapterText, draftMinutes, parseChapterText } from "./ownListText";
 
 interface Matchable {
   title: string;
@@ -178,7 +88,11 @@ interface Matchable {
  * renamed in the same place of the same group. `groups` maps a new item's group to the earlier one's (sub-chapters only match
  * within their chapter, whose id is part of their key).
  */
-function continues(before: readonly Matchable[], after: readonly Matchable[], groups: (group: number) => number | null): (number | null)[] {
+function continues(
+  before: readonly Matchable[],
+  after: readonly Matchable[],
+  groups: (group: number) => number | null,
+): (number | null)[] {
   const result: (number | null)[] = after.map(() => null);
   const used = new Set<number>();
   const pairs: { a: number; b: number; distance: number }[] = [];
@@ -186,7 +100,8 @@ function continues(before: readonly Matchable[], after: readonly Matchable[], gr
     const group = groups(item.group);
     const title = titleKey(item.title);
     before.forEach((old, b) => {
-      if (old.group === group && titleKey(old.title) === title) pairs.push({ a, b, distance: Math.abs(item.place - old.place) });
+      if (old.group === group && titleKey(old.title) === title)
+        pairs.push({ a, b, distance: Math.abs(item.place - old.place) });
     });
   });
   pairs.sort((x, y) => x.distance - y.distance || x.a - y.a);
@@ -211,7 +126,11 @@ function continues(before: readonly Matchable[], after: readonly Matchable[], gr
  * The text's chapters with ids: each line continues the earlier chapter it matches (`continues`) and keeps its id, so its tick;
  * every other line gets a new id that no earlier chapter had, so a removed chapter's tick never jumps to a new one.
  */
-export function draftChapters(previous: readonly OwnChapter[], drafts: readonly DraftChapter[], newId: () => string): OwnChapter[] {
+export function draftChapters(
+  previous: readonly OwnChapter[],
+  drafts: readonly DraftChapter[],
+  newId: () => string,
+): OwnChapter[] {
   const fresh = (taken: ReadonlySet<string>) => {
     let id = newId();
     // A clash is rare with random ids; after a few, a counter makes the id unique whatever the source gives.
@@ -282,7 +201,11 @@ export function ownChapterList(own: OwnList): ChapterList {
         interimTestDate: null,
         inPastExams: null,
         minutes: c.minutes,
-        parts: c.parts.map((p, j) => ({ key: partKey(own.moduleCode, own.semester, c.id, p.id), number: p.number ?? `${number}.${j + 1}`, title: p.title })),
+        parts: c.parts.map((p, j) => ({
+          key: partKey(own.moduleCode, own.semester, c.id, p.id),
+          number: p.number ?? `${number}.${j + 1}`,
+          title: p.title,
+        })),
       };
     }),
   };
@@ -300,10 +223,14 @@ export function planLists(central: readonly ChapterList[], own: readonly OwnList
   return [...lists, ...[...mine.values()].map(ownChapterList)];
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const title = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim().slice(0, MAX_TITLE) : null);
-const amount = (value: unknown, max: number): number | null => (typeof value === "number" && Number.isInteger(value) && value > 0 && value <= max ? value : null);
-const label = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim().slice(0, 12) : null);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const title = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() ? value.trim().slice(0, MAX_TITLE) : null;
+const amount = (value: unknown, max: number): number | null =>
+  typeof value === "number" && Number.isInteger(value) && value > 0 && value <= max ? value : null;
+const label = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() ? value.trim().slice(0, 12) : null;
 
 /** A stored own list, field by field; a damaged chapter or sub-chapter is left out, a list without chapters is none. */
 export function normalizeOwnList(raw: unknown): OwnList | null {
@@ -320,7 +247,16 @@ export function normalizeOwnList(raw: unknown): OwnList | null {
       partIds.add(p.id);
       return [{ id: p.id, number: label(p.number), title: partTitle }];
     });
-    return [{ id: c.id, number: label(c.number), title: name, pages: amount(c.pages, MAX_PAGES), minutes: amount(c.minutes, MAX_MINUTES), parts: parts.slice(0, MAX_OWN_PARTS) }];
+    return [
+      {
+        id: c.id,
+        number: label(c.number),
+        title: name,
+        pages: amount(c.pages, MAX_PAGES),
+        minutes: amount(c.minutes, MAX_MINUTES),
+        parts: parts.slice(0, MAX_OWN_PARTS),
+      },
+    ];
   });
   if (!chapters.length) return null;
   return {

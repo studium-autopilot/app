@@ -3,7 +3,14 @@
  * Übernehmen adds, the lines read with a remark, and what went wrong. The data comes from
  * `ConnectorSnapshot.decks`; the sentences are here.
  */
-import { catalogModule, toBerlin, type IsoDate, type KeptLineCode, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
+import {
+  catalogModule,
+  toBerlin,
+  type IsoDate,
+  type KeptLineCode,
+  type ModuleCode,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 import type { SentDeckContent, SentDeckRow } from "../../state/connector";
 import { count, IMPORT_WARNING_TEXT, instant, joinParts, shortDate } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
@@ -14,7 +21,10 @@ export const SAMPLE_NOTES = 5;
 export const BROKEN_TEXT = "Dieser Stapel ließ sich nicht öffnen.";
 
 /** Übernehmen or Verwerfen threw (the database): nothing changed, and the sheet stays open to try again. */
-export const FAILED_TEXT = { take: "Übernehmen hat nicht geklappt. Versuch es noch einmal.", discard: "Verwerfen hat nicht geklappt. Versuch es noch einmal." } as const;
+export const FAILED_TEXT = {
+  take: "Übernehmen hat nicht geklappt. Versuch es noch einmal.",
+  discard: "Verwerfen hat nicht geklappt. Versuch es noch einmal.",
+} as const;
 
 /** The row's title: the deck's own once opened, else what it is. */
 export function sentDeckTitle(row: SentDeckRow): string {
@@ -29,7 +39,11 @@ export function sentDeckMeta(row: SentDeckRow): string {
 
 /** "von claude.ai · gesendet heute 14:02 · wartet bis Mo 07.12." */
 export function sentDeckLine(row: SentDeckRow, today: IsoDate): string {
-  return joinParts(row.connection ? `von ${connectionName(row.connection)}` : null, `gesendet ${since(row.sent, today)}`, `wartet bis ${shortDate(toBerlin(row.expires).date, today)}`);
+  return joinParts(
+    row.connection ? `von ${connectionName(row.connection)}` : null,
+    `gesendet ${since(row.sent, today)}`,
+    `wartet bis ${shortDate(toBerlin(row.expires).date, today)}`,
+  );
 }
 
 function since(ms: number, today: IsoDate): string {

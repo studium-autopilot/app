@@ -13,12 +13,36 @@ const platform = nodePlatform();
 const key = new Uint8Array(32).fill(5);
 const LINK = "link-aaaaaaaaaaaaaaaaaa";
 const ENTRY = "plan-bbbbbbbbbbbbbbbbbb";
-const TICKS: PlanChange = { v: 1, module: "E101", semester: "WS 2026/27", understood: ["3", "3/3.1"], notUnderstood: ["k7f3/p2x9"], share: 60 };
+const TICKS: PlanChange = {
+  v: 1,
+  module: "E101",
+  semester: "WS 2026/27",
+  understood: ["3", "3/3.1"],
+  notUnderstood: ["k7f3/p2x9"],
+  share: 60,
+};
 
 describe("plan change sealing and validation", () => {
   it("normalises valid changes and rejects malformed payloads", () => {
-    expect(readPlanChange({ share: 60, notUnderstood: ["k7f3/p2x9"], understood: ["3", "3/3.1"], semester: "WS 2026/27", module: "E101", v: 1 })).toEqual(TICKS);
-    for (const bad of [null, { v: 1 }, { ...TICKS, v: 2 }, { ...TICKS, extra: 1 }, { ...TICKS, understood: ["3", "3"] }, { ...TICKS, notUnderstood: ["3"] }, { v: 1, share: 75 }]) {
+    expect(
+      readPlanChange({
+        share: 60,
+        notUnderstood: ["k7f3/p2x9"],
+        understood: ["3", "3/3.1"],
+        semester: "WS 2026/27",
+        module: "E101",
+        v: 1,
+      }),
+    ).toEqual(TICKS);
+    for (const bad of [
+      null,
+      { v: 1 },
+      { ...TICKS, v: 2 },
+      { ...TICKS, extra: 1 },
+      { ...TICKS, understood: ["3", "3"] },
+      { ...TICKS, notUnderstood: ["3"] },
+      { v: 1, share: 75 },
+    ]) {
       expect(readPlanChange(bad)).toBeNull();
     }
   });
@@ -32,7 +56,11 @@ describe("plan change sealing and validation", () => {
 
   it("binds sealed blobs to key, link, entry and purpose, and enforces the 64 KB inflate cap", async () => {
     const blob = await sealPlanChange(platform, key, LINK, ENTRY, TICKS);
-    expect(await openPlanChange(platform, key, LINK, ENTRY, blob)).toEqual({ kind: "ok", change: TICKS, json: JSON.stringify(TICKS) });
+    expect(await openPlanChange(platform, key, LINK, ENTRY, blob)).toEqual({
+      kind: "ok",
+      change: TICKS,
+      json: JSON.stringify(TICKS),
+    });
     expect((await openPlanChange(platform, key, "link-other", ENTRY, blob)).kind).toBe("undecryptable");
     expect((await openPlanChange(platform, key, LINK, "plan-other", blob)).kind).toBe("undecryptable");
     expect((await openPlanChange(platform, new Uint8Array(32).fill(6), LINK, ENTRY, blob)).kind).toBe("undecryptable");
@@ -52,7 +80,13 @@ describe("plan change sealing and validation", () => {
     expect((await openPlanChange(platform, key, LINK, ENTRY, invalid)).kind).toBe("invalid");
 
     const limit = 64 * 1024;
-    const past = await sealPackedChange(platform, key, LINK, ENTRY, await platform.gzip(platform.utf8Encode('{"v":1,"share":60}'.padEnd(limit + 1, " "))));
+    const past = await sealPackedChange(
+      platform,
+      key,
+      LINK,
+      ENTRY,
+      await platform.gzip(platform.utf8Encode('{"v":1,"share":60}'.padEnd(limit + 1, " "))),
+    );
     expect(past.length).toBeLessThan(MAX_SEALED_PLAN_BYTES);
     expect(await openPlanChange(platform, key, LINK, ENTRY, past)).toEqual({ kind: "too-large" });
   });

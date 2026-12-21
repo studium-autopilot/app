@@ -40,4 +40,5 @@ export async function pairingLookup(platform: Platform, pepper: Uint8Array, code
 }
 
 /** What K is wrapped under while the code waits: pepper and code together. */
-export const pairingSecret = (platform: Platform, pepper: Uint8Array, code: string): Uint8Array => concatBytes(pepper, platform.utf8Encode(code));
+export const pairingSecret = (platform: Platform, pepper: Uint8Array, code: string): Uint8Array =>
+  concatBytes(pepper, platform.utf8Encode(code));

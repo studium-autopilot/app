@@ -29,7 +29,8 @@ describe("devices of one student on the relay", () => {
     const phone = await relayDevice(world, 11);
     await study.addTodo(phone.rt, { text: "Übungsblatt 3 abgeben" });
     const deck = await addDeck(phone.rt, { title: "Makro", moduleCode: null });
-    for (const front of ["BIP", "Inflation"]) await addNote(phone.rt, deck, { kind: "basic", front, back: `${front}?` });
+    for (const front of ["BIP", "Inflation"])
+      await addNote(phone.rt, deck, { kind: "basic", front, back: `${front}?` });
     const [bip, inflation] = cardIds(phone.rt) as [string, string];
     await rateCard(phone.rt, bip, 3, 4000);
     const undone = await rateCard(phone.rt, inflation, 1, 4000);
@@ -59,7 +60,11 @@ describe("devices of one student on the relay", () => {
     await phone.sync();
     expect(await heldData(pad)).toEqual(await heldData(phone));
     expect(todos(phone.rt)).toEqual(["Bibliothek", "Klausur anmelden"]);
-    expect([phone.rt.device.relay.problem, pad.rt.device.relay.problem, pad.rt.device.relay.lastSyncAt]).toEqual([null, null, world.clock.now()]);
+    expect([phone.rt.device.relay.problem, pad.rt.device.relay.problem, pad.rt.device.relay.lastSyncAt]).toEqual([
+      null,
+      null,
+      world.clock.now(),
+    ]);
     const events = (await heldData(phone)).events;
     expect([events.length, events.filter((event) => event.kind === "undo").length]).toEqual([5, 1]);
 
@@ -77,7 +82,10 @@ describe("devices of one student on the relay", () => {
     expect(phone.sentSince()).toEqual(["GET /v1/sync/files", "PUT /v1/sync/files/:id"]);
     await phone.sync();
     expect(phone.sentSince()).toEqual(["GET /v1/sync/files"]);
-    expect([world.sent.at(-1)?.headers["if-none-match"], phone.rt.device.relay.lastSyncAt]).toEqual([`"${phone.rt.device.relay.listed?.seq}"`, world.clock.now()]);
+    expect([world.sent.at(-1)?.headers["if-none-match"], phone.rt.device.relay.lastSyncAt]).toEqual([
+      `"${phone.rt.device.relay.listed?.seq}"`,
+      world.clock.now(),
+    ]);
     // Another device's file comes with a full listing, and only it is read; merging its rows writes nothing of this device's.
     const pad = await relayDevice(world, 23);
     await study.addTodo(pad.rt, { text: "Bibliothek" });
@@ -94,19 +102,34 @@ describe("devices of one student on the relay", () => {
     // A second device with this id uploads the same file meanwhile; its upload is held open.
     const keys = await deriveSpaceKeys(relayPlatformForTests, world.key);
     const space = await relayKeychain(phone.rt.deps.secrets).space();
-    const path = keys.kind === "ok" ? await pathIdOf(relayPlatformForTests, keys.keys, phone.rt.device.deviceId, "state.json") : null;
+    const path =
+      keys.kind === "ok"
+        ? await pathIdOf(relayPlatformForTests, keys.keys, phone.rt.device.deviceId, "state.json")
+        : null;
     if (!space || path?.kind !== "ok") throw new Error("set-up");
     const bytes = sealedBytes(1);
     const held = heldBody(bytes, 100);
-    const other = putFile(world.fake.fetch, world.fake.origin, { ...space, authorization: authorizationOf(space) }, path.pathId, held.stream, bytes.length);
+    const other = putFile(
+      world.fake.fetch,
+      world.fake.origin,
+      { ...space, authorization: authorizationOf(space) },
+      path.pathId,
+      held.stream,
+      bytes.length,
+    );
     for (let tries = 0; tries < 100; tries++) {
-      const [row] = await world.fake.rows<{ pending_seq: number | null }>("SELECT pending_seq FROM relay_file WHERE path = ?1", path.pathId);
+      const [row] = await world.fake.rows<{ pending_seq: number | null }>(
+        "SELECT pending_seq FROM relay_file WHERE path = ?1",
+        path.pathId,
+      );
       if (row?.pending_seq) break;
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
     await phone.sync();
     expect(phone.sentSince()).toEqual(["GET /v1/sync/files", "PUT /v1/sync/files/:id"]);
-    expect([phone.rt.device.relay.wroteState, phone.rt.device.relay.lastSyncAt, phone.rt.device.relay.problem]).toEqual([null, null, null]);
+    expect([phone.rt.device.relay.wroteState, phone.rt.device.relay.lastSyncAt, phone.rt.device.relay.problem]).toEqual(
+      [null, null, null],
+    );
     held.fail();
     await other.catch(() => undefined);
     await world.fake.settled();
@@ -156,8 +179,12 @@ describe("iCloud and the relay on one device", () => {
     await mac.sync();
     expect((await heldData(mac)).events).toEqual((await heldData(pad)).events);
     // Each folder's month once per backend: the iPad's on the relay, the Mac's in iCloud, as a copy in its own device's folder.
-    const macMonths = [...icloud.files.keys()].filter((path) => path.startsWith(`${mac.rt.device.deviceId}/`) && path.endsWith(".jsonl"));
-    expect(macMonths.map((path) => path.split("/")[1]!.replace(/\d{4}-\d{2}/, "YYYY-MM"))).toEqual(["carried-YYYY-MM.jsonl"]);
+    const macMonths = [...icloud.files.keys()].filter(
+      (path) => path.startsWith(`${mac.rt.device.deviceId}/`) && path.endsWith(".jsonl"),
+    );
+    expect(macMonths.map((path) => path.split("/")[1]!.replace(/\d{4}-\d{2}/, "YYYY-MM"))).toEqual([
+      "carried-YYYY-MM.jsonl",
+    ]);
     expect(phone.rt.device.sync.account).toBe("icloud-1");
     expect(phone.rt.device.relay.account).toBe(mac.rt.device.relay.account);
   });

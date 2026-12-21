@@ -47,18 +47,32 @@ const afterListing = (snapshotOf: (r: Runtime) => AppSnapshot) => {
  * screens; a failure is only reported. Only a linked device builds the snapshot for it, so a refresh without an assistant costs
  * nothing more.
  */
-export function connectorWork(emit: () => void, report: (error: unknown) => void, snapshotOf: (r: Runtime) => AppSnapshot) {
+export function connectorWork(
+  emit: () => void,
+  report: (error: unknown) => void,
+  snapshotOf: (r: Runtime) => AppSnapshot,
+) {
   const after = (work: Promise<unknown>) => work.then(emit).catch(report);
   const follow = afterListing(snapshotOf);
   return {
-    upload: (r: Runtime) => (r.connectorLinked ? after(sendSnapshot(r, snapshotOf(r)).then(() => follow(r))) : Promise.resolve()),
+    upload: (r: Runtime) =>
+      r.connectorLinked ? after(sendSnapshot(r, snapshotOf(r)).then(() => follow(r))) : Promise.resolve(),
     // The documents' text goes at the check-in and once the search index took new downloads (`documentText.ts`).
-    checkIn: (r: Runtime) => after(connector.checkIn(r).then(() => follow(r)).then(() => sendDocumentText(r))),
+    checkIn: (r: Runtime) =>
+      after(
+        connector
+          .checkIn(r)
+          .then(() => follow(r))
+          .then(() => sendDocumentText(r)),
+      ),
     text: (r: Runtime) => (r.connectorLinked ? sendDocumentText(r) : Promise.resolve()),
   };
 }
 
-export function connectorActions(act: Act, snapshotOf: (r: Runtime) => AppSnapshot): ConnectorActions & AssistantChangeActions & DeckArrivalActions {
+export function connectorActions(
+  act: Act,
+  snapshotOf: (r: Runtime) => AppSnapshot,
+): ConnectorActions & AssistantChangeActions & DeckArrivalActions {
   const follow = afterListing(snapshotOf);
   /** An action that hears a listing, then applies what it named. */
   const listening = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) =>

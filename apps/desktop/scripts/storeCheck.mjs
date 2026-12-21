@@ -14,11 +14,22 @@ function attributes(xml, tag) {
 }
 
 const text = (xml, tag) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(xml)?.[1];
-const unescape = (value) => value?.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const unescape = (value) =>
+  value
+    ?.replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 
 /** The images the manifest names, as package paths with forward slashes (`assets/StoreLogo.png`). */
 export function manifestImages(xml) {
-  return [...xml.matchAll(/\b(?:Logo|Square150x150Logo|Square44x44Logo|Wide310x150Logo|Square71x71Logo|Square310x310Logo|BadgeLogo|Image)="([^"]+\.png)"/g), ...xml.matchAll(/<Logo>([^<]+)<\/Logo>/g)]
+  return [
+    ...xml.matchAll(
+      /\b(?:Logo|Square150x150Logo|Square44x44Logo|Wide310x150Logo|Square71x71Logo|Square310x310Logo|BadgeLogo|Image)="([^"]+\.png)"/g,
+    ),
+    ...xml.matchAll(/<Logo>([^<]+)<\/Logo>/g),
+  ]
     .map((match) => match[1].replace(/\\/g, "/"))
     .filter((path, i, all) => all.indexOf(path) === i)
     .sort();
@@ -55,7 +66,8 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
   );
   expect("capabilities", capabilities.join(","), "rescap:runFullTrust");
   // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too.
-  if (/<(\w+:)?Extensions[\s/>]/.test(xml)) problems.push("the manifest has Extensions (a startup task, protocol or file type)");
+  if (/<(\w+:)?Extensions[\s/>]/.test(xml))
+    problems.push("the manifest has Extensions (a startup task, protocol or file type)");
   return problems;
 }
 
@@ -76,10 +88,13 @@ export function assetProblems({ packed, generated, specs, named }) {
     else if (hash(drawn) !== hash(bytes)) problems.push(`assets/${file} differs from the one tiles.mjs drew`);
     const spec = specs.find((candidate) => candidate.file === file);
     const size = pngSize(bytes);
-    if (spec && (size.width !== spec.width || size.height !== spec.height)) problems.push(`assets/${file} is ${size.width}×${size.height}, not ${spec.width}×${spec.height}`);
+    if (spec && (size.width !== spec.width || size.height !== spec.height))
+      problems.push(`assets/${file} is ${size.width}×${size.height}, not ${spec.width}×${spec.height}`);
   }
   for (const file of generated.keys()) if (!packed.has(file)) problems.push(`assets/${file} is missing`);
-  for (const path of named) if (!path.startsWith("assets/") || !packed.has(path.slice("assets/".length))) problems.push(`the manifest names ${path}, which isn't packed`);
+  for (const path of named)
+    if (!path.startsWith("assets/") || !packed.has(path.slice("assets/".length)))
+      problems.push(`the manifest names ${path}, which isn't packed`);
   return problems;
 }
 
@@ -87,8 +102,12 @@ export function assetProblems({ packed, generated, specs, named }) {
 export function packedFileProblems(files, patterns) {
   const include = patterns.filter((pattern) => !pattern.startsWith("!"));
   const exclude = patterns.filter((pattern) => pattern.startsWith("!")).map((pattern) => pattern.slice(1));
-  const taken = (path) => include.some((pattern) => matchesGlob(path, pattern)) && !exclude.some((pattern) => matchesGlob(path, pattern));
-  const problems = files.filter((path) => !taken(path)).map((path) => `app.asar holds ${path}, which the installer doesn't pack`);
-  for (const path of ["package.json", "dist/main.cjs", "dist/preload.cjs", "dist/web/index.html"]) if (!files.includes(path)) problems.push(`app.asar lacks ${path}`);
+  const taken = (path) =>
+    include.some((pattern) => matchesGlob(path, pattern)) && !exclude.some((pattern) => matchesGlob(path, pattern));
+  const problems = files
+    .filter((path) => !taken(path))
+    .map((path) => `app.asar holds ${path}, which the installer doesn't pack`);
+  for (const path of ["package.json", "dist/main.cjs", "dist/preload.cjs", "dist/web/index.html"])
+    if (!files.includes(path)) problems.push(`app.asar lacks ${path}`);
   return problems;
 }

@@ -3,13 +3,34 @@ import { router } from "expo-router";
 import { View, type HostInstance } from "react-native";
 import { examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
-import { count, DenseRow, distance, endsSoon, guessState, joinParts, percent, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, type RowState, shortDate, timeRange, useKindColour } from "../../ui";
+import {
+  count,
+  DenseRow,
+  distance,
+  endsSoon,
+  guessState,
+  joinParts,
+  percent,
+  PLAN_STATUS_LABEL,
+  PLAN_STATUS_TONE,
+  type RowState,
+  shortDate,
+  timeRange,
+  useKindColour,
+} from "../../ui";
 import { semesterShort } from "../study/journeyModel";
 import { useOpenExam } from "./useOpenExam";
 import { withdrawText } from "./withdrawal";
 import { ExamDetails } from "./ExamDetails";
 import { examRowView } from "./examRowTap";
-import { examPlace, resultOpen, type ExamRegistration, type ExamResult, type Readiness, type StatePill } from "./examState";
+import {
+  examPlace,
+  resultOpen,
+  type ExamRegistration,
+  type ExamResult,
+  type Readiness,
+  type StatePill,
+} from "./examState";
 
 /**
  * An exam's row title: the module as code and short name, held together so the code never stands alone on a line ("B180
@@ -61,7 +82,21 @@ export interface ExamRowPlace {
  * opens the details under it (the exam has no page of its own, Philip, 16.12.); closed and written without a result, the
  * module's status (`examRowView`).
  */
-export function ExamRow({ exam, title, today, pills, registration, showWindow, readiness, result, grade: mark, inResitGroup, withdrawBy, retakeBy, focus }: ExamRowProps) {
+export function ExamRow({
+  exam,
+  title,
+  today,
+  pills,
+  registration,
+  showWindow,
+  readiness,
+  result,
+  grade: mark,
+  inResitGroup,
+  withdrawBy,
+  retakeBy,
+  focus,
+}: ExamRowProps) {
   const kindColour = useKindColour();
   const openExam = useOpenExam();
   const label = examSittingLabel(exam.event);
@@ -77,7 +112,9 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
           ? "Anmeldung vorbei"
           : null
     : null;
-  const windowSoon = Boolean(pending && window?.phase === "open" && window.until !== undefined && endsSoon(window.until, today));
+  const windowSoon = Boolean(
+    pending && window?.phase === "open" && window.until !== undefined && endsSoon(window.until, today),
+  );
   // Outside the periods (and for an exam's own window) no card says it: the row says whether the student still has to register.
   const toRegister = pending && window.phase === "open" && !registration.missing && !exam.interimTest;
   const ready = exam.open ? readiness : null;
@@ -109,7 +146,10 @@ export function ExamRow({ exam, title, today, pills, registration, showWindow, r
     else focus?.onToggle(id);
   };
   return (
-    <View ref={focus ? (view) => focus.place.ref(id, view) : undefined} onLayout={focus ? () => focus.place.laidOut(id) : undefined}>
+    <View
+      ref={focus ? (view) => focus.place.ref(id, view) : undefined}
+      onLayout={focus ? () => focus.place.laidOut(id) : undefined}
+    >
       <DenseRow
         title={title}
         titleLines={view.details ? undefined : 3}

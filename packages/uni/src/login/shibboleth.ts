@@ -34,11 +34,17 @@ interface Fetched {
 
 /** Control names of the page's forms (chosen by the server, never user values), for the trace of an unknown page. */
 function formNames(fetched: Fetched): string {
-  const names = readForms(fetched.root, fetched.page.url).flatMap((form) => form.names).filter((name) => /^[\w.:[\]-]{1,32}$/.test(name));
+  const names = readForms(fetched.root, fetched.page.url)
+    .flatMap((form) => form.names)
+    .filter((name) => /^[\w.:[\]-]{1,32}$/.test(name));
   return Array.from(new Set(names)).slice(0, 8).join(",");
 }
 
-async function logInWithPassword(session: Session, credentials: Credentials, signal: AbortSignalLike | null): Promise<LoginOutcome> {
+async function logInWithPassword(
+  session: Session,
+  credentials: Credentials,
+  signal: AbortSignalLike | null,
+): Promise<LoginOutcome> {
   const username = credentials.username.trim();
   if (!username) return { kind: "missing-credentials" };
   const trace = createLoginTrace();
@@ -62,13 +68,22 @@ async function logInWithPassword(session: Session, credentials: Credentials, sig
     if (!next || !session.isAllowed(next)) return "blocked-host";
     return load(at, { url: next });
   };
-  const unclear = (detail: string): LoginOutcome => ({ kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${detail}]` });
+  const unclear = (detail: string): LoginOutcome => ({
+    kind: "unclear",
+    passwordSent,
+    step,
+    trace: `${trace.toString()} [${detail}]`,
+  });
   const serverError = (fetched: Fetched): LoginOutcome | null =>
     fetched.page.status >= 500 || fetched.page.status === 429
       ? { kind: "unavailable", passwordSent, step, status: fetched.page.status, error: null, trace: trace.toString() }
       : null;
   const interactive = (kind: IliasPageKind): LoginOutcome | null =>
-    kind === "consent" ? { kind: "interactive", reason: "consent" } : kind === "mfa" ? { kind: "interactive", reason: "mfa" } : null;
+    kind === "consent"
+      ? { kind: "interactive", reason: "consent" }
+      : kind === "mfa"
+        ? { kind: "interactive", reason: "mfa" }
+        : null;
 
   try {
     let current = await load("start", { url: ILIAS_ORIGIN + ILIAS_PATHS.shibbolethLogin });
@@ -109,10 +124,19 @@ async function logInWithPassword(session: Session, credentials: Credentials, sig
 
     if (current.kind === "ilias") return { kind: "ok", passwordSent };
     const dashboard = await load("check", { url: ILIAS_ORIGIN + ILIAS_PATHS.dashboard });
-    return dashboard.kind === "ilias" ? { kind: "ok", passwordSent } : (serverError(dashboard) ?? unclear("not-logged-in"));
+    return dashboard.kind === "ilias"
+      ? { kind: "ok", passwordSent }
+      : (serverError(dashboard) ?? unclear("not-logged-in"));
   } catch (error) {
     if (!isUniError(error)) throw error;
     if (error.kind === "blocked-host") return unclear("blocked-host");
-    return { kind: "unavailable", passwordSent, step, status: error.status, error: error.kind, trace: trace.toString() };
+    return {
+      kind: "unavailable",
+      passwordSent,
+      step,
+      status: error.status,
+      error: error.kind,
+      trace: trace.toString(),
+    };
   }
 }

@@ -12,7 +12,12 @@ const MHB_DLT = { doc: "Modulhandbuch M.A. Deutsche Literatur", kind: "handbook"
 export const GERMANISTIK_RULES: readonly StudyRules[] = [
   {
     catalogId: "ma-deutsche-literatur-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_DLT, ref: "§ 11 S. 2", page: "S. 149" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_DLT, ref: "§ 11 S. 2", page: "S. 149" }],
+    },
     procedure: "mrpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
@@ -38,6 +43,10 @@ export const GERMANISTIK_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_DLT, ref: "§ 9", page: "S. 148 f." }, MRPO_GRADE],
     },
-    additional: { maxEcts: 27, wording: "aus den Modulen des Studiengangs", sources: [{ ...BT_DLT, ref: "§ 3 Abs. 3 S. 1", page: "S. 146" }, MRPO_ADDITIONAL] },
+    additional: {
+      maxEcts: 27,
+      wording: "aus den Modulen des Studiengangs",
+      sources: [{ ...BT_DLT, ref: "§ 3 Abs. 3 S. 1", page: "S. 146" }, MRPO_ADDITIONAL],
+    },
   },
 ];

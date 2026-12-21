@@ -4,7 +4,18 @@
  * with, its answer), so each test reads as the flow it checks.
  */
 import type { HttpResponse } from "@studium-autopilot/connector";
-import { appCall, authorizeQuery, base64url, cookieOf, openConsent, pkce, request, type Pairing, type TestLink, type TestServer } from "./testing";
+import {
+  appCall,
+  authorizeQuery,
+  base64url,
+  cookieOf,
+  openConsent,
+  pkce,
+  request,
+  type Pairing,
+  type TestLink,
+  type TestServer,
+} from "./testing";
 
 /** A sign-in opened in the browser: its sealed session, the wait page's address and the pairing it is for. */
 export interface OpenSignIn {
@@ -15,9 +26,15 @@ export interface OpenSignIn {
 }
 
 /** `GET /authorize` for `pairing`; the consent page must offer the app's way. */
-export async function openSignIn(server: TestServer, pairing = pkce(), extra: Record<string, string> = {}): Promise<OpenSignIn> {
+export async function openSignIn(
+  server: TestServer,
+  pairing = pkce(),
+  extra: Record<string, string> = {},
+): Promise<OpenSignIn> {
   const { response, session } = await openConsent(server, authorizeQuery(pairing, extra));
-  const wait = /<a class="button" href="([^"]+)" data-open="[^"]+">In der App bestätigen<\/a>/.exec(response.body)?.[1]?.replace(/&amp;/g, "&");
+  const wait = /<a class="button" href="([^"]+)" data-open="[^"]+">In der App bestätigen<\/a>/
+    .exec(response.body)?.[1]
+    ?.replace(/&amp;/g, "&");
   if (session === null || wait === undefined) throw new Error(`no approval on the consent page: ${response.status}`);
   return { session, wait, pairing, consent: response };
 }
@@ -27,7 +44,10 @@ export const waitPage = (server: TestServer, signIn: OpenSignIn, init: { cookie?
   server.connector.fetch(
     request({
       path: signIn.wait,
-      headers: { cookie: `__Host-sa-session=${init.cookie ?? cookieOf(signIn.session) ?? ""}`, ...(init.userAgent ? { "user-agent": init.userAgent } : {}) },
+      headers: {
+        cookie: `__Host-sa-session=${init.cookie ?? cookieOf(signIn.session) ?? ""}`,
+        ...(init.userAgent ? { "user-agent": init.userAgent } : {}),
+      },
     }),
   );
 
@@ -44,5 +64,13 @@ export const askApproval = (server: TestServer, link: TestLink, token: string) =
   appCall(server, link, "POST", "/v1/link/approval", { body: JSON.stringify({ token }) });
 
 /** `POST /v1/link/approval/answer`: `yes` with the link's K, as a code request sends it, or `no`. */
-export const answerApproval = (server: TestServer, link: TestLink, token: string, answer: "yes" | "no", key = link.key) =>
-  appCall(server, link, "POST", "/v1/link/approval/answer", { body: JSON.stringify({ token, answer, ...(answer === "yes" ? { key: base64url(key) } : {}) }) });
+export const answerApproval = (
+  server: TestServer,
+  link: TestLink,
+  token: string,
+  answer: "yes" | "no",
+  key = link.key,
+) =>
+  appCall(server, link, "POST", "/v1/link/approval/answer", {
+    body: JSON.stringify({ token, answer, ...(answer === "yes" ? { key: base64url(key) } : {}) }),
+  });

@@ -9,15 +9,33 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const polBa = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Politikwissenschaft 2019", ref, page, kind: "ordinance", url: `${AMTLBEK}2019/` });
-const polBa2018 = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Politikwissenschaft 2018", ref, page, kind: "ordinance", url: `${AMTLBEK}2018/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const polBa = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Politikwissenschaft 2019",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2019/`,
+});
+const polBa2018 = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Politikwissenschaft 2018",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2018/`,
+});
 
 export const POL_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "pol-ba2019",
     name: "AT B.A. Politikwissenschaft 2019",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [polBa("§ 33 Abs. 1 S. 3 und 4", "S. 300")] },
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 3,
+      saturdayCounts: false,
+      sources: [polBa("§ 33 Abs. 1 S. 3 und 4", "S. 300")],
+    },
     illness: { sources: [polBa("§ 33 Abs. 2", "S. 300")], certificate: null },
     noShow: { sources: [polBa("§ 33 Abs. 1 und 3", "S. 299 f.")] },
     retake: {
@@ -29,7 +47,12 @@ export const POL_GENERAL_PARTS: readonly ExamProcedure[] = [
       passedRepeatable: false,
       sources: [polBa("§ 27 Abs. 1, 2 und 6", "S. 297 f.")],
     },
-    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [polBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 294, 296, 298")] },
+    passing: {
+      passedUpTo: 4,
+      averageDecimals: 2,
+      averageCut: true,
+      sources: [polBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 294, 296, 298")],
+    },
     inspection: { withinWeeks: 4, sources: [polBa("§ 36 Abs. 2", "S. 302")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [polBa("§ 18 Abs. 4", "S. 292")] },
@@ -37,7 +60,12 @@ export const POL_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "pol-ba2018",
     name: "AT B.A. Politikwissenschaft 2018",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [polBa2018("§ 33 Abs. 1 S. 3 und 4", "S. 367")] },
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 3,
+      saturdayCounts: false,
+      sources: [polBa2018("§ 33 Abs. 1 S. 3 und 4", "S. 367")],
+    },
     illness: { sources: [polBa2018("§ 33 Abs. 2", "S. 367")], certificate: null },
     noShow: { sources: [polBa2018("§ 33 Abs. 1 und 3", "S. 367")] },
     retake: {
@@ -49,7 +77,12 @@ export const POL_GENERAL_PARTS: readonly ExamProcedure[] = [
       passedRepeatable: false,
       sources: [polBa2018("§ 27 Abs. 1, 2 und 6", "S. 364 f.")],
     },
-    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [polBa2018("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 361, 363 f., 365")] },
+    passing: {
+      passedUpTo: 4,
+      averageDecimals: 2,
+      averageCut: true,
+      sources: [polBa2018("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 361, 363 f., 365")],
+    },
     inspection: { withinWeeks: 4, sources: [polBa2018("§ 36 Abs. 2", "S. 369")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [polBa2018("§ 18 Abs. 4", "S. 359")] },

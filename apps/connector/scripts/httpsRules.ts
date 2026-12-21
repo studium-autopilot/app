@@ -36,13 +36,19 @@ const YEAR = 365 * 24 * 3600;
 /** The requests each role gets. */
 export function probes(role: Role): Probe[] {
   const get = (path: string, headers: Record<string, string> = {}): Probe => ({ method: "GET", path, headers });
-  const token: Probe = { method: "POST", path: "/token", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=invented.refresh-token&client_id=c_invented" };
+  const token: Probe = {
+    method: "POST",
+    path: "/token",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=refresh_token&refresh_token=invented.refresh-token&client_id=c_invented",
+  };
   if (role === "canonical") return [get(METADATA)];
   if (role === "other-https") return [get(METADATA), token];
   return [get(METADATA), get(AUTHORIZE), get("/v1/link", { authorization: "Bearer invented.credential" }), token];
 }
 
-const yearWithSubdomains = (hsts: string | null) => hsts !== null && /\bincludeSubDomains\b/i.test(hsts) && Number(/max-age=(\d+)/i.exec(hsts)?.[1] ?? 0) >= YEAR;
+const yearWithSubdomains = (hsts: string | null) =>
+  hsts !== null && /\bincludeSubDomains\b/i.test(hsts) && Number(/max-age=(\d+)/i.exec(hsts)?.[1] ?? 0) >= YEAR;
 
 /** A string field of a JSON body, or null. */
 function field(body: string, name: string): string | null {
@@ -74,7 +80,8 @@ export function arrival(origin: string, answer: Answer): Arrival {
   const issuer = answer.status === 200 ? field(answer.body, "issuer") : null;
   const last = `HTTP ${answer.status}${issuer === null ? "" : `, issuer ${issuer}`}`;
   if (issuer !== origin) return { kind: "waiting", last };
-  if (origin.startsWith("https:") && !yearWithSubdomains(answer.hsts)) return { kind: "waiting", last: `${last}, no HSTS of a year with includeSubDomains` };
+  if (origin.startsWith("https:") && !yearWithSubdomains(answer.hsts))
+    return { kind: "waiting", last: `${last}, no HSTS of a year with includeSubDomains` };
   return { kind: "arrived" };
 }
 
@@ -83,7 +90,8 @@ export function judge(host: string, role: Role, probe: Probe, answer: Answer): s
   const at = `${role} ${probe.method} ${probe.path.split("?")[0]}`;
   if (answer.error !== undefined) return `${at}: no answer (${answer.error})`;
   if (role === "http" && answer.hsts !== null) return `${at}: HSTS over plain HTTP`;
-  if (role !== "http" && !yearWithSubdomains(answer.hsts)) return `${at}: no HSTS of a year with includeSubDomains (${answer.hsts ?? "none"})`;
+  if (role !== "http" && !yearWithSubdomains(answer.hsts))
+    return `${at}: no HSTS of a year with includeSubDomains (${answer.hsts ?? "none"})`;
   if (role === "canonical") {
     if (answer.status !== 200) return `${at}: HTTP ${answer.status}, not served`;
     const issuer = field(answer.body, "issuer");
@@ -91,9 +99,11 @@ export function judge(host: string, role: Role, probe: Probe, answer: Answer): s
   }
   if (probe.method === "GET" && probe.headers.authorization === undefined) {
     if (answer.status !== 301) return `${at}: HTTP ${answer.status}, not redirected`;
-    if (answer.location !== `https://${host}${probe.path}`) return `${at}: redirected to ${answer.location ?? "nowhere"}, not the same path on https://${host}`;
+    if (answer.location !== `https://${host}${probe.path}`)
+      return `${at}: redirected to ${answer.location ?? "nowhere"}, not the same path on https://${host}`;
     return answer.body === "" ? null : `${at}: a redirect with a body`;
   }
-  if (answer.status !== 403 || answer.location !== null) return `${at}: HTTP ${answer.status}${answer.location ? ` to ${answer.location}` : ""}, not refused`;
+  if (answer.status !== 403 || answer.location !== null)
+    return `${at}: HTTP ${answer.status}${answer.location ? ` to ${answer.location}` : ""}, not refused`;
   return field(answer.body, "error") === "https_required" ? null : `${at}: refused without https_required`;
 }

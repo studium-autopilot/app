@@ -49,7 +49,8 @@ const EXAM_REGISTRATION = /prüfung/i;
  * instruction, not a deadline. Lower case only, as German writes the infinitive ("Prüfen" would be a noun). Verbs of handing
  * something in ("einreichen", "anmelden", "eintragen") name real deadlines and stay deadlines.
  */
-const LOOK_UP = /\s(?:\p{Ll}*prüfen|nachsehen|nachschauen|ansehen|anschauen|heraussuchen|checken|kontrollieren)(?:\s*\([^)]*\))*$/u;
+const LOOK_UP =
+  /\s(?:\p{Ll}*prüfen|nachsehen|nachschauen|ansehen|anschauen|heraussuchen|checken|kontrollieren)(?:\s*\([^)]*\))*$/u;
 /** A window of the Prüfungsamt's plan: its exam's id with `-anmeldung` (`FORMAT.md` › Erzeugte Prüfungstermine). */
 const PLAN_WINDOW = /^central:(pruefungsplan-.+-(?:ht|nt))-anmeldung$/;
 
@@ -74,16 +75,29 @@ export function adaptEvent(entry: V1Event): StudyEvent {
   const end = entry.bis ?? lastDay?.date;
   // A lone "bis 12:00" on a multi-day entry is the time on its last day ("Abgabe Tutoriumsblatt", 22.–24.11.): read as the
   // start, the 12:00 belonged to the first day and the reminders named no time.
-  const closesAtEnd = !entry.uhrzeit && end !== undefined && end > entry.datum && place.closesMinute !== undefined && place.startMinute === place.closesMinute && place.endMinute === undefined;
+  const closesAtEnd =
+    !entry.uhrzeit &&
+    end !== undefined &&
+    end > entry.datum &&
+    place.closesMinute !== undefined &&
+    place.startMinute === place.closesMinute &&
+    place.endMinute === undefined;
   const startMinute = entry.uhrzeit?.start ?? (closesAtEnd ? undefined : place.startMinute);
-  const endMinute = entry.uhrzeit ? entry.uhrzeit.end : closesAtEnd ? place.closesMinute : (place.endMinute ?? (end && end === lastDay?.date ? lastDay.minute : undefined));
+  const endMinute = entry.uhrzeit
+    ? entry.uhrzeit.end
+    : closesAtEnd
+      ? place.closesMinute
+      : (place.endMinute ?? (end && end === lastDay?.date ? lastDay.minute : undefined));
   const registration = registrationOf(entry, category, place, startMinute);
   const enrollsIn = registration?.kind === "course" ? courseOf(entry) : undefined;
   const cohort = category === "deadline" && ORIENTATION_EXAM.test(entry.titel) ? cohortOf(entry.datum) : undefined;
   // An entry with its own end ("bis 31.05., 12:00") closes something, whatever its verb, and keeps a period's reminders.
   const lookUp = category === "deadline" && !registration && !entry.bis && LOOK_UP.test(entry.titel);
   // For one weekday's parallel groups of the module (`fuer`); without a module it names no groups and reaches everyone.
-  const forGroups = entry.fuer && entry.code ? { kind: COURSE_KIND[entry.fuer.art], weekday: V1_WEEKDAYS.indexOf(entry.fuer.tag) + 1 } : undefined;
+  const forGroups =
+    entry.fuer && entry.code
+      ? { kind: COURSE_KIND[entry.fuer.art], weekday: V1_WEEKDAYS.indexOf(entry.fuer.tag) + 1 }
+      : undefined;
   const sourceUrl = entry.quelle_url;
 
   return {
@@ -137,7 +151,11 @@ function registrationOf(
 ): StudyEvent["registration"] {
   const isRegistration = category === "deadline" && REGISTRATION.test(entry.titel) && !/abmeld/i.test(entry.titel);
   // Exam registration (Prüfungsanmeldung) or a course, group or language-course place.
-  const kind: "exam" | "course" | undefined = isRegistration ? (EXAM_REGISTRATION.test(entry.titel) ? "exam" : "course") : undefined;
+  const kind: "exam" | "course" | undefined = isRegistration
+    ? EXAM_REGISTRATION.test(entry.titel)
+      ? "exam"
+      : "course"
+    : undefined;
   const from = (minute: number | undefined) => ({
     ...(kind ? { kind } : {}),
     from: entry.datum,
@@ -151,12 +169,18 @@ function registrationOf(
 
   if (isRegistration && place.until) {
     const opens = place.until.date > entry.datum || place.opens;
-    return { ...(opens ? from(place.opens ? startMinute : undefined) : {}), ...until(place.until.date, place.until.minute) };
+    return {
+      ...(opens ? from(place.opens ? startMinute : undefined) : {}),
+      ...until(place.until.date, place.until.minute),
+    };
   }
-  if (isRegistration && entry.bis) return { ...from(place.opens ? startMinute : undefined), ...until(entry.bis, place.closesMinute) };
-  const hours = place.opens && startMinute !== undefined && place.closesMinute !== undefined && place.closesMinute > startMinute;
+  if (isRegistration && entry.bis)
+    return { ...from(place.opens ? startMinute : undefined), ...until(entry.bis, place.closesMinute) };
+  const hours =
+    place.opens && startMinute !== undefined && place.closesMinute !== undefined && place.closesMinute > startMinute;
   if (isRegistration && hours) return { ...from(startMinute), ...until(entry.datum, place.closesMinute) };
-  if (isRegistration && (place.opens || (OPENS.test(entry.titel) && place.closesMinute === undefined))) return from(startMinute);
+  if (isRegistration && (place.opens || (OPENS.test(entry.titel) && place.closesMinute === undefined)))
+    return from(startMinute);
   if (isRegistration) return until(entry.datum, place.closesMinute ?? startMinute);
   if (place.registrationUntil) return until(place.registrationUntil.date, place.registrationUntil.minute);
   return undefined;

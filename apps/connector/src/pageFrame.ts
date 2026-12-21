@@ -7,7 +7,11 @@
 import type { ClientInfo, HttpResponse } from "@studium-autopilot/connector";
 import { PAGE_SCRIPT, PAGE_SCRIPT_HASH } from "./pageScript";
 
-export const esc = (text: string) => text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+export const esc = (text: string) =>
+  text.replace(
+    /[&<>"']/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
+  );
 
 const STYLE = `
 :root{--bg:#f4f7fb;--card:#fff;--text:#172137;--muted:#4d586c;--border:#dbe0e9;--accent:#1b56ca;--accent-text:#1b56ca;--warn:#9c5902;--bad:#b71920;color-scheme:light dark}
@@ -52,7 +56,12 @@ const LOOPBACK = /^(127\.|\[::1\]|localhost$)/;
  */
 export function clientName(client: Pick<ClientInfo, "kind" | "host">): { name: string; by?: string } {
   if (client.kind === "local") return { name: "ein Programm auf deinem Rechner", by: `Herausgeber: ${client.host}` };
-  if (client.kind === "registered") return { name: LOOPBACK.test(client.host) ? "unbekanntes Programm auf deinem Rechner" : `unbekanntes Programm: ${client.host}` };
+  if (client.kind === "registered")
+    return {
+      name: LOOPBACK.test(client.host)
+        ? "unbekanntes Programm auf deinem Rechner"
+        : `unbekanntes Programm: ${client.host}`,
+    };
   return { name: client.host };
 }
 

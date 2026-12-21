@@ -58,12 +58,17 @@ export const alarms = (lines: readonly string[]) =>
 async function dryRunBundle(home: string): Promise<string> {
   const out = join(home, "bundle");
   const env = { ...isolated(home), WRANGLER_HIDE_BANNER: "true", WRANGLER_LOG_PATH: join(home, "logs") };
-  const child = spawn(process.execPath, [WRANGLER, "deploy", "--dry-run", "--env=", "--outdir", out], { cwd: CONNECTOR, env, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [WRANGLER, "deploy", "--dry-run", "--env=", "--outdir", out], {
+    cwd: CONNECTOR,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   let output = "";
   child.stdout.on("data", (data) => (output += data));
   child.stderr.on("data", (data) => (output += data));
   const code = await new Promise<number | null>((resolve) => child.on("close", resolve));
-  if (code !== 0 || !output.includes("--dry-run: exiting now.")) throw new Error(`wrangler's dry run failed (exit ${code}):\n${output}`);
+  if (code !== 0 || !output.includes("--dry-run: exiting now."))
+    throw new Error(`wrangler's dry run failed (exit ${code}):\n${output}`);
   const bundle = readdirSync(out).find((name) => name.endsWith(".js"));
   if (!bundle) throw new Error(`no bundle in ${out}`);
   return join(out, bundle);
@@ -81,9 +86,18 @@ async function wranglerReading(home: string) {
         .filter((name) => name.endsWith(".sql"))
         .sort()
         .map((name) => wrangler.unstable_splitSqlQuery(readFileSync(join(folder, name), "utf8")));
-    return { workerOptions, migrated: { DB: migrationsOf(join(CONNECTOR, "migrations")), RELAY: migrationsOf(join(CONNECTOR, "migrations", "relay")) } };
+    return {
+      workerOptions,
+      migrated: {
+        DB: migrationsOf(join(CONNECTOR, "migrations")),
+        RELAY: migrationsOf(join(CONNECTOR, "migrations", "relay")),
+      },
+    };
   } finally {
-    for (const [name, value] of [["WRANGLER_LOG_PATH", saved.log], ["WRANGLER_SEND_METRICS", saved.metrics]] as const) {
+    for (const [name, value] of [
+      ["WRANGLER_LOG_PATH", saved.log],
+      ["WRANGLER_SEND_METRICS", saved.metrics],
+    ] as const) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
@@ -96,14 +110,21 @@ export async function topLevelBindings(): Promise<{ d1: string[]; r2: string[]; 
   try {
     const { workerOptions } = await wranglerReading(home);
     const names = (bound: unknown) => Object.keys((bound as Record<string, unknown> | undefined) ?? {}).sort();
-    return { d1: names(workerOptions.d1Databases), r2: names(workerOptions.r2Buckets), vars: names(workerOptions.bindings) };
+    return {
+      d1: names(workerOptions.d1Databases),
+      r2: names(workerOptions.r2Buckets),
+      vars: names(workerOptions.bindings),
+    };
   } finally {
     rmSync(home, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
 /** `vars` are the Worker's variables beyond production's (the sync relay's switch, `SYNC_RELAY`). */
-export async function startProduction(outbound: (request: Request) => Promise<Response>, vars: Record<string, string> = {}): Promise<Production> {
+export async function startProduction(
+  outbound: (request: Request) => Promise<Response>,
+  vars: Record<string, string> = {},
+): Promise<Production> {
   const home = mkdtempSync(join(tmpdir(), "workerd-production-"));
   const logs: string[] = [];
   let mf: Miniflare | null = null;
@@ -138,13 +159,19 @@ export async function startProduction(outbound: (request: Request) => Promise<Re
     // A Miniflare that failed to start rejects its disposal with the same error.
     await mf?.dispose().catch(() => undefined);
     rmSync(home, { recursive: true, force: true, maxRetries: 5 });
-    throw new Error(`the production Worker didn't start in workerd: ${String(error)}${logs.length ? `\nworkerd: ${logs.join("\n")}` : ""}`, { cause: error });
+    throw new Error(
+      `the production Worker didn't start in workerd: ${String(error)}${logs.length ? `\nworkerd: ${logs.join("\n")}` : ""}`,
+      { cause: error },
+    );
   }
   const started = mf;
   return {
-    fetch: async (url, init) => (await started.dispatchFetch(url, { redirect: "manual", ...(init as object) })) as unknown as Response,
+    fetch: async (url, init) =>
+      (await started.dispatchFetch(url, { redirect: "manual", ...(init as object) })) as unknown as Response,
     async scheduled(cron) {
-      const worker = (await started.getWorker()) as unknown as { scheduled(options: { cron: string }): Promise<{ outcome: string }> };
+      const worker = (await started.getWorker()) as unknown as {
+        scheduled(options: { cron: string }): Promise<{ outcome: string }>;
+      };
       return (await worker.scheduled({ cron })).outcome;
     },
     crons,

@@ -55,7 +55,14 @@ export function cardIndex(decks: readonly Deck[], notes: readonly StoredNote[]):
     for (const note of own) {
       for (const ref of cardsOfNote(note)) {
         card.set(ref.id, { note, ord: ref.ord, deck });
-        cards.push({ id: ref.id, noteId: note.id, deckId: deck.id, limitKey: limitKey(deck), position: cards.length, paused: deck.paused });
+        cards.push({
+          id: ref.id,
+          noteId: note.id,
+          deckId: deck.id,
+          limitKey: limitKey(deck),
+          position: cards.length,
+          paused: deck.paused,
+        });
       }
     }
   }
@@ -143,7 +150,9 @@ export function createLearningView(clock: Clock): LearningView {
         const key = deckId ?? "";
         let value = statsCache.get(key);
         if (!value) {
-          const subset = cards.cards.filter((c) => deckId === null || c.deckId === deckId).map((c) => ({ id: c.id, paused: c.paused }));
+          const subset = cards.cards
+            .filter((c) => deckId === null || c.deckId === deckId)
+            .map((c) => ({ id: c.id, paused: c.paused }));
           value = collectionStats(subset, states, reviews, day, options.dayStartHour);
           statsCache.set(key, value);
         }
@@ -171,18 +180,34 @@ export function createLearningView(clock: Clock): LearningView {
           });
       const checkCache = new Map<string, CheckOverview>();
       const check = (scope: { limitKey: string } | { deckId: DeckId } | null): CheckOverview => {
-        const study: StudyScope = !scope ? { kind: "all" } : "limitKey" in scope ? { kind: "limitKey", key: scope.limitKey } : { kind: "deck", deckId: scope.deckId };
+        const study: StudyScope = !scope
+          ? { kind: "all" }
+          : "limitKey" in scope
+            ? { kind: "limitKey", key: scope.limitKey }
+            : { kind: "deck", deckId: scope.deckId };
         const key = JSON.stringify(study);
         let value = checkCache.get(key);
         if (!value) {
-          value = checkOverview({ cards: cards.cards, scope: study, states, now, dayStartHour: options.dayStartHour, weights: options.weights });
+          value = checkOverview({
+            cards: cards.cards,
+            scope: study,
+            states,
+            now,
+            dayStartHour: options.dayStartHour,
+            weights: options.weights,
+          });
           checkCache.set(key, value);
         }
         return value;
       };
       return {
         rows,
-        due: { new: all.new.length, review: all.due.length, learning: all.learningNow.length, heldBack: all.heldBack.length },
+        due: {
+          new: all.new.length,
+          review: all.due.length,
+          learning: all.learningNow.length,
+          heldBack: all.heldBack.length,
+        },
         stats,
         noteCards,
         check,
@@ -190,11 +215,7 @@ export function createLearningView(clock: Clock): LearningView {
     },
   );
   const snapshot = memo(
-    (
-      cards: CardIndex,
-      counted: ReturnType<typeof counts>,
-      options: LearningOptions,
-    ): LearningSnapshot => ({
+    (cards: CardIndex, counted: ReturnType<typeof counts>, options: LearningOptions): LearningSnapshot => ({
       decks: counted.rows,
       due: counted.due,
       notes: (deckId) => cards.notesByDeck.get(deckId) ?? [],
@@ -212,7 +233,16 @@ export function createLearningView(clock: Clock): LearningView {
       const options = currentOptions(input.options);
       const now = clock.now();
       const day = learningDay(now, options.dayStartHour);
-      const counted = counts(Math.floor(now / MINUTE_MS), cards, input.decks, input.states, input.reviews, input.extraNew, day, options);
+      const counted = counts(
+        Math.floor(now / MINUTE_MS),
+        cards,
+        input.decks,
+        input.states,
+        input.reviews,
+        input.extraNew,
+        day,
+        options,
+      );
       return snapshot(cards, counted, options);
     },
   };

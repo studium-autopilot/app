@@ -29,9 +29,18 @@ export interface Confirmed {
 }
 
 /** The space's new `list_seq` and the version replaced, or null when the claim was no longer there to confirm. */
-export async function confirmClaim(deps: RelayDeps, space: string, path: string, version: number, size: number, name: string): Promise<Confirmed | null> {
+export async function confirmClaim(
+  deps: RelayDeps,
+  space: string,
+  path: string,
+  version: number,
+  size: number,
+  name: string,
+): Promise<Confirmed | null> {
   const values: RelayValue[] = [space, path, version, size, name];
-  const [spaceRow] = await deps.db.batch([CONFIRM_SPACE, CONFIRM_TOTALS, CONFIRM_FILE].map((sql) => bound(deps.db, sql, values)));
+  const [spaceRow] = await deps.db.batch(
+    [CONFIRM_SPACE, CONFIRM_TOTALS, CONFIRM_FILE].map((sql) => bound(deps.db, sql, values)),
+  );
   const row = spaceRow?.results?.[0] as { list_seq?: number; replaced?: number | null } | undefined;
   if (row?.list_seq === undefined) return null;
   return { listSeq: row.list_seq, replaced: typeof row.replaced === "number" ? row.replaced : null };
@@ -48,13 +57,16 @@ const RELEASE_SPACE = `UPDATE relay_space SET list_seq = list_seq + 1,
   WHERE id = ?1 AND ${PENDING})`;
 const RELEASE_TOTALS = `UPDATE relay_totals SET bytes = bytes - ${BOOKED} WHERE id = 1 AND ${PENDING} AND version IS NULL)`;
 const RELEASE_FIRST = "DELETE FROM relay_file WHERE space = ?1 AND path = ?2 AND pending_seq = ?3 AND version IS NULL";
-const RELEASE_KEPT = "UPDATE relay_file SET pending_seq = NULL, pending_size = NULL, pending_until = NULL WHERE space = ?1 AND path = ?2 AND pending_seq = ?3";
+const RELEASE_KEPT =
+  "UPDATE relay_file SET pending_seq = NULL, pending_size = NULL, pending_until = NULL WHERE space = ?1 AND path = ?2 AND pending_seq = ?3";
 const HOLDS_VERSION = "SELECT count(*) AS n FROM relay_file WHERE space = ?1 AND path = ?2 AND version = ?3";
 
 /** Releases the claim `version` of `path`, then deletes that claim's object if the release took it. */
 export async function releaseClaim(deps: RelayDeps, space: string, path: string, version: number): Promise<void> {
   const values: RelayValue[] = [space, path, version];
-  const [took] = await deps.db.batch([RELEASE_SPACE, RELEASE_TOTALS, RELEASE_FIRST, RELEASE_KEPT].map((sql) => bound(deps.db, sql, values)));
+  const [took] = await deps.db.batch(
+    [RELEASE_SPACE, RELEASE_TOTALS, RELEASE_FIRST, RELEASE_KEPT].map((sql) => bound(deps.db, sql, values)),
+  );
   if (took?.meta.changes === 1) await deps.bucket.delete([objectKey(space, path, version)]);
 }
 

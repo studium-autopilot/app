@@ -13,8 +13,10 @@ const expoCryptoWeb = {
   enforce: "pre" as const,
   resolveId(source: string, importer?: string) {
     if (!importer?.replaceAll("\\", "/").includes("/expo-crypto/build/")) return null;
-    if (source === "./ExpoCrypto" || source === "./ExpoCrypto.js") return join(expoCryptoDir, "build/ExpoCrypto.web.js");
-    if (source === "./ExpoCryptoAES" || source === "./ExpoCryptoAES.js") return join(expoCryptoDir, "build/aes/ExpoCryptoAES.web.js");
+    if (source === "./ExpoCrypto" || source === "./ExpoCrypto.js")
+      return join(expoCryptoDir, "build/ExpoCrypto.web.js");
+    if (source === "./ExpoCryptoAES" || source === "./ExpoCryptoAES.js")
+      return join(expoCryptoDir, "build/aes/ExpoCryptoAES.web.js");
     return null;
   },
 };

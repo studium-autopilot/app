@@ -12,7 +12,19 @@ import type { ChangeEntry, FolderContents, FolderRow, ItemEntry } from "../../st
 import { entriesInOrder, type FolderEntry } from "./folderText";
 
 /** Item types a student visits in ILIAS now and then rather than before each session. */
-const PLACES: ReadonlySet<string> = new Set(["grp", "frm", "mep", "lti", "svy", "wiki", "blog", "dcl", "book", "poll", "chtr"]);
+const PLACES: ReadonlySet<string> = new Set([
+  "grp",
+  "frm",
+  "mep",
+  "lti",
+  "svy",
+  "wiki",
+  "blog",
+  "dcl",
+  "book",
+  "poll",
+  "chtr",
+]);
 
 /** Fewer empty sessions or folders read fine as rows. */
 const FOLD_AT = 3;
@@ -39,14 +51,27 @@ export interface FolderLayout {
 
 /** A session with nothing in it and nothing new or edited below it: its tile is muted or dashed. */
 function quietSession(folder: FolderRow): boolean {
-  return folder.session !== null && folder.empty && folder.change === null && folder.newItemCount + folder.textChangeCount === 0;
+  return (
+    folder.session !== null &&
+    folder.empty &&
+    folder.change === null &&
+    folder.newItemCount + folder.textChangeCount === 0
+  );
 }
 
 const lastDay = (folder: FolderRow) => folder.session?.endDate ?? folder.session?.date ?? "";
 
 /** What a folder's own page shows when it shows nothing: no row, no text of the teacher's. */
-export function showsNothing(contents: Pick<FolderContents, "order" | "folders" | "files" | "items" | "page">): boolean {
-  return !contents.order.length && !contents.folders.length && !contents.files.length && !contents.items.length && !contents.page.length;
+export function showsNothing(
+  contents: Pick<FolderContents, "order" | "folders" | "files" | "items" | "page">,
+): boolean {
+  return (
+    !contents.order.length &&
+    !contents.folders.length &&
+    !contents.files.length &&
+    !contents.items.length &&
+    !contents.page.length
+  );
 }
 
 /** A folder's own contents, where the list that names it can look (`documents.folder`); null where it can't or they aren't read. */
@@ -59,7 +84,13 @@ export type InnerOf = (id: string) => Pick<FolderContents, "folders" | "files" |
  * as a mistake (module page declutter, round 3). Such folders stand behind "Weiteres"; a new or edited text brings one back.
  */
 export function emptyFolder(folder: FolderRow, innerOf: InnerOf = () => null): boolean {
-  if (folder.session !== null || folder.unreadable || folder.change !== null || folder.newItemCount + folder.textChangeCount > 0) return false;
+  if (
+    folder.session !== null ||
+    folder.unreadable ||
+    folder.change !== null ||
+    folder.newItemCount + folder.textChangeCount > 0
+  )
+    return false;
   if (folder.empty) return true;
   const inner = folder.pending || folder.fileCount > 0 ? null : innerOf(folder.id);
   return inner !== null && !inner.folders.length && !inner.files.length && !inner.items.length;
@@ -67,7 +98,9 @@ export function emptyFolder(folder: FolderRow, innerOf: InnerOf = () => null): b
 
 /** The empty sessions to fold, by when, and the empty folders; the next session stays a row, so this week's is always in sight. */
 function foldedFolders(folders: readonly FolderRow[], today: IsoDate, innerOf: InnerOf): Map<FolderRow, Fold> {
-  const sessions = folders.filter((folder) => folder.session).sort((a, b) => (lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : 0));
+  const sessions = folders
+    .filter((folder) => folder.session)
+    .sort((a, b) => (lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : 0));
   const next = sessions.find((folder) => lastDay(folder) >= today);
   const past = sessions.filter((folder) => lastDay(folder) < today && quietSession(folder));
   const coming = sessions.filter((folder) => folder !== next && lastDay(folder) >= today && quietSession(folder));
@@ -79,7 +112,11 @@ function foldedFolders(folders: readonly FolderRow[], today: IsoDate, innerOf: I
   return folded;
 }
 
-export function folderLayout(contents: Pick<FolderContents, "order" | "folders" | "files" | "items">, today: IsoDate, innerOf: InnerOf = () => null): FolderLayout {
+export function folderLayout(
+  contents: Pick<FolderContents, "order" | "folders" | "files" | "items">,
+  today: IsoDate,
+  innerOf: InnerOf = () => null,
+): FolderLayout {
   const folders = new Map(contents.folders.map((folder) => [folder.id, folder]));
   const items = new Map(contents.items.map((item) => [item.id, item]));
   const folded = foldedFolders(contents.folders, today, innerOf);
@@ -103,7 +140,11 @@ export function folderLayout(contents: Pick<FolderContents, "order" | "folders" 
   }
   return {
     list,
-    places: [...places].map(([type, group]) => ({ type, items: group, changes: group.flatMap((item) => (item.change ? [item.change.id] : [])) })),
+    places: [...places].map(([type, group]) => ({
+      type,
+      items: group,
+      changes: group.flatMap((item) => (item.change ? [item.change.id] : [])),
+    })),
   };
 }
 
@@ -119,8 +160,15 @@ export function inlineFolder(
   folder: Pick<FolderRow, "session" | "empty" | "unreadable" | "description" | "change">,
   inner: Pick<FolderContents, "folders" | "items" | "files" | "page"> | null,
 ): boolean {
-  if (folder.session || folder.empty || folder.unreadable || folder.description || folder.change || !inner) return false;
-  return !inner.folders.length && !inner.items.length && !inner.page.length && inner.files.length > 0 && inner.files.length <= INLINE_FILES;
+  if (folder.session || folder.empty || folder.unreadable || folder.description || folder.change || !inner)
+    return false;
+  return (
+    !inner.folders.length &&
+    !inner.items.length &&
+    !inner.page.length &&
+    inner.files.length > 0 &&
+    inner.files.length <= INLINE_FILES
+  );
 }
 
 /** "Neu und geändert" by need: edits first (they are what goes unnoticed), then new things, each newest first. */
@@ -179,7 +227,12 @@ export function latestFirst<T extends { label?: string }>(run: readonly T[]): T[
   const parts = run.map((group) => /^(\D*)(\d+)\D*$/.exec(group.label ?? ""));
   const stem = (part: RegExpExecArray | null) => part?.[1]?.trim().toLowerCase();
   const number = (part: RegExpExecArray | null | undefined) => Number(part?.[2]);
-  const series = run.length > 1 && parts.every((part, i) => part !== null && stem(part) === stem(parts[0] ?? null) && (i === 0 || number(part) > number(parts[i - 1])));
+  const series =
+    run.length > 1 &&
+    parts.every(
+      (part, i) =>
+        part !== null && stem(part) === stem(parts[0] ?? null) && (i === 0 || number(part) > number(parts[i - 1])),
+    );
   return series ? [...run].reverse() : [...run];
 }
 
@@ -195,7 +248,10 @@ export function repeatsFirstRow(label: string | undefined, firstRow: string | un
  * leaves these out, so each is listed once, where it lies (Philip, 12.11.: the two new PDFs stood twice; review o4: the new
  * Probe-Zwischentest too).
  */
-export function pageEntryKeys(contents: Pick<FolderContents, "folders" | "files" | "items">, folderOf: (id: string) => FolderContents | null): Set<string> {
+export function pageEntryKeys(
+  contents: Pick<FolderContents, "folders" | "files" | "items">,
+  folderOf: (id: string) => FolderContents | null,
+): Set<string> {
   const inner = contents.folders.flatMap((folder) => {
     const own = folderOf(folder.id);
     return own && inlineFolder(folder, own) ? own.files : [];
@@ -224,7 +280,10 @@ export function newsOffPage<C extends Pick<ChangeEntry, "kind" | "entry" | "unit
     keys.has(`${entry.kind}:${entry.row.id}`) &&
     !(kind === "description" && units.length > 1) &&
     !(entry.kind === "item" && !entry.row.iliasUrl);
-  return { changes: changes.filter((change) => !onPage(change)), files: files.filter((file) => !keys.has(`file:${file.id}`)) };
+  return {
+    changes: changes.filter((change) => !onPage(change)),
+    files: files.filter((file) => !keys.has(`file:${file.id}`)),
+  };
 }
 
 /**

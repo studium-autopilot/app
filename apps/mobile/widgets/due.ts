@@ -2,7 +2,14 @@
  * The next deadline or exam at a given moment, from the snapshot alone: the widget keeps counting days ("morgen", "in 5 Tagen")
  * and drops a row once it passed, for days without the app running.
  */
-import { addDays, daysBetween, type BerlinTime, type IsoDate, type WidgetDue, type WidgetSnapshot } from "@studium-autopilot/core";
+import {
+  addDays,
+  daysBetween,
+  type BerlinTime,
+  type IsoDate,
+  type WidgetDue,
+  type WidgetSnapshot,
+} from "@studium-autopilot/core";
 import { nameForms } from "../src/ui/charts/pure";
 import { distance, joinParts, plural, shortDate, time } from "../src/ui/text";
 import { inlineLine, lockLine, setText, type Room } from "./fit";
@@ -19,9 +26,17 @@ const LABEL: Readonly<Record<WidgetDue["kind"], string>> = {
  * (`title`), on the lock screen by its code; without a module the kind. Where a title doesn't fit its widget in any size, the
  * module's forms are its shorter ones (`fit.ts`), the kind never: "Frist" alone doesn't say which, the title's first words do.
  */
-const KIND: Readonly<Record<WidgetDue["kind"], string>> = { deadline: "Frist", exam: "Prüfung", interimTest: "Zwischentest" };
+const KIND: Readonly<Record<WidgetDue["kind"], string>> = {
+  deadline: "Frist",
+  exam: "Prüfung",
+  interimTest: "Zwischentest",
+};
 
-const SWATCH: Readonly<Record<WidgetDue["kind"], DueItem["swatch"]>> = { deadline: "deadline", exam: "exam", interimTest: "uni" };
+const SWATCH: Readonly<Record<WidgetDue["kind"], DueItem["swatch"]>> = {
+  deadline: "deadline",
+  exam: "exam",
+  interimTest: "uni",
+};
 
 const isPeriod = (due: WidgetDue) => due.start !== due.end;
 const isRunning = (due: WidgetDue, at: BerlinTime) => isPeriod(due) && due.start <= at.date;
@@ -55,7 +70,8 @@ export interface DueFit {
   inline: number;
 }
 
-const unique = (forms: readonly (string | undefined)[]) => forms.filter((form, i): form is string => Boolean(form) && forms.indexOf(form) === i);
+const unique = (forms: readonly (string | undefined)[]) =>
+  forms.filter((form, i): form is string => Boolean(form) && forms.indexOf(form) === i);
 
 function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
   const day = keyDate(due, at);
@@ -74,7 +90,12 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
   const coded = due.moduleCode === undefined ? KIND[due.kind] : `${KIND[due.kind]} ${due.moduleCode}`;
   // The kind alone only where there is no title: else a title that misses its room by a hair became "Frist" (review 23.11.).
   const kindOnly = due.title === undefined ? KIND[due.kind] : undefined;
-  const head = setText(unique([due.title, due.moduleCode === undefined ? kindOnly : coded]), fit.head, fit.headSizes, "semibold");
+  const head = setText(
+    unique([due.title, due.moduleCode === undefined ? kindOnly : coded]),
+    fit.head,
+    fit.headSizes,
+    "semibold",
+  );
   const note = joinParts(...notes, ...marks);
   const title = setText(
     unique([due.title, ...(due.moduleName ? nameForms(due.moduleName) : []), due.moduleCode, kindOnly]),
@@ -82,12 +103,19 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
     fit.sizes,
     "semibold",
   );
-  const soon = minute !== undefined && days <= 1 ? `${distance(day, at.date)}, ${time(minute)}` : distance(day, at.date);
+  const soon =
+    minute !== undefined && days <= 1 ? `${distance(day, at.date)}, ${time(minute)}` : distance(day, at.date);
   const countdown = running ? `endet ${soon}` : soon;
-  const stamp = joinParts(minute === undefined ? shortDate(day, at.date) : `${shortDate(day, at.date)}, ${time(minute)}`, ...marks);
+  const stamp = joinParts(
+    minute === undefined ? shortDate(day, at.date) : `${shortDate(day, at.date)}, ${time(minute)}`,
+    ...marks,
+  );
   // A head on two lines leaves the rectangular widget one line below it, as its neighbours have: the countdown with the date
   // where that fits, else with the marks ("geschätzt"), which the countdown can't say; four lines reached its rounded corners.
-  const below = head.lines > 1 ? lockLine([joinParts(countdown, stamp), joinParts(countdown, ...marks), countdown], fit.head.width) : null;
+  const below =
+    head.lines > 1
+      ? lockLine([joinParts(countdown, stamp), joinParts(countdown, ...marks), countdown], fit.head.width)
+      : null;
   return {
     swatch: SWATCH[due.kind],
     label: LABEL[due.kind],
@@ -106,12 +134,19 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
     ...dial(days, minute),
     // Above the clock there is room for about 30 characters: a module code with its kind rather than a long central title, and
     // a title without a code by its first words where it doesn't fit ("Anmeldefrist Steuern… heute"): the countdown stays whole.
-    inline: due.moduleCode === undefined ? inlineLine(due.title ?? coded, countdown, fit.inline) : `${coded} ${countdown}`,
+    inline:
+      due.moduleCode === undefined ? inlineLine(due.title ?? coded, countdown, fit.inline) : `${coded} ${countdown}`,
   };
 }
 
 /** Open deadlines and exams at `at`, soonest first; `kinds` narrows to e.g. deadlines only; their texts set to `fit`. */
-export function dueItems(snapshot: WidgetSnapshot, at: BerlinTime, kinds: readonly WidgetDue["kind"][], limit: number, fit: DueFit): DueItem[] {
+export function dueItems(
+  snapshot: WidgetSnapshot,
+  at: BerlinTime,
+  kinds: readonly WidgetDue["kind"][],
+  limit: number,
+  fit: DueFit,
+): DueItem[] {
   return snapshot.due
     .filter((due) => kinds.includes(due.kind) && !isOver(due, at))
     .map((due) => ({ due, day: keyDate(due, at), minute: keyMinute(due, at) ?? 1440 }))

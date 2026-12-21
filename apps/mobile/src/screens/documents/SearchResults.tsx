@@ -5,7 +5,16 @@ import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { FileRowView } from "./FileRowView";
 import { searchNotice, type SearchState } from "./searchOutcome";
-import { correctedText, focusSnippet, foundWords, hitPages, hitsLabel, incompleteText, snippetParts, unindexedText } from "./searchText";
+import {
+  correctedText,
+  focusSnippet,
+  foundWords,
+  hitPages,
+  hitsLabel,
+  incompleteText,
+  snippetParts,
+  unindexedText,
+} from "./searchText";
 import { useFileActions } from "./useFileActions";
 import { EmptyState, joinParts, RowGroup, Section, SPACE, Txt, useTheme } from "../../ui";
 
@@ -26,7 +35,11 @@ export function SearchResults({ search, withModules = false }: { search: SearchS
     const notice = searchNotice(search, withModules);
     return notice.quiet ? <Quiet text={notice.text} /> : <EmptyState text={notice.text} />;
   }
-  const notes = [correctedText(search.corrected, search.typed, foundWords(search.hits)), incompleteText(search.complete), unindexedText(search.unindexed)].filter((note) => note !== null);
+  const notes = [
+    correctedText(search.corrected, search.typed, foundWords(search.hits)),
+    incompleteText(search.complete),
+    unindexedText(search.unindexed),
+  ].filter((note) => note !== null);
   return (
     <Section gap={SPACE.l}>
       {notes.map((note) => (

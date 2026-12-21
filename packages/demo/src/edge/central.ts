@@ -14,7 +14,8 @@
 import { addDays, mondayOf, semesterOfDate, type IsoDate } from "@studium-autopilot/core";
 
 /** The manifest's `hinweis`, as the central data's maintainers would write it. */
-export const EDGE_NOTICE = "ILIAS zeigt Kurstermine seit dem Update anders an: Einzelne Termine können fehlen, ein Fix kommt.";
+export const EDGE_NOTICE =
+  "ILIAS zeigt Kurstermine seit dem Update anders an: Einzelne Termine können fehlen, ein Fix kommt.";
 
 /** The entry that gets a check date, and the day it says. */
 export const EDGE_CHECKED = { id: "2026-11-16-tuebinger-poetik-dozentur", geprueft: "2026-11-12T08:30:00Z" } as const;
@@ -24,8 +25,14 @@ const B180_SHEET = "B180 Jahresabschluss: Abgabe Übungsblatt 5";
 function edgeDates(today: IsoDate): Record<string, unknown>[] {
   const sunday = addDays(mondayOf(today), 6);
   const sheet = (tag: "Di" | "Mi" | "Do", offset: number) => ({
-    id: `edge-b180-blatt-5-${tag.toLowerCase()}`, titel: `${B180_SHEET} (Tutorium ${tag})`, datum: addDays(sunday, offset),
-    ort: "bis 12:00 · ILIAS-Kurs B180", kategorie: "Frist", status: "geschätzt", code: "B180", thema: "pflicht",
+    id: `edge-b180-blatt-5-${tag.toLowerCase()}`,
+    titel: `${B180_SHEET} (Tutorium ${tag})`,
+    datum: addDays(sunday, offset),
+    ort: "bis 12:00 · ILIAS-Kurs B180",
+    kategorie: "Frist",
+    status: "geschätzt",
+    code: "B180",
+    thema: "pflicht",
     fuer: { art: "Tutorium", tag },
   });
   return [
@@ -33,30 +40,58 @@ function edgeDates(today: IsoDate): Record<string, unknown>[] {
     sheet("Mi", 1),
     sheet("Do", 2),
     {
-      id: "edge-s100-blatt-4", titel: "S100 Mathe: Abgabe Übungsblatt 4", datum: addDays(today, 2), ort: "bis 12:00 · ILIAS-Kurs S100",
-      kategorie: "Frist", status: "offiziell", code: "S100", thema: "pflicht",
+      id: "edge-s100-blatt-4",
+      titel: "S100 Mathe: Abgabe Übungsblatt 4",
+      datum: addDays(today, 2),
+      ort: "bis 12:00 · ILIAS-Kurs S100",
+      kategorie: "Frist",
+      status: "offiziell",
+      code: "S100",
+      thema: "pflicht",
     },
     {
-      id: "edge-2027-03-31-nachholklausur-s100-mathe", titel: "Nachholklausur S100 Mathe", datum: "2027-03-31",
-      ort: "12:00–13:30 · Raum folgt", kategorie: "Prüfung", status: "offiziell", code: "S100", thema: "pflicht",
+      id: "edge-2027-03-31-nachholklausur-s100-mathe",
+      titel: "Nachholklausur S100 Mathe",
+      datum: "2027-03-31",
+      ort: "12:00–13:30 · Raum folgt",
+      kategorie: "Prüfung",
+      status: "offiziell",
+      code: "S100",
+      thema: "pflicht",
     },
   ];
 }
 
 const EDGE_TALK = {
-  id: "edge-vortrag-maerkte", kategorie: "vortrag", reihe: "Vorträge am Fachbereich", titel: "Wie Märkte Vertrauen schaffen: Ökonomie der Reputation",
-  datum: "2026-11-20", von: "18:15", ort: "Hörsaal 21, Kupferbau, Hölderlinstr. 5",
+  id: "edge-vortrag-maerkte",
+  kategorie: "vortrag",
+  reihe: "Vorträge am Fachbereich",
+  titel: "Wie Märkte Vertrauen schaffen: Ökonomie der Reputation",
+  datum: "2026-11-20",
+  von: "18:15",
+  ort: "Hörsaal 21, Kupferbau, Hölderlinstr. 5",
   url: "https://uni-tuebingen.de/universitaet/campusleben/veranstaltungen/veranstaltungskalender/",
-  anmeldung: { ab: "2026-11-13" }, gruppe: "fachbereich", thema: "karriere",
+  anmeldung: { ab: "2026-11-13" },
+  gruppe: "fachbereich",
+  thema: "karriere",
 } as const;
 
 /** E210's chapters: 2 has an interim test in ten days, 4 has no slides, lecture date or link yet ("Folien fehlen noch"). */
 function edgeChapters(today: IsoDate): Record<string, unknown> {
   return {
-    code: "E210", semester: semesterOfDate(today), quelle: "Vorlesungsplan im ILIAS-Kurs E210",
+    code: "E210",
+    semester: semesterOfDate(today),
+    quelle: "Vorlesungsplan im ILIAS-Kurs E210",
     kapitel: [
       { nr: "1", titel: "Entscheidungen unter Unsicherheit", seiten: 40, folien: 1, vorlesung: addDays(today, -14) },
-      { nr: "2", titel: "Spieltheorie: Nash-Gleichgewicht", seiten: 36, folien: 2, vorlesung: addDays(today, -7), zwischentest: addDays(today, 10) },
+      {
+        nr: "2",
+        titel: "Spieltheorie: Nash-Gleichgewicht",
+        seiten: 36,
+        folien: 2,
+        vorlesung: addDays(today, -7),
+        zwischentest: addDays(today, 10),
+      },
       { nr: "3", titel: "Allgemeines Gleichgewicht", seiten: 30, folien: 3, vorlesung: addDays(today, 7) },
       { nr: "4", titel: "Externe Effekte und öffentliche Güter", seiten: 28 },
     ],
@@ -69,7 +104,9 @@ export function edgeCentralFile(name: string, json: unknown, today: IsoDate): un
   const list = (key: string) => (file && Array.isArray(file[key]) ? (file[key] as Record<string, unknown>[]) : null);
   const dates = name === "termine.json" ? list("termine") : null;
   if (dates) {
-    const checked = dates.map((entry) => (entry.id === EDGE_CHECKED.id ? { ...entry, geprueft: EDGE_CHECKED.geprueft } : entry));
+    const checked = dates.map((entry) =>
+      entry.id === EDGE_CHECKED.id ? { ...entry, geprueft: EDGE_CHECKED.geprueft } : entry,
+    );
     return { ...file, termine: [...checked, ...edgeDates(today)] };
   }
   const offers = name === "angebote.json" ? list("angebote") : null;

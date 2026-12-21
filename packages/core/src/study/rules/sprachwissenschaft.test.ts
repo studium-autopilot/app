@@ -19,8 +19,13 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 /** The 21 CP of überfachliche Kompetenzen, as courses of the Studium Professionale the student enters. */
 const keySkills: OwnCourse[] = [
   { id: "1", title: "Statistik mit R", ects: 9, passed: true, block: "keySkills" },
@@ -38,13 +43,25 @@ describe("B.A. Allgemeine Sprachwissenschaft, Hauptfach", () => {
 
   it("has the Orientierungsprüfung in ASW-BA-01 to -03", () => {
     const summary = (modules: ModuleState[]) =>
-      ectsSummary({ catalog: hf, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01").orientation;
+      ectsSummary(
+        { catalog: hf, calendar, profile: profile({ track: "standard" }), modules, courses: [] },
+        "2027-03-01",
+      ).orientation;
     expect(summary([passed("ASW-BA-01", 1.7), passed("ASW-BA-02", 2.0)])).toMatchObject({ ects: 12, met: false });
-    expect(summary([passed("ASW-BA-01", 1.7), passed("ASW-BA-02", 2.0), passed("ASW-BA-03", 2.3)])).toMatchObject({ ects: 18, met: true });
+    expect(summary([passed("ASW-BA-01", 1.7), passed("ASW-BA-02", 2.0), passed("ASW-BA-03", 2.3)])).toMatchObject({
+      ects: 18,
+      met: true,
+    });
   });
 
   it("weighs the Zwischenprüfung's modules 40 %, the Vertiefungsmodule 40 % and the Bachelorarbeit 20 %, without ASW-BA-01 to -03", () => {
-    const transcript = [passed("ASW-BA-04", 2.0), passed("ASW-BA-05", 1.7), passed("ASW-BA-08", 2.3), passed("ASW-BA-11", 1.3), passed("ASW-BA-01", 4.0)];
+    const transcript = [
+      passed("ASW-BA-04", 2.0),
+      passed("ASW-BA-05", 1.7),
+      passed("ASW-BA-08", 2.3),
+      passed("ASW-BA-11", 1.3),
+      passed("ASW-BA-01", 4.0),
+    ];
     // 0,4 · (9 · 2,0 + 9 · 1,7) / 18 + 0,4 · 2,3 + 0,2 · 1,3 = 0,74 + 0,92 + 0,26 = 1,92.
     expect(overallGrade(hf, transcript, "standard", keySkills).grade).toBe(1.92);
   });
@@ -59,7 +76,16 @@ describe("B.A. Allgemeine Sprachwissenschaft, Hauptfach", () => {
 
 describe("B.A. Allgemeine Sprachwissenschaft, Nebenfach", () => {
   it("passes its eight modules, 60 CP, and averages every graded module by ECTS", () => {
-    const codes = ["ASW-BA-01", "ASW-BA-02", "ASW-BA-03", "ASW-BA-04", "ASW-BA-05", "ASW-BA-06", "ASW-BA-07", "ASW-BA-12"];
+    const codes = [
+      "ASW-BA-01",
+      "ASW-BA-02",
+      "ASW-BA-03",
+      "ASW-BA-04",
+      "ASW-BA-05",
+      "ASW-BA-06",
+      "ASW-BA-07",
+      "ASW-BA-12",
+    ];
     expect(planCheck(nf, codes.map(planned), [], "standard").ok).toBe(true);
     const transcript = [passed("ASW-BA-01", 1.3), passed("ASW-BA-04", 2.0), passed("ASW-BA-12", 2.3)];
     // (6 · 1,3 + 9 · 2,0 + 6 · 2,3) / 21 = 39,6 / 21 = 1,8857…, cut to 1,88.

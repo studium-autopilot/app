@@ -26,15 +26,24 @@ describe("an open row of a registered exam, ticked and unticked", () => {
   const unticked = examRowView({ gradeDue: false, onPage: true, open: true });
 
   it("keeps its details, with the switch to take the tick back, and its disclosure", () => {
-    for (const view of [before, ticked, unticked]) expect(view).toEqual({ details: true, disclosure: true, tap: "close" });
+    for (const view of [before, ticked, unticked])
+      expect(view).toEqual({ details: true, disclosure: true, tap: "close" });
   });
 
   it("once closed after the tick, leads to the grade and drops the disclosure", () => {
-    expect(examRowView({ gradeDue: true, onPage: true, open: false })).toEqual({ details: false, disclosure: false, tap: "grade" });
+    expect(examRowView({ gradeDue: true, onPage: true, open: false })).toEqual({
+      details: false,
+      disclosure: false,
+      tap: "grade",
+    });
   });
 
   it("never opens in place on Heute", () => {
-    expect(examRowView({ gradeDue: false, onPage: false, open: true })).toEqual({ details: false, disclosure: false, tap: "link" });
+    expect(examRowView({ gradeDue: false, onPage: false, open: true })).toEqual({
+      details: false,
+      disclosure: false,
+      tap: "link",
+    });
   });
 });
 

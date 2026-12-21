@@ -8,8 +8,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Geschichtswissenschaft 2012", ref, page, kind: "ordinance", url: ORDINANCES });
+const ORDINANCES =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Geschichtswissenschaft 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: ORDINANCES,
+});
 
 export const GESCHICHTE_2012: Frame = {
   id: "geschichte2012",
@@ -30,7 +37,8 @@ export const GESCHICHTE_2012: Frame = {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     sources: [at("§ 29 Abs. 2 S. 1", "S. 556"), at("§ 29 Abs. 2 S. 2", "S. 557"), at("§ 22 Abs. 3 S. 2", "S. 552")],
   },
   combination: { sources: [at("§ 3 Abs. 1 S. 5", "S. 543")] },

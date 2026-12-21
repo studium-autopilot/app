@@ -16,7 +16,10 @@ import { searchModules, timelineOf } from "./studyModel";
  * head with the field stays put and only the results scroll, so the field is never moved under the status bar.
  */
 export function StudySearchScreen() {
-  const { study, uniLogin } = useSnapshotSelector((s) => ({ study: s.study, uniLogin: s.connections.uniLogin }), shallowEqual);
+  const { study, uniLogin } = useSnapshotSelector(
+    (s) => ({ study: s.study, uniLogin: s.connections.uniLogin }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const [query, setQuery] = useState("");
   const timeline = useMemo(() => timelineOf(study, today), [study, today]);
@@ -33,7 +36,14 @@ export function StudySearchScreen() {
       head={{
         title: "Suche",
         back: true,
-        below: <SearchField value={query} onChange={setQuery} placeholder={withDocuments ? "Module und Unterlagen suchen" : "Module suchen"} autoFocus />,
+        below: (
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder={withDocuments ? "Module und Unterlagen suchen" : "Module suchen"}
+            autoFocus
+          />
+        ),
       }}
     >
       {searching ? (

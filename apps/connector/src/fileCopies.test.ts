@@ -11,7 +11,19 @@ import { AGAIN_MS } from "../../../packages/connector/src/file/fileRules";
 import { d1Files } from "./d1Files";
 import type { D1Database } from "./d1Store";
 import { appCall, platform, testDatabase } from "./testing";
-import { copiesOf, deviceAnswers, deviceFile, fileOf, fileServer, fileStudent, getDocument, hookedBucket, listed, refreshed, uploadFile } from "./testingFiles";
+import {
+  copiesOf,
+  deviceAnswers,
+  deviceFile,
+  fileOf,
+  fileServer,
+  fileStudent,
+  getDocument,
+  hookedBucket,
+  listed,
+  refreshed,
+  uploadFile,
+} from "./testingFiles";
 import type { R2BucketLike } from "./r2Text";
 
 const HOUR_MS = 3_600_000;
@@ -76,7 +88,9 @@ describe("a copy deleted with its row", () => {
     };
     expect((await appCall(world.server, student.link, "DELETE", "/v1/link")).status).toBe(204);
     expect(await copiesOf(own.texts, first?.id as string)).toEqual([]);
-    expect(await own.db.prepare("SELECT state FROM file_requests WHERE id = ?").bind(later).first()).toEqual({ state: "stored" });
+    expect(await own.db.prepare("SELECT state FROM file_requests WHERE id = ?").bind(later).first()).toEqual({
+      state: "stored",
+    });
     const after = await counts();
     expect(after.totals).toEqual(after.table);
     // The sweep keeps a copy its row names, and takes both once the request's hour is over.
@@ -85,7 +99,9 @@ describe("a copy deleted with its row", () => {
     world.server.advance(HOUR_MS);
     expect((await world.server.connector.sweepExpired()).files).toBe(1);
     expect(await copiesOf(own.texts, later)).toEqual([]);
-    expect(await own.db.prepare("SELECT COUNT(*) AS n FROM file_requests WHERE id = ?").bind(later).first()).toEqual({ n: 0 });
+    expect(await own.db.prepare("SELECT COUNT(*) AS n FROM file_requests WHERE id = ?").bind(later).first()).toEqual({
+      n: 0,
+    });
   });
 });
 
@@ -100,8 +116,17 @@ describe("a copy that doesn't open under K", () => {
       const [entry] = await listed(world.server, student.link);
       id = entry?.id as string;
       const file = deviceFile();
-      const sealed = await sealFile(platform, new Uint8Array(randomBytes(32)), student.link.id, id, file.about, file.file);
-      expect((await appCall(world.server, student.link, "PUT", `/v1/files/${id}`, { passed: sealed })).status).toBe(200);
+      const sealed = await sealFile(
+        platform,
+        new Uint8Array(randomBytes(32)),
+        student.link.id,
+        id,
+        file.about,
+        file.file,
+      );
+      expect((await appCall(world.server, student.link, "PUT", `/v1/files/${id}`, { passed: sealed })).status).toBe(
+        200,
+      );
     };
     expect((await getDocument(world.server, student)).error?.reason).toBe("unreadable");
     expect(await copiesOf(own.texts, id)).toEqual([]);
@@ -125,7 +150,9 @@ describe("eviction", () => {
     const ids = Array.from({ length: 40 }, (_, i) => `copy-${String(i).padStart(2, "0")}`);
     for (const [i, id] of ids.entries()) {
       await own.db
-        .prepare("INSERT INTO file_requests (id, link_id, expires_at, pushed_at, request, state, bytes, answered_at, mark) VALUES (?, 'link', ?, ?, 'AAAA', 'stored', 1000, ?, 'm')")
+        .prepare(
+          "INSERT INTO file_requests (id, link_id, expires_at, pushed_at, request, state, bytes, answered_at, mark) VALUES (?, 'link', ?, ?, 'AAAA', 'stored', 1000, ?, 'm')",
+        )
         .bind(id, now + HOUR_MS, now, now + i)
         .run();
       await own.texts.put(`file/${id}/m`, new Uint8Array(1_000));
@@ -133,8 +160,14 @@ describe("eviction", () => {
     await own.db.prepare("UPDATE file_totals SET live = 40, stored = 40000").run();
     expect(await d1Files(own.db, own.texts).evict(35_000)).toBe(true);
     const left = ids.slice(35);
-    expect((await own.db.prepare("SELECT id FROM file_requests ORDER BY id").all<{ id: string }>()).results.map((row) => row.id)).toEqual(left);
-    expect((await own.texts.list({ prefix: "file/", limit: 1_000 })).objects.map((object) => object.key)).toEqual(left.map((id) => `file/${id}/m`));
+    expect(
+      (await own.db.prepare("SELECT id FROM file_requests ORDER BY id").all<{ id: string }>()).results.map(
+        (row) => row.id,
+      ),
+    ).toEqual(left);
+    expect((await own.texts.list({ prefix: "file/", limit: 1_000 })).objects.map((object) => object.key)).toEqual(
+      left.map((id) => `file/${id}/m`),
+    );
     expect(await own.db.prepare("SELECT live, stored FROM file_totals").first()).toEqual({ live: 5, stored: 5_000 });
   });
 });

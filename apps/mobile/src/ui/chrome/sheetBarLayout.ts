@@ -105,13 +105,17 @@ export interface SheetBarDrawn<T> {
  * ran 5 pt into a 393 pt phone's margin at twice the size); where the action is stacked, the start alone in the row. The cancel
  * starts the row, the action or else a plain close ends it; an end with neither is empty.
  */
-export function sheetBarParts<T>(layout: SheetBarLayout, { cancels, close, title, action, empty }: SheetBarElements<T>): SheetBarDrawn<T> {
+export function sheetBarParts<T>(
+  layout: SheetBarLayout,
+  { cancels, close, title, action, empty }: SheetBarElements<T>,
+): SheetBarDrawn<T> {
   const element: Record<SheetBarPart, () => T> = {
     start: () => (cancels ? close : empty()),
     title: () => title,
     end: () => action ?? (cancels ? empty() : close),
   };
-  const parts: SheetBarPart[] = layout === "row" ? ["start", "title", "end"] : layout === "under" ? ["start", "end"] : ["start"];
+  const parts: SheetBarPart[] =
+    layout === "row" ? ["start", "title", "end"] : layout === "under" ? ["start", "end"] : ["start"];
   return {
     row: parts.map((part) => ({ part, element: element[part]() })),
     ownLine: layout === "stacked" ? action : null,

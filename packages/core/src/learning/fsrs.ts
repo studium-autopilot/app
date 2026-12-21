@@ -13,8 +13,8 @@ export function isRating(value: unknown): value is Rating {
 }
 
 export const FSRS6_DEFAULT_WEIGHTS: readonly number[] = Object.freeze([
-  0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014,
-  1.8729, 0.5425, 0.0912, 0.0658, 0.1542,
+  0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483,
+  0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542,
 ]);
 
 export const STABILITY_MIN = 0.001;
@@ -59,7 +59,8 @@ function nextDifficulty(w: readonly number[], difficulty: number, rating: Rating
 function recallStability(w: readonly number[], d: number, s: number, r: number, rating: Rating): number {
   const hard = rating === 2 ? at(w, 15) : 1;
   const easy = rating === 4 ? at(w, 16) : 1;
-  const growth = Math.exp(at(w, 8)) * (11 - d) * Math.pow(s, -at(w, 9)) * (Math.exp((1 - r) * at(w, 10)) - 1) * hard * easy;
+  const growth =
+    Math.exp(at(w, 8)) * (11 - d) * Math.pow(s, -at(w, 9)) * (Math.exp((1 - r) * at(w, 10)) - 1) * hard * easy;
   return round8(clamp(s * (1 + growth), STABILITY_MIN, STABILITY_MAX));
 }
 

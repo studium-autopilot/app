@@ -17,8 +17,17 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(() => Promise.all([connector?.dispose(), relay?.mf.dispose()]));
 
-const envWith = (extra: Record<string, unknown>) => ({ DB: connector.db, RELAY: relay.db, SYNC: relay.r2, PEPPER: base64url(PEPPER), INVITE, ...extra }) as unknown as WorkerEnv;
-const call = (env: WorkerEnv, path: string, init?: RequestInit) => production.fetch(new Request(`${RELAY_ORIGIN}${path}`, init), env);
+const envWith = (extra: Record<string, unknown>) =>
+  ({
+    DB: connector.db,
+    RELAY: relay.db,
+    SYNC: relay.r2,
+    PEPPER: base64url(PEPPER),
+    INVITE,
+    ...extra,
+  }) as unknown as WorkerEnv;
+const call = (env: WorkerEnv, path: string, init?: RequestInit) =>
+  production.fetch(new Request(`${RELAY_ORIGIN}${path}`, init), env);
 const answer = async (res: Response) => ({ status: res.status, body: await res.text() });
 
 describe("sync relay switch", () => {
@@ -38,13 +47,18 @@ describe("sync relay switch", () => {
       expect(await answer(await call(off, path)), path).toEqual(unknown);
     }
     expect(await answer(await call(envWith({ SYNC_RELAY: "true" }), "/v1/sync/files"))).toEqual(unknown);
-    expect((await relay.db.prepare("SELECT count(*) AS n FROM relay_space").all<{ n: number }>()).results).toEqual([{ n: 0 }]);
+    expect((await relay.db.prepare("SELECT count(*) AS n FROM relay_space").all<{ n: number }>()).results).toEqual([
+      { n: 0 },
+    ]);
 
     const on = envWith({ SYNC_RELAY: "on" });
     const fetch = (input: string, init?: RequestInit) => production.fetch(new Request(input, init), on);
     const member = await inviteSpace(fetch, RELAY_ORIGIN, INVITE);
     expect((await listFiles(fetch, RELAY_ORIGIN, member)).status).toBe(200);
-    expect(await answer(await call(envWith({ SYNC_RELAY: "on", RELAY: undefined }), "/v1/sync/files"))).toEqual({ status: 503, body: '{"error":"relay_off"}' });
+    expect(await answer(await call(envWith({ SYNC_RELAY: "on", RELAY: undefined }), "/v1/sync/files"))).toEqual({
+      status: 503,
+      body: '{"error":"relay_off"}',
+    });
   });
 
   it("off => crons skip relay; on => crons run relay janitor/sweep", async () => {

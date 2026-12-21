@@ -32,16 +32,26 @@ export function prepareRelease({ git, env }) {
   const hidden = hiddenPaths(git("ls-files", "-v", "-z"));
   if (dirty.length > 0 || hidden.length > 0) {
     const lines = [];
-    if (dirty.length > 0) lines.push("the working tree has changes; a release (installer or Store package) is built from a commit only. Commit or remove:", ...listed(dirty));
+    if (dirty.length > 0)
+      lines.push(
+        "the working tree has changes; a release (installer or Store package) is built from a commit only. Commit or remove:",
+        ...listed(dirty),
+      );
     if (hidden.length > 0) {
-      lines.push("git status hides changes to these files (assume-unchanged or skip-worktree); clear the flag with git update-index:", ...listed(hidden));
+      lines.push(
+        "git status hides changes to these files (assume-unchanged or skip-worktree); clear the flag with git update-index:",
+        ...listed(hidden),
+      );
     }
     return { build: false, lines };
   }
   return { build: true, commit: git("rev-parse", "--short=10", "HEAD").trim(), env: releaseEnv(env) };
 }
 
-const listed = (paths) => [...paths.slice(0, 20).map((path) => `  ${path}`), ...(paths.length > 20 ? [`  … and ${paths.length - 20} more`] : [])];
+const listed = (paths) => [
+  ...paths.slice(0, 20).map((path) => `  ${path}`),
+  ...(paths.length > 20 ? [`  … and ${paths.length - 20} more`] : []),
+];
 
 /**
  * A release build's environment: no `EXPO_PUBLIC_*` value of the shell at all (Expo writes each into the page's bundle, the debug
@@ -166,4 +176,7 @@ export const FUSES = {
 };
 
 /** The fuses as `@electron/fuses` names them in a built exe (`FuseV1Options`), each "on" or "off": what the install check expects. */
-export const fuseStates = (fuses) => Object.fromEntries(Object.entries(fuses).map(([key, on]) => [key[0].toUpperCase() + key.slice(1), on ? "on" : "off"]));
+export const fuseStates = (fuses) =>
+  Object.fromEntries(
+    Object.entries(fuses).map(([key, on]) => [key[0].toUpperCase() + key.slice(1), on ? "on" : "off"]),
+  );

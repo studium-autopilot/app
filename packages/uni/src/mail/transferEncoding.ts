@@ -6,7 +6,13 @@
 import { base64Decode, utf8Encode } from "./bytes";
 
 const HEX = (byte: number): number =>
-  byte >= 0x30 && byte <= 0x39 ? byte - 0x30 : byte >= 0x41 && byte <= 0x46 ? byte - 0x37 : byte >= 0x61 && byte <= 0x66 ? byte - 0x57 : -1;
+  byte >= 0x30 && byte <= 0x39
+    ? byte - 0x30
+    : byte >= 0x41 && byte <= 0x46
+      ? byte - 0x37
+      : byte >= 0x61 && byte <= 0x66
+        ? byte - 0x57
+        : -1;
 
 /** "=XX" is the byte, "=" at a line end is a soft break; anything else (a stray "=") stays as written. */
 export function decodeQuotedPrintable(bytes: Uint8Array): Uint8Array {

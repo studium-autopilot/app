@@ -64,14 +64,20 @@ export interface CourseGroups {
 export const NO_GROUP = "none";
 
 /** A course's key (`CourseGroups.key`): `semester|module|kind`. */
-export const keyOf = (course: { semester: string; moduleCode: ModuleCode; kind: CourseKind }) => `${course.semester}|${course.moduleCode}|${course.kind}`;
+export const keyOf = (course: { semester: string; moduleCode: ModuleCode; kind: CourseKind }) =>
+  `${course.semester}|${course.moduleCode}|${course.kind}`;
 const earlier = (a: GroupOffer, b: GroupOffer) => a.weekday - b.weekday || a.startMinute - b.startMinute;
 /** A running group before one Alma cancelled, then the earlier in the week. */
-const preferred = (a: GroupOffer, b: GroupOffer) => Number(a.cancelled === true) - Number(b.cancelled === true) || earlier(a, b);
+const preferred = (a: GroupOffer, b: GroupOffer) =>
+  Number(a.cancelled === true) - Number(b.cancelled === true) || earlier(a, b);
 const groupNumber = (offer: GroupOffer) => Number.parseInt(offer.group ?? "", 10) || 0;
 /** The picker's order, whatever the central data's: by weekday and time, groups at one time by number ("9" before "10"). */
 const inOrder = (a: GroupOffer, b: GroupOffer) =>
-  earlier(a, b) || a.endMinute - b.endMinute || groupNumber(a) - groupNumber(b) || compareText(a.group ?? "", b.group ?? "") || compareText(a.seriesId, b.seriesId);
+  earlier(a, b) ||
+  a.endMinute - b.endMinute ||
+  groupNumber(a) - groupNumber(b) ||
+  compareText(a.group ?? "", b.group ?? "") ||
+  compareText(a.seriesId, b.seriesId);
 
 /**
  * The courses with parallel groups and the student's group in each; `choices` maps a course key to the chosen series. An Alma
@@ -87,7 +93,17 @@ export function courseGroups(
   const courses = new Map<string, CourseGroups & { offers: GroupOffer[]; candidates: string[] }>();
   for (const offer of offersOf(central)) {
     const key = keyOf(offer);
-    const course = courses.get(key) ?? { key, semester: offer.semester, moduleCode: offer.moduleCode, kind: offer.kind, offers: [], mine: null, candidates: [], declined: false, parallel: true };
+    const course = courses.get(key) ?? {
+      key,
+      semester: offer.semester,
+      moduleCode: offer.moduleCode,
+      kind: offer.kind,
+      offers: [],
+      mine: null,
+      candidates: [],
+      declined: false,
+      parallel: true,
+    };
     course.offers.push(offer);
     courses.set(key, course);
   }
@@ -96,10 +112,19 @@ export function courseGroups(
     else course.offers.sort(inOrder);
   }
   const offers = [...courses.values()].flatMap((course) => course.offers);
-  const courseOf = new Map([...courses.values()].flatMap((course) => course.offers.map((offer) => [offer.seriesId, { course, offer }] as const)));
+  const courseOf = new Map(
+    [...courses.values()].flatMap((course) =>
+      course.offers.map((offer) => [offer.seriesId, { course, offer }] as const),
+    ),
+  );
 
   for (const group of ilias) {
-    const match = matchMyGroup(parseGroupSlot(`${group.title} · ${group.description}`), group.moduleCode, group.semester ?? semester, offers);
+    const match = matchMyGroup(
+      parseGroupSlot(`${group.title} · ${group.description}`),
+      group.moduleCode,
+      group.semester ?? semester,
+      offers,
+    );
     if (match.kind === "ambiguous") for (const id of match.candidates) courseOf.get(id)?.course.candidates.push(id);
     if (match.kind !== "matched") continue;
     const found = courseOf.get(match.seriesId);
@@ -109,10 +134,18 @@ export function courseGroups(
     // In two groups of one course at once: a running one, then the earlier in the week, whatever the page's order.
     if (current && preferred(current, offer) <= 0) continue;
     const label = groupLabel(group.title);
-    course.mine = { seriesId: offer.seriesId, via: "ilias", ...(label ? { label } : {}), ...(offer.cancelled ? { cancelled: true as const } : {}) };
+    course.mine = {
+      seriesId: offer.seriesId,
+      via: "ilias",
+      ...(label ? { label } : {}),
+      ...(offer.cancelled ? { cancelled: true as const } : {}),
+    };
   }
   for (const series of alma.series) {
-    const course = series.moduleCode === undefined ? undefined : courses.get(keyOf({ semester: series.semester, moduleCode: series.moduleCode, kind: series.kind }));
+    const course =
+      series.moduleCode === undefined
+        ? undefined
+        : courses.get(keyOf({ semester: series.semester, moduleCode: series.moduleCode, kind: series.kind }));
     if (course) course.mine = { seriesId: series.id, via: "alma", ...(series.group ? { label: series.group } : {}) };
   }
   for (const course of courses.values()) {
@@ -142,18 +175,24 @@ export function courseGroups(
  * says how it became theirs and takes ILIAS's name. A course with fewer than two groups running keeps them all.
  */
 export function withMyGroups(central: Timetable, courses: readonly CourseGroups[]): Timetable {
-  const parallel = new Set(courses.flatMap((course) => (course.parallel ? course.offers.map((offer) => offer.seriesId) : [])));
+  const parallel = new Set(
+    courses.flatMap((course) => (course.parallel ? course.offers.map((offer) => offer.seriesId) : [])),
+  );
   // An Alma group isn't a central series: the course keeps none of its central groups, and Alma's sessions show.
   const mine = new Map(
     courses.flatMap((course) =>
-      [course.mine, course.iliasCancelled].flatMap((group) => (group && group.via !== "alma" ? [[group.seriesId, { ...group, via: group.via }] as const] : [])),
+      [course.mine, course.iliasCancelled].flatMap((group) =>
+        group && group.via !== "alma" ? [[group.seriesId, { ...group, via: group.via }] as const] : [],
+      ),
     ),
   );
   const kept = (id: string) => !parallel.has(id) || mine.has(id);
-  const series = central.series.filter((s) => kept(s.id)).map((s): CourseSeries => {
-    const group = mine.get(s.id);
-    return group ? { ...s, myGroup: group.via, ...(group.label ? { group: group.label } : {}) } : s;
-  });
+  const series = central.series
+    .filter((s) => kept(s.id))
+    .map((s): CourseSeries => {
+      const group = mine.get(s.id);
+      return group ? { ...s, myGroup: group.via, ...(group.label ? { group: group.label } : {}) } : s;
+    });
   return { ...central, series, sessions: central.sessions.filter((session) => kept(session.seriesId)) };
 }
 
@@ -172,17 +211,19 @@ function offersOf(central: Timetable): GroupOffer[] {
   return central.series.flatMap((series): GroupOffer[] => {
     const session = first.get(series.id);
     if (!isGroupKind(series.kind) || series.moduleCode === undefined || !session) return [];
-    return [{
-      seriesId: series.id,
-      moduleCode: series.moduleCode,
-      kind: series.kind,
-      semester: series.semester,
-      ...(series.group !== undefined ? { group: series.group } : {}),
-      weekday: weekday(session.date),
-      startMinute: session.startMinute,
-      endMinute: session.endMinute,
-      ...(session.room !== undefined ? { room: session.room } : {}),
-      ...(series.cancelled ? { cancelled: true as const } : {}),
-    }];
+    return [
+      {
+        seriesId: series.id,
+        moduleCode: series.moduleCode,
+        kind: series.kind,
+        semester: series.semester,
+        ...(series.group !== undefined ? { group: series.group } : {}),
+        weekday: weekday(session.date),
+        startMinute: session.startMinute,
+        endMinute: session.endMinute,
+        ...(session.room !== undefined ? { room: session.room } : {}),
+        ...(series.cancelled ? { cancelled: true as const } : {}),
+      },
+    ];
   });
 }

@@ -11,7 +11,10 @@ const STATUS = '<span class="textBold">zugelassen \n</span>';
 
 describe("Alma's page Belegungen", () => {
   it("reads the real empty list: nothing registered in the semester the page shows", () => {
-    expect(readEnrollments(parseHtml(empty))).toMatchObject({ kind: "ok", value: { kind: "none", semester: "WS 2026/27" } });
+    expect(readEnrollments(parseHtml(empty))).toMatchObject({
+      kind: "ok",
+      value: { kind: "none", semester: "WS 2026/27" },
+    });
     const summer = empty.replaceAll("Wintersemester 2026/27", "Sommersemester 2027");
     expect(readEnrollments(parseHtml(summer))).toMatchObject({ kind: "ok", value: { semester: "SS 2027" } });
     const strange = empty.replaceAll("Wintersemester 2026/27", "Semester 2026");
@@ -25,7 +28,16 @@ describe("Alma's page Belegungen", () => {
       value: {
         kind: "entries",
         semester: "WS 2040/41",
-        exams: [{ title: "B709-3 Tafotubidigemok", moduleCode: "B709", status: "admitted", statusText: "zugelassen", semester: "WS 2040/41", dates: ["2041-03-14"] }],
+        exams: [
+          {
+            title: "B709-3 Tafotubidigemok",
+            moduleCode: "B709",
+            status: "admitted",
+            statusText: "zugelassen",
+            semester: "WS 2040/41",
+            dates: ["2041-03-14"],
+          },
+        ],
         others: [],
       },
       signature: expect.stringMatching(/;units=1;exams=1;others=0$/),
@@ -35,14 +47,23 @@ describe("Alma's page Belegungen", () => {
 
   it("tells 'angemeldet' from 'zugelassen' and keeps any other status word as Alma writes it", () => {
     const registered = readEnrollments(parseHtml(exam.replace(STATUS, '<span class="textBold">angemeldet</span>')));
-    expect(registered).toMatchObject({ kind: "ok", value: { exams: [{ status: "registered", statusText: "angemeldet" }] } });
+    expect(registered).toMatchObject({
+      kind: "ok",
+      value: { exams: [{ status: "registered", statusText: "angemeldet" }] },
+    });
     const other = readEnrollments(parseHtml(exam.replace(STATUS, '<span class="textBold">nicht zugelassen</span>')));
-    expect(other).toMatchObject({ kind: "ok", value: { exams: [{ status: "other", statusText: "nicht zugelassen" }] } });
+    expect(other).toMatchObject({
+      kind: "ok",
+      value: { exams: [{ status: "other", statusText: "nicht zugelassen" }] },
+    });
   });
 
   it("keeps a unit it doesn't know, and an exam whose row lacks the status, under its caption: never dropped, never an exam state", () => {
     const course = readEnrollments(parseHtml(exam.replace(CAPTION, "Veranstaltung: Kolloquium Beispiel")));
-    expect(course).toMatchObject({ kind: "ok", value: { kind: "entries", exams: [], others: [{ title: "Veranstaltung: Kolloquium Beispiel" }] } });
+    expect(course).toMatchObject({
+      kind: "ok",
+      value: { kind: "entries", exams: [], others: [{ title: "Veranstaltung: Kolloquium Beispiel" }] },
+    });
     expect(course.signature).toMatch(/;exams=0;others=1$/);
     const noStatus = readEnrollments(parseHtml(exam.replace("Ihr aktueller Status:", "Ihr Stand:")));
     expect(noStatus).toMatchObject({ kind: "ok", value: { exams: [], others: [{ title: CAPTION }] } });
@@ -54,17 +75,35 @@ describe("Alma's page Belegungen", () => {
   });
 
   it("calls a table outside Alma's units, or the units beside 'nothing registered', unknown", () => {
-    const withTable = empty.replace(RESULT_END, `<table><tr><td>Prüfung: X100 Beispiel</td><td>angemeldet</td></tr></table>${RESULT_END}`);
+    const withTable = empty.replace(
+      RESULT_END,
+      `<table><tr><td>Prüfung: X100 Beispiel</td><td>angemeldet</td></tr></table>${RESULT_END}`,
+    );
     expect(withTable).not.toBe(empty);
-    expect(readEnrollments(parseHtml(withTable))).toMatchObject({ kind: "unknown", signature: expect.stringContaining("entries") });
-    const otherWords = empty.replace("Sie haben bisher keine Veranstaltungen belegt", "Sie haben Veranstaltungen belegt");
+    expect(readEnrollments(parseHtml(withTable))).toMatchObject({
+      kind: "unknown",
+      signature: expect.stringContaining("entries"),
+    });
+    const otherWords = empty.replace(
+      "Sie haben bisher keine Veranstaltungen belegt",
+      "Sie haben Veranstaltungen belegt",
+    );
     expect(readEnrollments(parseHtml(otherWords)).kind).toBe("unknown");
-    const both = exam.replace("Sie haben bisher keine Veranstaltungen belegt.", "Sie haben bisher keine Veranstaltungen belegt und keine Prüfungen angemeldet.");
+    const both = exam.replace(
+      "Sie haben bisher keine Veranstaltungen belegt.",
+      "Sie haben bisher keine Veranstaltungen belegt und keine Prüfungen angemeldet.",
+    );
     expect(readEnrollments(parseHtml(both)).kind).toBe("unknown");
-    const loose = exam.replace('<div class="clearer"></div><table id=', '<table><tr><td>x</td></tr></table><div class="clearer"></div><table id=');
+    const loose = exam.replace(
+      '<div class="clearer"></div><table id=',
+      '<table><tr><td>x</td></tr></table><div class="clearer"></div><table id=',
+    );
     expect(loose).not.toBe(exam);
     expect(readEnrollments(parseHtml(loose)).kind).toBe("ok");
-    const outside = exam.replace("Sie haben bisher keine Veranstaltungen belegt.</div>", "Sie haben bisher keine Veranstaltungen belegt.</div><table><tr><td>x</td></tr></table>");
+    const outside = exam.replace(
+      "Sie haben bisher keine Veranstaltungen belegt.</div>",
+      "Sie haben bisher keine Veranstaltungen belegt.</div><table><tr><td>x</td></tr></table>",
+    );
     expect(outside).not.toBe(exam);
     expect(readEnrollments(parseHtml(outside)).kind).toBe("unknown");
   });

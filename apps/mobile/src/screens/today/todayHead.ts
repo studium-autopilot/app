@@ -1,5 +1,14 @@
 import type { IsoDate } from "@studium-autopilot/core";
-import { displayWidth, joinParts, longDay, longDayWithYear, monthName, textWidth, UNSEEN, weekdayShort } from "../../ui/text";
+import {
+  displayWidth,
+  joinParts,
+  longDay,
+  longDayWithYear,
+  monthName,
+  textWidth,
+  UNSEEN,
+  weekdayShort,
+} from "../../ui/text";
 
 /** Between the greeting and the date (`SPACE.m`). */
 const GAP = 12;
@@ -63,7 +72,9 @@ export function dateForms(date: IsoDate): string[] {
 
 /** The study semester under the date, longest first: "1. FS · WS 2026/27", "1. FS · WS 26/27". */
 export function semesterForms(studySemester: number | null, semester: string): string[] {
-  const forms = [semester, semester.replace(/\b20(\d\d)\/(\d\d)\b/, "$1/$2")].map((name) => joinParts(studySemester ? `${studySemester}. FS` : null, name));
+  const forms = [semester, semester.replace(/\b20(\d\d)\/(\d\d)\b/, "$1/$2")].map((name) =>
+    joinParts(studySemester ? `${studySemester}. FS` : null, name),
+  );
   return forms.filter((form, i) => forms.indexOf(form) === i);
 }
 
@@ -148,7 +159,11 @@ export function todayHead(input: HeadInput): Head {
   const forms = (room: (line: number) => number, size: number): string[][] => {
     if (!name.length) return [[words]];
     const broken = wrap(name, (line) => room(line + 1), size);
-    return [[`${words}, ${name.join(NO_BREAK_SPACE)}`], [`${words},`, name.join(" ")], ...(broken.length > 1 ? [[`${words},`, ...broken]] : [])];
+    return [
+      [`${words}, ${name.join(NO_BREAK_SPACE)}`],
+      [`${words},`, name.join(" ")],
+      ...(broken.length > 1 ? [[`${words},`, ...broken]] : []),
+    ];
   };
   /** The first form, in their order, whose lines fit their `room` at some size, at the largest such size. */
   const plan = (room: (line: number) => number) => {
@@ -169,7 +184,13 @@ export function todayHead(input: HeadInput): Head {
 
   // Beside the date: the largest size at which the first line fits beside its shortest forms, with the longest that fit.
   const next = plan(beside);
-  if (next) return head(next.lines, next.size, side(input.width - needs(next.lines[0] ?? words, next.size) - GAP) ?? shortest, 1);
+  if (next)
+    return head(
+      next.lines,
+      next.size,
+      side(input.width - needs(next.lines[0] ?? words, next.size) - GAP) ?? shortest,
+      1,
+    );
   // Under the greeting, which then has the whole line.
   const under = side(input.width) ?? shortest;
   const stacked = plan(whole);

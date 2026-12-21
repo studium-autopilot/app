@@ -33,12 +33,26 @@ const hf26 = cat(hf26Json);
 const nf26 = cat(nf26Json);
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const keySkills: OwnCourse = { id: "uek", title: "Studium Professionale", ects: 21, passed: true, block: "keySkills" };
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 
 describe("B.Ed. Philosophie/Ethik, PO 2026 and PO 2015", () => {
-  const all = ["PHIL-BE 01", "PHIL-BE 02", "PHIL-BE 03", "PHIL-BE 04", "PHIL-BE 05", "PHIL-BE 06", "PHIL-BE 07", "PHIL-BE 08"];
+  const all = [
+    "PHIL-BE 01",
+    "PHIL-BE 02",
+    "PHIL-BE 03",
+    "PHIL-BE 04",
+    "PHIL-BE 05",
+    "PHIL-BE 06",
+    "PHIL-BE 07",
+    "PHIL-BE 08",
+  ];
   const transcript = [
     passed("PHIL-BE 01", 2.0),
     passed("PHIL-BE 02", 1.7),
@@ -51,7 +65,10 @@ describe("B.Ed. Philosophie/Ethik, PO 2026 and PO 2015", () => {
     passed("PHIL-BE 09", 5.0),
   ];
 
-  for (const [name, bed] of [["PO 2026", bed26], ["PO 2015", bed15]] as const) {
+  for (const [name, bed] of [
+    ["PO 2026", bed26],
+    ["PO 2015", bed15],
+  ] as const) {
     it(`${name}: passes the eight modules, with the thesis where it is written here`, () => {
       expect(planCheck(bed, all.map(planned), [], "withoutThesis").ok).toBe(true);
       expect(planCheck(bed, [...all, "PHIL-BE 09"].map(planned), [], "withThesis").ok).toBe(true);
@@ -74,8 +91,15 @@ describe("B.Ed. Philosophie/Ethik, PO 2026 and PO 2015", () => {
 
 describe("M.Ed. Philosophie/Ethik, PO 2026", () => {
   it("takes the Qualifikationsmodul without the thesis and the 8-CP module with the 18-CP thesis module", () => {
-    expect(planCheck(med26, ["PHIL-ME_01", "PHIL-ME_03", "PHIL-ME_02b"].map(planned), [], "withoutThesis").ok).toBe(true);
-    const withThesis = planCheck(med26, ["PHIL-ME_01", "PHIL-ME_03", "PHIL-ME_02a", "MEDPHIL-PHIL-ME_04"].map(planned), [], "withThesis");
+    expect(planCheck(med26, ["PHIL-ME_01", "PHIL-ME_03", "PHIL-ME_02b"].map(planned), [], "withoutThesis").ok).toBe(
+      true,
+    );
+    const withThesis = planCheck(
+      med26,
+      ["PHIL-ME_01", "PHIL-ME_03", "PHIL-ME_02a", "MEDPHIL-PHIL-ME_04"].map(planned),
+      [],
+      "withThesis",
+    );
     expect(withThesis.ok).toBe(true);
     expect(med26.rules.withThesis?.thesis).toBe("MEDPHIL-PHIL-ME_04");
   });
@@ -84,7 +108,12 @@ describe("M.Ed. Philosophie/Ethik, PO 2026", () => {
     const without = [passed("PHIL-ME_01", 1.3), passed("PHIL-ME_03", 2.0), passed("PHIL-ME_02b", 1.7)];
     // (11 · 1,3 + 6 · 2,0 + 11 · 1,7) / 28 = 45 / 28 = 1,607…, cut to 1,6.
     expect(overallGrade(med26, without, "withoutThesis").grade).toBe(1.6);
-    const withThesis = [passed("PHIL-ME_01", 1.3), passed("PHIL-ME_03", 2.0), passed("PHIL-ME_02a", 2.3), passed("MEDPHIL-PHIL-ME_04", 1.0)];
+    const withThesis = [
+      passed("PHIL-ME_01", 1.3),
+      passed("PHIL-ME_03", 2.0),
+      passed("PHIL-ME_02a", 2.3),
+      passed("MEDPHIL-PHIL-ME_04", 1.0),
+    ];
     // (11 · 1,3 + 6 · 2,0 + 8 · 2,3) / 25 = 44,7 / 25 = 1,788, cut to 1,7.
     expect(overallGrade(med26, withThesis, "withThesis").grade).toBe(1.7);
   });
@@ -92,7 +121,9 @@ describe("M.Ed. Philosophie/Ethik, PO 2026", () => {
 
 describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
   it("passes the three modules and keeps the 15-CP Masterarbeit under its printed code", () => {
-    expect(planCheck(med18, ["PHIL-ME_01", "PHIL-ME_02", "PHIL-ME_03", "PHIL-ME_04"].map(planned), [], "withThesis").ok).toBe(true);
+    expect(
+      planCheck(med18, ["PHIL-ME_01", "PHIL-ME_02", "PHIL-ME_03", "PHIL-ME_04"].map(planned), [], "withThesis").ok,
+    ).toBe(true);
     expect(med18.modules.find((m) => m.code === "PHIL-ME_04")?.ects).toBe(15);
     expect(studyRulesOf("med-philosophie-ethik-po2018")?.po.until).toBe("2030-03-31");
   });
@@ -105,7 +136,8 @@ describe("M.Ed. Philosophie/Ethik, PO 2018", () => {
   });
 
   it("recommends PHIL-ME_01 and PHIL-ME_03 where both PO 2018 plans have them, before the thesis is chosen; PO 2026 in the 1st", () => {
-    const semester = (catalog: ProgrammeCatalog, code: string) => catalog.modules.find((m) => m.code === code)?.recommendedSemester;
+    const semester = (catalog: ProgrammeCatalog, code: string) =>
+      catalog.modules.find((m) => m.code === code)?.recommendedSemester;
     expect([semester(med18, "PHIL-ME_01"), semester(med18, "PHIL-ME_03")]).toEqual([2, 4]);
     expect([semester(med26, "PHIL-ME_01"), semester(med26, "PHIL-ME_03")]).toEqual([1, 1]);
   });
@@ -125,7 +157,12 @@ describe("B.A. Philosophie, Hauptfach", () => {
   const base = ["PHIL-BA 01", "PHIL-BA 02", "PHIL-BA 03", "PHIL-BA 04", "PHIL-BA 05", "PHIL-BA_HF 11", "PHIL-BA_HF 12"];
 
   it("passes three Aufbaumodule and 21 CP überfachliche Kompetenzen: 120 CP", () => {
-    const check = planCheck(hf26, [...base, "PHIL-BA 06", "PHIL-BA 07", "PHIL-BA 10"].map(planned), [keySkills], "standard");
+    const check = planCheck(
+      hf26,
+      [...base, "PHIL-BA 06", "PHIL-BA 07", "PHIL-BA 10"].map(planned),
+      [keySkills],
+      "standard",
+    );
     expect(failing(check)).toEqual([]);
     expect(check.ok).toBe(true);
   });
@@ -139,11 +176,24 @@ describe("B.A. Philosophie, Hauptfach", () => {
 
   it("PO 2026: PHIL-BA 01 by the end of the 3rd semester, a module deadline; the PO 2021 sets none", () => {
     for (const part of [hf26, nf26]) {
-      expect(part.rules.standard?.orientation).toMatchObject({ kind: "moduleDeadline", modules: ["PHIL-BA 01"], deadlineStudySemester: 3 });
+      expect(part.rules.standard?.orientation).toMatchObject({
+        kind: "moduleDeadline",
+        modules: ["PHIL-BA 01"],
+        deadlineStudySemester: 3,
+      });
     }
-    const data = (catalog: ProgrammeCatalog, modules: ModuleState[]) => ({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] });
+    const data = (catalog: ProgrammeCatalog, modules: ModuleState[]) => ({
+      catalog,
+      calendar,
+      profile: profile({ track: "standard" }),
+      modules,
+      courses: [],
+    });
     expect(ectsSummary(data(hf26, []), "2027-03-01").orientation).toMatchObject({ ects: 0, met: false });
-    expect(ectsSummary(data(hf26, [passed("PHIL-BA 01", 2.3)]), "2027-03-01").orientation).toMatchObject({ ects: 15, met: true });
+    expect(ectsSummary(data(hf26, [passed("PHIL-BA 01", 2.3)]), "2027-03-01").orientation).toMatchObject({
+      ects: 15,
+      met: true,
+    });
     expect(hf21.rules.standard?.orientation).toBeUndefined();
   });
 
@@ -176,7 +226,9 @@ describe("B.A. Philosophie, Nebenfach, PO 2026", () => {
   it("passes PHIL-BA 01, three Grundlagenmodule and two Aufbaumodule, and fails with all four Grundlagenmodule", () => {
     const states = ["PHIL-BA 01", "PHIL-BA 02", "PHIL-BA 03", "PHIL-BA 04", "PHIL-BA 06", "PHIL-BA 07"];
     expect(planCheck(nf26, states.map(planned), [], "standard").ok).toBe(true);
-    expect(failing(planCheck(nf26, [...states, "PHIL-BA 05"].map(planned), [], "standard"))).toEqual([["basics", "over"]]);
+    expect(failing(planCheck(nf26, [...states, "PHIL-BA 05"].map(planned), [], "standard"))).toEqual([
+      ["basics", "over"],
+    ]);
   });
 
   it("weights all graded modules by their CP, cut to two decimals", () => {
@@ -221,7 +273,10 @@ describe("degrees with Philosophie", () => {
   });
 
   it("M.Ed. Philosophie/Ethik with Wirtschaftswissenschaft, thesis module in Philosophie: its grade is the thesis's 14 %", () => {
-    const degree = catalogOf({ programme: "med-philosophie-ethik-po2026", parts: ["med-philosophie-ethik-po2026", "med-wirtschaftswissenschaft-po2018"] });
+    const degree = catalogOf({
+      programme: "med-philosophie-ethik-po2026",
+      parts: ["med-philosophie-ethik-po2026", "med-wirtschaftswissenschaft-po2018"],
+    });
     const states = [
       passed("PHIL-ME_01", 1.3),
       passed("PHIL-ME_03", 2.0),

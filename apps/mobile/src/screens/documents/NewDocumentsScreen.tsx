@@ -34,7 +34,12 @@ export function NewDocumentsScreen() {
       head={{
         title: "Neue Unterlagen",
         back: true,
-        below: course ? <ModuleLine code={course.moduleCode} text={course.moduleCode ? moduleLabel(study.catalog, course.moduleCode) : folderTitle(course)} /> : undefined,
+        below: course ? (
+          <ModuleLine
+            code={course.moduleCode}
+            text={course.moduleCode ? moduleLabel(study.catalog, course.moduleCode) : folderTitle(course)}
+          />
+        ) : undefined,
         actions: shown.length
           ? [
               {
@@ -61,7 +66,17 @@ export function NewDocumentsScreen() {
  * (`newFilesByFolder`), headed by the folder's own row ("Übungsblätter  6 neu", which opens the folder) over its new files:
  * as a label, a long folder name stood in two lines of capitals (round 3).
  */
-export function NewFiles({ selecting, selected, onSelected, folderId }: { selecting: boolean; selected: ReadonlySet<string>; onSelected: (ids: ReadonlySet<string>) => void; folderId?: string | undefined }) {
+export function NewFiles({
+  selecting,
+  selected,
+  onSelected,
+  folderId,
+}: {
+  selecting: boolean;
+  selected: ReadonlySet<string>;
+  onSelected: (ids: ReadonlySet<string>) => void;
+  folderId?: string | undefined;
+}) {
   const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const actions = useActions();
   const fileActions = useFileActions();
@@ -104,40 +119,57 @@ export function NewFiles({ selecting, selected, onSelected, folderId }: { select
             {keepParts(newFilesLine(files))}
           </Txt>
           {/* Framed in the accent: in muted text it read as a label, not an action (review o2 #18). */}
-          <Button label="Alle als gelesen markieren" small onPress={() => void actions.markDocumentsSeen(files.map((f) => f.id))} />
+          <Button
+            label="Alle als gelesen markieren"
+            small
+            onPress={() => void actions.markDocumentsSeen(files.map((f) => f.id))}
+          />
         </View>
       )}
       {folderId
         ? newFilesByFolder(files, documents.folder(folderId), (id) => documents.folder(id)).map((group) => (
             <RowGroup key={group.folder?.id ?? "own"}>
-              {[...(group.folder ? [<FolderEntryRow key={`folder:${group.folder.id}`} folder={group.folder} today={today} inList onPress={() => openFolder(group.folder as FolderRow)} />] : []), ...group.files.map(row)]}
+              {[
+                ...(group.folder
+                  ? [
+                      <FolderEntryRow
+                        key={`folder:${group.folder.id}`}
+                        folder={group.folder}
+                        today={today}
+                        inList
+                        onPress={() => openFolder(group.folder as FolderRow)}
+                      />,
+                    ]
+                  : []),
+                ...group.files.map(row),
+              ]}
             </RowGroup>
           ))
         : null}
       {(folderId ? [] : filesByTopFolder(files)).map((group) => {
         const code = groupCode(group.topFolderId);
         return (
-        // What is new in it follows the name, "S100 Mathe · 2 neu" (a bare "1" at the right said nothing, review o2 #18); in the label
-        // it breaks only between parts, where at the right it squeezed the name on a phone beside "Alle teilen".
-        <RowGroup
-          key={group.topFolderId}
-          label={joinParts(groupName(group.topFolderId), newFilesLine(group.files))}
-          lead={code ? <Swatch color={colourOf(code)} /> : undefined}
-          accessory={
-            !selecting && sharesGroup(group.files, shareTogether !== null) ? (
-              <Button
-                label="Alle teilen"
-                icon="square.and.arrow.up"
-                variant="quiet"
-                small
-                accessibilityLabel={`Neue Unterlagen von ${groupName(group.topFolderId)} teilen`}
-                onPress={() => void fileActions.share(group.files)}
-              />
-            ) : undefined
-          }
-        >
-          {group.files.map(row)}
-        </RowGroup>
+          // What is new in it follows the name, "S100 Mathe · 2 neu" (a bare "1" at the right said nothing, review o2 #18); in the label
+          // it breaks only between parts, where at the right it squeezed the name on a phone beside "Alle teilen".
+          <RowGroup
+            key={group.topFolderId}
+            label={joinParts(groupName(group.topFolderId), newFilesLine(group.files))}
+            lead={code ? <Swatch color={colourOf(code)} /> : undefined}
+            accessory={
+              !selecting && sharesGroup(group.files, shareTogether !== null) ? (
+                <Button
+                  label="Alle teilen"
+                  icon="square.and.arrow.up"
+                  variant="quiet"
+                  small
+                  accessibilityLabel={`Neue Unterlagen von ${groupName(group.topFolderId)} teilen`}
+                  onPress={() => void fileActions.share(group.files)}
+                />
+              ) : undefined
+            }
+          >
+            {group.files.map(row)}
+          </RowGroup>
         );
       })}
     </>

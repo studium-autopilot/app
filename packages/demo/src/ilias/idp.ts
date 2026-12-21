@@ -26,7 +26,10 @@ export const idpLoginPage = () => form("e1s1", null);
 export const idpRejectedPage = () => form("e1s2", "The username or password you entered was incorrect.");
 
 /** Character references in the action, as the IdP writes them. */
-const encodedAction = `${ILIAS_ORIGIN}/Shibboleth.sso/SAML2/POST`.replace(/[:/=]/g, (c) => `&#x${c.charCodeAt(0).toString(16)};`);
+const encodedAction = `${ILIAS_ORIGIN}/Shibboleth.sso/SAML2/POST`.replace(
+  /[:/=]/g,
+  (c) => `&#x${c.charCodeAt(0).toString(16)};`,
+);
 
 export function samlPostPage(assertion: string): string {
   return `<!DOCTYPE html>

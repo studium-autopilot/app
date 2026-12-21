@@ -29,38 +29,80 @@ async function wrappingKey(platform: Platform, secret: Uint8Array, info: Uint8Ar
 }
 
 /** `plain` sealed under a key derived from `secret`, for `purpose` of `owner`: base64url of IV, ciphertext and tag. */
-async function seal(platform: Platform, secret: Uint8Array, purpose: string, owner: string, plain: Uint8Array): Promise<string> {
+async function seal(
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: string,
+  owner: string,
+  plain: Uint8Array,
+): Promise<string> {
   const info = platform.utf8Encode(`${purpose}:${owner}`);
   const iv = platform.crypto.randomBytes(IV_BYTES);
-  return base64url(concatBytes(iv, await platform.crypto.aesGcmEncrypt(await wrappingKey(platform, secret, info), iv, plain, info)));
+  return base64url(
+    concatBytes(iv, await platform.crypto.aesGcmEncrypt(await wrappingKey(platform, secret, info), iv, plain, info)),
+  );
 }
 
-async function open(platform: Platform, secret: Uint8Array, purpose: string, owner: string, sealed: string): Promise<Uint8Array | null> {
+async function open(
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: string,
+  owner: string,
+  sealed: string,
+): Promise<Uint8Array | null> {
   const bytes = fromBase64url(sealed);
   if (bytes === null || bytes.length <= IV_BYTES + TAG_BYTES) return null;
   const info = platform.utf8Encode(`${purpose}:${owner}`);
-  return platform.crypto.aesGcmDecrypt(await wrappingKey(platform, secret, info), bytes.subarray(0, IV_BYTES), bytes.subarray(IV_BYTES), info);
+  return platform.crypto.aesGcmDecrypt(
+    await wrappingKey(platform, secret, info),
+    bytes.subarray(0, IV_BYTES),
+    bytes.subarray(IV_BYTES),
+    info,
+  );
 }
 
 /** K sealed under a key derived from `secret`, for `purpose` of `owner`. */
-export async function wrapKey(platform: Platform, secret: Uint8Array, purpose: KeyPurpose, owner: string, key: Uint8Array): Promise<string> {
+export async function wrapKey(
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: KeyPurpose,
+  owner: string,
+  key: Uint8Array,
+): Promise<string> {
   if (key.length !== KEY_BYTES) throw new Error(`A link key has ${KEY_BYTES} bytes.`);
   return seal(platform, secret, purpose, owner, key);
 }
 
 /** K, or null when `secret`, `purpose` or `owner` isn't the one it was wrapped for, or the bytes changed. */
-export async function unwrapKey(platform: Platform, secret: Uint8Array, purpose: KeyPurpose, owner: string, wrapped: string): Promise<Uint8Array | null> {
+export async function unwrapKey(
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: KeyPurpose,
+  owner: string,
+  wrapped: string,
+): Promise<Uint8Array | null> {
   if (fromBase64url(wrapped)?.length !== IV_BYTES + KEY_BYTES + TAG_BYTES) return null;
   const key = await open(platform, secret, purpose, owner, wrapped);
   return key !== null && key.length === KEY_BYTES ? key : null;
 }
 
 /** A text only this server can read back: sealed under `secret` (the pepper) for `purpose` at `owner` (the server's origin). */
-export const sealText = (platform: Platform, secret: Uint8Array, purpose: TextPurpose, owner: string, text: string): Promise<string> =>
-  seal(platform, secret, purpose, owner, platform.utf8Encode(text));
+export const sealText = (
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: TextPurpose,
+  owner: string,
+  text: string,
+): Promise<string> => seal(platform, secret, purpose, owner, platform.utf8Encode(text));
 
 /** The text, or null when it wasn't sealed here for `purpose` at `owner`, or was changed. */
-export async function openText(platform: Platform, secret: Uint8Array, purpose: TextPurpose, owner: string, sealed: string): Promise<string | null> {
+export async function openText(
+  platform: Platform,
+  secret: Uint8Array,
+  purpose: TextPurpose,
+  owner: string,
+  sealed: string,
+): Promise<string | null> {
   const plain = await open(platform, secret, purpose, owner, sealed);
   try {
     return plain === null ? null : platform.utf8Decode(plain);

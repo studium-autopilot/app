@@ -12,7 +12,12 @@ export function onePerDay(milestones: readonly Milestone[]): Milestone[] {
     if (milestones.findIndex((other) => sameDay(other, m)) !== index) return [];
     const { part: _part, reached: _reached, ...rest } = m;
     const done = same.every((other) => other.done === true);
-    const reached = done ? same.map((other) => other.reached ?? other.date).sort().at(-1) : undefined;
+    const reached = done
+      ? same
+          .map((other) => other.reached ?? other.date)
+          .sort()
+          .at(-1)
+      : undefined;
     return [{ ...rest, done, ...(reached ? { reached } : {}) }];
   });
 }

@@ -1,5 +1,19 @@
 /** Eval case schema and NDJSON reader. */
-export const WORLDS = ["plan", "reading", "stale", "problem", "injection", "deckWaiting", "documents", "files", "filesSilent", "moduleDeadlines", "missingMinor", "pointsMinor", "pointsDegree"] as const;
+export const WORLDS = [
+  "plan",
+  "reading",
+  "stale",
+  "problem",
+  "injection",
+  "deckWaiting",
+  "documents",
+  "files",
+  "filesSilent",
+  "moduleDeadlines",
+  "missingMinor",
+  "pointsMinor",
+  "pointsDegree",
+] as const;
 export type WorldName = (typeof WORLDS)[number];
 export type ArgsPattern = Readonly<Record<string, unknown>>;
 
@@ -45,7 +59,13 @@ export function readCases(text: string): Read<EvalCase[]> {
     } catch {
       return { ok: false, problem: `line ${i + 1}: not JSON` };
     }
-    if (!raw.id || !raw.prompt || !KINDS.has(raw.kind ?? "") || !WORLDS.includes(raw.world as WorldName) || !raw.expect) {
+    if (
+      !raw.id ||
+      !raw.prompt ||
+      !KINDS.has(raw.kind ?? "") ||
+      !WORLDS.includes(raw.world as WorldName) ||
+      !raw.expect
+    ) {
       return { ok: false, problem: `line ${i + 1}: invalid case` };
     }
     if (cases.some((one) => one.id === raw.id)) return { ok: false, problem: `line ${i + 1}: duplicate id ${raw.id}` };

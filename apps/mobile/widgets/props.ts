@@ -22,7 +22,15 @@ type ColourIndex = 1 | 2 | 3 | 4 | 5 | 6;
  * "deadline", "exam", "uni": event kinds; "m1"–"m6": modules, lecture fill; "o1"–"o6": modules, outlined (exercise, tutorial);
  * "n": a session without a module; "exception": changed or cancelled (warn); "quiet": cancelled for a break or day off.
  */
-export type SwatchKey = "deadline" | "exam" | "uni" | "exception" | "quiet" | "n" | `m${ColourIndex}` | `o${ColourIndex}`;
+export type SwatchKey =
+  | "deadline"
+  | "exam"
+  | "uni"
+  | "exception"
+  | "quiet"
+  | "n"
+  | `m${ColourIndex}`
+  | `o${ColourIndex}`;
 
 export interface SchemeColours {
   card: string;

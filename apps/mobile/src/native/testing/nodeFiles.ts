@@ -38,9 +38,11 @@ export function createNodeFiles(root: string, cloud: NodeCloud = { reachable: tr
   const full = (path: string) => {
     const [top = "", ...rest] = path.split("/");
     const base =
-      top === "Device" || (top === "Documents" && active === "device") ? join(root, "Documents")
-      : top === "iCloud" || top === "Documents" ? iCloud
-      : join(root, top);
+      top === "Device" || (top === "Documents" && active === "device")
+        ? join(root, "Documents")
+        : top === "iCloud" || top === "Documents"
+          ? iCloud
+          : join(root, top);
     if (base === null) throw new Error("iCloud Drive is off");
     return join(base, ...rest);
   };
@@ -82,7 +84,8 @@ export function createNodeFiles(root: string, cloud: NodeCloud = { reachable: tr
     },
     async addFile(fromUri, to) {
       if (to === "tmp" || to.startsWith("tmp/")) throw new Error("addFile outside the student's folder");
-      if ((await present(full(to))) || (await present(placeholderOf(full(to))))) throw new Error("addFile: the name is taken");
+      if ((await present(full(to))) || (await present(placeholderOf(full(to)))))
+        throw new Error("addFile: the name is taken");
       await mkdir(dirname(full(to)), { recursive: true });
       await rename(fileURLToPath(fromUri), full(to));
     },
@@ -111,7 +114,9 @@ export function createNodeFiles(root: string, cloud: NodeCloud = { reachable: tr
     },
     async hashFile(path) {
       const file = (await local(path)) ?? full(path);
-      return createHash("sha256").update(await readFile(file)).digest("hex");
+      return createHash("sha256")
+        .update(await readFile(file))
+        .digest("hex");
     },
     async stat(path) {
       if (await present(full(path))) {

@@ -10,5 +10,8 @@ import type { ProgrammeCatalog } from "../rules/types";
 export const CENTRAL_DEPARTMENT = "wiwi";
 
 export function inCentralDepartment(catalog: Pick<ProgrammeCatalog, "department" | "composition">): boolean {
-  return catalog.department === CENTRAL_DEPARTMENT || (catalog.composition?.parts.some((part) => part.department === CENTRAL_DEPARTMENT) ?? false);
+  return (
+    catalog.department === CENTRAL_DEPARTMENT ||
+    (catalog.composition?.parts.some((part) => part.department === CENTRAL_DEPARTMENT) ?? false)
+  );
 }

@@ -52,8 +52,16 @@ export function connectorView(
     deleting: values.deleting,
     // From consent 4 a deck comes in on its own (`deckArrivals.ts`): no row waits for Übernehmen.
     decks: linked && (values.consentVersion ?? 0) < ARRIVING_DECKS_CONSENT_VERSION ? sentDeckRows(values, held) : [],
-    consentNotice: linked && values.consentVersion !== null && values.consentVersion < CONSENT_VERSION ? values.consentVersion : null,
-    text: linked && (values.consentVersion ?? 0) >= TEXT_CONSENT_VERSION ? { at: values.text.at, documents: values.text.documents, left: values.text.left, problem: values.text.problem } : null,
-    reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows }) ? { putAwayAt: reminderAt } : null,
+    consentNotice:
+      linked && values.consentVersion !== null && values.consentVersion < CONSENT_VERSION
+        ? values.consentVersion
+        : null,
+    text:
+      linked && (values.consentVersion ?? 0) >= TEXT_CONSENT_VERSION
+        ? { at: values.text.at, documents: values.text.documents, left: values.text.left, problem: values.text.problem }
+        : null,
+    reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows })
+      ? { putAwayAt: reminderAt }
+      : null,
   };
 }

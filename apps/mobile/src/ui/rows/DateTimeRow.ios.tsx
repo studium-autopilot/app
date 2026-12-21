@@ -21,7 +21,17 @@ function dateOfMinute(minute: number): Date {
 }
 
 /** A form row with the label on the left and the native compact picker (a tappable date or time chip) on the right. */
-function PickerRow({ label, selection, time, onChange }: { label: string; selection: Date; time: boolean; onChange: (date: Date) => void }) {
+function PickerRow({
+  label,
+  selection,
+  time,
+  onChange,
+}: {
+  label: string;
+  selection: Date;
+  time: boolean;
+  onChange: (date: Date) => void;
+}) {
   const { colors, scheme } = useTheme();
   const { pad } = useLayout();
   return (
@@ -34,20 +44,55 @@ function PickerRow({ label, selection, time, onChange }: { label: string; select
           selection={selection}
           displayedComponents={[time ? "hourAndMinute" : "date"]}
           onDateChange={onChange}
-          modifiers={[datePickerStyle("compact"), labelsHidden(), environment("locale", "de_DE"), tint(colors.accentText)]}
+          modifiers={[
+            datePickerStyle("compact"),
+            labelsHidden(),
+            environment("locale", "de_DE"),
+            tint(colors.accentText),
+          ]}
         />
       </Host>
     </View>
   );
 }
 
-export function DateRow({ label, value, onChange }: { label: string; value: IsoDate; onChange: (day: IsoDate) => void }) {
-  return <PickerRow label={label} selection={dateOf(value)} time={false} onChange={(d) => onChange(isoFromParts(d.getFullYear(), d.getMonth() + 1, d.getDate()))} />;
+export function DateRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: IsoDate;
+  onChange: (day: IsoDate) => void;
+}) {
+  return (
+    <PickerRow
+      label={label}
+      selection={dateOf(value)}
+      time={false}
+      onChange={(d) => onChange(isoFromParts(d.getFullYear(), d.getMonth() + 1, d.getDate()))}
+    />
+  );
 }
 
 /** Minutes after midnight. */
-export function TimeRow({ label, minute, onChange }: { label: string; minute: number; onChange: (minute: number) => void }) {
-  return <PickerRow label={label} selection={dateOfMinute(minute)} time onChange={(d) => onChange(d.getHours() * 60 + d.getMinutes())} />;
+export function TimeRow({
+  label,
+  minute,
+  onChange,
+}: {
+  label: string;
+  minute: number;
+  onChange: (minute: number) => void;
+}) {
+  return (
+    <PickerRow
+      label={label}
+      selection={dateOfMinute(minute)}
+      time
+      onChange={(d) => onChange(d.getHours() * 60 + d.getMinutes())}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

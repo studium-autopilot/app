@@ -79,7 +79,11 @@ export function breakJoints(text: string, room?: LineRoom): string {
   if (!room) return text;
   return text
     .split(" ")
-    .map((token) => (/[_/]/.test(token) && unbreakable(token).some((piece) => textWidth(piece, room.face, room.size) > room.width) ? token.replace(/([_/])(?=.)/g, "$1\u200b") : token))
+    .map((token) =>
+      /[_/]/.test(token) && unbreakable(token).some((piece) => textWidth(piece, room.face, room.size) > room.width)
+        ? token.replace(/([_/])(?=.)/g, "$1\u200b")
+        : token,
+    )
     .join(" ");
 }
 
@@ -96,4 +100,6 @@ const keepNumbers = (text: string, fits: (pair: string) => boolean) =>
 
 /** A range held at its dash ("10:00–11:00") where it fits the line; one held already stays as it is. */
 const keepRange = (text: string, fits: (range: string) => boolean) =>
-  text.replace(/[^\s\u00a0\u2060]+–[^\s\u00a0\u2060]+/g, (range) => (fits(range) ? range.replace(/–/g, "\u2060–\u2060") : range));
+  text.replace(/[^\s\u00a0\u2060]+–[^\s\u00a0\u2060]+/g, (range) =>
+    fits(range) ? range.replace(/–/g, "\u2060–\u2060") : range,
+  );

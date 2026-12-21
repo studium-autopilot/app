@@ -146,7 +146,11 @@ export interface AgentDate {
 export type AgentOutlook = "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
 
 export interface AgentProgress {
-  ects: { earned: number; total: number; blocks: readonly { name: string; earned: number; min: number; max: number }[] };
+  ects: {
+    earned: number;
+    total: number;
+    blocks: readonly { name: string; earned: number; min: number; max: number }[];
+  };
   /**
    * Every value here is a German grade; one in juristischen Punkten goes to a `points` field (docs/connector.md › Snapshot), which
    * older apps leave out and older servers don't read, so neither shows Punkte as a German grade.
@@ -176,7 +180,9 @@ export interface AgentProgress {
   };
   /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
   orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;
-  areas: readonly { name: string; ects: number; min: number; max: number; state: "empty" | "ok" | "outOfRange" }[] | null;
+  areas:
+    | readonly { name: string; ects: number; min: number; max: number; state: "empty" | "ok" | "outOfRange" }[]
+    | null;
   /** `kind`: the study's step (`MilestoneKind`); a part's Fristmodule are "moduleDeadlines", not "orientation". */
   milestones: readonly { kind: string; date: IsoDate; done: boolean | null; past: boolean; estimated: boolean }[];
 }
@@ -226,7 +232,15 @@ export interface AgentPlanChapter {
   partsLeftOut?: number;
 }
 
-export type AgentPlanStatus = "ahead" | "on_track" | "behind" | "waiting" | "pre_learn" | "preparation" | "done" | "exam_past";
+export type AgentPlanStatus =
+  | "ahead"
+  | "on_track"
+  | "behind"
+  | "waiting"
+  | "pre_learn"
+  | "preparation"
+  | "done"
+  | "exam_past";
 
 /**
  * A module of the plan. The fields from `semester` on came with the assistant's plan writes (consent 3): they are there together

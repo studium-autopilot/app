@@ -45,5 +45,8 @@ export function plain(extension: Exclude<DemoExtension, "pdf" | "zip">, text: st
 
 /** An exercise sheet with numbered tasks, one task per page. */
 export function exerciseSheet(header: string, title: string, tasks: readonly (readonly string[])[]): DemoFile {
-  return sheet(header, tasks.map((lines, index) => ({ heading: index ? `Aufgabe ${index + 1}` : `${title} – Aufgabe 1`, lines })));
+  return sheet(
+    header,
+    tasks.map((lines, index) => ({ heading: index ? `Aufgabe ${index + 1}` : `${title} – Aufgabe 1`, lines })),
+  );
 }

@@ -44,9 +44,14 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
       const series = seriesById.get(original.seriesId);
       if (!series) continue;
       const sameDay = keptByDate.get(original.date) ?? [];
-      const winner = sameDay.find((kept) => kept.layer < index && sameCourse(kept.series, series) && sameSlot(kept.session, original));
+      const winner = sameDay.find(
+        (kept) => kept.layer < index && sameCourse(kept.series, series) && sameSlot(kept.session, original),
+      );
       if (winner) {
-        winner.session = withRemark(withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original), original);
+        winner.session = withRemark(
+          withUnofficial(withCancellation(withCtTimes(winner.session, original), original), original),
+          original,
+        );
         continue;
       }
       sameDay.push({ session: { ...original }, original, series, layer: index });
@@ -61,13 +66,17 @@ export function mergeTimetables(sources: TimetableSources): Timetable {
   const sessions = [...keptByDate.values()]
     .flat()
     .map((kept) => withRoomNames(kept.session))
-    .sort((a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId));
+    .sort(
+      (a, b) => compareText(a.date, b.date) || a.startMinute - b.startMinute || compareText(a.seriesId, b.seriesId),
+    );
   return { series: [...keptSeries.values()], sessions };
 }
 
 function withRoomNames(session: Session): Session {
   const usual = session.usual?.room ? { usual: { ...session.usual, room: roomName(session.usual.room) } } : {};
-  const unofficial = session.unofficial?.room ? { unofficial: { ...session.unofficial, room: roomName(session.unofficial.room) } } : {};
+  const unofficial = session.unofficial?.room
+    ? { unofficial: { ...session.unofficial, room: roomName(session.unofficial.room) } }
+    : {};
   return { ...session, ...(session.room ? { room: roomName(session.room) } : {}), ...usual, ...unofficial };
 }
 
@@ -92,7 +101,11 @@ function withRemark(winner: Session, replaced: Session): Session {
  * same day, course and slot first — narrowing simultaneous groups by room and requiring every matched candidate to agree on one
  * language — and falls back without a slot match only when semester, course and title all match unanimously.
  */
-function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries: Map<string, CourseSeries>, central: Timetable): void {
+function enrichAlmaLanguages(
+  keptByDate: ReadonlyMap<string, Kept[]>,
+  keptSeries: Map<string, CourseSeries>,
+  central: Timetable,
+): void {
   const byId = new Map(central.series.map((one) => [one.id, one]));
   const centralByDate = new Map<string, Array<{ session: Session; series: CourseSeries }>>();
   for (const session of central.sessions) {
@@ -109,7 +122,9 @@ function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries
     for (const kept of keptList) {
       const current = keptSeries.get(kept.series.id);
       if (!current || current.source !== "alma" || current.language) continue;
-      const matched = onDate.filter(({ session, series }) => sameCourse(current, series) && sameSlot(kept.original, session));
+      const matched = onDate.filter(
+        ({ session, series }) => sameCourse(current, series) && sameSlot(kept.original, session),
+      );
       if (!matched.length) continue;
       const bucket = slotCandidates.get(current.id) ?? [];
       for (const { series } of narrowByRoom(kept.session.room, matched)) bucket.push(series);
@@ -125,7 +140,10 @@ function enrichAlmaLanguages(keptByDate: ReadonlyMap<string, Kept[]>, keptSeries
       continue;
     }
     const sameTitle = central.series.filter(
-      (one) => one.semester === current.semester && sameCourse(current, one) && titleKey(current.title) === titleKey(one.title),
+      (one) =>
+        one.semester === current.semester &&
+        sameCourse(current, one) &&
+        titleKey(current.title) === titleKey(one.title),
     );
     const language = unanimousLanguage(sameTitle);
     if (language) keptSeries.set(id, { ...current, language });
@@ -158,7 +176,8 @@ function withCtTimes(winner: Session, replaced: Session): Session {
 
 /** A course's own cancellation (not a break, which Alma knows) cancels the winner, which keeps its room and times. */
 function withCancellation(winner: Session, replaced: Session): Session {
-  if (replaced.status !== "cancelled" || replaced.cancelledBy !== "source" || winner.status === "cancelled") return winner;
+  if (replaced.status !== "cancelled" || replaced.cancelledBy !== "source" || winner.status === "cancelled")
+    return winner;
   const { usual: _usual, ...rest } = winner;
   return { ...rest, status: "cancelled", cancelledBy: "source" };
 }

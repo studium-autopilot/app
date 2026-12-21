@@ -8,7 +8,14 @@ import { describe, expect, it } from "vitest";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
 import { NOTES } from "../notes";
 
-const module = (code: string, more: Partial<AgentModule>): AgentModule => ({ code, name: code, ects: 20, status: "passed", inPlan: true, ...more });
+const module = (code: string, more: Partial<AgentModule>): AgentModule => ({
+  code,
+  name: code,
+  ects: 20,
+  status: "passed",
+  inPlan: true,
+  ...more,
+});
 
 async function snapshotWith(modules: AgentModule[], grade: AgentProgress["grade"]): Promise<AgentSnapshot> {
   const demo = await demoSnapshotAt();
@@ -17,10 +24,16 @@ async function snapshotWith(modules: AgentModule[], grade: AgentProgress["grade"
 
 const MIXED: AgentProgress["grade"] = {
   current: null,
-  groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: null, points: 9 }],
+  groups: [
+    { weight: 0.6, ects: 20, mean: 1.7 },
+    { weight: 0.4, ects: 20, mean: null, points: 9 },
+  ],
   outlook: "none",
   mixedScales: true,
-  parts: [{ name: "Hauptfach", grade: 1.7, ects: 20 }, { name: "Jura", points: 9, ects: 20 }],
+  parts: [
+    { name: "Hauptfach", grade: 1.7, ects: 20 },
+    { name: "Jura", points: 9, ects: 20 },
+  ],
 };
 
 async function progressOf(modules: AgentModule[], grade: AgentProgress["grade"], args: Record<string, unknown> = {}) {
@@ -38,7 +51,14 @@ describe("study_progress in Punkten", () => {
       outlook: "none",
       points: { current: 11.5, target: 10, outlook: "needs", needs: 8.5 },
     });
-    expect(body.grade).toEqual({ scale: "punkte", current: 11.5, target: 10, outlook: "needs", needs: 8.5, groups: [{ weight: 1, ects: 20, mean: 11.5, scale: "punkte" }] });
+    expect(body.grade).toEqual({
+      scale: "punkte",
+      current: 11.5,
+      target: 10,
+      outlook: "needs",
+      needs: 8.5,
+      groups: [{ weight: 1, ects: 20, mean: 11.5, scale: "punkte" }],
+    });
     expect((body.modules as unknown[])[0]).toMatchObject({ code: "J1", grade: 11.5, scale: "punkte" });
     expect(body.note).toBe(NOTES.punkte);
   });
@@ -47,8 +67,14 @@ describe("study_progress in Punkten", () => {
     const body = await progressOf([module("H1", { grade: 1.7 }), module("J1", { points: 9 })], MIXED);
     expect(body.grade).toEqual({
       outlook: "none",
-      groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: 9, scale: "punkte" }],
-      parts: [{ name: "Hauptfach", grade: 1.7, ects: 20 }, { name: "Jura", grade: 9, scale: "punkte", ects: 20 }],
+      groups: [
+        { weight: 0.6, ects: 20, mean: 1.7 },
+        { weight: 0.4, ects: 20, mean: 9, scale: "punkte" },
+      ],
+      parts: [
+        { name: "Hauptfach", grade: 1.7, ects: 20 },
+        { name: "Jura", grade: 9, scale: "punkte", ects: 20 },
+      ],
     });
     expect(body.note).toBe(`${NOTES.noOverall} ${NOTES.punkte}`);
   });
@@ -56,17 +82,29 @@ describe("study_progress in Punkten", () => {
   it("notes the scale for a module asked for by name, and only there", async () => {
     const modules = [module("H1", { grade: 1.7 }), module("J1", { points: 9 })];
     const grade: AgentProgress["grade"] = { current: null, groups: [], outlook: "none" };
-    expect(await progressOf(modules, grade, { module: "J1" })).toMatchObject({ modules: [{ grade: 9, scale: "punkte" }], note: NOTES.punkte });
+    expect(await progressOf(modules, grade, { module: "J1" })).toMatchObject({
+      modules: [{ grade: 9, scale: "punkte" }],
+      note: NOTES.punkte,
+    });
     expect(await progressOf(modules, grade, { module: "H1" })).not.toHaveProperty("note");
   });
 
   it("reads an older app's snapshot, which withholds Punkte, as before: no scale, no note", async () => {
     const body = await progressOf([module("H1", { grade: 1.7 }), module("J1", {})], {
       current: null,
-      groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20, mean: null }],
+      groups: [
+        { weight: 0.6, ects: 20, mean: 1.7 },
+        { weight: 0.4, ects: 20, mean: null },
+      ],
       outlook: "none",
     });
-    expect(body.grade).toEqual({ outlook: "none", groups: [{ weight: 0.6, ects: 20, mean: 1.7 }, { weight: 0.4, ects: 20 }] });
+    expect(body.grade).toEqual({
+      outlook: "none",
+      groups: [
+        { weight: 0.6, ects: 20, mean: 1.7 },
+        { weight: 0.4, ects: 20 },
+      ],
+    });
     expect(body).not.toHaveProperty("note");
     expect(JSON.stringify(body)).not.toContain("punkte");
   });
@@ -78,7 +116,10 @@ describe("study_progress in Punkten", () => {
       parts: [{ name: "Jura", grade: 1.7, points: 9, ects: 20 }],
     });
     expect((body.modules as unknown[])[0]).toMatchObject({ grade: 9, scale: "punkte" });
-    expect(body.grade).toMatchObject({ groups: [{ mean: 9, scale: "punkte" }], parts: [{ name: "Jura", grade: 9, scale: "punkte" }] });
+    expect(body.grade).toMatchObject({
+      groups: [{ mean: 9, scale: "punkte" }],
+      parts: [{ name: "Jura", grade: 9, scale: "punkte" }],
+    });
   });
 
   it("gives no part a weight: without a Gesamtnote there is nothing to weigh the Fachnoten in", async () => {
@@ -88,9 +129,20 @@ describe("study_progress in Punkten", () => {
 
   it("drops a Zielnote off the German scale from an app before Punkte, with the outlook computed on it", async () => {
     // A Zielnote of 12 Punkte, synced to a device whose app sends it as a German one with "safe".
-    const old = await progressOf([module("H1", { grade: 1.7 })], { current: 1.7, groups: [{ weight: 1, ects: 20, mean: 1.7 }], target: 12, outlook: "safe" });
+    const old = await progressOf([module("H1", { grade: 1.7 })], {
+      current: 1.7,
+      groups: [{ weight: 1, ects: 20, mean: 1.7 }],
+      target: 12,
+      outlook: "safe",
+    });
     expect(old.grade).toEqual({ current: 1.7, outlook: "none", groups: [{ weight: 1, ects: 20, mean: 1.7 }] });
-    const german = await progressOf([module("H1", { grade: 1.7 })], { current: 1.7, groups: [{ weight: 1, ects: 20, mean: 1.7 }], target: 2, outlook: "needs", needs: 2.1 });
+    const german = await progressOf([module("H1", { grade: 1.7 })], {
+      current: 1.7,
+      groups: [{ weight: 1, ects: 20, mean: 1.7 }],
+      target: 2,
+      outlook: "needs",
+      needs: 2.1,
+    });
     expect(german.grade).toMatchObject({ target: 2, outlook: "needs", needs: 2.1 });
   });
 
@@ -100,6 +152,9 @@ describe("study_progress in Punkten", () => {
     const parts = [{ name: "Jura", points: "9", ects: 20 }];
     const broken = { ...json, progress: { ...json.progress, grade: { ...json.progress.grade, parts } } };
     expect(parseAgentSnapshot(broken)).toMatchObject({ kind: "invalid", path: "progress.grade.parts.0.points" });
-    expect(parseAgentSnapshot({ ...json, modules: [{ ...json.modules[0], points: null }] })).toMatchObject({ kind: "invalid", path: "modules.0.points" });
+    expect(parseAgentSnapshot({ ...json, modules: [{ ...json.modules[0], points: null }] })).toMatchObject({
+      kind: "invalid",
+      path: "modules.0.points",
+    });
   });
 });

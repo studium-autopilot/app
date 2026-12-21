@@ -38,6 +38,14 @@ export function deckTitle(catalog: ProgrammeCatalog, deck: { title: string; modu
   const code = deck.moduleCode;
   if (!code) return deck.title;
   const key = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
-  const names = new Set([code, moduleShort(catalog, code), moduleTitle(catalog, code), moduleLabel(catalog, code), `${code} ${moduleTitle(catalog, code)}`].map(key));
+  const names = new Set(
+    [
+      code,
+      moduleShort(catalog, code),
+      moduleTitle(catalog, code),
+      moduleLabel(catalog, code),
+      `${code} ${moduleTitle(catalog, code)}`,
+    ].map(key),
+  );
   return names.has(key(deck.title)) ? moduleDetailTitle("Karteikarten", code) : deck.title;
 }

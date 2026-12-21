@@ -10,8 +10,17 @@ import { noteNew, noteText, type ChangeNote } from "./textChanges";
 
 function itemRow(container: ContainerRow, item: ContainerItem, position: number): ItemRow {
   return {
-    id: item.id, courseId: container.courseId, parentId: container.id, type: item.type, title: item.title, description: item.description,
-    properties: item.properties, url: item.url, position, blockTitle: item.blockTitle, removedAt: null,
+    id: item.id,
+    courseId: container.courseId,
+    parentId: container.id,
+    type: item.type,
+    title: item.title,
+    description: item.description,
+    properties: item.properties,
+    url: item.url,
+    position,
+    blockTitle: item.blockTitle,
+    removedAt: null,
   };
 }
 
@@ -30,7 +39,8 @@ export async function upsertItem(
 ): Promise<boolean> {
   const existing = tree.items.get(item.id);
   const row = itemRow(container, item, position);
-  if (existing) await noteText(note, "description", item.id, container.courseId, existing.description, item.description);
+  if (existing)
+    await noteText(note, "description", item.id, container.courseId, existing.description, item.description);
   else await noteNew(note, item.id, container.courseId);
   if (existing && JSON.stringify(existing) === JSON.stringify(row)) return false;
   await saveItem(store, tree, row);
@@ -38,7 +48,13 @@ export async function upsertItem(
 }
 
 /** Marks the container's items an `ok` listing no longer shows as gone; returns whether any was. */
-export async function markItemsRemoved(store: DocumentStore, tree: DocumentTree, container: ContainerRow, listed: ReadonlySet<string>, now: number): Promise<boolean> {
+export async function markItemsRemoved(
+  store: DocumentStore,
+  tree: DocumentTree,
+  container: ContainerRow,
+  listed: ReadonlySet<string>,
+  now: number,
+): Promise<boolean> {
   let changed = false;
   for (const row of itemsIn(tree, container.id)) {
     if (listed.has(row.id) || row.removedAt !== null) continue;

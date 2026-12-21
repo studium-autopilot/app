@@ -10,7 +10,14 @@ import { useNow } from "../model/useNow";
 import { SET_UP_ON_PHONE_FIRST } from "../onboarding/joinText";
 import { deviceWord } from "./deviceWord";
 import { RelayDevices } from "./RelayDevices";
-import { connectedText, RELAY_CONSENT_PARTS, RELAY_FAILURE_TEXT, relayConsentParts, relayDetail, relayLabel } from "./relayText";
+import {
+  connectedText,
+  RELAY_CONSENT_PARTS,
+  RELAY_FAILURE_TEXT,
+  relayConsentParts,
+  relayDetail,
+  relayLabel,
+} from "./relayText";
 
 /**
  * "Über unseren Server abgleichen" (`/abgleich`, docs/sync.md › The relay's switch). Not set up (or this device removed, its key
@@ -74,7 +81,9 @@ export function RelaySheet() {
   return (
     <SheetScreen title="Über unseren Server" closeLabel="Abbrechen" keyboard>
       <Txt variant="body" style={{ paddingHorizontal: pad }}>
-        {pc ? SET_UP_ON_PHONE_FIRST : "Deine Daten gehen Ende-zu-Ende verschlüsselt über unseren Server an deine anderen Geräte, auch an deinen Windows-PC."}
+        {pc
+          ? SET_UP_ON_PHONE_FIRST
+          : "Deine Daten gehen Ende-zu-Ende verschlüsselt über unseren Server an deine anderen Geräte, auch an deinen Windows-PC."}
       </Txt>
       {(pc ? relayConsentParts("joins") : RELAY_CONSENT_PARTS).map((part) => (
         <RowGroup key={part.label} label={part.label}>
@@ -92,7 +101,14 @@ export function RelaySheet() {
           </Txt>
         ) : null}
         {relay.canCreate ? (
-          <Button label="Zustimmen und einrichten" variant="main" wide busy={busy === "create"} disabled={demo || busy !== null} onPress={() => void create()} />
+          <Button
+            label="Zustimmen und einrichten"
+            variant="main"
+            wide
+            busy={busy === "create"}
+            disabled={demo || busy !== null}
+            onPress={() => void create()}
+          />
         ) : null}
         <TextField
           label="Code von deinem anderen Gerät"

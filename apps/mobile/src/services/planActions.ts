@@ -7,23 +7,15 @@ import {
   berlinToday,
   checkKeys,
   DEFAULT_PLAN_SETTINGS,
-  draftChapters,
   matchTicks,
   MAX_DAILY_MINUTES,
-  mondayOf,
   normalizePlanSettings,
-  ownChapterList,
-  ownFromCentral,
-  parseChapterText,
   planLists,
   type ChapterKey,
-  type ChapterList,
   type IsoDate,
   type ModuleCode,
-  type OwnList,
   type PlanDay,
   type PlanSettings,
-  type SemesterName,
   type TickRecord,
   type TodayPick,
   understoodGroup,
@@ -32,10 +24,8 @@ import type { SyncedTx } from "../data/syncedTx";
 import type { Stamp } from "../data/stamp";
 import {
   byStudent,
-  deleteOwnList,
   deleteTick,
   loadUserState,
-  putOwnList,
   putTick,
   putUserSetting,
   weighed,
@@ -43,7 +33,7 @@ import {
   storedTicks,
   type TickRow,
 } from "../data/userRepo";
-import { randomId } from "./randomId";
+
 import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
 import { keepTodo, writeTodoDone } from "./studyActions";
@@ -68,7 +58,12 @@ export async function setTick(rt: Runtime, moduleCode: ModuleCode, key: ChapterK
  * from the stored ticks, in one transaction. It writes every key the tick decides (`understoodGroup`), also what already held,
  * so an assistant's change sent before can't undo the student's decision. A key no list of the module has writes nothing.
  */
-export async function setUnderstood(rt: Runtime, moduleCode: ModuleCode, key: ChapterKey, done: boolean): Promise<void> {
+export async function setUnderstood(
+  rt: Runtime,
+  moduleCode: ModuleCode,
+  key: ChapterKey,
+  done: boolean,
+): Promise<void> {
   const central = rt.reference.chapterLists;
   const rows = await writeRows(rt, async (tx, at) => {
     const list = planLists(central, (await loadUserState(tx)).ownLists).find(
@@ -79,7 +74,13 @@ export async function setUnderstood(rt: Runtime, moduleCode: ModuleCode, key: Ch
     const group = understoodGroup(list.chapters, ticked, key, done);
     if (group.kind !== "writes") return [];
     for (const write of group.writes) await putTick(tx, { ...write, moduleCode }, at, byStudent(at));
-    return group.writes.map((write): TickRow => ({ ...write, moduleCode, updatedAt: at.at, origin: "student", effectiveAt: at.at }));
+    return group.writes.map((write): TickRow => ({
+      ...write,
+      moduleCode,
+      updatedAt: at.at,
+      origin: "student",
+      effectiveAt: at.at,
+    }));
   });
   keepTicks(rt, rows);
 }
@@ -95,18 +96,32 @@ export async function moveOldTicks(rt: Runtime): Promise<void> {
   const lists = rt.reference.chapterLists;
   const done = await writeRows(rt, async (tx, at) => {
     const old = (await storedTicks(tx)).filter((t) => t.old);
-    const records = new Map(old.filter((t) => t.done).map((t): [TickRecord, TickRow] => [{ ...t.old!, key: t.key }, t]));
+    const records = new Map(
+      old.filter((t) => t.done).map((t): [TickRecord, TickRow] => [{ ...t.old!, key: t.key }, t]),
+    );
     const moves: { from: TickRow; to: TickRow }[] = [];
     for (const list of lists) {
       for (const match of matchTicks([...records.keys()], list).matched) {
         const from = records.get(match.tick);
-        if (from && match.by === "title") moves.push({ from, to: { key: match.key, moduleCode: from.moduleCode, done: true, updatedAt: at.at, origin: from.origin, effectiveAt: from.effectiveAt } });
+        if (from && match.by === "title")
+          moves.push({
+            from,
+            to: {
+              key: match.key,
+              moduleCode: from.moduleCode,
+              done: true,
+              updatedAt: at.at,
+              origin: from.origin,
+              effectiveAt: from.effectiveAt,
+            },
+          });
       }
     }
     const gone = [...moves.map((m) => m.from), ...old.filter((t) => !t.done)];
     // A move onto a key that holds a version counting from later (the student unticked it since) leaves that one.
     const moved: TickRow[] = [];
-    for (const { to } of moves) if (await putTick(tx, to, at, weighed({ origin: to.origin, at: to.effectiveAt }))) moved.push(to);
+    for (const { to } of moves)
+      if (await putTick(tx, to, at, weighed({ origin: to.origin, at: to.effectiveAt }))) moved.push(to);
     for (const row of gone) await deleteTick(tx, row.key, at);
     return { moved, gone };
   });
@@ -123,8 +138,14 @@ export async function setPlanSettings(rt: Runtime, patch: Partial<PlanSettings>)
   const next = await writeRows(rt, async (tx, at) => {
     const stored = await storedPlanSettings(tx);
     // Without a settings row, the minutes of the one number stored before 09.11.2026 (`loadUserState`).
-    const settings = normalizePlanSettings({ ...(stored.settings ?? (await loadUserState(tx)).planSettings ?? DEFAULT_PLAN_SETTINGS), ...patch });
-    const written = "sharePercent" in patch ? byStudent(at) : { ...(stored.written ?? { origin: "student" as const, at: 0 }), edit: true };
+    const settings = normalizePlanSettings({
+      ...(stored.settings ?? (await loadUserState(tx)).planSettings ?? DEFAULT_PLAN_SETTINGS),
+      ...patch,
+    });
+    const written =
+      "sharePercent" in patch
+        ? byStudent(at)
+        : { ...(stored.written ?? { origin: "student" as const, at: 0 }), edit: true };
     await putUserSetting(tx, "studyPlan", settings, at, written);
     return settings;
   });
@@ -146,10 +167,18 @@ export async function checkToday(rt: Runtime, pick: TodayPick, checked: boolean)
   // One transaction: a kill keeps the tick and today's record together, or neither.
   const done = await writeRows(rt, async (tx, at) => {
     const todo = pick.kind === "todo" ? await writeTodoDone(tx, at, pick.todoId, checked) : null;
-    const ticks = pick.kind === "todo" ? [] : checkKeys(pick).map((key) => ({ key, moduleCode: pick.moduleCode, done: checked }));
+    const ticks =
+      pick.kind === "todo" ? [] : checkKeys(pick).map((key) => ({ key, moduleCode: pick.moduleCode, done: checked }));
     for (const tick of ticks) await putTick(tx, tick, at, byStudent(at));
-    const day = await writeDay(tx, at, on, (held) => ({ ...held, done: [...held.done.filter((d) => d.id !== pick.id), ...(checked ? [pick] : [])] }));
-    return { todo, day, rows: ticks.map((tick): TickRow => ({ ...tick, updatedAt: at.at, origin: "student", effectiveAt: at.at })) };
+    const day = await writeDay(tx, at, on, (held) => ({
+      ...held,
+      done: [...held.done.filter((d) => d.id !== pick.id), ...(checked ? [pick] : [])],
+    }));
+    return {
+      todo,
+      day,
+      rows: ticks.map((tick): TickRow => ({ ...tick, updatedAt: at.at, origin: "student", effectiveAt: at.at })),
+    };
   });
   keepTodo(rt, done.todo);
   keepTicks(rt, done.rows);
@@ -171,144 +200,4 @@ async function changeDay(rt: Runtime, change: (day: PlanDay) => PlanDay): Promis
   rt.user = { ...rt.user, planDay: day };
 }
 
-export interface ChapterListInput {
-  moduleCode: ModuleCode;
-  semester: SemesterName;
-  /** The sheet's text, a line per chapter (`parseChapterText`). */
-  text: string;
-  /** Where the text came from ("Folien 00, S. 4"); empty when typed. */
-  source: string;
-}
-
-type ListId = { moduleCode: ModuleCode; semester: SemesterName };
-const sameList = (a: ListId) => (b: ListId) => a.moduleCode === b.moduleCode && a.semester === b.semester;
-
-/** A new chapter's id: a small letter first, so it never equals a central chapter number (`ownList.ts`). */
-const newChapterId = (random: () => number) => () => `${String.fromCharCode(97 + Math.floor(random() * 26))}${randomId(random, 4)}`;
-
-/**
- * "Lernplan anlegen" and "Kapitel bearbeiten": the sheet's text as the module's own list for the semester. Its lines continue the
- * list the sheet showed (the own one while it applies, else the central one), so they keep their ids and ticks; a list made from
- * the central one keeps its plan start, a new one plans from this week. Returns the list before, for "Rückgängig".
- */
-export async function saveOwnList(rt: Runtime, input: ChapterListInput): Promise<OwnList | null> {
-  const same = sameList(input);
-  const central = rt.reference.chapterLists.find(same) ?? null;
-  const { clock, random } = rt.deps;
-  const saved = await writeRows(rt, async (tx, at) => {
-    const user = await loadUserState(tx);
-    const stored = user.ownLists.find(same) ?? null;
-    const previous = stored && (stored.active || !central) ? stored.chapters : central ? ownFromCentral(central) : [];
-    const chapters = draftChapters(previous, parseChapterText(input.text), newChapterId(random));
-    if (!chapters.length) return { stored, list: null };
-    const settings = user.planSettings ?? DEFAULT_PLAN_SETTINGS;
-    const since = stored
-      ? stored.since
-      : central
-        ? settings.start?.semester === input.semester
-          ? settings.start.from
-          : null
-        : mondayOf(berlinToday(clock));
-    const list: OwnList = { moduleCode: input.moduleCode, semester: input.semester, chapters, source: input.source.trim(), since, active: true, kept: stored?.kept === true || central !== null };
-    await putOwnList(tx, list, at);
-    return { stored, list };
-  });
-  if (saved.list) keepList(rt, saved.list);
-  return saved.stored;
-}
-
-/** "Rückgängig" after saving or deleting: the list as it was, or none. */
-export async function restoreOwnList(rt: Runtime, id: ListId, list: OwnList | null): Promise<void> {
-  if (list) {
-    await writeRows(rt, (tx, at) => putOwnList(tx, list, at));
-    keepList(rt, list);
-  } else await removeList(rt, id);
-}
-
-/** "Eigene Liste löschen": the central list applies again, if there is one, and takes the ticks whose titles it has. */
-export async function deleteOwn(rt: Runtime, id: ListId): Promise<OwnList | null> {
-  const central = rt.reference.chapterLists.find(sameList(id));
-  const done = await writeRows(rt, async (tx, at) => {
-    const user = await loadUserState(tx);
-    const stored = user.ownLists.find(sameList(id)) ?? null;
-    if (!stored) return null;
-    const carried = central && stored.active ? await carryTicks(tx, at, user.ticks, ownChapterList(stored), central) : null;
-    await deleteOwnList(tx, id.moduleCode, id.semester, at);
-    return { stored, carried: carried?.rows ?? [] };
-  });
-  if (!done) return null;
-  keepTicks(rt, done.carried);
-  rt.user = { ...rt.user, ownLists: rt.user.ownLists.filter((l) => !sameList(id)(l)) };
-  return done.stored;
-}
-
-/**
- * The own list's state: switched to the central list (`active` false) or back, kept over the central one, or its plan start
- * moved. On a switch the ticks follow where a chapter of the same title is (`matchTicks`); returns how many found none.
- */
-export async function updateOwnList(rt: Runtime, id: ListId, patch: { active?: boolean; kept?: boolean; since?: IsoDate | null }): Promise<number> {
-  const central = rt.reference.chapterLists.find(sameList(id));
-  const done = await writeRows(rt, async (tx, at) => {
-    const user = await loadUserState(tx);
-    const stored = user.ownLists.find(sameList(id));
-    if (!stored) return null;
-    let carried: Carried = { rows: [], lost: 0 };
-    if (central && patch.active !== undefined && patch.active !== stored.active) {
-      const mine = ownChapterList(stored);
-      carried = patch.active ? await carryTicks(tx, at, user.ticks, central, mine) : await carryTicks(tx, at, user.ticks, mine, central);
-    }
-    const list: OwnList = { ...stored, ...patch, ...(patch.active !== undefined ? { kept: true } : {}) };
-    await putOwnList(tx, list, at);
-    return { list, carried };
-  });
-  if (!done) return 0;
-  keepTicks(rt, done.carried.rows);
-  keepList(rt, done.list);
-  return done.carried.lost;
-}
-
-interface Carried {
-  rows: TickRow[];
-  /** Ticks that found no chapter of their title. */
-  lost: number;
-}
-
-/**
- * Ticks of one list onto the chapters of the same title in another (both stay), in the caller's transaction from the ticks it
- * read there. Housekeeping, as `moveOldTicks`: the student switched the list, not these ticks, so each carried tick keeps who
- * wrote it and when it counts from.
- */
-async function carryTicks(tx: SyncedTx, at: Stamp, ticks: readonly TickRow[], from: ChapterList, to: ChapterList): Promise<Carried> {
-  const sources = new Map(ticks.filter((t) => t.done).map((t) => [t.key, t]));
-  const ticked = new Set(sources.keys());
-  const records: TickRecord[] = from.chapters.flatMap((c) => [
-    ...(ticked.has(c.key) ? [{ key: c.key, moduleCode: from.moduleCode, number: c.number, title: c.title }] : []),
-    ...(ticked.has(c.key)
-      ? []
-      : c.parts.filter((p) => ticked.has(p.key)).map((p) => ({ key: p.key, moduleCode: from.moduleCode, number: p.number, title: p.title, parent: { number: c.number, title: c.title } }))),
-  ]);
-  const { matched, lost } = matchTicks(records, to);
-  const rows = matched
-    .filter((m) => !ticked.has(m.key))
-    .map((m): TickRow => {
-      const source = m.tick.key === undefined ? undefined : sources.get(m.tick.key);
-      return { key: m.key, moduleCode: to.moduleCode, done: true, updatedAt: at.at, origin: source?.origin ?? "student", effectiveAt: source?.effectiveAt ?? at.at };
-    });
-  // A tick carried onto a chapter whose tick counts from later (unticked there since) leaves that one, as a merge would.
-  const carried: TickRow[] = [];
-  for (const row of rows) if (await putTick(tx, row, at, weighed({ origin: row.origin, at: row.effectiveAt }))) carried.push(row);
-  return { rows: carried, lost: lost.length };
-}
-
-function keepList(rt: Runtime, list: OwnList): void {
-  rt.user = { ...rt.user, ownLists: [...rt.user.ownLists.filter((l) => !sameList(list)(l)), list] };
-}
-
-async function removeList(rt: Runtime, id: ListId): Promise<void> {
-  const removed = await writeRows(rt, async (tx, at) => {
-    if (!(await loadUserState(tx)).ownLists.some(sameList(id))) return false;
-    await deleteOwnList(tx, id.moduleCode, id.semester, at);
-    return true;
-  });
-  if (removed) rt.user = { ...rt.user, ownLists: rt.user.ownLists.filter((l) => !sameList(id)(l)) };
-}
+export { deleteOwn, restoreOwnList, saveOwnList, updateOwnList, type ChapterListInput } from "./ownListActions";

@@ -26,11 +26,23 @@ export function sessionCells(folders: readonly FolderRow[], today: IsoDate): Ses
   const sunday = addDays(plan.monday, 6);
   return folders
     .flatMap((folder) => (folder.session ? [{ folder, session: folder.session }] : []))
-    .sort((a, b) => (a.session.date < b.session.date ? -1 : a.session.date > b.session.date ? 1 : (a.session.startMinute ?? -1) - (b.session.startMinute ?? -1)))
+    .sort((a, b) =>
+      a.session.date < b.session.date
+        ? -1
+        : a.session.date > b.session.date
+          ? 1
+          : (a.session.startMinute ?? -1) - (b.session.startMinute ?? -1),
+    )
     .map(({ folder, session }): SessionCell => {
       const last = session.endDate ?? session.date;
       const state: SessionState =
-        folder.fileCount > 0 ? (folder.newCount + folder.newVersionCount > 0 ? "new" : "files") : last >= today || folder.pending ? "coming" : "empty";
+        folder.fileCount > 0
+          ? folder.newCount + folder.newVersionCount > 0
+            ? "new"
+            : "files"
+          : last >= today || folder.pending
+            ? "coming"
+            : "empty";
       return { folder, date: session.date, state, now: session.date <= sunday && last >= plan.monday };
     });
 }
@@ -72,7 +84,10 @@ const SAME_SESSION_MINUTES = 30;
  * folder. Null when none fits, or two fit equally well.
  */
 export function sessionFolderAt(folders: readonly FolderRow[], date: IsoDate, startMinute: number): FolderRow | null {
-  const onDay = folders.filter((folder) => folder.session && folder.session.date <= date && (folder.session.endDate ?? folder.session.date) >= date);
+  const onDay = folders.filter(
+    (folder) =>
+      folder.session && folder.session.date <= date && (folder.session.endDate ?? folder.session.date) >= date,
+  );
   if (onDay.length === 1 && onDay[0]?.session?.startMinute === null) return onDay[0] ?? null;
   const near = onDay
     .flatMap((folder) => {

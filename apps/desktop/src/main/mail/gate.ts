@@ -47,7 +47,9 @@ export function createMailGate(deps: LineDeps): MailGate {
     return entry;
   };
   const inUse = (server: MailServer) =>
-    [...lines.values()].filter((entry) => entry.server === server).length + (opening.get(server) ?? 0) + (closing.get(server) ?? 0);
+    [...lines.values()].filter((entry) => entry.server === server).length +
+    (opening.get(server) ?? 0) +
+    (closing.get(server) ?? 0);
   const letGo = (id: number) => {
     const entry = lines.get(id);
     if (!entry) return;

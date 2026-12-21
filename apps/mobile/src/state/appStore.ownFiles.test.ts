@@ -48,12 +48,18 @@ describe("Datei hinzufügen", () => {
 
     expect(await store.actions.addOwnFiles(code, [first, second])).toEqual({
       kind: "done",
-      added: [{ name: "Altklausur WS25.pdf", renamed: false }, { name: "Altklausur WS25 (2).pdf", renamed: true }],
+      added: [
+        { name: "Altklausur WS25.pdf", renamed: false },
+        { name: "Altklausur WS25 (2).pdf", renamed: true },
+      ],
       failed: 0,
     });
     expect([first, second].some((file) => existsSync(fileURLToPath(file.uri)))).toBe(false);
     const added = await store.actions.ownFiles(code);
-    expect(added.map((file) => [file.name, file.folder])).toEqual([["Altklausur WS25 (2).pdf", ""], ["Altklausur WS25.pdf", ""]]);
+    expect(added.map((file) => [file.name, file.folder])).toEqual([
+      ["Altklausur WS25 (2).pdf", ""],
+      ["Altklausur WS25.pdf", ""],
+    ]);
     const folder = dirname(fileURLToPath(added[0]?.uri ?? ""));
     expect(folder).toBe(join(env.root, "Documents", added[0]?.path.split("/")[1] ?? ""));
     expect(readFileSync(join(folder, "Altklausur WS25.pdf"), "utf8")).toBe("Altklausur");
@@ -63,7 +69,11 @@ describe("Datei hinzufügen", () => {
     // One the Files app put into a folder of the student's.
     mkdirSync(join(folder, "Fachschaft"));
     writeFileSync(join(folder, "Fachschaft", "Klausur 2024.pdf"), "Klausur 2024");
-    const all = [["Altklausur WS25 (2).pdf", ""], ["Altklausur WS25.pdf", ""], ["Klausur 2024.pdf", "Fachschaft"]];
+    const all = [
+      ["Altklausur WS25 (2).pdf", ""],
+      ["Altklausur WS25.pdf", ""],
+      ["Klausur 2024.pdf", "Fachschaft"],
+    ];
     expect((await store.actions.ownFiles(code)).map((file) => [file.name, file.folder])).toEqual(all);
 
     await store.actions.refresh();

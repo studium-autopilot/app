@@ -31,11 +31,21 @@ export interface AuthorizeSession {
 }
 
 /** The session sealed for the form; it opens only on this server (`issuer`). */
-export const sealSession = (platform: Platform, pepper: Uint8Array, issuer: string, session: AuthorizeSession): Promise<string> =>
-  sealText(platform, pepper, "session", issuer, JSON.stringify(session));
+export const sealSession = (
+  platform: Platform,
+  pepper: Uint8Array,
+  issuer: string,
+  session: AuthorizeSession,
+): Promise<string> => sealText(platform, pepper, "session", issuer, JSON.stringify(session));
 
 /** The session, or null when the seal isn't this server's, was changed, or ran out. */
-export async function openSession(platform: Platform, pepper: Uint8Array, issuer: string, sealed: string, now: number): Promise<AuthorizeSession | null> {
+export async function openSession(
+  platform: Platform,
+  pepper: Uint8Array,
+  issuer: string,
+  sealed: string,
+  now: number,
+): Promise<AuthorizeSession | null> {
   if (sealed.length > MAX_SEALED) return null;
   const text = await openText(platform, pepper, "session", issuer, sealed);
   if (text === null) return null;

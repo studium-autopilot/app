@@ -14,12 +14,19 @@ export function tie(text: string): string {
   return text
     .replace(/(§|Abs\.|S\.|Nr\.|Satz|Sätze) (?=\S)/g, "$1\u00a0")
     .replace(/ (?=\d{4}\b)/g, "\u00a0")
-    .replace(/(\d\.?) (?=(Werktage?n?|Tage?n?|Wochen?|Versuche|Semesters?|Fachsemesters?|Nachkommastellen?|ECTS|CP)\b)/g, "$1\u00a0");
+    .replace(
+      /(\d\.?) (?=(Werktage?n?|Tage?n?|Wochen?|Versuche|Semesters?|Fachsemesters?|Nachkommastellen?|ECTS|CP)\b)/g,
+      "$1\u00a0",
+    );
 }
 
 /** "§ 22 Abs. 1 BRPO 2021", "FAQ der Studienfachberatung (Prüfungen)"; the page added where `withPage` ("…, S. 12"). */
 export function sourceName(source: RuleSource, withPage = false): string {
-  const name = !source.ref ? source.doc : source.kind === "ordinance" ? `${source.ref} ${source.doc}` : `${source.doc} (${source.ref})`;
+  const name = !source.ref
+    ? source.doc
+    : source.kind === "ordinance"
+      ? `${source.ref} ${source.doc}`
+      : `${source.doc} (${source.ref})`;
   return tie(withPage && source.page ? `${name}, ${source.page}` : name);
 }
 
@@ -75,5 +82,8 @@ export const ruleLine = (text: string, rule: Sourced | null, cited: Sourced | nu
 /** Several rules' sources as one, unconfirmed if one of them is. */
 export function mergedRules(...rules: (Sourced | null | undefined)[]): Sourced {
   const present = rules.filter((rule): rule is Sourced => rule !== null && rule !== undefined);
-  return { sources: present.flatMap((rule) => rule.sources), ...(present.some((rule) => rule.unconfirmed) ? { unconfirmed: true as const } : {}) };
+  return {
+    sources: present.flatMap((rule) => rule.sources),
+    ...(present.some((rule) => rule.unconfirmed) ? { unconfirmed: true as const } : {}),
+  };
 }

@@ -16,8 +16,16 @@ export function TerminalShot({ command, url }: { command: string; url: string })
   const radius = concentric(RADIUS.card, SPACE.m, RADIUS.control);
   return (
     <View style={[styles.backdrop, { backgroundColor: colors.surface2 }]}>
-      <View style={[styles.window, { backgroundColor: colors.card, borderColor: colors.borderStrong, borderRadius: radius }]}>
-        <View style={[styles.bar, { borderBottomColor: colors.border }]} importantForAccessibility="no-hide-descendants">
+      <View
+        style={[
+          styles.window,
+          { backgroundColor: colors.card, borderColor: colors.borderStrong, borderRadius: radius },
+        ]}
+      >
+        <View
+          style={[styles.bar, { borderBottomColor: colors.border }]}
+          importantForAccessibility="no-hide-descendants"
+        >
           <Txt variant="small" tone="muted">
             Terminal
           </Txt>

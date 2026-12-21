@@ -30,7 +30,8 @@ afterEach(() => dirs.splice(0).forEach((dir) => fs.rmSync(dir, { recursive: true
 
 describe("stateProblem", () => {
   it("lets screenshots change before submission and after a rejection", () => {
-    for (const state of ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"]) expect(stateProblem("1.0.8", state)).toBeNull();
+    for (const state of ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"])
+      expect(stateProblem("1.0.8", state)).toBeNull();
   });
 
   it("says why not while in review or once approved", () => {
@@ -52,7 +53,11 @@ describe("pngSize", () => {
 
 describe("localShots", () => {
   it("takes the numbered PNGs in order with their MD5, and ignores other files", () => {
-    const dir = folder({ "iphone/02-b.png": png(1320, 2868, "b"), "iphone/01-a.png": png(1320, 2868, "a"), "iphone/notes.txt": "x" });
+    const dir = folder({
+      "iphone/02-b.png": png(1320, 2868, "b"),
+      "iphone/01-a.png": png(1320, 2868, "a"),
+      "iphone/notes.txt": "x",
+    });
     const shots = localShots(dir, iphone);
     expect(shots.map((s) => s.name)).toEqual(["01-a.png", "02-b.png"]);
     expect(shots[0].checksum).toMatch(/^[0-9a-f]{32}$/);
@@ -64,8 +69,12 @@ describe("localShots", () => {
   });
 
   it("refuses an image of the wrong size and more than ten", () => {
-    expect(() => localShots(folder({ "ipad/01-a.png": png(1320, 2868) }), ipad)).toThrow(/1320 × 2868, expected 2064 × 2752/);
-    const eleven = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`iphone/${String(i + 1).padStart(2, "0")}-x.png`, png(1320, 2868)]));
+    expect(() => localShots(folder({ "ipad/01-a.png": png(1320, 2868) }), ipad)).toThrow(
+      /1320 × 2868, expected 2064 × 2752/,
+    );
+    const eleven = Object.fromEntries(
+      Array.from({ length: 11 }, (_, i) => [`iphone/${String(i + 1).padStart(2, "0")}-x.png`, png(1320, 2868)]),
+    );
     expect(() => localShots(folder(eleven), iphone)).toThrow(/11 images, Apple takes at most 10/);
   });
 });
@@ -83,7 +92,9 @@ describe("sameShots", () => {
   });
 
   it("doesn't count a screenshot Apple hasn't processed", () => {
-    expect(sameShots([done("1", "01-a.png", "aa"), { ...done("2", "02-b.png", "bb"), state: "UPLOAD_COMPLETE" }], local)).toBe(false);
+    expect(
+      sameShots([done("1", "01-a.png", "aa"), { ...done("2", "02-b.png", "bb"), state: "UPLOAD_COMPLETE" }], local),
+    ).toBe(false);
   });
 });
 
@@ -92,7 +103,10 @@ describe("plan", () => {
 
   it("frees only as many slots first as the limit of ten needs, and deletes the rest after the uploads", () => {
     const remote = six("old").map((name, i) => done(`o${i}`, name, "old"));
-    const p = plan(remote, six("new").map((name) => shot(name, "new")));
+    const p = plan(
+      remote,
+      six("new").map((name) => shot(name, "new")),
+    );
     expect(p.upload).toHaveLength(6);
     expect(p.before.map((r) => r.id)).toEqual(["o5", "o4"]);
     expect(p.after.map((r) => r.id)).toEqual(["o0", "o1", "o2", "o3"]);
@@ -100,7 +114,11 @@ describe("plan", () => {
   });
 
   it("picks up a half-finished run: keeps processed matches, deletes unprocessed ones first", () => {
-    const remote = [done("o1", "01-old.png", "old"), done("n1", "01-a.png", "aa"), { ...done("n2", "02-b.png", "bb"), state: "FAILED" }];
+    const remote = [
+      done("o1", "01-old.png", "old"),
+      done("n1", "01-a.png", "aa"),
+      { ...done("n2", "02-b.png", "bb"), state: "FAILED" },
+    ];
     const p = plan(remote, [shot("01-a.png", "aa"), shot("02-b.png", "bb")]);
     expect(p.keep).toEqual(["n1", undefined]);
     expect(p.upload.map((s) => s.name)).toEqual(["02-b.png"]);
@@ -109,7 +127,10 @@ describe("plan", () => {
   });
 
   it("only reorders a set that has every image", () => {
-    const p = plan([done("2", "02-b.png", "bb"), done("1", "01-a.png", "aa")], [shot("01-a.png", "aa"), shot("02-b.png", "bb")]);
+    const p = plan(
+      [done("2", "02-b.png", "bb"), done("1", "01-a.png", "aa")],
+      [shot("01-a.png", "aa"), shot("02-b.png", "bb")],
+    );
     expect(p).toEqual({ keep: ["1", "2"], upload: [], before: [], after: [] });
   });
 });
