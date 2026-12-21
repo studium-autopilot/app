@@ -8,6 +8,12 @@ import type { PartRole } from "@studium-autopilot/core";
 export const NOTES = {
   moduleDeadlines: "Not an Orientierungsprüfung: deadlines the regulations set for passing certain modules (Fristmodule).",
   partsLeftOut: "Computed without parts_left_out, which the app doesn't have yet: current, outlook and needs aren't the degree's Gesamtnote.",
+  punkte:
+    'scale "punkte": juristische Punkte, 0 to 18, higher is better, passed from 4. They are not German grades (1,0 to 5,0): give ' +
+    "them in Punkte and never convert them.",
+  noOverall:
+    "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
+    "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
 } as const;
 
 /** A degree's parts as `study_progress` names them, in the terms the student's regulations use. */

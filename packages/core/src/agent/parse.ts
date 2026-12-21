@@ -126,20 +126,26 @@ const module = shape({
   status: oneOf("open", "planned", "registered", "running", "passed", "failed", "recognised"),
   inPlan: flag,
   grade: optional(number),
+  points: optional(number),
   attempt: optional(number),
   semester: optional(text),
   countsIn: optional(text),
 });
 
+const outlook = oneOf("none", "needs", "safe", "unreachable", "reached", "missed");
+
 const progress = shape({
   ects: shape({ earned: number, total: number, blocks: list(shape({ name: text, earned: number, min: number, max: number })) }),
   grade: shape({
     current: nullable(number),
-    groups: list(shape({ weight: number, ects: number, mean: nullable(number) })),
+    groups: list(shape({ weight: number, ects: number, mean: nullable(number), points: optional(number) })),
     target: optional(number),
-    outlook: oneOf("none", "needs", "safe", "unreachable", "reached", "missed"),
+    outlook,
     needs: optional(number),
     partsMissing: optional(list(oneOf(...PART_ROLES))),
+    points: optional(shape({ current: nullable(number), target: optional(number), outlook, needs: optional(number) })),
+    mixedScales: optional(yes),
+    parts: optional(list(shape({ name: text, grade: optional(number), points: optional(number), ects: number }))),
   }),
   orientation: nullable(shape({ met: flag, ects: number, required: number, deadline: date, kind: optional(oneOf("orientationExam", "moduleDeadline")) })),
   areas: nullable(list(shape({ name: text, ects: number, min: number, max: number, state: oneOf("empty", "ok", "outOfRange") }))),
