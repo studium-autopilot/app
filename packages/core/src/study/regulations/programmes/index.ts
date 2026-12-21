@@ -39,6 +39,7 @@ import { ROMANISTIK_RULES } from "./romanistik";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
+import { UFG_RULES } from "./ufg";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
 
@@ -81,4 +82,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,
   ...SPORTWISSENSCHAFT_RULES,
+  ...UFG_RULES,
 ];

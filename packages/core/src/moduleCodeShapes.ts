@@ -26,6 +26,7 @@ import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
+import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -283,4 +284,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...POLITIK_SHAPES,
   ...POLITIK_2019_SHAPES,
   ...SOZIOLOGIE_SHAPES,
+  ...UFG_SHAPES,
 ];

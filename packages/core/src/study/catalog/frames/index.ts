@@ -12,8 +12,9 @@ import { NEUPHIL_2017 } from "./neuphil2017";
 import { POL_2019 } from "./pol2019";
 import type { Frame } from "./types";
 import { RHETORIK_2012 } from "./rhetorik2012";
+import { UFG_2012 } from "./ufg2012";
 
-export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017, RHETORIK_2012, POL_2019, AOW_2012, MEW_2019, AKU_2012];
+export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017, RHETORIK_2012, POL_2019, AOW_2012, MEW_2019, AKU_2012, UFG_2012];
 
 export const FRAME_IDS: readonly string[] = FRAMES.map((frame) => frame.id);
 
