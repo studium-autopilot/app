@@ -11,6 +11,7 @@
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
+import { withRhetorikRetakes } from "./generalPartsRhetorik";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
@@ -185,6 +186,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // names one gets an entry of its own with that source).
   rahmenordnung("brpo2021-uni", "BRPO 2021", BRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
+  withRhetorikRetakes(rahmenordnung("krpo2021-rhetorik", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021)),
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
