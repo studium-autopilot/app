@@ -177,7 +177,10 @@ export function NewDeckSheet({
   const [moduleCode, setModuleCode] = useState(NO_MODULE);
   const create = async () => {
     if (!title.trim()) return;
-    const id = await actions.addDeck({ title: title.trim(), moduleCode: moduleCode === NO_MODULE ? null : moduleCode });
+    const id = await actions.learning.addDeck({
+      title: title.trim(),
+      moduleCode: moduleCode === NO_MODULE ? null : moduleCode,
+    });
     setTitle("");
     onClose();
     onCreated(id);

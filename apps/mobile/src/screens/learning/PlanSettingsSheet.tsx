@@ -48,7 +48,7 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
           <Segmented
             options={SHARES.map((key) => ({ key, label: `${key} %` }))}
             value={String(share) as (typeof SHARES)[number]}
-            onChange={(key) => void actions.setPlanSettings({ sharePercent: Number(key) })}
+            onChange={(key) => void actions.learning.setPlanSettings({ sharePercent: Number(key) })}
           />
           <Txt variant="meta" tone="muted">
             {joinParts(
@@ -63,7 +63,7 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
           title="Vor der Vorlesung lernen"
           detail={settings.preLearn ? "Kapitel schon vor ihrer Vorlesung" : "Kapitel erst nach ihrer Vorlesung"}
           value={settings.preLearn}
-          onChange={(preLearn) => void actions.setPlanSettings({ preLearn })}
+          onChange={(preLearn) => void actions.learning.setPlanSettings({ preLearn })}
         />
         <MenuRow
           title="Plan beginnt"
@@ -73,7 +73,9 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
             { key: "week", label: from && from !== monday ? `ab ${shortDate(from, today)}` : "ab dieser Woche" },
           ]}
           onChange={(key) =>
-            void actions.setPlanSettings({ start: { semester, from: key === "week" ? (from ?? monday) : null } })
+            void actions.learning.setPlanSettings({
+              start: { semester, from: key === "week" ? (from ?? monday) : null },
+            })
           }
         />
       </RowGroup>
@@ -85,7 +87,9 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
             value={String(value)}
             options={choicesWith(value).map((m) => ({ key: String(m), label: m ? minutes(m) : "keine" }))}
             onChange={(key) =>
-              void actions.setPlanSettings({ minutes: settings.minutes.map((m, j) => (j === i ? Number(key) : m)) })
+              void actions.learning.setPlanSettings({
+                minutes: settings.minutes.map((m, j) => (j === i ? Number(key) : m)),
+              })
             }
           />
         ))}

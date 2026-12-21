@@ -45,7 +45,7 @@ export function useModuleMenu({
     const run: Readonly<Record<ModuleMenuChoice, () => void>> = {
       select: onSelect,
       add: () => void add(),
-      refresh: () => void actions.refresh("documents"),
+      refresh: () => void actions.account.refresh("documents"),
       status: () => router.push({ pathname: "/modulstatus", params: { code } }),
       ilias: () => (iliasUrl ? void Linking.openURL(iliasUrl) : undefined),
       alma: () => (alma ? void Linking.openURL(alma) : undefined),

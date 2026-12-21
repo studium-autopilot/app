@@ -46,7 +46,7 @@ export function useRelayRows(): ReactElement[] {
         text: confirm.action,
         style: "destructive",
         onPress: () =>
-          void actions.turnRelayOff().then((outcome) =>
+          void actions.relay.turnRelayOff().then((outcome) =>
             toast({
               text:
                 outcome === "deleted"

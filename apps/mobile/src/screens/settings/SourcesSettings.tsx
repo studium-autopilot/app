@@ -29,7 +29,7 @@ export function SourcesSettings() {
               state="Einblenden"
               tone="accent"
               active={false}
-              onPress={() => void actions.setSeriesHidden(series.id, false)}
+              onPress={() => void actions.study.setSeriesHidden(series.id, false)}
               chevron={false}
             />
           ))

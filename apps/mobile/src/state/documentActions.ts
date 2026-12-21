@@ -1,13 +1,19 @@
 /** Document download, search, and own-file actions for the app store. */
 import type { ModuleCode } from "@studium-autopilot/core";
-import { downloadOne, indexForSearch, prepareFile, preparePath, searchFiles } from "../services/documents";
+import {
+  downloadOne,
+  indexForSearch,
+  markChangesSeen,
+  markDocumentsSeen,
+  prepareFile,
+  preparePath,
+  searchFiles,
+} from "../services/documents";
 import { addOwnFiles, listOwnFiles } from "../services/ownFiles";
 import { isRefreshProblem, withClosed } from "../services/problems";
 import { accessOf, type Runtime } from "../services/runtime";
-import type { PickedUpload } from "./documents";
+import type { DocumentActions, PickedUpload } from "./documents";
 import type { Act } from "./learningActions";
-import type { AppActions } from "./store";
-import { seenActions } from "./seenActions";
 
 export interface DocumentActionDeps {
   runtime(): Promise<Runtime>;
@@ -16,19 +22,6 @@ export interface DocumentActionDeps {
   holdAdding(run: Promise<unknown>): void;
   unawaited(work: Promise<unknown>, step: string): void;
 }
-
-type DocumentActions = Pick<
-  AppActions,
-  | "downloadDocument"
-  | "searchDocuments"
-  | "prepareFile"
-  | "ownFiles"
-  | "addOwnFiles"
-  | "prepareOwnFile"
-  | "markDocumentsSeen"
-  | "markChangesSeen"
-  | "markTimetableChangesSeen"
->;
 
 export function documentActions(act: Act, deps: DocumentActionDeps): DocumentActions {
   return {
@@ -58,6 +51,7 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       return run;
     },
     prepareOwnFile: async (path) => preparePath(await deps.runtime(), path),
-    ...seenActions(act),
+    markDocumentsSeen: act((r, ids) => markDocumentsSeen(r, ids)),
+    markChangesSeen: act((r, ids) => markChangesSeen(r, ids)),
   };
 }

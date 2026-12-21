@@ -55,7 +55,7 @@ export function ModuleParts({
         value={shown}
         onChange={(next) => {
           setPart(next);
-          void actions.setModulePart(next);
+          void actions.settings.setModulePart(next);
         }}
       />
       <View style={{ minHeight: hold.held }}>

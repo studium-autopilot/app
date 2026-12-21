@@ -35,7 +35,7 @@ export function JoinSheet() {
   const connect = async () => {
     if (read.kind !== "ok" || busy) return;
     setAnswer(null);
-    const done = await run("run", () => actions.joinRelay(code, relayLabel("PC"))).catch(() => null);
+    const done = await run("run", () => actions.relay.joinRelay(code, relayLabel("PC"))).catch(() => null);
     // A profile from the other devices ended the first start: the router left this sheet already.
     if (!shown.current || (done && !done.ran)) return;
     const outcome = done ? done.value : ({ kind: "failed", reason: "offline" } as const);

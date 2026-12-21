@@ -104,7 +104,7 @@ export function InterestsStep() {
           label={GROUP_KIND_LABEL[kind]}
           options={groups.map((g) => ({ key: g.id, label: g.name }))}
           chosen={interests.followedGroups}
-          onToggle={(id, on) => void actions.followGroup(id, on)}
+          onToggle={(id, on) => void actions.study.followGroup(id, on)}
         />
       ))}
     </View>

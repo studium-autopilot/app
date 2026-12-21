@@ -29,7 +29,6 @@ import { watch } from "../services/refreshStatus";
 import { setDevice, setDevices, type AppStoreDeps, type Runtime } from "../services/runtime";
 import { createSnapshotBuilder } from "../services/snapshot";
 import * as planActions from "../services/planActions";
-import * as study from "../services/studyActions";
 
 import type { RefreshOutcome } from "./connections";
 import { connectorActions, connectorWork } from "./connectorActions";
@@ -271,31 +270,31 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    */
   const actOnDates = makeActOnDates(act);
 
-  const actions: AppActions = {
-    completeOnboarding: act(async (r, input) => {
-      // Demo mode, entered from the first start's login sheet, has already set up the demo student; the sheet then closes
-      // with the first-start answers, which must not replace the demo profile.
-      if (r.user.onboarded) return;
-      await study.completeFirstStart(r, input.studyStart, input.track);
-      unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh");
+  const grouped: Pick<
+    AppActions,
+    "study" | "account" | "documents" | "learning" | "mail" | "mensa" | "settings" | "connector" | "mirror" | "relay"
+  > = {
+    study: studyActions(act, actOnDates, {
+      ...deps,
+      onOnboarded: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
     }),
-    ...studyActions(act, actOnDates, deps),
-
-    ...loginActions(act, {
-      settled,
-      syncs,
-      refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
-      datesChanged: async (r) => {
-        await replanNotifications(r, builder.study(r)).catch((error: unknown) =>
-          deps.onError?.(error, "notifications"),
-        );
-        writeWidgets(r);
-      },
-      chapterLists,
-    }),
-    refresh: act((r, scope = "all") => startRefresh(r, { scope, kind: "user" }, true)),
-    ...mailActions(runtime, emit),
-    ...documentActions(act, {
+    account: {
+      ...loginActions(act, {
+        settled,
+        syncs,
+        refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
+        datesChanged: async (r) => {
+          await replanNotifications(r, builder.study(r)).catch((error: unknown) =>
+            deps.onError?.(error, "notifications"),
+          );
+          writeWidgets(r);
+        },
+        chapterLists,
+      }),
+      refresh: act((r, scope = "all") => startRefresh(r, { scope, kind: "user" }, true)),
+    },
+    mail: mailActions(runtime, emit),
+    documents: documentActions(act, {
       runtime,
       downloads,
       waitUntilIdle: async () => {
@@ -312,10 +311,11 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       },
       unawaited,
     }),
-    loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? r.device.mensa.canteen, force)),
-    chooseCanteen: act((r, canteen) => chooseCanteen(r, canteen)),
-
-    ...settingsActions(act, {
+    mensa: {
+      loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? r.device.mensa.canteen, force)),
+      chooseCanteen: act((r, canteen) => chooseCanteen(r, canteen)),
+    },
+    settings: settingsActions(act, {
       emit,
       writeWidgets,
       settleFiles,
@@ -323,11 +323,14 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       notifier: deps.notifier,
       study: (r) => builder.study(r),
     }),
-    ...learningActions(act, runtime),
-    ...connectorActions(act, (r) => builder.snapshot(r)),
-    ...mirrorActions(act),
-    ...relayActions(act, syncs.relay),
+    learning: learningActions(act, runtime),
+    connector: connectorActions(act, (r) => builder.snapshot(r)),
+    mirror: mirrorActions(act),
+    relay: relayActions(act, syncs.relay),
   };
+
+  // Temporary flat compatibility aliases until the remaining screens and tests move onto the grouped properties in part 3/3.
+  const actions: AppActions = Object.assign({}, grouped, ...Object.values(grouped));
 
   return {
     getSnapshot: () => snapshot,

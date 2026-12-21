@@ -70,7 +70,7 @@ export function DataSettings() {
               active={choice.key === active}
               picked={choice.key === active}
               onPress={() => {
-                if (choice.key !== active) void actions.setDocumentStorage(choice.key);
+                if (choice.key !== active) void actions.settings.setDocumentStorage(choice.key);
               }}
             />
           ))
@@ -86,7 +86,7 @@ export function DataSettings() {
               detail={synced.text}
               tone={synced.warn ? "warn" : "muted"}
               active={sync.on && !demo}
-              toggle={{ value: sync.on && !demo, onChange: (on) => void actions.setSync(on) }}
+              toggle={{ value: sync.on && !demo, onChange: (on) => void actions.settings.setSync(on) }}
               disabled={demo}
             />
           ) : null}
@@ -106,7 +106,7 @@ export function DataSettings() {
           }
           state={centralWord}
           tone={central.state === "failed" ? "warn" : "muted"}
-          onPress={() => void actions.refresh("all")}
+          onPress={() => void actions.account.refresh("all")}
           chevron={false}
         />
         <SettingRow

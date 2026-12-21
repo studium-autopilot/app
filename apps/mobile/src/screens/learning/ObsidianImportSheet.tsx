@@ -22,7 +22,7 @@ export function ObsidianImportSheet() {
   useEffect(() => {
     if (!files.length) return;
     let live = true;
-    void actions.previewObsidianImport(files).then((p) => live && setPreview(p));
+    void actions.learning.previewObsidianImport(files).then((p) => live && setPreview(p));
     return () => {
       live = false;
     };

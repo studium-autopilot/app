@@ -46,7 +46,7 @@ export function PlanList() {
       codes
         .split(" ")
         .filter(Boolean)
-        .map(async (code) => [code, (await actions.chapterSuggestions(code))[0]] as const),
+        .map(async (code) => [code, (await actions.learning.chapterSuggestions(code))[0]] as const),
     ).then(
       (pairs) =>
         open &&

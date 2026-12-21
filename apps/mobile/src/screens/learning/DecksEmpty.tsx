@@ -37,7 +37,7 @@ export function DecksEmpty({
     setMaking(true);
     try {
       // A draft: left without a card, the deck goes again (`DeckScreen`).
-      onOpen(await actions.addDeck({ title: moduleTitle(study.catalog, code), moduleCode: code }), true);
+      onOpen(await actions.learning.addDeck({ title: moduleTitle(study.catalog, code), moduleCode: code }), true);
     } finally {
       setMaking(false);
     }

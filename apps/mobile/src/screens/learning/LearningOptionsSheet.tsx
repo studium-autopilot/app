@@ -79,7 +79,7 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
   const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const o = learning.options;
-  const set = (patch: Partial<EditableOptions>) => void actions.setLearningOptions(patch);
+  const set = (patch: Partial<EditableOptions>) => void actions.learning.setLearningOptions(patch);
   const { fuzz: _fuzz, weights: _weights, ...defaults } = DEFAULT_LEARNING_OPTIONS;
   return (
     <Sheet visible={visible} title="Lernoptionen" onClose={onClose}>

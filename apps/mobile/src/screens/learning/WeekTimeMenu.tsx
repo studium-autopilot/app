@@ -23,7 +23,7 @@ export function WeekTimeMenu({ monday }: { monday: IsoDate }) {
       value={time.key}
       quiet={WEEK_TIME[0]!.key}
       options={WEEK_TIME}
-      onChange={(key) => void actions.setPlanSettings({ weekFactors: weekFactorsWith(factors, monday, key) })}
+      onChange={(key) => void actions.learning.setPlanSettings({ weekFactors: weekFactorsWith(factors, monday, key) })}
     />
   );
 }

@@ -82,7 +82,7 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
             { text: "Abbrechen", style: "cancel" },
             {
               text: "Sichern",
-              onPress: (title?: string) => void (title?.trim() && actions.updateDeck(deck.id, { title })),
+              onPress: (title?: string) => void (title?.trim() && actions.learning.updateDeck(deck.id, { title })),
             },
           ],
           "plain-text",
@@ -93,16 +93,16 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
       label: "Modul",
       onPress: () =>
         chooseFrom("Modul", [
-          { label: "ohne Modul", onPress: () => void actions.updateDeck(deck.id, { moduleCode: null }) },
+          { label: "ohne Modul", onPress: () => void actions.learning.updateDeck(deck.id, { moduleCode: null }) },
           ...choices.map((code) => ({
             label: code,
-            onPress: () => void actions.updateDeck(deck.id, { moduleCode: code }),
+            onPress: () => void actions.learning.updateDeck(deck.id, { moduleCode: code }),
           })),
         ]),
     },
     {
       label: deck.paused ? "Fortsetzen" : "Pausieren",
-      onPress: () => void actions.updateDeck(deck.id, { paused: !deck.paused }),
+      onPress: () => void actions.learning.updateDeck(deck.id, { paused: !deck.paused }),
     },
     {
       label: "Löschen",
@@ -113,7 +113,11 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
           `${count(row.cardCount, "Karte geht", "Karten gehen")} mit. Ihr Lernstand bleibt und kommt zurück, wenn du den Stapel wieder importierst.`,
           [
             { text: "Abbrechen", style: "cancel" },
-            { text: "Löschen", style: "destructive", onPress: () => void actions.deleteDeck(deck.id).then(onDeleted) },
+            {
+              text: "Löschen",
+              style: "destructive",
+              onPress: () => void actions.learning.deleteDeck(deck.id).then(onDeleted),
+            },
           ],
         ),
     },

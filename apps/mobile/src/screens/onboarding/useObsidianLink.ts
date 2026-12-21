@@ -29,7 +29,7 @@ export function useObsidianLink(onAnswers: (answers: ObsidianAnswers) => void): 
     if (link.kind !== "answers") return;
     const { programme, firstName, targetGrade } = link.answers;
     if (programme !== undefined || firstName !== undefined || targetGrade !== undefined) {
-      void actions.answerFirstStart({
+      void actions.study.answerFirstStart({
         ...(programme !== undefined ? { programme } : {}),
         ...(firstName !== undefined ? { firstName } : {}),
         ...(targetGrade !== undefined ? { targetGrade } : {}),

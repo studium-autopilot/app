@@ -133,7 +133,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   const actions = useActions();
   const toast = useToast();
   const status = state?.status ?? "open";
-  const set = (patch: Partial<Omit<ModuleState, "code">>) => void actions.setModuleState(module.code, patch);
+  const set = (patch: Partial<Omit<ModuleState, "code">>) => void actions.study.setModuleState(module.code, patch);
   const input = gradeInput(module, status);
   const scale = moduleScale(catalog, module.code);
   const choice = countsInChoice(catalog, module, track);

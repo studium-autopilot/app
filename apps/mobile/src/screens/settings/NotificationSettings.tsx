@@ -39,7 +39,7 @@ export function NotificationSettings() {
           title="Mitteilungen erlauben"
           detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
           active={notifications === "on"}
-          toggle={{ value: notifications === "on", onChange: (on) => void actions.setNotifications(on) }}
+          toggle={{ value: notifications === "on", onChange: (on) => void actions.settings.setNotifications(on) }}
         />
       )}
       <SettingRow
@@ -49,7 +49,7 @@ export function NotificationSettings() {
         active={settings.changeNotifications.timetable}
         toggle={{
           value: settings.changeNotifications.timetable,
-          onChange: (on) => void actions.setChangeNotifications("timetable", on),
+          onChange: (on) => void actions.settings.setChangeNotifications("timetable", on),
         }}
         disabled={off}
       />
@@ -60,7 +60,7 @@ export function NotificationSettings() {
         active={settings.changeNotifications.ilias}
         toggle={{
           value: settings.changeNotifications.ilias,
-          onChange: (on) => void actions.setChangeNotifications("ilias", on),
+          onChange: (on) => void actions.settings.setChangeNotifications("ilias", on),
         }}
         disabled={off}
       />
@@ -71,7 +71,7 @@ export function NotificationSettings() {
         active={settings.changeNotifications.documents}
         toggle={{
           value: settings.changeNotifications.documents,
-          onChange: (on) => void actions.setChangeNotifications("documents", on),
+          onChange: (on) => void actions.settings.setChangeNotifications("documents", on),
         }}
         disabled={off}
       />

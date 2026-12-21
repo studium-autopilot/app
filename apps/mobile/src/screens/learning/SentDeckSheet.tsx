@@ -38,7 +38,7 @@ export function SentDeckSheet() {
   const opened = row?.opened ?? null;
   useEffect(() => {
     if (!id || opened !== null) return;
-    void actions.checkSentDecks().finally(() => setAsked(true));
+    void actions.connector.checkSentDecks().finally(() => setAsked(true));
   }, [actions, id, opened]);
 
   if (!row) {
@@ -127,7 +127,7 @@ function Actions({
   const take = () => {
     if (!content) return;
     setBusy("take");
-    void actions.takeSentDeck(row.id, sentDeckModule(content, study.catalog)).then((deckId) => {
+    void actions.connector.takeSentDeck(row.id, sentDeckModule(content, study.catalog)).then((deckId) => {
       toast({ text: deckId ? takenText(content.cards) : "Dieser Stapel ist nicht mehr da." });
       goBack("/karteikarten");
     }, failed("take"));
@@ -140,7 +140,7 @@ function Actions({
         style: "destructive",
         onPress: () => {
           setBusy("discard");
-          void actions.discardSentDeck(row.id).then(() => {
+          void actions.connector.discardSentDeck(row.id).then(() => {
             toast({ text: "Verworfen." });
             goBack("/karteikarten");
           }, failed("discard"));

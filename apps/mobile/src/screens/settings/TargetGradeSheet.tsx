@@ -24,7 +24,7 @@ export function TargetGradeSheet() {
     if (parsed.kind === "invalid") return;
     const edit = targetEdit(shown, parsed);
     if (edit) {
-      void actions.updateProfile({ targetGrade: edit.value });
+      void actions.study.updateProfile({ targetGrade: edit.value });
       toast({
         text: edit.value === undefined ? "Zielnote entfernt." : `Zielnote ${typedGrade(edit.value, scale)} gesichert.`,
       });

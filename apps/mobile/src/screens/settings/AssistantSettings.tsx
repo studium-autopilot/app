@@ -38,22 +38,22 @@ export function AssistantSettings() {
   const { today, ms } = useNow();
   const { linked } = connector;
   useEffect(() => {
-    if (linked) void actions.refreshConnections();
+    if (linked) void actions.connector.refreshConnections();
   }, [actions, linked]);
 
   const end = async (connection: Connection) => {
-    if (!(await actions.endConnection(connection.id))) toast({ text: failureText("offline", null) });
+    if (!(await actions.connector.endConnection(connection.id))) toast({ text: failureText("offline", null) });
   };
   const ask = (connection: Connection) => {
     const name = connectionName(connection);
     if (connection.ended !== null) {
       Alert.alert(name, connectionDetail(connection, today), [
-        { text: "Verstanden", onPress: () => void actions.confirmConnection(connection.id) },
+        { text: "Verstanden", onPress: () => void actions.connector.confirmConnection(connection.id) },
       ]);
     } else if (connection.new) {
       Alert.alert(`Neue Verbindung: ${name}`, "Warst du das?", [
         { text: "Nein, trennen", style: "destructive", onPress: () => void end(connection) },
-        { text: "Ja", onPress: () => void actions.confirmConnection(connection.id) },
+        { text: "Ja", onPress: () => void actions.connector.confirmConnection(connection.id) },
       ]);
     } else {
       Alert.alert(`${name} trennen?`, "Dein Assistent kann dein Studium danach nicht mehr lesen.", [

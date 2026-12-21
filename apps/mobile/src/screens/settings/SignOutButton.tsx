@@ -16,7 +16,7 @@ export function SignOutButton({ onDone }: { onDone?: () => void }) {
   const verb = demo ? "Demo beenden" : "Abmelden";
   const confirmed = () => {
     onDone?.();
-    void signOutAndSay(actions.removeUniLogin, (text) => toast({ text }), demo);
+    void signOutAndSay(actions.account.removeUniLogin, (text) => toast({ text }), demo);
   };
   return (
     <Button

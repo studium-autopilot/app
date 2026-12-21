@@ -9,38 +9,10 @@ import { createLearningSession } from "../services/learningSession";
 import { previewObsidianImport } from "../services/obsidianImport";
 import * as planActions from "../services/planActions";
 import type { Runtime } from "../services/runtime";
-import type { AppActions } from "./store";
+import type { LearningActions } from "./learning";
 
 /** `createAppStore`'s wrapper: runs the work on the loaded runtime and publishes the new snapshot. */
 export type Act = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) => (...args: A) => Promise<R>;
-
-type LearningActions = Pick<
-  AppActions,
-  | "addDeck"
-  | "updateDeck"
-  | "deleteDeck"
-  | "discardEmptyDeck"
-  | "setCard"
-  | "moreNewCards"
-  | "setLearningOptions"
-  | "addNote"
-  | "updateNote"
-  | "deleteNote"
-  | "restoreNote"
-  | "previewImport"
-  | "previewObsidianImport"
-  | "startLearning"
-  | "setTick"
-  | "setUnderstood"
-  | "setDailyMinutes"
-  | "setPlanSettings"
-  | "checkToday"
-  | "saveChapterList"
-  | "restoreChapterList"
-  | "deleteChapterList"
-  | "updateChapterList"
-  | "chapterSuggestions"
->;
 
 export function learningActions(act: Act, runtime: () => Promise<Runtime>): LearningActions {
   return {

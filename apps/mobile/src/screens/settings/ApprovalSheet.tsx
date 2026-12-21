@@ -60,7 +60,7 @@ export function ApprovalSheet() {
     async (known: readonly Connection[]) => {
       if (token === null) return;
       if (known.some((connection) => connection.ended !== null)) return setStep({ kind: "ended" });
-      const look = await actions.readApproval(token);
+      const look = await actions.connector.readApproval(token);
       if (look.kind === "request")
         return setStep({
           kind: "request",
@@ -83,7 +83,7 @@ export function ApprovalSheet() {
       attempt(async () => {
         setStep({ kind: "working" });
         if (!connector.linked) return setStep({ kind: "consent", failed: null });
-        await ask(await actions.refreshConnections());
+        await ask(await actions.connector.refreshConnections());
       }),
     [attempt, ask, actions, connector.linked],
   );
@@ -106,7 +106,7 @@ export function ApprovalSheet() {
       expiresAt: step.request.expiresAt,
       before: step.before,
       now: () => clock.now(),
-      poll: actions.refreshConnections,
+      poll: actions.connector.refreshConnections,
       expired: () => setTick((t) => t + 1),
     });
   }, [step, connected, inFront, clock, actions]);
@@ -114,22 +114,22 @@ export function ApprovalSheet() {
   const agree = () =>
     attempt(async () => {
       setStep({ kind: "working" });
-      const outcome = await actions.connectAssistant();
+      const outcome = await actions.connector.connectAssistant();
       if (outcome.kind === "failed")
         return setStep({ kind: "consent", failed: failureText(outcome.reason, outcome.retryAfter) });
-      await ask(await actions.refreshConnections());
+      await ask(await actions.connector.refreshConnections());
     });
   const seen = () =>
     attempt(async () => {
       setStep({ kind: "working" });
-      for (const connection of ended) await actions.confirmConnection(connection.id);
-      await ask(await actions.refreshConnections());
+      for (const connection of ended) await actions.connector.confirmConnection(connection.id);
+      await ask(await actions.connector.refreshConnections());
     });
   const answer = (yes: boolean) =>
     attempt(async () => {
       if (step.kind !== "request" || token === null) return;
       setStep({ ...step, answering: true });
-      const answered = await actions.answerApproval(token, yes);
+      const answered = await actions.connector.answerApproval(token, yes);
       if (answered.kind === "stop")
         return setStep(
           answered.problem === "unlinked"

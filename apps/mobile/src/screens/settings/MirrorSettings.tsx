@@ -59,7 +59,7 @@ export function MirrorSettings() {
           title="Auf eigenen Server kopieren"
           detail={mirror.address ? shownAddress(mirror.address) : undefined}
           active={mirror.on}
-          toggle={{ value: mirror.on, onChange: (on) => void actions.setMirrorOn(on) }}
+          toggle={{ value: mirror.on, onChange: (on) => void actions.mirror.setMirrorOn(on) }}
           disabled={mirror.paused}
         />
         <SettingRow
@@ -76,7 +76,7 @@ export function MirrorSettings() {
             detail="Die Kopie des anderen Geräts macht Platz für die von diesem"
             tone="accent"
             chevron={false}
-            onPress={() => void actions.takeOverMirror()}
+            onPress={() => void actions.mirror.takeOverMirror()}
           />
         ) : null}
         <SettingRow
@@ -85,7 +85,7 @@ export function MirrorSettings() {
           active={false}
           chevron={false}
           disabled={mirror.paused}
-          onPress={() => void actions.checkMirror().then((outcome) => toast({ text: CHECK_TEXT[outcome] }))}
+          onPress={() => void actions.mirror.checkMirror().then((outcome) => toast({ text: CHECK_TEXT[outcome] }))}
         />
         <SettingRow symbol="pencil" title="Server ändern" active={false} onPress={() => router.push(SHEET)} />
       </RowGroup>

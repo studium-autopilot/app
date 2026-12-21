@@ -65,13 +65,16 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
   const rows = todayRows(plan, todos, today);
   const progress = todayProgress(plan);
   const check = ({ pick, done }: TodayRow) => {
-    void actions.checkToday(pick, !done);
+    void actions.learning.checkToday(pick, !done);
     if (done) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    toast({ text: "Abgehakt.", action: { label: "Rückgängig", onPress: () => void actions.checkToday(pick, false) } });
+    toast({
+      text: "Abgehakt.",
+      action: { label: "Rückgängig", onPress: () => void actions.learning.checkToday(pick, false) },
+    });
   };
   const step = (delta: number) =>
-    void actions.setDailyMinutes(Math.max(0, Math.min(MAX_DAILY_MINUTES, plan.minutes + delta)));
+    void actions.learning.setDailyMinutes(Math.max(0, Math.min(MAX_DAILY_MINUTES, plan.minutes + delta)));
   const stepper = (
     <View style={styles.stepper}>
       <StepButton icon="minus" label="15 Minuten weniger" disabled={plan.minutes <= 0} onPress={() => step(-15)} />

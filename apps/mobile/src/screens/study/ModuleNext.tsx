@@ -138,7 +138,7 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
   const { colors } = useTheme();
   const layout = useLayout();
   const { fontScale } = useWindowDimensions();
-  const { markChangesSeen } = useActions();
+  const { documents } = useActions();
   // In the card's text column, a step in, "Sitzung 6 · Optimierung" as one unit broke inside the word from ×1 at 320 pt (fit
   // sweep of Überblick, 06.12.): it may break after its "·" (`looseTitle`).
   const title = folder.session ? looseTitle(sessionTitle(folder.session, today)) : folder.title;
@@ -148,7 +148,7 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
   return (
     <Pressable
       onPress={() => {
-        if (folder.change) void markChangesSeen([folder.change.id]);
+        if (folder.change) void documents.markChangesSeen([folder.change.id]);
         openFolder(folder);
       }}
       accessibilityRole="button"

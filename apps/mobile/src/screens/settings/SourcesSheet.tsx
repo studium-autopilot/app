@@ -27,14 +27,14 @@ export function SourcesContent() {
           <GroupRows
             groups={interests.groups}
             followed={interests.followedGroups}
-            onFollow={(id, follows) => void actions.followGroup(id, follows)}
+            onFollow={(id, follows) => void actions.study.followGroup(id, follows)}
           />
           <Footnote>{groupNote(desktopScreens())}</Footnote>
         </>
       ) : (
         <EmptyState
           text="Die Gruppen kommen mit den zentralen Daten."
-          action={{ label: "Aktualisieren", onPress: () => void actions.refresh("central") }}
+          action={{ label: "Aktualisieren", onPress: () => void actions.account.refresh("central") }}
         />
       )}
       {offersSuggestions(desktopScreens()) ? (

@@ -72,7 +72,7 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
     setProblem(null);
     // The password leaves the field however the sign-in ends, a throw too.
     const done = await run("run", () =>
-      actions.saveUniLogin(userName.trim(), password).finally(() => alive() && setPassword("")),
+      actions.account.saveUniLogin(userName.trim(), password).finally(() => alive() && setPassword("")),
     ).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     const outcome = done ? done.value : "unclear";

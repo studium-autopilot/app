@@ -108,13 +108,13 @@ function StartButtons({ semester, modules }: { semester: SemesterName; modules: 
       <Button
         label="Ab heute planen"
         variant="recommended"
-        onPress={() => void actions.setPlanSettings({ start: { semester, from: mondayOf(today) } })}
+        onPress={() => void actions.learning.setPlanSettings({ start: { semester, from: mondayOf(today) } })}
       />
       <Button
         label="Schon gelernt"
         variant="quiet"
         onPress={() => {
-          void actions.setPlanSettings({ start: { semester, from: null } });
+          void actions.learning.setPlanSettings({ start: { semester, from: null } });
           if (first) router.push({ pathname: "/lernplan/[code]", params: { code: first.moduleCode } });
         }}
       />

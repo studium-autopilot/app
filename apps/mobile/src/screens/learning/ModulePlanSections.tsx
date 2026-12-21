@@ -49,7 +49,7 @@ function useSwitch() {
   const actions = useActions();
   const toast = useToast();
   return async (module: PlanModule, active: boolean) => {
-    const lost = await actions.updateChapterList(
+    const lost = await actions.learning.updateChapterList(
       { moduleCode: module.moduleCode, semester: module.semester },
       { active },
     );
@@ -70,10 +70,10 @@ export function useListMenu() {
   return (module: PlanModule) => {
     const id = { moduleCode: module.moduleCode, semester: module.semester };
     const remove = async () => {
-      const before = await actions.deleteChapterList(id);
+      const before = await actions.learning.deleteChapterList(id);
       toast({
         text: "Eigene Kapitelliste gelöscht.",
-        action: { label: "Rückgängig", onPress: () => void actions.restoreChapterList(id, before) },
+        action: { label: "Rückgängig", onPress: () => void actions.learning.restoreChapterList(id, before) },
       });
     };
     chooseFrom(undefined, [
@@ -102,7 +102,10 @@ export function SwitchCard({ module }: { module: PlanModule }) {
         <Button
           label="Bei meiner bleiben"
           onPress={() =>
-            void actions.updateChapterList({ moduleCode: module.moduleCode, semester: module.semester }, { kept: true })
+            void actions.learning.updateChapterList(
+              { moduleCode: module.moduleCode, semester: module.semester },
+              { kept: true },
+            )
           }
         />
       </View>
@@ -186,7 +189,7 @@ export function PlanSource({ module }: { module: PlanModule }) {
   const { today } = useNow();
   const { settings } = plans;
   const timeByPastExams = (on: boolean) =>
-    void actions.setPlanSettings({
+    void actions.learning.setPlanSettings({
       timeByPastExams: on
         ? [...settings.timeByPastExams, module.moduleCode]
         : settings.timeByPastExams.filter((c) => c !== module.moduleCode),
@@ -210,7 +213,7 @@ export function PlanSource({ module }: { module: PlanModule }) {
               { key: "lectures", label: "mit den Vorlesungen" },
             ]}
             onChange={(key) =>
-              void actions.updateChapterList(
+              void actions.learning.updateChapterList(
                 { moduleCode: module.moduleCode, semester: module.semester },
                 { since: key === "since" ? (module.since ?? mondayOf(today)) : null },
               )

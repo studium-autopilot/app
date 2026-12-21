@@ -3,22 +3,30 @@
  * preview, and a learning session.
  */
 import type {
+  CardAction,
   CardFace,
   CardStatus,
   CheckOverview,
-  DeckStage,
   CollectionStats,
   Deck,
   DeckId,
+  DeckStage,
+  EditableOptions,
   IsoDate,
   LearningOptions,
+  ListSuggestion,
   ModuleCode,
   Note,
   NoteKind,
+  OwnList,
+  PlanSettings,
   Rating,
   RatingPreview,
   ReviewEntry,
+  SemesterName,
+  TodayPick,
 } from "@studium-autopilot/core";
+import type { ChapterListInput } from "../services/planActions";
 
 export interface DeckRow {
   deck: Deck;
@@ -160,4 +168,34 @@ export interface LearningSession {
   /** Plans again after the student edited a note in the card sheet, or when a learning step has come due. */
   refresh(): Promise<void>;
   close(): void;
+}
+
+export interface LearningActions {
+  addDeck(input: { title: string; moduleCode: ModuleCode | null }): Promise<DeckId>;
+  updateDeck(deckId: DeckId, patch: DeckPatch): Promise<void>;
+  deleteDeck(deckId: DeckId): Promise<void>;
+  discardEmptyDeck(deckId: DeckId): Promise<void>;
+  setCard(cardId: string, action: CardAction): Promise<void>;
+  moreNewCards(deckId?: DeckId): Promise<number>;
+  setLearningOptions(patch: Partial<EditableOptions>): Promise<void>;
+  addNote(deckId: DeckId, input: NoteInput): Promise<void>;
+  updateNote(noteId: string, input: NoteInput): Promise<void>;
+  deleteNote(noteId: string): Promise<void>;
+  restoreNote(noteId: string): Promise<void>;
+  previewImport(deckId: DeckId, text: string): Promise<ImportPreview>;
+  previewObsidianImport(files: readonly ObsidianFile[]): Promise<ObsidianImportPreview>;
+  startLearning(scope: LearningScope): Promise<LearningSession>;
+  setTick(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;
+  setUnderstood(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;
+  setDailyMinutes(minutes: number): Promise<void>;
+  setPlanSettings(patch: Partial<PlanSettings>): Promise<void>;
+  checkToday(pick: TodayPick, checked: boolean): Promise<void>;
+  saveChapterList(input: ChapterListInput): Promise<OwnList | null>;
+  restoreChapterList(id: { moduleCode: ModuleCode; semester: SemesterName }, list: OwnList | null): Promise<void>;
+  deleteChapterList(id: { moduleCode: ModuleCode; semester: SemesterName }): Promise<OwnList | null>;
+  updateChapterList(
+    id: { moduleCode: ModuleCode; semester: SemesterName },
+    patch: { active?: boolean; kept?: boolean; since?: IsoDate | null },
+  ): Promise<number>;
+  chapterSuggestions(moduleCode: ModuleCode): Promise<ListSuggestion[]>;
 }
