@@ -1,0 +1,539 @@
+{
+  "id": "hf-empirische-kulturwissenschaft-po2025",
+  "programme": "B.A. Empirische Kulturwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "ekw",
+  "faculty": "wiso",
+  "codePrefix": "EKW-",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "empirische-kulturwissenschaft",
+    "name": "Empirische Kulturwissenschaft",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Empirische Kulturwissenschaft 2025",
+        "ref": "§ 1, § 3 Abs. 2",
+        "page": "S. 52 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+      },
+      {
+        "doc": "BT Hauptfach Empirische Kulturwissenschaft 2025",
+        "ref": "§ 4",
+        "page": "S. 53",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Hauptfach Empirische Kulturwissenschaft (B.A.), Besonderer Teil (AmtlBek 5/2025, S. 52–56)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2025/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Hauptfach Empirische Kulturwissenschaft 2025",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EKW-B 1",
+      "title": "Grundlagen der Empirischen Kulturwissenschaft I",
+      "titleEn": "Grundlagen der Empirischen Kulturwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (Vorlesungen Einführung in die EKW und Einführung in die Kulturgeschichte des Alltags)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 2",
+      "title": "Grundlagen der Empirischen Kulturwissenschaft II",
+      "titleEn": "Grundlagen der Empirischen Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Feldforschungsportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 3",
+      "title": "Methoden der Empirischen Kulturwissenschaft",
+      "titleEn": "Methoden der Empirischen Kulturwissenschaft",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit und Feldforschungsportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 4",
+      "title": "Theorien der Empirischen Kulturwissenschaft",
+      "titleEn": "Theorien der Empirischen Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lektüreportfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 5",
+      "title": "Themenfelder der Empirischen Kulturwissenschaft I",
+      "titleEn": "Themenfelder der Empirischen Kulturwissenschaft I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Prüfungsleistungen in zwei Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 6",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Praktikum (9 CP) mit Präsentation und Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 7",
+      "title": "Perspektiven der Empirischen Kulturwissenschaft",
+      "titleEn": "Perspektiven der Empirischen Kulturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 8",
+      "title": "Themenfelder der Empirischen Kulturwissenschaft II",
+      "titleEn": "Themenfelder der Empirischen Kulturwissenschaft II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Prüfungsleistungen in zwei Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 9",
+      "title": "Forschung und Beruf",
+      "titleEn": "Forschung und Beruf",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienleistungen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 10",
+      "title": "Transdisciplinary Course Program",
+      "titleEn": "Transdisciplinary Course Program",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Module aus dem Angebot der Universität zu den überfachlichen berufsfeldorientierten Kompetenzen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EKW-B 11",
+      "title": "Bachelor-Abschluss (Abschlussmodul)",
+      "titleEn": "Bachelor-Abschluss (Abschlussmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (10 CP) und Lehrveranstaltungen (2 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Empirische Kulturwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 87,
+            "max": 87
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW-B 1",
+              "EKW-B 2",
+              "EKW-B 3",
+              "EKW-B 4",
+              "EKW-B 5",
+              "EKW-B 6",
+              "EKW-B 7",
+              "EKW-B 8",
+              "EKW-B 9"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "EKW-B 10"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Bachelor-Abschluss (Abschlussmodul)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EKW-B 11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "EKW-B 11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EKW-B 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "EKW-B 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "EKW-B 3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "EKW-B 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EKW-B 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EKW-B 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "EKW-B 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EKW-B 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "EKW-B 7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "EKW-B 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "EKW-B 7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "EKW-B 8"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EKW-B 8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "EKW-B 9"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "EKW-B 11"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "handbookNumbers",
+      "modules": [
+        "EKW-B 10",
+        "EKW-B 11"
+      ],
+      "note": "The handbook (version of 04.12.2025) numbers the Abschlussmodul B 10 and the übK B 11; BT § 6 (1) numbers them the other way round (B 10 übK, B 11 Abschlussmodul). The catalog follows the ordinance."
+    },
+    {
+      "id": "planSplit",
+      "modules": [
+        "EKW-B 10"
+      ],
+      "note": "The model plan splits the modules over semesters as the handbook's Modell-Studienverlaufsplan does (MHB HF S. 9; MHB NF S. 8 for the Nebenfach); it gives the 21 CP of B 10 (überfachliche berufsfeldorientierte Kompetenzen) no semesters, and the BT places them in FS 1–6, so the plan spreads them over all six."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "Neither the BT nor the KRPO sets an Orientierungsprüfung, and the BT sets no module deadlines under KRPO §§ 32, 33."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 (3) S. 2 applies to the Fachgesamtnote § 19 (2) and (3) S. 2, the CP-weighted mean, but not S. 3, the cut after two decimals. The catalog keeps two decimals and cuts the rest, as S. 3 does for module grades; the rules leave the cut open (cut: null), since the KRPO doesn't state it for the Fachgesamtnote."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "B 6 needs a Praktikum in Kulturvermittlung of 9 CP outside university courses; the Prüfungsausschuss may allow Ersatzleistungen instead, which then don't count in the Fachgesamtnote.",
+      "source": "BT § 6 Abs. 3 (S. 54)"
+    },
+    {
+      "note": "Bachelorarbeit only after at least 51 CP from B 1 to B 5 (and KRPO § 29).",
+      "source": "BT § 11 (S. 55)"
+    },
+    {
+      "note": "Access needs English at level B2.",
+      "source": "BT § 2 (S. 52)"
+    },
+    {
+      "note": "Within B 10 count at most 6 CP from the Studium Generale, 10 CP of internships beyond the Pflichtpraktikum and 15 CP of a stay abroad.",
+      "source": "MHB HF S. 21 (Modul B 11, ÜK)"
+    },
+    {
+      "note": "Zusatzleistungen: the KRPO allows additional CP only where the Besonderer Teil provides for them; this one doesn't, so the catalog allows none.",
+      "source": "KRPO § 2 Abs. 5 S. 1 (S. 92)"
+    }
+  ]
+}

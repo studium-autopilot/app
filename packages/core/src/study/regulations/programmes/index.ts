@@ -9,6 +9,7 @@ import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
+import { EKW_PART_RULES } from "./ekwParts";
 import { ENGLISCH_LEHRAMT_RULES } from "./englischLehramt";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { ERZIEHUNGSWISSENSCHAFT_NF_RULES } from "./erziehungswissenschaftNebenfach";
@@ -51,6 +52,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...POLITIKWISSENSCHAFT_PART_RULES,
   ...POLITIKWISSENSCHAFT_ALT_RULES,
   ...EKW_RULES,
+  ...EKW_PART_RULES,
   ...PHYSIK_RULES,
   ...CHEMIE_RULES,
   ...BIOCHEMIE_RULES,
