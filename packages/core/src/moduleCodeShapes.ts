@@ -14,6 +14,7 @@ import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLi
 import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
 import { LA_CHEMIE_SHAPES } from "./codeShapes/laChemie";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
 import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
@@ -212,12 +213,14 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["BMEPAAP", "BMEPPNK", "BMTPQM", "BMTPFQT"],
   },
   {
-    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP.
+    // Physik's generic printed codes and PO 2013's own modules with the catalogs' prefix: PHY-OP, PHY-MA, PHY-BMEPAAP. Also
+    // the Lehramt's PO 2025 modules (PHY-BLP101), printed BLP101 in the shape of Wirtschaftswissenschaft's codes.
     department: "physik",
     pattern: "PHY-[A-Z][A-Z0-9]{1,8}",
     inText: false,
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
   },
+  ...LA_PHYSIK_SHAPES,
   {
     // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
     // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills

@@ -1,0 +1,351 @@
+{
+  "id": "med-physik-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Physik",
+  "university": "Universität Tübingen",
+  "department": "physik",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "physik",
+    "name": "Physik",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 19",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 19 Physik (AmtlBek 21/2018, S. 925)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Lehramt Physik, PO 2015/2018 (Stand 02.02.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/studiengaenge/med-physik-lehramt-gymnasium/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated M.Ed. ordinance (Stand 05.08.2026) lists „II 19 Physik (mit zusätzlicher Satzungsänderung)“ in its table of contents; that this module table still applies shows the 2025 amendment's transitional article (AmtlBek 9/2025, Art. 2 S. 3, S. 160: until 30.09.2029 for students who began before WS 2025/26) and the 2023 handbook still published",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MLP10",
+      "title": "Moderne Physik B und Fachdidaktik 4",
+      "titleEn": "Moderne Physik B und Fachdidaktik 4",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Moderne Physik B)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MLP11",
+      "title": "Moderne Physik C",
+      "titleEn": "Moderne Physik C",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (Synopsis moderne Physik, 60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MLP12",
+      "title": "Fachdidaktik 5 und Wahlpflicht",
+      "titleEn": "Fachdidaktik 5 und Wahlpflicht",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MLP13",
+      "title": "Masterarbeit Physik",
+      "titleEn": "Masterarbeit Physik",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Physik"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MLP10",
+              "MLP11",
+              "MLP12"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MLP10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MLP10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "MLP11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MLP12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "MLP11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MLP12"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MLP10",
+              "MLP11",
+              "MLP12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit Physik",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MLP13"
+            ]
+          }
+        }
+      ],
+      "thesis": "MLP13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MLP10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MLP10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "MLP11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MLP12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "MLP11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MLP12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "MLP13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Admission to the Masterarbeit in Physik needs the CP of MLP10, besides the Schulpraxissemester passed.",
+      "source": "BT § 6; AT § 15"
+    },
+    {
+      "note": "Students are invited to the subject's Studienberatung with fewer than 11 CP in Physik by the end of the 4th Fachsemester.",
+      "source": "BT § 5a"
+    },
+    {
+      "note": "Exams under this PO may be taken until 30.09.2029.",
+      "source": "AmtlBek 9/2025 (M.Ed.) Art. 2"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss.",
+      "source": "AT § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; 1st semester when starting in winter, 2nd when starting in summer) lies outside the subject; it must be passed before the Masterarbeit.",
+      "source": "AT § 3a, § 15"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT § 1 (4) S. 4-6"
+    },
+    {
+      "note": "Missing the deadline (end of the 8th Fachsemester) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
