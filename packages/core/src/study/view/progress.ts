@@ -8,6 +8,7 @@ import { addDays, daysBetween, daysInMonth, isoFromParts, type IsoDate } from ".
 import { catalogModule, chosenTrack } from "../catalog/lookup";
 import type { StudyData } from "../data";
 import { isDone, stateOf, type ModuleStatus } from "../plan/status";
+import { thesisRulesOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
@@ -189,7 +190,8 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
   if (rules.thesis) {
     const state = stateOf(data.modules, rules.thesis);
     const passed = state ? isDone(state.status) : false;
-    byRule("thesisAllocation", regulations?.thesis?.allocation, passed ? true : null);
+    // The part's that holds the thesis in a degree made of parts, as the rules card says (a Lehramt subject's BT on its thesis).
+    byRule("thesisAllocation", thesisRulesOf(catalog, profile.track)?.allocation, passed ? true : null);
     const entry = stations.find((s) => s.entry.semester.name === state?.plannedSemester)?.entry ?? bySemester(rules.regularStudySemesters);
     // Its date is the plan's, not a rule's: the admission stays with the rules.
     add("thesis", entry, entry?.semester.lectureStart, passed, { estimated: entry?.semester.estimated });

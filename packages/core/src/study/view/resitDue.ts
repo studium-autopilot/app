@@ -8,11 +8,11 @@ import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import type { StudyData } from "../data";
 import { examSemester, type Exam } from "../exams/exams";
-import { examProcedureOf } from "../regulations/registry";
+import { moduleProcedureOf } from "../regulations/partRules";
 import { isDone, stateOf } from "../plan/status";
 import type { ExamPeriod } from "../semester/calendar";
 
-/** Without a general part the module page's "Versuch" offers three. */
+/** Without a general part the module page's "Versuch" offers three. In a degree made of parts each module's part sets its own. */
 const ATTEMPTS = 3;
 
 /**
@@ -28,7 +28,6 @@ export function resitDue(
   today: IsoDate,
 ): ModuleCode[] {
   if (period.sitting !== "resit") return [];
-  const attempts = examProcedureOf(data.catalog.id)?.retake.maxAttempts ?? ATTEMPTS;
   const due: ModuleCode[] = [];
   for (const module of data.catalog.modules) {
     const code = module.code;
@@ -37,7 +36,7 @@ export function resitDue(
     const chosen = state.examSitting === "resit" && thisSemester.has(code);
     const failedHere =
       state.status === "failed" &&
-      (state.attempt ?? 1) < attempts &&
+      (state.attempt ?? 1) < (moduleProcedureOf(data.catalog, code)?.retake.maxAttempts ?? ATTEMPTS) &&
       exams.some(
         (exam) =>
           exam.moduleCode === code && !exam.interimTest && exam.sitting === "main" && exam.date < today && examSemester(exam, data.calendar) === period.semester,

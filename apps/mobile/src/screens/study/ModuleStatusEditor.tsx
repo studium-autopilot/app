@@ -6,9 +6,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
 import { Button, grade as formatGrade, freeGrade, gradeDraft, markLabel, MenuRow, MODULE_STATUS_LABEL, RowGroup, SPACE, SwitchRow, TextField, typedGrade, useLayout, useToast } from "../../ui";
-import { hasExam, isThesis } from "./studyModel";
-
-const ATTEMPTS = ["1", "2", "3"] as const;
+import { attemptChoices, hasExam, isThesis } from "./studyModel";
 
 /** What the field says on each scale: its label, an example, and what it takes when the text isn't a grade. */
 const FIELD = {
@@ -123,9 +121,9 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
       {exam || isThesis(catalog, module.code) ? (
         <MenuRow
           title="Versuch"
-          value={String(state?.attempt ?? 1) as (typeof ATTEMPTS)[number]}
+          value={String(state?.attempt ?? 1)}
           onChange={(attempt) => set({ attempt: Number(attempt) })}
-          options={ATTEMPTS.map((n) => ({ key: n, label: `${n}. Versuch` }))}
+          options={attemptChoices(catalog, module.code, state?.attempt).map((n) => ({ key: n, label: `${n}. Versuch` }))}
         />
       ) : null}
       {exam ? (
