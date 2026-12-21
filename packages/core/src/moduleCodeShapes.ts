@@ -8,6 +8,7 @@ import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
@@ -248,4 +249,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
   ...LA_MATHEMATIK_SHAPES,
+  ...POLITIK_SHAPES,
 ];

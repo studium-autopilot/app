@@ -25,6 +25,7 @@ import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
+import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import hfRhetorik2019 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2019.json";
 import hfRhetorik2023 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2023.json";
 import hfRhetorik2026 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2026.json";
@@ -41,6 +42,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", hfGeschichtswissenschaft),
   programme("bachelor", hfGeschichtswissenschaft2012),
+  programme("bachelor", hfPolitik),
   programme("bachelor", baSozialeArbeit),
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),
