@@ -17,6 +17,7 @@
     "typecheck": "tsc -b && tsc -p apps/mobile --noEmit && tsc -p packages/uni/tools && tsc -p apps/desktop",
     "lint": "eslint .",
     "journeys": "node scripts/web-journeys.mjs",
+    "journeys:smoke": "node scripts/web-journeys.mjs --smoke",
     "dist:store": "node apps/desktop/scripts/dist-store.mjs"
   },
   "devDependencies": {

@@ -4,13 +4,15 @@
  * with its checks, in one server and one Chromium. Run it before landing a change to a screen (`verify-app/SKILL.md`).
  *
  *   npm run journeys                                       every journey (about 2–3.5 min on the PC)
- *   node scripts/web-journeys.mjs [--only <id|area>[,…]]... [--jobs N] [--name RUN]
+ *   npm run journeys:smoke                                 fast smoke subset (`SMOKE_JOURNEYS`, one or two per area)
+ *   node scripts/web-journeys.mjs [--build [--export-limit S]] [--smoke | --only <id|area>[,…]]... [--jobs N] [--name RUN]
  *
- * Needs `node scripts/web-shot.mjs --build` after a code change: it shoots `artifacts/web/export` as it is. --only runs the
- * journeys with that id or area (a feature file's name: heute, termine, …); --jobs N runs N journeys at a time (default 4, each
- * in a browser context of its own; more makes the 10 s a step waits too short on a busy PC). Each journey writes the shot sets
- * web-shot writes (`<viewport>[_<route>].*`, `.after.*` after its steps, `.errors.txt` when the page logged errors) and `log.txt`
- * (its lines, the failures among them) into `artifacts/web/journeys-<RUN>/<id>/` (RUN: --name, else the time).
+ * Without `--build`, it shoots `artifacts/web/export` as it is (built by `--build` here or `node scripts/web-shot.mjs --build`).
+ * `--smoke` runs `SMOKE_JOURNEYS`; `--only` runs the journeys with that id or area (a feature file's name: heute, termine, …);
+ * `--jobs N` runs N journeys at a time (default 4, each in a browser context of its own; more makes the 10 s a step waits too
+ * short on a busy PC). Each journey writes the shot sets web-shot writes (`<viewport>[_<route>].*`, `.after.*` after its steps,
+ * `.errors.txt` when the page logged errors) and `log.txt` (its lines, the failures among them) into
+ * `artifacts/web/journeys-<RUN>/<id>/` (RUN: --name, else the time).
  *
  * One line per journey as it ends: its id, `ok` or `FAILED`, its seconds and, when it failed, its first failure (a step that
  * found nothing, a check that didn't hold, a screen that never got ready, the page throwing); the console errors the page logged,
@@ -20,8 +22,9 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { planJourney, selectJourneys } from "./journey-plan.mjs";
-import { JOURNEYS } from "./journeys.mjs";
+import { parseJourneyArgs, planJourney, selectJourneys } from "./journey-plan.mjs";
+import { JOURNEYS, SMOKE_JOURNEYS } from "./journeys.mjs";
+import { exportWeb } from "./web-export.mjs";
 import { capture, launchChromium, openPage, serveExport, shotName, shotRoute, sizeOf } from "./web-page.mjs";
 import { runSteps } from "./web-steps.mjs";
 
@@ -33,26 +36,25 @@ const usage = (message) => {
   process.exit(2);
 };
 
-const only = [];
-let jobs = 4;
-let name = null;
-const argv = process.argv.slice(2);
-for (let i = 0; i < argv.length; i++) {
-  const [flag, value] = [argv[i], argv[i + 1]];
-  if (value === undefined) usage(`${flag} needs a value`);
-  i++;
-  if (flag === "--only") only.push(...value.split(",").filter(Boolean));
-  else if (flag === "--jobs" && /^[1-9]\d?$/.test(value)) jobs = Number(value);
-  else if (flag === "--name" && /^[\w.-]+$/.test(value)) name = value;
-  else usage(`unknown or malformed option ${flag} ${value}`);
-}
-const picked = selectJourneys(JOURNEYS, only);
+const parsed = parseJourneyArgs(process.argv.slice(2), process.env);
+if (parsed.error) usage(parsed.error);
+const { only, smoke, build, jobs, name, exportLimit } = parsed;
+
+const picked = selectJourneys(JOURNEYS, smoke ? SMOKE_JOURNEYS : only, { idsOnly: smoke });
 if (picked.error) usage(picked.error);
 const plans = picked.journeys.map((journey) => ({ journey, ...planJourney(journey) }));
 for (const plan of plans) if (plan.error) usage(plan.error);
 
+if (build) {
+  const error = await exportWeb({ root, site, limit: exportLimit });
+  if (error) {
+    console.error(error);
+    process.exit(1);
+  }
+}
+
 if (!existsSync(join(site, "index.html"))) {
-  console.error(`no web export in ${site}: run node scripts/web-shot.mjs --build`);
+  console.error(`no web export in ${site}: run with --build or node scripts/web-shot.mjs --build`);
   process.exit(1);
 }
 const t0 = Date.now();

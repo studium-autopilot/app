@@ -27,7 +27,8 @@ gh run download <run id> -n sim-shots                                           
 node scripts/web-shot.mjs --build                      # export web build, then shoot iPhone & iPad Heute
 node scripts/web-shot.mjs --route /studium/suche --type Makro --viewport iphone
 node scripts/web-shot.mjs --no-demo --tap "Los geht"   # first start instead of demo
-npm run journeys                                       # run scripts/journeys.mjs against the last export
+npm run journeys                                       # run scripts/journeys.mjs against the last export (add -- --build to export first)
+npm run journeys:smoke                                 # fast subset (SMOKE_JOURNEYS, one or two per area; PR gate in checks.yml)
 ```
 Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `--build` serialises exports per checkout (`web-export.mjs`, default `--export-limit` 480 s); without `--build`, both `web-shot.mjs` and `npm run journeys` reuse the last export.
 

@@ -252,6 +252,28 @@ export const JOURNEYS = [
   ...SCENARIO_JOURNEYS,
 ];
 
+/**
+ * Fast PR smoke subset (`web-journeys.mjs --smoke`, `npm run journeys:smoke`): one or two representative journeys per area,
+ * covering both phone and iPad viewports, onboarding without demo, menu navigation and every major screen in ~30–60 s.
+ */
+export const SMOKE_JOURNEYS = [
+  "heute-core",
+  "heute-ipad",
+  "termine-day",
+  "pruefungen",
+  "unterlagen-tree",
+  "studium-overview",
+  "lernplan",
+  "karten-session",
+  "postfach",
+  "kontakte",
+  "mensa",
+  "einstellungen",
+  "einrichtung-demo-login",
+  "nav",
+  "widgets-today",
+];
+
 /** Areas of the feature table without a journey, and why. */
 export const UNCOVERED = {
   notifications: "system notifications, never delivered on web; the rows in Einstellungen are einstellungen's, the logic is unit-tested",
