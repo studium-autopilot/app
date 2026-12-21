@@ -11,12 +11,18 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** Splits a pnpm lockfile into its top-level YAML sections (ignoring leading `---` and CRLF differences). */
+/** Splits the workspace YAML document of a pnpm lockfile into its top-level sections. */
 export function splitLockSections(text) {
+  // pnpm v12 writes packageManagerDependencies in an earlier YAML document before `---`; node_modules/.pnpm/lock.yaml holds only the workspace document.
+  const docs = text
+    .replace(/\r\n/g, "\n")
+    .split(/^---\s*$/m)
+    .map((doc) => doc.trim())
+    .filter(Boolean);
+  const workspaceDoc = docs.at(-1) ?? "";
   const sections = new Map();
   let current = null;
-  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
-    if (line === "---") continue;
+  for (const line of workspaceDoc.split("\n")) {
     const match = line.match(/^([A-Za-z0-9_-]+):/);
     if (match) {
       current = match[1];

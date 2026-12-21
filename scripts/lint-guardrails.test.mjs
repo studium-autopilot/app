@@ -34,6 +34,9 @@ function runOxlintInFixture(files) {
       encoding: "utf8",
     });
     if (res.error) throw res.error;
+    if (res.status !== 0 && res.status !== 1) {
+      throw new Error(`oxlint exited with ${res.status}:\n${res.stderr || res.stdout}`);
+    }
     const byFile = new Map();
     for (const d of JSON.parse(res.stdout).diagnostics) {
       const key = d.filename.replaceAll("\\", "/");
@@ -100,18 +103,21 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
       "apps/mobile/src/ui/chrome/actionSheet.ts": 'import { ActionSheetIOS } from "react-native";\nexport const ok = ActionSheetIOS;\n',
       "apps/mobile/src/ui/chrome/prompt.ts": 'import { Alert } from "react-native";\nexport const ok = () => Alert.prompt("x");\n',
       "apps/mobile/src/data/testing/okHelper.ts": 'import { fakeTx } from "../testing/other";\nexport const ok = fakeTx;\n',
+      "scripts/badJs.mjs": "const a = 1; a = 2; export const o = { k: 1, k: 2 };\n",
       "packages/core/src/badPkg.ts": [
         'import fs from "node:fs";',
         'import path from "path";',
         'import { View } from "react-native";',
         'import * as Crypto from "expo-crypto";',
-        'export const bad = [fs, path, View, Crypto, Intl, Buffer, process, new Date(), Date(), Date.now(), Date.parse("2026-01-01"), globalThis.Date, "a".toLocaleLowerCase(), "a".localeCompare("b")];',
+        'const localeCompare = "key";',
+        'export const okComputed = ({ key: 1 })[localeCompare];',
+        'export const bad = [fs, path, View, Crypto, Intl, Buffer, process, new Date(), Date(), Date.now(), Date["parse"]("2026-01-01"), globalThis["Date"], "a".toLocaleLowerCase(), "a"["localeCompare"]("b")];',
       ].join("\n"),
       "packages/core/src/time/okTime.ts": "export const ok = new Date();\n",
       "packages/core/src/time/badTimeLocale.ts": 'export const bad = "a".localeCompare("b");\n',
       "packages/connector/src/badConn.ts": "export const bad = [fetch, console];\n",
       "packages/connector/src/testing.ts": "export const ok = [fetch, console];\n",
-      "packages/connector/src/badTestingIntl.ts": "export const bad = Intl;\n",
+      "packages/connector/src/sub/testing.ts": "export const bad = [fetch, console, Intl];\n",
       "packages/relay/src/badRelay.ts": "export const bad = [crypto, globalThis.crypto, TextEncoder];\n",
       "packages/relay/src/testing/okRelay.ts": "export const ok = [crypto, globalThis.crypto, TextEncoder];\n",
       "packages/relay/src/testing/badRelayBuf.ts": "export const bad = Buffer;\n",
@@ -154,9 +160,12 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("packages/core/src/time/okTime.ts")).toBeUndefined();
     expect(byFile.get("packages/core/src/time/badTimeLocale.ts")).toEqual(["sa(no-locale)"]);
 
+    expect(byFile.get("scripts/badJs.mjs")).toEqual(
+      expect.arrayContaining(["eslint(no-const-assign)", "eslint(no-dupe-keys)"]),
+    );
     expect((byFile.get("packages/connector/src/badConn.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(2);
     expect(byFile.get("packages/connector/src/testing.ts")).toBeUndefined();
-    expect(byFile.get("packages/connector/src/badTestingIntl.ts")).toContain("eslint(no-restricted-globals)");
+    expect((byFile.get("packages/connector/src/sub/testing.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(1);
 
     const badRelay = byFile.get("packages/relay/src/badRelay.ts") ?? [];
     expect(badRelay.filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(2);
@@ -168,9 +177,11 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
 });
 
 describe("check-deps lockfile comparison", () => {
-  it("ignores section ordering and leading --- while flagging actual lockfile diffs", () => {
-    const locked = "---\nlockfileVersion: '9.0'\n\nimporters:\n  .:\n    devDependencies: {}\n\nsettings:\n  autoInstallPeers: true\n";
-    const installed = "lockfileVersion: '9.0'\r\n\r\nsettings:\r\n  autoInstallPeers: true\r\n\r\nimporters:\r\n  .:\r\n    devDependencies: {}\r\n";
+  it("ignores section ordering and multi-document pnpm-lock headers while flagging actual lockfile diffs", () => {
+    const locked =
+      "lockfileVersion: '9.0'\n\npackageManagerDependencies:\n  pnpm: 12.30.1\n---\nlockfileVersion: '9.0'\n\nimporters:\n  .:\n    devDependencies: {}\n\nsettings:\n  autoInstallPeers: true\n";
+    const installed =
+      "lockfileVersion: '9.0'\r\n\r\nsettings:\r\n  autoInstallPeers: true\r\n\r\nimporters:\r\n  .:\r\n    devDependencies: {}\r\n";
     expect(lockfileMismatch(locked, installed)).toEqual([]);
     expect(lockfileMismatch(locked, installed.replace("true", "false"))).toEqual(["settings"]);
   });

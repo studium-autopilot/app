@@ -30,18 +30,23 @@ export function runStudiumRuleTest(ruleName, { valid, invalid }) {
       },
     );
     if (res.error) throw res.error;
+    if (res.status !== 0 && res.status !== 1) {
+      throw new Error(`oxlint exited with ${res.status}:\n${res.stderr || res.stdout}`);
+    }
+    const expectedCode = `studium(${ruleName})`;
     const byFile = new Map();
     for (const d of JSON.parse(res.stdout).diagnostics) {
-      byFile.set(d.filename, [...(byFile.get(d.filename) ?? []), d.message]);
+      byFile.set(d.filename, [...(byFile.get(d.filename) ?? []), d]);
     }
 
     valid.forEach((_, i) => expect(byFile.get(`valid_${i}.tsx`), `valid[${i}]`).toBeUndefined());
     invalid.forEach((entry, i) => {
-      const messages = byFile.get(`invalid_${i}.tsx`) ?? [];
-      expect(messages, `invalid[${i}]`).toHaveLength(entry.errors.length);
+      const diags = byFile.get(`invalid_${i}.tsx`) ?? [];
+      expect(diags, `invalid[${i}]`).toHaveLength(entry.errors.length);
       entry.errors.forEach((err, j) => {
-        if (err.message instanceof RegExp) expect(messages[j]).toMatch(err.message);
-        else if (typeof err.message === "string") expect(messages[j]).toContain(err.message);
+        expect(diags[j].code).toBe(expectedCode);
+        if (err.message instanceof RegExp) expect(diags[j].message).toMatch(err.message);
+        else if (typeof err.message === "string") expect(diags[j].message).toContain(err.message);
       });
     });
   } finally {

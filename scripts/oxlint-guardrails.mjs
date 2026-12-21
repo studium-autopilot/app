@@ -3,6 +3,11 @@
 // - `sa/protected-redirect-to`: every expo-router `<*.Protected>` group must declare a non-empty `redirectTo`.
 // - `sa/no-date`: packages use `core/time` (`IsoDate`, injected `Clock`), never `Date`.
 // - `sa/no-locale`: packages never call `toLocale*` or `localeCompare` (Node vs Hermes divergence).
+function staticPropName(node) {
+  if (!node.computed) return node.property?.type === "Identifier" ? node.property.name : null;
+  return node.property?.type === "Literal" && typeof node.property.value === "string" ? node.property.value : null;
+}
+
 export default {
   meta: { name: "sa" },
   rules: {
@@ -45,18 +50,12 @@ export default {
             }
           },
           MemberExpression(node) {
-            if (
-              node.object?.type === "Identifier" &&
-              node.object.name === "Date" &&
-              (node.property?.name === "now" || node.property?.name === "parse")
-            ) {
+            const prop = staticPropName(node);
+            if (!prop || node.object?.type !== "Identifier") return;
+            if (node.object.name === "Date" && (prop === "now" || prop === "parse")) {
               context.report({ node, message: "Use the injected Clock and core/time." });
             }
-            if (
-              node.object?.type === "Identifier" &&
-              /^(globalThis|global|window|self)$/.test(node.object.name) &&
-              node.property?.name === "Date"
-            ) {
+            if (/^(globalThis|global|window|self)$/.test(node.object.name) && prop === "Date") {
               context.report({
                 node,
                 message: "Dates go through core/time and the injected Clock, also when reached through the global object.",
@@ -70,13 +69,14 @@ export default {
       create(context) {
         return {
           MemberExpression(node) {
-            if (node.property?.type !== "Identifier") return;
-            if (/^toLocale/.test(node.property.name)) {
+            const prop = staticPropName(node);
+            if (!prop) return;
+            if (/^toLocale/.test(prop)) {
               context.report({
                 node,
                 message: "Locale formatting differs between Node and Hermes; the app writes the text.",
               });
-            } else if (node.property.name === "localeCompare") {
+            } else if (prop === "localeCompare") {
               context.report({ node, message: "Collation follows the device; use core/sources/order." });
             }
           },

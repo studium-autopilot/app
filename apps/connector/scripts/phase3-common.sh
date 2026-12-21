@@ -87,7 +87,7 @@ d1_listed() { wrangler d1 list --json | jq_ "(j.find((d) => d.name === '$DATABAS
 
 # Before anything is asked of Cloudflare: the repo's wrangler, and wrangler.toml routing the custom domain.
 preflight() {
-  [ "$(wrangler --version 2>/dev/null | tail -n 1)" = 4.157.0 ] || die "expected the repo's wrangler 4.157.0 (npm ci)"
+  [ "$(wrangler --version 2>/dev/null | tail -n 1)" = 4.157.0 ] || die "expected the repo's wrangler 4.157.0 (pnpm install --frozen-lockfile)"
   grep -qxF "routes = [{ pattern = \"$HOST\", custom_domain = true }]" wrangler.toml || die "wrangler.toml doesn't route $HOST as the custom domain"
 }
 

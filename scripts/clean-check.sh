@@ -6,8 +6,8 @@
 # The tree is HEAD plus the working-tree state of each PATH (added, changed or deleted) plus each patch applied to HEAD's
 # version (`git apply --cached`; for shared files that also carry other threads' hunks). It never touches the shared index or
 # the other threads' changes. The checks run in a worktree of its own, `$SA_CHECK_ROOT/<name>` (default ~/sa-check, not /tmp:
-# Windows' Storage Sense empties the temp folder when the disk runs low), with its own node_modules (`npm ci` only when the
-# lockfile changed); logs go next to it as `<name>.{test,typecheck,lint}.log`.
+# Windows' Storage Sense empties the temp folder when the disk runs low), with its own node_modules (`pnpm install --frozen-lockfile` only when the
+# lockfile changed); logs go next to it as `<name>.{test,typecheck,lint,format-check}.log`.
 # --commit: on green, a signed commit of that tree moves the branch with a compare-and-swap, and the paths' index entries are
 # reset to it. If other commits landed meanwhile but touch none of these paths, the change is rebuilt on top of them and lands
 # without a second run (they were checked on their own). Exit 0 green, 1 a check failed, 2 usage or setup, 3 another commit

@@ -179,7 +179,7 @@ Screens without the Mac: `node scripts/web-shot.mjs --build` (demo app in Chromi
 look; `scripts/README.md` › Web harness). App and Mac: see `scripts/README.md`.
 To prove a change to screens or behaviour, follow skill `verify-app` (`.claude/skills/verify-app/SKILL.md`).
 A change to what the connector shows an assistant (instructions, tool or field descriptions, errors and hints, result shapes,
-how arguments are read) runs the eval with real models, `npm run eval -w apps/connector` (`apps/connector/evals/README.md`):
+how arguments are read) runs the eval with real models, `pnpm --filter @studium-autopilot/connector-worker run eval` (`apps/connector/evals/README.md`):
 a case that fails before the change, its baseline on Haiku and Sonnet, and the numbers in the commit.
 
 ## Native code and updates
@@ -187,7 +187,7 @@ Installed apps get JavaScript changes as signed over-the-air updates from our ow
 `docs/device-setup.md`). Native code needs a new binary: plugins or `infoPlist` in `app.config.ts`, a native dependency, anything
 in `modules/*/ios`. Raise `runtimeVersion` in `app.config.ts` in the same commit, and batch such changes into planned builds.
 A package the build already links (a dependency of `expo`, such as `expo-font`) can become a direct dependency without a new
-binary only at the version the lock has: write it into `package.json` by hand. `npm install <pkg>@~x.y.z` takes the newest
+binary only at the version the lock has: write it into `package.json` by hand. `pnpm add <pkg>@~x.y.z` takes the newest
 patch, and that changes the fingerprint. Check with the fingerprint command of `scripts/release.sh` before committing.
 
 ## Git

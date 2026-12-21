@@ -22,15 +22,15 @@ gh run download <run id> -n sim-shots                                           
 
 ## Web harness & Journey suite
 
-`scripts/web-shot.mjs` runs the demo app in Chromium on the PC (react-native-web + Playwright; install once with `npx playwright install chromium`):
+`scripts/web-shot.mjs` runs the demo app in Chromium on the PC (react-native-web + Playwright; install once with `pnpm exec playwright install chromium`):
 ```
 node scripts/web-shot.mjs --build                      # export web build, then shoot iPhone & iPad Heute
 node scripts/web-shot.mjs --route /studium/suche --type Makro --viewport iphone
 node scripts/web-shot.mjs --no-demo --tap "Los geht"   # first start instead of demo
-npm run journeys                                       # run scripts/journeys.mjs against the last export (add -- --build to export first)
-npm run journeys:smoke                                 # fast subset (SMOKE_JOURNEYS, one or two per area; PR gate in checks.yml)
+pnpm run journeys                                      # run scripts/journeys.mjs against the last export (add -- --build to export first)
+pnpm run journeys:smoke                                # fast subset (SMOKE_JOURNEYS, one or two per area; PR gate in checks.yml)
 ```
-Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `--build` serialises exports per checkout (`web-export.mjs`, default `--export-limit` 480 s); without `--build`, both `web-shot.mjs` and `npm run journeys` reuse the last export.
+Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `--build` serialises exports per checkout (`web-export.mjs`, default `--export-limit` 480 s); without `--build`, both `web-shot.mjs` and `pnpm run journeys` reuse the last export.
 
 - **Proves:** screen content, routes, demo data/scenarios, tap/type/long-press/scroll/back flows, time-of-day lines, and iPhone/iPad responsive layout. Uses web stand-ins (`*.web.ts`, `webDb.ts` without FTS5 so **PDF text search finds nothing on web**, in-memory files/secrets, dialog stand-ins, Material Symbols via `web-shims/materialSymbols.js`).
 - **Cannot prove (use Mac or device):** SwiftUI native controls/dialogs/widgets, SF Pro & Dynamic Type look, safe areas, Files/QuickLook/share sheets, delivered notifications, iCloud, PDF page text, and native mail sockets.
@@ -51,4 +51,4 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
   `-f more='--wait 45'` (a runner's first launch is slow). The cards sit on row borders measured from those shots (`MEASURED`):
   after a layout change, measure them again and check that no card cuts a row. The commands are in its header. The images go to
   App Store Connect with the next `release.sh train` (`docs/release.md`, step 4).
-- **Expo SDK upgrade:** (1) `npx expo install expo@^<new> --fix` in `apps/mobile`, then `npm test`, `npm run typecheck`, `npm run lint`; (2) `node scripts/licenses.mjs` and check `PODS` vs new `Podfile.lock`; (3) `scripts/mac-sim-run.sh --clean --demo` across all routes on iPhone & iPad; (4) bump `runtimeVersion`, run `scripts/release.sh build`, and verify a real Uni-Login + document sync on a device.
+- **Expo SDK upgrade:** (1) `pnpm exec expo install expo@^<new> --fix` in `apps/mobile`, then `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run format:check`; (2) `node scripts/licenses.mjs` and check `PODS` vs new `Podfile.lock`; (3) `scripts/mac-sim-run.sh --clean --demo` across all routes on iPhone & iPad; (4) bump `runtimeVersion`, run `scripts/release.sh build`, and verify a real Uni-Login + document sync on a device.

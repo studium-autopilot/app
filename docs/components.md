@@ -42,7 +42,7 @@ Inside `src/ui/`, layers stack strictly bottom-up:
 
 ## Enforcement
 
-All rules above are enforced as ESLint errors (`eslint-plugin-studium/` + `eslint.config.mjs`, unit-tested via `npm test`):
+All rules above are enforced as `oxlint` errors (`eslint-plugin-studium/` + `oxlint.config.mjs`, unit-tested via `pnpm test`):
 - `studium/no-ui-restyle` — blocks visual style overrides on owned `src/ui/` components and `fontWeight` overrides on `Txt`.
 - `studium/radius-token` — rejects raw non-zero corner radius numbers outside `ui/tokens/radius.ts`.
 - `studium/icon-size` — rejects raw numeric `size` props on `<Icon>` outside miniature mockups (`GuideShot.tsx`).
@@ -51,5 +51,5 @@ All rules above are enforced as ESLint errors (`eslint-plugin-studium/` + `eslin
 
 ## Verification & Gallery
 
-- **Component tests (`npm test`):** `src/ui/*/*.test.tsx` render primitives, rows, and chrome directly in Node through React 19 (`src/ui/testing/renderUi.tsx`, no jsdom or extra dependencies) to verify theme token switching, interaction guards (`disabled`/`busy`), callbacks, and accessibility roles/states/labels.
+- **Component tests (`pnpm test`):** `src/ui/*/*.test.tsx` render primitives, rows, and chrome directly in Node through React 19 (`src/ui/testing/renderUi.tsx`, no jsdom or extra dependencies) to verify theme token switching, interaction guards (`disabled`/`busy`), callbacks, and accessibility roles/states/labels.
 - **Isolated gallery (`/debug-ui`):** debug and screenshot builds (`EXPO_PUBLIC_SA_DEBUG=1`) include an isolated gallery route (`app/debug-ui.tsx` → `src/debug/ComponentGalleryScreen.tsx`) with live Obsidian/Cobalt switching and `?part=tokens|primitives|rows|chrome` plus `?colourSet=obsidian|app` filters for inspecting or screenshotting every layer across light/dark, iPhone/iPad, and AX1+ Dynamic Type (`--text-scale`). Every release bundle must strip it (`ComponentGallery` marker in `scripts/release-bundle.mjs check`).
