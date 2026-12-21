@@ -71,4 +71,5 @@ export { SheetCoverProvider, useSheetCount } from "./chrome/sheetCover";
 export { SheetFloatProvider } from "./chrome/sheetFloat";
 export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
 export { StatusBand } from "./chrome/StatusBand";
+export { useEscape } from "./chrome/useEscape";
 export { CENTRED_SCROLL, WebChrome } from "./chrome/WebChrome";
