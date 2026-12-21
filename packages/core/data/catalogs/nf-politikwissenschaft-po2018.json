@@ -1,0 +1,417 @@
+{
+  "id": "nf-politikwissenschaft-po2018",
+  "programme": "Nebenfach Politikwissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "politikwissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "pol2018",
+    "role": "minor",
+    "subject": "politikwissenschaft",
+    "name": "Politikwissenschaft",
+    "sources": [
+      {
+        "doc": "AT B.A. Politikwissenschaft 2018",
+        "ref": "§ 1 Abs. 5 S. 8, § 3 Abs. 1 S. 3 bis 5",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/",
+        "page": "S. 351 f."
+      },
+      {
+        "doc": "BT B.A. Politikwissenschaft 2018",
+        "ref": "§ 1, § 3 Abs. 1 und 3",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/",
+        "page": "S. 370 ff."
+      },
+      {
+        "doc": "BT B.A. Politikwissenschaft 2018",
+        "ref": "§ 13 S. 3 und 4",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/",
+        "page": "S. 376"
+      },
+      {
+        "doc": "BT Nebenfach Politikwissenschaft 2024",
+        "ref": "§ 12 S. 3",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/",
+        "page": "S. 97"
+      },
+      {
+        "doc": "Website des Instituts für Politikwissenschaft, Bachelorstudiengang Politikwissenschaft, read 14.12.2026",
+        "ref": "\"Unterlagen für die Prüfungsordnung 2018\": the Prüfungsordnung and the Modulhandbücher 2018 still published",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/studium/studium/bachelor/bachelorstudiengang-politikwissenschaft/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Politikwissenschaft und Nebenfach Politikwissenschaft (B.A.), Besonderer Teil (AmtlBek 9/2018, S. 370–377)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung Politikwissenschaft (B.A.) und Bachelor-Nebenfach Politikwissenschaft, Allgemeiner Teil (AmtlBek 9/2018, S. 349–369)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Politikwissenschaft B.A. Nebenfach, gültig ab WS 2018/19 (Stand 09.03.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/studium/studium/bachelor/bachelorstudiengang-politikwissenschaft/"
+    },
+    {
+      "id": "bt2024",
+      "title": "BT Nebenfach Politikwissenschaft 2024, § 12 S. 3 (AmtlBek 4/2024, S. 97): students who began before WS 2024/25 finish under the previous rules until 30.09.2029",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "office",
+      "title": "Institut für Politikwissenschaft, Bachelorstudiengang Politikwissenschaft (read 14.12.2026): \"Unterlagen für die Prüfungsordnung 2018\", the Prüfungsordnung Haupt- und Nebenfach 2018 and the Modulhandbücher Hauptfach and Nebenfach 2018, still published",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/studium/studium/bachelor/bachelorstudiengang-politikwissenschaft/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "APOL-NF-M1",
+      "title": "Einführung in die Politikwissenschaft für Nebenfachstudierende",
+      "titleEn": "Introduction to Political Science for Minor Students",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "POL-M2",
+      "title": "Deutschland und die Europäische Union",
+      "titleEn": "Germany and the European Union",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 135 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "POL-M3",
+      "title": "Comparative Politics",
+      "titleEn": "Comparative Politics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "POL-M6",
+      "title": "Politische Theorie",
+      "titleEn": "Political Theory",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "POL-HF-M7",
+      "title": "Methoden der Politikwissenschaft",
+      "titleEn": "Methods of Political Science",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 135 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APOL-BED-M4",
+      "title": "Politikfelder",
+      "titleEn": "Policy Fields",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APOL-M7",
+      "title": "Internationale Beziehungen",
+      "titleEn": "International Relations",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Politikwissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APOL-NF-M1",
+              "POL-M2",
+              "POL-M3",
+              "POL-M6",
+              "POL-HF-M7",
+              "APOL-BED-M4",
+              "APOL-M7"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "APOL-NF-M1",
+          "POL-M2",
+          "POL-M3"
+        ],
+        "requiredEcts": 24,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "APOL-NF-M1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "POL-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 5,
+          "code": "POL-M2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "POL-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "POL-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "POL-M3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "POL-M6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "POL-HF-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "POL-HF-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "APOL-BED-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "APOL-BED-M4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "APOL-M7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 5,
+          "code": "APOL-M7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "terms",
+      "modules": ["APOL-BED-M4"],
+      "note": "BT § 3 (3) (AmtlBek 9/2018, S. 373) recommends module 4 Politikfelder for FS 4+5, but the Nebenfach handbook starts it in the winter only (MHB NF p. 13): for a student who starts in the winter, FS 4 is a summer. The catalog keeps the BT's FS 4 and the Nebenfach handbook's term (see module4: the Hauptfach handbook starts the same module in the summer); the app may suggest it for a summer in which the Nebenfach handbook doesn't offer it."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "APOL-BED-M4"
+      ],
+      "note": "The 2018 handbook numbers the modules 1 to 7. They keep the codes of the same modules in the other catalogs: 1 → APOL-NF-M1, 2 → POL-M2, 3 → POL-M3, 4 Politikfelder → APOL-BED-M4, 5 Politische Theorie → POL-M6, 6 Methoden → POL-HF-M7, 7 → APOL-M7. Module 4 is \"Politikfelder\" in BT § 3 (3) (S. 373), as the Hauptfach's module 4 (§ 3 (2), S. 372) and the B.Ed.'s M4 (APOL-BED-M4): 9 CP, graded by a Klausur of 90 minutes, the same contents, and in both B.A. handbooks the same choice of seminar (MHB HF p. 15, MHB NF p. 13, each \"Modul 4 im B.Ed. Politikwissenschaft\"), so it shares that code. It is not the PO 2019's 4a Comparative Public Policy (POL-M4): that module is Wahlpflicht and has no Politische Wirtschaftslehre seminar, which the PO 2019 puts into its own 4b Politik und Ökonomie."
+    },
+    {
+      "id": "module4",
+      "modules": [
+        "APOL-BED-M4"
+      ],
+      "note": "The Nebenfach handbook (p. 13) titles module 4 \"Comparative Public Policy (Politikfelder)\", lasting 1–2 semesters and starting in winter; the BT calls it \"Politikfelder\" (§ 3 (3), S. 373), and the Hauptfach handbook (p. 15) starts it in summer over two semesters. The app uses the BT's title and the Nebenfach handbook's term. Its seminar is either one on Comparative Public Policy or one on Politische Wirtschaftslehre (MHB NF p. 13): both count for the module."
+    },
+    {
+      "id": "planSplit",
+      "modules": [
+        "POL-M2",
+        "POL-M3",
+        "POL-M6",
+        "POL-HF-M7",
+        "APOL-BED-M4",
+        "APOL-M7"
+      ],
+      "note": "BT § 3 (3) recommends two-semester modules (FS 1+2, 2+3, 3+4, 4+5, 5+6) without a split of their CP; the model plan splits them roughly in half."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "APOL-NF-M1",
+        "POL-M2",
+        "POL-M3"
+      ],
+      "note": "AT § 9 S. 2 (S. 355) allows the exams of the Orientierungsprüfung one retake only, in the following semester, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT; AT § 29 (2) S. 2 (S. 365) applies § 22 (2) and (3) S. 2 (two decimals, the rest cut) to the Bachelor-Note only and says nothing outright of the Fachnote. Read as cutting the Fachnote after two decimals too. Cutting the Fachnote before it enters the Gesamtnote can move the Gesamtnote's last decimal."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: modules 5 Politische Theorie and 6 Methoden by the end of FS 4, two retakes, the Prüfungsanspruch lost after FS 6; it needs the Orientierungsprüfung.",
+      "source": "AT § 13 (S. 356); BT § 9 (2) und (4) (S. 375)"
+    },
+    {
+      "note": "The Orientierungsprüfung needs regular and successful participation in modules 1, 2 and 3 of the first year.",
+      "source": "BT § 8 (2) (S. 375)"
+    },
+    {
+      "note": "Which Hauptfächer the Nebenfach combines with is the Hauptfach's ordinance's to say.",
+      "source": "AT § 3 Abs. 1 S. 3 (S. 352)"
+    }
+  ]
+}
