@@ -41,7 +41,13 @@ describe("a degree made of parts: each module and the thesis follow their own pa
     const both = degree("PHY-MA");
     const unknownFirst: ProgrammeCatalog = {
       ...both,
-      composition: { ...both.composition!, parts: [{ id: "invented-part", role: "major", name: "Erfunden", department: "test" }, both.composition!.parts[1]!] },
+      composition: {
+        ...both.composition!,
+        parts: [
+          { id: "invented-part", role: "major", name: "Erfunden", department: "test" },
+          both.composition!.parts[1]!,
+        ],
+      },
     };
     expect(moduleProcedureOf(unknownFirst, "FSMA")?.id).toBe("mrpo2021-physik-msc");
     expect(moduleProcedureOf(unknownFirst, "XYZ999")?.id).toBe("brpo2021");
@@ -71,7 +77,16 @@ describe("a degree made of parts: each module and the thesis follow their own pa
 
   it("gives one general part, without names, where every part shares it", () => {
     const shared = degree("BA302");
-    const same = { ...shared, composition: { ...shared.composition!, parts: [shared.composition!.parts[0]!, { ...shared.composition!.parts[0]!, role: "minor" as const, name: "EcoBA NF" }] } };
+    const same = {
+      ...shared,
+      composition: {
+        ...shared.composition!,
+        parts: [
+          shared.composition!.parts[0]!,
+          { ...shared.composition!.parts[0]!, role: "minor" as const, name: "EcoBA NF" },
+        ],
+      },
+    };
     expect(partProcedures(same)).toEqual([{ procedure: examProcedureOf(ecoba.id), parts: [] }]);
   });
 
@@ -89,11 +104,18 @@ describe("a degree made of parts: each module and the thesis follow their own pa
 
   it("caps a KRPO degree's Zusatzleistungen as each part's own together, in Studium › Regeln as in the ECTS bar", () => {
     // KRPO 2021 § 2 Abs. 5 S. 1: each Teilstudiengang up to what its own Besonderer Teil allows (EcoBA 30, Nebenfach BWL 15).
-    const major = { ...ecoba, part: { frame: "krpo2021", role: "major" as const, subject: "wiwi", name: "EcoBA", sources: [] } };
+    const major = {
+      ...ecoba,
+      part: { frame: "krpo2021", role: "major" as const, subject: "wiwi", name: "EcoBA", sources: [] },
+    };
     const catalog = composedCatalog(KRPO_2021, [major, bundledCatalog("nf-bwl-po2023")], []);
     const additional = studyRulesOf(catalog.id)?.additional;
     expect(additional?.maxEcts).toBe(45);
-    for (const track of catalog.tracks) expect(catalog.rules[track.id]?.additionalMaxEcts, track.id).toBe(additional?.maxEcts);
-    expect(additional?.sources).toEqual([...(studyRulesOf(ecoba.id)?.additional?.sources ?? []), ...(studyRulesOf("nf-bwl-po2023")?.additional?.sources ?? [])]);
+    for (const track of catalog.tracks)
+      expect(catalog.rules[track.id]?.additionalMaxEcts, track.id).toBe(additional?.maxEcts);
+    expect(additional?.sources).toEqual([
+      ...(studyRulesOf(ecoba.id)?.additional?.sources ?? []),
+      ...(studyRulesOf("nf-bwl-po2023")?.additional?.sources ?? []),
+    ]);
   });
 });

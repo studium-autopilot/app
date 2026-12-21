@@ -15,10 +15,20 @@ import { fakeNetwork, sha256Hex, SNAPSHOT, utf8Bytes } from "./testing";
 
 const FOR_TUESDAY_GROUPS = {
   id: "2026-11-22-b110-bwl-abgabe-tutoriumsblatt-iii-tutorium-di",
-  titel: "B110 BWL: Abgabe Tutoriumsblatt III (Tutorium Di)", datum: "2026-11-22", bis: "", uhrzeit: "",
-  ort: "bis 12:00 · ILIAS-Kurs B110", kategorie: "Frist", status: "geschätzt", code: "B110", thema: "pflicht",
-  fuer: { art: "Tutorium", tag: "Di" }, quelle_url: "https://ovidius.uni-tuebingen.de/goto.php/crs/5701666",
-  quelle_text: "", info: "Abgabe der Teamlösung zu Tutoriumsblatt III für einen Bonuspunkt, Frist der Dienstag-Tutorien.", geprueft: "",
+  titel: "B110 BWL: Abgabe Tutoriumsblatt III (Tutorium Di)",
+  datum: "2026-11-22",
+  bis: "",
+  uhrzeit: "",
+  ort: "bis 12:00 · ILIAS-Kurs B110",
+  kategorie: "Frist",
+  status: "geschätzt",
+  code: "B110",
+  thema: "pflicht",
+  fuer: { art: "Tutorium", tag: "Di" },
+  quelle_url: "https://ovidius.uni-tuebingen.de/goto.php/crs/5701666",
+  quelle_text: "",
+  info: "Abgabe der Teamlösung zu Tutoriumsblatt III für einen Bonuspunkt, Frist der Dienstag-Tutorien.",
+  geprueft: "",
 };
 
 describe("central data snapshot", async () => {
@@ -34,8 +44,12 @@ describe("central data snapshot", async () => {
 
   it("parses every published file with zero dropped entries and valid cross-references", () => {
     const lists = [
-      parseEventsFile(json("termine.json")), parseCoursesFile(json("veranstaltungen.json")), parseOffersFile(json("angebote.json")),
-      parseChaptersFile(json("kapitel.json")), parseLiteratureFile(json("literatur.json")), parseSourcesFile(json("quellen.json")),
+      parseEventsFile(json("termine.json")),
+      parseCoursesFile(json("veranstaltungen.json")),
+      parseOffersFile(json("angebote.json")),
+      parseChaptersFile(json("kapitel.json")),
+      parseLiteratureFile(json("literatur.json")),
+      parseSourcesFile(json("quellen.json")),
       parseExamPeriods(json("semester.json")),
     ];
     for (const parsed of lists) if (!parsed.ok) throw new Error(parsed.reason);
@@ -49,10 +63,21 @@ describe("central data snapshot", async () => {
 
   it("pins CENTRAL_READER_VERSION digest over the snapshot and rejects unknown schema frames", async () => {
     const isTeachingDay = teachingDays(publishedCalendar());
-    const withForGroups = (file: unknown) => ({ ...(file as object), termine: [...(file as { termine: unknown[] }).termine, FOR_TUESDAY_GROUPS] });
-    const output = published.map((name) => readCentralFile(name, name === "termine.json" ? withForGroups(json(name)) : json(name), isTeachingDay));
+    const withForGroups = (file: unknown) => ({
+      ...(file as object),
+      termine: [...(file as { termine: unknown[] }).termine, FOR_TUESDAY_GROUPS],
+    });
+    const output = published.map((name) =>
+      readCentralFile(name, name === "termine.json" ? withForGroups(json(name)) : json(name), isTeachingDay),
+    );
     const digest = await sha256Hex(utf8Bytes(JSON.stringify(output)));
-    expect({ version: CENTRAL_READER_VERSION, digest }).toEqual({ version: 20, digest: "98300cac615176a6d669075a26b6ac86d3bbeb4054997bef18efacd152bf8a4f" });
-    expect(readCentralFile("termine.json", { schema: 2, termine: [] }, () => true)).toEqual({ ok: false, reason: "schema-version" });
+    expect({ version: CENTRAL_READER_VERSION, digest }).toEqual({
+      version: 20,
+      digest: "98300cac615176a6d669075a26b6ac86d3bbeb4054997bef18efacd152bf8a4f",
+    });
+    expect(readCentralFile("termine.json", { schema: 2, termine: [] }, () => true)).toEqual({
+      ok: false,
+      reason: "schema-version",
+    });
   });
 });

@@ -1,74 +1,53 @@
-import { reviewGapDays, type CardState, type Rating } from "@studium-autopilot/core";
+import { LearningSessionDone } from "./LearningSessionDone";
+import { type Rating } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
-import type { LearningScope, LearningSession, LearningSessionSnapshot } from "../../state/learning";
+import type { LearningScope, LearningSession } from "../../state/learning";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { reviewKey } from "../../runtime/pageKeys";
 import { listenKeys } from "../../runtime/usePageKeys";
-import { Button, count, DISABLED_OPACITY, headTop, Icon, ICON, inInterval, interval, joinParts, PRESSED_OPACITY, RADIUS, RATING_LABEL, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  DISABLED_OPACITY,
+  headTop,
+  Icon,
+  ICON,
+  joinParts,
+  PRESSED_OPACITY,
+  RATING_LABEL,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { CardFaceView } from "./CardFaceView";
 import { chooseFrom } from "./deckMenus";
-import { checkResult, sessionProgress } from "./sessionText";
+import { sessionProgress } from "./sessionText";
 import { goBack } from "../../runtime/navigation";
 
-const DAY = 86_400_000;
-/** Card, reveal button and ratings share one centred column on wide screens. */
-const WIDE = 700;
-const EMPTY: LearningSessionSnapshot = {
-  card: null,
-  preview: null,
-  done: 0,
-  remaining: 0,
-  canUndo: false,
-  waiting: null,
-  goal: null,
-  checkpoint: false,
-  mode: "learn",
-  forgotten: 0,
-};
-const noop = () => () => undefined;
-/** Üben knows only "again" and "knew it". */
-const PRACTICE_BUTTONS: readonly [label: string, rating: Rating][] = [
-  ["Nochmal", 1],
-  ["Gewusst", 3],
-];
-/** Abfragen asks one thing: still known, or forgotten (back to Lernen). */
-const CHECK_BUTTONS: readonly [label: string, rating: Rating][] = [
-  ["Vergessen", 1],
-  ["Gewusst", 3],
-];
+import {
+  CHECK_BUTTONS,
+  EMPTY,
+  learningSessionStyles as styles,
+  nextLabel,
+  nextText,
+  noop,
+  PRACTICE_BUTTONS,
+} from "./learningSessionParts";
 
-/** When "Lernen" brings the card again after this rating; null when the rating makes it learnt (it comes only in a check). */
-function nextIn(state: CardState, now: number): number | null {
-  if (state.phase !== "review") return Math.max(60_000, state.dueAt - now);
-  const days = reviewGapDays(state);
-  return days === null ? null : days * DAY;
-}
-
-/** Under a rating button: the time until the card comes again, or "gelernt". */
-const nextText = (state: CardState, now: number) => {
-  const ms = nextIn(state, now);
-  return ms === null ? "gelernt" : interval(ms);
-};
-const nextLabel = (state: CardState, now: number) => {
-  const ms = nextIn(state, now);
-  return ms === null ? "dann gelernt" : `wieder ${inInterval(ms)}`;
-};
-
-/**
- * Full screen: the card, tap to reveal, four ratings with the next interval under each, "gelernt" where the rating makes the card
- * learnt (Üben: Nochmal and Gewusst; Abfragen: Vergessen and Gewusst, and at the end how many went back to Lernen), undo, a
- * menu for the card on screen (Bearbeiten, Aussetzen, Bis morgen zurückstellen), progress "12 / 40" in cards (a card counts once
- * it is done for today, so Nochmal never moves the 40). When only learning steps longer than the 20 minutes a step may come
- * early are left, it says when they come back and goes on by itself. Reaching the daily goal stops at "Tagesziel erreicht."
- * with Weiter lernen and Für heute beenden.
- */
 export function LearningSessionScreen() {
-  const params = useLocalSearchParams<{ deck?: string; module?: string; practice?: string; check?: string; only?: string; chapter?: string }>();
+  const params = useLocalSearchParams<{
+    deck?: string;
+    module?: string;
+    practice?: string;
+    check?: string;
+    only?: string;
+    chapter?: string;
+  }>();
   const { deck, module, practice, check, only, chapter } = params;
   const actions = useActions();
   const clock = useSnapshotSelector((s) => s.clock);
@@ -139,16 +118,25 @@ export function LearningSessionScreen() {
     const card = snapshot.card;
     if (!session || !card) return;
     chooseFrom(undefined, [
-      { label: "Bearbeiten", onPress: () => router.push({ pathname: "/karte", params: { deck: card.deckId, note: card.noteId } }) },
+      {
+        label: "Bearbeiten",
+        onPress: () => router.push({ pathname: "/karte", params: { deck: card.deckId, note: card.noteId } }),
+      },
       { label: "Aussetzen", onPress: () => void session.setCard("suspend") },
-      ...(snapshot.mode === "learn" ? [{ label: "Bis morgen zurückstellen", onPress: () => void session.setCard("bury") }] : []),
+      ...(snapshot.mode === "learn"
+        ? [{ label: "Bis morgen zurückstellen", onPress: () => void session.setCard("bury") }]
+        : []),
     ]);
   };
   const total = snapshot.done + snapshot.remaining;
   const now = clock.now();
   const goalReached = !!snapshot.goal && snapshot.goal.today >= snapshot.goal.goal;
   const buttons =
-    snapshot.mode === "practice" ? PRACTICE_BUTTONS : snapshot.mode === "check" ? CHECK_BUTTONS : RATING_LABEL.map((label, i): [string, Rating] => [label, (i + 1) as Rating]);
+    snapshot.mode === "practice"
+      ? PRACTICE_BUTTONS
+      : snapshot.mode === "check"
+        ? CHECK_BUTTONS
+        : RATING_LABEL.map((label, i): [string, Rating] => [label, (i + 1) as Rating]);
   // The Windows app: Space shows the answer, 1 to 4 press the ratings (`ui/pageKeys.ts`), while the session is on top.
   const hasCard = snapshot.card !== null;
   const ratings = buttons.map(([, rating]) => rating).join();
@@ -176,9 +164,24 @@ export function LearningSessionScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: headTop(insets.top, regular), paddingBottom: insets.bottom + SPACE.m, paddingHorizontal: margin }]}>
+    <View
+      style={[
+        styles.screen,
+        {
+          backgroundColor: colors.bg,
+          paddingTop: headTop(insets.top, regular),
+          paddingBottom: insets.bottom + SPACE.m,
+          paddingHorizontal: margin,
+        },
+      ]}
+    >
       <View style={styles.bar}>
-        <Pressable onPress={() => goBack("/karteikarten")} accessibilityRole="button" accessibilityLabel="Schließen" style={styles.barButton}>
+        <Pressable
+          onPress={() => goBack("/karteikarten")}
+          accessibilityRole="button"
+          accessibilityLabel="Schließen"
+          style={styles.barButton}
+        >
           <Icon name="xmark" size={ICON.bar} color={colors.accentText} />
         </Pressable>
         <View style={styles.progress}>
@@ -192,18 +195,46 @@ export function LearningSessionScreen() {
             </Txt>
           ) : null}
         </View>
-        <Pressable onPress={() => session && void session.undo()} disabled={!snapshot.canUndo} accessibilityRole="button" accessibilityLabel="Rückgängig" style={[styles.barButton, { opacity: snapshot.canUndo ? 1 : DISABLED_OPACITY }]}>
+        <Pressable
+          onPress={() => session && void session.undo()}
+          disabled={!snapshot.canUndo}
+          accessibilityRole="button"
+          accessibilityLabel="Rückgängig"
+          style={[styles.barButton, { opacity: snapshot.canUndo ? 1 : DISABLED_OPACITY }]}
+        >
           <Icon name="arrow.uturn.backward" size={ICON.bar} color={colors.accentText} />
         </Pressable>
-        <Pressable onPress={cardMenu} disabled={!snapshot.card} accessibilityRole="button" accessibilityLabel="Karte" style={[styles.barButton, { opacity: snapshot.card ? 1 : DISABLED_OPACITY }]}>
+        <Pressable
+          onPress={cardMenu}
+          disabled={!snapshot.card}
+          accessibilityRole="button"
+          accessibilityLabel="Karte"
+          style={[styles.barButton, { opacity: snapshot.card ? 1 : DISABLED_OPACITY }]}
+        >
           <Icon name="ellipsis.circle" size={ICON.bar} color={colors.accentText} />
         </Pressable>
       </View>
       {!session ? null : snapshot.card ? (
         <>
-          <Pressable style={styles.cardArea} onPress={reveal} disabled={revealed} accessibilityRole="button" accessibilityLabel={revealed ? "Karte" : "Antwort zeigen"}>
+          <Pressable
+            style={styles.cardArea}
+            onPress={reveal}
+            disabled={revealed}
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? "Karte" : "Antwort zeigen"}
+          >
             <ScrollView contentContainerStyle={styles.cardScroll}>
-              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.frame, padding: regular ? SPACE.xl : pad + SPACE.xs }, regular ? styles.wide : null]}>
+              <View
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.frame,
+                    padding: regular ? SPACE.xl : pad + SPACE.xs,
+                  },
+                  regular ? styles.wide : null,
+                ]}
+              >
                 <CardFaceView face={snapshot.card.face} revealed={revealed} />
               </View>
             </ScrollView>
@@ -220,7 +251,14 @@ export function LearningSessionScreen() {
                     onPress={() => rate(rating)}
                     accessibilityRole="button"
                     accessibilityLabel={state ? `${label}, ${nextLabel(state, now)}` : label}
-                    style={({ pressed }) => [styles.rating, { backgroundColor: main ? colors.accent : colors.card, borderColor: main ? colors.accent : colors.borderStrong, opacity: pressed ? PRESSED_OPACITY : 1 }]}
+                    style={({ pressed }) => [
+                      styles.rating,
+                      {
+                        backgroundColor: main ? colors.accent : colors.card,
+                        borderColor: main ? colors.accent : colors.borderStrong,
+                        opacity: pressed ? PRESSED_OPACITY : 1,
+                      },
+                    ]}
                   >
                     {/* Four in a row on an iPhone: a large text size shrinks the word rather than cut it. */}
                     <Txt variant="rowTitle" tone={main ? "onAccent" : again ? "bad" : "text"} fit={0.6}>
@@ -236,68 +274,24 @@ export function LearningSessionScreen() {
               })}
             </View>
           ) : (
-            <Button label="Antwort zeigen" variant="main" wide onPress={reveal} style={[styles.reveal, regular ? styles.wide : null]} />
+            <Button
+              label="Antwort zeigen"
+              variant="main"
+              wide
+              onPress={reveal}
+              style={[styles.reveal, regular ? styles.wide : null]}
+            />
           )}
         </>
-      ) : snapshot.checkpoint && snapshot.goal ? (
-        <View style={styles.done}>
-          <Icon name="flag.checkered" size={ICON.hero} color={colors.good} />
-          <Txt variant="section" center>
-            Tagesziel erreicht.
-          </Txt>
-          <Txt tone="muted" center>
-            {`Heute ${count(snapshot.goal.today, "Karte", "Karten")} gelernt. Noch ${count(snapshot.remaining, "Karte", "Karten")} für heute; was offen bleibt, wartet bis morgen.`}
-          </Txt>
-          <View style={styles.choices}>
-            <Button label="Weiter lernen" variant="recommended" wide onPress={() => void session.keepGoing()} />
-            <Button label="Für heute beenden" wide onPress={() => goBack("/karteikarten")} />
-          </View>
-        </View>
-      ) : snapshot.mode === "check" ? (
-        <View style={styles.done}>
-          <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
-          <Txt variant="section" center>
-            {snapshot.done ? "Abfrage fertig." : "Gerade ist nichts abzufragen."}
-          </Txt>
-          <Txt tone="muted" center>
-            {snapshot.done ? checkResult(snapshot.done, snapshot.forgotten) : "Gelernte Karten, die du heute noch nicht hattest, kommen hier dran."}
-          </Txt>
-          <Button label="Schließen" variant="recommended" onPress={() => goBack("/karteikarten")} />
-        </View>
       ) : (
-        <View style={styles.done}>
-          <Icon name="checkmark.circle" size={ICON.hero} color={colors.good} />
-          <Txt variant="section" center>
-            {snapshot.waiting ? "Gleich geht es weiter." : snapshot.done ? "Für heute fertig." : "Gerade ist nichts fällig."}
-          </Txt>
-          {snapshot.waiting ? (
-            <Txt tone="muted" center>{`Noch ${count(snapshot.waiting.count, "Karte", "Karten")} in ${interval(Math.max(60_000, snapshot.waiting.nextAt - now))}`}</Txt>
-          ) : snapshot.done ? (
-            <Txt tone="muted" center>
-              {joinParts(`${count(snapshot.done, "Karte", "Karten")} gelernt`, goalReached ? "Tagesziel erreicht" : null)}
-            </Txt>
-          ) : null}
-          <Button label="Schließen" variant="recommended" onPress={() => goBack("/karteikarten")} />
-        </View>
+        <LearningSessionDone
+          snapshot={snapshot}
+          now={now}
+          goalReached={goalReached}
+          onKeepGoing={() => void session.keepGoing()}
+          onClose={() => goBack("/karteikarten")}
+        />
       )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, gap: SPACE.m },
-  bar: { flexDirection: "row", alignItems: "center" },
-  barButton: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
-  progress: { flex: 1, alignItems: "center" },
-  cardArea: { flex: 1 },
-  cardScroll: { flexGrow: 1, justifyContent: "center", alignItems: "center", paddingVertical: SPACE.l },
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: RADIUS.flashcard, minHeight: 220, justifyContent: "center", width: "100%" },
-  ratings: { flexDirection: "row", gap: SPACE.s },
-  ratingsWide: { alignSelf: "center", width: "100%", maxWidth: WIDE },
-  wide: { alignSelf: "center", width: "100%", maxWidth: WIDE },
-  rating: { flex: 1, minHeight: 60, borderRadius: RADIUS.control, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingHorizontal: 4 },
-  reveal: { minHeight: 60 },
-  done: { flex: 1, alignItems: "center", justifyContent: "center", gap: SPACE.m },
-  /** The two choices one width: an iPhone's column less a margin, never wider on an iPad. */
-  choices: { alignSelf: "center", width: "100%", maxWidth: 320, gap: SPACE.s },
-});

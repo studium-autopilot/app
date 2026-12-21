@@ -1,8 +1,30 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
-import { Animated, Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Animated,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sideColumns, stepColumn } from "./onboardingSteps";
-import { appIconRadius, CENTRED_SCROLL, Icon, SPACE, ICON as SYMBOL, TAP, Txt, useLayout, useTheme, withAlpha } from "../../ui";
+import {
+  appIconRadius,
+  CENTRED_SCROLL,
+  Icon,
+  SPACE,
+  ICON as SYMBOL,
+  TAP,
+  Txt,
+  useLayout,
+  useTheme,
+  withAlpha,
+} from "../../ui";
 
 import ICON from "../../../assets/icon.png";
 
@@ -52,7 +74,10 @@ export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anc
     return () => shown.remove();
   }, []);
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}
+    >
       {parts.onBack ? (
         <View style={[styles.bar, regular ? { paddingHorizontal: margin } : null]}>
           <View style={[styles.column, styles.barLine, { maxWidth: regular ? column : width }]}>
@@ -82,7 +107,13 @@ export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anc
       {regular ? null : (
         <View style={[styles.foot, { paddingHorizontal: margin, paddingBottom: Math.max(insets.bottom, SPACE.l) }]}>
           {/* The page's band above the button, as on every page: a long step faded out instead of being cut (review o2). */}
-          <View pointerEvents="none" style={[styles.fade, { backgroundImage: `linear-gradient(to top, ${colors.bg}, ${withAlpha(colors.bg, 0)})` }]} />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.fade,
+              { backgroundImage: `linear-gradient(to top, ${colors.bg}, ${withAlpha(colors.bg, 0)})` },
+            ]}
+          />
           {parts.action}
         </View>
       )}
@@ -103,13 +134,26 @@ export function WideFrame({ parts, welcome }: { parts: FrameParts; welcome: bool
   const insets = useSafeAreaInsets();
   const { side, step } = sideColumns(width, margin, SIDE_GAP);
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.wide, { paddingHorizontal: margin, paddingBottom: Math.max(insets.bottom, SPACE.xl) }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.wide,
+          { paddingHorizontal: margin, paddingBottom: Math.max(insets.bottom, SPACE.xl) },
+        ]}
+      >
         <View style={[styles.sideColumn, { width: side }]}>
           {/* The answers from Obsidian on the welcome stand where they stay after it, under the same head. */}
           {welcome && !parts.summary ? null : (
             <View style={styles.identity}>
-              <Image source={ICON} style={{ width: SIDE_ICON, height: SIDE_ICON, borderRadius: appIconRadius(SIDE_ICON) }} accessibilityIgnoresInvertColors />
+              <Image
+                source={ICON}
+                style={{ width: SIDE_ICON, height: SIDE_ICON, borderRadius: appIconRadius(SIDE_ICON) }}
+                accessibilityIgnoresInvertColors
+              />
               <Txt variant="section">Studium Autopilot</Txt>
             </View>
           )}
@@ -150,7 +194,13 @@ function Step({ parts }: { parts: FrameParts }) {
 function BackButton({ onPress, leading }: { onPress: () => void; leading: boolean }) {
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Zurück" hitSlop={4} style={[styles.back, leading ? styles.backLeading : null]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Zurück"
+      hitSlop={4}
+      style={[styles.back, leading ? styles.backLeading : null]}
+    >
       <Icon name="chevron.backward" size={BACK_SIZE} color={colors.accentText} weight="semibold" />
     </Pressable>
   );

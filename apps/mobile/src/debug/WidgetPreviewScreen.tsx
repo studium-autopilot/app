@@ -21,7 +21,13 @@ import { enclosing, lookOf, PALETTES, RADIUS, SYSTEM_RADIUS } from "../ui";
 import { WidgetCanvas } from "./WidgetCanvas";
 
 type WidgetName = "NextDateWidget" | "TodayWidget" | "WeekWidget" | "NextClassWidget" | "LearnWidget";
-type Family = "systemSmall" | "systemMedium" | "systemLarge" | "accessoryRectangular" | "accessoryCircular" | "accessoryInline";
+type Family =
+  | "systemSmall"
+  | "systemMedium"
+  | "systemLarge"
+  | "accessoryRectangular"
+  | "accessoryCircular"
+  | "accessoryInline";
 
 interface PreviewProps extends ViewProps {
   name: WidgetName;
@@ -88,7 +94,9 @@ export default function WidgetPreviewScreen() {
     accessoryRectangular: sizes.lock,
     accessoryInline: { width: sizes.inline, height: 22 },
   };
-  const shown = WIDGETS.filter((widget) => (part === undefined ? !widget.family.startsWith("accessory") : part === widget.part)).map((widget) => ({
+  const shown = WIDGETS.filter((widget) =>
+    part === undefined ? !widget.family.startsWith("accessory") : part === widget.part,
+  ).map((widget) => ({
     ...widget,
     ...sized[widget.family],
   }));
@@ -105,7 +113,8 @@ export default function WidgetPreviewScreen() {
 
   // The write is synchronous and idempotent, so it goes with the snapshot: the preview views mount after the timeline they read.
   const write = useMemo(
-    (): { result: WidgetWrite; revision: number } | null => (widgetSnap ? { result: writeWidgetSnapshot(widgetSnap, learning, colourSet), revision: ++writes } : null),
+    (): { result: WidgetWrite; revision: number } | null =>
+      widgetSnap ? { result: writeWidgetSnapshot(widgetSnap, learning, colourSet), revision: ++writes } : null,
     [widgetSnap, learning, colourSet],
   );
   const written = write?.result ?? "–";
@@ -131,7 +140,11 @@ export default function WidgetPreviewScreen() {
   const meta = { color: colors.muted, fontSize: 13 } as const;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Stack.Screen options={{ headerShown: true, title: "Widgets", headerBackButtonDisplayMode: "minimal" }} />
       {!snapshot.demo ? <Text style={meta}>Nur im Demo-Modus.</Text> : null}
       {ready ? <Text style={meta}>writeWidgetSnapshot: {written}</Text> : null}
@@ -140,12 +153,31 @@ export default function WidgetPreviewScreen() {
           {shown.map((widget) => (
             <View
               key={`${widget.name}-${widget.family}`}
-              style={[styles.widget, widget.family === "accessoryCircular" ? styles.round : null, { width: widget.width, height: widget.height, backgroundColor: backgroundOf(widget.name, widget.family) }]}
+              style={[
+                styles.widget,
+                widget.family === "accessoryCircular" ? styles.round : null,
+                {
+                  width: widget.width,
+                  height: widget.height,
+                  backgroundColor: backgroundOf(widget.name, widget.family),
+                },
+              ]}
             >
               {drawn === "native" && Preview ? (
-                <Preview name={widget.name} family={widget.family} scheme={lock ? "dark" : scheme} revision={write?.revision ?? 0} style={StyleSheet.absoluteFill} />
+                <Preview
+                  name={widget.name}
+                  family={widget.family}
+                  scheme={lock ? "dark" : scheme}
+                  revision={write?.revision ?? 0}
+                  style={StyleSheet.absoluteFill}
+                />
               ) : WidgetCanvas ? (
-                <WidgetCanvas name={widget.name} family={widget.family} scheme={lock ? "dark" : scheme} props={propsOf(widget.name)} />
+                <WidgetCanvas
+                  name={widget.name}
+                  family={widget.family}
+                  scheme={lock ? "dark" : scheme}
+                  props={propsOf(widget.name)}
+                />
               ) : null}
             </View>
           ))}
@@ -160,7 +192,15 @@ const WALLPAPER_PAD = 12;
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
-  wallpaper: { borderRadius: enclosing(SYSTEM_RADIUS.widget, WALLPAPER_PAD), padding: WALLPAPER_PAD, gap: 12, alignItems: "center", flexWrap: "wrap", flexDirection: "row", justifyContent: "center" },
+  wallpaper: {
+    borderRadius: enclosing(SYSTEM_RADIUS.widget, WALLPAPER_PAD),
+    padding: WALLPAPER_PAD,
+    gap: 12,
+    alignItems: "center",
+    flexWrap: "wrap",
+    flexDirection: "row",
+    justifyContent: "center",
+  },
   widget: { borderRadius: SYSTEM_RADIUS.widget, overflow: "hidden" },
   round: { borderRadius: RADIUS.pill },
 });

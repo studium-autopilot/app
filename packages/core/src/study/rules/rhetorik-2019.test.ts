@@ -20,8 +20,13 @@ const hf19 = hf19Json as unknown as ProgrammeCatalog;
 const nf19 = nf19Json as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const keySkills: OwnCourse[] = [
   { id: "1", title: "Stimmbildung", ects: 6, passed: true, block: "keySkills" },
   { id: "2", title: "Praktikum Pressestelle", ects: 15, passed: true, block: "keySkills" },
@@ -51,8 +56,15 @@ describe("B.A. Allgemeine Rhetorik PO 2019, Hauptfach", () => {
 
   it("wants the Orientierungsprüfung by the end of the third semester", () => {
     expect(hf19.rules.standard?.orientation?.deadlineStudySemester).toBe(3);
-    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0)]).orientation).toMatchObject({ kind: "orientationExam", ects: 9, met: false });
-    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0), passed("ARHT-RHT_BA-2", 1.7)]).orientation).toMatchObject({ ects: 21, met: true });
+    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0)]).orientation).toMatchObject({
+      kind: "orientationExam",
+      ects: 9,
+      met: false,
+    });
+    expect(summaryOf(hf19, [passed("ARHT-RHT_BA-1", 2.0), passed("ARHT-RHT_BA-2", 1.7)]).orientation).toMatchObject({
+      ects: 21,
+      met: true,
+    });
   });
 
   it("weighs the Prüfungsmodul 45 %, RHT_BA-9 20 %, -8 5 %, the Rhetorikum's and the Orientierungsprüfung's modules 15 % each", () => {
@@ -73,7 +85,12 @@ describe("B.A. Allgemeine Rhetorik PO 2019, Nebenfach", () => {
   it("passes its six modules, 60 CP, and weighs RHT_BA-17 50 %, -16 10 %, -15 and -13 20 % each", () => {
     const codes = Array.from({ length: 6 }, (_, i) => `ARHT-RHT_BA-${i + 12}`);
     expect(planCheck(nf19, codes.map(planned), [], "standard").ok).toBe(true);
-    const transcript = [passed("ARHT-RHT_BA-17", 1.3), passed("ARHT-RHT_BA-16", 2.0), passed("ARHT-RHT_BA-15", 1.7), passed("ARHT-RHT_BA-13", 2.7)];
+    const transcript = [
+      passed("ARHT-RHT_BA-17", 1.3),
+      passed("ARHT-RHT_BA-16", 2.0),
+      passed("ARHT-RHT_BA-15", 1.7),
+      passed("ARHT-RHT_BA-13", 2.7),
+    ];
     // 0,5 · 1,3 + 0,1 · 2,0 + 0,2 · 1,7 + 0,2 · 2,7 = 1,73.
     expect(overallGrade(nf19, transcript, "standard").grade).toBe(1.73);
   });
@@ -81,7 +98,10 @@ describe("B.A. Allgemeine Rhetorik PO 2019, Nebenfach", () => {
 
 describe("B.A. Allgemeine Rhetorik PO 2019 with Nebenfach BWL", () => {
   it("weighs the Hauptfach five and the Nebenfach three, cut to two decimals", () => {
-    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2019", parts: ["hf-allgemeine-rhetorik-po2019", "nf-bwl-po2023"] });
+    const degree = catalogOf({
+      programme: "hf-allgemeine-rhetorik-po2019",
+      parts: ["hf-allgemeine-rhetorik-po2019", "nf-bwl-po2023"],
+    });
     expect(degree.id).toBe("rhetorik2012:hf-allgemeine-rhetorik-po2019+nf-bwl-po2023");
     expect(degree.rules.standard?.totalEcts).toBe(180);
     const transcript = [
@@ -104,7 +124,10 @@ describe("ILIAS titles with the codes the PO 2019 prints", () => {
   it("find the ARHT- module of the student's own catalog by the bare code, alone and in a degree", () => {
     expect(catalogModuleInText(hf19, "RHT_BA-2 Einführung in die Rhetorik II (SoSe 2027)")?.code).toBe("ARHT-RHT_BA-2");
     expect(catalogModuleInText(nf19, "RHT_BA-17 Spezialisierungsmodul")?.code).toBe("ARHT-RHT_BA-17");
-    const degree = catalogOf({ programme: "hf-allgemeine-rhetorik-po2019", parts: ["hf-allgemeine-rhetorik-po2019", "nf-bwl-po2023"] });
+    const degree = catalogOf({
+      programme: "hf-allgemeine-rhetorik-po2019",
+      parts: ["hf-allgemeine-rhetorik-po2019", "nf-bwl-po2023"],
+    });
     expect(titleModuleCode(degree, "RHT_BA-10 Prüfungsmodul")).toBe("ARHT-RHT_BA-10");
   });
 });

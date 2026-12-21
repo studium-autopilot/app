@@ -24,7 +24,12 @@ export function usePanelHeight(target: number, animate: boolean, listed: boolean
   }
   useEffect(() => {
     if (!next.moving) return undefined;
-    const move = Animated.timing(value, { toValue: next.target, duration: UNFOLD_MS, easing: UNFOLD_EASING, useNativeDriver: false });
+    const move = Animated.timing(value, {
+      toValue: next.target,
+      duration: UNFOLD_MS,
+      easing: UNFOLD_EASING,
+      useNativeDriver: false,
+    });
     move.start(({ finished }) => {
       if (finished) setMotion((was) => (was.target === next.target ? { target: was.target, moving: false } : was));
     });

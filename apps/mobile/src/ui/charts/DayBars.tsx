@@ -48,7 +48,14 @@ export function DayBars({ title, values, color, describe, summary, axis, height 
         accessibilityRole="adjustable"
         accessibilityLabel={`${title}: ${readout}`}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-        onAccessibilityAction={(e) => scrub.pick(Math.max(0, Math.min(values.length - 1, (picked ?? -1) + (e.nativeEvent.actionName === "increment" ? 1 : -1))))}
+        onAccessibilityAction={(e) =>
+          scrub.pick(
+            Math.max(
+              0,
+              Math.min(values.length - 1, (picked ?? -1) + (e.nativeEvent.actionName === "increment" ? 1 : -1)),
+            ),
+          )
+        }
       >
         <View style={[styles.bars, { borderBottomColor: colors.border }]} pointerEvents="none">
           {values.map((value, i) => (
@@ -67,7 +74,12 @@ export function DayBars({ title, values, color, describe, summary, axis, height 
       </View>
       <View style={{ height: Math.round(18 * Math.min(1.6, Math.max(1, fontScale))) }}>
         {axis.map((a) => (
-          <Txt key={a.index} variant="small" tone="muted" style={[styles.tick, { left: `${(a.index / values.length) * 100}%` }]}>
+          <Txt
+            key={a.index}
+            variant="small"
+            tone="muted"
+            style={[styles.tick, { left: `${(a.index / values.length) * 100}%` }]}
+          >
             {a.text}
           </Txt>
         ))}

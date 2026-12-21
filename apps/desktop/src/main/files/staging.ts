@@ -22,7 +22,9 @@ export const isStagingName = (name: string): boolean => STAGING.test(name);
 export async function setHidden(full: string, hidden: boolean): Promise<void> {
   if (process.platform !== "win32") return;
   const attrib = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "attrib.exe");
-  await new Promise<void>((resolve) => execFile(attrib, [hidden ? "+h" : "-h", full], { windowsHide: true }, () => resolve()));
+  await new Promise<void>((resolve) =>
+    execFile(attrib, [hidden ? "+h" : "-h", full], { windowsHide: true }, () => resolve()),
+  );
 }
 
 /**
@@ -37,7 +39,11 @@ export async function removeStaleStaging(folder: string, before: number): Promis
     if (entry.isDirectory()) removed += await removeStaleStaging(full, before);
     else if (entry.isFile() && isStagingName(entry.name)) {
       const info = await stat(full).catch(() => null);
-      if (info && info.mtimeMs < before) removed += await rm(full, { force: true }).then(() => 1, () => 0);
+      if (info && info.mtimeMs < before)
+        removed += await rm(full, { force: true }).then(
+          () => 1,
+          () => 0,
+        );
     }
   }
   return removed;

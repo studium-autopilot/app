@@ -24,20 +24,34 @@ export interface RelayResponse {
 const NO_STORE = { "cache-control": "no-store" } as const;
 
 export function json(status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): RelayResponse {
-  return { status, headers: { "content-type": "application/json", ...NO_STORE, ...headers }, body: JSON.stringify(body) };
+  return {
+    status,
+    headers: { "content-type": "application/json", ...NO_STORE, ...headers },
+    body: JSON.stringify(body),
+  };
 }
 
-export const empty = (status: number, headers: Readonly<Record<string, string>> = {}): RelayResponse => ({ status, headers: { ...NO_STORE, ...headers }, body: null });
+export const empty = (status: number, headers: Readonly<Record<string, string>> = {}): RelayResponse => ({
+  status,
+  headers: { ...NO_STORE, ...headers },
+  body: null,
+});
 
 /** An error the app maps to what it shows; `extra` adds numbers (never ids or names). */
-export const refusal = (status: number, error: string, extra: Record<string, unknown> = {}, headers: Readonly<Record<string, string>> = {}): RelayResponse =>
-  json(status, { error, ...extra }, headers);
+export const refusal = (
+  status: number,
+  error: string,
+  extra: Record<string, unknown> = {},
+  headers: Readonly<Record<string, string>> = {},
+): RelayResponse => json(status, { error, ...extra }, headers);
 
 /** A JSON object body, or null for anything else. */
 export function objectBody(request: RelayRequest): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(request.text);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }

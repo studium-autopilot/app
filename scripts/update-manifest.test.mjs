@@ -14,7 +14,10 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const home = join(root, "home");
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 mkdirSync(join(home, ".studium-autopilot", "code-signing"), { recursive: true });
-writeFileSync(join(home, ".studium-autopilot", "code-signing", "private-key.pem"), privateKey.export({ type: "pkcs8", format: "pem" }));
+writeFileSync(
+  join(home, ".studium-autopilot", "code-signing", "private-key.pem"),
+  privateKey.export({ type: "pkcs8", format: "pem" }),
+);
 
 // An `expo export` of both platforms as Expo lays it out: one Hermes bundle each, a shared asset and an Android-only one.
 const exportDir = join(root, "dist");
@@ -44,28 +47,43 @@ writeFileSync(
   }),
 );
 // The public config as `expo config --type public` prints it: Android's runtime line beside the top level's.
-const config = { name: "Studium Autopilot", version: "1.0.2", runtimeVersion: "6", android: { package: "x", runtimeVersion: "a1" } };
+const config = {
+  name: "Studium Autopilot",
+  version: "1.0.2",
+  runtimeVersion: "6",
+  android: { package: "x", runtimeVersion: "a1" },
+};
 const configFile = join(root, "config.json");
 writeFileSync(configFile, JSON.stringify(config));
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
-const sha = (path) => createHash("sha256").update(readFileSync(join(exportDir, path))).digest("base64url");
+const sha = (path) =>
+  createHash("sha256")
+    .update(readFileSync(join(exportDir, path)))
+    .digest("base64url");
 
 /** One run for `platform` into a fresh out folder: the id it printed and the update folder it wrote. */
 function run(platform, configPath = configFile, commit = COMMIT, ...extra) {
   const out = mkdtempSync(join(root, "out-"));
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   return new Promise((resolve) =>
-    execFile(process.execPath, [script, platform, exportDir, configPath, out, commit, ...extra].filter((arg) => arg != null), { env, encoding: "utf8" }, (error, stdout, stderr) => {
-      const id = stdout.trim();
-      resolve({ code: error ? error.code : 0, stderr, id, dir: join(out, id) });
-    }),
+    execFile(
+      process.execPath,
+      [script, platform, exportDir, configPath, out, commit, ...extra].filter((arg) => arg != null),
+      { env, encoding: "utf8" },
+      (error, stdout, stderr) => {
+        const id = stdout.trim();
+        resolve({ code: error ? error.code : 0, stderr, id, dir: join(out, id) });
+      },
+    ),
   );
 }
 
 const read = (dir) => {
   const text = readFileSync(join(dir, "manifest.json"), "utf8");
-  const sig = /^sig="([^"]+)", keyid="main", alg="rsa-v1_5-sha256"$/.exec(readFileSync(join(dir, "manifest.json.sig"), "utf8"))?.[1];
+  const sig = /^sig="([^"]+)", keyid="main", alg="rsa-v1_5-sha256"$/.exec(
+    readFileSync(join(dir, "manifest.json.sig"), "utf8"),
+  )?.[1];
   return { text, manifest: JSON.parse(text), sig };
 };
 
@@ -74,14 +92,25 @@ const canonical = (value) =>
   Array.isArray(value)
     ? `[${value.map(canonical).join(",")}]`
     : value && typeof value === "object"
-      ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`
+      ? `{${Object.keys(value)
+          .sort()
+          .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+          .join(",")}}`
       : JSON.stringify(value);
 
 /** The update id as update-manifest.mjs makes it: the runtime, the files' hashes, then the config's. */
 function idOf(runtime, paths, conf = config) {
   const configHash = createHash("sha256").update(canonical(conf)).digest("base64url");
-  const hash = createHash("sha256").update(`${runtime}\n${paths.map(sha).join("\n")}\n${configHash}`).digest("hex");
-  return [hash.slice(0, 8), hash.slice(8, 12), `4${hash.slice(13, 16)}`, `8${hash.slice(17, 20)}`, hash.slice(20, 32)].join("-");
+  const hash = createHash("sha256")
+    .update(`${runtime}\n${paths.map(sha).join("\n")}\n${configHash}`)
+    .digest("hex");
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    `4${hash.slice(13, 16)}`,
+    `8${hash.slice(17, 20)}`,
+    hash.slice(20, 32),
+  ].join("-");
 }
 
 describe("update-manifest.mjs", () => {
@@ -91,7 +120,15 @@ describe("update-manifest.mjs", () => {
     const { text, manifest, sig } = read(result.dir);
     expect(verify("sha256", Buffer.from(text), publicKey, Buffer.from(sig, "base64"))).toBe(true);
     expect(result.id).toBe(idOf("6", ["_expo/static/js/ios/entry-1111.hbc", "assets/aaaa"]));
-    expect(Object.keys(manifest)).toEqual(["id", "createdAt", "runtimeVersion", "launchAsset", "assets", "metadata", "extra"]);
+    expect(Object.keys(manifest)).toEqual([
+      "id",
+      "createdAt",
+      "runtimeVersion",
+      "launchAsset",
+      "assets",
+      "metadata",
+      "extra",
+    ]);
     expect(manifest).toMatchObject({ id: result.id, runtimeVersion: "6", metadata: {}, extra: { expoClient: config } });
     expect(manifest.extra.release).toEqual({ commit: COMMIT, version: "1.0.2" });
     expect(manifest.launchAsset).toEqual({
@@ -102,7 +139,13 @@ describe("update-manifest.mjs", () => {
       url: `${result.id}/_expo/static/js/ios/entry-1111.hbc`,
     });
     expect(manifest.assets).toEqual([
-      { hash: sha("assets/aaaa"), key: "aaaa", fileExtension: ".png", contentType: "image/png", url: `${result.id}/assets/aaaa` },
+      {
+        hash: sha("assets/aaaa"),
+        key: "aaaa",
+        fileExtension: ".png",
+        contentType: "image/png",
+        url: `${result.id}/assets/aaaa`,
+      },
     ]);
     expect(readdirSync(join(result.dir, "_expo", "static", "js"))).toEqual(["ios"]);
   });
@@ -145,7 +188,15 @@ describe("update-manifest.mjs", () => {
 
   it("gives a changed config a new id, and the same config in another key order the same one", async () => {
     const reordered = join(root, "reordered.json");
-    writeFileSync(reordered, JSON.stringify({ android: { runtimeVersion: "a1", package: "x" }, runtimeVersion: "6", version: "1.0.2", name: "Studium Autopilot" }));
+    writeFileSync(
+      reordered,
+      JSON.stringify({
+        android: { runtimeVersion: "a1", package: "x" },
+        runtimeVersion: "6",
+        version: "1.0.2",
+        name: "Studium Autopilot",
+      }),
+    );
     expect((await run("ios", reordered)).id).toBe((await run("ios")).id);
     const renamed = join(root, "renamed.json");
     writeFileSync(renamed, JSON.stringify({ ...config, name: "Studium Autopilot 2" }));
@@ -156,12 +207,17 @@ describe("update-manifest.mjs", () => {
     const app = join(root, "app");
     mkdirSync(join(app, "certs"), { recursive: true });
     writeFileSync(join(app, "certs", "certificate.pem"), publicKey.export({ type: "spki", format: "pem" }));
-    const updates = { codeSigningCertificate: "./certs/certificate.pem", codeSigningMetadata: { keyid: "k2", alg: "rsa-v1_5-sha256" } };
+    const updates = {
+      codeSigningCertificate: "./certs/certificate.pem",
+      codeSigningMetadata: { keyid: "k2", alg: "rsa-v1_5-sha256" },
+    };
     const signed = join(root, "signed.json");
     writeFileSync(signed, JSON.stringify({ ...config, updates }));
     const result = await run("ios", signed, COMMIT, app);
     expect(result.stderr).toBe("");
-    expect(readFileSync(join(result.dir, "manifest.json.sig"), "utf8")).toMatch(/^sig="[^"]+", keyid="k2", alg="rsa-v1_5-sha256"$/);
+    expect(readFileSync(join(result.dir, "manifest.json.sig"), "utf8")).toMatch(
+      /^sig="[^"]+", keyid="k2", alg="rsa-v1_5-sha256"$/,
+    );
 
     // A certificate of another key: the binaries would refuse every update signed now, so nothing is written.
     const other = generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey;
@@ -172,7 +228,10 @@ describe("update-manifest.mjs", () => {
     expect(refused.id).toBe("");
 
     const otherAlg = join(root, "other-alg.json");
-    writeFileSync(otherAlg, JSON.stringify({ ...config, updates: { ...updates, codeSigningMetadata: { keyid: "main", alg: "ecdsa" } } }));
+    writeFileSync(
+      otherAlg,
+      JSON.stringify({ ...config, updates: { ...updates, codeSigningMetadata: { keyid: "main", alg: "ecdsa" } } }),
+    );
     expect((await run("ios", otherAlg, COMMIT, app)).stderr).toContain("rsa-v1_5-sha256 only");
   });
 
@@ -180,10 +239,16 @@ describe("update-manifest.mjs", () => {
     expect((await run("web")).stderr).toContain("usage: update-manifest.mjs <ios|android>");
     const iosOnly = join(root, "ios-only");
     mkdirSync(iosOnly);
-    writeFileSync(join(iosOnly, "metadata.json"), JSON.stringify({ fileMetadata: { ios: { bundle: "b", assets: [] } } }));
+    writeFileSync(
+      join(iosOnly, "metadata.json"),
+      JSON.stringify({ fileMetadata: { ios: { bundle: "b", assets: [] } } }),
+    );
     const result = await new Promise((resolve) =>
-      execFile(process.execPath, [script, "android", iosOnly, configFile, join(root, "x"), COMMIT], { encoding: "utf8" }, (error, _, stderr) =>
-        resolve({ code: error?.code, stderr }),
+      execFile(
+        process.execPath,
+        [script, "android", iosOnly, configFile, join(root, "x"), COMMIT],
+        { encoding: "utf8" },
+        (error, _, stderr) => resolve({ code: error?.code, stderr }),
       ),
     );
     expect(result.code).toBe(1);

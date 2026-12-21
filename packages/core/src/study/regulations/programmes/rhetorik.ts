@@ -7,7 +7,8 @@
  */
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const BT_HF_2026 = { doc: "BT Hauptfach Allgemeine Rhetorik 2026", kind: "ordinance" as const, url: `${AMTLBEK}2026/` };
 const BT_NF_2026 = { doc: "BT Nebenfach Allgemeine Rhetorik 2026", kind: "ordinance" as const, url: `${AMTLBEK}2026/` };
 const BT_HF_2023 = { doc: "BT Hauptfach Allgemeine Rhetorik 2023", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
@@ -25,7 +26,12 @@ const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 export const RHETORIK_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-allgemeine-rhetorik-po2026",
-    po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_HF_2026, ref: "§ 13 S. 2", page: "S. 14" }] },
+    po: {
+      name: "PO 2026",
+      from: "WS 2026/27",
+      until: null,
+      sources: [{ ...BT_HF_2026, ref: "§ 13 S. 2", page: "S. 14" }],
+    },
     procedure: "krpo2021-rhetorik",
     allExamsBy: null,
     trackChoice: null,
@@ -33,13 +39,17 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Die CP von RHT_BA-01 bis RHT_BA-05, neben den Voraussetzungen der KRPO",
         ects: null,
-        sources: [{ ...BT_HF_2026, ref: "§ 10", page: "S. 13" }, { ...KRPO, ref: "§ 29", page: "S. 107" }],
+        sources: [
+          { ...BT_HF_2026, ref: "§ 10", page: "S. 13" },
+          { ...KRPO, ref: "§ 29", page: "S. 107" },
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, je 10 % RHT_BA-02 und RHT_BA-05, 35 % Schnitt von RHT_BA-01, -04, -06 und -07 nach CP",
+      wording:
+        "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, je 10 % RHT_BA-02 und RHT_BA-05, 35 % Schnitt von RHT_BA-01, -04, -06 und -07 nach CP",
       decimals: 2,
       cut: null,
       sources: [{ ...BT_HF_2026, ref: "§ 12", page: "S. 14" }, KRPO_FACHNOTE],
@@ -48,7 +58,12 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "nf-allgemeine-rhetorik-po2026",
-    po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_NF_2026, ref: "§ 10 S. 2", page: "S. 18" }] },
+    po: {
+      name: "PO 2026",
+      from: "WS 2026/27",
+      until: null,
+      sources: [{ ...BT_NF_2026, ref: "§ 10 S. 2", page: "S. 18" }],
+    },
     procedure: "krpo2021-rhetorik",
     allExamsBy: null,
     trackChoice: null,
@@ -68,22 +83,30 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       name: "PO 2023",
       from: "SS 2023",
       until: "2032-03-31",
-      sources: [{ ...BT_HF_2023, ref: "§ 16 S. 2", page: "S. 636" }, { ...BT_HF_2026, ref: "§ 13 S. 3", page: "S. 14" }],
+      sources: [
+        { ...BT_HF_2023, ref: "§ 16 S. 2", page: "S. 636" },
+        { ...BT_HF_2026, ref: "§ 13 S. 3", page: "S. 14" },
+      ],
     },
     procedure: "krpo2021-rhetorik",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Die CP aller Module, die die Modultabelle bis zum 5. Fachsemester vorsieht, und das bestandene Rhetorikum",
+        wording:
+          "Die CP aller Module, die die Modultabelle bis zum 5. Fachsemester vorsieht, und das bestandene Rhetorikum",
         ects: null,
-        sources: [{ ...BT_HF_2023, ref: "§ 13", page: "S. 635" }, { ...KRPO, ref: "§ 29", page: "S. 107" }],
+        sources: [
+          { ...BT_HF_2023, ref: "§ 13", page: "S. 635" },
+          { ...KRPO, ref: "§ 29", page: "S. 107" },
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
+      wording:
+        "Fachgesamtnote: 30 % Bachelorarbeit, 15 % mündliche Abschlussprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
       cut: null,
       sources: [{ ...BT_HF_2023, ref: "§ 15", page: "S. 636" }, KRPO_FACHNOTE],
@@ -96,7 +119,10 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       name: "PO 2023",
       from: "SS 2023",
       until: "2032-03-31",
-      sources: [{ ...BT_NF_2023, ref: "§ 12 S. 2", page: "S. 698" }, { ...BT_NF_2026, ref: "§ 10 S. 3", page: "S. 18" }],
+      sources: [
+        { ...BT_NF_2023, ref: "§ 12 S. 2", page: "S. 698" },
+        { ...BT_NF_2026, ref: "§ 10 S. 3", page: "S. 18" },
+      ],
     },
     procedure: "krpo2021-rhetorik",
     allExamsBy: null,
@@ -117,25 +143,36 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       name: "PO 2019",
       from: "WS 2019/20",
       until: UNTIL_2028,
-      sources: [{ ...BT_2019, ref: "§ 13 S. 2", page: "S. 177" }, { ...BT_HF_2023, ref: "§ 16 S. 3", page: "S. 636" }],
+      sources: [
+        { ...BT_2019, ref: "§ 13 S. 2", page: "S. 177" },
+        { ...BT_HF_2023, ref: "§ 16 S. 3", page: "S. 636" },
+      ],
     },
     procedure: "rhetorik-ba2012",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Die Lehrveranstaltungen des dritten Studienjahres, das bestandene Rhetorikum und die Orientierungsprüfung",
+        wording:
+          "Die Lehrveranstaltungen des dritten Studienjahres, das bestandene Rhetorikum und die Orientierungsprüfung",
         ects: null,
-        sources: [{ ...BT_2019, ref: "§ 10 Abs. 1", page: "S. 177" }, { ...AT_2012, ref: "§ 23", page: "S. 1371" }],
+        sources: [
+          { ...BT_2019, ref: "§ 10 Abs. 1", page: "S. 177" },
+          { ...AT_2012, ref: "§ 23", page: "S. 1371" },
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachnote: 30 % Bachelorarbeit, 15 % mündliche Bachelorprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
+      wording:
+        "Fachnote: 30 % Bachelorarbeit, 15 % mündliche Bachelorprüfung, 20 % RHT_BA-9, 5 % RHT_BA-8, je 15 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_2019, ref: "§ 12 Abs. 1", page: "S. 177" }, { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" }],
+      sources: [
+        { ...BT_2019, ref: "§ 12 Abs. 1", page: "S. 177" },
+        { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" },
+      ],
     },
     additional: null,
   },
@@ -145,7 +182,10 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       name: "PO 2019",
       from: "WS 2019/20",
       until: UNTIL_2028,
-      sources: [{ ...BT_2019, ref: "§ 13 S. 2", page: "S. 177" }, { ...BT_NF_2023, ref: "§ 12 S. 3", page: "S. 698" }],
+      sources: [
+        { ...BT_2019, ref: "§ 13 S. 2", page: "S. 177" },
+        { ...BT_NF_2023, ref: "§ 12 S. 3", page: "S. 698" },
+      ],
     },
     procedure: "rhetorik-ba2012",
     allExamsBy: null,
@@ -156,7 +196,10 @@ export const RHETORIK_RULES: readonly StudyRules[] = [
       wording: "Fachnote: 50 % RHT_BA-17, 10 % RHT_BA-16, je 20 % Rhetorikum und Orientierungsprüfung",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_2019, ref: "§ 12 Abs. 2", page: "S. 177" }, { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" }],
+      sources: [
+        { ...BT_2019, ref: "§ 12 Abs. 2", page: "S. 177" },
+        { ...AT_2012, ref: "§ 29 Abs. 2", page: "S. 1375" },
+      ],
     },
     additional: null,
   },

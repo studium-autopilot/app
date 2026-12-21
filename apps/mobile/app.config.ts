@@ -17,7 +17,10 @@ const withoutScreenshotModule: ConfigPlugin = (config) =>
     if (!call.test(podfile.modResults.contents)) {
       throw new Error("Podfile: no plain `use_expo_modules!` line for the exclude list");
     }
-    podfile.modResults.contents = podfile.modResults.contents.replace(call, '$1use_expo_modules!(exclude: ["widget-preview"])');
+    podfile.modResults.contents = podfile.modResults.contents.replace(
+      call,
+      '$1use_expo_modules!(exclude: ["widget-preview"])',
+    );
     return podfile;
   });
 
@@ -130,11 +133,14 @@ const withWidgetPrivacyManifest: ConfigPlugin = (config) =>
     if (!target || !group) throw new Error(`Xcode project: no ${WIDGET_TARGET} target to give its privacy manifest`);
     writeFileSync(join(config.modRequest.platformProjectRoot, WIDGET_TARGET, "PrivacyInfo.xcprivacy"), WIDGET_PRIVACY);
     // The extension's own Resources phase: the library's lookup falls back to the app's, which would then copy two manifests.
-    const resources: Record<string, { files: { comment?: string }[] } | string> = project.hash.project.objects.PBXResourcesBuildPhase ?? {};
-    const own = (): { files: { comment?: string }[] } | undefined =>
-      project.pbxNativeTargetSection()[target].buildPhases
+    const resources: Record<string, { files: { comment?: string }[] } | string> =
+      project.hash.project.objects.PBXResourcesBuildPhase ?? {};
+    const own = (): { files: { comment?: string }[] } | undefined => {
+      const targetSection = project.pbxNativeTargetSection()[target];
+      return targetSection.buildPhases
         .map((phase: { value: string }) => resources[phase.value])
         .find((phase: unknown) => typeof phase === "object");
+    };
     if (!own()) project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", target);
     if (!own()?.files.some((file) => file.comment?.startsWith("PrivacyInfo.xcprivacy"))) {
       project.addResourceFile("PrivacyInfo.xcprivacy", { target }, group);
@@ -217,8 +223,14 @@ const config: ExpoConfig = {
     // derived from it, for at least 31 days. The widgets' own manifest stays empty: the extension sends nothing.
     privacyManifests: {
       NSPrivacyAccessedAPITypes: [
-        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1", "1C8F.1"] },
-        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1", "3B52.1"] },
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults",
+          NSPrivacyAccessedAPITypeReasons: ["CA92.1", "1C8F.1"],
+        },
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp",
+          NSPrivacyAccessedAPITypeReasons: ["C617.1", "3B52.1"],
+        },
       ],
       NSPrivacyCollectedDataTypes: [
         "NSPrivacyCollectedDataTypeUserID",

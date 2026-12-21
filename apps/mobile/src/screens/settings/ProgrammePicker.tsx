@@ -57,7 +57,12 @@ export function ProgrammePicker({
       </Txt>
       {picked ? <RowGroup>{[row(picked)]}</RowGroup> : null}
       {picked && clear ? <Button label={clear.label} variant="quiet" small onPress={clear.onPress} /> : null}
-      <SearchField value={query} onChange={setQuery} placeholder={PROGRAMME_SEARCH_PLACEHOLDER} {...(autoFocus ? { autoFocus } : {})} />
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        placeholder={PROGRAMME_SEARCH_PLACEHOLDER}
+        {...(autoFocus ? { autoFocus } : {})}
+      />
       {typed && others.length ? <RowGroup>{others.map(row)}</RowGroup> : null}
       {typed && !hits.length ? (
         <Txt variant="meta" tone="muted">

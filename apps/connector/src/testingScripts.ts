@@ -8,7 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const bash =
-  process.platform === "win32" ? join(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "..", "..", "..", "bin", "bash.exe") : "bash";
+  process.platform === "win32"
+    ? join(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "..", "..", "..", "bin", "bash.exe")
+    : "bash";
 
 /** The scripts' folder, with forward slashes for bash. */
 export const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts").replaceAll("\\", "/");
@@ -43,8 +45,15 @@ export const NOWHERE = "127.0.0.1:9";
  * these as they were could have run the rollback against production with the PC's login.
  */
 export function isolated(home: string, api = `http://${NOWHERE}/client/v4`): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: home, APPDATA: home };
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    HOME: home,
+    USERPROFILE: home,
+    XDG_CONFIG_HOME: home,
+    APPDATA: home,
+  };
   Object.assign(env, { CLOUDFLARE_API_BASE_URL: api, WRANGLER_AUTH_DOMAIN: NOWHERE, WRANGLER_SEND_METRICS: "false" });
-  for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CLOUDFLARE_ACCOUNT_ID"]) delete env[name];
+  for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CLOUDFLARE_ACCOUNT_ID"])
+    delete env[name];
   return env;
 }

@@ -49,7 +49,10 @@ export function ownRefreshes(
     auto,
     watch() {
       if (!deps.refreshWhileOpenEveryMs || dueCheck !== undefined) return;
-      dueCheck = setInterval(() => void auto().catch((error: unknown) => deps.onError?.(error, "refresh")), deps.refreshWhileOpenEveryMs);
+      dueCheck = setInterval(
+        () => void auto().catch((error: unknown) => deps.onError?.(error, "refresh")),
+        deps.refreshWhileOpenEveryMs,
+      );
     },
     async background(expired) {
       const r = await runtime();

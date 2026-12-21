@@ -4,9 +4,21 @@
  * runs through the same reader and code as live data (`applyCentral`).
  */
 import {
-  berlinToday, CENTRAL_FILE_NAMES, parseManifest, type CentralFileName, type CentralFileOutcomes, type Clock, type FileOutcome,
+  berlinToday,
+  CENTRAL_FILE_NAMES,
+  parseManifest,
+  type CentralFileName,
+  type CentralFileOutcomes,
+  type Clock,
+  type FileOutcome,
 } from "@studium-autopilot/core";
-import { EDGE_NOTICE, edgeCentralFile, worstCentralFile, type CentralScenario, type DemoVariant } from "@studium-autopilot/demo";
+import {
+  EDGE_NOTICE,
+  edgeCentralFile,
+  worstCentralFile,
+  type CentralScenario,
+  type DemoVariant,
+} from "@studium-autopilot/demo";
 import angebote from "@studium-autopilot/demo/data/central-v1/angebote.json";
 import kapitel from "@studium-autopilot/demo/data/central-v1/kapitel.json";
 import literatur from "@studium-autopilot/demo/data/central-v1/literatur.json";
@@ -51,13 +63,19 @@ export const demoCentralSource: CentralSource = async (applied) => {
  * manifest says instead that the emergency stop is set (`paused`), or it can't be read (`stale`: a broken export, which keeps
  * the data and is no refresh problem).
  */
-export function demoCentralSourceOf(variant: DemoVariant | undefined, clock: Clock, scenario?: CentralScenario): CentralSource {
+export function demoCentralSourceOf(
+  variant: DemoVariant | undefined,
+  clock: Clock,
+  scenario?: CentralScenario,
+): CentralSource {
   const source = variantSourceOf(variant, clock);
   if (!scenario) return source;
   return async (applied) => {
     const result = await source(applied);
     if (result.kind !== "ok") return result;
-    return scenario === "paused" ? { kind: "paused", manifest: { ...result.manifest, paused: true } } : { kind: "failed", error: { kind: "json" } };
+    return scenario === "paused"
+      ? { kind: "paused", manifest: { ...result.manifest, paused: true } }
+      : { kind: "failed", error: { kind: "json" } };
   };
 }
 
@@ -70,7 +88,9 @@ function variantSourceOf(variant: DemoVariant | undefined, clock: Clock): Centra
     const today = berlinToday(clock);
     const edited = (name: CentralFileName, outcome: FileOutcome): FileOutcome =>
       outcome.status === "updated" ? { ...outcome, json: edit(name, outcome.json, today) } : outcome;
-    const files = Object.fromEntries(CENTRAL_FILE_NAMES.map((name) => [name, edited(name, result.files[name])])) as CentralFileOutcomes;
+    const files = Object.fromEntries(
+      CENTRAL_FILE_NAMES.map((name) => [name, edited(name, result.files[name])]),
+    ) as CentralFileOutcomes;
     const manifest = variant.data === "edge" ? { ...result.manifest, notice: EDGE_NOTICE } : result.manifest;
     return { ...result, manifest, files };
   };

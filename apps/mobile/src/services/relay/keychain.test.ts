@@ -4,7 +4,12 @@ import type { SpaceSecret } from "@studium-autopilot/relay";
 import { memorySecretStore } from "../../native/credentials";
 import { NO_STANDING, relayKeychain } from "./keychain";
 
-const SPACE: SpaceSecret = { space: "space-1", slot: "slot-1", token: base64url(new Uint8Array(32).fill(7)), key: new Uint8Array(32).fill(3) };
+const SPACE: SpaceSecret = {
+  space: "space-1",
+  slot: "slot-1",
+  token: base64url(new Uint8Array(32).fill(7)),
+  key: new Uint8Array(32).fill(3),
+};
 const S = base64url(SPACE.key);
 
 describe("the relay's Keychain items", () => {
@@ -35,7 +40,16 @@ describe("the relay's Keychain items", () => {
     }
     expect([await keychain.space(), await store.get("relay.standing")]).toEqual([null, null]);
     const pending = await keychain.pendingDeletions();
-    expect(pending.map((one) => one.slot)).toEqual(["slot-2", "slot-3", "slot-4", "slot-5", "slot-6", "slot-7", "slot-8", "slot-9"]);
+    expect(pending.map((one) => one.slot)).toEqual([
+      "slot-2",
+      "slot-3",
+      "slot-4",
+      "slot-5",
+      "slot-6",
+      "slot-7",
+      "slot-8",
+      "slot-9",
+    ]);
     expect((await store.get("relay.delete"))?.includes(S)).toBe(false);
     for (const one of pending) await keychain.deleted(one);
     expect(await store.get("relay.delete")).toBeNull();
@@ -61,7 +75,10 @@ describe("the relay's Keychain items", () => {
     await expect(flaky.markForDeletion()).rejects.toThrow(/EPERM/);
     refuse = false;
     await flaky.markForDeletion();
-    expect([await keychain.space(), (await keychain.pendingDeletions()).map((one) => one.slot)]).toEqual([null, ["slot-1"]]);
+    expect([await keychain.space(), (await keychain.pendingDeletions()).map((one) => one.slot)]).toEqual([
+      null,
+      ["slot-1"],
+    ]);
   });
 
   it("keeps what the server said of one credential only: another slot or space starts without it", async () => {

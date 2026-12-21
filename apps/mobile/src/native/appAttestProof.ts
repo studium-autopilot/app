@@ -9,8 +9,15 @@ import type { AppAttest } from "./appAttest";
 
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-export function appAttestProof(platform: RelayPlatform, attest: AppAttest, pause: () => Promise<void> = nextTurn): CreationProof {
+export function appAttestProof(
+  platform: RelayPlatform,
+  attest: AppAttest,
+  pause: () => Promise<void> = nextTurn,
+): CreationProof {
   const attested = appAttestCreation(platform, (hash) => attest.attest(hash));
   const open = openCreation(platform, pause);
-  return { creation: () => (attest.supported() ? { kind: "gate", gate: attested, fallback: open } : { kind: "gate", gate: open }) };
+  return {
+    creation: () =>
+      attest.supported() ? { kind: "gate", gate: attested, fallback: open } : { kind: "gate", gate: open },
+  };
 }

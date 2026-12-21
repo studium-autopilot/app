@@ -22,17 +22,25 @@ export type MirrorCheck = "ok" | "address" | "no-password" | Exclude<MirrorProbl
 
 const PROBE_TEXT = "Studium Autopilot: Verbindung geprüft";
 
-const save = (rt: Runtime, values: Partial<MirrorValues>) => setDevice(rt, "mirror", { ...rt.device.mirror, ...values });
+const save = (rt: Runtime, values: Partial<MirrorValues>) =>
+  setDevice(rt, "mirror", { ...rt.device.mirror, ...values });
 
 /** Demo mode reaches no server of the student's: its documents are invented (the stand-in server of the harness aside). */
 const inDemo = (rt: Runtime) => rt.device.demo && !rt.deps.mirror?.standIn;
 
 /** The probe: the folder (made if missing), a file written, read back and deleted; then whose manifest is there. */
-async function probe(rt: Runtime, http: MirrorHttp, writer: string | null): Promise<"ok" | "other-device" | AnswerProblem> {
+async function probe(
+  rt: Runtime,
+  http: MirrorHttp,
+  writer: string | null,
+): Promise<"ok" | "other-device" | AnswerProblem> {
   const made = problemOf(await http({ method: "MKCOL", path: "" }), [201, 405]);
   if (made) return made;
   const path = `probe-${randomId(rt.deps.random, 12)}.txt`;
-  const wrote = problemOf(await http({ method: "PUT", path, body: PROBE_TEXT, contentType: "text/plain; charset=utf-8" }), [200, 201, 204]);
+  const wrote = problemOf(
+    await http({ method: "PUT", path, body: PROBE_TEXT, contentType: "text/plain; charset=utf-8" }),
+    [200, 201, 204],
+  );
   if (wrote) return wrote;
   const read = await http({ method: "GET", path });
   const removed = await http({ method: "DELETE", path });
@@ -60,7 +68,9 @@ export async function checkTyped(rt: Runtime, login: MirrorLogin): Promise<Mirro
   if (inDemo(rt)) return "unreachable";
   if (!login.password) return "no-password";
   const http = typedHttp(rt, login);
-  return http ? probe(rt, http, rt.device.mirror.address === parseMirrorAddress(login.address) ? rt.device.mirror.writer : null) : "address";
+  return http
+    ? probe(rt, http, rt.device.mirror.address === parseMirrorAddress(login.address) ? rt.device.mirror.writer : null)
+    : "address";
 }
 
 /** "Verbindung prüfen" in Einstellungen, with what is stored; the line shows the outcome. */
@@ -69,7 +79,10 @@ export async function checkStored(rt: Runtime): Promise<MirrorCheck> {
   const http = storedHttp(rt);
   if (!http) return "no-password";
   const outcome = await probe(rt, http, rt.device.mirror.writer);
-  await save(rt, { problem: outcome === "ok" ? null : outcome, ...(outcome === "ok" ? { contactAt: rt.deps.clock.now() } : {}) });
+  await save(rt, {
+    problem: outcome === "ok" ? null : outcome,
+    ...(outcome === "ok" ? { contactAt: rt.deps.clock.now() } : {}),
+  });
   return outcome;
 }
 

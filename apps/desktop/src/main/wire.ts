@@ -45,8 +45,7 @@ const MAIL_SERVERS = ["imap", "smtp"] as const;
 const HTTP_METHODS = ["GET", "POST"] as const;
 const REDIRECT_MODES = ["follow", "manual"] as const;
 
-const boundedString = (what: string, max: number) =>
-  v.pipe(v.string(`bad ${what}`), v.maxLength(max, `bad ${what}`));
+const boundedString = (what: string, max: number) => v.pipe(v.string(`bad ${what}`), v.maxLength(max, `bad ${what}`));
 
 const positiveClamped = (max: number, what: string) =>
   v.pipe(
@@ -58,7 +57,11 @@ const positiveClamped = (max: number, what: string) =>
 
 export const positiveIdSchema = v.pipe(v.number("bad id"), v.safeInteger("bad id"), v.minValue(1, "bad id"));
 
-export const positiveTimeoutSchema = v.pipe(v.number("bad timeout"), v.finite("bad timeout"), v.gtValue(0, "bad timeout"));
+export const positiveTimeoutSchema = v.pipe(
+  v.number("bad timeout"),
+  v.finite("bad timeout"),
+  v.gtValue(0, "bad timeout"),
+);
 
 export const bytesSchema = v.pipe(
   v.instance(Uint8Array, "bad bytes"),
@@ -80,10 +83,7 @@ export const fileUriSchema = v.pipe(
   v.startsWith("file://", "bad uri"),
 );
 
-export const fileUriListSchema = v.pipe(
-  v.array(fileUriSchema, "bad uris"),
-  v.maxLength(MAX_STRING_LIST, "bad uris"),
-);
+export const fileUriListSchema = v.pipe(v.array(fileUriSchema, "bad uris"), v.maxLength(MAX_STRING_LIST, "bad uris"));
 
 export const dbNameSchema = v.picklist(DESKTOP_DB_NAMES, "bad database");
 
@@ -120,7 +120,10 @@ export const appearanceSchema = v.picklist(DESKTOP_APPEARANCES, "bad appearance"
 export const zoomRequestSchema = v.picklist(DESKTOP_ZOOM_REQUESTS, "bad zoom");
 
 const allowedHostsInputSchema = v.custom<readonly string[]>(
-  (value) => Array.isArray(value) && value.length <= 100 && value.every((item) => typeof item === "string" && item.length <= 1024),
+  (value) =>
+    Array.isArray(value) &&
+    value.length <= 100 &&
+    value.every((item) => typeof item === "string" && item.length <= 1024),
   "bad allowedHosts",
 );
 
@@ -186,7 +189,9 @@ export const wireDownloadSchema = v.pipe(
 );
 
 /** The relay's listing number the renderer holds, or null for a full listing. */
-export const sinceSchema = v.nullable(v.pipe(v.number("bad since"), v.safeInteger("bad since"), v.minValue(0, "bad since")));
+export const sinceSchema = v.nullable(
+  v.pipe(v.number("bad since"), v.safeInteger("bad since"), v.minValue(0, "bad since")),
+);
 
 export const relayDeviceSchema = boundedString("device", MAX_RELAY_ID);
 export const relayNameSchema = boundedString("name", MAX_RELAY_NAME);

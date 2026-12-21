@@ -15,7 +15,8 @@ export function surplusNote(done: number, max: number): string {
 export function sumSurplusNotes(summary: EctsSummary, nameOf: (block: string) => string): string[] {
   return summary.sumsOver.map((sum) => {
     const names = sum.blocks.map(nameOf);
-    const joined = names.length > 1 ? `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}` : (names[0] ?? "");
+    const joined =
+      names.length > 1 ? `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}` : (names[0] ?? "");
     return `${joined} zusammen: ${surplusNote(sum.done, sum.max)}`;
   });
 }

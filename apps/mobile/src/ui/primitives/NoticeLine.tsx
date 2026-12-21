@@ -9,7 +9,17 @@ import { useLayout } from "../tokens/useLayout";
  * `VpnNotice`, the assistant's line on Heute and in the Lernplan and the deck line atop Karteikarten use it. `inset`: on a page
  * whose blocks bring no side padding of their own (the Lernplan), the line takes the page's.
  */
-export function NoticeLine({ text, tone, inset = false, children }: { text: string; tone?: "warn"; inset?: boolean; children: ReactNode }) {
+export function NoticeLine({
+  text,
+  tone,
+  inset = false,
+  children,
+}: {
+  text: string;
+  tone?: "warn";
+  inset?: boolean;
+  children: ReactNode;
+}) {
   const { regular, pad } = useLayout();
   return (
     <View style={[regular ? styles.line : styles.stack, inset ? { paddingHorizontal: pad } : null]}>

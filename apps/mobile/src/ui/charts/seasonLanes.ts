@@ -74,12 +74,21 @@ const RANK: Readonly<Record<SeasonWindow["registration"]["phase"], number>> = { 
 /** A window's lane: the period it is the registration of, else the first period after it closes, else none. */
 function periodOfWindow(window: SeasonWindow, periods: readonly SeasonPeriod[]): SeasonPeriod | null {
   const id = window.registration.event.id;
-  const own = periods.find((p) => p.registration && (p.registration.event.id === id || (p.registration.from === window.registration.from && p.registration.until === window.registration.until)));
+  const own = periods.find(
+    (p) =>
+      p.registration &&
+      (p.registration.event.id === id ||
+        (p.registration.from === window.registration.from && p.registration.until === window.registration.until)),
+  );
   return own ?? periods.find((p) => p.from >= window.to) ?? null;
 }
 
-export function seasonLanes(season: Pick<ExamSeason, "from" | "to" | "periods" | "windows" | "marks">, today: IsoDate): SeasonLane[] {
-  const periodOf = (mark: SeasonMark) => season.periods.find((p) => p.period.start <= mark.exam.date && mark.exam.date <= p.period.end) ?? null;
+export function seasonLanes(
+  season: Pick<ExamSeason, "from" | "to" | "periods" | "windows" | "marks">,
+  today: IsoDate,
+): SeasonLane[] {
+  const periodOf = (mark: SeasonMark) =>
+    season.periods.find((p) => p.period.start <= mark.exam.date && mark.exam.date <= p.period.end) ?? null;
   const laneMark = (mark: SeasonMark): LaneMark => ({ ...mark, today: mark.exam.date === today });
   const byPlace = (a: { at: number }, b: { at: number }) => a.at - b.at;
   // A window that closed before the card's first day has nothing left to draw.
@@ -90,7 +99,8 @@ export function seasonLanes(season: Pick<ExamSeason, "from" | "to" | "periods" |
       const { from, until, event } = window.registration;
       return { window, openStart: (from ?? until ?? event.start) < season.from, estimated: event.estimated === true };
     });
-  const windowsOf = (period: SeasonPeriod | null) => windows.filter((w) => periodOfWindow(w.window, season.periods) === period);
+  const windowsOf = (period: SeasonPeriod | null) =>
+    windows.filter((w) => periodOfWindow(w.window, season.periods) === period);
 
   const lanes: SeasonLane[] = season.periods.map((period) => {
     const own = windowsOf(period);
@@ -100,7 +110,10 @@ export function seasonLanes(season: Pick<ExamSeason, "from" | "to" | "periods" |
       period,
       openStart: period.period.start < season.from,
       windows: own,
-      marks: season.marks.filter((m) => periodOf(m) === period).map(laneMark).sort(byPlace),
+      marks: season.marks
+        .filter((m) => periodOf(m) === period)
+        .map(laneMark)
+        .sort(byPlace),
       from: Math.min(period.from, first ?? period.from),
       to: Math.max(period.to, ...own.map((w) => w.window.to)),
       tie: first !== null && first < period.from ? { from: first, to: period.from } : null,
@@ -158,11 +171,20 @@ export interface LaneBox {
  * Each lane's box at `width` points: its marks reach `reach` past its first and last day; its name (`names[i]`, its laid-out
  * width with `halo` either side, null without a name) stands where `nameLeft` puts it.
  */
-export function laneBoxes(lanes: readonly SeasonLane[], width: number, reach: number, names: readonly (number | null)[], halo: number): LaneBox[] {
+export function laneBoxes(
+  lanes: readonly SeasonLane[],
+  width: number,
+  reach: number,
+  names: readonly (number | null)[],
+  halo: number,
+): LaneBox[] {
   return lanes.map((lane, i) => {
     const box = names[i];
     const left = box === null || box === undefined ? 0 : nameLeft(lane, box - 2 * halo, width) - halo;
-    return { marks: [lane.from * width - reach, lane.to * width + reach], name: box === null || box === undefined ? null : [left, left + box] };
+    return {
+      marks: [lane.from * width - reach, lane.to * width + reach],
+      name: box === null || box === undefined ? null : [left, left + box],
+    };
   });
 }
 
@@ -187,7 +209,8 @@ export function packLanes(boxes: readonly LaneBox[], gaps: { marks: number; name
     }
     return lines.length - 1;
   });
-  const clear = (taken: readonly (readonly [number, number])[], [a, b]: readonly [number, number]) => taken.every(([c, d]) => a >= d + gaps.marks || b <= c - gaps.marks);
+  const clear = (taken: readonly (readonly [number, number])[], [a, b]: readonly [number, number]) =>
+    taken.every(([c, d]) => a >= d + gaps.marks || b <= c - gaps.marks);
   boxes.forEach((box, i) => {
     if (box.name) return;
     let index = lines.findIndex((line) => clear(line.taken, box.marks));
@@ -214,7 +237,11 @@ export function drawnMarks(lane: SeasonLane, width: number, space: number): read
 export type LineLayer = { kind: "ground"; lane: SeasonLane } | { kind: "today" } | { kind: "marks"; lane: SeasonLane };
 
 export function lineLayers(line: readonly SeasonLane[]): LineLayer[] {
-  return [...line.map((lane) => ({ kind: "ground" as const, lane })), { kind: "today" as const }, ...line.map((lane) => ({ kind: "marks" as const, lane }))];
+  return [
+    ...line.map((lane) => ({ kind: "ground" as const, lane })),
+    { kind: "today" as const },
+    ...line.map((lane) => ({ kind: "marks" as const, lane })),
+  ];
 }
 
 /**

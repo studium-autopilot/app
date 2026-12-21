@@ -22,7 +22,17 @@
  * most 4 of them; a refusal ends carrying for the sync. A lack a whole read found is kept as an entry H outgrew, so a write a
  * guard holds back goes once it allows: the file isn't read again. Apps before the copy skip its name, and never write it.
  */
-import { encodeEventFile, eventFileName, eventMonth, eventMonthSpan, isDeviceId, monthOfEventFile, STATE_FILE, toBerlin, type LearningEvent } from "@studium-autopilot/core";
+import {
+  encodeEventFile,
+  eventFileName,
+  eventMonth,
+  eventMonthSpan,
+  isDeviceId,
+  monthOfEventFile,
+  STATE_FILE,
+  toBerlin,
+  type LearningEvent,
+} from "@studium-autopilot/core";
 import type { CarriedFile, SyncKey, SyncValues } from "../../data/deviceRepo";
 import { carriedEventKeys, eventsOfSourceBetween } from "../../data/learningRepo";
 import type { Runtime } from "../runtime";
@@ -106,10 +116,17 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
   const current = eventMonth(now);
   const carried: Record<string, CarriedFile> = { ...(stored.carried ?? {}) };
   // A folder's current month only: once the month is over its carries are no longer spaced.
-  const carriedAt = Object.fromEntries(Object.entries(stored.carriedAt).filter(([mark]) => monthOfMark(mark) === current));
+  const carriedAt = Object.fromEntries(
+    Object.entries(stored.carriedAt).filter(([mark]) => monthOfMark(mark) === current),
+  );
   const lackingSince: Record<string, number> = {};
   const day = stored.carryDay?.day === today ? { ...stored.carryDay } : { day: today, writes: 0, current: 0 };
-  const result: Carried = { writes: [], refused: null, dropped: [], values: { carried, carriedAt, lackingSince, carryDay: stored.carryDay } };
+  const result: Carried = {
+    writes: [],
+    refused: null,
+    dropped: [],
+    values: { carried, carriedAt, lackingSince, carryDay: stored.carryDay },
+  };
   const listed = new Map(input.listing.files.map((file) => [markOf(file), file]));
   // A `state.json` listed here is its own device's (no carrier writes one): that device writes this backend.
   const owners = new Set(input.listing.files.filter((file) => file.name === STATE_FILE).map((file) => file.device));
@@ -136,7 +153,9 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     const month = monthOfMark(mark);
     return month === null ? [] : [{ mark, month }];
   });
-  marks.sort((a, b) => (a.month !== b.month ? (a.month < b.month ? 1 : -1) : a.mark < b.mark ? -1 : a.mark > b.mark ? 1 : 0));
+  marks.sort((a, b) =>
+    a.month !== b.month ? (a.month < b.month ? 1 : -1) : a.mark < b.mark ? -1 : a.mark > b.mark ? 1 : 0,
+  );
   // A refusal or the switch turned off ends the writes, never what the reads showed: every mark is still visited.
   let writing = input.writes;
   for (const { mark, month } of marks) {
@@ -149,8 +168,12 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     const ownRead = input.months.get(mark);
     const file = listed.get(copyMark);
     const read = input.months.get(copyMark);
-    for (const [at, listedAt, readAt] of [[mark, own, ownRead], [copyMark, file, read]] as const) {
-      if (listedAt && readAt?.kind === "whole" && holdsAll(readAt.ids, ids)) record(at, listedAt.version, ids.size, holdsAll(ids, readAt.ids));
+    for (const [at, listedAt, readAt] of [
+      [mark, own, ownRead],
+      [copyMark, file, read],
+    ] as const) {
+      if (listedAt && readAt?.kind === "whole" && holdsAll(readAt.ids, ids))
+        record(at, listedAt.version, ids.size, holdsAll(ids, readAt.ids));
     }
     if (holds(mark, ids) || holds(copyMark, ids)) continue;
     if (ownRead?.kind === "whole" && read?.kind === "whole" && holdsAll(new Set([...ownRead.ids, ...read.ids]), ids)) {
@@ -178,7 +201,11 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     } else if (own) {
       // No copy yet: one beside o only where o is known to lack some of H (read whole in this sync, or at an entry H outgrew).
       const entry = carried[mark];
-      if (ownRead?.kind !== "whole" && (ownRead || entry === undefined || entry.version !== own.version || ids.size <= entry.count)) continue;
+      if (
+        ownRead?.kind !== "whole" &&
+        (ownRead || entry === undefined || entry.version !== own.version || ids.size <= entry.count)
+      )
+        continue;
       keep = [];
       // Read whole in this sync: the lack is kept as an entry H outgrew, so a write a guard holds back goes once it allows.
       if (ownRead) record(mark, own.version, heldOf(ownRead.ids, ids), holdsAll(ids, ownRead.ids));
@@ -195,7 +222,11 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     if (!writing) continue;
     if (metered) {
       if (day.writes >= CARRY_WRITES_A_DAY) continue;
-      if (month === current && (day.current >= CURRENT_CARRIES_A_DAY || now - (carriedAt[mark] ?? -Infinity) < CURRENT_CARRY_EVERY_MS)) continue;
+      if (
+        month === current &&
+        (day.current >= CURRENT_CARRIES_A_DAY || now - (carriedAt[mark] ?? -Infinity) < CURRENT_CARRY_EVERY_MS)
+      )
+        continue;
     }
     // An entry that can't say its file held nothing beyond H (or, seeded, that the read was whole): the file is read once first.
     if (entryAt !== null && !carried[entryAt]!.licensed) {
@@ -234,7 +265,11 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
  * A backend's `notWhole` after this sync's reads: another device's month file read in part, newer or unreadable joins it, one
  * read whole leaves it.
  */
-export function notWholeAfter(notWhole: readonly string[], months: ReadonlyMap<string, MonthRead>, me: string): string[] {
+export function notWholeAfter(
+  notWhole: readonly string[],
+  months: ReadonlyMap<string, MonthRead>,
+  me: string,
+): string[] {
   const after = new Set(notWhole);
   for (const [mark, read] of months) {
     if (read.device === me) continue;
@@ -250,7 +285,11 @@ export function notWholeAfter(notWhole: readonly string[], months: ReadonlyMap<s
  * can't tell a whole read from an unreadable one, so a seeded entry never licenses a write. A file this device also marked on
  * its other backend may differ there: its mark is dropped instead, and it is read once.
  */
-export async function seedCarried(rt: Runtime, key: SyncKey, read: Readonly<Record<string, string>>): Promise<{ carried: Record<string, CarriedFile>; dropped: string[] }> {
+export async function seedCarried(
+  rt: Runtime,
+  key: SyncKey,
+  read: Readonly<Record<string, string>>,
+): Promise<{ carried: Record<string, CarriedFile>; dropped: string[] }> {
   const me = rt.device.deviceId;
   const other = rt.device[key === "sync" ? "relay" : "sync"].read;
   const marks = Object.entries(read).filter(([mark, version]) => {

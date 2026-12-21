@@ -26,5 +26,9 @@ export function hatchBackground(colour: string, step: number): HatchBackground {
     `transparent ${percent(50 + line)}`,
     "transparent 100%",
   ];
-  return { backgroundImage: `linear-gradient(135deg, ${stops.join(", ")})`, backgroundSize: `${step}px ${step}px`, backgroundRepeat: "repeat" };
+  return {
+    backgroundImage: `linear-gradient(135deg, ${stops.join(", ")})`,
+    backgroundSize: `${step}px ${step}px`,
+    backgroundRepeat: "repeat",
+  };
 }

@@ -3,7 +3,13 @@
  * from the search index, for a contents page; every PDF's page count), the tables on its ILIAS course pages and its ILIAS
  * sessions. Core reads them (`suggestChapterLists`); nothing is fetched.
  */
-import { slideSetNumber, suggestChapterLists, type ListSuggestion, type ModuleCode, type ChapterSources } from "@studium-autopilot/core";
+import {
+  slideSetNumber,
+  suggestChapterLists,
+  type ListSuggestion,
+  type ModuleCode,
+  type ChapterSources,
+} from "@studium-autopilot/core";
 import type { PageBlock } from "@studium-autopilot/uni";
 import type { DocumentsSnapshot, FileRow } from "../state/documents";
 import type { Runtime } from "./runtime";
@@ -23,7 +29,10 @@ function tablesOf(blocks: readonly PageBlock[]): (readonly (readonly string[])[]
 }
 
 /** A module's PDFs (earliest slide sets first), its sessions and the tables on its course pages. */
-export function moduleSources(documents: DocumentsSnapshot, moduleCode: ModuleCode): { pdfs: FileRow[]; tables: ChapterSources["tables"]; sessions: ChapterSources["sessions"] } {
+export function moduleSources(
+  documents: DocumentsSnapshot,
+  moduleCode: ModuleCode,
+): { pdfs: FileRow[]; tables: ChapterSources["tables"]; sessions: ChapterSources["sessions"] } {
   const files: FileRow[] = [];
   const sessions: { date: string; topic: string }[] = [];
   const seen = new Set<string>();
@@ -43,13 +52,21 @@ export function moduleSources(documents: DocumentsSnapshot, moduleCode: ModuleCo
     .map((file, i) => ({ file, i, number: slideSetNumber(file.title) }))
     .sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || a.i - b.i)
     .map(({ file }) => file);
-  const tables = documents.coursePages.filter((page) => page.moduleCode === moduleCode).flatMap((page) => tablesOf(page.blocks));
+  const tables = documents.coursePages
+    .filter((page) => page.moduleCode === moduleCode)
+    .flatMap((page) => tablesOf(page.blocks));
   return { pdfs, tables, sessions };
 }
 
 export async function chapterSuggestions(rt: Runtime, moduleCode: ModuleCode): Promise<ListSuggestion[]> {
   const { pdfs, tables, sessions } = moduleSources(rt.documents, moduleCode);
-  const contents = await Promise.all(pdfs.slice(0, CONTENTS_FILES).map(async (file) => ({ title: file.title, pages: await rt.search.firstPages(file.id, CONTENTS_PAGES) })));
-  const files = await Promise.all(pdfs.map(async (file) => ({ title: file.title, pages: await rt.search.pageCount(file.id) })));
+  const contents = await Promise.all(
+    pdfs
+      .slice(0, CONTENTS_FILES)
+      .map(async (file) => ({ title: file.title, pages: await rt.search.firstPages(file.id, CONTENTS_PAGES) })),
+  );
+  const files = await Promise.all(
+    pdfs.map(async (file) => ({ title: file.title, pages: await rt.search.pageCount(file.id) })),
+  );
   return suggestChapterLists({ contents, tables, files, sessions });
 }

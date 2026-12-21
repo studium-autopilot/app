@@ -25,7 +25,8 @@ const SPLIT = /[^\p{L}\p{N}]+/u;
 const LETTER = /\p{L}/u;
 
 /** A word worth indexing: 2 to 40 characters with a letter, or a number of four digits or more (years, codes). */
-const indexable = (word: string) => word.length >= MIN_WORD && word.length <= MAX_WORD && (LETTER.test(word) || word.length >= 4);
+const indexable = (word: string) =>
+  word.length >= MIN_WORD && word.length <= MAX_WORD && (LETTER.test(word) || word.length >= 4);
 
 /** The distinct folded words of a text, as the index keeps them and a query is read. */
 export function wordsOf(text: string): string[] {
@@ -48,7 +49,10 @@ export function documentWords(pages: readonly string[]): Map<string, number[]> {
 const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** The index of the first `documents` (their words from `documentWords`): its entries sorted by word, and the common words left out. */
-export function indexEntries(documents: readonly Map<string, number[]>[], totalPages: number): { entries: ShardEntry[]; common: string[] } {
+export function indexEntries(
+  documents: readonly Map<string, number[]>[],
+  totalPages: number,
+): { entries: ShardEntry[]; common: string[] } {
   const postings = new Map<string, Postings>();
   const counts = new Map<string, number>();
   documents.forEach((words, index) => {
@@ -60,7 +64,10 @@ export function indexEntries(documents: readonly Map<string, number[]>[], totalP
     }
   });
   const limit = Math.max(COMMON_MIN_PAGES, totalPages * COMMON_SHARE);
-  const common = [...counts].filter(([, count]) => count > limit).sort((a, b) => b[1] - a[1]).map(([word]) => word);
+  const common = [...counts]
+    .filter(([, count]) => count > limit)
+    .sort((a, b) => b[1] - a[1])
+    .map(([word]) => word);
   for (const word of common) postings.delete(word);
   const entries = [...postings].sort((a, b) => byWord(a[0], b[0])) as ShardEntry[];
   return { entries, common: common.slice(0, MAX_COMMON).sort(byWord) };
@@ -71,7 +78,12 @@ export function indexEntries(documents: readonly Map<string, number[]>[], totalP
  * parses the postings of the words it matches only.
  */
 export function shardText(run: readonly ShardEntry[]): string {
-  return run.map(([word, postings]) => `${word}\t${postings.map(([document, pages]) => `${document}:${pages.join(",")}`).join(";")}`).join("\n");
+  return run
+    .map(
+      ([word, postings]) =>
+        `${word}\t${postings.map(([document, pages]) => `${document}:${pages.join(",")}`).join(";")}`,
+    )
+    .join("\n");
 }
 
 /** The entries cut into runs of about `target` characters as shard text, in word order. */
@@ -123,8 +135,15 @@ export function planTerm(shards: readonly DirectoryShard[], term: string): TermP
   if (shards.length === 0) return { term, prefix: true, shards: [] };
   const first = shardOf(shards, term);
   const needed = [first];
-  for (let index = first + 1; index < shards.length && (shards[index] as DirectoryShard).first.startsWith(term); index++) needed.push(index);
-  return needed.length > MAX_SHARDS_PER_PREFIX ? { term, prefix: false, shards: [first] } : { term, prefix: true, shards: needed };
+  for (
+    let index = first + 1;
+    index < shards.length && (shards[index] as DirectoryShard).first.startsWith(term);
+    index++
+  )
+    needed.push(index);
+  return needed.length > MAX_SHARDS_PER_PREFIX
+    ? { term, prefix: false, shards: [first] }
+    : { term, prefix: true, shards: needed };
 }
 
 /** A shard's lines as sealed; anything but text is no lines. */
@@ -135,7 +154,11 @@ export function shardLines(value: unknown): string[] {
 const NUMBER = /^\d{1,6}$/;
 
 /** The pages a term is on, per document index, from the lines of its shards; and the words it matched. A malformed line is skipped. */
-export function matchTerm(plan: TermPlan, lines: readonly string[], maxWords = 64): { pages: Map<number, Set<number>>; words: string[] } {
+export function matchTerm(
+  plan: TermPlan,
+  lines: readonly string[],
+  maxWords = 64,
+): { pages: Map<number, Set<number>>; words: string[] } {
   const pages = new Map<number, Set<number>>();
   const words: string[] = [];
   for (const line of lines) {

@@ -17,10 +17,22 @@ vi.mock("../../ui", () => ({ useToast: () => stub.toast }));
 vi.mock("../../platform/openDocument", () => ({ openDocument: stub.openDocument, shareDocuments: async () => 0 }));
 
 const NEW_FILE: FileRow = {
-  id: "f1", title: "Kapitel 3", fileName: "S100 Kapitel 3.pdf", extension: "pdf", sizeBytes: 1000,
-  modifiedOn: "2026-11-10", state: "new", newVersion: null, removedInIlias: false,
+  id: "f1",
+  title: "Kapitel 3",
+  fileName: "S100 Kapitel 3.pdf",
+  extension: "pdf",
+  sizeBytes: 1000,
+  modifiedOn: "2026-11-10",
+  state: "new",
+  newVersion: null,
+  removedInIlias: false,
   uri: "file:///app/Documents/S100%20Mathe/S100%20Kapitel%203.pdf",
-  moduleCode: null, iliasUrl: null, description: "", properties: [], change: null, topFolderId: "m1",
+  moduleCode: null,
+  iliasUrl: null,
+  description: "",
+  properties: [],
+  change: null,
+  topFolderId: "m1",
 };
 
 describe("useFileActions", () => {

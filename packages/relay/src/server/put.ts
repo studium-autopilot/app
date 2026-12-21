@@ -20,14 +20,20 @@ import { LIMITS } from "./limits";
 import { confirmClaim, dropIfUnowned, dropReplaced, releaseClaim } from "./settle";
 import { objectKey } from "./storage";
 
-const isSealedName = (value: string | null): value is string => value !== null && value.length < 400 && fromBase64url(value)?.length === BOX_OVERHEAD + NAME_BYTES;
+const isSealedName = (value: string | null): value is string =>
+  value !== null && value.length < 400 && fromBase64url(value)?.length === BOX_OVERHEAD + NAME_BYTES;
 
 function lengthOf(request: RelayRequest): number | null {
   const declared = request.header("content-length")?.trim() ?? "";
   return /^\d{1,10}$/.test(declared) ? Number(declared) : null;
 }
 
-export async function putRoute(deps: RelayDeps, request: RelayRequest, pathId: string, context: RequestContext): Promise<RelayResponse> {
+export async function putRoute(
+  deps: RelayDeps,
+  request: RelayRequest,
+  pathId: string,
+  context: RequestContext,
+): Promise<RelayResponse> {
   const auth = await authenticate(deps, request, { touch: false });
   if (auth.kind === "refused") return auth.response;
   if (!isPathId(pathId)) return refusal(400, "invalid_path");
@@ -44,12 +50,16 @@ export async function putRoute(deps: RelayDeps, request: RelayRequest, pathId: s
   if (claim.kind === "refused") return claim.response;
   const key = objectKey(space, pathId, claim.version);
   if (!(await deps.bucket.put(key, request.body, length, claim.version, claim.until))) {
-    context.waitUntil(releaseClaim(deps, space, pathId, claim.version).catch(() => deps.log({ relay: "release_failed" })));
+    context.waitUntil(
+      releaseClaim(deps, space, pathId, claim.version).catch(() => deps.log({ relay: "release_failed" })),
+    );
     return refusal(400, "upload_failed");
   }
   const confirmed = await confirmClaim(deps, space, pathId, claim.version, length, name);
   if (confirmed === null) {
-    context.waitUntil(dropIfUnowned(deps, space, pathId, claim.version).catch(() => deps.log({ relay: "drop_failed" })));
+    context.waitUntil(
+      dropIfUnowned(deps, space, pathId, claim.version).catch(() => deps.log({ relay: "drop_failed" })),
+    );
     return refusal(409, "claim_lost");
   }
   const { listSeq, replaced } = confirmed;

@@ -39,7 +39,16 @@ const APART_DRIFT = 16;
  */
 export const textWidth = (text: string, scale: number) => {
   let em = 0;
-  for (const c of text) em += /[\s.,:;'|!/()\-iljfrt]/.test(c) ? 0.3 : /[0-9]/.test(c) ? 0.58 : /[mwMW]/.test(c) ? 0.85 : /[A-ZÄÖÜ]/.test(c) ? 0.68 : GLYPH;
+  for (const c of text)
+    em += /[\s.,:;'|!/()\-iljfrt]/.test(c)
+      ? 0.3
+      : /[0-9]/.test(c)
+        ? 0.58
+        : /[mwMW]/.test(c)
+          ? 0.85
+          : /[A-ZÄÖÜ]/.test(c)
+            ? 0.68
+            : GLYPH;
   return Math.ceil(em * 1.08 * FONT * scale);
 };
 
@@ -50,11 +59,18 @@ export const square = (p: Point, r: number): Box => ({ left: p.x - r, top: p.y -
 
 /** From a point to the nearest point of a box. */
 const reach = (box: Box, p: Point) =>
-  Math.hypot(Math.max(box.left - p.x, 0, p.x - box.left - box.width), Math.max(box.top - p.y, 0, p.y - box.top - box.height));
+  Math.hypot(
+    Math.max(box.left - p.x, 0, p.x - box.left - box.width),
+    Math.max(box.top - p.y, 0, p.y - box.top - box.height),
+  );
 
 /** Inside the frame and over nothing in `occupied`. */
 export const freeIn = (width: number, height: number, occupied: readonly Box[]) => (box: Box) =>
-  box.left >= 0 && box.left + box.width <= width && box.top >= 0 && box.top + box.height <= height && !occupied.some((b) => overlaps(b, box));
+  box.left >= 0 &&
+  box.left + box.width <= width &&
+  box.top >= 0 &&
+  box.top + box.height <= height &&
+  !occupied.some((b) => overlaps(b, box));
 
 export interface NameScene {
   mode: "snake" | "wave";
@@ -86,24 +102,43 @@ function placesFor(scene: NameScene, d: Point & { key: string; label: string }):
   const w = textWidth(d.label, scale);
   const h = Math.round(LINE * scale);
   const lefts = [Math.max(0, Math.min(width - w, d.x - w / 2)), d.x - 6, d.x + 6 - w];
-  const at = (tops: readonly number[], xs: readonly number[]) => tops.flatMap((top) => xs.map((left) => ({ left, top, width: w, height: h })));
-  const beside = [{ left: d.x + 10, top: d.y - h / 2, width: w, height: h }, { left: d.x - 10 - w, top: d.y - h / 2, width: w, height: h }];
+  const at = (tops: readonly number[], xs: readonly number[]) =>
+    tops.flatMap((top) => xs.map((left) => ({ left, top, width: w, height: h })));
+  const beside = [
+    { left: d.x + 10, top: d.y - h / 2, width: w, height: h },
+    { left: d.x - 10 - w, top: d.y - h / 2, width: w, height: h },
+  ];
   if (scene.mode === "wave") {
     // Over the diamond, centred or running away from a station, higher over a ring; then under it, a second row lower, tight
     // under it, a full line above; beside it; then all of these sliding sideways in 12 pt steps.
     const tops = [d.y - 10 - h, d.y - 23 - h, d.y + 10, d.y + 23, d.y + 7, d.y - 12 - 2 * h];
-    return [...at(tops, lefts), ...beside, ...at(tops, [1, 2, 3].flatMap((k) => [d.x - 6 + 12 * k, d.x + 6 - w - 12 * k]))];
+    return [
+      ...at(tops, lefts),
+      ...beside,
+      ...at(
+        tops,
+        [1, 2, 3].flatMap((k) => [d.x - 6 + 12 * k, d.x + 6 - w - 12 * k]),
+      ),
+    ];
   }
   // A snake's name stays with its diamond: tight over or under it (above the stations' names), centred or running away from a
   // station next to it; beside it on a turn. Where two share a semester's short stretch, in the lane over the row's rings,
   // over its diamond and tied to it by a hairline, running away from the diamond next to it; two lines up only over the first
   // row. Higher over a later row a name stood under the stations' names of the row above and read as theirs (review o2, 6).
   const lane = d.y - RING_CLEAR - 1 - h;
-  const neighbour = scene.diamonds.filter((o) => o.key !== d.key && Math.abs(o.y - d.y) < 1).sort((a, b) => Math.abs(a.x - d.x) - Math.abs(b.x - d.x))[0];
+  const neighbour = scene.diamonds
+    .filter((o) => o.key !== d.key && Math.abs(o.y - d.y) < 1)
+    .sort((a, b) => Math.abs(a.x - d.x) - Math.abs(b.x - d.x))[0];
   const away = neighbour && Math.abs(neighbour.x - d.x) < w ? (neighbour.x < d.x ? d.x - 6 : d.x + 6 - w) : d.x - w / 2;
   // Every place over the diamond with 6 pt of the name on either side of it, nearest the preferred one first.
-  const over = Array.from({ length: Math.floor((w - 12) / 4) + 1 }, (_, k) => d.x + 6 - w + 4 * k).sort((a, b) => Math.abs(a - away) - Math.abs(b - away));
-  return [...at([d.y - 10 - h, d.y + 7], lefts), ...beside, ...at([lane, ...(Math.abs(d.y - scene.firstRow) < 1 ? [lane - h - 2] : [])], over)];
+  const over = Array.from({ length: Math.floor((w - 12) / 4) + 1 }, (_, k) => d.x + 6 - w + 4 * k).sort(
+    (a, b) => Math.abs(a - away) - Math.abs(b - away),
+  );
+  return [
+    ...at([d.y - 10 - h, d.y + 7], lefts),
+    ...beside,
+    ...at([lane, ...(Math.abs(d.y - scene.firstRow) < 1 ? [lane - h - 2] : [])], over),
+  ];
 }
 
 /**
@@ -130,25 +165,40 @@ function nameDiamonds(scene: NameScene, occupied: Box[], pill: Box | null, apart
   const owns = (box: Box, d: Point & { key: string }) => {
     const mid = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
     const own = Math.hypot(mid.x - d.x, mid.y - d.y);
-    return others(d).every((p) => reach(box, p) >= OTHER_CLEAR && own + OWN_MARGIN <= Math.hypot(mid.x - p.x, mid.y - p.y));
+    return others(d).every(
+      (p) => reach(box, p) >= OTHER_CLEAR && own + OWN_MARGIN <= Math.hypot(mid.x - p.x, mid.y - p.y),
+    );
   };
   const nearestFirst = (places: readonly Box[], d: Point) =>
-    places.map((b, i) => ({ b, i, far: reach(b, d) })).sort((a, b) => a.far - b.far || a.i - b.i).map((x) => x.b);
+    places
+      .map((b, i) => ({ b, i, far: reach(b, d) }))
+      .sort((a, b) => a.far - b.far || a.i - b.i)
+      .map((x) => x.b);
   return diamonds.map((spot) => {
     const next = Math.min(...diamonds.filter((o) => o.at > spot.at).map((o) => o.at - 16));
     const room = Math.min(scene.roomOf.get(spot.key) ?? spot.at, next);
-    const tries = [spot.at, ...Array.from({ length: Math.max(0, Math.floor((room - spot.at) / 8)) }, (_, k) => spot.at + 8 * (k + 1))];
+    const tries = [
+      spot.at,
+      ...Array.from({ length: Math.max(0, Math.floor((room - spot.at) / 8)) }, (_, k) => spot.at + 8 * (k + 1)),
+    ];
     // The diamond's own square goes with it while it tries a place further on: left behind, it kept the name off the place the
     // diamond had just left (at station 3 "Bewerbung" found no room over its diamond and stood under "Variante", review o4).
     const home = square(spot, 7);
-    const own = occupied.findIndex((b) => b.left === home.left && b.top === home.top && b.width === home.width && b.height === home.height);
+    const own = occupied.findIndex(
+      (b) => b.left === home.left && b.top === home.top && b.width === home.width && b.height === home.height,
+    );
     for (const pass of apart ? (["apart", "first"] as const) : (["first"] as const)) {
       for (const a of pass === "apart" ? tries.filter((at) => at <= spot.at + APART_DRIFT) : tries) {
         const d = a === spot.at ? spot : { ...spot, at: a, ...pointAt(t, a) };
         if (d !== spot && !freeOf(occupied.filter((b, i) => i !== own && !overlaps(b, home)))(square(d, 7))) continue;
         if (own >= 0) occupied[own] = square(d, 7);
         // A name in the lane keeps its hairline down to the diamond clear as well.
-        const leader = (box: Box) => ({ left: d.x - 1, top: box.top + box.height, width: 2, height: Math.max(0, d.y - 8 - box.top - box.height) });
+        const leader = (box: Box) => ({
+          left: d.x - 1,
+          top: box.top + box.height,
+          width: 2,
+          height: Math.max(0, d.y - 8 - box.top - box.height),
+        });
         const lone = (box: Box) => box.top + box.height >= d.y - 12 || isFree(leader(box));
         const places = placesFor(scene, d);
         const box =
@@ -156,7 +206,8 @@ function nameDiamonds(scene: NameScene, occupied: Box[], pill: Box | null, apart
             ? names.every((n) => reach(n, d) >= OTHER_CLEAR)
               ? nearestFirst(places, d).find((b) => offPath(b) && lone(b) && unstacked(b) && owns(b, d))
               : undefined
-            : (places.find((b) => offPath(b) && lone(b)) ?? (scene.mode === "wave" ? places.find((b) => isFree(b) && lone(b)) : undefined));
+            : (places.find((b) => offPath(b) && lone(b)) ??
+              (scene.mode === "wave" ? places.find((b) => isFree(b) && lone(b)) : undefined));
         if (!box) continue;
         occupied.push(box);
         texts.push(box);
@@ -164,8 +215,20 @@ function nameDiamonds(scene: NameScene, occupied: Box[], pill: Box | null, apart
         where.set(d.key, { x: d.x, y: d.y });
         if (box.top + box.height < d.y - 12) occupied.push(leader(box));
         const align: "left" | "center" | "right" =
-          Math.abs(box.left + box.width / 2 - d.x) < 1 ? "center" : box.left > d.x ? "left" : box.left === d.x - 6 ? "left" : "right";
-        return { key: d.key, at: d.at, x: d.x, y: d.y, label: { ...box, align, leader: box.top + box.height < d.y - 12 } };
+          Math.abs(box.left + box.width / 2 - d.x) < 1
+            ? "center"
+            : box.left > d.x
+              ? "left"
+              : box.left === d.x - 6
+                ? "left"
+                : "right";
+        return {
+          key: d.key,
+          at: d.at,
+          x: d.x,
+          y: d.y,
+          label: { ...box, align, leader: box.top + box.height < d.y - 12 },
+        };
       }
     }
     if (own >= 0) occupied[own] = home;

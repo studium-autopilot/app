@@ -18,7 +18,10 @@ describe.each(ZONES)("Android's picker values in %s", (zone) => {
     for (const day of DAYS) {
       // Material shows the UTC day of the instant it is given and reports the UTC midnight of the day tapped.
       const shown = new Date(pickerDay(day));
-      expect([shown.getUTCFullYear(), shown.getUTCMonth() + 1, shown.getUTCDate(), shown.getUTCHours()], day).toEqual([...day.split("-").map(Number), 0]);
+      expect([shown.getUTCFullYear(), shown.getUTCMonth() + 1, shown.getUTCDate(), shown.getUTCHours()], day).toEqual([
+        ...day.split("-").map(Number),
+        0,
+      ]);
       const next = addDays(day, 1);
       expect(pickedDay(new Date(pickerDay(next))), day).toBe(next);
     }

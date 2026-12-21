@@ -4,7 +4,13 @@
  * transfer) or was emptied. Under the new id it writes its own folder anew; the old folder is another device's, read like any
  * other and written only by carrying (`carry.ts`), so a listing that is behind never lets it write over a file there.
  */
-import { NO_OWN_FILES, saveDeviceValues, type DeviceValues, type SyncKey, type SyncValues } from "../../data/deviceRepo";
+import {
+  NO_OWN_FILES,
+  saveDeviceValues,
+  type DeviceValues,
+  type SyncKey,
+  type SyncValues,
+} from "../../data/deviceRepo";
 import { loadLearning } from "../../data/learningRepo";
 import { randomId } from "../randomId";
 import type { Runtime } from "../runtime";
@@ -23,8 +29,15 @@ export function newDeviceId(rt: Runtime): string {
  * container's unmarked id following it, so a container whose marker can't be written renames its database once.
  */
 export function renamedValues(rt: Runtime, id: string): Pick<DeviceValues, "deviceId" | "unmarkedId" | SyncKey> {
-  const marks = Object.fromEntries(SYNC_KEYS.map((key) => [key, { ...rt.device[key], ...NO_OWN_FILES }])) as Record<SyncKey, SyncValues>;
-  return { deviceId: id, unmarkedId: rt.device.unmarkedId === rt.device.deviceId ? id : rt.device.unmarkedId, ...marks };
+  const marks = Object.fromEntries(SYNC_KEYS.map((key) => [key, { ...rt.device[key], ...NO_OWN_FILES }])) as Record<
+    SyncKey,
+    SyncValues
+  >;
+  return {
+    deviceId: id,
+    unmarkedId: rt.device.unmarkedId === rt.device.deviceId ? id : rt.device.unmarkedId,
+    ...marks,
+  };
 }
 
 /**

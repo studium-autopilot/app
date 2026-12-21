@@ -58,7 +58,12 @@ export function copyDatabase(from: string): TestEnvironment {
 }
 
 /** A launch with a marker: the runtime, then what `appStore` does with the container before any sync. */
-export async function launch(seed: number, clock: Clock, env: TestEnvironment = createTestEnvironment(), extra: Partial<AppStoreDeps> = {}): Promise<RaceDevice> {
+export async function launch(
+  seed: number,
+  clock: Clock,
+  env: TestEnvironment = createTestEnvironment(),
+  extra: Partial<AppStoreDeps> = {},
+): Promise<RaceDevice> {
   const device = await raceDevice(seed, clock, env, { deviceMarker: markerOf(env), ...extra });
   await adoptContainer(device.rt);
   return device;

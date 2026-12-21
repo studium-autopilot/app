@@ -16,7 +16,10 @@ export const ANDROID_KEY_KIND = "android-key";
  */
 export type KeyAttestation = { kind: "ok"; chain: string[] } | { kind: "unsupported" } | { kind: "failed" };
 
-export function androidKeyCreation(platform: RelayPlatform, attest: (clientDataHash: Uint8Array) => Promise<KeyAttestation>): CreationGate {
+export function androidKeyCreation(
+  platform: RelayPlatform,
+  attest: (clientDataHash: Uint8Array) => Promise<KeyAttestation>,
+): CreationGate {
   return {
     kind: ANDROID_KEY_KIND,
     async prove(clientData) {

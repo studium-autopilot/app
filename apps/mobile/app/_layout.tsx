@@ -1,4 +1,12 @@
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
+import {
+  DarkTheme,
+  DefaultTheme,
+  router,
+  Stack,
+  ThemeProvider,
+  useRootNavigationState,
+  type ErrorBoundaryProps,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -20,7 +28,17 @@ import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/star
 import { rootStackOptions } from "../src/runtime/stackOptions";
 import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
 import { useBackKeys } from "../src/runtime/usePageKeys";
-import { ColourSetProvider, CopyProvider, DialogHost, SheetFloatProvider, ToastProvider, useAppFonts, useLayout, useTheme, WebChrome } from "../src/ui";
+import {
+  ColourSetProvider,
+  CopyProvider,
+  DialogHost,
+  SheetFloatProvider,
+  ToastProvider,
+  useAppFonts,
+  useLayout,
+  useTheme,
+  WebChrome,
+} from "../src/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -55,18 +73,18 @@ export default function RootLayout() {
         <ColourSetScope>
           <CopyProvider value={copyText}>
             <ToastProvider>
-            {/* The Windows app refreshes by key in a sheet too, so its sheets show the sync note; iOS's show nothing more. */}
-            <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
-              {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
-              <RenderGuard>
-                <AppStack />
-              </RenderGuard>
-            </SheetFloatProvider>
-            {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
-            <DialogHost />
-            {/* The scroll bars and the focus ring in the app's colours, on the web and in the Windows app only. */}
-            <WebChrome />
-          </ToastProvider>
+              {/* The Windows app refreshes by key in a sheet too, so its sheets show the sync note; iOS's show nothing more. */}
+              <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
+                {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
+                <RenderGuard>
+                  <AppStack />
+                </RenderGuard>
+              </SheetFloatProvider>
+              {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
+              <DialogHost />
+              {/* The scroll bars and the focus ring in the app's colours, on the web and in the Windows app only. */}
+              <WebChrome />
+            </ToastProvider>
           </CopyProvider>
         </ColourSetScope>
       </StoreProvider>
@@ -164,12 +182,24 @@ function AppStack() {
     const base = theme.scheme === "dark" ? DarkTheme : DefaultTheme;
     return {
       ...base,
-      colors: { ...base.colors, primary: colors.accentText, background: colors.bg, card: colors.bg, text: colors.text, border: colors.border },
+      colors: {
+        ...base.colors,
+        primary: colors.accentText,
+        background: colors.bg,
+        card: colors.bg,
+        text: colors.text,
+        border: colors.border,
+      },
     };
   }, [theme.scheme, colors]);
 
   // Sheets draw their own bar (SheetScreen): the native form-sheet header overlapped the first field.
-  const sheet = { presentation: "formSheet", headerShown: false, sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg } } as const;
+  const sheet = {
+    presentation: "formSheet",
+    headerShown: false,
+    sheetGrabberVisible: true,
+    contentStyle: { backgroundColor: colors.bg },
+  } as const;
 
   // Under the splash: a screen drawn before the display serif is registered would keep the system font in its titles.
   if (!fontsReady) return null;

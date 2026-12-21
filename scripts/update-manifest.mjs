@@ -26,24 +26,32 @@ import { join, resolve } from "node:path";
 const KEY = join(homedir(), ".studium-autopilot/code-signing/private-key.pem");
 const [platform, exportDir, configFile, outDir, commit, appDir] = process.argv.slice(2);
 if (!commit || !["ios", "android"].includes(platform)) {
-  throw new Error("usage: update-manifest.mjs <ios|android> <export dir> <expo public config json> <out dir> <commit> [<app dir>]");
+  throw new Error(
+    "usage: update-manifest.mjs <ios|android> <export dir> <expo public config json> <out dir> <commit> [<app dir>]",
+  );
 }
 if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`the commit must be a full commit id, not "${commit}"`);
 
 const config = JSON.parse(readFileSync(configFile, "utf8"));
 const { keyid = "main", alg = "rsa-v1_5-sha256" } = config.updates?.codeSigningMetadata ?? {};
 // expo-updates verifies this one algorithm; a key id with a quote would break the header's structured field.
-if (alg !== "rsa-v1_5-sha256") throw new Error(`updates.codeSigningMetadata.alg is ${alg}: expo-updates checks rsa-v1_5-sha256 only`);
-if (!/^[A-Za-z0-9._-]+$/.test(keyid)) throw new Error(`updates.codeSigningMetadata.keyid ${JSON.stringify(keyid)} is not a plain token`);
+if (alg !== "rsa-v1_5-sha256")
+  throw new Error(`updates.codeSigningMetadata.alg is ${alg}: expo-updates checks rsa-v1_5-sha256 only`);
+if (!/^[A-Za-z0-9._-]+$/.test(keyid))
+  throw new Error(`updates.codeSigningMetadata.keyid ${JSON.stringify(keyid)} is not a plain token`);
 const certificate = config.updates?.codeSigningCertificate;
-if (certificate && !appDir) throw new Error("the config names updates.codeSigningCertificate: give the app dir it is relative to");
+if (certificate && !appDir)
+  throw new Error("the config names updates.codeSigningCertificate: give the app dir it is relative to");
 
 /** JSON with every object's keys sorted, so the same config always hashes the same. */
 const canonical = (value) =>
   Array.isArray(value)
     ? `[${value.map(canonical).join(",")}]`
     : value && typeof value === "object"
-      ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`
+      ? `{${Object.keys(value)
+          .sort()
+          .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+          .join(",")}}`
       : JSON.stringify(value);
 const runtimeVersion = config[platform]?.runtimeVersion ?? config.runtimeVersion;
 const exported = JSON.parse(readFileSync(join(exportDir, "metadata.json"), "utf8")).fileMetadata[platform];
@@ -57,15 +65,24 @@ const slash = (path) => path.replaceAll("\\", "/");
 const files = [{ path: slash(bundle), ext: "bundle" }, ...assets.map((a) => ({ path: slash(a.path), ext: a.ext }))];
 const hashes = files.map((f) => sha256(f.path).digest("base64url"));
 const configHash = createHash("sha256").update(canonical(config)).digest("base64url");
-const idHash = createHash("sha256").update(`${runtimeVersion}\n${hashes.join("\n")}\n${configHash}`).digest("hex");
-const id = [idHash.slice(0, 8), idHash.slice(8, 12), `4${idHash.slice(13, 16)}`, `8${idHash.slice(17, 20)}`, idHash.slice(20, 32)].join("-");
+const idHash = createHash("sha256")
+  .update(`${runtimeVersion}\n${hashes.join("\n")}\n${configHash}`)
+  .digest("hex");
+const id = [
+  idHash.slice(0, 8),
+  idHash.slice(8, 12),
+  `4${idHash.slice(13, 16)}`,
+  `8${idHash.slice(17, 20)}`,
+  idHash.slice(20, 32),
+].join("-");
 
 // Asset keys are the exported file names (Metro's content hash): expo-asset finds downloaded assets by them.
 const entry = (file, index) => ({
   hash: hashes[index],
   key: file.path.split("/").pop(),
   fileExtension: `.${file.ext}`,
-  contentType: file.ext === "bundle" ? "application/javascript" : file.ext === "png" ? "image/png" : "application/octet-stream",
+  contentType:
+    file.ext === "bundle" ? "application/javascript" : file.ext === "png" ? "image/png" : "application/octet-stream",
   url: `${id}/${file.path}`,
 });
 const [launchAsset, ...rest] = files.map(entry);
@@ -81,7 +98,9 @@ const manifest = JSON.stringify({
 
 const privateKey = createPrivateKey(readFileSync(KEY));
 const signature = sign("sha256", Buffer.from(manifest), privateKey);
-const publicKey = certificate ? createPublicKey(readFileSync(resolve(appDir, certificate))) : createPublicKey(privateKey);
+const publicKey = certificate
+  ? createPublicKey(readFileSync(resolve(appDir, certificate)))
+  : createPublicKey(privateKey);
 if (!verify("sha256", Buffer.from(manifest), publicKey, signature)) {
   throw new Error(
     certificate
@@ -93,5 +112,8 @@ if (!verify("sha256", Buffer.from(manifest), publicKey, signature)) {
 mkdirSync(join(outDir, id), { recursive: true });
 for (const file of files) cpSync(join(exportDir, file.path), join(outDir, id, file.path), { recursive: true });
 writeFileSync(join(outDir, id, "manifest.json"), manifest);
-writeFileSync(join(outDir, id, "manifest.json.sig"), `sig="${signature.toString("base64")}", keyid="${keyid}", alg="${alg}"`);
+writeFileSync(
+  join(outDir, id, "manifest.json.sig"),
+  `sig="${signature.toString("base64")}", keyid="${keyid}", alg="${alg}"`,
+);
 console.log(id);

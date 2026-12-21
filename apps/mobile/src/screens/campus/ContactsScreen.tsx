@@ -3,7 +3,19 @@ import { router } from "expo-router";
 import { useMemo } from "react";
 import { Linking, Platform } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { Columns, DenseRow, Footnote, fullDate, joinParts, keepParts, RowGroup, Screen, Section, useLayout, weeklyHours } from "../../ui";
+import {
+  Columns,
+  DenseRow,
+  Footnote,
+  fullDate,
+  joinParts,
+  keepParts,
+  RowGroup,
+  Screen,
+  Section,
+  useLayout,
+  weeklyHours,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { ContactCard, ContactRow, openCampusLink } from "./ContactCard";
 import { caption, contactLines, keepNumbers, openAddress } from "./contactText";
@@ -12,7 +24,9 @@ import { linkSymbol } from "./tileColumns";
 
 /** "Mo–Fr 09:00–20:00 · Sa, So 10:00–22:00" */
 function openingHours(place: Place): string {
-  return joinParts(...groupSlots(place.hours ?? []).map((group) => weeklyHours(group.weekdays, group.start, group.end)));
+  return joinParts(
+    ...groupSlots(place.hours ?? []).map((group) => weeklyHours(group.weekdays, group.start, group.end)),
+  );
 }
 
 const BROWSER = "Öffnet im Browser";
@@ -50,7 +64,9 @@ export function ContactsScreen() {
   const { now } = useNow();
   const { regular, wide } = useLayout();
   const directory = useMemo(() => campusDirectory(programmeOf(study.profile)), [study.profile]);
-  const checked = [...directory.contacts, ...directory.places, ...directory.links, ...directory.portals].map((entry) => entry.source.checked).sort()[0];
+  const checked = [...directory.contacts, ...directory.places, ...directory.links, ...directory.portals]
+    .map((entry) => entry.source.checked)
+    .sort()[0];
   const portals = directory.portals.map(webTile);
   portals.splice(portals.findIndex((tile) => tile.id === "ilias") + 1, 0, POSTFACH);
   const pages = directory.links.map(webTile);
@@ -91,7 +107,15 @@ export function ContactsScreen() {
           <DenseRow
             key={place.id}
             title={place.name}
-            meta={keepParts(caption(joinParts(place.address.street === place.name ? "" : place.address.street, place.about, openingHours(place))))}
+            meta={keepParts(
+              caption(
+                joinParts(
+                  place.address.street === place.name ? "" : place.address.street,
+                  place.about,
+                  openingHours(place),
+                ),
+              ),
+            )}
             inline
             end={{ kind: "maps" }}
             onPress={() => void openAddress(place.address, Platform.OS, (url) => Linking.openURL(url))}

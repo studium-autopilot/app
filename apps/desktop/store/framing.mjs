@@ -22,7 +22,12 @@ export function intersection(a, b, slack = 1) {
 /** True when a line's box shows only in part inside `clip`: more than `slack` px of it lie outside, and some of it inside. */
 export function partlyShown(box, clip, slack = 1) {
   if (!intersection(box, clip, 0)) return false;
-  return box.top < clip.top - slack || box.bottom > clip.bottom + slack || box.left < clip.left - slack || box.right > clip.right + slack;
+  return (
+    box.top < clip.top - slack ||
+    box.bottom > clip.bottom + slack ||
+    box.left < clip.left - slack ||
+    box.right > clip.right + slack
+  );
 }
 
 /** Runs in the page: what covers or cuts a text of the current layout. */
@@ -34,7 +39,8 @@ export function framingLayout() {
     if (!styleOf.has(element)) styleOf.set(element, globalThis.getComputedStyle(element));
     return styleOf.get(element);
   };
-  const scrollView = (element) => ["auto", "scroll"].includes(style(element).overflowY) || ["auto", "scroll"].includes(style(element).overflowX);
+  const scrollView = (element) =>
+    ["auto", "scroll"].includes(style(element).overflowY) || ["auto", "scroll"].includes(style(element).overflowX);
   const ancestors = (element) => {
     const all = [];
     for (let at = element; at && at !== document.documentElement; at = at.parentElement) all.push(at);
@@ -49,7 +55,16 @@ export function framingLayout() {
       const s = style(at);
       if (["visible"].includes(s.overflowX) && ["visible"].includes(s.overflowY)) continue;
       const r = at.getBoundingClientRect();
-      shown = intersection(shown, { left: r.left + at.clientLeft, top: r.top + at.clientTop, right: r.left + at.clientLeft + at.clientWidth, bottom: r.top + at.clientTop + at.clientHeight }, 0);
+      shown = intersection(
+        shown,
+        {
+          left: r.left + at.clientLeft,
+          top: r.top + at.clientTop,
+          right: r.left + at.clientLeft + at.clientWidth,
+          bottom: r.top + at.clientTop + at.clientHeight,
+        },
+        0,
+      );
     }
     return shown;
   };
@@ -57,14 +72,17 @@ export function framingLayout() {
   // Floating controls: a button or link that no scroll view moves, held in place by a positioned box of its own or round it. Not
   // seen: an overlay that is no control (a toast, a banner), and a fixed control inside a scroll view, which this takes to scroll
   // with the text. No control of the app's screens is either (02.12.2026); a new one of that kind needs this rule widened.
-  const controls = [...document.querySelectorAll("button, a[href], [role=button], [role=link], [tabindex]:not([tabindex='-1'])")].filter((element) => {
+  const controls = [
+    ...document.querySelectorAll("button, a[href], [role=button], [role=link], [tabindex]:not([tabindex='-1'])"),
+  ].filter((element) => {
     if (!visible(element)) return false;
     const box = element.getBoundingClientRect();
     if (box.width < 1 || box.height < 1 || box.width * box.height > (view.right * view.bottom) / 4) return false;
     const chain = ancestors(element);
     return !chain.some(scrollView) && chain.some((at) => ["absolute", "fixed"].includes(style(at).position));
   });
-  const nameOf = (element) => (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().slice(0, 40);
+  const nameOf = (element) =>
+    (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().slice(0, 40);
 
   // What a reader sees: each line of each text, and each icon (an svg or an image, or a glyph of an icon font).
   const content = [];
@@ -72,32 +90,67 @@ export function framingLayout() {
   const walker = document.createTreeWalker(document.body, globalThis.NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
-    if (!parent || node.data.trim() === "" || parent.closest("script, style, noscript, template, svg") || !visible(parent)) continue;
+    if (
+      !parent ||
+      node.data.trim() === "" ||
+      parent.closest("script, style, noscript, template, svg") ||
+      !visible(parent)
+    )
+      continue;
     range.selectNodeContents(node);
     // An icon font's glyph (a private-use character) is an icon, not a line of text.
     const glyph = /^[-\s]+$/.test(node.data);
     for (const box of range.getClientRects()) {
-      if (box.width >= 0.5 && box.height >= 0.5) content.push({ element: parent, box, text: glyph ? "<icon>" : node.data.trim().slice(0, 60), line: !glyph });
+      if (box.width >= 0.5 && box.height >= 0.5)
+        content.push({ element: parent, box, text: glyph ? "<icon>" : node.data.trim().slice(0, 60), line: !glyph });
     }
   }
   for (const element of document.querySelectorAll("svg, img")) {
     if (element.parentElement?.closest("svg") || !visible(element)) continue;
     const box = element.getBoundingClientRect();
-    if (box.width >= 0.5 && box.height >= 0.5) content.push({ element, box, text: `<${element.tagName.toLowerCase()} ${element.getAttribute("aria-label") ?? ""}>`.replace(" >", ">"), line: false });
+    if (box.width >= 0.5 && box.height >= 0.5)
+      content.push({
+        element,
+        box,
+        text: `<${element.tagName.toLowerCase()} ${element.getAttribute("aria-label") ?? ""}>`.replace(" >", ">"),
+        line: false,
+      });
   }
 
   const failures = [];
   for (const item of content) {
     const shown = clipped(item.box, item.element);
     if (!shown) continue;
-    const over = controls.find((control) => !control.contains(item.element) && !item.element.contains(control) && intersection(shown, control.getBoundingClientRect()));
+    const over = controls.find(
+      (control) =>
+        !control.contains(item.element) &&
+        !item.element.contains(control) &&
+        intersection(shown, control.getBoundingClientRect()),
+    );
     if (over) failures.push({ kind: "covered", text: item.text, control: nameOf(over) });
     else if (item.line) {
       // The edge a line meets: the window's, or that of the nearest scroll view it lies in.
       const scroller = ancestors(item.element.parentElement).find(scrollView);
       const r = scroller?.getBoundingClientRect();
-      const edge = r ? intersection(view, { left: r.left + scroller.clientLeft, top: r.top + scroller.clientTop, right: r.left + scroller.clientLeft + scroller.clientWidth, bottom: r.top + scroller.clientTop + scroller.clientHeight }, 0) : view;
-      if (edge && partlyShown(item.box, edge)) failures.push({ kind: "edge", text: item.text, shown: Math.round(Math.min(item.box.bottom, edge.bottom) - Math.max(item.box.top, edge.top)), of: Math.round(item.box.bottom - item.box.top) });
+      const edge = r
+        ? intersection(
+            view,
+            {
+              left: r.left + scroller.clientLeft,
+              top: r.top + scroller.clientTop,
+              right: r.left + scroller.clientLeft + scroller.clientWidth,
+              bottom: r.top + scroller.clientTop + scroller.clientHeight,
+            },
+            0,
+          )
+        : view;
+      if (edge && partlyShown(item.box, edge))
+        failures.push({
+          kind: "edge",
+          text: item.text,
+          shown: Math.round(Math.min(item.box.bottom, edge.bottom) - Math.max(item.box.top, edge.top)),
+          of: Math.round(item.box.bottom - item.box.top),
+        });
     }
   }
   return failures;

@@ -32,7 +32,8 @@ export function matchKey(item: Reminded): string | null {
   const sitting = event.resit ? "resit" : "main";
   if (event.source === "own") return null;
   if (event.source === "ilias") return `${item.kind}|${event.id.replace(ILIAS_DAY, "")}`;
-  if (event.course) return `${item.kind}|course|${event.course.semester}|${event.moduleCode ?? ""}|${event.course.kind}|${event.course.group ?? ""}`;
+  if (event.course)
+    return `${item.kind}|course|${event.course.semester}|${event.moduleCode ?? ""}|${event.course.kind}|${event.course.group ?? ""}`;
   return `${item.kind}|${sitting}|central|${titleKey(event.title)}`;
 }
 
@@ -61,7 +62,11 @@ function moved(old: RemindedMark, item: Reminded): boolean {
  * The changes between the stored marks (`before`; null the first time, a baseline) and the dates as they stand `today`, and the
  * marks to store: one per key that a single date has, plus the stored mark of a key two dates share now.
  */
-export function dateChanges(before: readonly RemindedMark[] | null, now: readonly Reminded[], today: IsoDate): { changes: DateChange[]; marks: RemindedMark[] } {
+export function dateChanges(
+  before: readonly RemindedMark[] | null,
+  now: readonly Reminded[],
+  today: IsoDate,
+): { changes: DateChange[]; marks: RemindedMark[] } {
   const byKey = new Map<string, Reminded[]>();
   // The silent half of one submission (`Reminded.twin`) keeps its own mark: a pair that forms is no move of either, and once the
   // pair parts, a move of the half that went is told. While they ring as one, they move as one: the twin's move is the item's.

@@ -10,14 +10,18 @@ const byIdIn = (root: ElementNode, id: string) => findFirst(root, (e) => attr(e,
 describe("decodeEntities", () => {
   it("decodes numeric and named references in one pass", () => {
     expect(decodeEntities("https&#x3a;&#x2f;&#x2f;a&#X2F;b&#43;c&#x2b")).toBe("https://a/b+c+");
-    expect(decodeEntities("a&amp;b &lt;&gt; &quot;x&quot; &apos;")).toBe("a&b <> \"x\" '");
+    expect(decodeEntities("a&amp;b &lt;&gt; &quot;x&quot; &apos;")).toBe('a&b <> "x" \'');
     expect(decodeEntities("&amp;#x2b;")).toBe("&#x2b;");
     expect(decodeEntities("&unbekannt; &amp ohne &copy;")).toBe("&unbekannt; &amp ohne ©");
     expect(decodeEntities("&auml;&szlig;&colon;&sol;")).toBe("äß:/");
   });
   it("maps C1 references like the HTML standard and replaces invalid code points", () => {
     expect(decodeEntities("&#150;&#128;")).toBe("–€");
-    expect(decodeEntities("&#0;&#x110000;&#xD800;").split("").map((c) => c.codePointAt(0))).toEqual([0xfffd, 0xfffd, 0xfffd]);
+    expect(
+      decodeEntities("&#0;&#x110000;&#xD800;")
+        .split("")
+        .map((c) => c.codePointAt(0)),
+    ).toEqual([0xfffd, 0xfffd, 0xfffd]);
     expect(decodeEntities("&#x1F600;").codePointAt(0)).toBe(0x1f600);
     expect(decodeEntities("&nbsp;").codePointAt(0)).toBe(0xa0);
   });
@@ -27,7 +31,7 @@ describe("parseHtml", () => {
   it("handles entities, void elements, raw text, comments and implied end tags", () => {
     const root = parseHtml(
       '<!DOCTYPE html><div id="a" class=" x  y ">A&amp;B &auml;&#228;&#xE4; &unbekannt; &copy=1<br><img src="i.png">' +
-        "<script>var s = \"<div id='falsch'>\";</script><!-- <div id=\"kommentar\"> --><span title=\"a > b\">C</span></div>" +
+        '<script>var s = "<div id=\'falsch\'>";</script><!-- <div id="kommentar"> --><span title="a > b">C</span></div>' +
         '<P>eins<P>zwei<ul><li>1<li>2</ul><table><tr><td>a<td>b<tr><td>c</table><svg><path d="M0"/><circle/></svg><i>ende</b></i>',
     );
     const a = byIdIn(root, "a");
@@ -35,7 +39,12 @@ describe("parseHtml", () => {
     expect(textOf(a)).toBe("A&B äää &unbekannt; &copy=1 C");
     expect(byIdIn(root, "falsch")).toBeNull();
     expect(byIdIn(root, "kommentar")).toBeNull();
-    expect(attr(findFirst(root, (e) => e.name === "span"), "title")).toBe("a > b");
+    expect(
+      attr(
+        findFirst(root, (e) => e.name === "span"),
+        "title",
+      ),
+    ).toBe("a > b");
     expect(findAll(root, (e) => e.name === "p")).toHaveLength(2);
     expect(findAll(root, (e) => e.name === "li").map(textOf)).toEqual(["1", "2"]);
     expect(findAll(root, (e) => e.name === "td").map(textOf)).toEqual(["a", "b", "c"]);
@@ -45,7 +54,18 @@ describe("parseHtml", () => {
   });
 
   it("never throws on broken input", () => {
-    for (const input of ["", "<", "<<>>", "<div", "<a href='x", "</div></div>", "<!--", "<script>", '<x y="', "&#xFFFFFFF;"]) {
+    for (const input of [
+      "",
+      "<",
+      "<<>>",
+      "<div",
+      "<a href='x",
+      "</div></div>",
+      "<!--",
+      "<script>",
+      '<x y="',
+      "&#xFFFFFFF;",
+    ]) {
       expect(() => textOf(parseHtml(input))).not.toThrow();
     }
   });
@@ -59,7 +79,9 @@ describe("parseHtml", () => {
   });
 
   it("an end tag does not close elements across a table cell", () => {
-    const root = parseHtml('<div id="outer"><table><tr><td><span>a</div>b</span></td><td>c</td></tr></table><p id="after">d</p></div>');
+    const root = parseHtml(
+      '<div id="outer"><table><tr><td><span>a</div>b</span></td><td>c</td></tr></table><p id="after">d</p></div>',
+    );
     const cells = findAll(root, (e) => e.name === "td");
     expect(cells.map(textOf)).toEqual(["ab", "c"]);
     expect(closest(byIdIn(root, "after") as ElementNode, (e) => attr(e, "id") === "outer")).not.toBeNull();
@@ -86,7 +108,11 @@ describe("parseHtml", () => {
 
   it("keeps whitespace inside <pre>, and closes '/>' only in SVG and MathML, as browsers do", () => {
     const pre = findFirst(parseHtml("<pre>a\n  b\n\n<b>c</b>\n\n</pre>"), (e) => e.name === "pre");
-    expect(pre?.children.map((child) => (child.type === "text" ? child.text : `<${child.name}>`))).toEqual(["a\n  b\n\n", "<b>", "\n\n"]);
+    expect(pre?.children.map((child) => (child.type === "text" ? child.text : `<${child.name}>`))).toEqual([
+      "a\n  b\n\n",
+      "<b>",
+      "\n\n",
+    ]);
     const root = parseHtml('<div id="leer"/><span id="drin">x</span><svg><g/><rect/></svg>');
     expect(byIdIn(root, "drin")?.parent?.attrs.id).toBe("leer");
     expect(findFirst(root, (e) => e.name === "rect")?.parent?.name).toBe("svg");
@@ -98,7 +124,8 @@ describe("parseHtml", () => {
   });
 
   it("stays fast and correct on hostile input", () => {
-    const hostile = "<div>".repeat(100_000) + "</span>".repeat(100_000) + "<li><ul>" + "<div>".repeat(1000) + "<li>x".repeat(100_000);
+    const hostile =
+      "<div>".repeat(100_000) + "</span>".repeat(100_000) + "<li><ul>" + "<div>".repeat(1000) + "<li>x".repeat(100_000);
     const { ms } = threadCpu(() => {
       parseHtml(hostile);
       parseHtml("</a".repeat(50_000));

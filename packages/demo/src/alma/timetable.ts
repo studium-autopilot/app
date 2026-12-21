@@ -12,7 +12,16 @@
  * has neither, so a fresh demo's first refresh, which publishes revision 2, finds them as changes (`DEMO_EXCEPTIONS`; the edge
  * case adds its own, `edge/alma.ts`).
  */
-import { addDays, compareText, isTeachingDayIn, publishedCalendar, semesterDates, semesterOfDate, seriesDates, type IsoDate } from "@studium-autopilot/core";
+import {
+  addDays,
+  compareText,
+  isTeachingDayIn,
+  publishedCalendar,
+  semesterDates,
+  semesterOfDate,
+  seriesDates,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { icsLocal, type DemoDay } from "../dates";
 import type { DocumentRevision } from "../documents/files";
 import { BERLIN_ZONE, icsCalendar, icsText, vevent } from "../ics";
@@ -31,16 +40,96 @@ export interface AlmaSeries {
 }
 
 const SERIES: readonly AlmaSeries[] = [
-  { uid: "s100-v", summary: "S100 Mathematische Methoden der Wirtschaftswissenschaft", category: "Vorlesung", weekday: 1, startMinute: 600, endMinute: 720, room: "Kupferbau, Hörsaal 21" },
-  { uid: "b290-s", summary: "B290 Global Strategy", category: "Seminar", weekday: 1, startMinute: 840, endMinute: 960, room: "Brechtbau, Raum 037" },
-  { uid: "b180-v", summary: "B180 Jahresabschluss", category: "Vorlesung", weekday: 2, startMinute: 480, endMinute: 600, room: "Neue Aula, Audimax" },
-  { uid: "e210-v", summary: "E210 Microeconomics II", category: "Vorlesung", weekday: 2, startMinute: 840, endMinute: 960, room: "Kupferbau, Hörsaal 23" },
-  { uid: "e230-v", summary: "E230 Macroeconomics II", category: "Vorlesung", weekday: 3, startMinute: 600, endMinute: 720, room: "Neue Aula, Hörsaal 10" },
-  { uid: "s100-u", summary: "S100 Übung zu Mathematische Methoden der Wirtschaftswissenschaft", category: "Übung", weekday: 3, startMinute: 840, endMinute: 960, room: "Neue Aula, Hörsaal 9" },
-  { uid: "s220-v", summary: "S220 Quantitative Methods", category: "Vorlesung", weekday: 4, startMinute: 480, endMinute: 600, room: "Kupferbau, Hörsaal 21" },
-  { uid: "b180-u", summary: "B180 Übung zum Jahresabschluss", category: "Übung", weekday: 4, startMinute: 600, endMinute: 720, room: "Kupferbau, Hörsaal 22" },
-  { uid: "e210-u", summary: "E210 Exercise Microeconomics II", category: "Übung", weekday: 5, startMinute: 600, endMinute: 720, room: "Neue Aula, Hörsaal 10" },
-  { uid: "ring-v", summary: "Ringvorlesung Nachhaltigkeit", category: "Vorlesung", weekday: 5, startMinute: 960, endMinute: 1080, room: "Kupferbau, Hörsaal 22" },
+  {
+    uid: "s100-v",
+    summary: "S100 Mathematische Methoden der Wirtschaftswissenschaft",
+    category: "Vorlesung",
+    weekday: 1,
+    startMinute: 600,
+    endMinute: 720,
+    room: "Kupferbau, Hörsaal 21",
+  },
+  {
+    uid: "b290-s",
+    summary: "B290 Global Strategy",
+    category: "Seminar",
+    weekday: 1,
+    startMinute: 840,
+    endMinute: 960,
+    room: "Brechtbau, Raum 037",
+  },
+  {
+    uid: "b180-v",
+    summary: "B180 Jahresabschluss",
+    category: "Vorlesung",
+    weekday: 2,
+    startMinute: 480,
+    endMinute: 600,
+    room: "Neue Aula, Audimax",
+  },
+  {
+    uid: "e210-v",
+    summary: "E210 Microeconomics II",
+    category: "Vorlesung",
+    weekday: 2,
+    startMinute: 840,
+    endMinute: 960,
+    room: "Kupferbau, Hörsaal 23",
+  },
+  {
+    uid: "e230-v",
+    summary: "E230 Macroeconomics II",
+    category: "Vorlesung",
+    weekday: 3,
+    startMinute: 600,
+    endMinute: 720,
+    room: "Neue Aula, Hörsaal 10",
+  },
+  {
+    uid: "s100-u",
+    summary: "S100 Übung zu Mathematische Methoden der Wirtschaftswissenschaft",
+    category: "Übung",
+    weekday: 3,
+    startMinute: 840,
+    endMinute: 960,
+    room: "Neue Aula, Hörsaal 9",
+  },
+  {
+    uid: "s220-v",
+    summary: "S220 Quantitative Methods",
+    category: "Vorlesung",
+    weekday: 4,
+    startMinute: 480,
+    endMinute: 600,
+    room: "Kupferbau, Hörsaal 21",
+  },
+  {
+    uid: "b180-u",
+    summary: "B180 Übung zum Jahresabschluss",
+    category: "Übung",
+    weekday: 4,
+    startMinute: 600,
+    endMinute: 720,
+    room: "Kupferbau, Hörsaal 22",
+  },
+  {
+    uid: "e210-u",
+    summary: "E210 Exercise Microeconomics II",
+    category: "Übung",
+    weekday: 5,
+    startMinute: 600,
+    endMinute: 720,
+    room: "Neue Aula, Hörsaal 10",
+  },
+  {
+    uid: "ring-v",
+    summary: "Ringvorlesung Nachhaltigkeit",
+    category: "Vorlesung",
+    weekday: 5,
+    startMinute: 960,
+    endMinute: 1080,
+    room: "Kupferbau, Hörsaal 22",
+  },
 ];
 
 const BYDAY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
@@ -89,47 +178,58 @@ export function almaTimetableFeed(
     const thisWeek = addDays(day.week, series.weekday - 1);
     const inWeek = first <= thisWeek && thisWeek <= last && teaching(thisWeek);
     const here = exceptions.filter((e) => e.uid === series.uid && e.revision === revision && inWeek);
-    const free = seriesDates({ from: first, until: last, weekday: series.weekday, everyWeeks: 1 }, (date) => !teaching(date));
+    const free = seriesDates(
+      { from: first, until: last, weekday: series.weekday, everyWeeks: 1 },
+      (date) => !teaching(date),
+    );
     const excluded = [...free, ...(here.some((e) => e.kind === "cancelled") ? [thisWeek] : [])].sort(compareText);
     const common = [
       `CATEGORIES:${icsText(series.category)}`,
       `URL:https://alma.uni-tuebingen.de:443/alma/pages/startFlow.xhtml?_flowId=detailView-flow&unitId=${900001 + index}&periodId=999`,
     ];
-    events.push(vevent([
-      `DTSTAMP:${stamp}`,
-      `DTSTART;TZID=Europe/Berlin:${icsLocal(first, series.startMinute)}`,
-      `DTEND;TZID=Europe/Berlin:${icsLocal(first, series.endMinute)}`,
-      `SUMMARY:${icsText(series.summary)}`,
-      `UID:${series.uid}@alma.demo`,
-      `RRULE:FREQ=WEEKLY;UNTIL=${icsLocal(last, series.endMinute)};INTERVAL=1;BYDAY=${BYDAY[series.weekday - 1] ?? "MO"}`,
-      `LOCATION:${icsText(series.room)}`,
-      ...common,
-      ...(excluded.length ? [`EXDATE;TZID=Europe/Berlin:${excluded.map((date) => icsLocal(date, series.startMinute)).join(",")}`] : []),
-    ]));
-    for (const change of here.filter((e) => e.kind === "moved")) {
-      events.push(vevent([
+    events.push(
+      vevent([
         `DTSTAMP:${stamp}`,
-        `RECURRENCE-ID;TZID=Europe/Berlin:${icsLocal(thisWeek, series.startMinute)}`,
-        `DTSTART;TZID=Europe/Berlin:${icsLocal(thisWeek, change.startMinute ?? series.startMinute)}`,
-        `DTEND;TZID=Europe/Berlin:${icsLocal(thisWeek, change.endMinute ?? series.endMinute)}`,
+        `DTSTART;TZID=Europe/Berlin:${icsLocal(first, series.startMinute)}`,
+        `DTEND;TZID=Europe/Berlin:${icsLocal(first, series.endMinute)}`,
         `SUMMARY:${icsText(series.summary)}`,
         `UID:${series.uid}@alma.demo`,
-        `LOCATION:${icsText(change.room ?? series.room)}`,
+        `RRULE:FREQ=WEEKLY;UNTIL=${icsLocal(last, series.endMinute)};INTERVAL=1;BYDAY=${BYDAY[series.weekday - 1] ?? "MO"}`,
+        `LOCATION:${icsText(series.room)}`,
         ...common,
-      ]));
+        ...(excluded.length
+          ? [`EXDATE;TZID=Europe/Berlin:${excluded.map((date) => icsLocal(date, series.startMinute)).join(",")}`]
+          : []),
+      ]),
+    );
+    for (const change of here.filter((e) => e.kind === "moved")) {
+      events.push(
+        vevent([
+          `DTSTAMP:${stamp}`,
+          `RECURRENCE-ID;TZID=Europe/Berlin:${icsLocal(thisWeek, series.startMinute)}`,
+          `DTSTART;TZID=Europe/Berlin:${icsLocal(thisWeek, change.startMinute ?? series.startMinute)}`,
+          `DTEND;TZID=Europe/Berlin:${icsLocal(thisWeek, change.endMinute ?? series.endMinute)}`,
+          `SUMMARY:${icsText(series.summary)}`,
+          `UID:${series.uid}@alma.demo`,
+          `LOCATION:${icsText(change.room ?? series.room)}`,
+          ...common,
+        ]),
+      );
     }
     for (const change of here.filter((e) => e.kind === "added")) {
       const date = addDays(day.week, (change.weekday ?? series.weekday) - 1);
       if (!teaching(date)) continue;
-      events.push(vevent([
-        `DTSTAMP:${stamp}`,
-        `DTSTART;TZID=Europe/Berlin:${icsLocal(date, change.startMinute ?? series.startMinute)}`,
-        `DTEND;TZID=Europe/Berlin:${icsLocal(date, change.endMinute ?? series.endMinute)}`,
-        `SUMMARY:${icsText(series.summary)}`,
-        `UID:${series.uid}-${date.replace(/-/g, "")}@alma.demo`,
-        `LOCATION:${icsText(change.room ?? series.room)}`,
-        ...common,
-      ]));
+      events.push(
+        vevent([
+          `DTSTAMP:${stamp}`,
+          `DTSTART;TZID=Europe/Berlin:${icsLocal(date, change.startMinute ?? series.startMinute)}`,
+          `DTEND;TZID=Europe/Berlin:${icsLocal(date, change.endMinute ?? series.endMinute)}`,
+          `SUMMARY:${icsText(series.summary)}`,
+          `UID:${series.uid}-${date.replace(/-/g, "")}@alma.demo`,
+          `LOCATION:${icsText(change.room ?? series.room)}`,
+          ...common,
+        ]),
+      );
     }
   });
   return icsCalendar(HEADER, [BERLIN_ZONE, ...events]);

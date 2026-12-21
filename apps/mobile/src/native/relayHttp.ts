@@ -11,7 +11,8 @@
 import { SYNC_PREFIX } from "@studium-autopilot/relay";
 
 /** The relay's routes below `/v1/sync/`: what `packages/relay/src/server/relay.ts` serves, a pathId and a slot as its ids are. */
-const ROUTE = /^(?:challenge|space|join|join\/claim|label|files|files\/[A-Za-z0-9_-]{22}|devices\/[A-Za-z0-9_-]{1,64})$/;
+const ROUTE =
+  /^(?:challenge|space|join|join\/claim|label|files|files\/[A-Za-z0-9_-]{22}|devices\/[A-Za-z0-9_-]{1,64})$/;
 /** An origin as the config names it: `https://` and a host, no port, path, user or query. */
 const ORIGIN = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 /** The longest any request may take: a 4 MB upload at 100 kB/s, inside the server's 5-minute claim. */
@@ -42,13 +43,23 @@ export type RelayHttp = (request: RelayHttpRequest) => Promise<RelayHttpAnswer |
 
 /** What of a response's body stream this reads. */
 export interface RelayBodyStream {
-  getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array | undefined }>; cancel(reason?: unknown): Promise<void> };
+  getReader(): {
+    read(): Promise<{ done: boolean; value?: Uint8Array | undefined }>;
+    cancel(reason?: unknown): Promise<void>;
+  };
 }
 
 /** What of `fetch` this uses; the global one and expo/fetch both fit. `body`: the answer as a stream, where the platform gives one. */
 export type RelayFetch = (
   url: string,
-  init: { method: RelayMethod; headers: Readonly<Record<string, string>>; body?: Uint8Array | string; credentials: "omit"; redirect: "error"; signal: AbortSignal },
+  init: {
+    method: RelayMethod;
+    headers: Readonly<Record<string, string>>;
+    body?: Uint8Array | string;
+    credentials: "omit";
+    redirect: "error";
+    signal: AbortSignal;
+  },
 ) => Promise<{
   status: number;
   url: string;
@@ -111,10 +122,13 @@ export function relayHttp(origin: string, send: RelayFetch): RelayHttp {
     let timer: ReturnType<typeof setTimeout> | undefined;
     // The time limit ends the call whatever the platform's fetch does with the abort (a body that never ends included).
     const late = new Promise<null>((resolve) => {
-      timer = setTimeout(() => {
-        controller.abort();
-        resolve(null);
-      }, Math.min(timeoutMs, MAX_RELAY_REQUEST_MS));
+      timer = setTimeout(
+        () => {
+          controller.abort();
+          resolve(null);
+        },
+        Math.min(timeoutMs, MAX_RELAY_REQUEST_MS),
+      );
     });
     const exchange = async (): Promise<RelayHttpAnswer | null> => {
       const response = await send(url, {

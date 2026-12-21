@@ -7,7 +7,15 @@
  * the last good list stays and its age keeps counting. On a run that didn't parse the list, the cron also reads Google's root
  * file and mails `attest_roots_changed` when its keys aren't the pinned ones; it never trusts a new root.
  */
-import { compactStatus, revokedSet, rootsDiffer, statusUsable, type Platform, type Status, type StatusSource } from "@studium-autopilot/connector";
+import {
+  compactStatus,
+  revokedSet,
+  rootsDiffer,
+  statusUsable,
+  type Platform,
+  type Status,
+  type StatusSource,
+} from "@studium-autopilot/connector";
 import type { D1Database } from "./d1Store";
 import type { Finding } from "./healthRules";
 import { readCapped } from "./outbound";
@@ -43,7 +51,10 @@ export function d1StatusSource(db: D1Database): StatusSource {
     current(now) {
       if (held === null || now >= held.until) {
         // Requests that come while the read runs share it, until it has run `STATUS_READ_MS`.
-        const entry: { until: number; status: Promise<Status | null> } = { until: now + STATUS_READ_MS, status: Promise.resolve(null) };
+        const entry: { until: number; status: Promise<Status | null> } = {
+          until: now + STATUS_READ_MS,
+          status: Promise.resolve(null),
+        };
         entry.status = db
           .prepare(READ)
           .first<{ serials: string; fetched_at: number }>()
@@ -79,9 +90,17 @@ export interface StatusDeps {
 
 /** A GET of one of Google's files: its body up to `max` on a 200, else null; the status for the log. */
 async function get(deps: StatusDeps, url: string, max: number, since: string | null = null) {
-  const response = await deps.fetch(url, { redirect: "manual", headers: since ? { "if-modified-since": since } : {}, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const response = await deps.fetch(url, {
+    redirect: "manual",
+    headers: since ? { "if-modified-since": since } : {},
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   const bytes = response.status === 200 ? await readCapped(response, max) : (await response.body?.cancel(), null);
-  return { status: response.status, text: bytes && new TextDecoder().decode(bytes), modified: response.headers.get("last-modified") };
+  return {
+    status: response.status,
+    text: bytes && new TextDecoder().decode(bytes),
+    modified: response.headers.get("last-modified"),
+  };
 }
 
 /** `unchanged` (a 304), `stored`, `refused` (a 200 that isn't the list) or `failed`. */
@@ -97,7 +116,9 @@ async function fetchStatus(deps: StatusDeps): Promise<string> {
   const serials = answer.text && compactStatus(answer.text);
   if (!serials) return "refused";
   await db
-    .prepare("INSERT INTO attest_status VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET serials = ?1, last_modified = ?2, fetched_at = ?3")
+    .prepare(
+      "INSERT INTO attest_status VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET serials = ?1, last_modified = ?2, fetched_at = ?3",
+    )
     .bind(serials, answer.modified, now)
     .run();
   return "stored";
@@ -108,7 +129,10 @@ export async function runStatusCron(deps: StatusDeps): Promise<void> {
   const list = await fetchStatus(deps).catch(() => "failed");
   // A run that parsed the list leaves its CPU to that: the roots wait for the next run.
   if (list === "stored" || list === "refused") return deps.log({ attest_status: list });
-  const roots = await get(deps, ROOT_URL, ROOT_MAX_BYTES).then((answer) => (answer.text ? rootsDiffer(deps.platform, answer.text) : null), () => null);
+  const roots = await get(deps, ROOT_URL, ROOT_MAX_BYTES).then(
+    (answer) => (answer.text ? rootsDiffer(deps.platform, answer.text) : null),
+    () => null,
+  );
   if (roots) deps.alert({ name: "attest_roots_changed" });
   deps.log({ attest_status: list, attest_roots: roots ? "changed" : roots === false ? "pinned" : "unreadable" });
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { drawnRows, menuHeight, type RowSpan } from "./menuHeight";
 
 /** Rows a tap high from the list's inset (8 pt), one after the other. */
-const rowsOf = (count: number): RowSpan[] => Array.from({ length: count }, (_, i) => ({ top: 8 + 44 * i, end: 8 + 44 * (i + 1) }));
+const rowsOf = (count: number): RowSpan[] =>
+  Array.from({ length: count }, (_, i) => ({ top: 8 + 44 * i, end: 8 + 44 * (i + 1) }));
 
 describe("drawnRows", () => {
   it("fits the rows to the list as drawn where it measured these rows", () => {

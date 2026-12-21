@@ -21,13 +21,23 @@ describe("row merge", () => {
     for (let i = 0; i < 20; i++) {
       const [a, b, c] = ["a", "b", "c"].map((s) => randomRows(`c${i}${s}`, 10)) as [SyncRow[], SyncRow[], SyncRow[]];
       expect(sorted(mergeRows(a, b))).toEqual(sorted(mergeRows(b, a)));
-      expect(sorted(mergeRows([...mergeRows(a, b).values()], c))).toEqual(sorted(mergeRows(a, [...mergeRows(b, c).values()])));
+      expect(sorted(mergeRows([...mergeRows(a, b).values()], c))).toEqual(
+        sorted(mergeRows(a, [...mergeRows(b, c).values()])),
+      );
       expect(sorted(mergeRows(a, a))).toEqual(sorted(mergeRows(a)));
     }
   });
 
   it("breaks ties deterministically, respects tombstones and assistant effectiveAt, and preserves unknown kinds", () => {
-    const row = (patch: Partial<SyncRow>): SyncRow => ({ kind: "todo", key: "1", value: '{"text":"a"}', t: 100, device: "dA", deleted: false, ...patch });
+    const row = (patch: Partial<SyncRow>): SyncRow => ({
+      kind: "todo",
+      key: "1",
+      value: '{"text":"a"}',
+      t: 100,
+      device: "dA",
+      deleted: false,
+      ...patch,
+    });
     const a = row({ device: "dA", value: '{"v":1}' });
     const b = row({ device: "dB", value: '{"v":2}' });
     expect(mergeRows([a], [b]).get(rowId(a))).toEqual(b);

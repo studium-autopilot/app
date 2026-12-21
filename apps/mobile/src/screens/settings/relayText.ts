@@ -36,7 +36,14 @@ export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "lear
 };
 
 /** What never goes, as the consent's fourth part names it (docs/sync.md › What syncs, Never). */
-export const NEVER_WORDS: readonly string[] = ["Uni-Login", "Mails", "Unterlagen", "Kalender-Links", "KI-Assistenten", "Einstellungen dieses Geräts"];
+export const NEVER_WORDS: readonly string[] = [
+  "Uni-Login",
+  "Mails",
+  "Unterlagen",
+  "Kalender-Links",
+  "KI-Assistenten",
+  "Einstellungen dieses Geräts",
+];
 
 /**
  * When a space with one device ends (docs/relay.md › Retention): one of class `open` 24 hours after it was left with one
@@ -45,7 +52,8 @@ export const NEVER_WORDS: readonly string[] = ["Uni-Login", "Mails", "Unterlagen
 const LONE_END = { open: "24 Stunden", attested: "7 Tagen" } as const;
 
 /** The end of this device's space alone: its class's, as the last listing said; not known yet, both. */
-const loneEnd = (open: boolean | null): string => (open === null ? `${LONE_END.open} oder ${LONE_END.attested}` : open ? LONE_END.open : LONE_END.attested);
+const loneEnd = (open: boolean | null): string =>
+  open === null ? `${LONE_END.open} oder ${LONE_END.attested}` : open ? LONE_END.open : LONE_END.attested;
 
 /**
  * The consent, worded for the device that shows it (design §5): one that sets the sync up draws the key; one that joins gets the key
@@ -59,7 +67,10 @@ export function relayConsentParts(device: "sets-up" | "joins"): readonly { label
       ? "Der Schlüssel entsteht auf dem Gerät, das den Abgleich einrichtet, und verlässt deine Geräte nie unverschlüsselt."
       : "Der Schlüssel kommt mit dem Code von deinem anderen Gerät und verlässt deine Geräte nie unverschlüsselt.";
   // Only a device that can set a space up has the button that shuts a removed device out; one that joins (a PC) points to it.
-  const shutOut = device === "sets-up" ? "„Alle Geräte trennen und neu verbinden“" : "„Alle Geräte trennen und neu verbinden“ auf deinem iPhone oder iPad";
+  const shutOut =
+    device === "sets-up"
+      ? "„Alle Geräte trennen und neu verbinden“"
+      : "„Alle Geräte trennen und neu verbinden“ auf deinem iPhone oder iPad";
   return [
     {
       label: "Was geht",
@@ -124,7 +135,12 @@ export const ADD_DEVICE_DETAIL: Readonly<Record<DeviceWord, string>> = {
 export type RelayEnd = "expired" | "removed" | "no-key" | null;
 
 /** The row's second line, in `warn` where the student should know; and its follow-up. */
-export function relayDetail(status: RelayStatus, demo: boolean, device: DeviceWord, today: IsoDate): { text: string; warn: boolean; end: RelayEnd } {
+export function relayDetail(
+  status: RelayStatus,
+  demo: boolean,
+  device: DeviceWord,
+  today: IsoDate,
+): { text: string; warn: boolean; end: RelayEnd } {
   const line = (text: string, warn = true, end: RelayEnd = null) => ({ text, warn, end });
   if (demo) return line("Nicht im Demo-Modus", false);
   if (!status.on) return line("Mit deinem PC und deinen anderen Geräten, Ende-zu-Ende verschlüsselt", false);
@@ -141,7 +157,11 @@ export function relayDetail(status: RelayStatus, demo: boolean, device: DeviceWo
     case "removed":
       // The server keeps no record of a deleted space: alone, its end is the 24 hours or 7 days without a second device.
       return alone
-        ? line("Der Abgleich wurde beendet, weil kein zweites Gerät dazukam. Deine Daten sind auf diesem Gerät.", true, "expired")
+        ? line(
+            "Der Abgleich wurde beendet, weil kein zweites Gerät dazukam. Deine Daten sind auf diesem Gerät.",
+            true,
+            "expired",
+          )
         : line("Dieses Gerät wurde entfernt. Neu verbinden?", true, "removed");
     case "no-key":
       return line("Schlüssel fehlt (Gerät wiederhergestellt). Neu verbinden?", true, "no-key");
@@ -154,7 +174,8 @@ export function relayDetail(status: RelayStatus, demo: boolean, device: DeviceWo
   }
   if (alone) return line(`Noch kein zweites Gerät. Ohne eins endet der Abgleich nach ${loneEnd(status.open)}.`, false);
   const devices = status.devices === null ? null : count(status.devices, "Gerät", "Geräte");
-  if (status.lastSyncAt !== null) return line(joinParts("Über unseren Server", `zuletzt ${instant(status.lastSyncAt, today)}`, devices), false);
+  if (status.lastSyncAt !== null)
+    return line(joinParts("Über unseren Server", `zuletzt ${instant(status.lastSyncAt, today)}`, devices), false);
   return line(status.running ? "Gleicht über unseren Server ab …" : joinParts("Über unseren Server", devices), false);
 }
 
@@ -167,11 +188,13 @@ export const RELAY_FAILURE_TEXT: Readonly<Record<RelayFailure, string>> = {
   removed: "Dieses Gerät gehört nicht mehr zum Abgleich.",
   paused: "Unser Server ist für heute ausgelastet.",
   "new-devices": "Gerade ist kein Platz für neue Geräte. Versuch es morgen wieder.",
-  "open-full": "Auf unserem Server ist gerade kein Platz für einen neuen Abgleich. Verbinde dieses Gerät mit einem Code von deinem anderen Gerät oder versuch es später noch einmal.",
+  "open-full":
+    "Auf unserem Server ist gerade kein Platz für einen neuen Abgleich. Verbinde dieses Gerät mit einem Code von deinem anderen Gerät oder versuch es später noch einmal.",
   "devices-full": "Es sind schon 8 Geräte verbunden. Entferne zuerst eines.",
   "joins-today": "Für heute sind genug Codes erstellt. Versuch es morgen wieder.",
   "no-join": "Dieser Code gilt nicht. Lass dir auf deinem anderen Gerät einen neuen zeigen.",
-  "gate-off": "Einrichten ist auf unserem Server gerade ausgeschaltet. Verbinde dieses Gerät mit einem Code von deinem anderen Gerät.",
+  "gate-off":
+    "Einrichten ist auf unserem Server gerade ausgeschaltet. Verbinde dieses Gerät mit einem Code von deinem anderen Gerät.",
   "proof-refused": "Unser Server hat die Bestätigung dieses Geräts abgelehnt. Versuch es noch einmal.",
   "challenge-expired": "Die Bestätigung dieses Geräts hat zu lange gedauert. Versuch es noch einmal.",
   "challenge-used": "Diese Bestätigung wurde schon einmal verwendet. Versuch es noch einmal.",
@@ -223,7 +246,9 @@ export const RELAY_CONFIRM = {
 
 /** The code card's line under the code: who came with it, or that it waits. */
 export function joinedLine(joined: readonly string[]): { text: string; joined: boolean } {
-  return joined.length ? { text: `Neues Gerät: ${joinParts(...joined)}`, joined: true } : { text: "Wartet auf dein anderes Gerät", joined: false };
+  return joined.length
+    ? { text: `Neues Gerät: ${joinParts(...joined)}`, joined: true }
+    : { text: "Wartet auf dein anderes Gerät", joined: false };
 }
 
 /** After a join, on the joining device: the device whose code it was. */

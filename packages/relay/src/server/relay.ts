@@ -23,12 +23,20 @@ import { challengeRoute, createRoute, deleteSpaceRoute } from "./space";
 import { rowsOf, type RelayBucket } from "./storage";
 import { runSweep, type SweepReport } from "./sweep";
 
-type Handler = (deps: RelayDeps, request: RelayRequest, context: RequestContext, part: string) => Promise<RelayResponse>;
+type Handler = (
+  deps: RelayDeps,
+  request: RelayRequest,
+  context: RequestContext,
+  part: string,
+) => Promise<RelayResponse>;
 
 /** Each path's methods; `:` marks the path's last part, handed to the handler (a pathId or a slot). */
 const ROUTES: Record<string, Record<string, [string, Handler]>> = {
   challenge: { POST: ["challenge", (deps, request) => challengeRoute(deps, request)] },
-  space: { POST: ["space", (deps, request) => createRoute(deps, request)], DELETE: ["space_delete", (deps, request) => deleteSpaceRoute(deps, request)] },
+  space: {
+    POST: ["space", (deps, request) => createRoute(deps, request)],
+    DELETE: ["space_delete", (deps, request) => deleteSpaceRoute(deps, request)],
+  },
   join: { POST: ["join", (deps, request) => openJoinRoute(deps, request)] },
   "join/claim": { POST: ["join_claim", (deps, request) => claimJoinRoute(deps, request)] },
   label: { PUT: ["label", (deps, request) => labelRoute(deps, request)] },
@@ -42,7 +50,9 @@ const ROUTES: Record<string, Record<string, [string, Handler]>> = {
 
 /** Every route as `<METHOD> <path>`, `:` for a path's last part: the workerd smoke test calls each. */
 export const relayRoutes = (): string[] =>
-  Object.entries(ROUTES).flatMap(([path, methods]) => Object.keys(methods).map((method) => `${method} ${SYNC_PREFIX}${path}`));
+  Object.entries(ROUTES).flatMap(([path, methods]) =>
+    Object.keys(methods).map((method) => `${method} ${SYNC_PREFIX}${path}`),
+  );
 
 function routeOf(path: string): { methods: Record<string, [string, Handler]>; part: string } | null {
   if (!path.startsWith(SYNC_PREFIX)) return null;
@@ -99,20 +109,32 @@ export function createRelay(deps: RelayDeps): Relay {
     const route = routeOf(request.path);
     if (route === null) return without("unknown", refusal(404, "not_found"));
     const handler = route.methods[request.method];
-    if (!handler) return without("unknown", refusal(405, "method_not_allowed", {}, { allow: Object.keys(route.methods).join(", ") }));
+    if (!handler)
+      return without(
+        "unknown",
+        refusal(405, "method_not_allowed", {}, { allow: Object.keys(route.methods).join(", ") }),
+      );
     const [name, handle] = handler;
     const key = credentialKey(request);
-    const standingNow = { step: standing.step, until: standing.until, unauthenticated: standing.totals.unauthenticated };
+    const standingNow = {
+      step: standing.step,
+      until: standing.until,
+      unauthenticated: standing.totals.unauthenticated,
+    };
     const admission = admit(deps, standingNow, name, key === null ? null : devices.refused(key, deps.clock.now()));
     // Refused before D1, so its credential, if any, was never checked: it counts as one without.
     if (admission.kind === "refused") return without(name, admission.response);
     // Past the unauthenticated budget, credentials no device of this isolate's holds are checked in D1 only a few a minute: the
     // whole credential, so a forged token for a known slot is one of them.
     const now = deps.clock.now();
-    const credential = key === null || UNAUTHENTICATED_ROUTES.has(name) ? null : (request.header("authorization") ?? "").trim();
+    const credential =
+      key === null || UNAUTHENTICATED_ROUTES.has(name) ? null : (request.header("authorization") ?? "").trim();
     const probing = credential !== null && standingNow.unauthenticated >= BUDGETS.unauthenticated;
     if (probing && !probes.allowed(credential, now)) {
-      return without(name, refusal(503, "relay_paused", {}, { "retry-after": secondsUntil(deps, probes.windowEnds()) }));
+      return without(
+        name,
+        refusal(503, "relay_paused", {}, { "retry-after": secondsUntil(deps, probes.windowEnds()) }),
+      );
     }
 
     const meter = metered(ledger.db);
@@ -141,7 +163,11 @@ export function createRelay(deps: RelayDeps): Relay {
       // no credential carries, the answers while off) counts into the day's requests only while those are within their own
       // budget, so a flood of them can't use up the devices' share; past it, the three routes are refused as well.
       if (authenticated) ledger.add({ requests: 1 });
-      else ledger.add({ unauthenticated: 1, requests: standing.totals.unauthenticated >= BUDGETS.unauthenticated ? 0 : 1 });
+      else
+        ledger.add({
+          unauthenticated: 1,
+          requests: standing.totals.unauthenticated >= BUDGETS.unauthenticated ? 0 : 1,
+        });
       deps.log({ relay: name, status: response.status });
       context.waitUntil(ledger.settle());
       return response;
@@ -151,7 +177,9 @@ export function createRelay(deps: RelayDeps): Relay {
       // Step 3 skips the janitor and the sweep, but not the joins whose 10 minutes passed: the privacy policy keeps a code's
       // wrapped key up to about an hour after them, and clearing them is one statement through the partial index of open joins.
       if (standing.step === 3) {
-        await clearExpiredJoins({ ...deps, db: ledger.db }, JOINS.perRun).catch(() => deps.log({ relay_cron: "joins_failed" }));
+        await clearExpiredJoins({ ...deps, db: ledger.db }, JOINS.perRun).catch(() =>
+          deps.log({ relay_cron: "joins_failed" }),
+        );
         return null;
       }
       const meter = metered(ledger.db);
@@ -163,8 +191,15 @@ export function createRelay(deps: RelayDeps): Relay {
       // The sweep comes after the janitor, also after one that stopped at its statements (the tally counts both at their most), and
       // only while the rows written leave room for its one write: a janitor that keeps stopping at its statements would otherwise
       // hold the sweep back for days.
-      const sweep = rowsWritten - janitor.usage.rowsWritten >= 1 ? await runSweep(own, budget.sweepPages, budget.sweepPageSize) : null;
-      if (daily) await own.db.prepare("DELETE FROM relay_day WHERE day < ?1").bind(addDays(utcDay(deps), -DAYS_KEPT)).run();
+      const sweep =
+        rowsWritten - janitor.usage.rowsWritten >= 1
+          ? await runSweep(own, budget.sweepPages, budget.sweepPageSize)
+          : null;
+      if (daily)
+        await own.db
+          .prepare("DELETE FROM relay_day WHERE day < ?1")
+          .bind(addDays(utcDay(deps), -DAYS_KEPT))
+          .run();
       ledger.add({ r2Lists: sweep?.pages ?? 0 });
       await ledger.flush();
       return { janitor, sweep };
@@ -174,7 +209,9 @@ export function createRelay(deps: RelayDeps): Relay {
       const totals = await ledger.flush();
       if (totals === null) return null;
       try {
-        const [row] = await rowsOf<BrakeRow>(ledger.db.prepare("SELECT step, until, reasons FROM relay_brake WHERE id = 1"));
+        const [row] = await rowsOf<BrakeRow>(
+          ledger.db.prepare("SELECT step, until, reasons FROM relay_brake WHERE id = 1"),
+        );
         return row ? { totals, brake: row } : null;
       } catch {
         return null;

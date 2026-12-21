@@ -25,7 +25,8 @@ export function requestableProgramme(name: string): string | null {
 export async function askForProgramme(rt: Runtime, name: string): Promise<void> {
   const programme = requestableProgramme(name);
   if (!programme) return;
-  if (rt.device.programmeRequest?.programme !== programme) await setDevice(rt, "programmeRequest", { programme, sentAt: null });
+  if (rt.device.programmeRequest?.programme !== programme)
+    await setDevice(rt, "programmeRequest", { programme, sentAt: null });
   await sendProgrammeRequest(rt);
 }
 
@@ -44,8 +45,13 @@ export async function sendProgrammeRequest(rt: Runtime): Promise<void> {
     rt.changed();
     return;
   }
-  const result = await sendSuggestion(post, { kind: "programme", programme: waiting.programme, appVersion: rt.deps.appVersion });
-  const refused = result.kind === "invalid" || (result.kind === "failed" && result.status >= 400 && result.status < 500);
+  const result = await sendSuggestion(post, {
+    kind: "programme",
+    programme: waiting.programme,
+    appVersion: rt.deps.appVersion,
+  });
+  const refused =
+    result.kind === "invalid" || (result.kind === "failed" && result.status >= 400 && result.status < 500);
   if (result.kind !== "sent" && !refused) return;
   // Only if no newer name replaced it meanwhile.
   if (rt.device.programmeRequest !== waiting) return;

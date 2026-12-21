@@ -6,8 +6,12 @@ import { calendar } from "./testing";
 
 const GOTO = "https://ovidius.uni-tuebingen.de/goto.php";
 const event = (uid: string, start: string, summary: string, url: string, zone = "TZID=Europe/Berlin") => [
-  "DTSTAMP:20261018T080000Z", `UID:${uid}_pr02@https://ovidius.uni-tuebingen.de`,
-  `DTSTART;${zone}:${start}`, `DTEND;${zone}:${start}`, `SUMMARY:${summary}`, `URL;VALUE=URI:${url}`,
+  "DTSTAMP:20261018T080000Z",
+  `UID:${uid}_pr02@https://ovidius.uni-tuebingen.de`,
+  `DTSTART;${zone}:${start}`,
+  `DTEND;${zone}:${start}`,
+  `SUMMARY:${summary}`,
+  `URL;VALUE=URI:${url}`,
 ];
 
 describe("iliasCalendar", () => {
@@ -30,7 +34,9 @@ describe("iliasCalendar", () => {
       ["9005", "other", "2026-11-13", 720, false],
       ["9008", "submission", "2026-11-27", 720, true],
     ]);
-    expect(result.windows).toEqual([{ ref: "7301", title: "Tutorium 1", from: "2026-10-15", fromMinute: 720, url: `${GOTO}/grp/7301` }]);
+    expect(result.windows).toEqual([
+      { ref: "7301", title: "Tutorium 1", from: "2026-10-15", fromMinute: 720, url: `${GOTO}/grp/7301` },
+    ]);
     expect(result.entries).toMatchObject([{ type: "tst", ref: "7401", title: "Zwischentest (Beginn)" }]);
     const events = iliasDeadlineEvents(result.deadlines, { moduleCodeOf: (ref) => (ref === "9001" ? "B110" : null) });
     expect(JSON.stringify(events)).not.toContain("Fuchs77");
@@ -40,9 +46,20 @@ describe("iliasCalendar", () => {
     const real = iliasCalendar(iliasFeed, { until: "2027-03-31" });
     if (real.kind !== "calendar") throw new Error(real.kind);
     expect(real.counts).toEqual({ deadlines: 0, unknownKind: 0, allDay: 0, cancelled: 0, windows: 2, entries: 3 });
-    expect(real.windows.find((w) => w.ref === "9013")).toEqual({ ref: "9013", title: "Beispielgruppe 13", until: "2026-10-26", untilMinute: 0, url: `${GOTO}/grp/9013` });
-    expect(real.entries.filter((e) => e.type === "sess")).toMatchObject([{ title: "Beispielsitzung 4, Teil 1", date: "2026-10-12", startMinute: 615, endMinute: 705 }]);
+    expect(real.windows.find((w) => w.ref === "9013")).toEqual({
+      ref: "9013",
+      title: "Beispielgruppe 13",
+      until: "2026-10-26",
+      untilMinute: 0,
+      url: `${GOTO}/grp/9013`,
+    });
+    expect(real.entries.filter((e) => e.type === "sess")).toMatchObject([
+      { title: "Beispielsitzung 4, Teil 1", date: "2026-10-12", startMinute: 615, endMinute: 705 },
+    ]);
     expect(iliasCalendar("", { until: "2027-03-31" })).toEqual({ kind: "not-calendar" });
-    expect(iliasCalendar(iliasFeed.replace("END:VCALENDAR", ""), { until: "2027-03-31" })).toMatchObject({ kind: "calendar", complete: false });
+    expect(iliasCalendar(iliasFeed.replace("END:VCALENDAR", ""), { until: "2027-03-31" })).toMatchObject({
+      kind: "calendar",
+      complete: false,
+    });
   });
 });

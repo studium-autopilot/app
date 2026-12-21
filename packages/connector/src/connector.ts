@@ -30,7 +30,17 @@ const PER_GRANT = [
   { windowMs: 24 * 60 * MINUTE, max: 5_000 },
 ];
 /** The endpoints a failure is logged under; anything else is `other`, so the log never carries a client's path. */
-const ENDPOINTS = ["/mcp", "/open/mcp", "/authorize", "/token", "/register", "/revoke", "/v1/link", "/v1/snapshot", "/v1/files"];
+const ENDPOINTS = [
+  "/mcp",
+  "/open/mcp",
+  "/authorize",
+  "/token",
+  "/register",
+  "/revoke",
+  "/v1/link",
+  "/v1/snapshot",
+  "/v1/files",
+];
 /** Per client address, for the routes that create rows: a student links one phone and registers a few clients. */
 const PER_ADDRESS = [{ windowMs: 60 * MINUTE, max: 20 }];
 
@@ -43,7 +53,13 @@ export interface Connector {
 }
 
 export function createConnector(deps: ServerDeps & { log?: (entry: LogEntry) => void }): Connector {
-  const shared = { mensa: deps.mensa, central: deps.central, clock: deps.clock, version: deps.version, ...(deps.log ? { log: deps.log } : {}) };
+  const shared = {
+    mensa: deps.mensa,
+    central: deps.central,
+    clock: deps.clock,
+    version: deps.version,
+    ...(deps.log ? { log: deps.log } : {}),
+  };
   const personal = createMcpHandler({
     ...shared,
     ...PERSONAL,
@@ -55,7 +71,13 @@ export function createConnector(deps: ServerDeps & { log?: (entry: LogEntry) => 
 
   const limited = (request: HttpRequest): HttpResponse | null => {
     const taken = creating.take(clientKey(request.address), deps.clock.now());
-    return taken.ok ? null : jsonResponse(429, { error: "rate_limited", retry_after: taken.retryAfter }, { "retry-after": `${taken.retryAfter}` });
+    return taken.ok
+      ? null
+      : jsonResponse(
+          429,
+          { error: "rate_limited", retry_after: taken.retryAfter },
+          { "retry-after": `${taken.retryAfter}` },
+        );
   };
 
   async function route(request: HttpRequest, path: string): Promise<HttpResponse> {
@@ -82,7 +104,11 @@ export function createConnector(deps: ServerDeps & { log?: (entry: LogEntry) => 
     }
     if (path.startsWith(APPROVAL_PATH)) return approvalOpen(deps, request, path.slice(APPROVAL_PATH.length));
     const creatingLink = request.method === "POST" && path === "/v1/link";
-    return (creatingLink ? limited(request) : null) ?? (await linkApi(deps, request, path)) ?? jsonResponse(404, { error: "not_found" });
+    return (
+      (creatingLink ? limited(request) : null) ??
+      (await linkApi(deps, request, path)) ??
+      jsonResponse(404, { error: "not_found" })
+    );
   }
 
   return {
@@ -92,8 +118,12 @@ export function createConnector(deps: ServerDeps & { log?: (entry: LogEntry) => 
         return await route(request, path);
       } catch {
         // D1 refuses writes past the free plan's daily limit until 00:00 UTC: a clean answer clients retry, not a crash page.
-        deps.alert?.({ alert: "failed", endpoint: ENDPOINTS.find((known) => path === known || path.startsWith(`${known}/`)) ?? "other" });
-        if (path === "/authorize" || path === "/authorize/wait" || path.startsWith(APPROVAL_PATH)) return deps.renderPage({ kind: "error", reason: "internal" });
+        deps.alert?.({
+          alert: "failed",
+          endpoint: ENDPOINTS.find((known) => path === known || path.startsWith(`${known}/`)) ?? "other",
+        });
+        if (path === "/authorize" || path === "/authorize/wait" || path.startsWith(APPROVAL_PATH))
+          return deps.renderPage({ kind: "error", reason: "internal" });
         return jsonResponse(503, { error: "temporarily_unavailable" }, { "retry-after": "3600" });
       }
     },

@@ -10,7 +10,28 @@ import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { type Category, CATEGORY_EDGE, CategoryEdge, dateWithDistance, distance, endsSoon, guessWord, joinParts, keepParts, LINE_GAP, orientationLine, PRESSED_OPACITY, ProgressBar, RADIUS, shortDate, SPACE, tileColours, time, Txt, useTheme } from "../../ui";
+import {
+  type Category,
+  CATEGORY_EDGE,
+  CategoryEdge,
+  dateWithDistance,
+  distance,
+  endsSoon,
+  guessWord,
+  joinParts,
+  keepParts,
+  LINE_GAP,
+  orientationLine,
+  PRESSED_OPACITY,
+  ProgressBar,
+  RADIUS,
+  shortDate,
+  SPACE,
+  tileColours,
+  time,
+  Txt,
+  useTheme,
+} from "../../ui";
 
 /** Space between the tiles, and their inner padding: the first screen of a phone holds what Obsidian's dashboard holds. */
 const GAP = SPACE.s;
@@ -41,8 +62,14 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
       sub={
         deadline
           ? deadline.running
-            ? joinParts("läuft", `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`)
-            : joinParts(dateWithDistance(deadline.keyDate, today), deadline.keyMinute !== undefined && time(deadline.keyMinute))
+            ? joinParts(
+                "läuft",
+                `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`,
+              )
+            : joinParts(
+                dateWithDistance(deadline.keyDate, today),
+                deadline.keyMinute !== undefined && time(deadline.keyMinute),
+              )
           : "in den nächsten Wochen"
       }
     />
@@ -66,7 +93,16 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           category="exam"
           onPress={exam ? () => openExam(exam.event.id) : () => openPage("/pruefungen")}
           title={exam ? eventTitle(exam.event) : "Termin folgt"}
-          sub={exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today), examTileTime(exam, today), guessWord(exam)) : undefined}
+          sub={
+            exam
+              ? joinParts(
+                  shortDate(exam.date, today),
+                  distance(exam.date, today),
+                  examTileTime(exam, today),
+                  guessWord(exam),
+                )
+              : undefined
+          }
         />
         <LearnTile />
       </View>
@@ -98,14 +134,31 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
 function CardsTile() {
   const learning = useSnapshotSelector((s) => s.learning);
   const cards = cardsTile(learning.due.new + learning.due.review + learning.due.learning);
-  return <MiniTile label="Karteikarten" category="learning" title={cards.value} sub={cards.sub} onPress={() => openPage("/karteikarten")} />;
+  return (
+    <MiniTile
+      label="Karteikarten"
+      category="learning"
+      title={cards.value}
+      sub={cards.sub}
+      onPress={() => openPage("/karteikarten")}
+    />
+  );
 }
 
 /** What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan: a value or a title (`learnTileText`). */
 function LearnTile() {
   const { learning, plan } = useSnapshotSelector((s) => ({ learning: s.learning, plan: s.plan }), shallowEqual);
   const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
-  return <MiniTile label="Lernen" category="learning" half {...learnTileText(learn.value)} sub={learn.sub} onPress={() => openPage("/lernplan")} />;
+  return (
+    <MiniTile
+      label="Lernen"
+      category="learning"
+      half
+      {...learnTileText(learn.value)}
+      sub={learn.sub}
+      onPress={() => openPage("/lernplan")}
+    />
+  );
 }
 
 interface MiniTileProps {
@@ -127,7 +180,13 @@ interface MiniTileProps {
 }
 
 function MiniTile({ label, category = "neutral", warn, title, value, unit, sub, bar, half, onPress }: MiniTileProps) {
-  const { background, border, edge, label: labelColour, bar: barColour } = tileColours(useTheme(), category, warn === true);
+  const {
+    background,
+    border,
+    edge,
+    label: labelColour,
+    bar: barColour,
+  } = tileColours(useTheme(), category, warn === true);
   const frame = warn ? 1 : StyleSheet.hairlineWidth;
   const body: ReactNode = (
     <View
@@ -153,11 +212,7 @@ function MiniTile({ label, category = "neutral", warn, title, value, unit, sub, 
           </View>
         ) : null}
       </View>
-      {title !== undefined ? (
-        <Txt variant="denseTitle">
-          {title}
-        </Txt>
-      ) : null}
+      {title !== undefined ? <Txt variant="denseTitle">{title}</Txt> : null}
       {value !== undefined ? (
         <View style={styles.value}>
           <Txt variant="section" tabular numberOfLines={2}>
@@ -180,7 +235,11 @@ function MiniTile({ label, category = "neutral", warn, title, value, unit, sub, 
   );
   if (!onPress) return <View style={half ? styles.half : null}>{body}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [half ? styles.half : null, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [half ? styles.half : null, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
+    >
       {body}
     </Pressable>
   );
@@ -191,7 +250,14 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", gap: GAP },
   // Only across a row: in the page's column a flex basis of 0 would take the full-width tile's height.
   half: { flex: 1, minWidth: 0 },
-  tile: { flexGrow: 1, borderRadius: RADIUS.card, paddingHorizontal: SPACE.m, paddingBottom: SPACE.s, gap: LINE_GAP, overflow: "hidden" },
+  tile: {
+    flexGrow: 1,
+    borderRadius: RADIUS.card,
+    paddingHorizontal: SPACE.m,
+    paddingBottom: SPACE.s,
+    gap: LINE_GAP,
+    overflow: "hidden",
+  },
   head: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 16 },
   // The bar sits on the label's line, as in Obsidian's tiles; its own top margin is dropped there.
   bar: { flex: 1, marginTop: -4 },

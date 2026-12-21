@@ -62,11 +62,30 @@ export async function claimFile(deps: RelayDeps, input: ClaimInput): Promise<Cla
   const held = deps.usage?.pending(input.space, input.slot) ?? { day, requests: 0, rowsRead: 0 };
   const counts = held.day === day ? held : { day, requests: 0, rowsRead: 0 };
   const values: RelayValue[] = [
-    input.space, input.path, input.slot, input.size, today(deps), newId(deps.platform), now - TIMES.takeoverMs,
-    LIMITS.loneBytes, LIMITS.spaceBytes, LIMITS.relayBytes, LIMITS.spacePuts, LIMITS.devicePuts, LIMITS.files, until, day,
-    BUDGETS.classA, counts.requests, counts.rowsRead, OPEN.spacePuts, OPEN.spaceBytes,
+    input.space,
+    input.path,
+    input.slot,
+    input.size,
+    today(deps),
+    newId(deps.platform),
+    now - TIMES.takeoverMs,
+    LIMITS.loneBytes,
+    LIMITS.spaceBytes,
+    LIMITS.relayBytes,
+    LIMITS.spacePuts,
+    LIMITS.devicePuts,
+    LIMITS.files,
+    until,
+    day,
+    BUDGETS.classA,
+    counts.requests,
+    counts.rowsRead,
+    OPEN.spacePuts,
+    OPEN.spaceBytes,
   ];
-  const [space] = await deps.db.batch([CLAIM_SPACE, CLAIM_DEVICE, CLAIM_TOTALS, CLAIM_FILE].map((sql) => bound(deps.db, sql, values)));
+  const [space] = await deps.db.batch(
+    [CLAIM_SPACE, CLAIM_DEVICE, CLAIM_TOTALS, CLAIM_FILE].map((sql) => bound(deps.db, sql, values)),
+  );
   const version = (space?.results?.[0] as { seq?: number } | undefined)?.seq;
   if (version !== undefined) {
     deps.usage?.written(input.space, input.slot, counts);
@@ -110,20 +129,28 @@ async function whyRefused(deps: RelayDeps, input: ClaimInput, now: number): Prom
   const day = today(deps);
   if (state.pending_seq !== null && (state.pending_until ?? 0) >= now - TIMES.takeoverMs) return refusal(409, "busy");
   if (state.relay_put_day === utcDay(deps) && state.relay_puts >= BUDGETS.classA) {
-    return refusal(503, "relay_paused", { scope: "writes" }, { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) });
+    return refusal(
+      503,
+      "relay_paused",
+      { scope: "writes" },
+      { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) },
+    );
   }
   const later = { "retry-after": untilTomorrow(deps) };
-  if (state.device_day === day && state.device_puts >= LIMITS.devicePuts) return refusal(429, "device_puts", { max: LIMITS.devicePuts }, later);
+  if (state.device_day === day && state.device_puts >= LIMITS.devicePuts)
+    return refusal(429, "device_puts", { max: LIMITS.devicePuts }, later);
   const open = state.class === "open";
   // An `open` space says so, so the device can tell its student what lifts the limit.
   const which = open ? { open: true } : {};
   const spacePuts = open ? OPEN.spacePuts : LIMITS.spacePuts;
-  if (state.put_day === day && state.puts >= spacePuts) return refusal(429, "space_puts", { max: spacePuts, ...which }, later);
+  if (state.put_day === day && state.puts >= spacePuts)
+    return refusal(429, "space_puts", { max: spacePuts, ...which }, later);
   if (!state.known && state.files >= LIMITS.files) return refusal(507, "too_many_files", { max: LIMITS.files });
   const growth = Math.max(0, input.size - (state.booked ?? 0));
   const lone = state.devices < 2;
   const cap = lone ? LIMITS.loneBytes : open ? OPEN.spaceBytes : LIMITS.spaceBytes;
   if (growth > 0 && state.bytes + growth > cap) return refusal(507, "space_full", { lone, max: cap, ...which });
-  if (growth > 0 && state.relay_bytes + growth > LIMITS.relayBytes) return refusal(503, "relay_storage_full", { scope: "writes" });
+  if (growth > 0 && state.relay_bytes + growth > LIMITS.relayBytes)
+    return refusal(503, "relay_storage_full", { scope: "writes" });
   return refusal(409, "busy");
 }

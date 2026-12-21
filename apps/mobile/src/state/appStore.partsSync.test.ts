@@ -57,6 +57,7 @@ describe("a degree made of parts on two devices", () => {
     clock.advance(MIN);
     await ipad.store.sync();
     await phone.store.sync();
-    for (const device of [phone, ipad]) expect(device.store.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
+    for (const device of [phone, ipad])
+      expect(device.store.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
   });
 });

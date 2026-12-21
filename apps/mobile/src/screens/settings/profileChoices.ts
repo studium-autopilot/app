@@ -34,7 +34,9 @@ export function defaultStudyStart(today: IsoDate): SemesterName {
 export function studyStartChoices(today: IsoDate, chosen: SemesterName | null = null): SemesterName[] {
   const latest = nextSemester(semesterOfDate(today), 1);
   const choices = Array.from({ length: 13 }, (_, i) => nextSemester(latest, -i));
-  return chosen === null || choices.includes(chosen) ? choices : [...choices, chosen].sort((a, b) => compareSemesters(b, a));
+  return chosen === null || choices.includes(chosen)
+    ? choices
+    : [...choices, chosen].sort((a, b) => compareSemesters(b, a));
 }
 
 /** The programme's Varianten and "noch offen"; none where it has a single Variante, which is chosen from the start. */
@@ -47,14 +49,24 @@ export function trackChoices(catalog: Pick<ProgrammeCatalog, "tracks">): { key: 
  * Semesters to mark as Urlaubssemester: from the study start (without one, the current semester) to the coming one, plus any
  * already marked outside that range, so it can be unmarked.
  */
-export function leaveChoices(studyStart: SemesterName | null, today: IsoDate, marked: readonly SemesterName[]): SemesterName[] {
+export function leaveChoices(
+  studyStart: SemesterName | null,
+  today: IsoDate,
+  marked: readonly SemesterName[],
+): SemesterName[] {
   const latest = nextSemester(semesterOfDate(today), 1);
   const choices = new Set(marked);
-  for (let name = studyStart ?? semesterOfDate(today); compareSemesters(name, latest) <= 0; name = nextSemester(name)) choices.add(name);
+  for (let name = studyStart ?? semesterOfDate(today); compareSemesters(name, latest) <= 0; name = nextSemester(name))
+    choices.add(name);
   return [...choices].sort(compareSemesters);
 }
 
-const DEGREE_LABEL: Readonly<Record<Degree, string>> = { bachelor: "Bachelor", master: "Master", teaching: "Lehramt", minor: "Nebenfach" };
+const DEGREE_LABEL: Readonly<Record<Degree, string>> = {
+  bachelor: "Bachelor",
+  master: "Master",
+  teaching: "Lehramt",
+  minor: "Nebenfach",
+};
 
 /** The faculties as students say them, in the picker's order (alphabetical). */
 const FACULTY_LABEL: Readonly<Record<Faculty, string>> = {
@@ -134,7 +146,9 @@ export function partInSlot(degree: DegreeParts): ProgrammeId | undefined {
  * ("Betriebswirtschaftslehre", not "Nebenfach Betriebswirtschaftslehre (Bachelor)": the step says which slot), its POs left to
  * the study start as the programme step leaves them; under its faculty where the list holds several, as the programme picker.
  */
-export function partSections(options: readonly Programme[]): { faculty: Faculty; label: string | null; rows: PickerRow[] }[] {
+export function partSections(
+  options: readonly Programme[],
+): { faculty: Faculty; label: string | null; rows: PickerRow[] }[] {
   const families = programmeFamilies(options);
   const faculties = FACULTY_ORDER.filter((faculty) => families.some((family) => family.faculty === faculty));
   return faculties.map((faculty) => ({
@@ -179,6 +193,9 @@ export function poMeta(po: PoValidity): string | null {
  */
 export function rowNames(names: readonly string[]): string[] {
   const first = (name: string) => name.split(" ", 1)[0] ?? "";
-  const shared = names.length > 1 && names.every((name) => name.includes(" ") && first(name) === first(names[0] ?? "")) ? first(names[0] ?? "") : null;
+  const shared =
+    names.length > 1 && names.every((name) => name.includes(" ") && first(name) === first(names[0] ?? ""))
+      ? first(names[0] ?? "")
+      : null;
   return names.map((name) => (shared ? name.slice(shared.length + 1) : name));
 }

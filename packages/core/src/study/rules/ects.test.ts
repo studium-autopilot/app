@@ -7,7 +7,8 @@ import { studyProgress } from "../view/progress";
 import { ectsSummary, type OwnCourse } from "./ects";
 
 const today = "2026-10-18";
-const summary = (modules: ModuleState[], courses: OwnCourse[] = [], p = profile()) => ectsSummary(studyData({ modules, courses, profile: p }), today);
+const summary = (modules: ModuleState[], courses: OwnCourse[] = [], p = profile()) =>
+  ectsSummary(studyData({ modules, courses, profile: p }), today);
 const orientation = (modules: ModuleState[], p = profile()) => {
   const result = summary(modules, [], p).orientation;
   if (!result) throw new Error("EcoBA has an Orientierungsprüfung");
@@ -24,7 +25,13 @@ describe("ECTS", () => {
       state("SQ888", { status: "passed" }),
     ]);
     expect(result).toMatchObject({ earned: 12, total: 180, additional: 6, additionalMax: 30 });
-    expect(result.blocks.find((b) => b.block === "compulsory")).toEqual({ block: "compulsory", earned: 12, done: 12, min: 84, max: 84 });
+    expect(result.blocks.find((b) => b.block === "compulsory")).toEqual({
+      block: "compulsory",
+      earned: 12,
+      done: 12,
+      min: 84,
+      max: 84,
+    });
   });
 
   it("counts key-skills courses up to 9 while SQ100 is open, then only SQ100 itself; older rows count there", () => {
@@ -43,7 +50,13 @@ describe("ECTS", () => {
 
   it("counts toward the total only what a block of the track takes, as the blocks add up", () => {
     const economics = forTrack(catalog.rules, "economics");
-    const ownOnly = { ...catalog, rules: { ...catalog.rules, economics: { ...economics, blocks: economics.blocks.filter((b) => b.pool.kind === "own") } } };
+    const ownOnly = {
+      ...catalog,
+      rules: {
+        ...catalog.rules,
+        economics: { ...economics, blocks: economics.blocks.filter((b) => b.pool.kind === "own") },
+      },
+    };
     const result = ectsSummary(studyData({ catalog: ownOnly, modules: [state("B110", { status: "passed" })] }), today);
     expect(result.earned).toBe(result.blocks.reduce((total, block) => total + block.earned, 0));
     expect(result.earned).toBe(0);
@@ -56,9 +69,15 @@ describe("ECTS", () => {
 
 describe("Orientierungsprüfung", () => {
   it("is counted in ECTS (24 from the six modules), capped at the requirement", () => {
-    const two = orientation([state("B110", { status: "passed" }), state("S100", { status: "recognised" }), state("B180", { status: "passed" })]);
+    const two = orientation([
+      state("B110", { status: "passed" }),
+      state("S100", { status: "recognised" }),
+      state("B180", { status: "passed" }),
+    ]);
     expect(two).toMatchObject({ ects: 12, required: 24, passed: ["B110", "S100"], met: false });
-    const all = orientation(["B110", "S100", "S110", "E101", "S111", "B200"].map((code) => state(code, { status: "passed" })));
+    const all = orientation(
+      ["B110", "S100", "S110", "E101", "S111", "B200"].map((code) => state(code, { status: "passed" })),
+    );
     expect(all).toMatchObject({ ects: 24, met: true });
   });
 
@@ -71,9 +90,13 @@ describe("Orientierungsprüfung", () => {
       { modules: ["E101", "S111", "B200"], requiredEcts: 12 },
     ];
     const rules = Object.fromEntries(
-      Object.entries(catalog.rules).map(([id, r]) => [id, r.orientation ? { ...r, orientation: { ...r.orientation, groups } } : r]),
+      Object.entries(catalog.rules).map(([id, r]) => [
+        id,
+        r.orientation ? { ...r, orientation: { ...r.orientation, groups } } : r,
+      ]),
     );
-    const grouped = (modules: ModuleState[]) => ectsSummary(studyData({ catalog: { ...catalog, rules }, modules }), today).orientation;
+    const grouped = (modules: ModuleState[]) =>
+      ectsSummary(studyData({ catalog: { ...catalog, rules }, modules }), today).orientation;
     // 24 ECTS, but the second group has 6 of its 12: 18 count until it has them.
     expect(grouped(four)).toMatchObject({ ects: 18, required: 24, met: false });
     expect(grouped([...four, state("S111", { status: "passed" })])).toMatchObject({ ects: 24, met: true });
@@ -92,7 +115,9 @@ describe("Orientierungsprüfung", () => {
   });
 
   it("has no deadline for all exams and no cap on additional modules where the ordinance sets none", () => {
-    const rules = Object.fromEntries(Object.entries(catalog.rules).map(([id, r]) => [id, { ...r, maxStudySemesters: null, additionalMaxEcts: null }]));
+    const rules = Object.fromEntries(
+      Object.entries(catalog.rules).map(([id, r]) => [id, { ...r, maxStudySemesters: null, additionalMaxEcts: null }]),
+    );
     const unbounded = studyData({ catalog: { ...catalog, rules } });
     expect(ectsSummary(unbounded, today)).toMatchObject({ finalDeadline: null, additionalMax: null });
     expect(studyProgress(unbounded, today).milestones.map((m) => m.kind)).not.toContain("allExams");

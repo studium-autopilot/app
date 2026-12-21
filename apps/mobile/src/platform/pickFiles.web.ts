@@ -30,7 +30,11 @@ export async function pickFiles(maxBytes: number): Promise<{ files: PickedFile[]
     if ((asset.size ?? asset.file?.size ?? 0) > maxBytes) {
       tooLarge.push(asset.name);
     } else {
-      files.push({ name: asset.name, mimeType: asset.mimeType || "application/octet-stream", bytes: await bytesOf(asset) });
+      files.push({
+        name: asset.name,
+        mimeType: asset.mimeType || "application/octet-stream",
+        bytes: await bytesOf(asset),
+      });
     }
     // The picker's address for the file isn't needed once read, as the device's cache copy isn't.
     URL.revokeObjectURL(asset.uri);

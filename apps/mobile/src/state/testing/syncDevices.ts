@@ -64,7 +64,12 @@ export async function held(env: TestEnvironment) {
 }
 
 /** Rates the session's cards in turn with `ratings`, then undoes the last `undo` of them. */
-export async function learn(store: AppStoreHandle, deckId: string, ratings: readonly (1 | 2 | 3 | 4)[], undo = 0): Promise<void> {
+export async function learn(
+  store: AppStoreHandle,
+  deckId: string,
+  ratings: readonly (1 | 2 | 3 | 4)[],
+  undo = 0,
+): Promise<void> {
   const session = await store.actions.startLearning({ deckId });
   for (const rating of ratings) {
     if (!session.getSnapshot().card) break;

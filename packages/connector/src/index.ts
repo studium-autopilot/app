@@ -41,7 +41,13 @@ export type {
   WaitingDeck,
 } from "./store";
 /** The files an assistant asks for (docs/connector.md › Files): the store the Worker implements and how it waits and wakes. */
-export { type FileKind, type FileRequestRecord, type FileState, type FileStore, type FileUnavailable } from "./file/fileStore";
+export {
+  type FileKind,
+  type FileRequestRecord,
+  type FileState,
+  type FileStore,
+  type FileUnavailable,
+} from "./file/fileStore";
 export type { FilePusher, FileWake, PushResult } from "./file/fileAccess";
 export type { PushTarget } from "./file/pushTarget";
 export { MAX_SEALED_FILE_BYTES } from "./file/fileBlob";
@@ -58,4 +64,12 @@ export { OPEN_KIND, type WorkHashing, type WorkTerms } from "./attest/work";
 export { appleAppAttest } from "./attest/appleRoot";
 export { androidKeyAttester, googleAndroidKey, type AndroidKeyConfig } from "./attest/androidKey";
 export { rootsDiffer } from "./attest/googleRoots";
-export { compactStatus, revokedSet, STATUS_ALERT_MS, STATUS_OFF_MS, statusUsable, type Status, type StatusSource } from "./attest/revocation";
+export {
+  compactStatus,
+  revokedSet,
+  STATUS_ALERT_MS,
+  STATUS_OFF_MS,
+  statusUsable,
+  type Status,
+  type StatusSource,
+} from "./attest/revocation";

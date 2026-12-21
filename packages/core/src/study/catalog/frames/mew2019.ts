@@ -8,8 +8,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK_2019 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Medienwissenschaft 2019", ref, page, kind: "ordinance", url: AMTLBEK_2019 });
+const AMTLBEK_2019 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Medienwissenschaft 2019",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2019,
+});
 
 export const MEW_2019: Frame = {
   id: "mew2019",

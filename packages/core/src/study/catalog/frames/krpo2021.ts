@@ -7,8 +7,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK_2021 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
-const krpo = (ref: string, page: string): RuleSource => ({ doc: "KRPO 2021", ref, page, kind: "ordinance", url: AMTLBEK_2021 });
+const AMTLBEK_2021 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
+const krpo = (ref: string, page: string): RuleSource => ({
+  doc: "KRPO 2021",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2021,
+});
 
 export const KRPO_2021: Frame = {
   id: "krpo2021",
@@ -41,8 +48,14 @@ export const KRPO_2021: Frame = {
     },
     decimals: 1,
     cut: true,
-    wording: "Fachgesamtnoten von Hauptfach und Nebenfach nach ihren CP gewichtet, die überfachlichen Kompetenzen unbenotet und nicht mitgezählt (bei 180 CP 99 : 60)",
-    sources: [krpo("§ 35 Abs. 2 S. 1 und 2", "S. 109"), krpo("§ 2 Abs. 3 S. 3", "S. 91"), krpo("§ 35 Abs. 2 S. 3", "S. 109"), krpo("§ 35 Abs. 3", "S. 109")],
+    wording:
+      "Fachgesamtnoten von Hauptfach und Nebenfach nach ihren CP gewichtet, die überfachlichen Kompetenzen unbenotet und nicht mitgezählt (bei 180 CP 99 : 60)",
+    sources: [
+      krpo("§ 35 Abs. 2 S. 1 und 2", "S. 109"),
+      krpo("§ 2 Abs. 3 S. 3", "S. 91"),
+      krpo("§ 35 Abs. 2 S. 3", "S. 109"),
+      krpo("§ 35 Abs. 3", "S. 109"),
+    ],
   },
   combination: { sources: [krpo("§ 3 Abs. 1", "S. 92")] },
 };

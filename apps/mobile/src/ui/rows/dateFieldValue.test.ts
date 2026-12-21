@@ -9,7 +9,8 @@ describe("the browser's date field (Neuer Termin › Datum on Windows)", () => {
   });
 
   it("takes nothing while it is half typed, and no day that doesn't exist", () => {
-    for (const value of ["", "2026-12", "2027-02-29", "2026-13-01", "10.12.2026", "+02026-12-10"]) expect(fieldDay(value)).toBeNull();
+    for (const value of ["", "2026-12", "2027-02-29", "2026-13-01", "10.12.2026", "+02026-12-10"])
+      expect(fieldDay(value)).toBeNull();
     // A year typed digit by digit is a value at each digit; only the fourth makes it a year a study has.
     for (const value of ["0002-12-05", "0020-12-05", "0202-12-05"]) expect(fieldDay(value)).toBeNull();
     expect(fieldDay("2026-12-05")).toBe("2026-12-05");

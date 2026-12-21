@@ -33,7 +33,8 @@ const LOGIN_PROBLEM_TEXT: Readonly<Record<Problem, string>> = {
   down: "ILIAS ist gerade nicht erreichbar. Versuch es später noch einmal.",
   offline: "Keine Verbindung zum Internet.",
   "vpn-required": vpnLoginText(desktopScreens()),
-  "no-folder": "Auf diesem Gerät kann die App deine Unterlagen noch in keinem Ordner ablegen, darum geht vorerst nur die Demo (Benutzername „demo“).",
+  "no-folder":
+    "Auf diesem Gerät kann die App deine Unterlagen noch in keinem Ordner ablegen, darum geht vorerst nur die Demo (Benutzername „demo“).",
   "pick-folder": "Wähl zuerst den Ordner für deine Unterlagen.",
 };
 
@@ -70,7 +71,9 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
     }
     setProblem(null);
     // The password leaves the field however the sign-in ends, a throw too.
-    const done = await run("run", () => actions.saveUniLogin(userName.trim(), password).finally(() => alive() && setPassword(""))).catch(() => null);
+    const done = await run("run", () =>
+      actions.saveUniLogin(userName.trim(), password).finally(() => alive() && setPassword("")),
+    ).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     const outcome = done ? done.value : "unclear";
     if (outcome === "verified" || outcome === "demo") onDone(outcome);
@@ -82,8 +85,28 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
   return {
     fields: (
       <>
-        <TextField label="Benutzername" value={userName} onChangeText={setUserName} autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="username" placeholder="zxabc01" returnKeyType="next" />
-        <TextField label="Passwort" value={password} onChangeText={setPassword} secureTextEntry textContentType="password" autoComplete={passwordAutoComplete(Platform.OS)} returnKeyType="go" onSubmitEditing={() => void submit()} problem={problem ? LOGIN_PROBLEM_TEXT[problem] : null} />
+        <TextField
+          label="Benutzername"
+          value={userName}
+          onChangeText={setUserName}
+          autoCapitalize="none"
+          autoCorrect={false}
+          textContentType="username"
+          autoComplete="username"
+          placeholder="zxabc01"
+          returnKeyType="next"
+        />
+        <TextField
+          label="Passwort"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          textContentType="password"
+          autoComplete={passwordAutoComplete(Platform.OS)}
+          returnKeyType="go"
+          onSubmitEditing={() => void submit()}
+          problem={problem ? LOGIN_PROBLEM_TEXT[problem] : null}
+        />
       </>
     ),
     remedy:
@@ -92,7 +115,12 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
       ) : problem === "pick-folder" && folderChoice ? (
         <Button label="Ordner wählen" icon="folder" wide onPress={() => void pickFolder()} />
       ) : problem === "vpn-required" ? (
-        <Button label={eduVpnLink(desktopScreens(), Platform.OS).label} icon="safari" wide onPress={() => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url)} />
+        <Button
+          label={eduVpnLink(desktopScreens(), Platform.OS).label}
+          icon="safari"
+          wide
+          onPress={() => void Linking.openURL(eduVpnLink(desktopScreens(), Platform.OS).url)}
+        />
       ) : null,
     connect: { busy, disabled: !userName.trim() || !password, onPress: () => void submit() },
     prefill: setUserName,

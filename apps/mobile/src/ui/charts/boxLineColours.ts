@@ -10,7 +10,9 @@ import type { Theme } from "../tokens/theme";
 export function roomLineColour(item: GridItem, usual: UsualSlot, theme: Theme): string {
   if (roomChanged(item, usual)) return changeColour(theme);
   const quietCancel = item.cancelReason === "break" || item.cancelReason === "dayOff";
-  return item.exception || quietCancel || item.placeholder ? theme.colors.muted : theme.roomColour(item.kind === "lecture");
+  return item.exception || quietCancel || item.placeholder
+    ? theme.colors.muted
+    : theme.roomColour(item.kind === "lecture");
 }
 
 /** What changed, in amber on a changed session's fill. */

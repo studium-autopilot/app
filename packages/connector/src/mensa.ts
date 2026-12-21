@@ -18,13 +18,22 @@ export const MENSA_RETRY_MS = 5 * 60_000;
 /** Past a page's own time limit and a wait for its start. A session whose transport ends sooner passes its own `runningMs`. */
 const DEFAULT_RUNNING_MS = 2 * LIMITS.pageTimeoutMs;
 
-export type MensaPlan = { kind: "ok"; fetchedAt: number; days: readonly MealDay[] } | { kind: "unavailable" } | { kind: "busy" };
+export type MensaPlan =
+  | { kind: "ok"; fetchedAt: number; days: readonly MealDay[] }
+  | { kind: "unavailable" }
+  | { kind: "busy" };
 
 export interface MensaSource {
   plan(canteen: CanteenId): Promise<MensaPlan>;
 }
 
-export function createMensaSource(deps: { session: Session; clock: Clock; maxAgeMs?: number; retryMs?: number; runningMs?: number }): MensaSource {
+export function createMensaSource(deps: {
+  session: Session;
+  clock: Clock;
+  maxAgeMs?: number;
+  retryMs?: number;
+  runningMs?: number;
+}): MensaSource {
   const maxAge = deps.maxAgeMs ?? MENSA_MAX_AGE_MS;
   const retry = deps.retryMs ?? MENSA_RETRY_MS;
   const runningFor = deps.runningMs ?? DEFAULT_RUNNING_MS;

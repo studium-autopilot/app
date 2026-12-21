@@ -23,7 +23,11 @@ export type FeedRead = Read<string> | LoginFailed | Unavailable;
 export type FeedFetch = { kind: "text"; text: string } | { kind: "dead"; status: number } | Unavailable;
 
 /** Fetches a feed through its service's session (allowlist, throttle). 429 and 5xx, for Alma also its 403 brake, are `unavailable`. */
-export async function fetchFeed(session: Session, url: string, signal: AbortSignalLike | null = null): Promise<FeedFetch> {
+export async function fetchFeed(
+  session: Session,
+  url: string,
+  signal: AbortSignalLike | null = null,
+): Promise<FeedFetch> {
   const page = await session.fetchPage({ url, signal });
   const unavailable = unavailableStatus(page.status, page.headers, session.service === "alma" ? ALMA_BRAKES : [429]);
   if (unavailable) return unavailable;
@@ -51,10 +55,16 @@ export type RenewResult =
   | { kind: "failed"; read: Exclude<FeedRead, { kind: "ok" }> };
 
 /** A new link for a feed whose stored one (`currentUrl`, "" for none) stopped working, unless one was tried within 24 h. */
-export async function renewFeedLink(feed: FeedId, currentUrl: string, deps: FeedRenewalDeps, signal: AbortSignalLike | null = null): Promise<RenewResult> {
+export async function renewFeedLink(
+  feed: FeedId,
+  currentUrl: string,
+  deps: FeedRenewalDeps,
+  signal: AbortSignalLike | null = null,
+): Promise<RenewResult> {
   const last = await deps.store.lastRenewal(feed);
   const now = deps.clock.now();
-  if (last !== null && now - last < RENEWAL_INTERVAL_MS) return { kind: "skipped", nextAttemptAt: last + RENEWAL_INTERVAL_MS };
+  if (last !== null && now - last < RENEWAL_INTERVAL_MS)
+    return { kind: "skipped", nextAttemptAt: last + RENEWAL_INTERVAL_MS };
   await deps.store.setLastRenewal(feed, now);
   const read = await deps.discover(signal);
   if (read.kind !== "ok") return { kind: "failed", read };

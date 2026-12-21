@@ -7,7 +7,17 @@ import type { CourseRow, GroupRow } from "./types";
 
 const group = (refId: string, title: string, heading = ""): GroupRow => ({ refId, title, description: "", heading });
 const course = (refId: string, moduleCode: string): CourseRow => ({
-  refId, type: "crs", title: "Kurs", description: "", moduleCode, position: 0, topFolder: "", subfolder: "", firstSeenAt: 0, removedAt: null, completeAt: null,
+  refId,
+  type: "crs",
+  title: "Kurs",
+  description: "",
+  moduleCode,
+  position: 0,
+  topFolder: "",
+  subfolder: "",
+  firstSeenAt: 0,
+  removedAt: null,
+  completeAt: null,
 });
 
 async function groupsOf(catalogId: string, rows: readonly GroupRow[]) {
@@ -30,13 +40,21 @@ describe("myIliasGroups", () => {
       // None of the student's codes: the first distinctive one still names the module.
       ["Tutorium Gruppe 2", "B110"],
     ]);
-    expect(await groupsOf("ma-peace-research-and-international-relations-po2024", [group("4", "M13 Peace Education, Tutorial 1")])).toEqual([
-      ["M13 Peace Education, Tutorial 1", "PIR-M13"],
-    ]);
+    expect(
+      await groupsOf("ma-peace-research-and-international-relations-po2024", [
+        group("4", "M13 Peace Education, Tutorial 1"),
+      ]),
+    ).toEqual([["M13 Peace Education, Tutorial 1", "PIR-M13"]]);
   });
 
   it("reads Wirtschaftswissenschaft's groups as before", async () => {
-    expect(await groupsOf("ecoba-po2023", [group("5", "Übung B110 Gruppe 2"), group("6", "Tutorium 4", "B180 Jahresabschluss"), group("7", "Tutorium 5")])).toEqual([
+    expect(
+      await groupsOf("ecoba-po2023", [
+        group("5", "Übung B110 Gruppe 2"),
+        group("6", "Tutorium 4", "B180 Jahresabschluss"),
+        group("7", "Tutorium 5"),
+      ]),
+    ).toEqual([
       ["Übung B110 Gruppe 2", "B110"],
       ["Tutorium 4", "B180"],
       ["Tutorium 5", null],

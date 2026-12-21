@@ -17,7 +17,11 @@ const CHANNEL: Readonly<Record<V1Channel["art"], SourceChannelKind>> = {
   rundmail: "circular",
 };
 
-const STATUS: Readonly<Record<V1Channel["status"], SourceChannelStatus>> = { geprueft: "checked", bald: "soon", gestoert: "disturbed" };
+const STATUS: Readonly<Record<V1Channel["status"], SourceChannelStatus>> = {
+  geprueft: "checked",
+  bald: "soon",
+  gestoert: "disturbed",
+};
 
 export function adaptSourceGroups(entries: readonly V1SourceGroup[]): SourceGroup[] {
   return entries.map((entry) => ({

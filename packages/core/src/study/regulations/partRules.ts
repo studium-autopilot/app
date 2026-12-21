@@ -15,12 +15,17 @@ import type { ExamProcedure, StudyRules } from "./types";
  * A part the app has no catalog for (an invented one in a test) lists nothing and has no rules of its own.
  */
 function partOf(catalog: Pick<ProgrammeCatalog, "composition">, code: ModuleCode): string | null {
-  const lists = (id: string) => PROGRAMMES.some((programme) => programme.id === id) && bundledCatalog(id).modules.some((module) => module.code === code);
+  const lists = (id: string) =>
+    PROGRAMMES.some((programme) => programme.id === id) &&
+    bundledCatalog(id).modules.some((module) => module.code === code);
   return catalog.composition?.parts.find((part) => lists(part.id))?.id ?? null;
 }
 
 /** The exam rules a module's exams follow: its part's general part in a degree made of parts, else the programme's. */
-export function moduleProcedureOf(catalog: Pick<ProgrammeCatalog, "id" | "composition">, code: ModuleCode | null | undefined): ExamProcedure | null {
+export function moduleProcedureOf(
+  catalog: Pick<ProgrammeCatalog, "id" | "composition">,
+  code: ModuleCode | null | undefined,
+): ExamProcedure | null {
   const part = code ? partOf(catalog, code) : null;
   return (part === null ? null : examProcedureOf(part)) ?? examProcedureOf(catalog.id);
 }

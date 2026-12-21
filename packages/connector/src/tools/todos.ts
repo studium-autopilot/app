@@ -26,7 +26,18 @@ export const todos: ToolDefinition = {
     const rows = snapshot.todos
       .filter((todo) => (withDone || !todo.done) && matches(filter.codes, todo.module))
       .sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0))
-      .map((todo) => compact({ text: todo.text, module: todo.module, due: todo.due, overdue: !todo.done && todo.due !== undefined && todo.due < today, done: todo.done }));
-    return { ok: true, value: fitList(personal(record, clock.now(), { todos: rows }), "todos", () => NEXT.narrow("todos")) };
+      .map((todo) =>
+        compact({
+          text: todo.text,
+          module: todo.module,
+          due: todo.due,
+          overdue: !todo.done && todo.due !== undefined && todo.due < today,
+          done: todo.done,
+        }),
+      );
+    return {
+      ok: true,
+      value: fitList(personal(record, clock.now(), { todos: rows }), "todos", () => NEXT.narrow("todos")),
+    };
   },
 };

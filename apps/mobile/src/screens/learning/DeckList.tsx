@@ -7,7 +7,25 @@ import { CardStats, useMaturityMarks } from "./CardStats";
 import { maturity, sessionMinutes, todayLine } from "./cardStatsModel";
 import { CHECK_LABEL, checkLine, stageText } from "./checkText";
 import { learn, openCheckMenu } from "./deckMenus";
-import { Button, cardKinds, cardsForToday, ChoiceChips, count, DenseRow, joinParts, keepParts, partRuns, RowGroup, SegmentBar, Sheet, SPACE, TextField, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  cardKinds,
+  cardsForToday,
+  ChoiceChips,
+  count,
+  DenseRow,
+  joinParts,
+  keepParts,
+  partRuns,
+  RowGroup,
+  SegmentBar,
+  Sheet,
+  SPACE,
+  TextField,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { useCodeBlock } from "./useCodeBlock";
 
 const NO_MODULE = "–";
@@ -42,7 +60,15 @@ export function DeckList({ onOpen }: DeckListProps) {
       <View style={[styles.head, regular ? styles.headWide : null]}>
         {/* Each button over its own lines, so what it starts and what that holds read together. */}
         <View style={[styles.part, regular ? styles.partWide : null]}>
-          {today > 0 ? <Button label={joinParts("Lernen", count(today, "Karte", "Karten"))} variant="main" icon="play.fill" wide={!regular} onPress={() => learn()} /> : null}
+          {today > 0 ? (
+            <Button
+              label={joinParts("Lernen", count(today, "Karte", "Karten"))}
+              variant="main"
+              icon="play.fill"
+              wide={!regular}
+              onPress={() => learn()}
+            />
+          ) : null}
           <Txt variant="meta" tone="muted">
             {done ? (
               <Txt variant="meta" tone="good" weight="semibold">
@@ -54,7 +80,15 @@ export function DeckList({ onOpen }: DeckListProps) {
         </View>
         {checkMeta ? (
           <View style={[styles.part, regular ? styles.partWide : null]}>
-            {checks.open ? <Button label={CHECK_LABEL} icon="checkmark.seal" variant={today ? "normal" : "main"} wide={!regular} onPress={() => openCheckMenu(learning)} /> : null}
+            {checks.open ? (
+              <Button
+                label={CHECK_LABEL}
+                icon="checkmark.seal"
+                variant={today ? "normal" : "main"}
+                wide={!regular}
+                onPress={() => openCheckMenu(learning)}
+              />
+            ) : null}
             <Txt variant="meta" tone="muted">
               {checkMeta}
             </Txt>
@@ -69,7 +103,11 @@ export function DeckList({ onOpen }: DeckListProps) {
             <DenseRow
               key={row.deck.id}
               title={row.deck.title}
-              block={row.deck.moduleCode ? codeBlock(row.deck.moduleCode) : { symbol: "rectangle.stack", color: categories.learning }}
+              block={
+                row.deck.moduleCode
+                  ? codeBlock(row.deck.moduleCode)
+                  : { symbol: "rectangle.stack", color: categories.learning }
+              }
               states={
                 row.deck.paused
                   ? [{ label: "pausiert" }]
@@ -83,13 +121,25 @@ export function DeckList({ onOpen }: DeckListProps) {
                 row.deck.paused || row.stage === "learnt"
                   ? count(row.cardCount, "Karte", "Karten")
                   : cards
-                    ? keepParts(joinParts(cardsForToday(cards), cardKinds({ new: row.newCount, learning: row.learningCount, review: row.dueCount })))
+                    ? keepParts(
+                        joinParts(
+                          cardsForToday(cards),
+                          cardKinds({ new: row.newCount, learning: row.learningCount, review: row.dueCount }),
+                        ),
+                      )
                     : (stage ?? undefined)
               }
               below={
                 row.cardCount && !row.deck.paused ? (
                   <View style={styles.bar}>
-                    <SegmentBar height={6} segments={maturity(learning.stats(row.deck.id)).map((m) => ({ value: m.value, color: marks[m.kind].fill, edge: marks[m.kind].edge }))} />
+                    <SegmentBar
+                      height={6}
+                      segments={maturity(learning.stats(row.deck.id)).map((m) => ({
+                        value: m.value,
+                        color: marks[m.kind].fill,
+                        edge: marks[m.kind].edge,
+                      }))}
+                    />
                   </View>
                 ) : undefined
               }
@@ -111,7 +161,15 @@ export function DeckList({ onOpen }: DeckListProps) {
 }
 
 /** Neuer Stapel: a name and, optionally, one of this semester's modules (its daily limits are shared with the module's decks). */
-export function NewDeckSheet({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: (deckId: string) => void }) {
+export function NewDeckSheet({
+  visible,
+  onClose,
+  onCreated,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onCreated: (deckId: string) => void;
+}) {
   const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
@@ -126,8 +184,22 @@ export function NewDeckSheet({ visible, onClose, onCreated }: { visible: boolean
   };
   return (
     <Sheet visible={visible} title="Neuer Stapel" onClose={onClose} closeLabel="Abbrechen">
-      <TextField label="Name" value={title} onChangeText={setTitle} placeholder="z. B. Mikro II – Kapitel 3" autoFocus />
-      <ChoiceChips label="Modul" value={moduleCode} onChange={setModuleCode} options={[{ key: NO_MODULE, label: "ohne" }, ...semesterModules(study, today, timetable).map((code) => ({ key: code, label: code }))]} />
+      <TextField
+        label="Name"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="z. B. Mikro II – Kapitel 3"
+        autoFocus
+      />
+      <ChoiceChips
+        label="Modul"
+        value={moduleCode}
+        onChange={setModuleCode}
+        options={[
+          { key: NO_MODULE, label: "ohne" },
+          ...semesterModules(study, today, timetable).map((code) => ({ key: code, label: code })),
+        ]}
+      />
       <Button label="Stapel anlegen" variant="main" wide disabled={!title.trim()} onPress={() => void create()} />
     </Sheet>
   );

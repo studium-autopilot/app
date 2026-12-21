@@ -23,20 +23,35 @@ export interface AxisLine<M> {
   months: { month: M; left: number }[];
 }
 
-export function axisLabels<M extends { at: number }>(months: readonly M[], today: number, width: number, sizes: AxisSizes<M>): AxisLine<M> {
+export function axisLabels<M extends { at: number }>(
+  months: readonly M[],
+  today: number,
+  width: number,
+  sizes: AxisSizes<M>,
+): AxisLine<M> {
   // Each name right of its line; one that would run into the next month's name has no room at this width and text size.
   const own = months
-    .map((month, i) => ({ month, left: month.at * width + sizes.inset, end: (months[i + 1]?.at ?? 1) * width + (months[i + 1] ? sizes.inset - sizes.gap : 0) }))
+    .map((month, i) => ({
+      month,
+      left: month.at * width + sizes.inset,
+      end: (months[i + 1]?.at ?? 1) * width + (months[i + 1] ? sizes.inset - sizes.gap : 0),
+    }))
     .filter(({ month, left, end }) => left + sizes.month(month) <= end)
     .map(({ month, left }) => ({ month, left }));
   const line = today * width;
   const inside = (left: number) => Math.max(0, Math.min(width - sizes.today, left));
-  const clear = (todayLeft: number) => own.filter(({ month, left }) => left + sizes.month(month) + sizes.gap <= todayLeft || left >= todayLeft + sizes.today + sizes.gap);
+  const clear = (todayLeft: number) =>
+    own.filter(
+      ({ month, left }) =>
+        left + sizes.month(month) + sizes.gap <= todayLeft || left >= todayLeft + sizes.today + sizes.gap,
+    );
   // Right of the line as the months stand, centred, left of it: the first that hides the fewest.
   const best = [line + sizes.inset, line - sizes.today / 2, line - sizes.inset - sizes.today]
     .map(inside)
     .map((todayLeft) => ({ todayLeft, todayRow: 0 as const, months: clear(todayLeft) }))
     .reduce((a, b) => (b.months.length > a.months.length ? b : a));
   const hidden = own.length - best.months.length;
-  return hidden === 0 || (hidden === 1 && own.length > 1) ? best : { todayLeft: inside(line - sizes.today / 2), todayRow: 1, months: own };
+  return hidden === 0 || (hidden === 1 && own.length > 1)
+    ? best
+    : { todayLeft: inside(line - sizes.today / 2), todayRow: 1, months: own };
 }

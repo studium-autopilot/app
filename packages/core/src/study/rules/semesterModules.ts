@@ -40,16 +40,27 @@ export function semesterModules(
   timetable: Pick<Timetable, "series"> = { series: [] },
 ): ModuleCode[] {
   const { catalog, profile } = data;
-  const timeline = studyTimeline(profile, data.calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
+  const timeline = studyTimeline(
+    profile,
+    data.calendar,
+    today,
+    trackRules(catalog, profile.track).regularStudySemesters,
+  );
   const current = timeline.current.semester.name;
-  const booked = new Set(timetable.series.filter((s) => s.source === "alma" && s.semester === current).map((s) => s.moduleCode));
-  for (const membership of data.memberships ?? []) if (membershipSemester(membership) === current) booked.add(membership.moduleCode);
+  const booked = new Set(
+    timetable.series.filter((s) => s.source === "alma" && s.semester === current).map((s) => s.moduleCode),
+  );
+  for (const membership of data.memberships ?? [])
+    if (membershipSemester(membership) === current) booked.add(membership.moduleCode);
   return catalog.modules
     .filter((module) => {
       const state = stateOf(data.modules, module.code);
       if (state && isDone(state.status)) return false;
       if (state?.status === "running" || state?.status === "registered" || booked.has(module.code)) return true;
-      return inPlan(catalog, module, state, profile.track) && placement(catalog, timeline, module, state, profile.track)?.semester === current;
+      return (
+        inPlan(catalog, module, state, profile.track) &&
+        placement(catalog, timeline, module, state, profile.track)?.semester === current
+      );
     })
     .map((module) => module.code)
     .sort();

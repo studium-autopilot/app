@@ -27,18 +27,37 @@ export interface SegmentOption<K extends string> {
  * their label, the rest shared evenly. Where the labels don't fit side by side at their size (large text sizes on a phone:
  * "Frage · Antwort", "Beidseitig", "Lückentext"), the segments stand one under the other, each across the track.
  */
-export function Segmented<K extends string>({ options, value, onChange }: { options: readonly SegmentOption<K>[]; value: K; onChange: (key: K) => void }) {
+export function Segmented<K extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly SegmentOption<K>[];
+  value: K;
+  onChange: (key: K) => void;
+}) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const [stacked, setStacked] = useState(false);
   // The labels side by side as `Txt` draws them now, with their segments' padding, the gaps and the track's own.
   const size = TYPE.meta * textScale("meta", fontScale);
   const badge = (news: number) => textWidth(String(news), "semibold", size) + 2 * BADGE_PAD + BADGE_GAP;
-  const labels = options.reduce((sum, o) => sum + textWidth(o.count ? `${o.label} ${o.count}` : o.label, "semibold", size) + (o.news ? badge(o.news) : 0) + 2 * SEGMENT_PAD, 0);
+  const labels = options.reduce(
+    (sum, o) =>
+      sum +
+      textWidth(o.count ? `${o.label} ${o.count}` : o.label, "semibold", size) +
+      (o.news ? badge(o.news) : 0) +
+      2 * SEGMENT_PAD,
+    0,
+  );
   const need = labels + GAP * (options.length - 1) + 2 * (TRACK_PAD + StyleSheet.hairlineWidth);
   return (
     <View
-      style={[styles.track, stacked ? styles.stacked : null, { backgroundColor: colors.surface2, borderColor: colors.border }]}
+      style={[
+        styles.track,
+        stacked ? styles.stacked : null,
+        { backgroundColor: colors.surface2, borderColor: colors.border },
+      ]}
       accessibilityRole="tablist"
       onLayout={(e) => setStacked(need > e.nativeEvent.layout.width)}
     >
@@ -55,7 +74,11 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
               void Haptics.selectionAsync();
               onChange(option.key);
             }}
-            style={[styles.segment, stacked ? styles.stackedSegment : null, selected ? { backgroundColor: colors.selection } : null]}
+            style={[
+              styles.segment,
+              stacked ? styles.stackedSegment : null,
+              selected ? { backgroundColor: colors.selection } : null,
+            ]}
           >
             <Txt variant="meta" tone={selected ? "onSelection" : "muted"} fit style={styles.label}>
               {option.label}
@@ -99,7 +122,13 @@ const SEGMENT_PAD = 6;
 
 const styles = StyleSheet.create({
   // Concentric: the track's curve runs at the same distance round the chosen segment's.
-  track: { flexDirection: "row", borderRadius: enclosing(SEGMENT_RADIUS, TRACK_PAD + StyleSheet.hairlineWidth), borderWidth: StyleSheet.hairlineWidth, padding: TRACK_PAD, gap: GAP },
+  track: {
+    flexDirection: "row",
+    borderRadius: enclosing(SEGMENT_RADIUS, TRACK_PAD + StyleSheet.hairlineWidth),
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: TRACK_PAD,
+    gap: GAP,
+  },
   stacked: { flexDirection: "column" },
   segment: {
     flexGrow: 1,

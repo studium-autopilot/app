@@ -5,15 +5,29 @@
  */
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const MRPO = { doc: "MRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
-const BT_PIR = { doc: "BT M.A. Peace Research and International Relations 2024", kind: "ordinance" as const, url: `${AMTLBEK}2024/` };
-const BT_MPPSC = { doc: "BT Master of Public Policy and Social Change 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
+const BT_PIR = {
+  doc: "BT M.A. Peace Research and International Relations 2024",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2024/`,
+};
+const BT_MPPSC = {
+  doc: "BT Master of Public Policy and Social Change 2022",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2022/`,
+};
 
 export const POLITIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
   {
     catalogId: "ma-peace-research-and-international-relations-po2024",
-    po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_PIR, ref: "§ 13 S. 2", page: "S. 113" }] },
+    po: {
+      name: "PO 2024",
+      from: "WS 2024/25",
+      until: null,
+      sources: [{ ...BT_PIR, ref: "§ 13 S. 2", page: "S. 113" }],
+    },
     procedure: "mrpo2021-uni",
     allExamsBy: {
       studySemester: 8,
@@ -22,7 +36,11 @@ export const POLITIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
     },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Mindestens 70 CP aus den Modulen M1 bis M14", ects: 70, sources: [{ ...BT_PIR, ref: "§ 9", page: "S. 113" }] },
+      admission: {
+        wording: "Mindestens 70 CP aus den Modulen M1 bis M14",
+        ects: 70,
+        sources: [{ ...BT_PIR, ref: "§ 9", page: "S. 113" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -30,18 +48,36 @@ export const POLITIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
       wording: "40 % Abschlussmodul M16, 60 % Schnitt aller übrigen benoteten Module nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_PIR, ref: "§ 12", page: "S. 113" }, { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" }],
+      sources: [
+        { ...BT_PIR, ref: "§ 12", page: "S. 113" },
+        { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" },
+      ],
     },
-    additional: { maxEcts: 30, sources: [{ ...BT_PIR, ref: "§ 3 Abs. 3", page: "S. 110" }, { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" }] },
+    additional: {
+      maxEcts: 30,
+      sources: [
+        { ...BT_PIR, ref: "§ 3 Abs. 3", page: "S. 110" },
+        { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" },
+      ],
+    },
   },
   {
     catalogId: "ma-public-policy-and-social-change-po2022",
-    po: { name: "PO 2022", from: "WS 2023/24", until: null, sources: [{ ...BT_MPPSC, ref: "§ 13 S. 2", page: "S. 606" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2023/24",
+      until: null,
+      sources: [{ ...BT_MPPSC, ref: "§ 13 S. 2", page: "S. 606" }],
+    },
     procedure: "mrpo2021-uni",
     allExamsBy: { studySemester: 7, sources: [{ ...BT_MPPSC, ref: "§ 11", page: "S. 606" }] },
     trackChoice: null,
     thesis: {
-      admission: { wording: "Alle CP der Module M1 bis M5 und 12 CP aus M6 und M7", ects: null, sources: [{ ...BT_MPPSC, ref: "§ 10", page: "S. 606" }] },
+      admission: {
+        wording: "Alle CP der Module M1 bis M5 und 12 CP aus M6 und M7",
+        ects: null,
+        sources: [{ ...BT_MPPSC, ref: "§ 10", page: "S. 606" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -49,8 +85,17 @@ export const POLITIKWISSENSCHAFT_RULES: readonly StudyRules[] = [
       wording: "30 % Abschlussmodul M8, 70 % Schnitt aller übrigen benoteten Module nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT_MPPSC, ref: "§ 12", page: "S. 606" }, { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" }],
+      sources: [
+        { ...BT_MPPSC, ref: "§ 12", page: "S. 606" },
+        { ...MRPO, ref: "§ 35 Abs. 2 S. 2", page: "S. 131" },
+      ],
     },
-    additional: { maxEcts: 15, sources: [{ ...BT_MPPSC, ref: "§ 3 Abs. 3", page: "S. 604" }, { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" }] },
+    additional: {
+      maxEcts: 15,
+      sources: [
+        { ...BT_MPPSC, ref: "§ 3 Abs. 3", page: "S. 604" },
+        { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" },
+      ],
+    },
   },
 ];

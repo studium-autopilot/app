@@ -54,7 +54,10 @@ export function setUpSession(session: AppSession): void {
  * German whatever Windows' display language, so the browser's own date and time fields (`DateTimeRow.web.tsx`) read and show
  * `TT.MM.JJJJ` and 24 hours, as the rest of the app does, not `MM/DD/YYYY` and AM/PM on an English Windows.
  */
-export const CHROMIUM_SWITCHES: readonly (readonly [name: string, value?: string])[] = [["no-proxy-server"], ["lang", "de-DE"]];
+export const CHROMIUM_SWITCHES: readonly (readonly [name: string, value?: string])[] = [
+  ["no-proxy-server"],
+  ["lang", "de-DE"],
+];
 
 /** Call before `ready`; resolves once the default session is set up, which is when the app may start. */
 export async function setUpEverySession(app: SessionSource, defaultSession: () => AppSession): Promise<void> {

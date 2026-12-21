@@ -5,7 +5,17 @@ import { Button, Icon, ICON, TAP, Txt, useTheme } from "../../ui";
  * The week card's right end: the dates of the week shown (left out on an iPhone, whose day heads carry them), ‹ › to the
  * week before and after (as on the Obsidian dashboard), and "Heute" back to the current week once another one is shown.
  */
-export function WeekSwitch({ range, away, onStep, onHome }: { range?: string; away: boolean; onStep: (by: -1 | 1) => void; onHome: () => void }) {
+export function WeekSwitch({
+  range,
+  away,
+  onStep,
+  onHome,
+}: {
+  range?: string;
+  away: boolean;
+  onStep: (by: -1 | 1) => void;
+  onHome: () => void;
+}) {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
@@ -15,10 +25,20 @@ export function WeekSwitch({ range, away, onStep, onHome }: { range?: string; aw
           {range}
         </Txt>
       ) : null}
-      <Pressable onPress={() => onStep(-1)} accessibilityRole="button" accessibilityLabel="Vorige Woche" style={styles.step}>
+      <Pressable
+        onPress={() => onStep(-1)}
+        accessibilityRole="button"
+        accessibilityLabel="Vorige Woche"
+        style={styles.step}
+      >
         <Icon name="chevron.left" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
-      <Pressable onPress={() => onStep(1)} accessibilityRole="button" accessibilityLabel="Nächste Woche" style={styles.step}>
+      <Pressable
+        onPress={() => onStep(1)}
+        accessibilityRole="button"
+        accessibilityLabel="Nächste Woche"
+        style={styles.step}
+      >
         <Icon name="chevron.right" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
     </View>

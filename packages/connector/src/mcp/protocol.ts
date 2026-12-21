@@ -41,7 +41,11 @@ export interface RpcMessage {
 export type Era = { kind: "legacy"; version: string } | { kind: "modern"; version: string };
 
 export function rpcError(status: number, id: RequestId, code: number, message: string, data?: unknown): HttpResponse {
-  return jsonResponse(status, { jsonrpc: "2.0", id, error: { code, message, ...(data !== undefined ? { data } : {}) } });
+  return jsonResponse(status, {
+    jsonrpc: "2.0",
+    id,
+    error: { code, message, ...(data !== undefined ? { data } : {}) },
+  });
 }
 
 export function rpcResult(id: RequestId, result: unknown): HttpResponse {
@@ -65,13 +69,21 @@ export function rpcFileResult(id: RequestId, result: unknown, file: FilePart): H
 /** The body as a JSON-RPC request or notification, or why not. */
 export function readMessage(body: unknown): { ok: true; message: RpcMessage } | { ok: false; reason: string } {
   if (Array.isArray(body)) return { ok: false, reason: "Batches are not supported; send one request per POST." };
-  if (typeof body !== "object" || body === null) return { ok: false, reason: "The body must be a JSON-RPC request object." };
+  if (typeof body !== "object" || body === null)
+    return { ok: false, reason: "The body must be a JSON-RPC request object." };
   const { jsonrpc, id, method, params } = body as Record<string, unknown>;
   if (jsonrpc !== "2.0" || typeof method !== "string") return { ok: false, reason: "Not a JSON-RPC 2.0 request." };
-  if (id !== undefined && id !== null && typeof id !== "string" && typeof id !== "number") return { ok: false, reason: "The id must be a string or number." };
-  if (params !== undefined && (typeof params !== "object" || params === null || Array.isArray(params))) return { ok: false, reason: "params must be an object." };
+  if (id !== undefined && id !== null && typeof id !== "string" && typeof id !== "number")
+    return { ok: false, reason: "The id must be a string or number." };
+  if (params !== undefined && (typeof params !== "object" || params === null || Array.isArray(params)))
+    return { ok: false, reason: "params must be an object." };
   return {
     ok: true,
-    message: { jsonrpc: "2.0", ...(id !== undefined ? { id: id as RequestId } : {}), method, params: (params as Record<string, unknown> | undefined) ?? {} },
+    message: {
+      jsonrpc: "2.0",
+      ...(id !== undefined ? { id: id as RequestId } : {}),
+      method,
+      params: (params as Record<string, unknown> | undefined) ?? {},
+    },
   };
 }

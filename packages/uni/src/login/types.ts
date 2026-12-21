@@ -37,7 +37,14 @@ export type LoginOutcome =
   /** A page the flow doesn't know, or a redirect to a foreign host. */
   | { kind: "unclear"; passwordSent: boolean; step: LoginStep; trace: string }
   /** Network error or server error; nothing about the credentials is known. */
-  | { kind: "unavailable"; passwordSent: boolean; step: LoginStep; status: number | null; error: UniErrorKind | null; trace: string };
+  | {
+      kind: "unavailable";
+      passwordSent: boolean;
+      step: LoginStep;
+      status: number | null;
+      error: UniErrorKind | null;
+      trace: string;
+    };
 
 export interface Login {
   readonly service: ServiceId;

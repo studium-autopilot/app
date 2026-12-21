@@ -18,7 +18,8 @@ import { isMandatory } from "./reminders";
 const END_OF_DAY = 23 * 60 + 59;
 
 /** A central title that names a hand-in ("Abgabe", "Teamblatt", "Hausarbeit"), not a registration of it ("Abmeldung"). */
-const SUBMISSION = /abgabe|abgeben|einreich|blatt|zettel|hausaufgabe|(?:haus|seminar|projekt|term)arbeit|ausarbeitung|essay|assignment|homework|sheet/i;
+const SUBMISSION =
+  /abgabe|abgeben|einreich|blatt|zettel|hausaufgabe|(?:haus|seminar|projekt|term)arbeit|ausarbeitung|essay|assignment|homework|sheet/i;
 const REGISTRATION = /(?:an|ab)meld|rücktritt|ruecktritt/i;
 
 /** The Roman numerals I–XXX, which titles use for sheets ("Tutoriumsblatt III", centrally and in ILIAS): numeral → number. */
@@ -97,7 +98,11 @@ export function sameSubmission(events: readonly StudyEvent[]): (event: StudyEven
   return (event) => {
     const twin = twins.get(event.id);
     const dates = [event, ...(siblings.get(event.id) ?? []), ...(twin ? (siblings.get(twin.id) ?? []) : [])];
-    const all = new Map([...dates, ...dates.map((date) => twins.get(date.id))].flatMap((other) => (other ? [[other.id, other] as const] : [])));
+    const all = new Map(
+      [...dates, ...dates.map((date) => twins.get(date.id))].flatMap((other) =>
+        other ? [[other.id, other] as const] : [],
+      ),
+    );
     all.delete(event.id);
     return [...all.values()];
   };
@@ -107,7 +112,10 @@ export function sameSubmission(events: readonly StudyEvent[]): (event: StudyEven
  * Whether an event is ticked off: itself, or another entry of its submission among `events` (`sameSubmission`). One submission
  * is one tick: ticked in ILIAS's row, the central one rang on ("Frist morgen" for a sheet handed in).
  */
-export function doneWithTwin(events: readonly StudyEvent[], states: readonly EventState[]): (event: StudyEvent) => boolean {
+export function doneWithTwin(
+  events: readonly StudyEvent[],
+  states: readonly EventState[],
+): (event: StudyEvent) => boolean {
   const same = sameSubmission(events);
   const done = (event: StudyEvent) => eventStateOf(states, event.id)?.done === true;
   return (event) => done(event) || same(event).some(done);

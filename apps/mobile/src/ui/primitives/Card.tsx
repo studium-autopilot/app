@@ -28,7 +28,9 @@ export function Card({ label, accessory, children, flush, compact, style }: Card
       style={[
         styles.card,
         { backgroundColor: colors.card, borderColor: colors.frame },
-        flush ? null : [styles.padded, { padding: pad }, compact ? { paddingVertical: regular ? SPACE.m : SPACE.s } : null],
+        flush
+          ? null
+          : [styles.padded, { padding: pad }, compact ? { paddingVertical: regular ? SPACE.m : SPACE.s } : null],
         style,
       ]}
     >

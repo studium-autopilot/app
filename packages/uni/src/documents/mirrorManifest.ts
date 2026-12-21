@@ -19,7 +19,20 @@ export const MIRROR_FORMAT = 1;
 export const MIRROR_MAX_BYTES = AUTO_DOWNLOAD_MAX_BYTES;
 
 /** Lecture recordings are the files over the limit anyway; one under it is still no document an assistant reads. */
-const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "mov", "webm", "mkv", "avi", "wmv", "flv", "mpg", "mpeg", "3gp", "ogv"]);
+const VIDEO_EXTENSIONS = new Set([
+  "mp4",
+  "m4v",
+  "mov",
+  "webm",
+  "mkv",
+  "avi",
+  "wmv",
+  "flv",
+  "mpg",
+  "mpeg",
+  "3gp",
+  "ogv",
+]);
 
 /** A downloaded file the mirror copies, as its rows describe it; its hash on disk comes from the app (`mirrorEntry`). */
 export interface MirrorCandidate {
@@ -59,7 +72,10 @@ function isVideo(row: DocumentRow): boolean {
  * The files to copy: on disk as a row's file, not deleted by the student, no video, within the limit. The student's own files
  * (`ownFiles.ts`) are not among them: no row holds them, and the consent names ILIAS's documents only (docs/mirror.md › What).
  */
-export function mirrorCandidatesOf(rows: { tree: DocumentTree; states: readonly DocumentStateRow[] }): MirrorCandidate[] {
+export function mirrorCandidatesOf(rows: {
+  tree: DocumentTree;
+  states: readonly DocumentStateRow[];
+}): MirrorCandidate[] {
   const { tree } = rows;
   const states = new Map(rows.states.map((state) => [state.id, state]));
   const candidates: MirrorCandidate[] = [];
@@ -130,7 +146,10 @@ export function mirrorManifest(entries: readonly MirrorEntry[], meta: { writer: 
         iliasId: entry.id,
         iliasUrl: entry.iliasUrl,
         changed: entry.changed,
-        newPages: entry.newPages === null || entry.newPages === "unknown" ? entry.newPages : entry.newPages.map((range) => [range.from, range.to]),
+        newPages:
+          entry.newPages === null || entry.newPages === "unknown"
+            ? entry.newPages
+            : entry.newPages.map((range) => [range.from, range.to]),
         removed: entry.removed,
         edited: entry.edited,
       }),
@@ -144,7 +163,9 @@ export function readManifest(text: string): { writer: string; blobs: string[] } 
   try {
     const value = JSON.parse(text) as { format?: unknown; writer?: unknown; files?: unknown };
     if (value.format !== MIRROR_FORMAT || typeof value.writer !== "string" || !Array.isArray(value.files)) return null;
-    const blobs = value.files.flatMap((file: { sha256?: unknown }) => (typeof file?.sha256 === "string" && /^[0-9a-f]{64}$/.test(file.sha256) ? [file.sha256] : []));
+    const blobs = value.files.flatMap((file: { sha256?: unknown }) =>
+      typeof file?.sha256 === "string" && /^[0-9a-f]{64}$/.test(file.sha256) ? [file.sha256] : [],
+    );
     return { writer: value.writer, blobs };
   } catch {
     return null;

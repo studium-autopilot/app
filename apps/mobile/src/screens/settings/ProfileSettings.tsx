@@ -55,12 +55,15 @@ export function ProfileSettings() {
   // The POs the study start allows, and the student's own also where it no longer fits, so the row still shows it.
   const pos = family && family.pos.length > 1 ? poChoices(family, profile.studyStart, today) : [];
   const own = family?.pos.find((p) => p.id === programmeId);
-  const poOptions = family ? (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: poLabel(family, p) })) : [];
+  const poOptions = family
+    ? (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: poLabel(family, p) }))
+    : [];
   const degree = other ? null : headedDegree(profile);
   const slot = degree && partSlot(degree.frame);
   const composed = degreeOf(profile);
   const partner = composed ? partInSlot(composed) : undefined;
-  const partName = partner === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partner)?.part?.name ?? partner);
+  const partName =
+    partner === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partner)?.part?.name ?? partner);
   const thesis = composed !== null && choosesThesisPart(composed.frame);
   return (
     <>
@@ -76,7 +79,13 @@ export function ProfileSettings() {
         />
       </RowGroup>
       <RowGroup label="Studium">
-        <SettingRow symbol="graduationcap" title="Studiengang" detail={programme} active={Boolean(programme)} onPress={() => router.push("/studiengang")} />
+        <SettingRow
+          symbol="graduationcap"
+          title="Studiengang"
+          detail={programme}
+          active={Boolean(programme)}
+          onPress={() => router.push("/studiengang")}
+        />
         {slot ? (
           <SettingRow
             symbol="book.closed"
@@ -108,7 +117,13 @@ export function ProfileSettings() {
           />
         ) : (
           // The programme has one Variante: nothing to choose, so the row is greyed under the Studiengang that decides it.
-          <SettingRow symbol="arrow.triangle.branch" title="Variante" state={trackLabel(study.catalog, profile.track)} detail="Dein Studiengang hat nur diese eine" disabled />
+          <SettingRow
+            symbol="arrow.triangle.branch"
+            title="Variante"
+            state={trackLabel(study.catalog, profile.track)}
+            detail="Dein Studiengang hat nur diese eine"
+            disabled
+          />
         )}
         <MenuRow
           symbol={studyStartSymbol}

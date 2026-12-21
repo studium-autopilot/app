@@ -2,7 +2,19 @@ import { eventStateOf, semesterModules, type IsoDate } from "@studium-autopilot/
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { type OwnEventInput, shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { DateRow, MenuRow, RowGroup, Segmented, SheetScreen, SPACE, SwitchRow, TextField, TimeRow, Txt, useToast } from "../../ui";
+import {
+  DateRow,
+  MenuRow,
+  RowGroup,
+  Segmented,
+  SheetScreen,
+  SPACE,
+  SwitchRow,
+  TextField,
+  TimeRow,
+  Txt,
+  useToast,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
@@ -26,11 +38,17 @@ export function NewEventSheet() {
   const { today } = useNow();
   const existing = id ? study.events.find((e) => e.id === id && e.source === "own") : undefined;
   const [title, setTitle] = useState(existing?.title ?? "");
-  const [category, setCategory] = useState<Category>(existing && existing.category !== "deadline" && existing.category !== "exam" ? "event" : (existing?.category as Category | undefined) ?? "deadline");
+  const [category, setCategory] = useState<Category>(
+    existing && existing.category !== "deadline" && existing.category !== "exam"
+      ? "event"
+      : ((existing?.category as Category | undefined) ?? "deadline"),
+  );
   const [moduleCode, setModuleCode] = useState<string>(existing?.moduleCode ?? NO_MODULE);
   const [date, setDate] = useState<IsoDate>(existing?.start ?? today);
   const [from, setFrom] = useState<number | null>(existing?.startMinute ?? null);
-  const [to, setTo] = useState<number | null>(existing?.endMinute ?? (existing?.startMinute !== undefined ? existing.startMinute + DEFAULT_LENGTH : null));
+  const [to, setTo] = useState<number | null>(
+    existing?.endMinute ?? (existing?.startMinute !== undefined ? existing.startMinute + DEFAULT_LENGTH : null),
+  );
   const [place, setPlace] = useState(existing?.place ?? "");
   const [note, setNote] = useState(existing ? (eventStateOf(study.eventStates, existing.id)?.note ?? "") : "");
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
@@ -71,11 +89,22 @@ export function NewEventSheet() {
     <SheetScreen
       title={existing ? "Termin bearbeiten" : "Neuer Termin"}
       closeLabel="Abbrechen"
-      action={{ label: existing ? "Sichern" : "Hinzufügen", onPress: () => void save(), disabled: !ready || busy !== null }}
+      action={{
+        label: existing ? "Sichern" : "Hinzufügen",
+        onPress: () => void save(),
+        disabled: !ready || busy !== null,
+      }}
       keyboard
       gap={SPACE.l}
     >
-      <TextField label="Titel" value={title} onChangeText={setTitle} placeholder="z. B. Abgabe Hausarbeit" autoFocus={!existing} returnKeyType="next" />
+      <TextField
+        label="Titel"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="z. B. Abgabe Hausarbeit"
+        autoFocus={!existing}
+        returnKeyType="next"
+      />
       <Segmented<Category>
         value={category}
         onChange={setCategory}
@@ -86,7 +115,12 @@ export function NewEventSheet() {
         ]}
       />
       <RowGroup>
-        <MenuRow title="Modul" value={moduleCode} onChange={setModuleCode} options={[{ key: NO_MODULE, label: "ohne" }, ...modules.map((code) => ({ key: code, label: code }))]} />
+        <MenuRow
+          title="Modul"
+          value={moduleCode}
+          onChange={setModuleCode}
+          options={[{ key: NO_MODULE, label: "ohne" }, ...modules.map((code) => ({ key: code, label: code }))]}
+        />
         <DateRow label="Datum" value={date} onChange={setDate} />
         <SwitchRow title="Uhrzeit" value={timed} onChange={setTimed} />
         {timed ? <TimeRow label={ranged ? "Von" : "Um"} minute={from} onChange={setFrom} /> : null}

@@ -17,7 +17,10 @@ describe("text helpers", () => {
   });
 
   it("matches TextEncoder UTF-8 byte length including lone surrogates as U+FFFD (3 bytes)", () => {
-    const encoded = (text: string) => new (globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }).TextEncoder().encode(text).length;
+    const encoded = (text: string) =>
+      new (
+        globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }
+      ).TextEncoder().encode(text).length;
     for (const text of ["", "Prüfung", "5 €", "Hörsaal – 21 😀", "\uD83D", "a\uD83Db", "\uDE00", "\uD83D😀"]) {
       expect(utf8Length(text), JSON.stringify(text)).toBe(encoded(text));
     }

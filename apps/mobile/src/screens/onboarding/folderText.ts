@@ -22,11 +22,23 @@ export function folderPath(treeUri: string): string {
 export function folderRow(state: FolderState | null): { title: string; meta: string; picked: boolean } {
   switch (state?.kind) {
     case "ready":
-      return { title: folderPath(state.uri), meta: "Andere Apps öffnen deine Unterlagen dort, und sie bleiben auch ohne die App.", picked: true };
+      return {
+        title: folderPath(state.uri),
+        meta: "Andere Apps öffnen deine Unterlagen dort, und sie bleiben auch ohne die App.",
+        picked: true,
+      };
     case "lost":
-      return { title: folderPath(state.uri), meta: "Nach einer Neuinstallation braucht die App den Ordner noch einmal. Die Dateien darin bleiben.", picked: false };
+      return {
+        title: folderPath(state.uri),
+        meta: "Nach einer Neuinstallation braucht die App den Ordner noch einmal. Die Dateien darin bleiben.",
+        picked: false,
+      };
     default:
-      return { title: SUGGESTED_FOLDER, meta: "Vorgeschlagen. Dort öffnen andere Apps deine Unterlagen, und sie bleiben auch ohne die App.", picked: false };
+      return {
+        title: SUGGESTED_FOLDER,
+        meta: "Vorgeschlagen. Dort öffnen andere Apps deine Unterlagen, und sie bleiben auch ohne die App.",
+        picked: false,
+      };
   }
 }
 
@@ -38,11 +50,23 @@ export const NOT_LOCAL_TEXT = "Bitte einen Ordner auf dem Gerät wählen, nicht 
  * setup's flow). A folder whose grant went while the student is signed in (revoked, the folder deleted or moved) is a problem:
  * the documents have nowhere to go until it is picked again, and the files already in it stay.
  */
-export function folderSettingRow(state: FolderState | null, notLocal: boolean): { title: string; detail: string; warn: boolean } {
-  if (notLocal) return { title: state && state.kind !== "none" ? folderPath(state.uri) : SUGGESTED_FOLDER, detail: NOT_LOCAL_TEXT, warn: true };
+export function folderSettingRow(
+  state: FolderState | null,
+  notLocal: boolean,
+): { title: string; detail: string; warn: boolean } {
+  if (notLocal)
+    return {
+      title: state && state.kind !== "none" ? folderPath(state.uri) : SUGGESTED_FOLDER,
+      detail: NOT_LOCAL_TEXT,
+      warn: true,
+    };
   switch (state?.kind) {
     case "ready":
-      return { title: folderPath(state.uri), detail: "Andere Apps öffnen deine Unterlagen dort, und sie bleiben auch ohne die App.", warn: false };
+      return {
+        title: folderPath(state.uri),
+        detail: "Andere Apps öffnen deine Unterlagen dort, und sie bleiben auch ohne die App.",
+        warn: false,
+      };
     case "lost":
       return { title: folderPath(state.uri), detail: FOLDER_LOST_TEXT, warn: true };
     case "none":
@@ -53,7 +77,8 @@ export function folderSettingRow(state: FolderState | null, notLocal: boolean): 
 }
 
 /** The row's line for a lost folder. */
-export const FOLDER_LOST_TEXT = "Die App erreicht den Ordner nicht mehr. Tippen und ihn neu wählen, die Dateien darin bleiben.";
+export const FOLDER_LOST_TEXT =
+  "Die App erreicht den Ordner nicht mehr. Tippen und ihn neu wählen, die Dateien darin bleiben.";
 
 /** The sync note after a refresh while the folder is lost (`withFolderLost`): no documents came, and where to pick it again. */
 export const FOLDER_LOST_NOTE = "Ordner für Unterlagen fehlt. Wähl ihn in Einstellungen › Unterlagen und Daten neu.";

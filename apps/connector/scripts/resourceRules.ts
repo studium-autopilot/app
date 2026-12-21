@@ -22,7 +22,16 @@ export const TEXT_BUCKET = "studium-autopilot-texts";
 export const RELAY_BUCKET = "studium-autopilot-sync";
 
 /** The config fields of the bindings wrangler 4.157 provisions (`HANDLERS` in its `wrangler-dist/cli.js`). */
-export const PROVISIONED = ["kv_namespaces", "d1_databases", "r2_buckets", "ai_search_namespaces", "agent_memory", "queues", "dispatch_namespaces", "flagship"] as const;
+export const PROVISIONED = [
+  "kv_namespaces",
+  "d1_databases",
+  "r2_buckets",
+  "ai_search_namespaces",
+  "agent_memory",
+  "queues",
+  "dispatch_namespaces",
+  "flagship",
+] as const;
 
 /** The part of wrangler's reading this rule looks at. */
 export interface TopLevel {
@@ -37,10 +46,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const realId = (id: string | undefined) => id !== undefined && UUID.test(id) && !id.startsWith("00000000-");
 /** No binding of a kind: an empty list, or an object of empty lists (`queues`: producers and consumers). */
 const none = (value: unknown) =>
-  value === undefined || (Array.isArray(value) ? value.length === 0 : typeof value === "object" && value !== null && Object.values(value).every(none));
+  value === undefined ||
+  (Array.isArray(value)
+    ? value.length === 0
+    : typeof value === "object" && value !== null && Object.values(value).every(none));
 
 /** Two ids naming one database: a UUID is the same in capitals, and Cloudflare isn't known to tell them apart. */
-const sameId = (a: string | undefined, b: string | undefined) => a !== undefined && b !== undefined && a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameId = (a: string | undefined, b: string | undefined) =>
+  a !== undefined && b !== undefined && a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Why a deploy of this top level would have wrangler provision a resource or bind the relay to the connector's database, one line
@@ -49,26 +62,42 @@ const sameId = (a: string | undefined, b: string | undefined) => a !== undefined
 export function refusals(top: TopLevel): string[] {
   const d1 = top.d1_databases ?? [];
   const connectorId = d1.find((db) => db.binding === "DB")?.database_id;
-  const live = d1.some((db) => db.binding === "RELAY" && realId(db.database_id) && !sameId(db.database_id, connectorId));
+  const live = d1.some(
+    (db) => db.binding === "RELAY" && realId(db.database_id) && !sameId(db.database_id, connectorId),
+  );
   const found: string[] = [];
   if (d1.some((db) => db.binding === "RELAY" && sameId(db.database_id, connectorId))) {
-    found.push("D1 binding RELAY has the connector's database id (DB's): the relay's database is its own; make it with --jurisdiction eu and write its id");
+    found.push(
+      "D1 binding RELAY has the connector's database id (DB's): the relay's database is its own; make it with --jurisdiction eu and write its id",
+    );
   }
   for (const db of d1) {
     if (realId(db.database_id) || (db.binding === "DB" && db.database_id === PLACEHOLDER)) continue;
-    found.push(`D1 binding ${db.binding} has no database's real id (${db.database_id ?? "none"}): wrangler would create a database outside the EU, or bind one that doesn't exist; make it with --jurisdiction eu first and write its id`);
+    found.push(
+      `D1 binding ${db.binding} has no database's real id (${db.database_id ?? "none"}): wrangler would create a database outside the EU, or bind one that doesn't exist; make it with --jurisdiction eu first and write its id`,
+    );
   }
   const buckets = live ? [TEXT_BUCKET, RELAY_BUCKET] : [TEXT_BUCKET];
   for (const bucket of top.r2_buckets ?? []) {
     if (!buckets.includes(bucket.bucket_name ?? "")) {
-      found.push(`R2 binding ${bucket.binding} names the bucket ${bucket.bucket_name}, which wrangler would create (existing: ${buckets.join(", ")}${live ? "" : `; ${RELAY_BUCKET} comes with the relay's database, docs/relay.md › Going live`})`);
+      found.push(
+        `R2 binding ${bucket.binding} names the bucket ${bucket.bucket_name}, which wrangler would create (existing: ${buckets.join(", ")}${live ? "" : `; ${RELAY_BUCKET} comes with the relay's database, docs/relay.md › Going live`})`,
+      );
     } else if (bucket.jurisdiction !== "eu") {
-      found.push(`R2 binding ${bucket.binding} names ${bucket.bucket_name} without jurisdiction = "eu": wrangler would create a bucket of that name outside the EU`);
+      found.push(
+        `R2 binding ${bucket.binding} names ${bucket.bucket_name} without jurisdiction = "eu": wrangler would create a bucket of that name outside the EU`,
+      );
     }
   }
   for (const field of PROVISIONED) {
-    if (field !== "d1_databases" && field !== "r2_buckets" && !none(top[field])) found.push(`${field}: the connector binds none, and wrangler would create what doesn't exist; make it first, then add it to resourceRules.ts`);
+    if (field !== "d1_databases" && field !== "r2_buckets" && !none(top[field]))
+      found.push(
+        `${field}: the connector binds none, and wrangler would create what doesn't exist; make it first, then add it to resourceRules.ts`,
+      );
   }
-  if (top.vars?.SYNC_RELAY === "on" && !live) found.push("the switch SYNC_RELAY is on without the relay's database (binding RELAY with its real id): make the relay's database and bucket first (docs/relay.md › Going live)");
+  if (top.vars?.SYNC_RELAY === "on" && !live)
+    found.push(
+      "the switch SYNC_RELAY is on without the relay's database (binding RELAY with its real id): make the relay's database and bucket first (docs/relay.md › Going live)",
+    );
   return found;
 }

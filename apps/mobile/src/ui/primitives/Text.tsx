@@ -9,12 +9,35 @@ import { typeset } from "../text/typeset";
 import { REGULAR_WIDTH } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
 
-export type TextVariant = "body" | "rowTitle" | "title500" | "denseTitle" | "meta" | "small" | "label" | "caps" | "section" | "area" | "metric" | "display" | "title" | "hero";
+export type TextVariant =
+  | "body"
+  | "rowTitle"
+  | "title500"
+  | "denseTitle"
+  | "meta"
+  | "small"
+  | "label"
+  | "caps"
+  | "section"
+  | "area"
+  | "metric"
+  | "display"
+  | "title"
+  | "hero";
 export type TextWeight = "regular" | "medium" | "semibold";
 
-const WEIGHTS: Readonly<Record<TextWeight, TextStyle["fontWeight"]>> = { regular: "400", medium: "500", semibold: "600" };
+const WEIGHTS: Readonly<Record<TextWeight, TextStyle["fontWeight"]>> = {
+  regular: "400",
+  medium: "500",
+  semibold: "600",
+};
 
-const display = (fontSize: number): TextStyle => ({ fontSize, fontFamily: DISPLAY_FONT, fontWeight: "500", lineHeight: displayLineHeight(fontSize) });
+const display = (fontSize: number): TextStyle => ({
+  fontSize,
+  fontFamily: DISPLAY_FONT,
+  fontWeight: "500",
+  lineHeight: displayLineHeight(fontSize),
+});
 
 /**
  * Each variant names its weight, the regular ones too: a nested run takes its own variant's weight, not the bold of the text
@@ -53,7 +76,17 @@ const COMPACT: Readonly<Partial<Record<TextVariant, TextStyle>>> = {
  * Growth with Dynamic Type. Capitals are wider than the words they spell, so labels stop at 1.4× ("NÄCHSTE PRÜFUNG" in a phone's
  * half tile); the serif sizes start large and stop at 1.5×, so a metric stays on one line at the larger text sizes.
  */
-const MAX_SCALE: Readonly<Partial<Record<TextVariant, number>>> = { small: 1.6, label: 1.6, caps: 1.4, section: 1.5, area: 1.5, metric: 1.5, display: 1.5, title: 1.5, hero: 1.3 };
+const MAX_SCALE: Readonly<Partial<Record<TextVariant, number>>> = {
+  small: 1.6,
+  label: 1.6,
+  caps: 1.4,
+  section: 1.5,
+  area: 1.5,
+  metric: 1.5,
+  display: 1.5,
+  title: 1.5,
+  hero: 1.3,
+};
 
 /** How much a `variant` grows at the window's `fontScale`: what `Txt` draws it at, for a box sized to its text. */
 export function textScale(variant: TextVariant, fontScale: number): number {
@@ -84,10 +117,25 @@ export interface TxtProps {
 }
 
 /** All text of the app: one of the type sizes (`TYPE`, docs/design.md › Type, shape, spacing), one colour token, Dynamic Type on, set with `typeset` (hyphens, codes kept with their word). */
-export function Txt({ children, variant = "body", tone = "text", weight, numberOfLines, tabular, strike, underline, center, style, selectable, fit, hyphens = true }: TxtProps) {
+export function Txt({
+  children,
+  variant = "body",
+  tone = "text",
+  weight,
+  numberOfLines,
+  tabular,
+  strike,
+  underline,
+  center,
+  style,
+  selectable,
+  fit,
+  hyphens = true,
+}: TxtProps) {
   const { colors } = useTheme();
   const compact = useWindowDimensions().width < REGULAR_WIDTH;
-  const decoration: TextStyle["textDecorationLine"] = strike && underline ? "underline line-through" : strike ? "line-through" : underline ? "underline" : "none";
+  const decoration: TextStyle["textDecorationLine"] =
+    strike && underline ? "underline line-through" : strike ? "line-through" : underline ? "underline" : "none";
   return (
     <Text
       numberOfLines={fit ? 1 : numberOfLines}
@@ -95,7 +143,9 @@ export function Txt({ children, variant = "body", tone = "text", weight, numberO
       minimumFontScale={fit ? (fit === true ? 0.8 : fit) : undefined}
       selectable={selectable}
       // Android draws a selection in this colour, opaque, under the text (`selectionColours`); iOS takes no colour on a Text.
-      selectionColor={selectable && Platform.OS === "android" ? selectionColours(colors, Platform.OS).selectionColor : undefined}
+      selectionColor={
+        selectable && Platform.OS === "android" ? selectionColours(colors, Platform.OS).selectionColor : undefined
+      }
       maxFontSizeMultiplier={MAX_SCALE[variant] ?? 2}
       style={[
         (compact && COMPACT[variant]) || VARIANTS[variant],

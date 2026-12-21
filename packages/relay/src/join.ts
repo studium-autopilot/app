@@ -22,14 +22,18 @@ export interface JoinPayload {
   sealedLabel: string;
 }
 
-const joinKey = (platform: RelayPlatform, code: JoinCode, info: "join lookup" | "join wrap") => relayKey(platform, platform.utf8Encode(code), info);
+const joinKey = (platform: RelayPlatform, code: JoinCode, info: "join lookup" | "join wrap") =>
+  relayKey(platform, platform.utf8Encode(code), info);
 
 /** The server's key for the join waiting under `code`. */
-export const joinLookup = async (platform: RelayPlatform, code: JoinCode): Promise<string> => base64url(await joinKey(platform, code, "join lookup"));
+export const joinLookup = async (platform: RelayPlatform, code: JoinCode): Promise<string> =>
+  base64url(await joinKey(platform, code, "join lookup"));
 
-const joinAad = (platform: RelayPlatform, lookup: string) => platform.utf8Encode(`studium-autopilot relay join v1\n${lookup}`);
+const joinAad = (platform: RelayPlatform, lookup: string) =>
+  platform.utf8Encode(`studium-autopilot relay join v1\n${lookup}`);
 
-const isSealedLabel = (value: unknown): value is string => typeof value === "string" && fromBase64url(value)?.length === BOX_OVERHEAD + LABEL_BYTES;
+const isSealedLabel = (value: unknown): value is string =>
+  typeof value === "string" && fromBase64url(value)?.length === BOX_OVERHEAD + LABEL_BYTES;
 
 export type JoinSeal = { kind: "sealed"; lookup: string; blob: string } | { kind: "invalid"; part: keyof JoinPayload };
 
@@ -39,8 +43,18 @@ export async function sealJoin(platform: RelayPlatform, code: JoinCode, payload:
   if (!isRelayId(payload.slot)) return { kind: "invalid", part: "slot" };
   if (!isSealedLabel(payload.sealedLabel)) return { kind: "invalid", part: "sealedLabel" };
   const lookup = await joinLookup(platform, code);
-  const json = JSON.stringify({ space: payload.space, key: base64url(payload.spaceKey), slot: payload.slot, label: payload.sealedLabel });
-  const blob = await sealBox(platform, await joinKey(platform, code, "join wrap"), platform.utf8Encode(json), joinAad(platform, lookup));
+  const json = JSON.stringify({
+    space: payload.space,
+    key: base64url(payload.spaceKey),
+    slot: payload.slot,
+    label: payload.sealedLabel,
+  });
+  const blob = await sealBox(
+    platform,
+    await joinKey(platform, code, "join wrap"),
+    platform.utf8Encode(json),
+    joinAad(platform, lookup),
+  );
   return { kind: "sealed", lookup, blob: base64url(blob) };
 }
 
@@ -54,7 +68,9 @@ function payloadOf(json: unknown): JoinPayload | null {
   const { space, key, slot, label } = json as Record<string, unknown>;
   if (typeof space !== "string" || !isRelayId(space) || typeof slot !== "string" || !isRelayId(slot)) return null;
   const spaceKey = typeof key === "string" ? fromBase64url(key) : null;
-  return spaceKey?.length === SPACE_KEY_BYTES && isSealedLabel(label) ? { space, spaceKey, slot, sealedLabel: label } : null;
+  return spaceKey?.length === SPACE_KEY_BYTES && isSealedLabel(label)
+    ? { space, spaceKey, slot, sealedLabel: label }
+    : null;
 }
 
 export async function openJoin(platform: RelayPlatform, code: JoinCode, blob: string): Promise<JoinOpen> {

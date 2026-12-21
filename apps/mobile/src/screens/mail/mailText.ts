@@ -6,7 +6,11 @@ import { addDays, formatClock, toBerlin, type IsoDate } from "@studium-autopilot
 import type { MailAddress, MailFailure, MailFolder } from "@studium-autopilot/uni";
 import { dayMonth, fileSize, fullDate, joinParts, longDayWithYear } from "../../ui/text";
 
-export const FOLDER_LABEL: Readonly<Record<MailFolder, string>> = { inbox: "Eingang", sent: "Gesendet", drafts: "Entwürfe" };
+export const FOLDER_LABEL: Readonly<Record<MailFolder, string>> = {
+  inbox: "Eingang",
+  sent: "Gesendet",
+  drafts: "Entwürfe",
+};
 
 /** List time: "14:05" today, "gestern", "09.11." within the year, "09.11.2025" before. */
 export function listTime(ms: number, today: IsoDate): string {
@@ -55,7 +59,8 @@ export function failureText(failure: MailFailure): string | null {
   switch (failure.kind) {
     case "login-failed": {
       const { attempt } = failure;
-      if (attempt.kind === "refused") return attempt.reason === "rejected" ? null : "Der Uni-Login pausiert gerade. Versuch es später noch einmal.";
+      if (attempt.kind === "refused")
+        return attempt.reason === "rejected" ? null : "Der Uni-Login pausiert gerade. Versuch es später noch einmal.";
       switch (attempt.outcome.kind) {
         case "rejected":
         case "missing-credentials":
@@ -106,7 +111,10 @@ export function quoted(intro: string, text: string): string {
 }
 
 /** The forwarded original under a new text: its head lines, then its text as it was. */
-export function forwarded(head: { from: MailAddress | null; to: readonly MailAddress[]; subject: string; receivedAt: number }, text: string): string {
+export function forwarded(
+  head: { from: MailAddress | null; to: readonly MailAddress[]; subject: string; receivedAt: number },
+  text: string,
+): string {
   return [
     "-------- Weitergeleitete Nachricht --------",
     `Betreff: ${head.subject}`,

@@ -3,7 +3,20 @@ import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { Button, Card, count, COURSE_KIND_LABEL, Icon, ICON, SPACE, styleLegend, StyleLegend, Txt, useTheme, WeekGridView } from "../../ui";
+import {
+  Button,
+  Card,
+  count,
+  COURSE_KIND_LABEL,
+  Icon,
+  ICON,
+  SPACE,
+  styleLegend,
+  StyleLegend,
+  Txt,
+  useTheme,
+  WeekGridView,
+} from "../../ui";
 import { missingGroups } from "../dates/groups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -43,8 +56,21 @@ export interface WeekCardProps {
  * module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed boxes mean
  * (`StyleLegend`) stands in the card's head on an iPad and in the line under it on a phone, in sight with the week.
  */
-export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fill, compact, gridWidth, onShowWeek }: WeekCardProps) {
-  const { timetable, study, courseGroups } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups }), shallowEqual);
+export function WeekCard({
+  monday,
+  label,
+  accessory,
+  hourHeight,
+  cardHeight,
+  fill,
+  compact,
+  gridWidth,
+  onShowWeek,
+}: WeekCardProps) {
+  const { timetable, study, courseGroups } = useSnapshotSelector(
+    (s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups }),
+    shallowEqual,
+  );
   const { today, now } = useNow();
   const grid = useMemo(
     () => withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog),
@@ -52,21 +78,31 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
   );
   const usual = useMemo(() => {
     const map = new Map<string, NonNullable<(typeof timetable.sessions)[number]["usual"]>>();
-    for (const session of timetable.sessions) if (session.usual && session.date >= monday) map.set(`${session.seriesId}|${session.date}`, session.usual);
+    for (const session of timetable.sessions)
+      if (session.usual && session.date >= monday) map.set(`${session.seriesId}|${session.date}`, session.usual);
     return map;
   }, [timetable, monday]);
   // In a week without sessions the groups don't matter: its card leads to the next week with sessions, where they do (buttons
   // "Übungsgruppe fehlt" stood over "Vorlesungsfrei", re-review 18.11.).
-  const missing = useMemo(() => (grid.empty ? [] : missingGroups(courseGroups, semesterOfDate(today))), [grid, courseGroups, today]);
+  const missing = useMemo(
+    () => (grid.empty ? [] : missingGroups(courseGroups, semesterOfDate(today))),
+    [grid, courseGroups, today],
+  );
   const [missingOpen, setMissingOpen] = useState(false);
   const { colors } = useTheme();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);
   // The hours fill the card where each keeps its usual height at least, else the page scrolls (`weekFill`).
-  const room = weekFill({ cardHeight, hours: (grid.endMinute - grid.startMinute) / 60, hourHeight, missing: missing.length > 0 });
+  const room = weekFill({
+    cardHeight,
+    hours: (grid.endMinute - grid.startMinute) / 60,
+    hourHeight,
+    missing: missing.length > 0,
+  });
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(study.catalog, item.moduleCode) : item.title);
   // A course as the week's boxes name its module: "Jahresabschluss Tutorium" on an iPhone, "B180 Jahresabschluss Tutorium"
   // on an iPad.
-  const courseName = (course: (typeof missing)[number]) => `${weekModuleName(study.catalog, course.moduleCode, !compact)} ${COURSE_KIND_LABEL[course.kind]}`;
+  const courseName = (course: (typeof missing)[number]) =>
+    `${weekModuleName(study.catalog, course.moduleCode, !compact)} ${COURSE_KIND_LABEL[course.kind]}`;
   // On an iPad above the grid; on an iPhone under it, opened from the header, so the week comes first on the first screen.
   const missingView =
     missing.length && (!compact || missingOpen) ? (
@@ -92,9 +128,15 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
   const missingChip =
     compact && missing.length ? (
       <Pressable
-        onPress={() => (missing.length === 1 && missing[0] ? router.push({ pathname: "/gruppe", params: { kurs: missing[0].key } }) : setMissingOpen(!missingOpen))}
+        onPress={() =>
+          missing.length === 1 && missing[0]
+            ? router.push({ pathname: "/gruppe", params: { kurs: missing[0].key } })
+            : setMissingOpen(!missingOpen)
+        }
         accessibilityRole="button"
-        accessibilityLabel={missing.length === 1 && missing[0] ? `${missingWords}: ${courseName(missing[0])}` : missingWords}
+        accessibilityLabel={
+          missing.length === 1 && missing[0] ? `${missingWords}: ${courseName(missing[0])}` : missingWords
+        }
         accessibilityState={missing.length > 1 ? { expanded: missingOpen } : undefined}
         hitSlop={8}
         style={styles.missingChip}
@@ -102,7 +144,12 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
         <Txt variant="meta" tone="accentText" weight="semibold" numberOfLines={1}>
           {missingWords}
         </Txt>
-        <Icon name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"} size={ICON.inline} color={colors.accentText} weight="semibold" />
+        <Icon
+          name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"}
+          size={ICON.inline}
+          color={colors.accentText}
+          weight="semibold"
+        />
       </Pressable>
     ) : null;
   const switches = missingChip ? (
@@ -132,7 +179,14 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
       {head}
       {compact ? null : missingView}
       {grid.empty ? (
-        <QuietWeek key={monday} monday={monday} empty={grid.empty} today={today} onShowWeek={onShowWeek} last={!(compact && missingView)} />
+        <QuietWeek
+          key={monday}
+          monday={monday}
+          empty={grid.empty}
+          today={today}
+          onShowWeek={onShowWeek}
+          last={!(compact && missingView)}
+        />
       ) : (
         <>
           {compact ? <StyleLegend entries={boxStyles} /> : null}
@@ -153,12 +207,24 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
             // With its start: a series can meet twice a day (`sessionOn`).
             onPressItem={(item) => {
               const date = item.placeholder ? item.startsOn : item.date;
-              if (date) router.push({ pathname: "/sitzung", params: { series: item.seriesId, date, start: String(item.startMinute) } });
+              if (date)
+                router.push({
+                  pathname: "/sitzung",
+                  params: { series: item.seriesId, date, start: String(item.startMinute) },
+                });
             }}
             // The sheet lists every session of a shared box, a course that begins later with its start (`SessionSheet`).
             onPressGroup={(items) => {
               const real = items.find((i) => !i.placeholder);
-              if (real) router.push({ pathname: "/sitzung", params: { series: items.map((i) => i.seriesId).join(","), date: real.date, start: String(real.startMinute) } });
+              if (real)
+                router.push({
+                  pathname: "/sitzung",
+                  params: {
+                    series: items.map((i) => i.seriesId).join(","),
+                    date: real.date,
+                    start: String(real.startMinute),
+                  },
+                });
             }}
           />
         </>

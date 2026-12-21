@@ -35,8 +35,15 @@ export function demoDay(clock: Clock): DemoDay {
   const monday = mondayOf(now.date);
   const semester = semesterOfDate(now.date);
   const id = parseSemesterName(semester);
-  const winter = id?.term === "winter" ? semester : formatSemesterName({ term: "winter", year: (id?.year ?? 2026) - 1 });
-  return { today: now.date, minute: now.minute, week: weekday(now.date) >= 6 ? addDays(monday, 7) : monday, semester, winter };
+  const winter =
+    id?.term === "winter" ? semester : formatSemesterName({ term: "winter", year: (id?.year ?? 2026) - 1 });
+  return {
+    today: now.date,
+    minute: now.minute,
+    week: weekday(now.date) >= 6 ? addDays(monday, 7) : monday,
+    semester,
+    winter,
+  };
 }
 
 /** A day and time relative to today: `{ days: -1, minute: 707 }` is yesterday 11:47. */

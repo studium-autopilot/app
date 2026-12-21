@@ -32,7 +32,12 @@ export type UnderstoodWrites =
  * chapter alone (its sub-chapters keep their own ticks), a chapter untick the chapter and all its sub-chapters, a sub-chapter
  * untick of a chapter ticked whole the chapter and all its sub-chapters, any other sub-chapter tick that sub-chapter.
  */
-export function understoodGroup(chapters: readonly UnderstoodChapter[], ticked: ReadonlySet<ChapterKey>, key: ChapterKey, done: boolean): UnderstoodWrites {
+export function understoodGroup(
+  chapters: readonly UnderstoodChapter[],
+  ticked: ReadonlySet<ChapterKey>,
+  key: ChapterKey,
+  done: boolean,
+): UnderstoodWrites {
   const wanted: TickWrite[] = [];
   const chapter = chapters.find((c) => c.key === key);
   if (chapter) {

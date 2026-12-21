@@ -52,7 +52,9 @@ export function almaOf(variant: DemoVariant | undefined): {
   registrations?: (day: DemoDay) => readonly DemoRegistration[];
 } {
   if (variant?.data === "done") return { extra: [], exceptions: [], empty: true };
-  if (variant?.data === "worst") return { extra: [WORST_SERIES], exceptions: DEMO_EXCEPTIONS, registrations: demoRegistrations(true) };
-  if (variant?.data === "edge") return { extra: [], exceptions: [...DEMO_EXCEPTIONS, ...EDGE_EXCEPTIONS], registrations: demoRegistrations() };
+  if (variant?.data === "worst")
+    return { extra: [WORST_SERIES], exceptions: DEMO_EXCEPTIONS, registrations: demoRegistrations(true) };
+  if (variant?.data === "edge")
+    return { extra: [], exceptions: [...DEMO_EXCEPTIONS, ...EDGE_EXCEPTIONS], registrations: demoRegistrations() };
   return { extra: [], exceptions: DEMO_EXCEPTIONS, registrations: demoRegistrations() };
 }

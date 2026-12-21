@@ -7,7 +7,13 @@ import type { ConnectorCrypto, Platform } from "./crypto";
 type Bytes = Uint8Array;
 
 interface SubtleLike {
-  importKey(format: "raw" | "spki", key: Bytes, algorithm: unknown, extractable: boolean, usages: string[]): Promise<unknown>;
+  importKey(
+    format: "raw" | "spki",
+    key: Bytes,
+    algorithm: unknown,
+    extractable: boolean,
+    usages: string[],
+  ): Promise<unknown>;
   encrypt(algorithm: unknown, key: unknown, data: Bytes): Promise<ArrayBuffer>;
   decrypt(algorithm: unknown, key: unknown, data: Bytes): Promise<ArrayBuffer>;
   digest(algorithm: string, data: Bytes): Promise<ArrayBuffer>;
@@ -75,10 +81,26 @@ function webCrypto(web: WebGlobals): ConnectorCrypto {
   return {
     randomBytes: (length) => web.crypto.getRandomValues(new Uint8Array(length)),
     sha256: async (data) => new Uint8Array(await subtle.digest("SHA-256", data)),
-    hmacSha256: async (key, data) => new Uint8Array(await subtle.sign("HMAC", await subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), data)),
+    hmacSha256: async (key, data) =>
+      new Uint8Array(
+        await subtle.sign(
+          "HMAC",
+          await subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]),
+          data,
+        ),
+      ),
     hkdfSha256: async (secret, salt, info, length) =>
-      new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, await subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]), length * 8)),
-    aesGcmEncrypt: async (key, iv, plaintext, aad) => new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, await aes(key, "encrypt"), plaintext)),
+      new Uint8Array(
+        await subtle.deriveBits(
+          { name: "HKDF", hash: "SHA-256", salt, info },
+          await subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]),
+          length * 8,
+        ),
+      ),
+    aesGcmEncrypt: async (key, iv, plaintext, aad) =>
+      new Uint8Array(
+        await subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, await aes(key, "encrypt"), plaintext),
+      ),
     aesGcmDecrypt: async (key, iv, ciphertext, aad) => {
       const imported = await aes(key, "decrypt");
       try {

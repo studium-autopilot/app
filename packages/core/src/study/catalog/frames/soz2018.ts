@@ -8,8 +8,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Soziologie 2018", ref, page, kind: "ordinance", url: `${AMTLBEK}2018/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Soziologie 2018",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2018/`,
+});
 
 export const SOZ_2018: Frame = {
   id: "soz2018",
@@ -30,7 +37,8 @@ export const SOZ_2018: Frame = {
     weights: { major: 2, minor: 1 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs zweifach, des Nebenfachs einfach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs zweifach, des Nebenfachs einfach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     // § 33 (1) S. 3 cites § 18, the Antwort-Wahl-Verfahren; (2) S. 2 names § 17 (2) and (3) S. 2 (gap `gradeReference`).
     sources: [at("§ 33 Abs. 1 S. 1 und 2, Abs. 2 S. 2", "S. 283"), at("§ 17 Abs. 2 und 3 S. 2", "S. 275")],
   },

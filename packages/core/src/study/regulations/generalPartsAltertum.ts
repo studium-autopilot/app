@@ -6,8 +6,15 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const aku = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Altertums- und Kunstwissenschaften 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const aku = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Altertums- und Kunstwissenschaften 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2012/`,
+});
 const akuAmendment = (ref: string, page: string): RuleSource => ({
   doc: "AT B.A. Altertums- und Kunstwissenschaften, Erste Änderungssatzung 2020",
   ref,
@@ -20,7 +27,12 @@ export const ALTERTUM_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "aku-ba2012",
     name: "AT B.A. Altertums- und Kunstwissenschaften 2012",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [aku("§ 33 Abs. 1 S. 3 und 4", "S. 1004")] },
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 3,
+      saturdayCounts: false,
+      sources: [aku("§ 33 Abs. 1 S. 3 und 4", "S. 1004")],
+    },
     illness: { sources: [aku("§ 33 Abs. 2", "S. 1004")], certificate: null },
     noShow: { sources: [aku("§ 33 Abs. 1 und 3", "S. 1004 f.")] },
     retake: {
@@ -37,7 +49,10 @@ export const ALTERTUM_GENERAL_PARTS: readonly ExamProcedure[] = [
       passedUpTo: 4,
       averageDecimals: 2,
       averageCut: true,
-      sources: [aku("§ 22 Abs. 3 S. 2, § 29 Abs. 2", "S. 999, 1003"), akuAmendment("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 11")],
+      sources: [
+        aku("§ 22 Abs. 3 S. 2, § 29 Abs. 2", "S. 999, 1003"),
+        akuAmendment("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 11"),
+      ],
     },
     inspection: { withinWeeks: 4, sources: [aku("§ 36 Abs. 2", "S. 1006")] },
     reconsideration: null,

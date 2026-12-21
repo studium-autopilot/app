@@ -11,7 +11,10 @@ export const emptyDay = () => ({ new: 0, redownload: 0, update: 0 });
 
 /** One day's report (tab-separated, header first) → that app's units per kind. Rows of other products don't count. */
 export function readSummary(tsv, appId) {
-  const [head, ...rows] = tsv.trim().split("\n").map((line) => line.split("\t"));
+  const [head, ...rows] = tsv
+    .trim()
+    .split("\n")
+    .map((line) => line.split("\t"));
   const col = (name) => {
     const i = head.indexOf(name);
     if (i < 0) throw new Error(`the sales report has no column "${name}"`);

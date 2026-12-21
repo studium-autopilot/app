@@ -77,7 +77,10 @@ export function relayFailureOf(platform: RelayPlatform, failure: SetupFailed, ga
  * The gates a space is started through, each noting its kind when this device can't give its proof (`gate-failed` never moves on
  * to the fallback, so the last one noted is the one that failed the step).
  */
-export function tracedGates(gate: CreationGate, fallback?: CreationGate): { gate: CreationGate; fallback?: CreationGate; failed(): string | null } {
+export function tracedGates(
+  gate: CreationGate,
+  fallback?: CreationGate,
+): { gate: CreationGate; fallback?: CreationGate; failed(): string | null } {
   let failed: string | null = null;
   const traced = (one: CreationGate): CreationGate => ({
     kind: one.kind,

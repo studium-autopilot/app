@@ -6,7 +6,10 @@ import type { ClosedServices, ConnectionsSnapshot } from "../../state/connection
  * and pull, though the student was connected and the run then went through). If the run finds a service closed again, its end
  * brings the notice back, within the 15 s a silent host gets for its first answer.
  */
-export function vpnClosed({ refresh, uniLogin }: Pick<ConnectionsSnapshot, "refresh" | "uniLogin">): ClosedServices | null {
+export function vpnClosed({
+  refresh,
+  uniLogin,
+}: Pick<ConnectionsSnapshot, "refresh" | "uniLogin">): ClosedServices | null {
   if (refresh.problem !== "vpn-required" || !uniLogin.stored || refresh.running) return null;
   // A state kept from before the services were recorded names both: the remedy is the same.
   return refresh.closed ?? "both";

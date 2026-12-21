@@ -48,7 +48,9 @@ export function nextVersionCode(files) {
     const build = record.builds?.android;
     if (build === undefined) return [];
     if (!Number.isInteger(build.versionCode) || build.versionCode < 1) {
-      throw new Error(`${name} has an Android build without a versionCode, so the next one can't be known to be higher`);
+      throw new Error(
+        `${name} has an Android build without a versionCode, so the next one can't be known to be higher`,
+      );
     }
     return [build.versionCode];
   });
@@ -96,7 +98,12 @@ export function buildOrderProblem(runtime, built, olderRuntime = false, platform
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [folder, platform, runtime, flag] = process.argv.slice(2);
   const platforms = ["ios", "android"];
-  if (!folder || !platforms.includes(platform) || runtime === undefined || (flag !== undefined && flag !== "--older-runtime")) {
+  if (
+    !folder ||
+    !platforms.includes(platform) ||
+    runtime === undefined ||
+    (flag !== undefined && flag !== "--older-runtime")
+  ) {
     console.error("usage: node scripts/build-order.mjs <records folder> <ios|android> <runtime> [--older-runtime]");
     process.exit(2);
   }

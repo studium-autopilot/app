@@ -1,4 +1,12 @@
-import { headedDegree, isOtherProgramme, partSlot, PROGRAMMES, programmeOf, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
+import {
+  headedDegree,
+  isOtherProgramme,
+  partSlot,
+  PROGRAMMES,
+  programmeOf,
+  type SemesterName,
+  type TrackChoice,
+} from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
@@ -43,7 +51,17 @@ const EDGE = 3;
  * once given, both being optional. Beside the step (`current`, a wide iPad) the step on screen is marked as a picked row is, and
  * its row shows the choice live.
  */
-export function OnboardingSummary({ steps, current, draft, onOpen }: { steps: readonly OnboardingStep[]; current: OnboardingStep | null; draft: OnboardingDraft; onOpen: (step: OnboardingStep) => void }) {
+export function OnboardingSummary({
+  steps,
+  current,
+  draft,
+  onOpen,
+}: {
+  steps: readonly OnboardingStep[];
+  current: OnboardingStep | null;
+  draft: OnboardingDraft;
+  onOpen: (step: OnboardingStep) => void;
+}) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const { study, interests } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests }), shallowEqual);
@@ -72,7 +90,9 @@ export function OnboardingSummary({ steps, current, draft, onOpen }: { steps: re
               <View key={step} style={{ backgroundColor: colors.accentSoft }}>
                 {entries.map((entry, i) => (
                   <Fragment key={entry.key}>
-                    {i > 0 ? <View style={[styles.hairline, { backgroundColor: colors.border, marginLeft: pad }]} /> : null}
+                    {i > 0 ? (
+                      <View style={[styles.hairline, { backgroundColor: colors.border, marginLeft: pad }]} />
+                    ) : null}
                     {row(entry, true)}
                   </Fragment>
                 ))}
@@ -106,7 +126,15 @@ function entriesOf(
       if (!degree || !slot) return [];
       const id = partInSlot(degree);
       const name = id === undefined ? PART_MISSING : PROGRAMMES.find((p) => p.id === id)?.part?.name;
-      return [{ key: step, step, symbol: "book.closed", title: PART_SLOT_LABEL[slot.role], ...(name ? { detail: name } : {}) }];
+      return [
+        {
+          key: step,
+          step,
+          symbol: "book.closed",
+          title: PART_SLOT_LABEL[slot.role],
+          ...(name ? { detail: name } : {}),
+        },
+      ];
     }
     case "start":
       return [{ key: step, step, symbol: "calendar", title: "Studienbeginn", state: draft.studyStart }];
@@ -115,22 +143,58 @@ function entriesOf(
       return [{ key: step, step, symbol: "doc.text", title: "Prüfungsordnung", ...(po ? { state: po } : {}) }];
     }
     case "track":
-      return [{ key: step, step, symbol: "arrow.triangle.branch", title: "Variante", state: trackLabel(study.catalog, draft.track) }];
+      return [
+        {
+          key: step,
+          step,
+          symbol: "arrow.triangle.branch",
+          title: "Variante",
+          state: trackLabel(study.catalog, draft.track),
+        },
+      ];
     case "about": {
       // Both optional: a row for what was given; on screen beside the step, both, filling in as the student types.
       const name = draft.firstName.trim();
       return [
-        ...(name || here ? [{ key: "firstName", step, symbol: "person" as const, title: "Vorname", ...(name ? { state: name } : {}) }] : []),
+        ...(name || here
+          ? [{ key: "firstName", step, symbol: "person" as const, title: "Vorname", ...(name ? { state: name } : {}) }]
+          : []),
         // A programme the app doesn't have yet has no Gesamtnote to aim at.
         ...(!isOtherProgramme(study.profile) && (draft.targetGrade !== null || here)
-          ? [{ key: "targetGrade", step, symbol: "target" as const, title: "Zielnote", ...(draft.targetGrade !== null ? { state: typedGrade(draft.targetGrade, study.catalog.grades) } : {}) }]
+          ? [
+              {
+                key: "targetGrade",
+                step,
+                symbol: "target" as const,
+                title: "Zielnote",
+                ...(draft.targetGrade !== null ? { state: typedGrade(draft.targetGrade, study.catalog.grades) } : {}),
+              },
+            ]
           : []),
       ];
     }
     case "interests":
-      return followed || here ? [{ key: step, step, symbol: "person.2", title: "Interessen", ...(followed ? { state: count(followed, "Gruppe", "Gruppen") } : {}) }] : [];
+      return followed || here
+        ? [
+            {
+              key: step,
+              step,
+              symbol: "person.2",
+              title: "Interessen",
+              ...(followed ? { state: count(followed, "Gruppe", "Gruppen") } : {}),
+            },
+          ]
+        : [];
     case "storage":
-      return [{ key: step, step, symbol: "folder", title: "Unterlagen", state: draft.folder ?? storageChoices(deviceWord()).find((c) => c.key === draft.storage)?.label ?? "" }];
+      return [
+        {
+          key: step,
+          step,
+          symbol: "folder",
+          title: "Unterlagen",
+          state: draft.folder ?? storageChoices(deviceWord()).find((c) => c.key === draft.storage)?.label ?? "",
+        },
+      ];
     default:
       return [];
   }

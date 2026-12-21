@@ -101,7 +101,11 @@ export function parseResponse(raw: RawResponse): ImapResponse {
   }
   const word = /^(\S+)(?: |$)/.exec(rest)?.[1] ?? "";
   if (STATUS.has(word.toUpperCase())) {
-    return { kind: "status", status: word.toUpperCase() as ImapStatus, code: splitCode(rest.slice(word.length + 1)).code };
+    return {
+      kind: "status",
+      status: word.toUpperCase() as ImapStatus,
+      code: splitCode(rest.slice(word.length + 1)).code,
+    };
   }
   if (/^\d{1,10}$/.test(word)) {
     const name = /^\S+ (\S+)/.exec(rest)?.[1] ?? "";

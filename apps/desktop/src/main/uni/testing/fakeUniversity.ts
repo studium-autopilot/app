@@ -7,15 +7,27 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Clock } from "@studium-autopilot/core";
-import { INITIAL_LOGIN_STATE, createSession, createThrottle, type FetchLike, type LoginState, type Session, type Transport } from "@studium-autopilot/uni";
+import {
+  INITIAL_LOGIN_STATE,
+  createSession,
+  createThrottle,
+  type FetchLike,
+  type LoginState,
+  type Session,
+  type Transport,
+} from "@studium-autopilot/uni";
 import { createUniGate, type UniGate } from "../gate";
 import { createLoginWatch, type LoginWatch } from "../loginWatch";
 
 const FIXTURES = fileURLToPath(new URL("../../../../../../packages/uni/fixtures/ilias-login/", import.meta.url));
 export const IDP_FORM = readFileSync(join(FIXTURES, "idp-form.html"), "utf8");
 export const SAML_FORM = readFileSync(join(FIXTURES, "saml-post.html"), "utf8");
-export const IDP_REJECTED = IDP_FORM.replace("<form", '<p class="form-error">The password you entered was incorrect.</p><form');
-export const DASHBOARD = '<html><body><ul class="il-maincontrols-metabar"><li><a href="ilias.php">Dashboard</a></li></ul></body></html>';
+export const IDP_REJECTED = IDP_FORM.replace(
+  "<form",
+  '<p class="form-error">The password you entered was incorrect.</p><form',
+);
+export const DASHBOARD =
+  '<html><body><ul class="il-maincontrols-metabar"><li><a href="ilias.php">Dashboard</a></li></ul></body></html>';
 export const UNKNOWN_PAGE = "<html><body><p>Wartungsarbeiten</p></body></html>";
 
 export const ILIAS = "https://ovidius.uni-tuebingen.de";
@@ -49,10 +61,13 @@ export function fakeFetch(routes: Record<string, Route | Reply>, hops: Hop[]): F
     hops.push({ url, method: init.method, body: init.body, redirect: init.redirect });
     const { host, pathname } = new URL(url);
     const route = routes[`${init.method} ${host}${pathname}`];
-    const reply = typeof route === "function" ? route(hops[hops.length - 1] as Hop) : (route ?? { status: 404, body: "" });
+    const reply =
+      typeof route === "function" ? route(hops[hops.length - 1] as Hop) : (route ?? { status: 404, body: "" });
     const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
     if (reply.location) headers.set("location", reply.location);
-    return new Response(reply.body ?? "", { status: reply.status ?? 200, headers }) as unknown as Awaited<ReturnType<FetchLike>>;
+    return new Response(reply.body ?? "", { status: reply.status ?? 200, headers }) as unknown as Awaited<
+      ReturnType<FetchLike>
+    >;
   };
 }
 
@@ -62,7 +77,9 @@ export function shibbolethRoutes(afterPassword: Route | Reply): Record<string, R
     "GET ovidius.uni-tuebingen.de/shib_login.php": redirect(`${SSO}?execution=e1s1`),
     "GET idp.uni-tuebingen.de/idp/profile/SAML2/Redirect/SSO": html(IDP_FORM),
     "POST idp.uni-tuebingen.de/idp/profile/SAML2/Redirect/SSO": afterPassword,
-    "POST ovidius.uni-tuebingen.de/Shibboleth.sso/SAML2/POST": redirect(`${ILIAS}/ilias.php?baseClass=ilDashboardGUI&cmd=show`),
+    "POST ovidius.uni-tuebingen.de/Shibboleth.sso/SAML2/POST": redirect(
+      `${ILIAS}/ilias.php?baseClass=ilDashboardGUI&cmd=show`,
+    ),
     "GET ovidius.uni-tuebingen.de/ilias.php": html(DASHBOARD),
   };
 }
@@ -87,7 +104,10 @@ export function rig(routes: Record<string, Route | Reply>, stored: string | null
   const clock = fakeClock();
   const sleep = async (ms: number) => clock.advance(ms);
   let state: LoginState = INITIAL_LOGIN_STATE;
-  const watch = createLoginWatch({ store: { load: async () => state, save: async (next) => void (state = next) }, clock });
+  const watch = createLoginWatch({
+    store: { load: async () => state, save: async (next) => void (state = next) },
+    clock,
+  });
   const gate = createUniGate({
     fetch: fakeFetch(routes, hops),
     clock,
@@ -104,7 +124,12 @@ export function rig(routes: Record<string, Route | Reply>, stored: string | null
     clearCookies: (hosts) => gate.clearCookies(hosts),
   };
   const session = (service: "ilias" | "alma") =>
-    createSession({ service, transport, throttle: createThrottle({ parallel: 2, spacingMs: 0 }, { clock, sleep }), userAgent: "renderer" });
+    createSession({
+      service,
+      transport,
+      throttle: createThrottle({ parallel: 2, spacingMs: 0 }, { clock, sleep }),
+      userAgent: "renderer",
+    });
   return { gate, watch, hops, clock, saved: () => state, renderer: { transport, session } };
 }
 

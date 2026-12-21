@@ -18,10 +18,14 @@ const ID = /^[a-z][a-z0-9-]*$/;
  */
 export function planJourney(journey) {
   const said = `journey ${journey.id ?? "(no id)"}`;
-  if (typeof journey.id !== "string" || !ID.test(journey.id)) return { error: `${said}: id must be lower case letters, digits and dashes` };
-  if (typeof journey.area !== "string" || !ID.test(journey.area)) return { error: `${said}: area must be lower case letters, digits and dashes (e.g. heute)` };
-  if (!Array.isArray(journey.covers) || journey.covers.length === 0) return { error: `${said}: covers names no sub-feature` };
-  if (!Array.isArray(journey.args) || journey.args.some((arg) => typeof arg !== "string")) return { error: `${said}: args must be a list of strings` };
+  if (typeof journey.id !== "string" || !ID.test(journey.id))
+    return { error: `${said}: id must be lower case letters, digits and dashes` };
+  if (typeof journey.area !== "string" || !ID.test(journey.area))
+    return { error: `${said}: area must be lower case letters, digits and dashes (e.g. heute)` };
+  if (!Array.isArray(journey.covers) || journey.covers.length === 0)
+    return { error: `${said}: covers names no sub-feature` };
+  if (!Array.isArray(journey.args) || journey.args.some((arg) => typeof arg !== "string"))
+    return { error: `${said}: args must be a list of strings` };
   const parsed = parseArgs(journey.args, { options: { ...PAGE_OPTIONS }, flags: { ...PAGE_FLAGS } });
   if (parsed.error) return { error: `${said}: ${parsed.error}` };
   const { options, flags, steps } = parsed;
@@ -32,7 +36,8 @@ export function planJourney(journey) {
     const error = stepError(step, { hasTime: true, sizeOf });
     if (error) return { error: `${said}: ${error}` };
   }
-  if (!steps.some((step) => step.kind.startsWith("expect"))) return { error: `${said}: asserts nothing (no --expect…)` };
+  if (!steps.some((step) => step.kind.startsWith("expect")))
+    return { error: `${said}: asserts nothing (no --expect…)` };
   return { settings, steps };
 }
 
@@ -86,6 +91,7 @@ export function selectJourneys(journeys, only, { idsOnly = false } = {}) {
   if (only.length === 0) return { journeys };
   const matches = (journey, value) => journey.id === value || (!idsOnly && journey.area === value);
   const unknown = only.filter((value) => !journeys.some((j) => matches(j, value)));
-  if (unknown.length > 0) return { error: `${idsOnly ? "--smoke" : "--only"}: no journey${idsOnly ? "" : " or area"} ${unknown.join(", ")}` };
+  if (unknown.length > 0)
+    return { error: `${idsOnly ? "--smoke" : "--only"}: no journey${idsOnly ? "" : " or area"} ${unknown.join(", ")}` };
   return { journeys: journeys.filter((j) => only.some((value) => matches(j, value))) };
 }

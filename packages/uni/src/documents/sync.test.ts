@@ -7,7 +7,16 @@ import snippetPool from "../../fixtures/ilias-pages/media-pool-snippet.html?raw"
 import memberships from "../../fixtures/ilias-pages/memberships.html?raw";
 import session from "../../fixtures/ilias-pages/session.html?raw";
 import type { SyncProgress } from "./sync";
-import { containerPage, createHarness, documentFiles, entryName, pdf, viewModules, viewRows, type Harness } from "./testing";
+import {
+  containerPage,
+  createHarness,
+  documentFiles,
+  entryName,
+  pdf,
+  viewModules,
+  viewRows,
+  type Harness,
+} from "./testing";
 
 const B110 = "Documents/B110 Einführung in die Betriebswirtschaftslehre";
 const S100 = "Documents/S100 Mathematische Methoden der Wirtschaftswissenschaft";
@@ -19,7 +28,12 @@ function fixtureWorld(h: Harness): void {
   pages.set("2000011", folder.replace("fold\\/2000100", "fold\\/2000011"));
   pages.set("2000101", containerPage("2000101", "fold", [{ ref: "2000110", type: "file", title: "Lösung Blatt 1" }]));
   pages.set("2000030", session);
-  pages.set("2000031", containerPage("2000031", "sess", [{ ref: "2000032", type: "file", title: "Übungsblatt 1", props: ["pdf", "252.23 KB", "Gestern, 11:47"] }]));
+  pages.set(
+    "2000031",
+    containerPage("2000031", "sess", [
+      { ref: "2000032", type: "file", title: "Übungsblatt 1", props: ["pdf", "252.23 KB", "Gestern, 11:47"] },
+    ]),
+  );
   pages.set("2000044", containerPage("2000044", "grp", [{ ref: "2000050", type: "file", title: "Tutorium Blatt 1" }]));
   pages.set("2000002", containerPage("2000002", "crs", [{ ref: "2000900", type: "copa", title: "Klausurinfos" }]));
   pages.set("2000900", contentPage);
@@ -28,7 +42,19 @@ function fixtureWorld(h: Harness): void {
   pages.set("2000043", snippetPool.replace(/9700000/g, "2000043"));
   pages.set("3000024", containerPage("3000024", "grp", [{ ref: "3000100", type: "file", title: "Gruppenblatt" }]));
   pages.set("3000025", containerPage("3000025", "grp", []));
-  for (const id of ["2000012", "2000032", "2000102", "2000103", "2000110", "2000201", "2000202", "2000050", "2000301", "3000100", "f2000901"]) {
+  for (const id of [
+    "2000012",
+    "2000032",
+    "2000102",
+    "2000103",
+    "2000110",
+    "2000201",
+    "2000202",
+    "2000050",
+    "2000301",
+    "3000100",
+    "f2000901",
+  ]) {
     files.set(id, pdf(`Datei ${id}`, "Seite zwei"));
   }
   files.set("2000104", "video bytes");
@@ -63,14 +89,26 @@ describe("syncDocuments", () => {
     expect([...h.fs.files.keys()].filter((path) => path.startsWith("tmp/"))).toEqual([]);
     const rows = await viewRows(h.store, "module:B110");
     expect(rows.map((row) => `${row.kind}:${entryName(row)}`)).toEqual([
-      "folder:Vorlesungsfolien", "document:B110 Skript Kapitel 1.pdf", "item:Videoaufzeichnungen", "item:01 Einführungsvideo",
-      "folder:2026-10-12, 10-15 - 11-45 - Vorlesung 1", "folder:2026-10-16, 14-15 - 15-45 - Übung 1", "item:Diskussionsforum",
-      "item:Quiz 1", "item:Lernassistent", "folder:Videos zu den Aufgaben", "folder:Tutorium 1",
-      "item:Tutorium 2 (Anmeldung noch nicht offen)", "document:B110 Begrüßung zur Vorlesung.mp4", "item:Fremdes Video",
+      "folder:Vorlesungsfolien",
+      "document:B110 Skript Kapitel 1.pdf",
+      "item:Videoaufzeichnungen",
+      "item:01 Einführungsvideo",
+      "folder:2026-10-12, 10-15 - 11-45 - Vorlesung 1",
+      "folder:2026-10-16, 14-15 - 15-45 - Übung 1",
+      "item:Diskussionsforum",
+      "item:Quiz 1",
+      "item:Lernassistent",
+      "folder:Videos zu den Aufgaben",
+      "folder:Tutorium 1",
+      "item:Tutorium 2 (Anmeldung noch nicht offen)",
+      "document:B110 Begrüßung zur Vorlesung.mp4",
+      "item:Fremdes Video",
     ]);
     expect((await viewModules(h.store)).map((f) => [f.name, f.documents, f.newDocuments])).toEqual([
-      ["B110 Einführung in die Betriebswirtschaftslehre", 11, 11], ["S100 Mathematische Methoden der Wirtschaftswissenschaft", 2, 2],
-      ["Gruppe 4", 1, 1], ["Ringvorlesung ohne Modulcode", 1, 1],
+      ["B110 Einführung in die Betriebswirtschaftslehre", 11, 11],
+      ["S100 Mathematische Methoden der Wirtschaftswissenschaft", 2, 2],
+      ["Gruppe 4", 1, 1],
+      ["Ringvorlesung ohne Modulcode", 1, 1],
     ]);
   });
 
@@ -117,7 +155,9 @@ describe("syncDocuments", () => {
     // The page video fails the first time: it waits an hour for its retry.
     h.ilias.files.delete("video0000000001.mp4");
     await h.sync();
-    const failed = h.store.dump().documents.find((row) => row.type === "mob" && row.file === "remote" && row.failures > 0);
+    const failed = h.store
+      .dump()
+      .documents.find((row) => row.type === "mob" && row.file === "remote" && row.failures > 0);
     if (!failed) throw new Error("fixture: the page video did not fail");
     h.ilias.files.set("video0000000001.mp4", "page video bytes");
     // The next run starts just before that retry and takes a second per request: the video's page is listed after it came due.
@@ -151,15 +191,22 @@ describe("syncDocuments", () => {
     const h = createHarness();
     fixtureWorld(h);
     // No groups: the courses' roots are the run's last listings, told while the groups' pass was still ahead.
-    const noGroups = memberships.replace(/<li class="il-std-item-container">(?:(?!<li class="il-std-item-container">)[\s\S])*?icon_grp[\s\S]*?<\/div><\/li>/g, "");
+    const noGroups = memberships.replace(
+      /<li class="il-std-item-container">(?:(?!<li class="il-std-item-container">)[\s\S])*?icon_grp[\s\S]*?<\/div><\/li>/g,
+      "",
+    );
     expect(noGroups).not.toContain("icon_grp");
     h.ilias.pages.set("memberships", noGroups);
     await h.sync();
     h.clock.advance(10 * 60_000);
     // One new file in a course root, nothing else due: the run lists the roots, then loads that one file.
-    h.ilias.pages.set("2000003", containerPage("2000003", "crs", [
-      { ref: "2000301", type: "file", title: "Programm" }, { ref: "2000302", type: "file", title: "Programm Teil 2" },
-    ]));
+    h.ilias.pages.set(
+      "2000003",
+      containerPage("2000003", "crs", [
+        { ref: "2000301", type: "file", title: "Programm" },
+        { ref: "2000302", type: "file", title: "Programm Teil 2" },
+      ]),
+    );
     h.ilias.files.set("2000302", pdf("Datei 2000302", "Seite zwei"));
     const told: SyncProgress[] = [];
     let atDownload: SyncProgress | undefined;
@@ -179,9 +226,18 @@ describe("syncDocuments", () => {
     h.clock.advance(10 * 60_000);
     // The run's last listing: a folder that now holds a page video and a new file.
     const video = `<figure class="ilc_media_cont_MediaContainer"><div class="ilc_Mob"><video class="il-video-player ilPageVideo" controls="controls"><source type="video/mp4" src="https://ovidius.uni-tuebingen.de/deliver.php/BEISPIELTOKEN0002/-/video0000000002.mp4" /></video></div><figcaption><div class="ilc_media_caption_MediaCaption">Lösungsweg</div></figcaption></figure>`;
-    h.ilias.pages.set("2000101", containerPage("2000101", "fold", [
-      { ref: "2000110", type: "file", title: "Lösung Blatt 1" }, { ref: "2000111", type: "file", title: "Lösung Blatt 2" },
-    ], video));
+    h.ilias.pages.set(
+      "2000101",
+      containerPage(
+        "2000101",
+        "fold",
+        [
+          { ref: "2000110", type: "file", title: "Lösung Blatt 1" },
+          { ref: "2000111", type: "file", title: "Lösung Blatt 2" },
+        ],
+        video,
+      ),
+    );
     h.ilias.files.set("2000111", pdf("Datei 2000111", "Seite zwei"));
     h.ilias.files.set("video0000000002.mp4", "page video bytes");
     const folder = h.store.dump().containers.find((row) => row.id === "2000101");
@@ -208,6 +264,8 @@ describe("syncDocuments", () => {
     const totals = after.map((progress) => progress.downloaded + progress.queued);
     expect(new Set(totals).size).toBe(1);
     expect(told.at(-1)).toMatchObject({ listed: report.listed, downloaded: report.downloaded, queued: 0, toList: 0 });
-    expect(told.map((progress) => progress.listed)).toEqual([...told.map((progress) => progress.listed)].sort((a, b) => a - b));
+    expect(told.map((progress) => progress.listed)).toEqual(
+      [...told.map((progress) => progress.listed)].sort((a, b) => a - b),
+    );
   });
 });

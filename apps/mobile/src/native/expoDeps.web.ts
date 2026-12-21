@@ -69,12 +69,19 @@ export function createExpoDeps(): AppStoreDeps {
   const connectorStart = start !== null && WEB_CONNECTOR_STARTS.includes(start) ? (start as WebConnectorStart) : null;
   const syncStart = query.get("saSync");
   const mirrorStart = query.get("saMirror");
-  const mirror = createWebMirror((WEB_MIRROR_STARTS as readonly string[]).includes(mirrorStart ?? "") ? (mirrorStart as WebMirrorStart) : "up");
-  const sync = (WEB_SYNC_STARTS as readonly string[]).includes(syncStart ?? "") ? webSync(syncStart as WebSyncStart, clock) : null;
+  const mirror = createWebMirror(
+    (WEB_MIRROR_STARTS as readonly string[]).includes(mirrorStart ?? "") ? (mirrorStart as WebMirrorStart) : "up",
+  );
+  const sync = (WEB_SYNC_STARTS as readonly string[]).includes(syncStart ?? "")
+    ? webSync(syncStart as WebSyncStart, clock)
+    : null;
   const desktop = desktopBridge();
   const secrets = memorySecretStore();
   const relayStart = query.get("saRelay");
-  const relayStandIn = !desktop && (WEB_RELAY_STARTS as readonly string[]).includes(relayStart ?? "") ? webRelay(relayStart as WebRelayStart, relayPlatform, secrets, clock) : null;
+  const relayStandIn =
+    !desktop && (WEB_RELAY_STARTS as readonly string[]).includes(relayStart ?? "")
+      ? webRelay(relayStart as WebRelayStart, relayPlatform, secrets, clock)
+      : null;
   // The page stands in for an iPhone: its App Attest is the stand-in's, through the iPhone's provider.
   const relay = relayStandIn
     ? relayDeps({
@@ -83,7 +90,8 @@ export function createExpoDeps(): AppStoreDeps {
         creation: appAttestProof(relayPlatform, relayStandIn.attest),
         secrets,
         clock,
-        onError: (error) => console.error("Studium Autopilot: the relay's secret could not be kept:", storeFailureName(error)),
+        onError: (error) =>
+          console.error("Studium Autopilot: the relay's secret could not be kept:", storeFailureName(error)),
         log: (line) => console.info(`Studium Autopilot: ${line}`),
       })
     : null;

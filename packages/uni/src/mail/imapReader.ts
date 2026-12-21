@@ -90,7 +90,11 @@ export function createByteReader(socket: MailSocket, maxBytes: number): ByteRead
 }
 
 /** The next whole IMAP response with its literals; null at the end of the stream. */
-export async function readResponse(reader: ByteReader, timeoutMs: number, maxBytes: number): Promise<RawResponse | null> {
+export async function readResponse(
+  reader: ByteReader,
+  timeoutMs: number,
+  maxBytes: number,
+): Promise<RawResponse | null> {
   const response: RawResponse = { lines: [], literals: [] };
   let total = 0;
   for (;;) {

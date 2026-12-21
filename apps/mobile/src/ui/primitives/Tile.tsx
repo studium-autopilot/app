@@ -40,13 +40,28 @@ export function Tile({ label, value, valueSmall, sub, bar, category = "neutral",
   const body = (
     <View
       onLayout={valueSmall ? (e) => setInner(e.nativeEvent.layout.width - 2 * pad) : undefined}
-      style={[styles.tile, { padding: pad, paddingTop: pad + CATEGORY_EDGE - frame, backgroundColor: background, borderColor: border, borderTopColor: edge, borderWidth: frame }]}
+      style={[
+        styles.tile,
+        {
+          padding: pad,
+          paddingTop: pad + CATEGORY_EDGE - frame,
+          backgroundColor: background,
+          borderColor: border,
+          borderTopColor: edge,
+          borderWidth: frame,
+        },
+      ]}
     >
       <CategoryEdge color={edge} frame={frame} />
       <Txt variant="caps" tone="muted" fit={0.75} style={labelColour ? { color: labelColour } : null}>
         {label}
       </Txt>
-      <Txt variant={valueSmall ? "section" : "metric"} tone="text" tabular style={size ? { fontSize: size, lineHeight: Math.round(size * 1.3) } : null}>
+      <Txt
+        variant={valueSmall ? "section" : "metric"}
+        tone="text"
+        tabular
+        style={size ? { fontSize: size, lineHeight: Math.round(size * 1.3) } : null}
+      >
         {value}
       </Txt>
       {sub ? (
@@ -59,7 +74,11 @@ export function Tile({ label, value, valueSmall, sub, bar, category = "neutral",
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.press, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.press, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
+    >
       {body}
     </Pressable>
   );
@@ -73,7 +92,12 @@ export function Tile({ label, value, valueSmall, sub, bar, category = "neutral",
  * draws the frame over the tile's children, a grey hairline across the bar.
  */
 export function CategoryEdge({ color, frame }: { color: string; frame: number }) {
-  return <View pointerEvents="none" style={[styles.edge, { backgroundColor: color, top: -frame, left: -frame, right: -frame }]} />;
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.edge, { backgroundColor: color, top: -frame, left: -frame, right: -frame }]}
+    />
+  );
 }
 
 /**

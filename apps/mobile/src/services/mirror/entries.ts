@@ -52,14 +52,19 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
  * The bytes to upload for `entry`, and the entry as those bytes are: a file changed since it was hashed goes under its new hash,
  * never a wrong one, and the cache learns it. Null when the file can't be read (gone, iCloud didn't hand it over).
  */
-export async function blobOf(rt: Runtime, entry: MirrorEntry, hashes: Hashes): Promise<{ bytes: Uint8Array; entry: MirrorEntry } | null> {
+export async function blobOf(
+  rt: Runtime,
+  entry: MirrorEntry,
+  hashes: Hashes,
+): Promise<{ bytes: Uint8Array; entry: MirrorEntry } | null> {
   const bytes = await rt.deps.files.readBytes(entry.path).catch(() => null);
   // A file that grew past the cap since it was listed (the student's edits) stays off the server, as larger files do.
   if (bytes === null || bytes.length > MIRROR_MAX_BYTES) return null;
   const sha256 = await rt.deps.sha256(bytes);
   if (sha256 === entry.sha256) return { bytes, entry };
   const info = await rt.deps.files.stat(entry.path).catch(() => null);
-  if (sha256 !== entry.synced.sha256 && info?.modifiedAt != null) hashes[entry.id] = { size: bytes.length, modifiedAt: info.modifiedAt, sha256 };
+  if (sha256 !== entry.synced.sha256 && info?.modifiedAt != null)
+    hashes[entry.id] = { size: bytes.length, modifiedAt: info.modifiedAt, sha256 };
   else delete hashes[entry.id];
   return { bytes, entry: mirrorEntry(entry, { sha256, size: bytes.length }) };
 }

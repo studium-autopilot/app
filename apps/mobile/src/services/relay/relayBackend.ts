@@ -83,7 +83,10 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
 
   /** The keys from S, derived once per key and kept in memory only. */
   async function keysOf(space: SpaceSecret): Promise<SpaceKeys | null> {
-    const same = derived?.space === space.space && derived.key.length === space.key.length && derived.key.every((byte, i) => byte === space.key[i]);
+    const same =
+      derived?.space === space.space &&
+      derived.key.length === space.key.length &&
+      derived.key.every((byte, i) => byte === space.key[i]);
     if (derived && same) return derived.keys;
     const result = await deriveSpaceKeys(deps.platform, space.key);
     if (result.kind !== "ok") return null;
@@ -91,8 +94,10 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
     return result.keys;
   }
 
-  const send = (credential: RelayCredential, request: Omit<RelayHttpRequest, "headers"> & { headers?: Record<string, string> }) =>
-    deps.http({ ...request, headers: { ...request.headers, authorization: authorizationOf(credential) } });
+  const send = (
+    credential: RelayCredential,
+    request: Omit<RelayHttpRequest, "headers"> & { headers?: Record<string, string> },
+  ) => deps.http({ ...request, headers: { ...request.headers, authorization: authorizationOf(credential) } });
 
   /** Keeps what a refusal asks for (`relay.standing`), and says what it was. */
   const obey = (credential: RelayCredential, standing: RelayStanding, answer: RelayHttpAnswer): Promise<Refusal> =>
@@ -119,13 +124,20 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       const { space, standing } = state as Held;
       const keys = await keysOf(space);
       if (!keys) return { kind: "unavailable", reason: "no-key" };
-      const answer = await send(space, { method: "GET", path: "files", headers: since === null ? {} : { "if-none-match": `"${since}"` }, timeoutMs: LIST_MS });
+      const answer = await send(space, {
+        method: "GET",
+        path: "files",
+        headers: since === null ? {} : { "if-none-match": `"${since}"` },
+        timeoutMs: LIST_MS,
+      });
       if (!answer) return { kind: "unavailable", reason: "offline" };
       if (answer.status === 304) {
         // A 304 answers only the number this device asked with; anything else (no number asked, another ETag) isn't a listing.
         // Cloudflare's edge may weaken an ETag (`W/"7"`), as the server's own check allows.
         const etag = answer.header("etag")?.trim().replace(/^W\//, "") ?? null;
-        return since !== null && (etag === null || etag === `"${since}"`) ? { kind: "unchanged" } : { kind: "unavailable" };
+        return since !== null && (etag === null || etag === `"${since}"`)
+          ? { kind: "unchanged" }
+          : { kind: "unavailable" };
       }
       if (answer.status === 200) {
         const listing = await listingOf(deps.platform, keys, space.space, answer.body);
@@ -133,7 +145,9 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       }
       const refusal = await obey(space, standing, answer);
       if (refusal.kind === "removed") return { kind: "unavailable", reason: "removed" };
-      return refusal.kind === "pause" && refusal.scope === "all" ? { kind: "unavailable", reason: "paused" } : { kind: "unavailable" };
+      return refusal.kind === "pause" && refusal.scope === "all"
+        ? { kind: "unavailable", reason: "paused" }
+        : { kind: "unavailable" };
     },
     async read(file, timeoutMs): Promise<SyncRead> {
       if (!(timeoutMs >= MIN_READ_MS)) return { kind: "pending" };
@@ -144,7 +158,11 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       const keys = await keysOf(space);
       const path = keys ? await pathIdOf(deps.platform, keys, file.device, file.name) : null;
       if (!keys || path?.kind !== "ok") return { kind: "failed" };
-      const answer = await send(space, { method: "GET", path: `files/${path.pathId}`, timeoutMs: Math.min(timeoutMs, REQUEST_MS) });
+      const answer = await send(space, {
+        method: "GET",
+        path: `files/${path.pathId}`,
+        timeoutMs: Math.min(timeoutMs, REQUEST_MS),
+      });
       if (!answer) return { kind: "pending" };
       // Only the relay's own word that the file isn't there: the relay switched off answers 404 too, and says nothing of it.
       if (fileMissing(deps.platform, answer)) return { kind: "missing" };
@@ -152,7 +170,9 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
         // The server no longer knows this device, or takes no request now: the sync says so at once.
         const refusal = await obey(space, standing, answer);
         if (refusal.kind === "removed") return { kind: "refused", reason: "removed" };
-        return refusal.kind === "pause" && refusal.scope === "all" ? { kind: "refused", reason: "paused" } : { kind: "pending" };
+        return refusal.kind === "pause" && refusal.scope === "all"
+          ? { kind: "refused", reason: "paused" }
+          : { kind: "pending" };
       }
       // A body that doesn't open is never taken for the file. Bytes that never will count as read; a transfer or a platform that
       // failed doesn't (`opening.ts`).
@@ -168,13 +188,20 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       const keys = await keysOf(space);
       if (!keys) return { kind: "failed" };
       const ref = { space: space.space, device, name };
-      const [sealed, named] = [await sealFile(deps.platform, keys, ref, text), await sealName(deps.platform, keys, ref)];
+      const [sealed, named] = [
+        await sealFile(deps.platform, keys, ref, text),
+        await sealName(deps.platform, keys, ref),
+      ];
       if (sealed.kind === "too-large") return { kind: "full" };
       if (sealed.kind !== "sealed" || named.kind !== "sealed") return { kind: "failed" };
       const answer = await send(space, {
         method: "PUT",
         path: `files/${named.pathId}`,
-        headers: { "content-type": "application/octet-stream", "content-length": String(sealed.bytes.length), [NAME_HEADER]: named.sealedName },
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-length": String(sealed.bytes.length),
+          [NAME_HEADER]: named.sealedName,
+        },
         body: sealed.bytes,
         timeoutMs: Math.max(REQUEST_MS, sealed.bytes.length / SLOWEST_BYTES_PER_MS),
       });
@@ -198,7 +225,11 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       if (state && pausedAll(state.standing)) return;
       if (holds(await keychain.deletionsPausedUntil(), now())) return;
       for (const credential of await keychain.pendingDeletions()) {
-        const answer = await send(credential, { method: "DELETE", path: `devices/${credential.slot}`, timeoutMs: REQUEST_MS });
+        const answer = await send(credential, {
+          method: "DELETE",
+          path: `devices/${credential.slot}`,
+          timeoutMs: REQUEST_MS,
+        });
         // Without an answer the relay is out of reach for the others too: all wait for the next time.
         if (!answer) return;
         // Deleted now, or before (its slot or space gone): it no longer waits.
@@ -219,7 +250,9 @@ function storedOf(body: Uint8Array): { version: number; listSeq: number } | null
   try {
     const value = JSON.parse(new TextDecoder().decode(body)) as { version?: unknown; list_seq?: unknown };
     const { version, list_seq: listSeq } = value;
-    return Number.isSafeInteger(version) && Number.isSafeInteger(listSeq) ? { version: version as number, listSeq: listSeq as number } : null;
+    return Number.isSafeInteger(version) && Number.isSafeInteger(listSeq)
+      ? { version: version as number, listSeq: listSeq as number }
+      : null;
   } catch {
     return null;
   }

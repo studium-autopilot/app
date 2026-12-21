@@ -41,7 +41,7 @@ export function isWorkingDay(date: IsoDate, saturdayCounts: boolean): boolean {
 export function workingDaysFrom(date: IsoDate, n: number, saturdayCounts: boolean): IsoDate {
   const step = n > 0 ? -1 : 1;
   let day = date;
-  for (let left = Math.abs(n); left > 0; ) {
+  for (let left = Math.abs(n); left > 0;) {
     day = addDays(day, step);
     if (isWorkingDay(day, saturdayCounts)) left--;
   }

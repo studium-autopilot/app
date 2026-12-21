@@ -4,7 +4,15 @@ import type { MensaPlanState } from "../../state/store";
 import type { RowState } from "../../ui";
 import { count, euro, instant, joinParts, shortDate } from "../../ui/text";
 
-const MEAT_WORD: Readonly<Record<Meat, string>> = { fish: "Fisch", poultry: "Geflügel", veal: "Kalb", lamb: "Lamm", beef: "Rind", pork: "Schwein", game: "Wild" };
+const MEAT_WORD: Readonly<Record<Meat, string>> = {
+  fish: "Fisch",
+  poultry: "Geflügel",
+  veal: "Kalb",
+  lamb: "Lamm",
+  beef: "Rind",
+  pork: "Schwein",
+  game: "Wild",
+};
 
 const ALLERGEN_WORD: Readonly<Record<Allergen, string>> = {
   gluten: "Gluten",
@@ -44,7 +52,10 @@ export function allergenText(meal: Meal): string {
 
 /** The counter's name without the diet word the states already say: "Tagesmenü vegan" → "Tagesmenü". */
 export function lineLabel(meal: Meal): string {
-  const plain = meal.line.replace(/\s*\b(?:vegan|vegetarisch|veget\.)(?=\s|$)/gi, "").replace(/\s+/g, " ").trim();
+  const plain = meal.line
+    .replace(/\s*\b(?:vegan|vegetarisch|veget\.)(?=\s|$)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return plain || meal.line;
 }
 

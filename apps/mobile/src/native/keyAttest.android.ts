@@ -22,10 +22,14 @@ export function nativeKeyAttest(): KeyAttest {
       if (!native) return { kind: "unsupported" };
       try {
         const chain = await native.attest(clientDataHash);
-        return Array.isArray(chain) && chain.length > 0 && chain.every((der) => typeof der === "string") ? { kind: "ok", chain } : { kind: "failed" };
+        return Array.isArray(chain) && chain.length > 0 && chain.every((der) => typeof der === "string")
+          ? { kind: "ok", chain }
+          : { kind: "failed" };
       } catch (error) {
         // Only the error's kind, never anything else it carries.
-        return String((error as { code?: unknown } | null)?.code ?? "").includes("UNSUPPORTED") ? { kind: "unsupported" } : { kind: "failed" };
+        return String((error as { code?: unknown } | null)?.code ?? "").includes("UNSUPPORTED")
+          ? { kind: "unsupported" }
+          : { kind: "failed" };
       }
     },
   };

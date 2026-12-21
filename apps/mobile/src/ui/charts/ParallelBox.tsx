@@ -47,7 +47,18 @@ export function ParallelBox({ items, nameOf, named, roomStyle, top, left, width,
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={sharedBoxLabel(items, nameOf)}
       // A neutral fill like the other boxes have theirs; on the card's own colour it read as a white hole in the light grid.
-      style={[styles.box, { top, left, width, height, paddingHorizontal: frame.pad, backgroundColor: colors.surface2, borderColor: colors.borderStrong }]}
+      style={[
+        styles.box,
+        {
+          top,
+          left,
+          width,
+          height,
+          paddingHorizontal: frame.pad,
+          backgroundColor: colors.surface2,
+          borderColor: colors.borderStrong,
+        },
+      ]}
     >
       {groups.map(({ members, content, details }) => {
         const first = items[members[0] ?? 0]!;
@@ -62,22 +73,47 @@ export function ParallelBox({ items, nameOf, named, roomStyle, top, left, width,
         const lead = pale || changed ? null : theme.leadColour(theme.moduleColour(first.colour));
         const roomColour = colors.muted;
         // A cancelled session says so where its room would stand, in the change's amber (muted for a break or a free day).
-        const noteStyle = first.cancelReason ? [styles.bold, first.cancelReason === "cancelled" ? { color: theme.ink(colors.warn, colors.surface2) } : null] : null;
-        const inline = content.roomInline ? <Text style={[styles.inline, { color: roomColour }]}>{content.roomInline}</Text> : null;
+        const noteStyle = first.cancelReason
+          ? [
+              styles.bold,
+              first.cancelReason === "cancelled" ? { color: theme.ink(colors.warn, colors.surface2) } : null,
+            ]
+          : null;
+        const inline = content.roomInline ? (
+          <Text style={[styles.inline, { color: roomColour }]}>{content.roomInline}</Text>
+        ) : null;
         const tone = pale ? "muted" : "text";
         return (
           <View key={`${first.seriesId}-${members[0]}`} style={[styles.group, { gap: frame.gap }]}>
-            <View style={[styles.bar, later ? [styles.laterBar, { borderColor: colors.muted }] : { backgroundColor: colour }]} />
+            <View
+              style={[
+                styles.bar,
+                later ? [styles.laterBar, { borderColor: colors.muted }] : { backgroundColor: colour },
+              ]}
+            />
             <View style={styles.lines}>
               {content.code ? (
-                <Txt variant="label" fit={SHRINK} strike={struck} tone={tone} style={[styles.line, lead ? { color: lead } : null]}>
+                <Txt
+                  variant="label"
+                  fit={SHRINK}
+                  strike={struck}
+                  tone={tone}
+                  style={[styles.line, lead ? { color: lead } : null]}
+                >
                   {content.shortCode ?? first.moduleCode}
                   {content.head ? ` ${content.head}` : ""}
                   {content.head ? inline : null}
                 </Txt>
               ) : null}
               {content.name.map((line, i) => (
-                <Txt key={`n${i}`} variant="label" fit={SHRINK} strike={struck} tone={tone} style={[styles.line, lead ? { color: lead } : null]}>
+                <Txt
+                  key={`n${i}`}
+                  variant="label"
+                  fit={SHRINK}
+                  strike={struck}
+                  tone={tone}
+                  style={[styles.line, lead ? { color: lead } : null]}
+                >
                   {line}
                   {!content.head && i === content.name.length - 1 ? inline : null}
                 </Txt>
@@ -111,7 +147,14 @@ export function ParallelBox({ items, nameOf, named, roomStyle, top, left, width,
 }
 
 const styles = StyleSheet.create({
-  box: { position: "absolute", borderRadius: RADIUS.box, borderWidth: 1, paddingVertical: 3, overflow: "hidden", gap: 0 },
+  box: {
+    position: "absolute",
+    borderRadius: RADIUS.box,
+    borderWidth: 1,
+    paddingVertical: 3,
+    overflow: "hidden",
+    gap: 0,
+  },
   group: { flexDirection: "row" },
   // A session's colour down its lines, as the 3 pt edge of a box of its own.
   bar: { width: 3, borderRadius: RADIUS.pill, marginVertical: 2 },

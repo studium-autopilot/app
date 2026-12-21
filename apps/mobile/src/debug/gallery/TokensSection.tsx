@@ -88,7 +88,9 @@ export function TokensSection() {
         <View style={styles.swatchGrid}>
           {CATEGORIES.map(({ key, label }) => (
             <View key={key} style={styles.swatchItem}>
-              <View style={[styles.swatchBox, { backgroundColor: categories[key], borderColor: colors.borderStrong }]} />
+              <View
+                style={[styles.swatchBox, { backgroundColor: categories[key], borderColor: colors.borderStrong }]}
+              />
               <Txt variant="small" tone="muted">
                 {label}
               </Txt>
@@ -96,7 +98,12 @@ export function TokensSection() {
           ))}
           {[1, 2, 3, 4, 5, 6].map((index) => (
             <View key={index} style={styles.swatchItem}>
-              <View style={[styles.swatchBox, { backgroundColor: moduleColour(look, index), borderColor: colors.borderStrong }]} />
+              <View
+                style={[
+                  styles.swatchBox,
+                  { backgroundColor: moduleColour(look, index), borderColor: colors.borderStrong },
+                ]}
+              />
               <Txt variant="small" tone="muted">
                 {`Modul ${index}`}
               </Txt>
@@ -164,8 +171,17 @@ const styles = StyleSheet.create({
   typeStack: { gap: SPACE.xs },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.m },
   outerCorner: { padding: SPACE.s, borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth },
-  innerCorner: { paddingVertical: SPACE.xs, paddingHorizontal: SPACE.s, borderRadius: concentric(RADIUS.card, SPACE.s), borderWidth: 1 },
-  enclosingFrame: { padding: SPACE.xs, borderRadius: enclosing(RADIUS.control, SPACE.xs), borderWidth: StyleSheet.hairlineWidth },
+  innerCorner: {
+    paddingVertical: SPACE.xs,
+    paddingHorizontal: SPACE.s,
+    borderRadius: concentric(RADIUS.card, SPACE.s),
+    borderWidth: 1,
+  },
+  enclosingFrame: {
+    padding: SPACE.xs,
+    borderRadius: enclosing(RADIUS.control, SPACE.xs),
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   enclosedBox: { paddingVertical: SPACE.xs, paddingHorizontal: SPACE.s, borderRadius: RADIUS.control },
   iconItem: { alignItems: "center", gap: SPACE.xs, minWidth: 52 },
 });

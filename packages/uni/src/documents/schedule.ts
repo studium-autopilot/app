@@ -24,8 +24,16 @@ export const REVISIT = { minMs: HOUR_MS, activeMaxMs: DAY_MS, quietMaxMs: 7 * DA
 export const ACTIVE_WINDOW_MS = 60 * DAY_MS;
 
 /** Interval and due time after an `ok` listing. */
-export function nextRevisit(previousIntervalMs: number | null, changed: boolean, now: number, maxMs: number): { intervalMs: number; nextVisitAt: number } {
-  const intervalMs = changed || previousIntervalMs === null ? REVISIT.minMs : Math.min(maxMs, Math.max(REVISIT.minMs, previousIntervalMs * 2));
+export function nextRevisit(
+  previousIntervalMs: number | null,
+  changed: boolean,
+  now: number,
+  maxMs: number,
+): { intervalMs: number; nextVisitAt: number } {
+  const intervalMs =
+    changed || previousIntervalMs === null
+      ? REVISIT.minMs
+      : Math.min(maxMs, Math.max(REVISIT.minMs, previousIntervalMs * 2));
   return { intervalMs, nextVisitAt: now + intervalMs };
 }
 
@@ -44,11 +52,13 @@ export function activeCourses(tree: DocumentTree, now: number): Set<string> {
   for (const course of tree.courses.values()) if (!latest.has(course.refId)) note(course.refId, course.firstSeenAt);
   for (const container of tree.containers.values()) {
     const completeAt = tree.courses.get(container.courseId)?.completeAt ?? null;
-    if (completeAt !== null && container.changedAt !== null && container.changedAt > completeAt) note(container.courseId, container.changedAt);
+    if (completeAt !== null && container.changedAt !== null && container.changedAt > completeAt)
+      note(container.courseId, container.changedAt);
   }
   const active = new Set<string>();
   for (const course of tree.courses.values()) {
-    if (course.completeAt === null || now - (latest.get(course.refId) ?? Number.NEGATIVE_INFINITY) < ACTIVE_WINDOW_MS) active.add(course.refId);
+    if (course.completeAt === null || now - (latest.get(course.refId) ?? Number.NEGATIVE_INFINITY) < ACTIVE_WINDOW_MS)
+      active.add(course.refId);
   }
   return active;
 }
@@ -74,7 +84,11 @@ export function unavailableDelay(retryAfterSeconds: number | null, runsInARow: n
 }
 
 /** Stores the backoff after 429/5xx (shared by sync runs and taps) and returns until when it holds. */
-export async function recordUnavailable(store: DocumentStore, now: number, retryAfterSeconds: number | null): Promise<number> {
+export async function recordUnavailable(
+  store: DocumentStore,
+  now: number,
+  retryAfterSeconds: number | null,
+): Promise<number> {
   return (await holdBack(store, now, [{ retryAfterSeconds }], null)).until;
 }
 
@@ -96,7 +110,8 @@ export async function holdBack<A extends { retryAfterSeconds: number | null }>(
     const counted = Math.max(state.unavailableRuns, place);
     let longest = answers[0];
     for (const answer of answers) {
-      if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted)) longest = answer;
+      if (unavailableDelay(answer.retryAfterSeconds, counted) > unavailableDelay(longest.retryAfterSeconds, counted))
+        longest = answer;
     }
     const until = Math.max(state.backoffUntil ?? 0, now + unavailableDelay(longest.retryAfterSeconds, counted));
     held = { until, longest, runs: place };

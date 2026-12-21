@@ -21,10 +21,21 @@ export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "d
   const actions = useActions();
   if (!closed) return null;
   const eduVpn = eduVpnLink(desktopScreens(), Platform.OS);
-  const refresh = <Button label="Aktualisieren" icon="arrow.clockwise" variant="quiet" small onPress={() => void actions.refresh(scope)} />;
+  const refresh = (
+    <Button
+      label="Aktualisieren"
+      icon="arrow.clockwise"
+      variant="quiet"
+      small
+      onPress={() => void actions.refresh(scope)}
+    />
+  );
   if (short) {
     const explain = () =>
-      Alert.alert("eduVPN", VPN_TEXT[closed], [{ text: eduVpn.label, onPress: () => void Linking.openURL(eduVpn.url) }, { text: "OK", style: "cancel" }]);
+      Alert.alert("eduVPN", VPN_TEXT[closed], [
+        { text: eduVpn.label, onPress: () => void Linking.openURL(eduVpn.url) },
+        { text: "OK", style: "cancel" },
+      ]);
     return (
       <NoticeLine text={VPN_SHORT_TEXT[closed]} tone="warn">
         {refresh}
@@ -35,7 +46,13 @@ export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "d
   return (
     <NoticeLine text={VPN_TEXT[closed]} tone="warn">
       {refresh}
-      <Button label={eduVpn.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(eduVpn.url)} />
+      <Button
+        label={eduVpn.label}
+        icon="safari"
+        variant="quiet"
+        small
+        onPress={() => void Linking.openURL(eduVpn.url)}
+      />
     </NoticeLine>
   );
 }

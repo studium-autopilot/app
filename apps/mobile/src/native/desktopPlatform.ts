@@ -8,7 +8,12 @@ export const desktopScreens = (): boolean => false;
 export const setWindowAppearance = (_appearance: "system" | "light" | "dark"): void => undefined;
 
 /** The Windows app's window closing (`desktopPlatform.web.ts`): never in the iOS app. Returns the unsubscribe. */
-export const onWindowClosing = (_flush: () => Promise<void>): (() => void) => () => undefined;
+export const onWindowClosing =
+  (_flush: () => Promise<void>): (() => void) =>
+  () =>
+    undefined;
 
 /** The Windows app's window size (`desktopPlatform.web.ts`): no such window in the iOS app, which follows the system's text size. */
-export const windowZoom = async (_change: "in" | "out" | "reset" | "get"): Promise<{ percent: number; smaller: boolean; larger: boolean } | null> => null;
+export const windowZoom = async (
+  _change: "in" | "out" | "reset" | "get",
+): Promise<{ percent: number; smaller: boolean; larger: boolean } | null> => null;

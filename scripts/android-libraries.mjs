@@ -23,7 +23,14 @@ const OUT = new URL("../apps/mobile/assets/licenses.android.json", import.meta.u
 
 /** The licence names POMs give, lower case, by the id the list shows. A name not here fails the script: add it. */
 const LICENCE_NAMES = {
-  "Apache-2.0": ["apache 2.0", "apache-2", "apache-2.0", "apache license, version 2.0", "the apache license, version 2.0", "the apache software license, version 2.0"],
+  "Apache-2.0": [
+    "apache 2.0",
+    "apache-2",
+    "apache-2.0",
+    "apache license, version 2.0",
+    "the apache license, version 2.0",
+    "the apache software license, version 2.0",
+  ],
   MIT: ["mit", "mit license", "the mit license"],
   "BSD-3-Clause": ["bsd-3-clause", "bsd license"],
   "Android SDK License": ["android software development kit license"],
@@ -46,9 +53,17 @@ export function licenceOf(module, poms) {
       url: /<url>\s*([\s\S]*?)\s*<\/url>/.exec(block)?.[1] ?? "",
     }));
     if (found.length === 0) continue;
-    const ids = [...new Set(found.map(({ name }) => Object.keys(LICENCE_NAMES).find((id) => LICENCE_NAMES[id].includes(name.toLowerCase()))))];
-    if (ids.includes(undefined)) throw new Error(`${module}: licence "${found.map((f) => f.name).join('", "')}" isn't in LICENCE_NAMES: add it`);
-    if (ids.length > 1) throw new Error(`${module}: its POM names several licences (${ids.join(", ")}), which this script doesn't read`);
+    const ids = [
+      ...new Set(
+        found.map(({ name }) =>
+          Object.keys(LICENCE_NAMES).find((id) => LICENCE_NAMES[id].includes(name.toLowerCase())),
+        ),
+      ),
+    ];
+    if (ids.includes(undefined))
+      throw new Error(`${module}: licence "${found.map((f) => f.name).join('", "')}" isn't in LICENCE_NAMES: add it`);
+    if (ids.length > 1)
+      throw new Error(`${module}: its POM names several licences (${ids.join(", ")}), which this script doesn't read`);
     return { id: ids[0], ...found[0] };
   }
   throw new Error(`${module}: no licence in its POM or its parents'`);
@@ -92,7 +107,10 @@ export function artifactTexts(zip) {
     const txt = bytes(google);
     const parts = Object.entries(JSON.parse(bytes(entries.get("third_party_licenses.json")).toString("utf8")));
     for (const [part, { start, length }] of parts) {
-      notices.push({ path: `third_party_licenses.txt: ${part}`, text: normalise(txt.subarray(start, start + length).toString("utf8")) });
+      notices.push({
+        path: `third_party_licenses.txt: ${part}`,
+        text: normalise(txt.subarray(start, start + length).toString("utf8")),
+      });
     }
   }
   const kept = (list) => list.filter((file) => file.text !== "");
@@ -136,7 +154,14 @@ async function main(reportPath) {
       const once = (list) => [...new Map(list.map((file) => [`${file.path} ${file.text}`, file])).values()];
       const licences = once(found.flatMap((texts) => texts.licences));
       const notices = once(found.flatMap((texts) => texts.notices));
-      return { name, version: module.version, licence: licenceOf(name, poms), source: sourceOf(poms), licences, notices };
+      return {
+        name,
+        version: module.version,
+        licence: licenceOf(name, poms),
+        source: sourceOf(poms),
+        licences,
+        notices,
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
   // Before any download: a text on disk from an artifact of the same repository and licence, and Apache-2.0's from any.
@@ -144,7 +169,8 @@ async function main(reportPath) {
   const bySource = new Map();
   for (const module of modules) {
     const text = !NAMED_ONLY.includes(module.licence.id) && own(module);
-    if (text && !bySource.has(`${module.source} ${module.licence.id}`)) bySource.set(`${module.source} ${module.licence.id}`, text);
+    if (text && !bySource.has(`${module.source} ${module.licence.id}`))
+      bySource.set(`${module.source} ${module.licence.id}`, text);
   }
   const apache = modules.map((module) => module.licence.id === "Apache-2.0" && own(module)).find(Boolean);
 
@@ -157,8 +183,12 @@ async function main(reportPath) {
     else {
       text = own(module) ?? bySource.get(`${module.source} ${id}`) ?? (id === "Apache-2.0" ? apache : undefined);
       const refs = [`v${module.version}`, module.version, "HEAD"];
-      text ??= repo && (await fetchOnce(...refs.flatMap((ref) => LICENCE_FILES.map((file) => `${repo}/${ref}/${file}`))));
-      if (!text || !isTextOf(id, text)) throw new Error(`${module.name} ${module.version}: no ${id} text in the artifact, its siblings or ${repo ?? "a GitHub repository"}`);
+      text ??=
+        repo && (await fetchOnce(...refs.flatMap((ref) => LICENCE_FILES.map((file) => `${repo}/${ref}/${file}`))));
+      if (!text || !isTextOf(id, text))
+        throw new Error(
+          `${module.name} ${module.version}: no ${id} text in the artifact, its siblings or ${repo ?? "a GitHub repository"}`,
+        );
     }
     const notices = [...module.notices];
     if (id === "Apache-2.0" && repo) {

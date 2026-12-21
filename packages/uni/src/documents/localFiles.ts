@@ -25,7 +25,10 @@ export async function recoverDownloads(deps: LocalFilesDeps, startedBefore: numb
   for (const document of [...deps.tree.documents.values()]) {
     if (document.file !== "downloading" || (document.downloadStartedAt ?? 0) > startedBefore) continue;
     await deps.fs.remove(tempPathOf(document.id));
-    await patchDocument(deps.store, deps.tree, document.id, { file: document.sha256 !== null ? "local" : "remote", downloadStartedAt: null });
+    await patchDocument(deps.store, deps.tree, document.id, {
+      file: document.sha256 !== null ? "local" : "remote",
+      downloadStartedAt: null,
+    });
     recovered++;
   }
   return recovered;
@@ -54,7 +57,13 @@ async function localFiles(deps: Pick<LocalFilesDeps, "fs" | "tree">): Promise<{ 
 /** The file is gone from disk; `deletedAt` set means the student deleted it, so it waits for a tap. */
 async function forgetFile(deps: LocalFilesDeps, id: string, deletedAt: number | null): Promise<void> {
   await patchDocument(deps.store, deps.tree, id, {
-    file: "remote", sha256: null, bytes: null, fileModifiedAt: null, fileListing: null, downloadedAt: null, deletedAt,
+    file: "remote",
+    sha256: null,
+    bytes: null,
+    fileModifiedAt: null,
+    fileListing: null,
+    downloadedAt: null,
+    deletedAt,
   });
 }
 
@@ -69,7 +78,11 @@ export async function checkLocalFiles(deps: LocalFilesDeps): Promise<number> {
  * The first launch in a fresh or restored container: missing local files download again. Returns the paths of local files
  * still on disk, so the app can exclude them from backup (installs from before the exclusion).
  */
-export async function recoverAfterRestore(store: DocumentStore, fs: FileSystem, clock: Clock): Promise<{ redownload: number; onDisk: string[] }> {
+export async function recoverAfterRestore(
+  store: DocumentStore,
+  fs: FileSystem,
+  clock: Clock,
+): Promise<{ redownload: number; onDisk: string[] }> {
   const deps = { fs, store, tree: await loadTree(store), now: clock.now() };
   const { onDisk, missing } = await localFiles(deps);
   for (const id of missing) await forgetFile(deps, id, null);
@@ -89,7 +102,8 @@ export async function removeDownloads(store: DocumentStore, fs: FileSystem): Pro
     if (path !== null && (await isSyncedFile(fs, path, document))) await fs.remove(path);
   }
   const folders = new Set<string>();
-  for (const course of tree.courses.values()) folders.add(joinPath(DOCUMENTS_DIR, course.topFolder)).add(rootPath(course));
+  for (const course of tree.courses.values())
+    folders.add(joinPath(DOCUMENTS_DIR, course.topFolder)).add(rootPath(course));
   for (const id of tree.containers.keys()) {
     const path = containerPath(tree, id);
     if (path !== null) folders.add(path);

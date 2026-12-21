@@ -25,7 +25,11 @@ export function LockCard({ title, text, lock = "none" }: { title: string; text: 
         </Txt>
       </View>
       <Txt tone="muted">{refused ? "Die Uni hat deinen Uni-Login abgelehnt." : text}</Txt>
-      <Button label={refused ? "Neu verbinden" : "Uni-Login eintragen"} variant="main" onPress={() => router.push("/uni-login")} />
+      <Button
+        label={refused ? "Neu verbinden" : "Uni-Login eintragen"}
+        variant="main"
+        onPress={() => router.push("/uni-login")}
+      />
     </View>
   );
 }

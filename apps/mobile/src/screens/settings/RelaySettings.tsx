@@ -47,7 +47,12 @@ export function useRelayRows(): ReactElement[] {
         style: "destructive",
         onPress: () =>
           void actions.turnRelayOff().then((outcome) =>
-            toast({ text: outcome === "deleted" ? "Ausgeschaltet." : "Ausgeschaltet. Unser Server erfährt es, sobald er erreichbar ist." }),
+            toast({
+              text:
+                outcome === "deleted"
+                  ? "Ausgeschaltet."
+                  : "Ausgeschaltet. Unser Server erfährt es, sobald er erreichbar ist.",
+            }),
           ),
       },
     ]);
@@ -65,7 +70,13 @@ export function useRelayRows(): ReactElement[] {
           />,
         ]
       : [
-          <SettingRow key="add" symbol="plus.circle" title="Gerät hinzufügen" active={false} onPress={() => router.push(`${SHEET}?code=1`)} />,
+          <SettingRow
+            key="add"
+            symbol="plus.circle"
+            title="Gerät hinzufügen"
+            active={false}
+            onPress={() => router.push(`${SHEET}?code=1`)}
+          />,
           <SettingRow
             key="devices"
             symbol="laptopcomputer.and.iphone"

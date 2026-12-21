@@ -54,5 +54,9 @@ export function SymbolView({ name, size = 24, tintColor, style, weight: _weight,
           String.fromCodePoint(GLYPHS[symbol.glyph]),
         )
       : null;
-  return React.createElement(View, { collapsable: false, ...viewProps, style: [{ width: size, height: size }, style] }, glyph);
+  return React.createElement(
+    View,
+    { collapsable: false, ...viewProps, style: [{ width: size, height: size }, style] },
+    glyph,
+  );
 }

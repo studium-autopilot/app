@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
+import {
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../tokens/colour";
 import { headTop, pageEnd } from "../tokens/layout";
@@ -65,7 +75,23 @@ export interface ScreenProps {
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
-export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyboard, header, onScrollBeginDrag, onScroll, head, ownHead, pinned, endInside = 0, scrollRef }: ScreenProps) {
+export function Screen({
+  children,
+  onRefresh,
+  noted,
+  noteUp,
+  noteTold,
+  gap,
+  keyboard,
+  header,
+  onScrollBeginDrag,
+  onScroll,
+  head,
+  ownHead,
+  pinned,
+  endInside = 0,
+  scrollRef,
+}: ScreenProps) {
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
@@ -81,7 +107,9 @@ export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyb
   // Android's scroll view doesn't inset its content by the safe area as UIKit's does: there the page adds the status bar's
   // height itself, or the head lies under the bar, which takes its taps.
   const systemTop = Platform.OS === "android" && !fixedHead ? insets.top : 0;
-  const top = systemTop + (fixedHead ? underHead : head || ownHead ? headTop(insets.top, regular) - insets.top : header ? 0 : SPACE.s);
+  const top =
+    systemTop +
+    (fixedHead ? underHead : head || ownHead ? headTop(insets.top, regular) - insets.top : header ? 0 : SPACE.s);
   // A keyboard page under the status bar holds the bar's height as its own inset (`useUnderBar`); a pinned head's scroll view
   // and a sheet's don't reach under it.
   const underBar = Boolean(keyboard) && !fixedHead && !header;
@@ -92,7 +120,10 @@ export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyb
   const end = underBar ? insets.bottom : 0;
   // Sheets without a floating overlay have no ≡ button, so they need only a clean bottom margin (UIKit adds the safe area on iOS; Android adds it here).
   // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
-  const bottom = header && !sheetFloat ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0) : pageEnd(insets.bottom, edge, endInside);
+  const bottom =
+    header && !sheetFloat
+      ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0)
+      : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
   const scrollNode = useCallback(
@@ -130,11 +161,26 @@ export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyb
       keyboardDismissMode={keyboard ? "interactive" : "on-drag"}
       automaticallyAdjustKeyboardInsets={keyboard}
       refreshControl={
-        onRefresh ? <RefreshControl refreshing={control.refreshing} onRefresh={pull.start} tintColor={control.spinnerClear ? "transparent" : colors.muted} /> : undefined
+        onRefresh ? (
+          <RefreshControl
+            refreshing={control.refreshing}
+            onRefresh={pull.start}
+            tintColor={control.spinnerClear ? "transparent" : colors.muted}
+          />
+        ) : undefined
       }
       stickyHeaderIndices={header ? [0] : undefined}
       {...sheet.props}
-      contentContainerStyle={[{ paddingHorizontal: margin, paddingTop: Math.max(0, top), marginTop: Math.min(0, top), paddingBottom: bottom + end, gap: between }, sheet.fill]}
+      contentContainerStyle={[
+        {
+          paddingHorizontal: margin,
+          paddingTop: Math.max(0, top),
+          marginTop: Math.min(0, top),
+          paddingBottom: bottom + end,
+          gap: between,
+        },
+        sheet.fill,
+      ]}
     >
       {header ? <View style={{ marginHorizontal: -margin, backgroundColor: colors.bg }}>{header}</View> : null}
       {head && !fixedHead ? (
@@ -157,7 +203,16 @@ export function Screen({ children, onRefresh, noted, noteUp, noteTold, gap, keyb
         <View style={styles.fill}>
           {page}
           {/* What scrolls fades out under the head, as under the status bar's band. */}
-          <View pointerEvents="none" style={[styles.fade, { height: underHead, backgroundImage: `linear-gradient(to bottom, ${colors.bg}, ${withAlpha(colors.bg, 0)})` }]} />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.fade,
+              {
+                height: underHead,
+                backgroundImage: `linear-gradient(to bottom, ${colors.bg}, ${withAlpha(colors.bg, 0)})`,
+              },
+            ]}
+          />
         </View>
       </View>
     </KeyboardPadding>
@@ -182,7 +237,8 @@ function useUnderBar(active: boolean, insetTop: number) {
     if (barTop.current === insetTop) return;
     barTop.current = insetTop;
     // A frame later, once the new inset is on the scroll view: the old one would hold the page at its floor.
-    if (active && resting.current) requestAnimationFrame(() => scroll.current?.scrollTo({ y: -insetTop, animated: false }));
+    if (active && resting.current)
+      requestAnimationFrame(() => scroll.current?.scrollTo({ y: -insetTop, animated: false }));
   }, [active, insetTop]);
   // Every scroll ends in one of these events, which carry where it stopped; the throttled `onScroll` may miss the last frame.
   const track = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -190,7 +246,13 @@ function useUnderBar(active: boolean, insetTop: number) {
     resting.current = contentOffset.y <= 1 - (contentInset?.top ?? 0);
   };
   const props = active
-    ? { contentInsetAdjustmentBehavior: "never" as const, contentOffset: start, onScrollEndDrag: track, onMomentumScrollEnd: track, onScrollToTop: track }
+    ? {
+        contentInsetAdjustmentBehavior: "never" as const,
+        contentOffset: start,
+        onScrollEndDrag: track,
+        onMomentumScrollEnd: track,
+        onScrollToTop: track,
+      }
     : { contentInsetAdjustmentBehavior: "automatic" as const };
   return { scroll, track, props };
 }

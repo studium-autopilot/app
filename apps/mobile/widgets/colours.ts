@@ -3,7 +3,23 @@
  * extension stay free of colour logic. Tints are laid over the widget's `card` background, the way the week grid sits in a card
  * in the app. The extension only reads the colours, so a palette change reaches the widgets without a native build.
  */
-import { CATEGORY_COLOURS, type ColourSet, colourSetOf, DEFAULT_COLOUR_SET, DISPLAY_FONT, EVENT_KIND_COLOURS, ink, leadColour, type Look, lookOf, mix, MODULE_COLOURS, PALETTES, roomColour, tint } from "../src/ui/tokens";
+import {
+  CATEGORY_COLOURS,
+  type ColourSet,
+  colourSetOf,
+  DEFAULT_COLOUR_SET,
+  DISPLAY_FONT,
+  EVENT_KIND_COLOURS,
+  ink,
+  leadColour,
+  type Look,
+  lookOf,
+  mix,
+  MODULE_COLOURS,
+  PALETTES,
+  roomColour,
+  tint,
+} from "../src/ui/tokens";
 import type { SchemeColours, Swatch, SwatchKey, WidgetColours } from "./props";
 
 function lookColours(look: Look): SchemeColours {
@@ -40,14 +56,22 @@ function lookColours(look: Look): SchemeColours {
     learning: CATEGORY_COLOURS[look].learning,
     // Today's column, opaque, as `todaySoft` lies on the card: the accent at 7 % in light, its light tone at 12 % in dark; the
     // Obsidian set's accent at 6 %.
-    today: obsidian ? mix(p.accent, p.card, 0.06) : look === "light" ? mix(p.accent, p.card, 0.07) : mix(p.accentText, p.card, 0.12),
+    today: obsidian
+      ? mix(p.accent, p.card, 0.06)
+      : look === "light"
+        ? mix(p.accent, p.card, 0.07)
+        : mix(p.accentText, p.card, 0.12),
     // Complete: the six module colours fill m1–m6 and o1–o6.
     swatches: swatches as Record<SwatchKey, Swatch>,
   };
 }
 
 export function widgetColours(colourSet: ColourSet = DEFAULT_COLOUR_SET): WidgetColours {
-  return { light: lookColours(lookOf("light", colourSet)), dark: lookColours(lookOf("dark", colourSet)), displayFont: DISPLAY_FONT };
+  return {
+    light: lookColours(lookOf("light", colourSet)),
+    dark: lookColours(lookOf("dark", colourSet)),
+    displayFont: DISPLAY_FONT,
+  };
 }
 
 /** Swatch key of a module colour index from core (`moduleColours`, 1–6); 0 means no module. */

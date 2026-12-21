@@ -17,7 +17,9 @@ export interface ImportNote {
   chapter: string | null;
 }
 
-export type ExistingNote = Pick<Note, "id" | "kind" | "front" | "back" | "chapter" | "position"> & { sourceKey: string | null };
+export type ExistingNote = Pick<Note, "id" | "kind" | "front" | "back" | "chapter" | "position"> & {
+  sourceKey: string | null;
+};
 
 export interface NoteDraft {
   id: NoteId;
@@ -66,7 +68,8 @@ export function planImport(
     const id = note.id && NOTE_ID.test(note.id) ? note.id : null;
     let target = id ? take(byId.get(id)) : undefined;
     if (!target && note.sourceKey) target = take(bySource.get(note.sourceKey));
-    if (!target && !(id && byId.has(id))) target = (byQuestion.get(questionKey(note.front)) ?? []).find((n) => !matched.has(n.id));
+    if (!target && !(id && byId.has(id)))
+      target = (byQuestion.get(questionKey(note.front)) ?? []).find((n) => !matched.has(n.id));
     if (target) {
       matched.add(target.id);
       const after: NoteDraft = {
@@ -78,7 +81,11 @@ export function planImport(
         sourceKey: note.sourceKey ?? target.sourceKey,
         position: target.position,
       };
-      const same = after.kind === target.kind && after.front === target.front && after.back === target.back && after.chapter === target.chapter;
+      const same =
+        after.kind === target.kind &&
+        after.front === target.front &&
+        after.back === target.back &&
+        after.chapter === target.chapter;
       if (same && after.sourceKey === target.sourceKey) plan.unchanged++;
       else plan.update.push(after);
       continue;
@@ -89,7 +96,15 @@ export function planImport(
     while (!draftId && (byId.has(finalId) || usedIds.has(finalId))) finalId = newId();
     usedIds.add(finalId);
     position++;
-    plan.add.push({ id: finalId, kind: note.kind, front: note.front, back: note.back, chapter: note.chapter, sourceKey: note.sourceKey ?? null, position });
+    plan.add.push({
+      id: finalId,
+      kind: note.kind,
+      front: note.front,
+      back: note.back,
+      chapter: note.chapter,
+      sourceKey: note.sourceKey ?? null,
+      position,
+    });
   }
   return plan;
 }

@@ -16,7 +16,14 @@ export interface TsvResult {
   warnings: { code: TsvWarningCode; line: number }[];
 }
 
-const SEPARATORS: Readonly<Record<string, string>> = { tab: "\t", comma: ",", semicolon: ";", space: " ", pipe: "|", colon: ":" };
+const SEPARATORS: Readonly<Record<string, string>> = {
+  tab: "\t",
+  comma: ",",
+  semicolon: ";",
+  space: " ",
+  pipe: "|",
+  colon: ":",
+};
 
 interface Header {
   separator: string;
@@ -37,7 +44,8 @@ function readHeader(lines: readonly string[]): Header {
     else if (key === "html") header.html = value.toLowerCase() === "true";
     else {
       const column = /^(guid|notetype|deck|tags) column$/.exec(key);
-      if (column && /^\d+$/.test(value)) header.meta.set(column[1] as "guid" | "notetype" | "deck" | "tags", Number(value) - 1);
+      if (column && /^\d+$/.test(value))
+        header.meta.set(column[1] as "guid" | "notetype" | "deck" | "tags", Number(value) - 1);
     }
   }
   return header;
@@ -121,7 +129,10 @@ function kindOf(notetype: string | undefined, front: string): NoteKind {
 }
 
 export function parseTsv(input: string): TsvResult {
-  const normalized = input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+  const normalized = input
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n+$/, "");
   const lines = normalized.split("\n");
   const header = readHeader(lines);
   const body = lines.slice(header.lines).join("\n");
@@ -152,7 +163,16 @@ export function parseTsv(input: string): TsvResult {
     }
     const guidColumn = header.meta.get("guid");
     const guid = guidColumn === undefined ? "" : (row.fields[guidColumn] ?? "").trim();
-    out.notes.push({ kind, front, back, id: null, chapter: null, line: row.line, lastLine: row.line, sourceKey: guid ? `anki:${guid}` : null });
+    out.notes.push({
+      kind,
+      front,
+      back,
+      id: null,
+      chapter: null,
+      line: row.line,
+      lastLine: row.line,
+      sourceKey: guid ? `anki:${guid}` : null,
+    });
   }
   return out;
 }

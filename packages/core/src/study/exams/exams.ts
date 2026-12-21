@@ -53,7 +53,10 @@ export function examFrom(event: StudyEvent, data: EventData, today: IsoDate): Ex
 }
 
 const byTime = (a: Exam, b: Exam) =>
-  compareByTime({ date: a.date, minute: a.startMinute, title: a.event.title }, { date: b.date, minute: b.startMinute, title: b.event.title });
+  compareByTime(
+    { date: a.date, minute: a.startMinute, title: a.event.title },
+    { date: b.date, minute: b.startMinute, title: b.event.title },
+  );
 
 /** All relevant, visible exams, one per module, day and kind (an interim test never hides the exam on the same day). */
 export function allExams(data: EventData, today: IsoDate): Exam[] {
@@ -103,7 +106,10 @@ export type ExamData = EventData & { calendar: SemesterCalendar };
  * entered or ticked stays; and so does every exam of a module on a later attempt, whose "Semester" may still be the first
  * try's (failed then, passed on the retake here). Interim tests are not the module's exam.
  */
-export function doneInEarlierSemester(exam: Exam, data: Pick<ExamData, "modules" | "eventStates" | "calendar">): boolean {
+export function doneInEarlierSemester(
+  exam: Exam,
+  data: Pick<ExamData, "modules" | "eventStates" | "calendar">,
+): boolean {
   if (exam.interimTest || exam.moduleCode === undefined) return false;
   if (exam.event.source === "own" || eventStateOf(data.eventStates, exam.event.id)?.done === true) return false;
   const state = stateOf(data.modules, exam.moduleCode);
@@ -115,8 +121,13 @@ export function doneInEarlierSemester(exam: Exam, data: Pick<ExamData, "modules"
  * An exam that is not the student's, which Prüfungen and Termine leave out: one still ahead of a module passed or recognised,
  * as for `examOf`, and another cohort's of a module done in an earlier semester (`doneInEarlierSemester`), also once written.
  */
-export function notStudentsExam(exam: Exam, data: Pick<ExamData, "modules" | "eventStates" | "calendar">, today: IsoDate): boolean {
-  const passedAhead = exam.date >= today && !exam.interimTest && exam.moduleStatus !== undefined && isDone(exam.moduleStatus);
+export function notStudentsExam(
+  exam: Exam,
+  data: Pick<ExamData, "modules" | "eventStates" | "calendar">,
+  today: IsoDate,
+): boolean {
+  const passedAhead =
+    exam.date >= today && !exam.interimTest && exam.moduleStatus !== undefined && isDone(exam.moduleStatus);
   return passedAhead || doneInEarlierSemester(exam, data);
 }
 
@@ -140,7 +151,11 @@ export function upcomingExams(data: EventData, today: IsoDate, count: number): E
 export function examOf(data: ExamData, today: IsoDate, code: ModuleCode, sitting?: ExamSitting): Exam | null {
   const state = stateOf(data.modules, code);
   const exams = allExams(data, today).filter(
-    (exam) => exam.moduleCode === code && !exam.interimTest && inChosenSitting(exam, state, sitting) && !doneInEarlierSemester(exam, data),
+    (exam) =>
+      exam.moduleCode === code &&
+      !exam.interimTest &&
+      inChosenSitting(exam, state, sitting) &&
+      !doneInEarlierSemester(exam, data),
   );
   if (state && isDone(state.status)) return exams.filter((exam) => exam.date <= today).pop() ?? null;
   return exams.find((exam) => exam.open) ?? exams[exams.length - 1] ?? null;

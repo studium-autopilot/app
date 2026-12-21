@@ -3,7 +3,24 @@ import { router } from "expo-router";
 import { useMemo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { axisBar, DenseRow, EmptyState, joinParts, keepParts, RowGroup, Screen, Section, SPACE, timeAxis, type TimeAxis, TimelineHead, useLayout, WindowBar, WindowLegend, type WindowState } from "../../ui";
+import {
+  axisBar,
+  DenseRow,
+  EmptyState,
+  joinParts,
+  keepParts,
+  RowGroup,
+  Screen,
+  Section,
+  SPACE,
+  timeAxis,
+  type TimeAxis,
+  TimelineHead,
+  useLayout,
+  WindowBar,
+  WindowLegend,
+  type WindowState,
+} from "../../ui";
 import { eventHref, eventTitle } from "../model/events";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
@@ -28,7 +45,11 @@ const BAR_MAX = 640;
 /** Narrower lists put the bar under the row's text. */
 const WIDE_ROWS = 560;
 
-const PHASE_WORD: Readonly<Record<Registration["phase"], string>> = { open: "offen", upcoming: "demnächst", closed: "vorbei" };
+const PHASE_WORD: Readonly<Record<Registration["phase"], string>> = {
+  open: "offen",
+  upcoming: "demnächst",
+  closed: "vorbei",
+};
 
 /**
  * Anmeldungen: registration windows that are open or coming, then the semester's closed ones (title dimmed, as Obsidian
@@ -61,7 +82,10 @@ export function RegistrationsScreen() {
     // Where to register last, as Obsidian's "Wo" column: "Alma", "ILIAS-Kurs B110", "Online-Formular".
     const meta = joinParts(soon ? null : when, r.event.moduleCode, r.place);
     // A window that closed before the axis begins has no bar on it; its row says when it closed.
-    const bar = r.closes !== undefined && r.closes < axis.start ? null : <WindowBar axis={axis} bar={axisBar(axis, r)} state={stateOf(r)} slim={compact} />;
+    const bar =
+      r.closes !== undefined && r.closes < axis.start ? null : (
+        <WindowBar axis={axis} bar={axisBar(axis, r)} state={stateOf(r)} slim={compact} />
+      );
     return (
       <DenseRow
         key={r.event.id}
@@ -86,7 +110,10 @@ export function RegistrationsScreen() {
     return inPhase.length ? (
       <Section key={phase}>
         {inPhase.map((group) => (
-          <RowGroup key={String(group.optional)} label={joinParts(group.optional ? "Freiwillig" : "Für dein Studium", PHASE_WORD[phase])}>
+          <RowGroup
+            key={String(group.optional)}
+            label={joinParts(group.optional ? "Freiwillig" : "Für dein Studium", PHASE_WORD[phase])}
+          >
             <AxisRow key="axis" axis={axis} width={barWidth} legend={group === groups[0] ? legend : undefined} />
             {group.items.map((r) => row(r, mixesKinds(group.items)))}
           </RowGroup>

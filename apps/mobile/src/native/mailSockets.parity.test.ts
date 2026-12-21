@@ -33,7 +33,12 @@ interface Signature {
 
 const SWIFT_KINDS: Record<string, Kind> = { String: "string", Int: "int", Double: "double", Data: "bytes" };
 const KOTLIN_KINDS: Record<string, Kind> = { String: "string", Int: "int", Double: "double", ByteArray: "bytes" };
-const TS_KINDS: Record<string, Kind | "number"> = { MailServer: "string", string: "string", number: "number", Uint8Array: "bytes" };
+const TS_KINDS: Record<string, Kind | "number"> = {
+  MailServer: "string",
+  string: "string",
+  number: "number",
+  Uint8Array: "bytes",
+};
 
 function all(text: string, pattern: RegExp): RegExpExecArray[] {
   return [...text.matchAll(pattern)];
@@ -56,7 +61,14 @@ function swiftFunctions(): Map<string, Signature> {
           const [argName, type] = param.split(":").map((part) => part.trim());
           return { name: argName!, kind: kindOf(SWIFT_KINDS, type!) };
         }),
-        result: result === undefined ? "none" : result === "Int" ? "int" : result === "Data?" ? "bytes?" : (`?${result}` as never),
+        result:
+          result === undefined
+            ? "none"
+            : result === "Int"
+              ? "int"
+              : result === "Data?"
+                ? "bytes?"
+                : (`?${result}` as never),
       },
     ]),
   );
@@ -79,7 +91,14 @@ function kotlinFunctions(): Map<string, Signature> {
             const [argName, type] = param.split(":").map((part) => part.trim());
             return { name: argName!, kind: kindOf(KOTLIN_KINDS, type!) };
           }),
-          result: result === undefined ? "none" : result === "Int" ? "int" : result === "ByteArray?" ? "bytes?" : (`?${result}` as never),
+          result:
+            result === undefined
+              ? "none"
+              : result === "Int"
+                ? "int"
+                : result === "ByteArray?"
+                  ? "bytes?"
+                  : (`?${result}` as never),
         },
       ];
     }),
@@ -107,7 +126,10 @@ function tsFunctions(): Map<string, { args: { name: string; kind: Kind | "number
 
 /** Expo's code for a Swift exception class: `MailUnknownServerException` → `ERR_MAIL_UNKNOWN_SERVER`. */
 function expoCode(className: string): string {
-  return `ERR_${className.replace(/Exception$/, "").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase()}`;
+  return `ERR_${className
+    .replace(/Exception$/, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toUpperCase()}`;
 }
 
 describe("the mail-socket module is one API on iOS and Android, the one mailSockets.ts calls", () => {
@@ -135,7 +157,10 @@ describe("the mail-socket module is one API on iOS and Android, the one mailSock
     expect([...calls.keys()].sort()).toEqual([...ios.keys()].sort());
     for (const [name, signature] of ios) {
       const call = calls.get(name)!;
-      expect(call.args.map((arg) => arg.name), name).toEqual(signature.args.map((arg) => arg.name));
+      expect(
+        call.args.map((arg) => arg.name),
+        name,
+      ).toEqual(signature.args.map((arg) => arg.name));
       expect(
         call.args.map((arg) => arg.kind),
         name,
@@ -152,19 +177,30 @@ describe("the mail-socket module is one API on iOS and Android, the one mailSock
   it("fails with the same error codes, and only a timeout's code says TIMEOUT (what mailSockets.ts reads)", () => {
     const ios = all(swift, /final class (Mail\w+Exception)\b/g).map(([, name]) => expoCode(name!));
     const android = all(kotlinErrors, /^\s+[A-Z_]+\("(ERR_MAIL_[A-Z_]+)"/gm).map(([, code]) => code!);
-    expect(ios.sort()).toEqual(["ERR_MAIL_CERTIFICATE", "ERR_MAIL_CLOSED", "ERR_MAIL_NETWORK", "ERR_MAIL_TIMEOUT", "ERR_MAIL_TLS", "ERR_MAIL_UNKNOWN_SERVER"]);
+    expect(ios.sort()).toEqual([
+      "ERR_MAIL_CERTIFICATE",
+      "ERR_MAIL_CLOSED",
+      "ERR_MAIL_NETWORK",
+      "ERR_MAIL_TIMEOUT",
+      "ERR_MAIL_TLS",
+      "ERR_MAIL_UNKNOWN_SERVER",
+    ]);
     expect(android.sort()).toEqual(ios);
     expect(ios.filter((code) => code.includes("TIMEOUT"))).toEqual(["ERR_MAIL_TIMEOUT"]);
     // Android throws the code it names, never one Expo derives from another class name.
-    expect(kotlin).toMatch(/class MailCodedException\(error: MailException\) : CodedException\(error\.code, error\.message, null\)/);
+    expect(kotlin).toMatch(
+      /class MailCodedException\(error: MailException\) : CodedException\(error\.code, error\.message, null\)/,
+    );
   });
 
   it("connects to the same two servers, which are packages/uni's", () => {
     const ios = Object.fromEntries(
-      all(swiftConnection, /case \.(\w+): return \("([\w.-]+)", (\d+), (true|false)\)/g).map(([, role, host, port, tls]) => [
-        role,
-        { host, port: Number(port), tls: tls === "true" ? "implicit" : "starttls" },
-      ]),
+      all(swiftConnection, /case \.(\w+): return \("([\w.-]+)", (\d+), (true|false)\)/g).map(
+        ([, role, host, port, tls]) => [
+          role,
+          { host, port: Number(port), tls: tls === "true" ? "implicit" : "starttls" },
+        ],
+      ),
     );
     const android = Object.fromEntries(
       all(kotlinServers, /[A-Z]+\("(\w+)", "([\w.-]+)", (\d+), (true|false)\)/g).map(([, role, host, port, tls]) => [

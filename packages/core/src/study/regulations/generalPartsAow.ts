@@ -6,7 +6,8 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 
 const at =
   (doc: string, url: string) =>
@@ -17,7 +18,12 @@ const aowBa2019 = at("AT B.A. Asien- und Orientwissenschaften, Änderung 2019", 
 export const AOW_BA_2012: ExamProcedure = {
   id: "aow-ba2012",
   name: "AT B.A. Asien- und Orientwissenschaften 2012",
-  withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [aowBa("§ 33 Abs. 1 S. 3 und 4", "S. 1105")] },
+  withdrawal: {
+    writtenWorkingDays: 1,
+    oralWorkingDays: 3,
+    saturdayCounts: false,
+    sources: [aowBa("§ 33 Abs. 1 S. 3 und 4", "S. 1105")],
+  },
   illness: { sources: [aowBa("§ 33 Abs. 2", "S. 1106")], certificate: null },
   noShow: { sources: [aowBa("§ 33 Abs. 1 und 3", "S. 1105 f.")] },
   retake: {
@@ -32,7 +38,10 @@ export const AOW_BA_2012: ExamProcedure = {
     passedUpTo: 4,
     averageDecimals: 2,
     averageCut: true,
-    sources: [aowBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1", "S. 1100, 1102"), aowBa2019("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 375")],
+    sources: [
+      aowBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1", "S. 1100, 1102"),
+      aowBa2019("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 375"),
+    ],
   },
   inspection: { withinWeeks: 4, sources: [aowBa("§ 36 Abs. 2", "S. 1107")] },
   reconsideration: null,

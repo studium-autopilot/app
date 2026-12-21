@@ -57,7 +57,8 @@ const due = (minute: number | undefined) => (minute === 24 * 60 ? " bis 24:00" :
 /** The entry's own title says "Anmeldung" ("Tutorien-Anmeldung B180 …"): the body doesn't again. */
 const namesRegistration = (label: string) => /anmeld/i.test(label);
 /** A window open on that one day: "nur morgen, bis 16:00". */
-const onlyOn = (day: "morgen" | "heute", until: number | undefined) => `nur ${day}${until === undefined ? "" : `, bis ${formatClock(until)}`}`;
+const onlyOn = (day: "morgen" | "heute", until: number | undefined) =>
+  `nur ${day}${until === undefined ? "" : `, bis ${formatClock(until)}`}`;
 
 export function notificationText(planned: PlannedNotification): NotificationText {
   const text = eventText(planned);
@@ -88,7 +89,10 @@ function eventText(planned: PlannedNotification): NotificationText {
       const ahead = distance(planned.event.start, day);
       return {
         title: daysBetween(day, planned.event.start) === 7 ? "Prüfung in einer Woche" : `Prüfung ${ahead}`,
-        body: joinParts(`${label} ${ahead}${at(planned.minute)}`, planned.withdrawBy === undefined ? null : `abmelden bis ${dayFrom(planned.withdrawBy, day)}`),
+        body: joinParts(
+          `${label} ${ahead}${at(planned.minute)}`,
+          planned.withdrawBy === undefined ? null : `abmelden bis ${dayFrom(planned.withdrawBy, day)}`,
+        ),
       };
     }
     case "exam-eve":
@@ -115,7 +119,9 @@ export interface NewDocumentsCount {
 }
 
 const newDocumentsWords = ({ newDocuments, newVersions }: NewDocumentsCount) =>
-  newDocuments > 0 ? count(newDocuments, "neue Unterlage", "neue Unterlagen") : count(newVersions, "neue Fassung", "neue Fassungen");
+  newDocuments > 0
+    ? count(newDocuments, "neue Unterlage", "neue Unterlagen")
+    : count(newVersions, "neue Fassung", "neue Fassungen");
 
 /**
  * After a background refresh, one notification for every folder with news: "3 neue Unterlagen in B110", or the version count
@@ -126,8 +132,16 @@ export function newDocumentsText(folders: readonly NewDocumentsCount[]): Notific
   const documents = folders.some((folder) => folder.newDocuments > 0);
   const title = documents ? "Neue Unterlagen" : plural(folders.length, "Neue Fassung", "Neue Fassungen");
   const [only] = folders;
-  if (only && folders.length === 1) return { title, body: `${newDocumentsWords(only)}${only.moduleCode ? ` in ${only.moduleCode}` : ""}` };
-  return { title, body: lines(folders.map((folder) => (folder.moduleCode ? `${folder.moduleCode}: ${newDocumentsWords(folder)}` : newDocumentsWords(folder)))) };
+  if (only && folders.length === 1)
+    return { title, body: `${newDocumentsWords(only)}${only.moduleCode ? ` in ${only.moduleCode}` : ""}` };
+  return {
+    title,
+    body: lines(
+      folders.map((folder) =>
+        folder.moduleCode ? `${folder.moduleCode}: ${newDocumentsWords(folder)}` : newDocumentsWords(folder),
+      ),
+    ),
+  };
 }
 
 /** A course on the lock screen: module code and kind ("B180 Vorlesung"), never its title. */
@@ -163,7 +177,9 @@ export function timetableChangeLine(group: SessionChangeGroup, today: IsoDate): 
     case "moved":
       return `${name} ${day}: ${first.room && first.time ? `Raum und Zeit geändert, ${times}` : first.room ? "Raum geändert" : `Zeit geändert, ${times}`}`;
     case "added":
-      return dates.length > 1 ? `${name}: ${count(dates.length, "neuer Termin", "neue Termine")} ${day}` : `${name}: neuer Termin ${day}, ${times}`;
+      return dates.length > 1
+        ? `${name}: ${count(dates.length, "neuer Termin", "neue Termine")} ${day}`
+        : `${name}: neuer Termin ${day}, ${times}`;
   }
 }
 
@@ -182,12 +198,17 @@ export function timetableChangesText(groups: readonly SessionChangeGroup[], toda
   if (only && groups.length === 1) {
     const { first } = only;
     title =
-      first.kind === "cancelled" ? "Fällt aus"
-      : first.kind === "reinstated" ? "Findet statt"
-      : first.kind === "added" ? "Neuer Termin"
-      : first.room && first.time ? "Raum und Zeit geändert"
-      : first.room ? "Raum geändert"
-      : "Zeit geändert";
+      first.kind === "cancelled"
+        ? "Fällt aus"
+        : first.kind === "reinstated"
+          ? "Findet statt"
+          : first.kind === "added"
+            ? "Neuer Termin"
+            : first.room && first.time
+              ? "Raum und Zeit geändert"
+              : first.room
+                ? "Raum geändert"
+                : "Zeit geändert";
   }
   return { title, body: lines(groups.map((group) => timetableChangeLine(group, today))) };
 }
@@ -206,10 +227,16 @@ function iliasLine({ moduleCode, coursePage, text, fresh }: IliasChangeCount): s
   const total = coursePage + text + fresh;
   const what =
     total === 1
-      ? coursePage ? "Kursseite geändert" : text ? "Text geändert" : "neuer Eintrag"
-      : coursePage ? `Kursseite und ${count(total - 1, "weitere Änderung", "weitere Änderungen")}`
-      : text ? count(total, "Änderung", "Änderungen")
-      : count(total, "neuer Eintrag", "neue Einträge");
+      ? coursePage
+        ? "Kursseite geändert"
+        : text
+          ? "Text geändert"
+          : "neuer Eintrag"
+      : coursePage
+        ? `Kursseite und ${count(total - 1, "weitere Änderung", "weitere Änderungen")}`
+        : text
+          ? count(total, "Änderung", "Änderungen")
+          : count(total, "neuer Eintrag", "neue Einträge");
   return moduleCode ? `${moduleCode}: ${what}` : what;
 }
 
@@ -228,7 +255,11 @@ export function dateChangeLine({ item, before, what, firstRoom }: DateChange, to
   if (what === "room") return `${label}: ${firstRoom ? "Raum steht fest" : "Raum geändert"}`;
   const period = item.from !== undefined && item.until !== undefined && item.until > item.from;
   // Only the opening moved: the new opening is the news ("Anmeldung jetzt ab Mo 07.12.").
-  const opening = item.from !== undefined && item.from !== before.from && item.until === before.until && item.minute === before.minute;
+  const opening =
+    item.from !== undefined &&
+    item.from !== before.from &&
+    item.until === before.until &&
+    item.minute === before.minute;
   // Lines under "Termine geändert" say "Anmeldung" of a window, unless the window's own title does.
   const now = item.kind === "registration" && !alone && !namesRegistration(label) ? "Anmeldung jetzt" : "jetzt";
   if (opening || item.until === undefined) {
@@ -247,11 +278,19 @@ export function dateChangesText(changes: readonly DateChange[], today: IsoDate):
   if (only && changes.length === 1) {
     const { item, what } = only;
     title =
-      item.kind === "exam" ? (what === "room" ? (only.firstRoom ? "Prüfungsraum steht fest" : "Prüfungsraum geändert") : "Prüfung verschoben")
-      : item.kind === "registration" ? "Anmeldung verschoben"
-      : item.event.source === "ilias" && !isPeerFeedback(item.event) ? "Abgabe verschoben"
-      : item.event.lookUp ? "Erinnerung verschoben"
-      : "Frist verschoben";
+      item.kind === "exam"
+        ? what === "room"
+          ? only.firstRoom
+            ? "Prüfungsraum steht fest"
+            : "Prüfungsraum geändert"
+          : "Prüfung verschoben"
+        : item.kind === "registration"
+          ? "Anmeldung verschoben"
+          : item.event.source === "ilias" && !isPeerFeedback(item.event)
+            ? "Abgabe verschoben"
+            : item.event.lookUp
+              ? "Erinnerung verschoben"
+              : "Frist verschoben";
   }
   return { title, body: lines(changes.map((change) => dateChangeLine(change, today, changes.length === 1))) };
 }

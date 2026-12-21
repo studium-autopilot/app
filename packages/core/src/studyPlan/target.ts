@@ -15,12 +15,17 @@ export function shareFromTargetGrade(grade: number | null): number {
   return grade <= 1.5 ? 0.6 : grade <= 2.5 ? 0.7 : 0.8;
 }
 
-export function chooseShare(choicePercent: number | null, targetGrade: number | null): { share: number; source: ShareSource } {
+export function chooseShare(
+  choicePercent: number | null,
+  targetGrade: number | null,
+): { share: number; source: ShareSource } {
   if (choicePercent !== null && TARGET_SHARES.some((share) => Math.round(share * 100) === choicePercent)) {
     return { share: choicePercent / 100, source: "choice" };
   }
   const valid = targetGrade !== null && Number.isFinite(targetGrade) && targetGrade >= 1 && targetGrade <= 4;
-  return valid ? { share: shareFromTargetGrade(targetGrade), source: "targetGrade" } : { share: DEFAULT_SHARE, source: "default" };
+  return valid
+    ? { share: shareFromTargetGrade(targetGrade), source: "targetGrade" }
+    : { share: DEFAULT_SHARE, source: "default" };
 }
 
 /** Sunday of the week in which `share` of the days from start to exam have passed, at most the Sunday before the exam week. */

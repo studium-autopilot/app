@@ -34,12 +34,16 @@ export function combines(a: CatalogPart, b: CatalogPart): boolean {
 
 /** Whether a part may fill a slot of the frame: its role, and its own frame or one the slot accepts. */
 const fits = (frame: Frame, slot: Slot, part: CatalogPart | undefined): part is CatalogPart =>
-  part !== undefined && part.role === slot.role && (part.frame === frame.id || slot.accepts === "any" || (slot.accepts ?? []).includes(part.frame));
+  part !== undefined &&
+  part.role === slot.role &&
+  (part.frame === frame.id || slot.accepts === "any" || (slot.accepts ?? []).includes(part.frame));
 
 /** The bundled catalogs that may fill a slot of the frame in a degree that already has `chosen`, in the picker's order. */
 export function partOptions(frame: Frame, slot: Slot, chosen: readonly ProgrammeId[]): Programme[] {
   const held = chosen.flatMap((id) => partOf(id)?.part ?? []);
-  return PROGRAMMES.filter((p) => fits(frame, slot, p.part) && !chosen.includes(p.id) && held.every((h) => combines(h, p.part as CatalogPart)));
+  return PROGRAMMES.filter(
+    (p) => fits(frame, slot, p.part) && !chosen.includes(p.id) && held.every((h) => combines(h, p.part as CatalogPart)),
+  );
 }
 
 /**
@@ -62,7 +66,9 @@ export function degreeOf(profile: Pick<StudyProfile, "programme" | "parts">): De
     for (let n = 0; n < count; n++) {
       const given = n === 0 && GIVEN.includes(role) ? partOptions(frame, slot, parts) : [];
       const id = [...wanted, ...(given.length === 1 ? [given[0]?.id as string] : [])].find(
-        (candidate) => !parts.includes(candidate) && parts.every((p) => combines(partOf(p)?.part as CatalogPart, partOf(candidate)?.part as CatalogPart)),
+        (candidate) =>
+          !parts.includes(candidate) &&
+          parts.every((p) => combines(partOf(p)?.part as CatalogPart, partOf(candidate)?.part as CatalogPart)),
       );
       if (id) parts.push(id);
       else missing.push(role);
@@ -98,7 +104,9 @@ export function withPart(degree: DegreeParts, pick: ProgrammeId | null): readonl
   if (head === undefined) return degree.parts;
   const slot = partSlot(degree.frame);
   const others = rest.filter((id) => partOf(id)?.part.role !== slot?.role);
-  return degreeOf({ programme: head, parts: [head, ...(pick === null ? [] : [pick]), ...others] })?.parts ?? degree.parts;
+  return (
+    degreeOf({ programme: head, parts: [head, ...(pick === null ? [] : [pick]), ...others] })?.parts ?? degree.parts
+  );
 }
 
 /**
@@ -107,7 +115,10 @@ export function withPart(degree: DegreeParts, pick: ProgrammeId | null): readonl
  * student is already in as a single programme (a B.Ed. from before parts) stays one: only the part step's pick, or "Mein Fach
  * fehlt", makes it a degree made of parts, so a sheet dismissed between the two steps changes nothing.
  */
-export function partsOfPick(stored: Pick<StudyProfile, "programme" | "parts">, programme: ProgrammeId): readonly ProgrammeId[] | undefined {
+export function partsOfPick(
+  stored: Pick<StudyProfile, "programme" | "parts">,
+  programme: ProgrammeId,
+): readonly ProgrammeId[] | undefined {
   if (!headedDegree({ programme })) return undefined;
   if (programme === stored.programme && !degreeOf(stored)) return undefined;
   const kept = degreeOf(stored)?.parts.filter((id) => id !== programme && id !== stored.programme) ?? [];
@@ -115,7 +126,12 @@ export function partsOfPick(stored: Pick<StudyProfile, "programme" | "parts">, p
 }
 
 /** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's. */
-export function partsForStart(parts: readonly ProgrammeId[], before: SemesterName | null, after: SemesterName | null, today: IsoDate): ProgrammeId[] {
+export function partsForStart(
+  parts: readonly ProgrammeId[],
+  before: SemesterName | null,
+  after: SemesterName | null,
+  today: IsoDate,
+): ProgrammeId[] {
   return parts.map((id) => poForStart(id, before, after, today));
 }
 
@@ -125,14 +141,22 @@ export function partsForStart(parts: readonly ProgrammeId[], before: SemesterNam
  * for later rather than one for the first start.
  */
 export function choosesThesisPart(frame: Frame): boolean {
-  return frame.slots.roles.reduce((carriers, slot) => carriers + (frame.thesis.roles.includes(slot.role) ? slot.count : 0), 0) > 1;
+  return (
+    frame.slots.roles.reduce(
+      (carriers, slot) => carriers + (frame.thesis.roles.includes(slot.role) ? slot.count : 0),
+      0,
+    ) > 1
+  );
 }
 
 /**
  * The parts to store with a programme written without them: the stored ones while the programme stays, or only its PO moves (a
  * change of study start, the Prüfungsordnung row), with the new PO first; none for another programme.
  */
-export function partsWith(stored: Pick<StudyProfile, "programme" | "parts">, programme: ProgrammeId | undefined): readonly ProgrammeId[] | undefined {
+export function partsWith(
+  stored: Pick<StudyProfile, "programme" | "parts">,
+  programme: ProgrammeId | undefined,
+): readonly ProgrammeId[] | undefined {
   if (!degreeOf(stored) || !stored.parts || programme === undefined) return undefined;
   if (programme === stored.programme) return stored.parts;
   const family = (id: string | undefined) => PROGRAMMES.find((p) => p.id === id)?.family;
@@ -146,7 +170,11 @@ export function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
   const id = composedId(degree.frame.id, degree.parts);
   const held = composed.get(id);
   if (held) return held;
-  const catalog = composedCatalog(degree.frame, degree.parts.map((part) => bundledCatalog(part)), degree.missing);
+  const catalog = composedCatalog(
+    degree.frame,
+    degree.parts.map((part) => bundledCatalog(part)),
+    degree.missing,
+  );
   composed.set(id, catalog);
   return catalog;
 }

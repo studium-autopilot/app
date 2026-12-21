@@ -7,7 +7,8 @@ import { newDocumentsText } from "./notificationText";
 import { notifyNewDocuments } from "./notifications";
 import type { Runtime } from "./runtime";
 
-const one = (moduleCode: string | null, newDocuments: number, newVersions: number) => newDocumentsText([{ moduleCode, newDocuments, newVersions }]);
+const one = (moduleCode: string | null, newDocuments: number, newVersions: number) =>
+  newDocumentsText([{ moduleCode, newDocuments, newVersions }]);
 
 describe("newDocumentsText", () => {
   it("counts new documents in the module, singular and plural", () => {
@@ -27,10 +28,24 @@ describe("newDocumentsText", () => {
   });
 
   it("says several modules in one notification, a line each, and counts what doesn't fit", () => {
-    const folders = ["B110", "B180", "S100", "S110", "E101"].map((moduleCode, i) => ({ moduleCode, newDocuments: i === 1 ? 0 : 2, newVersions: 1 }));
-    expect(newDocumentsText(folders.slice(0, 2))).toEqual({ title: "Neue Unterlagen", body: "B110: 2 neue Unterlagen\nB180: 1 neue Fassung" });
-    expect(newDocumentsText(folders).body).toBe("B110: 2 neue Unterlagen\nB180: 1 neue Fassung\nS100: 2 neue Unterlagen\nund 2 weitere");
-    expect(newDocumentsText([{ moduleCode: "B110", newDocuments: 0, newVersions: 1 }, { moduleCode: null, newDocuments: 0, newVersions: 2 }])).toEqual({
+    const folders = ["B110", "B180", "S100", "S110", "E101"].map((moduleCode, i) => ({
+      moduleCode,
+      newDocuments: i === 1 ? 0 : 2,
+      newVersions: 1,
+    }));
+    expect(newDocumentsText(folders.slice(0, 2))).toEqual({
+      title: "Neue Unterlagen",
+      body: "B110: 2 neue Unterlagen\nB180: 1 neue Fassung",
+    });
+    expect(newDocumentsText(folders).body).toBe(
+      "B110: 2 neue Unterlagen\nB180: 1 neue Fassung\nS100: 2 neue Unterlagen\nund 2 weitere",
+    );
+    expect(
+      newDocumentsText([
+        { moduleCode: "B110", newDocuments: 0, newVersions: 1 },
+        { moduleCode: null, newDocuments: 0, newVersions: 2 },
+      ]),
+    ).toEqual({
       title: "Neue Fassungen",
       body: "B110: 1 neue Fassung\n2 neue Fassungen",
     });
@@ -52,7 +67,10 @@ describe("notifyNewDocuments", () => {
   function runtime(permission: NotificationPermission, notificationsOn = true, documents = true) {
     const notifications = recordingNotifier(permission);
     const changeNotifications = { ...DEVICE_DEFAULTS.changeNotifications, documents };
-    const rt = { deps: { notifier: notifications.notifier }, device: { ...DEVICE_DEFAULTS, notificationsOn, changeNotifications } } as unknown as Runtime;
+    const rt = {
+      deps: { notifier: notifications.notifier },
+      device: { ...DEVICE_DEFAULTS, notificationsOn, changeNotifications },
+    } as unknown as Runtime;
     return { rt, notifications };
   }
 
@@ -68,12 +86,19 @@ describe("notifyNewDocuments", () => {
         folder("B180", { newVersions: 1 }),
       ]),
     );
-    expect(notifications.presented).toEqual([{ title: "Neue Unterlagen", body: "B110: 2 neue Unterlagen\nB180: 1 neue Fassung" }]);
+    expect(notifications.presented).toEqual([
+      { title: "Neue Unterlagen", body: "B110: 2 neue Unterlagen\nB180: 1 neue Fassung" },
+    ]);
   });
 
   it("stays quiet with either switch off, and while iOS hasn't allowed, without asking", async () => {
     const news = report([folder("B110", { newDocuments: 1 })]);
-    for (const { rt, notifications } of [runtime("granted", false), runtime("granted", true, false), runtime("undetermined"), runtime("denied")]) {
+    for (const { rt, notifications } of [
+      runtime("granted", false),
+      runtime("granted", true, false),
+      runtime("undetermined"),
+      runtime("denied"),
+    ]) {
       await notifyNewDocuments(rt, news);
       expect(notifications.presented).toEqual([]);
       expect(notifications.requests()).toBe(0);

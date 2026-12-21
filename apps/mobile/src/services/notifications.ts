@@ -32,7 +32,9 @@ export async function replanNotifications(rt: Runtime, study: StudyData): Promis
   if (permission === "undetermined" && planned.length > 0 && !rt.device.demo) permission = await notifier.request();
   rt.notifications = notificationState(permission);
   if (permission !== "granted") return;
-  await notifier.replaceScheduled(planned.map((p) => ({ id: p.id, at: p.at, ...notificationText(p), target: reminderTarget(p.event.id) })));
+  await notifier.replaceScheduled(
+    planned.map((p) => ({ id: p.id, at: p.at, ...notificationText(p), target: reminderTarget(p.event.id) })),
+  );
 }
 
 /**
@@ -67,6 +69,7 @@ export async function tellDateChanges(rt: Runtime, study: StudyData): Promise<vo
   const stored = rt.device.remindedDates;
   const before = stored?.reader === CENTRAL_READER_VERSION ? stored.marks : null;
   const { changes, marks } = dateChanges(before, remindedDates(study, today), today);
-  if (changes.length) await rt.deps.notifier.present({ ...dateChangesText(changes, today), target: dateChangesTarget(changes) });
+  if (changes.length)
+    await rt.deps.notifier.present({ ...dateChangesText(changes, today), target: dateChangesTarget(changes) });
   await setDevice(rt, "remindedDates", { reader: CENTRAL_READER_VERSION, marks });
 }

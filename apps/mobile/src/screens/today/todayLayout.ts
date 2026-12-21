@@ -34,7 +34,14 @@ export const WEEK_FLEX = 2.4;
  * `page`: how much of the page's room for ≡ under its last block (`pageEnd`) the page then doesn't need (`Screen.endInside`):
  * the week ends where the page does, so with the room under it the page scrolled by it (review 17.11.).
  */
-export function landscapeEnds(input: { width: number; margin: number; gap: number; menuLeft: number; clear: number; safeBottom: number }): {
+export function landscapeEnds(input: {
+  width: number;
+  margin: number;
+  gap: number;
+  menuLeft: number;
+  clear: number;
+  safeBottom: number;
+}): {
   week: number;
   inset: number;
   page: number;
@@ -65,7 +72,13 @@ export function listsFoot(input: { strip: number; clear: number }): { cardEnd: n
  * its days and hours without a session (the iPad shot under ≡, review o2). The measure follows and moves it by a point at most.
  * The exam season's day strip takes the week's place at the same width, so its pins stand in the first frame too.
  */
-export function weekGridWidth(input: { width: number; margin: number; pad: number; gap: number; landscape: boolean }): number {
+export function weekGridWidth(input: {
+  width: number;
+  margin: number;
+  pad: number;
+  gap: number;
+  landscape: boolean;
+}): number {
   const row = input.width - 2 * input.margin;
   const card = input.landscape ? ((row - input.gap) * WEEK_FLEX) / (WEEK_FLEX + 1) : row;
   // The card's padding and its hairline frame.

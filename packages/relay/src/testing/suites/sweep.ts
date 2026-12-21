@@ -13,14 +13,18 @@ export function sweepSuite(name: string, start: StartWorld): void {
       const member = await inviteSpace(world.fetch, world.origin, world.invite);
       await joinSpace(world.fetch, world.origin, member);
       const filed = newPathId();
-      const { version } = (await (await putFile(world.fetch, world.origin, member, filed, sealedBytes(1), 29 + 4096)).json()) as { version: number };
+      const { version } = (await (
+        await putFile(world.fetch, world.origin, member, filed, sealedBytes(1), 29 + 4096)
+      ).json()) as { version: number };
       const orphan = `${member.space}/${newPathId()}`;
       await world.plant(orphan, sealedBytes(1));
 
       expect((await world.cron(true)).sweep).toMatchObject({ deleted: 0, finished: true });
       world.advance(7 * DAY_MS + 61 * MINUTE_MS);
       expect((await world.cron(true)).sweep).toMatchObject({ deleted: 1, finished: true });
-      expect((await world.objects()).filter((key) => key.startsWith(member.space))).toEqual([`${member.space}/${filed}/${version}`]);
+      expect((await world.objects()).filter((key) => key.startsWith(member.space))).toEqual([
+        `${member.space}/${filed}/${version}`,
+      ]);
     });
   });
 }

@@ -6,7 +6,14 @@
  * run fetches again.
  */
 import type { Clock } from "../time/berlin";
-import { CENTRAL_FILE_NAMES, MANIFEST_MAX_BYTES, parseManifest, type CentralFileName, type Manifest, type ManifestRejection } from "./schemas/manifest";
+import {
+  CENTRAL_FILE_NAMES,
+  MANIFEST_MAX_BYTES,
+  parseManifest,
+  type CentralFileName,
+  type Manifest,
+  type ManifestRejection,
+} from "./schemas/manifest";
 
 export const CENTRAL_BASE_URL = "https://studium-autopilot.github.io/ecoba-daten/v1/";
 /** The central data's largest file is ~1.5 MB; anything beyond 4 MB is not the export. */
@@ -80,7 +87,12 @@ export async function fetchCentralData(deps: CentralFetchDeps, applied: AppliedC
   return { kind: "ok", manifest, files: Object.fromEntries(outcomes) as CentralFileOutcomes };
 }
 
-async function fetchFile(deps: CentralFetchDeps, manifest: Manifest, applied: AppliedChecksums, name: CentralFileName): Promise<FileOutcome> {
+async function fetchFile(
+  deps: CentralFetchDeps,
+  manifest: Manifest,
+  applied: AppliedChecksums,
+  name: CentralFileName,
+): Promise<FileOutcome> {
   const listed = manifest.files[name];
   if (!listed) return { status: "absent" };
   if (applied[name] === listed.sha256) return { status: "unchanged", sha256: listed.sha256 };

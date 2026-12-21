@@ -24,7 +24,11 @@ export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSum
         const slots = op && rule ? orientationSlots(study, op.passed, rule) : null;
         return (
           <View key={part.id} style={styles.part}>
-            <View style={styles.line} accessible accessibilityLabel={`${part.name}: ${decimal(own.earned)} von ${own.total} ECTS`}>
+            <View
+              style={styles.line}
+              accessible
+              accessibilityLabel={`${part.name}: ${decimal(own.earned)} von ${own.total} ECTS`}
+            >
               <Txt variant="meta" tone="text" style={styles.flex}>
                 {part.name}
               </Txt>
@@ -69,6 +73,13 @@ export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSum
 const styles = StyleSheet.create({
   parts: { gap: SPACE.m },
   part: { gap: SPACE.xs },
-  line: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.s, rowGap: SPACE.xs, minHeight: 20 },
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    columnGap: SPACE.s,
+    rowGap: SPACE.xs,
+    minHeight: 20,
+  },
   flex: { flexGrow: 1, flexShrink: 1 },
 });

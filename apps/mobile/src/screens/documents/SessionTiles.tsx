@@ -2,7 +2,20 @@ import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { contrast, distance, joinParts, keepParts, partRuns, RADIUS, shortDate, SPACE, TileGrid, Txt, useLayout, useTheme } from "../../ui";
+import {
+  contrast,
+  distance,
+  joinParts,
+  keepParts,
+  partRuns,
+  RADIUS,
+  shortDate,
+  SPACE,
+  TileGrid,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { documentColours, type DocumentColours } from "./documentColours";
 import { folderMeta, folderPills, sessionNumber, sessionPageTitle } from "./folderText";
@@ -28,7 +41,9 @@ function Badge({ cell, palette }: { cell: SessionCell; palette: DocumentColours 
     <View
       style={[
         styles.badge,
-        fill ? { backgroundColor: fill } : { borderColor: palette.edge, borderWidth: 1.5, borderStyle: cell.state === "coming" ? "dashed" : "solid" },
+        fill
+          ? { backgroundColor: fill }
+          : { borderColor: palette.edge, borderWidth: 1.5, borderStyle: cell.state === "coming" ? "dashed" : "solid" },
         number ? null : styles.dot,
       ]}
     >
@@ -47,7 +62,17 @@ function Badge({ cell, palette }: { cell: SessionCell; palette: DocumentColours 
  * files muted. Its time is the timetable's ("Als Nächstes", the session's own page): the same slot on every tile said nothing
  * (module page declutter, 30.11.). A tap opens the session's folder and sees the folder when it is new.
  */
-function SessionTile({ cell, today, palette, onPress }: { cell: SessionCell; today: IsoDate; palette: DocumentColours; onPress: () => void }) {
+function SessionTile({
+  cell,
+  today,
+  palette,
+  onPress,
+}: {
+  cell: SessionCell;
+  today: IsoDate;
+  palette: DocumentColours;
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const { folder, state, now } = cell;
@@ -69,17 +94,30 @@ function SessionTile({ cell, today, palette, onPress }: { cell: SessionCell; tod
         { padding: pad - SPACE.xs, backgroundColor: pressed ? colors.surface2 : colors.card },
         now
           ? { borderColor: colors.accentText, borderWidth: 2 }
-          : { borderColor: state === "coming" ? colors.borderStrong : colors.frame, borderWidth: state === "coming" ? 1 : StyleSheet.hairlineWidth },
+          : {
+              borderColor: state === "coming" ? colors.borderStrong : colors.frame,
+              borderWidth: state === "coming" ? 1 : StyleSheet.hairlineWidth,
+            },
         state === "coming" && !now ? styles.dashed : null,
       ]}
     >
       <View style={styles.top}>
         <Badge cell={cell} palette={palette} />
-        <Txt variant="meta" tone={now ? "accentText" : "muted"} weight={now ? "semibold" : undefined} tabular style={styles.flex}>
+        <Txt
+          variant="meta"
+          tone={now ? "accentText" : "muted"}
+          weight={now ? "semibold" : undefined}
+          tabular
+          style={styles.flex}
+        >
           {keepParts(when)}
         </Txt>
       </View>
-      <Txt variant="denseTitle" tone={state === "empty" ? "muted" : "text"} weight={state === "new" ? undefined : "regular"}>
+      <Txt
+        variant="denseTitle"
+        tone={state === "empty" ? "muted" : "text"}
+        weight={state === "new" ? undefined : "regular"}
+      >
         {title}
       </Txt>
       <Txt variant="meta" tone="muted" tabular>
@@ -100,13 +138,27 @@ function SessionTile({ cell, today, palette, onPress }: { cell: SessionCell; tod
  * of a phone's screen above the first folder, and today's stood there a third time (module page declutter, round 3): the list
  * names one session and the row that opens this page (`sessionShelf`).
  */
-export function SessionTiles({ sessions, moduleCode, today, onFolder }: { sessions: readonly FolderRow[]; moduleCode: ModuleCode | null; today: IsoDate; onFolder: (folder: FolderRow) => void }) {
+export function SessionTiles({
+  sessions,
+  moduleCode,
+  today,
+  onFolder,
+}: {
+  sessions: readonly FolderRow[];
+  moduleCode: ModuleCode | null;
+  today: IsoDate;
+  onFolder: (folder: FolderRow) => void;
+}) {
   const theme = useTheme();
   const colourOf = useModuleColour();
   const { markChangesSeen } = useActions();
   const { wide, regular } = useLayout();
   if (!sessions.length) return null;
-  const palette = documentColours(theme.look, { info: theme.colors.info, module: colourOf(moduleCode), neutral: theme.colors.muted });
+  const palette = documentColours(theme.look, {
+    info: theme.colors.info,
+    module: colourOf(moduleCode),
+    neutral: theme.colors.muted,
+  });
   return (
     <TileGrid columns={wide ? COLUMNS.wide : regular ? COLUMNS.regular : COLUMNS.compact}>
       {sessionCells(sessions, today).map((cell) => (
@@ -129,7 +181,14 @@ const styles = StyleSheet.create({
   tile: { flex: 1, borderRadius: RADIUS.card, gap: SPACE.xs },
   dashed: { borderStyle: "dashed" },
   top: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
-  badge: { minWidth: 22, minHeight: 22, paddingHorizontal: 5, borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center" },
+  badge: {
+    minWidth: 22,
+    minHeight: 22,
+    paddingHorizontal: 5,
+    borderRadius: RADIUS.chip,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dot: { minWidth: 12, width: 12, minHeight: 12, height: 12, paddingHorizontal: 0 },
   flex: { flex: 1 },
 });

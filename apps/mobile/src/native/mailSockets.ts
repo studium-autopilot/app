@@ -5,7 +5,14 @@
  * sockets: `nativeMailSockets()` is null and the Postfach says it comes with the next app version.
  */
 import { requireOptionalNativeModule } from "expo";
-import { MAIL_SERVERS, UniError, type MailServer, type MailSocket, type MailSockets, type UniErrorKind } from "@studium-autopilot/uni";
+import {
+  MAIL_SERVERS,
+  UniError,
+  type MailServer,
+  type MailSocket,
+  type MailSockets,
+  type UniErrorKind,
+} from "@studium-autopilot/uni";
 
 interface MailSocketModule {
   open(server: MailServer): Promise<number>;

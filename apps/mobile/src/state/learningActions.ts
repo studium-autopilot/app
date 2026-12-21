@@ -16,10 +16,29 @@ export type Act = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Pro
 
 type LearningActions = Pick<
   AppActions,
-  | "addDeck" | "updateDeck" | "deleteDeck" | "discardEmptyDeck" | "setCard" | "moreNewCards" | "setLearningOptions" | "addNote" | "updateNote"
-  | "deleteNote" | "restoreNote" | "previewImport" | "previewObsidianImport" | "startLearning" | "setTick" | "setUnderstood"
+  | "addDeck"
+  | "updateDeck"
+  | "deleteDeck"
+  | "discardEmptyDeck"
+  | "setCard"
+  | "moreNewCards"
+  | "setLearningOptions"
+  | "addNote"
+  | "updateNote"
+  | "deleteNote"
+  | "restoreNote"
+  | "previewImport"
+  | "previewObsidianImport"
+  | "startLearning"
+  | "setTick"
+  | "setUnderstood"
   | "setDailyMinutes"
-  | "setPlanSettings" | "checkToday" | "saveChapterList" | "restoreChapterList" | "deleteChapterList" | "updateChapterList"
+  | "setPlanSettings"
+  | "checkToday"
+  | "saveChapterList"
+  | "restoreChapterList"
+  | "deleteChapterList"
+  | "updateChapterList"
   | "chapterSuggestions"
 >;
 

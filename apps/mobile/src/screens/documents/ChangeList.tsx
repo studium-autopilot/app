@@ -5,7 +5,20 @@ import type { ChangeEntry, FileRow, FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
 import { DiffText, UnitChanges } from "./DiffText";
 import { diffPreview } from "./diffPreview";
-import { Button, count, DenseRow, Icon, ICON, joinParts, RowGroup, shortDate, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  count,
+  DenseRow,
+  Icon,
+  ICON,
+  joinParts,
+  RowGroup,
+  shortDate,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { FileRowView, plainFileTitle } from "./FileRowView";
 import { changesByNeed } from "./folderLayout";
 import { newsFileRows } from "./newFiles";
@@ -43,7 +56,15 @@ export interface ChangeListProps {
  */
 const DIRECT_FILES = { regular: 3, compact: 2 } as const;
 
-export function ChangeList({ changes, files, today, onFolder, label = "Neu und geändert", onMore, total = files.length }: ChangeListProps) {
+export function ChangeList({
+  changes,
+  files,
+  today,
+  onFolder,
+  label = "Neu und geändert",
+  onMore,
+  total = files.length,
+}: ChangeListProps) {
   const { colors } = useTheme();
   const fileActions = useFileActions();
   const see = useSeenOnLeave();
@@ -67,7 +88,11 @@ export function ChangeList({ changes, files, today, onFolder, label = "Neu und g
     <ChangeRow key={change.id} change={change} today={today} onFolder={onFolder} onExpand={() => see([change.id])} />
   ));
   // By name (a row "25 neue Unterlagen" with one file's name beside it told nothing, module page declutter 30.11.).
-  const { direct, all } = newsFileRows(files, onMore ? (regular ? DIRECT_FILES.regular : DIRECT_FILES.compact) : null, total);
+  const { direct, all } = newsFileRows(
+    files,
+    onMore ? (regular ? DIRECT_FILES.regular : DIRECT_FILES.compact) : null,
+    total,
+  );
   rows.push(...direct.map(fileRow));
   if (all !== null && onMore) {
     rows.push(
@@ -101,8 +126,21 @@ function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
   const day = shortDate(toBerlin(change.at).date, today);
   const entry = change.entry;
   const url = entry?.kind === "item" ? entry.row.iliasUrl : null;
-  const title = !entry ? "Kursseite" : entry.kind === "folder" ? folderLine(entry.row, today).title : entry.kind === "file" ? plainFileTitle(entry.row) : entry.row.title;
-  const openPlace = entry?.kind === "folder" ? () => onFolder(entry.row) : entry?.kind === "file" ? () => void files.open(entry.row) : url ? () => void Linking.openURL(url) : null;
+  const title = !entry
+    ? "Kursseite"
+    : entry.kind === "folder"
+      ? folderLine(entry.row, today).title
+      : entry.kind === "file"
+        ? plainFileTitle(entry.row)
+        : entry.row.title;
+  const openPlace =
+    entry?.kind === "folder"
+      ? () => onFolder(entry.row)
+      : entry?.kind === "file"
+        ? () => void files.open(entry.row)
+        : url
+          ? () => void Linking.openURL(url)
+          : null;
   // Every row leads with what it is, as a file's row does beside it.
   const leading = <Icon name={changeSymbol(entry)} size={ICON.row} color={colors.muted} />;
   if (change.kind === "new") {
@@ -113,7 +151,14 @@ function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
         leading={leading}
         title={title}
         states={[{ label: "neu", tone: "info" }]}
-        meta={joinParts(entry?.kind === "item" ? itemMeta(entry.row, today) : entry?.kind === "folder" ? folderLine(entry.row, today).meta : null, day)}
+        meta={joinParts(
+          entry?.kind === "item"
+            ? itemMeta(entry.row, today)
+            : entry?.kind === "folder"
+              ? folderLine(entry.row, today).meta
+              : null,
+          day,
+        )}
         end={entry?.kind === "folder" ? { kind: "chevron" } : url ? { kind: "safari" } : undefined}
         onPress={() => {
           void actions.markChangesSeen([change.id]);
@@ -140,7 +185,12 @@ function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
             <UnitChanges units={change.units} variant="meta" />
             {openPlace ? (
               <View style={styles.place}>
-                <Button label={entry?.kind === "item" ? "In ILIAS öffnen" : "Öffnen"} variant="quiet" small onPress={openPlace} />
+                <Button
+                  label={entry?.kind === "item" ? "In ILIAS öffnen" : "Öffnen"}
+                  variant="quiet"
+                  small
+                  onPress={openPlace}
+                />
               </View>
             ) : null}
           </View>

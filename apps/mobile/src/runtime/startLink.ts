@@ -62,5 +62,9 @@ const subscribe = (listener: () => void) => {
 
 /** The held link as React state, so the root layout opens one that arrives after its first render too. */
 export function useStartLink(): HeldLink | null {
-  return useSyncExternalStore(subscribe, () => held, () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => held,
+    () => null,
+  );
 }

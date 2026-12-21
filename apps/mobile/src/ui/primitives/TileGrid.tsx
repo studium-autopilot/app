@@ -42,7 +42,10 @@ export function TileGrid({
             </View>
           ))}
           {Array.from({ length: columns - row.length }, (_, i) => (
-            <View key={`gap${i}`} style={[styles.cell, weights?.[row.length + i] !== undefined ? { flex: weights[row.length + i] } : null]} />
+            <View
+              key={`gap${i}`}
+              style={[styles.cell, weights?.[row.length + i] !== undefined ? { flex: weights[row.length + i] } : null]}
+            />
           ))}
         </View>
       ))}

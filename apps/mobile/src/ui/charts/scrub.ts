@@ -24,7 +24,11 @@ export const TAP_SLOP = 10;
 export function scrubStep(state: ScrubState, event: ScrubEvent): ScrubState {
   switch (event.kind) {
     case "down":
-      return { index: state.index, before: state.index, touch: { x: event.x, y: event.y, cell: event.cell, along: false } };
+      return {
+        index: state.index,
+        before: state.index,
+        touch: { x: event.x, y: event.y, cell: event.cell, along: false },
+      };
     case "move": {
       const { touch } = state;
       if (!touch) return state;
@@ -32,7 +36,9 @@ export function scrubStep(state: ScrubState, event: ScrubEvent): ScrubState {
       const dx = Math.abs(event.x - touch.x);
       const dy = Math.abs(event.y - touch.y);
       if (dx < TAP_SLOP && dy < TAP_SLOP) return state;
-      return dx > dy ? { ...state, index: event.cell, touch: { ...touch, along: true } } : { ...state, index: state.before, touch: null };
+      return dx > dy
+        ? { ...state, index: event.cell, touch: { ...touch, along: true } }
+        : { ...state, index: state.before, touch: null };
     }
     case "up": {
       const index = state.touch && !state.touch.along ? state.touch.cell : state.index;
@@ -46,8 +52,15 @@ export function scrubStep(state: ScrubState, event: ScrubEvent): ScrubState {
 }
 
 /** The cell (`column * rows + row`) under a point of a touch area `size` points large; null before it has a size. */
-export function scrubCell(x: number, y: number, size: { width: number; height: number }, columns: number, rows: number): number | null {
+export function scrubCell(
+  x: number,
+  y: number,
+  size: { width: number; height: number },
+  columns: number,
+  rows: number,
+): number | null {
   if (columns <= 0 || size.width <= 0 || size.height <= 0) return null;
-  const cell = (offset: number, length: number, count: number) => Math.max(0, Math.min(count - 1, Math.floor((offset / length) * count)));
+  const cell = (offset: number, length: number, count: number) =>
+    Math.max(0, Math.min(count - 1, Math.floor((offset / length) * count)));
   return cell(x, size.width, columns) * rows + cell(y, size.height, rows);
 }

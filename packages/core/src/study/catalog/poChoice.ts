@@ -37,14 +37,21 @@ export function programmeFamilies(programmes: readonly Programme[] = PICKABLE_PR
       const pos = [...known.pos, programme].sort(newestFirst);
       families[families.indexOf(known)] = { ...known, name: pos[0]?.name ?? known.name, pos };
     } else {
-      families.push({ family: programme.family, name: programme.name, degree: programme.degree, faculty: programme.faculty, pos: [programme] });
+      families.push({
+        family: programme.family,
+        name: programme.name,
+        degree: programme.degree,
+        faculty: programme.faculty,
+        pos: [programme],
+      });
     }
   }
   return families;
 }
 
 const running = (programme: Programme, today: IsoDate) => programme.po.until === null || today <= programme.po.until;
-const appliesTo = (programme: Programme, start: SemesterName) => programme.po.from === null || compareSemesters(programme.po.from, start) <= 0;
+const appliesTo = (programme: Programme, start: SemesterName) =>
+  programme.po.from === null || compareSemesters(programme.po.from, start) <= 0;
 
 /**
  * The POs a student who started in `studyStart` may study under on `today`, newest first: the one their start falls under and
@@ -95,11 +102,19 @@ export function poForStart(
 }
 
 /** The PO after the student picked `family` in the programme picker: theirs where it is that family's, else the start's. */
-export function poOfFamily(family: ProgrammeFamily, current: ProgrammeId, studyStart: SemesterName | null, today: IsoDate): ProgrammeId {
+export function poOfFamily(
+  family: ProgrammeFamily,
+  current: ProgrammeId,
+  studyStart: SemesterName | null,
+  today: IsoDate,
+): ProgrammeId {
   return family.pos.some((programme) => programme.id === current) ? current : defaultPo(family, studyStart, today);
 }
 
 /** The family a programme id belongs to, or undefined for an id the app doesn't have. */
-export function familyOf(id: ProgrammeId, families: readonly ProgrammeFamily[] = programmeFamilies()): ProgrammeFamily | undefined {
+export function familyOf(
+  id: ProgrammeId,
+  families: readonly ProgrammeFamily[] = programmeFamilies(),
+): ProgrammeFamily | undefined {
   return families.find((family) => family.pos.some((programme) => programme.id === id));
 }

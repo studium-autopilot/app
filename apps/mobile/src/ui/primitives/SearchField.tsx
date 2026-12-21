@@ -11,11 +11,24 @@ import { useTheme } from "../tokens/useTheme";
  * page opened from a magnifier starts with the keyboard up. On the web it is a `search` landmark, whose keyboard focus ring
  * follows the field's rounded edge rather than the text's square box (`webChromeCss`), as a `TextField`'s does.
  */
-export function SearchField({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (text: string) => void; placeholder: string; autoFocus?: boolean }) {
+export function SearchField({
+  value,
+  onChange,
+  placeholder,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  placeholder: string;
+  autoFocus?: boolean;
+}) {
   const { colors, scheme } = useTheme();
   return (
     // React Native's `Role` has no "search"; react-native-web writes it to the page as it is.
-    <View {...(Platform.OS === "web" ? ({ role: "search" } as object) : null)} style={[styles.field, { backgroundColor: colors.surface2 }]}>
+    <View
+      {...(Platform.OS === "web" ? ({ role: "search" } as object) : null)}
+      style={[styles.field, { backgroundColor: colors.surface2 }]}
+    >
       <Icon name="magnifyingglass" size={ICON.row} color={colors.muted} />
       <TextInput
         value={value}
@@ -34,7 +47,13 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
         style={[styles.input, { color: colors.text }]}
       />
       {value ? (
-        <Pressable onPress={() => onChange("")} accessibilityRole="button" accessibilityLabel="Suche leeren" hitSlop={SPACE.s} style={styles.clear}>
+        <Pressable
+          onPress={() => onChange("")}
+          accessibilityRole="button"
+          accessibilityLabel="Suche leeren"
+          hitSlop={SPACE.s}
+          style={styles.clear}
+        >
           <Icon name="xmark.circle.fill" size={ICON.row} color={colors.faint} />
         </Pressable>
       ) : null}
@@ -43,7 +62,14 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP, borderRadius: RADIUS.control, paddingLeft: SPACE.m },
+  field: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.s,
+    minHeight: TAP,
+    borderRadius: RADIUS.control,
+    paddingLeft: SPACE.m,
+  },
   // The body size: iOS zooms into a field set smaller than 16 pt.
   input: { flex: 1, fontSize: TYPE.body, paddingVertical: SPACE.s },
   clear: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },

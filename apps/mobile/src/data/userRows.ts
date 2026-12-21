@@ -81,12 +81,35 @@ const originOf = (value: unknown): RowOrigin => ORIGINS.find((origin) => origin 
  * clock runs ahead: docs/sync.md › Limits), so it wins on every device; this device's clock stays where it is, since the stamp
  * is unchanged. Housekeeping and an assistant's change that would lose leave the row as it is. Returns whether it wrote.
  */
-export async function putRow(db: SyncedTx, kind: RowKind, key: string, value: unknown, stamp: Stamp, write: Write = byStudent(stamp)): Promise<boolean> {
+export async function putRow(
+  db: SyncedTx,
+  kind: RowKind,
+  key: string,
+  value: unknown,
+  stamp: Stamp,
+  write: Write = byStudent(stamp),
+): Promise<boolean> {
   const text = JSON.stringify(value);
   const held = await syncRow(db, kind, key);
   const heldFrom = held ? (held.effectiveAt ?? held.t) : 0;
-  if (held && !held.deleted && held.value === text && (held.origin ?? "student") === write.origin && heldFrom === write.at) return false;
-  const row: SyncRow = { kind, key, value: text, t: stamp.at, device: stamp.by, deleted: false, origin: write.origin, effectiveAt: write.at };
+  if (
+    held &&
+    !held.deleted &&
+    held.value === text &&
+    (held.origin ?? "student") === write.origin &&
+    heldFrom === write.at
+  )
+    return false;
+  const row: SyncRow = {
+    kind,
+    key,
+    value: text,
+    t: stamp.at,
+    device: stamp.by,
+    deleted: false,
+    origin: write.origin,
+    effectiveAt: write.at,
+  };
   let from = write.at;
   if (held && compareRows(row, held) <= 0) {
     if (!write.edit) return false;
@@ -135,7 +158,10 @@ const entryOf = (row: LiveRow): RowEntry => ({
 
 /** The rows of one kind that aren't deleted, in key order; a damaged value is left out instead of failing the whole load. */
 export async function liveRows(db: Db, kind: RowKind): Promise<RowEntry[]> {
-  const rows = await db.all<LiveRow>(`SELECT ${LIVE_COLUMNS} FROM user_row WHERE kind = ? AND deleted = 0 ORDER BY key`, [kind]);
+  const rows = await db.all<LiveRow>(
+    `SELECT ${LIVE_COLUMNS} FROM user_row WHERE kind = ? AND deleted = 0 ORDER BY key`,
+    [kind],
+  );
   return rows.map(entryOf).filter((row) => row.value !== undefined);
 }
 
@@ -145,7 +171,9 @@ export async function liveRows(db: Db, kind: RowKind): Promise<RowEntry[]> {
  */
 export async function liveRowsByKind(db: Db): Promise<ReadonlyMap<string, RowEntry[]>> {
   const byKind = new Map<string, RowEntry[]>();
-  for (const row of await db.all<LiveRow>(`SELECT ${LIVE_COLUMNS} FROM user_row WHERE deleted = 0 ORDER BY kind, key`)) {
+  for (const row of await db.all<LiveRow>(
+    `SELECT ${LIVE_COLUMNS} FROM user_row WHERE deleted = 0 ORDER BY kind, key`,
+  )) {
     const entry = entryOf(row);
     if (entry.value === undefined) continue;
     const rows = byKind.get(row.kind);
@@ -183,10 +211,20 @@ interface StoredRow {
   effective_at: number;
 }
 
-const SYNC_COLUMNS = "SELECT kind, key, value, deleted, updated_at, updated_by, origin, COALESCE(effective_at, updated_at) AS effective_at FROM user_row";
+const SYNC_COLUMNS =
+  "SELECT kind, key, value, deleted, updated_at, updated_by, origin, COALESCE(effective_at, updated_at) AS effective_at FROM user_row";
 
 const syncRowOf = (r: StoredRow): SyncRow =>
-  canonicalRow({ kind: r.kind, key: r.key, value: r.value, t: r.updated_at, device: r.updated_by, deleted: r.deleted === 1, origin: r.origin, effectiveAt: r.effective_at });
+  canonicalRow({
+    kind: r.kind,
+    key: r.key,
+    value: r.value,
+    t: r.updated_at,
+    device: r.updated_by,
+    deleted: r.deleted === 1,
+    origin: r.origin,
+    effectiveAt: r.effective_at,
+  });
 
 /**
  * Rows that won a sync's merge, as another device wrote them: their stamp, their device, who wrote the value and when it counts
@@ -196,7 +234,16 @@ export async function putSyncedRows(db: SyncedTx, rows: readonly SyncRow[]): Pro
   for (const row of rows) {
     await db.run(
       "INSERT OR REPLACE INTO user_row (kind, key, value, deleted, updated_at, updated_by, origin, effective_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [row.kind, row.key, row.value, row.deleted ? 1 : 0, row.t, row.device, row.origin ?? "student", row.effectiveAt ?? null],
+      [
+        row.kind,
+        row.key,
+        row.value,
+        row.deleted ? 1 : 0,
+        row.t,
+        row.device,
+        row.origin ?? "student",
+        row.effectiveAt ?? null,
+      ],
     );
   }
 }

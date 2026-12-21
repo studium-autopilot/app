@@ -28,10 +28,13 @@ export function agentProfile(data: StudyData, today: IsoDate): AgentProfile {
   const track = chosenTrack(data.catalog, data.profile.track);
   // A degree made of parts names every part ("B.A. Soziologie + Nebenfach Betriebswirtschaftslehre (Bachelor)"); its id stays the
   // first part's, as an assistant has always read it.
-  const name = data.catalog.composition ? data.catalog.programme : PROGRAMMES.find((programme) => programme.id === id)?.name;
+  const name = data.catalog.composition
+    ? data.catalog.programme
+    : PROGRAMMES.find((programme) => programme.id === id)?.name;
   return {
     programme: { id, name: name ?? data.catalog.programme },
-    studySemester: data.profile.studyStart === null ? null : studySemesterNumber(data.profile, today, semesterOfDate(today)),
+    studySemester:
+      data.profile.studyStart === null ? null : studySemesterNumber(data.profile, today, semesterOfDate(today)),
     track: track === null ? null : (data.catalog.tracks.find((t) => t.id === track)?.name ?? null),
   };
 }
@@ -54,7 +57,11 @@ export function agentModules(data: StudyData): AgentModule[] {
         ects: module.ects,
         status: state?.status ?? "open",
         inPlan: inPlan(catalog, module, state, profile.track),
-        ...(state?.grade === undefined ? {} : isPoints(moduleScale(catalog, module.code)) ? { points: state.grade } : { grade: state.grade }),
+        ...(state?.grade === undefined
+          ? {}
+          : isPoints(moduleScale(catalog, module.code))
+            ? { points: state.grade }
+            : { grade: state.grade }),
         ...(state?.attempt !== undefined ? { attempt: state.attempt } : {}),
         ...(state?.plannedSemester !== undefined ? { semester: state.plannedSemester } : {}),
         ...(countsIn !== undefined ? { countsIn } : {}),
@@ -78,11 +85,18 @@ function pointsGroups(catalog: ProgrammeCatalog, choice: TrackChoice): Set<numbe
 }
 
 /** Each part's Fachnote on its own scale, by the part's name (the thesis where the frame weighs it on its own, by its title). */
-function partGrades(catalog: ProgrammeCatalog, parts: readonly PartGrade[], choice: TrackChoice): NonNullable<AgentProgress["grade"]["parts"]> {
+function partGrades(
+  catalog: ProgrammeCatalog,
+  parts: readonly PartGrade[],
+  choice: TrackChoice,
+): NonNullable<AgentProgress["grade"]["parts"]> {
   const rules = trackRules(catalog, choice).grade.parts ?? [];
   const thesis = catalog.modules.find((module) => module.code === trackRules(catalog, choice).thesis)?.title;
   return parts.map((part, index) => {
-    const name = part.part === "thesis" ? (thesis ?? "thesis") : (catalog.composition?.parts[part.part]?.name ?? catalog.programme);
+    const name =
+      part.part === "thesis"
+        ? (thesis ?? "thesis")
+        : (catalog.composition?.parts[part.part]?.name ?? catalog.programme);
     const scale = rules[index]?.scale ?? catalog.grades;
     const mean = part.mean === null ? {} : isPoints(scale) ? { points: part.mean } : { grade: part.mean };
     return { name, ...mean, ects: part.ects };
@@ -127,20 +141,41 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       current: points ? null : grade.grade,
       groups: grade.groups.map((group, index) =>
         inPoints.has(index)
-          ? { weight: group.weight, ects: group.ects, mean: null, ...(group.mean !== null ? { points: group.mean } : {}) }
+          ? {
+              weight: group.weight,
+              ects: group.ects,
+              mean: null,
+              ...(group.mean !== null ? { points: group.mean } : {}),
+            }
           : { weight: group.weight, ects: group.ects, mean: group.mean },
       ),
       ...(german !== undefined ? { target: german } : {}),
       ...(points ? { outlook: "none" as const } : outlookOf(data, german)),
-      ...(points ? { points: { current: grade.grade, ...(target !== undefined ? { target } : {}), ...outlookOf(data, target) } } : {}),
-      ...(grade.mixedScales ? { mixedScales: true as const, parts: partGrades(catalog, grade.parts ?? [], profile.track) } : {}),
+      ...(points
+        ? { points: { current: grade.grade, ...(target !== undefined ? { target } : {}), ...outlookOf(data, target) } }
+        : {}),
+      ...(grade.mixedScales
+        ? { mixedScales: true as const, parts: partGrades(catalog, grade.parts ?? [], profile.track) }
+        : {}),
       ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },
     orientation: orientation
-      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline, kind: orientation.kind }
+      ? {
+          met: orientation.met,
+          ects: orientation.ects,
+          required: orientation.required,
+          deadline: orientation.deadline,
+          kind: orientation.kind,
+        }
       : null,
     areas: areas
-      ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))
+      ? areas.areas.map((tally) => ({
+          name: tally.area.name,
+          ects: tally.ects,
+          min: tally.range.min,
+          max: tally.range.max,
+          state: tally.state,
+        }))
       : null,
     milestones: studyProgress(data, today).milestones.map((milestone) => ({
       kind: milestoneKind(milestone, ects),

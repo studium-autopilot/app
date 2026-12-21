@@ -17,4 +17,5 @@ export const fieldName = (label: string | undefined, own?: string): { accessibil
  * A login password's autofill hint: on the web the HTML token for the password of an existing login, so a password manager offers
  * the saved one and doesn't suggest a new one ("password" is no token there); "password" on iOS, as before.
  */
-export const passwordAutoComplete = (os: string): "current-password" | "password" => (os === "web" ? "current-password" : "password");
+export const passwordAutoComplete = (os: string): "current-password" | "password" =>
+  os === "web" ? "current-password" : "password";

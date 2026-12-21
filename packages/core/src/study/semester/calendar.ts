@@ -65,20 +65,41 @@ export interface SemesterCalendar {
   examPeriods: readonly ExamPeriod[];
 }
 
-const date = v.pipe(v.string(), v.check((value: string) => isIsoDate(value), "not an ISO date"));
+const date = v.pipe(
+  v.string(),
+  v.check((value: string) => isIsoDate(value), "not an ISO date"),
+);
 const estimated = v.optional(v.boolean(), false);
 const SemesterSchema = v.object({
-  name: v.pipe(v.string(), v.check((value: string) => isSemesterName(value), "not a semester name")),
+  name: v.pipe(
+    v.string(),
+    v.check((value: string) => isSemesterName(value), "not a semester name"),
+  ),
   start: date,
   end: date,
   lectureStart: date,
   lectureEnd: date,
   breaks: v.array(
-    v.object({ kind: v.picklist(["christmas", "whitsun", "other"]), name: v.exactOptional(v.string()), start: date, end: date, estimated }),
+    v.object({
+      kind: v.picklist(["christmas", "whitsun", "other"]),
+      name: v.exactOptional(v.string()),
+      start: date,
+      end: date,
+      estimated,
+    }),
   ),
   daysOff: v.array(
     v.object({
-      kind: v.picklist(["allSaints", "reformationDay", "goodFriday", "easterMonday", "labourDay", "ascension", "corpusChristi", "other"]),
+      kind: v.picklist([
+        "allSaints",
+        "reformationDay",
+        "goodFriday",
+        "easterMonday",
+        "labourDay",
+        "ascension",
+        "corpusChristi",
+        "other",
+      ]),
       name: v.exactOptional(v.string()),
       date,
       estimated,
@@ -88,17 +109,23 @@ const SemesterSchema = v.object({
 });
 const FileSchema = v.object({ source: v.string(), checkedOn: date, semesters: v.array(SemesterSchema) });
 
-export type CalendarResult = { kind: "ok"; calendar: SemesterCalendar } | { kind: "invalid"; issues: readonly string[] };
+export type CalendarResult =
+  | { kind: "ok"; calendar: SemesterCalendar }
+  | { kind: "invalid"; issues: readonly string[] };
 
 /** Semester list in the shape of `data/semesters.json`; exam periods are added by the caller from the central data. */
 export function parseSemesterCalendar(raw: unknown): CalendarResult {
   const result = v.safeParse(FileSchema, raw);
   if (!result.success) {
-    return { kind: "invalid", issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "calendar"}: ${issue.message}`) };
+    return {
+      kind: "invalid",
+      issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "calendar"}: ${issue.message}`),
+    };
   }
   const issues: string[] = [];
   for (const s of result.output.semesters) {
-    if (!(s.start <= s.lectureStart && s.lectureStart <= s.lectureEnd && s.lectureEnd <= s.end)) issues.push(`${s.name}: dates out of order`);
+    if (!(s.start <= s.lectureStart && s.lectureStart <= s.lectureEnd && s.lectureEnd <= s.end))
+      issues.push(`${s.name}: dates out of order`);
     for (const b of s.breaks) if (b.end < b.start) issues.push(`${s.name}: break ends before it starts`);
   }
   if (issues.length) return { kind: "invalid", issues };

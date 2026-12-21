@@ -1,7 +1,15 @@
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { decodeStateFile, encodeEventFile, encodeStateFile, eventFileName, STATE_FILE, type Clock, type SyncRow } from "@studium-autopilot/core";
+import {
+  decodeStateFile,
+  encodeEventFile,
+  encodeStateFile,
+  eventFileName,
+  STATE_FILE,
+  type Clock,
+  type SyncRow,
+} from "@studium-autopilot/core";
 import { addDeck, addNote } from "../cardActions";
 import { cardAction, rateCard } from "../learningLog";
 import type { Runtime } from "../runtime";
@@ -28,7 +36,14 @@ async function device(seed: number): Promise<Runtime> {
 
 /** A to-do as the device's own state file has it, from before (an earlier install, or the database before a restore). */
 function earlierTodo(cloud: MemoryCloud, me: string): void {
-  const row: SyncRow = { kind: "todo", key: "t-earlier", value: JSON.stringify({ id: "t-earlier", text: "Früher notiert", done: false, position: 0 }), t: T0 - 60 * MIN, device: me, deleted: false };
+  const row: SyncRow = {
+    kind: "todo",
+    key: "t-earlier",
+    value: JSON.stringify({ id: "t-earlier", text: "Früher notiert", done: false, position: 0 }),
+    t: T0 - 60 * MIN,
+    device: me,
+    deleted: false,
+  };
   cloud.put(me, STATE_FILE, encodeStateFile(me, [row]).text);
 }
 
@@ -118,7 +133,14 @@ describe("a sync that is turned off on the way", () => {
     for (const stop of ["switch", "demo"] as const) {
       const cloud = memoryCloud();
       const phone = await device(11);
-      const row: SyncRow = { kind: "todo", key: "pad1", value: JSON.stringify({ id: "pad1", text: "Auf dem iPad notiert", done: false, position: 0 }), t: T0 - MIN, device: "dPad", deleted: false };
+      const row: SyncRow = {
+        kind: "todo",
+        key: "pad1",
+        value: JSON.stringify({ id: "pad1", text: "Auf dem iPad notiert", done: false, position: 0 }),
+        t: T0 - MIN,
+        device: "dPad",
+        deleted: false,
+      };
       cloud.put("dPad", STATE_FILE, encodeStateFile("dPad", [row]).text);
       const backend = cloud.backend();
       const reading = {
@@ -185,7 +207,9 @@ describe("an own file that is listed but can't be read yet", () => {
       now += MIN;
       await runSync(again.rt, cloud.backend());
     }
-    const titles = await again.rt.db.all<{ title: string }>("SELECT json_extract(value, '$.title') AS title FROM user_row WHERE kind = 'deck' ORDER BY 1");
+    const titles = await again.rt.db.all<{ title: string }>(
+      "SELECT json_extract(value, '$.title') AS title FROM user_row WHERE kind = 'deck' ORDER BY 1",
+    );
     expect(titles.map((row) => row.title)).toEqual(["Makro", "Mikro", "Statistik"]);
   });
 });
@@ -196,13 +220,21 @@ describe("a listing that says it is complete before it has the other devices' fi
     const cloud = memoryCloud();
     const { rt: phone } = await raceDevice(11, { now: () => now });
     runtimes.push(phone);
-    await study.writeProfile(phone, { studyStart: "WS 2025/26", track: "economics", leaveSemesters: [], onboarded: true }, "firstStart");
+    await study.writeProfile(
+      phone,
+      { studyStart: "WS 2025/26", track: "economics", leaveSemesters: [], onboarded: true },
+      "firstStart",
+    );
     await study.writeProfile(phone, { firstName: "Alex" }, "edit");
     await runSync(phone, cloud.backend());
     now += MIN;
     const { rt: ipad } = await raceDevice(29, { now: () => now });
     runtimes.push(ipad);
-    await study.writeProfile(ipad, { studyStart: "WS 2026/27", track: "open", leaveSemesters: [], onboarded: true }, "firstStart");
+    await study.writeProfile(
+      ipad,
+      { studyStart: "WS 2026/27", track: "open", leaveSemesters: [], onboarded: true },
+      "firstStart",
+    );
     // iCloud's first gathering on the new iPad: finished, but without the phone's files.
     await runSync(ipad, cloud.backend({ behind: (file) => file.device === phone.device.deviceId }));
     now += 10 * MIN;
@@ -211,7 +243,6 @@ describe("a listing that says it is complete before it has the other devices' fi
     const kept = { studyStart: "WS 2025/26", track: "economics", firstName: "Alex" };
     expect([phone.user.profile, ipad.user.profile]).toMatchObject([kept, kept]);
   });
-
 });
 
 describe("another device's month file of the same month", () => {
@@ -235,10 +266,18 @@ describe("a listing that isn't complete", () => {
   it("leaves a first start's profile to the other device's once its file is listed", async () => {
     const cloud = memoryCloud();
     const phone = await device(11);
-    await study.writeProfile(phone, { studyStart: "WS 2025/26", track: "economics", leaveSemesters: [], firstName: "Alex", onboarded: true }, "firstStart");
+    await study.writeProfile(
+      phone,
+      { studyStart: "WS 2025/26", track: "economics", leaveSemesters: [], firstName: "Alex", onboarded: true },
+      "firstStart",
+    );
     await runSync(phone, cloud.backend());
     const ipad = await device(29);
-    await study.writeProfile(ipad, { studyStart: "WS 2026/27", track: "open", leaveSemesters: [], onboarded: true }, "firstStart");
+    await study.writeProfile(
+      ipad,
+      { studyStart: "WS 2026/27", track: "open", leaveSemesters: [], onboarded: true },
+      "firstStart",
+    );
     await runSync(ipad, cloud.backend({ unlisted: (file) => file.device === phone.device.deviceId }));
     await runSync(ipad, cloud.backend());
     expect(ipad.user.profile).toMatchObject({ studyStart: "WS 2025/26", firstName: "Alex" });

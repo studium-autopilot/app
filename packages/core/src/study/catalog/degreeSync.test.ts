@@ -12,9 +12,22 @@ const degree = { programme: BED, track: "withThesis", parts: [BED] };
 /** The degree's composed catalog: its id grows with the parts bundled later (the Bildungswissenschaften fill their slot). */
 const COMPOSED = catalogOf(degree).id;
 
-const write = (held: SyncRow | null, fields: Record<string, unknown>, t: number, device: string) => writeFields(held, "profile", "profile", fields, { t, device });
-const whole = (value: Record<string, unknown>, t: number, device: string): SyncRow => ({ kind: "profile", key: "profile", value: JSON.stringify(value), t, device, deleted: false });
-const merged = (...rows: SyncRow[]) => JSON.parse(mergeRows(rows).get(rowId(rows[0] as SyncRow))?.value ?? "{}") as { programme?: string; parts?: string[]; track?: string };
+const write = (held: SyncRow | null, fields: Record<string, unknown>, t: number, device: string) =>
+  writeFields(held, "profile", "profile", fields, { t, device });
+const whole = (value: Record<string, unknown>, t: number, device: string): SyncRow => ({
+  kind: "profile",
+  key: "profile",
+  value: JSON.stringify(value),
+  t,
+  device,
+  deleted: false,
+});
+const merged = (...rows: SyncRow[]) =>
+  JSON.parse(mergeRows(rows).get(rowId(rows[0] as SyncRow))?.value ?? "{}") as {
+    programme?: string;
+    parts?: string[];
+    track?: string;
+  };
 
 describe("a degree made of parts and an older app on another device", () => {
   const newer = write(null, degree, 1_000, "dNew");
@@ -33,7 +46,11 @@ describe("a degree made of parts and an older app on another device", () => {
   });
 
   it("drops the parts with an older app's whole-row write", () => {
-    const older = whole({ programme: BED, track: "withThesis", studyStart: "WS 2026/27", leaveSemesters: [] }, 2_000, "dOld");
+    const older = whole(
+      { programme: BED, track: "withThesis", studyStart: "WS 2026/27", leaveSemesters: [] },
+      2_000,
+      "dOld",
+    );
     const profile = merged(newer, older);
     expect(profile.parts).toBeUndefined();
     expect(catalogOf(profile).id).toBe(BED);
@@ -53,10 +70,18 @@ describe("a degree made of parts and an older app on another device", () => {
     const held = write(before, { programme: "ecoba-po2023", track: "open" }, f, "dOld");
     const edit = (on: SyncRow, fields: Record<string, unknown>, at: number, device: string, together: string[][]) =>
       writeFields(on, "profile", "profile", fields, { t: at, device }, true, together);
-    const med = { programme: "med-wirtschaftswissenschaft-po2018", parts: ["med-wirtschaftswissenschaft-po2018"], track: "withThesis" };
+    const med = {
+      programme: "med-wirtschaftswissenschaft-po2018",
+      parts: ["med-wirtschaftswissenschaft-po2018"],
+      track: "withThesis",
+    };
     const choice = [["programme", "parts", "track"]];
     // X, holding that, picks the B.Ed. at t + 600 001 (its clock capped); Y, offline since before it, the M.Ed. at t + 660 000.
-    const profile = merged(held, edit(held, degree, t + 600_001, "dX", choice), edit(before, med, t + 660_000, "dY", choice));
+    const profile = merged(
+      held,
+      edit(held, degree, t + 600_001, "dX", choice),
+      edit(before, med, t + 660_000, "dY", choice),
+    );
     expect(profile).toMatchObject({ programme: BED, parts: [BED], track: "withThesis" });
     expect(catalogOf(profile).id).toBe(COMPOSED);
     // Stamped field by field, X's programme (F + 1) met Y's parts (t + 660 000, later than X's t + 600 001): the degree fell apart.

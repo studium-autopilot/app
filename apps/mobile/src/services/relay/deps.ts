@@ -57,7 +57,8 @@ function checkedBackend(backend: SyncBackend, checked: Checked): SyncBackend {
     availability: async () => ((await checked.works()) ? backend.availability() : { kind: "unavailable" }),
     list: async (since) => ((await checked.works()) ? backend.list(since) : { kind: "unavailable" }),
     read: async (file, timeoutMs) => ((await checked.works()) ? backend.read(file, timeoutMs) : { kind: "pending" }),
-    write: async (device, name, text) => ((await checked.works()) ? backend.write(device, name, text) : { kind: "failed" }),
+    write: async (device, name, text) =>
+      (await checked.works()) ? backend.write(device, name, text) : { kind: "failed" },
   };
 }
 
@@ -68,7 +69,8 @@ function checkedKeeper(keeper: RelayKeeper, checked: Checked): RelayKeeper {
     ...keeper,
     canCreate: () => !checked.failed() && keeper.canCreate(),
     create: async (label, switchedOn) => ((await checked.works()) ? keeper.create(label, switchedOn) : unsupported),
-    join: async (typed, label, switchedOn) => ((await checked.works()) ? keeper.join(typed, label, switchedOn) : unsupported),
+    join: async (typed, label, switchedOn) =>
+      (await checked.works()) ? keeper.join(typed, label, switchedOn) : unsupported,
     issueCode: async (label) => ((await checked.works()) ? keeper.issueCode(label) : unsupported),
     members: async (since) => ((await checked.works()) ? keeper.members(since) : unsupported),
   };

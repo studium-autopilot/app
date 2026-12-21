@@ -26,20 +26,43 @@ export interface ApprovalToken {
 }
 
 /** Only a known client may be approved in the app: its metadata document vouches for it. A registered one keeps the code. */
-export const approvable = (client: ClientInfo): client is ClientInfo & { kind: ApprovableKind } => client.kind === "web" || client.kind === "local";
+export const approvable = (client: ClientInfo): client is ClientInfo & { kind: ApprovableKind } =>
+  client.kind === "web" || client.kind === "local";
 
-export async function sealApprovalToken(platform: Platform, pepper: Uint8Array, issuer: string, token: ApprovalToken): Promise<string> {
-  const short = { r: token.id, h: token.client, k: token.kind === "web" ? "w" : "l", ...(token.to ? { t: token.to } : {}), e: token.expiresAt };
+export async function sealApprovalToken(
+  platform: Platform,
+  pepper: Uint8Array,
+  issuer: string,
+  token: ApprovalToken,
+): Promise<string> {
+  const short = {
+    r: token.id,
+    h: token.client,
+    k: token.kind === "web" ? "w" : "l",
+    ...(token.to ? { t: token.to } : {}),
+    e: token.expiresAt,
+  };
   return sealText(platform, pepper, "approval", issuer, JSON.stringify(short));
 }
 
 /** The token's request, or null when this server didn't seal it (another issuer, changed bytes) or it isn't one. Expiry is the caller's. */
-export async function openApprovalToken(platform: Platform, pepper: Uint8Array, issuer: string, token: unknown): Promise<ApprovalToken | null> {
+export async function openApprovalToken(
+  platform: Platform,
+  pepper: Uint8Array,
+  issuer: string,
+  token: unknown,
+): Promise<ApprovalToken | null> {
   if (!isApprovalToken(token)) return null;
   const text = await openText(platform, pepper, "approval", issuer, token);
   if (text === null) return null;
   const short = JSON.parse(text) as { r: string; h: string; k: "w" | "l"; t?: string; e: number };
-  return { id: short.r, client: short.h, kind: short.k === "w" ? "web" : "local", to: short.t ?? null, expiresAt: short.e };
+  return {
+    id: short.r,
+    client: short.h,
+    kind: short.k === "w" ? "web" : "local",
+    to: short.t ?? null,
+    expiresAt: short.e,
+  };
 }
 
 /** The store's key for the answer to request `id`. */
@@ -48,7 +71,8 @@ export async function approvalLookup(platform: Platform, pepper: Uint8Array, id:
 }
 
 /** What K waits under once the app said yes: pepper and request id together. */
-export const approvalSecret = (platform: Platform, pepper: Uint8Array, id: string): Uint8Array => concatBytes(pepper, platform.utf8Encode(`approval:${id}`));
+export const approvalSecret = (platform: Platform, pepper: Uint8Array, id: string): Uint8Array =>
+  concatBytes(pepper, platform.utf8Encode(`approval:${id}`));
 
 /** The link a phone's camera opens in the app (iOS's universal link, Android's App Link): the QR code's. */
 export const approvalLink = (issuer: string, token: string): string => `${issuer}${APPROVAL_PATH}${token}`;
@@ -60,5 +84,7 @@ export const approvalLink = (issuer: string, token: string): string => `${issuer
  */
 export function appOpenLink(token: string, userAgent: string | null): string {
   const path = `${APPROVAL_PATH.slice(1)}${token}`;
-  return /\bAndroid\b/i.test(userAgent ?? "") ? `intent://${path}#Intent;scheme=${APP_SCHEME};package=${ANDROID_PACKAGE};end` : `${APP_SCHEME}://${path}`;
+  return /\bAndroid\b/i.test(userAgent ?? "")
+    ? `intent://${path}#Intent;scheme=${APP_SCHEME};package=${ANDROID_PACKAGE};end`
+    : `${APP_SCHEME}://${path}`;
 }

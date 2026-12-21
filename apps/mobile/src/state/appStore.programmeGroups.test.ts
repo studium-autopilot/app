@@ -9,7 +9,12 @@ import { openDevice, testClock, type Device } from "./testing/syncDevices";
 const T0 = Date.UTC(2026, 10, 16, 13, 0);
 const PIR = "ma-peace-research-and-international-relations-po2024";
 // A group the crawl never reached (no container row): its module comes from its title, read with the student's catalog.
-const GROUP = { refId: "9001", title: "M13 Peace Education, Tutorial 1", description: "", heading: "Wintersemester 2026/27" };
+const GROUP = {
+  refId: "9001",
+  title: "M13 Peace Education, Tutorial 1",
+  description: "",
+  heading: "Wintersemester 2026/27",
+};
 
 const open: AppStoreHandle[] = [];
 const track = (device: Device): Device => {
@@ -23,7 +28,10 @@ afterEach(async () => {
 });
 
 /** A device whose ILIAS memberships page listed `GROUP`, opened again so it loads the group at start. */
-async function deviceWithGroup(clock: ReturnType<typeof testClock>, cloud: ReturnType<typeof memoryCloud> | null): Promise<Device> {
+async function deviceWithGroup(
+  clock: ReturnType<typeof testClock>,
+  cloud: ReturnType<typeof memoryCloud> | null,
+): Promise<Device> {
   const env: TestEnvironment = createTestEnvironment();
   const first = openDevice(clock, cloud, {}, env);
   await first.store.ready;
@@ -39,7 +47,8 @@ async function deviceWithGroup(clock: ReturnType<typeof testClock>, cloud: Retur
   return device;
 }
 
-const groupModules = (store: AppStoreHandle) => store.getSnapshot().study.memberships?.map((one) => one.moduleCode) ?? [];
+const groupModules = (store: AppStoreHandle) =>
+  store.getSnapshot().study.memberships?.map((one) => one.moduleCode) ?? [];
 
 describe("a programme change and the ILIAS groups", () => {
   it("reads a group's module with the new programme's catalog when the student picks it here", async () => {

@@ -25,11 +25,19 @@ async function device(seed: number, relayOn = true): Promise<Runtime> {
 }
 
 /** iCloud, and the relay with its numbered listings and skipped echo writes: two clouds that know nothing of each other. */
-const clouds = () => ({ icloud: memoryCloud("icloud-1"), relay: memoryCloud("space-1", { sequenced: true, skipEchoWrites: true }) });
+const clouds = () => ({
+  icloud: memoryCloud("icloud-1"),
+  relay: memoryCloud("space-1", { sequenced: true, skipEchoWrites: true }),
+});
 const todos = (rt: Runtime) => rt.user.todos.map((todo) => todo.text).sort();
 const stateText = (cloud: MemoryCloud, device: string) => cloud.files.get(`${device}/${STATE_FILE}`)?.text ?? "";
 const todoRow = (device: string, text: string, t: number): SyncRow => ({
-  kind: "todo", key: `${device}-${t}`, value: JSON.stringify({ id: `${device}-${t}`, text, done: false, position: 0 }), t, device, deleted: false,
+  kind: "todo",
+  key: `${device}-${t}`,
+  value: JSON.stringify({ id: `${device}-${t}`, text, done: false, position: 0 }),
+  t,
+  device,
+  deleted: false,
 });
 
 describe("two backends on one device", () => {
@@ -42,14 +50,22 @@ describe("two backends on one device", () => {
     await runSync(phone, viaICloud);
     await runSync(phone, viaRelay, null, "relay");
     expect([phone.device.sync.account, phone.device.relay.account]).toEqual(["icloud-1", "space-1"]);
-    expect([stateText(icloud, phone.device.deviceId), stateText(relay, phone.device.deviceId)].map((text) => text.includes("Heute notiert"))).toEqual([true, true]);
+    expect(
+      [stateText(icloud, phone.device.deviceId), stateText(relay, phone.device.deviceId)].map((text) =>
+        text.includes("Heute notiert"),
+      ),
+    ).toEqual([true, true]);
 
     viaICloud.clear();
     viaRelay.clear();
     await runSync(phone, viaICloud);
     await runSync(phone, viaRelay, null, "relay");
     await runSync(phone, viaICloud);
-    expect([viaICloud.recorded.writes, viaRelay.recorded.writes, viaRelay.recorded.lists]).toEqual([[], [], ["unchanged"]]);
+    expect([viaICloud.recorded.writes, viaRelay.recorded.writes, viaRelay.recorded.lists]).toEqual([
+      [],
+      [],
+      ["unchanged"],
+    ]);
     expect([phone.device.sync.lastSyncAt, phone.device.relay.lastSyncAt]).toEqual([T0, T0]);
   });
 
@@ -80,7 +96,11 @@ describe("two backends on one device", () => {
     await runSync(phone, icloud.backend());
     await runSync(phone, relay.backend(), null, "relay");
     const me = phone.device.deviceId;
-    expect([icloud, relay].map((cloud) => ["Heute notiert", "Auf dem anderen iPhone notiert"].every((text) => stateText(cloud, me).includes(text)))).toEqual([true, true]);
+    expect(
+      [icloud, relay].map((cloud) =>
+        ["Heute notiert", "Auf dem anderen iPhone notiert"].every((text) => stateText(cloud, me).includes(text)),
+      ),
+    ).toEqual([true, true]);
   });
 
   it("rows still bridge: what one backend brought goes up through the other, to a device only there", async () => {

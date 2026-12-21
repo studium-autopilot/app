@@ -22,7 +22,9 @@ export const ANALYTICS_TIMEOUT_MS = 10_000;
 export const ANALYTICS_MAX_BYTES = 262_144;
 const DAY_MS = 86_400_000;
 
-export type AnalyticsRead = { kind: "read"; usage: AccountUsage } | { kind: "failed"; reason: "http" | "graphql" | "shape" | "timeout" };
+export type AnalyticsRead =
+  | { kind: "read"; usage: AccountUsage }
+  | { kind: "failed"; reason: "http" | "graphql" | "shape" | "timeout" };
 
 export interface AnalyticsCredentials {
   token: string;
@@ -30,7 +32,10 @@ export interface AnalyticsCredentials {
 }
 
 /** The token and account as the Worker holds them, or null when either is missing or malformed (then nothing is asked). */
-export function analyticsCredentials(env: { CF_ANALYTICS_TOKEN?: string; CF_ACCOUNT_ID?: string }): AnalyticsCredentials | null {
+export function analyticsCredentials(env: {
+  CF_ANALYTICS_TOKEN?: string;
+  CF_ACCOUNT_ID?: string;
+}): AnalyticsCredentials | null {
   const token = (env.CF_ANALYTICS_TOKEN ?? "").trim();
   const account = (env.CF_ACCOUNT_ID ?? "").trim();
   return /^[A-Za-z0-9_-]{20,200}$/.test(token) && /^[0-9a-f]{32}$/.test(account) ? { token, account } : null;
@@ -52,7 +57,16 @@ export const QUERY = `query RelayUsage($account: string!, $dayStart: Time!, $now
  * R2's reads (Class B, as R2's pricing page lists them) and its free operations; every other action counts as Class A, the dearer
  * one, so none is missed.
  */
-const CLASS_B = new Set(["GetObject", "HeadObject", "HeadBucket", "UsageSummary", "GetBucketEncryption", "GetBucketLocation", "GetBucketCors", "GetBucketLifecycleConfiguration"]);
+const CLASS_B = new Set([
+  "GetObject",
+  "HeadObject",
+  "HeadBucket",
+  "UsageSummary",
+  "GetBucketEncryption",
+  "GetBucketLocation",
+  "GetBucketCors",
+  "GetBucketLifecycleConfiguration",
+]);
 const FREE = new Set(["DeleteObject", "DeleteObjects", "DeleteBucket", "AbortMultipartUpload"]);
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -60,11 +74,18 @@ const iso = (ms: number) => new Date(ms).toISOString();
 /** The query's variables at `now`: today from 00:00 UTC, and R2's operations over the last 31 days. */
 export function variables(account: string, now: number): Record<string, string> {
   const dayStart = Math.floor(now / DAY_MS) * DAY_MS;
-  return { account, dayStart: iso(dayStart), now: iso(now), day: iso(dayStart).slice(0, 10), since: iso(now - 31 * DAY_MS) };
+  return {
+    account,
+    dayStart: iso(dayStart),
+    now: iso(now),
+    day: iso(dayStart).slice(0, 10),
+    since: iso(now - 31 * DAY_MS),
+  };
 }
 
 type Group = Record<string, unknown>;
-const isArray = (value: unknown): value is Group[] => Array.isArray(value) && value.every((one) => typeof one === "object" && one !== null);
+const isArray = (value: unknown): value is Group[] =>
+  Array.isArray(value) && value.every((one) => typeof one === "object" && one !== null);
 const numberAt = (group: Group, part: string, key: string): number | null => {
   const value = (group[part] as Record<string, unknown> | undefined)?.[key];
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
@@ -79,10 +100,21 @@ export function usageOf(data: unknown): AccountUsage | null {
   if (!lists.every(isArray)) return null;
   const [workers, d1, d1Storage, r2Storage, r2Operations] = lists as Group[][];
   const sum = (groups: Group[], part: string, key: string): number | null =>
-    groups.reduce<number | null>((total, group) => (total === null || numberAt(group, part, key) === null ? null : total + (numberAt(group, part, key) ?? 0)), 0);
-  const usage = { requests: sum(workers as Group[], "sum", "requests"), d1RowsRead: sum(d1 as Group[], "sum", "rowsRead"), d1RowsWritten: sum(d1 as Group[], "sum", "rowsWritten") };
+    groups.reduce<number | null>(
+      (total, group) =>
+        total === null || numberAt(group, part, key) === null ? null : total + (numberAt(group, part, key) ?? 0),
+      0,
+    );
+  const usage = {
+    requests: sum(workers as Group[], "sum", "requests"),
+    d1RowsRead: sum(d1 as Group[], "sum", "rowsRead"),
+    d1RowsWritten: sum(d1 as Group[], "sum", "rowsWritten"),
+  };
   const d1Bytes = sum(d1Storage as Group[], "max", "databaseSizeBytes");
-  const d1DatabaseBytes = (d1Storage as Group[]).reduce((most, group) => Math.max(most, numberAt(group, "max", "databaseSizeBytes") ?? 0), 0);
+  const d1DatabaseBytes = (d1Storage as Group[]).reduce(
+    (most, group) => Math.max(most, numberAt(group, "max", "databaseSizeBytes") ?? 0),
+    0,
+  );
   const payload = sum(r2Storage as Group[], "max", "payloadSize");
   const metadata = sum(r2Storage as Group[], "max", "metadataSize");
   let r2ClassA = 0;
@@ -94,14 +126,35 @@ export function usageOf(data: unknown): AccountUsage | null {
     if (CLASS_B.has(action)) r2ClassB += requests;
     else if (!FREE.has(action)) r2ClassA += requests;
   }
-  if (usage.requests === null || usage.d1RowsRead === null || usage.d1RowsWritten === null || d1Bytes === null || payload === null || metadata === null) return null;
-  return { requests: usage.requests, d1RowsRead: usage.d1RowsRead, d1RowsWritten: usage.d1RowsWritten, d1Bytes, d1DatabaseBytes, r2Bytes: payload + metadata, r2ClassA, r2ClassB };
+  if (
+    usage.requests === null ||
+    usage.d1RowsRead === null ||
+    usage.d1RowsWritten === null ||
+    d1Bytes === null ||
+    payload === null ||
+    metadata === null
+  )
+    return null;
+  return {
+    requests: usage.requests,
+    d1RowsRead: usage.d1RowsRead,
+    d1RowsWritten: usage.d1RowsWritten,
+    d1Bytes,
+    d1DatabaseBytes,
+    r2Bytes: payload + metadata,
+    r2ClassA,
+    r2ClassB,
+  };
 }
 
 export type Fetcher = (input: string, init: RequestInit) => Promise<Response>;
 
 /** One POST to the GraphQL API; never throws. */
-export async function readAccountUsage(fetcher: Fetcher, credentials: AnalyticsCredentials, now: number): Promise<AnalyticsRead> {
+export async function readAccountUsage(
+  fetcher: Fetcher,
+  credentials: AnalyticsCredentials,
+  now: number,
+): Promise<AnalyticsRead> {
   try {
     const response = await fetcher(GRAPHQL, {
       method: "POST",
@@ -122,6 +175,9 @@ export async function readAccountUsage(fetcher: Fetcher, credentials: AnalyticsC
     const usage = usageOf(answer.data);
     return usage === null ? { kind: "failed", reason: "shape" } : { kind: "read", usage };
   } catch (error) {
-    return { kind: "failed", reason: (error as { name?: unknown } | null)?.name === "TimeoutError" ? "timeout" : "http" };
+    return {
+      kind: "failed",
+      reason: (error as { name?: unknown } | null)?.name === "TimeoutError" ? "timeout" : "http",
+    };
   }
 }

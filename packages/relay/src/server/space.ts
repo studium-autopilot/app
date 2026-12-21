@@ -31,7 +31,8 @@ export async function challengeRoute(deps: RelayDeps, request: RelayRequest): Pr
 export async function createRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
   const body = objectBody(request);
   const proof = body?.proof;
-  if (!body || !isToken(body.token) || typeof proof !== "object" || proof === null || Array.isArray(proof)) return refusal(400, "invalid_request");
+  if (!body || !isToken(body.token) || typeof proof !== "object" || proof === null || Array.isArray(proof))
+    return refusal(400, "invalid_request");
   const challenge = await readChallenge(deps, body.challenge);
   if (challenge === null) return refusal(403, "challenge_expired");
   const kind = (proof as Record<string, unknown>).kind;
@@ -73,18 +74,37 @@ export async function createRoute(deps: RelayDeps, request: RelayRequest): Promi
          ON CONFLICT (day) DO UPDATE SET creations = creations + excluded.creations, open_creations = open_creations + excluded.open_creations`,
       )
       .bind(challenge.space, slot, utc, open ? 0 : 1),
-    ...(open ? [deps.db.prepare(`UPDATE relay_totals SET open_spaces = open_spaces + 1 WHERE id = 1 AND ${added}`).bind(challenge.space, slot)] : []),
+    ...(open
+      ? [
+          deps.db
+            .prepare(`UPDATE relay_totals SET open_spaces = open_spaces + 1 WHERE id = 1 AND ${added}`)
+            .bind(challenge.space, slot),
+        ]
+      : []),
     ...markUsed(deps, challenge, challenge.space, slot),
   ]);
   if (made?.meta.changes === 1) return json(201, { space: challenge.space, slot });
-  const [used] = await rowsOf(deps.db.prepare(`SELECT 1 WHERE EXISTS (SELECT 1 FROM relay_space WHERE id = ?1) OR NOT ${UNUSED}`).bind(challenge.space));
+  const [used] = await rowsOf(
+    deps.db
+      .prepare(`SELECT 1 WHERE EXISTS (SELECT 1 FROM relay_space WHERE id = ?1) OR NOT ${UNUSED}`)
+      .bind(challenge.space),
+  );
   if (used) return refusal(409, "challenge_used");
   const tomorrow = { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) };
   if (!open) return refusal(503, "relay_full", { scope: "new_devices" }, tomorrow);
   const [pool] = await rowsOf<{ today: number | null; standing: number }>(
-    deps.db.prepare("SELECT (SELECT open_creations FROM relay_day WHERE day = ?1) AS today, open_spaces AS standing FROM relay_totals WHERE id = 1").bind(utc),
+    deps.db
+      .prepare(
+        "SELECT (SELECT open_creations FROM relay_day WHERE day = ?1) AS today, open_spaces AS standing FROM relay_totals WHERE id = 1",
+      )
+      .bind(utc),
   );
-  deps.alert?.("relay_open_pool_used", { today: pool?.today ?? 0, per_day: OPEN.perDay, standing: pool?.standing ?? 0, at_once: OPEN.atOnce });
+  deps.alert?.("relay_open_pool_used", {
+    today: pool?.today ?? 0,
+    per_day: OPEN.perDay,
+    standing: pool?.standing ?? 0,
+    at_once: OPEN.atOnce,
+  });
   return refusal(503, "open_full", { scope: "new_devices" }, tomorrow);
 }
 
@@ -103,7 +123,11 @@ export interface SpaceGuard {
  * keys its rows held. The rows go first, so a join, an upgrade or an upload that got its answer before is never wiped after it; an
  * object of a claim confirmed between the read and the batch is left to the sweep. True when the space went.
  */
-export async function removeSpace(deps: RelayDeps, space: string, guard: SpaceGuard = { sql: "1", values: [] }): Promise<boolean> {
+export async function removeSpace(
+  deps: RelayDeps,
+  space: string,
+  guard: SpaceGuard = { sql: "1", values: [] },
+): Promise<boolean> {
   const files = await rowsOf<{ path: string; version: number | null; pending_seq: number | null }>(
     deps.db.prepare("SELECT path, version, pending_seq FROM relay_file WHERE space = ?1").bind(space),
   );

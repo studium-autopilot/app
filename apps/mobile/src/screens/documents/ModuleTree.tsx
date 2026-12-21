@@ -9,7 +9,15 @@ import { PageText, CoursePages } from "./CoursePage";
 import { FolderEntryRow, ItemRow } from "./EntryRows";
 import type { FileSelection } from "./FolderByKind";
 import { FileRowView } from "./FileRowView";
-import { chosenFiles, flattenTree, freshFolder, hiddenNew, seenChanges, type TreeInput, type TreeRow } from "./treeModel";
+import {
+  chosenFiles,
+  flattenTree,
+  freshFolder,
+  hiddenNew,
+  seenChanges,
+  type TreeInput,
+  type TreeRow,
+} from "./treeModel";
 import { openFolder } from "./openFolder";
 import { useRareRows } from "./RareRows";
 import { SelectionBar } from "./SelectionBar";
@@ -56,14 +64,23 @@ export function ModuleTree({
   // typed in the search.
   const hasOwn = own !== null;
   const input: TreeInput = useMemo(
-    () => ({ root: contents, today, innerOf: (folder: string) => documents.folder(folder), coursePage: pages.length > 0, own: hasOwn }),
+    () => ({
+      root: contents,
+      today,
+      innerOf: (folder: string) => documents.folder(folder),
+      coursePage: pages.length > 0,
+      own: hasOwn,
+    }),
     [contents, today, documents, pages.length, hasOwn],
   );
   const fresh = useMemo(() => documents.newFiles.filter((file) => file.topFolderId === id), [documents, id]);
   const { isOpen, toggle } = useTreeOpen(kept);
   const { query, setQuery } = kept;
   const searching = searchWords(query).length > 0;
-  const rows = useMemo(() => (searching ? searchTree(input, query, isOpen) : flattenTree(input, isOpen)), [searching, input, query, isOpen]);
+  const rows = useMemo(
+    () => (searching ? searchTree(input, query, isOpen) : flattenTree(input, isOpen)),
+    [searching, input, query, isOpen],
+  );
   const { selecting, selected, onSelected } = selection;
   // A folder standing open shows what it holds: its own "neu" or edit goes when the page is left.
   const seen = JSON.stringify(seenChanges(rows));
@@ -95,7 +112,9 @@ export function ModuleTree({
     />
   );
   // Behind "Weiteres", a folder opens its own page, as everywhere else.
-  const pageFolder = (folder: FolderRow) => <FolderEntryRow folder={folder} today={today} inList roomy={false} onPress={() => openFolder(folder)} />;
+  const pageFolder = (folder: FolderRow) => (
+    <FolderEntryRow folder={folder} today={today} inList roomy={false} onPress={() => openFolder(folder)} />
+  );
 
   const line = (row: TreeRow, tinted: boolean, leaf: boolean, element: ReactElement) => (
     <TreeLine key={row.key} depth={row.depth} tinted={tinted} leaf={leaf}>
@@ -111,7 +130,19 @@ export function ModuleTree({
           if (!open) see(changes.map((change) => change.id));
           toggle(row.key);
         };
-        return line(row, changes.length > 0 && !open, true, <TreePage title="Kursseite" changes={changes} today={today} open={open} onToggle={onToggle} body={<CoursePages pages={pages} />} />);
+        return line(
+          row,
+          changes.length > 0 && !open,
+          true,
+          <TreePage
+            title="Kursseite"
+            changes={changes}
+            today={today}
+            open={open}
+            onToggle={onToggle}
+            body={<CoursePages pages={pages} />}
+          />,
+        );
       }
       case "page": {
         const page = documents.folder(row.folderId);
@@ -121,23 +152,66 @@ export function ModuleTree({
           if (!open) see(changes.map((change) => change.id));
           toggle(row.key);
         };
-        return line(row, changes.length > 0 && !open, true, <TreePage title="Seitentext" changes={changes} today={today} open={open} onToggle={onToggle} body={<PageText blocks={page?.page ?? []} change={page?.pageChange ?? null} />} />);
+        return line(
+          row,
+          changes.length > 0 && !open,
+          true,
+          <TreePage
+            title="Seitentext"
+            changes={changes}
+            today={today}
+            open={open}
+            onToggle={onToggle}
+            body={<PageText blocks={page?.page ?? []} change={page?.pageChange ?? null} />}
+          />,
+        );
       }
       case "note":
         return line(row, false, true, <NoteRow note={row.note} url={row.url} />);
       case "folder":
-        return line(row, freshFolder(row.folder), false, <FolderEntryRow folder={row.folder} today={today} inList roomy={false} open={row.open} loose={row.depth > 0} onPress={row.fixed ? undefined : () => toggle(row.key)} />);
+        return line(
+          row,
+          freshFolder(row.folder),
+          false,
+          <FolderEntryRow
+            folder={row.folder}
+            today={today}
+            inList
+            roomy={false}
+            open={row.open}
+            loose={row.depth > 0}
+            onPress={row.fixed ? undefined : () => toggle(row.key)}
+          />,
+        );
       case "sessions":
-        return line(row, row.folders.some(freshFolder), false, <SessionsRow folders={row.folders} open={row.open} onPress={row.fixed ? undefined : () => toggle(row.key)} />);
+        return line(
+          row,
+          row.folders.some(freshFolder),
+          false,
+          <SessionsRow folders={row.folders} open={row.open} onPress={row.fixed ? undefined : () => toggle(row.key)} />,
+        );
       case "allSessions":
         return line(
           row,
           false,
           true,
-          <LinkRow title={`Alle ${count(row.count, "Sitzung", "Sitzungen")}`} symbol="calendar" onPress={() => router.push({ pathname: "/unterlagen/sitzungen", params: { ordner: row.parentId } })} />,
+          <LinkRow
+            title={`Alle ${count(row.count, "Sitzung", "Sitzungen")}`}
+            symbol="calendar"
+            onPress={() => router.push({ pathname: "/unterlagen/sitzungen", params: { ordner: row.parentId } })}
+          />,
         );
       case "allNew":
-        return line(row, true, true, <LinkRow title={`Alle ${count(row.count, "neue Unterlage", "neuen Unterlagen")}`} symbol="doc.badge.plus" onPress={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: id } })} />);
+        return line(
+          row,
+          true,
+          true,
+          <LinkRow
+            title={`Alle ${count(row.count, "neue Unterlage", "neuen Unterlagen")}`}
+            symbol="doc.badge.plus"
+            onPress={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: id } })}
+          />,
+        );
       case "file":
         return line(row, freshFile(row.file), true, fileRow(row.file));
       case "item":
@@ -149,18 +223,37 @@ export function ModuleTree({
     }
   };
 
-  const shown = !searching && hiddenNew(rows, fresh) ? [{ key: "allNew", depth: 0, kind: "allNew" as const, count: fresh.length }, ...rows] : rows;
+  const shown =
+    !searching && hiddenNew(rows, fresh)
+      ? [{ key: "allNew", depth: 0, kind: "allNew" as const, count: fresh.length }, ...rows]
+      : rows;
   return (
     <View style={{ gap: SPACE.m }}>
-      <SearchField value={query} onChange={setQuery} placeholder={`In ${contents.folder.moduleCode ?? contents.folder.title} suchen`} />
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        placeholder={`In ${contents.folder.moduleCode ?? contents.folder.title} suchen`}
+      />
       {selecting ? <SelectionBar chosen={chosenFiles(selected, documents.file)} onSelected={onSelected} /> : null}
-      {searching && !rows.length ? <EmptyState text="Keine Unterlage gefunden." /> : <RowGroup>{shown.map(draw)}</RowGroup>}
+      {searching && !rows.length ? (
+        <EmptyState text="Keine Unterlage gefunden." />
+      ) : (
+        <RowGroup>{shown.map(draw)}</RowGroup>
+      )}
     </View>
   );
 }
 
 /** "Weiteres" at its level, tinted while something new waits in it (`useRareRows`: one row, or the one thing itself). */
-function RareLines({ row, folderRow, fileRow }: { row: Extract<TreeRow, { kind: "rare" }>; folderRow: (folder: FolderRow) => ReactElement; fileRow: (file: FileRow) => ReactElement }) {
+function RareLines({
+  row,
+  folderRow,
+  fileRow,
+}: {
+  row: Extract<TreeRow, { kind: "rare" }>;
+  folderRow: (folder: FolderRow) => ReactElement;
+  fileRow: (file: FileRow) => ReactElement;
+}) {
   const elements = useRareRows({ rare: row.rare, folderId: row.folderId, roomy: false, folderRow, fileRow });
   const tinted = row.rare.places.some((group) => group.changes.length > 0);
   return (

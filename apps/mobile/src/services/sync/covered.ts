@@ -33,10 +33,16 @@ export interface Covered {
 }
 
 /** What this sync's reads leave of the covered state, before the merge. */
-export async function covered(rt: Runtime, marks: SyncValues, incoming: Incoming, listing: SyncListing): Promise<Covered> {
+export async function covered(
+  rt: Runtime,
+  marks: SyncValues,
+  incoming: Incoming,
+  listing: SyncListing,
+): Promise<Covered> {
   const me = rt.device.deviceId;
   const lost = lostStates(incoming.read, listing, me);
-  if (incoming.states.length === 0) return { lost, coveredState: lost.length > 0 ? null : marks.coveredState, covering: null };
+  if (incoming.states.length === 0)
+    return { lost, coveredState: lost.length > 0 ? null : marks.coveredState, covering: null };
   const held = await ownRows(rt);
   const { hash } = await ownState(rt, held);
   const answer = answers(incoming.read, me);
@@ -57,7 +63,9 @@ export async function covered(rt: Runtime, marks: SyncValues, incoming: Incoming
 function lostStates(read: Readonly<Record<string, string>>, listing: SyncListing, me: string): string[] {
   if (!listing.complete) return [];
   const listed = new Set(listing.files.map(markOf));
-  return Object.keys(read).filter((path) => path.endsWith(`/${STATE_FILE}`) && !path.startsWith(`${me}/`) && !listed.has(path));
+  return Object.keys(read).filter(
+    (path) => path.endsWith(`/${STATE_FILE}`) && !path.startsWith(`${me}/`) && !listed.has(path),
+  );
 }
 
 /**
@@ -70,7 +78,11 @@ function lostStates(read: Readonly<Record<string, string>>, listing: SyncListing
  * may have gone back already. A row that names this device: its own file holds this device's rows.
  */
 function answers(read: Readonly<Record<string, string>>, me: string): (device: string, row: SyncRow) => boolean {
-  const filed = new Set(Object.keys(read).filter((path) => path.endsWith(`/${STATE_FILE}`)).map((path) => path.slice(0, path.indexOf("/"))));
+  const filed = new Set(
+    Object.keys(read)
+      .filter((path) => path.endsWith(`/${STATE_FILE}`))
+      .map((path) => path.slice(0, path.indexOf("/"))),
+  );
   return (device, row) => row.device !== me && (row.device === device || !filed.has(row.device));
 }
 
@@ -80,7 +92,11 @@ function answers(read: Readonly<Record<string, string>>, me: string): (device: s
  * own merge of a profile, its own successor's acknowledgment) is in its own file; where such a file lacks it, this device writes
  * once more than needed, never too few.
  */
-function wentBack(held: readonly SyncRow[], states: Incoming["states"], answer: (device: string, row: SyncRow) => boolean): boolean {
+function wentBack(
+  held: readonly SyncRow[],
+  states: Incoming["states"],
+  answer: (device: string, row: SyncRow) => boolean,
+): boolean {
   return states.some(({ device, rows }) => {
     const owed = held.filter((row) => answer(device, row));
     return rowsToApply(mergeRows(rows), owed).length > 0;

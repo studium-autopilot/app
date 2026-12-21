@@ -10,7 +10,11 @@ export const SECOND = 1_000;
 export const DAY = 24 * 3_600_000;
 
 const files = (folder: number, count: number): PageItem[] =>
-  Array.from({ length: count }, (_, index) => ({ ref: String(folder * 100 + index), type: "file" as const, title: `Blatt ${folder}-${index}` }));
+  Array.from({ length: count }, (_, index) => ({
+    ref: String(folder * 100 + index),
+    type: "file" as const,
+    title: `Blatt ${folder}-${index}`,
+  }));
 
 /**
  * `answer` gets each file request's number in the order they start. `answered`: the numbers whose answer came; `refs`: each

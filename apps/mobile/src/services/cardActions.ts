@@ -45,7 +45,12 @@ import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
 
 export async function addDeck(rt: Runtime, input: { title: string; moduleCode: ModuleCode | null }): Promise<DeckId> {
-  const deck = { id: `deck-${randomId(rt.deps.random)}`, moduleCode: input.moduleCode, title: input.title.trim(), paused: false };
+  const deck = {
+    id: `deck-${randomId(rt.deps.random)}`,
+    moduleCode: input.moduleCode,
+    title: input.title.trim(),
+    paused: false,
+  };
   await writeRows(rt, async (tx, at) => putDeck(tx, deck, (await storedDecks(tx)).length, at));
   rt.learning = { ...rt.learning, decks: [...rt.learning.decks, deck] };
   return deck.id;
@@ -195,10 +200,24 @@ function parseImport(text: string): { notes: ImportNote[]; warnings: { line: num
 }
 
 /** The import's plan against the deck's notes: `notes` and `owners` (every note id ever used) as the caller read them. */
-function importPlan(random: () => number, deckId: DeckId, incoming: readonly ImportNote[], notes: readonly StoredNote[], owners: ReadonlyMap<string, string>) {
+function importPlan(
+  random: () => number,
+  deckId: DeckId,
+  incoming: readonly ImportNote[],
+  notes: readonly StoredNote[],
+  owners: ReadonlyMap<string, string>,
+) {
   const existing: ExistingNote[] = notes
     .filter((n) => n.deckId === deckId)
-    .map((n) => ({ id: n.id, kind: n.kind, front: n.front, back: n.back, chapter: n.chapter, position: n.position, sourceKey: n.sourceKey }));
+    .map((n) => ({
+      id: n.id,
+      kind: n.kind,
+      front: n.front,
+      back: n.back,
+      chapter: n.chapter,
+      position: n.position,
+      sourceKey: n.sourceKey,
+    }));
   const issued = new Set<string>();
   const newId = () => {
     const id = newNoteId(random, (candidate) => owners.has(candidate) || issued.has(candidate));

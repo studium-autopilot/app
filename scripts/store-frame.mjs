@@ -7,8 +7,16 @@
 // pixels over its @2x or @3x), measured on row borders so a card never cuts a row.
 
 export const BG = "#F4F4F5";
-const INK = "#0B0B0D", GREY = "#A1A1A8";
-export const TILE = { cobalt: "#2763BB", orange: "#F5A729", blue: "#1E88FF", green: "#30B35A", red: "#F2453D", purple: "#9B5DE5" };
+const INK = "#0B0B0D",
+  GREY = "#A1A1A8";
+export const TILE = {
+  cobalt: "#2763BB",
+  orange: "#F5A729",
+  blue: "#1E88FF",
+  green: "#30B35A",
+  red: "#F2453D",
+  purple: "#9B5DE5",
+};
 
 /**
  * The store's sizes: iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752). `screen` is the device in points, `frame` the
@@ -18,7 +26,15 @@ export const TILE = { cobalt: "#2763BB", orange: "#F5A729", blue: "#1E88FF", gre
  */
 export const DEVICES = {
   iphone: {
-    width: 1320, height: 2868, scale: 1, screen: { w: 402, h: 874 }, frame: 1044, bezel: 24, radius: 168, island: true, cardScale: 1,
+    width: 1320,
+    height: 2868,
+    scale: 1,
+    screen: { w: 402, h: 874 },
+    frame: 1044,
+    bezel: 24,
+    radius: 168,
+    island: true,
+    cardScale: 1,
     shots: "iPhone-18-Pro",
     headline: { size: 124, line: 120, side: 96 },
     layouts: {
@@ -28,7 +44,15 @@ export const DEVICES = {
     },
   },
   ipad: {
-    width: 1290, height: 1720, scale: 1.6, screen: { w: 1032, h: 1376 }, frame: 1080, bezel: 22, radius: 64, island: false, cardScale: 0.75,
+    width: 1290,
+    height: 1720,
+    scale: 1.6,
+    screen: { w: 1032, h: 1376 },
+    frame: 1080,
+    bezel: 22,
+    radius: 64,
+    island: false,
+    cardScale: 0.75,
     shots: "iPad-Pro-13-inch-M5",
     headline: { size: 110, line: 106, side: 96 },
     layouts: {
@@ -55,20 +79,30 @@ const GLYPH = {
   globe: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
   envelope: `<rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
 };
-export const svg = (name, size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${GLYPH[name]}</svg>`;
+export const svg = (name, size) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${GLYPH[name]}</svg>`;
 
 /** The helpers for one device and one layout; `src` gives a screen's file URL by its route name. */
 export function frameFor(deviceName, layoutName, src) {
-  const d = DEVICES[deviceName], lay = d.layouts[layoutName];
-  const left = (d.width - d.frame) / 2, scrW = d.frame - 2 * d.bezel, pt = scrW / d.screen.w, scrH = Math.round(d.screen.h * pt);
-  const frameH = scrH + 2 * d.bezel, cardW = Math.round(d.frame * 1.09), cardL = (d.width - cardW) / 2;
+  const d = DEVICES[deviceName],
+    lay = d.layouts[layoutName];
+  const left = (d.width - d.frame) / 2,
+    scrW = d.frame - 2 * d.bezel,
+    pt = scrW / d.screen.w,
+    scrH = Math.round(d.screen.h * pt);
+  const frameH = scrH + 2 * d.bezel,
+    cardW = Math.round(d.frame * 1.09),
+    cardL = (d.width - cardW) / 2;
   /** Where a screen point lands on the canvas. */
   const y = (p) => Math.round(lay.device + d.bezel + p * pt);
 
   const headline = (lines, tile, align = "left") => {
     const top = lay.headline;
     const html = lines.map((t, i) => {
-      const text = t.replace(/\{(\w+)\}/g, (_, g) => `<span class="tile" style="--tile:${TILE[tile]}">${svg(g, 64)}</span>`);
+      const text = t.replace(
+        /\{(\w+)\}/g,
+        (_, g) => `<span class="tile" style="--tile:${TILE[tile]}">${svg(g, 64)}</span>`,
+      );
       return `<div class="l ${i === 1 ? "grey" : "ink"}">${text}</div>`;
     });
     return `<h1 class="hl ${align}" style="top:${top}px">${html.join("")}</h1>`;
@@ -76,12 +110,21 @@ export function frameFor(deviceName, layoutName, src) {
 
   const device = (screen) => {
     const buttons = d.island
-      ? [["left", 0.16, 0.04], ["left", 0.23, 0.07], ["left", 0.32, 0.07], ["right", 0.26, 0.11]]
-      : [["top-r", 0.08, 0.06], ["top-r", 0.16, 0.06]];
+      ? [
+          ["left", 0.16, 0.04],
+          ["left", 0.23, 0.07],
+          ["left", 0.32, 0.07],
+          ["right", 0.26, 0.11],
+        ]
+      : [
+          ["top-r", 0.08, 0.06],
+          ["top-r", 0.16, 0.06],
+        ];
     const btn = buttons.map(([side, at, len]) =>
       side === "top-r"
         ? `<i class="btn h" style="top:-7px;right:${Math.round(d.frame * at)}px;width:${Math.round(d.frame * len)}px"></i>`
-        : `<i class="btn" style="${side}:-9px;top:${Math.round(frameH * at)}px;height:${Math.round(frameH * len)}px"></i>`);
+        : `<i class="btn" style="${side}:-9px;top:${Math.round(frameH * at)}px;height:${Math.round(frameH * len)}px"></i>`,
+    );
     const cam = d.island ? `<span class="island"></span>` : `<span class="cam"></span>`;
     return `<div class="device" style="top:${lay.device}px;left:${left}px;width:${d.frame}px;height:${frameH}px;padding:${d.bezel}px;border-radius:${d.radius}px">
       ${btn.join("")}${d.island ? "" : cam}
@@ -95,31 +138,46 @@ export function frameFor(deviceName, layoutName, src) {
    * is cut. It is centred on the piece sideways and scaled to fill that height.
    */
   const lift = (screen, r, { coverTop, coverBottom, radius = 40 }) => {
-    const top = y(coverTop), height = y(coverBottom) - top, k = height / r.h, width = Math.round(r.w * k);
+    const top = y(coverTop),
+      height = y(coverBottom) - top,
+      k = height / r.h,
+      width = Math.round(r.w * k);
     const cx = left + d.bezel + (r.x + r.w / 2) * pt;
     return `<div class="pop crop" style="left:${Math.round(cx - width / 2)}px;top:${top}px;width:${width}px;height:${height}px;border-radius:${radius}px">
       <img src="${src(screen)}" style="width:${Math.round(d.screen.w * k)}px;left:${-Math.round(r.x * k)}px;top:${-Math.round(r.y * k)}px"></div>`;
   };
 
   /** Our own card's content at the device's `cardScale`, filling the card. */
-  const scaled = (html) => d.cardScale === 1 ? html
-    : `<div class="scaled" style="width:${100 / d.cardScale}%;height:${100 / d.cardScale}%;transform:scale(${d.cardScale})">${html}</div>`;
+  const scaled = (html) =>
+    d.cardScale === 1
+      ? html
+      : `<div class="scaled" style="width:${100 / d.cardScale}%;height:${100 / d.cardScale}%;transform:scale(${d.cardScale})">${html}</div>`;
 
   /**
    * A card of our own between two row borders (points; above the screen's top is negative), or from a row border down to its
    * content's height.
    */
   const card = (html, { from, to, cls = "" }) => {
-    const top = y(from), height = to === undefined ? "" : `;height:${y(to) - top}px`;
+    const top = y(from),
+      height = to === undefined ? "" : `;height:${y(to) - top}px`;
     return `<div class="pop ${cls}" style="left:${cardL}px;top:${top}px;width:${cardW}px${height}">${scaled(html)}</div>`;
   };
 
   /** Cards stacked between two row borders over a blurred screen, like iOS notifications: the gaps show no half rows. */
   const stack = (htmls, from, to, gap = 18) => {
-    const top = y(from), bottom = y(to), h = Math.floor((bottom - top - gap * (htmls.length - 1)) / htmls.length);
+    const top = y(from),
+      bottom = y(to),
+      h = Math.floor((bottom - top - gap * (htmls.length - 1)) / htmls.length);
     const blur = `<div class="behind" style="left:${left + d.bezel}px;width:${scrW}px;top:${top}px;height:${bottom - top}px"></div>`;
-    return blur + htmls.map((x, i) =>
-      `<div class="pop glass" style="left:${cardL}px;top:${top + i * (h + gap)}px;width:${cardW}px;height:${h}px">${scaled(x)}</div>`).join("");
+    return (
+      blur +
+      htmls
+        .map(
+          (x, i) =>
+            `<div class="pop glass" style="left:${cardL}px;top:${top + i * (h + gap)}px;width:${cardW}px;height:${h}px">${scaled(x)}</div>`,
+        )
+        .join("")
+    );
   };
 
   const fade = () => {
@@ -136,7 +194,8 @@ export function frameFor(deviceName, layoutName, src) {
 
 /** The page around one image; `fonts` is the folder holding VollkornLF-Medium.ttf. */
 export function page(deviceName, body, fonts) {
-  const d = DEVICES[deviceName], hl = d.headline;
+  const d = DEVICES[deviceName],
+    hl = d.headline;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=block">
 <style>@font-face{font-family:Vollkorn;src:url(${fonts}/VollkornLF-Medium.ttf)}

@@ -21,9 +21,23 @@ export interface WeekLook {
  * The drawing of one calendar week, at any size (a cell of Heute's semester strip, its legend's swatch); the caller's style clips
  * it to its corners.
  */
-export function WeekBox({ look, style, children }: { look: WeekLook; style: StyleProp<ViewStyle>; children?: ReactNode }) {
+export function WeekBox({
+  look,
+  style,
+  children,
+}: {
+  look: WeekLook;
+  style: StyleProp<ViewStyle>;
+  children?: ReactNode;
+}) {
   return (
-    <View style={[style, { backgroundColor: look.fill }, look.outline ? { borderWidth: look.heavy ? 1.5 : 1, borderColor: look.outline } : null]}>
+    <View
+      style={[
+        style,
+        { backgroundColor: look.fill },
+        look.outline ? { borderWidth: look.heavy ? 1.5 : 1, borderColor: look.outline } : null,
+      ]}
+    >
       {look.hatch ? <Hatch colour={look.hatch} step={5} /> : null}
       {look.rule ? (
         <View style={styles.centre}>
@@ -36,6 +50,14 @@ export function WeekBox({ look, style, children }: { look: WeekLook; style: Styl
 }
 
 const styles = StyleSheet.create({
-  centre: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
+  centre: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   rule: { alignSelf: "stretch", height: 1.5, borderRadius: RADIUS.pill },
 });

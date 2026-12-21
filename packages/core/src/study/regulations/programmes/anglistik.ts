@@ -6,17 +6,30 @@
 import type { StudyRules } from "../types";
 import { MRPO_ADDITIONAL, MRPO_GRADE, PHIL_ORDINANCES } from "./philSources";
 
-const BT_ELC = { doc: "BT M.A. English Literatures and Cultures 2021", kind: "ordinance" as const, url: PHIL_ORDINANCES };
+const BT_ELC = {
+  doc: "BT M.A. English Literatures and Cultures 2021",
+  kind: "ordinance" as const,
+  url: PHIL_ORDINANCES,
+};
 
 export const ANGLISTIK_RULES: readonly StudyRules[] = [
   {
     catalogId: "ma-english-literatures-and-cultures-po2021",
-    po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...BT_ELC, ref: "§ 17 S. 2", page: "S. 274" }] },
+    po: {
+      name: "PO 2021",
+      from: "WS 2021/22",
+      until: null,
+      sources: [{ ...BT_ELC, ref: "§ 17 S. 2", page: "S. 274" }],
+    },
     procedure: "mrpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
     thesis: {
-      admission: { wording: "ELC-MA 01 bis ELC-MA 05 erfolgreich erbracht", ects: null, sources: [{ ...BT_ELC, ref: "§ 11", page: "S. 273" }] },
+      admission: {
+        wording: "ELC-MA 01 bis ELC-MA 05 erfolgreich erbracht",
+        ects: null,
+        sources: [{ ...BT_ELC, ref: "§ 11", page: "S. 273" }],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -27,6 +40,10 @@ export const ANGLISTIK_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_ELC, ref: "§ 15 Abs. 1 und 2", page: "S. 273" }, MRPO_GRADE],
     },
-    additional: { maxEcts: 0, wording: "Der Besondere Teil sieht keine zusätzlichen CP vor", sources: [MRPO_ADDITIONAL] },
+    additional: {
+      maxEcts: 0,
+      wording: "Der Besondere Teil sieht keine zusätzlichen CP vor",
+      sources: [MRPO_ADDITIONAL],
+    },
   },
 ];

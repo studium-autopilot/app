@@ -49,7 +49,10 @@ export const zoomOf = (factor: number): DesktopZoom => ({
 });
 
 /** Steps the page's size (`change`), or only reads it (null); the size after it. */
-export function zoomStep(page: { getZoomFactor(): number; setZoomFactor(factor: number): void }, change: DesktopZoomChange | null): DesktopZoom {
+export function zoomStep(
+  page: { getZoomFactor(): number; setZoomFactor(factor: number): void },
+  change: DesktopZoomChange | null,
+): DesktopZoom {
   const factor = change ? zoomed(page.getZoomFactor(), change) : page.getZoomFactor();
   if (change) page.setZoomFactor(factor);
   return zoomOf(factor);

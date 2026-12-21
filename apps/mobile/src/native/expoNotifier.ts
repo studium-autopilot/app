@@ -18,7 +18,9 @@ export function createExpoNotifier(): Notifier {
       return statusOf((await Notifications.getPermissionsAsync()).status);
     },
     async request() {
-      const result = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
+      const result = await Notifications.requestPermissionsAsync({
+        ios: { allowAlert: true, allowSound: true, allowBadge: false },
+      });
       return statusOf(result.status);
     },
     replaceScheduled(list) {

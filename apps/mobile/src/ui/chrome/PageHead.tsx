@@ -52,13 +52,22 @@ export function PageHead({ title, back = false, onBack, actions, below, selectab
   const line = Math.max(regular ? TAP : PHONE_LINE, displayLineHeight(size));
   // What stands beside the title on its line, at the size `Txt` draws it: the chevron, each action at least 40 pt wide.
   const actionSize = TYPE.body * textScale("rowTitle", fontScale);
-  const actionWidth = (action: PageAction) => Math.max(ACTION_MIN, action.icon ? 0 : textWidth(action.text ?? action.label, "semibold", actionSize) + 2 * SPACE.xs);
+  const actionWidth = (action: PageAction) =>
+    Math.max(
+      ACTION_MIN,
+      action.icon ? 0 : textWidth(action.text ?? action.label, "semibold", actionSize) + 2 * SPACE.xs,
+    );
   // (The gap before the actions and their negative margin at the line's end cancel out.)
   const beside = (back ? BACK_WIDTH : 0) + (actions ?? []).reduce((sum, action) => sum + actionWidth(action), 0);
   const piece = Math.max(0, ...unbreakable(title).map((text) => displayWidth(text, size)));
   const [under, setUnder] = useState(false);
   // Touch areas stay 44 pt where the line is lower.
-  const slop = { top: Math.max(0, (TAP - line) / 2), bottom: Math.max(0, (TAP - line) / 2), left: SPACE.xs, right: SPACE.xs };
+  const slop = {
+    top: Math.max(0, (TAP - line) / 2),
+    bottom: Math.max(0, (TAP - line) / 2),
+    left: SPACE.xs,
+    right: SPACE.xs,
+  };
   const titleText = (
     <View accessibilityRole="header" style={[styles.title, { minHeight: line, justifyContent: "center" }]}>
       <Txt variant="title" selectable={selectable}>
@@ -90,7 +99,11 @@ export function PageHead({ title, back = false, onBack, actions, below, selectab
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
                 hitSlop={slop}
-                style={({ pressed }) => [styles.action, { height: line }, pressed ? { opacity: PRESSED_OPACITY } : null]}
+                style={({ pressed }) => [
+                  styles.action,
+                  { height: line },
+                  pressed ? { opacity: PRESSED_OPACITY } : null,
+                ]}
               >
                 {action.icon ? (
                   <Icon name={action.icon} size={ICON.bar} color={colors.accentText} />

@@ -57,7 +57,8 @@ export interface UniGate {
 /** A fetch that refuses any hop off the service's allowlist, so a redirect can't reach another host even without a body. */
 function hopChecked(fetch: FetchLike, service: DesktopService): FetchLike {
   return (url, init) => {
-    if (!isAllowedUrl(url, SERVICE_HOSTS[service])) return Promise.reject(new UniError("blocked-host", { host: hostOf(url) }));
+    if (!isAllowedUrl(url, SERVICE_HOSTS[service]))
+      return Promise.reject(new UniError("blocked-host", { host: hostOf(url) }));
     return fetch(url, init);
   };
 }
@@ -78,7 +79,12 @@ export function createUniGate(deps: UniGateDeps): UniGate {
       service,
       createSession({
         service,
-        transport: createFetchTransport({ fetch: hopChecked(deps.fetch, service), jar, clock: deps.clock, openWriter: deps.openWriter }),
+        transport: createFetchTransport({
+          fetch: hopChecked(deps.fetch, service),
+          jar,
+          clock: deps.clock,
+          openWriter: deps.openWriter,
+        }),
         throttle: createThrottle(THROTTLE[service], { clock: deps.clock, sleep: deps.sleep }),
         userAgent: deps.userAgent,
         contact,
@@ -126,12 +132,19 @@ export function createUniGate(deps: UniGateDeps): UniGate {
     },
 
     async download(request, signal, onAnswer) {
-      if (request.method !== "GET" || request.body !== null) throw new UniError("protocol", { host: hostOf(request.url) });
+      if (request.method !== "GET" || request.body !== null)
+        throw new UniError("protocol", { host: hostOf(request.url) });
       const [service, session] = sessionFor(request.url);
       if (request.url.includes(deps.placeholder)) throw new UniError("blocked-host", { host: hostOf(request.url) });
       // A download of the page the login's redirect leads to is never its answer: that page is read as text only.
       try {
-        return await session.download({ url: request.url, destination: request.destination, maxBytes: request.maxBytes, signal, ...(onAnswer ? { onAnswer } : {}) });
+        return await session.download({
+          url: request.url,
+          destination: request.destination,
+          maxBytes: request.maxBytes,
+          signal,
+          ...(onAnswer ? { onAnswer } : {}),
+        });
       } catch (error) {
         await deps.watch.failed(service, request.url, false, "unread").catch(() => undefined);
         throw error;
@@ -148,7 +161,10 @@ export function createUniGate(deps: UniGateDeps): UniGate {
 }
 
 /** A `UniError` as data for the bridge; anything else is a network error, so no message with a URL or value leaves. */
-export function wireError(error: unknown, url: string): { kind: UniError["kind"]; host: string; status: number | null } {
+export function wireError(
+  error: unknown,
+  url: string,
+): { kind: UniError["kind"]; host: string; status: number | null } {
   if (isUniError(error)) return { kind: error.kind, host: error.host, status: error.status };
   return { kind: "network", host: hostOf(url), status: null };
 }

@@ -27,7 +27,11 @@ function unique(addresses: readonly MailAddress[], without: ReadonlySet<string>)
  * "reply": Reply-To, else From. "reply-all": that plus the original To, and its Cc as Cc. The student's own addresses are
  * left out. A reply to one's own mail (from the sent folder) goes to that mail's recipients, as mail programs do.
  */
-export function replyRecipients(message: MailMessage, mode: ReplyMode, own: readonly MailAddress[]): { to: MailAddress[]; cc: MailAddress[] } {
+export function replyRecipients(
+  message: MailMessage,
+  mode: ReplyMode,
+  own: readonly MailAddress[],
+): { to: MailAddress[]; cc: MailAddress[] } {
   const ownKeys = new Set(own.map(key));
   const from = message.summary.from;
   const fromSelf = from !== null && ownKeys.has(key(from));

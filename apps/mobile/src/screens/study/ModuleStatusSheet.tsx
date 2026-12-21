@@ -31,7 +31,13 @@ export function ModuleStatusSheet() {
   if (!semesters.includes(next)) semesters.push(next);
   return (
     <SheetScreen title={moduleLabel(study.catalog, module.code)} keyboard>
-      <ModuleStatusEditor module={module} state={stateOf(study.modules, module.code)} catalog={study.catalog} track={study.profile.track} semesters={semesters} />
+      <ModuleStatusEditor
+        module={module}
+        state={stateOf(study.modules, module.code)}
+        catalog={study.catalog}
+        track={study.profile.track}
+        semesters={semesters}
+      />
     </SheetScreen>
   );
 }

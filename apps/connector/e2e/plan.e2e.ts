@@ -33,15 +33,24 @@ describe.runIf(STEP === "plan")("plan", () => {
     const app = appCaller(state);
     const { grant, mcp, tools } = await newConnection(state);
     const write = async (args: Record<string, unknown>) => {
-      const result = (await mcp("tools/call", { name: "update_study_plan", arguments: args })) as { isError?: boolean; structuredContent?: { status: string }; content: { text: string }[] };
-      return result.isError ? { error: (JSON.parse(result.content[0]?.text ?? "{}") as { error: { code: string; message: string } }).error } : { status: result.structuredContent?.status };
+      const result = (await mcp("tools/call", { name: "update_study_plan", arguments: args })) as {
+        isError?: boolean;
+        structuredContent?: { status: string };
+        content: { text: string }[];
+      };
+      return result.isError
+        ? { error: (JSON.parse(result.content[0]?.text ?? "{}") as { error: { code: string; message: string } }).error }
+        : { status: result.structuredContent?.status };
     };
-    const changes = async () => ((await (await app("GET", "/v1/link")).json()) as { plan?: { id: string; connection: string }[] }).plan;
+    const changes = async () =>
+      ((await (await app("GET", "/v1/link")).json()) as { plan?: { id: string; connection: string }[] }).plan;
 
     // `pair` linked as 1.0.0 does: no announcement, so no update_study_plan, and the link's answers carry no plan.
     const before = await tools();
     const unknown = await write({ share: 60 });
-    console.log(`before the app announced the plan: ${before.length} tools, update_study_plan ${unknown.error?.message}`);
+    console.log(
+      `before the app announced the plan: ${before.length} tools, update_study_plan ${unknown.error?.message}`,
+    );
     expect(before).not.toContain("update_study_plan");
     expect(unknown.error).toMatchObject({ code: "invalid_argument", message: 'There is no tool "update_study_plan".' });
     expect(await changes()).toBeUndefined();
@@ -51,8 +60,18 @@ describe.runIf(STEP === "plan")("plan", () => {
     expect(after.slice(-2)).toEqual(["send_flashcards", "update_study_plan"]);
 
     // The chapter rows an app at consent 3 uploads; `pair`'s upload may be less than a minute old.
-    const sealed = await sealSnapshot(platform, key, linkId, withPlanRows(await demoAgentSnapshot(systemClock, CENTRAL)));
-    const upload = () => fetch(`${BASE}/v1/snapshot`, { method: "PUT", headers: { authorization: `Bearer ${state.credential}`, "content-type": "application/octet-stream" }, body: new Blob([new Uint8Array(sealed)]) });
+    const sealed = await sealSnapshot(
+      platform,
+      key,
+      linkId,
+      withPlanRows(await demoAgentSnapshot(systemClock, CENTRAL)),
+    );
+    const upload = () =>
+      fetch(`${BASE}/v1/snapshot`, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${state.credential}`, "content-type": "application/octet-stream" },
+        body: new Blob([new Uint8Array(sealed)]),
+      });
     let uploaded = await upload();
     if (uploaded.status === 429) {
       await new Promise((done) => setTimeout(done, Number(uploaded.headers.get("retry-after") ?? "60") * 1000));
@@ -60,7 +79,9 @@ describe.runIf(STEP === "plan")("plan", () => {
     }
     expect(uploaded.status).toBe(200);
 
-    expect(await write({ module: "S100", understood: "3.2, 4", not_understood: "1", share: 70 })).toEqual({ status: "queued" });
+    expect(await write({ module: "S100", understood: "3.2, 4", not_understood: "1", share: 70 })).toEqual({
+      status: "queued",
+    });
     const unseen = await changes();
     console.log(`while the connection is new: ${unseen?.length} changes listed`);
     expect(unseen).toEqual([]);
@@ -69,12 +90,30 @@ describe.runIf(STEP === "plan")("plan", () => {
     const [listed] = (await changes()) ?? [];
     expect(listed?.connection).toBe(grant);
     const got = (await (await app("GET", `/v1/plan/${listed?.id}`)).json()) as { sealed: string };
-    const opened = await openPlanChange(platform, key, linkId, listed?.id ?? "", new Uint8Array(Buffer.from(got.sealed, "base64url")));
+    const opened = await openPlanChange(
+      platform,
+      key,
+      linkId,
+      listed?.id ?? "",
+      new Uint8Array(Buffer.from(got.sealed, "base64url")),
+    );
     if (opened.kind !== "ok") throw new Error(`the change didn't open: ${opened.kind}`);
-    console.log(`acknowledged: 1 change listed, ${got.sealed.length} characters sealed, opened with K: ${opened.change.understood?.length} ticked`);
-    expect(opened.change).toEqual({ v: 1, module: "S100", semester: "WS 2026/27", understood: ["3/3.2", "4"], notUnderstood: ["1"], share: 70 });
+    console.log(
+      `acknowledged: 1 change listed, ${got.sealed.length} characters sealed, opened with K: ${opened.change.understood?.length} ticked`,
+    );
+    expect(opened.change).toEqual({
+      v: 1,
+      module: "S100",
+      semester: "WS 2026/27",
+      understood: ["3/3.2", "4"],
+      notUnderstood: ["1"],
+      share: 70,
+    });
 
-    const statuses = [(await app("DELETE", `/v1/plan/${listed?.id}`)).status, (await app("DELETE", `/v1/plan/${listed?.id}`)).status];
+    const statuses = [
+      (await app("DELETE", `/v1/plan/${listed?.id}`)).status,
+      (await app("DELETE", `/v1/plan/${listed?.id}`)).status,
+    ];
     console.log(`applied: DELETE ${statuses.join(", then ")}`);
     expect(statuses).toEqual([204, 404]);
 

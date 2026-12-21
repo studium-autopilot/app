@@ -26,7 +26,8 @@ function largeOwnFiles(): DemoOwnFile[] {
     own("", "Stundenplan Tutorien.png"),
     ...range(12).map((week) => own("Mitschriften", `Mitschrift Vorlesung ${two(week)}.pdf`)),
     ...["WS 2022-23", "WS 2023-24", "WS 2024-25", "WS 2025-26"].flatMap((term) => [
-      own("Altklausuren", `Klausur ${term}.pdf`), own("Altklausuren", `Klausur ${term} Lösungsskizze.pdf`),
+      own("Altklausuren", `Klausur ${term}.pdf`),
+      own("Altklausuren", `Klausur ${term} Lösungsskizze.pdf`),
     ]),
     ...range(4).flatMap((lab) => [
       own(`${LAB_FOLDER_ON_DISK}/R Lab ${lab}`, `Lab${lab} eigene Lösung.Rmd`),
@@ -34,7 +35,9 @@ function largeOwnFiles(): DemoOwnFile[] {
       own(`${LAB_FOLDER_ON_DISK}/R Lab ${lab}`, `umfrage_lab${lab} bereinigt.csv`),
     ]),
     ...VIDEO_TITLES.slice(5, 17).map((title) => own(VIDEO_FOLDER_ON_DISK, `Notizen ${title}.pdf`)),
-    ...range(7).map((number) => own(`Übungsblätter/Übungsblatt ${two(number)}`, `Übungsblatt ${two(number)} bearbeitet.pdf`)),
+    ...range(7).map((number) =>
+      own(`Übungsblätter/Übungsblatt ${two(number)}`, `Übungsblatt ${two(number)} bearbeitet.pdf`),
+    ),
     ...range(5).map((number) => own(`Übungsblätter/Übungsblatt ${two(number)}`, `Scan Tutorium ${two(number)}.pdf`)),
   ];
 }

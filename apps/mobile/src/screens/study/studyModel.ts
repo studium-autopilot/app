@@ -1,9 +1,41 @@
 /** The module list of Studium (which modules show, by Teil or as the Studienverlauf, the search) and the module page's agenda. Pure, on core's study rules. */
 import {
-  addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, moduleProcedureOf, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
-  visibleEvents, type CourseSeries, type EventData, type IsoDate, type Milestone, type ModuleCode, type ModuleFacts, type ModuleState, type ModuleStatus,
-  type GradeScale, type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
-  type StudyProgress, type StudyTimeline, type Timetable,
+  addDays,
+  assignment,
+  compareSemesters,
+  entriesBetween,
+  gradeGroups,
+  inPlan,
+  overallGrade,
+  isDone,
+  lastDay,
+  moduleProcedureOf,
+  placement,
+  sameSlot,
+  stateOf,
+  studyTimeline,
+  titleKey,
+  trackRules,
+  visibleEvents,
+  type CourseSeries,
+  type EventData,
+  type IsoDate,
+  type Milestone,
+  type ModuleCode,
+  type ModuleFacts,
+  type ModuleState,
+  type ModuleStatus,
+  type GradeScale,
+  type OrientationRule,
+  type ProgrammeCatalog,
+  type ProgressSemester,
+  type SemesterName,
+  type Session,
+  type StudyData,
+  type StudyEvent,
+  type StudyProgress,
+  type StudyTimeline,
+  type Timetable,
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
 import { milestoneSemester } from "./journeyModel";
@@ -22,14 +54,22 @@ export interface ModuleGroup {
 
 function itemOf(study: StudyData, timeline: StudyTimeline, module: ModuleFacts): ModuleItem {
   const state = stateOf(study.modules, module.code);
-  return { module, state, semester: placement(study.catalog, timeline, module, state, study.profile.track)?.semester ?? null };
+  return {
+    module,
+    state,
+    semester: placement(study.catalog, timeline, module, state, study.profile.track)?.semester ?? null,
+  };
 }
 
 /** Modules in the plan plus everything the student touched (any state row). */
 export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleItem[] {
   return study.catalog.modules
     .filter((module) => module.countsTowardDegree || stateOf(study.modules, module.code))
-    .filter((module) => inPlan(study.catalog, module, stateOf(study.modules, module.code), study.profile.track) || stateOf(study.modules, module.code))
+    .filter(
+      (module) =>
+        inPlan(study.catalog, module, stateOf(study.modules, module.code), study.profile.track) ||
+        stateOf(study.modules, module.code),
+    )
     .map((module) => itemOf(study, timeline, module));
 }
 
@@ -84,7 +124,14 @@ export function gradeParts(study: StudyData): GradePart[] {
   // Rechtswissenschaft's large module, or the small one with Grundlagen des Rechts) would read "0 %, 0 / 0 ECTS benotet".
   return gradeGroups(study.catalog, study.modules, study.profile.track, study.courses)
     .filter((group) => group.total > 0 || group.mean !== null)
-    .map((group) => ({ name: names(group.blocks), weight: group.weight, mean: group.mean, decimals: study.catalog.grades.decimals, graded: group.ects, total: group.total }))
+    .map((group) => ({
+      name: names(group.blocks),
+      weight: group.weight,
+      mean: group.mean,
+      decimals: study.catalog.grades.decimals,
+      graded: group.ects,
+      total: group.total,
+    }))
     .sort((a, b) => a.weight - b.weight);
 }
 
@@ -99,7 +146,9 @@ export function orientationSlots(
   rule: OrientationRule | undefined = trackRules(study.catalog, study.profile.track).orientation,
 ): (ModuleCode | null)[] | null {
   if (!rule) return null;
-  const sizes = rule.modules.map((code) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0).filter((n) => n > 0);
+  const sizes = rule.modules
+    .map((code) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0)
+    .filter((n) => n > 0);
   const slot = sizes.length ? Math.min(...sizes) : rule.requiredEcts;
   const count = Math.max(1, Math.ceil(rule.requiredEcts / slot));
   const filled = passed.flatMap((code) => {
@@ -151,7 +200,11 @@ export function byBlock(study: StudyData, items: readonly ModuleItem[]): ModuleG
     label: block.name,
     items: items.filter((i) => blockOf(i) === block.id).sort(byCode),
   }));
-  const outside = { key: "outside", label: OUTSIDE_BLOCKS, items: items.filter((i) => blockOf(i) === null).sort(byCode) };
+  const outside = {
+    key: "outside",
+    label: OUTSIDE_BLOCKS,
+    items: items.filter((i) => blockOf(i) === null).sort(byCode),
+  };
   return [...groups, outside].filter((g) => g.items.length);
 }
 
@@ -170,28 +223,43 @@ export interface SemesterGroup {
  * may choose there and the milestones the path draws in it (`milestoneSemester`); empty future semesters drop out. Then the
  * modules without a semester.
  */
-export function semesterGroups(study: StudyData, progress: StudyProgress, items: readonly ModuleItem[]): SemesterGroup[] {
+export function semesterGroups(
+  study: StudyData,
+  progress: StudyProgress,
+  items: readonly ModuleItem[],
+): SemesterGroup[] {
   const listed = new Set(items.map((i) => i.module.code));
   const groups = progress.semesters.map((semester): SemesterGroup => {
     const name = semester.entry.semester.name;
-    const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)].filter((code) => !listed.has(code));
+    const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)].filter(
+      (code) => !listed.has(code),
+    );
     // As the grid has them: a module the model plan spreads (SQ100) belongs to both of its semesters.
     const here = new Set(semester.modules.map((m) => m.code));
     return {
       key: name,
       semester,
       items: items.filter((i) => here.has(i.module.code)),
-      choosable: study.catalog.modules.filter((m) => outside.includes(m.code)).map((module) => itemOf(study, progress.timeline, module)),
+      choosable: study.catalog.modules
+        .filter((m) => outside.includes(m.code))
+        .map((module) => itemOf(study, progress.timeline, module)),
       milestones: progress.milestones.filter((m) => milestoneSemester(progress, m) === name),
     };
   });
-  const shown = groups.filter((g) => g.semester?.when !== "future" || g.items.length || g.milestones.length || g.choosable.length);
+  const shown = groups.filter(
+    (g) => g.semester?.when !== "future" || g.items.length || g.milestones.length || g.choosable.length,
+  );
   const open = items.filter((i) => i.semester === null);
   return open.length ? [...shown, { key: "none", semester: null, items: open, choosable: [], milestones: [] }] : shown;
 }
 
 export function timelineOf(study: StudyData, today: IsoDate): StudyTimeline {
-  return studyTimeline(study.profile, study.calendar, today, trackRules(study.catalog, study.profile.track).regularStudySemesters);
+  return studyTimeline(
+    study.profile,
+    study.calendar,
+    today,
+    trackRules(study.catalog, study.profile.track).regularStudySemesters,
+  );
 }
 
 /** The thesis of some track of the programme. */
@@ -216,7 +284,9 @@ export function isThesis(catalog: ProgrammeCatalog, code: ModuleCode): boolean {
  * otherwise, courses outside the regulations (the preparatory course) not at all.
  */
 export function hasExam(catalog: ProgrammeCatalog, module: ModuleFacts): boolean {
-  const standsForCourses = Object.values(catalog.rules).some((rules) => rules.blocks.some(({ pool }) => pool.kind === "own" && pool.module === module.code));
+  const standsForCourses = Object.values(catalog.rules).some((rules) =>
+    rules.blocks.some(({ pool }) => pool.kind === "own" && pool.module === module.code),
+  );
   return module.countsTowardDegree && !standsForCourses && !isThesis(catalog, module.code);
 }
 
@@ -226,7 +296,11 @@ export function hasExam(catalog: ProgrammeCatalog, module: ModuleFacts): boolean
  * today), "Termin folgt" while one is still expected ("pending"), or nothing. A passed module without a known date has no cell:
  * "Termin folgt" beside "bestanden" contradicted it (review o3, B110). A recognised module was never sat here, so none either.
  */
-export function examFact(exam: { date: IsoDate } | null, status: ModuleStatus, examExpected: boolean): "next" | "taken" | "pending" | null {
+export function examFact(
+  exam: { date: IsoDate } | null,
+  status: ModuleStatus,
+  examExpected: boolean,
+): "next" | "taken" | "pending" | null {
   if (status === "recognised") return null;
   if (isDone(status)) return exam ? "taken" : null;
   if (exam) return "next";
@@ -234,7 +308,9 @@ export function examFact(exam: { date: IsoDate } | null, status: ModuleStatus, e
 }
 
 /** A session's `ilias`: the title of the ILIAS calendar's session at its slot, which its row stands for ("Session 6: …"). */
-export type AgendaItem = { kind: "session"; series: CourseSeries; session: Session; ilias?: string } | { kind: "event"; event: StudyEvent };
+export type AgendaItem =
+  | { kind: "session"; series: CourseSeries; session: Session; ilias?: string }
+  | { kind: "event"; event: StudyEvent };
 
 /**
  * "Als Nächstes" on a module page: its next three sessions (within three weeks, cancelled ones left out) and dates, in time
@@ -245,17 +321,31 @@ export type AgendaItem = { kind: "session"; series: CourseSeries; session: Sessi
  * (`iliasDateEvents`): the session's row stands for both and carries its title, as Heute's session sheet does (review b3:
  * B290's seminar listed from Alma and from ILIAS; then it lost "Session 6: Global Value Chains").
  */
-export function moduleAgenda(data: EventData, timetable: Timetable, code: ModuleCode, today: IsoDate, minute: number): AgendaItem[] {
+export function moduleAgenda(
+  data: EventData,
+  timetable: Timetable,
+  code: ModuleCode,
+  today: IsoDate,
+  minute: number,
+): AgendaItem[] {
   const done = isDone(stateOf(data.modules, code)?.status ?? "open");
-  const ended = (date: IsoDate, endMinute: number | undefined) => date === today && endMinute !== undefined && endMinute <= minute;
+  const ended = (date: IsoDate, endMinute: number | undefined) =>
+    date === today && endMinute !== undefined && endMinute <= minute;
   const moduleEvents = visibleEvents(data, today).filter((e) => e.moduleCode === code);
-  const iliasTitle = (session: Session) => moduleEvents.find((e) => e.category === "teaching" && namesSession(e, [session]))?.title;
+  const iliasTitle = (session: Session) =>
+    moduleEvents.find((e) => e.category === "teaching" && namesSession(e, [session]))?.title;
   const sessions = (done ? [] : entriesBetween(timetable, today, addDays(today, 21)))
-    .filter((e) => e.series.moduleCode === code && e.session.status !== "cancelled" && !ended(e.session.date, e.session.endMinute))
+    .filter(
+      (e) =>
+        e.series.moduleCode === code && e.session.status !== "cancelled" && !ended(e.session.date, e.session.endMinute),
+    )
     .slice(0, 3)
     .map(({ series, session }) => {
       const ilias = iliasTitle(session);
-      return { at: at(session.date, session.startMinute), item: { kind: "session", series, session, ...(ilias ? { ilias } : {}) } as const };
+      return {
+        at: at(session.date, session.startMinute),
+        item: { kind: "session", series, session, ...(ilias ? { ilias } : {}) } as const,
+      };
     });
   const own = new Set(timetable.series.filter((s) => s.moduleCode === code).map((s) => s.id));
   const taught = timetable.sessions.filter((s) => own.has(s.seriesId));
@@ -276,13 +366,17 @@ const at = (date: IsoDate, minute: number) => `${date}${String(minute).padStart(
 function namesSession(event: StudyEvent, sessions: readonly Session[]): boolean {
   const { startMinute, endMinute } = event;
   if (event.source !== "ilias" || startMinute === undefined) return false;
-  return sessions.some((s) => s.date === event.start && sameSlot(s, { startMinute, ...(endMinute !== undefined ? { endMinute } : {}) }));
+  return sessions.some(
+    (s) => s.date === event.start && sameSlot(s, { startMinute, ...(endMinute !== undefined ? { endMinute } : {}) }),
+  );
 }
 
 /** The module's course page in Alma, from the student's Alma timetable: the newest semester's lecture first. */
 export function almaPage(timetable: Timetable, code: ModuleCode): string | null {
   const linked = timetable.series
     .filter((s) => s.moduleCode === code && s.sourceUrl)
-    .sort((a, b) => compareSemesters(b.semester, a.semester) || Number(b.kind === "lecture") - Number(a.kind === "lecture"));
+    .sort(
+      (a, b) => compareSemesters(b.semester, a.semester) || Number(b.kind === "lecture") - Number(a.kind === "lecture"),
+    );
   return linked[0]?.sourceUrl ?? null;
 }

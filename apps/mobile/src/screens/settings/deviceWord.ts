@@ -8,4 +8,10 @@ import type { DeviceWord } from "./storageText";
  * picked (`folderChoice`) and which has no iCloud.
  */
 export const deviceWord = (): DeviceWord =>
-  desktopScreens() ? "PC" : Platform.OS === "android" ? "Android" : Platform.OS === "ios" && Platform.isPad ? "iPad" : "iPhone";
+  desktopScreens()
+    ? "PC"
+    : Platform.OS === "android"
+      ? "Android"
+      : Platform.OS === "ios" && Platform.isPad
+        ? "iPad"
+        : "iPhone";

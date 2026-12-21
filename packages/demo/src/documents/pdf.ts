@@ -19,7 +19,17 @@ export interface PdfOptions {
 
 /** Characters outside Latin-1 that WinAnsiEncoding has. Anything else throws: a demo file must not show "?" for a symbol. */
 const WIN_ANSI: Readonly<Record<string, number>> = {
-  "€": 0x80, "‚": 0x82, "„": 0x84, "…": 0x85, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97,
+  "€": 0x80,
+  "‚": 0x82,
+  "„": 0x84,
+  "…": 0x85,
+  "‘": 0x91,
+  "’": 0x92,
+  "“": 0x93,
+  "”": 0x94,
+  "•": 0x95,
+  "–": 0x96,
+  "—": 0x97,
   "−": 0x96,
 };
 
@@ -36,7 +46,14 @@ function pdfString(text: string): string {
   return `${out})`;
 }
 
-function contentStream(page: PdfPage, number: number, total: number, options: PdfOptions, width: number, height: number): string {
+function contentStream(
+  page: PdfPage,
+  number: number,
+  total: number,
+  options: PdfOptions,
+  width: number,
+  height: number,
+): string {
   const left = 56;
   const ops: string[] = [
     "0.45 g",
@@ -66,7 +83,8 @@ export function pdfDocument(pages: readonly PdfPage[], options: PdfOptions): Uin
   pages.forEach((page, index) => {
     const id = 5 + index * 2;
     const stream = contentStream(page, index + 1, pages.length, options, width, height);
-    objects[id] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] ` +
+    objects[id] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] ` +
       `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${id + 1} 0 R >>`;
     objects[id + 1] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   });

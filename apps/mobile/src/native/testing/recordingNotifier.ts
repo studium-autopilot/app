@@ -1,5 +1,11 @@
 /** For tests: a `Notifier` that records what would be scheduled and shown. */
-import type { NotificationContent, NotificationPermission, Notifier, NotificationTarget, ScheduledNotification } from "../notifier";
+import type {
+  NotificationContent,
+  NotificationPermission,
+  Notifier,
+  NotificationTarget,
+  ScheduledNotification,
+} from "../notifier";
 
 /**
  * `scheduled` and `presented` hold what the student reads (title and body; a scheduled one with its id and time), `targets` and

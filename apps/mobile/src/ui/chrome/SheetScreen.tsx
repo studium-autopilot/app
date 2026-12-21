@@ -25,7 +25,11 @@ export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, ga
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const Float = useSheetFloat();
   const screen = (
-    <Screen keyboard={keyboard} gap={gap} header={<SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />}>
+    <Screen
+      keyboard={keyboard}
+      gap={gap}
+      header={<SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />}
+    >
       {children}
     </Screen>
   );

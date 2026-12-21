@@ -1,4 +1,13 @@
-import { groupSlots, weekday, type Address, type Audience, type BerlinTime, type Contact, type HoursKind, type OfficeHours } from "@studium-autopilot/core";
+import {
+  groupSlots,
+  weekday,
+  type Address,
+  type Audience,
+  type BerlinTime,
+  type Contact,
+  type HoursKind,
+  type OfficeHours,
+} from "@studium-autopilot/core";
 import { joinParts, time, typeset, weeklyHours } from "../../ui/text";
 
 /**
@@ -26,8 +35,10 @@ export function todayLabel(contact: Contact, now: BerlinTime): string | null {
     if (hours.kind === "mail") continue;
     const phone = hours.kind === "phone" ? " telefonisch" : "";
     for (const group of groupSlots(hours.slots).filter((g) => g.weekdays.includes(today))) {
-      if (group.end !== undefined && group.start <= now.minute && now.minute < group.end) return `jetzt${phone} bis ${time(group.end)}`;
-      if (group.start > now.minute && (!later || group.start < later.start)) later = { start: group.start, phone: Boolean(phone) };
+      if (group.end !== undefined && group.start <= now.minute && now.minute < group.end)
+        return `jetzt${phone} bis ${time(group.end)}`;
+      if (group.start > now.minute && (!later || group.start < later.start))
+        later = { start: group.start, phone: Boolean(phone) };
     }
   }
   return later ? `heute${later.phone ? " telefonisch" : ""} ab ${time(later.start)}` : null;
@@ -43,7 +54,11 @@ export const HOURS_WORD: Readonly<Record<HoursKind, string>> = {
   mail: "Sprechstunde",
 };
 
-const AUDIENCE_WORD: Readonly<Record<Audience, string>> = { bachelor: "Bachelor", master: "Master", teaching: "Lehramt" };
+const AUDIENCE_WORD: Readonly<Record<Audience, string>> = {
+  bachelor: "Bachelor",
+  master: "Master",
+  teaching: "Lehramt",
+};
 
 /**
  * The label of a group of hours: how they work ("Mit Termin"), and whom they are for where the card shows several groups for
@@ -90,7 +105,10 @@ export function hoursDetail(hours: OfficeHours): string {
     ...[
       hours.room ?? "",
       // "Mi Stoppel" stays on one line: a day and its name read as one.
-      (hours.who ?? "").split(", ").map((part) => part.replace(/ /g, "\u00a0")).join(", "),
+      (hours.who ?? "")
+        .split(", ")
+        .map((part) => part.replace(/ /g, "\u00a0"))
+        .join(", "),
       hours.online ? "oder online" : "",
       hours.kind === "phone" ? (hours.phone ?? "") : "",
       hours.kind === "counter" ? "Abgabe und Abholung, keine Beratung" : "",
@@ -102,7 +120,9 @@ export function hoursDetail(hours: OfficeHours): string {
 export function contactLines(contact: Contact): number {
   // Measured on the iPad (r2 shots, 12.11.): a card without hours or people is about 8.5 lines (padding, head, address, one row
   // of buttons); each hours line adds one, each further group of hours a gap, a person 2.3, a second row of buttons 2.
-  const groups = contact.hours.map((h) => (h.kind === "mail" ? 1 : groupSlots(h.slots).length) + (hoursDetail(h) ? 1 : 0));
+  const groups = contact.hours.map(
+    (h) => (h.kind === "mail" ? 1 : groupSlots(h.slots).length) + (hoursDetail(h) ? 1 : 0),
+  );
   const actions = contactActions(contact);
   const buttons = 1 + [actions.booking, actions.email, actions.phone].filter(Boolean).length;
   const hours = groups.reduce((sum, lines) => sum + lines, 0) + 0.4 * Math.max(0, groups.length - 1);
@@ -114,24 +134,32 @@ export function addressLine(address: Address, room?: string): string {
   return keepNumbers(room ? `${address.street}, ${room}` : address.street);
 }
 
-const placeQuery = (address: Address): string => encodeURIComponent(`${address.street}, ${address.postcode} ${address.city}`);
+const placeQuery = (address: Address): string =>
+  encodeURIComponent(`${address.street}, ${address.postcode} ${address.city}`);
 
 /**
  * A map at the address in the browser. iOS and the web: Apple Maps, which on an iPhone or iPad opens the Maps app. Android
  * (`os`, `Platform.OS`): Google Maps, for a phone where no map app takes the address (`openAddress`).
  */
 export function mapsUrl(address: Address, os = "ios"): string {
-  return os === "android" ? `https://www.google.com/maps/search/?api=1&query=${placeQuery(address)}` : `https://maps.apple.com/?address=${placeQuery(address)}`;
+  return os === "android"
+    ? `https://www.google.com/maps/search/?api=1&query=${placeQuery(address)}`
+    : `https://maps.apple.com/?address=${placeQuery(address)}`;
 }
 
 /** What a screen reader says a tap on the address does: Android names no Apple app. */
-export const mapsHint = (os = "ios"): string => (os === "android" ? "Öffnet die Adresse in Karten" : "Öffnet Apple Karten");
+export const mapsHint = (os = "ios"): string =>
+  os === "android" ? "Öffnet die Adresse in Karten" : "Öffnet Apple Karten";
 
 /**
  * Opens the address where a student on that platform looks for it. Android asks for the student's map app (`geo:`) and opens
  * `mapsUrl` only when no app takes it (`open` rejects then); iOS and the web open `mapsUrl` as they always did.
  */
-export async function openAddress(address: Address, os: string, open: (url: string) => Promise<unknown>): Promise<void> {
+export async function openAddress(
+  address: Address,
+  os: string,
+  open: (url: string) => Promise<unknown>,
+): Promise<void> {
   if (os === "android") {
     try {
       await open(`geo:0,0?q=${placeQuery(address)}`);
@@ -149,7 +177,11 @@ export const mailUrl = (email: string): string => `mailto:${email}`;
 export const telUrl = (phone: string): string => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 /** The card's actions: where to book (the first shown hours that have it), whom to write, whom to call. */
-export function contactActions(contact: Contact): { booking: string | null; email: string | null; phone: string | null } {
+export function contactActions(contact: Contact): {
+  booking: string | null;
+  email: string | null;
+  phone: string | null;
+} {
   return {
     booking: contact.hours.find((h) => h.booking)?.booking ?? null,
     email: contact.hours.find((h) => h.email)?.email ?? contact.email ?? null,

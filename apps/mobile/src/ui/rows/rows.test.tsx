@@ -35,7 +35,9 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     const rowBtn = tree.findByRole("button");
     expect(rowBtn.props.accessibilityState).toEqual({ checked: false, expanded: true });
     expect(rowBtn.props.accessibilityActions).toEqual([{ name: "toggle", label: "Abhaken" }]);
-    (rowBtn.props.onAccessibilityAction as (e: { nativeEvent: { actionName: string } }) => void)({ nativeEvent: { actionName: "toggle" } });
+    (rowBtn.props.onAccessibilityAction as (e: { nativeEvent: { actionName: string } }) => void)({
+      nativeEvent: { actionName: "toggle" },
+    });
     expect(onToggle).toHaveBeenCalledTimes(1);
 
     const checkbox = tree.findByRole("checkbox");
@@ -79,7 +81,10 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
 
   it("SwitchRow toggles via row press and exposes switch role and checked state", () => {
     const onChange = vi.fn();
-    const tree = renderUi(<SwitchRow title="Mitteilungen" detail="Nur Pflichttermine" value={false} onChange={onChange} />, { os: "ios" });
+    const tree = renderUi(
+      <SwitchRow title="Mitteilungen" detail="Nur Pflichttermine" value={false} onChange={onChange} />,
+      { os: "ios" },
+    );
     const row = tree.findByRole("switch");
     expect(row.props.accessibilityState).toEqual({ checked: false });
     expect(press(row)).toBe(true);
@@ -103,10 +108,9 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(onChange).toHaveBeenCalledWith(false);
 
     // On web, the native Switch stays accessible directly.
-    const webToggle = renderUi(
-      <SettingRow symbol="bell" title="Prüfungen" toggle={{ value: false, onChange }} />,
-      { os: "web" },
-    );
+    const webToggle = renderUi(<SettingRow symbol="bell" title="Prüfungen" toggle={{ value: false, onChange }} />, {
+      os: "web",
+    });
     expect(webToggle.findByType("Switch").props.accessible).toBeUndefined();
 
     // Disabled rows dim as a whole and refuse presses.

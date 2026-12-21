@@ -50,17 +50,30 @@ export function mayEnterDemo(rt: Runtime): boolean {
   if (rt.device.demo) return true;
   const { user } = rt;
   const ownData =
-    user.modules.length > 0 || user.courses.length > 0 || user.eventStates.length > 0 || user.ownEvents.length > 0 ||
-    user.hiddenSeries.size > 0 || user.todos.length > 0 || user.ticks.length > 0 || user.ownLists.length > 0 || user.planSettings !== null ||
-    user.planDay !== null || user.follows.size > 0 || user.hiddenTopics.size > 0 || user.groupChoices.size > 0 ||
-    rt.learning.decks.length > 0 || rt.learning.notes.length > 0;
+    user.modules.length > 0 ||
+    user.courses.length > 0 ||
+    user.eventStates.length > 0 ||
+    user.ownEvents.length > 0 ||
+    user.hiddenSeries.size > 0 ||
+    user.todos.length > 0 ||
+    user.ticks.length > 0 ||
+    user.ownLists.length > 0 ||
+    user.planSettings !== null ||
+    user.planDay !== null ||
+    user.follows.size > 0 ||
+    user.hiddenTopics.size > 0 ||
+    user.groupChoices.size > 0 ||
+    rt.learning.decks.length > 0 ||
+    rt.learning.notes.length > 0;
   const setUp = rt.connectorLinked || rt.device.mirror.consentedAt !== null;
   return !rt.login.stored && !ownData && !setUp;
 }
 
 /** The demo student's ticks come by number and title, like the plugin's; `matchTicks` finds their chapters in the current lists. */
 function keyedTicks(ticks: readonly TickRecord[], lists: readonly ChapterList[]): TickWrite[] {
-  return lists.flatMap((list) => matchTicks(ticks, list).matched.map((m) => ({ key: m.key, moduleCode: m.tick.moduleCode, done: true })));
+  return lists.flatMap((list) =>
+    matchTicks(ticks, list).matched.map((m) => ({ key: m.key, moduleCode: m.tick.moduleCode, done: true })),
+  );
 }
 
 async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Promise<void> {
@@ -82,7 +95,20 @@ async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Prom
       for (const [index, note] of parseCardText(text).notes.entries()) {
         const id = note.id ?? newNoteId(random, (candidate) => taken.has(candidate));
         taken.add(id);
-        await putNote(tx, { id, deckId: deck.id, kind: note.kind, front: note.front, back: note.back, chapter: note.chapter, position: index, sourceKey: null }, at);
+        await putNote(
+          tx,
+          {
+            id,
+            deckId: deck.id,
+            kind: note.kind,
+            front: note.front,
+            back: note.back,
+            chapter: note.chapter,
+            position: index,
+            sourceKey: null,
+          },
+          at,
+        );
       }
     }
     for (const event of data.learningEvents) await insertEvent(tx, event);
@@ -132,14 +158,24 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
  * start (docs/demo.md), and the real-size demo's own files are in their folders (`writeDemoOwnFiles`). Returns that second report; null outside this one moment. `demoPublished` is stored last: an app killed
  * before it publishes again at the next refresh, one killed after it compares the Alma timetable then (`comparesAlma`).
  */
-export async function publishDemoVersion(rt: Runtime, first: SyncReport, sync: () => Promise<SyncReport>): Promise<SyncReport | null> {
+export async function publishDemoVersion(
+  rt: Runtime,
+  first: SyncReport,
+  sync: () => Promise<SyncReport>,
+): Promise<SyncReport | null> {
   const demo = rt.demoTransport;
   if (!rt.device.demo || rt.device.demoPublished || !demo || first.stop !== null) return null;
   // The demo student has opened everything older than two days: only recent files are "neu", and the B180 slides can show
   // "neue Fassung" (a new version is compared with the acknowledged one).
   const twoDaysAgo = addDays(berlinToday(rt.deps.clock), -2);
-  const old = (await rt.documentStore.documents()).filter((d) => d.file === "local" && d.modifiedDate !== null && d.modifiedDate < twoDaysAgo);
-  await markSeen(rt.documentStore, old.map((d) => d.id), rt.deps.clock);
+  const old = (await rt.documentStore.documents()).filter(
+    (d) => d.file === "local" && d.modifiedDate !== null && d.modifiedDate < twoDaysAgo,
+  );
+  await markSeen(
+    rt.documentStore,
+    old.map((d) => d.id),
+    rt.deps.clock,
+  );
   demo.publishNewVersions();
   // Every container is due again, or the adaptive revisit (1 h after a listing) would leave the new version unseen for an hour.
   const now = rt.deps.clock.now();

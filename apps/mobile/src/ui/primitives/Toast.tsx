@@ -65,6 +65,14 @@ function ToastView({ message, onClose }: { message: ToastMessage; onClose: () =>
 
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: SPACE.l, right: SPACE.l, alignItems: "center" },
-  toast: { flexDirection: "row", alignItems: "center", gap: SPACE.m, borderRadius: RADIUS.card, paddingVertical: SPACE.m, paddingHorizontal: SPACE.l, maxWidth: 520 },
+  toast: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.m,
+    borderRadius: RADIUS.card,
+    paddingVertical: SPACE.m,
+    paddingHorizontal: SPACE.l,
+    maxWidth: 520,
+  },
   text: { flexShrink: 1 },
 });

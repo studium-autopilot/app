@@ -38,7 +38,12 @@ const SCREENS = [
   { name: "01-heute", route: "/", scroll: [0, 120] },
   { name: "02-unterlagen", route: "/studium/S100", scroll: [0, 0] },
   { name: "03-termine", route: "/termine", prepare: ownDeadlineThenDecember, scroll: [0, 40] },
-  { name: "04-studium", route: "/studium", prepare: (page) => page.getByText("Semester als Spalten", { exact: true }).first().click(), scroll: [0, 40] },
+  {
+    name: "04-studium",
+    route: "/studium",
+    prepare: (page) => page.getByText("Semester als Spalten", { exact: true }).first().click(),
+    scroll: [0, 40],
+  },
   { name: "05-lernplan", route: "/lernplan", scroll: [0, 0] },
   { name: "06-postfach", route: "/postfach", scroll: [0, 0] },
 ];
@@ -70,7 +75,10 @@ let failed;
 try {
   const page = await app.firstWindow();
   page.on("pageerror", (error) => console.error(`page error: ${error.message}`));
-  await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [WIDTH, HEIGHT]);
+  await app.evaluate(
+    ({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h),
+    [WIDTH, HEIGHT],
+  );
   await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
   const shot = (path) => page.screenshot({ path, clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT } });
   if (demoLogin) failed = !(await walkDemoLogin(page, shot, resolve(demoLogin)));
@@ -87,12 +95,18 @@ async function shootListing(app, page, shot) {
   mkdirSync(out, { recursive: true });
   // The first refresh brings the demo's second version (docs/demo.md): its notice on Heute says it has arrived.
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
-  await page.getByText(/\d Änderungen/).first().waitFor({ timeout: 120_000 });
+  await page
+    .getByText(/\d Änderungen/)
+    .first()
+    .waitFor({ timeout: 120_000 });
   let fits = true;
   for (const screen of SCREENS) {
     const { name, route } = screen;
     if (route !== "/") {
-      await page.evaluate(([query, to]) => window.location.assign(`/${query}&saRoute=${encodeURIComponent(to)}`), [QUERY, route]);
+      await page.evaluate(
+        ([query, to]) => window.location.assign(`/${query}&saRoute=${encodeURIComponent(to)}`),
+        [QUERY, route],
+      );
       await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
     }
     await page.waitForTimeout(4000);
@@ -128,10 +142,14 @@ async function frame(page, { name, scroll: [from, to] }) {
   let first = null;
   for (let y = from; y <= to; y += 2) {
     const at = await page.evaluate(scrollPage, y);
-    await page.evaluate(() => new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done))));
+    await page.evaluate(
+      () => new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done))),
+    );
     const failures = await page.evaluate(FRAMING_SOURCE);
     if (failures.length === 0) {
-      console.log(`${name}: framed at ${at} px, nothing under a floating control, no line cut by the window or a scroll view`);
+      console.log(
+        `${name}: framed at ${at} px, nothing under a floating control, no line cut by the window or a scroll view`,
+      );
       return true;
     }
     first ??= failures;
@@ -141,12 +159,19 @@ async function frame(page, { name, scroll: [from, to] }) {
   if (fallback) {
     await page.evaluate(scrollPage, fallback.at);
     await page.waitForTimeout(300);
-    for (const failure of fallback.failures) console.log(`${name}: framed at ${fallback.at} px; the edge cuts "${failure.text}" (${failure.shown} of ${failure.of} px show)`);
+    for (const failure of fallback.failures)
+      console.log(
+        `${name}: framed at ${fallback.at} px; the edge cuts "${failure.text}" (${failure.shown} of ${failure.of} px show)`,
+      );
     return true;
   }
   await page.evaluate(scrollPage, from);
   for (const failure of first) {
-    console.log(failure.kind === "covered" ? `${name}: covered "${failure.text}" under "${failure.control}"` : `${name}: edge "${failure.text}" (${failure.shown} of ${failure.of} px)`);
+    console.log(
+      failure.kind === "covered"
+        ? `${name}: covered "${failure.text}" under "${failure.control}"`
+        : `${name}: edge "${failure.text}" (${failure.shown} of ${failure.of} px)`,
+    );
   }
   return false;
 }
@@ -176,7 +201,8 @@ async function reportFit(page, name) {
     console.log(`${name}: every text fits`);
     return true;
   }
-  for (const failure of failures) console.log(`${name}: ${failure.kind} "${failure.text}" (${failure.marked ?? failure.word})`);
+  for (const failure of failures)
+    console.log(`${name}: ${failure.kind} "${failure.text}" (${failure.marked ?? failure.word})`);
   return false;
 }
 
@@ -203,7 +229,14 @@ async function walkDemoLogin(page, shot, out) {
     const userName = page.getByLabel("Benutzername", { exact: true });
     if (await userName.isVisible().catch(() => false)) break;
     const heading = await page.evaluate(() => document.querySelector("[role=heading]")?.textContent ?? "");
-    await record(`schritt-${heading.replace(/­/g, "").replace(/[^A-Za-zÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || i + 1}`);
+    await record(
+      `schritt-${
+        heading
+          .replace(/­/g, "")
+          .replace(/[^A-Za-zÄÖÜäöüß]+/g, "-")
+          .replace(/^-|-$/g, "") || i + 1
+      }`,
+    );
     await click("Weiter");
   }
   await page.getByLabel("Benutzername", { exact: true }).fill("demo");
@@ -211,7 +244,10 @@ async function walkDemoLogin(page, shot, out) {
   await record("uni-login");
   await click("Verbinden");
   const deadline = page.getByText("Abgabe Übungsblatt 4").first();
-  const arrived = await deadline.waitFor({ timeout: 120_000 }).then(() => true, () => false);
+  const arrived = await deadline.waitFor({ timeout: 120_000 }).then(
+    () => true,
+    () => false,
+  );
   await page.waitForTimeout(6000);
   await record(arrived ? "heute" : "kein-heute");
   console.log(arrived ? "demo login: Heute shows the demo's next deadline" : "demo login: Heute never showed the demo");

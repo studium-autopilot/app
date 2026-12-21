@@ -39,7 +39,8 @@ function controlValue(element: ElementNode): string | null {
   }
   const type = controlType(element);
   if (NEVER_SENT.has(type)) return null;
-  if (type === "checkbox" || type === "radio") return hasAttr(element, "checked") ? (hasAttr(element, "value") ? attr(element, "value") : "on") : null;
+  if (type === "checkbox" || type === "radio")
+    return hasAttr(element, "checked") ? (hasAttr(element, "value") ? attr(element, "value") : "on") : null;
   return attr(element, "value");
 }
 
@@ -49,12 +50,16 @@ function controlType(element: ElementNode): string {
 
 /** Buttons are never fields; only submit and image buttons are listed (they could be clicked to send the form). */
 function isButton(element: ElementNode): boolean {
-  return element.name === "button" || (element.name === "input" && ["submit", "image", "reset", "button"].includes(controlType(element)));
+  return (
+    element.name === "button" ||
+    (element.name === "input" && ["submit", "image", "reset", "button"].includes(controlType(element)))
+  );
 }
 
 export function readForms(root: ElementNode, documentUrl: string): HtmlForm[] {
   const baseElement = findFirst(root, (e) => e.name === "base" && hasAttr(e, "href"));
-  const base = (baseElement && resolveUrl(attr(baseElement, "href").replace(/[\t\n\r]/g, ""), documentUrl)) || documentUrl;
+  const base =
+    (baseElement && resolveUrl(attr(baseElement, "href").replace(/[\t\n\r]/g, ""), documentUrl)) || documentUrl;
   const forms = findAll(root, (e) => e.name === "form");
   const byId = new Map<string, ElementNode>();
   for (const form of forms) if (form.attrs.id && !byId.has(form.attrs.id)) byId.set(form.attrs.id, form);
@@ -64,7 +69,9 @@ export function readForms(root: ElementNode, documentUrl: string): HtmlForm[] {
     if (owner) owned.get(owner)?.push(control);
   }
   return forms.map((form) => {
-    const rawAction = attr(form, "action").replace(/[\t\n\r]/g, "").trim();
+    const rawAction = attr(form, "action")
+      .replace(/[\t\n\r]/g, "")
+      .trim();
     const method = attr(form, "method").trim().toUpperCase();
     const result: HtmlForm = {
       action: rawAction ? (resolveUrl(rawAction, base) ?? rawAction) : documentUrl,

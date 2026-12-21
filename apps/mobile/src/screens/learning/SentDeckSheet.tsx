@@ -9,7 +9,17 @@ import { useNow } from "../model/useNow";
 import { failureText } from "../settings/assistantText";
 import { ModuleLine } from "../shared/ModuleLine";
 import { noteMeta, noteTitle } from "./cardText";
-import { BROKEN_TEXT, FAILED_TEXT, keptLine, SAMPLE_NOTES, sampleLabel, sentDeckAdds, sentDeckLine, sentDeckModule, takenText } from "./sentDeckText";
+import {
+  BROKEN_TEXT,
+  FAILED_TEXT,
+  keptLine,
+  SAMPLE_NOTES,
+  sampleLabel,
+  sentDeckAdds,
+  sentDeckLine,
+  sentDeckModule,
+  takenText,
+} from "./sentDeckText";
 import { goBack } from "../../runtime/navigation";
 
 /**
@@ -40,7 +50,11 @@ export function SentDeckSheet() {
   }
   return (
     <SheetScreen title="Kartenstapel" closeLabel="Abbrechen" gap={SPACE.l}>
-      {opened === null || opened === "broken" ? <Unopened row={row} text={opened === "broken" ? BROKEN_TEXT : asked ? failureText("offline", null) : null} /> : <Content row={row} content={opened} />}
+      {opened === null || opened === "broken" ? (
+        <Unopened row={row} text={opened === "broken" ? BROKEN_TEXT : asked ? failureText("offline", null) : null} />
+      ) : (
+        <Content row={row} content={opened} />
+      )}
       <Actions row={row} loading={opened === null && !asked} busy={busy} setBusy={setBusy} />
     </SheetScreen>
   );
@@ -90,7 +104,17 @@ function Content({ row, content }: { row: SentDeckRow; content: SentDeckContent 
 
 type Busy = "take" | "discard" | null;
 
-function Actions({ row, loading, busy, setBusy }: { row: SentDeckRow; loading: boolean; busy: Busy; setBusy: (busy: Busy) => void }) {
+function Actions({
+  row,
+  loading,
+  busy,
+  setBusy,
+}: {
+  row: SentDeckRow;
+  loading: boolean;
+  busy: Busy;
+  setBusy: (busy: Busy) => void;
+}) {
   const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const toast = useToast();
@@ -125,8 +149,25 @@ function Actions({ row, loading, busy, setBusy }: { row: SentDeckRow; loading: b
     ]);
   return (
     <View style={styles.buttons}>
-      {row.opened !== "broken" ? <Button label="Übernehmen" variant="main" wide busy={busy === "take" || loading} disabled={!content || busy !== null} onPress={take} /> : null}
-      <Button label="Verwerfen" variant="quiet" destructive wide busy={busy === "discard"} disabled={busy !== null} onPress={discard} />
+      {row.opened !== "broken" ? (
+        <Button
+          label="Übernehmen"
+          variant="main"
+          wide
+          busy={busy === "take" || loading}
+          disabled={!content || busy !== null}
+          onPress={take}
+        />
+      ) : null}
+      <Button
+        label="Verwerfen"
+        variant="quiet"
+        destructive
+        wide
+        busy={busy === "discard"}
+        disabled={busy !== null}
+        onPress={discard}
+      />
     </View>
   );
 }

@@ -21,9 +21,20 @@ const mppsc = mppscJson as unknown as ProgrammeCatalog;
 const ekw = ekwJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const part = (ects: number): OwnCourse => ({ id: "seminar", title: "Compact seminar", ects, passed: true, block: "partial" });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const part = (ects: number): OwnCourse => ({
+  id: "seminar",
+  title: "Compact seminar",
+  ects,
+  passed: true,
+  block: "partial",
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 
 describe("M.A. Peace Research and International Relations, PO 2024", () => {
   // Basics 51; whole electives M5 and M6 (24), M15 (12) and one compact seminar of M14 (3); the final module 30.
@@ -32,7 +43,9 @@ describe("M.A. Peace Research and International Relations, PO 2024", () => {
   it("passes a complete plan: 39 CP from whole electives, M15 and parts of modules together", () => {
     const check = planCheck(pir, states, [part(3)], "standard");
     expect(failing(check)).toEqual([]);
-    expect(check.sums).toEqual([{ blocks: ["electives", "practice", "partial"], ects: 39, min: 39, max: 39, ok: true }]);
+    expect(check.sums).toEqual([
+      { blocks: ["electives", "practice", "partial"], ects: 39, min: 39, max: 39, ok: true },
+    ]);
     expect(check.ok).toBe(true);
   });
 
@@ -51,7 +64,13 @@ describe("M.A. Peace Research and International Relations, PO 2024", () => {
   });
 
   it("weights the final module 40 % and the CP-weighted rest 60 %, ungraded M14 left out", () => {
-    const transcript = [passed("PIR-M1", 1.7), passed("PIR-M2", 2.3), passed("PIR-M5", 1.0), passed("PIR-M14"), passed("PIR-M16", 2.0)];
+    const transcript = [
+      passed("PIR-M1", 1.7),
+      passed("PIR-M2", 2.3),
+      passed("PIR-M5", 1.0),
+      passed("PIR-M14"),
+      passed("PIR-M16", 2.0),
+    ];
     // Rest: (15 · 1,7 + 12 · 2,3 + 12 · 1,0) / 39 = 65,1 / 39 = 1,6692…; 0,6 · 1,6692… + 0,4 · 2,0 = 1,8015…, cut to 1,80.
     expect(overallGrade(pir, transcript, "standard").grade).toBe(1.8);
     // Parts of modules carry no grade: the Gesamtnote averages graded modules (BT § 12).
@@ -59,21 +78,31 @@ describe("M.A. Peace Research and International Relations, PO 2024", () => {
   });
 
   it("has no Orientierungsprüfung, and finds a module by the code the Degree Manual prints", () => {
-    const summary = ectsSummary({ catalog: pir, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      { catalog: pir, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] },
+      "2027-03-01",
+    );
     expect(summary.orientation).toBeNull();
     expect(catalogModuleInText(pir, "M13 Peace Education (WiSe 2026/27)")?.code).toBe("PIR-M13");
   });
 });
 
 describe("Master of Public Policy and Social Change, PO 2022", () => {
-  const states = ["MPPSC-M1", "MPPSC-M2", "MPPSC-M3", "MPPSC-M4", "MPPSC-M5", "MPPSC-M6", "MPPSC-M7", "MPPSC-M8"].map(planned);
+  const states = ["MPPSC-M1", "MPPSC-M2", "MPPSC-M3", "MPPSC-M4", "MPPSC-M5", "MPPSC-M6", "MPPSC-M7", "MPPSC-M8"].map(
+    planned,
+  );
 
   it("passes a complete plan of the eight compulsory modules", () => {
     expect(planCheck(mppsc, states, [], "standard").ok).toBe(true);
   });
 
   it("fails a plan that takes the specialisation module M7 as a Zusatzleistung", () => {
-    const check = planCheck(mppsc, states.map((s) => (s.code === "MPPSC-M7" ? { ...s, additional: true } : s)), [], "standard");
+    const check = planCheck(
+      mppsc,
+      states.map((s) => (s.code === "MPPSC-M7" ? { ...s, additional: true } : s)),
+      [],
+      "standard",
+    );
     expect(failing(check)).toEqual(["compulsory"]);
     expect(check.ok).toBe(false);
   });
@@ -86,7 +115,16 @@ describe("Master of Public Policy and Social Change, PO 2022", () => {
 });
 
 describe("M.A. Empirische Kulturwissenschaft, PO 2024", () => {
-  const states = ["EKW-M 1", "EKW-M 2", "EKW-M 3", "EKW-M 4", "EKW-MA-MuSa-01", "EKW-MA-MuSa-02", "EKW-MA-MuSa-03", "EKW-M 5"].map(planned);
+  const states = [
+    "EKW-M 1",
+    "EKW-M 2",
+    "EKW-M 3",
+    "EKW-M 4",
+    "EKW-MA-MuSa-01",
+    "EKW-MA-MuSa-02",
+    "EKW-MA-MuSa-03",
+    "EKW-M 5",
+  ].map(planned);
 
   it("passes a complete plan with the Profillinie Museum und Sammlungen", () => {
     expect(planCheck(ekw, states, [], "standard").ok).toBe(true);
@@ -103,7 +141,12 @@ describe("M.A. Empirische Kulturwissenschaft, PO 2024", () => {
 
   it("weights the final module 60 %, the Profillinie 40/3 % and the other modules 80/3 %", () => {
     const transcript = [
-      passed("EKW-M 1", 2.0), passed("EKW-M 3", 1.3), passed("EKW-M 4"), passed("EKW-MA-MuSa-01", 1.7), passed("EKW-MA-MuSa-02", 2.3), passed("EKW-M 5", 1.0),
+      passed("EKW-M 1", 2.0),
+      passed("EKW-M 3", 1.3),
+      passed("EKW-M 4"),
+      passed("EKW-MA-MuSa-01", 1.7),
+      passed("EKW-MA-MuSa-02", 2.3),
+      passed("EKW-M 5", 1.0),
     ];
     // Core: (12 · 2,0 + 18 · 1,3) / 30 = 1,58. Profillinie: (9 · 1,7 + 12 · 2,3) / 21 = 42,9 / 21 = 2,0428…
     // 0,6 · 1,0 + 0,4 / 3 · 2,0428… + 0,8 / 3 · 1,58 = 0,6 + 0,2723… + 0,4213… = 1,2937…, cut to 1,29.
@@ -111,7 +154,10 @@ describe("M.A. Empirische Kulturwissenschaft, PO 2024", () => {
   });
 
   it("sets no last study semester and no Orientierungsprüfung", () => {
-    const summary = ectsSummary({ catalog: ekw, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      { catalog: ekw, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] },
+      "2027-03-01",
+    );
     expect([summary.finalDeadline, summary.orientation]).toEqual([null, null]);
     expect(catalogModuleInText(ekw, "MA-MuSa-02 Ausstellungsprojekt")?.code).toBe("EKW-MA-MuSa-02");
   });

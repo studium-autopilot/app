@@ -5,10 +5,23 @@ import { useEffect } from "react";
 import { Alert } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { connectionDetail, connectionName, deletionDay, documentTextLine, failureText, placesFull, placesFullLine, transferLine } from "./assistantText";
+import {
+  connectionDetail,
+  connectionName,
+  deletionDay,
+  documentTextLine,
+  failureText,
+  placesFull,
+  placesFullLine,
+  transferLine,
+} from "./assistantText";
 import { Button, RowGroup, SettingRow, useToast } from "../../ui";
 
-const KIND_SYMBOL: Record<Connection["kind"], SFSymbol> = { web: "globe", local: "laptopcomputer", registered: "questionmark.circle" };
+const KIND_SYMBOL: Record<Connection["kind"], SFSymbol> = {
+  web: "globe",
+  local: "laptopcomputer",
+  registered: "questionmark.circle",
+};
 
 const CONSENT = "/ki-assistent?lesen=1";
 
@@ -34,7 +47,9 @@ export function AssistantSettings() {
   const ask = (connection: Connection) => {
     const name = connectionName(connection);
     if (connection.ended !== null) {
-      Alert.alert(name, connectionDetail(connection, today), [{ text: "Verstanden", onPress: () => void actions.confirmConnection(connection.id) }]);
+      Alert.alert(name, connectionDetail(connection, today), [
+        { text: "Verstanden", onPress: () => void actions.confirmConnection(connection.id) },
+      ]);
     } else if (connection.new) {
       Alert.alert(`Neue Verbindung: ${name}`, "Warst du das?", [
         { text: "Nein, trennen", style: "destructive", onPress: () => void end(connection) },
@@ -48,28 +63,44 @@ export function AssistantSettings() {
     }
   };
   const deleteAll = () =>
-    Alert.alert("Alle trennen und löschen?", "Das beendet jede Verbindung und löscht deine Daten auf dem Server. Sicherungen bei Cloudflare halten sie noch bis zu 7 Tage.", [
-      { text: "Abbrechen", style: "cancel" },
-      {
-        text: "Löschen",
-        style: "destructive",
-        onPress: () =>
-          void actions.disconnectAll().then((result) => toast({ text: result === "deleted" ? "Gelöscht." : "Wird gelöscht, sobald du online bist." })),
-      },
-    ]);
+    Alert.alert(
+      "Alle trennen und löschen?",
+      "Das beendet jede Verbindung und löscht deine Daten auf dem Server. Sicherungen bei Cloudflare halten sie noch bis zu 7 Tage.",
+      [
+        { text: "Abbrechen", style: "cancel" },
+        {
+          text: "Löschen",
+          style: "destructive",
+          onPress: () =>
+            void actions
+              .disconnectAll()
+              .then((result) =>
+                toast({ text: result === "deleted" ? "Gelöscht." : "Wird gelöscht, sobald du online bist." }),
+              ),
+        },
+      ],
+    );
 
   const full = placesFull(connector.connections, connector.maxConnections);
   const connect = (
     <SettingRow
       symbol="plus.circle"
       title={connector.connections.length ? "Weiteren Assistenten verbinden" : "Assistenten verbinden"}
-      detail={!connector.available ? "Auf diesem Gerät nicht möglich" : full ? placesFullLine(connector.maxConnections) : "Claude, ChatGPT oder einen anderen"}
+      detail={
+        !connector.available
+          ? "Auf diesem Gerät nicht möglich"
+          : full
+            ? placesFullLine(connector.maxConnections)
+            : "Claude, ChatGPT oder einen anderen"
+      }
       tone="accent"
       disabled={!connector.available || full}
       onPress={() => router.push("/ki-assistent")}
     />
   );
-  const consent = <SettingRow symbol="eye" title="Was dein Assistent darf" active={false} onPress={() => router.push(CONSENT)} />;
+  const consent = (
+    <SettingRow symbol="eye" title="Was dein Assistent darf" active={false} onPress={() => router.push(CONSENT)} />
+  );
 
   if (!linked) {
     return (
@@ -80,7 +111,13 @@ export function AssistantSettings() {
         </RowGroup>
         {connector.deleting ? (
           <RowGroup>
-            <SettingRow symbol="trash" title="Alte Verbindung" state="Wird gelöscht" detail="Sobald du online bist" chevron={false} />
+            <SettingRow
+              symbol="trash"
+              title="Alte Verbindung"
+              state="Wird gelöscht"
+              detail="Sobald du online bist"
+              chevron={false}
+            />
           </RowGroup>
         ) : null}
       </>
@@ -106,10 +143,29 @@ export function AssistantSettings() {
         {connect}
       </RowGroup>
       <RowGroup label="Daten">
-        <SettingRow symbol="arrow.up.circle" title={transfer.text} tone={transfer.warn ? "warn" : "muted"} chevron={false} />
-        {text ? <SettingRow symbol="doc.text.magnifyingglass" title={text.title} detail={text.detail} tone={text.warn ? "warn" : "muted"} chevron={false} /> : null}
+        <SettingRow
+          symbol="arrow.up.circle"
+          title={transfer.text}
+          tone={transfer.warn ? "warn" : "muted"}
+          chevron={false}
+        />
+        {text ? (
+          <SettingRow
+            symbol="doc.text.magnifyingglass"
+            title={text.title}
+            detail={text.detail}
+            tone={text.warn ? "warn" : "muted"}
+            chevron={false}
+          />
+        ) : null}
         {connector.deletedAfter !== null ? (
-          <SettingRow symbol="calendar.badge.clock" title="Auf dem Server bis" state={deletionDay(connector.deletedAfter, today)} detail="Jede Übertragung verlängert es um 30 Tage" chevron={false} />
+          <SettingRow
+            symbol="calendar.badge.clock"
+            title="Auf dem Server bis"
+            state={deletionDay(connector.deletedAfter, today)}
+            detail="Jede Übertragung verlängert es um 30 Tage"
+            chevron={false}
+          />
         ) : null}
         {consent}
       </RowGroup>

@@ -56,15 +56,20 @@ function iCloudBackend(module: SyncModule): SyncBackend | null {
     // iCloud has no sequence number for its listing: every listing is a full one, whatever `since` says.
     list: async (): Promise<SyncList> => {
       const listing = await list(LIST_TIMEOUT_MS);
-      return listing ? { kind: "listing", files: listing.files.map(fileOf), complete: listing.complete, seq: null } : { kind: "unavailable" };
+      return listing
+        ? { kind: "listing", files: listing.files.map(fileOf), complete: listing.complete, seq: null }
+        : { kind: "unavailable" };
     },
     read: (file, timeoutMs) => read(file.device, file.name, timeoutMs),
     // The version a write leaves comes from iCloud's next listing: this device reads its own file back once.
-    write: async (device, name, text) => ((await write(device, name, text)) === "ok" ? { kind: "ok", version: null, seq: null } : { kind: "failed" }),
+    write: async (device, name, text) =>
+      (await write(device, name, text)) === "ok" ? { kind: "ok", version: null, seq: null } : { kind: "failed" },
     full: (device) => full(device),
     onChange(listener) {
       const subscription = module.addListener("onSyncChange", (event) => {
-        const devices = Array.isArray(event.devices) ? event.devices.filter((one): one is string => typeof one === "string") : [];
+        const devices = Array.isArray(event.devices)
+          ? event.devices.filter((one): one is string => typeof one === "string")
+          : [];
         listener(devices.length > 0 ? devices : null);
       });
       return () => subscription.remove();

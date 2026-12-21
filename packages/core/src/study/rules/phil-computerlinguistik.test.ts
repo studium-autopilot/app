@@ -17,15 +17,35 @@ const ba = baJson as unknown as ProgrammeCatalog;
 const ma = maJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 
 describe("B.A. Computerlinguistik", () => {
-  const compulsory = ["ASW-BA-01", "ASW-BA-02", "ASW-BA-03", "ISCL-BA-01", "ISCL-BA-04", "ISCL-BA-05", "ISCL-BA-06", "ISCL-BA-07", "ISCL-BA-08", "ISCL-BA-09", "ISCL-BA-10", "ISCL-BA-11"];
+  const compulsory = [
+    "ASW-BA-01",
+    "ASW-BA-02",
+    "ASW-BA-03",
+    "ISCL-BA-01",
+    "ISCL-BA-04",
+    "ISCL-BA-05",
+    "ISCL-BA-06",
+    "ISCL-BA-07",
+    "ISCL-BA-08",
+    "ISCL-BA-09",
+    "ISCL-BA-10",
+    "ISCL-BA-11",
+  ];
   const keySkills = ["ISCL-BA-02", "ISCL-BA-03"];
 
   it("passes a complete plan: three core linguistics modules and one more make the 39 ECTS", () => {
-    const states = [...compulsory, ...keySkills, "ASW-BA-04", "ASW-BA-05", "ASW-BA-07", "ASW-BA-08", "ISCL-BA-12"].map(planned);
+    const states = [...compulsory, ...keySkills, "ASW-BA-04", "ASW-BA-05", "ASW-BA-07", "ASW-BA-08", "ISCL-BA-12"].map(
+      planned,
+    );
     const check = planCheck(ba, states, [], "standard");
     expect(failing(check)).toEqual([]);
     expect(check.sums).toEqual([{ blocks: ["aswKern", "aswWeitere"], ects: 39, min: 39, max: 39, ok: true }]);
@@ -33,7 +53,9 @@ describe("B.A. Computerlinguistik", () => {
   });
 
   it("fails with only one of ASW-BA-04, -05 and -07: the other linguistics modules can't stand in", () => {
-    const states = [...compulsory, ...keySkills, "ASW-BA-04", "ASW-BA-06", "ASW-BA-08", "ASW-BA-09", "ISCL-BA-12"].map(planned);
+    const states = [...compulsory, ...keySkills, "ASW-BA-04", "ASW-BA-06", "ASW-BA-08", "ASW-BA-09", "ISCL-BA-12"].map(
+      planned,
+    );
     const check = planCheck(ba, states, [], "standard");
     expect(failing(check)).toEqual(["aswKern", "aswWeitere"]);
     expect(check.sums[0]).toMatchObject({ ects: 42, ok: false });
@@ -41,19 +63,36 @@ describe("B.A. Computerlinguistik", () => {
 
   it("meets the Orientierungsprüfung with all five of its modules, 42 ECTS", () => {
     const four = ["ASW-BA-01", "ASW-BA-02", "ASW-BA-03", "ISCL-BA-01"].map((code) => passed(code, 2.0));
-    const data = (modules: ModuleState[]) => ({ catalog: ba, calendar, profile: profile({ track: "standard" }), modules, courses: [] });
+    const data = (modules: ModuleState[]) => ({
+      catalog: ba,
+      calendar,
+      profile: profile({ track: "standard" }),
+      modules,
+      courses: [],
+    });
     expect(ectsSummary(data(four), "2027-03-01").orientation).toMatchObject({ ects: 30, met: false });
-    expect(ectsSummary(data([...four, passed("ISCL-BA-04", 3.0)]), "2027-03-01").orientation).toMatchObject({ ects: 42, met: true });
+    expect(ectsSummary(data([...four, passed("ISCL-BA-04", 3.0)]), "2027-03-01").orientation).toMatchObject({
+      ects: 42,
+      met: true,
+    });
   });
 
   it("has no last study semester and no cap on Zusatzleistungen: its general part sets neither", () => {
-    const summary = ectsSummary({ catalog: ba, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      { catalog: ba, calendar, profile: profile({ track: "standard" }), modules: [], courses: [] },
+      "2027-03-01",
+    );
     expect(summary.finalDeadline).toBeNull();
     expect(summary.additionalMax).toBeNull();
   });
 
   it("weights the thesis module 20 %, the other graded modules 80 %, leaves the key skills out and cuts", () => {
-    const transcript = [passed("ISCL-BA-12", 1.0), passed("ISCL-BA-01", 2.3), passed("ASW-BA-04", 1.3), passed("ISCL-BA-02")];
+    const transcript = [
+      passed("ISCL-BA-12", 1.0),
+      passed("ISCL-BA-01", 2.3),
+      passed("ASW-BA-04", 1.3),
+      passed("ISCL-BA-02"),
+    ];
     // Rest: (12 · 2,3 + 9 · 1,3) / 21 = 39,3 / 21 = 1,8714…; Gesamtnote 0,2 · 1,0 + 0,8 · 1,8714… = 1,6971…, cut to 1,69.
     const grade = overallGrade(ba, transcript, "standard");
     expect(grade.missing).toEqual([]);

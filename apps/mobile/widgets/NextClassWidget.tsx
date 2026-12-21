@@ -4,7 +4,16 @@
  * (inline). Runtime rules for the layout function: see `NextDateWidget.tsx`.
  */
 import { AccessoryWidgetBackground, Text, VStack, ZStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, padding } from "@expo/ui/swift-ui/modifiers";
+import {
+  containerBackground,
+  font,
+  foregroundStyle,
+  frame,
+  lineLimit,
+  minimumScaleFactor,
+  monospacedDigit,
+  padding,
+} from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { ClassProps } from "./props";
 
@@ -23,21 +32,42 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
       <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
         <AccessoryWidgetBackground />
         <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
-          <Text modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}>{item ? item.code : "–"}</Text>
-          <Text modifiers={[font({ size: 19, weight: "semibold", design: "rounded" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5)]}>
+          <Text modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}>
+            {item ? item.code : "–"}
+          </Text>
+          <Text
+            modifiers={[
+              font({ size: 19, weight: "semibold", design: "rounded" }),
+              monospacedDigit(),
+              lineLimit(1),
+              minimumScaleFactor(0.5),
+            ]}
+          >
             {item ? item.start : "–"}
           </Text>
-          <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{item ? item.day : ""}</Text>
+          <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
+            {item ? item.day : ""}
+          </Text>
         </VStack>
       </ZStack>
     );
   }
   const room = item ? (item.changed ? (item.room ? item.room + " · geändert" : "geändert") : item.room) : "";
   return (
-    <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}>
-      <Text modifiers={[font({ size: 15, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.7)]}>{item ? item.title : "Nächste Veranstaltung"}</Text>
-      <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>{item ? item.when : empty}</Text>
-      {room ? <Text modifiers={[font({ size: 13 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{room}</Text> : null}
+    <VStack
+      alignment="leading"
+      spacing={0}
+      modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+    >
+      <Text modifiers={[font({ size: 15, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.7)]}>
+        {item ? item.title : "Nächste Veranstaltung"}
+      </Text>
+      <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
+        {item ? item.when : empty}
+      </Text>
+      {room ? (
+        <Text modifiers={[font({ size: 13 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{room}</Text>
+      ) : null}
     </VStack>
   );
 };

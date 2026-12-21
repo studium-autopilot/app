@@ -8,7 +8,8 @@ import { targetOutlook } from "./targetOutlook";
 import type { ProgrammeCatalog, TrackId } from "./types";
 
 const BASICS = ["B110", "B130", "B180", "B200", "E101", "E130", "E170", "S100", "S110", "S111"];
-const passed = (codes: readonly string[], grade: number, status: ModuleStatus = "passed") => codes.map((code) => state(code, { status, grade }));
+const passed = (codes: readonly string[], grade: number, status: ModuleStatus = "passed") =>
+  codes.map((code) => state(code, { status, grade }));
 
 describe("overall grade (§ 13 BT)", () => {
   it("weights the 66 % and 34 % groups by ECTS and cuts the result after two decimals", () => {
@@ -35,7 +36,11 @@ describe("overall grade (§ 13 BT)", () => {
     const result = overallGrade(catalog, [state("B220", { status: "passed", grade: 2.0 })], "ba");
     expect(result.grade).toBe(2);
     expect(result.groups.map((g) => g.mean)).toEqual([null, 2]);
-    const chosen = overallGrade(catalog, [state("B220", { status: "passed", grade: 2.0, countsIn: "electiveStudies" })], "none");
+    const chosen = overallGrade(
+      catalog,
+      [state("B220", { status: "passed", grade: 2.0, countsIn: "electiveStudies" })],
+      "none",
+    );
     expect(chosen.groups.map((g) => g.mean)).toEqual([2, null]);
   });
 
@@ -89,7 +94,10 @@ describe("cutting, never rounding (BRPO 2021 § 19 Abs. 3 Satz 3, for the Gesamt
 
   it("cuts the mean a Zielnote of 2,1 needs, 1,9553…, to 1,95, where rounding would give 1,96", () => {
     // (2,1 − 0,34 · 48 · 2,7 / 84) / (0,34 · 36 / 84 + 0,66) = 1,9553…
-    expect(targetOutlook(catalog, passed(BASICS.slice(0, 8), 2.7), "economics", 2.1)).toEqual({ kind: "needs", average: 1.95 });
+    expect(targetOutlook(catalog, passed(BASICS.slice(0, 8), 2.7), "economics", 2.1)).toEqual({
+      kind: "needs",
+      average: 1.95,
+    });
   });
 });
 
@@ -107,7 +115,11 @@ describe("Zielnote outlook (§ 13 BT)", () => {
   });
 
   it("names each group's blocks, mean and graded ECTS, and drops ECTS that never get a grade from its total", () => {
-    const groups = gradeGroups(catalog, [...passed(["B110", "B130"], 2.0), state("E381", { status: "passed" })], "economics");
+    const groups = gradeGroups(
+      catalog,
+      [...passed(["B110", "B130"], 2.0), state("E381", { status: "passed" })],
+      "economics",
+    );
     expect(groups.map(({ blocks, weight, ects, total, mean }) => ({ blocks, weight, ects, total, mean }))).toEqual([
       { blocks: ["focus", "thesis"], weight: 0.66, ects: 0, total: 81, mean: null },
       { blocks: ["compulsory"], weight: 0.34, ects: 12, total: 84, mean: 2 },
@@ -116,7 +128,10 @@ describe("Zielnote outlook (§ 13 BT)", () => {
 
   it("names the mean the open ECTS need, cut after two decimals", () => {
     // 48 of 84 ECTS at 2,7: (2,0 − 0,34 · 48 · 2,7 / 84) / (0,34 · 36 / 84 + 0,66) = 1,831…
-    expect(targetOutlook(catalog, passed(BASICS.slice(0, 8), 2.7), "economics", 2.0)).toEqual({ kind: "needs", average: 1.83 });
+    expect(targetOutlook(catalog, passed(BASICS.slice(0, 8), 2.7), "economics", 2.0)).toEqual({
+      kind: "needs",
+      average: 1.83,
+    });
   });
 
   it("says when the target is safe with pass grades, or out of reach even with 1,0", () => {
@@ -128,7 +143,10 @@ describe("Zielnote outlook (§ 13 BT)", () => {
     const base = [...passed(BASICS.slice(0, 8), 2.7), state("BA302", { status: "passed", grade: 1.0 })];
     expect(targetOutlook(catalog, base, "economics", 2.0)).toEqual({ kind: "needs", average: 1.93 });
     // DS321 is ungraded: the 66 % group weighs 81 ECTS instead of 87.
-    expect(targetOutlook(catalog, [...base, state("DS321", { status: "passed" })], "economics", 2.0)).toEqual({ kind: "needs", average: 1.94 });
+    expect(targetOutlook(catalog, [...base, state("DS321", { status: "passed" })], "economics", 2.0)).toEqual({
+      kind: "needs",
+      average: 1.94,
+    });
     // Recognised as "bestanden" (BRPO § 38 (4)): the 34 % group weighs 78 ECTS.
     const recognised = targetOutlook(catalog, [...base, state("B240", { status: "recognised" })], "economics", 2.0);
     expect(recognised).not.toEqual(targetOutlook(catalog, base, "economics", 2.0));
@@ -141,11 +159,17 @@ describe("Zielnote outlook (§ 13 BT)", () => {
       ...catalog,
       rules: {
         ...catalog.rules,
-        economics: { ...economics, blocks: economics.blocks.map((b) => (b.id in sizes ? { ...b, ects: { min: 0, max: 0 } } : b)) },
+        economics: {
+          ...economics,
+          blocks: economics.blocks.map((b) => (b.id in sizes ? { ...b, ects: { min: 0, max: 0 } } : b)),
+        },
       },
     };
     // Only the 34 % group is left, so the Gesamtnote is its mean: 2,0 so far needs 2,0 from the rest, not "safe".
-    expect(targetOutlook(compulsoryOnly, passed(["B110", "B130"], 2.0), "economics", 2.0)).toEqual({ kind: "needs", average: 2 });
+    expect(targetOutlook(compulsoryOnly, passed(["B110", "B130"], 2.0), "economics", 2.0)).toEqual({
+      kind: "needs",
+      average: 2,
+    });
   });
 
   it("counts an own block's graded courses up to its maximum, ungraded ones out of the group's total, nothing without ECTS", () => {
@@ -155,7 +179,10 @@ describe("Zielnote outlook (§ 13 BT)", () => {
       ...catalog,
       rules: {
         ...catalog.rules,
-        economics: { ...economics, grade: { groups: economics.grade.groups.map((g, i) => (i === 1 ? { ...g, blocks: [...g.blocks, own] } : g)) } },
+        economics: {
+          ...economics,
+          grade: { groups: economics.grade.groups.map((g, i) => (i === 1 ? { ...g, blocks: [...g.blocks, own] } : g)) },
+        },
       },
     };
     const courses = [
@@ -166,7 +193,8 @@ describe("Zielnote outlook (§ 13 BT)", () => {
     // 9 ECTS count: 6 at 1,0 and 3 of the second at 4,0.
     expect(overallGrade(graded, [], "economics", courses).groups[1]).toEqual({ weight: 0.34, ects: 9, mean: 2 });
     const before = gradeGroups(graded, [], "economics")[1]?.total ?? 0;
-    const ungraded = gradeGroups(graded, [], "economics", [{ id: "c", title: "Praktikum", ects: 6, passed: true }])[1]?.total ?? 0;
+    const ungraded =
+      gradeGroups(graded, [], "economics", [{ id: "c", title: "Praktikum", ects: 6, passed: true }])[1]?.total ?? 0;
     expect(before - ungraded).toBe(6);
   });
 
@@ -177,7 +205,12 @@ describe("Zielnote outlook (§ 13 BT)", () => {
       ...catalog,
       rules: {
         ...catalog.rules,
-        economics: { ...economics, blocks: economics.blocks.map((b) => (b.id in sizes ? { ...b, ects: { min: sizes[b.id] ?? 0, max: sizes[b.id] ?? 0 } } : b)) },
+        economics: {
+          ...economics,
+          blocks: economics.blocks.map((b) =>
+            b.id in sizes ? { ...b, ects: { min: sizes[b.id] ?? 0, max: sizes[b.id] ?? 0 } } : b,
+          ),
+        },
       },
     };
     const states = [state("B110", { status: "passed", grade: 1.7 }), state("B130", { status: "passed", grade: 2.3 })];

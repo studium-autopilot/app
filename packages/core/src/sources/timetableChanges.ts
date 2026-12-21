@@ -61,8 +61,7 @@ export type SessionChangeKind = SessionChange["kind"];
 
 export type TimetableDiff =
   /** Nothing was stored: this read sets the baseline. */
-  | { kind: "baseline" }
-  | { kind: "compared"; changes: SessionChange[] };
+  { kind: "baseline" } | { kind: "compared"; changes: SessionChange[] };
 
 export interface ChangeClock {
   today: IsoDate;
@@ -82,7 +81,9 @@ export function timetableChanges(before: Timetable, after: Timetable, clock: Cha
     if (session.date > (lastDay.get(key) ?? "")) lastDay.set(key, session.date);
   }
   // A course goes on when one of its known appointments still has a session from today: then a new date is an added one.
-  const goesOn = new Set(before.sessions.filter((s) => (lastDay.get(appointmentOf(s)) ?? "") >= clock.today).map((s) => s.seriesId));
+  const goesOn = new Set(
+    before.sessions.filter((s) => (lastDay.get(appointmentOf(s)) ?? "") >= clock.today).map((s) => s.seriesId),
+  );
   const addedUntil = addDays(clock.today, ADDED_DAYS - 1);
   const changes: SessionChange[] = [];
   const push = (session: Session, first: Session, was: SessionSlot | null, now: SessionSlot) => {
@@ -137,18 +138,29 @@ export function timetableChanges(before: Timetable, after: Timetable, clock: Cha
  * notification told or else the one before the open change, so several edits read as one and an edit undone before the student
  * heard of it closes it. Past days go.
  */
-export function mergeChanges(open: readonly SessionChange[], found: readonly SessionChange[], today: IsoDate): SessionChange[] {
+export function mergeChanges(
+  open: readonly SessionChange[],
+  found: readonly SessionChange[],
+  today: IsoDate,
+): SessionChange[] {
   const out = open.filter((change) => change.date >= today);
   for (const change of found) {
     const index = out.findIndex(
-      (o) => o.seriesId === change.seriesId && o.date === change.date && (change.before ? sameState(o.after, change.before) : o.after.gone === true),
+      (o) =>
+        o.seriesId === change.seriesId &&
+        o.date === change.date &&
+        (change.before ? sameState(o.after, change.before) : o.after.gone === true),
     );
     const earlier = out[index];
     if (!earlier) {
       out.splice(0, out.length, ...out.filter((o) => o.id !== change.id), change);
       continue;
     }
-    const merged = changeOf({ ...baseOf(change), id: earlier.id, told: false }, earlier.told ? earlier.after : earlier.before, change.after);
+    const merged = changeOf(
+      { ...baseOf(change), id: earlier.id, told: false },
+      earlier.told ? earlier.after : earlier.before,
+      change.after,
+    );
     if (merged) out[index] = merged;
     else out.splice(index, 1);
   }
@@ -171,8 +183,12 @@ export function shownChanges(open: readonly SessionChange[], timetable: Timetabl
   }
   return open
     .filter((change) => {
-      const there = (days.get(`${change.seriesId}|${change.date}`) ?? []).filter((session) => sameSlot(session, change.after));
-      return change.after.gone ? series.has(change.seriesId) && !there.some((session) => session.status !== "cancelled") : there.length > 0;
+      const there = (days.get(`${change.seriesId}|${change.date}`) ?? []).filter((session) =>
+        sameSlot(session, change.after),
+      );
+      return change.after.gone
+        ? series.has(change.seriesId) && !there.some((session) => session.status !== "cancelled")
+        : there.length > 0;
     })
     .sort(byDate);
 }
@@ -190,7 +206,10 @@ export interface SessionChangeGroup {
 export function changeGroups(changes: readonly SessionChange[]): SessionChangeGroup[] {
   const groups = new Map<string, SessionChangeGroup>();
   for (const change of [...changes].sort(byDate)) {
-    const what = change.kind === "moved" || change.kind === "added" ? `${change.after.room ?? ""}|${change.after.startMinute}|${change.after.endMinute}` : "";
+    const what =
+      change.kind === "moved" || change.kind === "added"
+        ? `${change.after.room ?? ""}|${change.after.startMinute}|${change.after.endMinute}`
+        : "";
     const key = `${change.seriesId}|${change.kind}|${change.kind === "moved" ? `${change.room}|${change.time}|` : ""}${what}`;
     const group = groups.get(key);
     if (group) {
@@ -202,10 +221,16 @@ export function changeGroups(changes: readonly SessionChange[]): SessionChangeGr
 }
 
 const byDate = (a: SessionChange, b: SessionChange) =>
-  (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || a.after.startMinute - b.after.startMinute || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) ||
+  a.after.startMinute - b.after.startMinute ||
+  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /** Sessions from `today` on by `keyOf` and day, each list in time order. */
-function byDay(sessions: readonly Session[], keyOf: (session: Session) => string, today: IsoDate): Map<string, Session[]> {
+function byDay(
+  sessions: readonly Session[],
+  keyOf: (session: Session) => string,
+  today: IsoDate,
+): Map<string, Session[]> {
   const out = new Map<string, Session[]>();
   for (const session of sessions) {
     if (session.date < today) continue;
@@ -217,7 +242,10 @@ function byDay(sessions: readonly Session[], keyOf: (session: Session) => string
 }
 
 /** One appointment's sessions of one day: the same start first, then the rest in time order; `left` were paired with none. */
-function paired(before: readonly Session[], after: readonly Session[]): { pairs: [Session | null, Session][]; left: Session[] } {
+function paired(
+  before: readonly Session[],
+  after: readonly Session[],
+): { pairs: [Session | null, Session][]; left: Session[] } {
   const left = [...before];
   const pairs: [Session | null, Session][] = [];
   const rest: Session[] = [];
@@ -252,16 +280,29 @@ function base(series: CourseSeries, now: Session, first: Session, at: number): C
 }
 
 const baseOf = ({ id, seriesId, date, moduleCode, courseKind, at, told }: SessionChange): ChangeBase => ({
-  id, seriesId, date, ...(moduleCode ? { moduleCode } : {}), courseKind, at, told,
+  id,
+  seriesId,
+  date,
+  ...(moduleCode ? { moduleCode } : {}),
+  courseKind,
+  at,
+  told,
 });
 
 /** A room only counts as changed when both reads name one: a room announced later, or dropped, is no move. */
-const otherRoom = (a: SessionSlot, b: SessionSlot) => a.room !== undefined && b.room !== undefined && titleKey(a.room) !== titleKey(b.room);
+const otherRoom = (a: SessionSlot, b: SessionSlot) =>
+  a.room !== undefined && b.room !== undefined && titleKey(a.room) !== titleKey(b.room);
 /** Nominal hours written c.t. (10–12 → 10:15–11:45) or back are the same course time. */
-const ctOf = (a: SessionSlot, b: SessionSlot) => b.startMinute === a.startMinute + CT_MINUTES && b.endMinute === a.endMinute - CT_MINUTES;
-const otherTime = (a: SessionSlot, b: SessionSlot) => (a.startMinute !== b.startMinute || a.endMinute !== b.endMinute) && !ctOf(a, b) && !ctOf(b, a);
+const ctOf = (a: SessionSlot, b: SessionSlot) =>
+  b.startMinute === a.startMinute + CT_MINUTES && b.endMinute === a.endMinute - CT_MINUTES;
+const otherTime = (a: SessionSlot, b: SessionSlot) =>
+  (a.startMinute !== b.startMinute || a.endMinute !== b.endMinute) && !ctOf(a, b) && !ctOf(b, a);
 const sameState = (a: SessionSlot, b: SessionSlot) =>
-  a.startMinute === b.startMinute && a.endMinute === b.endMinute && a.cancelled === b.cancelled && !a.gone === !b.gone && (a.room ?? "") === (b.room ?? "");
+  a.startMinute === b.startMinute &&
+  a.endMinute === b.endMinute &&
+  a.cancelled === b.cancelled &&
+  !a.gone === !b.gone &&
+  (a.room ?? "") === (b.room ?? "");
 
 function changeOf(rest: ChangeBase, before: SessionSlot | null, after: SessionSlot): SessionChange | null {
   if (!before) return after.cancelled ? null : { ...rest, kind: "added", before: null, after };

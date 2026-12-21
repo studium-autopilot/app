@@ -149,4 +149,14 @@ export interface ConnectionsSnapshot {
  * ILIAS or the IdP answered with an error, `offline` that no answer came, `vpn-required` that ILIAS didn't answer while the
  * university's website did (outside the university network without eduVPN).
  */
-export type LoginOutcome = "verified" | "rejected" | "incomplete" | "unclear" | "consent" | "mfa" | "down" | "offline" | "vpn-required" | "demo";
+export type LoginOutcome =
+  | "verified"
+  | "rejected"
+  | "incomplete"
+  | "unclear"
+  | "consent"
+  | "mfa"
+  | "down"
+  | "offline"
+  | "vpn-required"
+  | "demo";

@@ -34,9 +34,11 @@ const MARK = "// @generated studium-autopilot release (scripts/android-release.m
 
 /** `build.gradle` with the release's versionCode and upload-key signing appended, after the generated `android {}` block. */
 export function releaseGradle(contents, versionCode) {
-  if (!Number.isInteger(versionCode) || versionCode < 1) throw new Error(`versionCode must be a whole number from 1, not ${versionCode}`);
+  if (!Number.isInteger(versionCode) || versionCode < 1)
+    throw new Error(`versionCode must be a whole number from 1, not ${versionCode}`);
   if (contents.includes(MARK)) throw new Error("build.gradle has the release block already: prebuild with --clean");
-  if (!/signingConfig signingConfigs\.debug/.test(contents)) throw new Error("build.gradle has no release signing to replace");
+  if (!/signingConfig signingConfigs\.debug/.test(contents))
+    throw new Error("build.gradle has no release signing to replace");
   return `${contents.trimEnd()}
 
 ${MARK}
@@ -64,13 +66,17 @@ android {
  * "V3 Signer: …") or per number ("Signer #1 …").
  */
 export function apkSigners(output) {
-  const lines = output.matchAll(/^(?:Signer #\d+|V[\d.]+ Signer(?: #\d+)?):? certificate SHA-256 digest: ([0-9a-f]{64})\s*$/gm);
+  const lines = output.matchAll(
+    /^(?:Signer #\d+|V[\d.]+ Signer(?: #\d+)?):? certificate SHA-256 digest: ([0-9a-f]{64})\s*$/gm,
+  );
   return [...new Set([...lines].map((match) => match[1]))];
 }
 
 /** The certificate SHA-256 digests `keytool -printcert -jarfile` names, lower-case hex without colons. */
 export function jarSigners(output) {
-  return [...output.matchAll(/^\s*SHA256: ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})\s*$/gm)].map((match) => match[1].replaceAll(":", "").toLowerCase());
+  return [...output.matchAll(/^\s*SHA256: ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})\s*$/gm)].map((match) =>
+    match[1].replaceAll(":", "").toLowerCase(),
+  );
 }
 
 /** Why `digests` (a file's signers) aren't the upload key alone, or null. */
@@ -152,7 +158,8 @@ export function libraryProblems(zip, apk) {
     const match = /^(?:base\/)?lib\/([^/]+)\/[^/]+\.so$/.exec(entry.name);
     if (!match || !ABIS_64.includes(match[1])) continue;
     checked++;
-    if (apk && entry.method !== 0) problems.push(`${entry.name} is compressed: Android maps it from the APK only stored`);
+    if (apk && entry.method !== 0)
+      problems.push(`${entry.name} is compressed: Android maps it from the APK only stored`);
     const elf = entry.method === 0 ? entry.data() : inflateRawSync(entry.data());
     const align = loadAlignment(elf);
     if (align < PAGE) problems.push(`${entry.name}: ELF segments aligned to ${align} bytes, not 16 KB`);
@@ -167,7 +174,8 @@ export function libraryProblems(zip, apk) {
  * inside node_modules is an Expo package's prebuilt AAR, listed as that npm package in licenses.json.
  */
 export function shippedModules(report) {
-  const ships = (module) => module.files.length > 0 && !module.files.some((file) => /[\\/]node_modules[\\/]/.test(file));
+  const ships = (module) =>
+    module.files.length > 0 && !module.files.some((file) => /[\\/]node_modules[\\/]/.test(file));
   return new Map(report.filter(ships).map((module) => [`${module.group}:${module.name}`, module.version]));
 }
 
@@ -183,21 +191,32 @@ export function nativeNames(zip, folder) {
  * from no artifact that `origins` (android-release.json's nativeLibraries) doesn't name with one of `packages` (licenses.json's),
  * and an origin that no longer ships or that an artifact brings.
  */
-export function licenceListProblems({ shipped, listed, apkNative, artifactNative, origins = RELEASE.nativeLibraries, packages }) {
+export function licenceListProblems({
+  shipped,
+  listed,
+  apkNative,
+  artifactNative,
+  origins = RELEASE.nativeLibraries,
+  packages,
+}) {
   const maven = [];
   for (const [name, version] of shipped) {
     if (!listed.has(name)) maven.push(`${name} ${version} ships but isn't listed`);
     else if (listed.get(name) !== version) maven.push(`${name} ships at ${version}, listed at ${listed.get(name)}`);
   }
-  for (const [name, version] of listed) if (!shipped.has(name)) maven.push(`${name} ${version} is listed but doesn't ship`);
+  for (const [name, version] of listed)
+    if (!shipped.has(name)) maven.push(`${name} ${version} is listed but doesn't ship`);
   const native = [];
   for (const name of [...apkNative].sort()) {
     if (artifactNative.has(name)) continue;
-    if (!Object.hasOwn(origins, name)) native.push(`${name} comes from no Maven artifact and nativeLibraries doesn't name it`);
-    else if (!packages.has(origins[name])) native.push(`${name}: nativeLibraries names ${origins[name]}, which licenses.json doesn't list`);
+    if (!Object.hasOwn(origins, name))
+      native.push(`${name} comes from no Maven artifact and nativeLibraries doesn't name it`);
+    else if (!packages.has(origins[name]))
+      native.push(`${name}: nativeLibraries names ${origins[name]}, which licenses.json doesn't list`);
   }
   for (const name of Object.keys(origins).sort()) {
-    if (!apkNative.has(name) || artifactNative.has(name)) native.push(`nativeLibraries names ${name}, which doesn't ship or comes from a Maven artifact`);
+    if (!apkNative.has(name) || artifactNative.has(name))
+      native.push(`nativeLibraries names ${name}, which doesn't ship or comes from a Maven artifact`);
   }
   return { maven, native };
 }
@@ -205,7 +224,8 @@ export function licenceListProblems({ shipped, listed, apkNative, artifactNative
 /** The newest build-tools folder under ANDROID_HOME. */
 function buildTools() {
   const home = process.env.ANDROID_HOME;
-  if (!home) throw new Error("ANDROID_HOME is unset: source the Android env file first (docs/device-setup.md › Android)");
+  if (!home)
+    throw new Error("ANDROID_HOME is unset: source the Android env file first (docs/device-setup.md › Android)");
   const versions = readdirSync(join(home, "build-tools")).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   return join(home, "build-tools", versions.at(-1));
 }
@@ -230,8 +250,18 @@ export function checkRelease({ apk, aab, versionCode, url, libraries, work }) {
   const failed = [];
   const note = (ok, line) => (ok ? lines : failed).push(`${ok ? "ok" : "FAIL"}: ${line}`);
 
-  const apksigner = run(javaTool("java"), ["-jar", join(tools, "lib", "apksigner.jar"), "verify", "--print-certs", "--verbose", apk]);
-  const apkProblem = apksigner.code === 0 ? signerProblem("the APK", apkSigners(apksigner.out)) : `apksigner refused the APK: ${apksigner.out.trim()}`;
+  const apksigner = run(javaTool("java"), [
+    "-jar",
+    join(tools, "lib", "apksigner.jar"),
+    "verify",
+    "--print-certs",
+    "--verbose",
+    apk,
+  ]);
+  const apkProblem =
+    apksigner.code === 0
+      ? signerProblem("the APK", apkSigners(apksigner.out))
+      : `apksigner refused the APK: ${apksigner.out.trim()}`;
   note(!apkProblem, apkProblem ?? `the APK is signed by the upload key alone (${RELEASE.uploadCertificateSha256})`);
 
   // Not -strict: it fails every self-signed certificate, and an upload key is one. A changed or unsigned entry still fails.
@@ -245,7 +275,10 @@ export function checkRelease({ apk, aab, versionCode, url, libraries, work }) {
 
   const aapt2 = join(tools, "aapt2");
   const facts = badging(run(aapt2, ["dump", "badging", apk]).out);
-  note(facts.package === PACKAGE && facts.versionCode === String(versionCode), `package ${facts.package}, versionCode ${facts.versionCode} (want ${PACKAGE}, ${versionCode})`);
+  note(
+    facts.package === PACKAGE && facts.versionCode === String(versionCode),
+    `package ${facts.package}, versionCode ${facts.versionCode} (want ${PACKAGE}, ${versionCode})`,
+  );
   const meta = metaData(run(aapt2, ["dump", "xmltree", "--file", "AndroidManifest.xml", apk]).out);
   const updates = meta["expo.modules.updates.ENABLED"];
   const address = meta["expo.modules.updates.EXPO_UPDATE_URL"];
@@ -253,15 +286,24 @@ export function checkRelease({ apk, aab, versionCode, url, libraries, work }) {
 
   const used = usedPermissions(run(aapt2, ["dump", "permissions", apk]).out);
   const unlisted = unlistedPermissions(used);
-  note(used.length > 0 && unlisted.length === 0, unlisted.length === 0
-    ? `${used.length} permissions, each in scripts/android-release.json: ${used.join(", ")}`
-    : `permissions not in scripts/android-release.json: ${unlisted.join(", ")}. Block them (android.blockedPermissions in app.config.ts) or list them with the reason`);
+  note(
+    used.length > 0 && unlisted.length === 0,
+    unlisted.length === 0
+      ? `${used.length} permissions, each in scripts/android-release.json: ${used.join(", ")}`
+      : `permissions not in scripts/android-release.json: ${unlisted.join(", ")}. Block them (android.blockedPermissions in app.config.ts) or list them with the reason`,
+  );
 
   const zipalign = run(join(tools, "zipalign"), ["-c", "-P", "16", "-v", "4", apk]);
   note(zipalign.code === 0, `zipalign -c -P 16 -v 4: ${zipalign.out.trim().split("\n").at(-1)}`);
-  for (const [what, file] of [["APK", apk], ["AAB", aab]]) {
+  for (const [what, file] of [
+    ["APK", apk],
+    ["AAB", aab],
+  ]) {
     const { problems, checked } = libraryProblems(readFileSync(file), what === "APK");
-    note(problems.length === 0, problems.length === 0 ? `the ${what}'s ${checked} 64-bit libraries are 16 KB aligned` : problems.join("; "));
+    note(
+      problems.length === 0,
+      problems.length === 0 ? `the ${what}'s ${checked} 64-bit libraries are 16 KB aligned` : problems.join("; "),
+    );
   }
 
   // The licence list of the commit built (its export's assets), against what this build resolved and packed.
@@ -272,16 +314,28 @@ export function checkRelease({ apk, aab, versionCode, url, libraries, work }) {
   };
   const shipped = shippedModules(report);
   const apkNative = nativeNames(readFileSync(apk), "lib");
-  const artifactNative = new Set(report.flatMap((module) => module.files.filter((file) => file.endsWith(".aar")).flatMap((file) => [...nativeNames(readFileSync(file), "jni")])));
+  const artifactNative = new Set(
+    report.flatMap((module) =>
+      module.files
+        .filter((file) => file.endsWith(".aar"))
+        .flatMap((file) => [...nativeNames(readFileSync(file), "jni")]),
+    ),
+  );
   const listed = new Map(assets("licenses.android.json").map((row) => [row.name, row.version]));
   const packages = new Set(assets("licenses.json").map((row) => row.name));
   const { maven, native } = licenceListProblems({ shipped, listed, apkNative, artifactNative, packages });
-  note(maven.length === 0, maven.length === 0
-    ? `licenses.android.json lists the ${shipped.size} Maven libraries the release ships`
-    : `licenses.android.json isn't what ships: ${maven.join("; ")}. Rewrite it with \`node scripts/android-libraries.mjs ${libraries}\` and commit it`);
-  note(native.length === 0, native.length === 0
-    ? `the APK's ${apkNative.size} native libraries come from those artifacts or from licenses.json's packages (nativeLibraries)`
-    : `${native.join("; ")}: scripts/android-release.json's nativeLibraries names the package of licenses.json that builds each library from no artifact`);
+  note(
+    maven.length === 0,
+    maven.length === 0
+      ? `licenses.android.json lists the ${shipped.size} Maven libraries the release ships`
+      : `licenses.android.json isn't what ships: ${maven.join("; ")}. Rewrite it with \`node scripts/android-libraries.mjs ${libraries}\` and commit it`,
+  );
+  note(
+    native.length === 0,
+    native.length === 0
+      ? `the APK's ${apkNative.size} native libraries come from those artifacts or from licenses.json's packages (nativeLibraries)`
+      : `${native.join("; ")}: scripts/android-release.json's nativeLibraries names the package of licenses.json that builds each library from no artifact`,
+  );
   return { lines: [...lines, ...failed], passed: failed.length === 0 };
 }
 
@@ -297,7 +351,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (!passed) process.exit(1);
     } else {
       console.error("usage: node scripts/android-release.mjs gradle <app/build.gradle> <versionCode>");
-      console.error("       node scripts/android-release.mjs check <apk> <aab> <versionCode> <update url> <libraries.json> <export>");
+      console.error(
+        "       node scripts/android-release.mjs check <apk> <aab> <versionCode> <update url> <libraries.json> <export>",
+      );
       process.exit(2);
     }
   } catch (error) {

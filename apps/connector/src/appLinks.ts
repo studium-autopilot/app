@@ -19,17 +19,33 @@ const ANDROID = "/.well-known/assetlinks.json";
 
 /** Apple's file: the app's App ID takes `/approve/*` and nothing else. */
 export function appleAssociation(appId: string): unknown {
-  return { applinks: { details: [{ appIDs: [appId], components: [{ "/": `${APPROVAL_PATH}*`, comment: "Approving a sign-in" }] }] } };
+  return {
+    applinks: {
+      details: [{ appIDs: [appId], components: [{ "/": `${APPROVAL_PATH}*`, comment: "Approving a sign-in" }] }],
+    },
+  };
 }
 
 /** Android's file: the package and each signing digest, as `AB:CD:…`. */
 export function androidAssociation(packageName: string, digests: readonly Uint8Array[]): unknown {
-  const hex = (digest: Uint8Array) => Array.from(digest, (byte) => byte.toString(16).toUpperCase().padStart(2, "0")).join(":");
-  return [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: packageName, sha256_cert_fingerprints: digests.map(hex) } }];
+  const hex = (digest: Uint8Array) =>
+    Array.from(digest, (byte) => byte.toString(16).toUpperCase().padStart(2, "0")).join(":");
+  return [
+    {
+      relation: ["delegate_permission/common.handle_all_urls"],
+      target: { namespace: "android_app", package_name: packageName, sha256_cert_fingerprints: digests.map(hex) },
+    },
+  ];
 }
 
 const file = (body: unknown) =>
-  new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
+  new Response(JSON.stringify(body), {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "public, max-age=3600",
+      "x-content-type-options": "nosniff",
+    },
+  });
 
 /** The file `request` asks for, or null for any other request; 404 when its identity isn't set. */
 export function appLinkFile(request: Request, env: AppLinkEnv): Response | null {
@@ -41,7 +57,9 @@ export function appLinkFile(request: Request, env: AppLinkEnv): Response | null 
   }
   if (path === ANDROID) {
     const app = androidKeyApp(env.ANDROID_KEY_APP ?? "");
-    return app ? file(androidAssociation(app.packageName, app.digests)) : Response.json({ error: "not_found" }, { status: 404 });
+    return app
+      ? file(androidAssociation(app.packageName, app.digests))
+      : Response.json({ error: "not_found" }, { status: 404 });
   }
   return null;
 }

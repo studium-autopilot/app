@@ -44,7 +44,11 @@ async function stopped(deps: DownloadDocumentDeps, stop: RunStop): Promise<Downl
 }
 
 /** Lists the video's content page again; null when the document is fresh now. */
-async function refreshVideo(deps: DownloadDocumentDeps, tree: DocumentTree, id: string): Promise<DownloadDocumentResult | null> {
+async function refreshVideo(
+  deps: DownloadDocumentDeps,
+  tree: DocumentTree,
+  id: string,
+): Promise<DownloadDocumentResult | null> {
   const document = tree.documents.get(id);
   const container = document ? tree.containers.get(document.parentId) : undefined;
   if (!container) return { kind: "gone" };
@@ -59,9 +63,14 @@ async function refreshVideo(deps: DownloadDocumentDeps, tree: DocumentTree, id: 
   }
   if (read.kind === "login") return { kind: "stopped", stop: { reason: "login", attempt: null } };
   if (read.kind === "login-failed") return { kind: "stopped", stop: { reason: "login", attempt: read.attempt } };
-  if (read.kind === "unavailable") return stopped(deps, { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds });
+  if (read.kind === "unavailable")
+    return stopped(deps, { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds });
   if (read.kind !== "ok") return { kind: "failed", problem: read.kind };
-  await applyListing({ fs: deps.fs, store: deps.store, tree, now: deps.clock.now(), catalog: deps.catalog }, container, read.value.items);
+  await applyListing(
+    { fs: deps.fs, store: deps.store, tree, now: deps.clock.now(), catalog: deps.catalog },
+    container,
+    read.value.items,
+  );
   return tree.documents.get(id)?.removedAt === null ? null : { kind: "gone" };
 }
 

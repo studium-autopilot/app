@@ -25,10 +25,22 @@ export function SessionsScreen() {
       head={{
         title: "Sitzungen",
         back: true,
-        below: contents ? <ModuleLine code={code} text={joinParts(code ? moduleLabel(study.catalog, code) : folderTitle(contents.folder), count(sessions.length, "Sitzung", "Sitzungen"))} /> : undefined,
+        below: contents ? (
+          <ModuleLine
+            code={code}
+            text={joinParts(
+              code ? moduleLabel(study.catalog, code) : folderTitle(contents.folder),
+              count(sessions.length, "Sitzung", "Sitzungen"),
+            )}
+          />
+        ) : undefined,
       }}
     >
-      {sessions.length ? <SessionTiles sessions={sessions} moduleCode={code} today={today} onFolder={openFolder} /> : <EmptyState text="Dieser Kurs hat keine Sitzungen." />}
+      {sessions.length ? (
+        <SessionTiles sessions={sessions} moduleCode={code} today={today} onFolder={openFolder} />
+      ) : (
+        <EmptyState text="Dieser Kurs hat keine Sitzungen." />
+      )}
     </Screen>
   );
 }

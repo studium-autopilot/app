@@ -56,10 +56,34 @@ describe("the student's edit over a version from a device whose clock runs a day
 
 describe("the student's edit of a profile field and an acknowledgment over a device whose clock runs a day ahead", () => {
   const document = (id: string, sha: string): DocumentRow => ({
-    id, courseId: "1000", parentId: "1000", type: "file", title: id, url: "https://x", description: "", properties: ["pdf"], extension: "pdf",
-    size: 1, modifiedDate: null, listing: "", position: 0, blockTitle: "", name: `${id}.pdf`, firstSeenAt: 0, removedAt: null, file: "local",
-    downloadStartedAt: null, sha256: sha, bytes: 1, fileModifiedAt: 1, fileListing: "", downloadedAt: 0, oversize: false, failures: 0,
-    retryAt: 0, deletedAt: null,
+    id,
+    courseId: "1000",
+    parentId: "1000",
+    type: "file",
+    title: id,
+    url: "https://x",
+    description: "",
+    properties: ["pdf"],
+    extension: "pdf",
+    size: 1,
+    modifiedDate: null,
+    listing: "",
+    position: 0,
+    blockTitle: "",
+    name: `${id}.pdf`,
+    firstSeenAt: 0,
+    removedAt: null,
+    file: "local",
+    downloadStartedAt: null,
+    sha256: sha,
+    bytes: 1,
+    fileModifiedAt: 1,
+    fileListing: "",
+    downloadedAt: 0,
+    oversize: false,
+    failures: 0,
+    retryAt: 0,
+    deletedAt: null,
   });
 
   it("win on every device, and the phone's clock stays where it was, also after a restart", async () => {
@@ -84,7 +108,11 @@ describe("the student's edit of a profile field and an acknowledgment over a dev
       await runSync(pad, cloud.backend());
     }
     const seen = (rt: Runtime) => JSON.parse(rt.documentStore.seenRows()[0]?.value ?? "{}").seenSha;
-    expect([phone.user.profile.targetGrade, pad.user.profile.targetGrade, pad.user.profile.firstName]).toEqual([2, 2, "Alex"]);
+    expect([phone.user.profile.targetGrade, pad.user.profile.targetGrade, pad.user.profile.firstName]).toEqual([
+      2,
+      2,
+      "Alex",
+    ]);
     expect([seen(phone), seen(pad)]).toEqual(["v2", "v2"]);
     expect(phone.stamper.next(syncedTx(phone.db)).at).toBeLessThanOrEqual(T0 + 10 * MIN + 10);
     await closeRuntime(phone);
@@ -110,7 +138,10 @@ describe("the student's minutes edit over the settings a device whose clock runs
       await runSync(pad, cloud.backend());
     }
     const held = (rt: Runtime) => [rt.user.planSettings?.minutes, rt.user.planSettings?.sharePercent];
-    expect([held(phone), held(pad)]).toEqual([[minutes, 70], [minutes, 70]]);
+    expect([held(phone), held(pad)]).toEqual([
+      [minutes, 70],
+      [minutes, 70],
+    ]);
     expect(await rowsOf(phone, "setting")).toEqual(await rowsOf(pad, "setting"));
   });
 });
@@ -118,11 +149,23 @@ describe("the student's minutes edit over the settings a device whose clock runs
 describe("housekeeping that would lose to the version held", () => {
   const SEMESTER = "WS 2026/27";
   const chapter = (number: string, title: string): ChapterList["chapters"][number] => ({
-    key: chapterKey("S100", SEMESTER, number), number, title, pages: 10, slides: null, url: null, lectureDate: null, interimTestDate: null, inPastExams: null,
+    key: chapterKey("S100", SEMESTER, number),
+    number,
+    title,
+    pages: 10,
+    slides: null,
+    url: null,
+    lectureDate: null,
+    interimTestDate: null,
+    inPastExams: null,
     parts: [],
   });
   const central: ChapterList = {
-    moduleCode: "S100", semester: SEMESTER, source: "", provisional: false, pastExams: null,
+    moduleCode: "S100",
+    semester: SEMESTER,
+    source: "",
+    provisional: false,
+    pastExams: null,
     chapters: [chapter("1", "Einführung"), chapter("2", "Märkte"), chapter("3", "Preise")],
   };
 
@@ -132,12 +175,23 @@ describe("housekeeping that would lose to the version held", () => {
     const three = central.chapters[2]!.key;
     // Ticked long ago under the old key; the student has unticked the chapter since, under its new one.
     const old = "S100:3:0f0f0f0f";
-    await putRow(syncedTx(phone.db), "tick", old, { key: old, moduleCode: "S100", number: "3", title: "Preise", done: true }, { at: T0 - DAY, by: "dOld" });
+    await putRow(
+      syncedTx(phone.db),
+      "tick",
+      old,
+      { key: old, moduleCode: "S100", number: "3", title: "Preise", done: true },
+      { at: T0 - DAY, by: "dOld" },
+    );
     phone.user = await loadUserState(phone.db);
     await plan.setTick(phone, "S100", three, false);
     await plan.moveOldTicks(phone);
-    const ticked = (ticks: readonly { key: string; done: boolean }[]) => ticks.some((tick) => tick.key === three && tick.done);
-    expect([ticked(phone.user.ticks), ticked(await storedTicks(phone.db)), phone.user.ticks.some((tick) => tick.key === old)]).toEqual([false, false, false]);
+    const ticked = (ticks: readonly { key: string; done: boolean }[]) =>
+      ticks.some((tick) => tick.key === three && tick.done);
+    expect([
+      ticked(phone.user.ticks),
+      ticked(await storedTicks(phone.db)),
+      phone.user.ticks.some((tick) => tick.key === old),
+    ]).toEqual([false, false, false]);
   });
 
   it("leaves it: a tick carried back from the own list over a later untick on the central one stays unticked, here and on every device", async () => {
@@ -146,7 +200,12 @@ describe("housekeeping that would lose to the version held", () => {
     const phone = await device(11, { now: () => now });
     const pad = await device(23, { now: () => now });
     // An own list made while the module had no central one: its chapters have keys of their own.
-    await plan.saveOwnList(phone, { moduleCode: "S100", semester: SEMESTER, text: "1 Einführung\n2 Märkte\n3 Preise", source: "" });
+    await plan.saveOwnList(phone, {
+      moduleCode: "S100",
+      semester: SEMESTER,
+      text: "1 Einführung\n2 Märkte\n3 Preise",
+      source: "",
+    });
     phone.reference = { ...phone.reference, chapterLists: [central] };
     const id = { moduleCode: "S100", semester: SEMESTER };
     const own = ownChapterList(phone.user.ownLists[0]!).chapters[2]!.key;

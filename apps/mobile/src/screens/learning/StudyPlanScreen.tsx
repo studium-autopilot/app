@@ -11,7 +11,14 @@ export function StudyPlanScreen() {
   const [settings, setSettings] = useState(false);
   return (
     <>
-      <Screen head={{ title: "Lernplan", actions: [{ icon: "slider.horizontal.3", label: "Einstellungen des Lernplans", onPress: () => setSettings(true) }] }}>
+      <Screen
+        head={{
+          title: "Lernplan",
+          actions: [
+            { icon: "slider.horizontal.3", label: "Einstellungen des Lernplans", onPress: () => setSettings(true) },
+          ],
+        }}
+      >
         <PlanOverview />
       </Screen>
       <PlanSettingsSheet visible={settings} onClose={() => setSettings(false)} />

@@ -11,7 +11,10 @@ describe("syncDocuments at once, stopped", () => {
   it("starts no request after a 503, also while earlier pages wait for their turn", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
     const refs = ["20", "21", "22", "23", "24"];
-    oneCourse(h, refs.map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })));
+    oneCourse(
+      h,
+      refs.map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })),
+    );
     for (const ref of refs) serve(h, ref, "fold", []);
     h.ilias.latencyMs = SECOND;
     await h.sync();
@@ -34,7 +37,10 @@ describe("syncDocuments at once, stopped", () => {
   /** Folder 20 loses the connection after `lostMs`, folder 21 gets a 429 of 10 minutes after `refusedMs`. */
   async function reachAnd429(lostMs: number, refusedMs: number) {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    oneCourse(h, [
+      { ref: "20", type: "fold", title: "A" },
+      { ref: "21", type: "fold", title: "B" },
+    ]);
     serve(h, "20", "fold", []);
     serve(h, "21", "fold", []);
     h.ilias.latencyMs = SECOND;
@@ -52,7 +58,8 @@ describe("syncDocuments at once, stopped", () => {
 
   it("starts no download after a 429, also while the download that got it still cleans up", async () => {
     const { h, answered, fileRequests } = filesAtOnce((index) =>
-      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } },
+    );
     // Its temporary file takes long to go: the other three finish meanwhile, and their places must stay empty.
     const remove = h.fs.remove.bind(h.fs);
     h.fs.remove = async (path) => {
@@ -66,7 +73,8 @@ describe("syncDocuments at once, stopped", () => {
 
   it("starts no transfer when a 429 comes while a download sets up its temporary file", async () => {
     const { h, fileRequests } = filesAtOnce((index) =>
-      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } },
+    );
     // The fourth download's set-up (clearing its temporary file) takes 2 s: the first file's 429 comes in the middle of it.
     let removes = 0;
     const remove = h.fs.remove.bind(h.fs);
@@ -105,14 +113,18 @@ describe("syncDocuments at once, stopped", () => {
   });
 
   it("reports the stop met first, not the piece that returned first: a 429 whose download still cleans up before a login fails", async () => {
-    const { h, answered, refs } = filesAtOnce((index) => {
-      if (index === 0) return { latencyMs: SECOND, reply: { status: 429, body: "" } };
-      if (index === 1) return { latencyMs: 2 * SECOND, reply: html(iliasLogin) };
-      return { latencyMs: 3 * SECOND, reply: null };
-    }, { loginResult: { kind: "done", outcome: { kind: "rejected" } } });
+    const { h, answered, refs } = filesAtOnce(
+      (index) => {
+        if (index === 0) return { latencyMs: SECOND, reply: { status: 429, body: "" } };
+        if (index === 1) return { latencyMs: 2 * SECOND, reply: html(iliasLogin) };
+        return { latencyMs: 3 * SECOND, reply: null };
+      },
+      { loginResult: { kind: "done", outcome: { kind: "rejected" } } },
+    );
     // The second file gets a page instead of the file, and the session check after it the login page too: its login fails.
     const files = h.ilias.intercept;
-    h.ilias.intercept = (request) => (answered.has(1) && /baseClass=ilDashboardGUI/.test(request.url) ? html(iliasLogin) : files?.(request) ?? null);
+    h.ilias.intercept = (request) =>
+      answered.has(1) && /baseClass=ilDashboardGUI/.test(request.url) ? html(iliasLogin) : (files?.(request) ?? null);
     // The refused file's temporary file takes 5 s to go; the second file's login fails meanwhile and its piece returns first.
     const remove = h.fs.remove.bind(h.fs);
     h.fs.remove = async (path) => {

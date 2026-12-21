@@ -25,21 +25,38 @@ const hf = hfJson as unknown as ProgrammeCatalog;
 const nf = nfJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const asAdditional = (states: readonly ModuleState[], code: string) =>
+  states.map((s) => (s.code === code ? { ...s, additional: true } : s));
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const codes = (...numbers: string[]) => numbers.map((n) => `KOR-BA-${n}`);
 const summary = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01");
-const bq: OwnCourse[] = [{ id: "bq", title: "Auslandspraxis und Projektarbeit", ects: 21, passed: true, block: "keySkills" }];
+const bq: OwnCourse[] = [
+  { id: "bq", title: "Auslandspraxis und Projektarbeit", ects: 21, passed: true, block: "keySkills" },
+];
 const HF = codes("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12");
 const NF = codes("13", "14", "15", "16", "17", "18", "19", "20");
 
 /** An invented Hauptfach student with every module graded. */
 const hfTranscript = [
-  passed("KOR-BA-01", 1.7), passed("KOR-BA-02", 2.0), passed("KOR-BA-03", 2.3), passed("KOR-BA-04", 1.3), passed("KOR-BA-05", 1.7),
-  passed("KOR-BA-06", 2.0), passed("KOR-BA-07", 1.0), passed("KOR-BA-08", 2.7), passed("KOR-BA-09", 1.3), passed("KOR-BA-10", 1.0),
-  passed("KOR-BA-11", 2.3), passed("KOR-BA-12", 1.7),
+  passed("KOR-BA-01", 1.7),
+  passed("KOR-BA-02", 2.0),
+  passed("KOR-BA-03", 2.3),
+  passed("KOR-BA-04", 1.3),
+  passed("KOR-BA-05", 1.7),
+  passed("KOR-BA-06", 2.0),
+  passed("KOR-BA-07", 1.0),
+  passed("KOR-BA-08", 2.7),
+  passed("KOR-BA-09", 1.3),
+  passed("KOR-BA-10", 1.0),
+  passed("KOR-BA-11", 2.3),
+  passed("KOR-BA-12", 1.7),
 ];
 
 describe("B.A. Koreanistik Hauptfach, PO 2019", () => {
@@ -51,7 +68,9 @@ describe("B.A. Koreanistik Hauptfach, PO 2019", () => {
 
   it("fails a plan without the BQ courses, or with the module abroad as a Zusatzleistung", () => {
     expect(failing(planCheck(hf, HF.map(planned), [], "standard"))).toEqual([["keySkills", "under"]]);
-    expect(failing(planCheck(hf, asAdditional(HF.map(planned), "KOR-BA-10"), bq, "standard"))).toEqual([["fach", "under"]]);
+    expect(failing(planCheck(hf, asAdditional(HF.map(planned), "KOR-BA-10"), bq, "standard"))).toEqual([
+      ["fach", "under"],
+    ]);
   });
 
   it("weights the Bachelor-Arbeit 20 % and the other graded modules 80 % by LP (BT § 12 Abs. 1)", () => {
@@ -62,7 +81,12 @@ describe("B.A. Koreanistik Hauptfach, PO 2019", () => {
 
   it("counts KOR-BA-02 and 08 toward the Orientierungsprüfung, lost after FS 3, under the AOW general part", () => {
     expect(summary(hf, [passed("KOR-BA-02", 2.0)]).orientation).toMatchObject({ ects: 9, required: 18, met: false });
-    expect(summary(hf, codes("02", "08").map((code) => passed(code, 2.0))).orientation).toMatchObject({ met: true });
+    expect(
+      summary(
+        hf,
+        codes("02", "08").map((code) => passed(code, 2.0)),
+      ).orientation,
+    ).toMatchObject({ met: true });
     expect(hf.rules.standard?.orientation).toMatchObject({ deadlineStudySemester: 3 });
     expect(hf.rules.standard?.orientation?.kind).toBeUndefined();
     expect(examProcedureOf("hf-koreanistik-po2019")?.id).toBe("aow-ba2012");
@@ -73,13 +97,21 @@ describe("B.A. Koreanistik Hauptfach, PO 2019", () => {
 describe("Nebenfach Koreanistik, PO 2019", () => {
   it("passes the eight compulsory modules and fails a plan that takes KOR-BA-20 as a Zusatzleistung", () => {
     expect(planCheck(nf, NF.map(planned), [], "standard").ok).toBe(true);
-    expect(failing(planCheck(nf, asAdditional(NF.map(planned), "KOR-BA-20"), [], "standard"))).toEqual([["pflicht", "under"]]);
+    expect(failing(planCheck(nf, asAdditional(NF.map(planned), "KOR-BA-20"), [], "standard"))).toEqual([
+      ["pflicht", "under"],
+    ]);
   });
 
   it("takes the LP-weighted mean of the graded exams (BT § 12 Abs. 2) and has KOR-BA-14 as its Orientierungsprüfung", () => {
     const transcript = [
-      passed("KOR-BA-13", 1.3), passed("KOR-BA-14", 2.0), passed("KOR-BA-15", 2.3), passed("KOR-BA-16", 1.7),
-      passed("KOR-BA-17", 1.0), passed("KOR-BA-18", 2.7), passed("KOR-BA-19", 2.0), passed("KOR-BA-20", 1.0),
+      passed("KOR-BA-13", 1.3),
+      passed("KOR-BA-14", 2.0),
+      passed("KOR-BA-15", 2.3),
+      passed("KOR-BA-16", 1.7),
+      passed("KOR-BA-17", 1.0),
+      passed("KOR-BA-18", 2.7),
+      passed("KOR-BA-19", 2.0),
+      passed("KOR-BA-20", 1.0),
     ];
     // 6 · (1,3 + 2,0 + 2,3 + 1,7) + 9 · (1,0 + 2,7 + 2,0 + 1,0) = 43,8 + 60,3 = 104,1; 104,1 / 60 = 1,735, cut to 1,73.
     expect(overallGrade(nf, transcript, "standard").grade).toBe(1.73);
@@ -102,8 +134,13 @@ describe("Degrees with Koreanistik", () => {
     const minor = AOW_2012.slots.roles.find((slot) => slot.role === "minor");
     if (!minor) throw new Error("aow2012 has a minor slot");
     expect(partOptions(AOW_2012, minor, ["hf-ethnologie-po2020"]).map((p) => p.id)).toContain("nf-koreanistik-po2019");
-    expect(partOptions(AOW_2012, minor, ["hf-koreanistik-po2019"]).map((p) => p.id)).not.toContain("nf-koreanistik-po2019");
-    const degree = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"] });
+    expect(partOptions(AOW_2012, minor, ["hf-koreanistik-po2019"]).map((p) => p.id)).not.toContain(
+      "nf-koreanistik-po2019",
+    );
+    const degree = catalogOf({
+      programme: "hf-ethnologie-po2020",
+      parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"],
+    });
     expect(catalogIssues(degree)).toEqual([]);
   });
 
@@ -117,7 +154,10 @@ describe("Degrees with Koreanistik", () => {
     const major = catalogOf({ programme: "hf-koreanistik-po2019", parts: ["hf-koreanistik-po2019", "nf-bwl-po2023"] });
     expect(catalogModuleInText(major, "KOR-BA-09 Aufbaumodul: Proseminar Geschichte Koreas")?.code).toBe("KOR-BA-09");
     expect(catalogModuleInText(major, "Koreanisch Grundstufe II (KOR-BA-02), Übung")?.code).toBe("KOR-BA-02");
-    const minor = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"] });
+    const minor = catalogOf({
+      programme: "hf-ethnologie-po2020",
+      parts: ["hf-ethnologie-po2020", "nf-koreanistik-po2019"],
+    });
     expect(catalogModuleInText(minor, "KOR-BA-14 Koreanisch Grundstufe II")?.code).toBe("KOR-BA-14");
     expect(catalogModuleInText(minor, "KOR-BA-20 Vertiefungsmodul: Proseminar")?.code).toBe("KOR-BA-20");
     // A Hauptfach module isn't the Nebenfach student's, though its code is still read for the central data.

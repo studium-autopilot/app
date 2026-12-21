@@ -30,7 +30,12 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     const onAction = vi.fn();
     const onBack = vi.fn();
     const tree = renderUi(
-      <PageHead title="Prüfungen" back onBack={onBack} actions={[{ icon: "slider.horizontal.3", label: "Filtern", onPress: onAction }]} />,
+      <PageHead
+        title="Prüfungen"
+        back
+        onBack={onBack}
+        actions={[{ icon: "slider.horizontal.3", label: "Filtern", onPress: onAction }]}
+      />,
     );
     expect(tree.findByRole("header")).toBeDefined();
     expect(tree.text()).toContain("Prüfungen");
@@ -48,7 +53,12 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     const onClose = vi.fn();
     const onSave = vi.fn();
     const form = renderUi(
-      <SheetBar title="Neuer Termin" closeLabel="Abbrechen" onClose={onClose} action={{ label: "Hinzufügen", onPress: onSave, disabled: true }} />,
+      <SheetBar
+        title="Neuer Termin"
+        closeLabel="Abbrechen"
+        onClose={onClose}
+        action={{ label: "Hinzufügen", onPress: onSave, disabled: true }}
+      />,
     );
     expect(form.findByRole("header")).toBeDefined();
     expect(form.text()).toContain("Neuer Termin");
@@ -64,7 +74,12 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(onSave).not.toHaveBeenCalled();
 
     const enabled = renderUi(
-      <SheetBar title="Neuer Termin" closeLabel="Abbrechen" onClose={onClose} action={{ label: "Hinzufügen", onPress: onSave }} />,
+      <SheetBar
+        title="Neuer Termin"
+        closeLabel="Abbrechen"
+        onClose={onClose}
+        action={{ label: "Hinzufügen", onPress: onSave }}
+      />,
     );
     expect(press(enabled.findAllByRole("button")[1]!)).toBe(true);
     expect(onSave).toHaveBeenCalledTimes(1);

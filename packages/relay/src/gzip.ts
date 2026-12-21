@@ -42,5 +42,7 @@ export async function gunzipFile(platform: RelayPlatform, bytes: Uint8Array, max
   }
   if (plain === null) return { kind: "failed", reason: "too-large" };
   // The length is whole: `maxBytes` stays far below the trailer's 4 GiB wrap.
-  return plain.length === trailer.size && crc32(plain) === trailer.crc ? { kind: "ok", plain } : { kind: "failed", reason: "gzip" };
+  return plain.length === trailer.size && crc32(plain) === trailer.crc
+    ? { kind: "ok", plain }
+    : { kind: "failed", reason: "gzip" };
 }

@@ -8,8 +8,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Allgemeine Rhetorik 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Allgemeine Rhetorik 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2012/`,
+});
 
 export const RHETORIK_2012: Frame = {
   id: "rhetorik2012",
@@ -22,7 +29,11 @@ export const RHETORIK_2012: Frame = {
     // § 3 (1) S. 3 and 4 limit the Nebenfach to those of the two faculties (others on application); `accepts` can't name
     // faculties, so every Nebenfach of any frame is offered and the app doesn't check that one of another faculty was approved
     // (gap `nebenfachFaculty` in the Hauptfach's catalog).
-    sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 1360"), at("§ 1 Abs. 7", "S. 1360"), at("§ 3 Abs. 1 S. 2 bis 5", "S. 1360")],
+    sources: [
+      at("§ 1 Abs. 5 S. 1 und 3", "S. 1360"),
+      at("§ 1 Abs. 7", "S. 1360"),
+      at("§ 3 Abs. 1 S. 2 bis 5", "S. 1360"),
+    ],
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; the BT weighs the thesis inside
   // the Hauptfach's Fachnote.
@@ -31,7 +42,8 @@ export const RHETORIK_2012: Frame = {
     weights: { major: 5, minor: 3 },
     decimals: 2,
     cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
+    wording:
+      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
     sources: [at("§ 29 Abs. 2", "S. 1375"), at("§ 22 Abs. 3 S. 2", "S. 1371")],
   },
   combination: { sources: [at("§ 3 Abs. 1 S. 7", "S. 1361")] },

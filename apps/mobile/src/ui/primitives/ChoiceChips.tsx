@@ -43,9 +43,17 @@ export function ChipRow<K extends string>({
                 void Haptics.selectionAsync();
                 onPress(option.key, selected);
               }}
-              style={[styles.chip, { borderColor: selected ? colors.selection : colors.borderStrong, backgroundColor: selected ? colors.selection : colors.card }]}
+              style={[
+                styles.chip,
+                {
+                  borderColor: selected ? colors.selection : colors.borderStrong,
+                  backgroundColor: selected ? colors.selection : colors.card,
+                },
+              ]}
             >
-              {multi && selected ? <Icon name="checkmark" size={ICON.chevron} color={colors.onSelection} weight="semibold" /> : null}
+              {multi && selected ? (
+                <Icon name="checkmark" size={ICON.chevron} color={colors.onSelection} weight="semibold" />
+              ) : null}
               <Txt variant="meta" tone={selected ? "onSelection" : "text"} style={styles.text}>
                 {option.label}
               </Txt>
@@ -74,7 +82,9 @@ export function ChoiceChips<K extends string>({
   onChange: (key: K) => void;
   label?: string;
 }) {
-  return <ChipRow options={options} isSelected={(key) => key === value} onPress={(key) => onChange(key)} label={label} />;
+  return (
+    <ChipRow options={options} isSelected={(key) => key === value} onPress={(key) => onChange(key)} label={label} />
+  );
 }
 
 /** A chip's frame: the unchosen one's line, which a chosen one's ring covers. */
@@ -84,6 +94,15 @@ const CHIP_SLOP = { top: (TAP - 36) / 2, bottom: (TAP - 36) / 2 };
 const styles = StyleSheet.create({
   wrap: { gap: SPACE.xs },
   row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
-  chip: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 5, borderWidth: FRAME, borderRadius: RADIUS.control, paddingHorizontal: SPACE.m, justifyContent: "center" },
+  chip: {
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderWidth: FRAME,
+    borderRadius: RADIUS.control,
+    paddingHorizontal: SPACE.m,
+    justifyContent: "center",
+  },
   text: { fontWeight: "600" },
 });

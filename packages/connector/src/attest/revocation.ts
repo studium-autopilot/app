@@ -30,7 +30,8 @@ export interface StatusSource {
 }
 
 /** Whether `status` is fresh enough at `now` for the kind to be on. */
-export const statusUsable = (status: Status | null, now: number): status is Status => status !== null && now - status.checkedAt <= STATUS_OFF_MS;
+export const statusUsable = (status: Status | null, now: number): status is Status =>
+  status !== null && now - status.checkedAt <= STATUS_OFF_MS;
 
 /** The serials of every entry, sorted, one per line; null for a body that isn't the list or is too short to be it. */
 export function compactStatus(json: string): string | null {

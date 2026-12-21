@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { nodePlatform } from "../testing";
 import { sealFileRequest } from "./requestBlob";
-import { MAX_PUSH_TOKEN, MAX_SEALED_PUSH_BYTES, openPushTarget, readPushTarget, sealPushTarget, type PushTarget } from "./pushTarget";
+import {
+  MAX_PUSH_TOKEN,
+  MAX_SEALED_PUSH_BYTES,
+  openPushTarget,
+  readPushTarget,
+  sealPushTarget,
+  type PushTarget,
+} from "./pushTarget";
 import { counting, FILE_KEY, FILE_LINK, hex } from "./testing";
 
 const platform = nodePlatform();
@@ -15,7 +22,12 @@ describe("a sealed push target", () => {
     const json = `{"kind":"apns","token":"${APNS.token}","sandbox":false}`;
     expect(blob.length).toBe(1 + 12 + json.length + 16);
     expect(hex(blob.subarray(0, 13))).toBe("01606162636465666768696a6b");
-    const plain = await platform.crypto.aesGcmDecrypt(FILE_KEY, blob.subarray(1, 13), blob.subarray(13), platform.utf8Encode(`studium-autopilot push v1\n${FILE_LINK}`));
+    const plain = await platform.crypto.aesGcmDecrypt(
+      FILE_KEY,
+      blob.subarray(1, 13),
+      blob.subarray(13),
+      platform.utf8Encode(`studium-autopilot push v1\n${FILE_LINK}`),
+    );
     expect(plain && new TextDecoder().decode(plain)).toBe(json);
   });
 
@@ -26,13 +38,22 @@ describe("a sealed push target", () => {
       expect(await openPushTarget(platform, FILE_KEY, "link-cccccccccccccccccc", blob)).toBeNull();
       expect(await openPushTarget(platform, new Uint8Array(32).fill(6), FILE_LINK, blob)).toBeNull();
     }
-    const request = await sealFileRequest(platform, FILE_KEY, FILE_LINK, "file-bbbbbbbbbbbbbbbbbb", { document: "1", pages: null });
+    const request = await sealFileRequest(platform, FILE_KEY, FILE_LINK, "file-bbbbbbbbbbbbbbbbbb", {
+      document: "1",
+      pages: null,
+    });
     expect(await openPushTarget(platform, FILE_KEY, FILE_LINK, request)).toBeNull();
   });
 
   it("stays within its cap with the longest token", async () => {
-    const longest: PushTarget[] = [{ kind: "apns", token: "ab".repeat(MAX_PUSH_TOKEN / 2), sandbox: true }, { kind: "fcm", token: "x".repeat(MAX_PUSH_TOKEN) }];
-    for (const target of longest) expect((await sealPushTarget(platform, FILE_KEY, FILE_LINK, target)).length).toBeLessThanOrEqual(MAX_SEALED_PUSH_BYTES);
+    const longest: PushTarget[] = [
+      { kind: "apns", token: "ab".repeat(MAX_PUSH_TOKEN / 2), sandbox: true },
+      { kind: "fcm", token: "x".repeat(MAX_PUSH_TOKEN) },
+    ];
+    for (const target of longest)
+      expect((await sealPushTarget(platform, FILE_KEY, FILE_LINK, target)).length).toBeLessThanOrEqual(
+        MAX_SEALED_PUSH_BYTES,
+      );
   });
 
   it("reads only a token in its service's shape, of at most 256 characters", () => {
@@ -49,6 +70,10 @@ describe("a sealed push target", () => {
     ]) {
       expect(readPushTarget(wrong), JSON.stringify(wrong)).toBeNull();
     }
-    expect(readPushTarget({ kind: "apns", token: "a1".repeat(32) })).toEqual({ kind: "apns", token: "a1".repeat(32), sandbox: false });
+    expect(readPushTarget({ kind: "apns", token: "a1".repeat(32) })).toEqual({
+      kind: "apns",
+      token: "a1".repeat(32),
+      sandbox: false,
+    });
   });
 });

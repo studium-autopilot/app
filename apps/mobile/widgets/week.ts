@@ -5,7 +5,15 @@
  * height (`weekBox.ts` sets the boxes' lines for the widget's size on this device). Sessions sharing a block share one box that
  * lists them by module, as Heute's week does (`weekShared.ts`).
  */
-import { addDays, isoWeek, planWeek, weekday, type BerlinTime, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
+import {
+  addDays,
+  isoWeek,
+  planWeek,
+  weekday,
+  type BerlinTime,
+  type WidgetSession,
+  type WidgetSnapshot,
+} from "@studium-autopilot/core";
 import { COURSE_KIND_LABEL, dayOfMonth, unofficialLabel, weekdayShort } from "../src/ui/text";
 import type { WeekCell, WeekDay, WeekProps, WidgetColours } from "./props";
 import { SMALLEST_LARGE, type WidgetSize } from "./size";
@@ -64,7 +72,8 @@ function cell(placed: Placed, block: string, lines: WeekCell["lines"]): WeekCell
  */
 function blockCells(placed: readonly Placed[], key: string, column: number, row: number, lines: number): WeekCell[] {
   const only = placed.length === 1 && !(placed[0]?.continuation && placed[0].shared) ? placed[0] : undefined;
-  if (only) return [cell(only, key, only.continuation ? [] : boxText(only.session, textSpace(column, 1), lines, column))];
+  if (only)
+    return [cell(only, key, only.continuation ? [] : boxText(only.session, textSpace(column, 1), lines, column))];
   if (!placed.length) return [];
   const sessions = placed.every((p) => p.continuation) ? [] : placed.map((p) => p.session);
   const { groups, more, moreLabel, names } = sharedText(sessions, column, row);
@@ -74,7 +83,10 @@ function blockCells(placed: readonly Placed[], key: string, column: number, row:
       swatch: "quiet",
       outlined: true,
       // For a layout before 18.11.: every group's lines and "+n" in one box, the names as its title.
-      lines: [...groups.flatMap((group) => group.lines), ...(more ? [{ text: more, tone: "name" as const, after: "" }] : [])],
+      lines: [
+        ...groups.flatMap((group) => group.lines),
+        ...(more ? [{ text: more, tone: "name" as const, after: "" }] : []),
+      ],
       title: [names, more].filter(Boolean).join(" "),
       detail: "",
       flagged: false,
@@ -87,7 +99,12 @@ function blockCells(placed: readonly Placed[], key: string, column: number, row:
   ];
 }
 
-export function weekProps(snapshot: WidgetSnapshot, at: BerlinTime, colours: WidgetColours, size: WidgetSize = SMALLEST_LARGE): WeekProps {
+export function weekProps(
+  snapshot: WidgetSnapshot,
+  at: BerlinTime,
+  colours: WidgetColours,
+  size: WidgetSize = SMALLEST_LARGE,
+): WeekProps {
   const plan = planWeek(at.date);
   const week = snapshot.weeks.find((w) => w.monday === plan.monday);
   const sessions = (week?.sessions ?? []).filter((s) => !s.placeholder && weekday(s.date) <= 5);
@@ -116,11 +133,19 @@ export function weekProps(snapshot: WidgetSnapshot, at: BerlinTime, colours: Wid
     for (const session of sessions.filter((s) => s.date === date)) {
       const from = Math.max(first, blockOf(session.startMinute));
       const to = Math.min(last, blockOf(Math.max(session.startMinute, session.endMinute - 1)));
-      for (let block = from; block <= to; block++) blocks[block - first]?.push({ session, continuation: block !== from, shared: false });
+      for (let block = from; block <= to; block++)
+        blocks[block - first]?.push({ session, continuation: block !== from, shared: false });
     }
-    const shared = new Set(blocks.filter((placed) => placed.length > 1).flatMap((placed) => placed.filter((p) => !p.continuation).map((p) => p.session)));
+    const shared = new Set(
+      blocks
+        .filter((placed) => placed.length > 1)
+        .flatMap((placed) => placed.filter((p) => !p.continuation).map((p) => p.session)),
+    );
     for (const p of blocks.flat()) p.shared = shared.has(p.session);
-    return { ...labelled(date), blocks: blocks.map((placed, row) => blockCells(placed, `${date}-${row}`, column, height, lines)) };
+    return {
+      ...labelled(date),
+      blocks: blocks.map((placed, row) => blockCells(placed, `${date}-${row}`, column, height, lines)),
+    };
   });
 
   return {

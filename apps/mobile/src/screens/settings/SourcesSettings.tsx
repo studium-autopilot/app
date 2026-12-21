@@ -22,7 +22,10 @@ export function SourcesSettings() {
               key={series.id}
               symbol="eye.slash"
               title={[series.moduleCode, series.title].filter(Boolean).join(" ")}
-              detail={joinParts(withCourseLanguage(COURSE_KIND_LABEL[series.kind], series.language), groupLabel(series.group))}
+              detail={joinParts(
+                withCourseLanguage(COURSE_KIND_LABEL[series.kind], series.language),
+                groupLabel(series.group),
+              )}
               state="Einblenden"
               tone="accent"
               active={false}

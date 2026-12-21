@@ -54,7 +54,10 @@ function partMean(part: GradePart, groups: readonly GroupInput[]): number | null
  * The parts' grades, the Gesamtnote before its cut, and each group's share of the Gesamtnote at the end (its part's share times
  * its share in the part; 0 for a group of an ungraded part). `raw` is null where a part grades on its own scale (`GradePart.scale`).
  */
-export function partsGrade(parts: readonly GradePart[], groups: readonly GroupInput[]): { raw: number | null; parts: PartGrade[]; groupWeights: number[] } {
+export function partsGrade(
+  parts: readonly GradePart[],
+  groups: readonly GroupInput[],
+): { raw: number | null; parts: PartGrade[]; groupWeights: number[] } {
   const all = parts.reduce((total, part) => total + part.weight, 0);
   const groupWeights = groups.map(() => 0);
   const grades = parts.map((part): PartGrade => {

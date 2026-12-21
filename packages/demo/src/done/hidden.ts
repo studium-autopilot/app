@@ -14,7 +14,10 @@ import { s100Tutorial } from "../ilias/coursesBasics";
 // The ids and windows don't depend on teaching days.
 const teaching = () => true;
 
-function eventsOf(name: Extract<CentralFileName, "termine.json" | "angebote.json">, json: unknown): readonly StudyEvent[] {
+function eventsOf(
+  name: Extract<CentralFileName, "termine.json" | "angebote.json">,
+  json: unknown,
+): readonly StudyEvent[] {
   const read = readCentralFile(name, json, teaching);
   return read.ok ? read.data : [];
 }
@@ -22,5 +25,8 @@ function eventsOf(name: Extract<CentralFileName, "termine.json" | "angebote.json
 /** The ids of every registration window in the snapshot's `termine.json` and `angebote.json`, and of the tutorial group's. */
 export function doneHiddenEvents(): string[] {
   const central = [...eventsOf("termine.json", termine), ...eventsOf("angebote.json", angebote)];
-  return [...central.filter((event) => event.registration !== undefined).map((event) => event.id), `ilias:grp/${s100Tutorial().ref}/registration`];
+  return [
+    ...central.filter((event) => event.registration !== undefined).map((event) => event.id),
+    `ilias:grp/${s100Tutorial().ref}/registration`,
+  ];
 }

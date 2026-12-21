@@ -111,8 +111,22 @@ export const OBSIDIAN_EVENT_KINDS: Readonly<Record<Scheme, Readonly<Record<Event
  * template's flashcards and study plan.
  */
 export const OBSIDIAN_CATEGORIES: Readonly<Record<Scheme, Readonly<Record<Category, string>>>> = {
-  light: { teaching: OBSIDIAN_EVENT_KINDS.light.uni, exam: LIGHT.bad, deadline: LIGHT.warn, learning: LIGHT.accentText, documents: LIGHT.info, neutral: LIGHT.muted },
-  dark: { teaching: OBSIDIAN_EVENT_KINDS.dark.uni, exam: DARK.bad, deadline: DARK.warn, learning: DARK.accentText, documents: DARK.info, neutral: DARK.muted },
+  light: {
+    teaching: OBSIDIAN_EVENT_KINDS.light.uni,
+    exam: LIGHT.bad,
+    deadline: LIGHT.warn,
+    learning: LIGHT.accentText,
+    documents: LIGHT.info,
+    neutral: LIGHT.muted,
+  },
+  dark: {
+    teaching: OBSIDIAN_EVENT_KINDS.dark.uni,
+    exam: DARK.bad,
+    deadline: DARK.warn,
+    learning: DARK.accentText,
+    documents: DARK.info,
+    neutral: DARK.muted,
+  },
 };
 
 /** `--eba-modul-1` to `-6`, in the app's order (blue, teal, violet, sky, green, pink). */

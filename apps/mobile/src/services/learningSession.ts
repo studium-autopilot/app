@@ -69,7 +69,15 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
   const now = () => rt.deps.clock.now();
   const studyScope = studyScopeOf(scope);
   const plan = (cards: CardIndex) =>
-    planFor(cards, rt.learning.states, rt.learning.reviews, rt.learning.extraNew, studyScope, now(), currentOptions(rt.learning.options));
+    planFor(
+      cards,
+      rt.learning.states,
+      rt.learning.reviews,
+      rt.learning.extraNew,
+      studyScope,
+      now(),
+      currentOptions(rt.learning.options),
+    );
   let session: StudySession = startSession(plan(index), rt.learning.states);
   return {
     mode: "learn",
@@ -80,7 +88,15 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
     },
     async answer({ cardId, queue }, rating, durationMs) {
       const rated = await rateCard(rt, cardId, rating, durationMs);
-      session = answerCard(session, { cardId, queue: queue ?? "due", eventId: rated.eventId, rating, durationMs, before: rated.before, after: rated.after });
+      session = answerCard(session, {
+        cardId,
+        queue: queue ?? "due",
+        eventId: rated.eventId,
+        rating,
+        durationMs,
+        before: rated.before,
+        after: rated.after,
+      });
     },
     async undo() {
       const undone = undoLastAnswer(session);
@@ -105,7 +121,12 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
 }
 
 function practiceEngine(rt: Runtime, index: CardIndex, scope: LearningScope): Engine {
-  const cards = index.cards.map((c) => ({ id: c.id, deckId: c.deckId, limitKey: c.limitKey, chapter: index.card.get(c.id)?.note.chapter ?? null }));
+  const cards = index.cards.map((c) => ({
+    id: c.id,
+    deckId: c.deckId,
+    limitKey: c.limitKey,
+    chapter: index.card.get(c.id)?.note.chapter ?? null,
+  }));
   const filter: PracticeFilter = {
     kind: scope.only ?? "all",
     ...(scope.deckId ? { deckId: scope.deckId } : {}),
@@ -140,7 +161,11 @@ function practiceEngine(rt: Runtime, index: CardIndex, scope: LearningScope): En
 
 export function createLearningSession(rt: Runtime, scope: LearningScope): LearningSession {
   let index = cardIndex(rt.learning.decks, rt.learning.notes);
-  const engine = scope.check ? checkEngine(rt, index, scope) : scope.practice ? practiceEngine(rt, index, scope) : scheduledEngine(rt, index, scope);
+  const engine = scope.check
+    ? checkEngine(rt, index, scope)
+    : scope.practice
+      ? practiceEngine(rt, index, scope)
+      : scheduledEngine(rt, index, scope);
   const listeners = new Set<() => void>();
   let queue: Promise<void> = Promise.resolve();
   let shownAt = rt.deps.clock.now();
@@ -168,7 +193,11 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
           : null,
       preview:
         current && engine.mode === "learn"
-          ? previewRatings(rt.learning.states.get(current.cardId) ?? newCardState(), { cardId: current.cardId, options: currentOptions(rt.learning.options), now: rt.deps.clock.now() })
+          ? previewRatings(rt.learning.states.get(current.cardId) ?? newCardState(), {
+              cardId: current.cardId,
+              options: currentOptions(rt.learning.options),
+              now: rt.deps.clock.now(),
+            })
           : null,
       ...counts,
       waiting: current || checkpoint ? null : engine.waiting(),

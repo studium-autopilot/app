@@ -12,7 +12,13 @@ export function groupLabel(group: string | undefined): string | null {
  * didn't decline; also those whose group Alma cancelled (chosen or named by ILIAS), so the student picks another.
  */
 export function missingGroups(courses: readonly CourseGroups[], semester: string): CourseGroups[] {
-  return courses.filter((course) => course.semester === semester && course.parallel && !course.declined && (course.mine === null || course.mine.cancelled === true));
+  return courses.filter(
+    (course) =>
+      course.semester === semester &&
+      course.parallel &&
+      !course.declined &&
+      (course.mine === null || course.mine.cancelled === true),
+  );
 }
 
 /** The student's group comes from Alma, or from ILIAS and still takes place: the picker shows it and can't change it. */
@@ -32,17 +38,21 @@ function iliasGroupCancelled(course: CourseGroups): boolean {
 export function groupIntro(course: CourseGroups): string {
   const name = course.mine?.label ?? "einer dieser Gruppen";
   if (course.mine?.via === "alma") return `Laut Alma bist du in ${name}. Ändern kannst du das in Alma.`;
-  if (course.mine?.cancelled && !course.offers.some((offer) => !offer.cancelled)) return "Laut Alma fallen alle Gruppen aus.";
+  if (course.mine?.cancelled && !course.offers.some((offer) => !offer.cancelled))
+    return "Laut Alma fallen alle Gruppen aus.";
   if (iliasGroupCancelled(course)) {
-    if (course.mine?.via === "choice" && !course.mine.cancelled) return "Deine Gruppe laut ILIAS fällt laut Alma aus. Bis ILIAS eine andere nennt, gilt deine Wahl.";
-    if (course.declined) return "Deine Gruppe laut ILIAS fällt laut Alma aus. Du hast angegeben, keine dieser Gruppen zu besuchen.";
+    if (course.mine?.via === "choice" && !course.mine.cancelled)
+      return "Deine Gruppe laut ILIAS fällt laut Alma aus. Bis ILIAS eine andere nennt, gilt deine Wahl.";
+    if (course.declined)
+      return "Deine Gruppe laut ILIAS fällt laut Alma aus. Du hast angegeben, keine dieser Gruppen zu besuchen.";
     return "Deine Gruppe laut ILIAS fällt laut Alma aus. Wähle eine andere.";
   }
   if (course.mine?.cancelled) return "Deine gewählte Gruppe fällt laut Alma aus. Wähle eine andere.";
   if (course.mine?.via === "ilias") return `Laut ILIAS bist du in ${name}. Das gilt, solange ILIAS es so zeigt.`;
   if (course.mine?.via === "choice") return "Du hast diese Gruppe gewählt. Nennt ILIAS später deine Gruppe, gilt die.";
   if (course.declined) return "Du hast angegeben, keine dieser Gruppen zu besuchen.";
-  if (course.candidates.length) return "Laut ILIAS ist es eine der markierten Gruppen. Wähle deine, dann zeigt deine Woche nur sie.";
+  if (course.candidates.length)
+    return "Laut ILIAS ist es eine der markierten Gruppen. Wähle deine, dann zeigt deine Woche nur sie.";
   return "Wähle deine Gruppe, dann zeigt deine Woche nur sie.";
 }
 
@@ -54,7 +64,8 @@ export function groupPills(course: CourseGroups, offer: GroupOffer): { label: st
   const pills: { label: string; tone: Tone }[] = [];
   if (offer.cancelled) pills.push({ label: "fällt aus", tone: "warn" });
   if (myGroupOf(course, offer.seriesId)?.via === "ilias") pills.push({ label: "laut ILIAS", tone: "good" });
-  if (!offer.cancelled && course.candidates.includes(offer.seriesId)) pills.push({ label: "eine von diesen", tone: "neutral" });
+  if (!offer.cancelled && course.candidates.includes(offer.seriesId))
+    pills.push({ label: "eine von diesen", tone: "neutral" });
   return pills;
 }
 
@@ -65,7 +76,9 @@ export function myGroupOf(course: CourseGroups, seriesId: string): MyGroup | und
 
 /** The course a timetable series is a group of: one of its central groups, or the group Alma lists. */
 export function courseOfSeries(courses: readonly CourseGroups[], seriesId: string): CourseGroups | undefined {
-  return courses.find((course) => course.mine?.seriesId === seriesId || course.offers.some((offer) => offer.seriesId === seriesId));
+  return courses.find(
+    (course) => course.mine?.seriesId === seriesId || course.offers.some((offer) => offer.seriesId === seriesId),
+  );
 }
 
 /**
@@ -78,7 +91,8 @@ export function myGroupLabels(series: readonly CourseSeries[], semester: string)
   for (const one of [...series].sort((a, b) => Number(a.cancelled === true) - Number(b.cancelled === true))) {
     const label = groupLabel(one.group);
     const mine = one.myGroup !== undefined || one.source === "alma";
-    if (mine && label && one.moduleCode !== undefined && one.semester === semester && !labels.has(one.moduleCode)) labels.set(one.moduleCode, label);
+    if (mine && label && one.moduleCode !== undefined && one.semester === semester && !labels.has(one.moduleCode))
+      labels.set(one.moduleCode, label);
   }
   return labels;
 }

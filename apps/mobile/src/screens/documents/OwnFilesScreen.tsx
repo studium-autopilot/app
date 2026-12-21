@@ -3,7 +3,18 @@ import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import type { OwnFileRow } from "../../state/documents";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { Columns, DenseRow, EmptyState, Icon, ICON, RowGroup, Screen, showActionSheet, useLayout, useTheme } from "../../ui";
+import {
+  Columns,
+  DenseRow,
+  EmptyState,
+  Icon,
+  ICON,
+  RowGroup,
+  Screen,
+  showActionSheet,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { ModuleLine } from "../shared/ModuleLine";
 import { useTwoColumns } from "./FolderList";
 import { fileSymbol } from "./folderText";
@@ -29,7 +40,9 @@ export function OwnFilesScreen() {
   const moduleCode: ModuleCode = code ?? "";
   const own = useOwnFiles(moduleCode, [settings.documentStorage.active, settings.documentStorage.moving].join());
   const add = useAddOwnFiles(moduleCode, own.reload);
-  const groups = ownFileGroups(own.files).map((group) => <OwnGroup key={group.folder} label={group.label} files={group.files} />);
+  const groups = ownFileGroups(own.files).map((group) => (
+    <OwnGroup key={group.folder} label={group.label} files={group.files} />
+  ));
   if (module.kind === "unknown") {
     return (
       <Screen head={{ title: "Eigene Dateien", back: true }}>
@@ -56,7 +69,10 @@ export function OwnFilesScreen() {
           <View style={{ gap: stack }}>{groups}</View>
         )
       ) : (
-        <EmptyState text="Noch keine eigenen Dateien." action={{ label: "Datei hinzufügen", onPress: () => void add() }} />
+        <EmptyState
+          text="Noch keine eigenen Dateien."
+          action={{ label: "Datei hinzufügen", onPress: () => void add() }}
+        />
       )}
     </Screen>
   );

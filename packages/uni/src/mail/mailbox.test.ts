@@ -16,26 +16,43 @@ describe("IMAP login safety", () => {
     expect(all.some((w) => w.includes(PASSWORD) || /^\S+ LOGIN /i.test(w))).toBe(false);
 
     const noIr = setup({ capabilities: "IMAP4rev1 AUTH=LOGIN AUTH=PLAIN" });
-    expect(await noIr.mailbox.list("inbox", { count: 5 })).toMatchObject({ attempt: { outcome: { kind: "unclear", passwordSent: false } } });
+    expect(await noIr.mailbox.list("inbox", { count: 5 })).toMatchObject({
+      attempt: { outcome: { kind: "unclear", passwordSent: false } },
+    });
     expect(noIr.writes().some((w) => /AUTHENTICATE|LOGIN /.test(w))).toBe(false);
   });
 
   it("locks every service on rejection, pauses 24 h on unclear answer, and sends nothing without password", async () => {
     const rejected = setup({ password: "falsch" });
-    expect(await rejected.mailbox.list("inbox", { count: 5 })).toEqual({ kind: "login-failed", attempt: { kind: "done", outcome: { kind: "rejected" } } });
+    expect(await rejected.mailbox.list("inbox", { count: 5 })).toEqual({
+      kind: "login-failed",
+      attempt: { kind: "done", outcome: { kind: "rejected" } },
+    });
     expect(rejected.store.value.rejectedAt).toBe(rejected.time.now);
     const again = setup({ store: rejected.store, trigger: "user" });
-    expect(await again.mailbox.list("inbox", { count: 5 })).toEqual({ kind: "login-failed", attempt: { kind: "refused", reason: "rejected" } });
+    expect(await again.mailbox.list("inbox", { count: 5 })).toEqual({
+      kind: "login-failed",
+      attempt: { kind: "refused", reason: "rejected" },
+    });
     expect(again.sockets.opened("imap")).toBe(0);
 
-    const intercept = (line: string, tag: string) => (line.includes("AUTHENTICATE") ? `${tag} NO [ALERT] Service temporarily limited\r\n` : null);
+    const intercept = (line: string, tag: string) =>
+      line.includes("AUTHENTICATE") ? `${tag} NO [ALERT] Service temporarily limited\r\n` : null;
     const unclear = setup({ intercept });
-    expect(await unclear.mailbox.list("inbox", { count: 5 })).toMatchObject({ attempt: { outcome: { kind: "unclear", passwordSent: true } } });
+    expect(await unclear.mailbox.list("inbox", { count: 5 })).toMatchObject({
+      attempt: { outcome: { kind: "unclear", passwordSent: true } },
+    });
     expect(unclear.store.value.services.mail.pausedUntil).toBe(unclear.time.now + UNCLEAR_PAUSE_MS);
-    expect(await setup({ store: unclear.store }).mailbox.list("inbox", { count: 5 })).toEqual({ kind: "login-failed", attempt: { kind: "refused", reason: "paused" } });
+    expect(await setup({ store: unclear.store }).mailbox.list("inbox", { count: 5 })).toEqual({
+      kind: "login-failed",
+      attempt: { kind: "refused", reason: "paused" },
+    });
 
     const empty = setup({ password: "" });
-    expect(await empty.mailbox.list("inbox", { count: 5 })).toEqual({ kind: "login-failed", attempt: { kind: "done", outcome: { kind: "missing-credentials" } } });
+    expect(await empty.mailbox.list("inbox", { count: 5 })).toEqual({
+      kind: "login-failed",
+      attempt: { kind: "done", outcome: { kind: "missing-credentials" } },
+    });
     expect(empty.writes().some((w) => w.includes("AUTHENTICATE"))).toBe(false);
     expect(empty.store.value).toEqual(INITIAL_LOGIN_STATE);
   });
@@ -45,7 +62,9 @@ describe("IMAP reading and fail-closed", () => {
   it("lists newest first, opens mail setting \\Seen only in inbox, downloads attachments within limit and logs out", async () => {
     const huge = fakeMail(2, { bodystructure: WITH_PDF.replace("1400", String(50 * 1024 * 1024)) });
     const withPdf = fakeMail(1, { bodystructure: WITH_PDF, parts: { "1": "Hallo", "2": "JVBERi0x\r\nLjQK\r\n" } });
-    const { mailbox, folders, writes } = setup({ folders: { INBOX: [withPdf, huge], "Mail/sent": [fakeMail(3, { flags: [] })] } });
+    const { mailbox, folders, writes } = setup({
+      folders: { INBOX: [withPdf, huge], "Mail/sent": [fakeMail(3, { flags: [] })] },
+    });
 
     const page = ok(await mailbox.list("inbox", { count: 2 }));
     expect(page.mails.map((m) => m.uid)).toEqual([2, 1]);
@@ -61,6 +80,9 @@ describe("IMAP reading and fail-closed", () => {
 
   it("reports malformed server answers as unknown, never an empty list", async () => {
     const bad = (line: string, tag: string) => (line.includes("UID SEARCH ALL") ? `${tag} OK nothing\r\n` : null);
-    expect(await setup({ intercept: bad }).mailbox.list("inbox", { count: 2 })).toEqual({ kind: "unknown", signature: "UID SEARCH without SEARCH" });
+    expect(await setup({ intercept: bad }).mailbox.list("inbox", { count: 2 })).toEqual({
+      kind: "unknown",
+      signature: "UID SEARCH without SEARCH",
+    });
   });
 });

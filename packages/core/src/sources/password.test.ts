@@ -13,7 +13,12 @@ describe("withoutPassword", () => {
   });
 
   it("leaves ordinary course titles untouched", () => {
-    for (const title of ["S110 PW-Statistik", "B200 Finanzierung - Key: Takeaways", "Passwortsicherheit (IT-Sicherheit)", "KW 42 Vorlesung"]) {
+    for (const title of [
+      "S110 PW-Statistik",
+      "B200 Finanzierung - Key: Takeaways",
+      "Passwortsicherheit (IT-Sicherheit)",
+      "KW 42 Vorlesung",
+    ]) {
       expect(withoutPassword(title)).toBe(title);
       expect(mayContainPassword(title)).toBe(false);
     }

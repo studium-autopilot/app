@@ -7,7 +7,25 @@
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { d1Store } from "../src/d1Store";
-import { appCall, authorizeQuery, json, linkDevice, mcpCall, newCode, openConsent, pkce, redirectParams, request, submitCode, testDatabase, testServer, tokenCall, toolCall, upload, type TestServer } from "../src/testing";
+import {
+  appCall,
+  authorizeQuery,
+  json,
+  linkDevice,
+  mcpCall,
+  newCode,
+  openConsent,
+  pkce,
+  redirectParams,
+  request,
+  submitCode,
+  testDatabase,
+  testServer,
+  tokenCall,
+  toolCall,
+  upload,
+  type TestServer,
+} from "../src/testing";
 import { metered } from "../src/testingAttacks";
 
 const LOOPBACK = "http://127.0.0.1:53682/callback";
@@ -15,13 +33,26 @@ const LOOPBACK = "http://127.0.0.1:53682/callback";
 /** An AI client as the e2e's SDK client: registered (DCR), signed in with the code, its tokens exchanged. */
 async function signIn(server: TestServer, code: string) {
   const registered = await server.connector.fetch(
-    request({ method: "POST", path: "/register", headers: { "content-type": "application/json" }, body: JSON.stringify({ redirect_uris: [LOOPBACK], token_endpoint_auth_method: "none" }) }),
+    request({
+      method: "POST",
+      path: "/register",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ redirect_uris: [LOOPBACK], token_endpoint_auth_method: "none" }),
+    }),
   );
   const clientId = json(registered).client_id as string;
   const pairing = pkce(clientId, LOOPBACK);
   const { session } = await openConsent(server, authorizeQuery(pairing));
   const authorization = redirectParams(await submitCode(server, session as string, code)).code as string;
-  const tokens = json(await tokenCall(server, { grant_type: "authorization_code", code: authorization, client_id: clientId, redirect_uri: LOOPBACK, code_verifier: pairing.verifier }));
+  const tokens = json(
+    await tokenCall(server, {
+      grant_type: "authorization_code",
+      code: authorization,
+      client_id: clientId,
+      redirect_uri: LOOPBACK,
+      code_verifier: pairing.verifier,
+    }),
+  );
   return { clientId, access: tokens.access_token as string, refresh: tokens.refresh_token as string };
 }
 
@@ -41,10 +72,19 @@ describe.runIf(process.env.E2E_STEP === "writes")("writes", () => {
     expect((await appCall(server, link, "DELETE", `/v1/link/grant/${first.access.split(".")[0]}`)).status).toBe(204);
     expect((await mcpCall(server, first.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).status).toBe(401);
     const second = await signIn(server, await newCode(server, link));
-    const revoked = await server.connector.fetch(request({ method: "POST", path: "/revoke", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: second.refresh, client_id: second.clientId }).toString() }));
+    const revoked = await server.connector.fetch(
+      request({
+        method: "POST",
+        path: "/revoke",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: second.refresh, client_id: second.clientId }).toString(),
+      }),
+    );
     expect(revoked.status).toBe(200);
     expect((await appCall(server, link, "GET", "/v1/link")).status).toBe(200);
-    expect((await appCall(server, link, "POST", `/v1/link/grant/${second.access.split(".")[0]}/acknowledge`)).status).toBe(204);
+    expect(
+      (await appCall(server, link, "POST", `/v1/link/grant/${second.access.split(".")[0]}/acknowledge`)).status,
+    ).toBe(204);
     expect((await appCall(server, link, "GET", "/v1/link")).status).toBe(200);
     expect((await appCall(server, link, "DELETE", "/v1/link")).status).toBe(204);
 

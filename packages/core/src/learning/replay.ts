@@ -39,7 +39,8 @@ export function applyCardEvent(
   options: SchedulingOptions = DEFAULT_LEARNING_OPTIONS,
 ): { state: CardState; review: ReviewEntry | null } {
   const before = state ?? newCardState();
-  if (event.kind !== "rate") return { state: applyCardAction(before, event.kind, event.t, options.dayStartHour), review: null };
+  if (event.kind !== "rate")
+    return { state: applyCardAction(before, event.kind, event.t, options.dayStartHour), review: null };
   const after = rateCard(before, event.rating, { cardId: event.cardId, options, now: event.t });
   const review: ReviewEntry = {
     eventId: event.id,
@@ -68,7 +69,11 @@ function undoneIds(events: readonly LearningEvent[]): Set<EventId> {
  * the undo events naming them; `cards` limits the result to those cards and gives each of them a state (an all-undone card is
  * new again, so the app overwrites its cached row). `versions`: the student's options, none for the defaults.
  */
-export function replay(events: readonly LearningEvent[], cards?: ReadonlySet<CardId>, versions: readonly OptionsVersion[] = []): ReplayResult {
+export function replay(
+  events: readonly LearningEvent[],
+  cards?: ReadonlySet<CardId>,
+  versions: readonly OptionsVersion[] = [],
+): ReplayResult {
   const sorted = sortEvents(events);
   const undone = undoneIds(sorted);
   const states = new Map<CardId, CardState>();

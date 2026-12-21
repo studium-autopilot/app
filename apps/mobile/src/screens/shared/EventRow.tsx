@@ -2,7 +2,20 @@ import type { SFSymbol } from "expo-symbols";
 import type { IsoDate, StudyEvent } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { DateBlock, type DateKind, DenseRow, eventKindOf, grownWidth, Icon, ICON, joinParts, keepParts, Row, useKindColour, useTheme } from "../../ui";
+import {
+  DateBlock,
+  type DateKind,
+  DenseRow,
+  eventKindOf,
+  grownWidth,
+  Icon,
+  ICON,
+  joinParts,
+  keepParts,
+  Row,
+  useKindColour,
+  useTheme,
+} from "../../ui";
 import { rowDay, whenBesideDay, whenUnderDay } from "../dates/calendarModel";
 import { eventHref, eventPills, eventTitle, eventWhen } from "../model/events";
 
@@ -41,7 +54,6 @@ export interface EventRowProps {
   underDay?: IsoDate;
 }
 
-
 /** Any event as a row: kind symbol in its colour, title, pills, when · module; in a list by day, the day's date block first. */
 export function EventRow({ event, today, done, compact, day, ended, underDay }: EventRowProps) {
   const theme = useTheme();
@@ -55,7 +67,8 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   const shownMeta = when === null ? meta : joinParts(when, event.moduleCode);
   const open = () => router.push(eventHref(event.id));
   // VoiceOver hears the date the block or the head shows.
-  const label = when !== null ? [eventTitle(event), ...eventPills(event).map((pill) => pill.label), meta].join(", ") : undefined;
+  const label =
+    when !== null ? [eventTitle(event), ...eventPills(event).map((pill) => pill.label), meta].join(", ") : undefined;
   // The day's column keeps one width, so a day's rows line up under its block; it grows with the text as the block does.
   const dayColumn = day ? (
     <View style={{ width: grownWidth(DAY_WIDTH, fontScale) }} accessible={false}>
@@ -65,7 +78,18 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   // The round kind symbols stay (the review counted them the app's best iconography).
   const size = compact ? 26 : 30;
   const round = (
-    <View style={[styles.symbol, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.tint(colour, "soft", theme.colors.card) }]} accessible={false}>
+    <View
+      style={[
+        styles.symbol,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: theme.tint(colour, "soft", theme.colors.card),
+        },
+      ]}
+      accessible={false}
+    >
       <Icon name={symbol} size={ICON.symbol} color={colour} />
     </View>
   );
@@ -107,7 +131,18 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
         {...(label ? { accessibilityLabel: label } : {})}
       />
     );
-  return <Row title={eventTitle(event)} strike={done} symbol={{ name: symbol, color: colour }} pills={eventPills(event)} meta={meta} inline end={{ kind: "chevron" }} onPress={open} />;
+  return (
+    <Row
+      title={eventTitle(event)}
+      strike={done}
+      symbol={{ name: symbol, color: colour }}
+      pills={eventPills(event)}
+      meta={meta}
+      inline
+      end={{ kind: "chevron" }}
+      onPress={open}
+    />
+  );
 }
 
 /** A date block's width at the default text size (`DateBlock`: at least 52 pt). */

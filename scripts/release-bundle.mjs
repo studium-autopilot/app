@@ -38,7 +38,11 @@ export const DEBUG_MARKERS = [
   ["MailCheck", "the mail socket check (app/debug-mail.tsx)", EVERY],
   ["ComponentGallery", "the component library gallery (app/debug-ui.tsx)", EVERY],
   ["saRoute", "the iOS launch arguments (src/runtime/launchArgs.ts)", NATIVE],
-  ["sa-debug", "the debug deep link studiumautopilot://sa-debug (src/runtime/launchArgs.ts, app/+native-intent.tsx)", NATIVE],
+  [
+    "sa-debug",
+    "the debug deep link studiumautopilot://sa-debug (src/runtime/launchArgs.ts, app/+native-intent.tsx)",
+    NATIVE,
+  ],
   ["saDemo", "the demo launch argument of screenshot builds (src/runtime/launchArgs.ts)", NATIVE],
   ["sa-ready", "the screenshot run's ready file (src/debug/screenshotReady.ts)", NATIVE],
   ["sa-emulator-relay", "the emulators' relay wiring, Android debug builds only (src/debug/emulatorRelay.ts)", EVERY],
@@ -70,7 +74,9 @@ export const bundleDir = (dir, platform) => join(dir, "_expo/static/js", platfor
 /** The markers in a bundle's bytes; `platform` picks the markers that count for it (all native ones by default). */
 export function markersIn(bytes, platform = "ios") {
   const text = bytes.toString("latin1");
-  return DEBUG_MARKERS.filter(([marker, , on]) => on.includes(platform) && text.includes(marker)).map(([marker]) => marker);
+  return DEBUG_MARKERS.filter(([marker, , on]) => on.includes(platform) && text.includes(marker)).map(
+    ([marker]) => marker,
+  );
 }
 
 /** A platform's bundle files: Hermes bytecode for the native ones, plain JavaScript for the web. */
@@ -108,10 +114,13 @@ export function checkPlatforms(rest) {
 }
 
 function main([command, dir, ...rest]) {
-  if (command === "export" && dir && rest.every((arg) => arg === "--debug")) return exportBundles(dir, { debug: rest.length > 0 });
+  if (command === "export" && dir && rest.every((arg) => arg === "--debug"))
+    return exportBundles(dir, { debug: rest.length > 0 });
   const platforms = command === "check" && dir ? checkPlatforms(rest) : null;
   if (platforms === null) {
-    console.error("usage: node scripts/release-bundle.mjs export <dir> [--debug] | check <dir> [--platform <ios|android|web>]...");
+    console.error(
+      "usage: node scripts/release-bundle.mjs export <dir> [--debug] | check <dir> [--platform <ios|android|web>]...",
+    );
     process.exit(2);
   }
   const { missing, found } = checkExport(dir, platforms);
@@ -122,7 +131,8 @@ function main([command, dir, ...rest]) {
   if (found.length > 0) {
     console.error("The bundle contains debug-only code:");
     for (const { file, markers } of found) {
-      for (const marker of markers) console.error(`  ${file}: ${marker}, ${DEBUG_MARKERS.find(([m]) => m === marker)[1]}`);
+      for (const marker of markers)
+        console.error(`  ${file}: ${marker}, ${DEBUG_MARKERS.find(([m]) => m === marker)[1]}`);
     }
     process.exit(1);
   }

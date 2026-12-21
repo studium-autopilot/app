@@ -53,7 +53,10 @@ const BODY = 17;
  */
 export function menuWidth(labels: readonly string[], scale = 1): number {
   const words = labels.flatMap((label) => label.split(/\s+/));
-  return Math.max(MENU_WIDTH, ...words.map((word) => Math.ceil(textWidth(word, "semibold", BODY * scale)) + PAGE_INSET));
+  return Math.max(
+    MENU_WIDTH,
+    ...words.map((word) => Math.ceil(textWidth(word, "semibold", BODY * scale)) + PAGE_INSET),
+  );
 }
 
 /** The room a page's label has in a row of a list `listWidth` pt wide, beside its symbol. */
@@ -73,7 +76,10 @@ export function moduleRoom(listWidth: number, codes = CODE_COLUMN): number {
  */
 export function rowLabel(label: string, room: number, scale = 1): string {
   const wide = (word: string) => textWidth(word, "semibold", BODY * scale) > room;
-  return label.split(" ").map((word) => (wide(word) ? syllables(word).join("\u00AD") : word)).join(" ");
+  return label
+    .split(" ")
+    .map((word) => (wide(word) ? syllables(word).join("\u00AD") : word))
+    .join(" ");
 }
 
 /** A row of the ≡ list: where it starts and where it ends, from the list's top. A divider lies between two rows, in neither. */
@@ -106,7 +112,8 @@ export function menuRows(
   const rows: RowSpan[] = [];
   let y = MENU_PADDING;
   const row = (height: number) => rows.push({ top: y, end: (y += height) });
-  const lines = (label: string, width: number) => row(Math.max(TAP, nameLines(label, width, scale) * bodyLine(scale) + 2 * SPACE.xs));
+  const lines = (label: string, width: number) =>
+    row(Math.max(TAP, nameLines(label, width, scale) * bodyLine(scale) + 2 * SPACE.xs));
   const pages = (labels: readonly string[]) => labels.forEach((label) => lines(label, pageRoom(listWidth)));
   pages(pageLabels);
   if (names.length) {
@@ -205,7 +212,12 @@ export function lineMiddles({ top, end, lines: measured }: RowSpan, line: number
  */
 export function shownHeight(rows: readonly RowSpan[], room: number, line: number): number {
   if ((rows.at(-1)?.end ?? 0) <= room) return Math.min(menuHeight(rows), room);
-  return rows.flatMap((row) => lineMiddles(row, line)).filter((middle) => middle <= room).at(-1) ?? room;
+  return (
+    rows
+      .flatMap((row) => lineMiddles(row, line))
+      .filter((middle) => middle <= room)
+      .at(-1) ?? room
+  );
 }
 
 /** Whether a panel or sheet `height` pt tall for the list hides any of its rows, so that the list scrolls. */
@@ -223,7 +235,13 @@ export function hidesRows(rows: readonly RowSpan[], height: number): boolean {
  * iPhone 387 pt wide, a 44 pt row 42 pt high), so its top edge lies about 20 pt lower than the detent says: at the cap 128 pt
  * from the top, not 106 (simulator, 12.11.).
  */
-export function sheetHeight(rows: readonly RowSpan[], line: number, screenHeight: number, topInset: number, bottomInset: number): number {
+export function sheetHeight(
+  rows: readonly RowSpan[],
+  line: number,
+  screenHeight: number,
+  topInset: number,
+  bottomInset: number,
+): number {
   const cap = screenHeight - topInset - bottomInset - TAP;
   return SPACE.l + shownHeight(rows, cap - SPACE.l, line);
 }

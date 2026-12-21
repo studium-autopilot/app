@@ -79,7 +79,9 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
 /** Whether Prüfungen lists the event as an exam row (Demnächst, a period's card, Vergangen), where its details open. */
 export function listsExam(model: ExamsModel, eventId: string): boolean {
   const { overview, past } = model;
-  return [overview.outsidePeriods, ...overview.periods.map((p) => p.exams), past].some((exams) => exams.some((e) => e.event.id === eventId));
+  return [overview.outsidePeriods, ...overview.periods.map((p) => p.exams), past].some((exams) =>
+    exams.some((e) => e.event.id === eventId),
+  );
 }
 
 /**
@@ -99,7 +101,9 @@ export function examLink(model: ExamsModel, eventId: string): ExamLink {
  */
 export function semesterRegistrations(study: StudyData, today: IsoDate): Registration[] {
   const semester = semesterDates(study.calendar, semesterOfDate(today));
-  return registrations(study, today, { horizon: semester.end, closedSince: semester.start }).filter((r) => !ownIliasGroup(r));
+  return registrations(study, today, { horizon: semester.end, closedSince: semester.start }).filter(
+    (r) => !ownIliasGroup(r),
+  );
 }
 
 /**

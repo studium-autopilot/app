@@ -56,9 +56,11 @@ export async function chooseStorage(rt: Runtime, root: StorageRoot): Promise<voi
  */
 export function settleStorage(rt: Runtime): Promise<void> {
   const run = (rt.storageSettling ?? Promise.resolve()).then(() => settle(rt));
-  const queued: Promise<void> = run.catch(() => undefined).finally(() => {
-    if (rt.storageSettling === queued) rt.storageSettling = null;
-  });
+  const queued: Promise<void> = run
+    .catch(() => undefined)
+    .finally(() => {
+      if (rt.storageSettling === queued) rt.storageSettling = null;
+    });
   rt.storageSettling = queued;
   return run;
 }
@@ -112,7 +114,12 @@ const opposite = (root: StorageRoot): StorageRoot => (root === "device" ? "iclou
  * Moves the folder's contents; false while evicted iCloud files are still downloading (the next foreground goes on). A move that
  * throws leaves `moving` set and `Documents/…` at the source, where nothing was lost: the next `settle` finishes it, either way.
  */
-async function moveFiles(rt: Runtime, cloud: { uri: string; account: string }, from: StorageRoot, to: StorageRoot): Promise<boolean> {
+async function moveFiles(
+  rt: Runtime,
+  cloud: { uri: string; account: string },
+  from: StorageRoot,
+  to: StorageRoot,
+): Promise<boolean> {
   const fs = rt.deps.files;
   // A push reads the files by their paths, the search index too: neither may walk the tree while it moves.
   await stopMirrorPush(rt);
@@ -164,7 +171,12 @@ async function moveTree(fs: AppFileSystem, from: string, to: string, dir: string
  * Both the file and whatever is at its target must be on the device to compare and move them. A file that vanished meanwhile or
  * that iCloud can't download ("failed") is skipped and stays where it is.
  */
-async function readiness(fs: AppFileSystem, source: string, target: string, walk: Walk): Promise<"ready" | "pending" | "skip"> {
+async function readiness(
+  fs: AppFileSystem,
+  source: string,
+  target: string,
+  walk: Walk,
+): Promise<"ready" | "pending" | "skip"> {
   const state = await fs.ensureLocal(source, walk.waitMs);
   const atTarget = state === "local" && (await fs.exists(target)) ? await fs.ensureLocal(target, walk.waitMs) : "local";
   if (state === "pending" || atTarget === "pending") {

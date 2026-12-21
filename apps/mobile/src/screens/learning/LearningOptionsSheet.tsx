@@ -1,4 +1,10 @@
-import { DEFAULT_LEARNING_OPTIONS, formatSteps, parseSteps, type EditableOptions, type NewOrder } from "@studium-autopilot/core";
+import {
+  DEFAULT_LEARNING_OPTIONS,
+  formatSteps,
+  parseSteps,
+  type EditableOptions,
+  type NewOrder,
+} from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
@@ -31,7 +37,15 @@ const limit = (n: number) => (n >= 9999 ? "unbegrenzt" : String(n));
 const days = (n: number) => INTERVAL_CHOICES.find(([d]) => d === n)?.[1] ?? count(n, "Tag", "Tage");
 
 /** Steps as text ("1m 10m"); saved when the field is left, or a sentence on what isn't a time. */
-function StepsField({ label, steps, onSave }: { label: string; steps: readonly number[]; onSave: (steps: number[]) => void }) {
+function StepsField({
+  label,
+  steps,
+  onSave,
+}: {
+  label: string;
+  steps: readonly number[];
+  onSave: (steps: number[]) => void;
+}) {
   const [text, setText] = useState(formatSteps(steps));
   const [problem, setProblem] = useState<string | null>(null);
   const save = () => {
@@ -70,14 +84,34 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
   return (
     <Sheet visible={visible} title="Lernoptionen" onClose={onClose}>
       <Txt variant="meta" tone="muted">
-        Gilt für alle Stapel und ab jetzt: Karten behalten ihre Termine, die nächsten Bewertungen und der heutige Plan nutzen die
-        neuen Werte.
+        Gilt für alle Stapel und ab jetzt: Karten behalten ihre Termine, die nächsten Bewertungen und der heutige Plan
+        nutzen die neuen Werte.
       </Txt>
       <RowGroup label="Pro Tag">
-        <MenuRow title="Neue Karten je Modul" value={String(o.newPerModule)} options={choices(NEW_CHOICES, o.newPerModule, limit)} onChange={(k) => set({ newPerModule: Number(k) })} />
-        <MenuRow title="Neue Karten insgesamt" value={String(o.newTotal)} options={choices(NEW_CHOICES, o.newTotal, limit)} onChange={(k) => set({ newTotal: Number(k) })} />
-        <MenuRow title="Wiederholungen je Modul" value={String(o.reviewsPerModule)} options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)} onChange={(k) => set({ reviewsPerModule: Number(k) })} />
-        <MenuRow title="Wiederholungen insgesamt" value={String(o.reviewsTotal)} options={choices(REVIEW_CHOICES, o.reviewsTotal, limit)} onChange={(k) => set({ reviewsTotal: Number(k) })} />
+        <MenuRow
+          title="Neue Karten je Modul"
+          value={String(o.newPerModule)}
+          options={choices(NEW_CHOICES, o.newPerModule, limit)}
+          onChange={(k) => set({ newPerModule: Number(k) })}
+        />
+        <MenuRow
+          title="Neue Karten insgesamt"
+          value={String(o.newTotal)}
+          options={choices(NEW_CHOICES, o.newTotal, limit)}
+          onChange={(k) => set({ newTotal: Number(k) })}
+        />
+        <MenuRow
+          title="Wiederholungen je Modul"
+          value={String(o.reviewsPerModule)}
+          options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)}
+          onChange={(k) => set({ reviewsPerModule: Number(k) })}
+        />
+        <MenuRow
+          title="Wiederholungen insgesamt"
+          value={String(o.reviewsTotal)}
+          options={choices(REVIEW_CHOICES, o.reviewsTotal, limit)}
+          onChange={(k) => set({ reviewsTotal: Number(k) })}
+        />
         <MenuRow
           title="Tagesziel"
           value={String(o.dailyGoal)}
@@ -113,7 +147,9 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
         />
         <SwitchRow
           title="Geschwister zurückstellen"
-          detail={o.burySiblings ? "Von einer Notiz höchstens eine Karte am Tag" : "Alle Karten einer Notiz am selben Tag"}
+          detail={
+            o.burySiblings ? "Von einer Notiz höchstens eine Karte am Tag" : "Alle Karten einer Notiz am selben Tag"
+          }
           value={o.burySiblings}
           onChange={(burySiblings) => set({ burySiblings })}
         />
@@ -125,14 +161,28 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
           options={choices(RETENTION_CHOICES, o.desiredRetention, percent)}
           onChange={(k) => set({ desiredRetention: Number(k) })}
         />
-        <MenuRow title="Höchstes Intervall" value={String(o.maximumInterval)} options={choices(INTERVAL_CHOICES.map(([d]) => d), o.maximumInterval, days)} onChange={(k) => set({ maximumInterval: Number(k) })} />
+        <MenuRow
+          title="Höchstes Intervall"
+          value={String(o.maximumInterval)}
+          options={choices(
+            INTERVAL_CHOICES.map(([d]) => d),
+            o.maximumInterval,
+            days,
+          )}
+          onChange={(k) => set({ maximumInterval: Number(k) })}
+        />
         <MenuRow
           title="Schwierig ab"
           value={String(o.leechThreshold)}
           options={choices(LEECH_CHOICES, o.leechThreshold, (n) => (n ? `${n}× vergessen` : "nie"))}
           onChange={(k) => set({ leechThreshold: Number(k) })}
         />
-        <MenuRow title="Neuer Tag beginnt um" value={String(o.dayStartHour)} options={choices(HOURS, o.dayStartHour, (h) => `${h} Uhr`)} onChange={(k) => set({ dayStartHour: Number(k) })} />
+        <MenuRow
+          title="Neuer Tag beginnt um"
+          value={String(o.dayStartHour)}
+          options={choices(HOURS, o.dayStartHour, (h) => `${h} Uhr`)}
+          onChange={(k) => set({ dayStartHour: Number(k) })}
+        />
       </RowGroup>
       <Button label="Standard wiederherstellen" variant="quiet" onPress={() => set(defaults)} />
     </Sheet>

@@ -7,7 +7,17 @@
  * go stale (`android-key` on Google's status list): then it is on only while `usable` says so, and both gates see the same,
  * because they hold the same live list (`Switched`).
  */
-import { androidKeyAttester, appAttester, appleAppAttest, googleAndroidKey, isProofKind, OPEN_KIND, statusUsable, type Attester, type Platform } from "@studium-autopilot/connector";
+import {
+  androidKeyAttester,
+  appAttester,
+  appleAppAttest,
+  googleAndroidKey,
+  isProofKind,
+  OPEN_KIND,
+  statusUsable,
+  type Attester,
+  type Platform,
+} from "@studium-autopilot/connector";
 import { d1StatusSource } from "./attestStatus";
 import type { D1Database } from "./d1Store";
 
@@ -50,9 +60,21 @@ const MAX_DIGESTS = 4;
 export function androidKeyApp(text: string): { packageName: string; digests: Uint8Array[] } | null {
   const at = text.indexOf(":");
   const packageName = text.slice(0, at);
-  const digests = text.slice(at + 1).replace(/:/g, "").split(",");
-  if (at < 0 || !PACKAGE.test(packageName) || digests.length > MAX_DIGESTS || !digests.every((digest) => DIGEST.test(digest))) return null;
-  return { packageName, digests: digests.map((digest) => Uint8Array.from(digest.match(/../g)!, (pair) => parseInt(pair, 16))) };
+  const digests = text
+    .slice(at + 1)
+    .replace(/:/g, "")
+    .split(",");
+  if (
+    at < 0 ||
+    !PACKAGE.test(packageName) ||
+    digests.length > MAX_DIGESTS ||
+    !digests.every((digest) => DIGEST.test(digest))
+  )
+    return null;
+  return {
+    packageName,
+    digests: digests.map((digest) => Uint8Array.from(digest.match(/../g)!, (pair) => parseInt(pair, 16))),
+  };
 }
 
 /**
@@ -61,7 +83,9 @@ export function androidKeyApp(text: string): { packageName: string; digests: Uin
  * `android_key_invalid`. On, it is usable while Google's status list was checked within 14 days (`STATUS_OFF_MS`), as the
  * isolate's one read of `attest_status` says (`attestStatus.ts`). `roots`: Google's, or a test's own, whose chains it can make.
  */
-export const androidKeyKind = (roots?: ReadonlySet<string>): AttestationKind<{ ANDROID_KEY_APP?: string; DB?: D1Database }> => ({
+export const androidKeyKind = (
+  roots?: ReadonlySet<string>,
+): AttestationKind<{ ANDROID_KEY_APP?: string; DB?: D1Database }> => ({
   kind: "android-key",
   read(env, platform) {
     const text = env.ANDROID_KEY_APP ?? "";
@@ -72,7 +96,11 @@ export const androidKeyKind = (roots?: ReadonlySet<string>): AttestationKind<{ A
     const status = d1StatusSource(env.DB);
     return {
       kind: "on",
-      attester: androidKeyAttester(platform, { ...googleAndroidKey(app.packageName, app.digests), ...(roots ? { roots } : {}) }, status),
+      attester: androidKeyAttester(
+        platform,
+        { ...googleAndroidKey(app.packageName, app.digests), ...(roots ? { roots } : {}) },
+        status,
+      ),
       usable: async (now) => statusUsable(await status.current(now), now),
     };
   },
@@ -88,7 +116,8 @@ export const ANDROID_KEY = androidKeyKind();
 export function checkedRegistry<E>(kinds: readonly AttestationKind<E>[]): readonly AttestationKind<E>[] {
   const seen = new Set<string>();
   for (const { kind } of kinds) {
-    if (!isProofKind(kind) || kind === "invite" || kind === OPEN_KIND || seen.has(kind)) throw new Error(`attestation registry: bad kind ${kind}`);
+    if (!isProofKind(kind) || kind === "invite" || kind === OPEN_KIND || seen.has(kind))
+      throw new Error(`attestation registry: bad kind ${kind}`);
     seen.add(kind);
   }
   return kinds;
@@ -125,8 +154,14 @@ export function attestersOf<E>(registry: readonly AttestationKind<E>[], env: E, 
     invalid,
     async refresh(now) {
       // A kind whose data can't be read is off for now; it never holds back or fails the other kinds' answer.
-      const usable = await Promise.all(readings.map((reading) => (reading.usable ? reading.usable(now).catch(() => false) : true)));
-      attesters.splice(0, attesters.length, ...readings.filter((_, index) => usable[index]).map((reading) => reading.attester));
+      const usable = await Promise.all(
+        readings.map((reading) => (reading.usable ? reading.usable(now).catch(() => false) : true)),
+      );
+      attesters.splice(
+        0,
+        attesters.length,
+        ...readings.filter((_, index) => usable[index]).map((reading) => reading.attester),
+      );
     },
   };
 }

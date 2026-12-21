@@ -31,7 +31,17 @@ const openInIlias = (url: string) => void Linking.openURL(url);
  * page shows no week of its own. Several courses each stand under their name with their own link.
  */
 export function CoursePages({ pages, withWeek = false }: { pages: readonly CoursePage[]; withWeek?: boolean }) {
-  return <>{pages.map((page, index) => (pages.length > 1 ? <CourseSection key={index} page={page} withWeek={withWeek} /> : <PageView key={index} page={page} withWeek={withWeek} />))}</>;
+  return (
+    <>
+      {pages.map((page, index) =>
+        pages.length > 1 ? (
+          <CourseSection key={index} page={page} withWeek={withWeek} />
+        ) : (
+          <PageView key={index} page={page} withWeek={withWeek} />
+        ),
+      )}
+    </>
+  );
 }
 
 /** One of several courses of a module: its name and its own link to ILIAS above its page. */
@@ -56,7 +66,13 @@ function PageView({ page, withWeek }: { page: CoursePage; withWeek: boolean }) {
   return (
     <Section>
       {withWeek ? <ThisWeek page={page} /> : null}
-      <PageSections key={page.change?.id ?? ""} blocks={page.blocks} change={page.change} today={today} week={weekRows(page)} />
+      <PageSections
+        key={page.change?.id ?? ""}
+        blocks={page.blocks}
+        change={page.change}
+        today={today}
+        week={weekRows(page)}
+      />
     </Section>
   );
 }
@@ -135,7 +151,8 @@ function Lines({ lines, links, variant = "body", tone = "text", tabular, shown }
  * Estimated width in points at body size with tabular digits (measured: a digit 10.3, a period 4.5, "Blatt 10" 57). Letters
  * count as wide ones (an "m" is 14), so a short column rather keeps a little room than wraps.
  */
-const bodyWidth = (text: string) => [...text].reduce((sum, char) => sum + (/\d/.test(char) ? 10.5 : /[\s.,:;/()-]/.test(char) ? 5 : 8.5), 0);
+const bodyWidth = (text: string) =>
+  [...text].reduce((sum, char) => sum + (/\d/.test(char) ? 10.5 : /[\s.,:;/()-]/.test(char) ? 5 : 8.5), 0);
 /** A head is a bold 12 pt label ("Woche" measured 38.5). */
 const HEAD_CHAR = 8;
 /** Columns whose longest line is at most this long keep the width of their text. */
@@ -171,7 +188,15 @@ function columnStyles(rows: Rows): ViewStyle[] {
 }
 
 /** `thisWeek`: the rows to tint, by their index in `rows` (the head is 0); `links` by row and cell as `rows`. */
-function Table({ rows, links, thisWeek }: { rows: Rows; links: TableLinks | undefined; thisWeek: ReadonlySet<number> | undefined }) {
+function Table({
+  rows,
+  links,
+  thisWeek,
+}: {
+  rows: Rows;
+  links: TableLinks | undefined;
+  thisWeek: ReadonlySet<number> | undefined;
+}) {
   const { regular } = useLayout();
   const { today } = useNow();
   const { colors } = useTheme();
@@ -184,9 +209,25 @@ function Table({ rows, links, thisWeek }: { rows: Rows; links: TableLinks | unde
     return (
       <Card flush>
         {body.map((row, index) => (
-          <View key={index} style={[styles.phoneRow, index > 0 ? { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth } : null, tint(index + 1)]}>
+          <View
+            key={index}
+            style={[
+              styles.phoneRow,
+              index > 0 ? { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth } : null,
+              tint(index + 1),
+            ]}
+          >
             <Txt tabular selectable>
-              <RunsText runs={rowRuns(row.map((cell, column) => ({ head: headOf(column), runs: cellRuns(cell, links?.[index + 1]?.[column]) })), today)} shown={typeset} />
+              <RunsText
+                runs={rowRuns(
+                  row.map((cell, column) => ({
+                    head: headOf(column),
+                    runs: cellRuns(cell, links?.[index + 1]?.[column]),
+                  })),
+                  today,
+                )}
+                shown={typeset}
+              />
             </Txt>
           </View>
         ))}
@@ -197,10 +238,24 @@ function Table({ rows, links, thisWeek }: { rows: Rows; links: TableLinks | unde
   return (
     <Card flush>
       {rows.map((row, index) => (
-        <View key={index} style={[styles.tableRow, index > 0 ? { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth } : null, tint(index)]}>
+        <View
+          key={index}
+          style={[
+            styles.tableRow,
+            index > 0 ? { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth } : null,
+            tint(index),
+          ]}
+        >
           {columns.map((style, column) => (
             <View key={column} style={[styles.cell, style]}>
-              <Lines lines={row[column] ?? []} links={links?.[index]?.[column]} shown={(text) => cellDates(text, today)} variant={index === 0 ? "label" : "body"} tone={index === 0 ? "muted" : "text"} tabular />
+              <Lines
+                lines={row[column] ?? []}
+                links={links?.[index]?.[column]}
+                shown={(text) => cellDates(text, today)}
+                variant={index === 0 ? "label" : "body"}
+                tone={index === 0 ? "muted" : "text"}
+                tabular
+              />
             </View>
           ))}
         </View>

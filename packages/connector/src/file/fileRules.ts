@@ -36,7 +36,10 @@ export const LOOKS = 19;
 const QUICK_MS: readonly number[] = [500, 500, 500, 500, ...Array<number>(7).fill(1_000)];
 const QUICK_TOTAL = QUICK_MS.reduce((sum, ms) => sum + ms, 0);
 /** The pauses between the looks: `LOOKS` of them, the quick ones and then the rest of `WAIT_MS` in equal parts. */
-export const WAITS_MS: readonly number[] = [...QUICK_MS, ...Array<number>(LOOKS - QUICK_MS.length).fill((WAIT_MS - QUICK_TOTAL) / (LOOKS - QUICK_MS.length))];
+export const WAITS_MS: readonly number[] = [
+  ...QUICK_MS,
+  ...Array<number>(LOOKS - QUICK_MS.length).fill((WAIT_MS - QUICK_TOTAL) / (LOOKS - QUICK_MS.length)),
+];
 /**
  * A link's device may change its registration (a new push address) this long after the last change: an address changes when the
  * app is reinstalled or restored, and an hour keeps a credential toggling it to 48 rows a day.

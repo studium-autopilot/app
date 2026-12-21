@@ -30,10 +30,14 @@ describe("the university's programme list", () => {
     for (const name of names) {
       expect(cleanLine(name), name).toBe(name);
       expect(name.length, name).toBeLessThanOrEqual(SUGGESTION_LIMITS.programme);
-      expect(WELL_FORMED.some((form) => form.test(name)), name).toBe(true);
+      expect(
+        WELL_FORMED.some((form) => form.test(name)),
+        name,
+      ).toBe(true);
     }
     // A full name only where the name leaves part of it out.
-    for (const { name, official } of list.programmes) if (official) expect(official.length, name).toBeGreaterThan(name.length);
+    for (const { name, official } of list.programmes)
+      if (official) expect(official.length, name).toBeGreaterThan(name.length);
   });
 
   it("finds every programme the app has a catalog for, and only those count as in the app", () => {
@@ -44,7 +48,9 @@ describe("the university's programme list", () => {
       expect(entry?.inApp).not.toBeNull();
     }
     const inApp = UNIVERSITY_PROGRAMMES.filter((programme) => programme.inApp !== null);
-    expect(inApp.every((programme) => programme.inApp !== null && listedProgrammeOf(programme.inApp) === programme)).toBe(true);
+    expect(
+      inApp.every((programme) => programme.inApp !== null && listedProgrammeOf(programme.inApp) === programme),
+    ).toBe(true);
     // No catalog fell outside the list and was added under its own name.
     expect(UNIVERSITY_PROGRAMMES).toHaveLength(list.programmes.length);
   });
@@ -52,7 +58,9 @@ describe("the university's programme list", () => {
   it("matches a catalog's spelling of a name: dashes, commas, slashes and the translation after a slash", () => {
     expect(listedProgrammeOf("ecoba-po2023")?.name).toBe("B.Sc. Economics and Business Administration");
     // The catalog's name is longer than a request may send; the list's fits.
-    expect(listedProgrammeOf("msc-quantitative-data-science-methods-po2023")?.name).toBe("M.Sc. Quantitative Data Science Methods");
+    expect(listedProgrammeOf("msc-quantitative-data-science-methods-po2023")?.name).toBe(
+      "M.Sc. Quantitative Data Science Methods",
+    );
     expect(listedProgrammeOf("nf-bwl-po2023")?.name).toBe("Nebenfach Betriebswirtschaftslehre (Bachelor)");
     expect(listedProgrammeOf("bed-wiwi-po2015")?.name).toBe("B.Ed. Lehramt Gymnasium, Fach Wirtschaftswissenschaft");
   });

@@ -39,5 +39,10 @@ export const postJson: PostJson = async (url, json) => {
 };
 
 export function createExpoTransport(files: AppFileSystem, clock: Clock): FetchTransport {
-  return createFetchTransport({ fetch: expoFetch, jar: createCookieJar(), clock, openWriter: (destination) => files.openWriter(destination) });
+  return createFetchTransport({
+    fetch: expoFetch,
+    jar: createCookieJar(),
+    clock,
+    openWriter: (destination) => files.openWriter(destination),
+  });
 }

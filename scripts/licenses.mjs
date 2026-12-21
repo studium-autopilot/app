@@ -31,7 +31,11 @@ const out = join(app, "assets/licenses.json");
 const offline = process.argv.includes("--offline");
 const committed = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null;
 /** A licence text by package and version: the committed list's, else (online only) the first of these GitHub paths. */
-const textFor = textSource(knownTexts(committed), { offline, fetch: (...paths) => fetchFirst(...paths), list: "apps/mobile/assets/licenses.json" });
+const textFor = textSource(knownTexts(committed), {
+  offline,
+  fetch: (...paths) => fetchFirst(...paths),
+  list: "apps/mobile/assets/licenses.json",
+});
 /** As `textFor`, for a text that is several files, each of them required: the list keeps them as one text. */
 const joinedTextFor = textSource(knownTexts(committed), {
   offline,
@@ -46,14 +50,29 @@ const joinedTextFor = textSource(knownTexts(committed), {
 /** Pods from neither npm nor autolinking, at the versions of runtime 1's `Podfile.lock`. Check them after an SDK upgrade. */
 const PODS = [
   { name: "boost", version: "1.84.0", license: "BSL-1.0", text: "boostorg/boost/boost-1.84.0/LICENSE_1_0.txt" },
-  { name: "double-conversion", version: "1.1.6", license: "BSD-3-Clause", text: "google/double-conversion/v1.1.6/LICENSE" },
+  {
+    name: "double-conversion",
+    version: "1.1.6",
+    license: "BSD-3-Clause",
+    text: "google/double-conversion/v1.1.6/LICENSE",
+  },
   { name: "fast_float", version: "8.0.0", license: "MIT", text: "fastfloat/fast_float/v8.0.0/LICENSE-MIT" },
   { name: "fmt", version: "12.1.0", license: "MIT", text: "fmtlib/fmt/12.1.0/LICENSE" },
   { name: "folly", version: "2024.11.18.00", license: "Apache-2.0", text: "facebook/folly/v2024.11.18.00/LICENSE" },
   { name: "glog", version: "0.3.5", license: "BSD-3-Clause", text: "google/glog/v0.3.5/COPYING" },
   { name: "Hermes", version: "260318099.0.5", license: "MIT", text: "facebook/hermes/hermes-v260318099.0.5/LICENSE" },
-  { name: "Reachability.swift", version: "5.2.4", license: "MIT", text: "ashleymills/Reachability.swift/v5.2.4/LICENSE" },
-  { name: "SocketRocket", version: "0.7.1", license: "BSD-3-Clause", text: "facebookincubator/SocketRocket/0.7.1/LICENSE" },
+  {
+    name: "Reachability.swift",
+    version: "5.2.4",
+    license: "MIT",
+    text: "ashleymills/Reachability.swift/v5.2.4/LICENSE",
+  },
+  {
+    name: "SocketRocket",
+    version: "0.7.1",
+    license: "BSD-3-Clause",
+    text: "facebookincubator/SocketRocket/0.7.1/LICENSE",
+  },
 ];
 
 /**
@@ -63,12 +82,24 @@ const PODS = [
  */
 const PDFIUM = "chromium/pdfium/42a1d4662865d8b2f3a6e5d52655e966759f6224/third_party";
 const ANDROID_NATIVE = [
-  { name: "PdfiumAndroid", version: "2.0.1", license: "Apache-2.0 AND BSD-3-Clause", text: "johngray1965/PdfiumAndroidKt/2.0.1/LICENSE" },
+  {
+    name: "PdfiumAndroid",
+    version: "2.0.1",
+    license: "Apache-2.0 AND BSD-3-Clause",
+    text: "johngray1965/PdfiumAndroidKt/2.0.1/LICENSE",
+  },
   { name: "Abseil", version: "", license: "Apache-2.0", text: "abseil/abseil-cpp/20250512.1/LICENSE" },
   { name: "Anti-Grain Geometry", version: "2.3", license: "MIT", text: `${PDFIUM}/agg23/copying` },
-  { name: "FreeType", version: "", license: "FTL", text: "freetype/freetype/39d85f1692409240896548c468c64988fbe72b51/docs/FTL.TXT" },
   {
-    name: "libjpeg-turbo", version: "", license: "IJG AND BSD-3-Clause AND Zlib",
+    name: "FreeType",
+    version: "",
+    license: "FTL",
+    text: "freetype/freetype/39d85f1692409240896548c468c64988fbe72b51/docs/FTL.TXT",
+  },
+  {
+    name: "libjpeg-turbo",
+    version: "",
+    license: "IJG AND BSD-3-Clause AND Zlib",
     text: ["libjpeg-turbo/libjpeg-turbo/3.1.0/LICENSE.md", "libjpeg-turbo/libjpeg-turbo/3.1.0/README.ijg"],
   },
   { name: "Little CMS", version: "2.15", license: "MIT", text: `${PDFIUM}/lcms/LICENSE` },
@@ -86,15 +117,30 @@ const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "
 async function windowsEntries() {
   const version = JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8")).version;
   // The Chromium listed with this Electron, when the list has this Electron; else the one its DEPS names.
-  const listed = knownEntry(committed, "Electron")?.version === version ? knownEntry(committed, "Chromium")?.version : undefined;
+  const listed =
+    knownEntry(committed, "Electron")?.version === version ? knownEntry(committed, "Chromium")?.version : undefined;
   const chromium =
-    listed ?? (await textFor("Electron DEPS", version, `electron/electron/v${version}/DEPS`))?.match(/'chromium_version':\s*'([\d.]+)'/)?.[1];
+    listed ??
+    (await textFor("Electron DEPS", version, `electron/electron/v${version}/DEPS`))?.match(
+      /'chromium_version':\s*'([\d.]+)'/,
+    )?.[1];
   if (!chromium) throw new Error(`Electron ${version}: no Chromium version in its DEPS`);
   const entries = [
-    { name: "Electron", version, license: "MIT", text: await textFor("Electron", version, `electron/electron/v${version}/LICENSE`) },
-    { name: "Chromium", version: chromium, license: "BSD-3-Clause", text: await textFor("Chromium", chromium, `chromium/chromium/${chromium}/LICENSE`) },
+    {
+      name: "Electron",
+      version,
+      license: "MIT",
+      text: await textFor("Electron", version, `electron/electron/v${version}/LICENSE`),
+    },
+    {
+      name: "Chromium",
+      version: chromium,
+      license: "BSD-3-Clause",
+      text: await textFor("Chromium", chromium, `chromium/chromium/${chromium}/LICENSE`),
+    },
   ];
-  for (const entry of entries) if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
+  for (const entry of entries)
+    if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
   return entries.map((entry) => ({ ...entry, windows: true }));
 }
 
@@ -105,7 +151,12 @@ export const OWN = new RegExp(`^(@studium-autopilot/|(${modules.map((entry) => e
 /** Runs a package's CLI as a release build would: without the screenshot build's debug switch. */
 function run(cli, args) {
   const env = exportEnv(process.env);
-  return execFileSync(process.execPath, [join(root, "node_modules", cli), ...args], { cwd: app, encoding: "utf8", env, maxBuffer: 64 << 20 });
+  return execFileSync(process.execPath, [join(root, "node_modules", cli), ...args], {
+    cwd: app,
+    encoding: "utf8",
+    env,
+    maxBuffer: 64 << 20,
+  });
 }
 
 /** The package folder of a bundled file: `/node_modules/a/node_modules/@b/c/x.js` → `<root>/node_modules/a/node_modules/@b/c`. */
@@ -135,11 +186,17 @@ function nativePackageDirs() {
   const require = createRequire(join(app, "package.json"));
   return [
     join(root, "node_modules/react-native"),
-    ...[["apple", "ios"], ["android", "android"]].flatMap(([expoPlatform, platform]) => {
+    ...[
+      ["apple", "ios"],
+      ["android", "android"],
+    ].flatMap(([expoPlatform, platform]) => {
       const expo = JSON.parse(run(autolinking, ["resolve", "--platform", expoPlatform, "--json"]));
       const community = JSON.parse(run(autolinking, ["react-native-config", "--platform", platform, "--json"]));
       const modules = expo.modules.map((m) => m.packageName).filter((name) => !OWN.test(name));
-      return [...Object.values(community.dependencies).map((dep) => dep.root), ...modules.map((name) => dirname(require.resolve(`${name}/package.json`)))];
+      return [
+        ...Object.values(community.dependencies).map((dep) => dep.root),
+        ...modules.map((name) => dirname(require.resolve(`${name}/package.json`))),
+      ];
     }),
   ];
 }
@@ -153,7 +210,8 @@ export async function fetchFirst(...paths) {
   for (const path of paths) {
     const response = await fetch(`https://raw.githubusercontent.com/${path}`);
     if (!response.ok) continue;
-    if (/\/HEAD\//.test(path)) console.error(`${path}: no file at the version's tag; took the default branch's, check it before committing`);
+    if (/\/HEAD\//.test(path))
+      console.error(`${path}: no file at the version's tag; took the default branch's, check it before committing`);
     return response.text();
   }
   return null;
@@ -167,7 +225,9 @@ export function localText(dir) {
 
 /** Every licence file of a package, by name: `LICENSE`, `LICENSE-MIT`, `LICENSE_FONT`, `COPYING.txt`, … */
 export function licenceFiles(dir) {
-  const names = readdirSync(dir).filter((name) => /^(licen[cs]e|copying)([-_.][\w.-]*)?$/i.test(name)).sort();
+  const names = readdirSync(dir)
+    .filter((name) => /^(licen[cs]e|copying)([-_.][\w.-]*)?$/i.test(name))
+    .sort();
   return names.map((name) => readFileSync(join(dir, name), "utf8"));
 }
 
@@ -186,7 +246,9 @@ const STANDARD = ["Apache-2.0"];
 
 /** The licences an SPDX expression requires all of ("MIT AND Apache-2.0"), or null for one licence or a choice (OR). */
 export function conjunction(expression) {
-  const inner = String(expression).trim().replace(/^\((.*)\)$/, "$1");
+  const inner = String(expression)
+    .trim()
+    .replace(/^\((.*)\)$/, "$1");
   const ids = inner.split(/\s+AND\s+/);
   if (ids.length === 1) return null;
   const odd = ids.find((id) => !/^[\w.+-]+$/.test(id));
@@ -212,14 +274,19 @@ export function standardTexts(entries) {
 }
 
 /** A text as the list stores it: LF line ends, no trailing blanks, trimmed. */
-export const normalise = (text) => text.replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trim();
+export const normalise = (text) =>
+  text
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+$/gm, "")
+    .trim();
 
 /** One text holding each of `ids`' licence texts: the package's own `files`, else a STANDARD one from `standard`. */
 export function conjunctionText(name, ids, files, standard) {
   const parts = new Map();
   for (const id of ids) {
     const text = textOf(id, files) ?? (STANDARD.includes(id) ? standard.get(id) : undefined);
-    if (!text) throw new Error(`${name}: no ${id} text among its licence files${STANDARD.includes(id) ? " or the list's" : ""}`);
+    if (!text)
+      throw new Error(`${name}: no ${id} text among its licence files${STANDARD.includes(id) ? " or the list's" : ""}`);
     parts.set(normalise(text), [...(parts.get(normalise(text)) ?? []), id]);
   }
   if (parts.size === 1) return [...parts.keys()][0];
@@ -243,35 +310,57 @@ async function main() {
     if (OWN.test(pkg.name)) continue;
     const ids = conjunction(pkg.license);
     const text = ids ? null : localText(dir);
-    entries.set(`${pkg.name}@${pkg.version}`, { name: pkg.name, version: pkg.version, license: pkg.license, github: githubOf(pkg), text, ids, dir });
+    entries.set(`${pkg.name}@${pkg.version}`, {
+      name: pkg.name,
+      version: pkg.version,
+      license: pkg.license,
+      github: githubOf(pkg),
+      text,
+      ids,
+      dir,
+    });
   }
   // Before any download: a borrowed standard text comes from a licence file on disk.
   const standard = standardTexts(entries.values());
-  for (const entry of entries.values()) if (entry.ids) entry.text = conjunctionText(entry.name, entry.ids, licenceFiles(entry.dir), standard);
+  for (const entry of entries.values())
+    if (entry.ids) entry.text = conjunctionText(entry.name, entry.ids, licenceFiles(entry.dir), standard);
   // Packages published without a licence file (several of Expo's) get their repo's: from a sibling package with one licence, else
   // from GitHub.
-  const byRepo = new Map([...entries.values()].filter((e) => e.github && e.text && !e.ids).map((e) => [e.github, e.text]));
+  const byRepo = new Map(
+    [...entries.values()].filter((e) => e.github && e.text && !e.ids).map((e) => [e.github, e.text]),
+  );
   for (const entry of entries.values()) {
     if (entry.text) continue;
     const { github, version } = entry;
-    entry.text = github && (byRepo.get(github) ?? (await textFor(entry.name, version, `${github}/v${version}/LICENSE`, `${github}/HEAD/LICENSE`)));
+    entry.text =
+      github &&
+      (byRepo.get(github) ??
+        (await textFor(entry.name, version, `${github}/v${version}/LICENSE`, `${github}/HEAD/LICENSE`)));
     if (!entry.text) throw new Error(`${entry.name}@${version}: no licence text`);
   }
   for (const { name, version, license, text } of [...PODS, ...ANDROID_NATIVE]) {
     entries.set(name, { name, version, license, text: await joinedTextFor(name, version, ...[text].flat()) });
   }
 
-  for (const { name, version, license, text } of FONTS) entries.set(name, { name, version, license, text: readFileSync(join(root, text), "utf8") });
+  for (const { name, version, license, text } of FONTS)
+    entries.set(name, { name, version, license, text: readFileSync(join(root, text), "utf8") });
   for (const entry of await windowsEntries()) entries.set(entry.name, entry);
 
   // The app's own licence first; equal texts are stored once.
-  const own = { name: "Studium Autopilot", version: "", license: "MIT", text: readFileSync(join(root, "LICENSE"), "utf8") };
+  const own = {
+    name: "Studium Autopilot",
+    version: "",
+    license: "MIT",
+    text: readFileSync(join(root, "LICENSE"), "utf8"),
+  };
   const texts = [];
-  const packages = [own, ...[...entries.values()].sort((a, b) => a.name.localeCompare(b.name, "en"))].map(({ name, version, license, text, windows }) => {
-    const normalised = normalise(text);
-    const index = texts.includes(normalised) ? texts.indexOf(normalised) : texts.push(normalised) - 1;
-    return { name, version, license, text: index, ...(windows ? { windows: true } : {}) };
-  });
+  const packages = [own, ...[...entries.values()].sort((a, b) => a.name.localeCompare(b.name, "en"))].map(
+    ({ name, version, license, text, windows }) => {
+      const normalised = normalise(text);
+      const index = texts.includes(normalised) ? texts.indexOf(normalised) : texts.push(normalised) - 1;
+      return { name, version, license, text: index, ...(windows ? { windows: true } : {}) };
+    },
+  );
   const lines = (items) => items.map((item) => `  ${JSON.stringify(item)}`).join(",\n");
   writeFileSync(out, `{\n "packages": [\n${lines(packages)}\n ],\n "texts": [\n${lines(texts)}\n ]\n}\n`);
   console.log(`${out}: ${packages.length} packages, ${texts.length} distinct texts`);

@@ -31,7 +31,11 @@ export function CompactRow({ title, detail, state, onPress, chevron = true }: Co
   const { fontScale } = useWindowDimensions();
   // The row's text column, measured; until then a card across the page.
   const [column, setColumn] = useState(width - 2 * margin - 2 * pad);
-  const titleRoom = useLineRoom([{ text: title, face: "semibold" }], TYPE.body * textScale("rowTitle", fontScale), breakJoints);
+  const titleRoom = useLineRoom(
+    [{ text: title, face: "semibold" }],
+    TYPE.body * textScale("rowTitle", fontScale),
+    breakJoints,
+  );
   const ends = onPress && chevron ? ICON.chevron + SPACE.s : 0;
   const under = Boolean(state) && (largeText || !stateBeside(title, state ?? "", column - ends, fontScale));
   const stateView = state ? (
@@ -45,7 +49,11 @@ export function CompactRow({ title, detail, state, onPress, chevron = true }: Co
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
       onLayout={(e) => setColumn(e.nativeEvent.layout.width - 2 * pad)}
-      style={({ pressed }) => [styles.row, { paddingHorizontal: pad }, pressed ? { backgroundColor: colors.surface2 } : null]}
+      style={({ pressed }) => [
+        styles.row,
+        { paddingHorizontal: pad },
+        pressed ? { backgroundColor: colors.surface2 } : null,
+      ]}
     >
       <View style={styles.body} onLayout={titleRoom.onLayout}>
         {/* A name, not a German word: no soft hyphens, it breaks at its own joints ("-", "/"). */}
@@ -60,7 +68,9 @@ export function CompactRow({ title, detail, state, onPress, chevron = true }: Co
         ) : null}
       </View>
       {under ? null : stateView}
-      {onPress && chevron ? <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" /> : null}
+      {onPress && chevron ? (
+        <Icon name="chevron.right" size={ICON.chevron} color={colors.faint} weight="semibold" />
+      ) : null}
     </Pressable>
   );
 }

@@ -4,11 +4,29 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createLinkClient, deckNotes, openDeck, sealSnapshot, type AppHttp, type Credential } from "@studium-autopilot/connector/client";
+import {
+  createLinkClient,
+  deckNotes,
+  openDeck,
+  sealSnapshot,
+  type AppHttp,
+  type Credential,
+} from "@studium-autopilot/connector/client";
 import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
 import { d1Store, type D1Database } from "./d1Store";
 import type { R2BucketLike } from "./r2Text";
-import { connect, demoSnapshot, INVITE, ORIGIN, platform, request, testDatabase, testServer, toolCall, type TestServer } from "./testing";
+import {
+  connect,
+  demoSnapshot,
+  INVITE,
+  ORIGIN,
+  platform,
+  request,
+  testDatabase,
+  testServer,
+  toolCall,
+  type TestServer,
+} from "./testing";
 
 let db: D1Database;
 let texts: R2BucketLike;
@@ -23,7 +41,8 @@ function httpOf(server: TestServer, state = { offline: false }): AppHttp {
     const text = path === "/v1/text" && body instanceof Uint8Array;
     const answer = await server.connector.fetch(
       request({
-        method, path,
+        method,
+        path,
         headers: { ...headers, ...(text ? { "content-length": `${body.length}` } : {}) },
         ...(typeof body === "string" ? { body } : text ? { passed: body } : body ? { bytes: body } : {}),
       }),
@@ -39,7 +58,12 @@ async function linked(server: TestServer, decks = true) {
   const secret = randomBytes(32).toString("base64url");
   const created = await client.link({ key, secret, invite: INVITE });
   if (created.kind !== "ok") throw new Error(JSON.stringify(created));
-  return { client, key, credential: { linkId: created.value.linkId, secret } satisfies Credential, created: created.value };
+  return {
+    client,
+    key,
+    credential: { linkId: created.value.linkId, secret } satisfies Credential,
+    created: created.value,
+  };
 }
 
 describe("app client", () => {
@@ -51,7 +75,15 @@ describe("app client", () => {
     expect(await client.upload(credential, sealed)).toEqual({ kind: "limited", retryAfter: 60 });
 
     const { access_token } = await connect(server, created.code);
-    expect((await toolCall(server, access_token, "send_flashcards", { title: "Testvokabeln", module: "B110", cards: "Haus :: house" })).status).toBe(200);
+    expect(
+      (
+        await toolCall(server, access_token, "send_flashcards", {
+          title: "Testvokabeln",
+          module: "B110",
+          cards: "Haus :: house",
+        })
+      ).status,
+    ).toBe(200);
     const before = await client.state(credential);
     if (before.kind !== "ok") throw new Error(before.kind);
     expect(before.value.decks).toEqual([]);
@@ -64,7 +96,9 @@ describe("app client", () => {
     const got = await client.deck(credential, entry.id);
     if (got.kind !== "ok" || !got.value) throw new Error(JSON.stringify(got));
     const opened = await openDeck(platform, key, credential.linkId, got.value.id, got.value.sealed);
-    expect(opened.kind === "ok" && deckNotes(opened.deck)).toEqual([{ kind: "basic", front: "Haus", back: "house", chapter: null }]);
+    expect(opened.kind === "ok" && deckNotes(opened.deck)).toEqual([
+      { kind: "basic", front: "Haus", back: "house", chapter: null },
+    ]);
     expect(await client.deleteDeck(credential, entry.id)).toEqual({ kind: "ok", value: null });
 
     const pack = await packBytes(TEXT_SOURCES, credential.linkId, key);
@@ -79,7 +113,12 @@ describe("app client", () => {
   it("maps server refusals, wrong secrets, and offline cleanly", async () => {
     const server = testServer(db);
     const client = createLinkClient(ORIGIN, httpOf(server));
-    expect(await client.link({ key: new Uint8Array(32), secret: randomBytes(32).toString("base64url") })).toEqual({ kind: "refused", status: 403, error: "invite_required", retryAfter: null });
+    expect(await client.link({ key: new Uint8Array(32), secret: randomBytes(32).toString("base64url") })).toEqual({
+      kind: "refused",
+      status: 403,
+      error: "invite_required",
+      retryAfter: null,
+    });
     expect(await createLinkClient(ORIGIN, httpOf(server, { offline: true })).challenge()).toEqual({ kind: "offline" });
   });
 
@@ -88,10 +127,22 @@ describe("app client", () => {
     const visit = (path: string) => {
       if (graph.has(path)) return;
       graph.add(path);
-      for (const [, spec] of readFileSync(path, "utf8").matchAll(/^(?:import|export) (?!type )[^;]*? from "(\.[^"]+)";/gm)) visit(`${resolve(dirname(path), spec as string)}.ts`);
+      for (const [, spec] of readFileSync(path, "utf8").matchAll(
+        /^(?:import|export) (?!type )[^;]*? from "(\.[^"]+)";/gm,
+      ))
+        visit(`${resolve(dirname(path), spec as string)}.ts`);
     };
     visit(fileURLToPath(new URL("../../../packages/connector/src/client/index.ts", import.meta.url)));
     const files = [...graph].map((p) => p.replace(/\\/g, "/").replace(/^.*packages\/connector\/src\//, ""));
-    expect(files.every((f) => !f.startsWith("mcp/") && !f.startsWith("oauth/") && !f.startsWith("tools/") && f !== "connector.ts" && f !== "store.ts")).toBe(true);
+    expect(
+      files.every(
+        (f) =>
+          !f.startsWith("mcp/") &&
+          !f.startsWith("oauth/") &&
+          !f.startsWith("tools/") &&
+          f !== "connector.ts" &&
+          f !== "store.ts",
+      ),
+    ).toBe(true);
   });
 });

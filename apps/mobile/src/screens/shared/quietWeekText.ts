@@ -12,7 +12,9 @@ const SITTING = { main: "Haupttermin", resit: "Nachholtermin" } as const;
  */
 export function quietWeekText(empty: EmptyWeek, quiet: QuietWeek, today: IsoDate): { title: string; meta: string } {
   const period = quiet.examPeriod;
-  const exams = period ? `Prüfungsphase ${SITTING[period.sitting]} ${dateRange(period.start, period.end, today)}${period.estimated ? " (geschätzt)" : ""}` : null;
+  const exams = period
+    ? `Prüfungsphase ${SITTING[period.sitting]} ${dateRange(period.start, period.end, today)}${period.estimated ? " (geschätzt)" : ""}`
+    : null;
   switch (empty.kind) {
     case "break": {
       const title = breakName(empty.break) ?? "Vorlesungsfrei";
@@ -22,7 +24,10 @@ export function quietWeekText(empty: EmptyWeek, quiet: QuietWeek, today: IsoDate
       return { title: `Vorlesungen ab ${shortDate(empty.lectureStart, today)}`, meta: joinParts(exams) };
     case "lectureFree": {
       const from = quiet.lecturesFrom;
-      return { title: "Vorlesungsfrei", meta: joinParts(exams, `Vorlesungen ab ${shortDate(from.date, today)}${from.estimated ? " (geschätzt)" : ""}`) };
+      return {
+        title: "Vorlesungsfrei",
+        meta: joinParts(exams, `Vorlesungen ab ${shortDate(from.date, today)}${from.estimated ? " (geschätzt)" : ""}`),
+      };
     }
     case "noSessions":
       return { title: "Keine Lehrveranstaltungen", meta: joinParts(exams) };

@@ -35,22 +35,35 @@ export function moduleStateOf(row: unknown): ModuleState | null {
     ...kept("grade", row.grade, number),
     ...kept("attempt", row.attempt, number),
     ...kept("plannedSemester", row.plannedSemester, filled),
-    ...kept("examSitting", row.examSitting, (value): value is "main" | "resit" => value === "main" || value === "resit"),
+    ...kept(
+      "examSitting",
+      row.examSitting,
+      (value): value is "main" | "resit" => value === "main" || value === "resit",
+    ),
     ...kept("countsIn", row.countsIn ?? row.focusArea, filled),
     ...kept("additional", row.additional, (value): value is boolean => typeof value === "boolean"),
   };
 }
 
 const CATEGORIES: Readonly<Record<EventCategory, true>> = {
-  semester: true, lectureFree: true, exam: true, deadline: true, introduction: true, teaching: true, studentCouncil: true, event: true,
+  semester: true,
+  lectureFree: true,
+  exam: true,
+  deadline: true,
+  introduction: true,
+  teaching: true,
+  studentCouncil: true,
+  event: true,
   ilias: true,
 };
 
-const isCategory = (value: unknown): value is EventCategory => text(value) && Object.prototype.hasOwnProperty.call(CATEGORIES, value);
+const isCategory = (value: unknown): value is EventCategory =>
+  text(value) && Object.prototype.hasOwnProperty.call(CATEGORIES, value);
 
 /** An own event (`studyActions.ts#ownEvent` writes them): id, title, category and a real date at least. */
 export function ownEventOf(row: unknown): StudyEvent | null {
-  if (!isRecord(row) || !filled(row.id) || !text(row.title) || !isCategory(row.category) || !isIsoDate(row.start)) return null;
+  if (!isRecord(row) || !filled(row.id) || !text(row.title) || !isCategory(row.category) || !isIsoDate(row.start))
+    return null;
   return {
     id: row.id,
     source: "own",

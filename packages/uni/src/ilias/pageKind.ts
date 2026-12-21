@@ -40,15 +40,22 @@ export interface Permalink {
   refId: string;
 }
 
-const NO_ACCESS = /keine Berechtigung|kein Zugriff|nicht berechtigt|no permission|permission denied|not permitted|access denied/i;
+const NO_ACCESS =
+  /keine Berechtigung|kein Zugriff|nicht berechtigt|no permission|permission denied|not permitted|access denied/i;
 const NOT_FOUND = /nicht gefunden|existiert nicht|gelöscht|not found|does not exist|deleted/i;
 const MFA_FIELDS = new Set(["fudis_otp_input", "j_tokenNumber", "otp"]);
 const LEVELS: readonly (readonly [string, MessageLevel])[] = [
-  ["alert-danger", "error"], ["alert-info", "info"], ["alert-success", "success"], ["alert-warning", "warning"],
+  ["alert-danger", "error"],
+  ["alert-info", "info"],
+  ["alert-success", "success"],
+  ["alert-warning", "warning"],
 ];
 
 const control = (root: ElementNode, name: string) =>
-  findFirst(root, (e) => (e.name === "input" || e.name === "button" || e.name === "select") && attr(e, "name") === name);
+  findFirst(
+    root,
+    (e) => (e.name === "input" || e.name === "button" || e.name === "select") && attr(e, "name") === name,
+  );
 
 export const metabarOf = (root: ElementNode) => findFirst(root, (e) => hasClass(e, "il-maincontrols-metabar"));
 
@@ -58,7 +65,10 @@ function isIliasLogin(root: ElementNode, url: string): boolean {
   if (byId(root, "shib_login_link") || byId(root, "button_shib_login")) return true;
   if (findFirst(root, (e) => e.name === "form" && attr(e, "name") === "formlogin")) return true;
   const metabar = metabarOf(root);
-  return !!metabar && !!findFirst(metabar, (e) => e.name === "a" && /(^|\/)(shib_)?login\.php([?#]|$)/i.test(attr(e, "href")));
+  return (
+    !!metabar &&
+    !!findFirst(metabar, (e) => e.name === "a" && /(^|\/)(shib_)?login\.php([?#]|$)/i.test(attr(e, "href")))
+  );
 }
 
 /** ILIAS status messages (div.alert.alert-*), without the hidden screen-reader heading. */
@@ -105,8 +115,10 @@ const IDP_REJECTION = new RegExp(
 );
 
 export function classifyIliasPage(root: ElementNode, url: string): IliasPageKind {
-  if (findFirst(root, (e) => attr(e, "id").startsWith("attributeRelease")) || control(root, "_shib_idp_consentOptions")) return "consent";
-  if (byId(root, "fudiscr-form") || findFirst(root, (e) => e.name === "input" && MFA_FIELDS.has(attr(e, "name")))) return "mfa";
+  if (findFirst(root, (e) => attr(e, "id").startsWith("attributeRelease")) || control(root, "_shib_idp_consentOptions"))
+    return "consent";
+  if (byId(root, "fudiscr-form") || findFirst(root, (e) => e.name === "input" && MFA_FIELDS.has(attr(e, "name"))))
+    return "mfa";
   if (control(root, "SAMLResponse")) return "saml-post";
   if (control(root, "j_username")) {
     const errors = findAll(root, (e) => /error/i.test(attr(e, "class")));
@@ -152,7 +164,11 @@ export function pageSignature(root: ElementNode, url: string): string {
   const count = (test: (e: ElementNode) => boolean) => findAll(root, test).length;
   const tab = byId(root, "tab_view_content");
   const center = byId(root, "il_center_col");
-  const levels = pageMessages(root).map((message) => message.level).sort().join("+") || "-";
+  const levels =
+    pageMessages(root)
+      .map((message) => message.level)
+      .sort()
+      .join("+") || "-";
   const objectLinks = center ? findAll(center, (e) => e.name === "a" && isObjectLink(attr(e, "href"), url)).length : 0;
   return [
     `kind=${classifyIliasPage(root, url)}`,

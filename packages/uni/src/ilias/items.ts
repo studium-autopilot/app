@@ -55,10 +55,15 @@ export interface ContainerItem {
 const TITLE = "il_ContainerItemTitle";
 const isOuter = (element: ElementNode) => hasClass(element, "ilContainerListItemOuter");
 /** The innermost element with the title class: the link, or the heading of an object listed without one. */
-const isTitle = (element: ElementNode) => hasClass(element, TITLE) && findFirst(element, (e) => hasClass(e, TITLE)) === null;
+const isTitle = (element: ElementNode) =>
+  hasClass(element, TITLE) && findFirst(element, (e) => hasClass(e, TITLE)) === null;
 
 /** Parts below `box` that belong to this item, not to an item expanded inside it. */
-function ownParts(outer: ElementNode | null, box: ElementNode | null, test: (e: ElementNode) => boolean): ElementNode[] {
+function ownParts(
+  outer: ElementNode | null,
+  box: ElementNode | null,
+  test: (e: ElementNode) => boolean,
+): ElementNode[] {
   if (!box) return [];
   return findAll(box, test).filter((element) => !outer || closest(element, isOuter) === outer);
 }
@@ -71,8 +76,10 @@ function absolute(href: string, base: string): string | null {
 
 function headOf(outer: ElementNode | null, link: ElementNode, url: string): { type: string; refId: string | null } {
   const iconBox = ownParts(outer, outer, (e) => hasClass(e, "ilContainerListItemIcon"))[0] ?? null;
-  const icon = (iconBox && findFirst(iconBox, (e) => e.name === "img")) ??
-    ownParts(outer, outer, (e) => e.name === "img" && (hasClass(e, "ilListItemIcon") || hasClass(e, "icon")))[0] ?? null;
+  const icon =
+    (iconBox && findFirst(iconBox, (e) => e.name === "img")) ??
+    ownParts(outer, outer, (e) => e.name === "img" && (hasClass(e, "ilListItemIcon") || hasClass(e, "icon")))[0] ??
+    null;
   // <li id="item_row_<block>-<ref>">: block is the type for type-sorted blocks ("sess", "cat"), "_other" or an object group id.
   const row = closest(outer ?? link, (e) => e.name === "li" && attr(e, "id").startsWith("item_row_"));
   const rowMatch = row ? /^item_row_([A-Za-z0-9_]+)-(\d+)$/.exec(attr(row, "id")) : null;
@@ -91,12 +98,17 @@ function blockTitleOf(element: ElementNode): string {
       const ownBlock = store.includes("ilcontainerblockpropertiesstoragegui") && store.includes("cont_block_id=");
       const header = previousElementSibling(node);
       if ((ownBlock || hasClass(node, "ilNoDisplay")) && header && hasClass(header, "ilContainerBlockHeader")) {
-        const text = textOf(findFirst(header, (e) => e.name === "h3") ?? findFirst(header, (e) => e.name === "h2") ?? header);
+        const text = textOf(
+          findFirst(header, (e) => e.name === "h3") ?? findFirst(header, (e) => e.name === "h2") ?? header,
+        );
         if (text) titles.unshift(text);
       }
     }
     if (hasClass(node, "il_VAccordionContentDef") && node.parent) {
-      const head = findFirst(node.parent, (e) => hasClass(e, "ilc_va_ihead_VAccordIHead") || hasClass(e, "ilc_va_ihead_AccordIHead"));
+      const head = findFirst(
+        node.parent,
+        (e) => hasClass(e, "ilc_va_ihead_VAccordIHead") || hasClass(e, "ilc_va_ihead_AccordIHead"),
+      );
       const text = textOf(head);
       if (text) titles.unshift(text);
     }
@@ -140,8 +152,14 @@ function listedItem(titleElement: ElementNode, pageUrl: string, today: IsoDate):
   const { type, refId } = headOf(outer, titleElement, url ?? "");
   const own = (test: (e: ElementNode) => boolean) => ownParts(outer, block, test);
   const propertyBox = own((e) => hasClass(e, "il_ItemProperties"))[0] ?? null;
-  const shown = propertyBox ? findAll(propertyBox, (e) => hasClass(e, "il_ItemProperty")).map(textOf).filter(Boolean) : [];
-  const alerts = own((e) => hasClass(e, "il_ItemAlertProperty")).map(textOf).filter(Boolean);
+  const shown = propertyBox
+    ? findAll(propertyBox, (e) => hasClass(e, "il_ItemProperty"))
+        .map(textOf)
+        .filter(Boolean)
+    : [];
+  const alerts = own((e) => hasClass(e, "il_ItemAlertProperty"))
+    .map(textOf)
+    .filter(Boolean);
   const title = passwordFree(textOf(titleElement));
   const isFile = type === "file";
   const first = shown[0] ?? "";
@@ -176,12 +194,24 @@ function listedItem(titleElement: ElementNode, pageUrl: string, today: IsoDate):
 
 /** List rows without a title this reader knows: ILIAS changed its item markup, so the listing can't be trusted. */
 export function untitledRows(scope: ElementNode): number {
-  return findAll(scope, isOuter).filter((outer) => findFirst(outer, (e) => isTitle(e) && closest(e, isOuter) === outer) === null).length;
+  return findAll(scope, isOuter).filter(
+    (outer) => findFirst(outer, (e) => isTitle(e) && closest(e, isOuter) === outer) === null,
+  ).length;
 }
 
-const bare = (fields: Pick<ContainerItem, "id" | "type" | "kind" | "title" | "url" | "extension" | "size" | "blockTitle">): ContainerItem => ({
-  refId: null, description: "", properties: [], modified: null, version: null, parentSessionRefId: null, session: null, member: null,
-  ...fields, title: passwordFree(fields.title),
+const bare = (
+  fields: Pick<ContainerItem, "id" | "type" | "kind" | "title" | "url" | "extension" | "size" | "blockTitle">,
+): ContainerItem => ({
+  refId: null,
+  description: "",
+  properties: [],
+  modified: null,
+  version: null,
+  parentSessionRefId: null,
+  session: null,
+  member: null,
+  ...fields,
+  title: passwordFree(fields.title),
 });
 
 interface PageVideo {
@@ -199,11 +229,17 @@ interface PageVideo {
  */
 function pageVideos(scope: ElementNode, pageUrl: string): PageVideo[] {
   const found: Omit<PageVideo, "id">[] = [];
-  for (const figure of findAll(scope, (e) => e.name === "figure" &&
-    (hasClass(e, "ilc_media_cont_MediaContainer") || hasClass(e, "ilc_media_cont_MediaContainerHighlighted")))) {
+  for (const figure of findAll(
+    scope,
+    (e) =>
+      e.name === "figure" &&
+      (hasClass(e, "ilc_media_cont_MediaContainer") || hasClass(e, "ilc_media_cont_MediaContainerHighlighted")),
+  )) {
     const video = findFirst(figure, (e) => e.name === "video");
     if (!video) continue;
-    const source = findFirst(video, (e) => e.name === "source" && attr(e, "type") === "video/mp4") ?? findFirst(video, (e) => e.name === "source");
+    const source =
+      findFirst(video, (e) => e.name === "source" && attr(e, "type") === "video/mp4") ??
+      findFirst(video, (e) => e.name === "source");
     const url = absolute(attr(source, "src") || attr(video, "src"), pageUrl);
     if (!url) continue;
     const fileName = /\/([^/?#]+)(?:[?#]|$)/.exec(url)?.[1] ?? "";
@@ -248,7 +284,18 @@ export function readItems(scope: ElementNode, pageUrl: string, today: IsoDate): 
     const size = /\(([\d.,]+\s*[KMG]?B)\)/.exec(label)?.[1];
     const title = label.replace(/\([\d.,]+\s*[KMG]?B\)/, "").trim();
     const extension = /\.([A-Za-z0-9]{1,10})$/.exec(title)?.[1]?.toLowerCase() ?? null;
-    items.push(bare({ id, type: "file", kind: "file", title, url, extension, size: size ? parseIliasSize(size) : null, blockTitle: blockTitleOf(link) }));
+    items.push(
+      bare({
+        id,
+        type: "file",
+        kind: "file",
+        title,
+        url,
+        extension,
+        size: size ? parseIliasSize(size) : null,
+        blockTitle: blockTitleOf(link),
+      }),
+    );
   }
   const origin = originOf(pageUrl);
   const videos = pageVideos(scope, pageUrl);
@@ -260,9 +307,20 @@ export function readItems(scope: ElementNode, pageUrl: string, today: IsoDate): 
     const title = textOf(findFirst(figure, (e) => e.name === "figcaption")) || name.replace(/\.[A-Za-z0-9]{1,6}$/, "");
     const extension = /\.([A-Za-z0-9]{1,6})$/.exec(name)?.[1]?.toLowerCase() ?? "mp4";
     const blockTitle = blockTitleOf(figure);
-    items.push(elsewhere
-      ? bare({ id, type: "mob", kind: "link", title, url: url.startsWith("https://") ? url : null, extension: null, size: null, blockTitle })
-      : bare({ id, type: "mob", kind: "video", title, url, extension, size: null, blockTitle }));
+    items.push(
+      elsewhere
+        ? bare({
+            id,
+            type: "mob",
+            kind: "link",
+            title,
+            url: url.startsWith("https://") ? url : null,
+            extension: null,
+            size: null,
+            blockTitle,
+          })
+        : bare({ id, type: "mob", kind: "video", title, url, extension, size: null, blockTitle }),
+    );
   }
   return items;
 }

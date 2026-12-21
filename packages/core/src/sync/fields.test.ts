@@ -9,17 +9,29 @@ const valueOf = (field: string, n: number) => (field === "onboarded" ? n === 0 :
 function writeAt(seed: string, t: number, device: string): SyncRow {
   const pick = (part: string, n: number) => Math.floor(seededUnit(`${seed}:${t}:${device}:${part}`) * n);
   if (pick("form", 3) === 0) {
-    const value = Object.fromEntries(FIELDS.filter((f) => pick(f, 2) === 0).map((f) => [f, valueOf(f, pick(`${f}v`, 3))]));
+    const value = Object.fromEntries(
+      FIELDS.filter((f) => pick(f, 2) === 0).map((f) => [f, valueOf(f, pick(`${f}v`, 3))]),
+    );
     return { kind: "profile", key: "profile", value: JSON.stringify(value), t, device, deleted: pick("x", 6) === 0 };
   }
-  const fields = Object.fromEntries(FIELDS.filter((f) => pick(f, 2) === 0).map((f) => [f, pick(`${f}c`, 4) === 0 ? undefined : valueOf(f, pick(`${f}v`, 3))]));
+  const fields = Object.fromEntries(
+    FIELDS.filter((f) => pick(f, 2) === 0).map((f) => [
+      f,
+      pick(`${f}c`, 4) === 0 ? undefined : valueOf(f, pick(`${f}v`, 3)),
+    ]),
+  );
   return writeFields(null, "profile", "profile", fields, { t, device });
 }
 
 function randomProfiles(seed: string, set: string, count: number): SyncRow[] {
   const pick = (part: string, n: number) => Math.floor(seededUnit(`${seed}:${set}:${part}`) * n);
-  const write = (part: string) => writeAt(seed, [1, 2, 3, 1000, 1001, 1002][pick(`t${part}`, 6)]!, ["dA", "dB", "dC"][pick(`d${part}`, 3)]!);
-  return Array.from({ length: count }, (_, i): SyncRow => [...mergeRows(Array.from({ length: 1 + pick(`n${i}`, 3) }, (_, w) => write(`${i}.${w}`))).values()][0]!);
+  const write = (part: string) =>
+    writeAt(seed, [1, 2, 3, 1000, 1001, 1002][pick(`t${part}`, 6)]!, ["dA", "dB", "dC"][pick(`d${part}`, 3)]!);
+  return Array.from(
+    { length: count },
+    (_, i): SyncRow =>
+      [...mergeRows(Array.from({ length: 1 + pick(`n${i}`, 3) }, (_, w) => write(`${i}.${w}`))).values()][0]!,
+  );
 }
 
 describe("field merge", () => {
@@ -44,18 +56,59 @@ describe("field merge", () => {
     const write = (held: SyncRow | null, fields: Record<string, unknown>, t: number, device: string) =>
       writeFields(held, "profile", "profile", fields, { t, device });
 
-    const ipad = write(write(null, { studyStart: "WS 2026/27", onboarded: true }, 1, "dPad"), { targetGrade: 2 }, 2_000, "dPad");
-    const phone = write(null, { studyStart: "WS 2025/26", firstName: "Alex", targetGrade: 1.5, onboarded: true }, 1_000, "dPhone");
-    expect(merged(ipad, phone)).toMatchObject({ studyStart: "WS 2025/26", firstName: "Alex", targetGrade: 2, onboarded: true });
+    const ipad = write(
+      write(null, { studyStart: "WS 2026/27", onboarded: true }, 1, "dPad"),
+      { targetGrade: 2 },
+      2_000,
+      "dPad",
+    );
+    const phone = write(
+      null,
+      { studyStart: "WS 2025/26", firstName: "Alex", targetGrade: 1.5, onboarded: true },
+      1_000,
+      "dPhone",
+    );
+    expect(merged(ipad, phone)).toMatchObject({
+      studyStart: "WS 2025/26",
+      firstName: "Alex",
+      targetGrade: 2,
+      onboarded: true,
+    });
 
     const ahead = write(null, { targetGrade: 1.5, firstName: "Alex" }, 5_000, "dPad");
     const edited = writeFields(ahead, "profile", "profile", { targetGrade: 2 }, { t: 1_000, device: "dPhone" }, true);
     expect([merged(edited, ahead).targetGrade, merged(ahead, edited).targetGrade]).toEqual([2, 2]);
-    expect(fieldVersions(edited).fields.find((f) => f.field === "targetGrade")).toMatchObject({ t: 5_001, device: "dPhone" });
+    expect(fieldVersions(edited).fields.find((f) => f.field === "targetGrade")).toMatchObject({
+      t: 5_001,
+      device: "dPhone",
+    });
 
-    expect(merged(write(null, { targetGrade: 2 }, 200, "dOld"), write(null, { zNewer: 1 }, 100, "dNew"))).toMatchObject({ zNewer: 1, targetGrade: 2 });
-    expect("targetGrade" in merged(write(null, { targetGrade: 1.5 }, 100, "dA"), write(null, { targetGrade: undefined }, 200, "dB"))).toBe(false);
-    expect(merged(write(null, { onboarded: true }, 3, "dPad"), { kind: "profile", key: "profile", value: "{}", t: 5_000, device: "dPhone", deleted: true }).onboarded).toBe(true);
-    expect(merged(write(null, { firstName: "Alex" }, 100, "dA"), { kind: "profile", key: "profile", value: "{}", t: 200, device: "dB", deleted: true })).toEqual({ "~": { "*": [200, "dB"] } });
+    expect(merged(write(null, { targetGrade: 2 }, 200, "dOld"), write(null, { zNewer: 1 }, 100, "dNew"))).toMatchObject(
+      { zNewer: 1, targetGrade: 2 },
+    );
+    expect(
+      "targetGrade" in
+        merged(write(null, { targetGrade: 1.5 }, 100, "dA"), write(null, { targetGrade: undefined }, 200, "dB")),
+    ).toBe(false);
+    expect(
+      merged(write(null, { onboarded: true }, 3, "dPad"), {
+        kind: "profile",
+        key: "profile",
+        value: "{}",
+        t: 5_000,
+        device: "dPhone",
+        deleted: true,
+      }).onboarded,
+    ).toBe(true);
+    expect(
+      merged(write(null, { firstName: "Alex" }, 100, "dA"), {
+        kind: "profile",
+        key: "profile",
+        value: "{}",
+        t: 200,
+        device: "dB",
+        deleted: true,
+      }),
+    ).toEqual({ "~": { "*": [200, "dB"] } });
   });
 });

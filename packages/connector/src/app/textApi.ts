@@ -7,7 +7,15 @@
  */
 import { berlinToday } from "@studium-autopilot/core";
 import type { ServerDeps } from "../deps";
-import { emptyResponse, failResponse as fail, jsonResponse, lengthRefusal, retryResponse, type HttpRequest, type HttpResponse } from "../http";
+import {
+  emptyResponse,
+  failResponse as fail,
+  jsonResponse,
+  lengthRefusal,
+  retryResponse,
+  type HttpRequest,
+  type HttpResponse,
+} from "../http";
 import type { LinkRecord, TextStore } from "../store";
 import { MAX_TEXT_PACK_BYTES, TEXT_HEADER_BYTES } from "../text/textBlob";
 
@@ -38,7 +46,9 @@ async function put(deps: ServerDeps, text: TextStore, request: HttpRequest, link
   if (!(await text.claim(link.id, body.length, now, { day, every: TEXT_EVERY_MS, perDay: TEXTS_PER_DAY }))) {
     // Refused as it was written: the link is gone, or another upload went in a moment before.
     const current = await deps.store.link(link.id);
-    return current === null ? fail(404, "not_found") : (textLimit(current, now, day) ?? rateLimited(TEXT_EVERY_MS / 1000));
+    return current === null
+      ? fail(404, "not_found")
+      : (textLimit(current, now, day) ?? rateLimited(TEXT_EVERY_MS / 1000));
   }
   if (!(await text.put(link.id, body))) {
     // The row already names this upload: whatever R2 holds now (the last pack, or nothing) isn't it, so neither stays named,
@@ -65,7 +75,10 @@ async function remove(text: TextStore, link: LinkRecord): Promise<HttpResponse> 
 /** `PUT` and `DELETE /v1/text` for the link the credential named. */
 export function textRoute(deps: ServerDeps, request: HttpRequest, link: LinkRecord): Promise<HttpResponse> {
   const text = deps.store.text;
-  if (!text) return Promise.resolve(request.method === "DELETE" && (link.textAt ?? null) === null ? emptyResponse(204) : textOff());
+  if (!text)
+    return Promise.resolve(
+      request.method === "DELETE" && (link.textAt ?? null) === null ? emptyResponse(204) : textOff(),
+    );
   return request.method === "PUT" ? put(deps, text, request, link) : remove(text, link);
 }
 

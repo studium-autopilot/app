@@ -8,7 +8,12 @@ import { FSRS6_DEFAULT_WEIGHTS, forgettingCurve } from "./fsrs";
 import { elapsedDays } from "./scheduler";
 
 /** Recall probability (0–1) of a review card at `now`, or null for new cards and cards in learning steps. */
-export function recallChance(card: CardState, now: number, dayStartHour: number, weights: readonly number[] = FSRS6_DEFAULT_WEIGHTS): number | null {
+export function recallChance(
+  card: CardState,
+  now: number,
+  dayStartHour: number,
+  weights: readonly number[] = FSRS6_DEFAULT_WEIGHTS,
+): number | null {
   if (card.phase !== "review" || !(card.stability > 0)) return null;
   return forgettingCurve(weights, elapsedDays(card, now, dayStartHour), card.stability);
 }

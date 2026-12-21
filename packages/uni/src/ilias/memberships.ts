@@ -52,16 +52,21 @@ const isHeading = (element: ElementNode | null) => !!element && /^h[2-4]$/.test(
 function headingOf(item: ElementNode | null): string {
   const group = item ? closest(item, (e) => hasClass(e, "il-item-group")) : null;
   if (!group) return "";
-  const own = group.children.find((child): child is ElementNode => child.type === "element" && isHeading(child)) ?? null;
+  const own =
+    group.children.find((child): child is ElementNode => child.type === "element" && isHeading(child)) ?? null;
   const before = previousElementSibling(group);
   return passwordFree(textOf(own ?? (isHeading(before) ? before : null)));
 }
 
 /** The item's "Veranstaltungszeitraum" property: a name span followed by its value span. */
 function periodOf(item: ElementNode | null): Membership["period"] {
-  const name = item ? findFirst(item, (e) => hasClass(e, "il-item-property-name") && textOf(e).trim() === "Veranstaltungszeitraum") : null;
+  const name = item
+    ? findFirst(item, (e) => hasClass(e, "il-item-property-name") && textOf(e).trim() === "Veranstaltungszeitraum")
+    : null;
   const siblings = name?.parent?.children ?? [];
-  const value = siblings.slice(siblings.indexOf(name as ElementNode) + 1).find((n): n is ElementNode => n.type === "element");
+  const value = siblings
+    .slice(siblings.indexOf(name as ElementNode) + 1)
+    .find((n): n is ElementNode => n.type === "element");
   return value && hasClass(value, "il-item-property-value") ? parseIliasPeriod(textOf(value)) : null;
 }
 
@@ -86,9 +91,20 @@ export function readMemberships(root: ElementNode, url: string): Read<Membership
     if ((type !== "crs" && type !== "grp") || !refId || parsed.has(refId)) continue;
     parsed.add(refId);
     const title = passwordFree(textOf(link));
-    const descriptionBox = item ? findFirst(item, (e) => hasClass(e, "il-item-description") || hasClass(e, "il_Description")) : null;
+    const descriptionBox = item
+      ? findFirst(item, (e) => hasClass(e, "il-item-description") || hasClass(e, "il_Description"))
+      : null;
     const description = passwordFree(textOf(descriptionBox));
-    const entry: Membership = { refId, type, title, moduleCode: leadingModuleCode(title), url: href, description, heading: headingOf(item), period: periodOf(item) };
+    const entry: Membership = {
+      refId,
+      type,
+      title,
+      moduleCode: leadingModuleCode(title),
+      url: href,
+      description,
+      heading: headingOf(item),
+      period: periodOf(item),
+    };
     (type === "crs" ? courses : groups).push(entry);
   }
   const linked = new Set<string>();

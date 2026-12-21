@@ -14,7 +14,14 @@ import {
   type Page,
 } from "@studium-autopilot/uni";
 
-const unavailable = (status: number): LoginOutcome => ({ kind: "unavailable", passwordSent: true, step: "password", status, error: null, trace: "desktop" });
+const unavailable = (status: number): LoginOutcome => ({
+  kind: "unavailable",
+  passwordSent: true,
+  step: "password",
+  status,
+  error: null,
+  trace: "desktop",
+});
 const unclear: LoginOutcome = { kind: "unclear", passwordSent: true, step: "password", trace: "desktop" };
 
 function iliasAnswer(page: Page): LoginOutcome {

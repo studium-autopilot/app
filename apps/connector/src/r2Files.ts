@@ -25,10 +25,16 @@ export async function removeCopies(bucket: R2BucketLike, keys: readonly string[]
 }
 
 /** A page of the copies' keys from `cursor` on, and where the next starts (null: none); null when R2 failed. */
-export async function listCopies(bucket: R2BucketLike, cursor: string | null): Promise<{ keys: string[]; cursor: string | null } | null> {
+export async function listCopies(
+  bucket: R2BucketLike,
+  cursor: string | null,
+): Promise<{ keys: string[]; cursor: string | null } | null> {
   try {
     const page = await bucket.list({ prefix: PREFIX, limit: BATCH, ...(cursor === null ? {} : { cursor }) });
-    return { keys: page.objects.map((object) => object.key), cursor: page.truncated && page.cursor ? page.cursor : null };
+    return {
+      keys: page.objects.map((object) => object.key),
+      cursor: page.truncated && page.cursor ? page.cursor : null,
+    };
   } catch {
     return null;
   }

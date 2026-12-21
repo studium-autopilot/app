@@ -76,7 +76,13 @@ export function agentLesson({ session, series }: TimetableEntry): AgentLesson {
     online: session.online,
     status: session.status,
     ...(session.usual
-      ? { usual: { ...(session.usual.room !== undefined ? { room: session.usual.room } : {}), start: session.usual.startMinute, end: session.usual.endMinute } }
+      ? {
+          usual: {
+            ...(session.usual.room !== undefined ? { room: session.usual.room } : {}),
+            start: session.usual.startMinute,
+            end: session.usual.endMinute,
+          },
+        }
       : {}),
     ...(session.cancelledBy !== undefined ? { cancelledBy: session.cancelledBy } : {}),
     ...(session.unofficial ? { unofficial: unofficial(session.unofficial) } : {}),
@@ -169,7 +175,9 @@ export function agentSnapshot(input: AgentSnapshotInput, clock: Clock): AgentSna
     profile: agentProfile(study, today),
     status: input.status,
     modules: agentModules(study),
-    lessons: entriesBetween(timetable, addDays(today, -LESSON_DAYS_BEFORE), addDays(today, LESSON_DAYS_AFTER)).map(agentLesson),
+    lessons: entriesBetween(timetable, addDays(today, -LESSON_DAYS_BEFORE), addDays(today, LESSON_DAYS_AFTER)).map(
+      agentLesson,
+    ),
     changes: agentChanges(input.changes, timetable, today),
     dates: agentDates(study, today),
     progress: agentProgress(study, today),

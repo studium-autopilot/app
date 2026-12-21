@@ -75,7 +75,14 @@ export function JoinSheet() {
           onSubmitEditing={() => void connect()}
           problem={hint}
         />
-        <Button label="Zustimmen und verbinden" variant="main" wide busy={busy} disabled={read.kind !== "ok" || busy} onPress={() => void connect()} />
+        <Button
+          label="Zustimmen und verbinden"
+          variant="main"
+          wide
+          busy={busy}
+          disabled={read.kind !== "ok" || busy}
+          onPress={() => void connect()}
+        />
         {answer ? (
           <Txt variant="meta" tone="muted">
             {answer}

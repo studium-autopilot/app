@@ -81,8 +81,14 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     expect(files.some((f) => f.state === "seen")).toBe(true);
     // "Neu und geändert": S100's course page got a room change and a new web link with the second sync; marked seen, they go.
     const changes = snap.documents.changes;
-    expect(changes.map((c) => [c.moduleId, c.kind, c.entry?.kind ?? null])).toEqual([["module:S100", "new", "item"], ["module:S100", "page", null]]);
-    const room = changes.find((c) => c.kind === "page")?.units[0]?.parts[0]?.filter((run) => run.mark === "added").map((run) => run.text);
+    expect(changes.map((c) => [c.moduleId, c.kind, c.entry?.kind ?? null])).toEqual([
+      ["module:S100", "new", "item"],
+      ["module:S100", "page", null],
+    ]);
+    const room = changes
+      .find((c) => c.kind === "page")
+      ?.units[0]?.parts[0]?.filter((run) => run.mark === "added")
+      .map((run) => run.text);
     expect(room).toEqual(["Die Vorlesung ist ab sofort im Hörsaal 21."]);
     await store.actions.markChangesSeen(changes.map((c) => c.id));
     expect(store.getSnapshot().documents.changes).toEqual([]);
@@ -92,7 +98,8 @@ describe("createAppStore on node:sqlite in demo mode", () => {
       expect(result.kind === "ok" && result.unindexed).toBe(0);
       return result;
     });
-    const found = (result: typeof search) => (result.kind === "ok" ? result.hits.map((hit) => hit.file.moduleCode) : []);
+    const found = (result: typeof search) =>
+      result.kind === "ok" ? result.hits.map((hit) => hit.file.moduleCode) : [];
     expect(found(search)).toContain("S100");
     const typo = await store.actions.searchDocuments("Gewinfunktion");
     expect(typo.kind === "ok" && typo.corrected).toEqual([{ term: "gewinfunktion", word: "gewinnfunktion" }]);
@@ -103,8 +110,15 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     expect(s100Page?.thisWeek.map(({ table, row }) => tables[table]?.rows[row]?.[1])).toEqual([["09.11.2026"]]);
     // S100's session folders carry date, times and topic for their row; the title stays the ILIAS name.
     const sessionFolder = snap.documents.folder("module:S100")?.folders.find((f) => f.session !== null);
-    expect(sessionFolder?.session).toMatchObject({ startMinute: 615, endMinute: 705, endDate: null, topic: expect.stringMatching(/^Sitzung \d+: \S/) });
-    expect(sessionFolder?.title).toBe(`${sessionFolder?.session?.date ?? ""}, 10:15 - 11:45: ${sessionFolder?.session?.topic ?? ""}`);
+    expect(sessionFolder?.session).toMatchObject({
+      startMinute: 615,
+      endMinute: 705,
+      endDate: null,
+      topic: expect.stringMatching(/^Sitzung \d+: \S/),
+    });
+    expect(sessionFolder?.title).toBe(
+      `${sessionFolder?.session?.date ?? ""}, 10:15 - 11:45: ${sessionFolder?.session?.topic ?? ""}`,
+    );
 
     // Notifications: demo mode never asks by itself; the switch asks once and plans, never an ILIAS title on the lock screen.
     expect(env.notifications.requests()).toBe(0);
@@ -112,7 +126,8 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     expect(env.notifications.requests()).toBe(1);
     expect(env.notifications.scheduled.length).toBeGreaterThan(0);
     const iliasTitles = snap.study.events.filter((e) => e.source === "ilias").map((e) => e.title);
-    for (const n of env.notifications.scheduled) for (const title of iliasTitles) expect(`${n.title} ${n.body}`).not.toContain(title);
+    for (const n of env.notifications.scheduled)
+      for (const title of iliasTitles) expect(`${n.title} ${n.body}`).not.toContain(title);
 
     // 3c. Rating a card persists; undo takes it back. B180 has only new cards (S100 has a history, so a due card comes first).
     const session = await store.actions.startLearning({ deckId: "demo-deck-b180" });
@@ -139,7 +154,8 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     await store.actions.addTodo({ text: "Neues To-do" });
     const pick = after.plan.today.find((p) => p.kind === "chapter");
     if (pick?.kind !== "chapter") throw new Error("no chapter in Heute");
-    const sharesOf = (s: AppSnapshot) => s.plan.modules.find((p) => p.moduleCode === pick.moduleCode)?.chapters[pick.index]?.share;
+    const sharesOf = (s: AppSnapshot) =>
+      s.plan.modules.find((p) => p.moduleCode === pick.moduleCode)?.chapters[pick.index]?.share;
     expect(sharesOf(after)).toBeLessThan(1);
     await store.actions.setTick(pick.moduleCode, pick.key, true);
     expect(sharesOf(store.getSnapshot())).toBe(1);

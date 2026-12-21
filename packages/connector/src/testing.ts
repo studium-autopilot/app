@@ -18,7 +18,16 @@ import { createMensaSource, type MensaSource } from "./mensa";
 import { centralFromFiles } from "./open/central";
 import { deckSender } from "./inbox/deckStore";
 import type { FileAccess } from "./file/fileAccess";
-import type { DeckCheck, DeckRecord, DeckSender, InboxStore, PlanWriter, SnapshotLoad, SnapshotRecord, TextLoad } from "./store";
+import type {
+  DeckCheck,
+  DeckRecord,
+  DeckSender,
+  InboxStore,
+  PlanWriter,
+  SnapshotLoad,
+  SnapshotRecord,
+  TextLoad,
+} from "./store";
 import { PERSONAL } from "./tools/registry";
 import { webPlatform, type WebGlobals } from "./webPlatform";
 
@@ -58,7 +67,14 @@ export const TEST_APP_PARTS: Pick<AgentSnapshot, "plan" | "cards" | "documents">
       ],
     },
     modules: [
-      { code: "S100", chapters: 8, understood: 2, thisWeek: 1, status: "on_track", next: ["Testkapitel 3", "Testkapitel 4"] },
+      {
+        code: "S100",
+        chapters: 8,
+        understood: 2,
+        thisWeek: 1,
+        status: "on_track",
+        next: ["Testkapitel 3", "Testkapitel 4"],
+      },
       { code: "B180", chapters: 4, understood: 1, thisWeek: 2, status: "behind", next: ["Testkapitel II"] },
     ],
   },
@@ -71,12 +87,45 @@ export const TEST_APP_PARTS: Pick<AgentSnapshot, "plan" | "cards" | "documents">
   },
   documents: {
     files: [
-      { title: "Testfolien 3", module: "B180", folder: "Vorlesung", kind: "new_version", changedPages: [[2, 3], [7, 7]], date: "2026-11-16", link: `${ILIAS}/file/1` },
-      { title: "Testblatt 1", module: "S100", folder: "Übung", kind: "new", date: "2026-11-12", link: `${ILIAS}/file/2` },
-      { title: "Testblatt 0", module: "B180", folder: "Übung", kind: "new", date: "2026-11-05", link: `${ILIAS}/file/3` },
+      {
+        title: "Testfolien 3",
+        module: "B180",
+        folder: "Vorlesung",
+        kind: "new_version",
+        changedPages: [
+          [2, 3],
+          [7, 7],
+        ],
+        date: "2026-11-16",
+        link: `${ILIAS}/file/1`,
+      },
+      {
+        title: "Testblatt 1",
+        module: "S100",
+        folder: "Übung",
+        kind: "new",
+        date: "2026-11-12",
+        link: `${ILIAS}/file/2`,
+      },
+      {
+        title: "Testblatt 0",
+        module: "B180",
+        folder: "Übung",
+        kind: "new",
+        date: "2026-11-05",
+        link: `${ILIAS}/file/3`,
+      },
     ],
     items: [{ kind: "webr", title: "Testlink", module: "S100", date: "2026-11-16", link: `${ILIAS}/webr/4` }],
-    coursePages: [{ course: "S100 Testkurs", module: "S100", excerpt: "Testtext der Kursseite.", date: "2026-11-15", link: `${ILIAS}/crs/5` }],
+    coursePages: [
+      {
+        course: "S100 Testkurs",
+        module: "S100",
+        excerpt: "Testtext der Kursseite.",
+        date: "2026-11-15",
+        link: `${ILIAS}/crs/5`,
+      },
+    ],
   },
 };
 
@@ -124,14 +173,21 @@ export function memoryInbox() {
     async put(deck, rules) {
       calls.put++;
       const waiting = decks.get(deck.linkId);
-      const free = !waiting || waiting.expiresAt <= rules.now || (waiting.grantId === deck.grantId && waiting.id === rules.replaces);
+      const free =
+        !waiting ||
+        waiting.expiresAt <= rules.now ||
+        (waiting.grantId === deck.grantId && waiting.id === rules.replaces);
       if (!grant.live || !free || sentOn(deck.linkId, rules.day) >= rules.perDay) return false;
       decks.set(deck.linkId, deck);
       days.set(deck.linkId, { day: rules.day, sent: sentOn(deck.linkId, rules.day) + 1 });
       return true;
     },
-    listed: async (linkId, now) => [decks.get(linkId)].filter((deck): deck is DeckRecord & DeckCheck => deck !== undefined && deck.expiresAt > now).map(entry),
-    served: async (id, linkId, now) => [decks.get(linkId)].find((deck) => deck?.id === id && deck.expiresAt > now) ?? null,
+    listed: async (linkId, now) =>
+      [decks.get(linkId)]
+        .filter((deck): deck is DeckRecord & DeckCheck => deck !== undefined && deck.expiresAt > now)
+        .map(entry),
+    served: async (id, linkId, now) =>
+      [decks.get(linkId)].find((deck) => deck?.id === id && deck.expiresAt > now) ?? null,
     async remove(id, linkId) {
       return decks.get(linkId)?.id === id && decks.delete(linkId);
     },
@@ -169,7 +225,12 @@ export async function testHandler(
   const load = options.load ?? { kind: "ok", record: recordOf(await demoSnapshotAt(clock.now())) };
   const deck = options.deck === undefined ? testDeckSender(clock) : options.deck;
   const logs: LogEntry[] = [];
-  const mensaSession = createSession({ service: "mensa", transport: createDemoTransport({ clock }), throttle: noThrottle, userAgent: "test" });
+  const mensaSession = createSession({
+    service: "mensa",
+    transport: createDemoTransport({ clock }),
+    throttle: noThrottle,
+    userAgent: "test",
+  });
   const handle = createMcpHandler({
     ...PERSONAL,
     auth: {
@@ -195,7 +256,12 @@ export async function testHandler(
   return { handle, logs, clock };
 }
 
-export function request(init: { method?: string; url?: string; headers?: Record<string, string>; body?: unknown }): HttpRequest {
+export function request(init: {
+  method?: string;
+  url?: string;
+  headers?: Record<string, string>;
+  body?: unknown;
+}): HttpRequest {
   const headers = new Map(Object.entries(init.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
   return {
     method: init.method ?? "POST",
@@ -206,7 +272,10 @@ export function request(init: { method?: string; url?: string; headers?: Record<
 }
 
 interface WebFetch {
-  Request: new (input: unknown, init?: unknown) => { method: string; url: string; headers: { get(name: string): string | null }; text(): Promise<string> };
+  Request: new (
+    input: unknown,
+    init?: unknown,
+  ) => { method: string; url: string; headers: { get(name: string): string | null }; text(): Promise<string> };
   Response: new (body: string | null, init: { status: number; headers: Readonly<Record<string, string>> }) => unknown;
 }
 const web = globalThis as unknown as WebFetch;
@@ -221,13 +290,18 @@ export function fetchVia(handle: (request: HttpRequest) => Promise<HttpResponse>
       header: (name) => incoming.headers.get(name),
       body: incoming.method === "GET" || incoming.method === "HEAD" ? "" : await incoming.text(),
     });
-    return new web.Response(answer.status === 202 || answer.status === 405 ? null : bodyText(answer), { status: answer.status, headers: answer.headers }) as never;
+    return new web.Response(answer.status === 202 || answer.status === 405 ? null : bodyText(answer), {
+      status: answer.status,
+      headers: answer.headers,
+    }) as never;
   };
 }
 
 /** The body as text, joined when it was written in parts (an answer that carries a file). */
 export const bodyText = (response: HttpResponse): string =>
-  response.parts ? response.parts.map((part) => (typeof part === "string" ? part : new TextDecoder().decode(part))).join("") : response.body;
+  response.parts
+    ? response.parts.map((part) => (typeof part === "string" ? part : new TextDecoder().decode(part))).join("")
+    : response.body;
 
 export interface ToolCall {
   content: { type: string; text: string }[];
@@ -236,11 +310,24 @@ export interface ToolCall {
 }
 
 /** One `tools/call` the legacy way (a 2025-06-18 client after `initialize`), answered in process. */
-export async function callTool(handle: (request: HttpRequest) => Promise<HttpResponse>, name: string, args?: unknown): Promise<ToolCall> {
+export async function callTool(
+  handle: (request: HttpRequest) => Promise<HttpResponse>,
+  name: string,
+  args?: unknown,
+): Promise<ToolCall> {
   const response = await handle(
     request({
-      headers: { authorization: "Bearer test", "mcp-protocol-version": "2025-06-18", accept: "application/json, text/event-stream" },
-      body: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, ...(args === undefined ? {} : { arguments: args }) } },
+      headers: {
+        authorization: "Bearer test",
+        "mcp-protocol-version": "2025-06-18",
+        accept: "application/json, text/event-stream",
+      },
+      body: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, ...(args === undefined ? {} : { arguments: args }) },
+      },
     }),
   );
   if (response.status !== 200) throw new Error(`tools/call ${name}: HTTP ${response.status} ${response.body}`);
@@ -250,5 +337,6 @@ export async function callTool(handle: (request: HttpRequest) => Promise<HttpRes
 /** The `error` of a failed call. */
 export function errorOf(result: ToolCall): { code: string; message: string; hint: string } {
   if (!result.isError) throw new Error(`expected an error, got ${result.content[0]?.text}`);
-  return (JSON.parse(result.content[0]?.text ?? "{}") as { error: { code: string; message: string; hint: string } }).error;
+  return (JSON.parse(result.content[0]?.text ?? "{}") as { error: { code: string; message: string; hint: string } })
+    .error;
 }

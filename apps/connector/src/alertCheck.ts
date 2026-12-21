@@ -18,7 +18,13 @@ import type { D1Database } from "./d1Store";
 import { judge, secretFindings, statusFindings, type Finding, type Reading } from "./healthRules";
 
 /** D1 Free's rows a day, for the rules' warnings; the Worker can't read its usage, so they never apply here. */
-const LIMITS = { maxLinks: MAX_LINKS, linksPerDay: LINKS_PER_DAY, fullBytes: FULL_BYTES, writesPerDay: 100_000, readsPerDay: 5_000_000 };
+const LIMITS = {
+  maxLinks: MAX_LINKS,
+  linksPerDay: LINKS_PER_DAY,
+  fullBytes: FULL_BYTES,
+  writesPerDay: 100_000,
+  readsPerDay: 5_000_000,
+};
 /** `health.mjs`'s query, without what the rules don't read. The count reads every link: at most 3,000 rows a run, 75,000 a day. */
 const TOTALS = "SELECT links, links_today, link_day, (SELECT COUNT(*) FROM links) AS links_counted FROM totals";
 
@@ -55,12 +61,32 @@ export async function healthFindings(input: CheckInput): Promise<{ findings: Fin
   const found: Finding[] = [];
   let numbers: Numbers | null = null;
   if (read.kind === "read") {
-    const { alerts, warnings } = judge({ totals: read.totals, sizeAfter: read.sizeAfter, secrets: input.secrets, usage: null, expectLinks: null, now: input.now }, LIMITS);
+    const { alerts, warnings } = judge(
+      {
+        totals: read.totals,
+        sizeAfter: read.sizeAfter,
+        secrets: input.secrets,
+        usage: null,
+        expectLinks: null,
+        now: input.now,
+      },
+      LIMITS,
+    );
     found.push(...alerts, ...warnings);
     const today = Math.floor(input.now / 86_400_000);
-    numbers = { links: read.totals.links, linksToday: read.totals.link_day === today ? read.totals.links_today : 0, sizeAfter: read.sizeAfter };
+    numbers = {
+      links: read.totals.links,
+      linksToday: read.totals.link_day === today ? read.totals.links_today : 0,
+      sizeAfter: read.sizeAfter,
+    };
     // A D1 that refuses this read too is `d1_unavailable`'s, said once.
-    if (input.attestStatus) found.push(...(await statusCheckedAt(input.db).then((at) => statusFindings(at, input.now, STATUS_ALERT_MS, STATUS_OFF_MS), (): Finding[] => [])));
+    if (input.attestStatus)
+      found.push(
+        ...(await statusCheckedAt(input.db).then(
+          (at) => statusFindings(at, input.now, STATUS_ALERT_MS, STATUS_OFF_MS),
+          (): Finding[] => [],
+        )),
+      );
   } else {
     found.push({ name: "d1_unavailable" }, ...secretFindings(input.secrets));
   }
@@ -74,7 +100,9 @@ export async function healthFindings(input: CheckInput): Promise<{ findings: Fin
 export async function runHealthCheck(deps: MailDeps, input: CheckInput): Promise<void> {
   try {
     const { findings, numbers } = await healthFindings(input);
-    const problems = findings.filter((finding) => finding.name !== "ready" && finding.name !== "weekly").map((finding) => finding.name);
+    const problems = findings
+      .filter((finding) => finding.name !== "ready" && finding.name !== "weekly")
+      .map((finding) => finding.name);
     if (problems.length > 0) deps.log({ health: problems });
     await deliver(deps, findings, input.now, input.origin, numbers);
   } catch {

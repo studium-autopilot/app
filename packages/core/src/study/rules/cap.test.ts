@@ -13,8 +13,15 @@ import { overallGrade } from "./grade";
 import type { Block, ProgrammeCatalog, TrackRules } from "./types";
 
 const today = "2026-10-18";
-const passed = (code: string, grade?: number, extra: Partial<ModuleState> = {}) => state(code, { status: "passed", ...(grade !== undefined ? { grade } : {}), ...extra });
-const block = (id: string, codes: string[], min: number, max: number, kind: "modules" | "choose" = "choose"): Block => ({ id, name: id, ects: { min, max }, pool: { kind, codes } });
+const passed = (code: string, grade?: number, extra: Partial<ModuleState> = {}) =>
+  state(code, { status: "passed", ...(grade !== undefined ? { grade } : {}), ...extra });
+const block = (
+  id: string,
+  codes: string[],
+  min: number,
+  max: number,
+  kind: "modules" | "choose" = "choose",
+): Block => ({ id, name: id, ects: { min, max }, pool: { kind, codes } });
 
 /** An invented single-track programme on EcoBA's modules (6 ECTS each): B110 compulsory, a Wahlpflicht block, and optionally a sum. */
 function invented(blocks: Block[], sums: TrackRules["sums"] = [], totalEcts = 12): ProgrammeCatalog {
@@ -28,15 +35,31 @@ function invented(blocks: Block[], sums: TrackRules["sums"] = [], totalEcts = 12
     modelPlan: [],
     grade: { groups: [{ blocks: blocks.map((b) => b.id), weight: 1 }] },
   };
-  return { ...catalogBase, tracks: [{ id: "standard", name: "Standard" }], undecidedTrack: "standard", rules: { standard: rules } };
+  return {
+    ...catalogBase,
+    tracks: [{ id: "standard", name: "Standard" }],
+    undecidedTrack: "standard",
+    rules: { standard: rules },
+  };
 }
-const summary = (c: ProgrammeCatalog, modules: ModuleState[], track = "standard") => ectsSummary(studyData({ catalog: c, modules, profile: profile({ track }) }), today);
+const summary = (c: ProgrammeCatalog, modules: ModuleState[], track = "standard") =>
+  ectsSummary(studyData({ catalog: c, modules, profile: profile({ track }) }), today);
 
 describe("countedEcts", () => {
-  const rules = (sums: TrackRules["sums"]) => ({ ...forTrack(catalog.rules, "economics"), blocks: [block("a", [], 0, 12), block("b", [], 0, 12), block("c", [], 0, 12)], sums });
+  const rules = (sums: TrackRules["sums"]) => ({
+    ...forTrack(catalog.rules, "economics"),
+    blocks: [block("a", [], 0, 12), block("b", [], 0, 12), block("c", [], 0, 12)],
+    sums,
+  });
 
   it("caps a block at its maximum and gives each of its modules the same share", () => {
-    const result = countedEcts(rules([]), new Map([["a", 18], ["b", 6]]));
+    const result = countedEcts(
+      rules([]),
+      new Map([
+        ["a", 18],
+        ["b", 6],
+      ]),
+    );
     expect(result.blocks.get("a")).toEqual({ done: 18, capped: 12, counted: 12, share: 12 / 18 });
     expect(result.blocks.get("b")).toEqual({ done: 6, capped: 6, counted: 6, share: 1 });
     expect(result.blocks.get("c")).toEqual({ done: 0, capped: 0, counted: 0, share: 1 });
@@ -47,7 +70,14 @@ describe("countedEcts", () => {
       { blocks: ["a", "b", "c"], min: 0, max: 18 },
       { blocks: ["a", "b"], min: 0, max: 12 },
     ];
-    const result = countedEcts(rules(sums), new Map([["a", 12], ["b", 12], ["c", 12]]));
+    const result = countedEcts(
+      rules(sums),
+      new Map([
+        ["a", 12],
+        ["b", 12],
+        ["c", 12],
+      ]),
+    );
     // a + b: 24 → 12 (6 each); then a + b + c: 24 → 18 (4.5, 4.5, 9).
     expect([...result.blocks.values()].map((b) => b.counted)).toEqual([4.5, 4.5, 9]);
     expect(result.sums).toEqual([
@@ -58,11 +88,20 @@ describe("countedEcts", () => {
 });
 
 describe("ECTS past a block's maximum (invented programme)", () => {
-  const c = invented([block("compulsory", ["B110"], 6, 6, "modules"), block("elective", ["B290", "E210", "S220"], 6, 6)]);
+  const c = invented([
+    block("compulsory", ["B110"], 6, 6, "modules"),
+    block("elective", ["B290", "E210", "S220"], 6, 6),
+  ]);
 
   it("counts the block up to its maximum, so surplus never completes the degree", () => {
     const result = summary(c, [passed("B290"), passed("E210")]);
-    expect(result.blocks.find((b) => b.block === "elective")).toEqual({ block: "elective", earned: 6, done: 12, min: 6, max: 6 });
+    expect(result.blocks.find((b) => b.block === "elective")).toEqual({
+      block: "elective",
+      earned: 6,
+      done: 12,
+      min: 6,
+      max: 6,
+    });
     expect(result).toMatchObject({ earned: 6, total: 12, complete: false });
     expect(summary(c, [passed("B110"), passed("B290"), passed("E210")])).toMatchObject({ earned: 12, complete: true });
   });
@@ -74,23 +113,44 @@ describe("ECTS past a block's maximum (invented programme)", () => {
   });
 
   it("isn't complete while a block is under its minimum, even with the total reached", () => {
-    const wide = invented([block("compulsory", ["B110"], 6, 6, "modules"), block("x", ["B290", "E210"], 0, 12), block("y", ["S220"], 6, 6)], [], 18);
-    expect(summary(wide, [passed("B110"), passed("B290"), passed("E210")])).toMatchObject({ earned: 18, complete: false });
+    const wide = invented(
+      [block("compulsory", ["B110"], 6, 6, "modules"), block("x", ["B290", "E210"], 0, 12), block("y", ["S220"], 6, 6)],
+      [],
+      18,
+    );
+    expect(summary(wide, [passed("B110"), passed("B290"), passed("E210")])).toMatchObject({
+      earned: 18,
+      complete: false,
+    });
   });
 
   it("keeps a sum across blocks at its maximum and reports it", () => {
     const sums = [{ blocks: ["x", "y"], min: 12, max: 12 }];
-    const summed = invented([block("compulsory", ["B110"], 6, 6, "modules"), block("x", ["B290", "E210"], 0, 12), block("y", ["S220", "B240"], 0, 12)], sums, 18);
+    const summed = invented(
+      [
+        block("compulsory", ["B110"], 6, 6, "modules"),
+        block("x", ["B290", "E210"], 0, 12),
+        block("y", ["S220", "B240"], 0, 12),
+      ],
+      sums,
+      18,
+    );
     const result = summary(summed, [passed("B110"), passed("B290"), passed("E210"), passed("S220"), passed("B240")]);
     expect(result).toMatchObject({ earned: 18, complete: true, sumsOver: [{ blocks: ["x", "y"], done: 24, max: 12 }] });
-    expect(summary(summed, [passed("B110"), passed("B290"), passed("E210")])).toMatchObject({ earned: 18, complete: true, sumsOver: [] });
+    expect(summary(summed, [passed("B110"), passed("B290"), passed("E210")])).toMatchObject({
+      earned: 18,
+      complete: true,
+      sumsOver: [],
+    });
   });
 
   it("weighs the block in the grade with what counts, each module with the same share", () => {
     const states = [passed("B110", 1.0), passed("B290", 2.0), passed("E210", 4.0)];
     // B110 6 × 1.0, the block's 12 ECTS at a share of ½: 3 × 2.0 + 3 × 4.0 → (6 + 6 + 12) / 12.
     expect(overallGrade(c, states, "standard")).toMatchObject({ grade: 2, groups: [{ ects: 12, mean: 2 }] });
-    expect(overallGrade(c, [...states.slice(0, 2), passed("E210", 4.0, { additional: true })], "standard").grade).toBe(1.5);
+    expect(overallGrade(c, [...states.slice(0, 2), passed("E210", 4.0, { additional: true })], "standard").grade).toBe(
+      1.5,
+    );
   });
 });
 
@@ -115,7 +175,12 @@ describe("ECTS past a block's maximum on bundled catalogs", () => {
     const mean = 78 / 42;
     expect(result.groups[0]?.ects).toBeCloseTo(30, 10);
     expect(result.grade).toBe(Math.trunc(((30 * mean + 4.5 * 2) / 34.5) * 100) / 100);
-    expect(ectsSummary(studyData({ catalog: bio, modules: states, profile: profile({ track: "standard" }) }), today).blocks.find((b) => b.block === "focusModules")).toMatchObject({
+    expect(
+      ectsSummary(
+        studyData({ catalog: bio, modules: states, profile: profile({ track: "standard" }) }),
+        today,
+      ).blocks.find((b) => b.block === "focusModules"),
+    ).toMatchObject({
       earned: 30,
       done: 42,
     });

@@ -20,20 +20,41 @@ const bed = bedJson as unknown as ProgrammeCatalog;
 const med = medJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 
 describe("B.Ed. Evangelische Theologie, PO 2015 as amended 2018", () => {
   const rest = ["EVTH-B5", "EVTH-B6d", "EVTH-B7"];
 
   it("passes three disciplines with the Proseminararbeit and one with the Vorlesungsprüfung, 81 CP", () => {
-    const check = planCheck(bed, ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest].map(planned), [], "withoutThesis");
+    const check = planCheck(
+      bed,
+      ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest].map(planned),
+      [],
+      "withoutThesis",
+    );
     expect(check.ok).toBe(true);
     expect(check.sums[0]).toMatchObject({ ects: 51, ok: true });
-    expect(planCheck(bed, ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest, "EVTH-B8"].map(planned), [], "withThesis").ok).toBe(true);
+    expect(
+      planCheck(
+        bed,
+        ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest, "EVTH-B8"].map(planned),
+        [],
+        "withThesis",
+      ).ok,
+    ).toBe(true);
   });
 
   it("fails with two Vorlesungsprüfungen: the four disciplines make 50 CP, not 51", () => {
-    const check = planCheck(bed, ["EVTH-B1a", "EVTH-B2a", "EVTH-B3b", "EVTH-B4b", ...rest].map(planned), [], "withoutThesis");
+    const check = planCheck(
+      bed,
+      ["EVTH-B1a", "EVTH-B2a", "EVTH-B3b", "EVTH-B4b", ...rest].map(planned),
+      [],
+      "withoutThesis",
+    );
     expect(check.sums[0]).toMatchObject({ ects: 50, ok: false });
     expect(check.ok).toBe(false);
   });
@@ -70,7 +91,10 @@ describe("B.Ed. Evangelische Theologie, PO 2015 as amended 2018", () => {
   it("records M1 and M2 passed in advance as additional CP, outside the subject's CP and Fachnote (BT § 3 Abs. 3, 2020)", () => {
     const subject = ["EVTH-B1a", "EVTH-B2a", "EVTH-B3a", "EVTH-B4b", ...rest].map((code) => passed(code, 2.0));
     const modules = [...subject, passed("EVTH-M1", 1.0), passed("EVTH-M2", 1.0)];
-    const summary = ectsSummary({ catalog: bed, calendar, profile: profile({ track: "withoutThesis" }), modules, courses: [] }, "2027-03-01");
+    const summary = ectsSummary(
+      { catalog: bed, calendar, profile: profile({ track: "withoutThesis" }), modules, courses: [] },
+      "2027-03-01",
+    );
     expect(summary.additional).toBe(20);
     expect(summary.earned).toBe(81);
     expect(overallGrade(bed, modules, "withoutThesis").grade).toBe(2.0);
@@ -103,7 +127,10 @@ describe("the M.Ed. Masterarbeit in Evangelischer Theologie", () => {
 
 describe("a B.Ed. degree with Evangelische Theologie", () => {
   it("with Wirtschaftswissenschaft, thesis in Evangelische Theologie: 43 : 43 : 5, scaled while a part has no grades", () => {
-    const degree = catalogOf({ programme: "bed-evangelische-theologie-po2015", parts: ["bed-evangelische-theologie-po2015", "bed-wiwi-po2015"] });
+    const degree = catalogOf({
+      programme: "bed-evangelische-theologie-po2015",
+      parts: ["bed-evangelische-theologie-po2015", "bed-wiwi-po2015"],
+    });
     const states = [
       passed("EVTH-B1a", 1.3),
       passed("EVTH-B2a", 2.0),

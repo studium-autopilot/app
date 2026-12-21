@@ -63,8 +63,17 @@ export interface SyncReport {
 
 export function emptyReport(startedAt: number): SyncReport {
   return {
-    startedAt, finishedAt: startedAt, stop: null, folders: [], newVersions: [], removedCourses: 0,
-    problems: { listings: {}, downloads: {} }, deletedByStudent: 0, unknownTypes: {}, listed: 0, downloaded: 0,
+    startedAt,
+    finishedAt: startedAt,
+    stop: null,
+    folders: [],
+    newVersions: [],
+    removedCourses: 0,
+    problems: { listings: {}, downloads: {} },
+    deletedByStudent: 0,
+    unknownTypes: {},
+    listed: 0,
+    downloaded: 0,
     pending: { containers: 0, downloads: 0 },
   };
 }
@@ -81,7 +90,13 @@ function folderOf(report: SyncReport, tree: DocumentTree, courseId: string): Fol
   return folder;
 }
 
-export function countAdded(report: SyncReport, tree: DocumentTree, courseId: string, count: number, firstSync: boolean): void {
+export function countAdded(
+  report: SyncReport,
+  tree: DocumentTree,
+  courseId: string,
+  count: number,
+  firstSync: boolean,
+): void {
   const folder = count > 0 ? folderOf(report, tree, courseId) : null;
   if (!folder) return;
   if (firstSync) folder.firstSyncDocuments += count;

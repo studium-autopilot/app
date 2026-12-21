@@ -39,28 +39,39 @@ const loggedInHeader = `<div id="header">
 </form>`;
 
 export function almaStartPage(): string {
-  return page("Startseite – Alma", `${loginForm}
-<form id="startPage" name="startPage" method="post" action="${ALMA_PATHS.start}"><h1>Willkommen in Alma</h1><input type="hidden" name="startPage_SUBMIT" value="1"></form>`);
+  return page(
+    "Startseite – Alma",
+    `${loginForm}
+<form id="startPage" name="startPage" method="post" action="${ALMA_PATHS.start}"><h1>Willkommen in Alma</h1><input type="hidden" name="startPage_SUBMIT" value="1"></form>`,
+  );
 }
 
 export function almaRejectedPage(): string {
-  return page("Startseite – Alma", `${loginForm}
+  return page(
+    "Startseite – Alma",
+    `${loginForm}
 <form id="startPage" name="startPage" method="post" action="${ALMA_PATHS.start}">
 <div id="startPage:messages-infobox:error" data-infobox-type="Error" class="infobox error_infobox messages-infobox">
 <h2 class="messages_infobox_header">Fehler: </h2>
 <ul class="listMessages"><li class="">Ihre Anmeldung war leider nicht erfolgreich. Bitte überprüfen Sie Benutzerkennung und Passwort.</li></ul>
 </div>
-<input type="hidden" name="startPage_SUBMIT" value="1"></form>`);
+<input type="hidden" name="startPage_SUBMIT" value="1"></form>`,
+  );
 }
 
 export function almaHomePage(): string {
-  return page("Alma", `${loggedInHeader}
-<form id="startPage" name="startPage" method="post" action="${ALMA_PATHS.start}"><h1>Startseite</h1><input type="hidden" name="startPage_SUBMIT" value="1"></form>`);
+  return page(
+    "Alma",
+    `${loggedInHeader}
+<form id="startPage" name="startPage" method="post" action="${ALMA_PATHS.start}"><h1>Startseite</h1><input type="hidden" name="startPage_SUBMIT" value="1"></form>`,
+  );
 }
 
 export function almaTimetablePage(): string {
   const link = esc(almaFeedUrl());
-  return page("Stundenplan", `${loggedInHeader}
+  return page(
+    "Stundenplan",
+    `${loggedInHeader}
 <form id="plan" name="plan" method="post" action="/alma/pages/plan/individualTimetable.xhtml">
   <h1>Stundenplan</h1>
   <div id="plan:scheduleConfiguration:anzeigeoptionen:ical" class="displayInline popupDismissable">
@@ -71,7 +82,8 @@ export function almaTimetablePage(): string {
   <div class="permalink-actions"><button id="plan:scheduleConfiguration:anzeigeoptionen:ical:renewSecurityToken" name="plan:scheduleConfiguration:anzeigeoptionen:ical:renewSecurityToken" type="submit" class="submit_linkLook immediate"><span>Sicherheitsmaßnahmen erneuern</span></button></div>
   </div></div></div>
   <input type="hidden" name="plan_SUBMIT" value="1">
-</form>`);
+</form>`,
+  );
 }
 
 /** An exam registration on the page "Belegungen", as Alma's unit says it. */
@@ -90,9 +102,13 @@ export function almaEnrollmentsPage(semester: SemesterName, registrations: reado
   const name = semester.replace(/^WS /, "Wintersemester ").replace(/^SS /, "Sommersemester ");
   const div = "studentOverviewForm:enrollmentsDiv";
   const result = `${div}:termEnrollmentDiv:termResult`;
-  const nothing = registrations.length ? "Sie haben bisher keine Veranstaltungen belegt." : "Sie haben bisher keine Veranstaltungen belegt und keine Prüfungen angemeldet.";
+  const nothing = registrations.length
+    ? "Sie haben bisher keine Veranstaltungen belegt."
+    : "Sie haben bisher keine Veranstaltungen belegt und keine Prüfungen angemeldet.";
   const units = registrations.map((r, i) => enrollmentUnit(result, i, r, semester)).join("\n");
-  return page("Belegungen – Alma", `${loggedInHeader}
+  return page(
+    "Belegungen – Alma",
+    `${loggedInHeader}
 <form id="studentOverviewForm" name="studentOverviewForm" method="post" action="/alma/pages/cm/exa/enrollment/info/start.xhtml">
 <div id="${div}">
   <div id="${div}:termSelector"><h2>Semesterauswahl</h2>
@@ -101,7 +117,8 @@ export function almaEnrollmentsPage(semester: SemesterName, registrations: reado
   <div id="${result}"><div class="helptext"><div class="fieldsetMessageText infoBox">${nothing}</div></div>
 ${units}</div></div>
 </div>
-</form>`);
+</form>`,
+  );
 }
 
 /** "2027-02-10" → "Mittwoch 10.02.27", as Alma writes an exam's day. */

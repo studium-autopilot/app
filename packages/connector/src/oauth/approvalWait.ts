@@ -32,7 +32,8 @@ export async function approvalWait(deps: ServerDeps, request: HttpRequest): Prom
   const sealed = query === null ? null : single(query, "session");
   const found = sealed === null ? null : await openSession(deps.platform, deps.pepper, issuer, sealed, now);
   // Only the browser that opened the sign-in: its cookie is the nonce sealed into it.
-  if (sealed === null || found?.approval === undefined || cookie(request, SESSION_COOKIE) !== found.nonce) return expired(deps);
+  if (sealed === null || found?.approval === undefined || cookie(request, SESSION_COOKIE) !== found.nonce)
+    return expired(deps);
   const token = await openApprovalToken(deps.platform, deps.pepper, issuer, found.approval);
   if (token === null) return expired(deps);
   const lookup = await approvalLookup(deps.platform, deps.pepper, token.id);
@@ -42,19 +43,38 @@ export async function approvalWait(deps: ServerDeps, request: HttpRequest): Prom
     const started = found.expiresAt - LIFETIMES.session;
     const refresh = now - started < WAIT_REFRESH.soonFor ? WAIT_REFRESH.soon : WAIT_REFRESH.later;
     const open = appOpenLink(found.approval, request.header("user-agent"));
-    return page(deps, { kind: "approval-wait", ...signInView(sealed, found), wait: waitAddress(sealed), refresh, link: approvalLink(issuer, found.approval), open });
+    return page(deps, {
+      kind: "approval-wait",
+      ...signInView(sealed, found),
+      wait: waitAddress(sealed),
+      refresh,
+      link: approvalLink(issuer, found.approval),
+      open,
+    });
   }
   // Only known clients get here, whose own metadata document vouches for the redirect: Nein goes back to the client.
   if (answer.answer === "no") {
-    const location = withQuery(found.redirectUri, { error: "access_denied", error_description: "Declined in the app.", state: found.state, iss: issuer });
+    const location = withQuery(found.redirectUri, {
+      error: "access_denied",
+      error_description: "Declined in the app.",
+      state: found.state,
+      iss: issuer,
+    });
     return redirect(location, { "set-cookie": CLEARED_COOKIE });
   }
   if (answer.answer === "used" || answer.key === null) return expired(deps);
   const places = await deps.store.grantPlaces(answer.linkId, MAX_GRANTS);
-  if (places.taken >= places.places) return page(deps, { kind: "error", reason: "full", client: found.client, places: places.places });
+  if (places.taken >= places.places)
+    return page(deps, { kind: "error", reason: "full", client: found.client, places: places.places });
   // Of two requests of this browser at once, one takes the yes; the other is told the sign-in is over.
   if (!(await deps.store.approvals.take(lookup, answer.key, now))) return expired(deps);
-  const linkKey = await unwrapKey(deps.platform, approvalSecret(deps.platform, deps.pepper, token.id), "approval", answer.linkId, answer.key);
+  const linkKey = await unwrapKey(
+    deps.platform,
+    approvalSecret(deps.platform, deps.pepper, token.id),
+    "approval",
+    answer.linkId,
+    answer.key,
+  );
   if (linkKey === null) return page(deps, { kind: "error", reason: "internal", client: found.client });
   return finishSignIn(deps, request, found, answer.linkId, linkKey);
 }
@@ -65,5 +85,10 @@ export async function approvalOpen(deps: ServerDeps, request: HttpRequest, token
   const opened = await openApprovalToken(deps.platform, deps.pepper, serverOf(request).issuer, token);
   if (opened === null || opened.expiresAt <= deps.clock.now()) return expired(deps);
   const client = { kind: opened.kind, host: opened.client };
-  return page(deps, { kind: "approval-open", client, ...(opened.to ? { redirectHost: opened.to } : {}), open: appOpenLink(token, request.header("user-agent")) });
+  return page(deps, {
+    kind: "approval-open",
+    client,
+    ...(opened.to ? { redirectHost: opened.to } : {}),
+    open: appOpenLink(token, request.header("user-agent")),
+  });
 }

@@ -16,10 +16,31 @@ const OPEN = 8;
  * A bar from `from` to `to`, its outline `outset` points outside both ends; one that began before the card's first day runs on
  * past its edge (no outline there, square corners), drawn whole and cut, as iOS dashes only an outline of one width all round.
  */
-function Run({ from, to, outset, openStart, top, height, style }: { from: number; to: number; outset: number; openStart: boolean; top: number; height: number; style: ViewStyle }) {
+function Run({
+  from,
+  to,
+  outset,
+  openStart,
+  top,
+  height,
+  style,
+}: {
+  from: number;
+  to: number;
+  outset: number;
+  openStart: boolean;
+  top: number;
+  height: number;
+  style: ViewStyle;
+}) {
   return (
     <View style={[styles.run, { left: pct(from), width: pct(to - from), top, height }]}>
-      <View style={[styles.clip, { left: openStart ? 0 : -outset, right: -outset, overflow: openStart ? "hidden" : "visible" }]}>
+      <View
+        style={[
+          styles.clip,
+          { left: openStart ? 0 : -outset, right: -outset, overflow: openStart ? "hidden" : "visible" },
+        ]}
+      >
         <View style={[styles.fill, { left: openStart ? -OPEN : 0 }, style]} />
       </View>
     </View>
@@ -37,14 +58,41 @@ export function LaneGround({ lane, sizes, colours: c }: { lane: SeasonLane; size
   const middle = sizes.band / 2;
   const bar = (w: LaneWindow): ViewStyle => {
     const colour = w.window.registration.phase === "closed" ? c.windowPast : c.window;
-    return { backgroundColor: w.estimated ? colors.card : colour, borderColor: colour, borderWidth: w.estimated ? 1 : 0, borderStyle: w.estimated ? "dashed" : "solid", borderRadius: sizes.bar / 2 };
+    return {
+      backgroundColor: w.estimated ? colors.card : colour,
+      borderColor: colour,
+      borderWidth: w.estimated ? 1 : 0,
+      borderStyle: w.estimated ? "dashed" : "solid",
+      borderRadius: sizes.bar / 2,
+    };
   };
   const estimated = period?.period.estimated === true;
   return (
     <>
-      {lane.tie ? <View style={[styles.tie, { top: middle, left: pct(lane.tie.from), width: pct(lane.tie.to - lane.tie.from), backgroundColor: colors.faint }]} /> : null}
+      {lane.tie ? (
+        <View
+          style={[
+            styles.tie,
+            {
+              top: middle,
+              left: pct(lane.tie.from),
+              width: pct(lane.tie.to - lane.tie.from),
+              backgroundColor: colors.faint,
+            },
+          ]}
+        />
+      ) : null}
       {lane.windows.map((w) => (
-        <Run key={w.window.registration.event.id} from={w.window.from} to={w.window.to} outset={0} openStart={w.openStart} top={middle - sizes.bar / 2} height={sizes.bar} style={bar(w)} />
+        <Run
+          key={w.window.registration.event.id}
+          from={w.window.from}
+          to={w.window.to}
+          outset={0}
+          openStart={w.openStart}
+          top={middle - sizes.bar / 2}
+          height={sizes.bar}
+          style={bar(w)}
+        />
       ))}
       {period ? (
         <Run
@@ -54,7 +102,13 @@ export function LaneGround({ lane, sizes, colours: c }: { lane: SeasonLane; size
           openStart={lane.openStart}
           top={0}
           height={sizes.band}
-          style={{ backgroundColor: c.period, borderColor: estimated ? c.exam : c.periodEdge, borderStyle: estimated ? "dashed" : "solid", borderWidth: 1, borderRadius: RADIUS.chip }}
+          style={{
+            backgroundColor: c.period,
+            borderColor: estimated ? c.exam : c.periodEdge,
+            borderStyle: estimated ? "dashed" : "solid",
+            borderWidth: 1,
+            borderRadius: RADIUS.chip,
+          }}
         />
       ) : null}
     </>
@@ -65,10 +119,33 @@ export function LaneGround({ lane, sizes, colours: c }: { lane: SeasonLane; size
 export function MarkDot({ look, halo, at, top }: { look: MarkLook; halo: number; at?: number; top?: number }) {
   const { colors } = useTheme();
   const outer = look.size + 2 * halo;
-  const place: ViewStyle | null = at === undefined ? null : { position: "absolute", left: pct(at), marginLeft: -outer / 2, top: (top ?? 0) - outer / 2 };
+  const place: ViewStyle | null =
+    at === undefined
+      ? null
+      : { position: "absolute", left: pct(at), marginLeft: -outer / 2, top: (top ?? 0) - outer / 2 };
   return (
-    <View style={[styles.halo, place, { width: outer, height: outer, borderRadius: look.square ? RADIUS.mark : outer / 2, backgroundColor: colors.card }]}>
-      <View style={{ width: look.size, height: look.size, borderRadius: look.square ? RADIUS.hair : look.size / 2, backgroundColor: look.fill, borderColor: look.edge, borderWidth: look.edgeWidth }} />
+    <View
+      style={[
+        styles.halo,
+        place,
+        {
+          width: outer,
+          height: outer,
+          borderRadius: look.square ? RADIUS.mark : outer / 2,
+          backgroundColor: colors.card,
+        },
+      ]}
+    >
+      <View
+        style={{
+          width: look.size,
+          height: look.size,
+          borderRadius: look.square ? RADIUS.hair : look.size / 2,
+          backgroundColor: look.fill,
+          borderColor: look.edge,
+          borderWidth: look.edgeWidth,
+        }}
+      />
     </View>
   );
 }
@@ -77,12 +154,26 @@ export function MarkDot({ look, halo, at, top }: { look: MarkLook; halo: number;
  * A lane's drawn days (`drawnMarks`), over today's line (`lineLayers`): an exam on today's day stands on the line, its halo
  * parting it from the line.
  */
-export function LaneMarks({ marks, sizes, colours: c }: { marks: readonly LaneMark[]; sizes: LaneSizes; colours: ExamColours }) {
+export function LaneMarks({
+  marks,
+  sizes,
+  colours: c,
+}: {
+  marks: readonly LaneMark[];
+  sizes: LaneSizes;
+  colours: ExamColours;
+}) {
   const { colors } = useTheme();
   return (
     <>
       {marks.map((m) => (
-        <MarkDot key={`${m.exam.event.id}-${m.state}`} look={markLook({ state: m.state, interim: m.exam.interimTest }, c, colors.card, sizes.dot, sizes.ring)} halo={sizes.halo} at={m.at} top={sizes.band / 2} />
+        <MarkDot
+          key={`${m.exam.event.id}-${m.state}`}
+          look={markLook({ state: m.state, interim: m.exam.interimTest }, c, colors.card, sizes.dot, sizes.ring)}
+          halo={sizes.halo}
+          at={m.at}
+          top={sizes.band / 2}
+        />
       ))}
     </>
   );

@@ -1,4 +1,11 @@
-import { areasRelevant, isOtherProgramme, orientationKind, planCheck, studyProgress, trackRules } from "@studium-autopilot/core";
+import {
+  areasRelevant,
+  isOtherProgramme,
+  orientationKind,
+  planCheck,
+  studyProgress,
+  trackRules,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
@@ -40,7 +47,10 @@ export function StudyScreen() {
 
 /** Studium of a programme the app has, as above. */
 function ProgrammeStudy() {
-  const { study, documents, uniLogin } = useSnapshotSelector((s) => ({ study: s.study, documents: s.documents, uniLogin: s.connections.uniLogin }), shallowEqual);
+  const { study, documents, uniLogin } = useSnapshotSelector(
+    (s) => ({ study: s.study, documents: s.documents, uniLogin: s.connections.uniLogin }),
+    shallowEqual,
+  );
   const pull = useRefresh("documents", true);
   const { today } = useNow();
   const progress = useMemo(() => studyProgress(study, today), [study, today]);
@@ -48,19 +58,41 @@ function ProgrammeStudy() {
   const items = useMemo(() => moduleItems(study, timeline), [study, timeline]);
   const withDocuments = loginLock(uniLogin) !== "none";
   // Courses and groups in ILIAS whose module isn't in the list (none matched, or one the student's track doesn't plan): only here.
-  const otherCourses = useMemo(() => otherIliasCourses(documents.modules, new Set(items.map((item) => item.module.code))), [documents.modules, items]);
+  const otherCourses = useMemo(
+    () => otherIliasCourses(documents.modules, new Set(items.map((item) => item.module.code))),
+    [documents.modules, items],
+  );
   const plan = useMemo(() => planCheck(study.catalog, study.modules, study.courses, study.profile.track), [study]);
   const ects = progress.ects;
-  const planned = Math.min(ects.total, Math.max(ects.earned, plan.blocks.reduce((total, block) => total + block.ects, 0)));
-  const showAreas = areasRelevant(study.catalog, study.modules, study.profile.track, timeline.current.studySemester, timeline.beforeStart);
+  const planned = Math.min(
+    ects.total,
+    Math.max(
+      ects.earned,
+      plan.blocks.reduce((total, block) => total + block.ects, 0),
+    ),
+  );
+  const showAreas = areasRelevant(
+    study.catalog,
+    study.modules,
+    study.profile.track,
+    timeline.current.studySemester,
+    timeline.beforeStart,
+  );
   // Blocks of courses the student enters with no module standing for them (languages, credits from abroad); SQ courses sit on SQ100.
-  const courseBlocks = trackRules(study.catalog, study.profile.track).blocks.filter(({ pool }) => pool.kind === "own" && pool.module === undefined);
+  const courseBlocks = trackRules(study.catalog, study.profile.track).blocks.filter(
+    ({ pool }) => pool.kind === "own" && pool.module === undefined,
+  );
   const sources = useMemo(() => officialSources(study.catalog), [study.catalog]);
   // A part's own milestone (each part's Orientierungsprüfung) carries the part's name: "Orientierungsprüfung Englisch".
   const milestoneName = useCallback<MilestoneName>(
     (kind, part) => {
-      const own = kind === "orientation" && part !== undefined ? trackRules(study.catalog, study.profile.track).parts?.[part]?.orientation : undefined;
-      const label = own ? ORIENTATION_LABEL[orientationKind(own)].name : milestoneLabel(study.catalog, study.profile.track, kind);
+      const own =
+        kind === "orientation" && part !== undefined
+          ? trackRules(study.catalog, study.profile.track).parts?.[part]?.orientation
+          : undefined;
+      const label = own
+        ? ORIENTATION_LABEL[orientationKind(own)].name
+        : milestoneLabel(study.catalog, study.profile.track, kind);
       const name = part === undefined ? undefined : study.catalog.composition?.parts[part]?.name;
       return name ? `${label} ${name}` : label;
     },
@@ -71,7 +103,15 @@ function ProgrammeStudy() {
 
   const overview = (
     <>
-      <StudyTimeline study={study} progress={progress} today={today} plannedEcts={planned} items={items} milestoneName={milestoneName} onOpen={open} />
+      <StudyTimeline
+        study={study}
+        progress={progress}
+        today={today}
+        plannedEcts={planned}
+        items={items}
+        milestoneName={milestoneName}
+        onOpen={open}
+      />
       <GradeCard study={study} />
       <PartsList study={study} ects={ects} plan={plan} items={items} onOpen={open} />
       {showAreas ? <AreasCard study={study} onOpen={open} /> : null}
@@ -81,26 +121,40 @@ function ProgrammeStudy() {
       {withDocuments && otherCourses.length ? (
         <RowGroup label="Weitere Kurse und Gruppen in ILIAS">
           {otherCourses.map((folder) => (
-            <FolderEntryRow key={folder.id} folder={folder} today={today} title={folderTitle(folder)} news={false} onPress={() => (folder.moduleCode ? open(folder.moduleCode) : openFolder(folder))} />
+            <FolderEntryRow
+              key={folder.id}
+              folder={folder}
+              today={today}
+              title={folderTitle(folder)}
+              news={false}
+              onPress={() => (folder.moduleCode ? open(folder.moduleCode) : openFolder(folder))}
+            />
           ))}
         </RowGroup>
       ) : null}
       {sources.length ? (
         <RowGroup label="Offizielle Dokumente">
           {sources.map((source) => (
-            <DenseRow key={`${source.title}|${source.url}`} title={source.title} end={{ kind: "safari" }} onPress={() => void Linking.openURL(source.url)} />
+            <DenseRow
+              key={`${source.title}|${source.url}`}
+              title={source.title}
+              end={{ kind: "safari" }}
+              onPress={() => void Linking.openURL(source.url)}
+            />
           ))}
         </RowGroup>
       ) : null}
     </>
   );
 
-
   return (
     <Screen
       keyboard
       {...pull}
-      head={{ title: "Studium", actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }] }}
+      head={{
+        title: "Studium",
+        actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }],
+      }}
     >
       <Section sections>
         <VpnNotice />

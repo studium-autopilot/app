@@ -48,7 +48,11 @@ export async function markTimetableChangesSeen(rt: Runtime, ids: readonly string
 }
 
 /** The open changes of the student's timetable (`shownChanges`), from today on. */
-export function openTimetableChanges(open: readonly SessionChange[], timetable: Timetable, today: IsoDate): SessionChange[] {
+export function openTimetableChanges(
+  open: readonly SessionChange[],
+  timetable: Timetable,
+  today: IsoDate,
+): SessionChange[] {
   return shownChanges(
     open.filter((change) => change.date >= today),
     timetable,
@@ -65,11 +69,19 @@ export function ringsInIlias(change: Pick<ChangeEntry, "kind" | "entry">): boole
 }
 
 /** ILIAS's changes by module or course, as the lock screen may name them. */
-export function iliasChangeCounts(changes: readonly ChangeEntry[], modules: DocumentsSnapshot["modules"]): IliasChangeCount[] {
+export function iliasChangeCounts(
+  changes: readonly ChangeEntry[],
+  modules: DocumentsSnapshot["modules"],
+): IliasChangeCount[] {
   const codes = new Map(modules.map((folder) => [folder.id, folder.moduleCode]));
   const counts = new Map<string, IliasChangeCount>();
   for (const change of changes) {
-    const one = counts.get(change.moduleId) ?? { moduleCode: codes.get(change.moduleId) ?? null, coursePage: 0, text: 0, fresh: 0 };
+    const one = counts.get(change.moduleId) ?? {
+      moduleCode: codes.get(change.moduleId) ?? null,
+      coursePage: 0,
+      text: 0,
+      fresh: 0,
+    };
     if (change.kind === "new") one.fresh++;
     else if (change.kind === "page" && change.entry === null) one.coursePage++;
     else one.text++;
@@ -91,20 +103,32 @@ export async function tellChanges(rt: Runtime, timetable: Timetable, since: numb
   const until = addDays(now.date, NOTIFY_DAYS - 1);
   const { timetable: sessionsOn, ilias: iliasOn } = rt.device.changeNotifications;
   const due = (c: SessionChange) => !c.told && c.date <= until && (c.date > now.date || c.after.endMinute > now.minute);
-  const groups = sessionsOn ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c)))) : [];
+  const groups = sessionsOn
+    ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c))))
+    : [];
   const ilias = iliasOn ? rt.documents.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
   let told = new Set<string>();
   const allowed = rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
   if (allowed && (await rt.deps.notifier.permission()) === "granted") {
     if (groups.length) {
-      await rt.deps.notifier.present({ ...timetableChangesText(changeGroups(open.filter(due)), now.date), target: TIMETABLE_CHANGES_TARGET });
+      await rt.deps.notifier.present({
+        ...timetableChangesText(changeGroups(open.filter(due)), now.date),
+        target: TIMETABLE_CHANGES_TARGET,
+      });
       told = new Set(groups.flatMap((group) => group.ids));
     }
-    if (ilias.length) await rt.deps.notifier.present({ ...iliasChangesText(iliasChangeCounts(ilias, rt.documents.modules)), target: ILIAS_CHANGES_TARGET });
+    if (ilias.length)
+      await rt.deps.notifier.present({
+        ...iliasChangesText(iliasChangeCounts(ilias, rt.documents.modules)),
+        target: ILIAS_CHANGES_TARGET,
+      });
   }
   // Applied to the list as it is now: the student may have left Änderungen (marking changes seen) while this waited.
   const shown = new Set(open.map((change) => change.id));
   const stored = rt.device.sessionChanges;
-  const next = stored.filter((change) => shown.has(change.id)).map((change) => (told.has(change.id) ? { ...change, told: true } : change));
-  if (next.length !== stored.length || next.some((change, i) => change !== stored[i])) await setDevice(rt, "sessionChanges", next);
+  const next = stored
+    .filter((change) => shown.has(change.id))
+    .map((change) => (told.has(change.id) ? { ...change, told: true } : change));
+  if (next.length !== stored.length || next.some((change, i) => change !== stored[i]))
+    await setDevice(rt, "sessionChanges", next);
 }

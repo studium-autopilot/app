@@ -42,8 +42,11 @@ function daysIn(text: string): Found[] {
     if (/[\d.]/.test(text.charAt(match.index - 1)) || /\d/.test(text.charAt(match.index + match[0].length))) continue;
     const year = match[3] ?? "";
     found.push({
-      day: Number(match[1]), month: Number(match[2]), year: year === "" ? null : year.length === 2 ? 2000 + Number(year) : Number(year),
-      start: match.index, end: match.index + match[0].length,
+      day: Number(match[1]),
+      month: Number(match[2]),
+      year: year === "" ? null : year.length === 2 ? 2000 + Number(year) : Number(year),
+      start: match.index,
+      end: match.index + match[0].length,
     });
     if (found.length === 2) break;
   }
@@ -74,7 +77,12 @@ function rangeOf(cell: string, readOn: IsoDate): { from: IsoDate; to: IsoDate } 
   if (from === null) return null;
   if (!range) return { from, to: /\bwoche\b/i.test(text) ? addDays(from, 6) : from };
   const fromYear = Number(from.slice(0, 4));
-  const to = dateOf(range.year ?? (range.month < first.month ? fromYear + 1 : fromYear), range.month, range.day, readOn);
+  const to = dateOf(
+    range.year ?? (range.month < first.month ? fromYear + 1 : fromYear),
+    range.month,
+    range.day,
+    readOn,
+  );
   return to && to >= from && daysBetween(from, to) <= MAX_RANGE_DAYS ? { from, to } : null;
 }
 

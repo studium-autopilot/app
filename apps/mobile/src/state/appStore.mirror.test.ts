@@ -52,7 +52,13 @@ describe("the mirror to the student's own server", () => {
     // The manifest goes after the blobs it names.
     const order = server.requests.filter((request) => request.startsWith("PUT"));
     expect(order.at(-1)).toBe("PUT studium-autopilot/manifest.json");
-    expect(store.getSnapshot().mirror).toMatchObject({ on: true, setUp: true, problem: null, files: manifest?.files.length, total: manifest?.files.length });
+    expect(store.getSnapshot().mirror).toMatchObject({
+      on: true,
+      setUp: true,
+      problem: null,
+      files: manifest?.files.length,
+      total: manifest?.files.length,
+    });
     expect(await env.secrets.get("mirror.password")).toBe(LOGIN.password);
     expect(JSON.stringify(store.getSnapshot())).not.toContain(LOGIN.password);
     const deviceValues = readFileSync(env.dbPath);
@@ -118,7 +124,10 @@ describe("the mirror to the student's own server", () => {
     // The other device's blob, which no file of this one names.
     const theirs = "f".repeat(64);
     server.files.set(`studium-autopilot/blobs/${theirs}`, new Uint8Array([1]));
-    server.files.set("studium-autopilot/manifest.json", new TextEncoder().encode(`{"format":1,"writer":"anderes-geraet","pending":0,"files":[{"sha256":"${theirs}"}]}`));
+    server.files.set(
+      "studium-autopilot/manifest.json",
+      new TextEncoder().encode(`{"format":1,"writer":"anderes-geraet","pending":0,"files":[{"sha256":"${theirs}"}]}`),
+    );
     await store.actions.takeOverMirror();
     await pushed(store);
     expect(onServer(server).manifest?.writer).not.toBe("anderes-geraet");
@@ -153,7 +162,11 @@ describe("the mirror to the student's own server", () => {
 
     const demoEnv = createTestEnvironment();
     const demoServer = createWebMirror();
-    const demoStore = createAppStore({ ...demoEnv.deps({ now: () => NOON }), autoRefresh: false, mirror: { fetch: demoServer.fetch } });
+    const demoStore = createAppStore({
+      ...demoEnv.deps({ now: () => NOON }),
+      autoRefresh: false,
+      mirror: { fetch: demoServer.fetch },
+    });
     own.push(demoStore);
     await demoStore.actions.saveUniLogin("demo", "x");
     expect(await demoStore.actions.enableMirror(LOGIN)).toBe("unreachable");

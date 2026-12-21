@@ -12,10 +12,27 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { Button, ChoiceChips, MenuRow, RowGroup, Segmented, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
+import {
+  Button,
+  ChoiceChips,
+  MenuRow,
+  RowGroup,
+  Segmented,
+  SheetScreen,
+  SPACE,
+  TextField,
+  Txt,
+  useToast,
+} from "../../ui";
 import { ProgrammePicker } from "./ProgrammePicker";
 import { inAppText } from "./programmeText";
-import { isSuggestionKind, lengthProblem, SUGGESTION_CHANNELS, SUGGESTION_KINDS, suggestionResultText } from "./suggestionText";
+import {
+  isSuggestionKind,
+  lengthProblem,
+  SUGGESTION_CHANNELS,
+  SUGGESTION_KINDS,
+  suggestionResultText,
+} from "./suggestionText";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -32,7 +49,10 @@ const OTHER_GROUP = "andere";
  */
 export function SuggestionSheet() {
   const params = useLocalSearchParams<{ kind?: string; group?: string }>();
-  const { study, interests, settings } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, settings: s.settings }), shallowEqual);
+  const { study, interests, settings } = useSnapshotSelector(
+    (s) => ({ study: s.study, interests: s.interests, settings: s.settings }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   // The list's name of the student's programme; one the app doesn't have as this device asked for it, else none.
@@ -55,7 +75,9 @@ export function SuggestionSheet() {
     kind,
     text,
     programme: kind === "programme" ? missingProgramme : programme,
-    ...(kind === "source" ? { group: group === OTHER_GROUP ? undefined : group, channel: channel ?? undefined, where } : {}),
+    ...(kind === "source"
+      ? { group: group === OTHER_GROUP ? undefined : group, channel: channel ?? undefined, where }
+      : {}),
   };
   // A field still empty keeps "Senden" off; one too long says so under itself.
   const ready = suggestionBody(input).kind === "ok";
@@ -70,9 +92,18 @@ export function SuggestionSheet() {
     toast({ text: "Danke, ist angekommen." });
     goBack("/einstellungen");
   };
-  const groupOptions = [...interests.groups.map((g) => ({ key: g.name, label: g.name })), { key: OTHER_GROUP, label: "Andere" }];
+  const groupOptions = [
+    ...interests.groups.map((g) => ({ key: g.name, label: g.name })),
+    { key: OTHER_GROUP, label: "Andere" },
+  ];
   return (
-    <SheetScreen title="Fehlt etwas?" closeLabel="Abbrechen" keyboard gap={SPACE.l} action={{ label: "Senden", onPress: () => void send(), disabled: !ready || sending }}>
+    <SheetScreen
+      title="Fehlt etwas?"
+      closeLabel="Abbrechen"
+      keyboard
+      gap={SPACE.l}
+      action={{ label: "Senden", onPress: () => void send(), disabled: !ready || sending }}
+    >
       <Segmented<SuggestionKind> value={kind} onChange={setKind} options={SUGGESTION_KINDS} />
       {kind === "source" ? (
         <>
@@ -82,7 +113,14 @@ export function SuggestionSheet() {
             </RowGroup>
           ) : null}
           <ChoiceChips label="Wo" value={channel} onChange={setChannel} options={SUGGESTION_CHANNELS} />
-          <TextField label="Link oder Name" value={where} onChangeText={setWhere} autoCapitalize="none" autoCorrect={false} problem={lengthProblem(where, SUGGESTION_LIMITS.where)} />
+          <TextField
+            label="Link oder Name"
+            value={where}
+            onChangeText={setWhere}
+            autoCapitalize="none"
+            autoCorrect={false}
+            problem={lengthProblem(where, SUGGESTION_LIMITS.where)}
+          />
         </>
       ) : null}
       {kind === "programme" ? (
@@ -101,7 +139,13 @@ export function SuggestionSheet() {
           <Txt variant="meta" tone="muted">
             {inAppText(inApp)}
           </Txt>
-          <Button label="Studiengang wählen" icon="graduationcap" variant="quiet" small onPress={() => router.replace("/studiengang")} />
+          <Button
+            label="Studiengang wählen"
+            icon="graduationcap"
+            variant="quiet"
+            small
+            onPress={() => router.replace("/studiengang")}
+          />
         </>
       ) : null}
       <TextField

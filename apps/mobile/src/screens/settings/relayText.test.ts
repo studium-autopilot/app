@@ -17,7 +17,9 @@ function sources(dir: string): string[] {
 
 describe("relay consent completeness (rule 10)", () => {
   it("names every declared synced data kind in the consent", () => {
-    const declared = [...readFileSync(join(SRC, "data/userRows.ts"), "utf8").matchAll(/^\s*\|\s*"(\w+)"/gm)].map((match) => match[1]);
+    const declared = [...readFileSync(join(SRC, "data/userRows.ts"), "utf8").matchAll(/^\s*\|\s*"(\w+)"/gm)].map(
+      (match) => match[1],
+    );
     expect(declared.length).toBeGreaterThan(10);
     expect(Object.keys(SYNCED_KIND_WORDS).sort()).toEqual([...declared, SEEN_KIND, "learningEvent"].sort());
     for (const [kind, words] of Object.entries(SYNCED_KIND_WORDS)) expect(part("Was geht"), kind).toContain(words);
@@ -27,7 +29,8 @@ describe("relay consent completeness (rule 10)", () => {
     const written = new Set<string>();
     for (const path of sources(SRC)) {
       const text = readFileSync(path, "utf8");
-      for (const match of text.matchAll(/\b(?:putRow|deleteRow|liveRows)\(\s*\w+\s*,\s*"(\w+)"/g)) written.add(match[1] as string);
+      for (const match of text.matchAll(/\b(?:putRow|deleteRow|liveRows)\(\s*\w+\s*,\s*"(\w+)"/g))
+        written.add(match[1] as string);
     }
     expect(written.size).toBeGreaterThan(5);
     for (const kind of written) expect(Object.keys(SYNCED_KIND_WORDS), kind).toContain(kind);

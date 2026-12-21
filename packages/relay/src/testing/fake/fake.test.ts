@@ -10,7 +10,12 @@ import { RELAY_MIGRATIONS } from "./sqlDb";
 
 relayContract("the fake", async () => {
   const fake = await fakeRelay();
-  return { fetch: (input, init) => fake.fetch(input, init), origin: FAKE_ORIGIN, invite: FAKE_INVITE, settled: () => fake.settled() };
+  return {
+    fetch: (input, init) => fake.fetch(input, init),
+    origin: FAKE_ORIGIN,
+    invite: FAKE_INVITE,
+    settled: () => fake.settled(),
+  };
 });
 
 describe("the fake's database", () => {

@@ -10,7 +10,10 @@ import { RowGroup, SettingRow } from "../../ui";
  * stands above it). Heute's line "Änderungen" shows the changes either way.
  */
 export function NotificationSettings() {
-  const { notifications, settings } = useSnapshotSelector((s) => ({ notifications: s.connections.notifications, settings: s.settings }), shallowEqual);
+  const { notifications, settings } = useSnapshotSelector(
+    (s) => ({ notifications: s.connections.notifications, settings: s.settings }),
+    shallowEqual,
+  );
   const actions = useActions();
   const off = notifications !== "on";
   const desktop = desktopScreens();
@@ -22,7 +25,14 @@ export function NotificationSettings() {
         <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" />
       ) : notifications === "denied" ? (
         // Switched off for the app in iOS or Android (or refused at Android's prompt): only the system's settings turn them on again.
-        <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" tone="warn" onPress={() => void Linking.openSettings()} />
+        <SettingRow
+          symbol="bell.slash"
+          title="Mitteilungen erlauben"
+          detail={deniedText(system)}
+          state="Aus"
+          tone="warn"
+          onPress={() => void Linking.openSettings()}
+        />
       ) : (
         <SettingRow
           symbol="bell"
@@ -37,7 +47,10 @@ export function NotificationSettings() {
         title="Ausfälle und Raumänderungen"
         detail="Auch neue Zeiten, für die nächsten 14 Tage"
         active={settings.changeNotifications.timetable}
-        toggle={{ value: settings.changeNotifications.timetable, onChange: (on) => void actions.setChangeNotifications("timetable", on) }}
+        toggle={{
+          value: settings.changeNotifications.timetable,
+          onChange: (on) => void actions.setChangeNotifications("timetable", on),
+        }}
         disabled={off}
       />
       <SettingRow
@@ -45,7 +58,10 @@ export function NotificationSettings() {
         title="Änderungen in ILIAS"
         detail="Kursseiten, Texte und neue Einträge"
         active={settings.changeNotifications.ilias}
-        toggle={{ value: settings.changeNotifications.ilias, onChange: (on) => void actions.setChangeNotifications("ilias", on) }}
+        toggle={{
+          value: settings.changeNotifications.ilias,
+          onChange: (on) => void actions.setChangeNotifications("ilias", on),
+        }}
         disabled={off}
       />
       <SettingRow
@@ -53,7 +69,10 @@ export function NotificationSettings() {
         title="Neue Unterlagen"
         detail={newDocumentsDetail(desktop)}
         active={settings.changeNotifications.documents}
-        toggle={{ value: settings.changeNotifications.documents, onChange: (on) => void actions.setChangeNotifications("documents", on) }}
+        toggle={{
+          value: settings.changeNotifications.documents,
+          onChange: (on) => void actions.setChangeNotifications("documents", on),
+        }}
         disabled={off}
       />
     </RowGroup>

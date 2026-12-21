@@ -10,20 +10,55 @@ import type { ExamProcedure, RuleSource } from "./types";
 
 const LESEFASSUNG =
   "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/empirische-kulturwissenschaft/studium/bachelor-hauptfach/studienaufbau-hauptfach-ekw/";
-const AMTLBEK_2018 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/";
+const AMTLBEK_2018 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/";
 
-const po = (ref: string, page: string): RuleSource => ({ doc: "PO B.A. Empirische Kulturwissenschaft 2018 (Lesefassung)", ref, page, kind: "ordinance", url: LESEFASSUNG });
-const a18 = (ref: string, page: string): RuleSource => ({ doc: "Fünfte Änderung PO B.A. EKW 2018", ref, page, kind: "ordinance", url: AMTLBEK_2018 });
-const MHB: RuleSource = { doc: "Modulhandbuch Bachelor Hauptfach EKW, PO 2018", ref: "3. Praktische Hinweise", page: "S. 10", kind: "handbook", url: LESEFASSUNG };
+const po = (ref: string, page: string): RuleSource => ({
+  doc: "PO B.A. Empirische Kulturwissenschaft 2018 (Lesefassung)",
+  ref,
+  page,
+  kind: "ordinance",
+  url: LESEFASSUNG,
+});
+const a18 = (ref: string, page: string): RuleSource => ({
+  doc: "Fünfte Änderung PO B.A. EKW 2018",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2018,
+});
+const MHB: RuleSource = {
+  doc: "Modulhandbuch Bachelor Hauptfach EKW, PO 2018",
+  ref: "3. Praktische Hinweise",
+  page: "S. 10",
+  kind: "handbook",
+  url: LESEFASSUNG,
+};
 
 export const EKW_BA_2018: ExamProcedure = {
   id: "ekw-ba2018",
   name: "PO B.A. Empirische Kulturwissenschaft 2018",
-  withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [po("§ 10 Abs. 1 S. 3 und 4", "S. 8"), MHB] },
+  withdrawal: {
+    writtenWorkingDays: 1,
+    oralWorkingDays: 3,
+    saturdayCounts: false,
+    sources: [po("§ 10 Abs. 1 S. 3 und 4", "S. 8"), MHB],
+  },
   illness: { sources: [po("§ 10 Abs. 2", "S. 9")], certificate: null },
   noShow: { sources: [po("§ 10 Abs. 1 S. 1 und 2, Abs. 3", "S. 8 f.")] },
-  retake: { maxAttempts: 2, withinSemesters: [1], graceWeeks: null, passedRepeatable: false, sources: [po("§ 12 Abs. 1 bis 3", "S. 9 f.")] },
-  passing: { passedUpTo: 4, averageDecimals: 1, averageCut: true, sources: [a18("Art. 1 (§ 9 Abs. 2, § 11 Abs. 1)", "S. 238")] },
+  retake: {
+    maxAttempts: 2,
+    withinSemesters: [1],
+    graceWeeks: null,
+    passedRepeatable: false,
+    sources: [po("§ 12 Abs. 1 bis 3", "S. 9 f.")],
+  },
+  passing: {
+    passedUpTo: 4,
+    averageDecimals: 1,
+    averageCut: true,
+    sources: [a18("Art. 1 (§ 9 Abs. 2, § 11 Abs. 1)", "S. 238")],
+  },
   inspection: { withinWeeks: null, sources: [po("§ 16 Abs. 1", "S. 11")] },
   reconsideration: null,
   disadvantage: { weeksBefore: null, sources: [po("§ 7 Abs. 2", "S. 6 f.")] },

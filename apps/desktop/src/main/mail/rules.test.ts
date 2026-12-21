@@ -24,18 +24,27 @@ describe("mail login lock and 24 h pause in main process", () => {
     rig = null;
 
     rig = await mailRig({ state: { ...INITIAL_LOGIN_STATE, rejectedAt: START - 1000 } });
-    expect(await rig.mailbox().list("inbox", { count: 5 })).toMatchObject({ kind: "unavailable", error: "blocked-host" });
+    expect(await rig.mailbox().list("inbox", { count: 5 })).toMatchObject({
+      kind: "unavailable",
+      error: "blocked-host",
+    });
     expect(authentications(rig)).toBe(0);
   });
 
   it("pauses mail for 24 h on unclear answer or concurrent unanswered logins, and resets on password save", async () => {
     let refuseOnce = true;
     rig = await mailRig({
-      imap: { intercept: (line, tag) => (line.includes("AUTHENTICATE") && refuseOnce ? ((refuseOnce = false), `${tag} NO [ALERT] Disabled\r\n`) : null) },
+      imap: {
+        intercept: (line, tag) =>
+          line.includes("AUTHENTICATE") && refuseOnce ? ((refuseOnce = false), `${tag} NO [ALERT] Disabled\r\n`) : null,
+      },
     });
     expect((await rig.mailbox().list("inbox", { count: 5 })).kind).toBe("login-failed");
     expect(rig.state().services.mail?.pausedUntil).toBe(START + DAY);
-    expect(await rig.mailbox().list("inbox", { count: 5 })).toMatchObject({ kind: "unavailable", error: "blocked-host" });
+    expect(await rig.mailbox().list("inbox", { count: 5 })).toMatchObject({
+      kind: "unavailable",
+      error: "blocked-host",
+    });
     await rig.passwordSaved();
     rig.advance(60_000);
     const after = rig.mailbox();
@@ -49,7 +58,10 @@ describe("mail login lock and 24 h pause in main process", () => {
     await Promise.all([first.read(5_000), second.read(5_000)]);
     const login = () => new Uint8Array(Buffer.from(`a1 AUTHENTICATE PLAIN ${plainToken(PLACEHOLDER)}\r\n`, "latin1"));
     const outcome = (e: { kind?: string }) => `write:${e.kind}`;
-    const tries = await Promise.all([first.write(login()).then(() => "written", outcome), second.write(login()).then(() => "written", outcome)]);
+    const tries = await Promise.all([
+      first.write(login()).then(() => "written", outcome),
+      second.write(login()).then(() => "written", outcome),
+    ]);
     expect(tries.sort()).toEqual(["write:blocked-host", "written"]);
     expect(rig.state().services.mail?.pausedUntil).toBe(START + DAY);
     await first.close();

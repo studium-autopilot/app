@@ -21,21 +21,36 @@ export function MirrorSettings() {
   if (!mirror.setUp) {
     return (
       <RowGroup label="Eigener Server">
-        <SettingRow symbol="server.rack" title="Auf eigenen Server kopieren" detail="Für deinen KI-Assistenten, etwa auf deinem VPS" tone="accent" active={false} onPress={() => router.push(SHEET)} />
+        <SettingRow
+          symbol="server.rack"
+          title="Auf eigenen Server kopieren"
+          detail="Für deinen KI-Assistenten, etwa auf deinem VPS"
+          tone="accent"
+          active={false}
+          onPress={() => router.push(SHEET)}
+        />
       </RowGroup>
     );
   }
   const status = mirrorStatus(mirror, today);
   const remove = () =>
-    Alert.alert("Auf dem Server löschen?", "Das löscht dort den Ordner studium-autopilot mit allen Kopien und schaltet das Kopieren aus.", [
-      { text: "Abbrechen", style: "cancel" },
-      {
-        text: "Löschen",
-        style: "destructive",
-        onPress: () =>
-          void actions.deleteMirrorOnServer().then((outcome) => toast({ text: outcome === "deleted" ? "Auf dem Server gelöscht." : CHECK_TEXT[outcome] })),
-      },
-    ]);
+    Alert.alert(
+      "Auf dem Server löschen?",
+      "Das löscht dort den Ordner studium-autopilot mit allen Kopien und schaltet das Kopieren aus.",
+      [
+        { text: "Abbrechen", style: "cancel" },
+        {
+          text: "Löschen",
+          style: "destructive",
+          onPress: () =>
+            void actions
+              .deleteMirrorOnServer()
+              .then((outcome) =>
+                toast({ text: outcome === "deleted" ? "Auf dem Server gelöscht." : CHECK_TEXT[outcome] }),
+              ),
+        },
+      ],
+    );
   return (
     <>
       <RowGroup label="Eigener Server">
@@ -47,7 +62,13 @@ export function MirrorSettings() {
           toggle={{ value: mirror.on, onChange: (on) => void actions.setMirrorOn(on) }}
           disabled={mirror.paused}
         />
-        <SettingRow symbol={status.warn ? "exclamationmark.triangle" : "arrow.up.circle"} title={status.text} tone={status.warn ? "warn" : "muted"} active={mirror.on} chevron={false} />
+        <SettingRow
+          symbol={status.warn ? "exclamationmark.triangle" : "arrow.up.circle"}
+          title={status.text}
+          tone={status.warn ? "warn" : "muted"}
+          active={mirror.on}
+          chevron={false}
+        />
         {mirror.problem === "other-device" ? (
           <SettingRow
             symbol="arrow.triangle.swap"

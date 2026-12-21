@@ -8,7 +8,15 @@ const CELL_SEPARATOR = (partRuns(["-", "-"])[1] ?? "").slice(0, -1);
 
 /** VoiceOver reads neither bold nor a strike: it hears "neu: 21, entfernt: 9" around the words. */
 export function diffSpeech(parts: readonly (readonly DiffRun[])[]): string {
-  return joinParts(...parts.map((runs) => runs.map((run) => (run.mark === "added" ? `neu: ${run.text},` : run.mark === "removed" ? `entfernt: ${run.text},` : run.text)).join(" ")));
+  return joinParts(
+    ...parts.map((runs) =>
+      runs
+        .map((run) =>
+          run.mark === "added" ? `neu: ${run.text},` : run.mark === "removed" ? `entfernt: ${run.text},` : run.text,
+        )
+        .join(" "),
+    ),
+  );
 }
 
 /**
@@ -17,7 +25,13 @@ export function diffSpeech(parts: readonly (readonly DiffRun[])[]): string {
  * closed row passes `diffPreview`'s sentences. Bold on the chip's tint, a changed sentence was the loudest thing on a module's
  * page, and in dark as bright as its next date's card (review o4).
  */
-export function DiffText({ parts, variant = "body" }: { parts: readonly (readonly DiffRun[])[]; variant?: TextVariant }) {
+export function DiffText({
+  parts,
+  variant = "body",
+}: {
+  parts: readonly (readonly DiffRun[])[];
+  variant?: TextVariant;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const added = { backgroundColor: theme.tint(colors.info, "soft", colors.card) };
@@ -34,7 +48,12 @@ export function DiffText({ parts, variant = "body" }: { parts: readonly (readonl
                 {run.mark === "same" ? (
                   run.text
                 ) : (
-                  <Txt variant={variant} tone={run.mark === "removed" ? "muted" : "text"} strike={run.mark === "removed"} style={run.mark === "added" ? added : null}>
+                  <Txt
+                    variant={variant}
+                    tone={run.mark === "removed" ? "muted" : "text"}
+                    strike={run.mark === "removed"}
+                    style={run.mark === "added" ? added : null}
+                  >
                     {run.text}
                   </Txt>
                 )}

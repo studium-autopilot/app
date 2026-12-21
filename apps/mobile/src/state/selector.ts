@@ -62,7 +62,11 @@ export function createSelectorReader<S, T>(
   };
 }
 
-export function useSelectedSnapshot<S, T>(source: SnapshotSource<S>, selector: (snapshot: S) => T, isEqual: Equality<T> = Object.is): T {
+export function useSelectedSnapshot<S, T>(
+  source: SnapshotSource<S>,
+  selector: (snapshot: S) => T,
+  isEqual: Equality<T> = Object.is,
+): T {
   const committed = useRef<CommittedSelection<T>>({ hasValue: false });
   const getSelection = useMemo(
     () =>

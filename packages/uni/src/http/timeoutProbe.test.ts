@@ -8,8 +8,11 @@ import { createSession } from "./session";
 import { createTimeoutProbe, PROBE_REUSE_MS } from "./timeoutProbe";
 import { hostOf } from "./url";
 
-const encoder = new (globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }).TextEncoder();
-const silence = (init: FetchInit) => new Promise<never>((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+const encoder = new (
+  globalThis as unknown as { TextEncoder: new () => { encode(text: string): Uint8Array } }
+).TextEncoder();
+const silence = (init: FetchInit) =>
+  new Promise<never>((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
 
 function makeReply(body = "ok", setCookies: string[] = []): FetchResponseLike {
   const bytes = encoder.encode(body);
@@ -31,17 +34,37 @@ function setup(place: "outside" | "offline" | "campus") {
       if (place === "offline" || (place === "outside" && host === ILIAS_HOST)) return silence(init);
       return makeReply("ok", host === ILIAS_HOST ? ["shared=1; Domain=uni-tuebingen.de; Path=/"] : ["site=1; Path=/"]);
     },
-    jar: createCookieJar(), clock, openWriter: async () => ({ write: async () => undefined, close: async () => undefined }),
+    jar: createCookieJar(),
+    clock,
+    openWriter: async () => ({ write: async () => undefined, close: async () => undefined }),
   });
   const free = { acquire: async () => () => undefined };
   const uniWeb = createSession({ service: "uni-web", transport, throttle: free, userAgent: "test" });
   const probe = createTimeoutProbe({ session: uniWeb, clock });
-  const ilias = createSession({ service: "ilias", transport, throttle: free, userAgent: "test", probe, contact: createHostContact({ clock }) });
-  return { sent, clock, ilias, uniWeb, probe, count: (host: string) => sent.filter((r) => hostOf(r.url) === host).length };
+  const ilias = createSession({
+    service: "ilias",
+    transport,
+    throttle: free,
+    userAgent: "test",
+    probe,
+    contact: createHostContact({ clock }),
+  });
+  return {
+    sent,
+    clock,
+    ilias,
+    uniWeb,
+    probe,
+    count: (host: string) => sent.filter((r) => hostOf(r.url) === host).length,
+  };
 }
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("timeoutProbe", () => {
   it("probes uni-web cookieless on its own allowlist and reuses an answer for 5 min", async () => {
@@ -56,7 +79,9 @@ describe("timeoutProbe", () => {
     expect(await w.probe.websiteAnswers()).toBe(true);
     expect(w.count(UNI_WEB_HOST)).toBe(2);
     expect(() => createTimeoutProbe({ session: w.ilias, clock: w.clock })).toThrow();
-    await expect(w.uniWeb.fetchPage({ url: `${ILIAS_ORIGIN}/ilias.php` })).rejects.toMatchObject({ kind: "blocked-host" });
+    await expect(w.uniWeb.fetchPage({ url: `${ILIAS_ORIGIN}/ilias.php` })).rejects.toMatchObject({
+      kind: "blocked-host",
+    });
   });
 
   it("turns a silent ILIAS into vpn-required when uni-web answers, timeout when offline, no probe on campus", async () => {

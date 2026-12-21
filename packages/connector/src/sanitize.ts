@@ -57,11 +57,14 @@ function decodeEntities(text: string): string {
   let out = text;
   for (let round = 0; round < 4 && out.includes("&"); round++) {
     const before = out;
-    out = out.replace(ENTITY, (whole, name: string | undefined, decimal: string | undefined, hex: string | undefined) => {
-      if (name !== undefined) return NAMED[name.toLowerCase()] ?? whole;
-      const code = decimal !== undefined ? parseInt(decimal, 10) : parseInt(hex ?? "", 16);
-      return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "";
-    });
+    out = out.replace(
+      ENTITY,
+      (whole, name: string | undefined, decimal: string | undefined, hex: string | undefined) => {
+        if (name !== undefined) return NAMED[name.toLowerCase()] ?? whole;
+        const code = decimal !== undefined ? parseInt(decimal, 10) : parseInt(hex ?? "", 16);
+        return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "";
+      },
+    );
     if (out === before) break;
   }
   return out;
@@ -93,8 +96,15 @@ function decodePercent(word: string): string {
  */
 function address(url: string): string {
   const parsed = parseUrl(/^www\./i.test(url) ? `https://${url}` : url);
-  if (!parsed || (parsed.scheme !== "https" && parsed.scheme !== "http") || parsed.host === "" || /[@\\]/.test(parsed.authority)) return "";
-  const university = parsed.scheme === "https" && DNS_NAME.test(parsed.host) && UNIVERSITY.test(parsed.host) && !hasInvisible(url);
+  if (
+    !parsed ||
+    (parsed.scheme !== "https" && parsed.scheme !== "http") ||
+    parsed.host === "" ||
+    /[@\\]/.test(parsed.authority)
+  )
+    return "";
+  const university =
+    parsed.scheme === "https" && DNS_NAME.test(parsed.host) && UNIVERSITY.test(parsed.host) && !hasInvisible(url);
   return university ? url : parsed.host;
 }
 
@@ -150,7 +160,9 @@ export function cleanAgentText(text: string): string {
   if (!MAYBE_DIRTY.test(head) && !hasInvisible(head)) return text;
   let out = cleanText(decodeEntities(text));
   out = out.replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S.*$/gm, "");
-  out = out.replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, (_, alt: string) => (alt.trim() ? `[image: ${alt.trim()}]` : "[image]"));
+  out = out.replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, (_, alt: string) =>
+    alt.trim() ? `[image: ${alt.trim()}]` : "[image]",
+  );
   out = out.replace(/!\[\[([^\]\n]+)\]\]/g, (_, name: string) => `[image: ${name.split("|")[0]}]`);
   out = out.replace(/\[([^\]\n]+)\]\(\s*<?([^)\s>]*)>?[^)\n]*\)/g, (_, label: string, url: string) => {
     const kept = address(url);
@@ -165,7 +177,11 @@ export function cleanAgentText(text: string): string {
     return reduced(found.slice(0, found.length - trail.length)) + trail;
   });
   out = out.replace(WORD, pathless);
-  return out.replace(/[ \t]+$/gm, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return out
+    .replace(/[ \t]+$/gm, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** A link an agent may follow: HTTPS on the university's or the student council's hosts, no user info, backslash or invisible character. */

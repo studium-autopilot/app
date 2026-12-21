@@ -7,9 +7,18 @@ import { timetableChangeLine } from "../../services/notificationText";
 import { count, COURSE_KIND_LABEL, joinParts, plural, shortDate, timeRange, type Tone } from "../../ui/text";
 
 /** Heute's line: how many changes, then the one change of the timetable in words (or how many) and how many in ILIAS. */
-export function changesLine(groups: readonly SessionChangeGroup[], ilias: number, today: IsoDate): { title: string; meta: string } {
+export function changesLine(
+  groups: readonly SessionChangeGroup[],
+  ilias: number,
+  today: IsoDate,
+): { title: string; meta: string } {
   const [only] = groups;
-  const timetable = only && groups.length === 1 ? timetableChangeLine(only, today) : groups.length ? `${groups.length} im Stundenplan` : null;
+  const timetable =
+    only && groups.length === 1
+      ? timetableChangeLine(only, today)
+      : groups.length
+        ? `${groups.length} im Stundenplan`
+        : null;
   return {
     title: count(groups.length + ilias, "Änderung", "Änderungen"),
     meta: joinParts(timetable, ilias ? `${ilias} in ILIAS` : null),
@@ -27,7 +36,10 @@ export function changeState(group: SessionChangeGroup): { label: string; tone: T
     case "added":
       return { label: plural(group.dates.length, "neuer Termin", "neue Termine"), tone: "info" };
     case "moved":
-      return { label: first.room && first.time ? "Raum und Zeit geändert" : first.room ? "Raum geändert" : "Zeit geändert", tone: "warn" };
+      return {
+        label: first.room && first.time ? "Raum und Zeit geändert" : first.room ? "Raum geändert" : "Zeit geändert",
+        tone: "warn",
+      };
   }
 }
 
@@ -40,11 +52,13 @@ export function changeMeta(group: SessionChangeGroup, today: IsoDate): string {
   const { first, dates } = group;
   const { before, after } = first;
   const last = dates[dates.length - 1];
-  const days = dates.length > 1 && last ? `${count(dates.length, "Termin", "Termine")} bis ${shortDate(last, today)}` : null;
+  const days =
+    dates.length > 1 && last ? `${count(dates.length, "Termin", "Termine")} bis ${shortDate(last, today)}` : null;
   const times = timeRange(after.startMinute, after.endMinute);
   const was = before ? timeRange(before.startMinute, before.endMinute) : null;
   const time = first.kind === "moved" && first.time && was ? `${times} statt ${was}` : times;
   const now = after.room ? roomName(after.room) : null;
-  const room = first.kind === "moved" && first.room && before?.room ? `${now ?? ""} statt ${roomName(before.room)}` : now;
+  const room =
+    first.kind === "moved" && first.room && before?.room ? `${now ?? ""} statt ${roomName(before.room)}` : now;
   return joinParts(COURSE_KIND_LABEL[first.courseKind], days, time, room);
 }

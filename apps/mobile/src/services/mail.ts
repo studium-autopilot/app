@@ -37,7 +37,11 @@ export function mailAccess(rt: Runtime): MailAccess {
   if (current?.key === key) return { kind: "ready", mailbox: current.mailbox };
   void current?.mailbox.close();
   const mailbox = demo
-    ? createDemoMailbox({ clock: rt.deps.clock, sleep: sleepFor(rt), ...(rt.deps.demoScenarios?.mail ? { scenario: rt.deps.demoScenarios.mail } : {}) })
+    ? createDemoMailbox({
+        clock: rt.deps.clock,
+        sleep: sleepFor(rt),
+        ...(rt.deps.demoScenarios?.mail ? { scenario: rt.deps.demoScenarios.mail } : {}),
+      })
     : createImapMailbox({
         sockets: rt.deps.mailSockets!,
         credentials: { username: userName!, readPassword: () => rt.credentials.password() },
@@ -91,7 +95,11 @@ export async function closeMailbox(rt: Runtime): Promise<void> {
 }
 
 /** Writes an attachment into its own folder in the cache and returns the file's URI for the preview and the share sheet. */
-export async function cacheAttachment(rt: Runtime, fileName: string, bytes: Uint8Array): Promise<{ path: string; uri: string }> {
+export async function cacheAttachment(
+  rt: Runtime,
+  fileName: string,
+  bytes: Uint8Array,
+): Promise<{ path: string; uri: string }> {
   const path = `${MAIL_CACHE_DIR}/${randomId(rt.deps.random)}/${safeName(fileName)}`;
   await rt.deps.files.writeBytes(path, bytes);
   return { path, uri: rt.deps.files.uri(path) };
@@ -107,7 +115,8 @@ const CACHED = /^tmp\/postfach\/[a-z0-9]+\/[^/]+$/;
 export async function clearAttachments(rt: Runtime, paths?: readonly string[]): Promise<void> {
   if (!paths) return rt.deps.files.removeTree(MAIL_CACHE_DIR);
   for (const path of paths) {
-    if (CACHED.test(path) && !path.includes("..")) await rt.deps.files.removeTree(path.slice(0, path.lastIndexOf("/"))).catch(() => undefined);
+    if (CACHED.test(path) && !path.includes(".."))
+      await rt.deps.files.removeTree(path.slice(0, path.lastIndexOf("/"))).catch(() => undefined);
   }
 }
 

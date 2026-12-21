@@ -25,7 +25,13 @@ export interface DeckHeadRoom {
  */
 export function deckHead(row: DeckRow, leeches: number, fit: DeckHeadRoom): DeckHead {
   const today = row.dueCount + row.learningCount + row.newCount;
-  const label = row.deck.paused ? "Pausiert" : today ? cardsForToday(today) : row.stage === "learnt" ? "Gelernt" : "Für heute fertig";
+  const label = row.deck.paused
+    ? "Pausiert"
+    : today
+      ? cardsForToday(today)
+      : row.stage === "learnt"
+        ? "Gelernt"
+        : "Für heute fertig";
   const counts = keepParts(
     joinParts(
       count(row.cardCount, "Karte", "Karten"),
@@ -34,6 +40,8 @@ export function deckHead(row: DeckRow, leeches: number, fit: DeckHeadRoom): Deck
       row.heldBack ? `${row.heldBack} neue warten` : null,
     ),
   );
-  const beside = fit.room === null || capsHeadBeside({ label, meta: counts, room: fit.room, labelSize: fit.labelSize, metaSize: fit.metaSize });
+  const beside =
+    fit.room === null ||
+    capsHeadBeside({ label, meta: counts, room: fit.room, labelSize: fit.labelSize, metaSize: fit.metaSize });
   return { label, counts, beside };
 }

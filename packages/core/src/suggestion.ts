@@ -25,7 +25,12 @@ export interface SuggestionInput {
 
 export type SuggestionField = "text" | "programme" | "group" | "channel" | "where";
 
-export const SUGGESTION_LIMITS: Readonly<Record<Exclude<SuggestionField, "channel">, number>> = { text: 500, programme: 80, group: 80, where: 300 };
+export const SUGGESTION_LIMITS: Readonly<Record<Exclude<SuggestionField, "channel">, number>> = {
+  text: 500,
+  programme: 80,
+  group: 80,
+  where: 300,
+};
 
 /** The receiver on the author's server, reachable from the internet only once the sheet ships. */
 export const SUGGESTION_URL = "https://studium.tail32828b.ts.net:8443/v1/wunsch";
@@ -34,14 +39,31 @@ export const SUGGESTION_URL = "https://studium.tail32828b.ts.net:8443/v1/wunsch"
  * For a missing programme the programme field is the one missing, as the receiver reads it, and the text an optional note; the
  * student's own programme doesn't go along (Philip, 16.11.: it went in that field, and the missing one in the text).
  */
-const FIELDS: Readonly<Record<SuggestionKind, { required: readonly SuggestionField[]; optional: readonly SuggestionField[] }>> = {
+const FIELDS: Readonly<
+  Record<SuggestionKind, { required: readonly SuggestionField[]; optional: readonly SuggestionField[] }>
+> = {
   source: { required: ["channel", "where"], optional: ["group", "text", "programme"] },
   feature: { required: ["text"], optional: ["programme"] },
   programme: { required: ["programme"], optional: ["text"] },
 };
-const KIND: Readonly<Record<SuggestionKind, string>> = { source: "quelle", feature: "funktion", programme: "studiengang" };
-const CHANNEL: Readonly<Record<SuggestionChannel, string>> = { instagram: "instagram", web: "web", newsletter: "newsletter", other: "andere" };
-const WIRE: Readonly<Record<SuggestionField, string>> = { text: "text", programme: "studiengang", group: "gruppe", channel: "kanal", where: "angabe" };
+const KIND: Readonly<Record<SuggestionKind, string>> = {
+  source: "quelle",
+  feature: "funktion",
+  programme: "studiengang",
+};
+const CHANNEL: Readonly<Record<SuggestionChannel, string>> = {
+  instagram: "instagram",
+  web: "web",
+  newsletter: "newsletter",
+  other: "andere",
+};
+const WIRE: Readonly<Record<SuggestionField, string>> = {
+  text: "text",
+  programme: "studiengang",
+  group: "gruppe",
+  channel: "kanal",
+  where: "angabe",
+};
 const APP_VERSION_MAX = 20;
 
 export type SuggestionBody =
@@ -58,7 +80,8 @@ export function suggestionBody(input: SuggestionInput): SuggestionBody {
       if (required.includes(field)) return { kind: "invalid", field, problem: "missing" };
       continue;
     }
-    if (field !== "channel" && value.length > SUGGESTION_LIMITS[field]) return { kind: "invalid", field, problem: "tooLong" };
+    if (field !== "channel" && value.length > SUGGESTION_LIMITS[field])
+      return { kind: "invalid", field, problem: "tooLong" };
     body[WIRE[field]] = value;
   }
   const version = cleanLine(input.appVersion ?? "").slice(0, APP_VERSION_MAX);

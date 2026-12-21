@@ -1,4 +1,10 @@
-import { courseToPick, eventStateOf, isAllowedLink, SOURCE_LINK_DOMAINS, type StudyEvent } from "@studium-autopilot/core";
+import {
+  courseToPick,
+  eventStateOf,
+  isAllowedLink,
+  SOURCE_LINK_DOMAINS,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Alert } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
@@ -16,7 +22,10 @@ const SOURCE_LABEL = { central: "Zentrale Daten", ilias: "ILIAS-Kalender", own: 
  * where it comes from.
  */
 export function useEventActions(event: StudyEvent) {
-  const { study, interests, courseGroups } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, courseGroups: s.courseGroups }), shallowEqual);
+  const { study, interests, courseGroups } = useSnapshotSelector(
+    (s) => ({ study: s.study, interests: s.interests, courseGroups: s.courseGroups }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
@@ -28,7 +37,10 @@ export function useEventActions(event: StudyEvent) {
   };
   const hide = () => {
     void actions.setEventState(event.id, { hidden: true });
-    toast({ text: "Ausgeblendet.", action: { label: "Rückgängig", onPress: () => void actions.setEventState(event.id, { hidden: false }) } });
+    toast({
+      text: "Ausgeblendet.",
+      action: { label: "Rückgängig", onPress: () => void actions.setEventState(event.id, { hidden: false }) },
+    });
   };
   const edit = () => router.push({ pathname: "/termin-neu", params: { id: event.id } });
   // A deleted own event can't be undone: asked first, as removing a server or a device is. `then` once it is gone.

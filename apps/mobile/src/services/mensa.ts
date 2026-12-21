@@ -18,9 +18,20 @@ export function mensaDue(state: MensaPlanState | undefined, now: number): boolea
 }
 
 /** The state after a fetch: a plan replaces the old one (its days from `today` on); a failure keeps the old plan and names it. */
-export function nextPlanState(previous: MensaPlanState | undefined, result: MealPlanResult, now: number, today: IsoDate): MensaPlanState {
+export function nextPlanState(
+  previous: MensaPlanState | undefined,
+  result: MealPlanResult,
+  now: number,
+  today: IsoDate,
+): MensaPlanState {
   if (result.kind === "plan") {
-    return { days: result.days.filter((day) => day.date >= today), skipped: result.skipped, fetchedAt: now, checkedAt: now, problem: null };
+    return {
+      days: result.days.filter((day) => day.date >= today),
+      skipped: result.skipped,
+      fetchedAt: now,
+      checkedAt: now,
+      problem: null,
+    };
   }
   return {
     days: (previous?.days ?? []).filter((day) => day.date >= today),

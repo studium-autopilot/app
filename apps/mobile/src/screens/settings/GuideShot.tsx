@@ -53,7 +53,14 @@ function FormBody({ shot, url, step }: { shot: FormShot; url: string; step: numb
         <Field key={field.label} field={field} url={url} marked={field.step === step} />
       ))}
       {shot.check && (shot.check.step === undefined || shot.check.step <= step) ? (
-        <View style={[styles.line, shot.check.step === step ? [styles.ring, { borderColor: colors.accentText, borderRadius: INNER_RADIUS }] : null]}>
+        <View
+          style={[
+            styles.line,
+            shot.check.step === step
+              ? [styles.ring, { borderColor: colors.accentText, borderRadius: INNER_RADIUS }]
+              : null,
+          ]}
+        >
           <View style={[styles.box, { backgroundColor: colors.accent, borderRadius: RADIUS.mark }]}>
             <Icon name="checkmark" size={9} color={colors.onAccent} weight="semibold" />
           </View>
@@ -63,7 +70,15 @@ function FormBody({ shot, url, step }: { shot: FormShot; url: string; step: numb
         </View>
       ) : null}
       <View style={[styles.line, styles.end]}>
-        <View style={[styles.frame, { borderRadius: enclosing(INNER_RADIUS, GAP + RING), borderColor: shot.button.step === step ? colors.accentText : "transparent" }]}>
+        <View
+          style={[
+            styles.frame,
+            {
+              borderRadius: enclosing(INNER_RADIUS, GAP + RING),
+              borderColor: shot.button.step === step ? colors.accentText : "transparent",
+            },
+          ]}
+        >
           <View style={[styles.button, { backgroundColor: colors.accent, borderRadius: INNER_RADIUS }]}>
             <Txt variant="label" tone="onAccent">
               {shot.button.label}
@@ -88,10 +103,21 @@ function MenuBody({ shot }: { shot: MenuShot }) {
           <View
             style={[
               styles.actionFrame,
-              { borderRadius: enclosing(ACTION_SIZE / 2, GAP + RING), borderColor: shot.headerAction.marked ? colors.accentText : "transparent" },
+              {
+                borderRadius: enclosing(ACTION_SIZE / 2, GAP + RING),
+                borderColor: shot.headerAction.marked ? colors.accentText : "transparent",
+              },
             ]}
           >
-            <View style={[styles.actionBtn, { backgroundColor: shot.headerAction.marked ? colors.accentSoft : colors.bg, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.actionBtn,
+                {
+                  backgroundColor: shot.headerAction.marked ? colors.accentSoft : colors.bg,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
               <Txt variant="label" tone={shot.headerAction.marked ? "accentText" : "muted"} hyphens={false}>
                 {shot.headerAction.label}
               </Txt>
@@ -131,7 +157,12 @@ function MenuItem({ item, radius }: { item: MenuShotItem; radius: number }) {
       ]}
     >
       {item.icon ? <Icon name={item.icon} size={12} color={marked ? colors.accentText : colors.muted} /> : null}
-      <Txt variant="small" tone={marked ? "text" : "muted"} weight={marked ? "semibold" : undefined} style={styles.grow}>
+      <Txt
+        variant="small"
+        tone={marked ? "text" : "muted"}
+        weight={marked ? "semibold" : undefined}
+        style={styles.grow}
+      >
         {item.label}
       </Txt>
       {item.chevron ? <Icon name="chevron.right" size={10} color={marked ? colors.accentText : colors.faint} /> : null}
@@ -150,7 +181,12 @@ function Field({ field, url, marked }: { field: ShotField; url: string; marked: 
       <View
         style={[
           styles.input,
-          { backgroundColor: colors.bg, borderRadius: INNER_RADIUS, borderColor: marked ? colors.accentText : colors.border, borderWidth: marked ? RING : 1 },
+          {
+            backgroundColor: colors.bg,
+            borderRadius: INNER_RADIUS,
+            borderColor: marked ? colors.accentText : colors.border,
+            borderWidth: marked ? RING : 1,
+          },
         ]}
       >
         <Txt variant="small" tone={marked ? "text" : "muted"} hyphens={false}>
@@ -172,7 +208,14 @@ const styles = StyleSheet.create({
   backdrop: { borderRadius: RADIUS.card, padding: SHOT_PAD },
   window: { borderRadius: WINDOW_RADIUS, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   bar: { alignItems: "center", paddingVertical: 4, borderBottomWidth: StyleSheet.hairlineWidth },
-  host: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, paddingHorizontal: SPACE.m, paddingVertical: 2, borderRadius: RADIUS.pill },
+  host: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.xs,
+    paddingHorizontal: SPACE.m,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+  },
   body: { paddingHorizontal: SPACE.m, paddingVertical: SHOT_PAD, gap: 6 },
   field: { gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
@@ -185,8 +228,22 @@ const styles = StyleSheet.create({
   frame: { borderWidth: RING, padding: GAP, margin: -(RING + GAP) },
   menuHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   actionFrame: { borderWidth: RING, padding: GAP, margin: -(RING + GAP) },
-  actionBtn: { width: ACTION_SIZE, height: ACTION_SIZE, borderRadius: ACTION_SIZE / 2, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  popover: { alignSelf: "flex-end", maxWidth: "100%", borderRadius: INNER_RADIUS, borderWidth: 1, padding: SPACE.xs, gap: SPACE.xs },
+  actionBtn: {
+    width: ACTION_SIZE,
+    height: ACTION_SIZE,
+    borderRadius: ACTION_SIZE / 2,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  popover: {
+    alignSelf: "flex-end",
+    maxWidth: "100%",
+    borderRadius: INNER_RADIUS,
+    borderWidth: 1,
+    padding: SPACE.xs,
+    gap: SPACE.xs,
+  },
   menuRows: { gap: SPACE.xs },
   menuRow: { flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingHorizontal: SPACE.s, paddingVertical: 5 },
 });

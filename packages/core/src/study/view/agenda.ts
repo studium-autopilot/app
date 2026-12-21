@@ -36,7 +36,12 @@ export function agendaRowEvent(row: AgendaRow): StudyEvent {
 const titleOf = (row: AgendaRow) => agendaRowEvent(row).title;
 
 function sortRows(rows: AgendaRow[], limit: number | undefined): AgendaRow[] {
-  rows.sort((a, b) => compareByTime({ date: a.date, minute: a.minute, title: titleOf(a) }, { date: b.date, minute: b.minute, title: titleOf(b) }));
+  rows.sort((a, b) =>
+    compareByTime(
+      { date: a.date, minute: a.minute, title: titleOf(a) },
+      { date: b.date, minute: b.minute, title: titleOf(b) },
+    ),
+  );
   return limit === undefined ? rows : rows.slice(0, limit);
 }
 
@@ -51,7 +56,12 @@ export function dueSoon(data: EventData, today: IsoDate, days = 30, limit?: numb
   }));
   for (const exam of examsInChosenSitting(data, today)) {
     if (!exam.open || exam.date > horizon) continue;
-    rows.push({ kind: "exam", date: exam.date, ...(exam.startMinute !== undefined ? { minute: exam.startMinute } : {}), exam });
+    rows.push({
+      kind: "exam",
+      date: exam.date,
+      ...(exam.startMinute !== undefined ? { minute: exam.startMinute } : {}),
+      exam,
+    });
   }
   return sortRows(rows, limit);
 }

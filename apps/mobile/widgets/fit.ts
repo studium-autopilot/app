@@ -31,7 +31,18 @@ export const FIT_LAYOUT = {
    * heading (12 pt) each row is the time's line, 1, and the name's line (12 pt) beside a 30 pt bar, `rowGap` below the one above
    * it (6, down to 3 where that keeps a third row).
    */
-  row: { gap: 12, bar: 4, barGap: 8, time: 13, detailGap: 6, heading: 14.3, height: 15.5 + 1 + 14.3, rowGap: 6, minRowGap: 3, most: 3 },
+  row: {
+    gap: 12,
+    bar: 4,
+    barGap: 8,
+    time: 13,
+    detailGap: 6,
+    heading: 14.3,
+    height: 15.5 + 1 + 14.3,
+    rowGap: 6,
+    minRowGap: 3,
+    most: 3,
+  },
   /**
    * The lock screen's rectangular widget (its size from Apple's table, `widgetSizes`): its head 1–2 lines, then the countdown 15 pt
    * and the date 13 pt.
@@ -84,7 +95,8 @@ export function setText(forms: readonly string[], room: Room, sizes: readonly nu
   const held = Math.max(1, Math.floor(room.height / lineHeight(size)));
   const kept = lines.slice(0, Math.min(held, over === -1 ? lines.length : over + 1));
   const last = kept.length - 1;
-  if (last >= 0 && (kept.length < lines.length || over !== -1)) kept[last] = cutLine(kept[last] ?? "", width, face, MEASURED_AT);
+  if (last >= 0 && (kept.length < lines.length || over !== -1))
+    kept[last] = cutLine(kept[last] ?? "", width, face, MEASURED_AT);
   return { text: kept.join("\n"), size, lines: Math.max(1, kept.length) };
 }
 
@@ -120,7 +132,10 @@ export function smallTitleRoom(small: WidgetSize, note: boolean): Room {
   const L = FIT_LAYOUT;
   const S = L.small;
   const content = small.height - 2 * L.margin;
-  return { width: small.width - 2 * L.margin, height: content - S.label - S.titleTop - S.day - S.meta - (note ? S.note : 0) };
+  return {
+    width: small.width - 2 * L.margin,
+    height: content - S.label - S.titleTop - S.day - S.meta - (note ? S.note : 0),
+  };
 }
 
 /** The medium widget's tile's room for its title. */

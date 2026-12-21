@@ -8,7 +8,8 @@ export function knownTexts(list) {
   const known = new Map();
   if (!list || !Array.isArray(list.packages) || !Array.isArray(list.texts)) return known;
   for (const { name, version, text } of list.packages) {
-    if (typeof name === "string" && typeof list.texts[text] === "string") known.set(`${name}@${version}`, list.texts[text]);
+    if (typeof name === "string" && typeof list.texts[text] === "string")
+      known.set(`${name}@${version}`, list.texts[text]);
   }
   return known;
 }
@@ -28,7 +29,9 @@ export function textSource(known, { offline, fetch, list }) {
     const kept = known.get(`${name}@${version}`);
     if (kept !== undefined) return kept;
     if (offline) {
-      throw new Error(`${name}@${version}: not in ${list} yet, and --offline downloads nothing: run node scripts/licenses.mjs and commit its output`);
+      throw new Error(
+        `${name}@${version}: not in ${list} yet, and --offline downloads nothing: run node scripts/licenses.mjs and commit its output`,
+      );
     }
     return fetch(...paths);
   };

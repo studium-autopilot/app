@@ -12,14 +12,28 @@ export function LeaveSheet() {
   const { studyStart, leaveSemesters } = study.profile;
   const toggle = (name: SemesterName) =>
     void actions.updateProfile({
-      leaveSemesters: leaveSemesters.includes(name) ? leaveSemesters.filter((s) => s !== name) : [...leaveSemesters, name].sort(compareSemesters),
+      leaveSemesters: leaveSemesters.includes(name)
+        ? leaveSemesters.filter((s) => s !== name)
+        : [...leaveSemesters, name].sort(compareSemesters),
     });
   return (
     <SheetScreen title="Urlaubssemester">
       <RowGroup>
         {leaveChoices(studyStart, today, leaveSemesters).map((name) => {
           const marked = leaveSemesters.includes(name);
-          return <Row key={name} title={name} end={{ kind: "select", checked: marked, onToggle: () => toggle(name), label: `${name} als Urlaubssemester` }} onPress={() => toggle(name)} />;
+          return (
+            <Row
+              key={name}
+              title={name}
+              end={{
+                kind: "select",
+                checked: marked,
+                onToggle: () => toggle(name),
+                label: `${name} als Urlaubssemester`,
+              }}
+              onPress={() => toggle(name)}
+            />
+          );
         })}
       </RowGroup>
     </SheetScreen>

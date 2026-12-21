@@ -68,7 +68,10 @@ function PopStack() {
 
 export function hostComponent(type: string) {
   return function Host(props: Record<string, unknown>) {
-    const rawStyle = typeof props.style === "function" ? (props.style as (s: { pressed: boolean }) => unknown)({ pressed: false }) : props.style;
+    const rawStyle =
+      typeof props.style === "function"
+        ? (props.style as (s: { pressed: boolean }) => unknown)({ pressed: false })
+        : props.style;
     const node: UiNode = { type, props, style: flattenStyle(rawStyle), children: [] };
     const parent = capture.stack[capture.stack.length - 1];
     if (parent) parent.children.push(node);
@@ -104,7 +107,7 @@ export const rnMocks = {
       get OS() {
         return testEnv.os;
       },
-      select: <T,>(map: Record<string, T>) => map[testEnv.os] ?? map.default,
+      select: <T>(map: Record<string, T>) => map[testEnv.os] ?? map.default,
     },
     StyleSheet: {
       create: <T extends Record<string, unknown>>(s: T): T => s,
@@ -113,7 +116,12 @@ export const rnMocks = {
       absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
     },
     useColorScheme: () => testEnv.scheme,
-    useWindowDimensions: () => ({ width: testEnv.width, height: testEnv.height, scale: 3, fontScale: testEnv.fontScale }),
+    useWindowDimensions: () => ({
+      width: testEnv.width,
+      height: testEnv.height,
+      scale: 3,
+      fontScale: testEnv.fontScale,
+    }),
     AccessibilityInfo: {
       announceForAccessibility: (msg: string) => testEnv.announced.push(msg),
       isReduceMotionEnabled: async () => false,

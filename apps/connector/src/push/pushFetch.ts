@@ -5,11 +5,19 @@
  */
 
 /** Apple's two APNs environments, Google's OAuth token endpoint and FCM. */
-export const PUSH_HOSTS: ReadonlySet<string> = new Set(["api.push.apple.com", "api.sandbox.push.apple.com", "oauth2.googleapis.com", "fcm.googleapis.com"]);
+export const PUSH_HOSTS: ReadonlySet<string> = new Set([
+  "api.push.apple.com",
+  "api.sandbox.push.apple.com",
+  "oauth2.googleapis.com",
+  "fcm.googleapis.com",
+]);
 const TIMEOUT_MS = 5_000;
 
 /** An answer of a push host, or null when the request was refused here, failed or timed out. */
-export type PushFetch = (url: string, init: { method: "POST"; headers: Record<string, string>; body: string }) => Promise<Response | null>;
+export type PushFetch = (
+  url: string,
+  init: { method: "POST"; headers: Record<string, string>; body: string },
+) => Promise<Response | null>;
 
 export function pushFetch(fetcher: typeof fetch): PushFetch {
   return async (url, init) => {
@@ -19,9 +27,19 @@ export function pushFetch(fetcher: typeof fetch): PushFetch {
     } catch {
       return null;
     }
-    if (parsed.protocol !== "https:" || parsed.port !== "" || parsed.username !== "" || !PUSH_HOSTS.has(parsed.hostname)) return null;
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.port !== "" ||
+      parsed.username !== "" ||
+      !PUSH_HOSTS.has(parsed.hostname)
+    )
+      return null;
     try {
-      const response = await fetcher(parsed.href, { ...init, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const response = await fetcher(parsed.href, {
+        ...init,
+        redirect: "manual",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
       return response.status >= 300 && response.status < 400 ? null : response;
     } catch {
       return null;

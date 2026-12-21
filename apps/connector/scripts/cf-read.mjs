@@ -25,30 +25,54 @@ async function zone(name) {
 const answers = {
   async zone(name) {
     const found = await zone(name);
-    return found ? { name: found.name, status: found.status, plan: found.plan?.name ?? null, name_servers: found.name_servers ?? [] } : { missing: true };
+    return found
+      ? {
+          name: found.name,
+          status: found.status,
+          plan: found.plan?.name ?? null,
+          name_servers: found.name_servers ?? [],
+        }
+      : { missing: true };
   },
   async domain(hostname) {
     const domains = await customDomains(hostname);
-    return domains.map((domain) => ({ hostname: domain.hostname, service: domain.service, environment: domain.environment, zone_name: domain.zone_name, enabled: domain.enabled, previews_enabled: domain.previews_enabled }));
+    return domains.map((domain) => ({
+      hostname: domain.hostname,
+      service: domain.service,
+      environment: domain.environment,
+      zone_name: domain.zone_name,
+      enabled: domain.enabled,
+      previews_enabled: domain.previews_enabled,
+    }));
   },
   async dns(zoneName, hostname) {
     const found = await zone(zoneName);
     if (!found) return { missing: true };
     const records = await get(`/zones/${found.id}/dns_records?name.exact=${encodeURIComponent(hostname)}&per_page=100`);
-    return records.map((record) => ({ type: record.type, name: record.name, content: record.content, proxied: record.proxied }));
+    return records.map((record) => ({
+      type: record.type,
+      name: record.name,
+      content: record.content,
+      proxied: record.proxied,
+    }));
   },
   async subdomain() {
     const found = await get(`/accounts/${await account()}/workers/subdomain`, NOT_FOUND);
     return typeof found?.subdomain === "string" ? { subdomain: found.subdomain } : { missing: true };
   },
   async "workers-dev"(worker) {
-    const found = await get(`/accounts/${await account()}/workers/scripts/${encodeURIComponent(worker)}/subdomain`, NOT_FOUND);
+    const found = await get(
+      `/accounts/${await account()}/workers/scripts/${encodeURIComponent(worker)}/subdomain`,
+      NOT_FOUND,
+    );
     return found ? { enabled: found.enabled, previews_enabled: found.previews_enabled } : { missing: true };
   },
 };
 
 if (!Object.hasOwn(answers, question) || rest.length !== answers[question].length) {
-  console.error("usage: cf-read.mjs zone <zone> | domain <hostname> | dns <zone> <hostname> | subdomain | workers-dev <worker>");
+  console.error(
+    "usage: cf-read.mjs zone <zone> | domain <hostname> | dns <zone> <hostname> | subdomain | workers-dev <worker>",
+  );
   process.exit(2);
 }
 console.log(JSON.stringify(await answers[question](...rest)));

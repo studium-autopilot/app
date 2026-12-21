@@ -22,20 +22,37 @@ type Handle = Awaited<ReturnType<typeof testHandler>>["handle"];
 /** A file access that answers `answer` and records what it was asked. */
 function stubFile(answer: FileFetch | (() => FileFetch)) {
   const asked: FileRequest[] = [];
-  const file: FileAccess = { fetch: async (request) => (asked.push(request), typeof answer === "function" ? answer() : answer) };
+  const file: FileAccess = {
+    fetch: async (request) => (asked.push(request), typeof answer === "function" ? answer() : answer),
+  };
   return { file, asked };
 }
 
 /** A file of `length` bytes as the access hands it on: its base64 in chunks of 3 × 1,000 bytes. */
-function served(length: number, type: "application/pdf" | "image/png" = "application/pdf"): Extract<FileFetch, { kind: "file" }> & { bytes: Uint8Array } {
+function served(
+  length: number,
+  type: "application/pdf" | "image/png" = "application/pdf",
+): Extract<FileFetch, { kind: "file" }> & { bytes: Uint8Array } {
   const { file } = testFile(length);
   const base64: Uint8Array[] = [];
   for (let at = 0; at < length; at += 3_000) base64.push(base64Ascii(file.subarray(at, at + 3_000)));
-  return { kind: "file", about: { name: "Testfolien 3.pdf", type, bytes: length, pages: 4 }, base64, storedAt: Date.UTC(2026, 10, 16, 13, 2), mark: "file-0123456789abcdefghijkl", bytes: file };
+  return {
+    kind: "file",
+    about: { name: "Testfolien 3.pdf", type, bytes: length, pages: 4 },
+    base64,
+    storedAt: Date.UTC(2026, 10, 16, 13, 2),
+    mark: "file-0123456789abcdefghijkl",
+    bytes: file,
+  };
 }
 
 const listOf = async (handle: Handle) => {
-  const response = await handle(request({ headers: { authorization: "Bearer test", "mcp-protocol-version": "2025-06-18" }, body: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} } }));
+  const response = await handle(
+    request({
+      headers: { authorization: "Bearer test", "mcp-protocol-version": "2025-06-18" },
+      body: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
+    }),
+  );
   return (JSON.parse(response.body) as { result: { tools: { name: string }[] } }).result.tools;
 };
 
@@ -50,7 +67,9 @@ describe("the tool list", () => {
   });
 
   it("offers nothing to an access with a file access but no text pack: the ids come from search_documents", async () => {
-    const names = (await listOf((await testHandler({ file: stubFile({ kind: "busy" }).file })).handle)).map((tool) => tool.name);
+    const names = (await listOf((await testHandler({ file: stubFile({ kind: "busy" }).file })).handle)).map(
+      (tool) => tool.name,
+    );
     expect(names).not.toContain("get_document");
   });
 });
@@ -61,12 +80,32 @@ describe("a file in the answer", () => {
     const { file: access, asked } = stubFile(file);
     const { handle } = await testHandler({ text: await textLoad(), file: access });
     const response = await handle(
-      request({ headers: { authorization: "Bearer test", "mcp-protocol-version": "2025-06-18" }, body: { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "get_document", arguments: { document: "9001", pages: "2-3" } } } }),
+      request({
+        headers: { authorization: "Bearer test", "mcp-protocol-version": "2025-06-18" },
+        body: {
+          jsonrpc: "2.0",
+          id: 7,
+          method: "tools/call",
+          params: { name: "get_document", arguments: { document: "9001", pages: "2-3" } },
+        },
+      }),
     );
     expect([response.status, response.body, response.parts?.length]).toEqual([200, "", file.base64.length + 2]);
-    const result = (JSON.parse(bodyText(response)) as { id: number; result: { content: Record<string, unknown>[]; structuredContent: Record<string, unknown> } }).result;
+    const result = (
+      JSON.parse(bodyText(response)) as {
+        id: number;
+        result: { content: Record<string, unknown>[]; structuredContent: Record<string, unknown> };
+      }
+    ).result;
     expect(asked).toEqual([{ document: "9001", pages: [2, 3] }]);
-    expect(result.content[1]).toEqual({ type: "resource", resource: { uri: "studium-autopilot://document/9001?pages=2-3", mimeType: "application/pdf", blob: Buffer.from(file.bytes).toString("base64") } });
+    expect(result.content[1]).toEqual({
+      type: "resource",
+      resource: {
+        uri: "studium-autopilot://document/9001?pages=2-3",
+        mimeType: "application/pdf",
+        blob: Buffer.from(file.bytes).toString("base64"),
+      },
+    });
     expect(result.structuredContent).toEqual({
       as_of: { source: "student's device", sent: expect.any(String) },
       document: "9001",
@@ -91,18 +130,36 @@ describe("a file in the answer", () => {
     const { handle } = await testHandler({ text: await textLoad(), file: stubFile(file).file });
     const response = await handle(
       request({
-        headers: { authorization: "Bearer test", "mcp-protocol-version": "2026-07-28", "mcp-method": "tools/call", "mcp-name": "get_document" },
+        headers: {
+          authorization: "Bearer test",
+          "mcp-protocol-version": "2026-07-28",
+          "mcp-method": "tools/call",
+          "mcp-name": "get_document",
+        },
         body: {
           jsonrpc: "2.0",
           id: 1,
           method: "tools/call",
-          params: { name: "get_document", arguments: { document: "9001" }, _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} } },
+          params: {
+            name: "get_document",
+            arguments: { document: "9001" },
+            _meta: {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientCapabilities": {},
+            },
+          },
         },
       }),
     );
-    const result = (JSON.parse(bodyText(response)) as { result: { resultType: string; content: Record<string, unknown>[] } }).result;
+    const result = (
+      JSON.parse(bodyText(response)) as { result: { resultType: string; content: Record<string, unknown>[] } }
+    ).result;
     expect(result.resultType).toBe("complete");
-    expect(result.content[1]).toEqual({ type: "image", data: Buffer.from(file.bytes).toString("base64"), mimeType: "image/png" });
+    expect(result.content[1]).toEqual({
+      type: "image",
+      data: Buffer.from(file.bytes).toString("base64"),
+      mimeType: "image/png",
+    });
   });
 
   it("keeps its text under the cap when cleaning lengthens the names: a path whose characters NFKC makes many", async () => {
@@ -118,7 +175,11 @@ describe("a file in the answer", () => {
     const file = { mark: "file-x", uri: "u", mimeType: "application/pdf", base64: [] };
     expect(() => rpcFileResult(1, { content: [] }, file)).toThrow();
     expect(() => rpcFileResult(1, { content: ["file-x", "file-x"] }, file)).toThrow();
-    expect(rpcFileResult(1, { content: ["file-x"] }, { ...file, base64: [new Uint8Array([0x41])] }).parts).toEqual(['{"jsonrpc":"2.0","id":1,"result":{"content":["', new Uint8Array([0x41]), '"]}}']);
+    expect(rpcFileResult(1, { content: ["file-x"] }, { ...file, base64: [new Uint8Array([0x41])] }).parts).toEqual([
+      '{"jsonrpc":"2.0","id":1,"result":{"content":["',
+      new Uint8Array([0x41]),
+      '"]}}',
+    ]);
   });
 });
 
@@ -139,7 +200,13 @@ describe("when the file doesn't come", () => {
     for (const [fetched, code, reason] of cases) {
       const { handle } = await testHandler({ text: await textLoad(), file: stubFile(fetched).file });
       const result = await callTool(handle, "get_document", { document: "9001" });
-      const error = errorOf(result) as { code: string; reason?: string; text_available?: boolean; message: string; hint: string };
+      const error = errorOf(result) as {
+        code: string;
+        reason?: string;
+        text_available?: boolean;
+        message: string;
+        hint: string;
+      };
       expect([error.code, error.reason, error.text_available], JSON.stringify(fetched)).toEqual([code, reason, true]);
       expect(error.hint, JSON.stringify(fetched)).toContain("read_document");
       expect(error.message.length * error.hint.length, JSON.stringify(fetched)).toBeGreaterThan(0);
@@ -158,14 +225,21 @@ describe("when the file doesn't come", () => {
     const { file, asked } = stubFile({ kind: "busy" });
     const { handle } = await testHandler({ text: await textLoad(), file });
     expect(errorOf(await callTool(handle, "get_document", { document: "4711" })).code).toBe("invalid_argument");
-    expect(errorOf(await callTool(handle, "get_document", { document: "9002", pages: "3" })).message).toBe("The document has 2 pages.");
+    expect(errorOf(await callTool(handle, "get_document", { document: "9002", pages: "3" })).message).toBe(
+      "The document has 2 pages.",
+    );
     expect(asked).toEqual([]);
   });
 });
 
 describe("readPages", () => {
   it("reads 5, 5-7 and 5–7, nothing for empty, and refuses the rest", () => {
-    expect([readPages(""), readPages("5"), readPages(" 5-7 "), readPages("5–7")]).toEqual([null, [5, 5], [5, 7], [5, 7]]);
+    expect([readPages(""), readPages("5"), readPages(" 5-7 "), readPages("5–7")]).toEqual([
+      null,
+      [5, 5],
+      [5, 7],
+      [5, 7],
+    ]);
     for (const bad of ["0", "7-5", "1-10000", "fünf", "5,7", "-3"]) expect(readPages(bad), bad).toBe("bad");
   });
 });

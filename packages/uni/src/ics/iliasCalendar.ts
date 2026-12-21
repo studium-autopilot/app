@@ -7,7 +7,13 @@
  * - Everything else as written: sessions, course and group start and end (course titles can carry the join password, which
  *   `packages/core` cuts), other objects' dates.
  */
-import type { IliasCalendarEntry, IliasDeadline, IliasDeadlineKind, IliasGroupWindow, IsoDate } from "@studium-autopilot/core";
+import type {
+  IliasCalendarEntry,
+  IliasDeadline,
+  IliasDeadlineKind,
+  IliasGroupWindow,
+  IsoDate,
+} from "@studium-autopilot/core";
 import { addDays } from "@studium-autopilot/core";
 import { ILIAS_ORIGIN } from "../config";
 import { expandCalendar } from "./expand";
@@ -77,7 +83,11 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
     const summary = occurrence.event.summary.trim();
     const window = target?.type === "grp" ? WINDOW.exec(summary) : null;
     if (target && window) {
-      const pair = windows.get(target.ref) ?? { ref: target.ref, title: summary.slice(0, window.index).trim(), url: `${ILIAS_ORIGIN}/goto.php/grp/${target.ref}` };
+      const pair = windows.get(target.ref) ?? {
+        ref: target.ref,
+        title: summary.slice(0, window.index).trim(),
+        url: `${ILIAS_ORIGIN}/goto.php/grp/${target.ref}`,
+      };
       const minute = occurrence.startMinute ?? undefined;
       const opens = window[1]?.toLowerCase() === "beginn";
       windows.set(target.ref, {
@@ -122,5 +132,13 @@ export function iliasCalendar(text: string, options: IliasCalendarOptions): Ilia
   }
   counts.windows = windows.size;
   counts.entries = entries.length;
-  return { kind: "calendar", deadlines, windows: [...windows.values()], entries, counts, complete: calendar.complete, warnings: expansion.warnings };
+  return {
+    kind: "calendar",
+    deadlines,
+    windows: [...windows.values()],
+    entries,
+    counts,
+    complete: calendar.complete,
+    warnings: expansion.warnings,
+  };
 }

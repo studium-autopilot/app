@@ -40,8 +40,10 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
 
   /** Why a write can't go in now, or null when it may. */
   function refusal(state: PlanInboxState, now: number, day: string, bytes: number): PlanWrite | null {
-    if (state.waiting >= MAX_PLAN_ENTRIES || state.bytes + bytes > MAX_SEALED_PLAN_BYTES) return { kind: "full", waiting: state.waiting };
-    if (state.sentToday >= PLAN_WRITES_PER_DAY) return { kind: "limited", retryAfter: Math.max(1, Math.ceil((berlinToUtc(addDays(day, 1), 0) - now) / 1000)) };
+    if (state.waiting >= MAX_PLAN_ENTRIES || state.bytes + bytes > MAX_SEALED_PLAN_BYTES)
+      return { kind: "full", waiting: state.waiting };
+    if (state.sentToday >= PLAN_WRITES_PER_DAY)
+      return { kind: "limited", retryAfter: Math.max(1, Math.ceil((berlinToUtc(addDays(day, 1), 0) - now) / 1000)) };
     return state.grantLive ? null : { kind: "ended" };
   }
 
@@ -57,14 +59,22 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
         const day = berlinToday(clock);
         const state = await plans.state(linkId, grantId, day, now);
         if (state === null) return { kind: "ended" };
-        if (state.own !== null && (await same(state, json))) return { kind: "unchanged", id: state.own.id, expiresAt: state.own.expiresAt, waiting: state.waiting };
+        if (state.own !== null && (await same(state, json)))
+          return { kind: "unchanged", id: state.own.id, expiresAt: state.own.expiresAt, waiting: state.waiting };
         const refused = refusal(state, now, day, bytes);
         if (refused !== null) return refused;
         const id = randomId(platform);
         const expiresAt = now + PLAN_CHANGE_DAYS * DAY_MS;
         const sealed = await sealPackedChange(platform, key, linkId, id, packed);
-        const rules = { now, day, perDay: PLAN_WRITES_PER_DAY, maxEntries: MAX_PLAN_ENTRIES, maxBytes: MAX_SEALED_PLAN_BYTES };
-        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed }, rules)) return { kind: "queued", id, expiresAt, waiting: state.waiting + 1 };
+        const rules = {
+          now,
+          day,
+          perDay: PLAN_WRITES_PER_DAY,
+          maxEntries: MAX_PLAN_ENTRIES,
+          maxBytes: MAX_SEALED_PLAN_BYTES,
+        };
+        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed }, rules))
+          return { kind: "queued", id, expiresAt, waiting: state.waiting + 1 };
       }
       return { kind: "busy" };
     },

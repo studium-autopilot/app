@@ -48,7 +48,12 @@ export interface OverallGrade {
  * The share each block's grades count with: 1, or less where the student passed more in it (or in a sum of blocks) than it takes
  * and hasn't yet marked the rest as Zusatzleistung (`rules/cap.ts`), so a block never weighs more than it counts.
  */
-function blockShares(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): Map<BlockId, number> {
+function blockShares(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  choice: TrackChoice,
+  courses: readonly OwnCourse[],
+): Map<BlockId, number> {
   const rules = trackRules(catalog, choice);
   const done = new Map<BlockId, number>();
   const add = (id: BlockId, ects: number) => done.set(id, (done.get(id) ?? 0) + ects);
@@ -66,7 +71,12 @@ function blockShares(catalog: ProgrammeCatalog, states: readonly ModuleState[], 
  * Passed courses with ECTS in their `own` block, unless the block's module (SQ100) stands for them, each with the ECTS that count:
  * a block counts at most its maximum (as `ectsSummary` does), so a course past it counts only with what is left of it.
  */
-function countedCourses(catalog: ProgrammeCatalog, states: readonly ModuleState[], courses: readonly OwnCourse[], choice: TrackChoice) {
+function countedCourses(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  courses: readonly OwnCourse[],
+  choice: TrackChoice,
+) {
   const own = trackRules(catalog, choice).blocks.filter((block) => block.pool.kind === "own");
   const left = new Map(own.map((block) => [block.id, block.ects.max]));
   return courses.flatMap((course) => {
@@ -81,7 +91,12 @@ function countedCourses(catalog: ProgrammeCatalog, states: readonly ModuleState[
 }
 
 /** The counted courses with a grade. */
-function gradedCourses(catalog: ProgrammeCatalog, states: readonly ModuleState[], courses: readonly OwnCourse[], choice: TrackChoice) {
+function gradedCourses(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  courses: readonly OwnCourse[],
+  choice: TrackChoice,
+) {
   return countedCourses(catalog, states, courses, choice).flatMap((course) =>
     course.grade === undefined ? [] : [{ block: course.block, ects: course.ects, grade: course.grade }],
   );
@@ -121,22 +136,31 @@ export function overallGrade(
   }
   for (const course of gradedCourses(catalog, states, courses, choice)) {
     const group = rule.groups.findIndex((g) => g.blocks.includes(course.block));
-    if (group >= 0 && withinScale(scale, course.grade) && passes(scale, course.grade)) entries[group]?.push({ ects: course.ects * share(course.block), grade: course.grade });
+    if (group >= 0 && withinScale(scale, course.grade) && passes(scale, course.grade))
+      entries[group]?.push({ ects: course.ects * share(course.block), grade: course.grade });
   }
   const means = rule.groups.map((group, index) => {
     const list = entries[index] ?? [];
     const ects = list.reduce((total, e) => total + e.ects, 0);
-    return { weight: group.weight, ects, mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects };
+    return {
+      weight: group.weight,
+      ects,
+      mean: ects === 0 ? null : list.reduce((total, e) => total + e.ects * e.grade, 0) / ects,
+    };
   });
   if (rule.parts) {
     const totals = groupTotals(catalog, states, choice, courses);
-    const combined = partsGrade(rule.parts, means.map((m, index) => ({ ...m, total: totals[index] ?? 0 })));
+    const combined = partsGrade(
+      rule.parts,
+      means.map((m, index) => ({ ...m, total: totals[index] ?? 0 })),
+    );
     const groups = means.map((m, index) => ({ ...m, weight: combined.groupWeights[index] ?? 0 }));
     const grade = combined.raw === null ? null : truncateDecimals(combined.raw, scale.decimals);
     const mixed = rule.parts.some((part) => part.scale) ? { mixedScales: true as const } : {};
     return { grade, groups, parts: combined.parts, ...mixed, invalid, missing };
   }
-  const factors = rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
+  const factors =
+    rule.weighting === "factor" ? factorShares(rule.groups, groupTotals(catalog, states, choice, courses)) : null;
   const groups = means.map((m, index): GroupMean => ({ ...m, weight: factors?.[index] ?? m.weight }));
   // Factors weigh the ECTS graded so far; shares weigh the groups that have grades.
   const weightOf = (g: GroupMean, index: number) => (factors ? (rule.groups[index]?.weight ?? 0) * g.ects : g.weight);
@@ -165,7 +189,12 @@ function factorShares(groups: readonly { weight: number }[], totals: readonly nu
  * grade (ungraded, or recognised as "bestanden") are only those the block's graded modules and its open room can't fill, so a
  * block over its cap keeps its graded ECTS; less the counted courses without a grade; never below 0.
  */
-export function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleState[], choice: TrackChoice, courses: readonly OwnCourse[]): number[] {
+export function groupTotals(
+  catalog: ProgrammeCatalog,
+  states: readonly ModuleState[],
+  choice: TrackChoice,
+  courses: readonly OwnCourse[],
+): number[] {
   const rules = trackRules(catalog, choice);
   const planned = new Map<string, number>();
   const ungraded = new Map<string, number>();
@@ -184,7 +213,10 @@ export function groupTotals(catalog: ProgrammeCatalog, states: readonly ModuleSt
     if (listed || done) add(ungraded, assigned.id, module.ects);
   }
   // Each block holds what the plan puts in it within its range, and blocks under a sum at most the sum's maximum.
-  const held = countedEcts(rules, new Map(rules.blocks.map((block) => [block.id, Math.max(block.ects.min, planned.get(block.id) ?? 0)]))).blocks;
+  const held = countedEcts(
+    rules,
+    new Map(rules.blocks.map((block) => [block.id, Math.max(block.ects.min, planned.get(block.id) ?? 0)])),
+  ).blocks;
   const totals = rules.grade.groups.map((group) =>
     group.blocks.reduce((total, id) => {
       const holds = held.get(id)?.counted;

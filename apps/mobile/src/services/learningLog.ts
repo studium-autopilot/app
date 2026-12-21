@@ -43,11 +43,18 @@ export interface Rated {
  * the card's history as the transaction sees it: a sync that merged another device's events of the card a moment earlier counts,
  * and a state worked out before the transaction never overwrites it. Then the in-memory tables.
  */
-async function logCardEvent<B extends EventBody>(rt: Runtime, body: B, cardId: CardId): Promise<{ eventId: string; state: CardState }> {
+async function logCardEvent<B extends EventBody>(
+  rt: Runtime,
+  body: B,
+  cardId: CardId,
+): Promise<{ eventId: string; state: CardState }> {
   const { event, clock, state, reviews } = await writeEvent(rt, body, async (tx, { event, clock }) => {
     await insertEvent(tx, event);
     const result = replay(await eventsForCard(tx, cardId), new Set([cardId]), await loadOptionVersions(tx));
-    const replayed = { state: result.states.get(cardId) ?? newCardState(), reviews: result.reviews.filter((r) => r.cardId === cardId) };
+    const replayed = {
+      state: result.states.get(cardId) ?? newCardState(),
+      reviews: result.reviews.filter((r) => r.cardId === cardId),
+    };
     await putCardState(tx, cardId, replayed.state);
     await replaceReviews(tx, cardId, replayed.reviews);
     return { event, clock, ...replayed };
@@ -61,7 +68,10 @@ async function logCardEvent<B extends EventBody>(rt: Runtime, body: B, cardId: C
     states,
     reviews: [...others, ...reviews],
     // A copy loaded under another id (before a rename) holds nothing of this one's log.
-    clock: held.device === clock.device ? { ...clock, nextSeq: Math.max(clock.nextSeq, held.nextSeq), lastT: Math.max(clock.lastT, held.lastT) } : clock,
+    clock:
+      held.device === clock.device
+        ? { ...clock, nextSeq: Math.max(clock.nextSeq, held.nextSeq), lastT: Math.max(clock.lastT, held.lastT) }
+        : clock,
   };
   return { eventId: event.id, state };
 }

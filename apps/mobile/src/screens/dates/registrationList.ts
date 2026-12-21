@@ -37,7 +37,9 @@ const AXIS_CLOSED_DAYS = 7;
  * would the windows that closed weeks ago.
  */
 export function axisWindows(list: readonly Registration[], today: IsoDate): Registration[] {
-  const recent = list.filter((r) => r.phase !== "closed" || (r.closes ?? r.from ?? today) >= addDays(today, -AXIS_CLOSED_DAYS));
+  const recent = list.filter(
+    (r) => r.phase !== "closed" || (r.closes ?? r.from ?? today) >= addDays(today, -AXIS_CLOSED_DAYS),
+  );
   const open = recent.filter((r) => !registered(r));
   return open.length ? open : recent.length ? recent : [...list];
 }
@@ -50,14 +52,16 @@ export function axisWindows(list: readonly Registration[], today: IsoDate): Regi
  * window without either end says nothing the "offen" group doesn't.
  */
 export function windowWhen(r: Registration, today: IsoDate): string | null {
-  const at = (day: IsoDate, minute: number | undefined) => `${shortDate(day, today)}${minute !== undefined ? `, ${time(minute)}` : ""}`;
+  const at = (day: IsoDate, minute: number | undefined) =>
+    `${shortDate(day, today)}${minute !== undefined ? `, ${time(minute)}` : ""}`;
   const until = r.closes ? at(r.closes, r.untilMinute) : null;
   const from = r.from ? at(r.from, r.fromMinute) : null;
   if (r.phase === "open") {
     const since = from ? `läuft seit ${from}` : "läuft";
     return until ? joinParts(since, `bis ${until}`, distance(r.closes ?? today, today)) : from ? since : null;
   }
-  if (r.phase === "upcoming") return r.from ? joinParts(`ab ${from}`, distance(r.from, today), until && `bis ${until}`) : "demnächst";
+  if (r.phase === "upcoming")
+    return r.from ? joinParts(`ab ${from}`, distance(r.from, today), until && `bis ${until}`) : "demnächst";
   if (!until) return "vorbei";
   return joinParts(from ? `${from} – ${until}` : `bis ${until}`, distance(r.closes ?? today, today));
 }
@@ -72,11 +76,15 @@ export function closesSoon(r: Registration, today: IsoDate): boolean {
  * so the accent), "angemeldet" (done, so green), "geschätzt" (amber, as on every row: the window's days are a guess, as
  * Obsidian's table marked them). Never a word the title says ("Tutorium Gruppe 2", "Prüfungsanmeldung").
  */
-export function windowStates(r: Registration, options: { mixed: boolean; group: string | undefined }): { label: string; tone: Tone }[] {
+export function windowStates(
+  r: Registration,
+  options: { mixed: boolean; group: string | undefined },
+): { label: string; tone: Tone }[] {
   const title = eventTitle(r.event).toLowerCase();
   const says = (word: string) => title.includes(word.toLowerCase());
   const states: { label: string; tone: Tone }[] = [];
-  if (options.mixed && r.event.registration?.kind === "exam" && !says("Prüfung")) states.push({ label: "Prüfung", tone: "neutral" });
+  if (options.mixed && r.event.registration?.kind === "exam" && !says("Prüfung"))
+    states.push({ label: "Prüfung", tone: "neutral" });
   if (options.group && !says(options.group)) states.push({ label: options.group, tone: "accent" });
   if (registered(r)) states.push({ label: "angemeldet", tone: "good" });
   const guess = guessState(r.event);
@@ -86,5 +94,7 @@ export function windowStates(r: Registration, options: { mixed: boolean; group: 
 
 /** Exam and course registrations side by side in one group: only then does "Prüfung" tell rows apart. */
 export function mixesKinds(items: readonly Registration[]): boolean {
-  return items.some((r) => r.event.registration?.kind === "exam") && items.some((r) => r.event.registration?.kind !== "exam");
+  return (
+    items.some((r) => r.event.registration?.kind === "exam") && items.some((r) => r.event.registration?.kind !== "exam")
+  );
 }

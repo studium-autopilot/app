@@ -28,7 +28,8 @@ export function chooseFrom(title: string | undefined, options: readonly MenuOpti
 
 export const newCard = (deckId: string) => router.push({ pathname: "/karte", params: { deck: deckId } });
 export const importCards = (deckId: string) => router.push({ pathname: "/import", params: { deck: deckId } });
-export const learn = (deckId?: string) => router.push({ pathname: "/lernsitzung", params: deckId ? { deck: deckId } : {} });
+export const learn = (deckId?: string) =>
+  router.push({ pathname: "/lernsitzung", params: deckId ? { deck: deckId } : {} });
 
 /** A check ("Abfragen") of every learnt card, a module's (its limit key) or one deck's. */
 export const checkCards = (scope: { module: string } | { deck: string } | null = null) =>
@@ -40,8 +41,11 @@ export const checkCards = (scope: { module: string } | { deck: string } | null =
  */
 export function openCheckMenu(learning: LearningSnapshot) {
   const groups = new Map<string, string>();
-  for (const row of learning.decks) if (row.learntCount && !row.deck.paused) groups.set(limitKey(row.deck), row.deck.moduleCode ?? row.deck.title);
-  const open = [...groups].map(([key, label]) => ({ key, label, open: learning.check({ limitKey: key }).open })).filter((g) => g.open);
+  for (const row of learning.decks)
+    if (row.learntCount && !row.deck.paused) groups.set(limitKey(row.deck), row.deck.moduleCode ?? row.deck.title);
+  const open = [...groups]
+    .map(([key, label]) => ({ key, label, open: learning.check({ limitKey: key }).open }))
+    .filter((g) => g.open);
   if (open.length < 2) return checkCards(open[0] ? { module: open[0].key } : null);
   chooseFrom("Abfragen: vergessene Karten gehen zurück zu Lernen", [
     { label: `Alle gelernten Karten (${learning.check(null).open})`, onPress: () => checkCards() },
@@ -76,7 +80,10 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
           undefined,
           [
             { text: "Abbrechen", style: "cancel" },
-            { text: "Sichern", onPress: (title?: string) => void (title?.trim() && actions.updateDeck(deck.id, { title })) },
+            {
+              text: "Sichern",
+              onPress: (title?: string) => void (title?.trim() && actions.updateDeck(deck.id, { title })),
+            },
           ],
           "plain-text",
           deck.title,
@@ -87,10 +94,16 @@ export function openDeckMenu(row: DeckRow, modules: readonly string[], actions: 
       onPress: () =>
         chooseFrom("Modul", [
           { label: "ohne Modul", onPress: () => void actions.updateDeck(deck.id, { moduleCode: null }) },
-          ...choices.map((code) => ({ label: code, onPress: () => void actions.updateDeck(deck.id, { moduleCode: code }) })),
+          ...choices.map((code) => ({
+            label: code,
+            onPress: () => void actions.updateDeck(deck.id, { moduleCode: code }),
+          })),
         ]),
     },
-    { label: deck.paused ? "Fortsetzen" : "Pausieren", onPress: () => void actions.updateDeck(deck.id, { paused: !deck.paused }) },
+    {
+      label: deck.paused ? "Fortsetzen" : "Pausieren",
+      onPress: () => void actions.updateDeck(deck.id, { paused: !deck.paused }),
+    },
     {
       label: "Löschen",
       destructive: true,

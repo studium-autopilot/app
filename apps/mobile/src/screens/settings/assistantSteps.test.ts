@@ -19,7 +19,8 @@ describe("guidePosition", () => {
   it("before the choice counts the longest guide, so the count only shrinks once one is picked", () => {
     const longest = Math.max(...ASSISTANT_CHOICES.map((choice) => GUIDES[choice].steps.length));
     expect(guidePosition({ kind: "pick" }, true, null)).toEqual({ index: 1, count: longest + 3 });
-    for (const choice of ASSISTANT_CHOICES) expect(guidePosition({ kind: "pick" }, true, choice).count).toBeLessThanOrEqual(longest + 3);
+    for (const choice of ASSISTANT_CHOICES)
+      expect(guidePosition({ kind: "pick" }, true, choice).count).toBeLessThanOrEqual(longest + 3);
   });
 });
 
@@ -35,17 +36,20 @@ describe("guideTitle", () => {
 });
 
 describe("GUIDES", () => {
-  it.each(ASSISTANT_CHOICES)("%s: every step says what to do in sentences, and the address reaches the assistant", (choice) => {
-    const guide = GUIDES[choice];
-    for (const step of guide.steps) {
-      expect(step.title.length).toBeGreaterThan(0);
-      expect(step.lines.length).toBeGreaterThan(0);
-      for (const line of step.lines) expect(line).toMatch(/\.$/);
-    }
-    const copied = guide.steps.some((step) => step.copy?.some((item) => typeof item.value !== "string"));
-    const typed = guide.steps.some((step) => step.command?.(URL).includes(URL));
-    expect(copied || typed).toBe(true);
-  });
+  it.each(ASSISTANT_CHOICES)(
+    "%s: every step says what to do in sentences, and the address reaches the assistant",
+    (choice) => {
+      const guide = GUIDES[choice];
+      for (const step of guide.steps) {
+        expect(step.title.length).toBeGreaterThan(0);
+        expect(step.lines.length).toBeGreaterThan(0);
+        for (const line of step.lines) expect(line).toMatch(/\.$/);
+      }
+      const copied = guide.steps.some((step) => step.copy?.some((item) => typeof item.value !== "string"));
+      const typed = guide.steps.some((step) => step.command?.(URL).includes(URL));
+      expect(copied || typed).toBe(true);
+    },
+  );
 
   it.each(ASSISTANT_CHOICES)("%s: every shot marks only steps there are, and form shots carry the URL", (choice) => {
     const guide = GUIDES[choice];
@@ -102,17 +106,28 @@ describe("GUIDES", () => {
   it("links only to the vendors' own help and pages over HTTPS", () => {
     for (const choice of ASSISTANT_CHOICES) {
       const { help, steps } = GUIDES[choice];
-      if (help) expect(help.url).toMatch(/^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|support\.google\.com|geminicli\.com|antigravity\.google)\//);
-      for (const step of steps) if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
+      if (help)
+        expect(help.url).toMatch(
+          /^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|support\.google\.com|geminicli\.com|antigravity\.google)\//,
+        );
+      for (const step of steps)
+        if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
     }
   });
 
   it("gives Claude Code, Codex, Antigravity and Gemini CLI the commands their CLIs take, one per step", () => {
-    const commands = (choice: "claudeCode" | "codex" | "antigravity" | "geminiCli") => GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
-    expect(commands("claudeCode")).toEqual([`claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `claude mcp login ${SERVER_NAME}`]);
+    const commands = (choice: "claudeCode" | "codex" | "antigravity" | "geminiCli") =>
+      GUIDES[choice].steps.flatMap((step) => (step.command ? [step.command(URL)] : []));
+    expect(commands("claudeCode")).toEqual([
+      `claude mcp add --transport http --scope user ${SERVER_NAME} ${URL}`,
+      `claude mcp login ${SERVER_NAME}`,
+    ]);
     expect(commands("codex")).toEqual([`codex mcp add ${SERVER_NAME} --url ${URL}`, `codex mcp login ${SERVER_NAME}`]);
     expect(commands("antigravity")).toEqual([`agy mcp add --type http ${SERVER_NAME} ${URL}`, "/mcp"]);
-    expect(commands("geminiCli")).toEqual([`gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`, `/mcp auth ${SERVER_NAME}`]);
+    expect(commands("geminiCli")).toEqual([
+      `gemini mcp add --transport http --scope user ${SERVER_NAME} ${URL}`,
+      `/mcp auth ${SERVER_NAME}`,
+    ]);
     expect(GUIDES.antigravity.steps[2]?.lines[0]).toContain("„agy“");
     expect(GUIDES.antigravity.steps[2]?.aside).toBeUndefined();
     // Antigravity's sign-in ends on its own page with a code the terminal asks for (antigravity.google/docs/mcp).

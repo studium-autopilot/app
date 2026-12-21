@@ -18,7 +18,15 @@ import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
 import type { LoginAttempt } from "../login/attempt";
 import { joinPath, parentPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
-import { documentFileName, downloadExtension, extensionOf, nameKey, newVersionName, uniqueName, type NamingCatalog } from "./names";
+import {
+  documentFileName,
+  downloadExtension,
+  extensionOf,
+  nameKey,
+  newVersionName,
+  uniqueName,
+  type NamingCatalog,
+} from "./names";
 import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
 import { freeName, type RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
@@ -73,17 +81,32 @@ export type DownloadResult =
 
 function itemOf(document: DocumentRow): ContainerItem {
   return {
-    id: document.id, refId: /^\d+$/.test(document.id) ? document.id : null, type: document.type,
-    kind: document.type === "mob" ? "video" : "file", title: document.title, url: document.url, description: "", properties: [],
-    extension: document.extension, size: document.size, modified: null, version: null, blockTitle: "", parentSessionRefId: null,
-    session: null, member: null,
+    id: document.id,
+    refId: /^\d+$/.test(document.id) ? document.id : null,
+    type: document.type,
+    kind: document.type === "mob" ? "video" : "file",
+    title: document.title,
+    url: document.url,
+    description: "",
+    properties: [],
+    extension: document.extension,
+    size: document.size,
+    modified: null,
+    version: null,
+    blockTitle: "",
+    parentSessionRefId: null,
+    session: null,
+    member: null,
   };
 }
 
 function outcomeFailure(outcome: Exclude<DownloadOutcome, { kind: "ok" }>): DownloadResult {
   switch (outcome.kind) {
     case "unavailable":
-      return { kind: "stopped", stop: { reason: "unavailable", status: outcome.status, retryAfterSeconds: outcome.retryAfterSeconds } };
+      return {
+        kind: "stopped",
+        stop: { reason: "unavailable", status: outcome.status, retryAfterSeconds: outcome.retryAfterSeconds },
+      };
     case "login-failed":
       return { kind: "stopped", stop: { reason: "login", attempt: outcome.attempt } };
     case "not-a-file":
@@ -138,7 +161,10 @@ async function compareVersions(
   const keys = await keysOf(deps, temp, extension);
   const diff = baseline && keys ? changedPages(baseline, keys) : null;
   const produced: NewVersion = {
-    changedPages: diff ? changedPageRanges(diff.changed) : "unknown", removedPages: diff?.removed ?? 0, previousSha: state.seenSha, at: now,
+    changedPages: diff ? changedPageRanges(diff.changed) : "unknown",
+    removedPages: diff?.removed ?? 0,
+    previousSha: state.seenSha,
+    at: now,
   };
   return { newVersion: produced, produced, keys };
 }
@@ -148,7 +174,13 @@ async function compareVersions(
  * the sync takes over holds these bytes already, so it stays as it is and keeps its modification time for other apps, and gets
  * only the platform's handling of a download (`adopt`).
  */
-async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { sha: string; bytes: number }, extension: string | null, hadFile: boolean) {
+async function targetFor(
+  deps: DownloadDeps,
+  current: DocumentRow,
+  download: { sha: string; bytes: number },
+  extension: string | null,
+  hadFile: boolean,
+) {
   const path = documentPath(deps.tree, current.id);
   if (path === null) throw new Error("download: broken folder chain");
   const dir = parentPath(path);
@@ -181,7 +213,11 @@ async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { s
     // beside it (a reinstall, or another device on the same folder): that file is taken over, never a second copy made.
     const ours = !hadFile && (await holdsContent(deps.fs, target, download.bytes, download.sha));
     const beside = newVersionName(name);
-    const besideOurs = !ours && !hadFile && !taken.has(nameKey(beside)) && (await holdsContent(deps.fs, joinPath(dir, beside), download.bytes, download.sha));
+    const besideOurs =
+      !ours &&
+      !hadFile &&
+      !taken.has(nameKey(beside)) &&
+      (await holdsContent(deps.fs, joinPath(dir, beside), download.bytes, download.sha));
     if (besideOurs) name = beside;
     else if (!ours) name = await freeName(deps.fs, dir, name, new Set([...taken, nameKey(name)]));
     held = ours || besideOurs;
@@ -190,7 +226,12 @@ async function targetFor(deps: DownloadDeps, current: DocumentRow, download: { s
 }
 
 /** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
-async function failed(deps: DownloadDeps, started: DocumentRow, at: number, result: DownloadResult): Promise<DownloadResult> {
+async function failed(
+  deps: DownloadDeps,
+  started: DocumentRow,
+  at: number,
+  result: DownloadResult,
+): Promise<DownloadResult> {
   await deps.fs.remove(tempPathOf(started.id)).catch(() => undefined);
   const patch: Partial<DocumentRow> = { file: started.sha256 !== null ? "local" : "remote", downloadStartedAt: null };
   if (result.kind === "oversize") patch.oversize = true;
@@ -209,7 +250,8 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
   const started = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
   if (!started) return { kind: "done", result: { kind: "failed", problem: "not-found" } };
   setDocument(deps.tree, started);
-  if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS) return { kind: "done", result: { kind: "busy" } };
+  if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS)
+    return { kind: "done", result: { kind: "busy" } };
   await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
   try {
     await deps.fs.mkdir(TEMP_DIR);
@@ -241,7 +283,11 @@ export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: num
   if (stop) return fail({ kind: "stopped", stop });
   let outcome: DownloadOutcome;
   try {
-    outcome = await deps.client.download(itemOf(started), { destination: tempPathOf(id), maxBytes, signal: deps.signal });
+    outcome = await deps.client.download(itemOf(started), {
+      destination: tempPathOf(id),
+      maxBytes,
+      signal: deps.signal,
+    });
   } catch (error) {
     return endWith(thrownFailure(error));
   }
@@ -285,9 +331,18 @@ async function place(
     if (replaced) await deps.fs.remove(replaced);
     const fileModifiedAt = await deps.fs.modifiedAt(joinPath(dir, name));
     await patchDocument(deps.store, deps.tree, id, {
-      ...settled, file: "local", sha256: sha, bytes, fileModifiedAt, extension, name, downloadedAt: now, deletedAt: null,
+      ...settled,
+      file: "local",
+      sha256: sha,
+      bytes,
+      fileModifiedAt,
+      extension,
+      name,
+      downloadedAt: now,
+      deletedAt: null,
     });
-    if (state && versions.newVersion !== state.newVersion) await deps.store.putState({ ...state, newVersion: versions.newVersion, updatedAt: now }, state);
+    if (state && versions.newVersion !== state.newVersion)
+      await deps.store.putState({ ...state, newVersion: versions.newVersion, updatedAt: now }, state);
     if (versions.keys) await deps.store.putPageKeys({ documentId: id, sha256: sha, pages: versions.keys });
     await deps.store.deletePageKeys(id, [sha, ...(state?.seenSha ? [state.seenSha] : [])]);
     return { kind: "downloaded", first: !hadFile, newVersion: versions.produced };

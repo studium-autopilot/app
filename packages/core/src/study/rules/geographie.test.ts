@@ -13,7 +13,11 @@ import type { ProgrammeCatalog } from "./types";
 const geo = geoJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const course = (id: string, ects: number, grade?: number): OwnCourse => ({
   id,
   title: `Kurs ${id}`,
@@ -22,11 +26,30 @@ const course = (id: string, ects: number, grade?: number): OwnCourse => ({
   block: "contextSubjects",
   ...(grade !== undefined ? { grade } : {}),
 });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 
 const compulsory = [
-  "GEO 11", "GEO 12", "GEO 13", "GEO 14", "GEO IMP", "GEO 21", "GEO 22", "GEO 23", "GEO 24", "GEO 25",
-  "GEO 31", "GEO 32", "GEO 33", "GEO 34", "GEO 42", "GEO 43", "GEO 45", "GEO 51", "GEO 52", "GEO 61",
+  "GEO 11",
+  "GEO 12",
+  "GEO 13",
+  "GEO 14",
+  "GEO IMP",
+  "GEO 21",
+  "GEO 22",
+  "GEO 23",
+  "GEO 24",
+  "GEO 25",
+  "GEO 31",
+  "GEO 32",
+  "GEO 33",
+  "GEO 34",
+  "GEO 42",
+  "GEO 43",
+  "GEO 45",
+  "GEO 51",
+  "GEO 52",
+  "GEO 61",
 ];
 const context = [course("sq", 21), course("kontext", 3)];
 

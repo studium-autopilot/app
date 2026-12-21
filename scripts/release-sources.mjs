@@ -23,7 +23,9 @@ export function manifestUrl(runtime) {
 export async function fetchManifest(platform, runtime, fetcher = fetch) {
   const url = manifestUrl(runtime);
   try {
-    const answer = await fetcher(url, { headers: { ...manifestHeaders(platform), "user-agent": PLATFORMS[platform].userAgent } });
+    const answer = await fetcher(url, {
+      headers: { ...manifestHeaders(platform), "user-agent": PLATFORMS[platform].userAgent },
+    });
     if (answer.status === 404) return { none: true };
     if (!answer.ok) return { error: `${url}: HTTP ${answer.status}` };
     return { manifest: JSON.parse(await answer.text()) };

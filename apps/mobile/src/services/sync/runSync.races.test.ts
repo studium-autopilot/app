@@ -19,39 +19,51 @@ afterEach(async () => {
 });
 
 const moduleRow = (rt: Runtime, code: string) =>
-  rt.db.get<{ value: string; updated_at: number }>("SELECT value, updated_at FROM user_row WHERE kind = 'module' AND key = ?", [code]);
+  rt.db.get<{ value: string; updated_at: number }>(
+    "SELECT value, updated_at FROM user_row WHERE kind = 'module' AND key = ?",
+    [code],
+  );
 
 describe("a first-start answer while the first sync merges the student's profile", () => {
   const answers = [
     ["the Vorname step", { firstName: "A." }],
     ["the finished first start", { studyStart: "WS 2026/27", track: "open", onboarded: true }],
   ] as const;
-  it.each(answers)("keeps the profile and the done first start of the other device, on both, after %s", async (_, answer) => {
-    let now = T0;
-    const clock: Clock = { now: () => now };
-    const cloud = memoryCloud();
-    const phone = await raceDevice(11, clock);
-    runtimes.push(phone.rt);
-    const real = { studyStart: "WS 2025/26", track: "economics", leaveSemesters: ["SS 2026"], firstName: "Alex", onboarded: true };
-    await study.writeProfile(phone.rt, real, "edit");
-    await runSync(phone.rt, cloud.backend());
+  it.each(answers)(
+    "keeps the profile and the done first start of the other device, on both, after %s",
+    async (_, answer) => {
+      let now = T0;
+      const clock: Clock = { now: () => now };
+      const cloud = memoryCloud();
+      const phone = await raceDevice(11, clock);
+      runtimes.push(phone.rt);
+      const real = {
+        studyStart: "WS 2025/26",
+        track: "economics",
+        leaveSemesters: ["SS 2026"],
+        firstName: "Alex",
+        onboarded: true,
+      };
+      await study.writeProfile(phone.rt, real, "edit");
+      await runSync(phone.rt, cloud.backend());
 
-    now += MIN;
-    const ipad = await raceDevice(29, clock);
-    runtimes.push(ipad.rt);
-    // The student answers the moment the merge's transaction is queued, on the first start the screen still shows.
-    let step: Promise<void> | null = null;
-    ipad.hooks.onTransaction = () => void (step = study.writeProfile(ipad.rt, answer, "firstStart"));
-    await runSync(ipad.rt, cloud.backend());
-    await step;
-    expect(step).not.toBeNull();
-    now += MIN;
-    await runSync(ipad.rt, cloud.backend());
-    await runSync(phone.rt, cloud.backend());
-    const kept = { studyStart: "WS 2025/26", track: "economics", leaveSemesters: ["SS 2026"], firstName: "Alex" };
-    expect([phone.rt.user.profile, ipad.rt.user.profile]).toMatchObject([kept, kept]);
-    expect([phone.rt.user.onboarded, ipad.rt.user.onboarded]).toEqual([true, true]);
-  });
+      now += MIN;
+      const ipad = await raceDevice(29, clock);
+      runtimes.push(ipad.rt);
+      // The student answers the moment the merge's transaction is queued, on the first start the screen still shows.
+      let step: Promise<void> | null = null;
+      ipad.hooks.onTransaction = () => void (step = study.writeProfile(ipad.rt, answer, "firstStart"));
+      await runSync(ipad.rt, cloud.backend());
+      await step;
+      expect(step).not.toBeNull();
+      now += MIN;
+      await runSync(ipad.rt, cloud.backend());
+      await runSync(phone.rt, cloud.backend());
+      const kept = { studyStart: "WS 2025/26", track: "economics", leaveSemesters: ["SS 2026"], firstName: "Alex" };
+      expect([phone.rt.user.profile, ipad.rt.user.profile]).toMatchObject([kept, kept]);
+      expect([phone.rt.user.onboarded, ipad.rt.user.onboarded]).toEqual([true, true]);
+    },
+  );
 
   it("drops a completion queued behind the merge of another device's finished first start, though its own began first", async () => {
     let now = T0;
@@ -71,7 +83,12 @@ describe("a first-start answer while the first sync merges the student's profile
     // The iPad's completion, admitted while its screen still showed the first start, reaches the write behind the merge. That
     // first start is over: as when the merge had shown first, the phone's start and Variante stay, and the PO checked with them.
     let step: Promise<void> | null = null;
-    ipad.hooks.onTransaction = () => void (step = study.writeProfile(ipad.rt, { studyStart: "WS 2026/27", track: "open", onboarded: true }, "firstStart"));
+    ipad.hooks.onTransaction = () =>
+      void (step = study.writeProfile(
+        ipad.rt,
+        { studyStart: "WS 2026/27", track: "open", onboarded: true },
+        "firstStart",
+      ));
     await runSync(ipad.rt, cloud.backend());
     await step;
     expect(step).not.toBeNull();
@@ -102,7 +119,9 @@ describe("an options change while a sync merges another device's", () => {
     await change;
     const options = currentOptions(phone.rt.learning.options);
     const stored = currentOptions(await loadOptionVersions(phone.rt.db));
-    expect([options.desiredRetention, options.dayStartHour, stored.desiredRetention, stored.dayStartHour]).toEqual([0.85, 5, 0.85, 5]);
+    expect([options.desiredRetention, options.dayStartHour, stored.desiredRetention, stored.dayStartHour]).toEqual([
+      0.85, 5, 0.85, 5,
+    ]);
   });
 });
 
@@ -126,7 +145,10 @@ describe("an empty deck left while a sync merges a card into it", () => {
     await runSync(phone.rt, cloud.backend());
     await left;
     expect(left).not.toBeNull();
-    expect([phone.rt.learning.decks.map((d) => d.id), phone.rt.learning.notes.map((n) => n.deckId)]).toEqual([[deck], [deck]]);
+    expect([phone.rt.learning.decks.map((d) => d.id), phone.rt.learning.notes.map((n) => n.deckId)]).toEqual([
+      [deck],
+      [deck],
+    ]);
   });
 });
 
@@ -149,13 +171,19 @@ describe("an edit while a sync merges", () => {
     // On the phone the student changes the grade again, later than the iPad did, just as the phone's sync reads its rows.
     now = T0 + 2 * MIN;
     let edit: Promise<void> | null = null;
-    phone.hooks.onQuery = { sql: ROWS, run: () => void (edit = study.setModuleState(phone.rt, "B110", { grade: 1.0 })) };
+    phone.hooks.onQuery = {
+      sql: ROWS,
+      run: () => void (edit = study.setModuleState(phone.rt, "B110", { grade: 1.0 })),
+    };
     await runSync(phone.rt, cloud.backend());
     expect(edit).not.toBeNull();
     await edit;
 
     const row = await moduleRow(phone.rt, "B110");
-    expect({ grade: JSON.parse(row?.value ?? "{}").grade, t: row?.updated_at }).toEqual({ grade: 1.0, t: T0 + 2 * MIN });
+    expect({ grade: JSON.parse(row?.value ?? "{}").grade, t: row?.updated_at }).toEqual({
+      grade: 1.0,
+      t: T0 + 2 * MIN,
+    });
     expect(phone.rt.user.modules.find((m) => m.code === "B110")?.grade).toBe(1.0);
     // The next sync takes the phone's grade to the iPad.
     await runSync(phone.rt, cloud.backend());
@@ -223,7 +251,8 @@ describe("an edit while a sync merges", () => {
       await runSync(phone.rt, cloud.backend());
       await runSync(ipad.rt, cloud.backend());
     }
-    const course = (rt: Runtime) => rt.db.get<{ value: string }>("SELECT value FROM user_row WHERE kind = 'keySkillCourse' AND key = 'course-1'");
+    const course = (rt: Runtime) =>
+      rt.db.get<{ value: string }>("SELECT value FROM user_row WHERE kind = 'keySkillCourse' AND key = 'course-1'");
     const [onPhone, onIpad] = [await course(phone.rt), await course(ipad.rt)];
     expect(JSON.parse(onPhone?.value ?? "{}")).toMatchObject({ title: "Excel II", passed: true });
     expect(onIpad?.value).toBe(onPhone?.value);
@@ -233,7 +262,10 @@ describe("an edit while a sync merges", () => {
 /** The card's cached state on disk and in memory, and what a replay of the whole log gives. */
 async function states(rt: Runtime, card: CardId) {
   const full = replay(await allEvents(rt.db), new Set([card]), await loadOptionVersions(rt.db));
-  const cached = await rt.db.get<{ reps: number; suspended: number; buried_day: string | null }>("SELECT reps, suspended, buried_day FROM card_state WHERE card_id = ?", [card]);
+  const cached = await rt.db.get<{ reps: number; suspended: number; buried_day: string | null }>(
+    "SELECT reps, suspended, buried_day FROM card_state WHERE card_id = ?",
+    [card],
+  );
   const expected = full.states.get(card);
   return { cached, memory: rt.learning.states.get(card), expected };
 }
@@ -279,7 +311,10 @@ describe("a card's event while a sync replays the same card", () => {
     await runSync(phone.rt, cloud.backend());
     await burying;
     const { cached, memory, expected } = await states(phone.rt, card);
-    expect({ reps: cached?.reps, buried: cached?.buried_day }).toEqual({ reps: expected?.reps, buried: expected?.buriedDay });
+    expect({ reps: cached?.reps, buried: cached?.buried_day }).toEqual({
+      reps: expected?.reps,
+      buried: expected?.buriedDay,
+    });
     expect(expected?.reps).toBe(1);
     expect(memory).toEqual(expected);
   });

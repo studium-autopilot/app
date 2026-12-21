@@ -7,7 +7,9 @@ describe("webChromeCss", () => {
   it("rings a search field round its rounded edge, not round the square text box inside it", () => {
     // The text box's own ring is off; the field (`role="search"`) takes the ring while its text box has the keyboard's focus.
     expect(css).toContain('[role="search"] input:focus-visible { outline: none; box-shadow: none; }');
-    expect(css).toMatch(/\[role="search"\]:has\(input:focus-visible\) \{ outline: 2px solid #223344; outline-offset: -2px; box-shadow: inset 0 0 0 4px #ffffff; \}/);
+    expect(css).toMatch(
+      /\[role="search"\]:has\(input:focus-visible\) \{ outline: 2px solid #223344; outline-offset: -2px; box-shadow: inset 0 0 0 4px #ffffff; \}/,
+    );
   });
 
   it("keeps the ring of every other control where the keyboard put it", () => {

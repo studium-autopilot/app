@@ -109,8 +109,11 @@ function trackAnswer(value: string | null, tracks: readonly { id: string }[]): T
 }
 
 /** Trimmed, without control characters and runs of spaces, at most `FIRST_NAME_MAX` characters (whole code points). */
-function firstNameAnswer(value: string | null): string | null {
+const CONTROL_CHARS =
   // eslint-disable-next-line no-control-regex -- control characters are what this removes
-  const clean = (value ?? "").replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").replace(/\s+/g, " ").trim();
+  /[\u0000-\u001f\u007f-\u009f]/g;
+
+function firstNameAnswer(value: string | null): string | null {
+  const clean = (value ?? "").replace(CONTROL_CHARS, " ").replace(/\s+/g, " ").trim();
   return clean ? Array.from(clean).slice(0, FIRST_NAME_MAX).join("").trim() : null;
 }

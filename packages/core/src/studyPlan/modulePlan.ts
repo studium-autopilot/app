@@ -61,12 +61,20 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
   const { list, today } = input;
   const chapters = list.chapters;
   const shares = understoodShares(list, input.done);
-  const sized = chapters.map((c) => ({ pages: c.pages, partCount: c.parts.length, level: timeLevel(c, list.pastExams, input.timePerChapter) }));
+  const sized = chapters.map((c) => ({
+    pages: c.pages,
+    partCount: c.parts.length,
+    level: timeLevel(c, list.pastExams, input.timePerChapter),
+  }));
   // An own chapter's minutes are the student's where given; an own list weighs its chapters by their minutes, which already
   // follow the pages, so the student's own times shape the plan too.
   const minutes = chapters.map((c, i) => c.minutes ?? chapterMinutes(sized[i]!));
   const weights = list.own ? minutes : chapterWeights(sized);
-  const reached = reachedFlags(chapters.map((c) => c.lectureDate), today, input.lectureEnd);
+  const reached = reachedFlags(
+    chapters.map((c) => c.lectureDate),
+    today,
+    input.lectureEnd,
+  );
   const available = chapters.map((c) => hasMaterial(list, c));
   const start = input.since && input.since > input.lectureStart ? input.since : input.lectureStart;
   const planTarget = targetDate(start, input.exam, input.share);
@@ -88,13 +96,21 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
   let target = planTarget;
   if (!input.preLearn) {
     const end = input.lectureEnd && input.lectureEnd < input.exam ? input.lectureEnd : input.exam;
-    const bounds = lectureBounds(chapters.map((c, i) => ({ weight: weights[i]!, lectureDate: c.lectureDate })), input.lectureStart, end);
+    const bounds = lectureBounds(
+      chapters.map((c, i) => ({ weight: weights[i]!, lectureDate: c.lectureDate })),
+      input.lectureStart,
+      end,
+    );
     const aligned = alignToLectures(studyPlan.due, bounds, input.exam);
     due = aligned.due;
     estimated = aligned.estimated;
     for (const date of due) if (date > target) target = date;
   }
-  const statusChapters = chapters.map((_, i) => ({ share: shares[i]!, available: available[i]!, reached: reached[i]! }));
+  const statusChapters = chapters.map((_, i) => ({
+    share: shares[i]!,
+    available: available[i]!,
+    reached: reached[i]!,
+  }));
   return {
     weights,
     minutes,
@@ -107,7 +123,11 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
     target,
     status: moduleStatus({ chapters: statusChapters, due, today, target, exam: input.exam, preLearn: input.preLearn }),
     flags: chapterFlags({
-      chapters: chapters.map((c, i) => ({ available: available[i]!, reached: reached[i]!, interimTestDate: c.interimTestDate })),
+      chapters: chapters.map((c, i) => ({
+        available: available[i]!,
+        reached: reached[i]!,
+        interimTestDate: c.interimTestDate,
+      })),
       due,
       today,
       preLearn: input.preLearn,

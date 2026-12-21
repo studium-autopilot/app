@@ -49,6 +49,9 @@ export function iliasWorld(day: DemoDay, revision: DocumentRevision, large = fal
     find: (ref) => index.get(ref) ?? null,
     exercises: () =>
       [...index.values()].flatMap((entry) =>
-        entry.kind === "node" && entry.node.kind === "object" && entry.node.type === "exc" ? [{ node: entry.node, course: entry.course }] : []),
+        entry.kind === "node" && entry.node.kind === "object" && entry.node.type === "exc"
+          ? [{ node: entry.node, course: entry.course }]
+          : [],
+      ),
   };
 }

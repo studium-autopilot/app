@@ -41,7 +41,9 @@ import { demoUserData } from "@studium-autopilot/demo";
 import { readDemoUniversity } from "./demoUniversity";
 
 /** The central files the demo needs, as parsed JSON (the demo snapshot of `packages/demo/data/central-v1`). */
-export type DemoCentralFiles = Readonly<Record<"termine.json" | "veranstaltungen.json" | "semester.json" | "angebote.json", unknown>>;
+export type DemoCentralFiles = Readonly<
+  Record<"termine.json" | "veranstaltungen.json" | "semester.json" | "angebote.json", unknown>
+>;
 
 /** The feeds reach this far: past the end of the next semester. */
 const FEED_DAYS = 240;
@@ -71,21 +73,43 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
 
   const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
   const relevance = { catalog, profile, modules: user.moduleStates, timeline };
-  const relevant = new Set(centralTimetable.series.filter((series) => isRelevantSeries(series, relevance, today)).map((series) => series.id));
-  const mine = { series: centralTimetable.series.filter((s) => relevant.has(s.id)), sessions: centralTimetable.sessions.filter((s) => relevant.has(s.seriesId)) };
+  const relevant = new Set(
+    centralTimetable.series.filter((series) => isRelevantSeries(series, relevance, today)).map((series) => series.id),
+  );
+  const mine = {
+    series: centralTimetable.series.filter((s) => relevant.has(s.id)),
+    sessions: centralTimetable.sessions.filter((s) => relevant.has(s.seriesId)),
+  };
   const choices = new Map(user.groupChoices.map((choice) => [choice.course, choice.seriesId]));
-  const groups = university.memberships.groups.map((group) => ({ title: group.title, description: group.description, moduleCode: group.moduleCode, semester: null }));
+  const groups = university.memberships.groups.map((group) => ({
+    title: group.title,
+    description: group.description,
+    moduleCode: group.moduleCode,
+    semester: null,
+  }));
   const courses = courseGroups(mine, university.alma, groups, choices, semesterOfDate(today));
-  const timetable = { ...mergeTimetables({ alma: university.alma, central: withMyGroups(mine, courses) }), hiddenSeries: new Set<string>() };
+  const timetable = {
+    ...mergeTimetables({ alma: university.alma, central: withMyGroups(mine, courses) }),
+    hiddenSeries: new Set<string>(),
+  };
 
   const moduleCodeOf = (ref: string) => university.modules.get(ref) ?? null;
   const { deadlines, windows, entries } = university.calendar;
   const ilias = [
     ...iliasDeadlineEvents(deadlines, { moduleCodeOf, catalog }),
-    ...iliasDateEvents(windows, entries, { moduleCodeOf, isTimetabled: timetableSessions([university.alma, centralTimetable]) }),
+    ...iliasDateEvents(windows, entries, {
+      moduleCodeOf,
+      isTimetabled: timetableSessions([university.alma, centralTimetable]),
+    }),
   ];
-  const interests = { followedGroups: followedGroups(new Map(), inDepartment), hiddenTopics: new Set<EventTopic>(), inDepartment };
-  const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) => isFollowed(event, interests));
+  const interests = {
+    followedGroups: followedGroups(new Map(), inDepartment),
+    hiddenTopics: new Set<EventTopic>(),
+    inDepartment,
+  };
+  const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) =>
+    isFollowed(event, interests),
+  );
   const study: StudyData = {
     catalog,
     calendar,
@@ -94,7 +118,10 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     events: [...followed, ...user.events],
     eventStates: user.eventStates,
     courses: user.courses,
-    courseWindows: courseRegistrationEvents({ central: centralTimetable, alma: university.alma, relevance, hidden: new Set(), choices }, today),
+    courseWindows: courseRegistrationEvents(
+      { central: centralTimetable, alma: university.alma, relevance, hidden: new Set(), choices },
+      today,
+    ),
   };
   const diff = timetableChanges(university.almaBefore, university.alma, { today, now: clock.now() });
 

@@ -12,7 +12,8 @@ const ROOM = new RegExp(`^(?:${NUMBERED}\\s+\\S*\\d\\S*|Audimax|Festsaal)$`, "i"
 const BUILDING_FIRST = new RegExp(`^(.+?)\\s+(${NUMBERED}\\s+\\S*\\d\\S*)$`, "i");
 const ROOM_FIRST = new RegExp(`^(${NUMBERED}\\s+\\S*\\d\\S*)\\s+(.+)$`, "i");
 /** Words that say how or where in a building, never which building. */
-const NOT_A_BUILDING = /^(?:online|zoom|hybrid|livestream|stream|webex|teams|og|eg|ug|dg|barrierefrei|und|oder|bzw|mit|ohne)$/i;
+const NOT_A_BUILDING =
+  /^(?:online|zoom|hybrid|livestream|stream|webex|teams|og|eg|ug|dg|barrierefrei|und|oder|bzw|mit|ohne)$/i;
 
 const isRoom = (part: string) => ROOM.test(part);
 
@@ -25,7 +26,11 @@ function isBuilding(part: string): boolean {
   return (
     words.length <= 4 &&
     !isRoom(part) &&
-    words.every((word, i) => (/^\p{Lu}[\p{L}.-]*$/u.test(word) || (i > 0 && /^\d+[a-z]?$/.test(word))) && !NOT_A_BUILDING.test(word.replace(/\.$/, "")))
+    words.every(
+      (word, i) =>
+        (/^\p{Lu}[\p{L}.-]*$/u.test(word) || (i > 0 && /^\d+[a-z]?$/.test(word))) &&
+        !NOT_A_BUILDING.test(word.replace(/\.$/, "")),
+    )
   );
 }
 
@@ -36,7 +41,8 @@ export function roomName(room: string): string {
 
 function buildingFirst(text: string): string {
   const bracket = /^(.+?) ?\(([^()]+)\)$/.exec(text);
-  if (bracket) return isRoom(bracket[1]!) && isBuilding(bracket[2]!.trim()) ? `${bracket[2]!.trim()}, ${bracket[1]}` : text;
+  if (bracket)
+    return isRoom(bracket[1]!) && isBuilding(bracket[2]!.trim()) ? `${bracket[2]!.trim()}, ${bracket[1]}` : text;
   const comma = /^(.+?) ?, ?(.+)$/.exec(text);
   if (comma) return isRoom(comma[1]!) && isBuilding(comma[2]!) ? `${comma[2]}, ${comma[1]}` : text;
   const dash = /^(.+?) [-–] (.+)$/.exec(text);

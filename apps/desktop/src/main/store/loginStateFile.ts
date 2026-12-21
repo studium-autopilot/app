@@ -18,10 +18,12 @@ export function loginStateFile(file: string): LoginStateStore {
     save(state) {
       const snapshot = JSON.stringify(state);
       // After a failed write the next one runs all the same; its caller got the error.
-      const next = writing.catch(() => undefined).then(async () => {
-        await writeFile(`${file}.new`, snapshot, "utf8");
-        await rename(`${file}.new`, file);
-      });
+      const next = writing
+        .catch(() => undefined)
+        .then(async () => {
+          await writeFile(`${file}.new`, snapshot, "utf8");
+          await rename(`${file}.new`, file);
+        });
       writing = next;
       return next;
     },

@@ -35,7 +35,11 @@ export function useRareRows({
   if (!hasRare(rare)) return [];
   const items = rare.places.flatMap((group) => group.items);
   if (items.length + rare.empty.length + rare.removed.length === 1) {
-    return [...items.map((item) => <ItemRow key={item.id} item={item} roomy={roomy} />), ...rare.empty.map(folderRow), ...rare.removed.map(fileRow)];
+    return [
+      ...items.map((item) => <ItemRow key={item.id} item={item} roomy={roomy} />),
+      ...rare.empty.map(folderRow),
+      ...rare.removed.map(fileRow),
+    ];
   }
   const fresh = items.filter((item) => item.change?.kind === "new").length;
   const edited = items.some((item) => item.change?.kind === "description");
@@ -47,7 +51,10 @@ export function useRareRows({
       key="rare"
       leading={<Icon name="tray" size={ICON.row} color={colors.muted} />}
       title="Weiteres"
-      states={[...(fresh ? [{ label: `${fresh} neu`, tone: "info" as const }] : []), ...(edited ? [{ label: "Text geändert", tone: "info" as const }] : [])]}
+      states={[
+        ...(fresh ? [{ label: `${fresh} neu`, tone: "info" as const }] : []),
+        ...(edited ? [{ label: "Text geändert", tone: "info" as const }] : []),
+      ]}
       meta={largeText ? undefined : rareSummary(rare)}
       below={
         largeText ? (

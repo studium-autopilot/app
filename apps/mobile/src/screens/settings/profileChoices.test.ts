@@ -1,9 +1,25 @@
-import { frameOf, PICKABLE_PROGRAMMES, programmeFamilies, PROGRAMMES, type Degree, type Faculty, type Frame, type Programme } from "@studium-autopilot/core";
+import {
+  frameOf,
+  PICKABLE_PROGRAMMES,
+  programmeFamilies,
+  PROGRAMMES,
+  type Degree,
+  type Faculty,
+  type Frame,
+  type Programme,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { partInSlot, partSections, poLabel, poMeta, programmeGroups, renamedLine } from "./profileChoices";
 
 // Invented programmes: two faculties under Bachelor, one under Master, one programme with two POs, one renamed with its new PO.
-const programme = (id: string, name: string, degree: Degree, faculty: Faculty, from: Programme["po"]["from"] = null, family?: string): Programme => ({
+const programme = (
+  id: string,
+  name: string,
+  degree: Degree,
+  faculty: Faculty,
+  from: Programme["po"]["from"] = null,
+  family?: string,
+): Programme => ({
   id,
   name,
   degree,
@@ -31,8 +47,14 @@ describe("programmeGroups", () => {
       ["Philosophische Fakultät", ["ba-ethnologie"]],
       ["Wirtschafts- und Sozialwissenschaften", ["bsc-oekonomie"]],
     ]);
-    expect(bachelor?.sections[1]?.rows[0]?.family.pos.map((p) => p.id)).toEqual(["ba-ethnologie-po2026", "ba-ethnologie-po2021"]);
-    expect(master?.sections.map((s) => s.label)).toEqual(["Mathematik und Naturwissenschaften", "Wirtschafts- und Sozialwissenschaften"]);
+    expect(bachelor?.sections[1]?.rows[0]?.family.pos.map((p) => p.id)).toEqual([
+      "ba-ethnologie-po2026",
+      "ba-ethnologie-po2021",
+    ]);
+    expect(master?.sections.map((s) => s.label)).toEqual([
+      "Mathematik und Naturwissenschaften",
+      "Wirtschafts- und Sozialwissenschaften",
+    ]);
   });
 
   it("lists a renamed programme under each of its names, the former one saying what it is called now", () => {
@@ -64,7 +86,10 @@ describe("programmeGroups", () => {
     expect([...ids].sort()).toEqual(PICKABLE_PROGRAMMES.map((p) => p.id).sort());
     expect(PROGRAMMES.filter((p) => !ids.includes(p.id)).every((p) => p.part?.role === "education")).toBe(true);
     for (const programme of PICKABLE_PROGRAMMES) {
-      expect(rows.filter((r) => r.name === programme.name && r.family.pos.includes(programme)), programme.id).toHaveLength(1);
+      expect(
+        rows.filter((r) => r.name === programme.name && r.family.pos.includes(programme)),
+        programme.id,
+      ).toHaveLength(1);
     }
     for (const group of groups) {
       const headed = group.sections.length > 1;
@@ -75,7 +100,9 @@ describe("programmeGroups", () => {
 
 describe("poMeta", () => {
   it("says from when and until when a PO applies, as far as the app knows", () => {
-    expect(poMeta({ name: "PO 2018", from: "WS 2018/19", until: "2027-09-30", sources: [] })).toBe("Seit WS 2018/19 · gilt bis 30.09.2027");
+    expect(poMeta({ name: "PO 2018", from: "WS 2018/19", until: "2027-09-30", sources: [] })).toBe(
+      "Seit WS 2018/19 · gilt bis 30.09.2027",
+    );
     expect(poMeta({ name: "PO 2023", from: "WS 2023/24", until: null, sources: [] })).toBe("Seit WS 2023/24");
     expect(poMeta({ name: "PO 2015", from: null, until: null, sources: [] })).toBeNull();
   });
@@ -86,24 +113,41 @@ describe("the part step", () => {
   const BIWI = "bed-bildungswissenschaften-po2015";
 
   it("finds the part in the step's slot, never the first part: a Lehramt subject's slot is the first subject's too", () => {
-    expect(partInSlot({ frame: frame("bed2015"), parts: ["bed-wiwi-po2015", BIWI], missing: ["subject"] })).toBeUndefined();
-    expect(partInSlot({ frame: frame("bed2015"), parts: ["bed-test-po2015", "bed-wiwi-po2015", BIWI], missing: [] })).toBe("bed-wiwi-po2015");
+    expect(
+      partInSlot({ frame: frame("bed2015"), parts: ["bed-wiwi-po2015", BIWI], missing: ["subject"] }),
+    ).toBeUndefined();
+    expect(
+      partInSlot({ frame: frame("bed2015"), parts: ["bed-test-po2015", "bed-wiwi-po2015", BIWI], missing: [] }),
+    ).toBe("bed-wiwi-po2015");
     expect(partInSlot({ frame: frame("krpo2021"), parts: ["hf-test-po2021"], missing: ["minor"] })).toBeUndefined();
-    expect(partInSlot({ frame: frame("krpo2021"), parts: ["hf-test-po2021", "nf-bwl-po2023"], missing: [] })).toBe("nf-bwl-po2023");
+    expect(partInSlot({ frame: frame("krpo2021"), parts: ["hf-test-po2021", "nf-bwl-po2023"], missing: [] })).toBe(
+      "nf-bwl-po2023",
+    );
   });
 
   // Invented Nebenfächer: two POs of one subject, one without a part's short name, two faculties.
   const part = (id: string, name: string, faculty: Faculty, short?: string): Programme => ({
     ...programme(id, name, "minor", faculty),
-    ...(short ? { part: { frame: "krpo2021", role: "minor", subject: id.split("-")[1] ?? id, name: short, sources: [] } } : {}),
+    ...(short
+      ? { part: { frame: "krpo2021", role: "minor", subject: id.split("-")[1] ?? id, name: short, sources: [] } }
+      : {}),
   });
-  const rows = (options: readonly Programme[]) => partSections(options).map((section) => [section.label, section.rows.map((row) => row.name)]);
+  const rows = (options: readonly Programme[]) =>
+    partSections(options).map((section) => [section.label, section.rows.map((row) => row.name)]);
 
   it("lists one row per subject under its short name, by faculty only where there are several", () => {
     expect(partSections([])).toEqual([]);
-    const geschichte = [part("nf-geschichte-po2021", "Nebenfach Geschichte (Bachelor)", "phil", "Geschichte"), part("nf-geschichte-po2026", "Nebenfach Geschichte (Bachelor)", "phil", "Geschichte")];
-    expect(rows([...geschichte, part("nf-ethik-po2021", "Nebenfach Ethik (Bachelor)", "phil")])).toEqual([[null, ["Geschichte", "Nebenfach Ethik (Bachelor)"]]]);
-    const sections = rows([...geschichte, part("nf-bwl-po2023", "Nebenfach BWL (Bachelor)", "wiso", "Betriebswirtschaftslehre")]);
+    const geschichte = [
+      part("nf-geschichte-po2021", "Nebenfach Geschichte (Bachelor)", "phil", "Geschichte"),
+      part("nf-geschichte-po2026", "Nebenfach Geschichte (Bachelor)", "phil", "Geschichte"),
+    ];
+    expect(rows([...geschichte, part("nf-ethik-po2021", "Nebenfach Ethik (Bachelor)", "phil")])).toEqual([
+      [null, ["Geschichte", "Nebenfach Ethik (Bachelor)"]],
+    ]);
+    const sections = rows([
+      ...geschichte,
+      part("nf-bwl-po2023", "Nebenfach BWL (Bachelor)", "wiso", "Betriebswirtschaftslehre"),
+    ]);
     expect(sections.map(([, names]) => names)).toEqual([["Geschichte"], ["Betriebswirtschaftslehre"]]);
     expect(sections.every(([label]) => label !== null)).toBe(true);
   });

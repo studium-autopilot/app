@@ -1,7 +1,18 @@
 /** Core `update_study_plan` tool correctness: queueing, dedup, share, validation, and waiting cap. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { AGENT_PLAN_MODULE_ROWS, type AgentSnapshot } from "@studium-autopilot/core";
-import { callTool, demoSnapshotAt, errorOf, fixedClock, nodePlatform, recordOf, TEST_KEY, TEST_LINK, testHandler, withAppParts } from "../testing";
+import {
+  callTool,
+  demoSnapshotAt,
+  errorOf,
+  fixedClock,
+  nodePlatform,
+  recordOf,
+  TEST_KEY,
+  TEST_LINK,
+  testHandler,
+  withAppParts,
+} from "../testing";
 import { openPlanChange } from "./changeBlob";
 import { memoryPlanInbox, plannedModules, testPlanWriter, withPlanRows, worstRowsModule } from "./testing";
 
@@ -21,15 +32,32 @@ describe("update_study_plan", () => {
   it("queues sealed ticks/share, answers resend unchanged, and accepts standalone share", async () => {
     const res = await call({ module: "s 100", understood: "3.2, 1", not_understood: ["3/3.1"], share: 60 });
     expect(res.isError, res.content[0]?.text).toBeUndefined();
-    expect(res.structuredContent).toMatchObject({ status: "queued", module: "S100", understood: ["3/3.2", "1"], not_understood: ["3/3.1"], share: "60", waiting: 1 });
+    expect(res.structuredContent).toMatchObject({
+      status: "queued",
+      module: "S100",
+      understood: ["3/3.2", "1"],
+      not_understood: ["3/3.1"],
+      share: "60",
+      waiting: 1,
+    });
     const entry = inbox.entries[0]!;
     expect(await openPlanChange(nodePlatform(), TEST_KEY, TEST_LINK, entry.id, entry.sealed)).toMatchObject({
       kind: "ok",
-      change: { v: 1, module: "S100", semester: "WS 2026/27", understood: ["3/3.2", "1"], notUnderstood: ["3/3.1"], share: 60 },
+      change: {
+        v: 1,
+        module: "S100",
+        semester: "WS 2026/27",
+        understood: ["3/3.2", "1"],
+        notUnderstood: ["3/3.1"],
+        share: 60,
+      },
     });
 
     await call({ module: "B180", understood: "2" });
-    expect((await call({ module: "B180", understood: "m4q8" })).structuredContent).toMatchObject({ status: "unchanged", waiting: 2 });
+    expect((await call({ module: "B180", understood: "m4q8" })).structuredContent).toMatchObject({
+      status: "unchanged",
+      waiting: 2,
+    });
     expect((await call({ share: 70 })).structuredContent).toMatchObject({ status: "queued", share: "70" });
   });
 
@@ -55,7 +83,8 @@ describe("update_study_plan", () => {
   });
 
   it("stops at five waiting changes", async () => {
-    for (const id of ["1", "2", "4", "5", "6"]) expect((await call({ module: "S100", understood: id })).structuredContent?.status).toBe("queued");
+    for (const id of ["1", "2", "4", "5", "6"])
+      expect((await call({ module: "S100", understood: id })).structuredContent?.status).toBe("queued");
     expect(errorOf(await call({ module: "S100", understood: "7" })).code).toBe("changes_waiting");
     expect(inbox.entries).toHaveLength(5);
   });

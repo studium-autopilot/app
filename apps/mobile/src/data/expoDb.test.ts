@@ -37,7 +37,9 @@ vi.mock("expo-sqlite", async () => {
           first = false;
           database.exec(sql);
         },
-        runAsync: async (sql: string, params: never[]) => ({ changes: Number(database.prepare(sql).run(...params).changes) }),
+        runAsync: async (sql: string, params: never[]) => ({
+          changes: Number(database.prepare(sql).run(...params).changes),
+        }),
         getAllAsync: async (sql: string, params: never[]) => database.prepare(sql).all(...params),
         getFirstAsync: async (sql: string, params: never[]) => database.prepare(sql).get(...params) ?? null,
         closeAsync: async () => database.close(),
@@ -59,7 +61,9 @@ async function heavyHistory(): Promise<{ db: Db; name: string }> {
   const db = await openExpoDb(name);
   await db.exec("CREATE TABLE history (text TEXT NOT NULL)");
   await db.transaction((tx) =>
-    tx.run("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 32000) INSERT INTO history SELECT hex(randomblob(315)) FROM n"),
+    tx.run(
+      "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 32000) INSERT INTO history SELECT hex(randomblob(315)) FROM n",
+    ),
   );
   expect(size(name)).toBeGreaterThan(20 * MB);
   return { db, name };
@@ -103,7 +107,9 @@ describe("the device database's log", () => {
   it("on iOS, keeps the setup it always had and doesn't listen for the background", async () => {
     device.os = "ios";
     const db = await openExpoDb(`ios-${++opened}.db`);
-    expect(device.setups).toEqual(["PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;"]);
+    expect(device.setups).toEqual([
+      "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;",
+    ]);
     expect(await db.get("PRAGMA journal_size_limit")).toEqual({ journal_size_limit: -1 });
     expect(device.listeners.size).toBe(0);
     await db.close();

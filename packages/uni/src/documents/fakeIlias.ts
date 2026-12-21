@@ -31,7 +31,9 @@ export function route(ilias: FakeIlias, request: SentRequest): FakeReply {
   };
   const file = (key: string): FakeReply => {
     const body = ilias.files.get(key);
-    return body === undefined ? { status: 404, body: "" } : { status: 200, headers: { "content-type": "application/octet-stream" }, body };
+    return body === undefined
+      ? { status: 404, body: "" }
+      : { status: 200, headers: { "content-type": "application/octet-stream" }, body };
   };
   if (path.startsWith("/deliver.php/")) return file(path.slice(path.lastIndexOf("/") + 1));
   const fileId = queryParam(request.url, "file_id");
@@ -40,7 +42,10 @@ export function route(ilias: FakeIlias, request: SentRequest): FakeReply {
   if (copa) return reply(copa[1] ?? "");
   // As measured: a pool's permalink redirects to its root folder's view; a folder's page names it by `mepitem_id`.
   const pool = /^\/goto\.php\/mep\/(\d+)$/.exec(path);
-  if (pool) return redirect(`${I}/ilias.php?baseClass=ilmediapoolpresentationgui&cmdNode=l6:q9&cmdClass=ilObjMediaPoolGUI&ref_id=${pool[1] ?? ""}`);
+  if (pool)
+    return redirect(
+      `${I}/ilias.php?baseClass=ilmediapoolpresentationgui&cmdNode=l6:q9&cmdClass=ilObjMediaPoolGUI&ref_id=${pool[1] ?? ""}`,
+    );
   const download = /^\/goto\.php\/file\/(\d+)\/download$/.exec(path);
   if (download) return file(download[1] ?? "");
   if (path !== "/ilias.php") return { status: 404, body: "" };
@@ -49,6 +54,7 @@ export function route(ilias: FakeIlias, request: SentRequest): FakeReply {
   if (baseClass === "ildashboardgui") return html(dashboard);
   const ref = queryParam(request.url, "ref_id") ?? "";
   const poolItem = baseClass === "ilmediapoolpresentationgui" ? queryParam(request.url, "mepitem_id") : null;
-  if (poolItem) return queryParam(request.url, "cmd") === "listMedia" ? reply(`mep:${ref}:${poolItem}`) : { status: 404, body: "" };
+  if (poolItem)
+    return queryParam(request.url, "cmd") === "listMedia" ? reply(`mep:${ref}:${poolItem}`) : { status: 404, body: "" };
   return queryParam(request.url, "cmd") === "sendfile" ? file(ref) : reply(ref);
 }

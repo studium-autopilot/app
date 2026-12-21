@@ -20,8 +20,16 @@ export const DESKTOP_FOLDER = "Dokumente › Studium Autopilot";
  * app has one, which says where it is and how the files open; Android has the folder the student picked (`folderRow`).
  */
 export function storageChoices(device: DeviceWord): { key: StorageRoot; label: string; meta: string }[] {
-  if (device === "PC") return [{ key: "device", label: "Auf diesem PC", meta: `In ${DESKTOP_FOLDER}, zu öffnen im Explorer und mit deinen Standard-Apps` }];
-  if (device === "Android") return [{ key: "device", label: "Auf diesem Gerät", meta: "In deinem Ordner, zu öffnen mit deinen anderen Apps" }];
+  if (device === "PC")
+    return [
+      {
+        key: "device",
+        label: "Auf diesem PC",
+        meta: `In ${DESKTOP_FOLDER}, zu öffnen im Explorer und mit deinen Standard-Apps`,
+      },
+    ];
+  if (device === "Android")
+    return [{ key: "device", label: "Auf diesem Gerät", meta: "In deinem Ordner, zu öffnen mit deinen anderen Apps" }];
   return [
     { key: "icloud", label: "iCloud Drive", meta: joinParts("Auf iPhone, iPad und Mac", "belegt iCloud-Speicher") },
     // The Files app's own name for the place, so the folder is easy to find there.
@@ -55,7 +63,11 @@ export function storageDetail(status: DocumentStorageStatus, device: DeviceWord)
  * folder the student picks on Android.
  */
 export const documentsLanding = (device: DeviceWord): string =>
-  device === "PC" ? `in deinem Ordner ${DESKTOP_FOLDER}` : device === "Android" ? "in deinem Ordner auf diesem Gerät" : "in der Dateien-App";
+  device === "PC"
+    ? `in deinem Ordner ${DESKTOP_FOLDER}`
+    : device === "Android"
+      ? "in deinem Ordner auf diesem Gerät"
+      : "in der Dateien-App";
 
 /** A toast when a file can't be opened or shared yet; null when it is ready. */
 export function preparedText(prepared: PreparedFile): string | null {

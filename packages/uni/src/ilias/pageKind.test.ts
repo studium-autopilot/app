@@ -20,20 +20,38 @@ const kind = (html: string, url = `${I}/ilias.php`) => classifyIliasPage(parseHt
 describe("classifyIliasPage and metadata", () => {
   it("classifies every fixture, consent/MFA anchors and metabar-only login links", () => {
     const expected: [string, string][] = [
-      [course, "ilias"], [folder, "ilias"], [session, "ilias"], [memberships, "ilias"], [dashboard, "ilias"], [contentPage, "ilias"],
-      [calendar, "ilias"], [iliasLogin, "ilias-login"], [noAccess, "no-access"], [idpForm, "idp-login"], [idpRejected, "idp-rejected"], [samlForm, "saml-post"],
+      [course, "ilias"],
+      [folder, "ilias"],
+      [session, "ilias"],
+      [memberships, "ilias"],
+      [dashboard, "ilias"],
+      [contentPage, "ilias"],
+      [calendar, "ilias"],
+      [iliasLogin, "ilias-login"],
+      [noAccess, "no-access"],
+      [idpForm, "idp-login"],
+      [idpRejected, "idp-rejected"],
+      [samlForm, "saml-post"],
     ];
     for (const [html, result] of expected) expect(kind(html)).toBe(result);
 
-    expect(kind(idpRejected.replace("The password you entered was incorrect.", "Your session has expired."))).toBe("idp-login");
+    expect(kind(idpRejected.replace("The password you entered was incorrect.", "Your session has expired."))).toBe(
+      "idp-login",
+    );
     expect(kind('<form method="post"><div id="attributeRelease"></div></form>')).toBe("consent");
     expect(kind('<form id="fudiscr-form" method="post"></form>')).toBe("mfa");
-    expect(kind('<ul class="il-maincontrols-metabar"><li><a href="logout.php">Abmelden</a></li></ul><p><a href="login.php">Hilfe</a></p>')).toBe("ilias");
+    expect(
+      kind(
+        '<ul class="il-maincontrols-metabar"><li><a href="logout.php">Abmelden</a></li></ul><p><a href="login.php">Hilfe</a></p>',
+      ),
+    ).toBe("ilias");
     expect(kind("<html></html>", `${I}/login.php?cmd=force_login`)).toBe("ilias-login");
   });
 
   it("reads messages, permalink and a value-free page signature", () => {
-    expect(pageMessages(parseHtml(noAccess))).toEqual([{ level: "error", text: "Sie haben keine Berechtigung, auf das Objekt zuzugreifen." }]);
+    expect(pageMessages(parseHtml(noAccess))).toEqual([
+      { level: "error", text: "Sie haben keine Berechtigung, auf das Objekt zuzugreifen." },
+    ]);
     expect(permalinkOf(parseHtml(course))).toEqual({ url: `${I}/goto.php/crs/2000001`, type: "crs", refId: "2000001" });
     const sig = pageSignature(parseHtml(course), `${I}/ilias.php`);
     expect(sig).toMatch(/^kind=ilias;metabar=1;center=1;tab=active;permalink=crs;/);

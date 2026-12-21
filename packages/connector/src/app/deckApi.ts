@@ -22,5 +22,11 @@ export async function deckRoute(deps: ServerDeps, method: string, id: string, li
   if (method === "DELETE") return (await deps.store.inbox.remove(id, linkId)) ? emptyResponse(204) : notFound;
   const deck = await deps.store.inbox.served(id, linkId, deps.clock.now());
   if (deck === null) return notFound;
-  return jsonResponse(200, { id: deck.id, connection: deck.grantId, sent: deck.sentAt, expires: deck.expiresAt, sealed: base64url(deck.sealed) });
+  return jsonResponse(200, {
+    id: deck.id,
+    connection: deck.grantId,
+    sent: deck.sentAt,
+    expires: deck.expiresAt,
+    sealed: base64url(deck.sealed),
+  });
 }

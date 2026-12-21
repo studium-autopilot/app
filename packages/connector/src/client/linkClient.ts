@@ -37,7 +37,9 @@ export interface AppHttpRequest {
 }
 
 /** Null when no answer came (offline, a timeout, TLS failed). */
-export type AppHttp = (request: AppHttpRequest) => Promise<{ status: number; body: string; retryAfter: number | null } | null>;
+export type AppHttp = (
+  request: AppHttpRequest,
+) => Promise<{ status: number; body: string; retryAfter: number | null } | null>;
 
 export type Call<T> =
   | { kind: "ok"; value: T }
@@ -79,7 +81,13 @@ export interface LinkClient {
    * A new link with its first code: attested by the device through App Attest (`attestation`, which names no kind, as the apps
    * already out send it) or another kind's proof (`proof`), or with the invite (testers, the e2e).
    */
-  link(input: { key: Uint8Array; secret: string; attestation?: Attestation; proof?: KindProof; invite?: string }): Promise<Call<LinkCreated>>;
+  link(input: {
+    key: Uint8Array;
+    secret: string;
+    attestation?: Attestation;
+    proof?: KindProof;
+    invite?: string;
+  }): Promise<Call<LinkCreated>>;
   newCode(credential: Credential, key: Uint8Array): Promise<Call<PairingCode>>;
   upload(credential: Credential, sealed: Uint8Array): Promise<Call<Contact>>;
   checked(credential: Credential): Promise<Call<Contact>>;
@@ -140,23 +148,39 @@ type Scope = "open" | "link" | "connection";
  * assistant sends (`DECKS_HEADER`); `plan`: that it applies Lernplan changes an assistant sends (`PLAN_HEADER`); `deletes`: that
  * those may delete decks too (`DECK_DELETES_HEADER`). The app may announce each only once its student saw the consent that says so.
  */
-export function createLinkClient(origin: string, http: AppHttp, decks = false, plan = false, deletes = false): LinkClient {
+export function createLinkClient(
+  origin: string,
+  http: AppHttp,
+  decks = false,
+  plan = false,
+  deletes = false,
+): LinkClient {
   const announce: Record<string, string> = {
     ...(decks ? { [DECKS_HEADER]: "1" } : {}),
     ...(plan ? { [PLAN_HEADER]: "1" } : {}),
     ...(plan && deletes ? { [DECK_DELETES_HEADER]: "1" } : {}),
   };
   /** `read` null: the answer is 204 without a body. */
-  async function call<T>(request: Omit<AppHttpRequest, "url"> & { path: string }, read: ((body: unknown) => T | null) | null, scope: Scope): Promise<Call<T | null>> {
+  async function call<T>(
+    request: Omit<AppHttpRequest, "url"> & { path: string },
+    read: ((body: unknown) => T | null) | null,
+    scope: Scope,
+  ): Promise<Call<T | null>> {
     const headers = { ...request.headers, ...announce };
-    const answer = await http({ method: request.method, url: `${origin}${request.path}`, headers, ...(request.body !== undefined ? { body: request.body } : {}) });
+    const answer = await http({
+      method: request.method,
+      url: `${origin}${request.path}`,
+      headers,
+      ...(request.body !== undefined ? { body: request.body } : {}),
+    });
     if (answer === null) return { kind: "offline" };
     if (scope !== "open" && answer.status === 401) return { kind: "gone" };
     if (answer.status === 404 && scope === "link") return { kind: "gone" };
     if (answer.status === 404 && scope === "connection") return { kind: "ok", value: null };
     if (answer.status === 429) return { kind: "limited", retryAfter: answer.retryAfter ?? 60 };
     if (read === null && answer.status === 204) return { kind: "ok", value: null };
-    if (read === null || answer.status < 200 || answer.status > 299) return { kind: "refused", status: answer.status, error: errorOf(answer.body), retryAfter: answer.retryAfter };
+    if (read === null || answer.status < 200 || answer.status > 299)
+      return { kind: "refused", status: answer.status, error: errorOf(answer.body), retryAfter: answer.retryAfter };
     let parsed: unknown;
     try {
       parsed = JSON.parse(answer.body);
@@ -164,7 +188,9 @@ export function createLinkClient(origin: string, http: AppHttp, decks = false, p
       return { kind: "refused", status: answer.status, error: "unreadable", retryAfter: null };
     }
     const value = read(parsed);
-    return value === null ? { kind: "refused", status: answer.status, error: "unreadable", retryAfter: null } : { kind: "ok", value };
+    return value === null
+      ? { kind: "refused", status: answer.status, error: "unreadable", retryAfter: null }
+      : { kind: "ok", value };
   }
   const json = { "content-type": "application/json" };
   const bearer = (credential: Credential) => ({ authorization: `Bearer ${credential.linkId}.${credential.secret}` });
@@ -173,7 +199,18 @@ export function createLinkClient(origin: string, http: AppHttp, decks = false, p
 
   return {
     challenge: (kind) =>
-      typed(call({ method: "POST", path: "/v1/link/challenge", headers: json, body: kind === undefined ? "{}" : JSON.stringify({ kind }) }, challengeOf, "open")),
+      typed(
+        call(
+          {
+            method: "POST",
+            path: "/v1/link/challenge",
+            headers: json,
+            body: kind === undefined ? "{}" : JSON.stringify({ kind }),
+          },
+          challengeOf,
+          "open",
+        ),
+      ),
     link: ({ key, secret, attestation, proof, invite }) =>
       typed(
         call(
@@ -184,7 +221,15 @@ export function createLinkClient(origin: string, http: AppHttp, decks = false, p
             body: JSON.stringify({
               key: base64url(key),
               upload_secret: secret,
-              ...(attestation ? { attestation: { challenge: attestation.challenge, key_id: attestation.keyId, object: attestation.object } } : {}),
+              ...(attestation
+                ? {
+                    attestation: {
+                      challenge: attestation.challenge,
+                      key_id: attestation.keyId,
+                      object: attestation.object,
+                    },
+                  }
+                : {}),
               ...(proof ? { attestation: { ...proof.proof, challenge: proof.challenge } } : {}),
               ...(invite !== undefined ? { invite } : {}),
             }),
@@ -194,23 +239,99 @@ export function createLinkClient(origin: string, http: AppHttp, decks = false, p
         ),
       ),
     newCode: (credential, key) =>
-      typed(call({ method: "POST", path: "/v1/link/code", headers: { ...json, ...bearer(credential) }, body: JSON.stringify({ key: base64url(key) }) }, pairingCodeOf, "link")),
+      typed(
+        call(
+          {
+            method: "POST",
+            path: "/v1/link/code",
+            headers: { ...json, ...bearer(credential) },
+            body: JSON.stringify({ key: base64url(key) }),
+          },
+          pairingCodeOf,
+          "link",
+        ),
+      ),
     upload: (credential, sealed) =>
-      typed(call({ method: "PUT", path: "/v1/snapshot", headers: { "content-type": "application/octet-stream", ...bearer(credential) }, body: sealed }, contactOf, "link")),
-    checked: (credential) => typed(call({ method: "POST", path: "/v1/snapshot/checked", headers: bearer(credential) }, contactOf, "link")),
-    state: (credential) => typed(call({ method: "GET", path: "/v1/link", headers: bearer(credential) }, linkStateOf, "link")),
-    endConnection: (credential, id) => call({ method: "DELETE", path: `/v1/link/grant/${encodeURIComponent(id)}`, headers: bearer(credential) }, null, "connection"),
-    acknowledge: (credential, id) => call({ method: "POST", path: `/v1/link/grant/${encodeURIComponent(id)}/acknowledge`, headers: bearer(credential) }, null, "connection"),
+      typed(
+        call(
+          {
+            method: "PUT",
+            path: "/v1/snapshot",
+            headers: { "content-type": "application/octet-stream", ...bearer(credential) },
+            body: sealed,
+          },
+          contactOf,
+          "link",
+        ),
+      ),
+    checked: (credential) =>
+      typed(call({ method: "POST", path: "/v1/snapshot/checked", headers: bearer(credential) }, contactOf, "link")),
+    state: (credential) =>
+      typed(call({ method: "GET", path: "/v1/link", headers: bearer(credential) }, linkStateOf, "link")),
+    endConnection: (credential, id) =>
+      call(
+        { method: "DELETE", path: `/v1/link/grant/${encodeURIComponent(id)}`, headers: bearer(credential) },
+        null,
+        "connection",
+      ),
+    acknowledge: (credential, id) =>
+      call(
+        { method: "POST", path: `/v1/link/grant/${encodeURIComponent(id)}/acknowledge`, headers: bearer(credential) },
+        null,
+        "connection",
+      ),
     deleteLink: (credential) => call({ method: "DELETE", path: "/v1/link", headers: bearer(credential) }, null, "link"),
-    deck: (credential, id) => call({ method: "GET", path: `/v1/deck/${encodeURIComponent(id)}`, headers: bearer(credential) }, sentDeckOf, "connection"),
-    deleteDeck: (credential, id) => call({ method: "DELETE", path: `/v1/deck/${encodeURIComponent(id)}`, headers: bearer(credential) }, null, "connection"),
-    planChange: (credential, id) => call({ method: "GET", path: `/v1/plan/${encodeURIComponent(id)}`, headers: bearer(credential) }, planEntryOf, "connection"),
-    deletePlanChange: (credential, id) => call({ method: "DELETE", path: `/v1/plan/${encodeURIComponent(id)}`, headers: bearer(credential) }, null, "connection"),
+    deck: (credential, id) =>
+      call(
+        { method: "GET", path: `/v1/deck/${encodeURIComponent(id)}`, headers: bearer(credential) },
+        sentDeckOf,
+        "connection",
+      ),
+    deleteDeck: (credential, id) =>
+      call(
+        { method: "DELETE", path: `/v1/deck/${encodeURIComponent(id)}`, headers: bearer(credential) },
+        null,
+        "connection",
+      ),
+    planChange: (credential, id) =>
+      call(
+        { method: "GET", path: `/v1/plan/${encodeURIComponent(id)}`, headers: bearer(credential) },
+        planEntryOf,
+        "connection",
+      ),
+    deletePlanChange: (credential, id) =>
+      call(
+        { method: "DELETE", path: `/v1/plan/${encodeURIComponent(id)}`, headers: bearer(credential) },
+        null,
+        "connection",
+      ),
     putText: (credential, pack) =>
-      typed(call({ method: "PUT", path: TEXT_PATH, headers: { "content-type": "application/octet-stream", ...bearer(credential) }, body: pack }, textStoredOf, "link")),
+      typed(
+        call(
+          {
+            method: "PUT",
+            path: TEXT_PATH,
+            headers: { "content-type": "application/octet-stream", ...bearer(credential) },
+            body: pack,
+          },
+          textStoredOf,
+          "link",
+        ),
+      ),
     deleteText: (credential) => call({ method: "DELETE", path: TEXT_PATH, headers: bearer(credential) }, null, "link"),
     approval: (credential, token) =>
-      typed(call({ method: "POST", path: "/v1/link/approval", headers: { ...json, ...bearer(credential) }, body: JSON.stringify({ token }) }, approvalRequestOf, "link")),
+      typed(
+        call(
+          {
+            method: "POST",
+            path: "/v1/link/approval",
+            headers: { ...json, ...bearer(credential) },
+            body: JSON.stringify({ token }),
+          },
+          approvalRequestOf,
+          "link",
+        ),
+      ),
     answerApproval: (credential, token, key) =>
       call(
         {

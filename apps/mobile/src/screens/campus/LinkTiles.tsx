@@ -1,6 +1,19 @@
 import type { SFSymbol } from "expo-symbols";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { DenseRow, Icon, ICON, LINE_GAP, PRESSED_OPACITY, RADIUS, RowGroup, SPACE, TileGrid, Txt, useLayout, useTheme } from "../../ui";
+import {
+  DenseRow,
+  Icon,
+  ICON,
+  LINE_GAP,
+  PRESSED_OPACITY,
+  RADIUS,
+  RowGroup,
+  SPACE,
+  TileGrid,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { tileColumns, tilesPerRow } from "./tileColumns";
 
 export interface LinkTile {
@@ -24,7 +37,10 @@ export function useLinkColumns(groups: readonly (readonly LinkTile[])[]): number
   const { wide, width, margin } = useLayout();
   const { fontScale } = useWindowDimensions();
   const most = tilesPerRow(groups.flat(), width - 2 * margin, SPACE.m, Math.max(1, fontScale), wide ? 6 : 5);
-  return tileColumns(groups.map((group) => group.length), most);
+  return tileColumns(
+    groups.map((group) => group.length),
+    most,
+  );
 }
 
 /**
@@ -71,7 +87,11 @@ function Tile({ tile }: { tile: LinkTile }) {
       accessibilityRole="link"
       accessibilityLabel={`${tile.name}, ${tile.about}`}
       accessibilityHint={tile.hint}
-      style={({ pressed }) => [styles.tile, { backgroundColor: colors.card, borderColor: colors.frame }, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [
+        styles.tile,
+        { backgroundColor: colors.card, borderColor: colors.frame },
+        pressed ? styles.pressed : null,
+      ]}
     >
       <View style={[styles.symbol, { backgroundColor: colors.accentSoft }]}>
         <Icon name={tile.symbol} size={ICON.symbol} color={colors.accentText} />

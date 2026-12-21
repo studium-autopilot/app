@@ -31,10 +31,32 @@ const FEED = JSON.stringify({
     canteen: "Küche Mensa Test",
     menus: [
       entry({ menuLine: "Dessert SB", menu: ["Obstsalat"], studentPrice: "0,85" }),
-      entry({ menuLine: "Tagesmenü vegan", menu: ["Linsen-Bolognese [vegan ]", "Vollkornspaghetti"], icons: ["vegan"], allergens: ["Gl-a", "Sf", "ALK"] }),
-      entry({ menuLine: "Tagesmenü", menu: ["Gulasch,[S/R]", "Spätzle"], meats: ["S", "R"], icons: ["S", "R"], allergens: ["Ei", "Gl-a", "Gl-d", "ML", "Xy"] }),
-      entry({ menuDate: "2026-11-11", menuLine: "Angebot des Tages", menu: ["Pasta", "Tomatensoße [V]", "Wurstsoße [S|R]"], icons: ["V", "S|R"], studentPrice: "-" }),
-      entry({ menuDate: "2026-11-13", menuLine: "Tagesmenü vegan", menu: ["Rösti mit Pilzen[VEG] Gurkensalat"], icons: ["VEG"] }),
+      entry({
+        menuLine: "Tagesmenü vegan",
+        menu: ["Linsen-Bolognese [vegan ]", "Vollkornspaghetti"],
+        icons: ["vegan"],
+        allergens: ["Gl-a", "Sf", "ALK"],
+      }),
+      entry({
+        menuLine: "Tagesmenü",
+        menu: ["Gulasch,[S/R]", "Spätzle"],
+        meats: ["S", "R"],
+        icons: ["S", "R"],
+        allergens: ["Ei", "Gl-a", "Gl-d", "ML", "Xy"],
+      }),
+      entry({
+        menuDate: "2026-11-11",
+        menuLine: "Angebot des Tages",
+        menu: ["Pasta", "Tomatensoße [V]", "Wurstsoße [S|R]"],
+        icons: ["V", "S|R"],
+        studentPrice: "-",
+      }),
+      entry({
+        menuDate: "2026-11-13",
+        menuLine: "Tagesmenü vegan",
+        menu: ["Rösti mit Pilzen[VEG] Gurkensalat"],
+        icons: ["VEG"],
+      }),
       entry({ menuDate: "kein Datum", menu: ["Verloren"] }),
     ],
   },
@@ -54,13 +76,22 @@ describe("readMealPlan", () => {
 
   it("takes the marks out of the parts and keeps what they say", () => {
     const [vegan, goulash] = day("2026-11-12");
-    expect(vegan).toMatchObject({ parts: ["Linsen-Bolognese", "Vollkornspaghetti"], vegan: true, vegetarian: false, meats: [] });
+    expect(vegan).toMatchObject({
+      parts: ["Linsen-Bolognese", "Vollkornspaghetti"],
+      vegan: true,
+      vegetarian: false,
+      meats: [],
+    });
     expect(goulash).toMatchObject({ parts: ["Gulasch", "Spätzle"], vegan: false, meats: ["pork", "beef"] });
     expect(day("2026-11-13")[0]).toMatchObject({ parts: ["Rösti mit Pilzen Gurkensalat"], vegan: true });
   });
 
   it("keeps a meat and a vegetarian choice in one meal, from the parts as from the icons", () => {
-    expect(day("2026-11-11")[0]).toMatchObject({ parts: ["Pasta", "Tomatensoße", "Wurstsoße"], vegetarian: true, meats: ["pork", "beef"] });
+    expect(day("2026-11-11")[0]).toMatchObject({
+      parts: ["Pasta", "Tomatensoße", "Wurstsoße"],
+      vegetarian: true,
+      meats: ["pork", "beef"],
+    });
   });
 
   it("reads allergens as their groups in the law's order, alcohol apart, and shows an unknown code as it is", () => {
@@ -70,7 +101,13 @@ describe("readMealPlan", () => {
   });
 
   it("lists two long unknown codes that cut to the same text once", () => {
-    const feed = JSON.stringify({ "621": { canteenId: "621", canteen: "Küche", menus: [entry({ allergens: ["Unbekannt-Code-A", "Unbekannt-Code-B"] })] } });
+    const feed = JSON.stringify({
+      "621": {
+        canteenId: "621",
+        canteen: "Küche",
+        menus: [entry({ allergens: ["Unbekannt-Code-A", "Unbekannt-Code-B"] })],
+      },
+    });
     const read = readMealPlan(feed, "621");
     if (read.kind !== "plan") throw new Error("not read");
     expect(read.days[0]?.meals[0]?.otherAllergens).toHaveLength(1);
@@ -82,9 +119,22 @@ describe("readMealPlan", () => {
   });
 
   it("shows a meal the feed lists twice word for word once, and two meals that differ in anything both", () => {
-    const twice = entry({ id: "7", menuLine: "Tagesmenü", menu: ["Putengeschnetzeltes", "Spätzle"], meats: ["G"], icons: ["G"] });
+    const twice = entry({
+      id: "7",
+      menuLine: "Tagesmenü",
+      menu: ["Putengeschnetzeltes", "Spätzle"],
+      meats: ["G"],
+      icons: ["G"],
+    });
     const feed = JSON.stringify({
-      "621": { menus: [twice, { ...twice, id: "8" }, { ...twice, id: "9", studentPrice: "4,10" }, { ...twice, id: "10", menuDate: "2026-11-13" }] },
+      "621": {
+        menus: [
+          twice,
+          { ...twice, id: "8" },
+          { ...twice, id: "9", studentPrice: "4,10" },
+          { ...twice, id: "10", menuDate: "2026-11-13" },
+        ],
+      },
     });
     const read = readMealPlan(feed, "621");
     if (read.kind !== "plan") throw new Error("not read");
@@ -93,13 +143,19 @@ describe("readMealPlan", () => {
 
   it("reads an empty list as a canteen without a plan", () => {
     expect(readMealPlan("[]", "623")).toEqual({ kind: "plan", days: [], skipped: 0 });
-    expect(readMealPlan(JSON.stringify({ "623": { menus: [] } }), "623")).toEqual({ kind: "plan", days: [], skipped: 0 });
+    expect(readMealPlan(JSON.stringify({ "623": { menus: [] } }), "623")).toEqual({
+      kind: "plan",
+      days: [],
+      skipped: 0,
+    });
   });
 
   it("never reads another shape as an empty plan", () => {
     expect(readMealPlan("<html>Wartung</html>", "621")).toEqual({ kind: "unrecognised" });
     expect(readMealPlan(JSON.stringify({ "611": { menus: [] } }), "621")).toEqual({ kind: "unrecognised" });
-    expect(readMealPlan(JSON.stringify({ "621": { menus: [{ date: "2026-11-12", name: "Neu" }] } }), "621")).toEqual({ kind: "unrecognised" });
+    expect(readMealPlan(JSON.stringify({ "621": { menus: [{ date: "2026-11-12", name: "Neu" }] } }), "621")).toEqual({
+      kind: "unrecognised",
+    });
     expect(readMealPlan('[{"a":1}]', "621")).toEqual({ kind: "unrecognised" });
   });
 });
@@ -110,11 +166,18 @@ describe("fetchMealPlan", () => {
   const feedPath = "GET www.my-stuwe.de/wp-json/mealplans/v1/canteens/621";
 
   it("asks for a new URL every minute, so the year-long cache header can't serve an old plan", () => {
-    expect(mealPlanUrl(canteen, clock.now())).toBe(`https://www.my-stuwe.de/wp-json/mealplans/v1/canteens/621?lang=de&t=${Math.floor(clock.now() / 60_000)}`);
+    expect(mealPlanUrl(canteen, clock.now())).toBe(
+      `https://www.my-stuwe.de/wp-json/mealplans/v1/canteens/621?lang=de&t=${Math.floor(clock.now() / 60_000)}`,
+    );
   });
 
   it("reads the plan through a mensa session", async () => {
-    const { session } = fakeSession(routes({ [feedPath]: { status: 200, headers: { "content-type": "application/json; charset=UTF-8" }, body: FEED } }), "mensa");
+    const { session } = fakeSession(
+      routes({
+        [feedPath]: { status: 200, headers: { "content-type": "application/json; charset=UTF-8" }, body: FEED },
+      }),
+      "mensa",
+    );
     const result = await fetchMealPlan(session, canteen, clock);
     expect(result.kind === "plan" && result.days.length).toBe(3);
   });
@@ -122,7 +185,10 @@ describe("fetchMealPlan", () => {
   it("says unavailable for an error status and unrecognised for an answer from another host", async () => {
     const busy = fakeSession(routes({ [feedPath]: { status: 503, body: "" } }), "mensa");
     expect(await fetchMealPlan(busy.session, canteen, clock)).toEqual({ kind: "unavailable", status: 503 });
-    const moved = fakeSession(routes({ [feedPath]: { status: 302, headers: { location: "https://example.org/" } } }), "mensa");
+    const moved = fakeSession(
+      routes({ [feedPath]: { status: 302, headers: { location: "https://example.org/" } } }),
+      "mensa",
+    );
     expect(await fetchMealPlan(moved.session, canteen, clock)).toEqual({ kind: "unrecognised" });
   });
 

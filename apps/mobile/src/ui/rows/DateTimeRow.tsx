@@ -17,7 +17,17 @@ import { useTheme } from "../tokens/useTheme";
  */
 const SYSTEM_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-function FieldRow({ label, type, value, read }: { label: string; type: "date" | "time"; value: string; read: (value: string) => boolean }) {
+function FieldRow({
+  label,
+  type,
+  value,
+  read,
+}: {
+  label: string;
+  type: "date" | "time";
+  value: string;
+  read: (value: string) => boolean;
+}) {
   const { colors, scheme } = useTheme();
   const { pad } = useLayout();
   const field = useRef<HTMLInputElement>(null);
@@ -60,7 +70,15 @@ function FieldRow({ label, type, value, read }: { label: string; type: "date" | 
   );
 }
 
-export function DateRow({ label, value, onChange }: { label: string; value: IsoDate; onChange: (day: IsoDate) => void }) {
+export function DateRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: IsoDate;
+  onChange: (day: IsoDate) => void;
+}) {
   return (
     <FieldRow
       label={label}
@@ -76,7 +94,15 @@ export function DateRow({ label, value, onChange }: { label: string; value: IsoD
 }
 
 /** Minutes after midnight. */
-export function TimeRow({ label, minute, onChange }: { label: string; minute: number; onChange: (minute: number) => void }) {
+export function TimeRow({
+  label,
+  minute,
+  onChange,
+}: {
+  label: string;
+  minute: number;
+  onChange: (minute: number) => void;
+}) {
   return (
     <FieldRow
       label={label}

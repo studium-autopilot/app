@@ -31,11 +31,21 @@ export interface FolderKinds {
   rare: RareKinds;
 }
 
-export function folderKinds(contents: Pick<FolderContents, "folders" | "files" | "items">, layout: FolderLayout, innerOf: InnerOf = () => null): FolderKinds {
+export function folderKinds(
+  contents: Pick<FolderContents, "folders" | "files" | "items">,
+  layout: FolderLayout,
+  innerOf: InnerOf = () => null,
+): FolderKinds {
   const folders = new Map(contents.folders.map((folder) => [folder.id, folder]));
   const files = new Map(contents.files.map((file) => [file.id, file]));
   const items = new Map(contents.items.map((item) => [item.id, item]));
-  const kinds: FolderKinds = { sessions: [], shelf: [], shelfLabel: null, items: [], rare: { places: layout.places, empty: [], removed: [] } };
+  const kinds: FolderKinds = {
+    sessions: [],
+    shelf: [],
+    shelfLabel: null,
+    items: [],
+    rare: { places: layout.places, empty: [], removed: [] },
+  };
   const shelfFolders: ListPart[] = [];
   const shelfFiles: ListPart[] = [];
   for (const part of layout.list) {

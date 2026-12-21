@@ -29,10 +29,14 @@ function runOxlintInFixture(files) {
       mkdirSync(dirname(full), { recursive: true });
       writeFileSync(full, content);
     }
-    const res = spawnSync(process.execPath, [oxlintBin, "-c", join(dir, "oxlint.config.mjs"), "--format", "json", "."], {
-      cwd: dir,
-      encoding: "utf8",
-    });
+    const res = spawnSync(
+      process.execPath,
+      [oxlintBin, "-c", join(dir, "oxlint.config.mjs"), "--format", "json", "."],
+      {
+        cwd: dir,
+        encoding: "utf8",
+      },
+    );
     if (res.error) throw res.error;
     if (res.status !== 0 && res.status !== 1) {
       throw new Error(`oxlint exited with ${res.status}:\n${res.stderr || res.stdout}`);
@@ -100,9 +104,12 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
         'import { fakeTx } from "../../data/testing/syncedTx";',
         "export const bad = [ActionSheetIOS, fakeTx];",
       ].join("\n"),
-      "apps/mobile/src/ui/chrome/actionSheet.ts": 'import { ActionSheetIOS } from "react-native";\nexport const ok = ActionSheetIOS;\n',
-      "apps/mobile/src/ui/chrome/prompt.ts": 'import { Alert } from "react-native";\nexport const ok = () => Alert.prompt("x");\n',
-      "apps/mobile/src/data/testing/okHelper.ts": 'import { fakeTx } from "../testing/other";\nexport const ok = fakeTx;\n',
+      "apps/mobile/src/ui/chrome/actionSheet.ts":
+        'import { ActionSheetIOS } from "react-native";\nexport const ok = ActionSheetIOS;\n',
+      "apps/mobile/src/ui/chrome/prompt.ts":
+        'import { Alert } from "react-native";\nexport const ok = () => Alert.prompt("x");\n',
+      "apps/mobile/src/data/testing/okHelper.ts":
+        'import { fakeTx } from "../testing/other";\nexport const ok = fakeTx;\n',
       "scripts/badJs.mjs": "const a = 1; a = 2; export const o = { k: 1, k: 2 };\n",
       "packages/core/src/badPkg.ts": [
         'import fs from "node:fs";',
@@ -110,7 +117,7 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
         'import { View } from "react-native";',
         'import * as Crypto from "expo-crypto";',
         'const localeCompare = "key";',
-        'export const okComputed = ({ key: 1 })[localeCompare];',
+        "export const okComputed = ({ key: 1 })[localeCompare];",
         'export const bad = [fs, path, View, Crypto, Intl, Buffer, process, new Date(), Date(), Date.now(), Date["parse"]("2026-01-01"), globalThis["Date"], "a".toLocaleLowerCase(), "a"["localeCompare"]("b")];',
       ].join("\n"),
       "packages/core/src/time/okTime.ts": "export const ok = new Date();\n",
@@ -121,7 +128,8 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
       "packages/relay/src/badRelay.ts": "export const bad = [crypto, globalThis.crypto, TextEncoder];\n",
       "packages/relay/src/testing/okRelay.ts": "export const ok = [crypto, globalThis.crypto, TextEncoder];\n",
       "packages/relay/src/testing/badRelayBuf.ts": "export const bad = Buffer;\n",
-      "packages/core/src/ok.test.ts": 'import fs from "node:fs";\nexport const ok = [fs, Intl, Buffer, process, new Date(), "a".localeCompare("b")];\n',
+      "packages/core/src/ok.test.ts":
+        'import fs from "node:fs";\nexport const ok = [fs, Intl, Buffer, process, new Date(), "a".localeCompare("b")];\n',
     });
 
     expect(byFile.get("packages/core/src/over300.ts")).toContain("eslint(max-lines)");
@@ -147,7 +155,11 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
       (byFile.get("apps/mobile/src/screens/badTokens.tsx") ?? []).filter((c) => c === "eslint(no-restricted-imports)"),
     ).toHaveLength(1);
     expect(byFile.get("apps/mobile/src/services/sync/okMerge.ts")).toBeUndefined();
-    expect((byFile.get("apps/mobile/src/services/sync/badSync.ts") ?? []).filter((c) => c === "eslint(no-restricted-imports)")).toHaveLength(2);
+    expect(
+      (byFile.get("apps/mobile/src/services/sync/badSync.ts") ?? []).filter(
+        (c) => c === "eslint(no-restricted-imports)",
+      ),
+    ).toHaveLength(2);
     expect(byFile.get("apps/mobile/src/ui/chrome/actionSheet.ts")).toBeUndefined();
     expect(byFile.get("apps/mobile/src/ui/chrome/prompt.ts")).toBeUndefined();
     expect(byFile.get("apps/mobile/src/data/testing/okHelper.ts")).toBeUndefined();
@@ -163,9 +175,13 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("scripts/badJs.mjs")).toEqual(
       expect.arrayContaining(["eslint(no-const-assign)", "eslint(no-dupe-keys)"]),
     );
-    expect((byFile.get("packages/connector/src/badConn.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(2);
+    expect(
+      (byFile.get("packages/connector/src/badConn.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)"),
+    ).toHaveLength(2);
     expect(byFile.get("packages/connector/src/testing.ts")).toBeUndefined();
-    expect((byFile.get("packages/connector/src/sub/testing.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(1);
+    expect(
+      (byFile.get("packages/connector/src/sub/testing.ts") ?? []).filter((c) => c === "eslint(no-restricted-globals)"),
+    ).toHaveLength(1);
 
     const badRelay = byFile.get("packages/relay/src/badRelay.ts") ?? [];
     expect(badRelay.filter((c) => c === "eslint(no-restricted-globals)")).toHaveLength(2);

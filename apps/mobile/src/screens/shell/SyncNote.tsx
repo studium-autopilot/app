@@ -8,7 +8,18 @@ import type { ConnectionsSnapshot } from "../../state/connections";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { refreshDoneText, refreshProblemText, refreshRunningText } from "../../runtime/refreshLabels";
 import { noteAfter, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../runtime/syncNote";
-import { Icon, ICON, NAV_FOOTPRINT, RADIUS, SPACE, type TextTone, Txt, useLayout, useReduceMotion, useTheme } from "../../ui";
+import {
+  Icon,
+  ICON,
+  NAV_FOOTPRINT,
+  RADIUS,
+  SPACE,
+  type TextTone,
+  Txt,
+  useLayout,
+  useReduceMotion,
+  useTheme,
+} from "../../ui";
 import { FOLDER_LOST_NOTE } from "../onboarding/folderText";
 import { useNavBar } from "./NavControls";
 import { capsule } from "./capsule";
@@ -31,7 +42,10 @@ function useFolderLost(running: boolean): boolean {
   const [lost, setLost] = useState(false);
   useEffect(() => {
     let live = true;
-    void folderChoice?.state().then((state) => live && setLost(state.kind === "lost"), () => undefined);
+    void folderChoice?.state().then(
+      (state) => live && setLost(state.kind === "lost"),
+      () => undefined,
+    );
     return () => {
       live = false;
     };
@@ -117,9 +131,12 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   if (shows === "button") return <RefreshButton right={right} bottom={bar.bottom} />;
   if (shows === null || !drawn) return null;
   const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);
-  const mark = drawn.kind === "done" ? MARK.done : drawn.kind === "problem" ? (drawn.failed ? MARK.failed : MARK.partial) : null;
+  const mark =
+    drawn.kind === "done" ? MARK.done : drawn.kind === "problem" ? (drawn.failed ? MARK.failed : MARK.partial) : null;
   const share = drawn.kind === "loading" ? drawn.share : null;
-  const rise = reduceMotion ? [] : [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [SPACE.s, 0] }) }];
+  const rise = reduceMotion
+    ? []
+    : [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [SPACE.s, 0] }) }];
   return (
     <Animated.View
       pointerEvents="none"
@@ -127,7 +144,14 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
       accessibilityValue={share !== null ? { min: 0, max: 100, now: Math.round(share * 100) } : undefined}
       style={[
         styles.note,
-        { right, bottom: bar.bottom, width, minHeight: NAV_FOOTPRINT, backgroundColor: floatSurface(theme), boxShadow: floatShadow(theme) },
+        {
+          right,
+          bottom: bar.bottom,
+          width,
+          minHeight: NAV_FOOTPRINT,
+          backgroundColor: floatSurface(theme),
+          boxShadow: floatShadow(theme),
+        },
         { opacity: shown, transform: rise },
       ]}
     >
@@ -163,14 +187,25 @@ function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: 
   useEffect(() => {
     if (share === null) return;
     if (reduceMotion) filled.setValue(share);
-    else Animated.timing(filled, { toValue: share, duration: FILL_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    else
+      Animated.timing(filled, {
+        toValue: share,
+        duration: FILL_MS,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start();
   }, [share, reduceMotion, filled]);
   useEffect(() => {
     if (!open || reduceMotion) return;
     let live = true;
     const pass = () => {
       sweep.setValue(0);
-      Animated.timing(sweep, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start(({ finished }) => {
+      Animated.timing(sweep, {
+        toValue: 1,
+        duration: 1400,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
         if (live && finished) pass();
       });
     };
@@ -184,12 +219,28 @@ function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: 
   const part = track * SWEEP;
   const move = [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-part, track] }) }];
   return (
-    <View style={[styles.track, { backgroundColor: colors.track }]} onLayout={(event) => setTrack(event.nativeEvent.layout.width)}>
+    <View
+      style={[styles.track, { backgroundColor: colors.track }]}
+      onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
+    >
       {open ? (
-        <Animated.View style={[styles.fill, { width: part, backgroundColor: colors.progress }, reduceMotion ? styles.still : { transform: move }]} />
+        <Animated.View
+          style={[
+            styles.fill,
+            { width: part, backgroundColor: colors.progress },
+            reduceMotion ? styles.still : { transform: move },
+          ]}
+        />
       ) : (
         <Animated.View
-          style={[styles.fill, { width: track, backgroundColor: colors.progress, transform: [{ translateX: filled.interpolate({ inputRange: [0, 1], outputRange: [-track, 0] }) }] }]}
+          style={[
+            styles.fill,
+            {
+              width: track,
+              backgroundColor: colors.progress,
+              transform: [{ translateX: filled.interpolate({ inputRange: [0, 1], outputRange: [-track, 0] }) }],
+            },
+          ]}
         />
       )}
     </View>
@@ -198,7 +249,12 @@ function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: 
 
 const styles = StyleSheet.create({
   note: {
-    position: "absolute", flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s,
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.s,
+    paddingHorizontal: SPACE.l,
+    paddingVertical: SPACE.s,
     borderRadius: RADIUS.pill,
   },
   body: { flex: 1, gap: 5 },

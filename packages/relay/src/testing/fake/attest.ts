@@ -10,7 +10,11 @@ import type { Attestation } from "../../client/create";
 import type { SpaceGate } from "../../server";
 
 /** The device's side: an attestation over `hash`. */
-export const fakeAttest = async (hash: Uint8Array): Promise<Attestation> => ({ kind: "ok", keyId: base64url(new Uint8Array(32).fill(7)), object: base64url(hash) });
+export const fakeAttest = async (hash: Uint8Array): Promise<Attestation> => ({
+  kind: "ok",
+  keyId: base64url(new Uint8Array(32).fill(7)),
+  object: base64url(hash),
+});
 
 /** The server's side: gate `app-attest`, checking what `fakeAttest` made. */
 export function fakeAppAttestGate(platform: Platform): SpaceGate {

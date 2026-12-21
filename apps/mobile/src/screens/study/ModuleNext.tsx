@@ -4,7 +4,32 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { AreaHead, COURSE_KIND_LABEL, type DateKind, DenseRow, distance, eventKindOf, Icon, ICON, joinParts, leadStacks, leadTextStart, partRuns, RADIUS, RowGroup, sessionSlotParts, SPACE, time, timeRange, Txt, unofficialLabel, useKindColour, useLayout, useTheme, withCourseLanguage } from "../../ui";
+import {
+  AreaHead,
+  COURSE_KIND_LABEL,
+  type DateKind,
+  DenseRow,
+  distance,
+  eventKindOf,
+  Icon,
+  ICON,
+  joinParts,
+  leadStacks,
+  leadTextStart,
+  partRuns,
+  RADIUS,
+  RowGroup,
+  sessionSlotParts,
+  SPACE,
+  time,
+  timeRange,
+  Txt,
+  unofficialLabel,
+  useKindColour,
+  useLayout,
+  useTheme,
+  withCourseLanguage,
+} from "../../ui";
 import { sessionParams } from "../dates/sessionRoute";
 import { sessionFolderOf } from "./leadSession";
 import { runsNow } from "./runsNow";
@@ -33,7 +58,13 @@ interface AgendaRow {
  * ("morgen · 12:00–14:00 · Hörsaal 25"); an event over several days keeps its range in the meta line. A session the ILIAS
  * calendar has too names it under that, as Heute's session sheet does: the row stands for both (`moduleAgenda`).
  */
-function agendaRow(item: AgendaItem, today: IsoDate, minute: number, colourOf: (kind: DateKind) => string, folders: readonly FolderRow[]): AgendaRow {
+function agendaRow(
+  item: AgendaItem,
+  today: IsoDate,
+  minute: number,
+  colourOf: (kind: DateKind) => string,
+  folders: readonly FolderRow[],
+): AgendaRow {
   if (item.kind === "event") {
     const { event } = item;
     const oneDay = lastDay(event) === event.start;
@@ -43,7 +74,9 @@ function agendaRow(item: AgendaItem, today: IsoDate, minute: number, colourOf: (
       kind,
       date: { date: event.start, color: colourOf(kind) },
       title: eventTitle(event),
-      meta: oneDay ? joinParts(distance(event.start, today), timeRange(event.startMinute, event.endMinute)) : eventWhen(event, today),
+      meta: oneDay
+        ? joinParts(distance(event.start, today), timeRange(event.startMinute, event.endMinute))
+        : eventWhen(event, today),
       onPress: () => router.push(eventHref(event.id)),
     };
   }
@@ -56,7 +89,13 @@ function agendaRow(item: AgendaItem, today: IsoDate, minute: number, colourOf: (
     kind: "uni",
     date: { date: session.date, color: colourOf("uni") },
     // A course of no known kind by its own name ("Data Science Lab"), not "Lehrveranstaltung" (Philip's photo, 12.11.).
-    title: joinParts(withCourseLanguage(series.kind === "other" && series.title ? series.title : COURSE_KIND_LABEL[series.kind], series.language), group),
+    title: joinParts(
+      withCourseLanguage(
+        series.kind === "other" && series.title ? series.title : COURSE_KIND_LABEL[series.kind],
+        series.language,
+      ),
+      group,
+    ),
     // A class that has begun says how long it still runs: "heute · 08:15–09:45" at 09:00 left that to reckoning (round 2).
     meta: runsNow(session.date, session.startMinute, session.endMinute, today, minute)
       ? joinParts(`läuft bis ${time(session.endMinute)}`, session.room)
@@ -116,7 +155,11 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
       accessibilityLabel={`${title}, ${joinParts(pills, meta)}, Unterlagen öffnen`}
       style={({ pressed }) => [
         styles.wayIn,
-        { marginLeft: leadTextStart(layout.pad, fontScale, leadStacks(layout)), marginRight: layout.pad, backgroundColor: pressed ? colors.border : colors.surface2 },
+        {
+          marginLeft: leadTextStart(layout.pad, fontScale, leadStacks(layout)),
+          marginRight: layout.pad,
+          backgroundColor: pressed ? colors.border : colors.surface2,
+        },
       ]}
     >
       <Icon name="folder" size={ICON.row} color={colors.muted} />
@@ -186,7 +229,19 @@ function NextCard({ row, today }: { row: AgendaRow; today: IsoDate }) {
  * Woche", which names the topic and the sheets to work on; under a label in a card of its own it was the area's third
  * container and its quietest, round 3). Nothing without dates and week plan.
  */
-export function ModuleNext({ agenda, today, minute, folders, week = null }: { agenda: readonly AgendaItem[]; today: IsoDate; minute: number; folders: readonly FolderRow[]; week?: ReactNode }) {
+export function ModuleNext({
+  agenda,
+  today,
+  minute,
+  folders,
+  week = null,
+}: {
+  agenda: readonly AgendaItem[];
+  today: IsoDate;
+  minute: number;
+  folders: readonly FolderRow[];
+  week?: ReactNode;
+}) {
   const kindColour = useKindColour();
   const { stack } = useLayout();
   if (!agenda.length && !week) return null;
@@ -198,7 +253,15 @@ export function ModuleNext({ agenda, today, minute, folders, week = null }: { ag
       {rest.length || week ? (
         <RowGroup>
           {rest.map((row) => (
-            <DenseRow key={row.key} date={row.date} title={row.title} meta={row.meta} below={noteLine(row)} end={{ kind: "chevron" }} onPress={row.onPress} />
+            <DenseRow
+              key={row.key}
+              date={row.date}
+              title={row.title}
+              meta={row.meta}
+              below={noteLine(row)}
+              end={{ kind: "chevron" }}
+              onPress={row.onPress}
+            />
           ))}
           {week}
         </RowGroup>

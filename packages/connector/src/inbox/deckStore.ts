@@ -32,23 +32,27 @@ export function deckSender(deps: DeckSenderDeps): DeckSender {
   const { inbox, platform, clock, key, linkId, grantId } = deps;
 
   /** The link's deck still in force at `now`, whoever sent it. */
-  const inForce = (state: InboxState, now: number): WaitingDeck | null => (state.waiting !== null && state.waiting.expiresAt > now ? state.waiting : null);
+  const inForce = (state: InboxState, now: number): WaitingDeck | null =>
+    state.waiting !== null && state.waiting.expiresAt > now ? state.waiting : null;
 
   /** Why a send can't go in now, or null when it may. Only this grant's own deck has its title opened, never its blob. */
   async function refusal(state: InboxState, now: number, day: string, replace: boolean): Promise<DeckSend | null> {
     const waiting = inForce(state, now);
     if (waiting !== null && (waiting.grantId !== grantId || !replace)) {
-      const title = waiting.grantId === grantId ? await openTitle(platform, key, linkId, waiting.id, waiting.title) : null;
+      const title =
+        waiting.grantId === grantId ? await openTitle(platform, key, linkId, waiting.id, waiting.title) : null;
       return { kind: "waiting", own: title === null ? null : { title, sentAt: waiting.sentAt } };
     }
-    if (state.sentToday >= DECKS_PER_DAY) return { kind: "limited", retryAfter: Math.max(1, Math.ceil((berlinToUtc(addDays(day, 1), 0) - now) / 1000)) };
+    if (state.sentToday >= DECKS_PER_DAY)
+      return { kind: "limited", retryAfter: Math.max(1, Math.ceil((berlinToUtc(addDays(day, 1), 0) - now) / 1000)) };
     return state.grantLive ? null : { kind: "ended" };
   }
 
   return {
     async send(payload, replace) {
       const { json, packed } = await packDeck(platform, payload);
-      if (DECK_OVERHEAD + packed.length > MAX_SEALED_DECK_BYTES) return { kind: "tooLarge", bytes: DECK_OVERHEAD + packed.length };
+      if (DECK_OVERHEAD + packed.length > MAX_SEALED_DECK_BYTES)
+        return { kind: "tooLarge", bytes: DECK_OVERHEAD + packed.length };
       const digest = await deckDigest(platform, key, json);
       // A refused write means another send or the app changed the link's deck since the read (or the grant ended): read again and
       // decide on that, so the answer is what holds then, not a guess.
@@ -58,14 +62,23 @@ export function deckSender(deps: DeckSenderDeps): DeckSender {
         const state = await inbox.state(linkId, grantId, day);
         if (state === null) return { kind: "ended" };
         const waiting = inForce(state, now);
-        if (waiting !== null && waiting.grantId === grantId && sameDigest(waiting.digest, digest)) return { kind: "unchanged", id: waiting.id, expiresAt: waiting.expiresAt };
+        if (waiting !== null && waiting.grantId === grantId && sameDigest(waiting.digest, digest))
+          return { kind: "unchanged", id: waiting.id, expiresAt: waiting.expiresAt };
         const refused = await refusal(state, now, day, replace);
         if (refused !== null) return refused;
         const id = randomId(platform);
         const expiresAt = now + DECK_DAYS * DAY_MS;
-        const [sealed, title] = await Promise.all([sealPacked(platform, key, linkId, id, packed), sealTitle(platform, key, linkId, id, payload.title)]);
+        const [sealed, title] = await Promise.all([
+          sealPacked(platform, key, linkId, id, packed),
+          sealTitle(platform, key, linkId, id, payload.title),
+        ]);
         const replaces = waiting === null ? null : waiting.id;
-        if (await inbox.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed, digest, title }, { replaces, now, day, perDay: DECKS_PER_DAY })) {
+        if (
+          await inbox.put(
+            { id, linkId, grantId, sentAt: now, expiresAt, sealed, digest, title },
+            { replaces, now, day, perDay: DECKS_PER_DAY },
+          )
+        ) {
           return { kind: replaces === null ? "queued" : "replaced", id, expiresAt };
         }
       }

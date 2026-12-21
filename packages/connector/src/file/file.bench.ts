@@ -35,9 +35,37 @@ test("get_document at the cap: token, the pack's head, a 5 MB copy opened and wr
   const sealed = await sealFile(platform, key, LINK, id, about, file);
   const pack = await packBytes(TEXT_SOURCES, LINK, key);
   const issued = await issueTokens(platform, { id: GRANT, scope: "read" }, key, null, now);
-  const grant = { id: GRANT, linkId: LINK, resource: "http://localhost:8787/mcp", endedAt: null, acknowledgedAt: now, tokens: issued.tokens } as GrantRecord;
-  const link = { id: LINK, snapshot: null, uploadedAt: null, checkedAt: null, decks: false, textAt: now, textBytes: pack.length, fileKind: "apns", filePush: null } as LinkRecord;
-  const row: FileRequestRecord = { id, linkId: LINK, expiresAt: now + 3_600_000, pushedAt: now, sealed: new Uint8Array(0), state: "stored", reason: null, bytes: sealed.length, answeredAt: now, mark: "bench-claim" };
+  const grant = {
+    id: GRANT,
+    linkId: LINK,
+    resource: "http://localhost:8787/mcp",
+    endedAt: null,
+    acknowledgedAt: now,
+    tokens: issued.tokens,
+  } as GrantRecord;
+  const link = {
+    id: LINK,
+    snapshot: null,
+    uploadedAt: null,
+    checkedAt: null,
+    decks: false,
+    textAt: now,
+    textBytes: pack.length,
+    fileKind: "apns",
+    filePush: null,
+  } as LinkRecord;
+  const row: FileRequestRecord = {
+    id,
+    linkId: LINK,
+    expiresAt: now + 3_600_000,
+    pushedAt: now,
+    sealed: new Uint8Array(0),
+    state: "stored",
+    reason: null,
+    bytes: sealed.length,
+    answeredAt: now,
+    mark: "bench-claim",
+  };
   const text = { get: async () => storedText(pack), reserveReads: async () => true } as unknown as TextStore;
   const files = { get: async () => row, read: async () => sealed } as unknown as FileStore;
   const store = { grantWithLink: async () => ({ grant, link }), text, files } as unknown as ConnectorStore;
@@ -58,9 +86,20 @@ test("get_document at the cap: token, the pack's head, a 5 MB copy opened and wr
   /** The call, and its answer's parts as the Worker writes them: strings encoded, chunks as they are. */
   const call = async () => {
     if (++calls % 150 === 0) handle = handler();
-    const answer = await handle(request({ headers: { authorization: `Bearer ${token}`, "mcp-protocol-version": "2025-06-18" }, body: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_document", arguments: { document: "9001" } } } }));
+    const answer = await handle(
+      request({
+        headers: { authorization: `Bearer ${token}`, "mcp-protocol-version": "2025-06-18" },
+        body: {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "get_document", arguments: { document: "9001" } },
+        },
+      }),
+    );
     let written = 0;
-    for (const part of answer.parts ?? []) written += typeof part === "string" ? encoder.encode(part).length : part.length;
+    for (const part of answer.parts ?? [])
+      written += typeof part === "string" ? encoder.encode(part).length : part.length;
     return written;
   };
   const written = await call();
@@ -83,7 +122,9 @@ test("get_document at the cap: token, the pack's head, a 5 MB copy opened and wr
   const results = await bench.compare(...runs, { time: 3_000, warmupTime: 500 });
   for (const run of runs) {
     const row = results.get(run.name).latency;
-    console.log(`${run.name}: p50 ${row.p50.toFixed(3)} ms, p99 ${row.p99.toFixed(3)} ms (${row.p99 < LIMIT_MS ? "within" : "over"} ${LIMIT_MS} ms), ${row.samplesCount} samples`);
+    console.log(
+      `${run.name}: p50 ${row.p50.toFixed(3)} ms, p99 ${row.p99.toFixed(3)} ms (${row.p99 < LIMIT_MS ? "within" : "over"} ${LIMIT_MS} ms), ${row.samplesCount} samples`,
+    );
     expect(row.samplesCount, run.name).toBeGreaterThan(20);
   }
 });

@@ -69,10 +69,19 @@ export function ModuleScreen() {
         title: code ? moduleLabel(study.catalog, code) : "Modul",
         back: true,
         below: code && module ? <ModuleName code={code} title={module.title} /> : undefined,
-        actions: selecting ? [{ label: "Fertig", onPress: () => select(false) }] : code ? [{ icon: "ellipsis.circle" as const, label: "Mehr", onPress: menu }] : [],
+        actions: selecting
+          ? [{ label: "Fertig", onPress: () => select(false) }]
+          : code
+            ? [{ icon: "ellipsis.circle" as const, label: "Mehr", onPress: menu }]
+            : [],
       }}
     >
-      <ModuleDetail code={code ?? ""} selection={{ selecting, selected, onSelected: setSelected }} ownRound={ownRound} release={release} />
+      <ModuleDetail
+        code={code ?? ""}
+        selection={{ selecting, selected, onSelected: setSelected }}
+        ownRound={ownRound}
+        release={release}
+      />
     </Screen>
   );
 }

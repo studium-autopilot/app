@@ -6,8 +6,15 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const ufg = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const ufg = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2012/`,
+});
 const ufgAmendment = (ref: string, page: string): RuleSource => ({
   doc: "AT B.A. Ur- und Frühgeschichtliche Archäologie, Erste Änderungssatzung 2020",
   ref,
@@ -20,7 +27,12 @@ export const UFG_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "ufg-ba2012",
     name: "AT B.A. Ur- und Frühgeschichtliche Archäologie 2012",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [ufg("§ 33 Abs. 1 S. 3 und 4", "S. 946")] },
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 3,
+      saturdayCounts: false,
+      sources: [ufg("§ 33 Abs. 1 S. 3 und 4", "S. 946")],
+    },
     illness: { sources: [ufg("§ 33 Abs. 2", "S. 946")], certificate: null },
     noShow: { sources: [ufg("§ 33 Abs. 1 und 3", "S. 946 f.")] },
     retake: {
@@ -37,7 +49,10 @@ export const UFG_GENERAL_PARTS: readonly ExamProcedure[] = [
       passedUpTo: 4,
       averageDecimals: 2,
       averageCut: true,
-      sources: [ufg("§ 22 Abs. 3 S. 2, § 29 Abs. 2", "S. 941, 945"), ufgAmendment("Art. 1 Nr. 2 (§ 26 Abs. 1 S. 1)", "S. 790")],
+      sources: [
+        ufg("§ 22 Abs. 3 S. 2, § 29 Abs. 2", "S. 941, 945"),
+        ufgAmendment("Art. 1 Nr. 2 (§ 26 Abs. 1 S. 1)", "S. 790"),
+      ],
     },
     inspection: { withinWeeks: 4, sources: [ufg("§ 36 Abs. 2", "S. 948")] },
     reconsideration: null,

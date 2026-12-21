@@ -21,7 +21,8 @@ export function routerInPage(link = null) {
   const container = globalThis.document.getElementById("root");
   const key = container && Object.keys(container).find((name) => name.startsWith("__reactContainer$"));
   if (!key) return "unreachable";
-  const isFunctions = (object, names) => object !== null && typeof object === "object" && names.every((name) => typeof object[name] === "function");
+  const isFunctions = (object, names) =>
+    object !== null && typeof object === "object" && names.every((name) => typeof object[name] === "function");
   let queue = null;
   let ref = null;
   const pending = [container[key]];
@@ -38,7 +39,10 @@ export function routerInPage(link = null) {
   if (!queue || !ref) return "unreachable";
   if (link !== null) {
     // Exactly what expo-router's native listener queues for a link while the app runs.
-    queue.enqueue({ type: "NAVIGATE_TO_HREF", payload: { href: link, originalHref: link, options: { event: "NAVIGATE", __internal__popToNavigator: true } } });
+    queue.enqueue({
+      type: "NAVIGATE_TO_HREF",
+      payload: { href: link, originalHref: link, options: { event: "NAVIGATE", __internal__popToNavigator: true } },
+    });
     return "went";
   }
   if (!ref.isReady() || !ref.canGoBack()) return "nothing";
@@ -56,14 +60,21 @@ const pathOf = (page) => new URL(page.url()).searchParams.get("saRoute") ?? new 
  */
 export async function back(page, { dialogs }) {
   if ((await page.locator(dialogs).filter({ visible: true }).count()) > 0) {
-    throw new Error("a dialog is open (≡, an alert, an action sheet or a menu): the back swipe doesn't reach the page under it");
+    throw new Error(
+      "a dialog is open (≡, an alert, an action sheet or a menu): the back swipe doesn't reach the page under it",
+    );
   }
   const path = await page.evaluate(() => globalThis.location.pathname);
   const result = await page.evaluate(routerInPage, null);
   if (result === "nothing") {
-    throw new Error(`nothing to go back to: ${path} is the first page of the history (the back swipe does nothing there)`);
+    throw new Error(
+      `nothing to go back to: ${path} is the first page of the history (the back swipe does nothing there)`,
+    );
   }
-  if (result === "unreachable") throw new Error(`expo-router's routing queue is not reachable in the page (${pathOf(page)}): see scripts/web-back.mjs`);
+  if (result === "unreachable")
+    throw new Error(
+      `expo-router's routing queue is not reachable in the page (${pathOf(page)}): see scripts/web-back.mjs`,
+    );
 }
 
 /**
@@ -72,6 +83,8 @@ export async function back(page, { dialogs }) {
  */
 export async function link(page, path) {
   if ((await page.evaluate(routerInPage, path)) === "unreachable") {
-    throw new Error(`expo-router's routing queue is not reachable in the page (${pathOf(page)}): see scripts/web-back.mjs`);
+    throw new Error(
+      `expo-router's routing queue is not reachable in the page (${pathOf(page)}): see scripts/web-back.mjs`,
+    );
   }
 }

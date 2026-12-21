@@ -1,9 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { markSeen } from "./queries";
-import { B110_FOLDER, createHarness, documentFiles, fakeSha, membershipsPage, oneCourse, pdf, serve, viewNew, type Harness, type PageItem } from "./testing";
+import {
+  B110_FOLDER,
+  createHarness,
+  documentFiles,
+  fakeSha,
+  membershipsPage,
+  oneCourse,
+  pdf,
+  serve,
+  viewNew,
+  type Harness,
+  type PageItem,
+} from "./testing";
 
 const HOUR = 3_600_000;
-const file = (ref: string, title: string, date = "12. Okt 2026, 09:31", size = "1.2 MB"): PageItem => ({ ref, type: "file", title, props: ["pdf", size, date] });
+const file = (ref: string, title: string, date = "12. Okt 2026, 09:31", size = "1.2 MB"): PageItem => ({
+  ref,
+  type: "file",
+  title,
+  props: ["pdf", size, date],
+});
 const stateOf = (h: Harness, id: string) => h.store.dump().states.find((row) => row.id === id) ?? null;
 const rowOf = (h: Harness, id: string) => h.store.dump().documents.find((row) => row.id === id);
 
@@ -27,8 +44,12 @@ describe("new versions and file preservation", () => {
     h.clock.advance(60_000);
     const report = await h.sync();
     expect(h.fs.files.get(`${B110_FOLDER}/B110 Folien.pdf`)).toBe(V2);
-    expect(report.newVersions).toEqual([{ documentId: "1001", folderKey: "module:B110", changedPages: [{ from: 3, to: 4 }] }]);
-    expect((await viewNew(h.store)).map((v) => [v.id, v.newVersion?.changedPages])).toEqual([["1001", [{ from: 3, to: 4 }]]]);
+    expect(report.newVersions).toEqual([
+      { documentId: "1001", folderKey: "module:B110", changedPages: [{ from: 3, to: 4 }] },
+    ]);
+    expect((await viewNew(h.store)).map((v) => [v.id, v.newVersion?.changedPages])).toEqual([
+      ["1001", [{ from: 3, to: 4 }]],
+    ]);
     await markSeen(h.store, ["1001"], h.clock);
     expect(stateOf(h, "1001")).toMatchObject({ newVersion: null, seenSha: fakeSha(V2) });
   });
@@ -60,14 +81,20 @@ describe("new versions and file preservation", () => {
 describe("renames, moves, removals and collisions", () => {
   it("follows renamed/moved files and folders, and marks removed only after an ok listing while keeping disk file", async () => {
     const h = createHarness();
-    oneCourse(h, [{ ref: "1100", type: "fold", title: "Folien" }, { ref: "1200", type: "fold", title: "Archiv" }]);
+    oneCourse(h, [
+      { ref: "1100", type: "fold", title: "Folien" },
+      { ref: "1200", type: "fold", title: "Archiv" },
+    ]);
     serve(h, "1100", "fold", [file("1101", "Kapitel 1"), file("1102", "Kapitel 2")]);
     serve(h, "1200", "fold", []);
     h.ilias.files.set("1101", pdf("eins"));
     h.ilias.files.set("1102", pdf("zwei"));
     await h.sync();
 
-    oneCourse(h, [{ ref: "1100", type: "fold", title: "Vorlesungsfolien" }, { ref: "1200", type: "fold", title: "Archiv" }]);
+    oneCourse(h, [
+      { ref: "1100", type: "fold", title: "Vorlesungsfolien" },
+      { ref: "1200", type: "fold", title: "Archiv" },
+    ]);
     serve(h, "1100", "fold", [file("1102", "Kapitel 2")]);
     serve(h, "1200", "fold", [file("1101", "Kapitel 1 (neu)")]);
     h.clock.advance(2 * HOUR);
@@ -99,9 +126,13 @@ describe("renames, moves, removals and collisions", () => {
     expect(documentFiles(h.fs)).toContain(`${B110_FOLDER}/B110 Notizen (2).pdf`);
     expect(documentFiles(h.fs)).toContain(`${B110_FOLDER}/B110 folien (2).pdf`);
 
-    h.ilias.pages.set("memberships", membershipsPage([
-      { ref: "1000", type: "crs", title: "B110 Einführung in die BWL" }, { ref: "2000", type: "crs", title: "B110 Übung zur BWL" },
-    ]));
+    h.ilias.pages.set(
+      "memberships",
+      membershipsPage([
+        { ref: "1000", type: "crs", title: "B110 Einführung in die BWL" },
+        { ref: "2000", type: "crs", title: "B110 Übung zur BWL" },
+      ]),
+    );
     serve(h, "2000", "crs", [file("2001", "Blatt 1")]);
     h.ilias.files.set("2001", pdf("blatt"));
     h.clock.advance(60_000);

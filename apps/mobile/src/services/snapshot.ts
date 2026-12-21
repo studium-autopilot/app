@@ -15,13 +15,12 @@ import {
   type SourceGroup,
   type StudyData,
 } from "@studium-autopilot/core";
-import type { CanteenId, LoginState } from "@studium-autopilot/uni";
-import type { ChangeNotifications, CentralStatus, DocumentStorage, MensaValues, ProgrammeRequest, SyncValues } from "../data/deviceRepo";
+import type { CanteenId } from "@studium-autopilot/uni";
+import type { MensaValues } from "../data/deviceRepo";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { ConnectorSnapshot } from "../state/connector";
 import type { LearningSnapshot } from "../state/learning";
-import type { RelayStatus } from "../state/relay";
-import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot, ModulePart, SyncStatus } from "../state/store";
+import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot } from "../state/store";
 import { openTimetableChanges } from "./changes";
 import { emptySnapshot } from "./emptySnapshot";
 import { createLearningView } from "./learningView";
@@ -30,32 +29,17 @@ import { mirrorView } from "./mirror/view";
 import { buildPlans, type PlanSnapshot } from "./planView";
 import { canLink, CONNECTOR_ORIGIN } from "./connector/deps";
 import { connectorView } from "./connector/view";
-import type { LoginStatus, RefreshStatus, Runtime } from "./runtime";
+import type { Runtime } from "./runtime";
+import {
+  centralStatusOf,
+  connectionsOf,
+  deviceSettingsOf,
+  pausedUntilOf,
+  relayStatusOf,
+  syncStatusOf,
+  uniLoginOf,
+} from "./snapshotSlices";
 import { createStudyView } from "./studyView";
-
-const pausedUntilOf = (state: LoginState): number => Math.max(0, ...Object.values(state.services).map((s) => s.pausedUntil ?? 0));
-
-/** `paused`: the pause runs now, passed in so the memo of the connections ends with it. */
-function uniLoginOf(login: LoginStatus, state: LoginState, paused: boolean): ConnectionsSnapshot["uniLogin"] {
-  const userName = login.userName;
-  const pausedUntil = pausedUntilOf(state);
-  const stored = userName !== null && login.stored;
-  const interactive = Object.values(state.services).find((s) => s.interactive !== null)?.interactive ?? null;
-  const of = (value: ConnectionsSnapshot["uniLogin"]["state"]) => ({
-    state: value,
-    stored,
-    userName,
-    pausedUntil: value === "paused" ? pausedUntil : null,
-    interactive: value === "interactive" ? interactive : null,
-  });
-  if (login.checking) return of("checking");
-  if (!stored) return { state: "none", stored, userName: null, pausedUntil: null, interactive: null };
-  if (state.rejectedAt !== null) return of("rejected");
-  if (interactive !== null) return of("interactive");
-  if (paused) return of("paused");
-  // Credentials are stored only after ILIAS accepted them.
-  return of("verified");
-}
 
 /** Another department's student: no Prüfungsphasen (one list, so the calendar's memo holds). */
 const NO_EXAM_PERIODS: readonly ExamPeriod[] = [];
@@ -65,15 +49,26 @@ export interface SnapshotBuilder {
   study(rt: Runtime): StudyData;
 }
 
-export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, published: SemesterCalendar): SnapshotBuilder {
+export function createSnapshotBuilder(
+  clock: Clock,
+  catalog: ProgrammeCatalog,
+  published: SemesterCalendar,
+): SnapshotBuilder {
   const studyView = createStudyView();
   const learningView = createLearningView(clock);
   const planView = memo(buildPlans);
   const notReady = emptySnapshot(clock, catalog, published);
 
-  const followed = memo((follows: ReadonlyMap<string, boolean>, inDepartment: boolean) => followedGroups(follows, inDepartment));
+  const followed = memo((follows: ReadonlyMap<string, boolean>, inDepartment: boolean) =>
+    followedGroups(follows, inDepartment),
+  );
   const interests = memo(
-    (groups: readonly SourceGroup[], following: ReadonlySet<string>, hiddenTopics: ReadonlySet<EventTopic>, inDepartment: boolean): InterestsSnapshot => ({
+    (
+      groups: readonly SourceGroup[],
+      following: ReadonlySet<string>,
+      hiddenTopics: ReadonlySet<EventTopic>,
+      inDepartment: boolean,
+    ): InterestsSnapshot => ({
       groups,
       followedGroups: following,
       hiddenTopics,
@@ -82,14 +77,22 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
   );
   const interestsOf = (rt: Runtime) => {
     const inDepartment = inCentralDepartment(rt.catalog);
-    return interests(rt.reference.sourceGroups, followed(rt.user.follows, inDepartment), rt.user.hiddenTopics, inDepartment);
+    return interests(
+      rt.reference.sourceGroups,
+      followed(rt.user.follows, inDepartment),
+      rt.user.hiddenTopics,
+      inDepartment,
+    );
   };
 
   const study = (rt: Runtime): StudyData =>
     studyView.study({
       catalog: rt.catalog,
       // The Prüfungsphasen are the Fachbereich's: another department's student gets none rather than WiWi's.
-      calendar: studyView.calendar(rt.published, inCentralDepartment(rt.catalog) ? rt.reference.examPeriods : NO_EXAM_PERIODS),
+      calendar: studyView.calendar(
+        rt.published,
+        inCentralDepartment(rt.catalog) ? rt.reference.examPeriods : NO_EXAM_PERIODS,
+      ),
       profile: rt.user.profile,
       modules: rt.user.modules,
       central: rt.reference.events.central,
@@ -108,62 +111,17 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
     });
 
   const uniLogin = memo(uniLoginOf);
-  const central = memo((status: CentralStatus): ConnectionsSnapshot["central"] => ({
-    state: status.state,
-    checkedAt: status.checkedAt,
-    notice: status.notice,
-  }));
-  const connections = memo(
-    (
-      login: ConnectionsSnapshot["uniLogin"],
-      refresh: RefreshStatus,
-      centralStatus: ConnectionsSnapshot["central"],
-      notifications: ConnectionsSnapshot["notifications"],
-      refreshRuns: ConnectionsSnapshot["refreshRuns"],
-    ): ConnectionsSnapshot => ({
-      uniLogin: login,
-      refresh,
-      central: centralStatus,
-      notifications,
-      refreshRuns,
-    }),
-  );
-  const status = (values: SyncValues, supported: boolean, running: boolean): SyncStatus => ({
-    supported,
-    on: values.on,
-    running,
-    lastSyncAt: values.lastSyncAt,
-    problem: values.problem,
-  });
-  const syncStatus = memo(status);
-  const relayStatus = memo(
-    (values: SyncValues, supported: boolean, running: boolean, canCreate: boolean): RelayStatus => ({ ...status(values, supported, running), devices: values.devices, open: values.open ?? null, canCreate }),
-  );
-  const settings = memo(
-    (
-      appearance: DeviceSettings["appearance"],
-      colourSet: DeviceSettings["colourSet"],
-      storage: DocumentStorage,
-      changes: ChangeNotifications,
-      menuModulesOpen: boolean,
-      modulePart: ModulePart,
-      programmeRequest: ProgrammeRequest | null,
-      sync: SyncStatus,
-      relay: RelayStatus,
-    ): DeviceSettings => ({
-      appearance,
-      colourSet,
-      documentStorage: { chosen: storage.chosen, active: storage.active, moving: storage.moving, problem: storage.problem },
-      changeNotifications: changes,
-      menuModulesOpen,
-      modulePart,
-      programmeRequest: programmeRequest ? { programme: programmeRequest.programme, sent: programmeRequest.sentAt !== null } : null,
-      sync,
-      relay,
-    }),
-  );
+  const central = memo(centralStatusOf);
+  const connections = memo(connectionsOf);
+  const syncStatus = memo(syncStatusOf);
+  const relayStatus = memo(relayStatusOf);
+  const settings = memo(deviceSettingsOf);
   const timetableChanges = memo(openTimetableChanges);
-  const mensa = memo((values: MensaValues, loading: ReadonlySet<CanteenId>): MensaSnapshot => ({ canteen: values.canteen, plans: values.plans, loading }));
+  const mensa = memo((values: MensaValues, loading: ReadonlySet<CanteenId>): MensaSnapshot => ({
+    canteen: values.canteen,
+    plans: values.plans,
+    loading,
+  }));
   const connector = memo(connectorView);
   const mirror = memo(mirrorView);
   const assemble = memo(
@@ -189,7 +147,22 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
       deckArrivals: AppSnapshot["deckArrivals"],
       mirrored: AppSnapshot["mirror"],
     ): AppSnapshot => ({
-      ready: true, failed: null, onboarded, demo, clock, study: studyData, timetable, timetableChanges: changes, courseGroups, enrollments, todos, documents, learning, plan, connections: connected, settings: device,
+      ready: true,
+      failed: null,
+      onboarded,
+      demo,
+      clock,
+      study: studyData,
+      timetable,
+      timetableChanges: changes,
+      courseGroups,
+      enrollments,
+      todos,
+      documents,
+      learning,
+      plan,
+      connections: connected,
+      settings: device,
       interests: interested,
       literature,
       mensa: canteens,
@@ -206,8 +179,26 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
       if (!rt) return notReady;
       const today = berlinToday(clock);
       const studyData = study(rt);
-      const { timetable, courses } = studyView.timetable(studyData, rt.reference.timetables.central, rt.reference.timetables.alma, rt.user.hiddenSeries, today, rt.iliasGroups, rt.user.groupChoices);
-      const plan = planView(studyData, timetable, rt.reference.chapterLists, rt.user.ownLists, rt.user.ticks, rt.user.todos, rt.user.planSettings, rt.user.planDay, today);
+      const { timetable, courses } = studyView.timetable(
+        studyData,
+        rt.reference.timetables.central,
+        rt.reference.timetables.alma,
+        rt.user.hiddenSeries,
+        today,
+        rt.iliasGroups,
+        rt.user.groupChoices,
+      );
+      const plan = planView(
+        studyData,
+        timetable,
+        rt.reference.chapterLists,
+        rt.user.ownLists,
+        rt.user.ticks,
+        rt.user.todos,
+        rt.user.planSettings,
+        rt.user.planDay,
+        today,
+      );
       const learning = learningView.snapshot({
         decks: rt.learning.decks,
         notes: rt.learning.notes,
@@ -244,7 +235,12 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
           rt.device.modulePart,
           rt.device.programmeRequest,
           syncStatus(rt.device.sync, rt.deps.sync !== undefined, rt.syncRunning.sync),
-          relayStatus(rt.device.relay, rt.deps.relay !== undefined && rt.deps.relaySetup !== undefined, rt.syncRunning.relay, rt.deps.relaySetup?.canCreate() ?? false),
+          relayStatus(
+            rt.device.relay,
+            rt.deps.relay !== undefined && rt.deps.relaySetup !== undefined,
+            rt.syncRunning.relay,
+            rt.deps.relaySetup?.canCreate() ?? false,
+          ),
         ),
         interestsOf(rt),
         rt.reference.literature,
@@ -261,7 +257,12 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
         ),
         rt.device.assistantChanges,
         rt.device.deckArrivals,
-        mirror(rt.device.mirror, rt.deps.mirror !== undefined, rt.mirrorPushing !== null, rt.device.demo && !rt.deps.mirror?.standIn),
+        mirror(
+          rt.device.mirror,
+          rt.deps.mirror !== undefined,
+          rt.mirrorPushing !== null,
+          rt.device.demo && !rt.deps.mirror?.standIn,
+        ),
       );
     },
   };

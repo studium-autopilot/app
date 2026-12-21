@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { memorySecretStore } from "../../native/credentials";
 import { connectorKeychain, type StoredLink } from "./keychain";
 
-const link = (id: string): StoredLink => ({ linkId: id, secret: `secret-${id}`, key: new Uint8Array(32).fill(id.length) });
+const link = (id: string): StoredLink => ({
+  linkId: id,
+  secret: `secret-${id}`,
+  key: new Uint8Array(32).fill(id.length),
+});
 
 describe("the connector's Keychain items", () => {
   it("keeps the live link and reads it back", async () => {
@@ -36,7 +40,11 @@ describe("the connector's Keychain items", () => {
   it("reads an item it doesn't recognise as none", async () => {
     const store = memorySecretStore();
     const keychain = connectorKeychain(store);
-    for (const text of ["not json", JSON.stringify({ v: 2, id: "a", secret: "s", key: "A".repeat(43) }), JSON.stringify({ v: 1, id: "a", secret: "s", key: "AAAA" })]) {
+    for (const text of [
+      "not json",
+      JSON.stringify({ v: 2, id: "a", secret: "s", key: "A".repeat(43) }),
+      JSON.stringify({ v: 1, id: "a", secret: "s", key: "AAAA" }),
+    ]) {
       await store.set("connector.link", text);
       expect(await keychain.link()).toBeNull();
     }

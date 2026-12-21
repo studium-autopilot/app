@@ -6,12 +6,25 @@
  */
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: `${AMTLBEK}2021/` };
 const BT = { doc: "BT Nebenfach Erziehungswissenschaft 2026", kind: "ordinance" as const, url: `${AMTLBEK}2026/` };
-const AT_2012 = { doc: "AT B.A.-Nebenfach Erziehungswissenschaft 2012", kind: "ordinance" as const, url: `${AMTLBEK}2012/` };
-const BT_2012 = { doc: "BT B.A.-Nebenfach Erziehungswissenschaft 2012", kind: "ordinance" as const, url: `${AMTLBEK}2013/` };
-const CHANGE_2018 = { doc: "B.A.-Nebenfach Erziehungswissenschaft 2012, Änderung 2018", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
+const AT_2012 = {
+  doc: "AT B.A.-Nebenfach Erziehungswissenschaft 2012",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2012/`,
+};
+const BT_2012 = {
+  doc: "BT B.A.-Nebenfach Erziehungswissenschaft 2012",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2013/`,
+};
+const CHANGE_2018 = {
+  doc: "B.A.-Nebenfach Erziehungswissenschaft 2012, Änderung 2018",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2018/`,
+};
 
 export const ERZIEHUNGSWISSENSCHAFT_NF_RULES: readonly StudyRules[] = [
   {
@@ -21,21 +34,34 @@ export const ERZIEHUNGSWISSENSCHAFT_NF_RULES: readonly StudyRules[] = [
     allExamsBy: {
       studySemester: 10,
       wording: "mit einem Hauptfach von 7 oder 8 Semestern 1 oder 2 Semester später",
-      sources: [{ ...BT, ref: "§ 8 S. 1", page: "S. 140" }, { ...BT, ref: "§ 8 S. 2", page: "S. 140" }],
+      sources: [
+        { ...BT, ref: "§ 8 S. 1", page: "S. 140" },
+        { ...BT, ref: "§ 8 S. 2", page: "S. 140" },
+      ],
     },
-    trackChoice: { studySemester: 2, wording: "Profilbereich nach dem ersten Studiensemester wählen", sources: [{ ...BT, ref: "§ 3 Abs. 1 S. 2", page: "S. 139" }] },
+    trackChoice: {
+      studySemester: 2,
+      wording: "Profilbereich nach dem ersten Studiensemester wählen",
+      sources: [{ ...BT, ref: "§ 3 Abs. 1 S. 2", page: "S. 139" }],
+    },
     thesis: null,
     abroadApplication: null,
     grade: {
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet",
       decimals: 2,
       cut: null,
-      sources: [{ ...BT, ref: "§ 9", page: "S. 140" }, { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" }],
+      sources: [
+        { ...BT, ref: "§ 9", page: "S. 140" },
+        { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" },
+      ],
     },
     additional: {
       maxEcts: 10,
       wording: "nur aus den Modulen des Nebenfachs",
-      sources: [{ ...BT, ref: "§ 2 Abs. 3", page: "S. 138" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }],
+      sources: [
+        { ...BT, ref: "§ 2 Abs. 3", page: "S. 138" },
+        { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" },
+      ],
     },
   },
   {
@@ -44,7 +70,10 @@ export const ERZIEHUNGSWISSENSCHAFT_NF_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "WS 2018/19",
       until: "2030-03-31",
-      sources: [{ ...CHANGE_2018, ref: "Nr. 4 (AT § 32 Abs. 1 S. 2)", page: "S. 695 f." }, { ...BT, ref: "§ 10 S. 3", page: "S. 140 f." }],
+      sources: [
+        { ...CHANGE_2018, ref: "Nr. 4 (AT § 32 Abs. 1 S. 2)", page: "S. 695 f." },
+        { ...BT, ref: "§ 10 S. 3", page: "S. 140 f." },
+      ],
     },
     procedure: "ew-nf2012",
     allExamsBy: {
@@ -59,7 +88,10 @@ export const ERZIEHUNGSWISSENSCHAFT_NF_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt aller benoteten Module des Nebenfachs nach CP gewichtet; Modul 1 ist unbenotet",
       decimals: 2,
       cut: true,
-      sources: [{ ...BT_2012, ref: "§ 10", page: "S. 255" }, { ...AT_2012, ref: "§ 24 Abs. 2 S. 2, § 19 Abs. 3 S. 2", page: "S. 765, 762" }],
+      sources: [
+        { ...BT_2012, ref: "§ 10", page: "S. 255" },
+        { ...AT_2012, ref: "§ 24 Abs. 2 S. 2, § 19 Abs. 3 S. 2", page: "S. 765, 762" },
+      ],
     },
     additional: null,
   },

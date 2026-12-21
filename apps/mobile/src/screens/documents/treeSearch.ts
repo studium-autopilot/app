@@ -35,7 +35,8 @@ export function searchTree(input: TreeInput, query: string, isOpen: (key: string
     const key = folderKey(folder.id);
     // On the way to what was found: open for the search, not by the student, so its own change stays, and a tap can't close it.
     if (inside.length) return [{ key, depth, kind: "folder", folder, open: true, seen: null, fixed: true }, ...inside];
-    if (!holdsAll(folder.title, words) && !(viaSessions && folder.session && holdsAll(folder.session.topic, words))) return [];
+    if (!holdsAll(folder.title, words) && !(viaSessions && folder.session && holdsAll(folder.session.topic, words)))
+      return [];
     const row = folderRow(folder, depth, isOpen(key));
     return [row, ...below(row)];
   };
@@ -46,17 +47,40 @@ export function searchTree(input: TreeInput, query: string, isOpen: (key: string
           return folderRows(child.folder, depth, false);
         case "sessions": {
           const inside = child.folders.flatMap((folder) => folderRows(folder, depth + 1, true));
-          return inside.length ? [{ key: sessionsKey(parentId), depth, kind: "sessions", folders: child.folders, open: true, parentId, fixed: true }, ...inside] : [];
+          return inside.length
+            ? [
+                {
+                  key: sessionsKey(parentId),
+                  depth,
+                  kind: "sessions",
+                  folders: child.folders,
+                  open: true,
+                  parentId,
+                  fixed: true,
+                },
+                ...inside,
+              ]
+            : [];
         }
         case "file":
-          return holdsAll(child.file.title, words) ? [{ key: `file:${child.file.id}`, depth, kind: "file", file: child.file }] : [];
+          return holdsAll(child.file.title, words)
+            ? [{ key: `file:${child.file.id}`, depth, kind: "file", file: child.file }]
+            : [];
         case "item":
-          return holdsAll(child.item.title, words) ? [{ key: `item:${child.item.id}`, depth, kind: "item", item: child.item }] : [];
+          return holdsAll(child.item.title, words)
+            ? [{ key: `item:${child.item.id}`, depth, kind: "item", item: child.item }]
+            : [];
         case "rare":
           return [
-            ...child.rare.places.flatMap((group) => group.items).flatMap((item): TreeRow[] => (holdsAll(item.title, words) ? [{ key: `item:${item.id}`, depth, kind: "item", item }] : [])),
+            ...child.rare.places
+              .flatMap((group) => group.items)
+              .flatMap((item): TreeRow[] =>
+                holdsAll(item.title, words) ? [{ key: `item:${item.id}`, depth, kind: "item", item }] : [],
+              ),
             ...child.rare.empty.flatMap((folder) => folderRows(folder, depth, false)),
-            ...child.rare.removed.flatMap((file): TreeRow[] => (holdsAll(file.title, words) ? [{ key: `file:${file.id}`, depth, kind: "file", file }] : [])),
+            ...child.rare.removed.flatMap((file): TreeRow[] =>
+              holdsAll(file.title, words) ? [{ key: `file:${file.id}`, depth, kind: "file", file }] : [],
+            ),
           ];
         case "page":
         case "note":

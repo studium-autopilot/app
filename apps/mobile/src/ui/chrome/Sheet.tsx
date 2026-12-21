@@ -42,11 +42,21 @@ export function Sheet({ visible, title, onClose, closeLabel = "Fertig", onDismis
     wasVisible.current = visible;
   }, [visible]);
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onDismiss={Platform.OS === "ios" ? onDismissed : undefined}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+      onDismiss={Platform.OS === "ios" ? onDismissed : undefined}
+    >
       <View style={[styles.sheet, { backgroundColor: colors.bg, paddingTop: top }]}>
         <SheetBar title={title} closeLabel={closeLabel} onClose={onClose} />
         <KeyboardPadding active>
-          <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: margin }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <ScrollView
+            contentContainerStyle={[styles.content, { paddingHorizontal: margin }]}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+          >
             {children}
           </ScrollView>
         </KeyboardPadding>

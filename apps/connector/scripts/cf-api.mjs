@@ -20,7 +20,12 @@ function token() {
   for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL"]) delete env[name];
   let answer = null;
   try {
-    const out = execFileSync(process.execPath, [wrangler, "auth", "token", "--json"], { cwd: connector, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env });
+    const out = execFileSync(process.execPath, [wrangler, "auth", "token", "--json"], {
+      cwd: connector,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      env,
+    });
     answer = JSON.parse(out.slice(out.indexOf("{")));
   } catch {
     // Not the error itself: Node would print the child's stdout with it, and JSON's message quotes the text; either may hold the token.
@@ -52,7 +57,9 @@ async function call(method, path, none = []) {
   if (response.ok && (body?.success === true || (method === "DELETE" && text === ""))) return body?.result ?? null;
   const error = body?.errors?.[0];
   if (error && none.includes(error.code)) return null;
-  console.error(`${method} ${path.split("?")[0]}: HTTP ${response.status}${error ? `, ${error.code} ${error.message}` : ""}`);
+  console.error(
+    `${method} ${path.split("?")[0]}: HTTP ${response.status}${error ? `, ${error.code} ${error.message}` : ""}`,
+  );
   process.exit(1);
 }
 

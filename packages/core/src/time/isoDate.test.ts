@@ -4,7 +4,8 @@ import { addDays, daysBetween, isIsoDate, isoWeek, mondayOf, parseIsoDate, toDay
 describe("ISO dates", () => {
   it("parses only real calendar days", () => {
     expect(parseIsoDate("2028-02-29")).toEqual({ year: 2028, month: 2, day: 29 });
-    for (const bad of ["2027-02-29", "2026-13-01", "2026-1-01", "2026-04-31", "26-11-09", ""]) expect(parseIsoDate(bad), bad).toBeNull();
+    for (const bad of ["2027-02-29", "2026-13-01", "2026-1-01", "2026-04-31", "26-11-09", ""])
+      expect(parseIsoDate(bad), bad).toBeNull();
     expect(isIsoDate("2026-11-09")).toBe(true);
     expect(isIsoDate(20261109)).toBe(false);
   });

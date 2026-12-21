@@ -137,8 +137,18 @@ export async function readChanged(
   options: ReadOptions,
 ): Promise<Incoming> {
   const incoming: Incoming = {
-    rows: [], othersRows: false, states: [], events: [], read: { ...marks }, pending: false, ownPending: false, newer: false, refused: null,
-    ownState: null, ownStateUnreadable: false, months: new Map(),
+    rows: [],
+    othersRows: false,
+    states: [],
+    events: [],
+    read: { ...marks },
+    pending: false,
+    ownPending: false,
+    newer: false,
+    refused: null,
+    ownState: null,
+    ownStateUnreadable: false,
+    months: new Map(),
   };
   let timedOut = false;
   // A file read in part is read again at every sync; where reads are slow requests that end at a time, the files that may hold
@@ -175,7 +185,8 @@ export async function readChanged(
         else incoming.ownState = await options.sha256(utf8(text));
       }
       const decoded = read.kind === "newer" ? NEWER : text === null ? UNREADABLE : decodeStateFile(text);
-      if (file.device !== me) incoming.states.push({ device: file.device, rows: decoded.kind === "ok" ? decoded.rows : [] });
+      if (file.device !== me)
+        incoming.states.push({ device: file.device, rows: decoded.kind === "ok" ? decoded.rows : [] });
       if (decoded.kind === "newer") {
         incoming.newer = true;
         continue;
@@ -190,8 +201,17 @@ export async function readChanged(
       const month = monthOfFile(file.name) as string;
       const events = decoded.kind === "ok" ? decoded.events : [];
       // A line kept but altered (`decodeEventFile`'s `altered`) keeps the read mark as before; only carrying sees it (`notWhole`).
-      const kind: ReadKind = decoded.kind === "ok" ? (decoded.skipped + decoded.altered > 0 ? "part" : "whole") : decoded.kind;
-      incoming.months.set(markOf(file), { device: file.device, name: file.name, month, version: file.version, kind, events, ids: new Set(events.map((event) => event.id)) });
+      const kind: ReadKind =
+        decoded.kind === "ok" ? (decoded.skipped + decoded.altered > 0 ? "part" : "whole") : decoded.kind;
+      incoming.months.set(markOf(file), {
+        device: file.device,
+        name: file.name,
+        month,
+        version: file.version,
+        kind,
+        events,
+        ids: new Set(events.map((event) => event.id)),
+      });
       if (decoded.kind === "newer") {
         incoming.newer = true;
         continue;
@@ -202,7 +222,7 @@ export async function readChanged(
     // A file read in part (a row or line this app skipped) is read again at every sync: a month past never changes, so a mark at
     // its version would keep the rest from the updated app for good. An unreadable one counts as read: its device writes it
     // again, a state file with its next change, a month file once it reads it back without its events (`writeOwnFiles`).
-    incoming.read[markOf(file)] = skipped === 0 ? file.version ?? UNKNOWN_VERSION : UNKNOWN_VERSION;
+    incoming.read[markOf(file)] = skipped === 0 ? (file.version ?? UNKNOWN_VERSION) : UNKNOWN_VERSION;
   }
   return incoming;
 }
@@ -268,10 +288,20 @@ export interface OwnFiles {
  * remembers writing doesn't count: a restored database remembers what it wrote before the backup. Demo mode entered or the
  * switch turned off meanwhile write nothing more.
  */
-export async function writeOwnFiles(rt: Runtime, backend: SyncBackend, own: OwnFiles, listing: SyncListing): Promise<Written> {
+export async function writeOwnFiles(
+  rt: Runtime,
+  backend: SyncBackend,
+  own: OwnFiles,
+  listing: SyncListing,
+): Promise<Written> {
   const me = rt.device.deviceId;
   const written: Written = {
-    wroteState: own.wroteState, coveredState: own.coveredState, wroteMonths: { ...own.wroteMonths }, complete: true, writes: [], refused: null,
+    wroteState: own.wroteState,
+    coveredState: own.coveredState,
+    wroteMonths: { ...own.wroteMonths },
+    complete: true,
+    writes: [],
+    refused: null,
   };
   const rows = await ownRows(rt);
   const times = await ownEventTimes(rt.db);
@@ -279,7 +309,8 @@ export async function writeOwnFiles(rt: Runtime, backend: SyncBackend, own: OwnF
   if (rows.length === 0 && times.length === 0) return written;
   const listed = new Set(listing.files.filter((file) => file.device === me).map((file) => file.name));
   const gone = (name: string) => listing.complete && !listed.has(name);
-  const known = (name: string) => (listed.has(name) && own.read[markOf({ device: me, name })] !== undefined) || gone(name);
+  const known = (name: string) =>
+    (listed.has(name) && own.read[markOf({ device: me, name })] !== undefined) || gone(name);
   const write = async (name: string, text: string): Promise<boolean> => {
     if (!syncing(rt, own.key) || !known(name)) return false;
     const result: SyncWrite = await backend.write(me, name, text);
@@ -289,7 +320,10 @@ export async function writeOwnFiles(rt: Runtime, backend: SyncBackend, own: OwnF
   };
   const { text, hash } = await ownState(rt, rows);
   const covering = own.covering;
-  const carried = hash === written.wroteState || hash === written.coveredState || (covering !== null && rows.every((row) => covering.has(versionKey(row))));
+  const carried =
+    hash === written.wroteState ||
+    hash === written.coveredState ||
+    (covering !== null && rows.every((row) => covering.has(versionKey(row))));
   if (!carried || gone(STATE_FILE)) {
     await own.starting(hash);
     if (!(await write(STATE_FILE, text))) return { ...written, complete: false };
@@ -314,7 +348,8 @@ export async function writeOwnFiles(rt: Runtime, backend: SyncBackend, own: OwnF
     // A newer app's file of this folder (another device with this id, updated) is left as unread.
     const read = own.months.get(markOf({ device: me, name }));
     const back = read?.kind === "newer" ? undefined : read;
-    const copy = standIn && !listed.has(name) ? own.months.get(markOf({ device: me, name: copyFileName(month) })) : undefined;
+    const copy =
+      standIn && !listed.has(name) ? own.months.get(markOf({ device: me, name: copyFileName(month) })) : undefined;
     if (unchanged && !back && !copy) continue;
     const { from, to } = eventMonthSpan(month);
     const events = await ownEventsBetween(rt.db, from, to);

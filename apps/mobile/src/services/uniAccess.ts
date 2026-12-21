@@ -100,7 +100,14 @@ export interface UniAccess {
 export function createUniAccess(deps: UniAccessDeps): UniAccess {
   const { clock, loginStore: store } = deps;
   const session = (service: "ilias" | "alma") =>
-    createSession({ service, transport: deps.transport, throttle: deps.throttles[service], userAgent: deps.userAgent, probe: deps.probe, contact: deps.contact });
+    createSession({
+      service,
+      transport: deps.transport,
+      throttle: deps.throttles[service],
+      userAgent: deps.userAgent,
+      probe: deps.probe,
+      contact: deps.contact,
+    });
   const iliasSession = session("ilias");
   const almaSession = session("alma");
   const credentials = { username: deps.userName, readPassword: deps.readPassword };
@@ -109,11 +116,17 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
   const client = createIliasClient({
     session: iliasSession,
     today: () => berlinToday(clock),
-    logIn: (one, signal) => deps.throttles.logins(() => attemptLogin({ login: iliasLogin, session: one, store, clock, trigger: deps.trigger, signal })),
+    logIn: (one, signal) =>
+      deps.throttles.logins(() =>
+        attemptLogin({ login: iliasLogin, session: one, store, clock, trigger: deps.trigger, signal }),
+      ),
   });
   const alma = createAlma({
     session: almaSession,
-    logIn: (one, signal) => deps.throttles.logins(() => attemptLogin({ login: almaLogin, session: one, store, clock, trigger: deps.trigger, signal })),
+    logIn: (one, signal) =>
+      deps.throttles.logins(() =>
+        attemptLogin({ login: almaLogin, session: one, store, clock, trigger: deps.trigger, signal }),
+      ),
     runs: deps.throttles.almaRuns,
   });
   const discover: Record<FeedId, () => Promise<FeedRead>> = {
@@ -127,6 +140,7 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
     client,
     alma,
     discoverFeed: (feed) => discover[feed](),
-    renewFeed: (feed, currentUrl) => renewFeedLink(feed, currentUrl, { discover: discover[feed], store: deps.renewalStore, clock }),
+    renewFeed: (feed, currentUrl) =>
+      renewFeedLink(feed, currentUrl, { discover: discover[feed], store: deps.renewalStore, clock }),
   };
 }

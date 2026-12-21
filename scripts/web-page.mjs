@@ -14,14 +14,39 @@ export const VIEWPORTS = {
   // A 13" iPad Pro and an 11" iPad Air in landscape with the home indicator's 20 pt, which decides where a page ends above the
   // screen's bottom edge (Heute's cards, Philip 14.12.). The status bar's 24 pt stay out: the web page has no UIKit inset to
   // keep the page under it, and the band over it would cover the head.
-  "ipad-13": { viewport: { width: 1376, height: 1032 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, safeArea: { top: 0, left: 0, right: 0, bottom: 20 } },
-  "ipad-11": { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, safeArea: { top: 0, left: 0, right: 0, bottom: 20 } },
+  "ipad-13": {
+    viewport: { width: 1376, height: 1032 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    safeArea: { top: 0, left: 0, right: 0, bottom: 20 },
+  },
+  "ipad-11": {
+    viewport: { width: 1180, height: 820 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    safeArea: { top: 0, left: 0, right: 0, bottom: 20 },
+  },
   // The app in a narrow Stage Manager window, as Philip had it on 18.11.: about 400 × 640 pt.
   "ipad-narrow": { viewport: { width: 400, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   // An iPhone turned, the Dynamic Island at one side: the page must keep clear of its safe area (simulator, 23.11.).
-  "iphone-landscape": { viewport: { width: 874, height: 402 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, safeArea: { top: 0, left: 62, right: 62, bottom: 21 } },
+  "iphone-landscape": {
+    viewport: { width: 874, height: 402 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    safeArea: { top: 0, left: 62, right: 62, bottom: 21 },
+  },
 };
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json" };
+const TYPES = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".ttf": "font/ttf",
+  ".json": "application/json",
+};
 
 /** A --resize value as a size: a viewport's name or `WxH` in points. */
 export const sizeOf = (value) => {
@@ -31,7 +56,8 @@ export const sizeOf = (value) => {
 };
 
 /** A shot set's file name without suffix: the viewport, then the route with each run of other characters than letters and digits as `_`. */
-export const shotName = (viewport, route) => (route === "/" ? viewport : `${viewport}${route.replace(/[^a-z0-9]+/gi, "_").replace(/_$/, "")}`);
+export const shotName = (viewport, route) =>
+  route === "/" ? viewport : `${viewport}${route.replace(/[^a-z0-9]+/gi, "_").replace(/_$/, "")}`;
 
 /** Berlin's offset from UTC at an instant, in ms. */
 const berlinOffset = (instant) => {
@@ -54,11 +80,14 @@ export const clockStart = (date, clock) => {
 export async function serveExport(site) {
   const server = createServer((request, response) => {
     let file = join(site, decodeURIComponent(new URL(request.url, "http://local").pathname));
-    if (!file.startsWith(site + sep) || !existsSync(file) || statSync(file).isDirectory()) file = join(site, "index.html");
+    if (!file.startsWith(site + sep) || !existsSync(file) || statSync(file).isDirectory())
+      file = join(site, "index.html");
     // A --build in this checkout may swap the export away for a moment: a file gone then is a 404, not a crash.
     createReadStream(file)
       .on("error", () => (response.headersSent ? response.destroy() : response.writeHead(404).end()))
-      .once("open", () => response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }))
+      .once("open", () =>
+        response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }),
+      )
       .pipe(response);
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
@@ -75,7 +104,9 @@ export async function launchChromium() {
   try {
     return { browser: await chromium.launch({ args: ["--lang=de-DE"] }) };
   } catch (error) {
-    return { error: `${String(error.message).split("\n")[0]}\nInstall the browser once: npx playwright install chromium` };
+    return {
+      error: `${String(error.message).split("\n")[0]}\nInstall the browser once: npx playwright install chromium`,
+    };
   }
 }
 
@@ -123,7 +154,12 @@ export const pageQuery = (settings, scale) =>
  */
 export async function openPage(browser, settings, { base, viewport, scale, errorsPath, log = console.log }) {
   const { safeArea, ...device } = VIEWPORTS[viewport];
-  const context = await browser.newContext({ ...device, colorScheme: settings.dark ? "dark" : "light", locale: "de-DE", timezoneId: "Europe/Berlin" });
+  const context = await browser.newContext({
+    ...device,
+    colorScheme: settings.dark ? "dark" : "light",
+    locale: "de-DE",
+    timezoneId: "Europe/Berlin",
+  });
   // A link the app opens past Linking (window.open) is recorded like one through it, instead of a tab nobody sees.
   await context.addInitScript(() => {
     globalThis.open = (url) => {
@@ -134,7 +170,8 @@ export async function openPage(browser, settings, { base, viewport, scale, error
   const start = clockStart(settings.date, settings.clock);
   if (start !== null) await context.clock.install({ time: start });
   const page = await context.newPage();
-  if (safeArea) await (await context.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: safeArea });
+  if (safeArea)
+    await (await context.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: safeArea });
   const errors = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => message.type() === "error" && errors.push(`console: ${message.text()}`));
@@ -170,7 +207,9 @@ export async function capture(page, prefix) {
     `${prefix}.txt`,
     await page.evaluate(() => {
       const { document } = globalThis;
-      const offsets = [...document.querySelectorAll("*")].filter((element) => element.scrollTop > 0).map((element) => element.scrollTop);
+      const offsets = [...document.querySelectorAll("*")]
+        .filter((element) => element.scrollTop > 0)
+        .map((element) => element.scrollTop);
       const handed = (globalThis.__saHarnessLog ?? []).map((line) => `# ${line}\n`).join("");
       return `# scrollTop: ${offsets.join(",") || 0}\n${handed}${document.body.innerText}`;
     }),

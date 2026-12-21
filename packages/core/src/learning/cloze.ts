@@ -69,7 +69,13 @@ export function clozeSegments(text: string, active: number): ClozeSegment[] {
   let last = 0;
   for (const gap of gaps(text)) {
     if (gap.start > last) out.push({ kind: "text", text: text.slice(last, gap.start) });
-    out.push({ kind: "gap", number: gap.number, text: gap.answer, hint: gap.hint?.trim() || null, active: gap.number === active });
+    out.push({
+      kind: "gap",
+      number: gap.number,
+      text: gap.answer,
+      hint: gap.hint?.trim() || null,
+      active: gap.number === active,
+    });
     last = gap.end;
   }
   if (last < text.length) out.push({ kind: "text", text: text.slice(last) });

@@ -13,7 +13,11 @@ describe("carrying another device's month file", () => {
     expect([ids(w.relay, PAD, COPY), ids(w.relay)]).toEqual([[rate(PAD, 1).id], null]);
     expect(carries(w)).toEqual([`PUT ${PAD}/${COPY}`]);
     const mark = markOf({ device: PAD, name: COPY });
-    expect(w.rt.device.relay.carried?.[mark]).toEqual({ version: w.rt.device.relay.read[mark], count: 1, licensed: true });
+    expect(w.rt.device.relay.carried?.[mark]).toEqual({
+      version: w.rt.device.relay.read[mark],
+      count: 1,
+      licensed: true,
+    });
     w.sent.length = 0;
     await w.sync();
     expect(w.sent.filter((one) => one.includes(PAD))).toEqual([]);
@@ -24,7 +28,11 @@ describe("carrying another device's month file", () => {
     w.relay.put(PAD, COPY, encodeEventFile([rate(PAD, 1, clock.at - HOUR, 2000), rate(PAD, 3)]));
     await w.sync();
     const file = decodeEventFile(w.relay.files.get(`${PAD}/${COPY}`)!.text);
-    expect(file.kind === "ok" ? file.events : null).toEqual([rate(PAD, 1, clock.at - HOUR, 2000), rate(PAD, 2), rate(PAD, 3)]);
+    expect(file.kind === "ok" ? file.events : null).toEqual([
+      rate(PAD, 1, clock.at - HOUR, 2000),
+      rate(PAD, 2),
+      rate(PAD, 3),
+    ]);
     expect(w.sent.filter((one) => one.includes(PAD))).toEqual([`GET ${PAD}/${COPY}`, `PUT ${PAD}/${COPY}`]);
   });
 

@@ -31,14 +31,21 @@ describe("HTTPS enforcement and HSTS", () => {
   it("redirects plain HTTP GET/HEAD to https without HSTS or touching D1, and refuses POST/credentials", async () => {
     const { env, touched } = watched();
     const get = await production.fetch(new Request(`http://${HOST}${METADATA}`), env);
-    expect([get.status, get.headers.get("location"), get.headers.get("strict-transport-security")]).toEqual([301, `https://${HOST}${METADATA}`, null]);
+    expect([get.status, get.headers.get("location"), get.headers.get("strict-transport-security")]).toEqual([
+      301,
+      `https://${HOST}${METADATA}`,
+      null,
+    ]);
 
     const postReq = new Request(`http://${HOST}/token`, { method: "POST", body: "grant_type=refresh_token" });
     const post = await production.fetch(postReq, env);
     expect([post.status, postReq.bodyUsed]).toEqual([403, false]);
     expect(await post.json()).toEqual({ error: "https_required", origin: `https://${HOST}` });
 
-    const authed = await production.fetch(new Request(`http://${HOST}/v1/link`, { headers: { authorization: "Bearer x" } }), env);
+    const authed = await production.fetch(
+      new Request(`http://${HOST}/v1/link`, { headers: { authorization: "Bearer x" } }),
+      env,
+    );
     expect([authed.status, authed.headers.get("location")]).toEqual([403, null]);
     expect(touched).toEqual([]);
   });
@@ -50,7 +57,10 @@ describe("HTTPS enforcement and HSTS", () => {
     expect([ok.status, ok.headers.get("strict-transport-security")]).toEqual([200, HSTS]);
     expect(((await ok.json()) as { issuer: string }).issuer).toBe(`https://${HOST}`);
 
-    for (const headers of [{ "x-forwarded-proto": "http" }, { "cf-visitor": '{"scheme":"http"}' }] as Record<string, string>[]) {
+    for (const headers of [{ "x-forwarded-proto": "http" }, { "cf-visitor": '{"scheme":"http"}' }] as Record<
+      string,
+      string
+    >[]) {
       const bad = await production.fetch(new Request(`https://${HOST}${METADATA}`, { headers }), env);
       expect([bad.status, bad.headers.get("location")]).toEqual([403, null]);
     }

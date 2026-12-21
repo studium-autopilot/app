@@ -12,7 +12,14 @@ export interface RingLayer {
  * Views: each layer is two half discs turned behind half-width clips, and a disc of the background covers the middle. No SVG,
  * so it needs no native module and ships as an update.
  */
-export function RingGauge({ size, thickness, track, layers, background, children }: {
+export function RingGauge({
+  size,
+  thickness,
+  track,
+  layers,
+  background,
+  children,
+}: {
   size: number;
   thickness: number;
   track: string;
@@ -28,7 +35,19 @@ export function RingGauge({ size, thickness, track, layers, background, children
       {layers.map((layer, index) => (
         <Wedge key={index} share={layer.share} size={size} colour={layer.colour} />
       ))}
-      <View style={[styles.middle, { left: thickness, top: thickness, width: inner, height: inner, borderRadius: inner / 2, backgroundColor: background }]}>
+      <View
+        style={[
+          styles.middle,
+          {
+            left: thickness,
+            top: thickness,
+            width: inner,
+            height: inner,
+            borderRadius: inner / 2,
+            backgroundColor: background,
+          },
+        ]}
+      >
         {children}
       </View>
     </View>
@@ -39,20 +58,38 @@ export function RingGauge({ size, thickness, track, layers, background, children
 function Wedge({ share, size, colour }: { share: number; size: number; colour: string }) {
   const half = size / 2;
   if (share <= 0) return null;
-  if (share >= 1) return <View pointerEvents="none" style={[styles.fill, { borderRadius: half, backgroundColor: colour }]} />;
+  if (share >= 1)
+    return <View pointerEvents="none" style={[styles.fill, { borderRadius: half, backgroundColor: colour }]} />;
   const right = Math.min(share, 0.5) * 360;
   const left = Math.max(0, share - 0.5) * 360;
   return (
     <>
       <View pointerEvents="none" style={[styles.clip, { left: half, width: half, height: size }]}>
         <View style={[styles.turn, { left: -half, width: size, height: size, transform: [{ rotate: `${right}deg` }] }]}>
-          <View style={{ width: half, height: size, borderTopLeftRadius: half, borderBottomLeftRadius: half, backgroundColor: colour }} />
+          <View
+            style={{
+              width: half,
+              height: size,
+              borderTopLeftRadius: half,
+              borderBottomLeftRadius: half,
+              backgroundColor: colour,
+            }}
+          />
         </View>
       </View>
       {left > 0 ? (
         <View pointerEvents="none" style={[styles.clip, { left: 0, width: half, height: size }]}>
           <View style={[styles.turn, { left: 0, width: size, height: size, transform: [{ rotate: `${left}deg` }] }]}>
-            <View style={{ marginLeft: half, width: half, height: size, borderTopRightRadius: half, borderBottomRightRadius: half, backgroundColor: colour }} />
+            <View
+              style={{
+                marginLeft: half,
+                width: half,
+                height: size,
+                borderTopRightRadius: half,
+                borderBottomRightRadius: half,
+                backgroundColor: colour,
+              }}
+            />
           </View>
         </View>
       ) : null}

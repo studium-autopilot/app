@@ -31,7 +31,8 @@ interface Fields {
   named: Map<string, Version>;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 function parse(text: string): unknown {
   try {
@@ -44,7 +45,9 @@ function parse(text: string): unknown {
 function stampOf(value: unknown): Version | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const [t, device] = value as unknown[];
-  return Number.isSafeInteger(t) && (t as number) >= 0 && typeof device === "string" ? { t: t as number, device } : null;
+  return Number.isSafeInteger(t) && (t as number) >= 0 && typeof device === "string"
+    ? { t: t as number, device }
+    : null;
 }
 
 /** Whether a row's value is in the field form. Cheap for the rows of every other kind, which never hold `"~"`. */
@@ -62,7 +65,8 @@ function fieldsOf(row: SyncRow): Fields {
   if (!isRecord(value) || !isRecord(stamps)) {
     // The whole-row form; a tombstone or a damaged value holds no field.
     if (isRecord(value)) {
-      for (const [field, v] of Object.entries(value)) if (field !== FIELD_STAMPS) named.set(field, { ...own, value: JSON.stringify(v) });
+      for (const [field, v] of Object.entries(value))
+        if (field !== FIELD_STAMPS) named.set(field, { ...own, value: JSON.stringify(v) });
     }
     return { rest: own, named };
   }
@@ -93,7 +97,8 @@ function compare(field: string, a: Version, b: Version): number {
 
 const done = (field: string, version: Version): boolean => version.value === "true" && ONE_WAY.includes(field);
 
-const later = (field: string, a: Version | null, b: Version | null): Version | null => (!a ? b : !b ? a : compare(field, a, b) >= 0 ? a : b);
+const later = (field: string, a: Version | null, b: Version | null): Version | null =>
+  !a ? b : !b ? a : compare(field, a, b) >= 0 ? a : b;
 
 /**
  * Whether two versions of a row merge field by field: where either is in the field form, and where only one of them says a
@@ -144,7 +149,14 @@ export function mergeFieldRows(a: SyncRow, b: SyncRow): SyncRow {
     stamps[field] = [won.t, won.device];
   }
   const stamp = later(REST, { t: a.t, device: a.device }, { t: b.t, device: b.device }) ?? a;
-  return { kind: a.kind, key: a.key, value: JSON.stringify({ ...value, [FIELD_STAMPS]: stamps }), t: stamp.t, device: stamp.device, deleted: false };
+  return {
+    kind: a.kind,
+    key: a.key,
+    value: JSON.stringify({ ...value, [FIELD_STAMPS]: stamps }),
+    t: stamp.t,
+    device: stamp.device,
+    deleted: false,
+  };
 }
 
 /**
@@ -177,6 +189,13 @@ export function writeFields(
     const t = Math.max(...group.map((field) => stamps[field]?.[0] ?? stamp.t));
     for (const field of group) if (stamps[field]) stamps[field] = [t, stamp.device];
   }
-  const write: SyncRow = { kind, key, value: JSON.stringify({ ...value, [FIELD_STAMPS]: stamps }), t: stamp.t, device: stamp.device, deleted: false };
+  const write: SyncRow = {
+    kind,
+    key,
+    value: JSON.stringify({ ...value, [FIELD_STAMPS]: stamps }),
+    t: stamp.t,
+    device: stamp.device,
+    deleted: false,
+  };
   return mergeFieldRows(held ?? write, write);
 }

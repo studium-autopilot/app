@@ -3,13 +3,42 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import { type MensaPlanState, useActions, useSnapshotSelector } from "../../state/store";
-import { count, DenseRow, EmptyState, euro, Footnote, fullDate, joinParts, keepParts, MenuButton, RowGroup, Screen, SPACE, TAP, tileColumns, TileGrid, Txt, useLayout, wholeWords } from "../../ui";
+import {
+  count,
+  DenseRow,
+  EmptyState,
+  euro,
+  Footnote,
+  fullDate,
+  joinParts,
+  keepParts,
+  MenuButton,
+  RowGroup,
+  Screen,
+  SPACE,
+  TAP,
+  tileColumns,
+  TileGrid,
+  Txt,
+  useLayout,
+  wholeWords,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { openDays, openingToday, servingOver, weeklyOpening } from "./canteenHours";
 import { openCampusLink } from "./ContactCard";
 import { caption } from "./contactText";
 import { openAddress } from "./contactText";
-import { aboutInRow, allergenText, dayLabel, foldedDayLabel, lineLabel, mealStates, mensaStatus, shownDays, sideText } from "./mensaText";
+import {
+  aboutInRow,
+  allergenText,
+  dayLabel,
+  foldedDayLabel,
+  lineLabel,
+  mealStates,
+  mensaStatus,
+  shownDays,
+  sideText,
+} from "./mensaText";
 
 const CANTEEN_OPTIONS = CANTEENS.map((canteen) => ({ key: canteen.id, label: canteen.name }));
 /** A dish's words move to the next line whole up to this length ("Kartoffelsa-/lat", "Beilagenbuf-/fet", review o2). */
@@ -58,13 +87,23 @@ export function MensaScreen() {
   const head = (
     <View style={styles.head}>
       <View style={styles.headLine}>
-        <MenuButton label="Mensa" value={canteen.id} options={CANTEEN_OPTIONS} onChange={(id) => void actions.chooseCanteen(id)} />
+        <MenuButton
+          label="Mensa"
+          value={canteen.id}
+          options={CANTEEN_OPTIONS}
+          onChange={(id) => void actions.chooseCanteen(id)}
+        />
         <Txt variant="meta" tone={status.warn ? "warn" : "muted"} tabular style={styles.status}>
           {status.text}
         </Txt>
       </View>
       {/* The accent only while it is open: "Geöffnet 11:30–14:00" in it read as open now in the morning too (review o3). */}
-      <Txt variant="meta" tone={opening.state === "now" ? "accentText" : canteen.closed ? "warn" : "muted"} weight={opening.state === "now" ? "semibold" : undefined} tabular>
+      <Txt
+        variant="meta"
+        tone={opening.state === "now" ? "accentText" : canteen.closed ? "warn" : "muted"}
+        weight={opening.state === "now" ? "semibold" : undefined}
+        tabular
+      >
         {opening.text}
       </Txt>
     </View>
@@ -92,7 +131,12 @@ export function MensaScreen() {
           ))}
         </>
       ) : (
-        <NoPlan plan={plan} loading={loading} canteen={canteen} onRetry={() => void actions.loadMensa(canteen.id, true)} />
+        <NoPlan
+          plan={plan}
+          loading={loading}
+          canteen={canteen}
+          onRetry={() => void actions.loadMensa(canteen.id, true)}
+        />
       )}
       {aboutInGrid ? null : about}
     </Screen>
@@ -155,17 +199,38 @@ function DayMeals({ day, folded = false, lead = false }: { day: MealDay; folded?
 }
 
 /** No day to show: why, and the next step. Before the first fetch while it loads, nothing (the line beside the canteen says it). */
-function NoPlan({ plan, loading, canteen, onRetry }: { plan: MensaPlanState | undefined; loading: boolean; canteen: Canteen; onRetry: () => void }) {
+function NoPlan({
+  plan,
+  loading,
+  canteen,
+  onRetry,
+}: {
+  plan: MensaPlanState | undefined;
+  loading: boolean;
+  canteen: Canteen;
+  onRetry: () => void;
+}) {
   if (!plan) return null;
   if (plan.fetchedAt === null) {
     if (loading) return null;
     return plan.problem === "unrecognised" ? (
-      <EmptyState text="Den Speiseplan konnte die App nicht lesen." action={{ label: "Beim Studierendenwerk ansehen", onPress: () => openCampusLink(canteen.page) }} />
+      <EmptyState
+        text="Den Speiseplan konnte die App nicht lesen."
+        action={{ label: "Beim Studierendenwerk ansehen", onPress: () => openCampusLink(canteen.page) }}
+      />
     ) : (
-      <EmptyState text="Den Speiseplan konnte die App nicht laden." action={{ label: "Aktualisieren", onPress: onRetry }} />
+      <EmptyState
+        text="Den Speiseplan konnte die App nicht laden."
+        action={{ label: "Aktualisieren", onPress: onRetry }}
+      />
     );
   }
-  return <EmptyState text="Kein Speiseplan für die nächsten Tage." action={{ label: "Beim Studierendenwerk ansehen", onPress: () => openCampusLink(canteen.page) }} />;
+  return (
+    <EmptyState
+      text="Kein Speiseplan für die nächsten Tage."
+      action={{ label: "Beim Studierendenwerk ansehen", onPress: () => openCampusLink(canteen.page) }}
+    />
+  );
 }
 
 /** Where the canteen is, the plan on the Studierendenwerk's site, and whose the allergen marks are. */
@@ -175,14 +240,23 @@ function About({ canteen, skipped }: { canteen: Canteen; skipped: number }) {
       <RowGroup label={canteen.name}>
         <DenseRow
           title={canteen.address.street}
-          meta={keepParts(caption(joinParts(`${canteen.address.postcode} ${canteen.address.city}`, weeklyOpening(canteen))))}
+          meta={keepParts(
+            caption(joinParts(`${canteen.address.postcode} ${canteen.address.city}`, weeklyOpening(canteen))),
+          )}
           end={{ kind: "maps" }}
           onPress={() => void openAddress(canteen.address, Platform.OS, (url) => Linking.openURL(url))}
           accessibilityLabel={`${canteen.name}, ${canteen.address.street}, in Karten öffnen`}
         />
-        <DenseRow title="Beim Studierendenwerk" meta="Speiseplan und Öffnungszeiten" end={{ kind: "safari" }} onPress={() => openCampusLink(canteen.page)} />
+        <DenseRow
+          title="Beim Studierendenwerk"
+          meta="Speiseplan und Öffnungszeiten"
+          end={{ kind: "safari" }}
+          onPress={() => openCampusLink(canteen.page)}
+        />
       </RowGroup>
-      {skipped > 0 ? <Footnote tone="warn">{`${count(skipped, "Eintrag", "Einträge")} des Speiseplans nicht lesbar`}</Footnote> : null}
+      {skipped > 0 ? (
+        <Footnote tone="warn">{`${count(skipped, "Eintrag", "Einträge")} des Speiseplans nicht lesbar`}</Footnote>
+      ) : null}
       <Footnote>{`Angaben des Studierendenwerks, Öffnungszeiten Stand ${fullDate(canteen.hoursSource.checked)}; verbindlich sind die Allergene an der Ausgabe.`}</Footnote>
     </View>
   );

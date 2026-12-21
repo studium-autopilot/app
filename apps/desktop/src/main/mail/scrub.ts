@@ -23,7 +23,8 @@ export interface Scrubber {
 }
 
 function mask(buffer: Buffer, secret: Buffer): void {
-  for (let at = buffer.indexOf(secret); at >= 0; at = buffer.indexOf(secret, at + secret.length)) buffer.fill(MASK, at, at + secret.length);
+  for (let at = buffer.indexOf(secret); at >= 0; at = buffer.indexOf(secret, at + secret.length))
+    buffer.fill(MASK, at, at + secret.length);
 }
 
 /** The length of the longest end of `buffer` that is the start of a secret (shorter than the secret). */
@@ -52,7 +53,9 @@ export function createScrubber(): Scrubber {
   return {
     arm(next) {
       // Views on the caller's buffers, not copies, so `disarm` wipes the only ones.
-      secrets = next.filter((secret) => secret.length > 0).map((secret) => Buffer.from(secret.buffer, secret.byteOffset, secret.byteLength));
+      secrets = next
+        .filter((secret) => secret.length > 0)
+        .map((secret) => Buffer.from(secret.buffer, secret.byteOffset, secret.byteLength));
     },
     pass(chunk) {
       if (secrets.length === 0) return chunk;

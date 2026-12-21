@@ -2,10 +2,23 @@
  * What the connector's services share: the client for the server, the device values, and forgetting a link the server no longer
  * has (deleted there, or by its janitor after 30 days without a word from the app).
  */
-import { createLinkClient, type Call, type Connection, type LinkClient, type PlanEntry, type SentDeckEntry } from "@studium-autopilot/connector/client";
+import {
+  createLinkClient,
+  type Call,
+  type Connection,
+  type LinkClient,
+  type PlanEntry,
+  type SentDeckEntry,
+} from "@studium-autopilot/connector/client";
 import { NO_CONNECTOR, type ConnectorProblem, type ConnectorValues } from "../../data/deviceRepo";
 import { setDevice, type Runtime } from "../runtime";
-import { ARRIVING_DECKS_CONSENT_VERSION, DECK_DELETE_CONSENT_VERSION, DECKS_CONSENT_VERSION, PLAN_CONSENT_VERSION, TEXT_CONSENT_VERSION } from "./deps";
+import {
+  ARRIVING_DECKS_CONSENT_VERSION,
+  DECK_DELETE_CONSENT_VERSION,
+  DECKS_CONSENT_VERSION,
+  PLAN_CONSENT_VERSION,
+  TEXT_CONSENT_VERSION,
+} from "./deps";
 import { connectorKeychain, type ConnectorKeychain } from "./keychain";
 
 export const keychainOf = (rt: Runtime): ConnectorKeychain => connectorKeychain(rt.deps.secrets);
@@ -23,7 +36,8 @@ export const sawDecks = (rt: Runtime) => (rt.device.connector.consentVersion ?? 
 export const sawPlan = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= PLAN_CONSENT_VERSION;
 
 /** The student saw what consent version 4 says: a sent deck comes in on its own. Until then it waits for Übernehmen. */
-export const sawArrivingDecks = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= ARRIVING_DECKS_CONSENT_VERSION;
+export const sawArrivingDecks = (rt: Runtime) =>
+  (rt.device.connector.consentVersion ?? 0) >= ARRIVING_DECKS_CONSENT_VERSION;
 
 /** The student saw what consent version 5 says: the documents' text goes to the assistant too. Until then the app sends none. */
 export const sawText = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= TEXT_CONSENT_VERSION;
@@ -39,12 +53,18 @@ export const sawDeckDeletes = (rt: Runtime) => (rt.device.connector.consentVersi
  * decks and applies plan changes, which may delete decks, once the student saw the consent say so (true for a link being made,
  * whose consent was just shown in full).
  */
-export function clientOf(rt: Runtime, decks = sawDecks(rt), plan = sawPlan(rt), deletes = sawDeckDeletes(rt)): LinkClient | null {
+export function clientOf(
+  rt: Runtime,
+  decks = sawDecks(rt),
+  plan = sawPlan(rt),
+  deletes = sawDeckDeletes(rt),
+): LinkClient | null {
   const deps = rt.deps.connector;
   return deps ? createLinkClient(deps.origin, deps.http, decks, plan, deletes) : null;
 }
 
-export const setConnector = (rt: Runtime, patch: Partial<ConnectorValues>) => setDevice(rt, "connector", { ...rt.device.connector, ...patch });
+export const setConnector = (rt: Runtime, patch: Partial<ConnectorValues>) =>
+  setDevice(rt, "connector", { ...rt.device.connector, ...patch });
 
 /**
  * Whether the link a piece of work started with is still this device's: none forgotten ("Alle trennen und löschen", gone on the
@@ -114,8 +134,12 @@ export function doneFromNow(rt: Runtime, id: string): void {
  * The done ids a listing to the request numbered `sent` leaves: one it still names, and one done after the request left (`doneAt`),
  * which an answer from before can't speak for. The rest are gone on the server for good.
  */
-export const keptDone = (done: readonly string[], listed: ReadonlySet<string>, sent: number, doneAt: ReadonlyMap<string, number>): string[] =>
-  done.filter((id) => listed.has(id) || sent <= (doneAt.get(id) ?? 0));
+export const keptDone = (
+  done: readonly string[],
+  listed: ReadonlySet<string>,
+  sent: number,
+  doneAt: ReadonlyMap<string, number>,
+): string[] => done.filter((id) => listed.has(id) || sent <= (doneAt.get(id) ?? 0));
 
 /**
  * An answer that lists the connections, to the listing request numbered `sent` (`listingSent`): they, the deck, the plan changes
@@ -131,7 +155,8 @@ export const heard = (rt: Runtime, listing: Listing, sent: number, patch: Partia
   const { problem, decksDone, planDone } = rt.device.connector;
   const listed = new Set(listing.decks.map((deck) => deck.id));
   const planned = new Set(listing.plan.map((entry) => entry.id));
-  if ([...rt.sentDecks.keys()].some((id) => !listed.has(id))) rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => listed.has(id)));
+  if ([...rt.sentDecks.keys()].some((id) => !listed.has(id)))
+    rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => listed.has(id)));
   return setConnector(rt, {
     problem: SNAPSHOT_PROBLEMS.has(problem) ? problem : null,
     ...patch,
@@ -154,7 +179,11 @@ export async function deleteInboxEntry(
   rt: Runtime,
   id: string,
   field: "decks" | "plan",
-  call: (client: LinkClient, link: NonNullable<Awaited<ReturnType<ConnectorKeychain["link"]>>>, id: string) => Promise<Call<unknown>>,
+  call: (
+    client: LinkClient,
+    link: NonNullable<Awaited<ReturnType<ConnectorKeychain["link"]>>>,
+    id: string,
+  ) => Promise<Call<unknown>>,
 ): Promise<void> {
   const client = clientOf(rt);
   const link = rt.connectorLinked ? await keychainOf(rt).link() : null;
@@ -162,5 +191,6 @@ export async function deleteInboxEntry(
   const answer = await call(client, link, id);
   if (answer.kind === "gone") return forgetLink(rt);
   // The id stays done until a listing asked for after it was done no longer names it (`heard`).
-  if (answer.kind === "ok") await setConnector(rt, { [field]: rt.device.connector[field].filter((entry) => entry.id !== id) });
+  if (answer.kind === "ok")
+    await setConnector(rt, { [field]: rt.device.connector[field].filter((entry) => entry.id !== id) });
 }

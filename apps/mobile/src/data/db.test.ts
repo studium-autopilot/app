@@ -50,7 +50,10 @@ describe("migrate", () => {
 
   it("leaves the previous version intact when a migration fails", async () => {
     const db = openNodeDb();
-    const failing: Migration[] = [{ sql: "CREATE TABLE a (x INTEGER);" }, { sql: "CREATE TABLE b (x INTEGER); SELECT * FROM missing;" }];
+    const failing: Migration[] = [
+      { sql: "CREATE TABLE a (x INTEGER);" },
+      { sql: "CREATE TABLE b (x INTEGER); SELECT * FROM missing;" },
+    ];
     await expect(migrate(db, failing)).rejects.toThrow();
     expect(await db.get("PRAGMA user_version")).toEqual({ user_version: 1 });
     expect(await db.get("SELECT name FROM sqlite_master WHERE name = 'b'")).toBeNull();
@@ -64,7 +67,9 @@ describe("tables and clock", () => {
     const tables = await dataTables(db);
     expect(tables).not.toContain("device_value");
     const now = 1_000_000_000_000;
-    await db.exec(`INSERT INTO user_row (kind, key, value, updated_at, updated_by) VALUES ('todo', 'b', '{}', ${now + 86_400_000}, 'dother')`);
+    await db.exec(
+      `INSERT INTO user_row (kind, key, value, updated_at, updated_by) VALUES ('todo', 'b', '{}', ${now + 86_400_000}, 'dother')`,
+    );
     expect(await lastStamp(db, "dme", now)).toBe(now + 600_000);
   });
 });

@@ -7,7 +7,10 @@ export type NotificationSystem = "ios" | "android" | "windows";
  * and no setting of Windows changes that.
  */
 export const deniedText = (system: NotificationSystem): string =>
-  system === "windows" ? "Gibt es in der Windows-App noch nicht" : `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
+  system === "windows"
+    ? "Gibt es in der Windows-App noch nicht"
+    : `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
 
 /** When "Neue Unterlagen" rings; the Windows app (`desktop`) has no background refresh. */
-export const newDocumentsDetail = (desktop: boolean): string => (desktop ? "Nach einer Aktualisierung" : "Nach einer Aktualisierung im Hintergrund");
+export const newDocumentsDetail = (desktop: boolean): string =>
+  desktop ? "Nach einer Aktualisierung" : "Nach einer Aktualisierung im Hintergrund";

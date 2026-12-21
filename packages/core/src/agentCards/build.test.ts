@@ -13,8 +13,17 @@ const TODAY = toDayNumber("2026-11-23");
 const NOW = learningDayStart(TODAY, 4) + 10 * HOUR;
 
 const review = (extra: Partial<CardState> = {}): CardState => ({
-  ...newCardState(), phase: "review", stability: 12, difficulty: 4.5, intervalDays: 12,
-  dueDay: TODAY + 3, dueAt: learningDayStart(TODAY + 3, 4), lastReviewAt: NOW - 9 * DAY_MS, reps: 4, introducedDay: TODAY - 30, ...extra,
+  ...newCardState(),
+  phase: "review",
+  stability: 12,
+  difficulty: 4.5,
+  intervalDays: 12,
+  dueDay: TODAY + 3,
+  dueAt: learningDayStart(TODAY + 3, 4),
+  lastReviewAt: NOW - 9 * DAY_MS,
+  reps: 4,
+  introducedDay: TODAY - 30,
+  ...extra,
 });
 
 function sample(): AgentCardsInput {
@@ -24,9 +33,25 @@ function sample(): AgentCardsInput {
     { id: "d-left", moduleCode: null, title: "Französisch", paused: false },
   ];
   const notes: Note[] = [
-    { id: "k0b", deckId: "d-vocab", kind: "reversed", front: "el perro", back: "der Hund", chapter: "L1", position: 20 },
+    {
+      id: "k0b",
+      deckId: "d-vocab",
+      kind: "reversed",
+      front: "el perro",
+      back: "der Hund",
+      chapter: "L1",
+      position: 20,
+    },
     { id: "k0a", deckId: "d-vocab", kind: "basic", front: "la casa", back: "das Haus", chapter: "L1", position: 10 },
-    { id: "k1a", deckId: "d-micro", kind: "cloze", front: "Ein {{c1::Monopol}} hat {{c2::einen}}.", back: "Extra", chapter: "K3", position: 0 },
+    {
+      id: "k1a",
+      deckId: "d-micro",
+      kind: "cloze",
+      front: "Ein {{c1::Monopol}} hat {{c2::einen}}.",
+      back: "Extra",
+      chapter: "K3",
+      position: 0,
+    },
     { id: "k2a", deckId: "d-left", kind: "basic", front: "la maison", back: "das Haus", chapter: null, position: 0 },
   ];
   const states = new Map<CardId, CardState>([
@@ -35,8 +60,15 @@ function sample(): AgentCardsInput {
     ["k1a-c1", review({ suspended: true, lapses: 9 })],
   ]);
   return {
-    decks, notes, states, dayStartHour: 4, leaveOut: new Set(["d-left"]),
-    reviews: [{ cardId: "k0b", t: NOW - 20 * DAY_MS, rating: 1 }, { cardId: "k0b", t: NOW - 9 * DAY_MS, rating: 2 }],
+    decks,
+    notes,
+    states,
+    dayStartHour: 4,
+    leaveOut: new Set(["d-left"]),
+    reviews: [
+      { cardId: "k0b", t: NOW - 20 * DAY_MS, rating: 1 },
+      { cardId: "k0b", t: NOW - 9 * DAY_MS, rating: 2 },
+    ],
   };
 }
 
@@ -53,7 +85,12 @@ describe("buildAgentCards → parse", () => {
       return read.value.cards;
     });
     expect(cards.map((c) => c.id)).toEqual(["k0b", "k0b-r", "k0a", "k1a-c1", "k1a-c2"]);
-    expect(cards.find((c) => c.id === "k0b-r")?.text).toEqual({ kind: "reversed", front: "der Hund", back: "el perro", side: "reverse" });
+    expect(cards.find((c) => c.id === "k0b-r")?.text).toEqual({
+      kind: "reversed",
+      front: "der Hund",
+      back: "el perro",
+      side: "reverse",
+    });
     expect(cards.find((c) => c.id === "k1a-c2")?.text).toMatchObject({ kind: "cloze", gap: 2, extra: "Extra" });
     expect(cards.find((c) => c.id === "k0b")?.stats).toMatchObject({ lapses: 3, leech: true, lastRating: 2, again: 1 });
     expect(cards.find((c) => c.id === "k1a-c1")?.stats).toMatchObject({ suspended: true });
@@ -61,6 +98,10 @@ describe("buildAgentCards → parse", () => {
 
   it("rejects malformed index or segment JSON", () => {
     expect(parseAgentCardsIndex("{}").ok).toBe(false);
-    expect(parseAgentCardsSegment(JSON.stringify({ v: 1, deck: "d", chapters: [], notes: [["k1", 0, 0, "a", "b", 0, [[-1]]]] })).ok).toBe(false);
+    expect(
+      parseAgentCardsSegment(
+        JSON.stringify({ v: 1, deck: "d", chapters: [], notes: [["k1", 0, 0, "a", "b", 0, [[-1]]]] }),
+      ).ok,
+    ).toBe(false);
   });
 });

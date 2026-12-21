@@ -39,7 +39,14 @@ export function DataSettings() {
   const active = settings.documentStorage.active;
   const sync = settings.sync;
   const synced = syncDetail(sync, demo, device, today);
-  const centralWord = central.state === "current" ? "Aktuell" : central.state === "stale" ? "Veraltet" : central.state === "paused" ? "Pause" : "Fehler";
+  const centralWord =
+    central.state === "current"
+      ? "Aktuell"
+      : central.state === "stale"
+        ? "Veraltet"
+        : central.state === "paused"
+          ? "Pause"
+          : "Fehler";
   const relayRows = useRelayRows();
   const refreshRow = refreshRowText(refreshRuns, desktopScreens());
   return (
@@ -49,7 +56,9 @@ export function DataSettings() {
           <FolderSettingRow recheck={refreshRunning} />
         ) : device === "PC" ? (
           // The Windows app's one folder: where it is, nothing to choose.
-          storageChoices(device).map((choice) => <SettingRow key={choice.key} symbol="folder" title={choice.label} detail={choice.meta} active />)
+          storageChoices(device).map((choice) => (
+            <SettingRow key={choice.key} symbol="folder" title={choice.label} detail={choice.meta} active />
+          ))
         ) : (
           storageChoices(device).map((choice) => (
             <SettingRow
@@ -88,7 +97,13 @@ export function DataSettings() {
         <SettingRow
           symbol="building.columns"
           title="Zentrale Daten"
-          detail={central.notice ?? joinParts("Termine und Lehrveranstaltungen für alle", central.checkedAt ? instant(central.checkedAt, today) : null)}
+          detail={
+            central.notice ??
+            joinParts(
+              "Termine und Lehrveranstaltungen für alle",
+              central.checkedAt ? instant(central.checkedAt, today) : null,
+            )
+          }
           state={centralWord}
           tone={central.state === "failed" ? "warn" : "muted"}
           onPress={() => void actions.refresh("all")}

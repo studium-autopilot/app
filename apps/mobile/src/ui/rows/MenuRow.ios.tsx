@@ -1,5 +1,17 @@
 import { Host, HStack, Image, Menu, Picker, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { background, contentShape, font, foregroundStyle, frame, layoutPriority, multilineTextAlignment, padding, pickerStyle, shapes, tag } from "@expo/ui/swift-ui/modifiers";
+import {
+  background,
+  contentShape,
+  font,
+  foregroundStyle,
+  frame,
+  layoutPriority,
+  multilineTextAlignment,
+  padding,
+  pickerStyle,
+  shapes,
+  tag,
+} from "@expo/ui/swift-ui/modifiers";
 import type { SFSymbol } from "expo-symbols";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -29,7 +41,15 @@ export interface MenuRowProps<K extends string> {
  * sizes, `stateBeside`), the choice moves under the title instead of wrapping into a narrow column ("WS" over "2025/26"). A
  * `detail` runs under the title and the choice.
  */
-export function MenuRow<K extends string>({ title, value, placeholder = "Wählen", options, onChange, detail, symbol }: MenuRowProps<K>) {
+export function MenuRow<K extends string>({
+  title,
+  value,
+  placeholder = "Wählen",
+  options,
+  onChange,
+  detail,
+  symbol,
+}: MenuRowProps<K>) {
   const { colors, scheme } = useTheme();
   const { pad, width, margin, largeText } = useLayout();
   const { fontScale } = useWindowDimensions();
@@ -39,12 +59,33 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
   const lead = symbol ? symbol.size + SPACE.xs + SPACE.s : 0;
   // Beside the title: the gaps around the spacer (at least one gap long itself) and the chevron's.
   // SwiftUI's text grows without a cap; at the accessibility sizes the choice always goes under, as in `SettingRow`.
-  const under = largeText || !stateBeside(title, current ?? placeholder, row - 2 * pad - lead - 3 * SPACE.s - CHEVRON, fontScale, Infinity);
-  const name = <Text modifiers={[font({ textStyle: "body", weight: "semibold" }), foregroundStyle(colors.text), layoutPriority(1)]}>{title}</Text>;
+  const under =
+    largeText ||
+    !stateBeside(title, current ?? placeholder, row - 2 * pad - lead - 3 * SPACE.s - CHEVRON, fontScale, Infinity);
+  const name = (
+    <Text
+      modifiers={[font({ textStyle: "body", weight: "semibold" }), foregroundStyle(colors.text), layoutPriority(1)]}
+    >
+      {title}
+    </Text>
+  );
   // Semibold as every chevron of the app (`font` sets the symbol's weight; `size` is what the web's stand-in reads).
-  const chevron = <Image systemName="chevron.up.chevron.down" size={CHEVRON} color={colors.faint} modifiers={[font({ size: CHEVRON, weight: "semibold" })]} />;
+  const chevron = (
+    <Image
+      systemName="chevron.up.chevron.down"
+      size={CHEVRON}
+      color={colors.faint}
+      modifiers={[font({ size: CHEVRON, weight: "semibold" })]}
+    />
+  );
   const choiceText = (
-    <Text modifiers={[font({ textStyle: "body" }), foregroundStyle(current ? colors.muted : colors.accentText), multilineTextAlignment(under ? "leading" : "trailing")]}>
+    <Text
+      modifiers={[
+        font({ textStyle: "body" }),
+        foregroundStyle(current ? colors.muted : colors.accentText),
+        multilineTextAlignment(under ? "leading" : "trailing"),
+      ]}
+    >
       {current ?? placeholder}
     </Text>
   );
@@ -55,19 +96,33 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
       {chevron}
     </>
   );
-  const detailText = detail ? <Text modifiers={[font({ textStyle: "footnote" }), foregroundStyle(colors.muted)]}>{detail}</Text> : null;
+  const detailText = detail ? (
+    <Text modifiers={[font({ textStyle: "footnote" }), foregroundStyle(colors.muted)]}>{detail}</Text>
+  ) : null;
   return (
     <View style={styles.measure} onLayout={(e) => setRow(e.nativeEvent.layout.width)}>
       <Host matchContents={{ vertical: true }} style={styles.host} colorScheme={scheme} seedColor={colors.accentText}>
         <Menu
           label={
-            <HStack alignment={detail || under ? "top" : "center"} spacing={SPACE.s} modifiers={[padding({ horizontal: pad, vertical: SPACE.s }), frame({ minHeight: TAP }), contentShape(shapes.rectangle())]}>
+            <HStack
+              alignment={detail || under ? "top" : "center"}
+              spacing={SPACE.s}
+              modifiers={[
+                padding({ horizontal: pad, vertical: SPACE.s }),
+                frame({ minHeight: TAP }),
+                contentShape(shapes.rectangle()),
+              ]}
+            >
               {symbol ? (
                 <Image
                   systemName={symbol.name}
                   size={ICON.symbol}
                   color={symbol.color}
-                  modifiers={[frame({ width: symbol.size, height: symbol.size }), background(symbol.tint, shapes.circle()), padding({ trailing: SPACE.xs })]}
+                  modifiers={[
+                    frame({ width: symbol.size, height: symbol.size }),
+                    background(symbol.tint, shapes.circle()),
+                    padding({ trailing: SPACE.xs }),
+                  ]}
                 />
               ) : null}
               {detail || under ? (
@@ -90,7 +145,11 @@ export function MenuRow<K extends string>({ title, value, placeholder = "Wählen
             </HStack>
           }
         >
-          <Picker<string> selection={value ?? undefined} onSelectionChange={(key) => onChange(key as K)} modifiers={[pickerStyle("inline")]}>
+          <Picker<string>
+            selection={value ?? undefined}
+            onSelectionChange={(key) => onChange(key as K)}
+            modifiers={[pickerStyle("inline")]}
+          >
             {options.map((option) => (
               <Text key={option.key} modifiers={[tag(option.key)]}>
                 {option.label}

@@ -4,19 +4,26 @@
  * week of the semester are left to the views that show them (Prüfungen, Termine, Heute).
  */
 import type { ModuleCode } from "../../moduleCode";
-import { addDays, daysBetween, daysInMonth, isoFromParts, type IsoDate } from "../../time/isoDate";
-import { catalogModule, chosenTrack } from "../catalog/lookup";
+import { daysBetween, type IsoDate } from "../../time/isoDate";
+import { catalogModule } from "../catalog/lookup";
 import type { StudyData } from "../data";
 import { isDone, stateOf, type ModuleStatus } from "../plan/status";
-import { thesisRulesOf } from "../regulations/partRules";
-import { studyRulesOf } from "../regulations/registry";
-import type { Sourced, StudyWhen } from "../regulations/types";
+
+import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
 import { assignment, inPlan, placement, trackRules } from "../rules/track";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
-import { nthStudySemester, studySemesterNumber, studyTimeline, type StudySemester, type StudyTimeline } from "../semester/studySemesters";
+import {
+  nthStudySemester,
+  studySemesterNumber,
+  studyTimeline,
+  type StudySemester,
+  type StudyTimeline,
+} from "../semester/studySemesters";
 import { openEcts, planEntries, spreadParts, type OpenEcts } from "./modelPlan";
+
+import { milestones } from "./milestones";
 
 export interface ProgressModule {
   code: ModuleCode;
@@ -48,7 +55,15 @@ export interface ProgressSemester {
  * application in November of the 3rd, thesis preferences in June/July of the 4th); `allExams` is the end of the last study
  * semester the regulations allow.
  */
-export type MilestoneKind = "chooseTrack" | "orientation" | "abroadApplication" | "studyAbroad" | "thesisAllocation" | "thesis" | "degree" | "allExams";
+export type MilestoneKind =
+  | "chooseTrack"
+  | "orientation"
+  | "abroadApplication"
+  | "studyAbroad"
+  | "thesisAllocation"
+  | "thesis"
+  | "degree"
+  | "allExams";
 
 export interface Milestone {
   kind: MilestoneKind;
@@ -110,111 +125,17 @@ export interface StudyProgress {
    * Day n of the regular study time (counting up), its length and the days left; the semesters of the journey: the study time,
    * longer where the forecast needs it.
    */
-  journey: { day: number; totalDays: number; daysLeft: number; plannedEcts: number; forecast: Forecast; stations: readonly JourneyStation[] };
+  journey: {
+    day: number;
+    totalDays: number;
+    daysLeft: number;
+    plannedEcts: number;
+    forecast: Forecast;
+    stations: readonly JourneyStation[];
+  };
 }
 
 /** A span's last day ("Juni/Juli" → 31 July), a deadline's own day. */
-function lastDay(date: IsoDate, months: readonly number[] | undefined): IsoDate {
-  const first = months?.[0];
-  const last = months?.[months.length - 1];
-  if (first === undefined || last === undefined) return date;
-  const year = Number(date.slice(0, 4)) + (last < first ? 1 : 0);
-  return isoFromParts(year, last, daysInMonth(year, last));
-}
-
-/**
- * When a step of the rules falls in its semester: its start without months, else the first day of the first month (or its
- * `day`) inside the semester; none where the semester doesn't hold the month (a WS holds October to March of two years).
- */
-function dateIn(semester: { start: IsoDate; end: IsoDate }, when: StudyWhen): IsoDate | undefined {
-  const month = when.months?.[0];
-  if (month === undefined) return semester.start;
-  const years = [Number(semester.start.slice(0, 4)), Number(semester.end.slice(0, 4))];
-  return years.map((year) => isoFromParts(year, month, when.day ?? 1)).find((date) => date >= semester.start && date <= semester.end);
-}
-
-/**
- * The milestones of the catalog and the programme's rules: track choice, Orientierungsprüfung, the application for a semester
- * abroad and the semester itself (a recommendation), thesis preferences and thesis, degree, and the last study semester for all
- * exams. The thesis may lie in a semester of the journey past the study time; the degree stays at the end of the regular study
- * time. A step timed in months the semester doesn't hold (November of a summer semester) has no date and stays out.
- */
-function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly JourneyStation[], ects: EctsSummary, today: IsoDate): Milestone[] {
-  const { catalog, profile } = data;
-  const rules = trackRules(catalog, profile.track);
-  const bySemester = (n: number) => timeline.semesters.find((s) => s.studySemester === n);
-  const result: Milestone[] = [];
-  const regulations = studyRulesOf(catalog.id);
-  const add = (
-    kind: MilestoneKind,
-    entry: StudySemester | undefined,
-    date: IsoDate | undefined,
-    done: boolean | null,
-    { estimated = false, rule, months, part }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number } = {},
-  ) => {
-    if (!entry || !date) return;
-    const sourced = rule && rule.sources.length > 0 ? { rule: { sources: rule.sources, ...(rule.unconfirmed ? { unconfirmed: true as const } : {}) } } : {};
-    const reach = done ? { reached: date < today ? date : today } : {};
-    const own = part === undefined ? {} : { part };
-    result.push({ kind, date, studySemester: entry.studySemester, done, past: lastDay(date, months) < today, ...reach, estimated, ...(months ? { months } : {}), ...sourced, ...own });
-  };
-  const byRule = (kind: MilestoneKind, when: (Sourced & StudyWhen) | null | undefined, done: boolean | null) => {
-    const entry = when ? bySemester(when.studySemester) : undefined;
-    // Months show as a span ("im Juni/Juli"); a day is a deadline, said as its date.
-    const months = when?.months && when.day === undefined ? { months: when.months } : {};
-    if (when && entry) add(kind, entry, dateIn(entry.semester, when), done, { rule: when, ...months });
-  };
-  // A single-track programme has nothing to choose; a track kept from another programme counts as not chosen. The rules' date
-  // where they give one (IE's Double Degree: 31 January), else the catalog's semester.
-  if (catalog.tracks.length > 1) {
-    const chosen = chosenTrack(catalog, profile.track) !== null;
-    const when = regulations?.trackChoice ?? (catalog.trackChoiceStudySemester !== undefined ? { studySemester: catalog.trackChoiceStudySemester, sources: [] } : null);
-    byRule("chooseTrack", when, chosen);
-  }
-  if (rules.parts && ects.parts) {
-    // Each part's own, by its own deadline: one part's done never reads as the other's.
-    rules.parts.forEach((part, index) => {
-      const status = ects.parts?.[index]?.orientation;
-      const entry = part.orientation && bySemester(part.orientation.deadlineStudySemester);
-      if (status && entry) add("orientation", entry, entry.semester.end, status.met, { part: index });
-    });
-  } else if (rules.orientation && ects.orientation) {
-    const entry = bySemester(rules.orientation.deadlineStudySemester);
-    add("orientation", entry, entry?.semester.end, ects.orientation.met);
-  }
-  byRule("abroadApplication", regulations?.abroadApplication, null);
-  for (const milestone of rules.milestones ?? []) {
-    const entry = bySemester(milestone.studySemester);
-    add(milestone.kind, entry, entry && addDays(entry.semester.start, Math.floor(daysBetween(entry.semester.start, entry.semester.end) / 2)), null);
-  }
-  if (rules.thesis) {
-    const state = stateOf(data.modules, rules.thesis);
-    const passed = state ? isDone(state.status) : false;
-    // The part's that holds the thesis in a degree made of parts, as the rules card says (a Lehramt subject's BT on its thesis).
-    byRule("thesisAllocation", thesisRulesOf(catalog, profile.track)?.allocation, passed ? true : null);
-    const entry = stations.find((s) => s.entry.semester.name === state?.plannedSemester)?.entry ?? bySemester(rules.regularStudySemesters);
-    // Its date is the plan's, not a rule's: the admission stays with the rules.
-    add("thesis", entry, entry?.semester.lectureStart, passed, entry ? { estimated: entry.semester.estimated } : undefined);
-  }
-  const last = timeline.semesters[timeline.semesters.length - 1];
-  const reached = ects.complete;
-  add("degree", last, last?.semester.end, reached);
-  // Past the timeline (FS 9 of a six-semester Bachelor): its own entry, which the journey shows only where it runs that far.
-  // Where the ordinance sets no last study semester, there is no such station.
-  const lastSemester = rules.maxStudySemesters;
-  if (lastSemester !== null) {
-    const final = stations.find((s) => s.entry.studySemester === lastSemester)?.entry ?? {
-      semester: nthStudySemester(profile, data.calendar, today, lastSemester),
-      studySemester: lastSemester,
-      leave: false,
-    };
-    add("allExams", final, ects.finalDeadline ?? undefined, reached, {
-      estimated: final.semester.estimated,
-      ...(regulations?.allExamsBy !== undefined ? { rule: regulations.allExamsBy } : {}),
-    });
-  }
-  return result.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-}
 
 interface PlacedModule extends ProgressModule {
   block: string | null;
@@ -230,7 +151,13 @@ const sum = (values: readonly number[]) => Math.round(values.reduce((total, valu
  * after today's) and, before all ECTS are in, today's study semester. More than the regular study semesters is `behind`, its
  * cause the largest of these (the student's own plan first).
  */
-function forecast(data: StudyData, timeline: StudyTimeline, ects: EctsSummary, today: IsoDate, regular: number): Forecast {
+function forecast(
+  data: StudyData,
+  timeline: StudyTimeline,
+  ects: EctsSummary,
+  today: IsoDate,
+  regular: number,
+): Forecast {
   const { catalog, profile } = data;
   const number = (name: SemesterName) => studySemesterNumber(profile, today, name) ?? 0;
   const finished = timeline.semesters.filter((s) => !s.leave && s.semester.end < today).length;
@@ -255,7 +182,11 @@ function forecast(data: StudyData, timeline: StudyTimeline, ects: EctsSummary, t
     ["overtime", done ? 0 : now],
   ];
   const [cause, needed] = needs.reduce((best, next) => (next[1] > best[1] ? next : best));
-  const ending = (semester: SemesterDates): ForecastEnd => ({ lastSemester: semester.name, end: semester.end, estimated: semester.estimated });
+  const ending = (semester: SemesterDates): ForecastEnd => ({
+    lastSemester: semester.name,
+    end: semester.end,
+    estimated: semester.estimated,
+  });
   if (needed <= regular) {
     const end = ending(nthStudySemester(profile, data.calendar, today, regular));
     return pace === null ? { kind: "regular", ...end } : { kind: "onTrack", ...end };
@@ -280,7 +211,12 @@ function journeyStations(data: StudyData, today: IsoDate, regular: number, progn
 }
 
 /** The end of the semester the last module of the Orientierungsprüfung (of one part, where given) was passed in, at the latest today. */
-function orientationReached(semesters: readonly ProgressSemester[], ects: EctsSummary, today: IsoDate, part: number | undefined): IsoDate {
+function orientationReached(
+  semesters: readonly ProgressSemester[],
+  ects: EctsSummary,
+  today: IsoDate,
+  part: number | undefined,
+): IsoDate {
   const status = part === undefined ? ects.orientation : ects.parts?.[part]?.orientation;
   const passed = new Set(status?.passed ?? []);
   const last = semesters.filter((s) => s.modules.some((m) => passed.has(m.code))).pop()?.entry.semester.end ?? today;
@@ -296,7 +232,9 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   const stations = journeyStations(data, today, regular, prognosis);
   const entries = planEntries(catalog, profile.track);
   const listed = new Set(
-    Object.values(catalog.rules).flatMap((rules) => rules.blocks.flatMap(({ pool }) => (pool.kind === "modules" || pool.kind === "choose" ? pool.codes : []))),
+    Object.values(catalog.rules).flatMap((rules) =>
+      rules.blocks.flatMap(({ pool }) => (pool.kind === "modules" || pool.kind === "choose" ? pool.codes : [])),
+    ),
   );
   const placed = new Map<SemesterName, PlacedModule[]>();
   const choosable = new Map<number, ModuleCode[]>();
@@ -335,18 +273,31 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   // A module planned for a semester outside the study time (an old plan after the study start changed) gets a column of its own.
   const outside = [...placed.keys()]
     .filter((name) => !timeline.semesters.some((s) => s.semester.name === name))
-    .map((name): StudySemester => ({ semester: semesterDates(data.calendar, name), studySemester: null, leave: false }));
+    .map((name): StudySemester => ({
+      semester: semesterDates(data.calendar, name),
+      studySemester: null,
+      leave: false,
+    }));
   const counted = (code: ModuleCode) => {
     const state = stateOf(data.modules, code);
-    return state !== undefined && isDone(state.status) && !state.additional && catalogModule(catalog, code)?.countsTowardDegree === true;
+    return (
+      state !== undefined &&
+      isDone(state.status) &&
+      !state.additional &&
+      catalogModule(catalog, code)?.countsTowardDegree === true
+    );
   };
-  const columns = [...timeline.semesters, ...outside].sort((a, b) => compareSemesters(a.semester.name, b.semester.name));
+  const columns = [...timeline.semesters, ...outside].sort((a, b) =>
+    compareSemesters(a.semester.name, b.semester.name),
+  );
   // The student's own choices fill the model plan's block entries; modules the plan names don't.
   const open = openEcts(
     entries,
     columns.map(({ semester, studySemester }) => ({
       studySemester,
-      chosen: (placed.get(semester.name) ?? []).flatMap((m) => (m.inPlan && !m.named && m.block !== null ? [{ block: m.block, ects: m.ects }] : [])),
+      chosen: (placed.get(semester.name) ?? []).flatMap((m) =>
+        m.inPlan && !m.named && m.block !== null ? [{ block: m.block, ects: m.ects }] : [],
+      ),
     })),
   );
   const semesters = columns.map((entry): ProgressSemester => {
@@ -364,14 +315,18 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   });
   const first = timeline.semesters[0] as StudySemester;
   // The timeline runs on to today; the days count the regular study time.
-  const last = timeline.semesters.find((s) => s.studySemester === regular) ?? (timeline.semesters[timeline.semesters.length - 1] as StudySemester);
+  const last =
+    timeline.semesters.find((s) => s.studySemester === regular) ??
+    (timeline.semesters[timeline.semesters.length - 1] as StudySemester);
   const totalDays = daysBetween(first.semester.start, last.semester.end) + 1;
   return {
     timeline,
     semesters,
     afterEnd: today > last.semester.end,
     ects,
-    milestones: milestones(data, timeline, stations, ects, today).map((m) => (m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today, m.part) } : m)),
+    milestones: milestones(data, timeline, stations, ects, today).map((m) =>
+      m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today, m.part) } : m,
+    ),
     journey: {
       day: Math.max(0, Math.min(totalDays, daysBetween(first.semester.start, today) + 1)),
       totalDays,

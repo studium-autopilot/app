@@ -112,7 +112,10 @@ function paramsOf(value: ImapValue | undefined): ReadonlyMap<string, string> {
   return decodeParams(pairs);
 }
 
-function dispositionOf(value: ImapValue | undefined): { disposition: string | null; dispositionParams: ReadonlyMap<string, string> } {
+function dispositionOf(value: ImapValue | undefined): {
+  disposition: string | null;
+  dispositionParams: ReadonlyMap<string, string>;
+} {
   const list = listOf(value);
   const kind = list ? stringOf(list[0]) : null;
   return { disposition: kind ? kind.toLowerCase() : null, dispositionParams: paramsOf(list?.[1]) };
@@ -130,7 +133,9 @@ export function bodyStructureOf(value: ImapValue | undefined): BodyPart {
       while (Array.isArray(fields[first])) first++;
       const childNodes = fields.slice(0, first);
       const rest = fields.slice(first);
-      const children = childNodes.map((child, index) => build(child, part ? `${part}.${index + 1}` : String(index + 1), depth + 1));
+      const children = childNodes.map((child, index) =>
+        build(child, part ? `${part}.${index + 1}` : String(index + 1), depth + 1),
+      );
       return {
         part,
         type: `multipart/${(stringOf(rest[0]) ?? "mixed").toLowerCase()}`,
@@ -164,13 +169,26 @@ export function bodyStructureOf(value: ImapValue | undefined): BodyPart {
 
 /** "BODY[1]<0>" → "BODY[1]"; whitespace inside the brackets collapsed, quotes dropped. */
 export function sectionKey(name: string): string {
-  return name.toUpperCase().replace(/<\d+>$/, "").replace(/"/g, "").replace(/\s+/g, " ");
+  return name
+    .toUpperCase()
+    .replace(/<\d+>$/, "")
+    .replace(/"/g, "")
+    .replace(/\s+/g, " ");
 }
 
 export function fetchedMail(sequence: number, values: readonly ImapValue[]): FetchedMail {
   const items = listOf(values[0]);
   if (!items) throw new MailProtocolError("FETCH shape");
-  const mail: FetchedMail = { sequence, uid: null, flags: null, internalDate: null, size: null, envelope: null, body: null, sections: new Map() };
+  const mail: FetchedMail = {
+    sequence,
+    uid: null,
+    flags: null,
+    internalDate: null,
+    size: null,
+    envelope: null,
+    body: null,
+    sections: new Map(),
+  };
   const sections = new Map<string, Uint8Array | null>();
   for (let i = 0; i + 1 < items.length; i += 2) {
     const key = (stringOf(items[i]) ?? "").toUpperCase();

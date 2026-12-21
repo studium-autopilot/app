@@ -14,7 +14,12 @@ import { isId } from "../keys";
 /** The link's changes the app may apply, oldest first: `{id, connection, sent, expires}`, the connection a grant's id. */
 export async function planEntriesFor(deps: ServerDeps, linkId: string) {
   const listed = (await deps.store.plans?.listed(linkId, deps.clock.now())) ?? [];
-  return listed.map((entry) => ({ id: entry.id, connection: entry.grantId, sent: entry.sentAt, expires: entry.expiresAt }));
+  return listed.map((entry) => ({
+    id: entry.id,
+    connection: entry.grantId,
+    sent: entry.sentAt,
+    expires: entry.expiresAt,
+  }));
 }
 
 /** `GET` or `DELETE /v1/plan/<id>` of the link already authenticated: 404 unless its app announced the plan inbox. */
@@ -27,5 +32,11 @@ export async function planRoute(deps: ServerDeps, method: string, id: string, li
   if (method === "DELETE") return (await plans.remove(id, linkId)) ? emptyResponse(204) : notFound;
   const entry = await plans.served(id, linkId, deps.clock.now());
   if (entry === null) return notFound;
-  return jsonResponse(200, { id: entry.id, connection: entry.grantId, sent: entry.sentAt, expires: entry.expiresAt, sealed: base64url(entry.sealed) });
+  return jsonResponse(200, {
+    id: entry.id,
+    connection: entry.grantId,
+    sent: entry.sentAt,
+    expires: entry.expiresAt,
+    sealed: base64url(entry.sealed),
+  });
 }

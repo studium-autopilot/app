@@ -29,12 +29,33 @@ export interface ButtonProps {
  * Main (accent fill), recommended (soft accent with frame), normal (frame), quiet (text). One main or recommended per area. A
  * label wider than the room takes a second line, centred, rather than running out of its row (large text sizes on a phone).
  */
-export function Button({ label, onPress, variant = "normal", icon, disabled, busy, small, wide, flush, destructive, style, accessibilityLabel }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  variant = "normal",
+  icon,
+  disabled,
+  busy,
+  small,
+  wide,
+  flush,
+  destructive,
+  style,
+  accessibilityLabel,
+}: ButtonProps) {
   const { colors } = useTheme();
   const fill = variant === "main" ? colors.accent : variant === "recommended" ? colors.accentSoft : "transparent";
-  const border = variant === "recommended" ? colors.accentText : variant === "normal" ? colors.borderStrong : "transparent";
+  const border =
+    variant === "recommended" ? colors.accentText : variant === "normal" ? colors.borderStrong : "transparent";
   const tone = variant === "main" ? "onAccent" : destructive ? "bad" : variant === "quiet" ? "muted" : "accentText";
-  const iconColour = variant === "main" ? colors.onAccent : destructive ? colors.bad : variant === "quiet" ? colors.muted : colors.accentText;
+  const iconColour =
+    variant === "main"
+      ? colors.onAccent
+      : destructive
+        ? colors.bad
+        : variant === "quiet"
+          ? colors.muted
+          : colors.accentText;
   return (
     <Pressable
       onPress={onPress}
@@ -47,7 +68,11 @@ export function Button({ label, onPress, variant = "normal", icon, disabled, bus
         styles.button,
         small ? styles.small : null,
         wide ? styles.wide : null,
-        { backgroundColor: fill, borderColor: border, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 },
+        {
+          backgroundColor: fill,
+          borderColor: border,
+          opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1,
+        },
         variant === "quiet" ? styles.quiet : null,
         variant === "quiet" && flush === "leading" ? styles.flushLeading : null,
         variant === "quiet" && flush === "trailing" ? styles.flushTrailing : null,
@@ -55,8 +80,17 @@ export function Button({ label, onPress, variant = "normal", icon, disabled, bus
       ]}
     >
       <View style={styles.content}>
-        {busy ? <ActivityIndicator size="small" color={iconColour} /> : icon ? <Icon name={icon} size={small ? ICON.symbol : ICON.row} color={iconColour} weight="medium" /> : null}
-        <Txt variant={small ? "meta" : variant === "main" || variant === "recommended" ? "rowTitle" : "title500"} tone={tone} center style={[styles.label, small ? styles.smallLabel : null]}>
+        {busy ? (
+          <ActivityIndicator size="small" color={iconColour} />
+        ) : icon ? (
+          <Icon name={icon} size={small ? ICON.symbol : ICON.row} color={iconColour} weight="medium" />
+        ) : null}
+        <Txt
+          variant={small ? "meta" : variant === "main" || variant === "recommended" ? "rowTitle" : "title500"}
+          tone={tone}
+          center
+          style={[styles.label, small ? styles.smallLabel : null]}
+        >
           {label}
         </Txt>
       </View>

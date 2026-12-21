@@ -42,12 +42,14 @@ export function checkOf(kind, value) {
  */
 export function namesOf(aria) {
   const names = [];
-  for (const match of String(aria).matchAll(/^\s*- '?[a-z]+ "((?:[^"\\]|\\.)*)"/gm)) names.push(match[1].replace(/\\(.)/g, "$1"));
+  for (const match of String(aria).matchAll(/^\s*- '?[a-z]+ "((?:[^"\\]|\\.)*)"/gm))
+    names.push(match[1].replace(/\\(.)/g, "$1"));
   return names;
 }
 
 /** Whether a check holds on the texts it read (each on its own): case-sensitive, a part of one of them. */
-export const holds = (check, texts) => [texts].flat().some((text) => normalise(text).includes(check.needle)) === check.present;
+export const holds = (check, texts) =>
+  [texts].flat().some((text) => normalise(text).includes(check.needle)) === check.present;
 
 /** The failure line's reason: what was missing or still there, where, how long it was waited for. */
 export function failure(check, seconds, { length, dialog }) {
@@ -64,17 +66,24 @@ export function failure(check, seconds, { length, dialog }) {
 async function read(page, source) {
   const aria = await page.locator("body").ariaSnapshot();
   if (source === "aria") return [aria];
-  const [text, handed] = await page.evaluate(() => [globalThis.document.body.innerText, globalThis.__saHarnessLog ?? []]);
+  const [text, handed] = await page.evaluate(() => [
+    globalThis.document.body.innerText,
+    globalThis.__saHarnessLog ?? [],
+  ]);
   return [text, ...namesOf(aria), ...handed.map((line) => `# ${line}`)];
 }
 
 /** The topmost open dialog's name or first line, for the failure line; null without one. */
 const openDialog = (page, selector) =>
   page.evaluate((dialogs) => {
-    const open = [...globalThis.document.querySelectorAll(dialogs)].filter((element) => element.getClientRects().length > 0);
+    const open = [...globalThis.document.querySelectorAll(dialogs)].filter(
+      (element) => element.getClientRects().length > 0,
+    );
     const top = open.at(-1);
     if (!top) return null;
-    return (top.getAttribute("aria-label") || top.innerText.split("\n").find((line) => line.trim()) || "").trim().slice(0, 60);
+    return (top.getAttribute("aria-label") || top.innerText.split("\n").find((line) => line.trim()) || "")
+      .trim()
+      .slice(0, 60);
   }, selector);
 
 /**

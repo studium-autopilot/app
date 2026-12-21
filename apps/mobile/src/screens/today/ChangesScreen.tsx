@@ -18,7 +18,10 @@ import { changeMeta, changeState } from "./changeText";
  * is read or while a session is open on top. ILIAS's are seen as there: an edit when expanded, something new when opened.
  */
 export function ChangesScreen() {
-  const { timetableChanges, timetable, documents, study } = useSnapshotSelector((s) => ({ timetableChanges: s.timetableChanges, timetable: s.timetable, documents: s.documents, study: s.study }), shallowEqual);
+  const { timetableChanges, timetable, documents, study } = useSnapshotSelector(
+    (s) => ({ timetableChanges: s.timetableChanges, timetable: s.timetable, documents: s.documents, study: s.study }),
+    shallowEqual,
+  );
   const { markTimetableChangesSeen } = useActions();
   const { today } = useNow();
   const { colors } = useTheme();
@@ -36,10 +39,14 @@ export function ChangesScreen() {
     ),
   );
   const current = new Set(timetableChanges.map((change) => change.id));
-  const groups = changeGroups([...timetableChanges, ...[...seen.current.values()].filter((change) => !current.has(change.id))]);
+  const groups = changeGroups([
+    ...timetableChanges,
+    ...[...seen.current.values()].filter((change) => !current.has(change.id)),
+  ]);
   const series = new Map(timetable.series.map((s) => [s.id, s]));
   const byModule = new Map<string, ChangeEntry[]>();
-  for (const change of documents.changes) byModule.set(change.moduleId, [...(byModule.get(change.moduleId) ?? []), change]);
+  for (const change of documents.changes)
+    byModule.set(change.moduleId, [...(byModule.get(change.moduleId) ?? []), change]);
   const moduleName = (id: string) => {
     const folder = documents.modules.find((m) => m.id === id);
     if (!folder) return "Weitere";
@@ -54,16 +61,26 @@ export function ChangesScreen() {
           {groups.map((group) => {
             const { first } = group;
             const course = series.get(first.seriesId);
-            const title = first.moduleCode ? moduleLabel(study.catalog, first.moduleCode) : (course?.title ?? "Lehrveranstaltung");
+            const title = first.moduleCode
+              ? moduleLabel(study.catalog, first.moduleCode)
+              : (course?.title ?? "Lehrveranstaltung");
             return (
               <DenseRow
                 key={first.id}
                 title={title}
-                date={{ date: first.date, color: first.kind === "added" ? colors.info : first.kind === "reinstated" ? colors.good : colors.warn }}
+                date={{
+                  date: first.date,
+                  color: first.kind === "added" ? colors.info : first.kind === "reinstated" ? colors.good : colors.warn,
+                }}
                 states={[changeState(group)]}
                 meta={changeMeta(group, today)}
                 end={{ kind: "chevron" }}
-                onPress={() => router.push({ pathname: "/sitzung", params: { series: first.seriesId, date: first.date, start: String(first.after.startMinute) } })}
+                onPress={() =>
+                  router.push({
+                    pathname: "/sitzung",
+                    params: { series: first.seriesId, date: first.date, start: String(first.after.startMinute) },
+                  })
+                }
               />
             );
           })}

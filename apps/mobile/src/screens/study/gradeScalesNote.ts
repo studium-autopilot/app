@@ -6,11 +6,14 @@
 import { frameOf, studyRulesOf, type ProgrammeCatalog, type Sourced } from "@studium-autopilot/core";
 import { mainSource, mergedRules, sourceName } from "../model/rules";
 
-export const NO_GESAMTNOTE = "Keine Gesamtnote: Wie eine Fachnote in Punkten in sie eingeht, legt keine Ordnung fest. Das entscheidet das Prüfungsamt.";
+export const NO_GESAMTNOTE =
+  "Keine Gesamtnote: Wie eine Fachnote in Punkten in sie eingeht, legt keine Ordnung fest. Das entscheidet das Prüfungsamt.";
 
 /** The rules the sentence rests on: the frame's grade rule (KRPO § 35 (2)) and each points part's `inDegree`. */
 export function noGesamtnoteRule(catalog: ProgrammeCatalog): Sourced {
-  const own = (catalog.composition?.parts ?? []).filter((part) => part.scale).map((part) => studyRulesOf(part.id)?.grade.inDegree);
+  const own = (catalog.composition?.parts ?? [])
+    .filter((part) => part.scale)
+    .map((part) => studyRulesOf(part.id)?.grade.inDegree);
   const frame = catalog.composition ? frameOf(catalog.composition.frame)?.grade : undefined;
   const main = frame && mainSource(frame);
   return mergedRules(main ? { sources: [main] } : null, ...own);

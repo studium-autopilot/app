@@ -34,7 +34,7 @@ export function weekPhases(monday: IsoDate, phaseOn: (day: IsoDate) => DayPhase 
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => phaseOn(addDays(monday, i)));
   if (days.every((day) => day === null)) return null;
   const pieces: PhasePiece[] = [];
-  for (let c = 0; c < 7; ) {
+  for (let c = 0; c < 7;) {
     const phase = days[c] ?? null;
     let end = c;
     while (end + 1 < 7 && (phase === null ? days[end + 1] === null : same(phase, days[end + 1] ?? null))) end++;
@@ -80,7 +80,9 @@ export interface BandRoom {
  */
 export function bandLabel(name: string, room: BandRoom): { label: string; lines: number } | null {
   const lines = chipLines(name, room.perLine);
-  const fits = unbreakablePieces(name).every((piece) => textWidth(piece, "regular", room.size) * PIECE_SLACK <= room.width);
+  const fits = unbreakablePieces(name).every(
+    (piece) => textWidth(piece, "regular", room.size) * PIECE_SLACK <= room.width,
+  );
   return lines <= BAND_LINES && fits ? { label: name, lines } : null;
 }
 
@@ -98,12 +100,15 @@ export interface PhaseLegendEntry {
  */
 export function phaseLegend(phases: readonly DayPhase[]): PhaseLegendEntry[] {
   const entries: PhaseLegendEntry[] = [];
-  const shown = (kind: DayPhase["kind"], estimated: boolean) => phases.some((phase) => phase.kind === kind && phase.estimated === estimated);
+  const shown = (kind: DayPhase["kind"], estimated: boolean) =>
+    phases.some((phase) => phase.kind === kind && phase.estimated === estimated);
   const published = shown("examPeriod", false);
   if (published) entries.push({ kind: "examPeriod", estimated: false, label: "Prüfungsphase" });
-  if (shown("examPeriod", true)) entries.push({ kind: "examPeriod", estimated: true, label: published ? "geschätzt" : "Prüfungsphase (geschätzt)" });
+  if (shown("examPeriod", true))
+    entries.push({ kind: "examPeriod", estimated: true, label: published ? "geschätzt" : "Prüfungsphase (geschätzt)" });
   if (shown("lectureFree", false)) entries.push({ kind: "lectureFree", estimated: false, label: "vorlesungsfrei" });
-  if (shown("lectureFree", true)) entries.push({ kind: "lectureFree", estimated: true, label: "vorlesungsfrei (geschätzt)" });
+  if (shown("lectureFree", true))
+    entries.push({ kind: "lectureFree", estimated: true, label: "vorlesungsfrei (geschätzt)" });
   return entries;
 }
 

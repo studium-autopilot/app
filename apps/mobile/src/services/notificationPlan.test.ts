@@ -14,7 +14,15 @@ const ilias = event({
   startMinute: 720,
   moduleCode: "S100",
 });
-const exam = event({ id: "own:exam", source: "own", title: "Klausur Mathe", category: "exam", start: "2026-11-30", startMinute: 600, moduleCode: "S100" });
+const exam = event({
+  id: "own:exam",
+  source: "own",
+  title: "Klausur Mathe",
+  category: "exam",
+  start: "2026-11-30",
+  startMinute: 600,
+  moduleCode: "S100",
+});
 const registration = event({
   id: "central:anmeldung",
   source: "central",
@@ -112,15 +120,33 @@ describe("notification plan", () => {
     const tick = [{ eventId: seminar.id, done: true, hidden: false, updatedAt: NOW }];
     expect(planNotifications({ ...windows, eventStates: tick }, "2026-11-09", NOW)).toEqual([]);
     // One row with a central entry for registering in Alma: ticking either silences it.
-    const central = event({ id: "central:anmeldung-s100", source: "central", title: "Anmeldung Seminar S100", category: "deadline", start: "2026-11-16",
-      end: "2026-11-27", place: "Alma", moduleCode: "S100", registration: { kind: "course", from: "2026-11-16", until: "2026-11-27" } });
+    const central = event({
+      id: "central:anmeldung-s100",
+      source: "central",
+      title: "Anmeldung Seminar S100",
+      category: "deadline",
+      start: "2026-11-16",
+      end: "2026-11-27",
+      place: "Alma",
+      moduleCode: "S100",
+      registration: { kind: "course", from: "2026-11-16", until: "2026-11-27" },
+    });
     expect(planNotifications({ ...planData([central]), courseWindows: [seminar] }, "2026-11-09", NOW)).toHaveLength(3);
-    expect(planNotifications({ ...planData([central]), courseWindows: [seminar], eventStates: tick }, "2026-11-09", NOW)).toEqual([]);
+    expect(
+      planNotifications({ ...planData([central]), courseWindows: [seminar], eventStates: tick }, "2026-11-09", NOW),
+    ).toEqual([]);
   });
 
   it("keeps the 64 nearest and nothing in the past", () => {
     const many = Array.from({ length: 50 }, (_, i) =>
-      event({ id: `own:${i}`, source: "own", title: `Frist ${i}`, category: "deadline", start: `2026-12-${String((i % 28) + 1).padStart(2, "0")}`, startMinute: 600 }),
+      event({
+        id: `own:${i}`,
+        source: "own",
+        title: `Frist ${i}`,
+        category: "deadline",
+        start: `2026-12-${String((i % 28) + 1).padStart(2, "0")}`,
+        startMinute: 600,
+      }),
     );
     const planned = planNotifications(planData(many), "2026-11-09", NOW);
     expect(planned).toHaveLength(64);
@@ -136,28 +162,65 @@ describe("notification plan", () => {
 
     const [submission, feedback] = iliasDeadlineEvents(
       [
-        { ref: "9001", kind: "submission", title: "Übungsblatt 4", date: "2026-11-10", minute: 720, url: "https://ovidius.uni-tuebingen.de/goto.php/exc/9001", cancelled: false },
-        { ref: "9001", kind: "feedback", title: "Übungsblatt 4", date: "2026-11-11", minute: 720, url: "https://ovidius.uni-tuebingen.de/goto.php/exc/9001", cancelled: false },
+        {
+          ref: "9001",
+          kind: "submission",
+          title: "Übungsblatt 4",
+          date: "2026-11-10",
+          minute: 720,
+          url: "https://ovidius.uni-tuebingen.de/goto.php/exc/9001",
+          cancelled: false,
+        },
+        {
+          ref: "9001",
+          kind: "feedback",
+          title: "Übungsblatt 4",
+          date: "2026-11-11",
+          minute: 720,
+          url: "https://ovidius.uni-tuebingen.de/goto.php/exc/9001",
+          cancelled: false,
+        },
       ],
       { moduleCodeOf: () => "S100" },
     );
     if (!submission || !feedback) throw new Error("no deadlines");
     expect([eventLabel(submission), eventLabel(feedback)]).toEqual(["Abgabe 4 in S100", "Feedback in S100"]);
 
-    const fromIlias = event({ id: "ilias:vortrag", source: "ilias", title: "Vortrag Passwort: geheim123", category: "event", start: "2026-11-20", startMinute: 1095, moduleCode: "S100", registration: { from: "2026-11-12" } });
+    const fromIlias = event({
+      id: "ilias:vortrag",
+      source: "ilias",
+      title: "Vortrag Passwort: geheim123",
+      category: "event",
+      start: "2026-11-20",
+      startMinute: 1095,
+      moduleCode: "S100",
+      registration: { from: "2026-11-12" },
+    });
     for (const p of planNotifications(planData([fromIlias]), "2026-11-09", NOW)) {
       expect(`${notificationText(p).title} ${notificationText(p).body}`).not.toMatch(/Vortrag|geheim/);
     }
 
-    const sub = (d: string): Reminded => ({ kind: "deadline", event: { ...ilias, id: `ilias:exc/9001/submission/abc/${d}`, start: d }, from: d, until: d, minute: 720 });
+    const sub = (d: string): Reminded => ({
+      kind: "deadline",
+      event: { ...ilias, id: `ilias:exc/9001/submission/abc/${d}`, start: d },
+      from: d,
+      until: d,
+      minute: 720,
+    });
     const base = dateChanges(null, [sub("2026-11-30")], "2026-11-22").marks;
     const moved = dateChanges(base, [sub("2026-11-23")], "2026-11-22").changes;
-    expect(dateChangesText(moved, "2026-11-22")).toEqual({ title: "Abgabe verschoben", body: "Abgabe 4 in S100: jetzt morgen, 12:00" });
+    expect(dateChangesText(moved, "2026-11-22")).toEqual({
+      title: "Abgabe verschoben",
+      body: "Abgabe 4 in S100: jetzt morgen, 12:00",
+    });
     expect(JSON.stringify(dateChangesText(moved, "2026-11-22"))).not.toMatch(/geheim|Übungsblatt/);
   });
 
   it("uses own and central titles, which are the student's or public", () => {
     const planned = planNotifications(planData([exam]), "2026-11-09", NOW);
-    expect(planned.map((p) => notificationText(p).body)).toEqual(["Klausur Mathe in 7 Tagen, 10:00 · abmelden bis Fr 27.11.", "Klausur Mathe morgen, 10:00"]);
+    expect(planned.map((p) => notificationText(p).body)).toEqual([
+      "Klausur Mathe in 7 Tagen, 10:00 · abmelden bis Fr 27.11.",
+      "Klausur Mathe morgen, 10:00",
+    ]);
   });
 });

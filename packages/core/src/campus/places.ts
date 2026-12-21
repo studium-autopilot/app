@@ -8,11 +8,13 @@ const CHECKED = "2026-11-11";
 /** The portals added after the design review. */
 const ADDED = "2026-11-12";
 const MAPS = "https://uni-tuebingen.de/universitaet/standort-und-anfahrt/lageplaene";
-const WIWI = "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft";
+const WIWI =
+  "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-wirtschaftswissenschaft/wirtschaftswissenschaft";
 const UB = "https://uni-tuebingen.de/einrichtungen/universitaetsbibliothek";
 const ZDV = "https://uni-tuebingen.de/einrichtungen/zentrum-fuer-datenverarbeitung";
 
-const weekdays = (days: readonly number[], start: number, end: number) => days.map((weekday) => ({ weekday, start, end }));
+const weekdays = (days: readonly number[], start: number, end: number) =>
+  days.map((weekday) => ({ weekday, start, end }));
 
 export const PLACES: readonly Place[] = [
   {
@@ -87,7 +89,13 @@ export const PORTALS: readonly Portal[] = [
     url: "https://ovidius.uni-tuebingen.de/",
     source: { url: "https://ovidius.uni-tuebingen.de/", checked: CHECKED },
   },
-  { id: "bibliothek", name: "Universitätsbibliothek", about: "Katalog, E-Books, Datenbanken", url: `${UB}/`, source: { url: `${UB}/`, checked: CHECKED } },
+  {
+    id: "bibliothek",
+    name: "Universitätsbibliothek",
+    about: "Katalog, E-Books, Datenbanken",
+    url: `${UB}/`,
+    source: { url: `${UB}/`, checked: CHECKED },
+  },
   {
     id: "fachbibliothek",
     department: "wiwi",
@@ -139,7 +147,10 @@ export const PORTALS: readonly Portal[] = [
     name: "Hochschulsport",
     about: "Kurse, Anmeldung, Fitnesshalle",
     url: "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/hochschulsport/home/",
-    source: { url: "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/hochschulsport/home/", checked: ADDED },
+    source: {
+      url: "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/hochschulsport/home/",
+      checked: ADDED,
+    },
   },
   {
     id: "fremdsprachenzentrum",

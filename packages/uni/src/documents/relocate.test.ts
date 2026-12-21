@@ -7,22 +7,48 @@ import { loadTree, saveContainer, saveCourse } from "./tree";
 import type { ContainerRow, CourseRow } from "./types";
 
 const course = (refId: string, topFolder: string): CourseRow => ({
-  refId, type: "crs", title: topFolder, description: "", moduleCode: null, position: 0, topFolder, subfolder: "", firstSeenAt: 0,
-  removedAt: null, completeAt: null,
+  refId,
+  type: "crs",
+  title: topFolder,
+  description: "",
+  moduleCode: null,
+  position: 0,
+  topFolder,
+  subfolder: "",
+  firstSeenAt: 0,
+  removedAt: null,
+  completeAt: null,
 });
 const folder = (id: string, parentId: string, courseId: string, name: string): ContainerRow => ({
-  ...rootContainer(id, "crs", name, 0), type: "fold", parentId, courseId, name,
+  ...rootContainer(id, "crs", name, 0),
+  type: "fold",
+  parentId,
+  courseId,
+  name,
 });
 
 describe("moveEntry and crash recovery", () => {
   it("never overwrites an existing entry on case-only rename and picks a free temp name", async () => {
-    const busy = createFakeFileSystem(new Map([["D/Folien.pdf", "ilias"], ["D/folien.pdf", "student"]]));
+    const busy = createFakeFileSystem(
+      new Map([
+        ["D/Folien.pdf", "ilias"],
+        ["D/folien.pdf", "student"],
+      ]),
+    );
     expect(await moveEntry(busy, "D/Folien.pdf", "D/folien.pdf")).toBe("occupied");
     expect(Object.fromEntries(busy.files)).toEqual({ "D/Folien.pdf": "ilias", "D/folien.pdf": "student" });
 
-    const fs = createFakeFileSystem(new Map([["D/Folien.pdf", "a"], ["D/Folien.pdf.renaming", "mine"]]));
+    const fs = createFakeFileSystem(
+      new Map([
+        ["D/Folien.pdf", "a"],
+        ["D/Folien.pdf.renaming", "mine"],
+      ]),
+    );
     expect(await moveEntry(fs, "D/Folien.pdf", "D/folien.pdf")).toBe("moved");
-    expect([...fs.files]).toEqual([["D/Folien.pdf.renaming", "mine"], ["D/folien.pdf", "a"]]);
+    expect([...fs.files]).toEqual([
+      ["D/Folien.pdf.renaming", "mine"],
+      ["D/folien.pdf", "a"],
+    ]);
   });
 
   it("finishes a case-only container rename interrupted between hops", async () => {
@@ -34,7 +60,9 @@ describe("moveEntry and crash recovery", () => {
     await saveContainer(store, tree, folder("2", "1", "1", "Folien"));
 
     fs.failMove = (from) => from.endsWith(".renaming");
-    expect(await relocateContainer({ fs, store, tree }, folder("2", "1", "1", "Folien"), folder("2", "1", "1", "folien"))).toBe(false);
+    expect(
+      await relocateContainer({ fs, store, tree }, folder("2", "1", "1", "Folien"), folder("2", "1", "1", "folien")),
+    ).toBe(false);
     expect([...fs.files.keys()]).toEqual(["Documents/Kurs/Folien.renaming/a.pdf"]);
     fs.failMove = null;
     const next = await loadTree(store);

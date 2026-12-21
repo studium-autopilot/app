@@ -121,7 +121,8 @@ export function relayKeeper(deps: RelayKeeperDeps): RelayKeeper {
   const client: ClientDeps = { http: deps.http, platform: deps.platform };
   const now = () => deps.clock.now();
   /** A client step's failure as the app names it; `gate`: the kind whose proof this device couldn't give. */
-  const relayFailure = (failure: SetupFailed, gate: string | null = null): Failed => failedWith(relayFailureOf(deps.platform, failure, gate));
+  const relayFailure = (failure: SetupFailed, gate: string | null = null): Failed =>
+    failedWith(relayFailureOf(deps.platform, failure, gate));
   const canCreate = () => deps.creation.creation().kind === "gate";
   /** This device's attested gate, which it attests itself with as it joins (an `open` space's limits go); none for `open` alone. */
   const attestedGate = () => {
@@ -145,7 +146,14 @@ export function relayKeeper(deps: RelayKeeperDeps): RelayKeeper {
   };
   /** Keeps what a refused answer asks for, as the sync does, and names the failure. */
   const obeyed = async (state: Held, failure: SetupFailed): Promise<Failed> => {
-    if (failure.answer) await obeyRefusal(keychain, deps.platform, { credential: state.space, standing: state.standing }, failure.answer, now());
+    if (failure.answer)
+      await obeyRefusal(
+        keychain,
+        deps.platform,
+        { credential: state.space, standing: state.standing },
+        failure.answer,
+        now(),
+      );
     return relayFailure(failure);
   };
 
@@ -236,7 +244,14 @@ export function relayKeeper(deps: RelayKeeperDeps): RelayKeeper {
       if (old && !old.standing.removed) {
         const deleted = await deleteSpace(client, old.space);
         const gone = deleted.kind === "done" || deleted.reason === "removed";
-        if (!gone && deleted.answer) await obeyRefusal(keychain, deps.platform, { credential: old.space, standing: old.standing }, deleted.answer, now());
+        if (!gone && deleted.answer)
+          await obeyRefusal(
+            keychain,
+            deps.platform,
+            { credential: old.space, standing: old.standing },
+            deleted.answer,
+            now(),
+          );
         // The old space's deletion failed: its device waits to be deleted on the server, as a switch turned off does.
         if (!gone) await keychain.markForDeletion();
       }

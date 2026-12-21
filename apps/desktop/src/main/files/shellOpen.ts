@@ -28,9 +28,28 @@ export interface Opener {
  * HTML, SVG, Markdown (its default program may be an editor that follows what a file links to) and every type nobody listed.
  */
 const OPENS = new Set([
-  "pdf", "docx", "xlsx", "pptx", "txt", "csv",
-  "png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff", "heic",
-  "mp3", "m4a", "wav", "mp4", "m4v", "mov", "zip",
+  "pdf",
+  "docx",
+  "xlsx",
+  "pptx",
+  "txt",
+  "csv",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "bmp",
+  "webp",
+  "tif",
+  "tiff",
+  "heic",
+  "mp3",
+  "m4a",
+  "wav",
+  "mp4",
+  "m4v",
+  "mov",
+  "zip",
 ]);
 
 /**
@@ -43,7 +62,11 @@ const NEEDS_MARK = new Set(["docx", "xlsx", "pptx", "csv", "zip"]);
 
 const extensionOf = (file: string): string | null => {
   const dot = basename(file).lastIndexOf(".");
-  return dot > 0 ? basename(file).slice(dot + 1).toLowerCase() : null;
+  return dot > 0
+    ? basename(file)
+        .slice(dot + 1)
+        .toLowerCase()
+    : null;
 };
 
 async function opens(opener: Opener, file: string): Promise<boolean> {
@@ -100,7 +123,9 @@ export async function openDocument(folders: OpenFolders, opener: Opener, uri: st
 }
 
 export async function revealDocuments(folders: OpenFolders, shell: Shell, uris: readonly string[]): Promise<number> {
-  const files = (await Promise.all(uris.map((uri) => fileIn(folders, uri)))).filter((file): file is string => file !== null);
+  const files = (await Promise.all(uris.map((uri) => fileIn(folders, uri)))).filter(
+    (file): file is string => file !== null,
+  );
   const first = files[0];
   if (first) shell.showItemInFolder(first);
   return files.length;

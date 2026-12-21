@@ -44,7 +44,9 @@ const uncut: RelayPlatform = {
     ...relayPlatform.crypto,
     async aesGcmDecrypt(key, iv, ciphertext, aad) {
       try {
-        return await aesDecryptAsync(AESSealedData.fromParts(iv, ciphertext, 16), await AESEncryptionKey.import(key), { additionalData: aad });
+        return await aesDecryptAsync(AESSealedData.fromParts(iv, ciphertext, 16), await AESEncryptionKey.import(key), {
+          additionalData: aad,
+        });
       } catch {
         return null;
       }
@@ -114,7 +116,10 @@ describe("Android 9's expo-crypto through the app's platform (`native/sealing.ts
     onAndroid9();
     const raw = depsOver(world, uncut);
     const trimmed = depsOver(world, relayPlatform);
-    expect(await raw.relaySetup.join("K7Q2M-9XH4T-3RW8B-ZP6NA", "Android", false)).toEqual({ kind: "failed", reason: "unsupported" });
+    expect(await raw.relaySetup.join("K7Q2M-9XH4T-3RW8B-ZP6NA", "Android", false)).toEqual({
+      kind: "failed",
+      reason: "unsupported",
+    });
     expect(await trimmed.relay.availability()).toEqual({ kind: "unavailable", reason: "no-key" });
     expect([raw.log, trimmed.log]).toEqual([["relay self-check failed: file"], ["relay self-check ok"]]);
   });

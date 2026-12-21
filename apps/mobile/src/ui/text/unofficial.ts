@@ -19,7 +19,9 @@ export const UNOFFICIAL_MARK = `${String.fromCharCode(0xa0)}ⓘ`;
 
 /** A line of a box without the mark, and whether it had one. */
 export function withoutMark(line: string): { text: string; marked: boolean } {
-  return line.endsWith(UNOFFICIAL_MARK) ? { text: line.slice(0, -UNOFFICIAL_MARK.length), marked: true } : { text: line, marked: false };
+  return line.endsWith(UNOFFICIAL_MARK)
+    ? { text: line.slice(0, -UNOFFICIAL_MARK.length), marked: true }
+    : { text: line, marked: false };
 }
 
 /**
@@ -27,13 +29,19 @@ export function withoutMark(line: string): { text: string; marked: boolean } {
  * tapped), a phone's meta line writes the word in the information colour. A session's hint is no state of the session: it goes
  * with the value it changes (`unofficialLabel`).
  */
-const UNOFFICIAL_STATE: { label: string; tone: Tone; symbol: "info.circle" } = { label: "inoffiziell", tone: "info", symbol: "info.circle" };
+const UNOFFICIAL_STATE: { label: string; tone: Tone; symbol: "info.circle" } = {
+  label: "inoffiziell",
+  tone: "info",
+  symbol: "info.circle",
+};
 
 /**
  * The state a date that isn't certain carries: "inoffiziell" for the cohort's word, which wins over "geschätzt" (such a date is
  * both, and the estimate says less), else "geschätzt".
  */
-export function guessState(event: Pick<StudyEvent, "estimated" | "unofficial">): { label: string; tone: Tone; symbol?: "info.circle" } | null {
+export function guessState(
+  event: Pick<StudyEvent, "estimated" | "unofficial">,
+): { label: string; tone: Tone; symbol?: "info.circle" } | null {
   if (event.unofficial) return UNOFFICIAL_STATE;
   return event.estimated ? { label: "geschätzt", tone: "warn" } : null;
 }
@@ -47,7 +55,14 @@ export function guessWord(event: Pick<StudyEvent, "estimated" | "unofficial">): 
 export function unofficialWords(hint: UnofficialHint, room: (room: string) => string = (r) => r): string {
   if (hint.cancelled) return "Fällt aus";
   const { startMinute: start, endMinute: end } = hint;
-  const times = start !== undefined && end !== undefined ? timeRange(start, end) : start !== undefined ? `ab ${time(start)}` : end !== undefined ? `bis ${time(end)}` : null;
+  const times =
+    start !== undefined && end !== undefined
+      ? timeRange(start, end)
+      : start !== undefined
+        ? `ab ${time(start)}`
+        : end !== undefined
+          ? `bis ${time(end)}`
+          : null;
   return [times, hint.room !== undefined ? room(hint.room) : null].filter(Boolean).join(", ");
 }
 
@@ -55,7 +70,10 @@ export function unofficialWords(hint: UnofficialHint, room: (room: string) => st
 export function officialWords(session: Session): string {
   if (session.unofficial?.cancelled) return "Offiziell findet die Lehrveranstaltung statt.";
   const said = session.unofficial ?? {};
-  const slot = said.startMinute !== undefined || said.endMinute !== undefined ? timeRange(session.startMinute, session.endMinute) : null;
+  const slot =
+    said.startMinute !== undefined || said.endMinute !== undefined
+      ? timeRange(session.startMinute, session.endMinute)
+      : null;
   const room = said.room !== undefined ? (session.room ?? "kein Raum angegeben") : null;
   return `Offiziell: ${[slot, room].filter(Boolean).join(", ")}.`;
 }

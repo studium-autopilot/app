@@ -14,7 +14,13 @@ describe("readForms", () => {
     const base = `${I}/login.php?client_id=pr02&cmd=force_login&lang=de`;
     const all = forms(iliasLogin, base);
     expect(all).toHaveLength(1);
-    expect(all[0]).toMatchObject({ name: "formlogin", action: `${I}/shib_login.php`, method: "POST", fields: [["sendLogin", "1"]], names: ["sendLogin"] });
+    expect(all[0]).toMatchObject({
+      name: "formlogin",
+      action: `${I}/shib_login.php`,
+      method: "POST",
+      fields: [["sendLogin", "1"]],
+      names: ["sendLogin"],
+    });
   });
 
   it("reads the IdP form without password or unchecked boxes", () => {
@@ -22,7 +28,13 @@ describe("readForms", () => {
     const [form] = forms(idpForm, base);
     expect(form?.action).toBe(base);
     expect(form?.method).toBe("POST");
-    expect(form?.names).toEqual(["j_username", "j_password", "donotcache", "_shib_idp_revokeConsent", "_eventId_proceed"]);
+    expect(form?.names).toEqual([
+      "j_username",
+      "j_password",
+      "donotcache",
+      "_shib_idp_revokeConsent",
+      "_eventId_proceed",
+    ]);
     expect(form?.fields).toEqual([["j_username", ""]]);
     expect(form?.buttons).toEqual([{ name: "_eventId_proceed", value: "", type: "submit" }]);
   });
@@ -30,7 +42,10 @@ describe("readForms", () => {
   it("decodes numeric references in the SAML form", () => {
     const [form] = forms(samlPost, `${P}/idp/profile/SAML2/Redirect/SSO?execution=e1s2`);
     expect(form?.action).toBe(`${I}/Shibboleth.sso/SAML2/POST`);
-    expect(form?.fields).toEqual([["RelayState", "cookie:1700000000_TEST"], ["SAMLResponse", "VEVTVC1TQU1MLVBMQVRaSEFMVEVS+/dGVzdA=="]]);
+    expect(form?.fields).toEqual([
+      ["RelayState", "cookie:1700000000_TEST"],
+      ["SAMLResponse", "VEVTVC1TQU1MLVBMQVRaSEFMVEVS+/dGVzdA=="],
+    ]);
     expect(form?.buttons).toEqual([]);
   });
 
@@ -72,20 +87,55 @@ describe("readForms", () => {
     expect(first?.action).toBe(`${I}/basis/ziel.php?a=1&b=2`);
     expect(first?.method).toBe("POST");
     expect(first?.id).toBe("f1");
-    expect(first?.fields).toEqual([["einfach", "a&b"], ["mehr-zeilig", "x'y\"z"], ["leer", ""], ["an", "on"], ["wahl", "b"],
-      ["auswahl", "1"], ["text", '<input name="im-text">'], ["innen", "1"], ["draussen", "2"]]);
-    expect(first?.names).toEqual(["einfach", "mehr-zeilig", "leer", "an", "aus", "wahl", "gesperrt", "geheimfeld", "datei", "auswahl",
-      "text", "innen", "los", "nur-knopf", "senden", "draussen"]);
-    expect(first?.buttons).toEqual([{ name: "los", value: "ja", type: "submit" }, { name: "senden", value: "Senden", type: "submit" }]);
+    expect(first?.fields).toEqual([
+      ["einfach", "a&b"],
+      ["mehr-zeilig", "x'y\"z"],
+      ["leer", ""],
+      ["an", "on"],
+      ["wahl", "b"],
+      ["auswahl", "1"],
+      ["text", '<input name="im-text">'],
+      ["innen", "1"],
+      ["draussen", "2"],
+    ]);
+    expect(first?.names).toEqual([
+      "einfach",
+      "mehr-zeilig",
+      "leer",
+      "an",
+      "aus",
+      "wahl",
+      "gesperrt",
+      "geheimfeld",
+      "datei",
+      "auswahl",
+      "text",
+      "innen",
+      "los",
+      "nur-knopf",
+      "senden",
+      "draussen",
+    ]);
+    expect(first?.buttons).toEqual([
+      { name: "los", value: "ja", type: "submit" },
+      { name: "senden", value: "Senden", type: "submit" },
+    ]);
     expect(second?.action).toBe(base);
     expect(second?.fields).toEqual([["q", "suche"]]);
     expect(forms("", base)).toEqual([]);
   });
 
   it("reads selects (selected, else first option) and decodes textarea text", () => {
-    const [form] = forms('<form><select name="a"><option value="1">x</option><option value="2" selected>y</option></select>' +
-      '<select name="b"><option>erste</option><option>zweite</option></select><textarea name="t">A &amp; B</textarea></form>', P);
-    expect(form?.fields).toEqual([["a", "2"], ["b", "erste"], ["t", "A & B"]]);
+    const [form] = forms(
+      '<form><select name="a"><option value="1">x</option><option value="2" selected>y</option></select>' +
+        '<select name="b"><option>erste</option><option>zweite</option></select><textarea name="t">A &amp; B</textarea></form>',
+      P,
+    );
+    expect(form?.fields).toEqual([
+      ["a", "2"],
+      ["b", "erste"],
+      ["t", "A & B"],
+    ]);
     expect(form?.method).toBe("GET");
   });
 });

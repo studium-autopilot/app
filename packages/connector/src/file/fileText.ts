@@ -30,12 +30,27 @@ export const withMeanwhile = (text: Text, textAvailable: boolean): Text =>
   textAvailable ? { message: text.message, hint: `${text.hint} Meanwhile read its text with read_document.` } : text;
 
 const UNAVAILABLE: Record<FileUnavailable, Text> = {
-  not_downloaded: { message: "The file isn't on the student's device: it wasn't downloaded, or was removed.", hint: "Ask the student to download it in Studium Autopilot, then call again." },
+  not_downloaded: {
+    message: "The file isn't on the student's device: it wasn't downloaded, or was removed.",
+    hint: "Ask the student to download it in Studium Autopilot, then call again.",
+  },
   too_large: { message: "The file is larger than 5 MB.", hint: "Ask for fewer pages (pages: 5-7)." },
-  needs_vpn: { message: "The app can't reach the file without the university's VPN.", hint: "Ask the student to connect to the VPN, then call again." },
-  unknown_document: { message: "The student's app doesn't know this document.", hint: "Use an id from search_documents; the app may have to refresh first." },
-  bad_pages: { message: "The file doesn't have these pages.", hint: "Ask for pages within the document's page count, or the whole file." },
-  unsupported_type: { message: "The file isn't a PDF or an image, the only files this tool hands over.", hint: "Tell the student this file can't come here." },
+  needs_vpn: {
+    message: "The app can't reach the file without the university's VPN.",
+    hint: "Ask the student to connect to the VPN, then call again.",
+  },
+  unknown_document: {
+    message: "The student's app doesn't know this document.",
+    hint: "Use an id from search_documents; the app may have to refresh first.",
+  },
+  bad_pages: {
+    message: "The file doesn't have these pages.",
+    hint: "Ask for pages within the document's page count, or the whole file.",
+  },
+  unsupported_type: {
+    message: "The file isn't a PDF or an image, the only files this tool hands over.",
+    hint: "Tell the student this file can't come here.",
+  },
   device_locked: {
     message: "The student's phone is locked, and the app can't read the file until it is unlocked.",
     hint: "Ask the student to unlock the phone and tap the Studium Autopilot notification, then call again.",
@@ -48,11 +63,17 @@ const UNAVAILABLE: Record<FileUnavailable, Text> = {
  * (`pending_tap`), or one that can't be reached from here (no push address, the push didn't go out, the Windows app, which sends
  * only while open: `device_unreachable`).
  */
-export function notAnswered(device: "phone" | "computer", woken: boolean): { reason: "pending_tap" | "device_unreachable"; text: Text } {
+export function notAnswered(
+  device: "phone" | "computer",
+  woken: boolean,
+): { reason: "pending_tap" | "device_unreachable"; text: Text } {
   if (device === "computer") {
     return {
       reason: "device_unreachable",
-      text: { message: "The student's app on the computer sends files only while it is open.", hint: "Ask the student to open Studium Autopilot on the computer, then call again." },
+      text: {
+        message: "The student's app on the computer sends files only while it is open.",
+        hint: "Ask the student to open Studium Autopilot on the computer, then call again.",
+      },
     };
   }
   if (!woken) {
@@ -83,15 +104,25 @@ export const FILE_ERRORS = {
     hint: `Ask for pages between 1 and ${pages}, or leave pages out.`,
   }),
   unconfirmed: {
-    message: "The student hasn't confirmed this connection in Studium Autopilot yet, so it can't ask the phone for files.",
+    message:
+      "The student hasn't confirmed this connection in Studium Autopilot yet, so it can't ask the phone for files.",
     hint: "Ask the student to open the app and confirm the new connection, then call again.",
   },
   limited: (seconds: number) => ({
     message: "The student's phone was asked for as many files as it answers in a day.",
     hint: `Files come again after midnight in Berlin, in ${seconds} seconds.`,
   }),
-  busy: { message: "The server is fetching too many files right now, for all students together.", hint: "Call again in a few minutes." },
-  unreadable: { message: "The file the app sent can't be read.", hint: "Ask the student to update and open Studium Autopilot, then call again." },
-  ended: { message: "The request ended before the app answered (the connection or its request went).", hint: "Call again." },
+  busy: {
+    message: "The server is fetching too many files right now, for all students together.",
+    hint: "Call again in a few minutes.",
+  },
+  unreadable: {
+    message: "The file the app sent can't be read.",
+    hint: "Ask the student to update and open Studium Autopilot, then call again.",
+  },
+  ended: {
+    message: "The request ended before the app answered (the connection or its request went).",
+    hint: "Call again.",
+  },
   unavailable: (reason: FileUnavailable) => UNAVAILABLE[reason],
 } as const;

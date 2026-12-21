@@ -20,10 +20,18 @@ import { RELAY_ORIGIN } from "../services/relay/relayBackend";
 const MARKER = "sa-emulator-relay";
 
 /** The relay's two deps for the store, over the device's one Keychain store and clock. */
-export function emulatorRelay({ secrets, clock }: { secrets: SecretStore; clock: Clock }): ReturnType<typeof relayDeps> {
+export function emulatorRelay({
+  secrets,
+  clock,
+}: {
+  secrets: SecretStore;
+  clock: Clock;
+}): ReturnType<typeof relayDeps> {
   return relayDeps({
     // As `connectorHttp`'s: expo/fetch types the init by its own lib.
-    http: relayHttp(RELAY_ORIGIN, (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit })),
+    http: relayHttp(RELAY_ORIGIN, (url, init) =>
+      fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
+    ),
     platform: relayPlatform,
     // Android's gate: its key attestation, `open` where the server refuses it (an emulator's software root).
     creation: androidKeyProof(relayPlatform, nativeKeyAttest()),

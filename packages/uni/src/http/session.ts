@@ -126,9 +126,14 @@ export function createSession(deps: SessionDeps): Session {
    * the app's hint): after the block an ILIAS or Alma server that hangs while the website answers would still tell the student to
    * connect eduVPN.
    */
-  const explain = async (error: unknown, signal: AbortSignalLike | null, heard: (host: string) => boolean): Promise<unknown> => {
+  const explain = async (
+    error: unknown,
+    signal: AbortSignalLike | null,
+    heard: (host: string) => boolean,
+  ): Promise<unknown> => {
     const probe = deps.probe;
-    if (!probe || !isUniError(error) || error.kind !== "timeout" || error.status !== null || signal?.aborted) return error;
+    if (!probe || !isUniError(error) || error.kind !== "timeout" || error.status !== null || signal?.aborted)
+      return error;
     // The host answered another request while this one waited (a page held back behind a video ILIAS was still sending): it is
     // reachable, so this is its slowness, not a closed network.
     if (heard(error.host)) return error;
@@ -143,7 +148,8 @@ export function createSession(deps: SessionDeps): Session {
   };
 
   /** The answer limit for a request to `url` whose whole limit is `limitMs`; null without a `contact` (no limit of its own). */
-  const answerLimit = (url: string, limitMs: number): number | null => deps.contact?.answerLimitMs(hostOf(url), limitMs) ?? null;
+  const answerLimit = (url: string, limitMs: number): number | null =>
+    deps.contact?.answerLimitMs(hostOf(url), limitMs) ?? null;
 
   /**
    * One request's view of the hosts: `onAnswer` for its transport, which counts each answer, and the body's bytes as they
@@ -165,7 +171,8 @@ export function createSession(deps: SessionDeps): Session {
   /** The hosts that answered: the request's and, after redirects, the final one. */
   const answered = (...urls: string[]): void => urls.forEach((url) => deps.contact?.answered(hostOf(url)));
   /** An error that came after the server answered: a body too slow (a timeout with the answer's status) or too large. */
-  const afterAnswer = (error: unknown): boolean => isUniError(error) && (error.status !== null || error.kind === "too-large");
+  const afterAnswer = (error: unknown): boolean =>
+    isUniError(error) && (error.status !== null || error.kind === "too-large");
 
   const baseRequest = (url: string, accept: string, signal: AbortSignalLike | null): TransportRequest => ({
     url: toRequestUrl(url),
@@ -200,7 +207,8 @@ export function createSession(deps: SessionDeps): Session {
           const transportRequest: TransportRequest = {
             ...base,
             method: body === null ? "GET" : "POST",
-            headers: body === null ? base.headers : { ...base.headers, "content-type": "application/x-www-form-urlencoded" },
+            headers:
+              body === null ? base.headers : { ...base.headers, "content-type": "application/x-www-form-urlencoded" },
             body,
             redirect: request.redirect ?? "follow",
             maxBytes: request.maxBytes ?? LIMITS.pageMaxBytes,
@@ -211,7 +219,12 @@ export function createSession(deps: SessionDeps): Session {
           const response = await guarded(request.url, signal, () => deps.transport.text(transportRequest));
           answered(request.url, response.url);
           checkFinal(request.url, response.url);
-          return { status: response.status, url: response.url, headers: cleanHeaders(response.headers), body: response.body };
+          return {
+            status: response.status,
+            url: response.url,
+            headers: cleanHeaders(response.headers),
+            body: response.body,
+          };
         } catch (error) {
           if (afterAnswer(error)) answered(request.url);
           throw error;
@@ -267,8 +280,14 @@ export interface Unavailable {
 }
 
 /** `Unavailable` for 5xx and the given extra statuses (429 for ILIAS; 403 and 429 for Alma, which uses them to brake), else null. */
-export function unavailableStatus(status: number, headers: Readonly<Record<string, string>>, extra: readonly number[]): Unavailable | null {
-  return status >= 500 || extra.includes(status) ? { kind: "unavailable", status, retryAfterSeconds: retryAfterSeconds(headers) } : null;
+export function unavailableStatus(
+  status: number,
+  headers: Readonly<Record<string, string>>,
+  extra: readonly number[],
+): Unavailable | null {
+  return status >= 500 || extra.includes(status)
+    ? { kind: "unavailable", status, retryAfterSeconds: retryAfterSeconds(headers) }
+    : null;
 }
 
 /** Seconds from a Retry-After header in its delay form; null for absent or date values. */

@@ -6,10 +6,15 @@ import type { ConnectorStore, RegisteredClient } from "@studium-autopilot/connec
 import type { D1Database } from "./d1Store";
 
 /** After each sweep the client count is taken afresh: 1 row written, a row read per client (at most 10,000). */
-export const recountClients = (db: D1Database) => db.prepare("UPDATE totals SET clients = (SELECT COUNT(*) FROM clients)");
+export const recountClients = (db: D1Database) =>
+  db.prepare("UPDATE totals SET clients = (SELECT COUNT(*) FROM clients)");
 
 export function d1Clients(db: D1Database): Pick<ConnectorStore, "registerClient" | "registeredClient"> {
-  const one = (sql: string, ...values: unknown[]) => db.prepare(sql).bind(...values).first<Record<string, unknown>>();
+  const one = (sql: string, ...values: unknown[]) =>
+    db
+      .prepare(sql)
+      .bind(...values)
+      .first<Record<string, unknown>>();
   return {
     // The counts are the insert's condition and are kept beside the link count (`totals`), as `createLink` keeps that: of many
     // registrations at once only those below the caps go in, and a refused one writes nothing. Counting the clients there, not
@@ -38,7 +43,13 @@ export function d1Clients(db: D1Database): Pick<ConnectorStore, "registerClient"
     },
     async registeredClient(id) {
       const row = await one("SELECT * FROM clients WHERE id = ?", id);
-      return row ? { id: row.id as string, redirectUris: JSON.parse(row.redirect_uris as string) as string[], createdAt: row.created_at as number } : null;
+      return row
+        ? {
+            id: row.id as string,
+            redirectUris: JSON.parse(row.redirect_uris as string) as string[],
+            createdAt: row.created_at as number,
+          }
+        : null;
     },
   };
 }

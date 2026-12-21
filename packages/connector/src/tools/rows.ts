@@ -19,18 +19,32 @@ export const A = { type: "array" } as const;
  * An output schema: the top-level fields and their types. Rows stay `object` and `array`: every nested field would cost each
  * agent bytes on every session, and a stricter schema gives a strict client more to reject.
  */
-export const output = (properties: Record<string, unknown>, required: readonly string[]) => ({ type: "object", properties, required });
+export const output = (properties: Record<string, unknown>, required: readonly string[]) => ({
+  type: "object",
+  properties,
+  required,
+});
 
 /** Leaves out undefined, false and empty arrays. */
 export function compact(row: Record<string, unknown>): Json {
-  return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined && value !== false && !(Array.isArray(value) && !value.length)));
+  return Object.fromEntries(
+    Object.entries(row).filter(
+      ([, value]) => value !== undefined && value !== false && !(Array.isArray(value) && !value.length),
+    ),
+  );
 }
 
 /** A personal result: `as_of` first, every text cleaned (`sanitize.ts`). */
-export const personal = (record: SnapshotRecord, now: number, body: Json): Json => ({ as_of: asOf(record, now), ...cleanJson(body) });
+export const personal = (record: SnapshotRecord, now: number, body: Json): Json => ({
+  as_of: asOf(record, now),
+  ...cleanJson(body),
+});
 
 /** A public result: the central data's time instead of a student's. */
-export const central = (fetchedAt: number, body: Json): Json => ({ as_of: { source: "central", fetched: instant(fetchedAt) }, ...cleanJson(body) });
+export const central = (fetchedAt: number, body: Json): Json => ({
+  as_of: { source: "central", fetched: instant(fetchedAt) },
+  ...cleanJson(body),
+});
 
 type Names = (code: ModuleCode | undefined) => string | undefined;
 
@@ -48,7 +62,9 @@ export function lessonRow(lesson: AgentLesson, names: Names): Json {
     room: lesson.room,
     online: lesson.online,
     status: lesson.status,
-    usual: lesson.usual ? compact({ room: lesson.usual.room, start: clock(lesson.usual.start), end: clock(lesson.usual.end) }) : undefined,
+    usual: lesson.usual
+      ? compact({ room: lesson.usual.room, start: clock(lesson.usual.start), end: clock(lesson.usual.end) })
+      : undefined,
     cancelled_by: lesson.cancelledBy,
     unofficial: lesson.unofficial
       ? compact({
@@ -63,8 +79,8 @@ export function lessonRow(lesson: AgentLesson, names: Names): Json {
   });
 }
 
-
-const slotRow = (slot: AgentSlot) => compact({ start: clock(slot.start), end: clock(slot.end), room: slot.room, cancelled: slot.cancelled });
+const slotRow = (slot: AgentSlot) =>
+  compact({ start: clock(slot.start), end: clock(slot.end), room: slot.room, cancelled: slot.cancelled });
 
 export function changeRow(change: AgentChange): Json {
   return compact({
@@ -78,7 +94,6 @@ export function changeRow(change: AgentChange): Json {
     after: slotRow(change.after),
   });
 }
-
 
 /** A date's title as the app names it: a peer-feedback deadline apart from the submission it shares a title with. */
 export const dateTitle = (row: AgentDate): string => (row.peerFeedback ? TITLES.peerFeedback(row.title) : row.title);
@@ -114,7 +129,6 @@ export function dateRow(row: AgentDate): Json {
     link: row.link,
   });
 }
-
 
 /** The day a date is due on: the end of a span, the closing day of a window. */
 export function dueDay(row: AgentDate): string {

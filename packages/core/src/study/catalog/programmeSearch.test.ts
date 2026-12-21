@@ -30,8 +30,15 @@ describe("searchProgrammes", () => {
   });
 
   it("finds a word from its start, and inside a compound from four letters on", () => {
-    expect(inList("psych")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie", "B.A. Psychologische Studien", "M.Sc. Schulpsychologie"]);
-    expect(names("informatik")).toEqual(expect.arrayContaining(["B.Sc. Informatik", "B.Sc. Medieninformatik", "B.Sc. Bioinformatik"]));
+    expect(inList("psych")).toEqual([
+      "B.Sc. Psychologie",
+      "M.Sc. Psychologie",
+      "B.A. Psychologische Studien",
+      "M.Sc. Schulpsychologie",
+    ]);
+    expect(names("informatik")).toEqual(
+      expect.arrayContaining(["B.Sc. Informatik", "B.Sc. Medieninformatik", "B.Sc. Bioinformatik"]),
+    );
     // Three letters only from a word's start: "sch" is in no word's middle.
     expect(inList("sch")).toEqual(["M.Sc. Schulpsychologie"]);
   });
@@ -40,12 +47,18 @@ describe("searchProgrammes", () => {
     expect(names("Geschichte").slice(0, 4)).toEqual(
       expect.arrayContaining(["B.A. Geschichtswissenschaft", "M.A. Geschichtswissenschaft"]),
     );
-    expect(names("sprache")).toEqual(expect.arrayContaining(["B.A. Allgemeine Sprachwissenschaft", "M.A. Romanische Sprachwissenschaft"]));
+    expect(names("sprache")).toEqual(
+      expect.arrayContaining(["B.A. Allgemeine Sprachwissenschaft", "M.A. Romanische Sprachwissenschaft"]),
+    );
   });
 
   it("wants every word typed", () => {
-    expect(names("psychologie klinisch")).toEqual(["M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie"]);
-    expect(names("lehramt mathe")).toEqual(expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Mathematik", "M.Ed. Lehramt Gymnasium, Fach Mathematik"]));
+    expect(names("psychologie klinisch")).toEqual([
+      "M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie",
+    ]);
+    expect(names("lehramt mathe")).toEqual(
+      expect.arrayContaining(["B.Ed. Lehramt Gymnasium, Fach Mathematik", "M.Ed. Lehramt Gymnasium, Fach Mathematik"]),
+    );
   });
 
   it("reads a degree with its dot as that degree, and Bachelor or Master as any of theirs", () => {
@@ -60,8 +73,15 @@ describe("searchProgrammes", () => {
   });
 
   it("knows common short forms and a name's initials", () => {
-    expect(names("BWL")).toEqual(expect.arrayContaining(["Nebenfach Betriebswirtschaftslehre (Bachelor)", "B.Sc. International Business Administration"]));
-    expect(names("vwl")).toEqual(expect.arrayContaining(["Nebenfach Volkswirtschaftslehre (Bachelor)", "M.Sc. Economics"]));
+    expect(names("BWL")).toEqual(
+      expect.arrayContaining([
+        "Nebenfach Betriebswirtschaftslehre (Bachelor)",
+        "B.Sc. International Business Administration",
+      ]),
+    );
+    expect(names("vwl")).toEqual(
+      expect.arrayContaining(["Nebenfach Volkswirtschaftslehre (Bachelor)", "M.Sc. Economics"]),
+    );
     expect(names("EcoBA")).toEqual(["B.Sc. Economics and Business Administration"]);
     expect(names("IBA")).toContain("B.Sc. International Business Administration");
     expect(names("pir")).toEqual(["M.A. Peace Research and International Relations"]);

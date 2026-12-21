@@ -7,7 +7,8 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const BT_GER_HF = { doc: "BT Hauptfach Germanistik 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const BT_GER_NF = { doc: "BT Nebenfach Germanistik 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const BT_DEU_BED = { doc: "BT B.Ed. Deutsch 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
@@ -23,7 +24,12 @@ const KRPO_FACHNOTE = { ...KRPO, ref: "§ 35 Abs. 3 S. 2", page: "S. 109" };
 export const DEUTSCH_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-germanistik-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_GER_HF, ref: "§ 12 S. 2", page: "S. 117" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_GER_HF, ref: "§ 12 S. 2", page: "S. 117" }],
+    },
     procedure: "krpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
@@ -31,13 +37,17 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
       admission: {
         wording: "Die Zulassungsvoraussetzungen der KRPO; der Besondere Teil nennt keine weiteren",
         ects: null,
-        sources: [{ ...KRPO, ref: "§ 29", page: "S. 107" }, { ...BT_GER_HF, ref: "§ 9", page: "S. 116" }],
+        sources: [
+          { ...KRPO, ref: "§ 29", page: "S. 107" },
+          { ...BT_GER_HF, ref: "§ 9", page: "S. 116" },
+        ],
       },
       allocation: null,
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachgesamtnote: 20 % Bachelorarbeit, 80 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne die Grundlagenmodule GER-BA-01 bis -03",
+      wording:
+        "Fachgesamtnote: 20 % Bachelorarbeit, 80 % Schnitt der übrigen benoteten Module nach CP gewichtet, ohne die Grundlagenmodule GER-BA-01 bis -03",
       decimals: 2,
       cut: null,
       sources: [{ ...BT_GER_HF, ref: "§ 11", page: "S. 117" }, KRPO_FACHNOTE],
@@ -45,19 +55,28 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: null,
       wording: "zusätzliche CP aus den Modulen des Hauptfachs, nicht in den Noten",
-      sources: [{ ...BT_GER_HF, ref: "§ 2 Abs. 3", page: "S. 114" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }],
+      sources: [
+        { ...BT_GER_HF, ref: "§ 2 Abs. 3", page: "S. 114" },
+        { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" },
+      ],
     },
   },
   {
     catalogId: "nf-germanistik-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_GER_NF, ref: "§ 9 S. 2", page: "S. 121" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_GER_NF, ref: "§ 9 S. 2", page: "S. 121" }],
+    },
     procedure: "krpo2021-uni",
     allExamsBy: null,
     trackChoice: null,
     thesis: null,
     abroadApplication: null,
     grade: {
-      wording: "Fachgesamtnote: Schnitt der benoteten Module nach CP gewichtet, ohne die Grundlagenmodule GER-BA-01 bis -03",
+      wording:
+        "Fachgesamtnote: Schnitt der benoteten Module nach CP gewichtet, ohne die Grundlagenmodule GER-BA-01 bis -03",
       decimals: 2,
       cut: null,
       sources: [{ ...BT_GER_NF, ref: "§ 8", page: "S. 121" }, KRPO_FACHNOTE],
@@ -65,12 +84,20 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: null,
       wording: "zusätzliche CP aus den Modulen des Nebenfachs, nicht in den Noten",
-      sources: [{ ...BT_GER_NF, ref: "§ 2 Abs. 3", page: "S. 119" }, { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" }],
+      sources: [
+        { ...BT_GER_NF, ref: "§ 2 Abs. 3", page: "S. 119" },
+        { ...KRPO, ref: "§ 2 Abs. 5", page: "S. 92" },
+      ],
     },
   },
   {
     catalogId: "bed-deutsch-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_DEU_BED, ref: "§ 9 S. 2", page: "S. 91" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_DEU_BED, ref: "§ 9 S. 2", page: "S. 91" }],
+    },
     procedure: "bed2015",
     allExamsBy: { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] },
     trackChoice: null,
@@ -84,7 +111,8 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     },
     abroadApplication: null,
     grade: {
-      wording: "Fachnote: Schnitt der benoteten Module nach CP gewichtet, ohne DEU-BE-1 bis -3, DEU-BE-8 und DEU-BE-9 doppelt; die Bachelorarbeit zählt in der Gesamtnote",
+      wording:
+        "Fachnote: Schnitt der benoteten Module nach CP gewichtet, ohne DEU-BE-1 bis -3, DEU-BE-8 und DEU-BE-9 doppelt; die Bachelorarbeit zählt in der Gesamtnote",
       decimals: 1,
       cut: true,
       sources: [{ ...BT_DEU_BED, ref: "§ 8 S. 1 und 2", page: "S. 91" }, atBed("§ 14 Abs. 3 S. 2")],
@@ -92,18 +120,27 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
     additional: {
       maxEcts: 22,
       wording: "nur DEU-ME-1 und DEU-ME-2 des M.Ed. vorab",
-      sources: [{ ...BT_DEU_BED, ref: "§ 3 Abs. 3", page: "S. 90" }, { ...AT_BED_2020, ref: "Art. 1 Nr. 1 (§ 3c)", page: "S. 320" }],
+      sources: [
+        { ...BT_DEU_BED, ref: "§ 3 Abs. 3", page: "S. 90" },
+        { ...AT_BED_2020, ref: "Art. 1 Nr. 1 (§ 3c)", page: "S. 320" },
+      ],
     },
   },
   {
     catalogId: "med-deutsch-po2022",
-    po: { name: "PO 2022", from: "WS 2022/23", until: null, sources: [{ ...BT_DEU_MED, ref: "§ 9 S. 2", page: "S. 96" }] },
+    po: {
+      name: "PO 2022",
+      from: "WS 2022/23",
+      until: null,
+      sources: [{ ...BT_DEU_MED, ref: "§ 9 S. 2", page: "S. 96" }],
+    },
     procedure: "med2018",
     allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit, und das bestandene Schulpraxissemester",
+        wording:
+          "Bei einer Arbeit in Deutsch: die CP von DEU-ME-1 (Literatur), DEU-ME-2 (Sprache) oder DEU-ME-3 (Fachdidaktik), je nach Bereich der Arbeit, und das bestandene Schulpraxissemester",
         ects: null,
         sources: [{ ...BT_DEU_MED, ref: "§ 6", page: "S. 96" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
@@ -120,6 +157,10 @@ export const DEUTSCH_RULES: readonly StudyRules[] = [
         atMed("§ 21 Abs. 2 S. 1"),
       ],
     },
-    additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
+    additional: {
+      maxEcts: 21,
+      wording: "über beide Fächer und die Bildungswissenschaften zusammen",
+      sources: [atMed("§ 1 Abs. 4 S. 4")],
+    },
   },
 ];

@@ -33,7 +33,11 @@ function answersOf(uni: DesktopUni): Map<number, () => void> {
  * `onAnswered` with this request's id calls `onAnswer` (with the request's URL), so the session above learns the host answers
  * while a large file still arrives (packages/uni `hostContact.ts`).
  */
-async function run<T>(uni: DesktopUni, request: TransportRequest, start: (id: number, wire: WireRequest) => Promise<Wired<T>>): Promise<T> {
+async function run<T>(
+  uni: DesktopUni,
+  request: TransportRequest,
+  start: (id: number, wire: WireRequest) => Promise<Wired<T>>,
+): Promise<T> {
   const { signal, onAnswer, ...wire } = request;
   if (signal?.aborted) throw new UniError("aborted", { host: hostOf(request.url) });
   const id = nextId++;

@@ -4,7 +4,14 @@
  * (`lectureFreeDays`, "Allerheiligen"), which also knows the weeks between two lecture periods that no entry covers
  * (07.02. – 11.04.2027).
  */
-import { lastDay, lectureFreeDays, type IsoDate, type LectureFreeDay, type SemesterCalendar, type StudyEvent } from "@studium-autopilot/core";
+import {
+  lastDay,
+  lectureFreeDays,
+  type IsoDate,
+  type LectureFreeDay,
+  type SemesterCalendar,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import type { DayPhase } from "../../ui/charts/pure";
 import { eventKindOf, isPhaseKind } from "../../ui/text";
 import { breakName, dayOffName } from "../model/calendarNames";
@@ -26,19 +33,27 @@ export interface DayPhases {
 }
 
 /** The break's or the day off's name, an estimated one's by its kind ("Weihnachtspause"). */
-const calendarName = (free: LectureFreeDay) => (free.break && breakName(free.break)) ?? (free.dayOff && dayOffName(free.dayOff)) ?? null;
+const calendarName = (free: LectureFreeDay) =>
+  (free.break && breakName(free.break)) ?? (free.dayOff && dayOffName(free.dayOff)) ?? null;
 
 export function dayPhases(events: readonly StudyEvent[], calendar: SemesterCalendar): DayPhases {
   const periods = events.filter((event) => eventKindOf(event) === "examPeriod");
   const breaks = events.filter((event) => eventKindOf(event) === "lectureFree");
   const free = lectureFreeDays(calendar);
-  const covering = (list: readonly StudyEvent[], day: IsoDate) => list.find((event) => event.start <= day && day <= lastDay(event));
-  const named = (event: StudyEvent, kind: DayPhase["kind"]): DayPhase => ({ kind, label: eventTitle(event), estimated: event.estimated });
+  const covering = (list: readonly StudyEvent[], day: IsoDate) =>
+    list.find((event) => event.start <= day && day <= lastDay(event));
+  const named = (event: StudyEvent, kind: DayPhase["kind"]): DayPhase => ({
+    kind,
+    label: eventTitle(event),
+    estimated: event.estimated,
+  });
   const lectureFree = (day: IsoDate): DayPhase | null => {
     const entry = covering(breaks, day);
     if (entry) return named(entry, "lectureFree");
     const fromCalendar = free(day);
-    return fromCalendar ? { kind: "lectureFree", label: calendarName(fromCalendar) ?? LECTURE_FREE, estimated: fromCalendar.estimated } : null;
+    return fromCalendar
+      ? { kind: "lectureFree", label: calendarName(fromCalendar) ?? LECTURE_FREE, estimated: fromCalendar.estimated }
+      : null;
   };
   return {
     phaseOn: (day) => {

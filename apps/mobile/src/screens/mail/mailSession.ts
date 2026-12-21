@@ -23,7 +23,15 @@ const IDLE_MS = 5 * 60_000;
 /** Opening the page again within a minute shows what is there instead of asking the server. */
 const FRESH_MS = 60_000;
 
-const EMPTY: FolderView = { mails: [], total: null, unseen: null, older: null, loading: null, failure: null, loadedAt: null };
+const EMPTY: FolderView = {
+  mails: [],
+  total: null,
+  unseen: null,
+  older: null,
+  loading: null,
+  failure: null,
+  loadedAt: null,
+};
 
 let folders: Readonly<Record<MailFolder, FolderView>> = { inbox: EMPTY, sent: EMPTY, drafts: EMPTY };
 /** Which mailbox the lists came from; another one (a new login, the demo) starts over. */
@@ -61,24 +69,38 @@ let running: Partial<Record<MailFolder, Promise<RefreshOutcome>>> = {};
  * for "Ältere laden". A failure keeps the mails already shown. Resolves with "failed" when the list didn't come, also for a
  * pull that joined a load already running.
  */
-export function loadFolder(mailbox: Mailbox, folder: MailFolder, kind: "first" | "refresh" | "more", now: number): Promise<RefreshOutcome> {
+export function loadFolder(
+  mailbox: Mailbox,
+  folder: MailFolder,
+  kind: "first" | "refresh" | "more",
+  now: number,
+): Promise<RefreshOutcome> {
   if (source !== mailbox) forget(mailbox);
   const view = folders[folder];
   if (view.loading) return running[folder] ?? Promise.resolve("done");
-  if (kind === "first" && view.loadedAt !== null && now - view.loadedAt < FRESH_MS && !view.failure) return Promise.resolve("done");
+  if (kind === "first" && view.loadedAt !== null && now - view.loadedAt < FRESH_MS && !view.failure)
+    return Promise.resolve("done");
   if (kind === "more" && view.older === null) return Promise.resolve("done");
-  const load = list(mailbox, folder, kind, now, view).catch((): RefreshOutcome => {
-    // A throw (the connection gone mid-answer) must not leave the list loading for good.
-    if (source === mailbox) set(folder, { loading: null });
-    return "failed";
-  }).finally(() => {
-    if (running[folder] === load) running = { ...running, [folder]: undefined };
-  });
+  const load = list(mailbox, folder, kind, now, view)
+    .catch((): RefreshOutcome => {
+      // A throw (the connection gone mid-answer) must not leave the list loading for good.
+      if (source === mailbox) set(folder, { loading: null });
+      return "failed";
+    })
+    .finally(() => {
+      if (running[folder] === load) running = { ...running, [folder]: undefined };
+    });
   running = { ...running, [folder]: load };
   return load;
 }
 
-async function list(mailbox: Mailbox, folder: MailFolder, kind: "first" | "refresh" | "more", now: number, view: FolderView): Promise<RefreshOutcome> {
+async function list(
+  mailbox: Mailbox,
+  folder: MailFolder,
+  kind: "first" | "refresh" | "more",
+  now: number,
+  view: FolderView,
+): Promise<RefreshOutcome> {
   set(folder, { loading: kind, failure: null });
   // A failed login sticks to the mailbox until it closes; pulling is the student's tap to try again.
   if (kind === "refresh" && view.failure?.kind === "login-failed") await mailbox.close();
@@ -90,8 +112,19 @@ async function list(mailbox: Mailbox, folder: MailFolder, kind: "first" | "refre
     return "failed";
   }
   const page = result.value;
-  const mails = kind === "more" ? [...folders[folder].mails, ...page.mails.filter((m) => !folders[folder].mails.some((o) => o.uid === m.uid))] : page.mails;
-  set(folder, { mails, total: page.total, unseen: page.unseen, older: page.older, loading: null, failure: null, loadedAt: now });
+  const mails =
+    kind === "more"
+      ? [...folders[folder].mails, ...page.mails.filter((m) => !folders[folder].mails.some((o) => o.uid === m.uid))]
+      : page.mails;
+  set(folder, {
+    mails,
+    total: page.total,
+    unseen: page.unseen,
+    older: page.older,
+    loading: null,
+    failure: null,
+    loadedAt: now,
+  });
   return "done";
 }
 
@@ -117,7 +150,9 @@ const OPENED_KEEP = 5;
 
 export function rememberOpened(mailbox: Mailbox, message: MailMessage): void {
   if (source !== mailbox) forget(mailbox);
-  const at = opened.findIndex((m) => m.summary.folder === message.summary.folder && m.summary.uid === message.summary.uid);
+  const at = opened.findIndex(
+    (m) => m.summary.folder === message.summary.folder && m.summary.uid === message.summary.uid,
+  );
   if (at >= 0) opened.splice(at, 1);
   opened.unshift(message);
   opened.length = Math.min(opened.length, OPENED_KEEP);

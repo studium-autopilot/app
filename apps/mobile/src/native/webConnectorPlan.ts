@@ -9,12 +9,25 @@
  * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
  * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
-import { base64url, sealPlanChange, type Connection, type PlanChange, type PlanEntry } from "@studium-autopilot/connector/client";
+import {
+  base64url,
+  sealPlanChange,
+  type Connection,
+  type PlanChange,
+  type PlanEntry,
+} from "@studium-autopilot/connector/client";
 import { berlinToday, semesterOfDate, type Clock } from "@studium-autopilot/core";
 import type { ConnectorDeps } from "../services/connector/deps";
 
 export type WebPlanStart = "plan" | "plan-new" | "plan-broken" | "plan-missing" | "plan-decks" | "plan-decks-new";
-export const WEB_PLAN_STARTS: readonly WebPlanStart[] = ["plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "plan-decks-new"];
+export const WEB_PLAN_STARTS: readonly WebPlanStart[] = [
+  "plan",
+  "plan-new",
+  "plan-broken",
+  "plan-missing",
+  "plan-decks",
+  "plan-decks-new",
+];
 /** The states whose change a new connection sent. */
 export const WEB_PLAN_NEW: readonly WebPlanStart[] = ["plan-new", "plan-decks-new"];
 /** The demo's S100 deck (`packages/demo`), which `plan-decks` deletes. */
@@ -41,19 +54,31 @@ export interface PlanLink {
   plan: boolean;
 }
 
-const response = (status: number, body: unknown = null) => ({ status, body: body === null ? "" : JSON.stringify(body), retryAfter: null });
+const response = (status: number, body: unknown = null) => ({
+  status,
+  body: body === null ? "" : JSON.stringify(body),
+  retryAfter: null,
+});
 
 export function webPlanInbox(start: WebPlanStart | null, clock: Clock, seal: ConnectorDeps["seal"]) {
   let waiting: { connection: string; sent: number; sealed: Uint8Array | null } | null = null;
   const listed = (link: PlanLink): PlanEntry[] => {
-    const from = waiting && link.plan ? link.connections.find((connection) => connection.id === waiting?.connection) : undefined;
-    return waiting && from && !from.new && from.ended === null ? [{ id: WEB_PLAN_ID, connection: waiting.connection, sent: waiting.sent, expires: waiting.sent + 7 * DAY }] : [];
+    const from =
+      waiting && link.plan ? link.connections.find((connection) => connection.id === waiting?.connection) : undefined;
+    return waiting && from && !from.new && from.ended === null
+      ? [{ id: WEB_PLAN_ID, connection: waiting.connection, sent: waiting.sent, expires: waiting.sent + 7 * DAY }]
+      : [];
   };
   return {
     /** A link made: the change waits from the state's sender. */
     linked() {
       const fresh = start === "plan-decks" || start === "plan-decks-new";
-      if (start) waiting = { connection: WEB_PLAN_NEW.includes(start) ? "grant-chatgpt.com" : "grant-claude.ai", sent: clock.now() - (fresh ? 0 : 2 * HOUR), sealed: null };
+      if (start)
+        waiting = {
+          connection: WEB_PLAN_NEW.includes(start) ? "grant-chatgpt.com" : "grant-claude.ai",
+          sent: clock.now() - (fresh ? 0 : 2 * HOUR),
+          sealed: null,
+        };
     },
     /** What the listings carry for this link: `plan` only for one whose app announced it, as the server answers. */
     listing: (link: PlanLink) => (link.plan ? { plan: listed(link) } : {}),
@@ -65,14 +90,17 @@ export function webPlanInbox(start: WebPlanStart | null, clock: Clock, seal: Con
     async answer(method: string, path: string, link: PlanLink) {
       if (!path.startsWith("/v1/plan/")) return null;
       const [entry] = listed(link);
-      if (!entry || path !== `/v1/plan/${WEB_PLAN_ID}` || !waiting || !start) return response(404, { error: "not_found" });
+      if (!entry || path !== `/v1/plan/${WEB_PLAN_ID}` || !waiting || !start)
+        return response(404, { error: "not_found" });
       if (method === "DELETE") {
         waiting = null;
         return response(204);
       }
       const key = start === "plan-broken" ? new Uint8Array(32).fill(9) : link.key;
       waiting.sealed ??= await sealPlanChange(seal, key, link.id, WEB_PLAN_ID, webPlanChange(start, clock));
-      return method === "GET" ? response(200, { ...entry, sealed: base64url(waiting.sealed) }) : response(404, { error: "not_found" });
+      return method === "GET"
+        ? response(200, { ...entry, sealed: base64url(waiting.sealed) })
+        : response(404, { error: "not_found" });
     },
   };
 }

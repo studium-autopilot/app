@@ -27,7 +27,18 @@ export const MORE_OPTIONS = new Map([
 ]);
 
 /** mac-sim-run.sh's options that the workflow sets itself: from its inputs, or fixed (--out, --name, --app; --clean has no runner). */
-export const WORKFLOW_OPTIONS = ["--routes", "--devices", "--appearance", "--text-size", "--landscape", "--demo", "--out", "--name", "--app", "--clean"];
+export const WORKFLOW_OPTIONS = [
+  "--routes",
+  "--devices",
+  "--appearance",
+  "--text-size",
+  "--landscape",
+  "--demo",
+  "--out",
+  "--name",
+  "--app",
+  "--clean",
+];
 
 /** The states `--connector` may name; the test holds this list to `WEB_CONNECTOR_STARTS` in `apps/mobile/src/native/webConnector.ts`. */
 export const CONNECTOR_STATES = [
@@ -74,13 +85,15 @@ const EMPTY_MARK = "-";
 
 const VALUE_PROBLEM = {
   text: (value) => (value === "" ? "is empty" : null),
-  step: (value) => (value === "" ? "is empty" : value === EMPTY_MARK ? "is -, which the shoot unit reads as none" : null),
+  step: (value) =>
+    value === "" ? "is empty" : value === EMPTY_MARK ? "is -, which the shoot unit reads as none" : null,
   turn: (value) => (value === "portrait" || value === "landscape" ? null : "is portrait or landscape"),
   seconds: (value) => (/^[0-9]+$/.test(value) ? null : "is a whole number of seconds"),
-  state: (value) => (CONNECTOR_STATES.includes(value) ? null : "is a state of the connector's stand-in, as in text-off"),
+  state: (value) =>
+    CONNECTOR_STATES.includes(value) ? null : "is a state of the connector's stand-in, as in text-off",
   setting: (value) => {
     const key = /^([A-Za-z][\w.-]*)=(.*)$/s.exec(value);
-    if (!key) return "is <device_value key>=<JSON>, as in colourSet=\"obsidian\"";
+    if (!key) return 'is <device_value key>=<JSON>, as in colourSet="obsidian"';
     try {
       JSON.parse(key[2]);
       return null;
@@ -92,7 +105,8 @@ const VALUE_PROBLEM = {
 
 /** `text` split into arguments as the header describes, or why it can't be. */
 export function split(text) {
-  if (text.includes("\\")) return { error: "more takes no backslashes: put a value that holds double quotes in single quotes" };
+  if (text.includes("\\"))
+    return { error: "more takes no backslashes: put a value that holds double quotes in single quotes" };
   const args = [];
   let current = null;
   let quote = null;
@@ -121,9 +135,12 @@ export function checkMore(text) {
   for (let i = 0; i < args.length; i++) {
     const option = args[i];
     if (CONTROL.test(option)) return { error: `more: ${JSON.stringify(option)} holds a control character` };
-    if (WORKFLOW_OPTIONS.includes(option)) return { error: `more: ${option} is set by this workflow, not through more` };
+    if (WORKFLOW_OPTIONS.includes(option))
+      return { error: `more: ${option} is set by this workflow, not through more` };
     if (!MORE_OPTIONS.has(option)) {
-      return { error: `more: ${JSON.stringify(option)} is not an option it takes; it takes ${[...MORE_OPTIONS.keys()].join(" ")}` };
+      return {
+        error: `more: ${JSON.stringify(option)} is not an option it takes; it takes ${[...MORE_OPTIONS.keys()].join(" ")}`,
+      };
     }
     const kind = MORE_OPTIONS.get(option);
     if (kind === null) continue;
@@ -143,19 +160,27 @@ export function checkRoutes(text) {
   if (CONTROL.test(routes)) return { error: "routes: they hold a control character" };
   for (const entry of routes.split(",")) {
     const at = `routes: ${JSON.stringify(entry)}`;
-    if (QUOTED.test(entry)) return { error: `${at}: routes take no shell quotes; paste heute=/,/termine, not "heute=/,/termine"` };
+    if (QUOTED.test(entry))
+      return { error: `${at}: routes take no shell quotes; paste heute=/,/termine, not "heute=/,/termine"` };
     const named = !entry.startsWith("/") && entry.includes("=");
     const name = named ? entry.slice(0, entry.indexOf("=")) : "";
     const [path, ...gestures] = (named ? entry.slice(name.length + 1) : entry).split("::");
     // A / or \ in the file name would be a folder on the PC (Git Bash, a download to Windows).
-    if (named && (name === "" || /[/\\]/.test(name))) return { error: `${at}: a name before = is not empty and has no / or \\` };
-    if (NOT_IN_FILE_NAMES.test(name)) return { error: `${at}: the name ends the shot's file name, which can't hold " : < > | * ?` };
+    if (named && (name === "" || /[/\\]/.test(name)))
+      return { error: `${at}: a name before = is not empty and has no / or \\` };
+    if (NOT_IN_FILE_NAMES.test(name))
+      return { error: `${at}: the name ends the shot's file name, which can't hold " : < > | * ?` };
     // Blanks after a comma, before one or at the end: the app would open "/termine " and the driver look for "Seiten ".
-    const pieces = [name, path, ...gestures.flatMap((g) => (g.startsWith("tap=") ? g.slice(4).split("|") : [g.replace(/^type=/, "")]))];
+    const pieces = [
+      name,
+      path,
+      ...gestures.flatMap((g) => (g.startsWith("tap=") ? g.slice(4).split("|") : [g.replace(/^type=/, "")])),
+    ];
     if (pieces.some(padded)) return { error: `${at}: no spaces around commas, =, :: or |` };
     if (!path.startsWith("/")) return { error: `${at}: each route is [<name>=]/<path>, as in heute=/ or /termine` };
     const unknown = gestures.find((g) => !GESTURE.test(g));
-    if (unknown !== undefined) return { error: `${at}: ::${unknown} is not ::tap=<labels>, ::type=<text>, ::scroll or ::drag` };
+    if (unknown !== undefined)
+      return { error: `${at}: ::${unknown} is not ::tap=<labels>, ::type=<text>, ::scroll or ::drag` };
     const none = gestures.find((g) => g === `tap=${EMPTY_MARK}` || g === `type=${EMPTY_MARK}`);
     if (none !== undefined) return { error: `${at}: ::${none} is -, which the shoot unit reads as none` };
   }
@@ -165,7 +190,9 @@ export function checkRoutes(text) {
 function main(file) {
   const routes = checkRoutes(process.env.ROUTES ?? "");
   const more = checkMore(process.env.MORE ?? "");
-  const problems = [routes.error, more.error, file ? null : "usage: node scripts/sim-shots-args.mjs <file>"].filter(Boolean);
+  const problems = [routes.error, more.error, file ? null : "usage: node scripts/sim-shots-args.mjs <file>"].filter(
+    Boolean,
+  );
   // JSON.stringify keeps an input's text on this line, after the fixed ::error:: (no workflow command starts mid-line).
   for (const problem of problems) console.log(`::error::${problem}`);
   if (problems.length > 0) process.exit(2);

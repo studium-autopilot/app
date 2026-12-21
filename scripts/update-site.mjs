@@ -24,12 +24,16 @@ const ownFiles = new Set(["manifest.json", "manifest.json.sig"].map((name) => re
 cpSync(updateDir, join(runtimeDir, id), { recursive: true, filter: (source) => !ownFiles.has(resolve(source)) });
 writeFileSync(manifestFile, readFileSync(join(updateDir, "manifest.json")));
 mkdirSync(join(site, "signatures"), { recursive: true });
-writeFileSync(join(site, "signatures", `runtime-${runtime}.sig`), readFileSync(join(updateDir, "manifest.json.sig"), "utf8").trim());
+writeFileSync(
+  join(site, "signatures", `runtime-${runtime}.sig`),
+  readFileSync(join(updateDir, "manifest.json.sig"), "utf8").trim(),
+);
 
 // Publishing the same update again keeps everything; otherwise only the new update and the one it replaces stay.
 if (previous !== id) {
   for (const entry of readdirSync(runtimeDir, { withFileTypes: true })) {
-    if (entry.isDirectory() && entry.name !== id && entry.name !== previous) rmSync(join(runtimeDir, entry.name), { recursive: true });
+    if (entry.isDirectory() && entry.name !== id && entry.name !== previous)
+      rmSync(join(runtimeDir, entry.name), { recursive: true });
   }
 }
 

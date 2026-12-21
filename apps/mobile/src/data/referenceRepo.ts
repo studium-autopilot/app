@@ -41,7 +41,9 @@ export interface ReferenceState {
 export const EMPTY_TIMETABLE: Timetable = { series: [], sessions: [] };
 
 export async function loadReference(db: Db): Promise<ReferenceState> {
-  const fileRows = await db.all<{ name: CentralFileName; sha256: string; data: string | null }>("SELECT name, sha256, data FROM central_file");
+  const fileRows = await db.all<{ name: CentralFileName; sha256: string; data: string | null }>(
+    "SELECT name, sha256, data FROM central_file",
+  );
   const checksums: AppliedChecksums = {};
   const data = new Map<CentralFileName, string | null>();
   for (const row of fileRows) {
@@ -54,7 +56,9 @@ export async function loadReference(db: Db): Promise<ReferenceState> {
     const value = parseJson<unknown>(data.get(name) ?? null, []);
     return Array.isArray(value) ? (value as T[]) : [];
   };
-  const eventRows = await db.all<{ source: EventLayer; data: string }>("SELECT source, data FROM ref_event ORDER BY id");
+  const eventRows = await db.all<{ source: EventLayer; data: string }>(
+    "SELECT source, data FROM ref_event ORDER BY id",
+  );
   const events: Record<EventLayer, StudyEvent[]> = { central: [], offers: [], ilias: [] };
   for (const row of eventRows) {
     const event = parseJson<StudyEvent | null>(row.data, null);
@@ -76,7 +80,10 @@ async function loadTimetable(db: Db, layer: TimetableLayer): Promise<Timetable> 
     .map((r) => parseJson<CourseSeries | null>(r.data, null))
     .filter((s): s is CourseSeries => s !== null);
   const sessions = (
-    await db.all<{ data: string }>("SELECT data FROM ref_session WHERE layer = ? ORDER BY date, start_minute, series_id", [layer])
+    await db.all<{ data: string }>(
+      "SELECT data FROM ref_session WHERE layer = ? ORDER BY date, start_minute, series_id",
+      [layer],
+    )
   )
     .map((r) => parseJson<Session | null>(r.data, null))
     .filter((s): s is Session => s !== null);
@@ -85,7 +92,11 @@ async function loadTimetable(db: Db, layer: TimetableLayer): Promise<Timetable> 
 
 /** Remembers the checksum of the version this device applied (its data stays empty until `putCentralData`). */
 export async function putCentralFile(db: Db, name: CentralFileName, sha256: string, at: number): Promise<void> {
-  await db.run("INSERT OR REPLACE INTO central_file (name, sha256, applied_at, data) VALUES (?, ?, ?, NULL)", [name, sha256, at]);
+  await db.run("INSERT OR REPLACE INTO central_file (name, sha256, applied_at, data) VALUES (?, ?, ?, NULL)", [
+    name,
+    sha256,
+    at,
+  ]);
 }
 
 /**
@@ -98,7 +109,11 @@ export async function forgetCentralChecksums(db: Db, read: readonly CentralFileN
 }
 
 /** The data of a file without a table of its own, next to its checksum. */
-export async function putCentralData<K extends "semester.json" | "kapitel.json" | "literatur.json" | "quellen.json">(db: Db, name: K, data: CentralData[K]): Promise<void> {
+export async function putCentralData<K extends "semester.json" | "kapitel.json" | "literatur.json" | "quellen.json">(
+  db: Db,
+  name: K,
+  data: CentralData[K],
+): Promise<void> {
   await db.run("UPDATE central_file SET data = ? WHERE name = ?", [JSON.stringify(data), name]);
 }
 
@@ -111,7 +126,11 @@ export async function replaceEvents(db: Db, layer: EventLayer, events: readonly 
 /** Adds or updates events without removing any: an incomplete ILIAS feed must not read as "these deadlines are gone". */
 export async function upsertEvents(db: Db, layer: EventLayer, events: readonly StudyEvent[]): Promise<void> {
   for (const event of events) {
-    await db.run("INSERT OR REPLACE INTO ref_event (id, source, data) VALUES (?, ?, ?)", [event.id, layer, JSON.stringify(event)]);
+    await db.run("INSERT OR REPLACE INTO ref_event (id, source, data) VALUES (?, ?, ?)", [
+      event.id,
+      layer,
+      JSON.stringify(event),
+    ]);
   }
 }
 
@@ -119,12 +138,16 @@ export async function replaceTimetable(db: Db, layer: TimetableLayer, timetable:
   await db.run("DELETE FROM ref_series WHERE layer = ?", [layer]);
   await db.run("DELETE FROM ref_session WHERE layer = ?", [layer]);
   for (const series of timetable.series) {
-    await db.run("INSERT OR REPLACE INTO ref_series (id, layer, data) VALUES (?, ?, ?)", [series.id, layer, JSON.stringify(series)]);
-  }
-  for (const session of timetable.sessions) {
-    await db.run("INSERT OR REPLACE INTO ref_session (layer, series_id, date, start_minute, data) VALUES (?, ?, ?, ?, ?)", [
-      layer, session.seriesId, session.date, session.startMinute, JSON.stringify(session),
+    await db.run("INSERT OR REPLACE INTO ref_series (id, layer, data) VALUES (?, ?, ?)", [
+      series.id,
+      layer,
+      JSON.stringify(series),
     ]);
   }
+  for (const session of timetable.sessions) {
+    await db.run(
+      "INSERT OR REPLACE INTO ref_session (layer, series_id, date, start_minute, data) VALUES (?, ?, ?, ?, ?)",
+      [layer, session.seriesId, session.date, session.startMinute, JSON.stringify(session)],
+    );
+  }
 }
-

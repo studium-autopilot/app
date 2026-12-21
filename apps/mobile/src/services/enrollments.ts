@@ -24,7 +24,11 @@ export interface EnrollmentStep {
 export const NO_ENROLLMENTS: EnrollmentStep = { problem: null, log: {}, reached: 0 };
 
 /** The refresh's read: stored as the device's, and counted as reached. */
-export async function enrollmentStep(rt: Runtime, access: Pick<UniAccess, "alma">, today: IsoDate): Promise<EnrollmentStep> {
+export async function enrollmentStep(
+  rt: Runtime,
+  access: Pick<UniAccess, "alma">,
+  today: IsoDate,
+): Promise<EnrollmentStep> {
   const enrollments = await checkEnrollments(access.alma, today);
   if (enrollments.kind === "problem") return { problem: enrollments.problem, log: {}, reached: 0 };
   if (enrollments.kind !== "ok") return NO_ENROLLMENTS;
@@ -34,14 +38,21 @@ export async function enrollmentStep(rt: Runtime, access: Pick<UniAccess, "alma"
 }
 
 /** One read, on `today`; the refresh skips it when the stored one is today's. */
-export async function checkEnrollments(alma: Pick<Alma, "enrollments">, today: IsoDate): Promise<FeedResult<EnrollmentCheck>> {
+export async function checkEnrollments(
+  alma: Pick<Alma, "enrollments">,
+  today: IsoDate,
+): Promise<FeedResult<EnrollmentCheck>> {
   try {
     const read = await alma.enrollments();
-    if (read.kind === "login-failed" || read.kind === "unavailable") return { kind: "problem", problem: problemOfRead(read, "alma") };
+    if (read.kind === "login-failed" || read.kind === "unavailable")
+      return { kind: "problem", problem: problemOfRead(read, "alma") };
     if (read.kind !== "ok") return { kind: "ok", value: { on: today, state: "unknown", semester: null } };
     const { value } = read;
     if (value.kind === "none") return { kind: "ok", value: { on: today, state: "none", semester: value.semester } };
-    return { kind: "ok", value: { on: today, state: "entries", semester: value.semester, exams: value.exams, others: value.others } };
+    return {
+      kind: "ok",
+      value: { on: today, state: "entries", semester: value.semester, exams: value.exams, others: value.others },
+    };
   } catch (error) {
     return { kind: "problem", problem: problemOfError(error, "alma") };
   }
@@ -49,5 +60,7 @@ export async function checkEnrollments(alma: Pick<Alma, "enrollments">, today: I
 
 /** What the refresh log keeps of a read: its state, and the units the app doesn't model, when there are any. */
 export function enrollmentLog(check: EnrollmentCheck): Pick<FeedLog, "enrollments" | "enrollmentOthers"> {
-  return check.others?.length ? { enrollments: check.state, enrollmentOthers: check.others.length } : { enrollments: check.state };
+  return check.others?.length
+    ? { enrollments: check.state, enrollmentOthers: check.others.length }
+    : { enrollments: check.state };
 }

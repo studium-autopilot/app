@@ -33,12 +33,18 @@ export function d1AlertGate(db: D1Database): AlertGate {
   return {
     async claim(kinds, now) {
       if (kinds.length === 0) return new Set();
-      const { results } = await db.prepare(CLAIM).bind(now + LEASE_MS, JSON.stringify(kinds), now).all<{ kind: string }>();
+      const { results } = await db
+        .prepare(CLAIM)
+        .bind(now + LEASE_MS, JSON.stringify(kinds), now)
+        .all<{ kind: string }>();
       return new Set(results.map((row) => row.kind));
     },
     async sent(held) {
       if (held.length === 0) return;
-      await db.prepare(SENT).bind(JSON.stringify(held.map(({ kind, until }) => [kind, until]))).run();
+      await db
+        .prepare(SENT)
+        .bind(JSON.stringify(held.map(({ kind, until }) => [kind, until])))
+        .run();
     },
   };
 }

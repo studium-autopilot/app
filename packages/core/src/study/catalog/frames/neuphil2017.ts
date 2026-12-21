@@ -8,8 +8,15 @@
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK_2017 = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/";
-const at = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Neuphilologie 2017", ref, page, kind: "ordinance", url: AMTLBEK_2017 });
+const AMTLBEK_2017 =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/";
+const at = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Neuphilologie 2017",
+  ref,
+  page,
+  kind: "ordinance",
+  url: AMTLBEK_2017,
+});
 
 export const NEUPHIL_2017: Frame = {
   id: "neuphil2017",

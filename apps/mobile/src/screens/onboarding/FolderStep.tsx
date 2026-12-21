@@ -43,7 +43,13 @@ export function FolderStep({ folder }: { folder: FolderPick }) {
   return (
     <View style={styles.stack}>
       <RowGroup>
-        <Row symbol={{ name: "folder" }} title={row.title} meta={row.meta} end={{ kind: "pick", picked: row.picked }} onPress={() => void folder.pick()} />
+        <Row
+          symbol={{ name: "folder" }}
+          title={row.title}
+          meta={row.meta}
+          end={{ kind: "pick", picked: row.picked }}
+          onPress={() => void folder.pick()}
+        />
       </RowGroup>
       {folder.notLocal ? (
         <Txt variant="meta" tone="warn">

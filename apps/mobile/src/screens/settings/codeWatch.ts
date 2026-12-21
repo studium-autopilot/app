@@ -37,9 +37,12 @@ export function watchCode(watch: CodeWatch): () => void {
       () => undefined,
     );
   }, POLL_MS);
-  const end = setTimeout(() => {
-    stop();
-    watch.expired();
-  }, watch.expiresAt - watch.now() + AFTER_EXPIRY_MS);
+  const end = setTimeout(
+    () => {
+      stop();
+      watch.expired();
+    },
+    watch.expiresAt - watch.now() + AFTER_EXPIRY_MS,
+  );
   return stop;
 }

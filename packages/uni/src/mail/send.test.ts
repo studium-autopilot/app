@@ -13,7 +13,12 @@ function outgoing(change: Partial<OutgoingMail> = {}): OutgoingMail {
     to: [{ name: "Erika Musterfrau", address: "erika@example.org" }],
     cc: [{ name: null, address: "tutor@example.org" }],
     bcc: [{ name: null, address: "geheim@example.net" }],
-    subject: "Abgabe", text: "Hallo,\n.punkt\n..zwei\n", inReplyTo: null, references: [], attachments: [], ...change,
+    subject: "Abgabe",
+    text: "Hallo,\n.punkt\n..zwei\n",
+    inReplyTo: null,
+    references: [],
+    attachments: [],
+    ...change,
   };
 }
 
@@ -24,9 +29,16 @@ describe("SMTP send safety", () => {
     const smtp = writes("smtp");
     const data = smtp.find((w) => w.includes("Subject: Abgabe"));
     expect(smtp.filter((w) => w !== data).map((w) => w.replace(SECRET, "<secret>").trim())).toEqual([
-      "EHLO [127.0.0.1]", "STARTTLS", "EHLO [127.0.0.1]", "AUTH PLAIN <secret>",
+      "EHLO [127.0.0.1]",
+      "STARTTLS",
+      "EHLO [127.0.0.1]",
+      "AUTH PLAIN <secret>",
       expect.stringMatching(/^MAIL FROM:<max@example\.com> SIZE=\d+$/),
-      "RCPT TO:<erika@example.org>", "RCPT TO:<tutor@example.org>", "RCPT TO:<geheim@example.net>", "DATA", "QUIT",
+      "RCPT TO:<erika@example.org>",
+      "RCPT TO:<tutor@example.org>",
+      "RCPT TO:<geheim@example.net>",
+      "DATA",
+      "QUIT",
     ]);
     expect(sockets.connections.find((c) => c.server === "smtp")?.tls).toBe(true);
     expect([...smtp, ...writes("imap")].some((w) => w.includes(PASSWORD))).toBe(false);
@@ -37,35 +49,70 @@ describe("SMTP send safety", () => {
 
   it("never authenticates without STARTTLS or after injected pre-TLS bytes, and locks on 535", async () => {
     const noTls = fakeMailbox({ trigger: "user", smtp: { starttls: false } });
-    expect(await noTls.mailbox.send(outgoing())).toMatchObject({ kind: "login-failed", attempt: { outcome: { kind: "unclear", passwordSent: false } } });
+    expect(await noTls.mailbox.send(outgoing())).toMatchObject({
+      kind: "login-failed",
+      attempt: { outcome: { kind: "unclear", passwordSent: false } },
+    });
     expect(noTls.writes("smtp").some((w) => w.startsWith("AUTH"))).toBe(false);
 
-    const injected = fakeMailbox({ smtp: { intercept: (line) => (line === "STARTTLS" ? "220 Ready\r\n250 injected\r\n" : null) } });
-    expect(await injected.mailbox.send(outgoing())).toMatchObject({ attempt: { outcome: { kind: "unclear", passwordSent: false } } });
+    const injected = fakeMailbox({
+      smtp: { intercept: (line) => (line === "STARTTLS" ? "220 Ready\r\n250 injected\r\n" : null) },
+    });
+    expect(await injected.mailbox.send(outgoing())).toMatchObject({
+      attempt: { outcome: { kind: "unclear", passwordSent: false } },
+    });
     expect(injected.writes("smtp").some((w) => w.startsWith("AUTH"))).toBe(false);
 
     const badPw = fakeMailbox({ password: "falsch" });
-    expect(await badPw.mailbox.send(outgoing())).toEqual({ kind: "login-failed", attempt: { kind: "done", outcome: { kind: "rejected" } } });
+    expect(await badPw.mailbox.send(outgoing())).toEqual({
+      kind: "login-failed",
+      attempt: { kind: "done", outcome: { kind: "rejected" } },
+    });
     expect(badPw.store.value.rejectedAt).toBe(badPw.time.now);
   });
 
   it("blocks recipient/sender injection, oversized mail and refused recipients before DATA", async () => {
     const { mailbox, sockets } = fakeMailbox();
-    expect(await mailbox.send(outgoing({ to: [{ name: null, address: "erika@example.org>\r\nRCPT TO:<x@example.org" }] }))).toMatchObject({ kind: "recipients-refused" });
-    expect(await mailbox.send(outgoing({ from: { name: null, address: "kaputt" } }))).toEqual({ kind: "refused", code: "501 5.1.7" });
-    expect(await mailbox.send(outgoing({ attachments: [{ fileName: "g.bin", mimeType: "application/octet-stream", bytes: new Uint8Array(26 * 1024 * 1024) }] }))).toMatchObject({ kind: "too-large" });
+    expect(
+      await mailbox.send(outgoing({ to: [{ name: null, address: "erika@example.org>\r\nRCPT TO:<x@example.org" }] })),
+    ).toMatchObject({ kind: "recipients-refused" });
+    expect(await mailbox.send(outgoing({ from: { name: null, address: "kaputt" } }))).toEqual({
+      kind: "refused",
+      code: "501 5.1.7",
+    });
+    expect(
+      await mailbox.send(
+        outgoing({
+          attachments: [
+            { fileName: "g.bin", mimeType: "application/octet-stream", bytes: new Uint8Array(26 * 1024 * 1024) },
+          ],
+        }),
+      ),
+    ).toMatchObject({ kind: "too-large" });
     expect(sockets.connections).toHaveLength(0);
 
     const refused = fakeMailbox({ smtp: { refuse: ["tutor@example.org"] } });
-    expect(await refused.mailbox.send(outgoing())).toEqual({ kind: "recipients-refused", addresses: ["tutor@example.org"] });
+    expect(await refused.mailbox.send(outgoing())).toEqual({
+      kind: "recipients-refused",
+      addresses: ["tutor@example.org"],
+    });
     expect(refused.writes("smtp").some((w) => w === "DATA\r\n")).toBe(false);
 
     const written: string[] = [];
     const session = {
-      socket: { write: async (b: Uint8Array) => void written.push(bytesToByteString(b)), read: async () => null, startTls: async () => undefined, close: async () => undefined },
-      reader: { line: async () => null, bytes: async () => null, buffered: () => 0 }, extensions: new Set<string>(), sizeLimit: null,
+      socket: {
+        write: async (b: Uint8Array) => void written.push(bytesToByteString(b)),
+        read: async () => null,
+        startTls: async () => undefined,
+        close: async () => undefined,
+      },
+      reader: { line: async () => null, bytes: async () => null, buffered: () => 0 },
+      extensions: new Set<string>(),
+      sizeLimit: null,
     };
-    await expect(submitMail(session, { from: "max@example.com\r\nRSET", recipients: ["erika@example.org"] }, utf8Encode("x"))).rejects.toBeInstanceOf(MailProtocolError);
+    await expect(
+      submitMail(session, { from: "max@example.com\r\nRSET", recipients: ["erika@example.org"] }, utf8Encode("x")),
+    ).rejects.toBeInstanceOf(MailProtocolError);
     expect(written.filter((line) => /MAIL|RCPT|RSET/.test(line))).toEqual([]);
     expect(bytesToByteString(dotStuff(utf8Encode(".a\r\n.\r\n")))).toBe("..a\r\n..\r\n.\r\n");
   });

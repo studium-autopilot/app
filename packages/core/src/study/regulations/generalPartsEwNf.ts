@@ -6,8 +6,15 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const ewNf = (ref: string, page: string): RuleSource => ({ doc: "AT B.A.-Nebenfach Erziehungswissenschaft 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const ewNf = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A.-Nebenfach Erziehungswissenschaft 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2012/`,
+});
 const ewNf2018 = (ref: string, page: string): RuleSource => ({
   doc: "AT B.A.-Nebenfach Erziehungswissenschaft 2012, Änderung 2018",
   ref,
@@ -20,7 +27,12 @@ export const EW_NF_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "ew-nf2012",
     name: "AT B.A.-Nebenfach Erziehungswissenschaft 2012",
-    withdrawal: { writtenWorkingDays: 7, oralWorkingDays: 7, saturdayCounts: false, sources: [ewNf("§ 28 Abs. 1 S. 3 und 4", "S. 766")] },
+    withdrawal: {
+      writtenWorkingDays: 7,
+      oralWorkingDays: 7,
+      saturdayCounts: false,
+      sources: [ewNf("§ 28 Abs. 1 S. 3 und 4", "S. 766")],
+    },
     illness: { sources: [ewNf("§ 28 Abs. 2", "S. 766")], certificate: null },
     noShow: { sources: [ewNf("§ 28 Abs. 1 und 3", "S. 766")] },
     retake: {
@@ -33,7 +45,12 @@ export const EW_NF_GENERAL_PARTS: readonly ExamProcedure[] = [
       sources: [ewNf("§ 23 Abs. 1, 2 und 6", "S. 764 f.")],
     },
     // A module exam of several parts passes only when each part does (§ 22 Abs. 1 as amended 2018).
-    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [ewNf("§ 19 Abs. 3 S. 2", "S. 762"), ewNf2018("Nr. 3 (§ 22 Abs. 1)", "S. 695")] },
+    passing: {
+      passedUpTo: 4,
+      averageDecimals: 2,
+      averageCut: true,
+      sources: [ewNf("§ 19 Abs. 3 S. 2", "S. 762"), ewNf2018("Nr. 3 (§ 22 Abs. 1)", "S. 695")],
+    },
     inspection: { withinWeeks: 4, sources: [ewNf("§ 31 Abs. 1", "S. 768")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [ewNf("§ 15 Abs. 4", "S. 760")] },

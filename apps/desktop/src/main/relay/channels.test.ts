@@ -12,7 +12,11 @@ import { relayHttp } from "../../../../mobile/src/native/relayHttp";
 import { relayKeychain } from "../../../../mobile/src/services/relay/keychain";
 import { RELAY_ORIGIN } from "../../../../mobile/src/services/relay/relayBackend";
 import { holdsSecret, tokenSecrets } from "../../../../mobile/src/services/relay/testing/leaks";
-import { relayPlatformForTests, relayWorld, type RelayWorld } from "../../../../mobile/src/services/relay/testing/relayWorld";
+import {
+  relayPlatformForTests,
+  relayWorld,
+  type RelayWorld,
+} from "../../../../mobile/src/services/relay/testing/relayWorld";
 import { CHANNELS } from "../../channels";
 import { mainPc, memoryVault } from "./testing/mainPc";
 
@@ -28,7 +32,14 @@ async function phoneOf() {
   const secrets = memorySecretStore();
   const space = await world.connect(secrets);
   const http = relayHttp(world.fake.origin, world.fetch());
-  const keeper = relayKeeper({ http, platform: relayPlatformForTests, secrets, clock: world.clock, creation: noCreation("unsupported"), onError: (e) => void world.errors.push(e) });
+  const keeper = relayKeeper({
+    http,
+    platform: relayPlatformForTests,
+    secrets,
+    clock: world.clock,
+    creation: noCreation("unsupported"),
+    onError: (e) => void world.errors.push(e),
+  });
   await sendLabel({ http, platform: relayPlatformForTests }, space, "iPhone");
   const code = async () => {
     const issued = await keeper.issueCode("iPhone");
@@ -66,7 +77,8 @@ describe("Windows relay channels (rule 10)", () => {
     expect(await pc.call(CHANNELS.relayCreate, "Windows-PC", false, 1)).toEqual({ kind: "created" });
     const made = (await relayKeychain(pc.vault).space())!;
 
-    const textOf = (answers: typeof pc.answers) => JSON.stringify(answers, (_k, v: unknown) => (v instanceof Uint8Array ? Array.from(v) : v));
+    const textOf = (answers: typeof pc.answers) =>
+      JSON.stringify(answers, (_k, v: unknown) => (v instanceof Uint8Array ? Array.from(v) : v));
     const allText = textOf(pc.answers);
     for (const held of [space, made]) {
       expect(holdsSecret(allText, held.key)).toBe(false);

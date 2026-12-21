@@ -59,13 +59,19 @@ const release = prepareRelease({ git, env: process.env });
 if (!release.build) refuse(release.lines);
 const { commit, env } = release;
 const version = appVersion(readFileSync(join(root, "apps/mobile/app.config.ts"), "utf8"));
-say(`Studium Autopilot ${version} (package ${storeVersion(version)}) from ${commit}${placeholder ? ", PLACEHOLDER identity: not for submission" : ""}`);
+say(
+  `Studium Autopilot ${version} (package ${storeVersion(version)}) from ${commit}${placeholder ? ", PLACEHOLDER identity: not for submission" : ""}`,
+);
 
 // Unsigned: the Store signs it. electron-builder would sign with a certificate these name.
-for (const name of ["CSC_LINK", "CSC_KEY_PASSWORD", "CSC_NAME", "WIN_CSC_LINK", "WIN_CSC_KEY_PASSWORD"]) delete process.env[name];
+for (const name of ["CSC_LINK", "CSC_KEY_PASSWORD", "CSC_NAME", "WIN_CSC_LINK", "WIN_CSC_KEY_PASSWORD"])
+  delete process.env[name];
 Object.assign(process.env, NO_SIGNING_SEARCH);
 
-const web = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--web", "--release"], { env, stdio: "inherit" });
+const web = spawnSync(process.execPath, [join(here, "scripts/build.mjs"), "--web", "--release"], {
+  env,
+  stdio: "inherit",
+});
 if (web.status !== 0) process.exit(web.status ?? 1);
 
 // `artifacts/` is ignored by git and the lint; `dist/` would end up inside the package.
@@ -75,15 +81,33 @@ const icon = join(root, "apps/mobile/assets/icon.png");
 const assets = join(work, "build");
 const tiles = writeTiles(icon, assets);
 say(`${tiles.files.length} tile images drawn from ${icon}, background ${tiles.backgroundColor}`);
-const config = storeConfig({ version, commit, icon, output: join(work, "out"), assets, identity, placeholder, backgroundColor: tiles.backgroundColor });
-const built = await buildPackage({ projectDir: here, targets: Platform.WINDOWS.createTarget(), config, publish: "never" });
+const config = storeConfig({
+  version,
+  commit,
+  icon,
+  output: join(work, "out"),
+  assets,
+  identity,
+  placeholder,
+  backgroundColor: tiles.backgroundColor,
+});
+const built = await buildPackage({
+  projectDir: here,
+  targets: Platform.WINDOWS.createTarget(),
+  config,
+  publish: "never",
+});
 const appx = built.find((path) => path.endsWith(".appx"));
 if (!appx) throw new Error(`dist:store: no package among ${built.join(", ")}`);
 
 // Windows' own tar reads zip, which an AppX is.
 const unpacked = join(work, "unpacked");
 mkdirSync(unpacked, { recursive: true });
-const tar = spawnSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", appx, "-C", unpacked], { stdio: "inherit" });
+const tar = spawnSync(
+  join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"),
+  ["-xf", appx, "-C", unpacked],
+  { stdio: "inherit" },
+);
 if (tar.status !== 0) refuse([`unpacking ${appx} failed`]);
 // A package stores its file names percent-encoded (`Studium%20Autopilot.exe`), as makeappx writes them; tar keeps them so.
 // A name whose `%` escapes nothing (a literal `%` the package kept) stays as it is.
@@ -105,20 +129,34 @@ decodeNames(unpacked);
 const problems = [];
 const manifest = readFileSync(join(unpacked, "AppxManifest.xml"), "utf8");
 problems.push(...manifestProblems(manifest, { identity, version, backgroundColor: tiles.backgroundColor }));
-const packed = new Map(readdirSync(join(unpacked, "assets")).map((file) => [file, readFileSync(join(unpacked, "assets", file))]));
+const packed = new Map(
+  readdirSync(join(unpacked, "assets")).map((file) => [file, readFileSync(join(unpacked, "assets", file))]),
+);
 const generated = new Map(tiles.files.map((path) => [basename(path), readFileSync(path)]));
 problems.push(...assetProblems({ packed, generated, specs: tileSpecs(), named: manifestImages(manifest) }));
 const asar = join(unpacked, "app", "resources", "app.asar");
 const files = [...asarFiles(asar).keys()];
-problems.push(...packedFileProblems(files, builderConfig({ version, commit, icon, include: null, output: work }).files));
+problems.push(
+  ...packedFileProblems(files, builderConfig({ version, commit, icon, include: null, output: work }).files),
+);
 const kinds = buildKinds(extractFile(asar, "dist/main.cjs").toString("utf8"));
 if (kinds.join() !== "release") problems.push(`main.cjs is built as ${JSON.stringify(kinds)}, not the release`);
 const wire = await getCurrentFuseWire(join(unpacked, "app", "Studium Autopilot.exe"));
-const fuses = Object.fromEntries(Object.entries(fuseStates(FUSES)).map(([name]) => [name, wire[FuseV1Options[name]] === 49 ? "on" : wire[FuseV1Options[name]] === 48 ? "off" : "absent"]));
-for (const [name, state] of Object.entries(fuseStates(FUSES))) if (fuses[name] !== state) problems.push(`fuse ${name} ${fuses[name]}, not ${state}`);
-for (const name of ["AppxSignature.p7x", "app/resources/app-update.yml"]) if (existsSync(join(unpacked, name))) problems.push(`the package has ${name}`);
-if (problems.length > 0) refuse(["the package isn't as store.mjs describes it:", ...problems.map((line) => `  ${line}`)]);
-say(`checked ${unpacked}: manifest, ${packed.size} images, ${files.length} files in app.asar, main.cjs built as release, ${Object.keys(fuses).length} fuses as set, unsigned`);
+const fuses = Object.fromEntries(
+  Object.entries(fuseStates(FUSES)).map(([name]) => [
+    name,
+    wire[FuseV1Options[name]] === 49 ? "on" : wire[FuseV1Options[name]] === 48 ? "off" : "absent",
+  ]),
+);
+for (const [name, state] of Object.entries(fuseStates(FUSES)))
+  if (fuses[name] !== state) problems.push(`fuse ${name} ${fuses[name]}, not ${state}`);
+for (const name of ["AppxSignature.p7x", "app/resources/app-update.yml"])
+  if (existsSync(join(unpacked, name))) problems.push(`the package has ${name}`);
+if (problems.length > 0)
+  refuse(["the package isn't as store.mjs describes it:", ...problems.map((line) => `  ${line}`)]);
+say(
+  `checked ${unpacked}: manifest, ${packed.size} images, ${files.length} files in app.asar, main.cjs built as release, ${Object.keys(fuses).length} fuses as set, unsigned`,
+);
 
 let result = appx;
 if (!placeholder) {

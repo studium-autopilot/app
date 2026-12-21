@@ -24,7 +24,9 @@ const degree = (thesis: string): ProgrammeCatalog => ({
 });
 
 const allocation = (catalog: ProgrammeCatalog) =>
-  studyProgress(studyData({ catalog, profile: profile({ studyStart: "WS 2026/27" }) }), "2026-12-14").milestones.find((m) => m.kind === "thesisAllocation");
+  studyProgress(studyData({ catalog, profile: profile({ studyStart: "WS 2026/27" }) }), "2026-12-14").milestones.find(
+    (m) => m.kind === "thesisAllocation",
+  );
 
 describe("the thesis topic round in a degree made of parts", () => {
   it("follows the part that holds the thesis, as the rules card does, not the first part's", () => {

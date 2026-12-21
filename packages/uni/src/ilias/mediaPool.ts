@@ -65,7 +65,8 @@ const PREVIEW = /^\s*il\.MediaPool\.preview\('(\d+)'\)/;
 const FOOTER = /^\((\d+)\s*-\s*(\d+)\s+(?:von|of)\s+(\d+)\)$/;
 /** ILIAS shows every pool file as "(0 Bytes)", so the size says nothing; name and format are real (12.11.2026). */
 const SIZE = /\s*\(\s*[\d.,]+\s*[KMGT]?i?B(?:ytes?)?\s*\)/g;
-const LOCAL_FILE = /Lokale Datei:\s*(.+?)\s*\(\s*[\d.,]+\s*[KMGT]?i?B(?:ytes?)?\s*\)\s*,\s*Format:\s*([\w.+-]+\/[\w.+-]+)/;
+const LOCAL_FILE =
+  /Lokale Datei:\s*(.+?)\s*\(\s*[\d.,]+\s*[KMGT]?i?B(?:ytes?)?\s*\)\s*,\s*Format:\s*([\w.+-]+\/[\w.+-]+)/;
 const INFO_SCAN_MAX = 500;
 
 const digits = (value: string | null) => (value !== null && /^\d+$/.test(value) ? value : null);
@@ -123,19 +124,36 @@ function mediaInfo(infos: readonly ElementNode[]): { facts: string[]; notes: str
   const facts: string[] = [];
   const notes: string[] = [];
   for (const info of infos) {
-    const parts = info.children.filter((node): node is ElementNode => isElement(node, "div") || isElement(node, "strong"));
+    const parts = info.children.filter(
+      (node): node is ElementNode => isElement(node, "div") || isElement(node, "strong"),
+    );
     for (const div of parts) if (div.name === "div" && textOf(div)) notes.push(passwordFree(textOf(div)));
     const text = textBesides(info, parts).slice(0, INFO_SCAN_MAX);
     const local = LOCAL_FILE.exec(text);
-    const more = local ? text.slice(local.index + local[0].length).replace(/^\s*,\s*/, "").replace(SIZE, "").trim() : "";
+    const more = local
+      ? text
+          .slice(local.index + local[0].length)
+          .replace(/^\s*,\s*/, "")
+          .replace(SIZE, "")
+          .trim()
+      : "";
     const written = local ? [local[1] ?? "", local[2] ?? "", more] : [text.replace(SIZE, "").trim()];
     facts.push(...written.filter((fact) => fact && !/deliver\.php/i.test(fact)));
   }
   return { facts: [...new Set(facts)], notes };
 }
 
-const bare = { refId: null, extension: null, size: null, modified: null, version: null, blockTitle: "", parentSessionRefId: null,
-  session: null, member: null } as const;
+const bare = {
+  refId: null,
+  extension: null,
+  size: null,
+  modified: null,
+  version: null,
+  blockTitle: "",
+  parentSessionRefId: null,
+  session: null,
+  member: null,
+} as const;
 
 /** One row as an item, or a reason it isn't one this reader knows. */
 function readRow(row: ElementNode, pageUrl: string, refId: string): ContainerItem | "untitled" | "foreign" {
@@ -147,15 +165,39 @@ function readRow(row: ElementNode, pageUrl: string, refId: string): ContainerIte
     if (preview) {
       const infos = findAll(cell, (e) => hasClass(e, "il_info"));
       const { facts, notes } = mediaInfo(infos);
-      const type = /\/icon_([a-z0-9]+)\.svg/i.exec(attr(findFirst(row, (e) => e.name === "img"), "src"))?.[1]?.toLowerCase() ?? "";
-      return { ...bare, id: poolNodeId(refId, preview), type, kind: "link", title, url: poolUrl(origin, "showPreview", refId, preview),
-        description: [textBesides(cell, [link, ...infos]), ...notes].filter(Boolean).join("\n"), properties: facts };
+      const type =
+        /\/icon_([a-z0-9]+)\.svg/i
+          .exec(
+            attr(
+              findFirst(row, (e) => e.name === "img"),
+              "src",
+            ),
+          )?.[1]
+          ?.toLowerCase() ?? "";
+      return {
+        ...bare,
+        id: poolNodeId(refId, preview),
+        type,
+        kind: "link",
+        title,
+        url: poolUrl(origin, "showPreview", refId, preview),
+        description: [textBesides(cell, [link, ...infos]), ...notes].filter(Boolean).join("\n"),
+        properties: facts,
+      };
     }
     const folder = folderLink(link, pageUrl);
     if (!folder) continue;
     if (folder.ref !== refId) return "foreign";
-    return { ...bare, id: poolNodeId(refId, folder.id), type: "mepfold", kind: "folder", title,
-      url: poolUrl(origin, "listMedia", refId, folder.id), description: textBesides(cell, [link]), properties: [] };
+    return {
+      ...bare,
+      id: poolNodeId(refId, folder.id),
+      type: "mepfold",
+      kind: "folder",
+      title,
+      url: poolUrl(origin, "listMedia", refId, folder.id),
+      description: textBesides(cell, [link]),
+      properties: [],
+    };
   }
   return "untitled";
 }
@@ -190,7 +232,11 @@ function nextRowsUrl(center: ElementNode, pageUrl: string, to: number): string |
  * disabled "zurück" as a footer (measured on a pool's "allMedia" table, 12.11.2026).
  */
 function footerRows(center: ElementNode): PoolRows | "none" | null {
-  const ranges = new Set(findAll(center, (e) => hasClass(e, "ilTableFootLight")).map(textOf).filter((text) => FOOTER.test(text)));
+  const ranges = new Set(
+    findAll(center, (e) => hasClass(e, "ilTableFootLight"))
+      .map(textOf)
+      .filter((text) => FOOTER.test(text)),
+  );
   if (ranges.size === 0) return "none";
   const match = ranges.size === 1 ? FOOTER.exec([...ranges][0] ?? "") : null;
   return match ? { from: Number(match[1]), to: Number(match[2]), total: Number(match[3]) } : null;
@@ -198,7 +244,8 @@ function footerRows(center: ElementNode): PoolRows | "none" | null {
 
 /** A body row of an empty table: one cell with a message, no link. */
 const isMessageRow = (row: ElementNode) =>
-  row.children.filter((c) => c.type === "element" && (c.name === "td" || c.name === "th")).length === 1 && !findFirst(row, (e) => e.name === "a");
+  row.children.filter((c) => c.type === "element" && (c.name === "td" || c.name === "th")).length === 1 &&
+  !findFirst(row, (e) => e.name === "a");
 
 export function readMediaPool(root: ElementNode, url: string, options: PoolReadOptions): Read<PoolPage> {
   const centerColumn = byId(root, "il_center_col");
@@ -214,7 +261,8 @@ export function readMediaPool(root: ElementNode, url: string, options: PoolReadO
   if (tab && !hasClass(tab, "active")) return unknown("mismatch=tab");
   const trail = breadcrumbIds(page.center, url, options.refId);
   if (trail === null) return unknown("pool=breadcrumb");
-  if ((trail.length > 1 ? (trail[trail.length - 1] ?? null) : null) !== options.folderId) return unknown("mismatch=folder");
+  if ((trail.length > 1 ? (trail[trail.length - 1] ?? null) : null) !== options.folderId)
+    return unknown("mismatch=folder");
 
   const table = tables.length === 1 ? tables[0] : undefined;
   if (!table) return unknown("pool=table");
@@ -229,7 +277,8 @@ export function readMediaPool(root: ElementNode, url: string, options: PoolReadO
     const item = readRow(row, url, options.refId);
     if (typeof item === "string") return unknown(`pool=${item}`);
     // A folder that is this page or one above it would make the tree a cycle: ILIAS showed something else.
-    if (item.type === "mepfold" && ancestors.has(item.id.slice(item.id.lastIndexOf(":") + 1))) return unknown("pool=cycle");
+    if (item.type === "mepfold" && ancestors.has(item.id.slice(item.id.lastIndexOf(":") + 1)))
+      return unknown("pool=cycle");
     if (items.some((known) => known.id === item.id)) return unknown("pool=duplicate");
     items.push(item);
   }
@@ -237,7 +286,9 @@ export function readMediaPool(root: ElementNode, url: string, options: PoolReadO
   const footer = footerRows(page.center);
   if (footer === null) return unknown("pool=footer");
   const rows = footer === "none" || footer.total === 0 ? null : footer;
-  if (rows === null ? items.length > 0 : rows.from < 1 || rows.to > rows.total || rows.to - rows.from + 1 !== items.length) {
+  if (
+    rows === null ? items.length > 0 : rows.from < 1 || rows.to > rows.total || rows.to - rows.from + 1 !== items.length
+  ) {
     return unknown("pool=footer");
   }
   const next = rows && rows.to < rows.total ? nextRowsUrl(page.center, url, rows.to) : null;

@@ -13,7 +13,10 @@ import { assistantLine, deletedDecks, undoToast } from "./assistantLine";
  * for changes when it gets focus and its last word is a minute old (`checkPlanChanges`).
  */
 export function AssistantChangesLine({ inset = false, decks = false }: { inset?: boolean; decks?: boolean }) {
-  const { assistantChanges, connector } = useSnapshotSelector((s) => ({ assistantChanges: s.assistantChanges, connector: s.connector }), shallowEqual);
+  const { assistantChanges, connector } = useSnapshotSelector(
+    (s) => ({ assistantChanges: s.assistantChanges, connector: s.connector }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();
@@ -31,7 +34,9 @@ export function AssistantChangesLine({ inset = false, decks = false }: { inset?:
   };
   return (
     <NoticeLine text={line.meta ? keepParts(`${line.title}: ${line.meta}`) : line.title} inset={inset}>
-      {line.undoable ? <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} /> : null}
+      {line.undoable ? (
+        <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} />
+      ) : null}
       <Button label="OK" variant="quiet" small disabled={busy} onPress={() => void actions.dismissAssistantChanges()} />
     </NoticeLine>
   );

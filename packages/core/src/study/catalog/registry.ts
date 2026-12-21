@@ -28,7 +28,9 @@ export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ json: _json, ...p
  * The programmes a student picks, or finds in the university's list: every catalog but a Lehramt degree's Bildungswissenschaften,
  * a Studienbereich and no Studiengang, whose slot the degree fills by itself (`degreeOf`).
  */
-export const PICKABLE_PROGRAMMES: readonly Programme[] = PROGRAMMES.filter((programme) => programme.part?.role !== "education");
+export const PICKABLE_PROGRAMMES: readonly Programme[] = PROGRAMMES.filter(
+  (programme) => programme.part?.role !== "education",
+);
 
 /**
  * The student's programme: the profile's, `OTHER_PROGRAMME` for one the app has no catalog for yet, or EcoBA for a profile

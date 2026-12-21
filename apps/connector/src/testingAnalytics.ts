@@ -10,7 +10,8 @@ import type { AccountUsage } from "./healthRules";
 function databases(usage: AccountUsage): { max: { databaseSizeBytes: number }; dimensions: { databaseId: string } }[] {
   const largest = usage.d1DatabaseBytes;
   const sizes = [largest];
-  for (let rest = Math.max(0, usage.d1Bytes - largest); rest > 0; rest -= largest) sizes.push(largest > 0 ? Math.min(largest, rest) : rest);
+  for (let rest = Math.max(0, usage.d1Bytes - largest); rest > 0; rest -= largest)
+    sizes.push(largest > 0 ? Math.min(largest, rest) : rest);
   return sizes.map((size, index) => ({ max: { databaseSizeBytes: size }, dimensions: { databaseId: `db${index}` } }));
 }
 

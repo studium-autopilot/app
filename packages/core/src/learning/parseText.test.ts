@@ -9,13 +9,25 @@ const warnings = (text: string) => parseCardText(text).warnings.map((w) => `${w.
 describe("card text parser and cloze", () => {
   it("parses basic, reversed, multi-line ?, cloze, headings and skips front matter and code", () => {
     const text = [
-      "---", "code: X100", "---", "",
-      "```", "In code :: no card", "```", "",
+      "---",
+      "code: X100",
+      "---",
+      "",
+      "```",
+      "In code :: no card",
+      "```",
+      "",
       "## Ch 1",
-      "Q1 :: A1 ^k000001", "- Term ::: Def ^k000002", "",
-      "Long Q", "?", "Answer ^k000003", "",
+      "Q1 :: A1 ^k000001",
+      "- Term ::: Def ^k000002",
+      "",
+      "Long Q",
+      "?",
+      "Answer ^k000003",
+      "",
       "## Ch 2",
-      "The {{c1::cost}} of {{c2::unit::hint}}. ^k000004", "",
+      "The {{c1::cost}} of {{c2::unit::hint}}. ^k000004",
+      "",
       "Just a paragraph.",
     ].join("\n");
     expect(summary(text)).toEqual([
@@ -28,7 +40,9 @@ describe("card text parser and cloze", () => {
   });
 
   it("ignores :: inside words/code/formulas, strips invisible chars, and reports malformed lines", () => {
-    expect(summary("What is std::vector? :: A dynamic array")).toEqual([["basic", "What is std::vector?", "A dynamic array", null, null]]);
+    expect(summary("What is std::vector? :: A dynamic array")).toEqual([
+      ["basic", "What is std::vector?", "A dynamic array", null, null],
+    ]);
     expect(summary("Fr\u200Bage :: Ant\u202Ewort")).toEqual([["basic", "Frage", "Antwort", null, null]]);
     expect(warnings(":: missing front")).toEqual(["emptySide@1"]);
     expect(warnings("A :: B\n\n```\nunclosed :: x")).toEqual(["unclosedFence@3"]);
@@ -37,8 +51,15 @@ describe("card text parser and cloze", () => {
 
   it("derives card ids, faces, and cloze segments", () => {
     expect(cardsOfNote({ id: "k1", kind: "reversed", front: "A" }).map((c) => c.id)).toEqual(["k1", "k1-r"]);
-    expect(cardsOfNote({ id: "k1", kind: "cloze", front: "{{c2::b}} {{c1::a}}" }).map((c) => c.id)).toEqual(["k1-c1", "k1-c2"]);
-    expect(cardFace({ kind: "reversed", front: "C", back: "D" }, 1)).toEqual({ kind: "text", prompt: "D", answer: "C" });
+    expect(cardsOfNote({ id: "k1", kind: "cloze", front: "{{c2::b}} {{c1::a}}" }).map((c) => c.id)).toEqual([
+      "k1-c1",
+      "k1-c2",
+    ]);
+    expect(cardFace({ kind: "reversed", front: "C", back: "D" }, 1)).toEqual({
+      kind: "text",
+      prompt: "D",
+      answer: "C",
+    });
     expect(clozeSegments("The {{c1::Paris::city}}.", 1)).toEqual([
       { kind: "text", text: "The " },
       { kind: "gap", number: 1, text: "Paris", hint: "city", active: true },

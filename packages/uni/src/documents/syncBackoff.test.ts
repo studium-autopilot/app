@@ -13,7 +13,10 @@ const HOUR = 3_600_000;
 describe("syncDocuments at once, backoff", () => {
   it("records a 429/5xx a piece got also when another piece fails beside it", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    oneCourse(h, [
+      { ref: "20", type: "fold", title: "A" },
+      { ref: "21", type: "fold", title: "B" },
+    ]);
     serve(h, "20", "fold", []);
     serve(h, "21", "fold", []);
     h.ilias.latencyMs = SECOND;
@@ -38,7 +41,10 @@ describe("syncDocuments at once, backoff", () => {
 
   it("stores a 429/5xx's backoff the moment a piece gets it, before the others finish, and counts the run once", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    oneCourse(h, [
+      { ref: "20", type: "fold", title: "A" },
+      { ref: "21", type: "fold", title: "B" },
+    ]);
     serve(h, "20", "fold", []);
     serve(h, "21", "fold", []);
     h.ilias.latencyMs = SECOND;
@@ -64,7 +70,8 @@ describe("syncDocuments at once, backoff", () => {
 
   it("stores a download's 429 backoff before that download has cleaned up", async () => {
     const { h, answered } = filesAtOnce((index) =>
-      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } },
+    );
     // The refused download's temporary file takes 5 s to go: what is stored a second into it is what a kill then would leave.
     let stored: number | null | undefined;
     const remove = h.fs.remove.bind(h.fs);
@@ -104,7 +111,8 @@ describe("syncDocuments at once, backoff", () => {
 
   it("counts the run once when the download that got its 429 fails to give its row back", async () => {
     const { h, answered, refs } = filesAtOnce((index) =>
-      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } });
+      index > 0 ? { latencyMs: 3 * SECOND, reply: null } : { latencyMs: SECOND, reply: { status: 429, body: "" } },
+    );
     const put = h.store.putDocument.bind(h.store);
     h.store.putDocument = async (row) => {
       if (answered.has(0) && row.id === refs.get(0)) throw new Error("disk full");
@@ -135,7 +143,12 @@ describe("syncDocuments at once, backoff", () => {
     const row = h.store.dump().containers.find((container) => container.id === "20");
     if (!row) throw new Error("fixture: folder 20");
     h.fs.failMove = (from) => from.endsWith(".renaming");
-    expect(await relocateContainer({ fs: h.fs, store: h.store, tree: await loadTree(h.store) }, row, { ...row, name: "folien" })).toBe(false);
+    expect(
+      await relocateContainer({ fs: h.fs, store: h.store, tree: await loadTree(h.store) }, row, {
+        ...row,
+        name: "folien",
+      }),
+    ).toBe(false);
     h.fs.failMove = null;
     await h.store.updateSyncState((state) => ({ ...state, backoffUntil: h.clock.now() + HOUR }));
     const report = await h.sync();
@@ -146,7 +159,10 @@ describe("syncDocuments at once, backoff", () => {
 
   it("never counts back the 429/5xx runs a tap counted while the sync ran", async () => {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    oneCourse(h, [
+      { ref: "20", type: "fold", title: "A" },
+      { ref: "21", type: "fold", title: "B" },
+    ]);
     serve(h, "20", "fold", []);
     serve(h, "21", "fold", []);
     h.ilias.latencyMs = SECOND;
@@ -168,7 +184,10 @@ describe("syncDocuments at once, backoff", () => {
   /** Folder 20 answers first with a 503 and no Retry-After (15 min by the fallback); folder 21 later with a 429 of `seconds`. */
   async function twoStops(seconds: number) {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }, { ref: "21", type: "fold", title: "B" }]);
+    oneCourse(h, [
+      { ref: "20", type: "fold", title: "A" },
+      { ref: "21", type: "fold", title: "B" },
+    ]);
     serve(h, "20", "fold", []);
     serve(h, "21", "fold", []);
     h.ilias.latencyMs = SECOND;
@@ -178,11 +197,14 @@ describe("syncDocuments at once, backoff", () => {
     h.ilias.latencyMs = (request) => (/ref_id=21\b/.test(request.url) ? 3 * SECOND : SECOND);
     h.ilias.intercept = (request) => {
       if (/ref_id=20\b/.test(request.url)) return { status: 503, body: "" };
-      if (/ref_id=21\b/.test(request.url)) return { status: 429, headers: { "retry-after": String(seconds) }, body: "" };
+      if (/ref_id=21\b/.test(request.url))
+        return { status: 429, headers: { "retry-after": String(seconds) }, body: "" };
       return null;
     };
     const report = await h.sync();
-    return report.stop?.reason === "unavailable" ? { status: report.stop.status, backoffMs: report.stop.until - report.finishedAt } : report.stop;
+    return report.stop?.reason === "unavailable"
+      ? { status: report.stop.status, backoffMs: report.stop.until - report.finishedAt }
+      : report.stop;
   }
 
   it("keeps the longest backoff of pieces that stopped at once, a missing Retry-After by its fallback", async () => {
@@ -194,9 +216,15 @@ describe("syncDocuments at once, backoff", () => {
    * Folders 20, 21 and 22 at once, a day after they were listed: `answer` gives each folder's latency and reply; the run's report,
    * its backoff and the stored count of 429/5xx runs in a row come back. `tapAt`: the folder whose answer a tap's 503 comes with.
    */
-  async function withTap(tapAt: string, answer: Record<string, [number, { status: number; headers?: Record<string, string>; body: string } | null]>) {
+  async function withTap(
+    tapAt: string,
+    answer: Record<string, [number, { status: number; headers?: Record<string, string>; body: string } | null]>,
+  ) {
     const h = createHarness({ network: THROTTLE.ilias });
-    oneCourse(h, ["20", "21", "22"].map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })));
+    oneCourse(
+      h,
+      ["20", "21", "22"].map((ref) => ({ ref, type: "fold" as const, title: `Ordner ${ref}` })),
+    );
     for (const ref of ["20", "21", "22"]) serve(h, ref, "fold", []);
     h.ilias.latencyMs = SECOND;
     await h.sync();
@@ -219,16 +247,21 @@ describe("syncDocuments at once, backoff", () => {
 
   it("counts the run after a tap's 429/5xx that came before its own first one", async () => {
     // The tap's 503 comes with 21 at 1 s (the first in a row); 22's 503 at 3 s is the second: 30 min by the fallback.
-    expect(await withTap("21", { 21: [SECOND, null], 22: [3 * SECOND, { status: 503, body: "" }] }))
-      .toEqual({ status: 503, backoffMs: 30 * 60_000, runs: 2 });
+    expect(await withTap("21", { 21: [SECOND, null], 22: [3 * SECOND, { status: 503, body: "" }] })).toEqual({
+      status: 503,
+      backoffMs: 30 * 60_000,
+      runs: 2,
+    });
   });
 
   it("measures every answer by the count a tap raised: a missing Retry-After can then outlast one given", async () => {
     // 20: a 429 for 20 min at 1 s (the run is the first in a row); a tap counts the second at 2 s; 22's 503 at 3 s: 30 min.
-    expect(await withTap("21", {
-      20: [SECOND, { status: 429, headers: { "retry-after": "1200" }, body: "" }],
-      21: [2 * SECOND, null],
-      22: [3 * SECOND, { status: 503, body: "" }],
-    })).toEqual({ status: 503, backoffMs: 30 * 60_000, runs: 2 });
+    expect(
+      await withTap("21", {
+        20: [SECOND, { status: 429, headers: { "retry-after": "1200" }, body: "" }],
+        21: [2 * SECOND, null],
+        22: [3 * SECOND, { status: 503, body: "" }],
+      }),
+    ).toEqual({ status: 503, backoffMs: 30 * 60_000, runs: 2 });
   });
 });

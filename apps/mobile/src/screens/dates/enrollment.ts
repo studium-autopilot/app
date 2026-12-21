@@ -35,9 +35,14 @@ export interface CourseRef {
  */
 export function enrollmentEvents(windows: readonly StudyEvent[], course: CourseRef): StudyEvent[] {
   const ofKind = windows.filter(
-    (e) => e.course !== undefined && e.course.semester === course.semester && e.course.kind === course.kind && e.moduleCode === course.moduleCode,
+    (e) =>
+      e.course !== undefined &&
+      e.course.semester === course.semester &&
+      e.course.kind === course.kind &&
+      e.moduleCode === course.moduleCode,
   );
-  const titled = course.title === undefined ? ofKind : ofKind.filter((e) => titleKey(e.title) === titleKey(course.title ?? ""));
+  const titled =
+    course.title === undefined ? ofKind : ofKind.filter((e) => titleKey(e.title) === titleKey(course.title ?? ""));
   const pool = titled.length || course.source !== "alma" ? titled : ofKind;
   const own = pool.filter((e) => e.course?.group !== undefined && e.course.group === course.group);
   return own.length ? own : pool.filter((e) => e.course?.group === undefined);
@@ -73,16 +78,35 @@ export function enrollmentLine(
 ): EnrollmentLine | null {
   const shown = windows.filter((e) => e.registration !== undefined && !eventStateOf(states, e.id)?.hidden);
   const phase = (e: StudyEvent) => (e.registration ? phaseOf(e, today) : "closed");
-  const open = shown.filter((e) => phase(e) === "open").sort((a, b) => compareText(b.registration?.until ?? "", a.registration?.until ?? ""))[0];
-  const next = shown.filter((e) => phase(e) === "upcoming").sort((a, b) => compareText(a.registration?.from ?? "", b.registration?.from ?? ""))[0];
+  const open = shown
+    .filter((e) => phase(e) === "open")
+    .sort((a, b) => compareText(b.registration?.until ?? "", a.registration?.until ?? ""))[0];
+  const next = shown
+    .filter((e) => phase(e) === "upcoming")
+    .sort((a, b) => compareText(a.registration?.from ?? "", b.registration?.from ?? ""))[0];
   const event = open ?? next;
   const window = event?.registration;
   if (!event || !window) return null;
-  const at = (day: IsoDate, minute: number | undefined) => `${shortDate(day, today)}${minute !== undefined ? `, ${time(minute)}` : ""}`;
+  const at = (day: IsoDate, minute: number | undefined) =>
+    `${shortDate(day, today)}${minute !== undefined ? `, ${time(minute)}` : ""}`;
   const isIn = registered.has(event.id);
   const place = event.place ?? null;
   if (open && window.until !== undefined)
-    return { event, text: `Anmeldung bis ${at(window.until, window.untilMinute)}`, distance: distance(window.until, today), place, soon: !isIn && endsSoon(window.until, today), registered: isIn };
+    return {
+      event,
+      text: `Anmeldung bis ${at(window.until, window.untilMinute)}`,
+      distance: distance(window.until, today),
+      place,
+      soon: !isIn && endsSoon(window.until, today),
+      registered: isIn,
+    };
   if (window.from === undefined) return null;
-  return { event, text: `Anmeldung ab ${at(window.from, window.fromMinute)}`, distance: distance(window.from, today), place, soon: false, registered: isIn };
+  return {
+    event,
+    text: `Anmeldung ab ${at(window.from, window.fromMinute)}`,
+    distance: distance(window.from, today),
+    place,
+    soon: false,
+    registered: isIn,
+  };
 }

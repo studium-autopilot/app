@@ -69,10 +69,7 @@ export function withoutFragment(url: string): string {
 export function isAllowedUrl(url: string, hosts: readonly string[]): boolean {
   const parsed = parseUrl(url);
   return (
-    parsed !== null &&
-    parsed.scheme === "https" &&
-    SAFE_AUTHORITY.test(parsed.authority) &&
-    hosts.includes(parsed.host)
+    parsed !== null && parsed.scheme === "https" && SAFE_AUTHORITY.test(parsed.authority) && hosts.includes(parsed.host)
   );
 }
 

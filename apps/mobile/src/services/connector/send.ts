@@ -43,7 +43,10 @@ export function sendSnapshot(rt: Runtime, snapshot: AppSnapshot, first = false):
   const current = running.get(rt);
   if (current) return current;
   const run = send(rt, snapshot, first)
-    .then((): SendResult => "done", (error: unknown) => broken(rt, error))
+    .then(
+      (): SendResult => "done",
+      (error: unknown) => broken(rt, error),
+    )
     .finally(() => running.delete(rt));
   running.set(rt, run);
   return run;
@@ -128,7 +131,8 @@ async function send(rt: Runtime, snapshot: AppSnapshot, first: boolean): Promise
   const sent = listingSent(rt);
   const answer = await client.upload(link, sealed);
   if (!live()) return;
-  if (answer.kind === "ok") return heard(rt, answer.value, sent, { ...afterUpload(rt.device.connector, now, today, hash), ...kept });
+  if (answer.kind === "ok")
+    return heard(rt, answer.value, sent, { ...afterUpload(rt.device.connector, now, today, hash), ...kept });
   if (answer.kind === "gone") return forgetLink(rt);
   if (answer.kind === "limited") return setConnector(rt, { waitUntil: now + answer.retryAfter * 1000 });
   return setConnector(rt, { problem: problemOf(answer) });

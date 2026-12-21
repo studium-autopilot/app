@@ -10,7 +10,11 @@ import type { DocumentRow } from "./types";
  * time (an edit that kept the size, or an app or iCloud that only touched the file), and rows from before the time was recorded:
  * the content decides.
  */
-export async function isSyncedFile(fs: FileSystem, path: string, row: Pick<DocumentRow, "bytes" | "sha256" | "fileModifiedAt">): Promise<boolean> {
+export async function isSyncedFile(
+  fs: FileSystem,
+  path: string,
+  row: Pick<DocumentRow, "bytes" | "sha256" | "fileModifiedAt">,
+): Promise<boolean> {
   const size = await fs.size(path);
   if (size === null || row.sha256 === null || size !== row.bytes) return false;
   if (row.fileModifiedAt !== null && (await fs.modifiedAt(path)) === row.fileModifiedAt) return true;

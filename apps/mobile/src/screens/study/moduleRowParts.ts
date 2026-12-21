@@ -1,6 +1,15 @@
 import { isDone, type Exam, type GradeScale, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
 import type { RowState } from "../../ui";
-import { ects, guessState, joinParts, keepParts, markLabel, ORIENTATION_LABEL, shortDate, typeset } from "../../ui/text";
+import {
+  ects,
+  guessState,
+  joinParts,
+  keepParts,
+  markLabel,
+  ORIENTATION_LABEL,
+  shortDate,
+  typeset,
+} from "../../ui/text";
 import { rowPills, type ModuleItem } from "./studyModel";
 
 /** What a module row of Studium draws (`ModuleRow`), in `DenseRow`'s slots. */
@@ -47,11 +56,19 @@ export function moduleRowParts(
 ): ModuleRowParts {
   const { code, short, title } = item.module;
   const status = item.state?.status ?? "open";
-  const graded: RowState[] = !choosable && item.state?.grade !== undefined && isDone(status) ? [{ label: markLabel(item.state.grade, scale), tone: "ink" }] : [];
+  const graded: RowState[] =
+    !choosable && item.state?.grade !== undefined && isDone(status)
+      ? [{ label: markLabel(item.state.grade, scale), tone: "ink" }]
+      : [];
   const coming = exam && exam.exam.date >= exam.today ? exam : null;
   const examStates: RowState[] = coming
     ? [
-        { label: keepParts(`${coming.exam.sitting === "resit" ? "Nachholprüfung" : "Prüfung"} ${shortDate(coming.exam.date, coming.today)}`), tone: "ink" },
+        {
+          label: keepParts(
+            `${coming.exam.sitting === "resit" ? "Nachholprüfung" : "Prüfung"} ${shortDate(coming.exam.date, coming.today)}`,
+          ),
+          tone: "ink",
+        },
         ...[guessState(coming.exam)].filter((state) => state !== null),
       ]
     : [];
@@ -59,13 +76,22 @@ export function moduleRowParts(
   // The name once: a catalog whose short name is the name says it only in the title.
   const named = short && short !== title ? title : null;
   const credits = ects(item.module.ects);
-  const meta = joinParts(largeText ? credits : null, orientation ? ORIENTATION_LABEL[orientation].short : null, named ? typeset(named) : null);
+  const meta = joinParts(
+    largeText ? credits : null,
+    orientation ? ORIENTATION_LABEL[orientation].short : null,
+    named ? typeset(named) : null,
+  );
   return {
     title: `${code} ${short ?? title}`,
     states,
     meta: meta ? keepParts(meta) : undefined,
     value: largeText ? undefined : credits,
-    accessibilityLabel: [`${code} ${title}`, ...states.map((state) => state.label), orientation ? ORIENTATION_LABEL[orientation].name : null, credits]
+    accessibilityLabel: [
+      `${code} ${title}`,
+      ...states.map((state) => state.label),
+      orientation ? ORIENTATION_LABEL[orientation].name : null,
+      credits,
+    ]
       .filter((part) => part !== null)
       .join(", "),
   };

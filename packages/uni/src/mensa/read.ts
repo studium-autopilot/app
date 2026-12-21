@@ -14,7 +14,15 @@ const MAX_PARTS = 12;
 const PART_MAX = 200;
 const LINE_MAX = 80;
 
-const MEAT: Readonly<Record<string, Meat>> = { F: "fish", G: "poultry", K: "veal", L: "lamb", R: "beef", S: "pork", W: "game" };
+const MEAT: Readonly<Record<string, Meat>> = {
+  F: "fish",
+  G: "poultry",
+  K: "veal",
+  L: "lamb",
+  R: "beef",
+  S: "pork",
+  W: "game",
+};
 
 /** The legend of the Studierendenwerk's allergen codes (its page "Allergene & Zusatzstoffe"); sub-codes ("Gl-a") count as their group. */
 const ALLERGEN: Readonly<Record<string, Allergen>> = {
@@ -36,8 +44,10 @@ const ALLERGEN: Readonly<Record<string, Allergen>> = {
 
 const UNRECOGNISED: MealPlanRead = { kind: "unrecognised" };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 /** A mark in brackets ("[S/R]", "[vegan ]") or of `icons`, split into its tokens. */
 const tokens = (mark: string): string[] => mark.split(/[\s/|,]+/).filter(Boolean);
@@ -97,7 +107,8 @@ function readMeal(entry: unknown): { date: string; meal: Meal } | null {
     if (part) parts.push(truncate(part, PART_MAX));
   }
   if (!parts.length) return null;
-  for (const mark of [...strings(entry.icons), ...strings(entry.filtersInclude), ...strings(entry.meats)]) tokens(mark).forEach((token) => addMark(marks, token));
+  for (const mark of [...strings(entry.icons), ...strings(entry.filtersInclude), ...strings(entry.meats)])
+    tokens(mark).forEach((token) => addMark(marks, token));
   return {
     date: entry.menuDate,
     meal: {

@@ -43,13 +43,21 @@ interface Target {
 }
 
 /** Ticks of other modules are ignored (neither matched nor lost). */
-export function matchTicks(ticks: readonly TickRecord[], list: ChapterList): { matched: TickMatch[]; lost: TickRecord[] } {
+export function matchTicks(
+  ticks: readonly TickRecord[],
+  list: ChapterList,
+): { matched: TickMatch[]; lost: TickRecord[] } {
   const chapters: Target[] = [];
   const parts: Target[] = [];
   for (const chapter of list.chapters) {
     chapters.push({ key: chapter.key, number: chapter.number, title: titleKey(chapter.title), parentTitle: null });
     for (const part of chapter.parts) {
-      parts.push({ key: part.key, number: part.number, title: titleKey(part.title), parentTitle: titleKey(chapter.title) });
+      parts.push({
+        key: part.key,
+        number: part.number,
+        title: titleKey(part.title),
+        parentTitle: titleKey(chapter.title),
+      });
     }
   }
   const byKey = new Map([...chapters, ...parts].map((t) => [t.key, t]));
@@ -71,7 +79,8 @@ export function matchTicks(ticks: readonly TickRecord[], list: ChapterList): { m
     const parentTitle = tick.parent ? titleKey(tick.parent.title) : null;
     for (const target of tick.parent ? parts : chapters) {
       if (target.title !== title || used.has(target.key)) continue;
-      const score = (parentTitle !== null && target.parentTitle === parentTitle ? 2 : 0) + (target.number === tick.number ? 1 : 0);
+      const score =
+        (parentTitle !== null && target.parentTitle === parentTitle ? 2 : 0) + (target.number === tick.number ? 1 : 0);
       pairs.push({ tick: index, target, score });
     }
   });

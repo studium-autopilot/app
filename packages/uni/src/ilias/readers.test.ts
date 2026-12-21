@@ -31,9 +31,14 @@ describe("readMemberships", () => {
     expect(result.value.groups.map((g) => g.refId)).toEqual(["2000044", "2000045"]);
     expect(JSON.stringify(result.value)).not.toContain("Igel42");
 
-    expect(readMemberships(parseHtml(memberships.split("il-item-title").join("c-title")), MEMBERSHIPS_URL).kind).toBe("unknown");
+    expect(readMemberships(parseHtml(memberships.split("il-item-title").join("c-title")), MEMBERSHIPS_URL).kind).toBe(
+      "unknown",
+    );
     expect(readMemberships(parseHtml(iliasLogin), MEMBERSHIPS_URL).kind).toBe("login");
-    expect(readMemberships(parseHtml(dashboard), MEMBERSHIPS_URL)).toMatchObject({ kind: "ok", value: { courses: [], groups: [] } });
+    expect(readMemberships(parseHtml(dashboard), MEMBERSHIPS_URL)).toMatchObject({
+      kind: "ok",
+      value: { courses: [], groups: [] },
+    });
   });
 });
 
@@ -50,9 +55,18 @@ describe("navigation and file names", () => {
 
     expect(logoutUrl(parseHtml(otherAccount), `${I}/ilias.php`)).toContain("cmd=doLogout");
     expect(logoutUrl(parseHtml(calendar), `${I}/ilias.php`)).toBe(`${I}/logout.php?lang=de`);
-    expect(logoutUrl(parseHtml('<ul class="il-maincontrols-metabar"><li><a href="https://example.org/ilias.php?cmd=doLogout">x</a></li></ul>'), `${I}/ilias.php`)).toBeNull();
+    expect(
+      logoutUrl(
+        parseHtml(
+          '<ul class="il-maincontrols-metabar"><li><a href="https://example.org/ilias.php?cmd=doLogout">x</a></li></ul>',
+        ),
+        `${I}/ilias.php`,
+      ),
+    ).toBeNull();
     expect(iliasTypeOf(`${I}/goto.php/fold/1`, "", "")).toBe("fold");
-    expect(iliasTypeOf("ilias.php?baseClass=ilObjPluginDispatchGUI&cmd=forward&ref_id=3", "x/icon_xvid.svg", "")).toBe("xvid");
+    expect(iliasTypeOf("ilias.php?baseClass=ilObjPluginDispatchGUI&cmd=forward&ref_id=3", "x/icon_xvid.svg", "")).toBe(
+      "xvid",
+    );
   });
 
   it("sanitizes reserved/invisible characters, Windows device names and length limits", () => {

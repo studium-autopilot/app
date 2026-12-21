@@ -17,8 +17,14 @@ function partsAdditional(own: readonly StudyRules[]): StudyRules["additional"] {
   if (caps.some((cap) => cap === null)) return null;
   const known = caps as NonNullable<StudyRules["additional"]>[];
   const limits = known.map((cap) => cap.maxEcts);
-  const maxEcts = limits.some((limit) => limit === null) ? null : limits.reduce<number>((total, limit) => total + (limit ?? 0), 0);
-  return { maxEcts, wording: "jeder Teil nach seiner eigenen Ordnung, zusammen", sources: known.flatMap((cap) => cap.sources) };
+  const maxEcts = limits.some((limit) => limit === null)
+    ? null
+    : limits.reduce<number>((total, limit) => total + (limit ?? 0), 0);
+  return {
+    maxEcts,
+    wording: "jeder Teil nach seiner eigenen Ordnung, zusammen",
+    sources: known.flatMap((cap) => cap.sources),
+  };
 }
 
 /** The frame and part ids of a composed catalog id; null for a catalog's own id. */
@@ -36,10 +42,17 @@ export function composedRules(catalogId: string, ruleOf: (id: string) => StudyRu
   const [head] = parts;
   if (!head || parts.some((rules) => rules === null)) return null;
   const own = parts as StudyRules[];
-  const earliest = own.flatMap((rules) => (rules.allExamsBy ? [rules.allExamsBy] : [])).sort((a, b) => a.studySemester - b.studySemester)[0] ?? null;
+  const earliest =
+    own
+      .flatMap((rules) => (rules.allExamsBy ? [rules.allExamsBy] : []))
+      .sort((a, b) => a.studySemester - b.studySemester)[0] ?? null;
   const first = <T>(pick: (rules: StudyRules) => T | null) => own.map(pick).find((value) => value !== null) ?? null;
   const additional = frame.additional
-    ? { maxEcts: frame.additional.maxEcts, sources: frame.additional.sources, ...(frame.additional.wording ? { wording: frame.additional.wording } : {}) }
+    ? {
+        maxEcts: frame.additional.maxEcts,
+        sources: frame.additional.sources,
+        ...(frame.additional.wording ? { wording: frame.additional.wording } : {}),
+      }
     : partsAdditional(own);
   const { weights: _weights, unweighed: _unweighed, ...grade } = frame.grade;
   return {

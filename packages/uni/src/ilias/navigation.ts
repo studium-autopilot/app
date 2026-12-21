@@ -39,7 +39,10 @@ export function downloadUrl(item: ContainerItem): string | null {
 export function logoutUrl(root: ElementNode, url: string): string | null {
   const metabar = metabarOf(root);
   const link = metabar
-    ? findFirst(metabar, (e) => e.name === "a" && /[?&]cmd=doLogout(&|$)|(^|\/)logout\.php([?#]|$)/i.test(attr(e, "href")))
+    ? findFirst(
+        metabar,
+        (e) => e.name === "a" && /[?&]cmd=doLogout(&|$)|(^|\/)logout\.php([?#]|$)/i.test(attr(e, "href")),
+      )
     : null;
   const target = link ? resolveUrl(attr(link, "href"), url) : null;
   return target && target.startsWith("https://") && originOf(target) === originOf(url) ? target : null;

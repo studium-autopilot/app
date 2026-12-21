@@ -38,7 +38,12 @@ const HIGH_CONTEXT = 0xbf * 0x0100_0000;
 export const contextTag = (n: number): number => (n < HIGH ? 0xa0 | n : HIGH_CONTEXT + n);
 
 /** The `n` of a context-specific constructed `[n]`, else null. */
-export const contextNumber = (tag: number): number | null => (tag >= HIGH_CONTEXT && tag < HIGH_CONTEXT + 0x0100_0000 ? tag - HIGH_CONTEXT : (tag & 0xe0) === 0xa0 && (tag & HIGH) !== HIGH ? tag & HIGH : null);
+export const contextNumber = (tag: number): number | null =>
+  tag >= HIGH_CONTEXT && tag < HIGH_CONTEXT + 0x0100_0000
+    ? tag - HIGH_CONTEXT
+    : (tag & 0xe0) === 0xa0 && (tag & HIGH) !== HIGH
+      ? tag & HIGH
+      : null;
 
 export class DerError extends Error {}
 
@@ -162,7 +167,9 @@ export function booleanOf(element: Tlv | undefined): boolean {
 export function serialHex(element: Tlv | undefined): string {
   const bytes = expect(element, TAG.integer).value;
   if (bytes.length === 0 || bytes.length > 64 || bytes[0]! & 0x80) throw new DerError("serial");
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("").replace(/^0+/, "");
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .replace(/^0+/, "");
   return hex === "" ? "0" : hex;
 }
 
@@ -170,7 +177,11 @@ export function serialHex(element: Tlv | undefined): string {
 export function timeOf(element: Tlv): number {
   const text = String.fromCharCode(...element.value);
   const match =
-    element.tag === TAG.utcTime ? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(text) : element.tag === TAG.generalizedTime ? /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(text) : null;
+    element.tag === TAG.utcTime
+      ? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(text)
+      : element.tag === TAG.generalizedTime
+        ? /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(text)
+        : null;
   if (!match) throw new DerError("time");
   const [, y, mo, d, h, mi, s] = match.map(Number) as [number, number, number, number, number, number, number];
   const year = element.tag === TAG.utcTime ? (y < 50 ? 2000 + y : 1900 + y) : y;
@@ -190,7 +201,8 @@ export function rawSignature(der: Uint8Array, size: number): Uint8Array {
   [r, s].forEach((part, index) => {
     let value = expect(part, TAG.integer).value;
     // A positive INTEGER in its shortest form: no sign bit, and a leading zero only before a byte with the high bit set.
-    if (value.length === 0 || value[0]! & 0x80 || (value.length > 1 && value[0] === 0 && !(value[1]! & 0x80))) throw new DerError("signature");
+    if (value.length === 0 || value[0]! & 0x80 || (value.length > 1 && value[0] === 0 && !(value[1]! & 0x80)))
+      throw new DerError("signature");
     if (value[0] === 0) value = value.subarray(1);
     if (value.length > size) throw new DerError("signature");
     out.set(value, index * size + size - value.length);

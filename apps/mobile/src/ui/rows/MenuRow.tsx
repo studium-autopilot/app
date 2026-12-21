@@ -47,7 +47,8 @@ export function MenuRow<K extends string>({
   const current = options.find((option) => option.key === value)?.label;
   const shown = current ?? placeholder;
   const lead = symbol ? symbol.size + SPACE.xs + SPACE.s : 0;
-  const under = largeText || !stateBeside(title, shown, rowWidth - 2 * pad - lead - 3 * SPACE.s - ICON.chevron, fontScale);
+  const under =
+    largeText || !stateBeside(title, shown, rowWidth - 2 * pad - lead - 3 * SPACE.s - ICON.chevron, fontScale);
   const usePopover = Platform.OS === "web" || regular;
   if (!usePopover && anchor !== null) setAnchor(null);
 
@@ -60,10 +61,19 @@ export function MenuRow<K extends string>({
   };
 
   return (
-    <View ref={trigger} collapsable={false} style={styles.measure} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+    <View
+      ref={trigger}
+      collapsable={false}
+      style={styles.measure}
+      onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+    >
       <Pressable
         ref={buttonRef}
-        style={({ pressed }) => [styles.row, { paddingHorizontal: pad }, pressed ? { backgroundColor: colors.surface2 } : null]}
+        style={({ pressed }) => [
+          styles.row,
+          { paddingHorizontal: pad },
+          pressed ? { backgroundColor: colors.surface2 } : null,
+        ]}
         accessibilityRole="button"
         accessibilityLabel={`${title} ${shown}`}
         aria-expanded={anchor !== null}

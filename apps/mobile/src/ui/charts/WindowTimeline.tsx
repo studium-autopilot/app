@@ -25,9 +25,17 @@ export function TimelineHead({ axis }: { axis: TimeAxis }) {
   const [width, setWidth] = useState(0);
   const scale = Math.min(useWindowDimensions().fontScale, 1.6);
   const line = Math.ceil(16 * scale);
-  const { months, todayBelow } = axisLabels(axis, width, { month: MONTH_WIDTH * scale, today: TODAY_WIDTH * scale, gap: SPACE.s });
+  const { months, todayBelow } = axisLabels(axis, width, {
+    month: MONTH_WIDTH * scale,
+    today: TODAY_WIDTH * scale,
+    gap: SPACE.s,
+  });
   return (
-    <View style={{ height: todayBelow ? 2 * line : line }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} accessible={false}>
+    <View
+      style={{ height: todayBelow ? 2 * line : line }}
+      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+      accessible={false}
+    >
       {width > 0
         ? months.map((m) => (
             <Txt key={m.at} variant="small" tone="muted" style={[styles.headLabel, { left: pct(m.at) }]}>
@@ -35,7 +43,12 @@ export function TimelineHead({ axis }: { axis: TimeAxis }) {
             </Txt>
           ))
         : null}
-      <Txt variant="small" tone="accentText" style={[styles.headLabel, styles.today, { left: pct(axis.today), top: todayBelow ? line : 0 }]} numberOfLines={1}>
+      <Txt
+        variant="small"
+        tone="accentText"
+        style={[styles.headLabel, styles.today, { left: pct(axis.today), top: todayBelow ? line : 0 }]}
+        numberOfLines={1}
+      >
         heute
       </Txt>
     </View>
@@ -47,7 +60,19 @@ export function TimelineHead({ axis }: { axis: TimeAxis }) {
  * of its state, and today's line in the accent through every row, as in the week grid's "jetzt". `swatch`: the bar alone, as
  * the legend draws it (today's line only where the bar has a part behind today).
  */
-export function WindowBar({ axis, bar, state, slim, swatch }: { axis: TimeAxis; bar: AxisBar; state: WindowState; slim?: boolean; swatch?: boolean }) {
+export function WindowBar({
+  axis,
+  bar,
+  state,
+  slim,
+  swatch,
+}: {
+  axis: TimeAxis;
+  bar: AxisBar;
+  state: WindowState;
+  slim?: boolean;
+  swatch?: boolean;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const colour = state === "registered" ? colors.good : colors.warn;
@@ -58,15 +83,33 @@ export function WindowBar({ axis, bar, state, slim, swatch }: { axis: TimeAxis; 
   const span = (from: number, to: number) => ({ left: pct(from), width: pct(Math.max(0, to - from)), height });
   let window: ReactNode;
   // Closed windows as the neutral mark, 3:1 from the card: `borderStrong` all but vanished on the dark track (review o1).
-  if (state === "closed") window = <View style={[styles.bar, span(bar.from, bar.to), { backgroundColor: theme.marks.neutral }, corners]} />;
+  if (state === "closed")
+    window = <View style={[styles.bar, span(bar.from, bar.to), { backgroundColor: theme.marks.neutral }, corners]} />;
   else if (state === "upcoming")
-    window = <View style={[styles.bar, styles.outlined, span(bar.from, bar.to), { backgroundColor: theme.tint(colour, "soft", colors.card), borderColor: parts.ahead }, corners]} />;
+    window = (
+      <View
+        style={[
+          styles.bar,
+          styles.outlined,
+          span(bar.from, bar.to),
+          { backgroundColor: theme.tint(colour, "soft", colors.card), borderColor: parts.ahead },
+          corners,
+        ]}
+      />
+    );
   else {
     // The part behind today quieter, so what is left of the window reads as its length.
     const cut = Math.min(bar.to, Math.max(bar.from, axis.today));
     window = (
       <View style={[styles.bar, span(bar.from, bar.to), { backgroundColor: parts.ahead }, corners]}>
-        {cut > bar.from ? <View style={[styles.behind, { width: pct((cut - bar.from) / (bar.to - bar.from)), backgroundColor: parts.behind }]} /> : null}
+        {cut > bar.from ? (
+          <View
+            style={[
+              styles.behind,
+              { width: pct((cut - bar.from) / (bar.to - bar.from)), backgroundColor: parts.behind },
+            ]}
+          />
+        ) : null}
       </View>
     );
   }
@@ -100,7 +143,11 @@ const SWATCH_BAR: AxisBar = { from: 0, to: 1, openStart: false, openEnd: false }
 export function WindowLegend({ states }: { states: ReadonlySet<WindowState> }) {
   const shown = LEGEND_ORDER.filter((state) => states.has(state));
   return (
-    <View style={styles.legend} accessible accessibilityLabel={`Balken: ${shown.map((state) => LEGEND_LABEL[state]).join(", ")}`}>
+    <View
+      style={styles.legend}
+      accessible
+      accessibilityLabel={`Balken: ${shown.map((state) => LEGEND_LABEL[state]).join(", ")}`}
+    >
       {shown.map((state) => (
         <View key={state} style={styles.legendEntry}>
           <View style={styles.swatch}>

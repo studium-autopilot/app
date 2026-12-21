@@ -34,4 +34,5 @@ function open(view: Extract<PageView, { kind: "approval-open" }>): HttpResponse 
   return respond(200, html("In der App bestätigen – Studium Autopilot", body));
 }
 
-export const approvalPage = (view: ApprovalView): HttpResponse => (view.kind === "approval-wait" ? wait(view) : open(view));
+export const approvalPage = (view: ApprovalView): HttpResponse =>
+  view.kind === "approval-wait" ? wait(view) : open(view);

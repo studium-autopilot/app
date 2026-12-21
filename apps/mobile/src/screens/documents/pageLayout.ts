@@ -52,7 +52,9 @@ function blockText(block: PageBlock): string[] {
 
 /** The block that gave a section its title as a line of the section, when it holds a link; else nothing. */
 const linkedTitle = (block: PageBlock | undefined): PageBlock[] =>
-  block && (block.kind === "heading" || block.kind === "paragraph") && block.links?.length ? [{ kind: "paragraph", lines: block.lines, links: block.links }] : [];
+  block && (block.kind === "heading" || block.kind === "paragraph") && block.links?.length
+    ? [{ kind: "paragraph", lines: block.lines, links: block.links }]
+    : [];
 
 function withoutTitle(blocks: readonly PageBlock[], titled: boolean, keepLinks: boolean): PageBlock[] {
   const [first, ...rest] = blocks;
@@ -71,7 +73,10 @@ export function pageLayout(blocks: readonly PageBlock[], changes: readonly UnitC
     const body = withoutTitle(own, title !== null, true);
     const mine = changes.filter((change) => change.section === index);
     // The row's first line is the text under the title, not the title again.
-    const preview = withoutTitle(own, title !== null, false).flatMap(blockText).find((text) => text.trim() !== "") ?? "";
+    const preview =
+      withoutTitle(own, title !== null, false)
+        .flatMap(blockText)
+        .find((text) => text.trim() !== "") ?? "";
     return { index, title, body, preview, changes: mine, open: (!folded || title === null) && mine.length === 0 };
   });
   return { sections, folded };

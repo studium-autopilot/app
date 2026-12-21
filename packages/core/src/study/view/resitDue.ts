@@ -32,14 +32,19 @@ export function resitDue(
   for (const module of data.catalog.modules) {
     const code = module.code;
     const state = stateOf(data.modules, code);
-    if (!state || isDone(state.status) || inPeriod.some((exam) => exam.moduleCode === code && !exam.interimTest)) continue;
+    if (!state || isDone(state.status) || inPeriod.some((exam) => exam.moduleCode === code && !exam.interimTest))
+      continue;
     const chosen = state.examSitting === "resit" && thisSemester.has(code);
     const failedHere =
       state.status === "failed" &&
       (state.attempt ?? 1) < (moduleProcedureOf(data.catalog, code)?.retake.maxAttempts ?? ATTEMPTS) &&
       exams.some(
         (exam) =>
-          exam.moduleCode === code && !exam.interimTest && exam.sitting === "main" && exam.date < today && examSemester(exam, data.calendar) === period.semester,
+          exam.moduleCode === code &&
+          !exam.interimTest &&
+          exam.sitting === "main" &&
+          exam.date < today &&
+          examSemester(exam, data.calendar) === period.semester,
       );
     if (chosen || failedHere) due.push(code);
   }

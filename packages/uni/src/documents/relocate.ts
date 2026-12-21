@@ -52,7 +52,12 @@ async function freeStep(fs: FileSystem, path: string): Promise<string> {
  * Moves whatever is at `from` to `to`, creating the parent; never onto something that exists. `onStep` learns the middle name
  * of a case-only rename before anything moves (to keep it in the pending move).
  */
-export async function moveEntry(fs: FileSystem, from: string, to: string, onStep?: (step: string) => Promise<void>): Promise<MoveResult> {
+export async function moveEntry(
+  fs: FileSystem,
+  from: string,
+  to: string,
+  onStep?: (step: string) => Promise<void>,
+): Promise<MoveResult> {
   if (from === to) return "same";
   if (!(await fs.exists(from))) return "absent";
   const caseOnly = nameKey(from) === nameKey(to);
@@ -75,7 +80,12 @@ export async function moveEntry(fs: FileSystem, from: string, to: string, onStep
 }
 
 /** A name in `dir` that neither a sibling row nor anything on disk has. */
-export async function freeName(fs: FileSystem, dir: string, desired: string, taken: ReadonlySet<string>): Promise<string> {
+export async function freeName(
+  fs: FileSystem,
+  dir: string,
+  desired: string,
+  taken: ReadonlySet<string>,
+): Promise<string> {
   const blocked = new Set(taken);
   for (let attempt = 0; attempt < 100; attempt++) {
     const name = uniqueName(desired, blocked);
@@ -118,7 +128,12 @@ export async function finishMove(deps: RelocateDeps): Promise<void> {
 }
 
 /** Moves the local files below `containerId` one by one from `fromDir` to `toDir` (which may exist already). */
-export async function moveContents(deps: RelocateDeps, containerId: string, fromDir: string, toDir: string): Promise<void> {
+export async function moveContents(
+  deps: RelocateDeps,
+  containerId: string,
+  fromDir: string,
+  toDir: string,
+): Promise<void> {
   for (const child of containersIn(deps.tree, containerId)) {
     const from = joinPath(fromDir, child.name);
     const to = joinPath(toDir, child.name);
@@ -144,7 +159,11 @@ export async function moveContents(deps: RelocateDeps, containerId: string, from
  * Puts `after` in place of `before` (new name or parent) and moves the folder on disk. Returns false and restores the tree
  * when the file system failed; the next listing tries again.
  */
-export async function relocateContainer(deps: RelocateDeps, before: ContainerRow, after: ContainerRow): Promise<boolean> {
+export async function relocateContainer(
+  deps: RelocateDeps,
+  before: ContainerRow,
+  after: ContainerRow,
+): Promise<boolean> {
   const from = containerPath(deps.tree, before.id);
   setContainer(deps.tree, after);
   const to = containerPath(deps.tree, after.id);
@@ -169,7 +188,11 @@ export async function relocateContainer(deps: RelocateDeps, before: ContainerRow
  * Same for a document: applies `patch` (new name, parent or title plus listing fields) and moves a local file. A file whose new
  * name is taken on disk gets a free one. Returns null and restores the tree when the file system failed.
  */
-export async function relocateDocument(deps: RelocateDeps, id: string, patch: Partial<DocumentRow>): Promise<DocumentRow | null> {
+export async function relocateDocument(
+  deps: RelocateDeps,
+  id: string,
+  patch: Partial<DocumentRow>,
+): Promise<DocumentRow | null> {
   const before = deps.tree.documents.get(id);
   if (!before) return null;
   const from = documentPath(deps.tree, id);
@@ -182,7 +205,12 @@ export async function relocateDocument(deps: RelocateDeps, id: string, patch: Pa
       const occupied = nameKey(from) !== nameKey(to) && (await deps.fs.exists(to));
       const duplicate = occupied && (await sameContent(deps.fs, from, to));
       if (occupied && !duplicate) {
-        name = await freeName(deps.fs, parentPath(to), name, takenNames(deps.tree, patch.parentId ?? before.parentId, id));
+        name = await freeName(
+          deps.fs,
+          parentPath(to),
+          name,
+          takenNames(deps.tree, patch.parentId ?? before.parentId, id),
+        );
       }
       const pending = (): PendingMove => ({ kind: "document", row: { ...before, ...patch, name }, from });
       const onStep = (temp: string) => setMoving(deps.store, { ...pending(), temp });
@@ -191,7 +219,12 @@ export async function relocateDocument(deps: RelocateDeps, id: string, patch: Pa
       if (duplicate) await deps.fs.remove(from);
       else if ((await moveEntry(deps.fs, from, joinPath(parentPath(to), name), onStep)) === "occupied") {
         // A case-only rename onto another file of a case-sensitive file system: that file stays, this one takes a free name.
-        name = await freeName(deps.fs, parentPath(to), name, takenNames(deps.tree, patch.parentId ?? before.parentId, id));
+        name = await freeName(
+          deps.fs,
+          parentPath(to),
+          name,
+          takenNames(deps.tree, patch.parentId ?? before.parentId, id),
+        );
         await setMoving(deps.store, pending());
         await moveEntry(deps.fs, from, joinPath(parentPath(to), name));
       }

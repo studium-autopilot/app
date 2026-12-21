@@ -19,7 +19,13 @@ import {
 } from "@studium-autopilot/core";
 import type { Db } from "../data/db";
 import type { CentralStatus } from "../data/deviceRepo";
-import { forgetCentralChecksums, putCentralData, putCentralFile, replaceEvents, replaceTimetable } from "../data/referenceRepo";
+import {
+  forgetCentralChecksums,
+  putCentralData,
+  putCentralFile,
+  replaceEvents,
+  replaceTimetable,
+} from "../data/referenceRepo";
 
 export type CentralSource = (applied: AppliedChecksums) => Promise<CentralFetchResult>;
 
@@ -80,7 +86,12 @@ export async function forgetOtherReader(db: Db, storedVersion: number): Promise<
   return true;
 }
 
-export function centralStatus(result: CentralFetchResult, applied: CentralApplied, previous: CentralStatus, now: number): CentralStatus {
+export function centralStatus(
+  result: CentralFetchResult,
+  applied: CentralApplied,
+  previous: CentralStatus,
+  now: number,
+): CentralStatus {
   if (result.kind === "paused") return { state: "paused", checkedAt: now, notice: result.manifest.notice ?? null };
   if (result.kind === "failed") return { ...previous, state: previous.checkedAt === null ? "failed" : "stale" };
   return { state: applied.failed.length ? "stale" : "current", checkedAt: now, notice: result.manifest.notice ?? null };

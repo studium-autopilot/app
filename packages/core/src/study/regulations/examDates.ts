@@ -15,7 +15,9 @@ export type ExamForm = "written" | "oral";
  * dates come from lists written exams, and an assessment that also allows a written one is written there.
  */
 export function examForm(assessment: string): ExamForm {
-  return /oral|mündlich/i.test(assessment) && !/written|klausur|schriftlich|take-home/i.test(assessment) ? "oral" : "written";
+  return /oral|mündlich/i.test(assessment) && !/written|klausur|schriftlich|take-home/i.test(assessment)
+    ? "oral"
+    : "written";
 }
 
 /**

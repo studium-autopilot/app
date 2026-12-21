@@ -13,7 +13,14 @@ export type { ChipKind } from "../tokens/chipColours";
  */
 export function useKindColour(): (kind: DateKind) => string {
   const { colors, eventKinds, categories } = useTheme();
-  return (kind) => (kind === "deadline" ? colors.warn : kind === "examPeriod" ? eventKinds.exam : kind === "lectureFree" ? categories.neutral : eventKinds[kind]);
+  return (kind) =>
+    kind === "deadline"
+      ? colors.warn
+      : kind === "examPeriod"
+        ? eventKinds.exam
+        : kind === "lectureFree"
+          ? categories.neutral
+          : eventKinds[kind];
 }
 
 /** A frame's and an edge's width. */
@@ -31,7 +38,17 @@ const LINE = 16;
  * gives it at most two lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
  * that side: no frame or edge, no rounding.
  */
-export function EventChip({ kind, label, continuesLeft, continuesRight }: { kind: ChipKind; label?: string; continuesLeft?: boolean; continuesRight?: boolean }) {
+export function EventChip({
+  kind,
+  label,
+  continuesLeft,
+  continuesRight,
+}: {
+  kind: ChipKind;
+  label?: string;
+  continuesLeft?: boolean;
+  continuesRight?: boolean;
+}) {
   const { look } = useTheme();
   const { shape, fill, mark, text } = chipColours(look, kind);
   const { fontScale } = useWindowDimensions();
@@ -81,7 +98,15 @@ const DOT_STYLE: Readonly<Record<ChipShape, ViewStyle>> = {
 };
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: "row", alignItems: "flex-start", borderRadius: RADIUS.chip, paddingHorizontal: 4, paddingVertical: 1, minHeight: 18, overflow: "hidden" },
+  chip: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    borderRadius: RADIUS.chip,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    minHeight: 18,
+    overflow: "hidden",
+  },
   label: { flexShrink: 1 },
   dot: { width: CHIP_DOT, height: CHIP_DOT, marginRight: 4, alignItems: "center", justifyContent: "center" },
   openLeft: { borderLeftWidth: 0, borderTopLeftRadius: 0, borderBottomLeftRadius: 0, paddingLeft: 6 },

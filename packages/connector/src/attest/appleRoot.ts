@@ -23,4 +23,8 @@ oyFraWVIyd/dganmrduC1bmTBGwD
 -----END CERTIFICATE-----`;
 
 /** The production check for `appId` (`<team id>.<bundle id>`): Apple's root, development keys only when asked for. */
-export const appleAppAttest = (appId: string, development = false): AppAttestConfig => ({ appId, development, root: pemToDer(APPLE_APP_ATTEST_ROOT) });
+export const appleAppAttest = (appId: string, development = false): AppAttestConfig => ({
+  appId,
+  development,
+  root: pemToDer(APPLE_APP_ATTEST_ROOT),
+});

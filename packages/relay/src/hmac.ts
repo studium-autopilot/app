@@ -24,8 +24,15 @@ export async function hmacSha256(crypto: Sha256, key: Uint8Array, data: Uint8Arr
 }
 
 /** Extract, then expand to `length` bytes (at most 255 × 32). An empty salt is the RFC's 32 zero bytes, as HMAC pads it. */
-export async function hkdfSha256(crypto: Sha256, secret: Uint8Array, salt: Uint8Array, info: Uint8Array, length: number): Promise<Uint8Array> {
-  if (!Number.isInteger(length) || length < 1 || length > 255 * HASH) throw new RangeError("HKDF-SHA256 makes 1 to 8160 bytes.");
+export async function hkdfSha256(
+  crypto: Sha256,
+  secret: Uint8Array,
+  salt: Uint8Array,
+  info: Uint8Array,
+  length: number,
+): Promise<Uint8Array> {
+  if (!Number.isInteger(length) || length < 1 || length > 255 * HASH)
+    throw new RangeError("HKDF-SHA256 makes 1 to 8160 bytes.");
   const prk = await hmacSha256(crypto, salt, secret);
   const out = new Uint8Array(length);
   let previous: Uint8Array = new Uint8Array(0);

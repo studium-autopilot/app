@@ -41,7 +41,11 @@ interface Built {
 
 function build(): Built {
   const entries = list.programmes.map((entry) => {
-    const programme: UniversityProgramme = { name: entry.name, ...(entry.official ? { official: entry.official } : {}), inApp: null };
+    const programme: UniversityProgramme = {
+      name: entry.name,
+      ...(entry.official ? { official: entry.official } : {}),
+      inApp: null,
+    };
     return { programme, keys: keysOf(entry) };
   });
   const byCatalog = new Map<ProgrammeId, UniversityProgramme>();

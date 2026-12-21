@@ -33,13 +33,26 @@ describe("login policy", () => {
     expect(decideAttempt(consent, "ilias", "user", NOW)).toEqual({ allowed: true });
 
     // Network/VPN unavailability neither locks nor pauses.
-    const vpn: LoginOutcome = { kind: "unavailable", passwordSent: false, step: "start", status: null, error: "vpn-required", trace: "-" };
+    const vpn: LoginOutcome = {
+      kind: "unavailable",
+      passwordSent: false,
+      step: "start",
+      status: null,
+      error: "vpn-required",
+      trace: "-",
+    };
     expect(recordOutcome(INITIAL_LOGIN_STATE, "ilias", vpn, NOW)).toEqual(INITIAL_LOGIN_STATE);
   });
 
   it("refuses locked logins without calling login, and verifyCredentials resets state and clears cookies", async () => {
     const mem = (initial: LoginState = INITIAL_LOGIN_STATE): LoginStateStore & { value: LoginState } => {
-      const store = { value: initial, load: async () => store.value, save: async (next: LoginState) => { store.value = next; } };
+      const store = {
+        value: initial,
+        load: async () => store.value,
+        save: async (next: LoginState) => {
+          store.value = next;
+        },
+      };
       return store;
     };
     let calls = 0;
@@ -48,11 +61,23 @@ describe("login policy", () => {
     const { session, transport } = fakeSession(() => html(""));
 
     const locked = mem(state({ rejectedAt: NOW - HOUR }));
-    expect(await attemptLogin({ login: login({ kind: "ok", passwordSent: true }), session, store: locked, clock, trigger: "background" }))
-      .toEqual({ kind: "refused", reason: "rejected" });
+    expect(
+      await attemptLogin({
+        login: login({ kind: "ok", passwordSent: true }),
+        session,
+        store: locked,
+        clock,
+        trigger: "background",
+      }),
+    ).toEqual({ kind: "refused", reason: "rejected" });
     expect(calls).toBe(0);
 
-    const verified = await verifyCredentials({ login: login({ kind: "ok", passwordSent: true }), session, store: locked, clock });
+    const verified = await verifyCredentials({
+      login: login({ kind: "ok", passwordSent: true }),
+      session,
+      store: locked,
+      clock,
+    });
     expect([verified.kind, transport.cleared, locked.value]).toEqual(["done", 1, INITIAL_LOGIN_STATE]);
   });
 });

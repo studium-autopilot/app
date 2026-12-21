@@ -59,11 +59,15 @@ export interface WeekDigest {
 const RUNNING_NUMBER = /^\d{1,2}$/;
 const NUMBER_HEAD = /^(woche|kw|nr\.?|sitzung)$/i;
 /** A day or a range of days as week plans write them ("09.11.26", "09.11. - 14.11.", "21.12. bis 8.1."), and "Woche"/"KW 46". */
-const DATE_WORDS = /\d{1,2}\.\s?\d{1,2}\.(?:\s?(?:\d{4}|\d{2})(?!\d))?(?:\s*(?:-|–|—|bis)\s*\d{1,2}\.\s?\d{1,2}\.(?:\s?(?:\d{4}|\d{2})(?!\d))?)?|\b(?:woche|kw)\b\.?(?:\s*\d{1,2}(?![\d.]))?/gi;
+const DATE_WORDS =
+  /\d{1,2}\.\s?\d{1,2}\.(?:\s?(?:\d{4}|\d{2})(?!\d))?(?:\s*(?:-|–|—|bis)\s*\d{1,2}\.\s?\d{1,2}\.(?:\s?(?:\d{4}|\d{2})(?!\d))?)?|\b(?:woche|kw)\b\.?(?:\s*\d{1,2}(?![\d.]))?/gi;
 
 /** What a teacher wrote beside the date in its cell ("entfällt", "Dies academicus"), without the date, "Woche" and brackets. */
 export function besideDate(text: string): string {
-  const rest = text.replace(DATE_WORDS, " ").replace(/\s+/g, " ").replace(/^[\s,;:·–—-]+|[\s,;:·–—-]+$/g, "");
+  const rest = text
+    .replace(DATE_WORDS, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;:·–—-]+|[\s,;:·–—-]+$/g, "");
   return rest.replace(/^\((.*)\)$/, "$1").trim();
 }
 
@@ -84,14 +88,22 @@ export function weekDigest(page: CoursePage, today: IsoDate): WeekDigest[] {
     const fields = cells.flatMap((cell, column) => {
       const value = cellText(cell);
       const name = cellText(head[column] ?? []);
-      if (column === dated || value === "" || (RUNNING_NUMBER.test(value) && (column < dated || NUMBER_HEAD.test(name)))) return [];
+      if (
+        column === dated ||
+        value === "" ||
+        (RUNNING_NUMBER.test(value) && (column < dated || NUMBER_HEAD.test(name)))
+      )
+        return [];
       const runs = cellRuns(cell, links?.[column]).map((run) => ({ ...run, text: cellDates(run.text, today) }));
       return [{ head: name, value: cellDates(value, today), runs }];
     });
     const note = besideDate(cellText(cells[dated] ?? []));
     const [topic, ...rest] = fields;
     const plain = (text: string): LineRun => ({ text, target: null });
-    const details = [...(note ? [[plain(note)]] : []), ...rest.map((field) => (field.head ? [plain(`${field.head}: `), ...field.runs] : field.runs))];
+    const details = [
+      ...(note ? [[plain(note)]] : []),
+      ...rest.map((field) => (field.head ? [plain(`${field.head}: `), ...field.runs] : field.runs)),
+    ];
     if (!topic) return note ? [{ key: `${table}-${row}`, from, to, column: null, topic: note, details: [] }] : [];
     return [{ key: `${table}-${row}`, from, to, column: topic.head || null, topic: topic.value, details }];
   });
@@ -122,7 +134,9 @@ const TOPIC_TITLE = 90;
  */
 export function topicLines(topic: string): { title: string; rest: string } {
   const end = topic.length > TOPIC_TITLE ? sentenceEnds(topic).find((at) => at <= TOPIC_TITLE) : undefined;
-  return end === undefined ? { title: topic, rest: "" } : { title: topic.slice(0, end).replace(/\.$/, ""), rest: topic.slice(end).trim() };
+  return end === undefined
+    ? { title: topic, rest: "" }
+    : { title: topic.slice(0, end).replace(/\.$/, ""), rest: topic.slice(end).trim() };
 }
 
 /** A cell of a table row on a phone: its column's head and its text as runs (`cellRuns`). */
@@ -141,7 +155,8 @@ export function rowRuns(cells: readonly RowCell[], today: IsoDate): LineRun[] {
     cells.map(({ head, runs }): LineRun[] | null => {
       const value = runs.map((run) => run.text).join("");
       if (value === "") return null;
-      if (/^\d+$/.test(value) && head) return [{ text: `${head} ${value}`, target: runs.find((run) => run.target)?.target ?? null }];
+      if (/^\d+$/.test(value) && head)
+        return [{ text: `${head} ${value}`, target: runs.find((run) => run.target)?.target ?? null }];
       return runs.map((run) => ({ ...run, text: cellDates(run.text, today) }));
     }),
   );

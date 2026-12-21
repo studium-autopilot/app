@@ -30,7 +30,17 @@ export interface RowGroupProps {
 }
 
 /** Rows of one kind, separated by hairlines like iOS Settings. */
-export function RowGroup({ label, lead, accessory, framed = true, bare = false, now = false, columns = 1, split, children }: RowGroupProps) {
+export function RowGroup({
+  label,
+  lead,
+  accessory,
+  framed = true,
+  bare = false,
+  now = false,
+  columns = 1,
+  split,
+  children,
+}: RowGroupProps) {
   const { colors } = useTheme();
   // The hairline starts where the rows' text does.
   const { pad, stack } = useLayout();
@@ -42,13 +52,21 @@ export function RowGroup({ label, lead, accessory, framed = true, bare = false, 
         bare
           ? null
           : framed
-            ? [styles.frame, { backgroundColor: colors.card, borderColor: colors.frame }, now ? { borderLeftColor: colors.accentText } : null]
+            ? [
+                styles.frame,
+                { backgroundColor: colors.card, borderColor: colors.frame },
+                now ? { borderLeftColor: colors.accentText } : null,
+              ]
             : [styles.frameless, { borderColor: colors.border }]
       }
     >
       {list.map((row, index) => (
         <Fragment key={row.key ?? index}>
-          {index > 0 ? <View style={[styles.hairline, { backgroundColor: colors.border }, framed || bare ? { marginLeft: pad } : null]} /> : null}
+          {index > 0 ? (
+            <View
+              style={[styles.hairline, { backgroundColor: colors.border }, framed || bare ? { marginLeft: pad } : null]}
+            />
+          ) : null}
           {row}
         </Fragment>
       ))}

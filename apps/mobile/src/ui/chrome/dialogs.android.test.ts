@@ -25,7 +25,9 @@ describe("Android's action sheet and prompt dispatch", () => {
   it("dispatches tapped index, routes dismiss to cancel index (or ignores without cancel), and queues nested sheets", () => {
     const first = vi.fn();
     const nested = vi.fn();
-    showActionSheet({ options: ["Modul", "Abbrechen"], cancelButtonIndex: 1 }, () => showActionSheet({ options: ["B110", "Abbrechen"], cancelButtonIndex: 1 }, nested));
+    showActionSheet({ options: ["Modul", "Abbrechen"], cancelButtonIndex: 1 }, () =>
+      showActionSheet({ options: ["B110", "Abbrechen"], cancelButtonIndex: 1 }, nested),
+    );
     showActionSheet({ options: ["Teilen", "Abbrechen"], cancelButtonIndex: 1 }, first);
     answerSheet(0);
     answerSheet(null);
@@ -41,10 +43,22 @@ describe("Android's action sheet and prompt dispatch", () => {
   it("runs the tapped prompt button with the entered text and cancel on dismiss", () => {
     const save = vi.fn();
     const cancel = vi.fn();
-    showPrompt("Umbenennen", undefined, [{ text: "Abbrechen", style: "cancel", onPress: cancel }, { text: "Sichern", onPress: save }], "plain-text", "Makro");
+    showPrompt(
+      "Umbenennen",
+      undefined,
+      [
+        { text: "Abbrechen", style: "cancel", onPress: cancel },
+        { text: "Sichern", onPress: save },
+      ],
+      "plain-text",
+      "Makro",
+    );
     answerPrompt(1, "Mikro");
     expect(save.mock.calls).toEqual([["Mikro"]]);
-    showPrompt("Umbenennen", undefined, [{ text: "Abbrechen", style: "cancel", onPress: cancel }, { text: "Sichern", onPress: save }]);
+    showPrompt("Umbenennen", undefined, [
+      { text: "Abbrechen", style: "cancel", onPress: cancel },
+      { text: "Sichern", onPress: save },
+    ]);
     const again = shownDialog()?.dialog;
     answerPrompt(again?.kind === "prompt" ? again.prompt.cancel : null, "");
     expect(cancel).toHaveBeenCalledTimes(1);

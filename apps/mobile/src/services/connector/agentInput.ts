@@ -42,7 +42,8 @@ const STATUS: Record<PlanStatusKind, AgentPlan["modules"][number]["status"]> = {
 /** The next open chapters a module names, as the module page's "Als Nächstes" does. */
 const NEXT_CHAPTERS = 3;
 
-const chapterTitle = (chapter: { number: string; title: string }) => (chapter.number ? `${chapter.number} ${chapter.title}` : chapter.title);
+const chapterTitle = (chapter: { number: string; title: string }) =>
+  chapter.number ? `${chapter.number} ${chapter.title}` : chapter.title;
 
 /** A share 0–1; anything else (NaN, a rounding past 1) is clamped, so one odd value can't make the whole snapshot unreadable. */
 const unit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
@@ -54,9 +55,17 @@ export interface PlanRows {
 }
 
 /** Each module's plan fields and chapter rows from the stored ticks (a chapter's and a sub-chapter's own), and the share setting. */
-function planFields(plan: PlanSnapshot, input: PlanRows): { modules: Partial<AgentPlanModule>[]; settings: AgentPlan["settings"] } {
+function planFields(
+  plan: PlanSnapshot,
+  input: PlanRows,
+): { modules: Partial<AgentPlanModule>[]; settings: AgentPlan["settings"] } {
   const ticked = new Set<ChapterKey>(
-    plan.modules.flatMap((module) => module.chapters.flatMap((chapter) => [...(chapter.ticked ? [chapter.key] : []), ...chapter.parts.filter((part) => part.ticked).map((part) => part.key)])),
+    plan.modules.flatMap((module) =>
+      module.chapters.flatMap((chapter) => [
+        ...(chapter.ticked ? [chapter.key] : []),
+        ...chapter.parts.filter((part) => part.ticked).map((part) => part.key),
+      ]),
+    ),
   );
   const rows = agentChapterRows(plan.modules, ticked, input.rows);
   return {
@@ -78,16 +87,25 @@ function planFields(plan: PlanSnapshot, input: PlanRows): { modules: Partial<Age
  * consent 3, `sawPlan`) also each module's plan fields with its chapter rows, and the share setting; without, exactly what the
  * app sent before them.
  */
-export function agentPlan(plan: PlanSnapshot, todos: AppSnapshot["todos"], today: IsoDate, rows: PlanRows | null = null): AgentPlan | null {
+export function agentPlan(
+  plan: PlanSnapshot,
+  todos: AppSnapshot["todos"],
+  today: IsoDate,
+  rows: PlanRows | null = null,
+): AgentPlan | null {
   if (!plan.modules.length) return null;
   const todoText = new Map(todos.map((todo) => [todo.id, todo.text]));
   const picks = plan.today.flatMap((pick): AgentPlan["today"]["picks"][number][] => {
     if (pick.kind === "todo") {
       const title = todoText.get(pick.todoId);
-      return title ? [{ kind: "todo", ...(pick.moduleCode ? { module: pick.moduleCode } : {}), title, minutes: pick.minutes }] : [];
+      return title
+        ? [{ kind: "todo", ...(pick.moduleCode ? { module: pick.moduleCode } : {}), title, minutes: pick.minutes }]
+        : [];
     }
     const chapter = plan.modules.find((module) => module.moduleCode === pick.moduleCode)?.chapters[pick.index];
-    return chapter ? [{ kind: "chapter", module: pick.moduleCode, title: chapterTitle(chapter), minutes: pick.minutes }] : [];
+    return chapter
+      ? [{ kind: "chapter", module: pick.moduleCode, title: chapterTitle(chapter), minutes: pick.minutes }]
+      : [];
   });
   const fields = rows ? planFields(plan, rows) : null;
   return {
@@ -98,7 +116,10 @@ export function agentPlan(plan: PlanSnapshot, todos: AppSnapshot["todos"], today
       understood: module.chapters.filter((chapter) => chapter.ticked || chapter.share >= 1).length,
       thisWeek: module.status.thisWeek.length,
       status: STATUS[module.status.kind],
-      next: module.chapters.filter((chapter) => !chapter.ticked && chapter.share < 1).slice(0, NEXT_CHAPTERS).map(chapterTitle),
+      next: module.chapters
+        .filter((chapter) => !chapter.ticked && chapter.share < 1)
+        .slice(0, NEXT_CHAPTERS)
+        .map(chapterTitle),
       ...fields?.modules[i],
     })),
     ...(fields ? { settings: fields.settings } : {}),
@@ -112,7 +133,12 @@ export function agentPlan(plan: PlanSnapshot, todos: AppSnapshot["todos"], today
  * and cards for today only. `deckIds` (a link whose student saw that an assistant can delete decks, `sawDeckDeletes`): each deck's
  * id too, which `delete_flashcards` names.
  */
-export function agentCards(learning: LearningSnapshot, now: number, deckStats: boolean, deckIds = false): AgentCards | null {
+export function agentCards(
+  learning: LearningSnapshot,
+  now: number,
+  deckStats: boolean,
+  deckIds = false,
+): AgentCards | null {
   if (!learning.decks.length) return null;
   const today = learningDay(now, learning.options.dayStartHour);
   return {
@@ -184,7 +210,11 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
       .map((page) => ({
         course: page.courseName || (folderTitle.get(page.folderId) ?? ""),
         ...(page.moduleCode ? { module: page.moduleCode } : {}),
-        excerpt: page.blocks.flatMap(blockText).filter(Boolean).join("\n").slice(0, AGENT_EXCERPT_CHARS * 2),
+        excerpt: page.blocks
+          .flatMap(blockText)
+          .filter(Boolean)
+          .join("\n")
+          .slice(0, AGENT_EXCERPT_CHARS * 2),
         date: dayOf((page.change as { at: number }).at),
         ...link(page.iliasUrl),
       })),
@@ -195,7 +225,12 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
  * The whole snapshot from what the screens show now; `deckStats` and `deckIds` as `agentCards` takes them, `rows` (the chapter
  * rows' budget, a link at consent 3) as `agentPlan` does.
  */
-export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows: number | null = null, deckIds = false): AgentSnapshot {
+export function agentSnapshotOf(
+  snapshot: AppSnapshot,
+  deckStats: boolean,
+  rows: number | null = null,
+  deckIds = false,
+): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
   const { connections } = snapshot;
   const login = connections.uniLogin;
@@ -205,8 +240,19 @@ export function agentSnapshotOf(snapshot: AppSnapshot, deckStats: boolean, rows:
       timetable: snapshot.timetable,
       changes: snapshot.timetableChanges,
       todos: snapshot.todos,
-      status: { lastRefreshAt: connections.refresh.lastSuccessAt, problem: connections.refresh.problem, uniLogin: login.state },
-      plan: agentPlan(snapshot.plan, snapshot.todos, today, rows === null ? null : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) }),
+      status: {
+        lastRefreshAt: connections.refresh.lastSuccessAt,
+        problem: connections.refresh.problem,
+        uniLogin: login.state,
+      },
+      plan: agentPlan(
+        snapshot.plan,
+        snapshot.todos,
+        today,
+        rows === null
+          ? null
+          : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) },
+      ),
       cards: agentCards(snapshot.learning, snapshot.clock.now(), deckStats, deckIds),
       documents: agentDocuments(snapshot.documents, login.stored, today),
     },

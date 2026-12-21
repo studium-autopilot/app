@@ -22,114 +22,49 @@
  * attestation and refuses the work the server asks. A sign-in to approve in the app is answered by `webConnectorApproval.ts`.
  */
 import type { Clock } from "@studium-autopilot/core";
-import { base64url, DECKS_HEADER, fromBase64url, OPEN_KIND, PLAN_HEADER, sealDeck, type AppHttp, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
-import type { CreationProof } from "@studium-autopilot/relay";
+import {
+  base64url,
+  DECKS_HEADER,
+  fromBase64url,
+  sealDeck,
+  type AppHttp,
+  type Connection,
+} from "@studium-autopilot/connector/client";
+
 import type { ConnectorDeps } from "../services/connector/deps";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
 import { webApprovals } from "./webConnectorApproval";
-import { WEB_PLAN_STARTS, webPlanInbox, type WebPlanStart } from "./webConnectorPlan";
+import { WEB_PLAN_STARTS, webPlanInbox } from "./webConnectorPlan";
 
-export type WebConnectorStart =
-  | "connected"
-  | "ended"
-  | "unsupported"
-  | "offline"
-  | "end-fails"
-  | "seal-fails"
-  | "deck"
-  | "deck-new"
-  | "deck-broken"
-  | "text-off"
-  | WebLinkRefusal
-  | "apple"
-  | "key-fails"
-  | "work-fails"
-  | WebPlanStart
-  | null;
+import {
+  DAY,
+  GATED,
+  HOUR,
+  MAX_CONNECTIONS,
+  WEB_DECK,
+  WEB_DECK_ID,
+  WEB_LINK,
+  code,
+  failingGate,
+  json,
+  linkRefusal,
+  planAnnounced,
+  type Link,
+  type WebConnectorStart,
+} from "./webConnectorFixtures";
+export {
+  WEB_CONNECTOR_STARTS,
+  WEB_DECK,
+  WEB_DECK_ID,
+  WEB_LINK_REFUSALS,
+  type WebConnectorStart,
+} from "./webConnectorFixtures";
 
-/** Invented: a deck on a first-semester topic of the demo's S100, with a cloze, a reversed card, two chapters and a line kept with a remark. */
-export const WEB_DECK: DeckPayload = {
-  v: 1,
-  title: "Optimierung unter Nebenbedingungen",
-  module: "S100",
-  chapters: ["Lagrange", "Kuhn-Tucker"],
-  notes: [
-    ["basic", "Lagrange-Funktion für max f(x, y) unter g(x, y) = c", "L = f(x, y) − λ · (g(x, y) − c)", 0],
-    ["basic", "Was misst der Lagrange-Multiplikator λ?", "Wie stark der optimale Wert steigt, wenn die Nebenbedingung um eine Einheit gelockert wird.", 0],
-    ["reversed", "Stationärer Punkt", "Ein Punkt, an dem alle partiellen Ableitungen null sind", 0],
-    ["cloze", "Im Optimum gilt {{c1::∇f = λ · ∇g}}.", "", 0],
-    ["basic", "Bedingung zweiter Ordnung bei zwei Variablen", "Die geränderte Hesse-Matrix entscheidet über Maximum oder Minimum.", 0],
-    ["basic", "Komplementärer Schlupf", "λ · (g(x) − c) = 0: Entweder bindet die Nebenbedingung, oder λ ist null.", 1],
-    ["cloze", "Bei g(x) ≤ c ist im Maximum {{c1::λ ≥ 0}}.", "", 1],
-  ],
-  lines: [[14, "mergedLine"]],
-};
-export const WEB_DECK_ID = "deckWeb000000000000000";
-
-/** As the server: plan changes are announced with `1` (deletions in them by a header of their own, which the stand-in ignores). */
-const planAnnounced = (headers: Record<string, string>) => headers[PLAN_HEADER] === "1";
-
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-const WEB_LINK = "webLink000000000000000";
-/** Every student's places for connections, as the server lists them (`MAX_GRANTS`). */
-const MAX_CONNECTIONS = 3;
-
-interface Link {
-  id: string;
-  created: number;
-  uploaded: number | null;
-  checked: number | null;
-  /** A code was issued then: the next look 4 s later finds claude.ai. */
-  pairedAt: number | null;
-  connections: Connection[];
-  /** K as the app sent it. */
-  key: Uint8Array;
-  deck: { connection: string; sent: number; sealed: Uint8Array | null } | null;
-  /** The app announced that it shows sent decks; until then the answers carry none. */
-  decks: boolean;
-  /** The app announced that it applies plan changes; until then the answers carry none. */
-  plan: boolean;
-
-  /** The documents' text pack the app put, sealed, and when (docs/connector.md › Document text). */
-  text: { pack: Uint8Array; at: number } | null;
-}
-
-const json = (status: number, body: unknown, retryAfter: number | null = null) => ({ status, body: JSON.stringify(body), retryAfter });
-
-/** A device whose one gate of `kind` gives no proof: Android's keystore failing (`android-key`), or work it won't try (`open`). */
-const failingGate = (kind: string): CreationProof => ({ creation: () => ({ kind: "gate", gate: { kind, prove: async () => ({ kind: "failed", reason: "gate-failed" }) } }) });
-const GATED = { "key-fails": "android-key", "work-fails": OPEN_KIND } as const;
-
-/** The starts whose `POST /v1/link` (`link-off`: its challenge) the server refuses, and how. */
-const LINK_REFUSALS = {
-  "link-off": json(403, { error: "app_attest_off" }),
-  "link-refused": json(403, { error: "device_not_verified" }),
-  "link-expired": json(403, { error: "challenge_expired" }),
-  "link-used": json(409, { error: "challenge_used" }),
-  "link-full": json(503, { error: "connector_full", retry_after: 86_400 }, 86_400),
-  "link-today": json(503, { error: "links_today", retry_after: 3_600 }, 3_600),
-  "link-open-today": json(503, { error: "open_links_today", retry_after: 3_600 }, 3_600),
-} as const;
-type WebLinkRefusal = keyof typeof LINK_REFUSALS;
-export const WEB_LINK_REFUSALS = Object.keys(LINK_REFUSALS) as WebLinkRefusal[];
-const linkRefusal = (start: WebConnectorStart) => (start !== null && start in LINK_REFUSALS ? LINK_REFUSALS[start as WebLinkRefusal] : null);
-
-/** The states `saConnector` (web) and `-saConnector` (simulator screenshot builds, `expoDeps.ts`) may name. */
-export const WEB_CONNECTOR_STARTS: readonly string[] = [
-  ...["connected", "ended", "unsupported", "offline", "end-fails", "seal-fails", "deck", "deck-new", "deck-broken", "plan", "plan-new", "plan-broken", "plan-missing", "plan-decks", "plan-decks-new", "text-off"],
-  ...WEB_LINK_REFUSALS,
-  "apple",
-  "key-fails",
-  "work-fails",
-];
-
-function code(n: number): string {
-  const text = `K7QM4XPA${String(n % 100).padStart(2, "0")}`;
-  return `${text.slice(0, 4)}-${text.slice(4, 8)}-${text.slice(8)}`;
-}
-
-export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pick<ConnectorDeps, "seal" | "open" | "sha256">): ConnectorDeps {
+export function webConnector(
+  clock: Clock,
+  start: WebConnectorStart,
+  sealing: Pick<ConnectorDeps, "seal" | "open" | "sha256">,
+): ConnectorDeps {
   let link: Link | null = null;
   let codes = 0;
   const now = () => clock.now();
@@ -149,22 +84,47 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
   const approvals = webApprovals();
   const known = (): Connection[] =>
     withDeck || planStart
-      ? [seen(now() - 9 * DAY, "claude.ai"), seen(now() - 3 * HOUR, "chatgpt.com", start === "deck-new" || start === "plan-new" || start === "plan-decks-new" ? { new: true, refreshed: null } : {})]
-      : start === "connected" || start === "ended"
       ? [
           seen(now() - 9 * DAY, "claude.ai"),
-          seen(now() - 3 * HOUR, "chatgpt.com", { new: true, refreshed: null }),
-          ...(start === "ended" ? [seen(now() - DAY - 2 * HOUR, "claude.ai", { id: "grant-ended", kind: "local", new: true, ended: now() - DAY, refreshed: null })] : []),
+          seen(
+            now() - 3 * HOUR,
+            "chatgpt.com",
+            start === "deck-new" || start === "plan-new" || start === "plan-decks-new"
+              ? { new: true, refreshed: null }
+              : {},
+          ),
         ]
-      : [];
+      : start === "connected" || start === "ended"
+        ? [
+            seen(now() - 9 * DAY, "claude.ai"),
+            seen(now() - 3 * HOUR, "chatgpt.com", { new: true, refreshed: null }),
+            ...(start === "ended"
+              ? [
+                  seen(now() - DAY - 2 * HOUR, "claude.ai", {
+                    id: "grant-ended",
+                    kind: "local",
+                    new: true,
+                    ended: now() - DAY,
+                    refreshed: null,
+                  }),
+                ]
+              : []),
+          ]
+        : [];
   // As the server sends them (`linkApi.ts`): `new` and `ended` only where they hold.
   const listed = () =>
-    (link?.connections ?? []).map(({ new: unseen, ended, ...connection }) => ({ ...connection, ...(unseen ? { new: true } : {}), ...(ended !== null ? { ended } : {}) }));
+    (link?.connections ?? []).map(({ new: unseen, ended, ...connection }) => ({
+      ...connection,
+      ...(unseen ? { new: true } : {}),
+      ...(ended !== null ? { ended } : {}),
+    }));
   // As the server lists a deck: only from a connection the student confirmed (`acknowledged_at`), to an app that announced decks.
   const listedDecks = () => {
     const deck = link?.decks ? link.deck : null;
     const from = deck ? link?.connections.find((connection) => connection.id === deck.connection) : undefined;
-    return deck && from && !from.new && from.ended === null ? [{ id: WEB_DECK_ID, connection: deck.connection, sent: deck.sent, expires: deck.sent + 14 * DAY }] : [];
+    return deck && from && !from.new && from.ended === null
+      ? [{ id: WEB_DECK_ID, connection: deck.connection, sent: deck.sent, expires: deck.sent + 14 * DAY }]
+      : [];
   };
   const sealedDeck = async (held: Link) => {
     const deck = held.deck;
@@ -174,10 +134,20 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
     return deck.sealed;
   };
   // As the server answers: the places (every student's 3), and `decks` only for a link whose app announced them.
-  const listing = () => ({ connections: listed(), max_connections: MAX_CONNECTIONS, ...(link?.decks ? { decks: listedDecks() } : {}), ...(link ? inbox.listing(link) : {}) });
+  const listing = () => ({
+    connections: listed(),
+    max_connections: MAX_CONNECTIONS,
+    ...(link?.decks ? { decks: listedDecks() } : {}),
+    ...(link ? inbox.listing(link) : {}),
+  });
   const lookAtLink = () => {
     const pairs = start === null || start === "end-fails" || start === "seal-fails";
-    if (pairs && link?.pairedAt != null && now() - link.pairedAt >= 4_000 && !link.connections.some((connection) => connection.id === "grant-new")) {
+    if (
+      pairs &&
+      link?.pairedAt != null &&
+      now() - link.pairedAt >= 4_000 &&
+      !link.connections.some((connection) => connection.id === "grant-new")
+    ) {
       link.connections.push(seen(now(), "claude.ai", { id: "grant-new", new: true, refreshed: null }));
       link.pairedAt = null;
     }
@@ -193,10 +163,13 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
     const path = url.slice(CONNECTOR_ORIGIN.length);
     const route = `${method} ${path}`;
     if (route === "POST /v1/link/challenge" && start === "link-off") return linkRefusal(start);
-    if (route === "POST /v1/link/challenge") return json(200, { challenge: `${WEB_LINK}.${now() + 300_000}.web`, expires_at: now() + 300_000 });
+    if (route === "POST /v1/link/challenge")
+      return json(200, { challenge: `${WEB_LINK}.${now() + 300_000}.web`, expires_at: now() + 300_000 });
     if (route === "POST /v1/link" && linkRefusal(start)) return linkRefusal(start);
     if (route === "POST /v1/link") {
-      const key = fromBase64url(typeof body === "string" ? ((JSON.parse(body) as { key?: string }).key ?? "") : "") ?? new Uint8Array(32);
+      const key =
+        fromBase64url(typeof body === "string" ? ((JSON.parse(body) as { key?: string }).key ?? "") : "") ??
+        new Uint8Array(32);
       const sender = start === "deck-new" ? "grant-chatgpt.com" : "grant-claude.ai";
       const deck = withDeck ? { connection: sender, sent: now() - 2 * HOUR, sealed: null } : null;
       link = {
@@ -213,9 +186,15 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
         text: null,
       };
       inbox.linked();
-      return json(201, { link_id: link.id, ...issue(), connector_url: `${CONNECTOR_ORIGIN}/mcp`, max_connections: MAX_CONNECTIONS });
+      return json(201, {
+        link_id: link.id,
+        ...issue(),
+        connector_url: `${CONNECTOR_ORIGIN}/mcp`,
+        max_connections: MAX_CONNECTIONS,
+      });
     }
-    if (!link || !(headers.authorization ?? "").startsWith(`Bearer ${link.id}.`)) return json(404, { error: "not_found" });
+    if (!link || !(headers.authorization ?? "").startsWith(`Bearer ${link.id}.`))
+      return json(404, { error: "not_found" });
     lookAtLink();
     // As the server: the link follows what the app installed now announces on each call.
     link.decks = headers[DECKS_HEADER] === "1";
@@ -260,7 +239,14 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
         link.checked = now();
         return json(200, { checked: now(), ...listing() });
       case "GET /v1/link":
-        return json(200, { link_id: link.id, created: link.created, uploaded: link.uploaded, checked: link.checked, deleted_after: (link.checked ?? link.created) + 30 * DAY, ...listing() });
+        return json(200, {
+          link_id: link.id,
+          created: link.created,
+          uploaded: link.uploaded,
+          checked: link.checked,
+          deleted_after: (link.checked ?? link.created) + 30 * DAY,
+          ...listing(),
+        });
       // As the server: the pack is stored as sent, never opened; `text-off` is a server without text storage.
       case "PUT /v1/text":
         if (start === "text-off") return json(503, { error: "text_off" });
@@ -288,7 +274,15 @@ export function webConnector(clock: Clock, start: WebConnectorStart, sealing: Pi
     ...(start === "key-fails" || start === "work-fails" ? { proof: failingGate(GATED[start]) } : {}),
     ...sealing,
     ...(start === "seal-fails"
-      ? { seal: { ...sealing.seal, crypto: { randomBytes: sealing.seal.crypto.randomBytes, aesGcmEncrypt: () => Promise.reject(new Error("AES-GCM failed")) } } }
+      ? {
+          seal: {
+            ...sealing.seal,
+            crypto: {
+              randomBytes: sealing.seal.crypto.randomBytes,
+              aesGcmEncrypt: () => Promise.reject(new Error("AES-GCM failed")),
+            },
+          },
+        }
       : {}),
   };
 }

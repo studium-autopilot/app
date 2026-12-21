@@ -5,7 +5,11 @@ import { entriesBetween, type Timetable } from "./sessions";
 describe("timetable sessions", () => {
   it("orders sessions by start time, skips hidden series, and keeps explicit sessions inside breaks", () => {
     const timetable: Timetable = {
-      series: [series("vl", { moduleCode: "B110" }), series("ue", { moduleCode: "B110", kind: "exercise" }), series("weg", { moduleCode: "E101" })],
+      series: [
+        series("vl", { moduleCode: "B110" }),
+        series("ue", { moduleCode: "B110", kind: "exercise" }),
+        series("weg", { moduleCode: "E101" }),
+      ],
       sessions: [
         session("vl", "2026-11-10", "10:15", "11:45"),
         session("ue", "2026-11-10", "08:15", "09:45"),

@@ -34,43 +34,106 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
         <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
           <AccessoryWidgetBackground />
           <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
-            <Text modifiers={[font({ size: 24, weight: "semibold", design: "rounded" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5)]}>
+            <Text
+              modifiers={[
+                font({ size: 24, weight: "semibold", design: "rounded" }),
+                monospacedDigit(),
+                lineLimit(1),
+                minimumScaleFactor(0.5),
+              ]}
+            >
               {ready ? props.count : "–"}
             </Text>
-            <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{ready && props.count === "1" ? "Karte" : "Karten"}</Text>
+            <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
+              {ready && props.count === "1" ? "Karte" : "Karten"}
+            </Text>
           </VStack>
         </ZStack>
       );
     }
     return (
-      <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}>
+      <VStack
+        alignment="leading"
+        spacing={0}
+        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+      >
         <Text modifiers={[font({ size: 15, weight: "semibold" })]}>Lernen</Text>
-        <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>{ready ? props.line : "Noch nichts geplant"}</Text>
-        {ready && props.progress ? <Text modifiers={[font({ size: 13 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>{props.progress}</Text> : null}
+        <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
+          {ready ? props.line : "Noch nichts geplant"}
+        </Text>
+        {ready && props.progress ? (
+          <Text modifiers={[font({ size: 13 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
+            {props.progress}
+          </Text>
+        ) : null}
       </VStack>
     );
   }
   if (!ready) {
     return (
-      <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground({ type: "material", material: "regular" }, "widget")]}>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>Noch nichts geplant</Text>
+      <VStack
+        modifiers={[
+          frame({ maxWidth: Infinity, maxHeight: Infinity }),
+          containerBackground({ type: "material", material: "regular" }, "widget"),
+        ]}
+      >
+        <Text modifiers={[font({ size: 13 }), foregroundStyle({ type: "hierarchical", style: "secondary" })]}>
+          Noch nichts geplant
+        </Text>
       </VStack>
     );
   }
   const c = environment.colorScheme === "dark" ? props.colours.dark : props.colours.light;
   return (
-    <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), containerBackground(c.card, "widget")]}>
+    <VStack
+      alignment="leading"
+      spacing={0}
+      modifiers={[
+        frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }),
+        containerBackground(c.card, "widget"),
+      ]}
+    >
       <HStack spacing={6}>
         <Circle modifiers={[foregroundStyle(c.learning), frame({ width: 8, height: 8 })]} />
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.learning)]}>Lernen</Text>
       </HStack>
       <Spacer />
-      <Text modifiers={[font({ family: props.colours.displayFont, size: 26 }), dynamicTypeSize("large"), foregroundStyle(c.text), lineLimit(1), minimumScaleFactor(0.6)]}>{props.value}</Text>
+      <Text
+        modifiers={[
+          font({ family: props.colours.displayFont, size: 26 }),
+          dynamicTypeSize("large"),
+          foregroundStyle(c.text),
+          lineLimit(1),
+          minimumScaleFactor(0.6),
+        ]}
+      >
+        {props.value}
+      </Text>
       {props.cards ? (
-        <Text modifiers={[font({ size: 13, weight: "semibold" }), monospacedDigit(), foregroundStyle(c.text), lineLimit(1), minimumScaleFactor(0.8)]}>{props.cards}</Text>
+        <Text
+          modifiers={[
+            font({ size: 13, weight: "semibold" }),
+            monospacedDigit(),
+            foregroundStyle(c.text),
+            lineLimit(1),
+            minimumScaleFactor(0.8),
+          ]}
+        >
+          {props.cards}
+        </Text>
       ) : null}
       {props.progress ? (
-        <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted), lineLimit(1), minimumScaleFactor(0.8), padding({ top: 2 })]}>{props.progress}</Text>
+        <Text
+          modifiers={[
+            font({ size: 12 }),
+            foregroundStyle(c.muted),
+            lineLimit(1),
+            minimumScaleFactor(0.8),
+            padding({ top: 2 }),
+          ]}
+        >
+          {props.progress}
+        </Text>
       ) : null}
     </VStack>
   );

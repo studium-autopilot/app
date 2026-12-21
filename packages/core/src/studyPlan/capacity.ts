@@ -17,6 +17,11 @@ export function workingDays(monday: IsoDate, breaks: readonly Break[], daysOff: 
   return count;
 }
 
-export function weekCapacity(monday: IsoDate, breaks: readonly Break[], daysOff: readonly IsoDate[], factor = 1): number {
+export function weekCapacity(
+  monday: IsoDate,
+  breaks: readonly Break[],
+  daysOff: readonly IsoDate[],
+  factor = 1,
+): number {
   return Math.max(MIN_CAPACITY, workingDays(monday, breaks, daysOff) / 5) * factor;
 }

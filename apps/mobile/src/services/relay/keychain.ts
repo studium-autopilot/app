@@ -38,7 +38,9 @@ const parse = (text: string | null): Record<string, unknown> | null => {
   if (text === null) return null;
   try {
     const value: unknown = JSON.parse(text);
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
@@ -59,7 +61,8 @@ function spaceOf(text: string | null): SpaceSecret | null {
   return credential && key?.length === SPACE_KEY_BYTES ? { ...credential, key } : null;
 }
 
-const timeOf = (value: unknown): number | null => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null);
+const timeOf = (value: unknown): number | null =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null;
 
 /** `relay.delete`: the devices waiting, and when the server's last pause for their deletions ends. */
 interface Pending {
@@ -78,7 +81,11 @@ function pendingOf(text: string | null): Pending {
 }
 
 const writePending = ({ devices, pausedUntil }: Pending) =>
-  JSON.stringify({ v: 1, devices: devices.slice(-MAX_PENDING).map(({ space, slot, token }) => ({ space, slot, token })), pausedUntil });
+  JSON.stringify({
+    v: 1,
+    devices: devices.slice(-MAX_PENDING).map(({ space, slot, token }) => ({ space, slot, token })),
+    pausedUntil,
+  });
 
 export interface RelayKeychain {
   space(): Promise<SpaceSecret | null>;
@@ -103,13 +110,22 @@ export function relayKeychain(store: SecretStore): RelayKeychain {
   const pending = async () => pendingOf(await store.get(PENDING_DELETE));
   return {
     space: async () => spaceOf(await store.get(SPACE)),
-    saveSpace: (space) => store.set(SPACE, JSON.stringify({ v: 1, space: space.space, slot: space.slot, token: space.token, key: base64url(space.key) })),
+    saveSpace: (space) =>
+      store.set(
+        SPACE,
+        JSON.stringify({ v: 1, space: space.space, slot: space.slot, token: space.token, key: base64url(space.key) }),
+      ),
     async standing(credential) {
       const value = parse(await store.get(STANDING));
       if (value?.v !== 1 || value.holder !== holderOf(credential)) return NO_STANDING;
-      return { pausedUntil: timeOf(value.pausedUntil), writesPausedUntil: timeOf(value.writesPausedUntil), removed: value.removed === true };
+      return {
+        pausedUntil: timeOf(value.pausedUntil),
+        writesPausedUntil: timeOf(value.writesPausedUntil),
+        removed: value.removed === true,
+      };
     },
-    saveStanding: (credential, standing) => store.set(STANDING, JSON.stringify({ v: 1, holder: holderOf(credential), ...standing })),
+    saveStanding: (credential, standing) =>
+      store.set(STANDING, JSON.stringify({ v: 1, holder: holderOf(credential), ...standing })),
     async markForDeletion() {
       const value = parse(await store.get(SPACE));
       const live = value?.v === 1 ? credentialOf(value) : null;

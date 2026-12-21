@@ -1,7 +1,30 @@
-import { areaCheck, inPlan, isDone, stateOf, trackRules, type ModuleCode, type StudyData } from "@studium-autopilot/core";
+import {
+  areaCheck,
+  inPlan,
+  isDone,
+  stateOf,
+  trackRules,
+  type ModuleCode,
+  type StudyData,
+} from "@studium-autopilot/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Card, decimal, ects, Icon, ICON, joinParts, PRESSED_OPACITY, RADIUS, RangeBar, Row, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Card,
+  decimal,
+  ects,
+  Icon,
+  ICON,
+  joinParts,
+  PRESSED_OPACITY,
+  RADIUS,
+  RangeBar,
+  Row,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { RULE_WORD, ruleLines, span, TAG_LABEL } from "./areaRules";
 
 type ChipLook = "done" | "here" | "elsewhere" | "free";
@@ -20,7 +43,13 @@ function Chip({ code, look, onPress }: { code: ModuleCode; look: ChipLook; onPre
           : { borderColor: colors.border };
   const what = { done: "bestanden", here: "zählt hier", elsewhere: "zählt woanders", free: "nicht geplant" }[look];
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${code}, ${what}`} hitSlop={{ top: 11, bottom: 11, left: 3, right: 3 }} style={({ pressed }) => [styles.chip, style, { opacity: pressed ? PRESSED_OPACITY : 1 }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${code}, ${what}`}
+      hitSlop={{ top: 11, bottom: 11, left: 3, right: 3 }}
+      style={({ pressed }) => [styles.chip, style, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
+    >
       <Txt variant="small" tone={look === "free" ? "muted" : "text"} tabular>
         {code}
       </Txt>
@@ -43,7 +72,11 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
   if (!check || block?.pool.kind !== "areas") return null;
   const pool = block.pool;
   const names = (id: string) => catalog.areas.find((area) => area.id === id)?.name ?? id;
-  const side = (tags: readonly string[]) => tags.map((tag) => TAG_LABEL[tag]).filter(Boolean).join(" + ");
+  const side = (tags: readonly string[]) =>
+    tags
+      .map((tag) => TAG_LABEL[tag])
+      .filter(Boolean)
+      .join(" + ");
   const done = (code: ModuleCode) => isDone(stateOf(states, code)?.status ?? "open");
   const scale = Math.max(...check.used.map((tally) => tally.range.max), 0);
   const lookOf = (code: ModuleCode, here: readonly ModuleCode[]): ChipLook => {
@@ -62,7 +95,9 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
     <Card label={block.name}>
       {check.used.length ? (
         check.used.map((tally) => {
-          const earned = tally.modules.filter(done).reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
+          const earned = tally.modules
+            .filter(done)
+            .reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
           return (
             <View key={tally.area.id} style={styles.area}>
               <View style={styles.line}>
@@ -78,7 +113,14 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
                   {`${decimal(tally.ects)} / ${span(tally.range)}`}
                 </Txt>
               </View>
-              <RangeBar done={earned} planned={tally.ects} min={tally.range.min} max={tally.range.max} scale={scale} warn={tally.state === "outOfRange"} />
+              <RangeBar
+                done={earned}
+                planned={tally.ects}
+                min={tally.range.min}
+                max={tally.range.max}
+                scale={scale}
+                warn={tally.state === "outOfRange"}
+              />
               {chips(tally.modules, tally.modules)}
             </View>
           );
@@ -98,7 +140,12 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
           a radio button, a control on a fact (review o3). */}
       <View style={styles.rules}>
         {ruleLines(check, pool, names).map((rule) => (
-          <View key={rule.text} style={styles.line} accessible accessibilityLabel={`${rule.text}, ${RULE_WORD[rule.state]}`}>
+          <View
+            key={rule.text}
+            style={styles.line}
+            accessible
+            accessibilityLabel={`${rule.text}, ${RULE_WORD[rule.state]}`}
+          >
             <View style={styles.mark}>
               {rule.state === "met" ? (
                 <Icon name="checkmark" size={ICON.symbol} color={colors.good} weight="semibold" />
@@ -108,7 +155,11 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
                 <Icon name="minus" size={ICON.symbol} color={colors.faint} weight="semibold" />
               )}
             </View>
-            <Txt variant="meta" tone={rule.state === "met" ? "text" : rule.state === "over" ? "warn" : "muted"} style={styles.flex}>
+            <Txt
+              variant="meta"
+              tone={rule.state === "met" ? "text" : rule.state === "over" ? "warn" : "muted"}
+              style={styles.flex}
+            >
               {rule.text}
             </Txt>
           </View>
@@ -118,7 +169,17 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
       <View style={[styles.fold, { borderColor: colors.border, marginHorizontal: -pad, marginBottom: all ? 0 : -pad }]}>
         <Row
           title="Alle Bereiche"
-          end={{ kind: "node", node: <Icon name={all ? "chevron.up" : "chevron.down"} size={ICON.chevron} color={colors.faint} weight="semibold" /> }}
+          end={{
+            kind: "node",
+            node: (
+              <Icon
+                name={all ? "chevron.up" : "chevron.down"}
+                size={ICON.chevron}
+                color={colors.faint}
+                weight="semibold"
+              />
+            ),
+          }}
           onPress={() => setAll(!all)}
           accessibilityLabel={`Alle Bereiche, ${all ? "zuklappen" : "aufklappen"}`}
         />
@@ -128,7 +189,9 @@ export function AreasCard({ study, onOpen }: { study: StudyData; onOpen: (code: 
             // Elective Studies takes any module: listing them all would be the catalog.
             .filter((tally) => !tally.area.anyModule)
             .map((tally) => {
-              const codes = catalog.modules.filter((m) => m.countsTowardDegree && m.areas.includes(tally.area.id)).map((m) => m.code);
+              const codes = catalog.modules
+                .filter((m) => m.countsTowardDegree && m.areas.includes(tally.area.id))
+                .map((m) => m.code);
               if (!codes.length) return null;
               return (
                 <View key={tally.area.id} style={styles.area}>
@@ -154,6 +217,13 @@ const styles = StyleSheet.create({
   rules: { gap: SPACE.xs, marginTop: SPACE.s },
   mark: { width: 16, alignItems: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { borderWidth: 1, borderRadius: RADIUS.day, paddingHorizontal: 7, paddingVertical: 3, minWidth: 44, alignItems: "center" },
+  chip: {
+    borderWidth: 1,
+    borderRadius: RADIUS.day,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    minWidth: 44,
+    alignItems: "center",
+  },
   fold: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: SPACE.xs },
 });

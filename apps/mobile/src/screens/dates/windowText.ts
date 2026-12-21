@@ -7,7 +7,14 @@ import { count, dateRange, distance, joinParts, shortDate } from "../../ui/text"
  */
 export function windowText(window: Registration, today: IsoDate): { span: string; state: string } {
   const { from, until } = window;
-  const span = from && until ? dateRange(from, until, today) : from ? `ab ${shortDate(from, today)}` : until ? `bis ${shortDate(until, today)}` : "";
+  const span =
+    from && until
+      ? dateRange(from, until, today)
+      : from
+        ? `ab ${shortDate(from, today)}`
+        : until
+          ? `bis ${shortDate(until, today)}`
+          : "";
   const left = until ? daysBetween(today, until) : null;
   const state =
     window.phase === "upcoming"

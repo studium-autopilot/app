@@ -4,8 +4,18 @@
  * passed the first year except S100 (second attempt now) and B180 (moved to this semester).
  */
 import {
-  addDays, nextSemester, type Clock, type EventState, type ModuleState, type OwnCourse, type OwnList, type StudyEvent,
-  type LearningEvent, type StudyProfile, type TickRecord, type Todo,
+  addDays,
+  nextSemester,
+  type Clock,
+  type EventState,
+  type ModuleState,
+  type OwnCourse,
+  type OwnList,
+  type StudyEvent,
+  type LearningEvent,
+  type StudyProfile,
+  type TickRecord,
+  type Todo,
 } from "@studium-autopilot/core";
 import { demoDay, type DemoDay } from "../dates";
 import { edgeUserData } from "../edge/student";
@@ -40,12 +50,30 @@ export interface DemoUserData {
 }
 
 const GRADES_FIRST_YEAR: readonly [code: string, grade: number, semester: 0 | 1][] = [
-  ["B110", 2.3, 0], ["E101", 1.7, 0], ["S110", 2.0, 0],
-  ["B130", 2.3, 1], ["B200", 3.0, 1], ["E130", 1.3, 1], ["E170", 2.0, 1], ["S111", 2.7, 1],
+  ["B110", 2.3, 0],
+  ["E101", 1.7, 0],
+  ["S110", 2.0, 0],
+  ["B130", 2.3, 1],
+  ["B200", 3.0, 1],
+  ["E130", 1.3, 1],
+  ["E170", 2.0, 1],
+  ["S111", 2.7, 1],
 ];
 
-function ownEvent(id: string, fields: Partial<StudyEvent> & Pick<StudyEvent, "title" | "category" | "start">): StudyEvent {
-  return { id: `own:${id}`, source: "own", optional: false, estimated: false, resit: false, interimTest: false, cancelled: false, ...fields };
+function ownEvent(
+  id: string,
+  fields: Partial<StudyEvent> & Pick<StudyEvent, "title" | "category" | "start">,
+): StudyEvent {
+  return {
+    id: `own:${id}`,
+    source: "own",
+    optional: false,
+    estimated: false,
+    resit: false,
+    interimTest: false,
+    cancelled: false,
+    ...fields,
+  };
 }
 
 /**
@@ -68,19 +96,33 @@ function normalUserData(clock: Clock, day: DemoDay): DemoUserData {
   const secondSemester = nextSemester(studyStart);
   const now = clock.now();
   const exam = ownEvent("demo-exam-b290", {
-    title: "Klausur Global Strategy", category: "exam", moduleCode: "B290",
-    start: addDays(day.today, 21), startMinute: 600, endMinute: 720, place: "Kupferbau, Hörsaal 25",
+    title: "Klausur Global Strategy",
+    category: "exam",
+    moduleCode: "B290",
+    start: addDays(day.today, 21),
+    startMinute: 600,
+    endMinute: 720,
+    place: "Kupferbau, Hörsaal 25",
   });
   const studyGroup = ownEvent("demo-lerngruppe-b180", {
-    title: "Lerngruppe Jahresabschluss", category: "event", moduleCode: "B180",
-    start: addDays(day.today, 1), startMinute: 1080, endMinute: 1170, place: "Universitätsbibliothek, Gruppenraum 3",
+    title: "Lerngruppe Jahresabschluss",
+    category: "event",
+    moduleCode: "B180",
+    start: addDays(day.today, 1),
+    startMinute: 1080,
+    endMinute: 1170,
+    place: "Universitätsbibliothek, Gruppenraum 3",
   });
 
   return {
     profile: { studyStart, track: "economics", leaveSemesters: [], targetGrade: 2.0 },
     moduleStates: [
       ...GRADES_FIRST_YEAR.map(([code, grade, semester]): ModuleState => ({
-        code, status: "passed", grade, attempt: 1, plannedSemester: semester === 0 ? studyStart : secondSemester,
+        code,
+        status: "passed",
+        grade,
+        attempt: 1,
+        plannedSemester: semester === 0 ? studyStart : secondSemester,
       })),
       { code: "S100", status: "registered", attempt: 2, plannedSemester: day.winter },
       { code: "B180", status: "running", plannedSemester: day.winter },
@@ -91,8 +133,20 @@ function normalUserData(clock: Clock, day: DemoDay): DemoUserData {
     ],
     courses: [{ id: "demo-sq-1", title: "Präsentieren auf Englisch", ects: 3, passed: true }],
     todos: [
-      { id: "demo-todo-1", text: "Altklausur WS 2024/25 durchrechnen", moduleCode: "S100", due: addDays(day.today, 10), done: false },
-      { id: "demo-todo-2", text: "Buchungssätze aus Kapitel II wiederholen", moduleCode: "B180", due: addDays(day.today, 3), done: false },
+      {
+        id: "demo-todo-1",
+        text: "Altklausur WS 2024/25 durchrechnen",
+        moduleCode: "S100",
+        due: addDays(day.today, 10),
+        done: false,
+      },
+      {
+        id: "demo-todo-2",
+        text: "Buchungssätze aus Kapitel II wiederholen",
+        moduleCode: "B180",
+        due: addDays(day.today, 3),
+        done: false,
+      },
       { id: "demo-todo-3", text: "Gruppe für die Fallstudie finden", moduleCode: "B290", done: false },
       { id: "demo-todo-4", text: "Bibliotheksausweis verlängern", done: false },
       { id: "demo-todo-5", text: "Prüfungsanmeldung in Alma prüfen", due: addDays(day.today, -2), done: true },
@@ -102,10 +156,23 @@ function normalUserData(clock: Clock, day: DemoDay): DemoUserData {
       { moduleCode: "S100", number: "2", title: "Eigenschaften von univariaten Funktionen" },
       { moduleCode: "B180", number: "I", title: "Gegenstand und Zweck des betrieblichen Rechnungswesens" },
       { moduleCode: "B180", number: "1", title: "Buchführung", parent: { number: "II", title: "Finanzbuchhaltung" } },
-      { moduleCode: "B180", number: "2", title: "Doppelte Buchführung: Soll an Haben", parent: { number: "II", title: "Finanzbuchhaltung" } },
+      {
+        moduleCode: "B180",
+        number: "2",
+        title: "Doppelte Buchführung: Soll an Haben",
+        parent: { number: "II", title: "Finanzbuchhaltung" },
+      },
     ],
     events: [exam, studyGroup],
-    eventStates: [{ eventId: studyGroup.id, done: false, hidden: false, note: "Buchungssätze aus Blatt 3 mitbringen.", updatedAt: now }],
+    eventStates: [
+      {
+        eventId: studyGroup.id,
+        done: false,
+        hidden: false,
+        note: "Buchungssätze aus Blatt 3 mitbringen.",
+        updatedAt: now,
+      },
+    ],
     groupChoices: [{ course: "WS 2026/27|S220|exercise", seriesId: "central:ws-2026-27-s220-uebung-318b9954" }],
     decks: demoDecks(),
     learningEvents: demoLearningEvents(now),

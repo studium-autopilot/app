@@ -52,7 +52,8 @@ export function pageUnits(blocks: readonly PageBlock[]): PageUnit[] {
     const visit = (list: readonly PageBlock[]): void => {
       for (const block of list) {
         if (block.kind === "heading") push("heading", [linesText(block.lines)]);
-        else if (block.kind === "paragraph") push(title !== null && block === own[0] ? "heading" : "paragraph", [linesText(block.lines)]);
+        else if (block.kind === "paragraph")
+          push(title !== null && block === own[0] ? "heading" : "paragraph", [linesText(block.lines)]);
         else if (block.kind === "list") for (const item of block.items) push("item", [linesText(item)]);
         else if (block.kind === "table") {
           const head = (block.rows[0] ?? []).map(linesText);
@@ -94,9 +95,10 @@ function commonPairs(a: readonly string[], b: readonly string[]): [number, numbe
     const lengths = new Uint32Array((n + 1) * width);
     for (let i = n - 1; i >= 0; i--) {
       for (let j = m - 1; j >= 0; j--) {
-        lengths[i * width + j] = a[start + i] === b[start + j]
-          ? (lengths[(i + 1) * width + j + 1] ?? 0) + 1
-          : Math.max(lengths[(i + 1) * width + j] ?? 0, lengths[i * width + j + 1] ?? 0);
+        lengths[i * width + j] =
+          a[start + i] === b[start + j]
+            ? (lengths[(i + 1) * width + j + 1] ?? 0) + 1
+            : Math.max(lengths[(i + 1) * width + j] ?? 0, lengths[i * width + j + 1] ?? 0);
       }
     }
     let i = 0;
@@ -151,15 +153,25 @@ function similar(a: PageUnit, b: PageUnit): boolean {
 }
 
 const whole = (unit: PageUnit, change: "added" | "removed", section = unit.section): UnitChange => ({
-  change, kind: unit.kind, section, head: unit.head,
+  change,
+  kind: unit.kind,
+  section,
+  head: unit.head,
   parts: unit.parts.map((part) => (part ? [{ text: part, mark: change }] : [])),
 });
 
 function edited(before: PageUnit, after: PageUnit): UnitChange {
-  const parts = before.parts.length === after.parts.length
-    ? after.parts.map((part, index) => diffText(before.parts[index] ?? "", part))
-    : [diffText(before.parts.join(" "), after.parts.join(" "))];
-  return { change: "changed", kind: after.kind, section: after.section, head: parts.length === after.parts.length ? after.head : [], parts };
+  const parts =
+    before.parts.length === after.parts.length
+      ? after.parts.map((part, index) => diffText(before.parts[index] ?? "", part))
+      : [diffText(before.parts.join(" "), after.parts.join(" "))];
+  return {
+    change: "changed",
+    kind: after.kind,
+    section: after.section,
+    head: parts.length === after.parts.length ? after.head : [],
+    parts,
+  };
 }
 
 /**

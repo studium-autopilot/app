@@ -10,7 +10,15 @@ const onPoints = (catalog: ProgrammeCatalog): ProgrammeCatalog => ({
   composition: {
     ...catalog.composition!,
     parts: catalog.composition!.parts.map((part, index) =>
-      index === 0 ? { ...part, scale: { grades: { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 0, grade: 5 }] }, modules: ["L100"] } } : part,
+      index === 0
+        ? {
+            ...part,
+            scale: {
+              grades: { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 0, grade: 5 }] },
+              modules: ["L100"],
+            },
+          }
+        : part,
     ),
   },
 });
@@ -35,7 +43,13 @@ describe("why a degree with a Fachnote in Punkten has no Gesamtnote", () => {
         frame: "krpo2021",
         parts: [
           { id: "hf-erfunden", role: "major", name: "Erfunden", department: null },
-          { id: "nf-rechtswissenschaft-po2020", role: "minor", name: "Rechtswissenschaft", department: null, scale: { grades: points, modules: [] } },
+          {
+            id: "nf-rechtswissenschaft-po2020",
+            role: "minor",
+            name: "Rechtswissenschaft",
+            department: null,
+            scale: { grades: points, modules: [] },
+          },
         ],
         missing: [],
       },

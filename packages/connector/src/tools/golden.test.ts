@@ -20,7 +20,10 @@ beforeAll(async () => {
   call = (name, args) => callTool(handle, name, args);
   const withParts = await testHandler({ load: { kind: "ok", record: recordOf(withAppParts(await demoSnapshotAt())) } });
   callWithParts = (name, args) => callTool(withParts.handle, name, args);
-  const planLink = await testHandler({ load: { kind: "ok", record: recordOf(withPlanRows(await demoSnapshotAt())) }, plan: testPlanWriter(withParts.clock, memoryPlanInbox().store) });
+  const planLink = await testHandler({
+    load: { kind: "ok", record: recordOf(withPlanRows(await demoSnapshotAt())) },
+    plan: testPlanWriter(withParts.clock, memoryPlanInbox().store),
+  });
   callOnPlanLink = (name, args) => callTool(planLink.handle, name, args);
 });
 
@@ -67,14 +70,25 @@ describe("MCP tools on the demo snapshot", () => {
     expect((docs.files as unknown[]).length).toBeGreaterThan(0);
     const sp = checkResult(await callOnPlanLink("study_plan", { module: "S100" }), "study_plan", planValidators);
     expect(sp.modules).toBeDefined();
-    const upd = checkResult(await callOnPlanLink("update_study_plan", { module: "S100", understood: "3.2, 4" }), "update_study_plan", planValidators);
+    const upd = checkResult(
+      await callOnPlanLink("update_study_plan", { module: "S100", understood: "3.2, 4" }),
+      "update_study_plan",
+      planValidators,
+    );
     expect(upd.status).toBe("queued");
-    const err = checkResult(await callOnPlanLink("update_study_plan", { module: "B180", understood: "999" }), "update_study_plan", planValidators, true);
+    const err = checkResult(
+      await callOnPlanLink("update_study_plan", { module: "B180", understood: "999" }),
+      "update_study_plan",
+      planValidators,
+      true,
+    );
     expect((err.error as { code: string }).code).toBe("unknown_chapter");
   });
 
   it("covers every registered tool", () => {
     expect(new Set(CORE_CASES.map(([t]) => t))).toEqual(new Set(TOOLS.map((t) => t.name)));
-    expect(new Set([...CORE_CASES.map(([t]) => t), "update_study_plan"])).toEqual(new Set(PLAN_TOOLS.map((t) => t.name)));
+    expect(new Set([...CORE_CASES.map(([t]) => t), "update_study_plan"])).toEqual(
+      new Set(PLAN_TOOLS.map((t) => t.name)),
+    );
   });
 });

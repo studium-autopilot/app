@@ -28,10 +28,24 @@ export function ModuleInfoScreen() {
   }
   const running = semesterModules(study, today, timetable).includes(moduleCode);
   return (
-    <Screen head={{ title: "Modulinfo", back: true, below: <ModuleLine code={moduleCode} text={moduleLabel(study.catalog, moduleCode)} /> }}>
+    <Screen
+      head={{
+        title: "Modulinfo",
+        back: true,
+        below: <ModuleLine code={moduleCode} text={moduleLabel(study.catalog, moduleCode)} />,
+      }}
+    >
       <ModuleReference
         code={moduleCode}
-        facts={<ModuleFactLines catalog={study.catalog} module={module} state={stateOf(study.modules, moduleCode)} track={study.profile.track} running={running} />}
+        facts={
+          <ModuleFactLines
+            catalog={study.catalog}
+            module={module}
+            state={stateOf(study.modules, moduleCode)}
+            track={study.profile.track}
+            running={running}
+          />
+        }
       />
     </Screen>
   );

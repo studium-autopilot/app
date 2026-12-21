@@ -4,11 +4,21 @@ import { describe, expect, it } from "vitest";
 import { isMensaFeedUrl, MENSA_MAX_BYTES, mensaTransport } from "./outbound";
 
 const NOW = Date.UTC(2026, 10, 23, 11, 0);
-const FEED_URL = mealPlanUrl(CANTEENS.find((c) => c.id === "morgenstelle")!, NOW);
+const FEED_URL = mealPlanUrl(
+  CANTEENS.find((c) => c.id === "morgenstelle")!,
+  NOW,
+);
 
 const get = (url: string, extra: Partial<TransportRequest> = {}): TransportRequest => ({
-  url, method: "GET", headers: { accept: "text/html", "user-agent": "StudiumAutopilot-Connector/test" },
-  body: null, redirect: "follow", timeoutMs: 60_000, maxBytes: MEAL_PLAN_MAX_BYTES, signal: null, ...extra,
+  url,
+  method: "GET",
+  headers: { accept: "text/html", "user-agent": "StudiumAutopilot-Connector/test" },
+  body: null,
+  redirect: "follow",
+  timeoutMs: 60_000,
+  maxBytes: MEAL_PLAN_MAX_BYTES,
+  signal: null,
+  ...extra,
 });
 
 function recording(answer: (url: string, init: RequestInit) => Response | Promise<Response>) {
@@ -17,7 +27,12 @@ function recording(answer: (url: string, init: RequestInit) => Response | Promis
 }
 
 const kindOf = async (p: Promise<unknown>) => {
-  try { await p; return "resolved"; } catch (e) { return isUniError(e) ? `${e.kind} ${e.message}` : `foreign ${String(e)}`; }
+  try {
+    await p;
+    return "resolved";
+  } catch (e) {
+    return isUniError(e) ? `${e.kind} ${e.message}` : `foreign ${String(e)}`;
+  }
 };
 
 describe("outbound Mensa transport safety", () => {
@@ -41,7 +56,9 @@ describe("outbound Mensa transport safety", () => {
     expect(ok.calls[0]?.init).toMatchObject({ method: "GET", redirect: "manual" });
 
     const blocked = recording(() => new Response("{}"));
-    expect(await kindOf(blocked.transport.text(get("https://evil.example/x")))).toBe("blocked-host blocked-host (www.my-stuwe.de)");
+    expect(await kindOf(blocked.transport.text(get("https://evil.example/x")))).toBe(
+      "blocked-host blocked-host (www.my-stuwe.de)",
+    );
     expect(await kindOf(blocked.transport.text(get(FEED_URL, { method: "POST", body: "x" })))).toMatch(/^blocked-host/);
     expect(blocked.calls).toHaveLength(0);
 
@@ -50,11 +67,28 @@ describe("outbound Mensa transport safety", () => {
     expect(redir.calls).toHaveLength(1);
 
     let pulled = 0;
-    const endless = recording(() => new Response(new ReadableStream<Uint8Array>({ pull(c) { pulled += 64 * 1024; c.enqueue(new Uint8Array(64 * 1024)); } })));
+    const endless = recording(
+      () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull(c) {
+              pulled += 64 * 1024;
+              c.enqueue(new Uint8Array(64 * 1024));
+            },
+          }),
+        ),
+    );
     expect(await kindOf(endless.transport.text(get(FEED_URL, { maxBytes: 10 * 1024 * 1024 })))).toMatch(/^too-large/);
     expect(pulled).toBeLessThan(MENSA_MAX_BYTES + 4 * 64 * 1024);
 
-    const slow = recording((_u, init) => new Promise<Response>((_r, rej) => init.signal?.addEventListener("abort", () => rej((init.signal as AbortSignal).reason))));
-    expect(await kindOf(slow.transport.text(get(FEED_URL, { timeoutMs: 50 })))).toBe("timeout timeout (www.my-stuwe.de)");
+    const slow = recording(
+      (_u, init) =>
+        new Promise<Response>((_r, rej) =>
+          init.signal?.addEventListener("abort", () => rej((init.signal as AbortSignal).reason)),
+        ),
+    );
+    expect(await kindOf(slow.transport.text(get(FEED_URL, { timeoutMs: 50 })))).toBe(
+      "timeout timeout (www.my-stuwe.de)",
+    );
   });
 });

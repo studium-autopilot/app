@@ -58,7 +58,10 @@ export interface IliasClient {
   container(target: ContainerTarget, signal?: AbortSignalLike | null): Promise<ClientRead<ContainerListing>>;
   /** The link to store for the ICS layer, or why there is none. */
   calendarFeedUrl(signal?: AbortSignalLike | null): Promise<ClientRead<string>>;
-  download(item: ContainerItem, target: { destination: string; maxBytes: number; signal?: AbortSignalLike | null }): Promise<DownloadOutcome>;
+  download(
+    item: ContainerItem,
+    target: { destination: string; maxBytes: number; signal?: AbortSignalLike | null },
+  ): Promise<DownloadOutcome>;
   /** ILIAS logout link, then the service's cookies are cleared. Errors are ignored: the session expires anyway. */
   logOut(): Promise<void>;
 }
@@ -88,7 +91,10 @@ export function containerTarget(row: { id: string; type: string }): ContainerTar
   return node && { refId: node.poolRef, type: row.type, folderId: node.itemId };
 }
 
-function statusProblem(status: number, headers: Readonly<Record<string, string>>): Exclude<Fetched, { kind: "page" }> | null {
+function statusProblem(
+  status: number,
+  headers: Readonly<Record<string, string>>,
+): Exclude<Fetched, { kind: "page" }> | null {
   const unavailable = unavailableStatus(status, headers, [429]);
   if (unavailable) return unavailable;
   if (status === 404) return readFailed("not-found", "status=404");
@@ -119,7 +125,10 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
   let failed: LoginAttempt | null = null;
 
   /** "retry" once logged in (by this or a concurrent request), "exhausted" after two logins, else the failed attempt. */
-  async function ensureLogin(seen: number, signal: AbortSignalLike | null): Promise<"retry" | "exhausted" | LoginAttempt> {
+  async function ensureLogin(
+    seen: number,
+    signal: AbortSignalLike | null,
+  ): Promise<"retry" | "exhausted" | LoginAttempt> {
     if (failed) return failed;
     if (generation !== seen) return "retry";
     if (!pending) {
@@ -132,7 +141,10 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
         else if (!(attempt.kind === "done" && attempt.outcome.kind === "unavailable")) failed = attempt;
         return attempt;
       });
-      pending.then(() => (pending = null), () => (pending = null));
+      pending.then(
+        () => (pending = null),
+        () => (pending = null),
+      );
     }
     const attempt = await pending;
     return loggedIn(attempt) ? "retry" : attempt;
@@ -158,7 +170,10 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
    * A pool's root or one of its folders, page by page through the table's own navigation: each page must continue where the
    * last one stopped and report the same total, and the rows read must be that total, else the listing is `unknown`.
    */
-  async function poolListing(target: ContainerTarget, signal: AbortSignalLike | null): Promise<ClientRead<ContainerListing>> {
+  async function poolListing(
+    target: ContainerTarget,
+    signal: AbortSignalLike | null,
+  ): Promise<ClientRead<ContainerListing>> {
     const folderId = target.type === "mepfold" ? (target.folderId ?? null) : null;
     const items: ContainerItem[] = [];
     let total: number | null = null;
@@ -173,14 +188,16 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
       if (read.kind !== "ok") return read;
       const { rows, next, permalink } = read.value;
       const broken = () => readFailed("unknown", `${read.signature};pool=pages`);
-      if (rows === null ? page > 1 : rows.from !== items.length + 1 || (total !== null && rows.total !== total)) return broken();
+      if (rows === null ? page > 1 : rows.from !== items.length + 1 || (total !== null && rows.total !== total))
+        return broken();
       total = rows?.total ?? 0;
       items.push(...read.value.items);
       if (rows === null || rows.to >= rows.total) {
         if (items.length !== total || new Set(items.map((item) => item.id)).size !== total) return broken();
         return readOk({ permalink, items, description, page: [] }, read.signature);
       }
-      if (!next || page >= MAX_POOL_PAGES || !session.isAllowed(next)) return readFailed("unknown", `${read.signature};pool=next`);
+      if (!next || page >= MAX_POOL_PAGES || !session.isAllowed(next))
+        return readFailed("unknown", `${read.signature};pool=next`);
       url = next;
     }
   }
@@ -222,17 +239,32 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
       for (let attempt = 0; ; attempt++) {
         if (failed) return { kind: "login-failed", attempt: failed };
         const seen = generation;
-        const response = await session.download({ url, destination: target.destination, maxBytes: target.maxBytes, signal });
+        const response = await session.download({
+          url,
+          destination: target.destination,
+          maxBytes: target.maxBytes,
+          signal,
+        });
         const problem = statusProblem(response.status, response.headers);
         if (problem?.kind === "unavailable") return problem;
-        if (problem) return problem.kind === "not-found" || problem.kind === "no-access" ? { kind: problem.kind } : { kind: "not-a-file", status: response.status };
+        if (problem)
+          return problem.kind === "not-found" || problem.kind === "no-access"
+            ? { kind: problem.kind }
+            : { kind: "not-a-file", status: response.status };
         const contentType = response.headers["content-type"] ?? "";
         const pageExpected = item.extension === "html" || item.extension === "htm";
         // An HTML file is expected as a page, but not as ILIAS's login page or the IdP's: that is an expired session.
         const atLogin = hostOf(response.url) === IDP_HOST || /\/(?:shib_)?login\.php(?:[?#]|$)/i.test(response.url);
         if (!/text\/html/i.test(contentType) || (pageExpected && !atLogin)) {
           const fileName = dispositionFileName(response.headers["content-disposition"] ?? "");
-          return { kind: "ok", bytes: response.bytes, sha256: response.sha256, contentType, url: response.url, fileName };
+          return {
+            kind: "ok",
+            bytes: response.bytes,
+            sha256: response.sha256,
+            contentType,
+            url: response.url,
+            fileName,
+          };
         }
         // A page instead of the file: if the session expired, the probe logs in again and the download is retried once.
         const probe = await fetchIlias(ILIAS_ORIGIN + ILIAS_PATHS.dashboard, signal);

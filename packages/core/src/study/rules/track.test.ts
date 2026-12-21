@@ -46,7 +46,8 @@ describe("inPlan", () => {
 
 describe("placement", () => {
   const timeline = studyTimeline(profile(), calendar, "2026-10-15", 6);
-  const place = (code: string, track: TrackChoice, s?: ModuleState) => placement(catalog, timeline, module(code), s, track)?.semester ?? null;
+  const place = (code: string, track: TrackChoice, s?: ModuleState) =>
+    placement(catalog, timeline, module(code), s, track)?.semester ?? null;
 
   it("follows the model plan of the track, the earliest entry for SQ100", () => {
     expect(place("B110", "economics")).toBe("WS 2026/27");
@@ -68,14 +69,18 @@ describe("placement", () => {
 
   it("places a focus module the track's model plan names in that semester, chosen or not", () => {
     const master = bundledCatalog("msc-accounting-and-finance-po2023");
-    const at = (s?: ModuleState) => placement(master, timeline, catalogModule(master, "B404") as ModuleFacts, s, "standard")?.semester ?? null;
+    const at = (s?: ModuleState) =>
+      placement(master, timeline, catalogModule(master, "B404") as ModuleFacts, s, "standard")?.semester ?? null;
     expect(at()).toBe("WS 2026/27");
     expect(at(state("B404", { status: "planned" }))).toBe("WS 2026/27");
   });
 
   it("lets the student's own semester win", () => {
     const own = state("E313", { status: "planned", plannedSemester: "SS 2028" });
-    expect(placement(catalog, timeline, module("E313"), own, "economics")).toEqual({ semester: "SS 2028", source: "own" });
+    expect(placement(catalog, timeline, module("E313"), own, "economics")).toEqual({
+      semester: "SS 2028",
+      source: "own",
+    });
     expect(place("B110", "economics", state("B110", { plannedSemester: "SS 2027" }))).toBe("SS 2027");
   });
 });
@@ -125,7 +130,12 @@ describe("Zählt in", () => {
 
   it("counts a module where the student put it, and keeps the old area ids valid", () => {
     const at = (code: string, track: TrackChoice, countsIn?: string) => {
-      const found = assignment(catalog, module(code), state(code, { status: "planned", ...(countsIn ? { countsIn } : {}) }), track);
+      const found = assignment(
+        catalog,
+        module(code),
+        state(code, { status: "planned", ...(countsIn ? { countsIn } : {}) }),
+        track,
+      );
       return found ? [found.block.id, found.area] : null;
     };
     expect(at("B220", "economics")).toEqual(["focus", "electiveStudies"]);

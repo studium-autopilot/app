@@ -7,13 +7,34 @@
 import { IDP_ORIGIN, ILIAS_ORIGIN, ILIAS_PATHS } from "@studium-autopilot/uni";
 import type { DemoDay } from "../dates";
 import type { DocumentRevision } from "../documents/files";
-import { DEMO_USERNAME, fileReply, html, notFound, query, redirect, calendarReply, type DemoReply, type DemoRequest } from "../http";
+import {
+  DEMO_USERNAME,
+  fileReply,
+  html,
+  notFound,
+  query,
+  redirect,
+  calendarReply,
+  type DemoReply,
+  type DemoRequest,
+} from "../http";
 import { iliasCalendarFeed } from "./calendarFeed";
 import { idpLoginPage, idpRejectedPage, samlPostPage, SSO_PATH } from "./idp";
 import { LOGOUT_TOKEN, fileUrl } from "./markup";
 import {
-  CALENDAR_CLIENT, CALENDAR_TOKEN, calendarPage, commandClassOf, coursePage, dashboardPage, folderPage, iliasLoginPage,
-  membershipsPage, noAccessPage, objectPage, sessionPage, subscriptionModal,
+  CALENDAR_CLIENT,
+  CALENDAR_TOKEN,
+  calendarPage,
+  commandClassOf,
+  coursePage,
+  dashboardPage,
+  folderPage,
+  iliasLoginPage,
+  membershipsPage,
+  noAccessPage,
+  objectPage,
+  sessionPage,
+  subscriptionModal,
 } from "./pages";
 import { iliasWorld, type IliasWorld, type Located } from "./world";
 
@@ -27,11 +48,19 @@ const LOGIN = `${ILIAS_ORIGIN}/login.php?target=&cmd=force_login&lang=de`;
 const ROOT = `${ILIAS_ORIGIN}/goto.php/root/1`;
 
 const typeOf = (located: Located): string =>
-  located.kind === "course" ? "crs"
-    : located.node.kind === "folder" || located.node.kind === "object" ? located.node.type
-      : located.node.kind === "session" ? "sess" : "file";
+  located.kind === "course"
+    ? "crs"
+    : located.node.kind === "folder" || located.node.kind === "object"
+      ? located.node.type
+      : located.node.kind === "session"
+        ? "sess"
+        : "file";
 
-export function createUniServers(deps: { day: () => DemoDay; revision: () => DocumentRevision; large?: boolean }): UniServers {
+export function createUniServers(deps: {
+  day: () => DemoDay;
+  revision: () => DocumentRevision;
+  large?: boolean;
+}): UniServers {
   const iliasSessions = new Set<string>();
   const idpSessions = new Set<string>();
   const assertions = new Set<string>();
@@ -47,7 +76,8 @@ export function createUniServers(deps: { day: () => DemoDay; revision: () => Doc
     if (!located) return redirect(ROOT);
     if (located.kind === "course") return html(coursePage(located.node, day));
     const node = located.node;
-    if (node.kind === "folder") return node.type === "grp" && node.member === false ? redirect(ROOT) : html(folderPage(node, day));
+    if (node.kind === "folder")
+      return node.type === "grp" && node.member === false ? redirect(ROOT) : html(folderPage(node, day));
     if (node.kind === "session") return html(sessionPage(node, day));
     if (node.kind === "object") return html(objectPage(node));
     return redirect(fileUrl(ref));
@@ -68,10 +98,13 @@ export function createUniServers(deps: { day: () => DemoDay; revision: () => Doc
     const type = typeOf(located);
     if (command === "view" || command === "infoscreen") return container(located, ref, day);
     if (type === "copa") return { status: 500, headers: {}, body: "" }; // measured: content pages fail on this URL
-    if (type === "sess") return redirect(`${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&cmd=infoScreen&ref_id=${ref}`);
+    if (type === "sess")
+      return redirect(`${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&cmd=infoScreen&ref_id=${ref}`);
     if (type === "file") return redirect(fileUrl(ref));
     if (type === "exc" || type === "frm" || type === "webr") return container(located, ref, day);
-    return redirect(`${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&cmdNode=yt:ni&cmdClass=${commandClassOf(type)}&cmd=view&ref_id=${ref}`);
+    return redirect(
+      `${ILIAS_ORIGIN}/ilias.php?baseClass=ilrepositorygui&cmdNode=yt:ni&cmdClass=${commandClassOf(type)}&cmd=view&ref_id=${ref}`,
+    );
   }
 
   function goto(path: string, found: IliasWorld, day: DemoDay): DemoReply {
@@ -96,10 +129,13 @@ export function createUniServers(deps: { day: () => DemoDay; revision: () => Doc
     const commandClass = (query(request, "cmdClass") ?? "").toLowerCase();
     const command = query(request, "cmd") ?? "";
     if (base === "ildashboardgui") {
-      if (commandClass === "ilcalendarsubscriptiongui" && command === "getModalForSubscription") return html(subscriptionModal());
+      if (commandClass === "ilcalendarsubscriptiongui" && command === "getModalForSubscription")
+        return html(subscriptionModal());
       if (commandClass === "ilcalendarinboxgui") return html(calendarPage(day));
       if (command === "jumpToCalendar") {
-        return redirect(`${ILIAS_ORIGIN}/ilias.php?baseClass=ilDashboardGUI&cmdNode=x1:y2&cmdClass=ilcalendarinboxgui&cmd=show&seed=${day.today}`);
+        return redirect(
+          `${ILIAS_ORIGIN}/ilias.php?baseClass=ilDashboardGUI&cmdNode=x1:y2&cmdClass=ilcalendarinboxgui&cmd=show&seed=${day.today}`,
+        );
       }
       return html(dashboardPage());
     }
@@ -127,7 +163,9 @@ export function createUniServers(deps: { day: () => DemoDay; revision: () => Doc
       return calendarReply(iliasCalendarFeed(current.world, current.day));
     }
     if (path === ILIAS_PATHS.shibbolethLogin) {
-      return loggedIn ? redirect(DASHBOARD) : redirect(`${IDP_ORIGIN}${SSO_PATH}?SAMLRequest=RGVtb0F1dGhuUmVxdWVzdA%3D%3D&RelayState=ss%3Amem%3Ademo`);
+      return loggedIn
+        ? redirect(DASHBOARD)
+        : redirect(`${IDP_ORIGIN}${SSO_PATH}?SAMLRequest=RGVtb0F1dGhuUmVxdWVzdA%3D%3D&RelayState=ss%3Amem%3Ademo`);
     }
     if (path === "/Shibboleth.sso/SAML2/POST" && request.method === "POST") {
       const assertion = request.form.get("SAMLResponse") ?? "";

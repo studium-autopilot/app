@@ -6,7 +6,14 @@ export type { ModulePlan, ModulePlanInput } from "./modulePlan";
 export { plannedModules } from "./modules";
 export type { PlannedModule } from "./modules";
 export type { ChapterFlags, PlanStatus, PlanStatusKind } from "./status";
-export { DEFAULT_PLAN_SETTINGS, doneOn, minutesOn, normalizePlanDay, normalizePlanSettings, WEEK_FACTORS } from "./settings";
+export {
+  DEFAULT_PLAN_SETTINGS,
+  doneOn,
+  minutesOn,
+  normalizePlanDay,
+  normalizePlanSettings,
+  WEEK_FACTORS,
+} from "./settings";
 export type { PlanDay, PlanSettings } from "./settings";
 export { chooseShare } from "./target";
 export { chapterIdOf, chapterKey, isChapterIdSegment } from "./keys";

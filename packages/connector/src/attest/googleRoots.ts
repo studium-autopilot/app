@@ -31,7 +31,10 @@ export const GOOGLE_ROOT_SERIALS: ReadonlyMap<string, readonly string[]> = new M
  * AOSP's software attestation roots (`keymaster_soft_attestation_keys.xml`, EC and RSA; their private keys are in the AOSP
  * source), where emulators and devices without secure hardware end their chains: named only so the refusal says `root-software`.
  */
-export const SOFTWARE_ROOT_KEYS: ReadonlySet<string> = new Set(["1RAMeULvLoMQ3DDvgnKWgM9I1pBzXD9oF5ozx8Nw8oY", "8sR0b1RZRsEA5yKX-PlGNE1wUvA6L2lCIfnIk7Dm9xE"]);
+export const SOFTWARE_ROOT_KEYS: ReadonlySet<string> = new Set([
+  "1RAMeULvLoMQ3DDvgnKWgM9I1pBzXD9oF5ozx8Nw8oY",
+  "8sR0b1RZRsEA5yKX-PlGNE1wUvA6L2lCIfnIk7Dm9xE",
+]);
 
 /**
  * GrapheneOS's official verified boot keys, Pixel 6 to Pixel 10a, from grapheneos.org › Attestation compatibility guide (read
@@ -40,7 +43,9 @@ export const SOFTWARE_ROOT_KEYS: ReadonlySet<string> = new Set(["1RAMeULvLoMQ3DD
  * is added here with the page's date.
  */
 export const SELF_SIGNED_BOOT_KEYS: ReadonlySet<string> = new Set(
-  "2Ph50QQZ7dyfzaYo VaLUQQPlbV7GVJY5 FB1_wyr3lYpBbyZh To7o9xd1QFIZjKbS P3QV6ib131sU6m0V BQjeRO4Av7SezjLE r00sbmK-D-xU8Ccb VdPCMj25G7kfINON 9ynKuGHaG4P9-rQC nmqPPg12GngBefk6 CWuL1tRFJ6JKwVZL iW2y0J2E4da7dHAC zXR5ZTqoggj58DA0 7gyd_vb1WoeFOLDb lN8TbmxqoI3CZYCv UI113qEMXLw-djIm vBwN2VZkYEOCu4iE Pv5Tkr46w4r7iU0T CMhgNQqWAGktEMhR Q5t2Uk2UxAZSzhvw 8KiQN10UBeYuv9h-".split(" "),
+  "2Ph50QQZ7dyfzaYo VaLUQQPlbV7GVJY5 FB1_wyr3lYpBbyZh To7o9xd1QFIZjKbS P3QV6ib131sU6m0V BQjeRO4Av7SezjLE r00sbmK-D-xU8Ccb VdPCMj25G7kfINON 9ynKuGHaG4P9-rQC nmqPPg12GngBefk6 CWuL1tRFJ6JKwVZL iW2y0J2E4da7dHAC zXR5ZTqoggj58DA0 7gyd_vb1WoeFOLDb lN8TbmxqoI3CZYCv UI113qEMXLw-djIm vBwN2VZkYEOCu4iE Pv5Tkr46w4r7iU0T CMhgNQqWAGktEMhR Q5t2Uk2UxAZSzhvw 8KiQN10UBeYuv9h-".split(
+    " ",
+  ),
 );
 
 /** base64url of SHA-256 of `bytes`, as the pins above are written. */
@@ -55,8 +60,14 @@ export async function rootsDiffer(platform: Platform, json: string): Promise<boo
     // The cron caps the body at 64 KB; an entry that isn't a string throws in `pemsToDer`.
     const pems = JSON.parse(json) as unknown;
     if (!Array.isArray(pems)) return null;
-    const keys = new Set(await Promise.all(pems.flatMap((pem: string) => pemsToDer(pem)).map((der) => pinOf(platform, parseCertificate(der).key.spki))));
-    return keys.size === 0 ? null : keys.size !== GOOGLE_ROOT_KEYS.size || [...keys].some((key) => !GOOGLE_ROOT_KEYS.has(key));
+    const keys = new Set(
+      await Promise.all(
+        pems.flatMap((pem: string) => pemsToDer(pem)).map((der) => pinOf(platform, parseCertificate(der).key.spki)),
+      ),
+    );
+    return keys.size === 0
+      ? null
+      : keys.size !== GOOGLE_ROOT_KEYS.size || [...keys].some((key) => !GOOGLE_ROOT_KEYS.has(key));
   } catch {
     return null;
   }

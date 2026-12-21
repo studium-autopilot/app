@@ -31,7 +31,11 @@ const m24 = m24Json as unknown as ProgrammeCatalog;
 const klipp = klippJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 /** Every module of the catalog planned, except the alternatives the student doesn't take. */
 const allBut = (catalog: ProgrammeCatalog, ...left: string[]) =>
   catalog.modules.filter((m) => !left.includes(m.code)).map((m) => planned(m.code));
@@ -39,7 +43,9 @@ const allBut = (catalog: ProgrammeCatalog, ...left: string[]) =>
 const asAdditional = (states: readonly ModuleState[], code: string) =>
   states.map((s) => (s.code === code ? { ...s, additional: true } : s));
 const failing = (catalog: ProgrammeCatalog, states: readonly ModuleState[]) =>
-  planCheck(catalog, states, [], "standard").blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+  planCheck(catalog, states, [], "standard")
+    .blocks.filter((b) => b.state !== "ok")
+    .map((b) => [b.block, b.state]);
 
 describe("B.Sc. Psychologie, PO 2026", () => {
   it("fills every block with its compulsory modules alone", () => {
@@ -75,7 +81,12 @@ describe("B.Sc. Psychologie, PO 2021", () => {
   });
 
   it("fails two Anwendungsfächer, and a second Vertiefung", () => {
-    expect(failing(b21, plan.filter((s) => s.code !== "PSYPAED"))).toEqual([["applied", "under"]]);
+    expect(
+      failing(
+        b21,
+        plan.filter((s) => s.code !== "PSYPAED"),
+      ),
+    ).toEqual([["applied", "under"]]);
     expect(failing(b21, [...plan, planned("PSYVWKM")])).toEqual([["appliedDeepening", "over"]]);
   });
 
@@ -126,7 +137,8 @@ describe("M.Sc. Psychologie", () => {
   });
 
   it("marks the 3rd Fachsemester for a semester abroad under either PO (the department's outgoings page)", () => {
-    for (const catalog of [m24, m21]) expect(catalog.rules.standard?.milestones, catalog.id).toEqual([{ kind: "studyAbroad", studySemester: 3 }]);
+    for (const catalog of [m24, m21])
+      expect(catalog.rules.standard?.milestones, catalog.id).toEqual([{ kind: "studyAbroad", studySemester: 3 }]);
   });
 
   it("forms the Gesamtnote with one decimal, cut", () => {
@@ -143,7 +155,12 @@ describe("M.Sc. Klinische Psychologie und Psychotherapie", () => {
   });
 
   it("forms the Gesamtnote with one decimal, cut, without the ungraded seminar", () => {
-    const transcript = [passed("M_KliPP_WV", 1.3), passed("M_KliPP_BQTIII", 2.0), passed("M_KliPP_S"), passed("M_KliPP_MA", 1.7)];
+    const transcript = [
+      passed("M_KliPP_WV", 1.3),
+      passed("M_KliPP_BQTIII", 2.0),
+      passed("M_KliPP_S"),
+      passed("M_KliPP_MA", 1.7),
+    ];
     // (10 · 1,3 + 20 · 2,0 + 30 · 1,7) / 60 = 104 / 60 = 1,733…, cut to 1,7.
     expect(overallGrade(klipp, transcript, "standard").grade).toBe(1.7);
   });
@@ -167,7 +184,10 @@ describe("Psychologie codes in titles", () => {
 
   it("find a prefixed code only in the PO that has it, never the other PO's module of the same printed code", () => {
     expect(moduleCodeInText("PPSY-PSYKLIN Klinische Psychologie")).toBe("PPSY-PSYKLIN");
-    expect(catalogModuleInText(p26, "PPSY-PSYKLIN Klinische Psychologie")).toMatchObject({ code: "PPSY-PSYKLIN", ects: 9 });
+    expect(catalogModuleInText(p26, "PPSY-PSYKLIN Klinische Psychologie")).toMatchObject({
+      code: "PPSY-PSYKLIN",
+      ects: 9,
+    });
     expect(catalogModuleInText(p21, "PPSY-PSYKLIN Klinische Psychologie")).toBeNull();
     expect(catalogModuleInText(b21, "BPSY-PSYDIAG Basis Diagnostik")).toBeNull();
     expect(catalogModuleInText(b26, "BPSY-PSYDIAG Basis Diagnostik")).toMatchObject({ code: "BPSY-PSYDIAG", ects: 3 });
@@ -178,15 +198,24 @@ describe("Psychologie POs by study start", () => {
   const today = "2026-12-12";
 
   it("lists each programme once, its POs newest first", () => {
-    expect(familyOf("bsc-psychologie-po2021")?.pos.map((p) => p.id)).toEqual(["bsc-psychologie-po2026", "bsc-psychologie-po2021"]);
-    expect(familyOf("msc-psychologie-po2024")?.pos.map((p) => p.id)).toEqual(["msc-psychologie-po2024", "msc-psychologie-po2021"]);
+    expect(familyOf("bsc-psychologie-po2021")?.pos.map((p) => p.id)).toEqual([
+      "bsc-psychologie-po2026",
+      "bsc-psychologie-po2021",
+    ]);
+    expect(familyOf("msc-psychologie-po2024")?.pos.map((p) => p.id)).toEqual([
+      "msc-psychologie-po2024",
+      "msc-psychologie-po2021",
+    ]);
     expect(familyOf("msc-klinische-psychologie-und-psychotherapie-po2023")?.pos).toHaveLength(1);
   });
 
   it("keep an earlier Bachelor start on the PO 2021 until 31.03.2031, with the switch to the PO 2026 offered", () => {
     const family = familyOf("bsc-psychologie-polyvalent-po2021");
     if (!family) throw new Error("no family");
-    expect(poChoices(family, "WS 2024/25", today).map((p) => p.id)).toEqual(["bsc-psychologie-polyvalent-po2026", "bsc-psychologie-polyvalent-po2021"]);
+    expect(poChoices(family, "WS 2024/25", today).map((p) => p.id)).toEqual([
+      "bsc-psychologie-polyvalent-po2026",
+      "bsc-psychologie-polyvalent-po2021",
+    ]);
     expect(defaultPo(family, "WS 2024/25", today)).toBe("bsc-psychologie-polyvalent-po2021");
     expect(defaultPo(family, "WS 2026/27", today)).toBe("bsc-psychologie-polyvalent-po2026");
     expect(defaultPo(family, "WS 2024/25", "2031-04-01")).toBe("bsc-psychologie-polyvalent-po2026");
@@ -202,8 +231,10 @@ describe("Psychologie POs by study start", () => {
 
 describe("Psychologie's exam rules", () => {
   it("follow the BRPO or MRPO 2021 with the Klausuren page's certificate by the third calendar day", () => {
-    for (const catalog of [b21, b26, p21, p26]) expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("brpo2021-psychologie");
-    for (const catalog of [m21, m24, klipp]) expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("mrpo2021-psychologie");
+    for (const catalog of [b21, b26, p21, p26])
+      expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("brpo2021-psychologie");
+    for (const catalog of [m21, m24, klipp])
+      expect(examProcedureOf(catalog.id)?.id, catalog.id).toBe("mrpo2021-psychologie");
     expect(examProcedureOf(b26.id)?.illness.certificate).toMatchObject({ calendarDays: 3 });
   });
 });

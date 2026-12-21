@@ -31,7 +31,12 @@ interface RelayStore {
 }
 
 /** A device already in the space with its relay on (set up before this launch, as R4's setup will), or a new install. */
-async function relayStore(world: RelayWorld, seed: number, setUp = true, env = createTestEnvironment()): Promise<RelayStore> {
+async function relayStore(
+  world: RelayWorld,
+  seed: number,
+  setUp = true,
+  env = createTestEnvironment(),
+): Promise<RelayStore> {
   let space: SpaceSecret | null = null;
   if (setUp) {
     const { rt } = await raceDevice(seed, world.clock, env);
@@ -44,7 +49,10 @@ async function relayStore(world: RelayWorld, seed: number, setUp = true, env = c
     space,
     online: true,
     store: undefined as unknown as AppStoreHandle,
-    sent: () => world.sent.filter((request) => space !== null && request.headers.authorization?.endsWith(space.token)).map((request) => request.method),
+    sent: () =>
+      world.sent
+        .filter((request) => space !== null && request.headers.authorization?.endsWith(space.token))
+        .map((request) => request.method),
   };
   device.store = createAppStore({ ...env.deps(world.clock), relay: world.backend(env.secrets, () => device.online) });
   open.push(device.store);
@@ -88,7 +96,8 @@ describe("the store with the relay", () => {
   it("keeps S and T out of the database, the snapshot and every log, refusals included", async () => {
     const world = await relayWorld();
     const logged: unknown[] = [];
-    for (const level of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, level).mockImplementation((...args) => void logged.push(args));
+    for (const level of ["log", "info", "warn", "error", "debug"] as const)
+      vi.spyOn(console, level).mockImplementation((...args) => void logged.push(args));
     const phone = await relayStore(world, 11);
     await phone.store.ready;
     await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
@@ -102,24 +111,37 @@ describe("the store with the relay", () => {
     expect(phone.store.getSnapshot().settings.relay.problem).toBe("paused");
     world.clock.advance(12 * 3_600_000);
     await world.brake(0);
-    await world.fake.fetch(`${world.fake.origin}/v1/sync/devices/${phone.space?.slot}`, { method: "DELETE", headers: { authorization: bearer(pad.space) } });
+    await world.fake.fetch(`${world.fake.origin}/v1/sync/devices/${phone.space?.slot}`, {
+      method: "DELETE",
+      headers: { authorization: bearer(pad.space) },
+    });
     await phone.store.sync();
     expect(phone.store.getSnapshot().settings.relay.problem).toBe("removed");
     const snapshot = JSON.stringify(phone.store.getSnapshot());
     await phone.store.close();
     open.splice(open.indexOf(phone.store), 1);
-    const secrets: (Uint8Array | string)[] = [world.key, ...tokenSecrets(phone.space!.token), ...tokenSecrets(pad.space!.token)];
-    const files = ["app.db", "app.db-wal", "search.db"].map((name) => `${phone.env.root}/${name}`).filter((path) => existsSync(path));
+    const secrets: (Uint8Array | string)[] = [
+      world.key,
+      ...tokenSecrets(phone.space!.token),
+      ...tokenSecrets(pad.space!.token),
+    ];
+    const files = ["app.db", "app.db-wal", "search.db"]
+      .map((name) => `${phone.env.root}/${name}`)
+      .filter((path) => existsSync(path));
     expect(files.length).toBeGreaterThan(0);
     for (const path of files) {
       const bytes = new Uint8Array(readFileSync(path));
       for (const secret of secrets) {
-        expect(holdsBytes(bytes, typeof secret === "string" ? new TextEncoder().encode(secret) : secret), path).toBe(false);
+        expect(holdsBytes(bytes, typeof secret === "string" ? new TextEncoder().encode(secret) : secret), path).toBe(
+          false,
+        );
         expect(holdsSecret(new TextDecoder("latin1").decode(bytes), secret), path).toBe(false);
       }
     }
     // Every logged value whole: objects and arrays deep, bytes as numbers, errors with their cause (`logText`).
-    const logs = [snapshot, ...logged, ...phone.env.errors, ...world.fake.logs].map((value) => logText(value)).join("\n");
+    const logs = [snapshot, ...logged, ...phone.env.errors, ...world.fake.logs]
+      .map((value) => logText(value))
+      .join("\n");
     for (const secret of secrets) expect(holdsSecret(logs, secret)).toBe(false);
     expect(phone.env.errors).toEqual([]);
   });
@@ -131,7 +153,14 @@ describe("the store with the relay", () => {
     // The app deleted and installed again: the Keychain kept the old install's item, the database is new.
     const env = createTestEnvironment();
     const left = await world.connect(env.secrets);
-    const devices = async () => ((await (await world.fake.fetch(`${world.fake.origin}/v1/sync/files`, { headers: { authorization: bearer(phone.space) } })).json()) as { devices: unknown[] }).devices;
+    const devices = async () =>
+      (
+        (await (
+          await world.fake.fetch(`${world.fake.origin}/v1/sync/files`, {
+            headers: { authorization: bearer(phone.space) },
+          })
+        ).json()) as { devices: unknown[] }
+      ).devices;
     expect(await devices()).toHaveLength(2);
     const reinstalled = await relayStore(world, 23, false, env);
     await reinstalled.store.ready;
@@ -141,9 +170,15 @@ describe("the store with the relay", () => {
     await reinstalled.store.sync();
     await reinstalled.store.close();
     open.splice(open.indexOf(reinstalled.store), 1);
-    const sent = world.sent.filter((request) => request.headers.authorization?.endsWith(left.token)).map((request) => `${request.method} ${new URL(request.url).pathname}`);
+    const sent = world.sent
+      .filter((request) => request.headers.authorization?.endsWith(left.token))
+      .map((request) => `${request.method} ${new URL(request.url).pathname}`);
     expect(sent).toEqual([`DELETE /v1/sync/devices/${left.slot}`]);
     const keychain = relayKeychain(env.secrets);
-    expect([await keychain.space(), await keychain.pendingDeletions(), reinstalled.store.getSnapshot().settings.relay.on]).toEqual([null, [], false]);
+    expect([
+      await keychain.space(),
+      await keychain.pendingDeletions(),
+      reinstalled.store.getSnapshot().settings.relay.on,
+    ]).toEqual([null, [], false]);
   });
 });

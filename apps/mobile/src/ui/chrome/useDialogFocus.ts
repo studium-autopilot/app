@@ -11,7 +11,10 @@ export interface DialogFocusOptions {
  * Moves screen-reader accessibility focus into a modal overlay when it opens (`useDialogFocus.web.ts` additionally manages
  * keyboard focus entry, Tab containment, optional Arrow-key navigation, and focus restoration to the trigger on close).
  */
-export function useDialogFocus(containerRef: RefObject<ComponentRef<typeof View> | null>, { open }: DialogFocusOptions): void {
+export function useDialogFocus(
+  containerRef: RefObject<ComponentRef<typeof View> | null>,
+  { open }: DialogFocusOptions,
+): void {
   useEffect(() => {
     if (!open) return;
     const node = containerRef.current;

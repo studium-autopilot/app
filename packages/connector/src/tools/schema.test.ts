@@ -17,10 +17,28 @@ function schemas(value: unknown, path: string): { path: string; node: Record<str
 
 const READING = ["overview", "timetable", "dates", "study_progress", "study_plan", "documents", "todos", "mensa"];
 const SURFACES = [
-  { endpoint: "/mcp", cap: 10_500, list: PLAN_TOOLS, instructions: DECK_INSTRUCTIONS, names: [...READING, "send_flashcards", "update_study_plan"] },
-  { endpoint: "/mcp", cap: 9_000, list: TOOLS, instructions: DECK_INSTRUCTIONS, names: [...READING, "send_flashcards"] },
+  {
+    endpoint: "/mcp",
+    cap: 10_500,
+    list: PLAN_TOOLS,
+    instructions: DECK_INSTRUCTIONS,
+    names: [...READING, "send_flashcards", "update_study_plan"],
+  },
+  {
+    endpoint: "/mcp",
+    cap: 9_000,
+    list: TOOLS,
+    instructions: DECK_INSTRUCTIONS,
+    names: [...READING, "send_flashcards"],
+  },
   { endpoint: "/mcp", cap: 8_000, list: READING_TOOLS, instructions: INSTRUCTIONS, names: READING },
-  { endpoint: "/open/mcp", cap: 9_000, list: OPEN_TOOLS, instructions: OPEN_INSTRUCTIONS, names: ["timetable", "dates", "mensa"] },
+  {
+    endpoint: "/open/mcp",
+    cap: 9_000,
+    list: OPEN_TOOLS,
+    instructions: OPEN_INSTRUCTIONS,
+    names: ["timetable", "dates", "mensa"],
+  },
 ];
 
 describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instructions, names, endpoint, cap }) => {
@@ -36,15 +54,26 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
         const root = tool[key] as Record<string, unknown>;
         expect(root.type).toBe("object");
         for (const { path, node } of schemas(root, `${tool.name}.${key}`)) {
-          if (!path.endsWith(".properties")) for (const k of Object.keys(node)) expect(FORBIDDEN.has(k), `${path}.${k}`).toBe(false);
+          if (!path.endsWith(".properties"))
+            for (const k of Object.keys(node)) expect(FORBIDDEN.has(k), `${path}.${k}`).toBe(false);
           if (Array.isArray(node.enum)) expect(node.enum.every((v) => typeof v === "string")).toBe(true);
         }
       }
       const sends = tool.name === "send_flashcards";
       const plans = tool.name === "update_study_plan";
-      expect(tool.annotations).toEqual({ title: tool.title, readOnlyHint: !sends && !plans, destructiveHint: plans, idempotentHint: !sends, openWorldHint: tool.name === "mensa" });
+      expect(tool.annotations).toEqual({
+        title: tool.title,
+        readOnlyHint: !sends && !plans,
+        destructiveHint: plans,
+        idempotentHint: !sends,
+        openWorldHint: tool.name === "mensa",
+      });
     }
     const loaded = tools.filter((t) => t._meta !== undefined);
-    expect(loaded).toEqual(endpoint === "/mcp" ? [expect.objectContaining({ name: "overview", _meta: { "anthropic/alwaysLoad": true } })] : []);
+    expect(loaded).toEqual(
+      endpoint === "/mcp"
+        ? [expect.objectContaining({ name: "overview", _meta: { "anthropic/alwaysLoad": true } })]
+        : [],
+    );
   });
 });

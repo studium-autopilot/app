@@ -3,7 +3,15 @@
  * diamonds mark, in the order they come, with the date the path gives them, then the Gesamtnote and Zusatzleistungen. Each
  * with its source; only what the programme's rules have (`studyRulesOf`), nothing borrowed from another programme. Pure.
  */
-import { studyRulesOf, thesisRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
+import {
+  studyRulesOf,
+  thesisRulesOf,
+  type Milestone,
+  type MilestoneKind,
+  type Sourced,
+  type StudyData,
+  type StudyProgress,
+} from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/text";
 import { ruleLine, type RuleGroup } from "../model/rules";
 import { NO_GESAMTNOTE, noGesamtnoteRule } from "./gradeScalesNote";
@@ -30,14 +38,22 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const abroad = rules.abroadApplication;
   if (abroad) {
     const months = (abroad.months ?? []).map(monthName).join("/");
-    add(milestoneName("abroadApplication"), `Im ${months} des ${abroad.studySemester}. Fachsemesters${when(milestone("abroadApplication"), true)}. ${abroad.wording}`, abroad);
+    add(
+      milestoneName("abroadApplication"),
+      `Im ${months} des ${abroad.studySemester}. Fachsemesters${when(milestone("abroadApplication"), true)}. ${abroad.wording}`,
+      abroad,
+    );
   }
   // The part's that holds the thesis, in a degree made of parts (a Lehramt subject's BT sets its admission).
   const thesis = study.catalog.composition ? thesisRulesOf(study.catalog, study.profile.track) : rules.thesis;
   if (thesis?.allocation) {
     const { allocation } = thesis;
     const months = (allocation.months ?? []).map(monthName).join("/");
-    add(milestoneName("thesisAllocation"), `Im ${months} ab dem ${allocation.studySemester}. Fachsemester${when(milestone("thesisAllocation"), true)}. ${allocation.wording}`, allocation);
+    add(
+      milestoneName("thesisAllocation"),
+      `Im ${months} ab dem ${allocation.studySemester}. Fachsemester${when(milestone("thesisAllocation"), true)}. ${allocation.wording}`,
+      allocation,
+    );
   }
   if (thesis?.admission) add(`${milestoneName("thesis")}: Zulassung`, thesis.admission.wording, thesis.admission);
   const final = rules.allExamsBy;
@@ -50,18 +66,30 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
     );
   }
   const { grade, additional } = rules;
-  const decimals = grade.decimals === 1 ? "eine Nachkommastelle" : count(grade.decimals, "Nachkommastelle", "Nachkommastellen");
+  const decimals =
+    grade.decimals === 1 ? "eine Nachkommastelle" : count(grade.decimals, "Nachkommastelle", "Nachkommastellen");
   // The app cuts every average (Philip, 12.11., as § 19 Abs. 3 Satz 3 BRPO 2021 does for module grades); where the ordinance
   // doesn't say so for the Gesamtnote (`cut` null: § 35 cites Satz 2), the line says that too.
-  const gradeLine = ruleLine(`${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`, grade);
+  const gradeLine = ruleLine(
+    `${grade.wording}; ${decimals}, abgeschnitten${grade.cut ? "" : " (für die Gesamtnote sagt die Ordnung das nicht ausdrücklich)"}`,
+    grade,
+  );
   // A degree with a Fachnote in Punkten forms none (`OverallGrade.mixedScales`): the reason beside the frame's rule.
-  const apart = study.catalog.composition?.parts.some((part) => part.scale) ? [ruleLine(NO_GESAMTNOTE, noGesamtnoteRule(study.catalog))] : [];
+  const apart = study.catalog.composition?.parts.some((part) => part.scale)
+    ? [ruleLine(NO_GESAMTNOTE, noGesamtnoteRule(study.catalog))]
+    : [];
   groups.push({ title: "Gesamtnote", lines: [gradeLine, ...apart] });
   if (additional) {
     const wording = additional.wording ? ` (${additional.wording})` : "";
-    const amount = additional.maxEcts === null ? "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze" : `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus`;
+    const amount =
+      additional.maxEcts === null
+        ? "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze"
+        : `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus`;
     // A cap of 0 is an ordinance that allows none (MRPO § 2 Abs. 5 leaves them to the Besonderer Teil): no amount, no grade.
-    const text = additional.maxEcts === 0 ? `Keine über den Abschluss hinaus vorgesehen${wording}` : `${amount}${wording}; sie zählen nicht in die Note`;
+    const text =
+      additional.maxEcts === 0
+        ? `Keine über den Abschluss hinaus vorgesehen${wording}`
+        : `${amount}${wording}; sie zählen nicht in die Note`;
     add("Zusatzleistungen", text, additional);
   }
   return groups;

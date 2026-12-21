@@ -3,7 +3,13 @@
  * a relay-like one whose writes count (`skipEchoWrites`, numbered listings). The carrier syncs both; another device's month
  * files are put as their device (`NAME`) or another carrier (`COPY`) wrote them. Each test file closes its worlds after each case (`closeWorlds`).
  */
-import { decodeEventFile, encodeEventFile, eventFileName, eventMonth, type LearningEvent } from "@studium-autopilot/core";
+import {
+  decodeEventFile,
+  encodeEventFile,
+  eventFileName,
+  eventMonth,
+  type LearningEvent,
+} from "@studium-autopilot/core";
 import type { Runtime } from "../../runtime";
 import type { SyncBackend, SyncFile } from "../backend";
 import { memoryCloud, type DeviceConditions, type MemoryCloud } from "../memoryCloud";
@@ -24,7 +30,14 @@ export const PAD = "dPad000000001";
 export const ANDROID = "dAndroid00001";
 
 export const rate = (device: string, seq: number, t = clock.at - HOUR, durationMs = 1000): LearningEvent => ({
-  id: `${device}:${seq}.abcdefgh`, device, seq, t, kind: "rate", cardId: "k1", rating: 3, durationMs,
+  id: `${device}:${seq}.abcdefgh`,
+  device,
+  seq,
+  t,
+  kind: "rate",
+  cardId: "k1",
+  rating: 3,
+  durationMs,
 });
 
 const runtimes: Runtime[] = [];
@@ -46,7 +59,10 @@ export interface World {
 }
 
 /** A carrier on both clouds (the relay's space of `devices`), and the iPad's file of `events` in iCloud. */
-export async function world(events: readonly LearningEvent[] = [rate(PAD, 1)], devices: number | undefined = 3): Promise<World> {
+export async function world(
+  events: readonly LearningEvent[] = [rate(PAD, 1)],
+  devices: number | undefined = 3,
+): Promise<World> {
   const icloud = memoryCloud("icloud-1");
   const relay = memoryCloud("space-1", { sequenced: true, skipEchoWrites: true });
   const { rt } = await raceDevice(17, clock);
@@ -54,7 +70,12 @@ export async function world(events: readonly LearningEvent[] = [rate(PAD, 1)], d
   await setSync(rt, "relay", { on: true });
   if (events.length > 0) icloud.put(PAD, NAME, encodeEventFile(events));
   const w: World = {
-    icloud, relay, rt, sent: [], relayDevices: devices, relayConditions: {},
+    icloud,
+    relay,
+    rt,
+    sent: [],
+    relayDevices: devices,
+    relayConditions: {},
     async sync({ until = null, carry = true } = {}) {
       await runSync(rt, icloud.backend(), null, "sync", { carry });
       await runSync(rt, counted(w), until, "relay", { carry });
@@ -70,7 +91,9 @@ export function counted(w: World): SyncBackend {
     ...inner,
     list: async (since) => {
       const listed = await inner.list(since);
-      return listed.kind === "listing" && w.relayDevices !== undefined ? { ...listed, devices: w.relayDevices } : listed;
+      return listed.kind === "listing" && w.relayDevices !== undefined
+        ? { ...listed, devices: w.relayDevices }
+        : listed;
     },
     read: async (file: SyncFile, timeoutMs: number) => {
       w.sent.push(`GET ${file.device}/${file.name}`);
@@ -91,7 +114,9 @@ export const ids = (cloud: MemoryCloud, device = PAD, name = NAME): string[] | n
 };
 
 /** The event ids in `device`'s own month file and copy on `cloud` together, sorted. */
-export const held = (cloud: MemoryCloud, device = PAD): string[] => [...new Set([...(ids(cloud, device) ?? []), ...(ids(cloud, device, COPY) ?? [])])].sort();
+export const held = (cloud: MemoryCloud, device = PAD): string[] =>
+  [...new Set([...(ids(cloud, device) ?? []), ...(ids(cloud, device, COPY) ?? [])])].sort();
 
 /** The relay's PUTs of other devices' files. */
-export const carries = (w: World) => w.sent.filter((one) => one.startsWith("PUT ") && !one.startsWith(`PUT ${w.rt.device.deviceId}/`));
+export const carries = (w: World) =>
+  w.sent.filter((one) => one.startsWith("PUT ") && !one.startsWith(`PUT ${w.rt.device.deviceId}/`));

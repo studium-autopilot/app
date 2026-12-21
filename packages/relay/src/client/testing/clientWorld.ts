@@ -13,7 +13,10 @@ export { fakeAttest } from "../../testing/fake";
 export const platform = webRelayPlatform;
 
 /** The fake's invite as a creation gate (tests and the e2e only, never a build). */
-export const inviteCreation = (invite: string): CreationGate => ({ kind: "invite", prove: async () => ({ kind: "proof", proof: { kind: "invite", invite } }) });
+export const inviteCreation = (invite: string): CreationGate => ({
+  kind: "invite",
+  prove: async () => ({ kind: "proof", proof: { kind: "invite", invite } }),
+});
 
 export interface ClientWorld {
   fake: FakeRelay;
@@ -48,7 +51,11 @@ export async function clientWorld(gates?: SpaceGate[]): Promise<ClientWorld> {
     }),
     async brake(step) {
       const until = (Math.floor(fake.now() / 86_400_000) + 1) * 86_400_000;
-      await fake.rows("UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1", step, step === 0 ? 0 : until);
+      await fake.rows(
+        "UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1",
+        step,
+        step === 0 ? 0 : until,
+      );
       fake.advance(60_000);
     },
   };

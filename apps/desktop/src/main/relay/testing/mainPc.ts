@@ -48,7 +48,12 @@ export interface MainPc {
 /** `platform`: the main process's crypto, WebCrypto by default (another is one the self-check refuses). */
 export function mainPc(
   world: RelayWorld,
-  options: { vault?: Vault & { entries: Map<string, string> }; newDatabase?: boolean; http?: RelayHttp; platform?: RelayPlatform } = {},
+  options: {
+    vault?: Vault & { entries: Map<string, string> };
+    newDatabase?: boolean;
+    http?: RelayHttp;
+    platform?: RelayPlatform;
+  } = {},
 ): MainPc {
   const vault = options.vault ?? memoryVault();
   const asked: string[] = [];
@@ -72,11 +77,23 @@ export function mainPc(
     log: (line) => void world.logs.push(line),
   });
   const handlers = new Map<string, Handler>();
-  const deps = { secrets: rendererSecrets(vault, "PLACEHOLDER", async () => undefined), relay, relayFlushed: () => undefined } as Partial<IpcDeps>;
-  registerIpc({ handle: (channel: string, run: Handler) => handlers.set(channel, run), on: () => undefined } as unknown as IpcMain, deps as IpcDeps);
+  const deps = {
+    secrets: rendererSecrets(vault, "PLACEHOLDER", async () => undefined),
+    relay,
+    relayFlushed: () => undefined,
+  } as Partial<IpcDeps>;
+  registerIpc(
+    {
+      handle: (channel: string, run: Handler) => handlers.set(channel, run),
+      on: () => undefined,
+    } as unknown as IpcMain,
+    deps as IpcDeps,
+  );
   const call = async (channel: string, ...args: unknown[]) => {
     // What crosses IPC is a structured clone, both ways.
-    const value = structuredClone(await handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...structuredClone(args)));
+    const value = structuredClone(
+      await handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...structuredClone(args)),
+    );
     if (channel.startsWith("relay:")) answers.push({ channel, value });
     return value;
   };
@@ -88,7 +105,8 @@ export function mainPc(
     availability: invoke(CHANNELS.relayAvailability),
     list: invoke(CHANNELS.relayList),
     // As the preload sends a file: its three fields only.
-    read: (file, timeoutMs) => invoke<never>(CHANNELS.relayRead)({ device: file.device, name: file.name, version: file.version }, timeoutMs),
+    read: (file, timeoutMs) =>
+      invoke<never>(CHANNELS.relayRead)({ device: file.device, name: file.name, version: file.version }, timeoutMs),
     write: invoke(CHANNELS.relayWrite),
     full: invoke(CHANNELS.relayFull),
     cleanUp: invoke(CHANNELS.relayCleanUp),
@@ -103,7 +121,10 @@ export function mainPc(
     onSyncRequest: () => () => undefined,
     onQuitting: () => () => undefined,
   };
-  const bridgeSecrets: DesktopSecrets = { get: invoke(CHANNELS.secretGet), set: invoke(CHANNELS.secretSet), delete: invoke(CHANNELS.secretDelete) };
+  const bridgeSecrets: DesktopSecrets = {
+    get: invoke(CHANNELS.secretGet),
+    set: invoke(CHANNELS.secretSet),
+    delete: invoke(CHANNELS.secretDelete),
+  };
   return Object.assign(pc, { vault, relay, asked, answers, call, bridgeRelay, bridgeSecrets, errors });
 }
-

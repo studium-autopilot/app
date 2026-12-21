@@ -147,7 +147,10 @@ export function buildPlans(
   today: IsoDate,
 ): PlanSnapshot {
   const settings = stored ?? DEFAULT_PLAN_SETTINGS;
-  const share = chooseShare(settings.sharePercent, targetAsGrade(study.catalog.grades, study.profile.targetGrade)).share;
+  const share = chooseShare(
+    settings.sharePercent,
+    targetAsGrade(study.catalog.grades, study.profile.targetGrade),
+  ).share;
   const ticked = new Set<ChapterKey>(ticks.filter((t) => t.done).map((t) => t.key));
   const modules: PlanModule[] = [];
   const charted: ChartModule[] = [];
@@ -155,7 +158,8 @@ export function buildPlans(
   const forToday: TodayModule[] = [];
   const lists = planLists(central, own);
   for (const { list, exam, examEstimated } of plannedModules(study, lists, today, timetable)) {
-    const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) => l.moduleCode === list.moduleCode && l.semester === list.semester;
+    const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) =>
+      l.moduleCode === list.moduleCode && l.semester === list.semester;
     const stored = own.find(same);
     const hasCentral = central.some(same);
     const dates = semesterDates(study.calendar, list.semester);
@@ -190,7 +194,13 @@ export function buildPlans(
       url: c.url,
       lectureDate: c.lectureDate,
       interimTestDate: c.interimTestDate,
-      parts: c.parts.map((p) => ({ key: p.key, number: p.number, title: p.title, done: ticked.has(c.key) || ticked.has(p.key), ticked: ticked.has(p.key) })),
+      parts: c.parts.map((p) => ({
+        key: p.key,
+        number: p.number,
+        title: p.title,
+        done: ticked.has(c.key) || ticked.has(p.key),
+        ticked: ticked.has(p.key),
+      })),
     }));
     const chartModule: ChartModule = {
       moduleCode: list.moduleCode,
@@ -222,7 +232,11 @@ export function buildPlans(
       timeByPastExams,
       weeks: plan.plan.weeks.map((week) => {
         const sunday = addDays(week.monday, 6);
-        return { monday: week.monday, factor: settings.weekFactors[week.monday] ?? 1, chapters: chapters.flatMap((c, i) => (c.due === sunday ? [i] : [])) };
+        return {
+          monday: week.monday,
+          factor: settings.weekFactors[week.monday] ?? 1,
+          chapters: chapters.flatMap((c, i) => (c.due === sunday ? [i] : [])),
+        };
       }),
       currentWeek: plan.plan.currentWeek,
       chapters,
@@ -277,6 +291,9 @@ function askStart(
 ): SemesterName | null {
   const semester = semesterOfDate(today);
   if (settings.start?.semester === semester || !modules.some((m) => m.status.kind === "behind" && !m.own)) return null;
-  const anyTicked = lists.some((l) => l.semester === semester && l.chapters.some((c) => ticked.has(c.key) || c.parts.some((p) => ticked.has(p.key))));
+  const anyTicked = lists.some(
+    (l) =>
+      l.semester === semester && l.chapters.some((c) => ticked.has(c.key) || c.parts.some((p) => ticked.has(p.key))),
+  );
   return anyTicked ? null : semester;
 }

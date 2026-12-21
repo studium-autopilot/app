@@ -30,9 +30,18 @@ export function RangeBar({ done, planned, min, max, scale, warn, height = 10 }: 
   // A line takes the amber that writes: light's bar amber is too light for a dashed outline over the band.
   const outline = warn ? colors.warn : colors.progress;
   return (
-    <View style={[styles.track, { height, borderRadius: height / 2, backgroundColor: colors.track, borderColor: colors.trackBorder }]}>
-      {max > min ? <View style={[styles.layer, { left: at(min), width: at(max - min), backgroundColor: colors.trackBorder }]} /> : null}
-      {planned > done ? <View style={[styles.layer, styles.round, styles.outline, { width: at(planned), borderColor: outline }]} /> : null}
+    <View
+      style={[
+        styles.track,
+        { height, borderRadius: height / 2, backgroundColor: colors.track, borderColor: colors.trackBorder },
+      ]}
+    >
+      {max > min ? (
+        <View style={[styles.layer, { left: at(min), width: at(max - min), backgroundColor: colors.trackBorder }]} />
+      ) : null}
+      {planned > done ? (
+        <View style={[styles.layer, styles.round, styles.outline, { width: at(planned), borderColor: outline }]} />
+      ) : null}
       <View style={[styles.layer, styles.round, { width: at(done), backgroundColor: fill }]} />
       {min > 0 && min < end ? <View style={[styles.tick, { left: at(min), backgroundColor: colors.muted }]} /> : null}
       {max < end ? <View style={[styles.tick, { left: at(max), backgroundColor: colors.muted }]} /> : null}

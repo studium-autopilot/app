@@ -20,21 +20,35 @@ function profileBlock(disciplines) {
 function trackRules(catalog, track) {
   const { rules } = catalog;
   const parts = rules.ectsByTrack[track];
-  const roleCodes = (role) => catalog.modules.filter((m) => m.countsTowardDegree && m.roles[track] === role).map((m) => m.code);
+  const roleCodes = (role) =>
+    catalog.modules.filter((m) => m.countsTowardDegree && m.roles[track] === role).map((m) => m.code);
   const exact = (ects) => ({ min: ects, max: ects });
   const profile = rules.profile[track].map((entry) => {
     const both = entry.disciplines.length > 1;
     const codes = catalog.modules
-      .filter((m) => m.roles[track] === "profile" && (both || entry.disciplines.some((d) => m.profileDisciplines?.includes(d))))
+      .filter(
+        (m) =>
+          m.roles[track] === "profile" && (both || entry.disciplines.some((d) => m.profileDisciplines?.includes(d))),
+      )
       .map((m) => m.code);
     return { ...profileBlock(entry.disciplines), ects: exact(entry.ects), pool: { kind: "choose", codes } };
   });
   const thesis = catalog.modules.filter((m) => m.part === "thesis").map((m) => m.code);
   const focus = rules.focusAreas.byTrack[track];
   const blocks = [
-    { id: "compulsory", name: "Pflichtbereich", ects: exact(parts.compulsory), pool: { kind: "modules", codes: roleCodes("compulsory") } },
+    {
+      id: "compulsory",
+      name: "Pflichtbereich",
+      ects: exact(parts.compulsory),
+      pool: { kind: "modules", codes: roleCodes("compulsory") },
+    },
     ...profile,
-    { id: "keySkills", name: "Schlüsselqualifikationen", ects: exact(rules.keySkills.maxEcts), pool: { kind: "own", module: rules.keySkills.module } },
+    {
+      id: "keySkills",
+      name: "Schlüsselqualifikationen",
+      ects: exact(rules.keySkills.maxEcts),
+      pool: { kind: "own", module: rules.keySkills.module },
+    },
     {
       id: "focus",
       name: "Schwerpunktbereiche",
@@ -113,7 +127,11 @@ export function toProgrammeCatalog(catalog) {
     undecidedTrack: catalog.undecidedTrack,
     trackChoiceStudySemester: TRACK_CHOICE_STUDY_SEMESTER,
     rules: Object.fromEntries(catalog.tracks.map((track) => [track.id, trackRules(catalog, track.id)])),
-    grades: { steps: catalog.rules.grades.steps, passedUpTo: catalog.rules.grades.passedUpTo, decimals: catalog.rules.grades.decimals },
+    grades: {
+      steps: catalog.rules.grades.steps,
+      passedUpTo: catalog.rules.grades.passedUpTo,
+      decimals: catalog.rules.grades.decimals,
+    },
     gaps: catalog.gaps,
     unchecked: [],
   };

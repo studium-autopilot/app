@@ -56,16 +56,36 @@ export function weekLanes(monday: IsoDate, entries: readonly MonthEntry[], lanes
 
   const periods = entries
     .filter((e) => isPeriod(e) && e.first <= sunday && e.last >= monday)
-    .map((entry) => ({ entry, from: entry.first < monday ? 0 : column(entry.first), to: entry.last > sunday ? 6 : column(entry.last) }))
-    .sort((a, b) => a.from - b.from || b.to - b.from - (a.to - a.from) || ORDER[a.entry.kind] - ORDER[b.entry.kind] || compare(a.entry.label, b.entry.label));
+    .map((entry) => ({
+      entry,
+      from: entry.first < monday ? 0 : column(entry.first),
+      to: entry.last > sunday ? 6 : column(entry.last),
+    }))
+    .sort(
+      (a, b) =>
+        a.from - b.from ||
+        b.to - b.from - (a.to - a.from) ||
+        ORDER[a.entry.kind] - ORDER[b.entry.kind] ||
+        compare(a.entry.label, b.entry.label),
+    );
   for (const p of periods) place(p.entry, p.from, p.to);
   const singles = entries
     .filter((e) => !isPeriod(e) && column(e.first) >= 0)
-    .sort((a, b) => compare(a.first, b.first) || ORDER[a.kind] - ORDER[b.kind] || (a.minute ?? -1) - (b.minute ?? -1) || compare(a.label, b.label));
+    .sort(
+      (a, b) =>
+        compare(a.first, b.first) ||
+        ORDER[a.kind] - ORDER[b.kind] ||
+        (a.minute ?? -1) - (b.minute ?? -1) ||
+        compare(a.label, b.label),
+    );
   for (const s of singles) place(s, column(s.first), column(s.first));
 
   // A day with anything below the last lane shows "+n" there, counting the last lane's entry too.
-  const more = days.map((_, c) => (placed.some((p) => p.lane >= lanes && p.from <= c && c <= p.to) ? placed.filter((p) => p.lane >= lanes - 1 && p.from <= c && c <= p.to).length : 0));
+  const more = days.map((_, c) =>
+    placed.some((p) => p.lane >= lanes && p.from <= c && c <= p.to)
+      ? placed.filter((p) => p.lane >= lanes - 1 && p.from <= c && c <= p.to).length
+      : 0,
+  );
 
   const rows: LanePiece[][] = [];
   for (let lane = 0; lane < lanes; lane++) {
@@ -74,7 +94,7 @@ export function weekLanes(monday: IsoDate, entries: readonly MonthEntry[], lanes
       return placed.find((p) => p.lane === lane && p.from <= c && c <= p.to)?.entry ?? null;
     });
     const row: LanePiece[] = [];
-    for (let c = 0; c < 7; ) {
+    for (let c = 0; c < 7;) {
       const cell = cells[c] ?? null;
       let end = c;
       while (end + 1 < 7 && cell !== "more" && cells[end + 1] === cell) end++;
@@ -83,7 +103,14 @@ export function weekLanes(monday: IsoDate, entries: readonly MonthEntry[], lanes
       else {
         const firstDay = days[c] ?? monday;
         const lastDay = days[end] ?? sunday;
-        row.push({ kind: "entry", entry: cell, from: c, span: end - c + 1, continuesLeft: cell.first < firstDay, continuesRight: cell.last > lastDay });
+        row.push({
+          kind: "entry",
+          entry: cell,
+          from: c,
+          span: end - c + 1,
+          continuesLeft: cell.first < firstDay,
+          continuesRight: cell.last > lastDay,
+        });
       }
       c = end + 1;
     }
@@ -167,10 +194,56 @@ export function unbreakablePieces(text: string): string[] {
 }
 
 /** Words a chip's text cut to its leading words may not end on. */
-const DANGLING = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "und", "oder", "mit", "für", "fürs", "von", "vom", "im", "in", "am", "an", "zum", "zur", "als", "auf", "aus", "nach", "vor", "bei", "über", "zu", "um", "ans", "ins", "beim", "bis", "ab", "unter", "ohne", "dr.", "prof.", "of", "the", "and", "for", "to"]);
+const DANGLING = new Set([
+  "der",
+  "die",
+  "das",
+  "den",
+  "dem",
+  "des",
+  "ein",
+  "eine",
+  "und",
+  "oder",
+  "mit",
+  "für",
+  "fürs",
+  "von",
+  "vom",
+  "im",
+  "in",
+  "am",
+  "an",
+  "zum",
+  "zur",
+  "als",
+  "auf",
+  "aus",
+  "nach",
+  "vor",
+  "bei",
+  "über",
+  "zu",
+  "um",
+  "ans",
+  "ins",
+  "beim",
+  "bis",
+  "ab",
+  "unter",
+  "ohne",
+  "dr.",
+  "prof.",
+  "of",
+  "the",
+  "and",
+  "for",
+  "to",
+]);
 
 /** A deadline's leading word, which its frame already says: "Anmeldefrist Unternehmensbesichtigung TRIQBRIQ". */
-const DEADLINE_WORD = /^(?:Anmeldefrist|Anmeldeschluss|Bewerbungsfrist|Bewerbungsschluss|Belegfrist|Anmeldung|Bewerbung)\s+(?:für\s+|zur\s+|zum\s+)?(?=\S)/;
+const DEADLINE_WORD =
+  /^(?:Anmeldefrist|Anmeldeschluss|Bewerbungsfrist|Bewerbungsschluss|Belegfrist|Anmeldung|Bewerbung)\s+(?:für\s+|zur\s+|zum\s+)?(?=\S)/;
 
 const wordCount = (text: string) => text.split(" ").filter(Boolean).length;
 
@@ -211,12 +284,24 @@ function trimmed(words: readonly string[], next: string | undefined): string[] {
  * the name before a quoted title, or the quoted title (`quoteForm`), with and without the time; last the leading whole words
  * that fit, never ending on an open quote or a word like "und". The day's list and the event give the whole title.
  */
-export function chipText(entry: Pick<MonthEntry, "label" | "short" | "kind">, time: string | null, fits: (text: string) => boolean): string {
+export function chipText(
+  entry: Pick<MonthEntry, "label" | "short" | "kind">,
+  time: string | null,
+  fits: (text: string) => boolean,
+): string {
   const timed = (text: string) => (time ? `${time} ${text}` : text);
   const name = entry.short ?? entry.label;
   const bare = entry.kind === "deadline" ? name.replace(DEADLINE_WORD, "") : name;
   const quoted = quoteForm(bare);
-  const forms = [timed(entry.label), timed(name), entry.label, name, timed(bare), bare, ...(quoted ? [timed(quoted), quoted] : [])];
+  const forms = [
+    timed(entry.label),
+    timed(name),
+    entry.label,
+    name,
+    timed(bare),
+    bare,
+    ...(quoted ? [timed(quoted), quoted] : []),
+  ];
   const found = forms.find(fits);
   if (found !== undefined) return found;
   const words = bare.split(" ").filter(Boolean);
@@ -247,7 +332,11 @@ export interface WeekSizes {
  * A week's height as the grid draws it: the day's number, then each lane up to the last with something in it, as tall as its
  * tallest chip (`linesOf`; "+n" one line) with the gap under it; at least `minHeight`.
  */
-export function weekHeight(rows: readonly LanePiece[][], linesOf: (piece: Extract<LanePiece, { kind: "entry" }>) => number, sizes: WeekSizes): number {
+export function weekHeight(
+  rows: readonly LanePiece[][],
+  linesOf: (piece: Extract<LanePiece, { kind: "entry" }>) => number,
+  sizes: WeekSizes,
+): number {
   const used = rows.reduce((n, row, i) => (row.some((piece) => piece.kind !== "gap") ? i + 1 : n), 0);
   let height = sizes.top + sizes.bottom;
   for (const row of rows.slice(0, used)) {

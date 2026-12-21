@@ -13,7 +13,11 @@ export const WEB_APPROVAL_STATES: readonly WebApprovalState[] = ["web", "local",
 /** The token of `state`: the length and alphabet of a real one, never one the server could have made. */
 export const webApprovalToken = (state: WebApprovalState): string => `webApproval-${state}-`.padEnd(64, "x");
 
-const json = (status: number, body: unknown) => ({ status, body: JSON.stringify(body), retryAfter: status === 429 ? 3_600 : null });
+const json = (status: number, body: unknown) => ({
+  status,
+  body: JSON.stringify(body),
+  retryAfter: status === 429 ? 3_600 : null,
+});
 
 /** What the stand-in knows of the link that answers. */
 export interface ApprovingLink {
@@ -45,7 +49,14 @@ export function webApprovals() {
       const full = state === "full" || link.connections.length >= PLACES;
       if (route === "POST /v1/link/approval") {
         const kind: ApprovableKind = state === "local" ? "local" : "web";
-        return json(200, { client: "claude.ai", kind, to: state === "to" ? "claude.com" : null, expires_at: now + TEN_MINUTES, max_connections: PLACES, full });
+        return json(200, {
+          client: "claude.ai",
+          kind,
+          to: state === "to" ? "claude.com" : null,
+          expires_at: now + TEN_MINUTES,
+          max_connections: PLACES,
+          full,
+        });
       }
       if (sent.answer === "yes" && full) return json(409, { error: "full" });
       answered.add(state);

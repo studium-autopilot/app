@@ -38,7 +38,16 @@ const MOVES = Platform.OS === "ios";
  * unfolded or folded) is grown or shrunk to from its bottom, as the list moves its rows (`usePanelHeight`); under Reduce Motion it
  * comes at once, with the rows.
  */
-export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMotion, children }: {
+export function MenuPanel({
+  place,
+  rows,
+  drawn,
+  line,
+  unfold,
+  onClose,
+  reduceMotion,
+  children,
+}: {
   place: (rows: readonly RowSpan[]) => MenuFrame;
   rows: readonly RowSpan[];
   /** Whether `rows` are the rows as drawn, not the estimate. */
@@ -69,7 +78,12 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   }, [ready]);
   useEffect(() => {
     if (!ready) return;
-    const opening = Animated.timing(shown, { toValue: 1, duration: OPEN_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const opening = Animated.timing(shown, {
+      toValue: 1,
+      duration: OPEN_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
     opening.start(({ finished }) => {
       // Closed before it had grown: nothing to set or focus on a panel that is gone.
       if (!finished) return;
@@ -104,14 +118,19 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
     setUnfoldedFrom(open ? (measured?.height ?? 0) : null);
   }
   useEffect(() => {
-    if (unfoldedFrom === null || moduleRow === null || !drawn || measured === null || measured.height === unfoldedFrom) return;
+    if (unfoldedFrom === null || moduleRow === null || !drawn || measured === null || measured.height === unfoldedFrom)
+      return;
     setUnfoldedFrom(null);
     const to = unfoldOffset(rows, moduleRow, line, { offset: offset.current, height: frame.height });
     if (to !== null) scroll.current?.scrollTo({ y: to, animated: !reduceMotion });
   }, [unfoldedFrom, moduleRow, drawn, measured, rows, line, frame.height, reduceMotion]);
   const grow = reduceMotion ? [] : [{ scale: shown.interpolate({ inputRange: [0, 1], outputRange: [OPEN_SCALE, 1] }) }];
   const glass = GLASS
-    ? glassEffect({ glass: { variant: "regular", tint: glassTint(theme) }, shape: "roundedRectangle", cornerRadius: PANEL_RADIUS })
+    ? glassEffect({
+        glass: { variant: "regular", tint: glassTint(theme) },
+        shape: "roundedRectangle",
+        cornerRadius: PANEL_RADIUS,
+      })
     : background({ type: "material", material: "regular" }, shapes.roundedRectangle({ cornerRadius: PANEL_RADIUS }));
   // As ≡'s, lifted higher.
   const shadow = floatShadow(theme, "panel");
@@ -121,7 +140,12 @@ export function MenuPanel({ place, rows, drawn, line, unfold, onClose, reduceMot
   };
   return (
     <>
-      <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={closeOnTouch} accessible={false} importantForAccessibility="no" />
+      <View
+        style={StyleSheet.absoluteFill}
+        onStartShouldSetResponder={closeOnTouch}
+        accessible={false}
+        importantForAccessibility="no"
+      />
       {/* Two views: the height runs on the JS driver, the opening's scale and fade on the native one, which can't share a view. */}
       <Animated.View style={[styles.panel, { right: frame.right, bottom: frame.bottom, width: frame.width, height }]}>
         <Animated.View style={[styles.look, { opacity: shown, transform: grow, boxShadow: shadow }]}>

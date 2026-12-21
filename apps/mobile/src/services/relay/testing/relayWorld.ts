@@ -9,7 +9,14 @@
  */
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 import { newSpaceKey, type CreationProof, type RelayPlatform, type SpaceSecret } from "@studium-autopilot/relay";
-import { fakeAttest, fakeRelay, inviteSpace, joinSpace, type FakeRelay, type Member } from "@studium-autopilot/relay/testing";
+import {
+  fakeAttest,
+  fakeRelay,
+  inviteSpace,
+  joinSpace,
+  type FakeRelay,
+  type Member,
+} from "@studium-autopilot/relay/testing";
 import type { AppAttest } from "../../../native/appAttest";
 import { appAttestProof } from "../../../native/appAttestProof";
 import type { SecretStore } from "../../../native/credentials";
@@ -29,7 +36,8 @@ export const FAKE_APP_ATTEST: AppAttest = { supported: () => true, attest: fakeA
  * An iPhone's `CreationProof` over `attest` (the fake's stand-in by default): App Attest, then `open`. The fake's `open` asks a few
  * hundred hashes, so no slice of the work needs a pause (and a test's fake timers would hold one).
  */
-export const iphoneCreation = (attest: AppAttest = FAKE_APP_ATTEST): CreationProof => appAttestProof(relayPlatformForTests, attest, async () => undefined);
+export const iphoneCreation = (attest: AppAttest = FAKE_APP_ATTEST): CreationProof =>
+  appAttestProof(relayPlatformForTests, attest, async () => undefined);
 
 export interface SentRequest {
   method: string;
@@ -54,7 +62,12 @@ export interface RelayWorld {
   fetch(online?: () => boolean, device?: unknown): RelayFetch;
   backend(secrets: SecretStore, online?: () => boolean): SyncBackend;
   /** The store's relay deps over the fake: the backend and the setup steps, which start a space through `creation` (an iPhone's). */
-  deps(secrets: SecretStore, online?: () => boolean, creation?: CreationProof, device?: unknown): { relay: SyncBackend; relaySetup: RelayKeeper };
+  deps(
+    secrets: SecretStore,
+    online?: () => boolean,
+    creation?: CreationProof,
+    device?: unknown,
+  ): { relay: SyncBackend; relaySetup: RelayKeeper };
   /** What the setup steps of `deps` reported through `onError`, in order. */
   errors: unknown[];
   /** What the relays of `deps` logged (their self-check's line), in order. */
@@ -82,19 +95,34 @@ export async function relayWorld(): Promise<RelayWorld> {
     errors,
     logs,
     async connect(secrets) {
-      const member = first ? await joinSpace(fake.fetch, fake.origin, first) : await inviteSpace(fake.fetch, fake.origin, fake.invite);
+      const member = first
+        ? await joinSpace(fake.fetch, fake.origin, first)
+        : await inviteSpace(fake.fetch, fake.origin, fake.invite);
       first ??= member;
       const space = { space: member.space, slot: member.slot, token: member.token, key };
       await relayKeychain(secrets).saveSpace(space);
       return space;
     },
-    fetch: (online = () => true, device) => async (url, init) => {
-      const body = init.body === undefined ? new Uint8Array(0) : typeof init.body === "string" ? new TextEncoder().encode(init.body) : init.body;
-      sent.push({ method: init.method, url, headers: headersOf(init.headers), body, device });
-      if (!online()) throw new TypeError("Network request failed");
-      return fake.fetch(url, init as RequestInit);
-    },
-    backend: (secrets, online) => relayBackend({ http: relayHttp(fake.origin, world.fetch(online)), platform: relayPlatformForTests, secrets, clock }),
+    fetch:
+      (online = () => true, device) =>
+      async (url, init) => {
+        const body =
+          init.body === undefined
+            ? new Uint8Array(0)
+            : typeof init.body === "string"
+              ? new TextEncoder().encode(init.body)
+              : init.body;
+        sent.push({ method: init.method, url, headers: headersOf(init.headers), body, device });
+        if (!online()) throw new TypeError("Network request failed");
+        return fake.fetch(url, init as RequestInit);
+      },
+    backend: (secrets, online) =>
+      relayBackend({
+        http: relayHttp(fake.origin, world.fetch(online)),
+        platform: relayPlatformForTests,
+        secrets,
+        clock,
+      }),
     deps: (secrets, online, creation = iphoneCreation(), device) =>
       relayDeps({
         http: relayHttp(fake.origin, world.fetch(online, device)),
@@ -107,7 +135,11 @@ export async function relayWorld(): Promise<RelayWorld> {
       }),
     async brake(step) {
       const until = (Math.floor(fake.now() / 86_400_000) + 1) * 86_400_000;
-      await fake.rows("UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1", step, step === 0 ? 0 : until);
+      await fake.rows(
+        "UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test' WHERE id = 1",
+        step,
+        step === 0 ? 0 : until,
+      );
       fake.advance(60_000);
     },
   };

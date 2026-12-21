@@ -80,7 +80,11 @@ function part(fm) {
 function roles(fm) {
   if (OVERRIDES[fm.code]?.roles) return OVERRIDES[fm.code].roles;
   const result = {};
-  for (const [track, field] of [["economics", "rolle_economics"], ["ba", "rolle_ba"], ["none", "rolle_ohne"]]) {
+  for (const [track, field] of [
+    ["economics", "rolle_economics"],
+    ["ba", "rolle_ba"],
+    ["none", "rolle_ohne"],
+  ]) {
     result[track] = lookup(ROLES, fm[field], field, fm.code);
   }
   return result;
@@ -89,7 +93,9 @@ function roles(fm) {
 function moduleFrom(fm) {
   const code = fm.code;
   if (fm.typ !== "modul") fail(`${code}: typ ${fm.typ}`);
-  const areas = OVERRIDES[code]?.areas ?? (fm.bereiche ?? []).map((name) => AREA_ID.get(name) ?? fail(`${code}: unknown area ${name}`));
+  const areas =
+    OVERRIDES[code]?.areas ??
+    (fm.bereiche ?? []).map((name) => AREA_ID.get(name) ?? fail(`${code}: unknown area ${name}`));
   // The template's default "Anrechnung in" is always the first listed area; the catalog keeps that order and no extra field.
   if (fm.anrechnung && areas[0] !== AREA_ID.get(fm.anrechnung)) fail(`${code}: anrechnung is not the first area`);
   const block = fm.notenblock;
@@ -115,7 +121,8 @@ function moduleFrom(fm) {
     assessment: fm.pruefung,
     countsTowardDegree: fm.zusatz !== true,
   };
-  if (typeof module.ects !== "number" || !Number.isInteger(module.recommendedSemester)) fail(`${code}: ects or fachsemester`);
+  if (typeof module.ects !== "number" || !Number.isInteger(module.recommendedSemester))
+    fail(`${code}: ects or fachsemester`);
   return module;
 }
 
@@ -128,12 +135,15 @@ function modelPlans(fm, modules) {
     const base = { studySemester: entry.fs, ects: entry.ects };
     if (entry.code) {
       const module = byCode.get(entry.code) ?? fail(`model plan: unknown module ${entry.code}`);
-      if ((entry.op === true) !== module.orientation) fail(`model plan: OP flag of ${entry.code} differs from the module`);
+      if ((entry.op === true) !== module.orientation)
+        fail(`model plan: OP flag of ${entry.code} differs from the module`);
       plans[track].push({ kind: "module", ...base, code: entry.code });
     } else if (entry.art === "schwerpunkt") {
       plans[track].push({ kind: "focus", ...base });
     } else if (entry.art === "profil") {
-      const discipline = { "Profilbildungsbereich VWL": ["economics"], "Profilbildungsbereich BWL": ["business"] }[entry.titel];
+      const discipline = { "Profilbildungsbereich VWL": ["economics"], "Profilbildungsbereich BWL": ["business"] }[
+        entry.titel
+      ];
       plans[track].push({ kind: "profile", ...base, disciplines: discipline ?? ["economics", "business"] });
     } else fail(`model plan: unknown entry ${JSON.stringify(entry)}`);
   }
@@ -146,7 +156,10 @@ function modelPlans(fm, modules) {
 
 function check(modules) {
   if (modules.length !== 87) fail(`expected 87 modules, found ${modules.length}`);
-  const orientation = modules.filter((m) => m.orientation).map((m) => m.code).sort();
+  const orientation = modules
+    .filter((m) => m.orientation)
+    .map((m) => m.code)
+    .sort();
   if (orientation.join() !== [...RULES.orientation.modules].sort().join()) fail(`orientation modules ${orientation}`);
   const keySkills = modules.find((m) => m.code === RULES.keySkills.module);
   if (!keySkills || keySkills.ects !== RULES.keySkills.maxEcts) fail("key-skills module");

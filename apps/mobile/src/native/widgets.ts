@@ -29,7 +29,11 @@ export function widgetsAvailable(): boolean {
   return Boolean(native?.widgetsDirectory);
 }
 
-export function writeWidgetSnapshot(snapshot: WidgetSnapshot, learning?: WidgetLearning, colourSet?: ColourSet): WidgetWrite {
+export function writeWidgetSnapshot(
+  snapshot: WidgetSnapshot,
+  learning?: WidgetLearning,
+  colourSet?: ColourSet,
+): WidgetWrite {
   if (!widgetsAvailable()) return "unavailable";
   try {
     // The texts are set for the widgets of this device's screen: the week's boxes, the titles and rows.

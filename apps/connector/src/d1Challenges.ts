@@ -13,7 +13,12 @@ export const UNUSED = "NOT EXISTS (SELECT 1 FROM used_challenges WHERE id = ?)";
 /** The statements that clear the marks run out and mark `id` used until `until`, where its link went in. */
 export const markUsed = (db: D1Database, id: string, until: number, now: number): D1Statement[] => [
   db.prepare("DELETE FROM used_challenges WHERE expires_at < ?").bind(now),
-  db.prepare("INSERT INTO used_challenges (id, expires_at) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM links WHERE id = ?) ON CONFLICT (id) DO NOTHING").bind(id, until, id),
+  db
+    .prepare(
+      "INSERT INTO used_challenges (id, expires_at) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM links WHERE id = ?) ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(id, until, id),
 ];
 
-export const wasUsed = async (db: D1Database, id: string): Promise<boolean> => (await db.prepare("SELECT 1 AS used FROM used_challenges WHERE id = ?").bind(id).first()) !== null;
+export const wasUsed = async (db: D1Database, id: string): Promise<boolean> =>
+  (await db.prepare("SELECT 1 AS used FROM used_challenges WHERE id = ?").bind(id).first()) !== null;

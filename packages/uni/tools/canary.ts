@@ -54,7 +54,8 @@ import { createKeep } from "./keep";
 import { createNodeTransport } from "./nodeTransport";
 
 const [credentialsPath = "", stateDir = "", hintPath, keepDir] = process.argv.slice(2);
-if (!credentialsPath || !stateDir) throw new Error("usage: canary <credentials file> <state dir> [hint file] [keep folder]");
+if (!credentialsPath || !stateDir)
+  throw new Error("usage: canary <credentials file> <state dir> [hint file] [keep folder]");
 
 const MAX_CONTAINERS = 400;
 const PROBE_MAX_BYTES = 10 * 1024 * 1024;
@@ -73,7 +74,11 @@ interface Check {
 
 const checks: Check[] = [];
 const record = (check: string, result: { kind: string; detail?: string }) =>
-  checks.push(result.detail && !OK.has(result.kind) ? { check, kind: result.kind, detail: result.detail } : { check, kind: result.kind });
+  checks.push(
+    result.detail && !OK.has(result.kind)
+      ? { check, kind: result.kind, detail: result.detail }
+      : { check, kind: result.kind },
+  );
 
 async function writeAtomically(path: string, text: string): Promise<void> {
   await writeFile(`${path}.tmp`, text);
@@ -90,17 +95,27 @@ function attemptResult(attempt: LoginAttempt): { kind: string; detail?: string }
 }
 
 /** Kind and value-free detail of a reader or client result. */
-function readResult(result: { kind: string; signature?: string; status?: number; attempt?: LoginAttempt }): { kind: string; detail?: string } {
+function readResult(result: { kind: string; signature?: string; status?: number; attempt?: LoginAttempt }): {
+  kind: string;
+  detail?: string;
+} {
   if (result.kind === "login-failed" && result.attempt) {
     const failed = attemptResult(result.attempt);
-    return { kind: failed.kind === "ok" ? "login" : failed.kind, ...(failed.detail !== undefined ? { detail: failed.detail } : {}) };
+    return {
+      kind: failed.kind === "ok" ? "login" : failed.kind,
+      ...(failed.detail !== undefined ? { detail: failed.detail } : {}),
+    };
   }
   const detail = result.signature ?? (result.status === undefined ? undefined : `status=${result.status}`);
   return { kind: result.kind, ...(detail !== undefined ? { detail } : {}) };
 }
 
 /** Fetches a feed anonymously, as the app does with a stored link, and names what the parser made of it. */
-async function feedResult(feed: "ilias" | "alma", url: string, parse: (text: string) => { kind: string }): Promise<{ kind: string; detail?: string }> {
+async function feedResult(
+  feed: "ilias" | "alma",
+  url: string,
+  parse: (text: string) => { kind: string },
+): Promise<{ kind: string; detail?: string }> {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(FEED_TIMEOUT_MS) });
     if (response.status >= 500 || response.status === 429) return { kind: "unavailable" };
@@ -153,20 +168,34 @@ const iliasLogin = shibbolethPasswordLogin(credentials);
 const logInToIlias = (session: Session) => attemptLogin({ login: iliasLogin, session, store, clock, trigger: "user" });
 
 async function checkIlias(): Promise<void> {
-  const ilias = createSession({ service: "ilias", transport, throttle: createThrottle(THROTTLE.ilias, { clock, sleep }), userAgent: agent });
+  const ilias = createSession({
+    service: "ilias",
+    transport,
+    throttle: createThrottle(THROTTLE.ilias, { clock, sleep }),
+    userAgent: agent,
+  });
   const first = await logInToIlias(ilias);
   record("ilias login", attemptResult(first));
   if (first.kind !== "done" || first.outcome.kind !== "ok") return;
-  const client = createIliasClient({ session: ilias, today: () => berlinToday(clock), logIn: (session) => logInToIlias(session) });
+  const client = createIliasClient({
+    session: ilias,
+    today: () => berlinToday(clock),
+    logIn: (session) => logInToIlias(session),
+  });
 
   keep?.label("memberships");
   const memberships = await client.memberships();
   record("ilias memberships", readResult(memberships));
   if (memberships.kind === "ok") keep?.result("kanarie-ilias", { memberships: memberships.value });
   // The whole tree, roots first, as the app's crawl reads it; groups one isn't a member of show only their join page.
-  const queue: ContainerTarget[] = memberships.kind === "ok"
-    ? [...memberships.value.courses, ...memberships.value.groups].map(({ refId, type, url }) => ({ refId, type: type as string, url }))
-    : [];
+  const queue: ContainerTarget[] =
+    memberships.kind === "ok"
+      ? [...memberships.value.courses, ...memberships.value.groups].map(({ refId, type, url }) => ({
+          refId,
+          type: type as string,
+          url,
+        }))
+      : [];
   const seen = new Set(queue.map((target) => target.refId));
   const files: ContainerItem[] = [];
   for (let listed = 0; listed < MAX_CONTAINERS; listed++) {
@@ -175,18 +204,26 @@ async function checkIlias(): Promise<void> {
     keep?.label(`${target.type}:${target.refId}${target.folderId ? `:${target.folderId}` : ""}`);
     const listing = await client.container(target);
     record(`ilias container ${target.type}`, readResult(listing));
-    keep?.result("kanarie-ilias", { ...target, read: listing.kind, ...(listing.kind === "ok" ? listing.value : readResult(listing)) });
+    keep?.result("kanarie-ilias", {
+      ...target,
+      read: listing.kind,
+      ...(listing.kind === "ok" ? listing.value : readResult(listing)),
+    });
     if (listing.kind !== "ok") continue;
     for (const link of pageLinks(listing.value.page)) {
       // The app shows such a link's text without a link; a new scheme there (a meeting app, a calendar) is worth a look.
       const scheme = link.target.kind === "other" ? link.target.scheme : null;
-      if (scheme !== null && !TEXT_ONLY_SCHEMES.has(scheme)) record("ilias page link", { kind: "unknown-link", detail: scheme || "none" });
+      if (scheme !== null && !TEXT_ONLY_SCHEMES.has(scheme))
+        record("ilias page link", { kind: "unknown-link", detail: scheme || "none" });
     }
     for (const item of listing.value.items) {
       // The app shows it as a generic item and counts it; here it alerts once per type, so someone looks at the new kind.
       if (!isKnownItemType(item.type)) record("ilias item type", { kind: "unknown-type", detail: item.type || "none" });
       if (item.kind === "file" && item.size !== null) files.push(item);
-      const below = (item.kind === "folder" || item.kind === "session") && item.parentSessionRefId === null && item.member !== false;
+      const below =
+        (item.kind === "folder" || item.kind === "session") &&
+        item.parentSessionRefId === null &&
+        item.member !== false;
       // A pool folder has no ref id of its own: its target is the pool's ref and the folder's id (`containerTarget`).
       const id = item.type === "mepfold" ? item.id : item.refId;
       const next = id === null ? null : containerTarget({ id, type: item.type });
@@ -209,7 +246,10 @@ async function checkIlias(): Promise<void> {
   const calendarUrl = await client.calendarFeedUrl();
   record("ilias calendar link", readResult(calendarUrl));
   if (calendarUrl.kind === "ok") {
-    record("ilias calendar feed", await feedResult("ilias", calendarUrl.value, (text) => iliasCalendar(text, { until })));
+    record(
+      "ilias calendar feed",
+      await feedResult("ilias", calendarUrl.value, (text) => iliasCalendar(text, { until })),
+    );
   }
   keep?.label("logout");
   await client.logOut();
@@ -218,7 +258,12 @@ async function checkIlias(): Promise<void> {
 async function checkAlma(): Promise<void> {
   const almaLogin = almaPasswordLogin(credentials);
   const alma = createAlma({
-    session: createSession({ service: "alma", transport, throttle: createThrottle(THROTTLE.alma, { clock, sleep }), userAgent: agent }),
+    session: createSession({
+      service: "alma",
+      transport,
+      throttle: createThrottle(THROTTLE.alma, { clock, sleep }),
+      userAgent: agent,
+    }),
     logIn: (session) => attemptLogin({ login: almaLogin, session, store, clock, trigger: "user" }),
     runs: createRunQueue(),
   });
@@ -227,7 +272,10 @@ async function checkAlma(): Promise<void> {
   record("alma timetable link", readResult(timetableUrl));
   keep?.result("kanarie-alma", { read: timetableUrl.kind });
   if (timetableUrl.kind === "ok") {
-    record("alma timetable feed", await feedResult("alma", timetableUrl.value, (text) => almaTimetable(text, { until })));
+    record(
+      "alma timetable feed",
+      await feedResult("alma", timetableUrl.value, (text) => almaTimetable(text, { until })),
+    );
   }
   // A page with a table outside Alma's units alerts (`unknown`); a unit the reader doesn't model (a course, a new kind) alerts as
   // `unknown-unit`, with how many: the app shows it only as an item to open in Alma.
@@ -237,17 +285,25 @@ async function checkAlma(): Promise<void> {
   if (enrollments.kind === "ok" && enrollments.value.kind === "entries" && enrollments.value.others.length) {
     record("alma enrollments unit", { kind: "unknown-unit", detail: `count=${enrollments.value.others.length}` });
   }
-  keep?.result("kanarie-alma", { enrollments: enrollments.kind === "ok" ? enrollments.value : readResult(enrollments) });
+  keep?.result("kanarie-alma", {
+    enrollments: enrollments.kind === "ok" ? enrollments.value : readResult(enrollments),
+  });
 }
 
-for (const [name, check] of [["ilias", checkIlias], ["alma", checkAlma]] as const) {
+for (const [name, check] of [
+  ["ilias", checkIlias],
+  ["alma", checkAlma],
+] as const) {
   try {
     await check();
   } catch (error) {
     // Only the kind: a foreign error message may quote a URL with its token.
     const kind = isUniError(error) ? error.kind : "crash";
     const detail = error instanceof Error ? error.name : undefined;
-    record(name, { kind: kind === "network" || kind === "timeout" ? "unavailable" : kind, ...(detail !== undefined ? { detail } : {}) });
+    record(name, {
+      kind: kind === "network" || kind === "timeout" ? "unavailable" : kind,
+      ...(detail !== undefined ? { detail } : {}),
+    });
   }
 }
 
@@ -265,4 +321,8 @@ await writeAtomically(
 );
 if (hintPath) await writeAtomically(hintPath, lines.length ? `${lines.join("\n")}\n` : "");
 const unreached = checks.filter((check) => check.kind === "unavailable").length;
-console.log(lines.length ? lines.join("\n") : `canary: ${checks.length} checks, no alert${unreached ? `, ${unreached} not reached (outage)` : ""}`);
+console.log(
+  lines.length
+    ? lines.join("\n")
+    : `canary: ${checks.length} checks, no alert${unreached ? `, ${unreached} not reached (outage)` : ""}`,
+);

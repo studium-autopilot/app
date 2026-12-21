@@ -23,14 +23,20 @@ function AppearanceSettings() {
   return (
     <>
       <RowGroup>
-        <AppearancePicker value={settings.appearance} onChange={(appearance) => void actions.setAppearance(appearance)} />
+        <AppearancePicker
+          value={settings.appearance}
+          onChange={(appearance) => void actions.setAppearance(appearance)}
+        />
         {/* The template's colours are the default; the switch names the other design, so on means a change from it. */}
         <SettingRow
           symbol="paintpalette"
           title="Farben wie das App-Symbol"
           detail="Kobaltblau statt Obsidians Elfenbein"
           active={settings.colourSet === "app"}
-          toggle={{ value: settings.colourSet === "app", onChange: (on) => void actions.setColourSet(on ? "app" : "obsidian") }}
+          toggle={{
+            value: settings.colourSet === "app",
+            onChange: (on) => void actions.setColourSet(on ? "app" : "obsidian"),
+          }}
         />
       </RowGroup>
       {insideDesktopApp() ? <ZoomRow /> : null}

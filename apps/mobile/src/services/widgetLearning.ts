@@ -29,7 +29,13 @@ const DAYS = 8;
 export function learningToday(snapshot: AppSnapshot, today: IsoDate, now: number): WidgetLearning {
   const due = snapshot.learning.due;
   return {
-    plan: [{ date: today, today: snapshot.plan.today.map((pick) => ({ minutes: pick.minutes })), spent: snapshot.plan.spent }],
+    plan: [
+      {
+        date: today,
+        today: snapshot.plan.today.map((pick) => ({ minutes: pick.minutes })),
+        spent: snapshot.plan.spent,
+      },
+    ],
     cards: [{ from: now, count: due.new + due.review + due.learning }],
   };
 }
@@ -43,7 +49,17 @@ export function widgetLearning(rt: Runtime, snapshot: AppSnapshot, today: IsoDat
   const cards = [...first.cards];
   for (let offset = 1; offset < DAYS; offset++) {
     const date = addDays(today, offset);
-    const ahead = buildPlans(snapshot.study, snapshot.timetable, rt.reference.chapterLists, rt.user.ownLists, rt.user.ticks, rt.user.todos, rt.user.planSettings, null, date);
+    const ahead = buildPlans(
+      snapshot.study,
+      snapshot.timetable,
+      rt.reference.chapterLists,
+      rt.user.ownLists,
+      rt.user.ticks,
+      rt.user.todos,
+      rt.user.planSettings,
+      null,
+      date,
+    );
     plan.push({ date, today: ahead.today.map((pick) => ({ minutes: pick.minutes })), spent: 0 });
     const from = learningDayStart(day + offset, options.dayStartHour);
     // "More new cards today" belongs to its day: `planFor` drops it for later ones.

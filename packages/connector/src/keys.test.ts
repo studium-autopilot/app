@@ -23,7 +23,9 @@ describe("wrapped keys", () => {
 
   it("take only 32-byte keys, and AES-GCM only 32-byte keys", async () => {
     await expect(wrapKey(platform, secret("t"), "access", "g", new Uint8Array(16))).rejects.toThrow("32 bytes");
-    await expect(platform.crypto.aesGcmEncrypt(new Uint8Array(16), new Uint8Array(12), new Uint8Array(1), new Uint8Array())).rejects.toThrow("32-byte key");
+    await expect(
+      platform.crypto.aesGcmEncrypt(new Uint8Array(16), new Uint8Array(12), new Uint8Array(1), new Uint8Array()),
+    ).rejects.toThrow("32-byte key");
   });
 });
 
@@ -31,7 +33,14 @@ describe("tokens and secrets", () => {
   it("name their owner and hide nothing else in their form", async () => {
     const token = newToken(platform, "AAAAAAAAAAAAAAAAAAAAAA");
     expect(tokenOwner(token)).toBe("AAAAAAAAAAAAAAAAAAAAAA");
-    for (const bad of ["", "nodot", "AAAAAAAAAAAAAAAAAAAAAA.", "short.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", `${token}x`]) expect(tokenOwner(bad), bad).toBeNull();
+    for (const bad of [
+      "",
+      "nodot",
+      "AAAAAAAAAAAAAAAAAAAAAA.",
+      "short.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      `${token}x`,
+    ])
+      expect(tokenOwner(bad), bad).toBeNull();
     expect(await hashSecret(platform, token)).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(await hashSecret(platform, token)).not.toContain(token.split(".")[1]);
   });

@@ -47,7 +47,26 @@ const SHORT_FORMS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Words initials leave out ("Peace Research and International Relations" is PRIR). */
-const MINOR = new Set(["and", "und", "of", "in", "im", "mit", "der", "die", "das", "des", "dem", "the", "for", "fur", "an", "auf", "with", "fach"]);
+const MINOR = new Set([
+  "and",
+  "und",
+  "of",
+  "in",
+  "im",
+  "mit",
+  "der",
+  "die",
+  "das",
+  "des",
+  "dem",
+  "the",
+  "for",
+  "fur",
+  "an",
+  "auf",
+  "with",
+  "fach",
+]);
 
 /** Folded for comparison, umlauts written out folded too ("ae" as "a"), and dotted degrees as one marker ("b.sc." → "#bsc"). */
 function fold(text: string): string {
@@ -125,7 +144,8 @@ function wordScore(term: string, words: readonly string[]): number {
 }
 
 /** A word only the full name has counts as little as one inside a word: the name the student sees doesn't show it. */
-const termScore = (term: string, words: Words) => wordScore(term, words.own) || Math.min(1, wordScore(term, words.full));
+const termScore = (term: string, words: Words) =>
+  wordScore(term, words.own) || Math.min(1, wordScore(term, words.full));
 
 /**
  * The main programmes before the subjects of teaching and combined degrees, which a student finds by adding "Lehramt" or
@@ -146,7 +166,11 @@ const byName = (a: UniversityProgramme, b: UniversityProgramme) => {
  * The programmes the query finds, best first: main programmes before teaching and combined subjects (`tier`), then most words
  * found whole or from their start, then the shorter name.
  */
-export function searchProgrammes(query: string, limit = 8, programmes: readonly UniversityProgramme[] = UNIVERSITY_PROGRAMMES): ProgrammeHits {
+export function searchProgrammes(
+  query: string,
+  limit = 8,
+  programmes: readonly UniversityProgramme[] = UNIVERSITY_PROGRAMMES,
+): ProgrammeHits {
   const terms = [...new Set(wordsIn(fold(query)))];
   if (!terms.length) return { hits: [], more: 0 };
   const found: { programme: UniversityProgramme; tier: number; score: number }[] = [];

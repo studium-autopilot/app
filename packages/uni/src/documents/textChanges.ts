@@ -33,12 +33,18 @@ export function watchesChanges(
   container: Pick<ContainerRow, "courseId" | "listedAt" | "listingVersion">,
   comparableSince: number,
 ): boolean {
-  return container.listedAt !== null && container.listingVersion >= comparableSince && (tree.courses.get(container.courseId)?.completeAt ?? null) !== null;
+  return (
+    container.listedAt !== null &&
+    container.listingVersion >= comparableSince &&
+    (tree.courses.get(container.courseId)?.completeAt ?? null) !== null
+  );
 }
 
 function sameText(a: readonly PageBlock[] | string, b: readonly PageBlock[] | string): boolean {
   if (typeof a === "string" || typeof b === "string") {
-    return typeof a === "string" && typeof b === "string" && a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+    return (
+      typeof a === "string" && typeof b === "string" && a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim()
+    );
   }
   return samePage(a, b);
 }
@@ -46,7 +52,14 @@ function sameText(a: readonly PageBlock[] | string, b: readonly PageBlock[] | st
 /** An object appeared in a known folder. */
 export async function noteNew(note: ChangeNote | null, objectId: string, courseId: string): Promise<void> {
   if (!note) return;
-  await note.store.putChange({ id: changeId("new", objectId), kind: "new", objectId, courseId, before: null, at: note.now });
+  await note.store.putChange({
+    id: changeId("new", objectId),
+    kind: "new",
+    objectId,
+    courseId,
+    before: null,
+    at: note.now,
+  });
 }
 
 /** A page or description as stored before this listing (`stored`) and as listed now (`next`). */
@@ -104,7 +117,11 @@ export function changeMark(row: ChangeRow, current: readonly PageBlock[] | strin
 }
 
 /** The change a row shows: new before an edited description. */
-export function rowChange(changes: ReadonlyMap<string, ChangeRow>, objectId: string, description: string): ChangeMark | null {
+export function rowChange(
+  changes: ReadonlyMap<string, ChangeRow>,
+  objectId: string,
+  description: string,
+): ChangeMark | null {
   const fresh = changes.get(changeId("new", objectId));
   if (fresh) return changeMark(fresh, description);
   const edited = changes.get(changeId("description", objectId));

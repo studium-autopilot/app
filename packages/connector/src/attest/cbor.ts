@@ -22,7 +22,8 @@ export function readCbor(bytes: Uint8Array, utf8Decode: (bytes: Uint8Array) => s
     let value = 0;
     for (let i = 0; i < size; i++) value = value * 256 + (bytes[at++] as number);
     // Shortest form only, so one object has one encoding.
-    if ((size === 1 && value < 24) || (size === 2 && value < 0x100) || (size === 4 && value < 0x10000)) throw new CborError("not shortest");
+    if ((size === 1 && value < 24) || (size === 2 && value < 0x100) || (size === 4 && value < 0x10000))
+      throw new CborError("not shortest");
     return value;
   };
 

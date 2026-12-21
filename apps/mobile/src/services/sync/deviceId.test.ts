@@ -50,19 +50,22 @@ async function syncedPhone(cloud = memoryCloud()) {
 }
 
 describe("a database in another container", () => {
-  it.each([false, true])("made in this launch (a fresh install) keeps the id it was made with (the marker failing: %s)", async (failing) => {
-    const env = createTestEnvironment();
-    container(env).failing = failing;
-    // The launch's two steps apart: the id the database was made with, then what adoptContainer leaves.
-    const { rt } = await raceDevice(11, clock, env, { deviceMarker: markerOf(env) });
-    open.push(rt);
-    const made = rt.device.deviceId;
-    await adoptContainer(rt);
-    expect([rt.device.deviceId, (await loadDeviceValues(rt.db, () => "unused")).deviceId]).toEqual([made, made]);
-    expect([container(env).marked, rt.device.unmarkedId]).toEqual(failing ? [false, made] : [true, null]);
-    await closed(rt);
-    expect((await started(env, 13)).device.deviceId).toBe(made);
-  });
+  it.each([false, true])(
+    "made in this launch (a fresh install) keeps the id it was made with (the marker failing: %s)",
+    async (failing) => {
+      const env = createTestEnvironment();
+      container(env).failing = failing;
+      // The launch's two steps apart: the id the database was made with, then what adoptContainer leaves.
+      const { rt } = await raceDevice(11, clock, env, { deviceMarker: markerOf(env) });
+      open.push(rt);
+      const made = rt.device.deviceId;
+      await adoptContainer(rt);
+      expect([rt.device.deviceId, (await loadDeviceValues(rt.db, () => "unused")).deviceId]).toEqual([made, made]);
+      expect([container(env).marked, rt.device.unmarkedId]).toEqual(failing ? [false, made] : [true, null]);
+      await closed(rt);
+      expect((await started(env, 13)).device.deviceId).toBe(made);
+    },
+  );
 
   it("restored onto a new phone takes a new id before its first sync, and writes nothing into the old folder", async () => {
     const { id, backup, cloud } = await syncedPhone();

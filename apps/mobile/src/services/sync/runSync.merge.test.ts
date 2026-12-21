@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bundledCatalog, DEFAULT_PROGRAMME, encodeStateFile, PROGRAMMES, STATE_FILE, type Clock, type SyncRow } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  DEFAULT_PROGRAMME,
+  encodeStateFile,
+  PROGRAMMES,
+  STATE_FILE,
+  type Clock,
+  type SyncRow,
+} from "@studium-autopilot/core";
 import { markSeen, type DocumentRow } from "@studium-autopilot/uni";
 import { addDeck, addNote } from "../cardActions";
 import { refreshDocumentsView } from "../documents";
@@ -26,7 +34,12 @@ async function device(seed: number, clock: Clock): Promise<Runtime> {
 }
 
 const padTodo = (key: string, text: string): SyncRow => ({
-  kind: "todo", key, value: JSON.stringify({ id: key, text, done: false, position: 1 }), t: T0 - MIN, device: "dPad", deleted: false,
+  kind: "todo",
+  key,
+  value: JSON.stringify({ id: key, text, done: false, position: 1 }),
+  t: T0 - MIN,
+  device: "dPad",
+  deleted: false,
 });
 
 describe("after a merge", () => {
@@ -46,10 +59,34 @@ describe("after a merge", () => {
 
 describe("what a merge leaves", () => {
   const document = (id: string): DocumentRow => ({
-    id, courseId: "1000", parentId: "1000", type: "file", title: id, url: "https://x", description: "", properties: ["pdf"], extension: "pdf",
-    size: 1, modifiedDate: null, listing: "", position: 0, blockTitle: "", name: `${id}.pdf`, firstSeenAt: 0, removedAt: null, file: "local",
-    downloadStartedAt: null, sha256: "v1", bytes: 1, fileModifiedAt: 1, fileListing: "", downloadedAt: 0, oversize: false, failures: 0,
-    retryAt: 0, deletedAt: null,
+    id,
+    courseId: "1000",
+    parentId: "1000",
+    type: "file",
+    title: id,
+    url: "https://x",
+    description: "",
+    properties: ["pdf"],
+    extension: "pdf",
+    size: 1,
+    modifiedDate: null,
+    listing: "",
+    position: 0,
+    blockTitle: "",
+    name: `${id}.pdf`,
+    firstSeenAt: 0,
+    removedAt: null,
+    file: "local",
+    downloadStartedAt: null,
+    sha256: "v1",
+    bytes: 1,
+    fileModifiedAt: 1,
+    fileListing: "",
+    downloadedAt: 0,
+    oversize: false,
+    failures: 0,
+    retryAt: 0,
+    deletedAt: null,
   });
 
   it("reads the study with the merged programme's catalog: a fresh install whose first sync brings a Master's profile", async () => {
@@ -72,7 +109,9 @@ describe("what a merge leaves", () => {
 
   it("still says what it merged when the documents view fails to build with the merged programme's catalog", async () => {
     const cloud = memoryCloud();
-    const id = PROGRAMMES.find((programme) => programme.id === "ma-peace-research-and-international-relations-po2024")!.id;
+    const id = PROGRAMMES.find(
+      (programme) => programme.id === "ma-peace-research-and-international-relations-po2024",
+    )!.id;
     const pir = bundledCatalog(id);
     const pad = await device(29, { now: () => T0 });
     await study.writeProfile(pad, { programme: id, onboarded: true }, "edit");
@@ -86,7 +125,11 @@ describe("what a merge leaves", () => {
       phone.catalog === pir && !failed ? ((failed = true), Promise.reject(new Error("disk I/O error"))) : groups(),
     );
     const outcome = await runSync(phone, cloud.backend());
-    expect([failed, outcome.kind === "synced" && outcome.merged.data, phone.catalog === pir]).toEqual([true, true, true]);
+    expect([failed, outcome.kind === "synced" && outcome.merged.data, phone.catalog === pir]).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 
   it("keeps acknowledgments out of the rows and shows them in the documents at once; another device's events stay its own", async () => {
@@ -103,7 +146,10 @@ describe("what a merge leaves", () => {
     // The documents view is built again once the acknowledgment is in: the file no longer shows as new.
     const built = phone.documentsBuild;
     await runSync(phone, cloud.backend());
-    expect([phone.documentsBuild > built, JSON.parse(phone.documentStore.seenRows()[0]?.value ?? "{}").seenSha]).toEqual([true, "v1"]);
+    expect([
+      phone.documentsBuild > built,
+      JSON.parse(phone.documentStore.seenRows()[0]?.value ?? "{}").seenSha,
+    ]).toEqual([true, "v1"]);
     expect(await phone.db.get("SELECT COUNT(*) AS n FROM user_row WHERE kind = 'documentSeen'")).toEqual({ n: 0 });
     // The iPad's rating came from the iPad's file: this device's own month files don't carry it.
     expect(await phone.db.all("SELECT source FROM learning_event")).toEqual([{ source: pad.device.deviceId }]);
@@ -123,7 +169,11 @@ describe("another iCloud account", () => {
     second.put("dPad", STATE_FILE, encodeStateFile("dPad", [padTodo("pad2", "Im zweiten Konto")]).text);
     expect(second.files.get(`dPad/${STATE_FILE}`)?.version).toBe(first.files.get(`dPad/${STATE_FILE}`)?.version);
     await runSync(phone, second.backend());
-    expect(phone.user.todos.map((todo) => todo.text).sort()).toEqual(["Heute notiert", "Im ersten Konto", "Im zweiten Konto"]);
+    expect(phone.user.todos.map((todo) => todo.text).sort()).toEqual([
+      "Heute notiert",
+      "Im ersten Konto",
+      "Im zweiten Konto",
+    ]);
     expect(second.files.get(`${phone.device.deviceId}/${STATE_FILE}`)?.text).toContain("Im zweiten Konto");
   });
 });

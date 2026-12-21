@@ -27,7 +27,9 @@ async function twoCards() {
   };
   const store = await open();
   const deckId = await store.actions.addDeck({ title: "Statistik", moduleCode: "S110" });
-  await (await store.actions.previewImport(deckId, "Mittelwert :: Summe durch n\n\nMedian :: der mittlere Wert")).apply();
+  await (
+    await store.actions.previewImport(deckId, "Mittelwert :: Summe durch n\n\nMedian :: der mittlere Wert")
+  ).apply();
   return { store, env, open, deckId, advance: (ms: number) => (now += ms) };
 }
 
@@ -103,12 +105,24 @@ describe("learning session", () => {
     const { store, advance } = await twoCards();
     await store.actions.setLearningOptions({ dailyGoal: 1 });
     const session = await store.actions.startLearning({});
-    expect(session.getSnapshot()).toMatchObject({ done: 0, remaining: 2, goal: { today: 0, goal: 1 }, checkpoint: false });
+    expect(session.getSnapshot()).toMatchObject({
+      done: 0,
+      remaining: 2,
+      goal: { today: 0, goal: 1 },
+      checkpoint: false,
+    });
     const first = session.getSnapshot().card!.cardId;
     await session.answer(1, 2000);
     expect(session.getSnapshot()).toMatchObject({ done: 0, remaining: 2 });
     await session.answer(4, 2000);
-    expect(session.getSnapshot()).toMatchObject({ card: null, waiting: null, checkpoint: true, done: 1, remaining: 1, goal: { today: 1 } });
+    expect(session.getSnapshot()).toMatchObject({
+      card: null,
+      waiting: null,
+      checkpoint: true,
+      done: 1,
+      remaining: 1,
+      goal: { today: 1 },
+    });
     // At the checkpoint a rating has no card to go to.
     await session.answer(4, 2000);
     expect(session.getSnapshot()).toMatchObject({ checkpoint: true, done: 1 });
@@ -116,10 +130,19 @@ describe("learning session", () => {
     expect(session.getSnapshot()).toMatchObject({ checkpoint: false, card: { cardId: first } });
     advance(60_000);
     await session.answer(4, 2000);
-    expect(session.getSnapshot()).toMatchObject({ card: null, checkpoint: false, done: 2, remaining: 0, goal: { today: 2, goal: 1 } });
+    expect(session.getSnapshot()).toMatchObject({
+      card: null,
+      checkpoint: false,
+      done: 2,
+      remaining: 0,
+      goal: { today: 2, goal: 1 },
+    });
     // A second round the same day doesn't stop at the goal again.
     session.close();
-    expect((await store.actions.startLearning({})).getSnapshot()).toMatchObject({ checkpoint: false, goal: { today: 2 } });
+    expect((await store.actions.startLearning({})).getSnapshot()).toMatchObject({
+      checkpoint: false,
+      goal: { today: 2 },
+    });
   });
 
   it("goes on counting after a restart: the device clock comes from the log", async () => {
@@ -144,20 +167,39 @@ describe("learning session", () => {
     await session.answer(3, 3000);
     session.close();
     const deckId = rated.deckId;
-    const order = store.getSnapshot().learning.notes(deckId).map((n) => n.id);
-    const before = store.getSnapshot().learning.notes(deckId).find((n) => n.id === rated.noteId);
+    const order = store
+      .getSnapshot()
+      .learning.notes(deckId)
+      .map((n) => n.id);
+    const before = store
+      .getSnapshot()
+      .learning.notes(deckId)
+      .find((n) => n.id === rated.noteId);
     await store.actions.deleteNote(rated.noteId);
-    expect(store.getSnapshot().learning.notes(deckId).map((n) => n.id)).not.toContain(rated.noteId);
+    expect(
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => n.id),
+    ).not.toContain(rated.noteId);
     await store.actions.restoreNote(rated.noteId);
     const back = (s: typeof store) => ({
-      note: s.getSnapshot().learning.notes(deckId).find((n) => n.id === rated.noteId),
+      note: s
+        .getSnapshot()
+        .learning.notes(deckId)
+        .find((n) => n.id === rated.noteId),
       cards: s.getSnapshot().learning.noteCards(rated.noteId),
     });
     expect(back(store).note).toEqual(before);
     expect(back(store).cards).toMatchObject([{ cardId: rated.cardId, status: expect.not.stringMatching(/^new$/) }]);
     expect(back(store).cards[0]!.reviews).toHaveLength(1);
     // The restored note stands where it stood.
-    expect(store.getSnapshot().learning.notes(deckId).map((n) => n.id)).toEqual(order);
+    expect(
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => n.id),
+    ).toEqual(order);
     await close(store);
     const again = await open();
     expect(back(again).note).toEqual(before);
@@ -167,7 +209,11 @@ describe("learning session", () => {
   it("brings a deleted last card back after the card added since, never on its place (review r2: A:0 B:1 D:2 C:2)", async () => {
     const { store, deckId } = await twoCards();
     await store.actions.addNote(deckId, { kind: "basic", front: "Modus", back: "der häufigste Wert" });
-    const notes = () => store.getSnapshot().learning.notes(deckId).map((n) => `${n.front}:${n.position}`);
+    const notes = () =>
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => `${n.front}:${n.position}`);
     expect(notes()).toEqual(["Mittelwert:0", "Median:1", "Modus:2"]);
     const last = store.getSnapshot().learning.notes(deckId)[2]!.id;
     await store.actions.deleteNote(last);

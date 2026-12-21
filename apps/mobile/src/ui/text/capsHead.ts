@@ -23,6 +23,8 @@ export interface CapsHeadInput {
  * simulator AX3 and AX5, 23.11.): each keeps whole words only where both fit on one line with the gap between them.
  */
 export function capsHeadBeside(input: CapsHeadInput): boolean {
-  const label = textWidth(input.label.toUpperCase(), "semibold", input.labelSize) + input.label.length * CAPS_TRACKING * input.labelSize;
+  const label =
+    textWidth(input.label.toUpperCase(), "semibold", input.labelSize) +
+    input.label.length * CAPS_TRACKING * input.labelSize;
   return label + SPACE.l + textWidth(input.meta, "regular", input.metaSize) <= input.room;
 }

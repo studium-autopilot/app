@@ -13,13 +13,32 @@ import { deckHead } from "./deckHead";
 import { CardStats } from "./CardStats";
 import { CHECK_LABEL } from "./checkText";
 import { checkCards, importCards, learn, newCard, openDeckMenu, openPracticeMenu } from "./deckMenus";
-import { Button, Card, count, DenseRow, EmptyState, RowGroup, type RowState, Screen, Section, SPACE, textScale, Txt, TYPE, useTheme, useToast } from "../../ui";
+import {
+  Button,
+  Card,
+  count,
+  DenseRow,
+  EmptyState,
+  RowGroup,
+  type RowState,
+  Screen,
+  Section,
+  SPACE,
+  textScale,
+  Txt,
+  TYPE,
+  useTheme,
+  useToast,
+} from "../../ui";
 import { goBack } from "../../runtime/navigation";
 
 /** At most two states per card, as coloured words before its meta: suspended and leech, from the note's cards. */
 function noteStates(learning: LearningSnapshot, noteId: string): RowState[] {
   const cards = learning.noteCards(noteId);
-  return [...(cards.some((c) => c.status === "suspended") ? [{ label: "ausgesetzt" }] : []), ...(cards.some((c) => c.leech) ? [{ label: "schwierig", tone: "bad" as const }] : [])];
+  return [
+    ...(cards.some((c) => c.status === "suspended") ? [{ label: "ausgesetzt" }] : []),
+    ...(cards.some((c) => c.leech) ? [{ label: "schwierig", tone: "bad" as const }] : []),
+  ];
 }
 
 /** The deck's menu with this semester's modules to move it to. */
@@ -41,7 +60,10 @@ export function DeckScreen() {
   const actions = useActions();
   const row = learning.decks.find((d) => d.deck.id === deckId);
   const menu = useDeckMenu(row, () => goBack("/karteikarten"));
-  useEffect(() => (draft && deckId ? () => void actions.discardEmptyDeck(deckId) : undefined), [actions, deckId, draft]);
+  useEffect(
+    () => (draft && deckId ? () => void actions.discardEmptyDeck(deckId) : undefined),
+    [actions, deckId, draft],
+  );
   if (!row || !deckId) {
     return (
       <Screen head={{ title: "Stapel", back: true }}>
@@ -87,7 +109,11 @@ function DeckDetail({ deckId }: { deckId: string }) {
   const today = row.dueCount + row.learningCount + row.newCount;
   const checkable = learning.check({ deckId }).open;
   const chapters = groups.map((group) => group.chapter);
-  const { label, counts, beside } = deckHead(row, stats.leeches, { room, labelSize: TYPE.caps * textScale("caps", fontScale), metaSize: TYPE.meta * textScale("meta", fontScale) });
+  const { label, counts, beside } = deckHead(row, stats.leeches, {
+    room,
+    labelSize: TYPE.caps * textScale("caps", fontScale),
+    metaSize: TYPE.meta * textScale("meta", fontScale),
+  });
   const countsLine = (
     <Txt variant="meta" tone="muted" style={beside ? styles.counts : null}>
       {counts}
@@ -95,7 +121,9 @@ function DeckDetail({ deckId }: { deckId: string }) {
   );
   const moreNew = async () => {
     const freed = await actions.moreNewCards(deckId);
-    toast({ text: freed ? `${count(freed, "neue Karte", "neue Karten")} mehr für heute.` : "Keine neuen Karten mehr." });
+    toast({
+      text: freed ? `${count(freed, "neue Karte", "neue Karten")} mehr für heute.` : "Keine neuen Karten mehr.",
+    });
   };
 
   // A deck without cards offers the two ways to fill it instead of learning and practising nothing.
@@ -112,9 +140,22 @@ function DeckDetail({ deckId }: { deckId: string }) {
       {beside ? null : countsLine}
       <View style={styles.buttons} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
         {today ? <Button label="Lernen" variant="main" icon="play.fill" onPress={() => learn(deckId)} /> : null}
-        {checkable ? <Button label={CHECK_LABEL} icon="checkmark.seal" variant={today ? "normal" : "main"} onPress={() => checkCards({ deck: deckId })} /> : null}
-        <Button label="Üben" icon="repeat" onPress={() => openPracticeMenu(deckId, chapters.filter(Boolean), stats.leeches)} />
-        {row.heldBack ? <Button label="Noch 10 neue" icon="plus" variant="quiet" onPress={() => void moreNew()} /> : null}
+        {checkable ? (
+          <Button
+            label={CHECK_LABEL}
+            icon="checkmark.seal"
+            variant={today ? "normal" : "main"}
+            onPress={() => checkCards({ deck: deckId })}
+          />
+        ) : null}
+        <Button
+          label="Üben"
+          icon="repeat"
+          onPress={() => openPracticeMenu(deckId, chapters.filter(Boolean), stats.leeches)}
+        />
+        {row.heldBack ? (
+          <Button label="Noch 10 neue" icon="plus" variant="quiet" onPress={() => void moreNew()} />
+        ) : null}
       </View>
     </Card>
   );

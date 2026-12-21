@@ -47,7 +47,11 @@ export interface MergedEvents {
  * `optionsBefore`: the options as they were before this sync merged the rows. An event id stands for one event on every device
  * (its tag, core `eventId`), so the log takes each id once: the union of every file's events.
  */
-export async function mergeEvents(tx: SyncedTx, batches: readonly EventBatch[], optionsBefore: readonly OptionsVersion[]): Promise<MergedEvents> {
+export async function mergeEvents(
+  tx: SyncedTx,
+  batches: readonly EventBatch[],
+  optionsBefore: readonly OptionsVersion[],
+): Promise<MergedEvents> {
   const appliedUntil = await latestEventTime(tx);
   const added: LearningEvent[] = [];
   for (const batch of batches) {

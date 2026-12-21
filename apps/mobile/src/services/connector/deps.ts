@@ -24,7 +24,8 @@ export interface ConnectorDeps {
 }
 
 /** Whether this device can make a link: through its gates (Android), else through App Attest (iPhone, iPad). */
-export const canLink = (deps: ConnectorDeps): boolean => (deps.proof ? deps.proof.creation().kind === "gate" : deps.attest.supported());
+export const canLink = (deps: ConnectorDeps): boolean =>
+  deps.proof ? deps.proof.creation().kind === "gate" : deps.attest.supported();
 
 /** The connector's only address (docs/connector.md › HTTPS only). */
 export const CONNECTOR_ORIGIN = "https://mcp.studium-autopilot.de";

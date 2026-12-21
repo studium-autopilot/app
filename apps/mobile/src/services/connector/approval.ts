@@ -34,7 +34,11 @@ export type ApprovalStop = { kind: "stop"; problem: ApprovalProblem; retryAfter:
 export type ApprovalLook = { kind: "request"; request: ApprovalRequest } | ApprovalStop;
 export type ApprovalAnswered = { kind: "answered" } | ApprovalStop;
 
-const stop = (problem: ApprovalProblem, retryAfter: number | null = null): ApprovalStop => ({ kind: "stop", problem, retryAfter });
+const stop = (problem: ApprovalProblem, retryAfter: number | null = null): ApprovalStop => ({
+  kind: "stop",
+  problem,
+  retryAfter,
+});
 
 /** The errors the server names, by their own reason (`ApprovalRefusal`). */
 const REFUSALS: ReadonlyMap<string, ApprovalProblem> = new Map<string, ApprovalProblem>([
@@ -59,7 +63,9 @@ async function stopOf(rt: Runtime, call: Exclude<Call<unknown>, { kind: "ok" }>)
 }
 
 /** The client and this device's link, or why there is none to answer with. */
-async function linked(rt: Runtime): Promise<{ client: NonNullable<ReturnType<typeof clientOf>>; link: StoredLink } | ApprovalStop> {
+async function linked(
+  rt: Runtime,
+): Promise<{ client: NonNullable<ReturnType<typeof clientOf>>; link: StoredLink } | ApprovalStop> {
   const client = clientOf(rt);
   if (!client) return stop("unsupported");
   const link = rt.connectorLinked ? await keychainOf(rt).link() : null;

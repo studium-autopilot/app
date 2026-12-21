@@ -94,8 +94,13 @@ function look(node: TreeNode, day: DemoDay): RowLook {
     case "file":
       return { ...base, ...fileLook(node, day) };
     case "session":
-      return { ...base, url: sessionUrl(node.ref), icon: `${SKIN}/icon_sess.svg`, alt: "Sitzung",
-        properties: node.children.length ? [`Materialien zur Sitzung: ${node.children.length}`] : [] };
+      return {
+        ...base,
+        url: sessionUrl(node.ref),
+        icon: `${SKIN}/icon_sess.svg`,
+        alt: "Sitzung",
+        properties: node.children.length ? [`Materialien zur Sitzung: ${node.children.length}`] : [],
+      };
     case "folder":
       return { ...base, ...folderLook(node) };
     case "object":
@@ -105,12 +110,20 @@ function look(node: TreeNode, day: DemoDay): RowLook {
 
 function fileLook(node: FileNode, day: DemoDay): Partial<RowLook> & Pick<RowLook, "url" | "icon" | "alt"> {
   const date = { date: addDaysText(day, node.modified.days), minute: node.modified.minute };
-  const properties = [node.file.extension, iliasSize(node.file.bytes().length), iliasDateTime(date.date, date.minute, day.today)];
+  const properties = [
+    node.file.extension,
+    iliasSize(node.file.bytes().length),
+    iliasDateTime(date.date, date.minute, day.today),
+  ];
   if (node.file.pages !== null) properties.push(`Anzahl Seiten: ${node.file.pages}`);
   if (node.version) properties.push(`Version: ${node.version}`);
   return {
-    url: fileUrl(node.ref), icon: `${ILIAS_ORIGIN}/deliver.php/DEMOPREVIEW${node.ref}`, alt: "Datei", properties,
-    alerts: node.modified.days >= -2 ? ["Neu"] : [], description: node.description ?? "",
+    url: fileUrl(node.ref),
+    icon: `${ILIAS_ORIGIN}/deliver.php/DEMOPREVIEW${node.ref}`,
+    alt: "Datei",
+    properties,
+    alerts: node.modified.days >= -2 ? ["Neu"] : [],
+    description: node.description ?? "",
   };
 }
 
@@ -118,18 +131,26 @@ function folderLook(node: FolderNode): Partial<RowLook> & Pick<RowLook, "url" | 
   const alt = node.type === "grp" ? "Gruppe" : node.type === "copa" ? "Inhaltsseite" : "Ordner";
   const command = node.member ? "leave" : "join";
   const label = node.member ? "Mitgliedschaft beenden" : "Beitreten";
-  const menu = node.type === "grp"
-    ? `<div class="ilFloatRight"><div class="dropdown"><button class="btn btn-default dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
+  const menu =
+    node.type === "grp"
+      ? `<div class="ilFloatRight"><div class="dropdown"><button class="btn btn-default dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
 <ul class="dropdown-menu"><li><button class="btn btn-link" data-action="ilias.php?baseClass=ilrepositorygui&amp;cmd=${command}&amp;ref_id=${node.ref}">${label}</button></li></ul></div></div>`
-    : "";
-  return { url: permalinkUrl(node.type, node.ref), icon: `${SKIN}/icon_${node.type}.svg`, alt, description: node.description ?? "", menu };
+      : "";
+  return {
+    url: permalinkUrl(node.type, node.ref),
+    icon: `${SKIN}/icon_${node.type}.svg`,
+    alt,
+    description: node.description ?? "",
+    menu,
+  };
 }
 
 function objectLook(node: ObjectNode, day: DemoDay): Partial<RowLook> & Pick<RowLook, "url" | "icon" | "alt"> {
   const alt = { exc: "Übung", frm: "Forum", webr: "Weblink" }[node.type];
-  const url = node.type === "webr"
-    ? `ilias.php?baseClass=ilLinkResourceHandlerGUI&ref_id=${node.ref}&cmd=calldirectlink`
-    : permalinkUrl(node.type, node.ref);
+  const url =
+    node.type === "webr"
+      ? `ilias.php?baseClass=ilLinkResourceHandlerGUI&ref_id=${node.ref}&cmd=calldirectlink`
+      : permalinkUrl(node.type, node.ref);
   const properties = node.due
     ? [`Abgabetermin: ${iliasDateTime(addDaysText(day, node.due.days), Math.min(node.due.minute, 1439), day.today)}`]
     : [];
@@ -160,7 +181,10 @@ ${properties.length ? `<div class="ilListItemSection il_ItemProperties">${proper
 /** Sessions show their date first: "12. Nov 2026, 10:15 - 11:45: Sitzung 3: …" ("Heute, …" on the day). */
 export function titleOf(node: TreeNode, day: DemoDay): string {
   if (node.kind !== "session") return node.title;
-  const [from, to] = [iliasDateTime(node.date, node.startMinute, day.today), iliasDateTime(node.date, node.endMinute, day.today)];
+  const [from, to] = [
+    iliasDateTime(node.date, node.startMinute, day.today),
+    iliasDateTime(node.date, node.endMinute, day.today),
+  ];
   return `${from} - ${to.slice(to.lastIndexOf(" ") + 1)}: ${node.title}`;
 }
 
@@ -176,7 +200,6 @@ ${header}<ul class="ilContainerItemsContainer ">
 ${rows}
 </ul></div>`;
 }
-
 
 /**
  * A page-editor table as Ovidius renders it: the head row, then the rows; every cell holds a paragraph, a link in it the editor's

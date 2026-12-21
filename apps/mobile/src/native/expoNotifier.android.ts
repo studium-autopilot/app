@@ -16,7 +16,10 @@ export { showNotificationsInForeground } from "./expoNotifierForeground";
 
 /** The channels as Android's settings list them, named as the switches in Einstellungen › Mitteilungen. */
 export const CHANNELS: Record<NotificationChannelId, { name: string; description: string }> = {
-  dates: { name: "Fristen und Prüfungen", description: "Pflichtfristen, Prüfungen, Anmeldungen und ihre Verschiebungen" },
+  dates: {
+    name: "Fristen und Prüfungen",
+    description: "Pflichtfristen, Prüfungen, Anmeldungen und ihre Verschiebungen",
+  },
   timetable: { name: "Ausfälle und Raumänderungen", description: "Auch neue Zeiten, für die nächsten 14 Tage" },
   ilias: { name: "Änderungen in ILIAS", description: "Kursseiten, Texte und neue Einträge" },
   documents: { name: "Neue Unterlagen", description: "Nach einer Aktualisierung im Hintergrund" },
@@ -49,10 +52,11 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
   // student can mute for its kind: the channels exist before the first is scheduled or shown. Set again at each start, so their
   // names follow the app's.
   let channels: Promise<void> | null = null;
-  const ready = () => (channels ??= setUpChannels().catch((error: unknown) => {
-    channels = null;
-    throw error;
-  }));
+  const ready = () =>
+    (channels ??= setUpChannels().catch((error: unknown) => {
+      channels = null;
+      throw error;
+    }));
   // A replacement runs whole before the next starts: a refresh and a tap that both re-plan must not mix their lists.
   let replacing: Promise<void> = Promise.resolve();
   return {

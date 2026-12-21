@@ -6,7 +6,8 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const ordinance = (doc: string, year: number) => ({ doc, kind: "ordinance" as const, url: `${AMTLBEK}${year}/` });
 const AT_BED_2020 = ordinance("AT B.Ed. (Änderung 2020)", 2020);
 const BT_BED_2018 = ordinance("BT B.Ed. Mathematik 2018", 2018);
@@ -27,47 +28,73 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "SS 2018",
       until: "2032-03-31",
-      sources: [{ ...BT_BED_2018, ref: "§ 9 S. 2", page: "S. 22" }, { ...BT_BED_2026, ref: "§ 11 S. 3", page: "S. 279" }],
+      sources: [
+        { ...BT_BED_2018, ref: "§ 9 S. 2", page: "S. 22" },
+        { ...BT_BED_2026, ref: "§ 11 S. 3", page: "S. 279" },
+      ],
     },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Mathematik: MAT-10-10 und MAT-10-11, drei der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
+        wording:
+          "Bei einer Arbeit in Mathematik: MAT-10-10 und MAT-10-11, drei der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
         ects: null,
         sources: [{ ...BT_BED_2018, ref: "§ 6", page: "S. 22" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_2018, ref: "§ 8", page: "S. 22" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_BED_2018, ref: "§ 8", page: "S. 22" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
     additional: {
       maxEcts: 22,
       wording: "nur Module des M.Ed. PO 2018 vorab: MAT-20-02, MEDMAT-MAT-40-51, MEDMAT-MAT-40-52",
-      sources: [{ ...BT_BED_2018_AMENDED, ref: "BT II 16 § 3 Abs. 4 (neu)", page: "S. 348" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_2018_AMENDED, ref: "BT II 16 § 3 Abs. 4 (neu)", page: "S. 348" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
     catalogId: "bed-mathematik-po2026",
-    po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_BED_2026, ref: "§ 11 S. 2", page: "S. 279" }] },
+    po: {
+      name: "PO 2026",
+      from: "WS 2026/27",
+      until: null,
+      sources: [{ ...BT_BED_2026, ref: "§ 11 S. 2", page: "S. 279" }],
+    },
     procedure: "bed2015",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Mathematik: MAT-10-10, 15 CP der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
+        wording:
+          "Bei einer Arbeit in Mathematik: MAT-10-10, 15 CP der Aufbauenden Pflichtmodule und ein Modul der Fachdidaktik",
         ects: null,
         sources: [{ ...BT_BED_2026, ref: "§ 8", page: "S. 278" }, atBed("§ 15 Nr. 3")],
       },
       allocation: null,
     },
     abroadApplication: null,
-    grade: { wording: FACHNOTE, decimals: 1, cut: true, sources: [{ ...BT_BED_2026, ref: "§ 10", page: "S. 279" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")] },
+    grade: {
+      wording: FACHNOTE,
+      decimals: 1,
+      cut: true,
+      sources: [{ ...BT_BED_2026, ref: "§ 10", page: "S. 279" }, atBed("§ 14 Abs. 2"), atBed("§ 14 Abs. 3 S. 2")],
+    },
     additional: {
       maxEcts: 22,
       wording: "nur Module des M.Ed. PO 2026 vorab: MAT-40-51, MAT-40-52, MAT-40-53",
-      sources: [{ ...BT_BED_2026, ref: "§ 3 Abs. 4", page: "S. 277" }, { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" }],
+      sources: [
+        { ...BT_BED_2026, ref: "§ 3 Abs. 4", page: "S. 277" },
+        { ...AT_BED_2020, ref: "§ 3c", page: "S. 320" },
+      ],
     },
   },
   {
@@ -76,14 +103,18 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       name: "PO 2018",
       from: "WS 2018/19",
       until: "2030-03-31",
-      sources: [{ ...BT_MED_2018, ref: "§ 9 S. 2", page: "S. 914" }, { ...BT_MED_2026, ref: "§ 13 S. 3", page: "S. 308" }],
+      sources: [
+        { ...BT_MED_2018, ref: "§ 9 S. 2", page: "S. 914" },
+        { ...BT_MED_2026, ref: "§ 13 S. 3", page: "S. 308" },
+      ],
     },
     procedure: "med2018",
     allExamsBy: MED_EXAMS,
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Mathematik: MAT-20-02 oder MEDMAT-MAT-40-51 und das Schulpraxissemester bestanden",
+        wording:
+          "Bei einer Arbeit in Mathematik: MAT-20-02 oder MEDMAT-MAT-40-51 und das Schulpraxissemester bestanden",
         ects: null,
         sources: [{ ...BT_MED_2018, ref: "§ 6", page: "S. 913" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
       },
@@ -100,7 +131,12 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
   },
   {
     catalogId: "med-mathematik-po2026",
-    po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [{ ...BT_MED_2026, ref: "§ 13 S. 2", page: "S. 308" }] },
+    po: {
+      name: "PO 2026",
+      from: "WS 2026/27",
+      until: null,
+      sources: [{ ...BT_MED_2026, ref: "§ 13 S. 2", page: "S. 308" }],
+    },
     procedure: "med2018",
     allExamsBy: MED_EXAMS,
     trackChoice: null,

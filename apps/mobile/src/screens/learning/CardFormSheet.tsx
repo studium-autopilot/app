@@ -21,7 +21,8 @@ export function CardFormSheet() {
   const [back, setBack] = useState(existing?.back ?? "");
   const cloze = kind === "cloze";
   const gaps = cloze ? clozeNumbers(front) : [];
-  const problem = cloze && front.trim() && !gaps.length ? "Ein Lückentext braucht mindestens eine Lücke wie {{c1::Antwort}}." : null;
+  const problem =
+    cloze && front.trim() && !gaps.length ? "Ein Lückentext braucht mindestens eine Lücke wie {{c1::Antwort}}." : null;
   const ready = front.trim().length > 0 && (cloze ? gaps.length > 0 : back.trim().length > 0);
   const face = ready ? cardFace({ kind, front: front.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
 
@@ -30,7 +31,9 @@ export function CardFormSheet() {
     if (!ready || !deckId || busy) return;
     const input = { kind, front: front.trim(), back: back.trim() };
     // Once: a second tap before the first answered added the card twice.
-    const done = await run("save", () => (existing ? actions.updateNote(existing.id, input) : actions.addNote(deckId, input)));
+    const done = await run("save", () =>
+      existing ? actions.updateNote(existing.id, input) : actions.addNote(deckId, input),
+    );
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Karte gesichert." : "Karte hinzugefügt." });
     if (existing) goBack("/karteikarten");
@@ -54,7 +57,11 @@ export function CardFormSheet() {
       title={existing ? "Karte bearbeiten" : "Neue Karte"}
       closeLabel="Abbrechen"
       // In the bar as a new Termin's, always visible; the toast says the button's verb.
-      action={{ label: existing ? "Sichern" : "Hinzufügen", onPress: () => void save(), disabled: !ready || busy !== null }}
+      action={{
+        label: existing ? "Sichern" : "Hinzufügen",
+        onPress: () => void save(),
+        disabled: !ready || busy !== null,
+      }}
       keyboard
       gap={SPACE.l}
     >
@@ -67,8 +74,24 @@ export function CardFormSheet() {
           { key: "cloze", label: "Lückentext" },
         ]}
       />
-      <TextField label={cloze ? "Text" : "Vorderseite"} value={front} onChangeText={setFront} multiline lines={3} placeholder={cloze ? "Die Bilanz zeigt die {{c1::Vermögenslage}}." : "Frage"} problem={problem} autoFocus={!existing} />
-      <TextField label={cloze ? "Zusatz" : "Rückseite"} value={back} onChangeText={setBack} multiline lines={3} placeholder={cloze ? "optional" : "Antwort"} />
+      <TextField
+        label={cloze ? "Text" : "Vorderseite"}
+        value={front}
+        onChangeText={setFront}
+        multiline
+        lines={3}
+        placeholder={cloze ? "Die Bilanz zeigt die {{c1::Vermögenslage}}." : "Frage"}
+        problem={problem}
+        autoFocus={!existing}
+      />
+      <TextField
+        label={cloze ? "Zusatz" : "Rückseite"}
+        value={back}
+        onChangeText={setBack}
+        multiline
+        lines={3}
+        placeholder={cloze ? "optional" : "Antwort"}
+      />
       {face ? (
         <Card label="Vorschau">
           <CardFaceView face={face} revealed size="small" />

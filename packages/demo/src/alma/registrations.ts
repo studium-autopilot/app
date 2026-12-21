@@ -10,14 +10,18 @@ import type { DemoRegistration } from "./pages";
 const SEMESTER = "WS 2026/27";
 const WINDOW_OPENS = "2026-12-07";
 
-const NORMAL: readonly DemoRegistration[] = [{ title: "E230-1 Macroeconomics II", date: "2027-02-10", status: "zugelassen" }];
+const NORMAL: readonly DemoRegistration[] = [
+  { title: "E230-1 Macroeconomics II", date: "2027-02-10", status: "zugelassen" },
+];
 
 const WORST_EXTRA: DemoRegistration = {
-  title: "X901-2 Seminar zu ausgewählten Fragen der empirischen Wirtschaftsforschung und der Finanzwissenschaft (Blockveranstaltung)",
+  title:
+    "X901-2 Seminar zu ausgewählten Fragen der empirischen Wirtschaftsforschung und der Finanzwissenschaft (Blockveranstaltung)",
   date: "2027-03-02",
   status: "angemeldet",
 };
 
 export function demoRegistrations(worst = false): (day: DemoDay) => readonly DemoRegistration[] {
-  return (day) => (day.semester === SEMESTER && day.today >= WINDOW_OPENS ? (worst ? [...NORMAL, WORST_EXTRA] : NORMAL) : []);
+  return (day) =>
+    day.semester === SEMESTER && day.today >= WINDOW_OPENS ? (worst ? [...NORMAL, WORST_EXTRA] : NORMAL) : [];
 }

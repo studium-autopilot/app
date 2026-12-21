@@ -21,7 +21,10 @@ import { PLAN_ERRORS, PLAN_FIELD_TEXT, PLAN_NEXT, PLAN_TOOL_TEXT } from "./planT
 
 const SHARES = AGENT_SHARES.map(String);
 
-const invalid = (text: { message: string; hint: string }): ToolOutcome => ({ ok: false, error: toolError("invalid_argument", text) });
+const invalid = (text: { message: string; hint: string }): ToolOutcome => ({
+  ok: false,
+  error: toolError("invalid_argument", text),
+});
 
 interface Ticks {
   module: string;
@@ -32,26 +35,56 @@ interface Ticks {
 }
 
 /** The one planned module `word` names and the ids among its chapter rows, or why not. */
-function ticksOf(snapshot: AgentSnapshot, word: string, understood: readonly string[], notUnderstood: readonly string[]): { ok: true; ticks: Ticks } | { ok: false; outcome: ToolOutcome } {
+function ticksOf(
+  snapshot: AgentSnapshot,
+  word: string,
+  understood: readonly string[],
+  notUnderstood: readonly string[],
+): { ok: true; ticks: Ticks } | { ok: false; outcome: ToolOutcome } {
   const filter = resolveModules([word], snapshot);
   if (!filter.ok) return { ok: false, outcome: filter };
   const codes = [...(filter.codes ?? [])];
   if (codes.length !== 1) return { ok: false, outcome: invalid(PLAN_ERRORS.severalModules(word, codes)) };
   const code = codes[0] as string;
   const planned = snapshot.plan?.modules.find((module) => module.code === code);
-  if (!planned) return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.notPlanned(code)) } };
+  if (!planned)
+    return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.notPlanned(code)) } };
   // Left out by the upload's row budget: opening the app uploads the same again, so only the app can tick them.
-  if (planned.chaptersLeftOut) return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.chaptersLeftOut(code)) } };
-  if (!planned.chapterList || !planned.semester) return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.noChapterRows(code)) } };
+  if (planned.chaptersLeftOut)
+    return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.chaptersLeftOut(code)) } };
+  if (!planned.chapterList || !planned.semester)
+    return { ok: false, outcome: { ok: false, error: toolError("not_available", PLAN_ERRORS.noChapterRows(code)) } };
   const found = lookUpChapters(planned.chapterList, understood, notUnderstood);
   if (!found.ok) {
-    const text = found.kind === "both" ? PLAN_ERRORS.idInBoth(found.id) : PLAN_ERRORS.unknownChapters(code, found.problems, found.suggestions);
-    return { ok: false, outcome: { ok: false, error: toolError(found.kind === "both" ? "invalid_argument" : "unknown_chapter", text) } };
+    const text =
+      found.kind === "both"
+        ? PLAN_ERRORS.idInBoth(found.id)
+        : PLAN_ERRORS.unknownChapters(code, found.problems, found.suggestions);
+    return {
+      ok: false,
+      outcome: { ok: false, error: toolError(found.kind === "both" ? "invalid_argument" : "unknown_chapter", text) },
+    };
   }
-  return { ok: true, ticks: { module: code, semester: planned.semester, understood: found.understood, notUnderstood: found.notUnderstood, already: found.already } };
+  return {
+    ok: true,
+    ticks: {
+      module: code,
+      semester: planned.semester,
+      understood: found.understood,
+      notUnderstood: found.notUnderstood,
+      already: found.already,
+    },
+  };
 }
 
-function answer(written: PlanWrite, record: SnapshotRecord, now: number, ticks: Ticks | null, share: string, already: boolean): ToolOutcome {
+function answer(
+  written: PlanWrite,
+  record: SnapshotRecord,
+  now: number,
+  ticks: Ticks | null,
+  share: string,
+  already: boolean,
+): ToolOutcome {
   switch (written.kind) {
     case "queued":
     case "unchanged": {
@@ -59,7 +92,11 @@ function answer(written: PlanWrite, record: SnapshotRecord, now: number, ticks: 
         status: written.kind,
         ...(ticks ? { module: ticks.module, understood: ticks.understood, not_understood: ticks.notUnderstood } : {}),
         ...(share ? { share } : {}),
-        already: { understood: ticks?.already.understood ?? 0, not_understood: ticks?.already.notUnderstood ?? 0, share: already },
+        already: {
+          understood: ticks?.already.understood ?? 0,
+          not_understood: ticks?.already.notUnderstood ?? 0,
+          share: already,
+        },
         waiting: written.waiting,
         expires: instant(written.expiresAt),
         next: PLAN_NEXT.queued,
@@ -69,7 +106,12 @@ function answer(written: PlanWrite, record: SnapshotRecord, now: number, ticks: 
     case "full":
       return { ok: false, error: toolError("changes_waiting", PLAN_ERRORS.changesWaiting(written.waiting)) };
     case "limited":
-      return { ok: false, error: toolError("rate_limited", PLAN_ERRORS.plansToday(PLAN_WRITES_PER_DAY, written.retryAfter), { retry_after: written.retryAfter }) };
+      return {
+        ok: false,
+        error: toolError("rate_limited", PLAN_ERRORS.plansToday(PLAN_WRITES_PER_DAY, written.retryAfter), {
+          retry_after: written.retryAfter,
+        }),
+      };
     case "busy":
       return { ok: false, error: toolError("rate_limited", PLAN_ERRORS.planBusy, { retry_after: 1 }) };
     case "tooLarge":

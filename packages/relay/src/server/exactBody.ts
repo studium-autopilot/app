@@ -12,7 +12,9 @@ export async function readExactly(body: unknown, length: number, withinMs: numbe
   let at = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   // setTimeout takes at most 2^31 - 1 ms; a longer wait would fire at once.
-  const late = new Promise<"late">((resolve) => (timer = setTimeout(() => resolve("late"), Math.min(Math.max(0, withinMs), 2 ** 31 - 1))));
+  const late = new Promise<"late">(
+    (resolve) => (timer = setTimeout(() => resolve("late"), Math.min(Math.max(0, withinMs), 2 ** 31 - 1))),
+  );
   try {
     for (;;) {
       const next = await Promise.race([reader.read(), late]);

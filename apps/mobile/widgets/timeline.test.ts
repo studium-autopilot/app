@@ -1,4 +1,10 @@
-import { berlinToUtc, toBerlin, type WidgetDue, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
+import {
+  berlinToUtc,
+  toBerlin,
+  type WidgetDue,
+  type WidgetSession,
+  type WidgetSnapshot,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { widgetColours } from "./colours";
 import { widgetTimelines } from "./timeline";
@@ -12,20 +18,41 @@ const at = (date: string, clock: string) => {
 
 function session(date: string, start: string, end: string, extra: Partial<WidgetSession> = {}): WidgetSession {
   return {
-    date, startMinute: at(date, start).minute, endMinute: at(date, end).minute,
-    moduleCode: "B110", moduleName: "BWL", kind: "lecture",
-    colour: 1, online: false, cancelReason: null, exception: false, placeholder: false, ...extra,
+    date,
+    startMinute: at(date, start).minute,
+    endMinute: at(date, end).minute,
+    moduleCode: "B110",
+    moduleName: "BWL",
+    kind: "lecture",
+    colour: 1,
+    online: false,
+    cancelReason: null,
+    exception: false,
+    placeholder: false,
+    ...extra,
   };
 }
 
 const due = (kind: WidgetDue["kind"], start: string, end: string, extra: Partial<WidgetDue> = {}): WidgetDue => ({
-  kind, start, end, estimated: false, resit: false, ...extra,
+  kind,
+  start,
+  end,
+  estimated: false,
+  resit: false,
+  ...extra,
 });
 
 const snapshot: WidgetSnapshot = {
   generatedAt: berlinToUtc("2026-11-09", 9 * 60 + 30),
   today: "2026-11-09",
-  weeks: [{ monday: "2026-11-09", isoWeek: 46, empty: null, sessions: [session("2026-11-09", "10:15", "11:45", { room: "HS 9" })] }],
+  weeks: [
+    {
+      monday: "2026-11-09",
+      isoWeek: 46,
+      empty: null,
+      sessions: [session("2026-11-09", "10:15", "11:45", { room: "HS 9" })],
+    },
+  ],
   due: [
     due("deadline", "2026-11-11", "2026-11-11", { startMinute: 720, moduleCode: "B110", moduleName: "BWL" }),
     due("deadline", "2026-11-02", "2026-11-20", { endMinute: 1439, title: "Belegung" }),
@@ -34,8 +61,16 @@ const snapshot: WidgetSnapshot = {
 
 describe("widget timeline invariants", () => {
   it("hides untitled ILIAS submissions behind module code on the lock screen and advances once passed (rule 10)", () => {
-    expect(nextProps(snapshot, at("2026-11-09", "09:30"), colours).items[0]).toMatchObject({ head: "Frist B110", code: "B110", title: "BWL" });
-    expect(nextProps(snapshot, at("2026-11-11", "12:00"), colours).items[0]).toMatchObject({ head: "Belegung", title: "Belegung", note: "läuft" });
+    expect(nextProps(snapshot, at("2026-11-09", "09:30"), colours).items[0]).toMatchObject({
+      head: "Frist B110",
+      code: "B110",
+      title: "BWL",
+    });
+    expect(nextProps(snapshot, at("2026-11-11", "12:00"), colours).items[0]).toMatchObject({
+      head: "Belegung",
+      title: "Belegung",
+      note: "läuft",
+    });
   });
 
   it("covers a week of Berlin wall time across the October clock change", () => {
@@ -61,8 +96,12 @@ describe("widget timeline invariants", () => {
   });
 
   it("stores only property-list values (no null or undefined)", () => {
-    const leaves = (value: unknown): unknown[] => (value !== null && typeof value === "object" ? Object.values(value).flatMap(leaves) : [value]);
-    const learning = { plan: [{ date: "2026-11-09", today: [{ minutes: 25 }], spent: 0 }], cards: [{ from: snapshot.generatedAt, count: 16 }] };
+    const leaves = (value: unknown): unknown[] =>
+      value !== null && typeof value === "object" ? Object.values(value).flatMap(leaves) : [value];
+    const learning = {
+      plan: [{ date: "2026-11-09", today: [{ minutes: 25 }], spent: 0 }],
+      cards: [{ from: snapshot.generatedAt, count: 16 }],
+    };
     const { next, today, week, nextClass, learn } = widgetTimelines(snapshot, learning);
     for (const entry of [...next, ...today, ...week, ...nextClass, ...learn]) {
       expect(leaves(entry.props).filter((value) => value === null || value === undefined)).toEqual([]);

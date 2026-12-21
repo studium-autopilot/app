@@ -34,7 +34,10 @@ export function ascConfig({ env = process.env, home = os.homedir() } = {}) {
   }
   const config = {
     issuerId: env.ASC_ISSUER_ID || stored.issuerId,
-    keyIds: { agent: env.ASC_AGENT_KEY_ID || stored.keyIds?.agent, sales: env.ASC_SALES_KEY_ID || stored.keyIds?.sales },
+    keyIds: {
+      agent: env.ASC_AGENT_KEY_ID || stored.keyIds?.agent,
+      sales: env.ASC_SALES_KEY_ID || stored.keyIds?.sales,
+    },
     vendorNumber: env.ASC_VENDOR_NUMBER || stored.vendorNumber,
   };
   const missing = [
@@ -65,7 +68,10 @@ export function ascFetch(method, route, { body, key = "agent", signal } = {}) {
   const config = ascConfig();
   return fetch(`https://api.appstoreconnect.apple.com/${route.replace(/^\/+/, "")}`, {
     method,
-    headers: { Authorization: `Bearer ${token(config, config.keyIds[key])}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: {
+      Authorization: `Bearer ${token(config, config.keyIds[key])}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
     body,
     signal,
   });
@@ -79,7 +85,9 @@ export async function ascRequest(method, route, body, { signal } = {}) {
   try {
     json = text ? JSON.parse(text) : undefined;
   } catch {
-    throw new Error(`App Store Connect answered ${response.status} to ${route} with something that isn't JSON: ${text.slice(0, 200)}`);
+    throw new Error(
+      `App Store Connect answered ${response.status} to ${route} with something that isn't JSON: ${text.slice(0, 200)}`,
+    );
   }
   return { status: response.status, ok: response.ok, json };
 }

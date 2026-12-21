@@ -1,6 +1,17 @@
 import type { StudyEvent } from "@studium-autopilot/core";
 import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
-import { BLOCK, Button, grownWidth, joinParts, longDay, SPACE, timeRange, Txt, UnofficialMark, useLayout } from "../../ui";
+import {
+  BLOCK,
+  Button,
+  grownWidth,
+  joinParts,
+  longDay,
+  SPACE,
+  timeRange,
+  Txt,
+  UnofficialMark,
+  useLayout,
+} from "../../ui";
 import { useEventActions } from "./useEventActions";
 
 /**
@@ -16,7 +27,12 @@ export function ExamDetails({ event, onGrade }: { event: StudyEvent; onGrade?: (
   const own = event.source === "own";
   const when = joinParts(longDay(event.start), timeRange(event.startMinute, event.endMinute), event.place);
   return (
-    <View style={[styles.panel, { paddingLeft: pad + grownWidth(BLOCK, fontScale) + SPACE.m, paddingRight: pad, paddingBottom: pad }]}>
+    <View
+      style={[
+        styles.panel,
+        { paddingLeft: pad + grownWidth(BLOCK, fontScale) + SPACE.m, paddingRight: pad, paddingBottom: pad },
+      ]}
+    >
       <Txt variant="meta" selectable>
         {when}
       </Txt>
@@ -43,7 +59,15 @@ export function ExamDetails({ event, onGrade }: { event: StudyEvent; onGrade?: (
           accessibilityLabel={tick.done ? "Erledigt, wieder öffnen" : "Als erledigt abhaken"}
         />
         {pickGroup ? <Button small label="Gruppe wählen" icon="person.2" variant="quiet" onPress={pickGroup} /> : null}
-        {link ? <Button small label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} /> : null}
+        {link ? (
+          <Button
+            small
+            label="Quelle öffnen"
+            icon="safari"
+            variant="quiet"
+            onPress={() => void Linking.openURL(link)}
+          />
+        ) : null}
         {own ? (
           <>
             <Button small label="Bearbeiten" icon="pencil" variant="quiet" onPress={edit} />

@@ -101,5 +101,8 @@ export async function preparePasswordForm(request: OutgoingRequest, deps: Passwo
     claim.release();
     throw refused(request.url);
   }
-  return { form: request.form.map(([name, value]): FormField => [name, value === deps.placeholder ? password : value]), usesStored: true };
+  return {
+    form: request.form.map(([name, value]): FormField => [name, value === deps.placeholder ? password : value]),
+    usesStored: true,
+  };
 }

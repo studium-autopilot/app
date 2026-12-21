@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import { Icon } from "../primitives/Icon";
-import { PULL_FAILED_TEXT, PULL_HOLD_MS, PULL_MARK, PULL_PHASE_MS, nextPullPhase, pullHolds, pullMarkCentre, type PullEvent, type PullOutcome, type PullPhase } from "./pullPhase";
+import {
+  PULL_FAILED_TEXT,
+  PULL_HOLD_MS,
+  PULL_MARK,
+  PULL_PHASE_MS,
+  nextPullPhase,
+  pullHolds,
+  pullMarkCentre,
+  type PullEvent,
+  type PullOutcome,
+  type PullPhase,
+} from "./pullPhase";
 import { useTheme } from "../tokens/useTheme";
 
 /**
@@ -26,7 +37,10 @@ export function usePull(
   const send = (event: PullEvent) => live.current && setPhase((current) => nextPullPhase(current, event));
   useEffect(() => {
     if (!pullHolds(phase, noted, noteUp)) return;
-    const id = setTimeout(() => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })), PULL_HOLD_MS);
+    const id = setTimeout(
+      () => live.current && setPhase((current) => nextPullPhase(current, { kind: "held" })),
+      PULL_HOLD_MS,
+    );
     return () => clearTimeout(id);
   }, [noted, noteUp, phase]);
   useEffect(() => {

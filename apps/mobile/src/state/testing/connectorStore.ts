@@ -31,7 +31,11 @@ export const FIRST_REFRESH_MS = 240_000;
  */
 export const DEMO_REFRESH_TEST_MS = FIRST_REFRESH_MS + 60_000;
 export const platform = webPlatform(globalThis as unknown as WebGlobals);
-const sealing = { seal: platform, open: platform, sha256: async (bytes: Uint8Array) => new Uint8Array(createHash("sha256").update(bytes).digest()) };
+const sealing = {
+  seal: platform,
+  open: platform,
+  sha256: async (bytes: Uint8Array) => new Uint8Array(createHash("sha256").update(bytes).digest()),
+};
 
 export function connector(clock: Clock, start: WebConnectorStart = null) {
   // `places`: the link's places for connections in every listing, as on a link with its own cap (docs/connector.md › Pairing).
@@ -41,7 +45,8 @@ export function connector(clock: Clock, start: WebConnectorStart = null) {
     utf8Encode: (text) => platform.utf8Encode(text),
     crypto: {
       randomBytes: (n) => platform.crypto.randomBytes(n),
-      aesGcmEncrypt: (...args) => (net.sealThrows ? Promise.reject(new Error("AES-GCM failed")) : platform.crypto.aesGcmEncrypt(...args)),
+      aesGcmEncrypt: (...args) =>
+        net.sealThrows ? Promise.reject(new Error("AES-GCM failed")) : platform.crypto.aesGcmEncrypt(...args),
     },
   };
   const deps = webConnector(clock, start, { ...sealing, seal });
@@ -49,7 +54,13 @@ export function connector(clock: Clock, start: WebConnectorStart = null) {
   const http: AppHttp = async (request) => {
     if (net.offline) return null;
     requests.push(request);
-    if (net.gone && request.url.includes("/v1/") && !request.url.endsWith("/v1/link/challenge") && request.method !== "POST") return { status: 404, body: '{"error":"not_found"}', retryAfter: null };
+    if (
+      net.gone &&
+      request.url.includes("/v1/") &&
+      !request.url.endsWith("/v1/link/challenge") &&
+      request.method !== "POST"
+    )
+      return { status: 404, body: '{"error":"not_found"}', retryAfter: null };
     const answer = await deps.http(request);
     if (net.places === null || answer === null || !answer.body.includes('"connections"')) return answer;
     return { ...answer, body: JSON.stringify({ ...(JSON.parse(answer.body) as object), max_connections: net.places }) };
@@ -72,7 +83,14 @@ export async function closeStore(store: AppStoreHandle): Promise<void> {
 }
 
 /** `deps`: what a test sets in place of the environment's (its own `sleep`, `inForeground`). */
-export async function open(options: { env?: TestEnvironment; start?: WebConnectorStart; server?: ReturnType<typeof connector>; deps?: Partial<AppStoreDeps> } = {}) {
+export async function open(
+  options: {
+    env?: TestEnvironment;
+    start?: WebConnectorStart;
+    server?: ReturnType<typeof connector>;
+    deps?: Partial<AppStoreDeps>;
+  } = {},
+) {
   let now = NOON;
   const clock: Clock = { now: () => now };
   const env = options.env ?? createTestEnvironment();
@@ -87,12 +105,15 @@ export async function open(options: { env?: TestEnvironment; start?: WebConnecto
 export async function linked(start: WebConnectorStart = null, env?: TestEnvironment, deps?: Partial<AppStoreDeps>) {
   const opened = await open({ start, ...(env ? { env } : {}), ...(deps ? { deps } : {}) });
   await opened.store.actions.saveUniLogin("demo", "x");
-  await vi.waitFor(() => {
-    const { refresh, refreshRuns } = opened.store.getSnapshot().connections;
-    // How a refresh that ended without success ended: the diff alone hides it.
-    const why = JSON.stringify({ outcome: refresh.outcome, problem: refresh.problem, last: refreshRuns[0] ?? null });
-    expect(refresh, why).toMatchObject({ running: false, lastSuccessAt: NOON });
-  }, { timeout: FIRST_REFRESH_MS });
+  await vi.waitFor(
+    () => {
+      const { refresh, refreshRuns } = opened.store.getSnapshot().connections;
+      // How a refresh that ended without success ended: the diff alone hides it.
+      const why = JSON.stringify({ outcome: refresh.outcome, problem: refresh.problem, last: refreshRuns[0] ?? null });
+      expect(refresh, why).toMatchObject({ running: false, lastSuccessAt: NOON });
+    },
+    { timeout: FIRST_REFRESH_MS },
+  );
   const outcome = await opened.store.actions.connectAssistant();
   if (outcome.kind !== "code") throw new Error(`no code: ${JSON.stringify(outcome)}`);
   return { ...opened, outcome };
@@ -107,7 +128,9 @@ export async function atConsent(opened: Awaited<ReturnType<typeof linked>>, vers
   const db = openNodeDb(opened.env.dbPath);
   const row = await db.get<{ value: string }>("SELECT value FROM device_value WHERE key = 'connector'");
   const values = JSON.parse(row?.value ?? "{}") as Record<string, unknown>;
-  await db.run("UPDATE device_value SET value = ? WHERE key = 'connector'", [JSON.stringify({ ...values, consentVersion: version })]);
+  await db.run("UPDATE device_value SET value = ? WHERE key = 'connector'", [
+    JSON.stringify({ ...values, consentVersion: version }),
+  ]);
   await db.close();
   const again = await open({ env: opened.env, server: opened.server });
   return { ...again, outcome: opened.outcome };

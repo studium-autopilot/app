@@ -43,7 +43,9 @@ export function myGroupDays(courses: readonly CourseGroups[], alma: Timetable): 
     if (course.declined) days.set(course.key, null);
     if (!mine) continue;
     const found =
-      mine.via === "alma" ? almaWeekdays(course, alma) : new Set(course.offers.filter((offer) => offer.seriesId === mine.seriesId).map((offer) => offer.weekday));
+      mine.via === "alma"
+        ? almaWeekdays(course, alma)
+        : new Set(course.offers.filter((offer) => offer.seriesId === mine.seriesId).map((offer) => offer.weekday));
     const [day] = found;
     if (found.size === 1 && day !== undefined) days.set(course.key, day);
   }
@@ -59,7 +61,11 @@ export function myGroupDays(courses: readonly CourseGroups[], alma: Timetable): 
 function almaWeekdays(course: CourseGroups, alma: Timetable): Set<number> {
   const mine = new Set(
     alma.series
-      .filter((series) => series.moduleCode !== undefined && keyOf({ semester: series.semester, moduleCode: series.moduleCode, kind: series.kind }) === course.key)
+      .filter(
+        (series) =>
+          series.moduleCode !== undefined &&
+          keyOf({ semester: series.semester, moduleCode: series.moduleCode, kind: series.kind }) === course.key,
+      )
       .map((series) => series.id),
   );
   return new Set(alma.sessions.filter((session) => mine.has(session.seriesId)).map((session) => weekday(session.date)));
@@ -71,7 +77,12 @@ const REMARKS = /(?:\s*\([^()]*\))+\s*$/;
 /** What every week's sheet of one title shares: semester, module, kind of group and the title without its remarks. */
 function titleOf(event: StudyEvent): string | undefined {
   if (!event.forGroups || event.moduleCode === undefined) return undefined;
-  return [semesterOfDate(event.start), event.moduleCode, event.forGroups.kind, titleKey(event.title.replace(REMARKS, ""))].join("|");
+  return [
+    semesterOfDate(event.start),
+    event.moduleCode,
+    event.forGroups.kind,
+    titleKey(event.title.replace(REMARKS, "")),
+  ].join("|");
 }
 
 /** The course whose group decides a date for one weekday's groups (`CourseGroups.key`): the group picker's. */
@@ -112,7 +123,8 @@ function sheetsOf(events: readonly StudyEvent[]): Map<string, Sheet> {
   const weekdays = new Map<string, Set<number>>();
   for (const event of events) {
     const course = groupCourseKey(event);
-    if (course !== undefined && event.forGroups) weekdays.set(course, (weekdays.get(course) ?? new Set()).add(event.forGroups.weekday));
+    if (course !== undefined && event.forGroups)
+      weekdays.set(course, (weekdays.get(course) ?? new Set()).add(event.forGroups.weekday));
   }
   const firstDays = new Map([...weekdays].map(([course, days]) => [course, firstTutorialDay(days)]));
   const sheets = new Map<string, Sheet>();
@@ -185,7 +197,12 @@ export function unsureSiblings(events: readonly StudyEvent[]): ReadonlyMap<strin
     if (key !== undefined) sheets.set(key, [...(sheets.get(key) ?? []), event]);
   }
   const siblings = new Map<string, StudyEvent[]>();
-  for (const dates of sheets.values()) for (const date of dates) siblings.set(date.id, dates.filter((other) => other !== date));
+  for (const dates of sheets.values())
+    for (const date of dates)
+      siblings.set(
+        date.id,
+        dates.filter((other) => other !== date),
+      );
   return siblings;
 }
 
@@ -193,14 +210,18 @@ export function unsureSiblings(events: readonly StudyEvent[]): ReadonlyMap<strin
  * Of the items whose date is `unsure` (`forMyGroups`), only the first of each sheet stays, by its last day and then its time;
  * every other item stays as it is. The reminders ring that one: the student's own may come later, never earlier.
  */
-export function firstUnsure<T>(items: readonly T[], date: (item: T) => { event: StudyEvent; day?: IsoDate | undefined; minute?: number | undefined }): T[] {
+export function firstUnsure<T>(
+  items: readonly T[],
+  date: (item: T) => { event: StudyEvent; day?: IsoDate | undefined; minute?: number | undefined },
+): T[] {
   const first = new Map<string, { item: T; day: IsoDate; minute: number }>();
   for (const item of items) {
     const { event, day = event.start, minute = 0 } = date(item);
     const key = groupDateKey(event);
     if (key === undefined) continue;
     const known = first.get(key);
-    if (!known || day < known.day || (day === known.day && minute < known.minute)) first.set(key, { item, day, minute });
+    if (!known || day < known.day || (day === known.day && minute < known.minute))
+      first.set(key, { item, day, minute });
   }
   return items.filter((item) => {
     const key = groupDateKey(date(item).event);

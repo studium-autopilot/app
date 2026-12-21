@@ -26,7 +26,11 @@ describe("programmeFamilies", () => {
     // The picker's: every catalog but the Bildungswissenschaften, which a Lehramt degree fills by itself.
     expect(programmeFamilies().length).toBe(new Set(PICKABLE_PROGRAMMES.map((p) => p.family)).size);
     expect(programmeFamilies().some((f) => f.pos.some((p) => p.part?.role === "education"))).toBe(false);
-    expect(programmeFamilies().find((f) => f.pos.some((p) => p.id === "bsc-physik-po2013"))?.pos.map((p) => p.id)).toEqual(["bsc-physik-po2022", "bsc-physik-po2013"]);
+    expect(
+      programmeFamilies()
+        .find((f) => f.pos.some((p) => p.id === "bsc-physik-po2013"))
+        ?.pos.map((p) => p.id),
+    ).toEqual(["bsc-physik-po2022", "bsc-physik-po2013"]);
   });
 });
 

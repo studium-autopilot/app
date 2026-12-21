@@ -14,19 +14,35 @@ import type { SealPlatform } from "../snapshotBlob";
 const VERSION = 1;
 const IV_BYTES = 12;
 
-const digestInput = (platform: Pick<Platform, "utf8Encode">, json: string) => platform.utf8Encode(`studium-autopilot deck digest v${VERSION}\n${json}`);
+const digestInput = (platform: Pick<Platform, "utf8Encode">, json: string) =>
+  platform.utf8Encode(`studium-autopilot deck digest v${VERSION}\n${json}`);
 const titleData = (platform: Pick<Platform, "utf8Encode">, linkId: string, deckId: string) =>
   platform.utf8Encode(`studium-autopilot deck title v${VERSION}\n${linkId}\n${deckId}`);
 
 /** The digest of the payload JSON `packDeck` made, under K. */
-export const deckDigest = (platform: Pick<Platform, "crypto" | "utf8Encode">, key: Uint8Array, json: string): Promise<Uint8Array> =>
-  platform.crypto.hmacSha256(key, digestInput(platform, json));
+export const deckDigest = (
+  platform: Pick<Platform, "crypto" | "utf8Encode">,
+  key: Uint8Array,
+  json: string,
+): Promise<Uint8Array> => platform.crypto.hmacSha256(key, digestInput(platform, json));
 
-export const sameDigest = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((byte, at) => byte === b[at]);
+export const sameDigest = (a: Uint8Array, b: Uint8Array): boolean =>
+  a.length === b.length && a.every((byte, at) => byte === b[at]);
 
-export async function sealTitle(platform: SealPlatform, key: Uint8Array, linkId: string, deckId: string, title: string): Promise<Uint8Array> {
+export async function sealTitle(
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  deckId: string,
+  title: string,
+): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
-  const sealed = await platform.crypto.aesGcmEncrypt(key, iv, platform.utf8Encode(title), titleData(platform, linkId, deckId));
+  const sealed = await platform.crypto.aesGcmEncrypt(
+    key,
+    iv,
+    platform.utf8Encode(title),
+    titleData(platform, linkId, deckId),
+  );
   const blob = new Uint8Array(1 + IV_BYTES + sealed.length);
   blob[0] = VERSION;
   blob.set(iv, 1);
@@ -35,9 +51,20 @@ export async function sealTitle(platform: SealPlatform, key: Uint8Array, linkId:
 }
 
 /** The title, or null when it doesn't open with K for this link and deck. */
-export async function openTitle(platform: Pick<Platform, "crypto" | "utf8Encode" | "utf8Decode">, key: Uint8Array, linkId: string, deckId: string, blob: Uint8Array): Promise<string | null> {
+export async function openTitle(
+  platform: Pick<Platform, "crypto" | "utf8Encode" | "utf8Decode">,
+  key: Uint8Array,
+  linkId: string,
+  deckId: string,
+  blob: Uint8Array,
+): Promise<string | null> {
   if (blob.length <= 1 + IV_BYTES || blob[0] !== VERSION) return null;
-  const plain = await platform.crypto.aesGcmDecrypt(key, blob.subarray(1, 1 + IV_BYTES), blob.subarray(1 + IV_BYTES), titleData(platform, linkId, deckId));
+  const plain = await platform.crypto.aesGcmDecrypt(
+    key,
+    blob.subarray(1, 1 + IV_BYTES),
+    blob.subarray(1 + IV_BYTES),
+    titleData(platform, linkId, deckId),
+  );
   if (plain === null) return null;
   try {
     return platform.utf8Decode(plain);

@@ -59,7 +59,9 @@ export function ModuleParts({
         }}
       />
       <View style={{ minHeight: hold.held }}>
-        <View onLayout={(event) => onLayout(event.nativeEvent.layout.height)}>{shown === "overview" ? overview : files}</View>
+        <View onLayout={(event) => onLayout(event.nativeEvent.layout.height)}>
+          {shown === "overview" ? overview : files}
+        </View>
       </View>
     </View>
   );

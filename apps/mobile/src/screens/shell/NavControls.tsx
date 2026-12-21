@@ -147,7 +147,10 @@ function FloatingPanel({
 }) {
   const theme = useTheme();
   const { colors } = theme;
-  const { study, timetable, settings } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }), shallowEqual);
+  const { study, timetable, settings } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const screen = useWindowDimensions();
   const panelRef = useRef<ComponentRef<typeof View>>(null);

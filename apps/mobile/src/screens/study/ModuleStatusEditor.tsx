@@ -1,25 +1,67 @@
 import {
-  countsInChoice, gradeInput, isDone, isPoints, MODULE_STATUSES, mayBeAdditional, moduleScale, parseDecimalGrade, parseGrade,
-  type GradeScale, type ModuleFacts, type PointsScale, type ModuleState, type ModuleStatus, type SemesterName, type TrackChoice, type ProgrammeCatalog,
+  countsInChoice,
+  gradeInput,
+  isDone,
+  isPoints,
+  MODULE_STATUSES,
+  mayBeAdditional,
+  moduleScale,
+  parseDecimalGrade,
+  parseGrade,
+  type GradeScale,
+  type ModuleFacts,
+  type PointsScale,
+  type ModuleState,
+  type ModuleStatus,
+  type SemesterName,
+  type TrackChoice,
+  type ProgrammeCatalog,
 } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
-import { Button, grade as formatGrade, freeGrade, gradeDraft, markLabel, MenuRow, MODULE_STATUS_LABEL, RowGroup, SPACE, SwitchRow, TextField, typedGrade, useLayout, useToast } from "../../ui";
+import {
+  Button,
+  grade as formatGrade,
+  freeGrade,
+  gradeDraft,
+  markLabel,
+  MenuRow,
+  MODULE_STATUS_LABEL,
+  RowGroup,
+  SPACE,
+  SwitchRow,
+  TextField,
+  typedGrade,
+  useLayout,
+  useToast,
+} from "../../ui";
 import { attemptChoices, hasExam, isThesis } from "./studyModel";
 
 /** What the field says on each scale: its label, an example, and what it takes when the text isn't a grade. */
 const FIELD = {
   grade: {
     steps: { label: "Note", example: "z. B. 2,3", problem: "Nur Noten wie 1,0 · 1,3 · 1,7 … 4,0 oder 5,0." },
-    decimal: { label: "Anerkannte Note (leer: bestanden)", example: "z. B. 2,4", problem: "Eine Note von 1,0 bis 4,0, z. B. 2,4." },
+    decimal: {
+      label: "Anerkannte Note (leer: bestanden)",
+      example: "z. B. 2,4",
+      problem: "Eine Note von 1,0 bis 4,0, z. B. 2,4.",
+    },
   },
 } as const;
 
 /** The same on the points scale, its bounds from the scale. A module of several exams has their mean with two decimals (AT Nebenfach Rechtswissenschaft § 18 (3)). */
 const pointsField = (scale: PointsScale) => ({
-  steps: { label: "Punkte", example: "z. B. 11 oder 9,25", problem: `Punkte von 0 bis ${scale.max}, höchstens zwei Nachkommastellen.` },
-  decimal: { label: "Anerkannte Punkte (leer: bestanden)", example: "z. B. 9,5", problem: `Punkte von ${scale.passedFrom} bis ${scale.max}, z. B. 9,5.` },
+  steps: {
+    label: "Punkte",
+    example: "z. B. 11 oder 9,25",
+    problem: `Punkte von 0 bis ${scale.max}, höchstens zwei Nachkommastellen.`,
+  },
+  decimal: {
+    label: "Anerkannte Punkte (leer: bestanden)",
+    example: "z. B. 9,5",
+    problem: `Punkte von ${scale.passedFrom} bis ${scale.max}, z. B. 9,5.`,
+  },
 });
 
 /**
@@ -27,10 +69,27 @@ const pointsField = (scale: PointsScale) => ({
  * the best to the pass limit when recognised (empty: bestanden). Keyed by the stored grade and the input kind, so a grade saved
  * elsewhere or a status change starts it afresh.
  */
-function GradeField({ input, stored, scale, onSave }: { input: "steps" | "decimal"; stored: number | undefined; scale: GradeScale; onSave: (grade: number | undefined) => void }) {
+function GradeField({
+  input,
+  stored,
+  scale,
+  onSave,
+}: {
+  input: "steps" | "decimal";
+  stored: number | undefined;
+  scale: GradeScale;
+  onSave: (grade: number | undefined) => void;
+}) {
   const { pad } = useLayout();
   const points = isPoints(scale);
-  const shown = (value: number | undefined) => (value === undefined ? "" : points ? gradeDraft(value, scale) : input === "decimal" ? freeGrade(value) : formatGrade(value));
+  const shown = (value: number | undefined) =>
+    value === undefined
+      ? ""
+      : points
+        ? gradeDraft(value, scale)
+        : input === "decimal"
+          ? freeGrade(value)
+          : formatGrade(value);
   const [text, setText] = useState(shown(stored));
   const parsed = input === "decimal" ? parseDecimalGrade(text, scale) : parseGrade(text, scale);
   const words = (points ? pointsField(scale) : FIELD.grade)[input];
@@ -87,13 +146,29 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   };
   const saveGrade = (grade: number | undefined) => {
     set({ grade });
-    if (grade !== undefined) toast({ text: `${scale.kind === "points" ? typedGrade(grade, scale) : input === "decimal" ? `Note ${freeGrade(grade)}` : markLabel(grade, scale)} gesichert.` });
+    if (grade !== undefined)
+      toast({
+        text: `${scale.kind === "points" ? typedGrade(grade, scale) : input === "decimal" ? `Note ${freeGrade(grade)}` : markLabel(grade, scale)} gesichert.`,
+      });
   };
 
   return (
     <RowGroup>
-      <MenuRow<ModuleStatus> title="Status" value={status} onChange={setStatus} options={MODULE_STATUSES.map((s) => ({ key: s, label: MODULE_STATUS_LABEL[s] }))} />
-      {input !== "none" ? <GradeField key={`${input}:${state?.grade ?? ""}`} input={input} stored={state?.grade} scale={scale} onSave={saveGrade} /> : null}
+      <MenuRow<ModuleStatus>
+        title="Status"
+        value={status}
+        onChange={setStatus}
+        options={MODULE_STATUSES.map((s) => ({ key: s, label: MODULE_STATUS_LABEL[s] }))}
+      />
+      {input !== "none" ? (
+        <GradeField
+          key={`${input}:${state?.grade ?? ""}`}
+          input={input}
+          stored={state?.grade}
+          scale={scale}
+          onSave={saveGrade}
+        />
+      ) : null}
       <MenuRow
         // A passed module's semester is when it was taken, not a plan (review o4: "Geplant für WS 2025/26" on a passed one).
         title={isDone(status) ? "Semester" : "Geplant für"}
@@ -123,7 +198,10 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
           title="Versuch"
           value={String(state?.attempt ?? 1)}
           onChange={(attempt) => set({ attempt: Number(attempt) })}
-          options={attemptChoices(catalog, module.code, state?.attempt).map((n) => ({ key: n, label: `${n}. Versuch` }))}
+          options={attemptChoices(catalog, module.code, state?.attempt).map((n) => ({
+            key: n,
+            label: `${n}. Versuch`,
+          }))}
         />
       ) : null}
       {exam ? (

@@ -24,7 +24,10 @@ const OWN = "EXISTS (SELECT 1 FROM approvals WHERE key = ? AND nonce = ?)";
 export function d1Approvals(db: D1Database): ApprovalStore {
   return {
     async get(lookup, now) {
-      const row = await db.prepare("SELECT link_id, answer, wrapped, expires_at FROM approvals WHERE key = ? AND expires_at > ?").bind(lookup, now).first<Row>();
+      const row = await db
+        .prepare("SELECT link_id, answer, wrapped, expires_at FROM approvals WHERE key = ? AND expires_at > ?")
+        .bind(lookup, now)
+        .first<Row>();
       return row ? recordFrom(row) : null;
     },
     async put(lookup, record, now, limits) {
@@ -34,15 +37,29 @@ export function d1Approvals(db: D1Database): ApprovalStore {
             `INSERT INTO approvals (key, link_id, expires_at, answer, wrapped, nonce) SELECT ?, id, ?, ?, ?, ? FROM links
              WHERE id = ? AND (code_day IS NOT ? OR codes_today < ?) AND NOT EXISTS (SELECT 1 FROM approvals WHERE key = ?)`,
           )
-          .bind(lookup, record.expiresAt, record.answer, record.key, record.nonce, record.linkId, limits.day, limits.perDay, lookup),
-        db.prepare(`DELETE FROM approvals WHERE link_id = ? AND key <> ? AND ${OWN}`).bind(record.linkId, lookup, lookup, record.nonce),
+          .bind(
+            lookup,
+            record.expiresAt,
+            record.answer,
+            record.key,
+            record.nonce,
+            record.linkId,
+            limits.day,
+            limits.perDay,
+            lookup,
+          ),
+        db
+          .prepare(`DELETE FROM approvals WHERE link_id = ? AND key <> ? AND ${OWN}`)
+          .bind(record.linkId, lookup, lookup, record.nonce),
         db
           .prepare(`UPDATE links SET ${countOnDay("codes_today", "code_day")} WHERE id = ? AND ${OWN}`)
           .bind(...dayBinds(limits.day), record.linkId, lookup, record.nonce),
       ]);
       if (inserted?.meta.changes === 1) return "stored";
       const state = await db
-        .prepare("SELECT (SELECT COUNT(*) FROM links WHERE id = ?) AS link, (SELECT COUNT(*) FROM approvals WHERE key = ? AND expires_at > ?) AS answered")
+        .prepare(
+          "SELECT (SELECT COUNT(*) FROM links WHERE id = ?) AS link, (SELECT COUNT(*) FROM approvals WHERE key = ? AND expires_at > ?) AS answered",
+        )
         .bind(record.linkId, lookup, now)
         .first<Row>();
       if (!state?.link) return "gone";
@@ -50,7 +67,9 @@ export function d1Approvals(db: D1Database): ApprovalStore {
     },
     async take(lookup, key, now) {
       const changed = await db
-        .prepare("UPDATE approvals SET answer = 'used', wrapped = NULL WHERE key = ? AND answer = 'yes' AND wrapped = ? AND expires_at > ?")
+        .prepare(
+          "UPDATE approvals SET answer = 'used', wrapped = NULL WHERE key = ? AND answer = 'yes' AND wrapped = ? AND expires_at > ?",
+        )
         .bind(lookup, key, now)
         .run();
       return changed.meta.changes === 1;
@@ -59,4 +78,5 @@ export function d1Approvals(db: D1Database): ApprovalStore {
 }
 
 /** The janitor's statement: answers whose request ran out by `now`. */
-export const expiredApprovals = (db: D1Database, now: number) => db.prepare("DELETE FROM approvals WHERE expires_at <= ?").bind(now);
+export const expiredApprovals = (db: D1Database, now: number) =>
+  db.prepare("DELETE FROM approvals WHERE expires_at <= ?").bind(now);

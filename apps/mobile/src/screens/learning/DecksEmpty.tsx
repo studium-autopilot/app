@@ -15,7 +15,15 @@ import { useCodeBlock } from "./useCodeBlock";
  * learning progress), each saying where from. The rows say what to do, so no sentence explains it (Philip's iPad photo 12.11.:
  * one sentence, a button and two rows left two thirds of the page blank).
  */
-export function DecksEmpty({ onCreate, onImport, onOpen }: { onCreate: () => void; onImport: () => void; onOpen: (deckId: string, draft: boolean) => void }) {
+export function DecksEmpty({
+  onCreate,
+  onImport,
+  onOpen,
+}: {
+  onCreate: () => void;
+  onImport: () => void;
+  onOpen: (deckId: string, draft: boolean) => void;
+}) {
   const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const { categories } = useTheme();

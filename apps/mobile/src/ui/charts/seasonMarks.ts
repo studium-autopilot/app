@@ -28,11 +28,19 @@ const RING_GROWTH = 1;
  * a past one the student neither registered for nor has a result for a ring in the faint colour, told from the written by its
  * hollow (reviews X1, Y1).
  */
-export function markLook(mark: { state: MarkState; interim: boolean }, c: ExamColours, card: string, dot: number, ring: number): MarkLook {
-  if (mark.state === "past" || mark.state === "passed") return { size: Math.round(dot * WRITTEN_SHARE), square: false, fill: c.past, edge: c.past, edgeWidth: 0 };
+export function markLook(
+  mark: { state: MarkState; interim: boolean },
+  c: ExamColours,
+  card: string,
+  dot: number,
+  ring: number,
+): MarkLook {
+  if (mark.state === "past" || mark.state === "passed")
+    return { size: Math.round(dot * WRITTEN_SHARE), square: false, fill: c.past, edge: c.past, edgeWidth: 0 };
   if (mark.state === "missed") return { size: dot, square: false, fill: card, edge: c.past, edgeWidth: ring };
   if (mark.state === "other") return { size: dot, square: true, fill: card, edge: c.exam, edgeWidth: ring };
-  if (mark.interim) return { size: dot + RING_GROWTH, square: false, fill: c.interimFill, edge: c.interim, edgeWidth: ring };
+  if (mark.interim)
+    return { size: dot + RING_GROWTH, square: false, fill: c.interimFill, edge: c.interim, edgeWidth: ring };
   return { size: dot, square: false, fill: c.exam, edge: c.exam, edgeWidth: 0 };
 }
 
@@ -42,7 +50,10 @@ export type LegendKind = "window" | "exam" | "interim" | "past" | "missed" | "ot
  * What the lanes draw (`marks`, each lane's drawn marks), each kind once, in the order the season runs into it: windows, exams,
  * interim tests, the written, the past ones not registered for, the other sitting, estimates.
  */
-export function legendKinds(lanes: readonly SeasonLane[], marks: readonly SeasonMark[] = lanes.flatMap((lane) => lane.marks)): LegendKind[] {
+export function legendKinds(
+  lanes: readonly SeasonLane[],
+  marks: readonly SeasonMark[] = lanes.flatMap((lane) => lane.marks),
+): LegendKind[] {
   const drawn: Record<LegendKind, boolean> = {
     window: lanes.some((lane) => lane.windows.length > 0),
     exam: marks.some((m) => m.state === "open" && !m.exam.interimTest),

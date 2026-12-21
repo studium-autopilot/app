@@ -28,7 +28,10 @@ async function demo() {
   stores.push(store);
   await store.ready;
   await store.actions.saveUniLogin("demo", PASSWORD);
-  await vi.waitFor(() => expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON.now() }), { timeout: FIRST_REFRESH_MS });
+  await vi.waitFor(
+    () => expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON.now() }),
+    { timeout: FIRST_REFRESH_MS },
+  );
   const deckId = await store.actions.addDeck({ title: "Statistik", moduleCode: "S110" });
   await store.actions.addNote(deckId, { kind: "basic", front: CARD_FRONT, back: CARD_BACK });
   await store.actions.addTodo({ text: "Blatt 3 abgeben", moduleCode: "S110" });
@@ -47,7 +50,7 @@ describe("the snapshot the assistant reads", () => {
     expect(agent.documents?.files.length).toBeGreaterThan(0);
     expect(agent.omitted).toBeUndefined();
     const text = JSON.stringify(agent);
-    for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK, "\"demo\""]) expect(text).not.toContain(secret);
+    for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK, '"demo"']) expect(text).not.toContain(secret);
   });
 
   it("seals well below the server's 64 KB", async () => {
@@ -69,7 +72,11 @@ describe("the snapshot the assistant reads", () => {
     const opened = await openSnapshot(platform, key, "link", sealed);
     if (opened.kind !== "ok") throw new Error(`not opened: ${opened.kind}`);
     const deck = opened.snapshot.cards?.decks.find((candidate) => candidate.name === "Statistik");
-    expect(deck?.stats).toMatchObject({ cards: { new: 0, learning: 1 }, ratings: { days7: { total: 1, correct: 1 } }, lastDay: "2026-11-11" });
+    expect(deck?.stats).toMatchObject({
+      cards: { new: 0, learning: 1 },
+      ratings: { days7: { total: 1, correct: 1 } },
+      lastDay: "2026-11-11",
+    });
     const text = JSON.stringify(opened.snapshot);
     for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK]) expect(text).not.toContain(secret);
   });
@@ -78,18 +85,37 @@ describe("the snapshot the assistant reads", () => {
     const store = await demo();
     const snapshot = store.getSnapshot();
     // An invented points scale whose table makes 14 Punkte a 1,0 (docs/study-model.md › Grade scales).
-    const points: PointsScale = { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 14, grade: 1.0 }, { from: 4, grade: 4.0 }, { from: 0, grade: 5.0 }] };
+    const points: PointsScale = {
+      kind: "points",
+      max: 18,
+      passedFrom: 4,
+      decimals: 2,
+      toGrade: [
+        { from: 14, grade: 1.0 },
+        { from: 4, grade: 4.0 },
+        { from: 0, grade: 5.0 },
+      ],
+    };
     const withTarget = (grades: typeof snapshot.study.catalog.grades) => ({
       ...snapshot,
-      study: { ...snapshot.study, catalog: { ...snapshot.study.catalog, grades }, profile: { ...snapshot.study.profile, targetGrade: 14 } },
+      study: {
+        ...snapshot.study,
+        catalog: { ...snapshot.study.catalog, grades },
+        profile: { ...snapshot.study.profile, targetGrade: 14 },
+      },
     });
     // 14 Punkte are a 1,0, which plans with 60 %; taken as a German grade, 14 is none, and the plan falls back to 70 %.
     expect(agentSnapshotOf(withTarget(points), true, 40).plan?.settings).toEqual({ share: null, used: 60 });
-    expect(agentSnapshotOf(withTarget(snapshot.study.catalog.grades), true, 40).plan?.settings).toEqual({ share: null, used: 70 });
+    expect(agentSnapshotOf(withTarget(snapshot.study.catalog.grades), true, 40).plan?.settings).toEqual({
+      share: null,
+      used: 70,
+    });
   });
 
   it("has no documents without a uni login", () => {
-    const documents = { newFiles: [], changes: [], coursePages: [], modules: [] } as unknown as Parameters<typeof agentDocuments>[0];
+    const documents = { newFiles: [], changes: [], coursePages: [], modules: [] } as unknown as Parameters<
+      typeof agentDocuments
+    >[0];
     expect(agentDocuments(documents, false, "2026-11-11")).toBeNull();
     expect(agentDocuments(documents, true, "2026-11-11")).toEqual({ files: [], items: [], coursePages: [] });
   });

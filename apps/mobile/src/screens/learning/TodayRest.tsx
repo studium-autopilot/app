@@ -43,7 +43,9 @@ export function TodayRest({ height, dated = false }: { height: number; dated?: b
           <DenseRow
             title={`${row.chapter.number} ${row.chapter.title}`}
             block={codeBlock(row.module.moduleCode)}
-            meta={keepParts(joinParts(row.later ? `bis ${shortDate(row.chapter.due, today)}` : null, chapterMeta(row.chapter, today)))}
+            meta={keepParts(
+              joinParts(row.later ? `bis ${shortDate(row.chapter.due, today)}` : null, chapterMeta(row.chapter, today)),
+            )}
             onPress={() => setOpen({ code: row.module.moduleCode, key: row.chapter.key })}
           />
         </>
@@ -54,8 +56,18 @@ export function TodayRest({ height, dated = false }: { height: number; dated?: b
   const openModule = open ? plan.modules.find((m) => m.moduleCode === open.code) : undefined;
   return (
     <>
-      <FitRows rows={rows} expanded={expanded} onExpand={setExpanded} moreLabel={(n) => count(n, "weiteres Kapitel", "weitere Kapitel")} height={height} />
-      <ChapterSheet moduleCode={open?.code ?? ""} chapter={openModule?.chapters.find((c) => c.key === open?.key) ?? null} onClose={() => setOpen(null)} />
+      <FitRows
+        rows={rows}
+        expanded={expanded}
+        onExpand={setExpanded}
+        moreLabel={(n) => count(n, "weiteres Kapitel", "weitere Kapitel")}
+        height={height}
+      />
+      <ChapterSheet
+        moduleCode={open?.code ?? ""}
+        chapter={openModule?.chapters.find((c) => c.key === open?.key) ?? null}
+        onClose={() => setOpen(null)}
+      />
     </>
   );
 }
@@ -76,6 +88,13 @@ function GroupLabel({ group, name }: { group: RestGroup; name: string }) {
 
 const styles = StyleSheet.create({
   // As a card's own label line: 12 pt above, 4 under.
-  label: { flexDirection: "row", alignItems: "center", minHeight: 22, gap: SPACE.s, paddingTop: SPACE.m, paddingBottom: SPACE.xs },
+  label: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 22,
+    gap: SPACE.s,
+    paddingTop: SPACE.m,
+    paddingBottom: SPACE.xs,
+  },
   name: { flex: 1 },
 });

@@ -6,13 +6,29 @@ import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
 
 /** A switch: name, below it in muted what currently applies; the whole row toggles. Its names: `switchNames`. */
-export function SwitchRow({ title, detail, value, onChange }: { title: string; detail?: string; value: boolean; onChange: (value: boolean) => void }) {
+export function SwitchRow({
+  title,
+  detail,
+  value,
+  onChange,
+}: {
+  title: string;
+  detail?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
   const { colors } = useTheme();
   // The rows' edge: where every other row of a card begins (`Row`).
   const { pad } = useLayout();
   const names = switchNames(Platform.OS === "web", title, detail);
   return (
-    <Pressable onPress={() => onChange(!value)} accessibilityLabel={names.row} accessibilityRole="switch" accessibilityState={{ checked: value }} style={[styles.row, { paddingHorizontal: pad }]}>
+    <Pressable
+      onPress={() => onChange(!value)}
+      accessibilityLabel={names.row}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      style={[styles.row, { paddingHorizontal: pad }]}
+    >
       <View style={styles.body}>
         <Txt variant="rowTitle">{title}</Txt>
         {detail ? (
@@ -21,7 +37,12 @@ export function SwitchRow({ title, detail, value, onChange }: { title: string; d
           </Txt>
         ) : null}
       </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={names.switch} trackColor={{ true: colors.switchOn, false: colors.border }} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={names.switch}
+        trackColor={{ true: colors.switchOn, false: colors.border }}
+      />
     </Pressable>
   );
 }

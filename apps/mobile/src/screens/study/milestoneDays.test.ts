@@ -3,13 +3,30 @@ import { describe, expect, it } from "vitest";
 import { onePerDay } from "./milestoneDays";
 
 const milestone = (part: number, date: string, done: boolean, reached?: string): Milestone => ({
-  kind: "orientation", date, studySemester: 4, done, past: false, estimated: false, part, ...(reached ? { reached } : {}),
+  kind: "orientation",
+  date,
+  studySemester: 4,
+  done,
+  past: false,
+  estimated: false,
+  part,
+  ...(reached ? { reached } : {}),
 });
 
 describe("onePerDay", () => {
   it("shows two parts' Orientierungsprüfungen of one day as one: done once both are, reached when the last was", () => {
-    expect(onePerDay([milestone(0, "2028-03-31", true, "2027-09-30"), milestone(1, "2028-03-31", true, "2028-03-31")])).toEqual([
-      { kind: "orientation", date: "2028-03-31", studySemester: 4, done: true, past: false, estimated: false, reached: "2028-03-31" },
+    expect(
+      onePerDay([milestone(0, "2028-03-31", true, "2027-09-30"), milestone(1, "2028-03-31", true, "2028-03-31")]),
+    ).toEqual([
+      {
+        kind: "orientation",
+        date: "2028-03-31",
+        studySemester: 4,
+        done: true,
+        past: false,
+        estimated: false,
+        reached: "2028-03-31",
+      },
     ]);
     const half = onePerDay([milestone(0, "2028-03-31", true, "2027-09-30"), milestone(1, "2028-03-31", false)]);
     expect(half).toHaveLength(1);

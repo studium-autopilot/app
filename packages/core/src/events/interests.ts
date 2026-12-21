@@ -45,7 +45,9 @@ export const DEFAULT_FOLLOWED_GROUPS: readonly string[] = ["fachbereich", "unive
  * student outside the department leaves out the department's groups.
  */
 export function followedGroups(choices: ReadonlyMap<string, boolean>, inDepartment: boolean): ReadonlySet<string> {
-  const followed = new Set(DEFAULT_FOLLOWED_GROUPS.filter((groupId) => inDepartment || !DEPARTMENT_GROUPS.has(groupId)));
+  const followed = new Set(
+    DEFAULT_FOLLOWED_GROUPS.filter((groupId) => inDepartment || !DEPARTMENT_GROUPS.has(groupId)),
+  );
   for (const [groupId, follows] of choices) {
     if (follows) followed.add(groupId);
     else followed.delete(groupId);
@@ -58,7 +60,11 @@ export function followedGroups(choices: ReadonlyMap<string, boolean>, inDepartme
  * outside the department still gets the exam of a module of the department's they take.
  */
 export function isFollowed(event: StudyEvent, interests: Interests): boolean {
-  if (event.topic === "required" && (interests.inDepartment || event.moduleCode !== undefined || !isDepartmentGroup(event.groupId))) return true;
+  if (
+    event.topic === "required" &&
+    (interests.inDepartment || event.moduleCode !== undefined || !isDepartmentGroup(event.groupId))
+  )
+    return true;
   if (event.topic !== undefined && interests.hiddenTopics.has(event.topic)) return false;
   return event.groupId === undefined || interests.followedGroups.has(event.groupId);
 }

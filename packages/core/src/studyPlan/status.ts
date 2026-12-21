@@ -7,7 +7,15 @@ import { addDays, mondayOf, type IsoDate } from "../time/isoDate";
 
 const EPS = 1e-6;
 
-export type PlanStatusKind = "examPast" | "preparation" | "done" | "behind" | "preLearn" | "waiting" | "ahead" | "onTrack";
+export type PlanStatusKind =
+  | "examPast"
+  | "preparation"
+  | "done"
+  | "behind"
+  | "preLearn"
+  | "waiting"
+  | "ahead"
+  | "onTrack";
 
 export interface StatusChapter {
   share: number;

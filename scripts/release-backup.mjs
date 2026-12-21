@@ -22,7 +22,14 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statS
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertNotSymlink, assertSafeRestorePath, collectLocal, keyProblem, localPathFor, sha256File } from "./release-backup-safety.mjs";
+import {
+  assertNotSymlink,
+  assertSafeRestorePath,
+  collectLocal,
+  keyProblem,
+  localPathFor,
+  sha256File,
+} from "./release-backup-safety.mjs";
 
 export { collectLocal, keyProblem, localPathFor } from "./release-backup-safety.mjs";
 
@@ -36,7 +43,8 @@ export const objectKeyFor = (sha256) => `objects/${sha256}`;
 export function readBackupConfig(env = process.env, home = homedir()) {
   const fromEnv = env.SA_BACKUP_BUCKET?.trim();
   if (fromEnv) {
-    if (!BUCKET_RE.test(fromEnv)) throw new Error(`release backup: invalid bucket name "${fromEnv}" in SA_BACKUP_BUCKET`);
+    if (!BUCKET_RE.test(fromEnv))
+      throw new Error(`release backup: invalid bucket name "${fromEnv}" in SA_BACKUP_BUCKET`);
     return { bucket: fromEnv };
   }
   const file = join(home, ".studium-autopilot", "backup.json");
@@ -72,7 +80,10 @@ export function resolveWranglerEntry(repoDir = dirname(dirname(fileURLToPath(imp
 }
 
 /** Default R2 store backed by the repo's pinned `wrangler` JS entrypoint (`--remote` always). */
-export function createWranglerStore(bucket, { repoDir = dirname(dirname(fileURLToPath(import.meta.url))), home = homedir() } = {}) {
+export function createWranglerStore(
+  bucket,
+  { repoDir = dirname(dirname(fileURLToPath(import.meta.url))), home = homedir() } = {},
+) {
   const cf = readCloudflareEnv(home);
   const entry = resolveWranglerEntry(repoDir);
   const env = { ...process.env, WRANGLER_SEND_METRICS: "false" };
@@ -80,7 +91,8 @@ export function createWranglerStore(bucket, { repoDir = dirname(dirname(fileURLT
   delete env.CLOUDFLARE_API_KEY;
   delete env.CLOUDFLARE_EMAIL;
   Object.assign(env, cf);
-  const run = (args) => execFileSync(process.execPath, [entry, ...args], { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const run = (args) =>
+    execFileSync(process.execPath, [entry, ...args], { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   return {
     putFile(key, filePath) {
       run(["r2", "object", "put", `${bucket}/${key}`, "--file", filePath, "--remote"]);
@@ -180,7 +192,14 @@ export function verifyBackup({ recordsDir, siteDir, store }) {
   }
   const extra = [...local.keys()].filter((key) => !(key in remote.files)).sort();
   const ok = missing.length === 0 && changed.length === 0 && extra.length === 0;
-  return { ok, updatedAt: remote.updatedAt, total: Object.keys(remote.files).length, missing: missing.sort(), changed: changed.sort(), extra };
+  return {
+    ok,
+    updatedAt: remote.updatedAt,
+    total: Object.keys(remote.files).length,
+    missing: missing.sort(),
+    changed: changed.sort(),
+    extra,
+  };
 }
 
 /** Restores all files from remote `manifest.json` after verifying every key, destination path, and SHA-256 in staging first. */
@@ -208,11 +227,14 @@ export function pullBackup({ recordsDir, siteDir, store, force = false }) {
       const expected = remote.files[key];
       const blobKey = blobKeyForMeta(key, expected);
       const tempPath = join(staging, ...key.split("/"));
-      if (!store.getFile(blobKey, tempPath)) throw new Error(`release backup: remote object missing: ${blobKey} (${key})`);
+      if (!store.getFile(blobKey, tempPath))
+        throw new Error(`release backup: remote object missing: ${blobKey} (${key})`);
       const actualHash = sha256File(tempPath);
       const actualBytes = statSync(tempPath).size;
       if (actualHash !== expected.sha256 || actualBytes !== expected.bytes) {
-        throw new Error(`release backup: integrity mismatch for ${key} (expected ${expected.sha256}, got ${actualHash})`);
+        throw new Error(
+          `release backup: integrity mismatch for ${key} (expected ${expected.sha256}, got ${actualHash})`,
+        );
       }
       staged.push({ key, tempPath });
     }
@@ -242,7 +264,9 @@ function main(argv) {
   }
   const [recordsDir, siteDir] = args;
   if (!command || !recordsDir || !siteDir || !["push", "verify", "pull", "status"].includes(command)) {
-    console.error("usage: node scripts/release-backup.mjs push|verify|pull|status [--if-configured] [--force] <records dir> <site dir>");
+    console.error(
+      "usage: node scripts/release-backup.mjs push|verify|pull|status [--if-configured] [--force] <records dir> <site dir>",
+    );
     process.exit(2);
   }
   const config = readBackupConfig();
@@ -276,7 +300,9 @@ function main(argv) {
     const remote = readRemoteManifest(store);
     console.log(`backup bucket: ${config.bucket}`);
     console.log(`local files:   ${local.size}`);
-    console.log(`remote files:  ${remote ? `${Object.keys(remote.files).length} (updated ${remote.updatedAt})` : "none"}`);
+    console.log(
+      `remote files:  ${remote ? `${Object.keys(remote.files).length} (updated ${remote.updatedAt})` : "none"}`,
+    );
   }
 }
 

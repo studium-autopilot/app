@@ -14,7 +14,16 @@ import { openPlanChange, type PlanChange, type PlanEntry } from "@studium-autopi
 import type { ConnectorValues } from "../../data/deviceRepo";
 import { applyPlanChange, type ReceivedChange } from "../assistantChanges";
 import type { Runtime } from "../runtime";
-import { clientOf, deleteInboxEntry, doneFromNow, forgetLink, keychainOf, sawDeckDeletes, sawPlan, setConnector } from "./common";
+import {
+  clientOf,
+  deleteInboxEntry,
+  doneFromNow,
+  forgetLink,
+  keychainOf,
+  sawDeckDeletes,
+  sawPlan,
+  setConnector,
+} from "./common";
 import { refreshConnections } from "./link";
 
 /** How long after the server's last word Heute or the Lernplan asks it for changes when they get focus. */
@@ -24,7 +33,11 @@ export const PLAN_CHECK_AFTER_MS = 60_000;
 export const waitingChanges = (values: Pick<ConnectorValues, "plan" | "planDone" | "connections">): PlanEntry[] =>
   values.plan
     .filter((entry) => !values.planDone.includes(entry.id))
-    .filter((entry) => values.connections.some((connection) => connection.id === entry.connection && !connection.new && connection.ended === null))
+    .filter((entry) =>
+      values.connections.some(
+        (connection) => connection.id === entry.connection && !connection.new && connection.ended === null,
+      ),
+    )
     .sort((a, b) => a.sent - b.sent);
 
 /**
@@ -96,9 +109,11 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
   const blob = answer.kind === "ok" ? answer.value : null;
   let change: PlanChange | null = null;
   try {
-    const opened = blob?.id === entry.id ? await openPlanChange(open, link.key, link.linkId, entry.id, blob.sealed) : null;
+    const opened =
+      blob?.id === entry.id ? await openPlanChange(open, link.key, link.linkId, entry.id, blob.sealed) : null;
     // A deletion only from the consent that names it: below it, the server's gate notwithstanding, it reads as unopened.
-    if (opened?.kind === "ok" && (opened.change.deleteDecks === undefined || sawDeckDeletes(rt))) change = opened.change;
+    if (opened?.kind === "ok" && (opened.change.deleteDecks === undefined || sawDeckDeletes(rt)))
+      change = opened.change;
   } catch (error) {
     rt.deps.onError?.(error, "connector");
   }
@@ -108,7 +123,13 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
   const values = rt.device.connector;
   const sent = blob?.sent ?? entry.sent;
   const late = values.appliedSent !== null && sent < values.appliedSent;
-  const received: ReceivedChange = { id: entry.id, sent, from: from ? { client: from.client, kind: from.kind } : null, change, late };
+  const received: ReceivedChange = {
+    id: entry.id,
+    sent,
+    from: from ? { client: from.client, kind: from.kind } : null,
+    change,
+    late,
+  };
   // Done in memory from the moment the transaction queues, and written by it onto the value as stored then (as
   // `sentDecks.ts#take`): a listing heard meanwhile lands after the commit and keeps the id done, and nothing read before is
   // written back after.
@@ -127,17 +148,23 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
   } catch (error) {
     // Rolled back: waits again, released after any write that queued meanwhile, with the marks it had before.
     const back = { appliedAt: values.appliedAt, appliedSent: values.appliedSent };
-    await setConnector(rt, { planDone: rt.device.connector.planDone.filter((id) => id !== entry.id), ...back }).catch(() => undefined);
+    await setConnector(rt, { planDone: rt.device.connector.planDone.filter((id) => id !== entry.id), ...back }).catch(
+      () => undefined,
+    );
     rt.deps.onError?.(error, "connector");
     return "waits";
   }
   // Applied is applied: a `DELETE` that fails here waits (`settlePlan`).
-  await deleteInboxEntry(rt, entry.id, "plan", (client, link, id) => client.deletePlanChange(link, id)).catch((error: unknown) => rt.deps.onError?.(error, "connector"));
+  await deleteInboxEntry(rt, entry.id, "plan", (client, link, id) => client.deletePlanChange(link, id)).catch(
+    (error: unknown) => rt.deps.onError?.(error, "connector"),
+  );
   return changed ? "changed" : "settled";
 }
 
 /** The `DELETE`s that waited: each change done that the last listing still names. */
 export async function settlePlan(rt: Runtime): Promise<void> {
   const { plan, planDone } = rt.device.connector;
-  for (const id of planDone) if (plan.some((entry) => entry.id === id)) await deleteInboxEntry(rt, id, "plan", (client, link, entryId) => client.deletePlanChange(link, entryId));
+  for (const id of planDone)
+    if (plan.some((entry) => entry.id === id))
+      await deleteInboxEntry(rt, id, "plan", (client, link, entryId) => client.deletePlanChange(link, entryId));
 }

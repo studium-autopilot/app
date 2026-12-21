@@ -61,8 +61,12 @@ export function expandCalendar(calendar: Calendar, options: ExpandOptions): Expa
     expandEvent(event, overrides.get(event.uid) ?? [], calendar.timezones, options, out);
   }
   // Overrides without their series still happen.
-  for (const [uid, list] of overrides) if (!masters.has(uid)) for (const event of list) expandEvent(event, [], calendar.timezones, options, out, "override");
-  out.occurrences.sort((a, b) => compareText(a.date, b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1) || compareText(a.uid, b.uid));
+  for (const [uid, list] of overrides)
+    if (!masters.has(uid))
+      for (const event of list) expandEvent(event, [], calendar.timezones, options, out, "override");
+  out.occurrences.sort(
+    (a, b) => compareText(a.date, b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1) || compareText(a.uid, b.uid),
+  );
   return out;
 }
 
@@ -79,15 +83,19 @@ function expandEvent(
   };
   const start = event.start;
   if (!start) return warn({ code: "missing-start" });
-  if (!isKnownZone(start.zone, timezones)) return warn({ code: "unknown-timezone", detail: start.zone.kind === "tzid" ? start.zone.tzid : "" });
+  if (!isKnownZone(start.zone, timezones))
+    return warn({ code: "unknown-timezone", detail: start.zone.kind === "tzid" ? start.zone.tzid : "" });
 
   const place = (value: IcsDateTime) => berlinOf(value, timezones);
   const dateOnly = start.minute === null;
   // An EXDATE or RECURRENCE-ID this can't place would silently not apply: say so.
   for (const value of [...event.exdates, ...overrides.flatMap((o) => (o.recurrenceId ? [o.recurrenceId] : []))]) {
-    if (!isKnownZone(value.zone, timezones)) warn({ code: "unknown-timezone", detail: value.zone.kind === "tzid" ? value.zone.tzid : "" });
+    if (!isKnownZone(value.zone, timezones))
+      warn({ code: "unknown-timezone", detail: value.zone.kind === "tzid" ? value.zone.tzid : "" });
   }
-  const byKey = new Map(overrides.flatMap((o) => (o.recurrenceId ? [[keyOf(place(o.recurrenceId), dateOnly), o] as const] : [])));
+  const byKey = new Map(
+    overrides.flatMap((o) => (o.recurrenceId ? [[keyOf(place(o.recurrenceId), dateOnly), o] as const] : [])),
+  );
   const excluded = new Set(event.exdates.map((value) => keyOf(place(value), dateOnly || value.minute === null)));
   const excludedDays = new Set(event.exdates.filter((value) => value.minute === null).map((value) => value.date));
   const used = new Set<IcsEvent>();
@@ -103,7 +111,8 @@ function expandEvent(
     const override = byKey.get(key);
     if (override) used.add(override);
     const occurrence = occurrenceOf(override ?? event, override ? (override.start ?? value) : value, event, timezones);
-    if (occurrence) out.occurrences.push({ ...occurrence, origin: override ? "override" : event.rrule ? "rule" : singleOrigin });
+    if (occurrence)
+      out.occurrences.push({ ...occurrence, origin: override ? "override" : event.rrule ? "rule" : singleOrigin });
   }
   for (const override of overrides) {
     if (used.has(override) || !override.start) continue;
@@ -130,9 +139,10 @@ function instancesOf(
   const { interval, count, until } = parsed.rule;
   // A date-time UNTIL is an instant (Alma writes local time, RFC 5545 asks for UTC); a DATE includes its day.
   const untilZone = until?.zone.kind === "floating" ? start.zone : until?.zone;
-  const untilInstant = until && untilZone && until.minute !== null && start.minute !== null
-    ? instantOf(until.date, until.minute, untilZone, timezones)
-    : null;
+  const untilInstant =
+    until && untilZone && until.minute !== null && start.minute !== null
+      ? instantOf(until.date, until.minute, untilZone, timezones)
+      : null;
   for (let k = 1; count === undefined || k < count; k++) {
     if (k >= MAX_INSTANCES) {
       warn({ code: "unsupported-rule", detail: "instances" });
@@ -150,7 +160,12 @@ function instancesOf(
   return instances;
 }
 
-function occurrenceOf(source: IcsEvent, at: IcsDateTime, master: IcsEvent, timezones: Timezones): Omit<Occurrence, "origin"> | null {
+function occurrenceOf(
+  source: IcsEvent,
+  at: IcsDateTime,
+  master: IcsEvent,
+  timezones: Timezones,
+): Omit<Occurrence, "origin"> | null {
   const cancelled = source.status === "CANCELLED" || master.status === "CANCELLED";
   const base = { uid: master.uid, event: source, cancelled };
   if (at.minute === null) {

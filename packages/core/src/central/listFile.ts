@@ -83,9 +83,7 @@ function idOf(entry: Record<string, unknown>): string | undefined {
 
 function reasonOf(issue: v.BaseIssue<unknown> | undefined): { field: string; code: string } {
   if (!issue) return { field: "", code: "invalid" };
-  const field = (issue.path ?? [])
-    .map((item) => String(item.key))
-    .join(".");
+  const field = (issue.path ?? []).map((item) => String(item.key)).join(".");
   // A missing key is reported with the message of the object around it; say what happened instead.
   if (issue.input === undefined) return { field, code: "missing" };
   return { field, code: CODE.test(issue.message) ? issue.message : "invalid" };

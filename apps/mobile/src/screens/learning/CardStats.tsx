@@ -28,7 +28,12 @@ export function useMaturityMarks(colour: string): Readonly<Record<MaturityKind, 
   const theme = useTheme();
   const middle = theme.mark(colour, "middle");
   const strong = theme.mark(colour, "strong");
-  return { new: { fill: theme.colors.card, edge: middle }, learning: { fill: middle, edge: strong }, young: { fill: middle }, mature: { fill: strong } };
+  return {
+    new: { fill: theme.colors.card, edge: middle },
+    learning: { fill: middle, edge: strong },
+    young: { fill: middle },
+    mature: { fill: strong },
+  };
 }
 
 /**
@@ -77,17 +82,26 @@ export function CardStats({ deckId, label, color }: { deckId: DeckId | null; lab
   const figureRow = figures.length ? <View style={styles.figures}>{figures.map(figure)}</View> : null;
   const bar = (
     <View style={styles.block}>
-      <SegmentBar segments={parts.map((p) => ({ value: p.value, color: marks[p.kind].fill, edge: marks[p.kind].edge }))} />
+      <SegmentBar
+        segments={parts.map((p) => ({ value: p.value, color: marks[p.kind].fill, edge: marks[p.kind].edge }))}
+      />
       <View style={styles.legend}>
         {/* Only the kinds the bar shows: "jung 0" said nothing. */}
-        {parts.filter((p) => p.value > 0).map((p) => (
-          <View key={p.kind} style={styles.entry}>
-            <View style={[styles.swatch, { backgroundColor: marks[p.kind].fill, borderColor: marks[p.kind].edge ?? marks[p.kind].fill }]} />
-            <Txt variant="small" tone="muted" tabular>
-              {`${p.label} ${p.value}`}
-            </Txt>
-          </View>
-        ))}
+        {parts
+          .filter((p) => p.value > 0)
+          .map((p) => (
+            <View key={p.kind} style={styles.entry}>
+              <View
+                style={[
+                  styles.swatch,
+                  { backgroundColor: marks[p.kind].fill, borderColor: marks[p.kind].edge ?? marks[p.kind].fill },
+                ]}
+              />
+              <Txt variant="small" tone="muted" tabular>
+                {`${p.label} ${p.value}`}
+              </Txt>
+            </View>
+          ))}
         {aside ? (
           <Txt variant="small" tone="muted">
             {aside}

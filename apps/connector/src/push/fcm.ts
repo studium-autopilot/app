@@ -61,7 +61,12 @@ export function fcmSender(config: FcmConfig, fetcher: PushFetch, now: () => numb
   }
   async function takeToken(): Promise<string | null> {
     const at = Math.floor(now() / 1000);
-    const assertion = await signJwt(config.key, "RS256", { typ: "JWT" }, { iss: config.email, scope: SCOPE, aud: TOKEN_URL, iat: at, exp: at + 3_600 });
+    const assertion = await signJwt(
+      config.key,
+      "RS256",
+      { typ: "JWT" },
+      { iss: config.email, scope: SCOPE, aud: TOKEN_URL, iat: at, exp: at + 3_600 },
+    );
     const response = await fetcher(TOKEN_URL, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -87,7 +92,11 @@ export function fcmSender(config: FcmConfig, fetcher: PushFetch, now: () => numb
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({
-        message: { token: target.token, data: { request: wake.id, assistant: assistantName(wake.assistant) }, android: { priority: "HIGH", ttl: `${ttlS}s` } },
+        message: {
+          token: target.token,
+          data: { request: wake.id, assistant: assistantName(wake.assistant) },
+          android: { priority: "HIGH", ttl: `${ttlS}s` },
+        },
       }),
     });
     if (response === null) return "failed";

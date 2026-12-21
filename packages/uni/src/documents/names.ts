@@ -4,7 +4,14 @@
  * and goes through `safeFileName`: no "/", ":" or control characters, no leading dot, at most 120 characters and 240 bytes.
  * Siblings never share a name; APFS compares names case- and normalisation-insensitively, so `nameKey` does too.
  */
-import { nfc, printedModuleCode, startsWithCode, withoutPassword, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
+import {
+  nfc,
+  printedModuleCode,
+  startsWithCode,
+  withoutPassword,
+  type ModuleCode,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 import { safeFileName } from "../ilias/fileName";
 
 const MAX_CHARS = 120;
@@ -19,7 +26,13 @@ export type NamingCatalog = Pick<ProgrammeCatalog, "codePrefix">;
  * `<Code> <title>.<ext>`; the code isn't doubled when the title already starts with it as a word of its own, whole or as its
  * handbook prints it ("MA-01 Folien" for MEW-MA-01).
  */
-export function documentFileName(moduleCode: ModuleCode | null, title: string, extension: string | null, id: string, catalog: NamingCatalog): string {
+export function documentFileName(
+  moduleCode: ModuleCode | null,
+  title: string,
+  extension: string | null,
+  id: string,
+  catalog: NamingCatalog,
+): string {
   const clean = withoutPassword(title);
   const base = clean || idFallback(id);
   const prefixed = moduleCode && !namesModule(base, moduleCode, catalog) ? `${moduleCode} ${base}` : base;
@@ -65,7 +78,10 @@ export function uniqueName(name: string, taken: ReadonlySet<string>): string {
 export function newVersionName(name: string): string {
   const { base, tail } = splitExtension(name);
   const suffix = ` (neue Fassung)${tail}`;
-  return safeFileName(base, null, "ILIAS", { maxChars: MAX_CHARS - suffix.length, maxBytes: MAX_BYTES - suffix.length }) + suffix;
+  return (
+    safeFileName(base, null, "ILIAS", { maxChars: MAX_CHARS - suffix.length, maxBytes: MAX_BYTES - suffix.length }) +
+    suffix
+  );
 }
 
 /** True when `name` is `desired` or one of its numbered variants, so a stored name survives a rerun of the allocation. */

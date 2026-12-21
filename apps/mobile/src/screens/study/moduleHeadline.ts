@@ -17,7 +17,12 @@ export type ModuleHeadline =
   | { kind: "planned"; semester: string }
   | { kind: "none" };
 
-export function moduleHeadline(state: ModuleState | undefined, exam: Exam | null, examExpected: boolean, running: boolean): ModuleHeadline {
+export function moduleHeadline(
+  state: ModuleState | undefined,
+  exam: Exam | null,
+  examExpected: boolean,
+  running: boolean,
+): ModuleHeadline {
   const status = state?.status ?? "open";
   if (isDone(status)) return state?.grade !== undefined ? { kind: "grade", grade: state.grade } : { kind: "none" };
   const fact = examFact(exam, status, examExpected);

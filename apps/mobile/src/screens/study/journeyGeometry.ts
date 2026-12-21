@@ -8,7 +8,16 @@
  * diamond keeps its place without a label (a tap on it names it). Pure numbers, so it is tested without a device.
  */
 import { daysBetween, type IsoDate } from "@studium-autopilot/core";
-import { freeIn, nameAll, RING_CLEAR, square, textWidth, type Box, type DiamondLabel, type NameScene } from "./journeyNames";
+import {
+  freeIn,
+  nameAll,
+  RING_CLEAR,
+  square,
+  textWidth,
+  type Box,
+  type DiamondLabel,
+  type NameScene,
+} from "./journeyNames";
 import { GOAL_RADIUS, labelHeight, LINE, pointAt, shape, STATION_RADIUS, type Point, type Track } from "./journeyTrack";
 
 export type { Point } from "./journeyTrack";
@@ -78,7 +87,10 @@ function distanceOf(stops: readonly JourneyStop[], t: Track, date: IsoDate): num
   for (let i = 0; i < stops.length; i++) {
     const stop = stops[i] as JourneyStop;
     if (date <= stop.end) {
-      const share = Math.max(0, Math.min(1, (daysBetween(stop.start, date) + 0.5) / (daysBetween(stop.start, stop.end) + 1)));
+      const share = Math.max(
+        0,
+        Math.min(1, (daysBetween(stop.start, date) + 0.5) / (daysBetween(stop.start, stop.end) + 1)),
+      );
       const a = t.stops[i] as number;
       return a + share * ((t.stops[i + 1] as number) - a);
     }
@@ -89,7 +101,8 @@ function distanceOf(stops: readonly JourneyStop[], t: Track, date: IsoDate): num
 export function journeyLayout(input: JourneyInput): JourneyLayout {
   const { width, scale, stops } = input;
   const n = stops.length;
-  const lineWidth = (lines: readonly [string, string]) => Math.max(textWidth(lines[0], scale), textWidth(lines[1], scale), 40);
+  const lineWidth = (lines: readonly [string, string]) =>
+    Math.max(textWidth(lines[0], scale), textWidth(lines[1], scale), 40);
   const labelWidth = Math.max(...stops.map((s) => lineWidth(s.lines)), lineWidth(input.goal));
   const { mode, track: t, height, below } = shape(width, n, scale, labelWidth);
   const labels = labelHeight(scale);
@@ -105,13 +118,18 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   const stations = stops.map((s, i) => spot(i, s.lines, STATION_RADIUS));
   const goal = spot(n, input.goal, GOAL_RADIUS);
 
-  const taken: Box[] = [...stations.flatMap((s) => [square(s, RING_CLEAR), s.label]), square(goal, GOAL_RADIUS), goal.label];
+  const taken: Box[] = [
+    ...stations.flatMap((s) => [square(s, RING_CLEAR), s.label]),
+    square(goal, GOAL_RADIUS),
+    goal.label,
+  ];
   const freeOf = (occupied: readonly Box[]) => freeIn(width, height, occupied);
 
   // The pin stands beside a station's ring, never on it: a few days into a semester it moves to just past the ring.
   const offPinRing = (at: number) => {
     let d = at;
-    for (const stop of t.stops) if (Math.abs(d - stop) < RING_CLEAR + 6) d = d >= stop ? stop + RING_CLEAR + 6 : stop - RING_CLEAR - 6;
+    for (const stop of t.stops)
+      if (Math.abs(d - stop) < RING_CLEAR + 6) d = d >= stop ? stop + RING_CLEAR + 6 : stop - RING_CLEAR - 6;
     return Math.max(0, Math.min(t.length, d));
   };
   let pinAt = offPinRing(distanceOf(stops, t, input.today));
@@ -120,7 +138,13 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   // behind the pin, the rest ahead of it (review o2: a passed Orientierungsprüfung stood two semesters ahead); where its
   // semester has no room behind the pin (its first weeks), the pin moves on.
   const inSemester = (raw: number) => {
-    const k = Math.max(0, Math.min(t.stops.length - 2, t.stops.findIndex((stop, i) => raw < (t.stops[i + 1] ?? Infinity) && raw >= stop)));
+    const k = Math.max(
+      0,
+      Math.min(
+        t.stops.length - 2,
+        t.stops.findIndex((stop, i) => raw < (t.stops[i + 1] ?? Infinity) && raw >= stop),
+      ),
+    );
     const lo = (t.stops[k] as number) + CLEAR;
     const hi = Math.max(lo, (t.stops[k + 1] ?? t.length) - CLEAR);
     return { lo, hi, at: Math.min(Math.max(raw, lo), hi) };
@@ -138,7 +162,11 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
     const raw = distanceOf(stops, t, milestone.date);
     const { lo, at } = inSemester(raw);
     const nearRing = lo - CLEAR + RING_CLEAR + 6;
-    return { key: milestone.key, label: milestone.label, at: pinned ? Math.max(Math.min(lo, Math.max(nearRing, raw)), Math.min(at, pinAt - behindApart)) : at };
+    return {
+      key: milestone.key,
+      label: milestone.label,
+      at: pinned ? Math.max(Math.min(lo, Math.max(nearRing, raw)), Math.min(at, pinAt - behindApart)) : at,
+    };
   });
   let low = -Infinity;
   for (const p of behind) {
@@ -164,7 +192,12 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   taken.push(...diamondSpots.map((d) => square(d, 7)));
 
   const here = pointAt(t, pinAt);
-  if (input.pin !== null) taken.push(mode === "wave" ? { left: here.x - 12, top: here.y - 31, width: 24, height: 36 } : { left: here.x - 9, top: here.y - 28, width: 18, height: 30 });
+  if (input.pin !== null)
+    taken.push(
+      mode === "wave"
+        ? { left: here.x - 12, top: here.y - 31, width: 24, height: 36 }
+        : { left: here.x - 9, top: here.y - 28, width: 18, height: 30 },
+    );
 
   const course: Box[] = [];
   for (let d = 0; d <= t.length; d += 4) course.push(square(pointAt(t, d), 2));
@@ -185,13 +218,21 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
   const pillOf = (occupied: Box[], text: string): { pill: Box; clear: boolean } => {
     const w = textWidth(text, scale) + 16;
     const h = Math.round(LINE * scale + 4);
-    const lefts = [here.x + 10, here.x - 10 - w, ...[1, 2, 3, 4, 5, 6].flatMap((k) => [here.x + 10 + 12 * k, here.x - 10 - w - 12 * k])];
+    const lefts = [
+      here.x + 10,
+      here.x - 10 - w,
+      ...[1, 2, 3, 4, 5, 6].flatMap((k) => [here.x + 10 + 12 * k, here.x - 10 - w - 12 * k]),
+    ];
     // Right over the pin's head first, where it can only be the pin's (centred, else slid while it still spans the pin); last a
     // row higher, where the diamonds' names took the first.
-    const overHead = [0, 1, -1, 2, -2, 3, -3].map((k) => clampX(here.x - w / 2 + 12 * k, w)).filter((left) => left + 12 <= here.x && left + w - 12 >= here.x);
+    const overHead = [0, 1, -1, 2, -2, 3, -3]
+      .map((k) => clampX(here.x - w / 2 + 12 * k, w))
+      .filter((left) => left + 12 <= here.x && left + w - 12 >= here.x);
     const options: Box[] = [
       ...overHead.map((left) => ({ left, top: here.y - 28 - h, width: w, height: h })),
-      ...[here.y - 20 - h, here.y + 4, here.y - h / 2, here.y - 33 - h].flatMap((top) => lefts.map((left) => ({ left, top, width: w, height: h }))),
+      ...[here.y - 20 - h, here.y + 4, here.y - h / 2, here.y - 33 - h].flatMap((top) =>
+        lefts.map((left) => ({ left, top, width: w, height: h })),
+      ),
     ];
     const found = options.find(freeOf(occupied));
     const pill = found ?? { left: clampX(here.x + 10, w), top: Math.max(0, here.y - 20 - h), width: w, height: h };
@@ -209,7 +250,9 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
     const namesFirst = [...taken];
     const renamed = nameAll(scene, namesFirst, null);
     const second = renamed.every((d) => d.label) ? pillOf(namesFirst, input.pin) : null;
-    return second?.clear ? { diamonds: renamed, pin: { ...here, at: pinAt, pill: second.pill } } : { diamonds: named, pin: { ...here, at: pinAt, pill: first.pill } };
+    return second?.clear
+      ? { diamonds: renamed, pin: { ...here, at: pinAt, pill: second.pill } }
+      : { diamonds: named, pin: { ...here, at: pinAt, pill: first.pill } };
   })();
   const { diamonds, pin } = arranged;
 
@@ -242,7 +285,9 @@ export function journeyLayout(input: JourneyInput): JourneyLayout {
     height: height - dy,
     stations: stations.map((s) => ({ ...up(s), label: upBox(s.label) })),
     goal: { ...up(goal), label: upBox(goal.label) },
-    walked: walked.filter((s) => s.from.x !== s.to.x || s.from.y !== s.to.y).map((s) => ({ from: up(s.from), to: up(s.to) })),
+    walked: walked
+      .filter((s) => s.from.x !== s.to.x || s.from.y !== s.to.y)
+      .map((s) => ({ from: up(s.from), to: up(s.to) })),
     dots: dots.map(up),
     pin: pin ? { ...up(pin), pill: upBox(pin.pill) } : null,
     diamonds: diamonds.map((d) => ({ ...up(d), label: d.label ? upBox(d.label) : null })),

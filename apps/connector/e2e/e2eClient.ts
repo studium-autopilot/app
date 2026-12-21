@@ -5,7 +5,11 @@
  */
 import { readFileSync } from "node:fs";
 import { auth, type OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
-import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
+import type {
+  OAuthClientInformationMixed,
+  OAuthClientMetadata,
+  OAuthTokens,
+} from "@modelcontextprotocol/sdk/shared/auth.js";
 import { expect } from "vitest";
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 
@@ -22,7 +26,13 @@ export class Provider implements OAuthClientProvider {
   authorizationUrl: URL | null = null;
   readonly redirectUrl = "http://127.0.0.1:53682/callback";
   get clientMetadata(): OAuthClientMetadata {
-    return { client_name: "phase-2 e2e", redirect_uris: [this.redirectUrl], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" };
+    return {
+      client_name: "phase-2 e2e",
+      redirect_uris: [this.redirectUrl],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+    };
   }
   clientInformation = () => this.info;
   saveClientInformation = (info: OAuthClientInformationMixed) => void (this.info = info);
@@ -54,12 +64,18 @@ export async function signIn(url: URL, code: string): Promise<URL> {
 }
 
 /** The app's calls on the link: its credential, JSON when there is a body, and any announcement headers. */
-export const appCaller = (state: State) => (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
-  fetch(`${BASE}${path}`, {
-    method,
-    headers: { authorization: `Bearer ${state.credential}`, ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+export const appCaller =
+  (state: State) =>
+  (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
+    fetch(`${BASE}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${state.credential}`,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+        ...headers,
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
 
 /**
  * A further client connected to the link with a new pairing code (waiting out the 30 s between codes if the last step just made
@@ -76,11 +92,17 @@ export async function newConnection(state: State) {
   const provider = new Provider();
   expect(await auth(provider, { serverUrl: state.connector })).toBe("REDIRECT");
   const back = await signIn(provider.authorizationUrl as URL, ((await issued.json()) as { code: string }).code);
-  expect(await auth(provider, { serverUrl: state.connector, authorizationCode: back.searchParams.get("code") ?? "" })).toBe("AUTHORIZED");
+  expect(
+    await auth(provider, { serverUrl: state.connector, authorizationCode: back.searchParams.get("code") ?? "" }),
+  ).toBe("AUTHORIZED");
   const mcp = async (method: string, params: Record<string, unknown>) => {
     const answer = await fetch(`${BASE}/mcp`, {
       method: "POST",
-      headers: { authorization: `Bearer ${provider.saved?.access_token}`, "content-type": "application/json", "mcp-protocol-version": "2025-06-18" },
+      headers: {
+        authorization: `Bearer ${provider.saved?.access_token}`,
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+      },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     return ((await answer.json()) as { result: Record<string, unknown> }).result;

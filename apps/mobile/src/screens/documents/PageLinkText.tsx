@@ -16,7 +16,15 @@ const same = (text: string) => text;
  * opens that file or folder. `shown` sets each run's text for the screen (a table's dates, soft hyphens); `line`, how long a
  * link the line holds whole (`linkName`, a body line's unless given). Goes inside a `Txt`, whose size and colour the runs take.
  */
-export function RunsText({ runs, shown = same, line }: { runs: readonly WeekRun[]; shown?: (text: string) => string; line?: number }) {
+export function RunsText({
+  runs,
+  shown = same,
+  line,
+}: {
+  runs: readonly WeekRun[];
+  shown?: (text: string) => string;
+  line?: number;
+}) {
   return (
     <>
       {runs.map((run, index) => (

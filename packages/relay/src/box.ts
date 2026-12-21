@@ -11,7 +11,12 @@ const TAG_BYTES = 16;
 /** Version byte, IV and tag: what sealing adds. */
 export const BOX_OVERHEAD = 1 + IV_BYTES + TAG_BYTES;
 
-export async function sealBox(platform: RelayPlatform, key: Uint8Array, plain: Uint8Array, aad: Uint8Array): Promise<Uint8Array> {
+export async function sealBox(
+  platform: RelayPlatform,
+  key: Uint8Array,
+  plain: Uint8Array,
+  aad: Uint8Array,
+): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
   const sealed = await platform.crypto.aesGcmEncrypt(key, iv, plain, aad);
   const box = new Uint8Array(1 + IV_BYTES + sealed.length);
@@ -25,9 +30,19 @@ export async function sealBox(platform: RelayPlatform, key: Uint8Array, plain: U
 export type BoxFailure = "format" | "version" | "auth";
 export type BoxOpen = { kind: "ok"; plain: Uint8Array } | { kind: "failed"; reason: BoxFailure };
 
-export async function openBox(platform: RelayPlatform, key: Uint8Array, box: Uint8Array, aad: Uint8Array): Promise<BoxOpen> {
+export async function openBox(
+  platform: RelayPlatform,
+  key: Uint8Array,
+  box: Uint8Array,
+  aad: Uint8Array,
+): Promise<BoxOpen> {
   if (box.length < BOX_OVERHEAD) return { kind: "failed", reason: "format" };
   if (box[0] !== BOX_VERSION) return { kind: "failed", reason: "version" };
-  const plain = await platform.crypto.aesGcmDecrypt(key, box.subarray(1, 1 + IV_BYTES), box.subarray(1 + IV_BYTES), aad);
+  const plain = await platform.crypto.aesGcmDecrypt(
+    key,
+    box.subarray(1, 1 + IV_BYTES),
+    box.subarray(1 + IV_BYTES),
+    aad,
+  );
   return plain === null ? { kind: "failed", reason: "auth" } : { kind: "ok", plain };
 }

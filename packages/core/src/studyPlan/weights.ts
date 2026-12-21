@@ -17,7 +17,11 @@ export function relevanceLevel(inPastExams: number | null, pastExams: number | n
   return share >= 0.75 ? "more" : share <= 0.25 ? "less" : "normal";
 }
 
-export function timeLevel(chapter: { inPastExams: number | null }, pastExams: number | null, enabled: boolean): TimeLevel {
+export function timeLevel(
+  chapter: { inPastExams: number | null },
+  pastExams: number | null,
+  enabled: boolean,
+): TimeLevel {
   return (enabled && relevanceLevel(chapter.inPastExams, pastExams)) || "normal";
 }
 

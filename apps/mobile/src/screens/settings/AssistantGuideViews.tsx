@@ -1,7 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button, Card, CopyButton, Icon, ICON, Row, RowGroup, SPACE, Txt, useLayout, useTheme } from "../../ui";
-import { FIRST_QUESTIONS, GUIDES, OPTIONAL_CHOICES, shotFor, STANDARD_CHOICES, type AssistantChoice } from "./assistantGuide";
+import {
+  FIRST_QUESTIONS,
+  GUIDES,
+  OPTIONAL_CHOICES,
+  shotFor,
+  STANDARD_CHOICES,
+  type AssistantChoice,
+} from "./assistantGuide";
 import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";
 import { TerminalShot } from "./TerminalShot";
@@ -17,7 +24,13 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
     <>
       <RowGroup>
         {STANDARD_CHOICES.map((choice) => (
-          <Row key={choice} title={GUIDES[choice].name} meta={GUIDES[choice].where} end={{ kind: "chevron" }} onPress={() => onPick(choice)} />
+          <Row
+            key={choice}
+            title={GUIDES[choice].name}
+            meta={GUIDES[choice].where}
+            end={{ kind: "chevron" }}
+            onPress={() => onPick(choice)}
+          />
         ))}
       </RowGroup>
       <RowGroup>
@@ -29,7 +42,13 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
         />
         {moreOpen
           ? OPTIONAL_CHOICES.map((choice) => (
-              <Row key={choice} title={GUIDES[choice].name} meta={GUIDES[choice].where} end={{ kind: "chevron" }} onPress={() => onPick(choice)} />
+              <Row
+                key={choice}
+                title={GUIDES[choice].name}
+                meta={GUIDES[choice].where}
+                end={{ kind: "chevron" }}
+                onPress={() => onPick(choice)}
+              />
             ))
           : null}
       </RowGroup>
@@ -42,14 +61,30 @@ export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) =>
  * from the phone, the vendor's own guide for when its menus moved, the drawn dialog/menu or terminal with the step's command,
  * the values to copy into the assistant, a second way for the few who need it, and "Weiter".
  */
-export function AssistantStep({ choice, n, url, busy, onNext }: { choice: AssistantChoice; n: number; url: string; busy: boolean; onNext: () => void }) {
+export function AssistantStep({
+  choice,
+  n,
+  url,
+  busy,
+  onNext,
+}: {
+  choice: AssistantChoice;
+  n: number;
+  url: string;
+  busy: boolean;
+  onNext: () => void;
+}) {
   const guide = GUIDES[choice];
   const step = guide.steps[n - 1];
   const { pad, regular, largeText } = useLayout();
   if (!step) return null;
   const shot = shotFor(choice, n);
   const command = step.command?.(url);
-  const picture = shot ? <GuideShot shot={shot} url={url} step={n} /> : command ? <TerminalShot command={command} url={url} /> : null;
+  const picture = shot ? (
+    <GuideShot shot={shot} url={url} step={n} />
+  ) : command ? (
+    <TerminalShot command={command} url={url} />
+  ) : null;
   const sideBySide = Boolean(picture) && regular && !largeText;
   const words = (
     <View style={[styles.words, sideBySide ? { paddingLeft: pad } : { paddingHorizontal: pad }]}>
@@ -60,9 +95,24 @@ export function AssistantStep({ choice, n, url, busy, onNext }: { choice: Assist
           </Txt>
         ))}
       </View>
-      {step.open ? <Button label={step.open.label} icon="safari" small onPress={() => void Linking.openURL(step.open?.url ?? "")} style={styles.start} /> : null}
+      {step.open ? (
+        <Button
+          label={step.open.label}
+          icon="safari"
+          small
+          onPress={() => void Linking.openURL(step.open?.url ?? "")}
+          style={styles.start}
+        />
+      ) : null}
       {guide.help ? (
-        <Button label={guide.help.label} icon="safari" variant="quiet" small onPress={() => void Linking.openURL(guide.help?.url ?? "")} style={styles.help} />
+        <Button
+          label={guide.help.label}
+          icon="safari"
+          variant="quiet"
+          small
+          onPress={() => void Linking.openURL(guide.help?.url ?? "")}
+          style={styles.help}
+        />
       ) : null}
     </View>
   );
@@ -97,7 +147,13 @@ function CopyRow({ label, text, shown, divider }: { label: string; text: string;
   const { colors } = useTheme();
   const { pad } = useLayout();
   return (
-    <View style={[styles.copy, { paddingHorizontal: pad }, divider ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border } : null]}>
+    <View
+      style={[
+        styles.copy,
+        { paddingHorizontal: pad },
+        divider ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border } : null,
+      ]}
+    >
       <View style={styles.copyText}>
         <Txt variant="meta" tone="muted">
           {label}
@@ -137,7 +193,15 @@ export function Pictured({ picture, words }: { picture: ReactNode; words: ReactN
  * The end of the guide, once the assistant's connection came: who is connected, how to switch it on in a chat and what to ask
  * first. The "Warst du das?" alert (`useConnectionAlerts`) comes over it, as anywhere in the app.
  */
-export function AssistantDone({ choice, names, onDone }: { choice: AssistantChoice; names: string; onDone: () => void }) {
+export function AssistantDone({
+  choice,
+  names,
+  onDone,
+}: {
+  choice: AssistantChoice;
+  names: string;
+  onDone: () => void;
+}) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   return (
@@ -183,7 +247,14 @@ const styles = StyleSheet.create({
   picture: { flex: 7 },
   besideWords: { flex: 5 },
   done: { alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.m },
-  seal: { width: SEAL, height: SEAL, borderRadius: SEAL / 2, alignItems: "center", justifyContent: "center", marginBottom: SPACE.s },
+  seal: {
+    width: SEAL,
+    height: SEAL,
+    borderRadius: SEAL / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: SPACE.s,
+  },
   questions: { gap: SPACE.m },
   question: { borderLeftWidth: 3, paddingLeft: SPACE.m },
 });

@@ -6,4 +6,3 @@
 export function dismissedByHand(platform: string, wasVisible: boolean, visible: boolean): boolean {
   return platform !== "ios" && wasVisible && !visible;
 }
-

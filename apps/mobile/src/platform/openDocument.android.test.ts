@@ -22,7 +22,8 @@ vi.mock("../native/documentFiles.android", () => ({
 const { openDocument, shareDocuments } = await import("./openDocument.android");
 
 const TREE = "content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FStudium%20Autopilot";
-const doc = (name: string) => `${TREE}/document/primary%3ADocuments%2FStudium%20Autopilot%2FE230%2F${encodeURIComponent(name)}`;
+const doc = (name: string) =>
+  `${TREE}/document/primary%3ADocuments%2FStudium%20Autopilot%2FE230%2F${encodeURIComponent(name)}`;
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Android's openDocument", () => {

@@ -1,8 +1,43 @@
-import { CAMPUS_LINK_DOMAINS, isAllowedLink, type BerlinTime, type Contact, type Person } from "@studium-autopilot/core";
+import {
+  CAMPUS_LINK_DOMAINS,
+  isAllowedLink,
+  type BerlinTime,
+  type Contact,
+  type Person,
+} from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
-import { addressLine, caption, contactActions, hoursDetail, hoursLabel, keepNumbers, mailUrl, mapsHint, openAddress, showsAudiences, SLOT_WORD, slotLines, telUrl, todayLabel } from "./contactText";
-import { Button, Card, DenseRow, Icon, ICON, joinParts, partRuns, PRESSED_OPACITY, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
+import {
+  addressLine,
+  caption,
+  contactActions,
+  hoursDetail,
+  hoursLabel,
+  keepNumbers,
+  mailUrl,
+  mapsHint,
+  openAddress,
+  showsAudiences,
+  SLOT_WORD,
+  slotLines,
+  telUrl,
+  todayLabel,
+} from "./contactText";
+import {
+  Button,
+  Card,
+  DenseRow,
+  Icon,
+  ICON,
+  joinParts,
+  partRuns,
+  PRESSED_OPACITY,
+  SPACE,
+  TAP,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 
 /** A link from the bundled directory opens only on its allowed hosts, as every link the app opens (docs/central-data.md). */
 export function openCampusLink(url: string): void {
@@ -44,7 +79,9 @@ export function ContactRow({ contact, now }: { contact: Contact; now: BerlinTime
         meta={caption(contact.about)}
         end={{ kind: "disclosure", open }}
         onPress={() => setOpen((was) => !was)}
-        accessibilityLabel={[contact.name, today, contact.about, open ? "Angaben schließen" : "Angaben öffnen"].filter(Boolean).join(", ")}
+        accessibilityLabel={[contact.name, today, contact.about, open ? "Angaben schließen" : "Angaben öffnen"]
+          .filter(Boolean)
+          .join(", ")}
       />
       {open ? (
         <View style={[styles.details, { paddingHorizontal: pad, paddingBottom: pad }]}>
@@ -71,7 +108,13 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
             </Txt>
             <View style={styles.times}>
               {slotLines(hours, now).map((line) => (
-                <Txt key={line.text} variant="meta" tone={line.state ? "accentText" : "text"} weight={line.state ? "semibold" : undefined} tabular>
+                <Txt
+                  key={line.text}
+                  variant="meta"
+                  tone={line.state ? "accentText" : "text"}
+                  weight={line.state ? "semibold" : undefined}
+                  tabular
+                >
                   {partRuns([line.text, line.state && SLOT_WORD[line.state]]).join("")}
                 </Txt>
               ))}
@@ -84,7 +127,9 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
           </View>
         );
       })}
-      {contact.people?.map((person) => <PersonLine key={person.name} person={person} />)}
+      {contact.people?.map((person) => (
+        <PersonLine key={person.name} person={person} />
+      ))}
       <Pressable
         onPress={() => void openAddress(contact.address, Platform.OS, (url) => Linking.openURL(url))}
         accessibilityRole="link"
@@ -99,10 +144,28 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
         <Icon name="map" size={ICON.symbol} color={colors.faint} />
       </Pressable>
       <View style={styles.actions}>
-        {actions.booking ? <Button label="Termin buchen" icon="calendar.badge.plus" variant="recommended" small onPress={() => openCampusLink(actions.booking!)} /> : null}
-        {actions.email ? <Button label="E-Mail" icon="envelope" small onPress={() => void Linking.openURL(mailUrl(actions.email!))} /> : null}
-        {actions.phone ? <Button label="Anrufen" icon="phone" small onPress={() => void Linking.openURL(telUrl(actions.phone!))} /> : null}
-        <Button label="Webseite" icon="safari" small onPress={() => openCampusLink(contact.web)} accessibilityLabel={`Webseite: ${contact.name}`} />
+        {actions.booking ? (
+          <Button
+            label="Termin buchen"
+            icon="calendar.badge.plus"
+            variant="recommended"
+            small
+            onPress={() => openCampusLink(actions.booking!)}
+          />
+        ) : null}
+        {actions.email ? (
+          <Button label="E-Mail" icon="envelope" small onPress={() => void Linking.openURL(mailUrl(actions.email!))} />
+        ) : null}
+        {actions.phone ? (
+          <Button label="Anrufen" icon="phone" small onPress={() => void Linking.openURL(telUrl(actions.phone!))} />
+        ) : null}
+        <Button
+          label="Webseite"
+          icon="safari"
+          small
+          onPress={() => openCampusLink(contact.web)}
+          accessibilityLabel={`Webseite: ${contact.name}`}
+        />
       </View>
     </>
   );

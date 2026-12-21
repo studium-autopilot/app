@@ -60,10 +60,12 @@ export const today = (deps: Pick<RelayDeps, "clock">): IsoDate => berlinToday(de
 export const utcDay = (deps: Pick<RelayDeps, "clock">): IsoDate => fromDayNumber(Math.floor(deps.clock.now() / DAY_MS));
 
 /** 00:00 UTC after now: the relay's day budgets reset then. */
-export const nextUtcMidnight = (deps: Pick<RelayDeps, "clock">): number => (Math.floor(deps.clock.now() / DAY_MS) + 1) * DAY_MS;
+export const nextUtcMidnight = (deps: Pick<RelayDeps, "clock">): number =>
+  (Math.floor(deps.clock.now() / DAY_MS) + 1) * DAY_MS;
 
 /** Seconds until `at`, at least 1, for `retry-after`. */
-export const secondsUntil = (deps: Pick<RelayDeps, "clock">, at: number): string => String(Math.max(1, Math.ceil((at - deps.clock.now()) / 1000)));
+export const secondsUntil = (deps: Pick<RelayDeps, "clock">, at: number): string =>
+  String(Math.max(1, Math.ceil((at - deps.clock.now()) / 1000)));
 
 /** Seconds until the next Berlin midnight, for `retry-after` on a day's cap. */
 export const untilTomorrow = (deps: Pick<RelayDeps, "clock">): string =>

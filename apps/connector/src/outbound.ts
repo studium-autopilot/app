@@ -4,9 +4,22 @@
  * bounce to a private one), at most `METADATA_MAX_BYTES` read, at most `METADATA_TIMEOUT_MS` in all, no cookies or credentials.
  * Central data is fetched only from its own host, the Studierendenwerk's meal plans only as exactly a canteen's feed URL.
  */
-import { METADATA_MAX_BYTES, METADATA_TIMEOUT_MS, type MetadataFetch, type MetadataFetcher } from "@studium-autopilot/connector";
+import {
+  METADATA_MAX_BYTES,
+  METADATA_TIMEOUT_MS,
+  type MetadataFetch,
+  type MetadataFetcher,
+} from "@studium-autopilot/connector";
 import { CENTRAL_BASE_URL, type Clock, type HttpBytes } from "@studium-autopilot/core";
-import { CANTEENS, CODE_URL, MENSA_HOST, UniError, type Sleep, type Throttle, type Transport } from "@studium-autopilot/uni";
+import {
+  CANTEENS,
+  CODE_URL,
+  MENSA_HOST,
+  UniError,
+  type Sleep,
+  type Throttle,
+  type Transport,
+} from "@studium-autopilot/uni";
 
 type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
@@ -56,13 +69,19 @@ export async function readCapped(response: Request | Response, max: number): Pro
   return out;
 }
 
-const isTimeout = (error: unknown) => error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+const isTimeout = (error: unknown) =>
+  error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
 
 export function metadataFetcher(fetch: Fetch): MetadataFetcher {
   return {
     async get(url): Promise<MetadataFetch> {
       try {
-        const response = await fetch(url, { method: "GET", redirect: "manual", headers: { accept: "application/json" }, signal: AbortSignal.timeout(METADATA_TIMEOUT_MS) });
+        const response = await fetch(url, {
+          method: "GET",
+          redirect: "manual",
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(METADATA_TIMEOUT_MS),
+        });
         // "manual" gives the 3xx itself (Workers) or an opaque redirect with status 0 (browsers' fetch).
         if (response.status === 0 || (response.status >= 300 && response.status < 400)) {
           await response.body?.cancel();
@@ -82,8 +101,15 @@ export function metadataFetcher(fetch: Fetch): MetadataFetcher {
 export function centralGet(fetch: Fetch): (url: string) => Promise<HttpBytes> {
   return async (url) => {
     if (!url.startsWith(CENTRAL_BASE_URL)) throw new Error("Not the central data.");
-    const response = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(CENTRAL_TIMEOUT_MS) });
-    const bytes = response.status === 200 ? await readCapped(response, CENTRAL_MAX_BYTES) : (await response.body?.cancel(), new Uint8Array());
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(CENTRAL_TIMEOUT_MS),
+    });
+    const bytes =
+      response.status === 200
+        ? await readCapped(response, CENTRAL_MAX_BYTES)
+        : (await response.body?.cancel(), new Uint8Array());
     if (bytes === null) throw new Error("Central file too large.");
     return { status: response.status, bytes };
   };
@@ -93,7 +119,9 @@ export function centralGet(fetch: Fetch): (url: string) => Promise<HttpBytes> {
 export const mensaUserAgent = (version: string) => `StudiumAutopilot-Connector/${version} (+${CODE_URL})`;
 
 const FEEDS = new Set(CANTEENS.map((canteen) => canteen.feed));
-const FEED_URL = new RegExp(`^https://${MENSA_HOST.replace(/\./g, "[.]")}/wp-json/mealplans/v1/canteens/([0-9]{1,6})[?]lang=de&t=[0-9]{1,12}$`);
+const FEED_URL = new RegExp(
+  `^https://${MENSA_HOST.replace(/\./g, "[.]")}/wp-json/mealplans/v1/canteens/([0-9]{1,6})[?]lang=de&t=[0-9]{1,12}$`,
+);
 
 /** Exactly one canteen's feed as `mealPlanUrl` writes it: the host, the path with a known feed number, `lang=de` and the minute. */
 export function isMensaFeedUrl(url: string): boolean {
@@ -111,14 +139,20 @@ export function mensaTransport(fetch: Fetch): Transport {
   return {
     async text(request) {
       const host = MENSA_HOST;
-      if (request.method !== "GET" || request.body !== null || !isMensaFeedUrl(request.url)) throw new UniError("blocked-host", { host });
+      if (request.method !== "GET" || request.body !== null || !isMensaFeedUrl(request.url))
+        throw new UniError("blocked-host", { host });
       if (request.signal?.aborted) throw new UniError("aborted", { host });
       const headers = { accept: "application/json", "user-agent": request.headers["user-agent"] ?? "" };
       const max = Math.min(request.maxBytes, MENSA_MAX_BYTES);
       let response: Response;
       let bytes: Uint8Array | null;
       try {
-        response = await fetch(request.url, { method: "GET", redirect: "manual", headers, signal: AbortSignal.timeout(Math.min(request.timeoutMs, MENSA_TIMEOUT_MS)) });
+        response = await fetch(request.url, {
+          method: "GET",
+          redirect: "manual",
+          headers,
+          signal: AbortSignal.timeout(Math.min(request.timeoutMs, MENSA_TIMEOUT_MS)),
+        });
         bytes = await readCapped(response, max);
       } catch (error) {
         throw new UniError(isTimeout(error) ? "timeout" : "network", { host });
@@ -128,7 +162,12 @@ export function mensaTransport(fetch: Fetch): Transport {
       response.headers.forEach((value, name) => {
         if (name.toLowerCase() !== "set-cookie") answer[name.toLowerCase()] = value;
       });
-      return { status: response.status, url: request.url, headers: answer, body: new TextDecoder("utf-8", { fatal: false }).decode(bytes) };
+      return {
+        status: response.status,
+        url: request.url,
+        headers: answer,
+        body: new TextDecoder("utf-8", { fatal: false }).decode(bytes),
+      };
     },
     download: async () => {
       throw new UniError("blocked-host", { host: MENSA_HOST });

@@ -7,11 +7,18 @@ describe("TSV import and merge", () => {
   it("parses Quizlet and Anki TSV exports with headers, HTML, and quotes", () => {
     const q = parseTsv("Angebot\tsupply\n\nPreis\t\n");
     expect(q.notes.map((n) => [n.front, n.back])).toEqual([["Angebot", "supply"]]);
-    expect(q.warnings).toEqual([{ code: "emptyRow", line: 2 }, { code: "missingBack", line: 3 }]);
+    expect(q.warnings).toEqual([
+      { code: "emptyRow", line: 2 },
+      { code: "missingBack", line: 3 },
+    ]);
 
     const anki = [
-      "#separator:tab", "#html:true", "#guid column:1", "#notetype column:2", "#deck column:3",
-      'a1B2\tBasic\tX100\tWhat is <b>GDP</b>?\tGross<br>product &amp; more',
+      "#separator:tab",
+      "#html:true",
+      "#guid column:1",
+      "#notetype column:2",
+      "#deck column:3",
+      "a1B2\tBasic\tX100\tWhat is <b>GDP</b>?\tGross<br>product &amp; more",
       'z7\tCloze\tX100\tThe {{c1::cost}} <img src="x.png">\tExtra',
     ].join("\n");
     const r = parseTsv(anki);
@@ -31,16 +38,29 @@ describe("TSV import and merge", () => {
     ];
     let n = 0;
     const newId = () => `k9${String(++n).padStart(5, "0")}`;
-    const plan = planImport(existing, [
-      { kind: "basic", front: "Q1", back: "A1 fixed", id: "k000001", chapter: null },
-      { kind: "basic", front: "q2", back: "A2", id: null, chapter: "Ch" },
-      { kind: "basic", front: "Renamed", back: "x", id: null, sourceKey: "anki:g1", chapter: null },
-      { kind: "basic", front: "New", back: "N", id: null, chapter: null },
-    ], newId);
-    expect(plan.update.map((u) => [u.id, u.back])).toEqual([["k000001", "A1 fixed"], ["k000002", "A2"], ["k000004", "x"]]);
+    const plan = planImport(
+      existing,
+      [
+        { kind: "basic", front: "Q1", back: "A1 fixed", id: "k000001", chapter: null },
+        { kind: "basic", front: "q2", back: "A2", id: null, chapter: "Ch" },
+        { kind: "basic", front: "Renamed", back: "x", id: null, sourceKey: "anki:g1", chapter: null },
+        { kind: "basic", front: "New", back: "N", id: null, chapter: null },
+      ],
+      newId,
+    );
+    expect(plan.update.map((u) => [u.id, u.back])).toEqual([
+      ["k000001", "A1 fixed"],
+      ["k000002", "A2"],
+      ["k000004", "x"],
+    ]);
     expect(plan.add.map((a) => [a.id, a.front, a.position])).toEqual([["k900001", "New", 4]]);
 
-    const same = planImport(existing, parseCardText("Q1 :: A1 ^k000001\n\nOther :: card ^k0000ff").notes, newId, (id) => id === "k0000ff");
+    const same = planImport(
+      existing,
+      parseCardText("Q1 :: A1 ^k000001\n\nOther :: card ^k0000ff").notes,
+      newId,
+      (id) => id === "k0000ff",
+    );
     expect(same.unchanged).toBe(1);
     expect(same.add[0]?.id).toMatch(/^k9/);
   });

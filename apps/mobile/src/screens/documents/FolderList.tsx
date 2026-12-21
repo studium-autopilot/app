@@ -8,7 +8,17 @@ import { count, DenseRow, Icon, ICON, RowGroup, SPACE, useLayout, useTheme } fro
 import { SelectionBar } from "./SelectionBar";
 import { FileRowView, plainFileTitle } from "./FileRowView";
 import { shelfName, type RareKinds } from "./folderKinds";
-import { columnSplit, groupRuns, inlineFolder, labelGroups, latestFirst, type ListPart, repeatsFirstRow, solutionsLast, untitledFirst } from "./folderLayout";
+import {
+  columnSplit,
+  groupRuns,
+  inlineFolder,
+  labelGroups,
+  latestFirst,
+  type ListPart,
+  repeatsFirstRow,
+  solutionsLast,
+  untitledFirst,
+} from "./folderLayout";
 import { folderLine } from "./folderText";
 import { useRareRows } from "./RareRows";
 import type { SessionShelf } from "./sessionCells";
@@ -63,7 +73,19 @@ export interface FolderListProps {
  * them numbered week by week stands latest first (`latestFirst`). On a wide iPad a group of six or more rows stands in two columns, at the
  * standard text sizes.
  */
-export function FolderList({ contents, sessions, shelf, items: material, rare, today, selecting, selected, onSelected, onFolder, roomy = true }: FolderListProps) {
+export function FolderList({
+  contents,
+  sessions,
+  shelf,
+  items: material,
+  rare,
+  today,
+  selecting,
+  selected,
+  onSelected,
+  onFolder,
+  roomy = true,
+}: FolderListProps) {
   const actions = useFileActions();
   const { colors } = useTheme();
   const { markChangesSeen } = useActions();
@@ -91,7 +113,16 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
   const note = (key: string, description: string) => weight.set(key, description ? 1.1 : 1);
   const folderRow = (folder: FolderRow) => {
     note(`folder:${folder.id}`, folder.description);
-    return <FolderEntryRow key={`folder:${folder.id}`} folder={folder} today={today} inList roomy={roomy} onPress={() => open(folder)} />;
+    return (
+      <FolderEntryRow
+        key={`folder:${folder.id}`}
+        folder={folder}
+        today={today}
+        inList
+        roomy={roomy}
+        onPress={() => open(folder)}
+      />
+    );
   };
   const fileRow = (file: FileRow) => {
     note(`file:${file.id}`, file.description);
@@ -118,7 +149,9 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
   // A subfolder's own name, its page's title; a course's top folder is its module page and names its own rows "Weitere".
   const pageTitle = contents.ancestors.length ? folderLine(contents.folder, today).title : null;
   // Runs of rows in ILIAS order; a small folder of files is a group of its own under its name.
-  const groups: { key: string; label?: string; inline?: boolean; plain?: boolean; rows: ReactElement[] }[] = [{ key: "start", rows: [] }];
+  const groups: { key: string; label?: string; inline?: boolean; plain?: boolean; rows: ReactElement[] }[] = [
+    { key: "start", rows: [] },
+  ];
   const shownFiles = [...contents.files];
   let rows = groups[0]?.rows ?? [];
   rows.push(...(sessions?.rows ?? []).map((cell) => folderRow(cell.folder)));
@@ -144,7 +177,13 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
     const inner = folder ? documents.folder(folder.id) : null;
     if (folder && inner && inlineFolder(folder, inner)) {
       const [first] = inner.files;
-      groups.push({ key: folder.id, label: folder.title, inline: true, plain: repeatsFirstRow(folder.title, first ? plainFileTitle(first) : undefined), rows: inner.files.map(fileRow) });
+      groups.push({
+        key: folder.id,
+        label: folder.title,
+        inline: true,
+        plain: repeatsFirstRow(folder.title, first ? plainFileTitle(first) : undefined),
+        rows: inner.files.map(fileRow),
+      });
       shownFiles.push(...inner.files);
       rows = [];
       groups.push({ key: `after:${folder.id}`, rows });
@@ -169,8 +208,20 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
   if (start && startName) start.label = startName;
   return (
     <View style={styles.wrap}>
-      {selecting && shownFiles.length ? <SelectionBar chosen={shownFiles.filter((f) => selected.has(f.id))} onSelected={onSelected} /> : null}
-      {groupRuns(untitledFirst(solutionsLast(labelGroups(groups.filter((group) => group.rows.length), pageTitle ?? "Weitere")), pageTitle)).map((run) =>
+      {selecting && shownFiles.length ? (
+        <SelectionBar chosen={shownFiles.filter((f) => selected.has(f.id))} onSelected={onSelected} />
+      ) : null}
+      {groupRuns(
+        untitledFirst(
+          solutionsLast(
+            labelGroups(
+              groups.filter((group) => group.rows.length),
+              pageTitle ?? "Weitere",
+            ),
+          ),
+          pageTitle,
+        ),
+      ).map((run) =>
         run.length > 1 && twoUp ? (
           <View key={run[0]?.key} style={styles.pairs}>
             {latestFirst(run).map((group) => (
@@ -184,7 +235,8 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
         ) : (
           latestFirst(run).map((group) => {
             const columns = columnsOf(group.rows);
-            const split = columns === 2 ? columnSplit(group.rows.map((row) => weight.get(String(row.key)) ?? 1)) : undefined;
+            const split =
+              columns === 2 ? columnSplit(group.rows.map((row) => weight.get(String(row.key)) ?? 1)) : undefined;
             return (
               <RowGroup key={group.key} label={group.plain ? undefined : group.label} columns={columns} split={split}>
                 {group.rows}

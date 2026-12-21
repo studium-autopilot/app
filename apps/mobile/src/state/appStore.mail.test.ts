@@ -32,7 +32,10 @@ describe("the Postfach's access", () => {
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
     await store.actions.saveUniLogin("demo", "x");
-    const one = await store.actions.cacheMailAttachment("Merkblatt: Prüfung/Anmeldung.pdf", new Uint8Array([37, 80, 68, 70]));
+    const one = await store.actions.cacheMailAttachment(
+      "Merkblatt: Prüfung/Anmeldung.pdf",
+      new Uint8Array([37, 80, 68, 70]),
+    );
     expect(one.path).toMatch(/^tmp\/postfach\/[a-z0-9]+\/Merkblatt - Prüfung-Anmeldung\.pdf$/);
     expect(existsSync(join(env.root, one.path))).toBe(true);
     await store.actions.clearMailAttachments([one.path]);

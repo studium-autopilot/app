@@ -39,8 +39,10 @@ function hyphenateWord(word: string): string {
   longWords ??= createHyphenator(GERMAN, { minWordLength: MIN_WORD });
   const pieces = longWords(word).split(SOFT_HYPHEN);
   // The patterns allow two letters at either end; merge such an end piece into its neighbour.
-  while (pieces.length > 1 && (pieces[0] ?? "").length < MIN_SIDE) pieces.splice(0, 2, `${pieces[0] ?? ""}${pieces[1] ?? ""}`);
-  while (pieces.length > 1 && (pieces[pieces.length - 1] ?? "").length < MIN_SIDE) pieces.splice(-2, 2, `${pieces[pieces.length - 2] ?? ""}${pieces[pieces.length - 1] ?? ""}`);
+  while (pieces.length > 1 && (pieces[0] ?? "").length < MIN_SIDE)
+    pieces.splice(0, 2, `${pieces[0] ?? ""}${pieces[1] ?? ""}`);
+  while (pieces.length > 1 && (pieces[pieces.length - 1] ?? "").length < MIN_SIDE)
+    pieces.splice(-2, 2, `${pieces[pieces.length - 2] ?? ""}${pieces[pieces.length - 1] ?? ""}`);
   return pieces.join(SOFT_HYPHEN);
 }
 
@@ -56,7 +58,12 @@ const setTexts = lruCache<string>(500);
  * Nothing else changes.
  */
 export function typeset(text: string): string {
-  return setTexts.get(text, (raw) => raw.replace(LONG_WORD, hyphenateWord).replace(CODE_SPACE, `$1$2${NO_BREAK_SPACE}`).replace(SHORT_END, NO_BREAK_SPACE));
+  return setTexts.get(text, (raw) =>
+    raw
+      .replace(LONG_WORD, hyphenateWord)
+      .replace(CODE_SPACE, `$1$2${NO_BREAK_SPACE}`)
+      .replace(SHORT_END, NO_BREAK_SPACE),
+  );
 }
 
 /**
@@ -76,7 +83,9 @@ export function typesetWords(text: string): string[] {
  * at large text sizes broke "Üb|ung|sbl|ätter").
  */
 export function unbreakable(text: string): string[] {
-  return typesetWords(text).flatMap((word) => word.split(SOFT_HYPHEN).map((piece, i, all) => (i < all.length - 1 ? `${piece}-` : piece)));
+  return typesetWords(text).flatMap((word) =>
+    word.split(SOFT_HYPHEN).map((piece, i, all) => (i < all.length - 1 ? `${piece}-` : piece)),
+  );
 }
 
 /** A word's German syllables, for text that sets its own lines: "Datenanalyse" → ["Da", "ten", "ana", "ly", "se"]. */

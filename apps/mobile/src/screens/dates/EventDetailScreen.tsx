@@ -4,7 +4,29 @@ import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
 import { goBack } from "../../runtime/navigation";
-import { Button, Card, CATEGORY_LABEL, dateRange, EmptyState, EVENT_KIND_LABEL, eventKindOf, Footnote, joinParts, longDay, partRuns, RADIUS, RowGroup, Screen, SPACE, SwitchRow, timeRange, TONE_TEXT, Txt, UnofficialMark, useKindColour } from "../../ui";
+import {
+  Button,
+  Card,
+  CATEGORY_LABEL,
+  dateRange,
+  EmptyState,
+  EVENT_KIND_LABEL,
+  eventKindOf,
+  Footnote,
+  joinParts,
+  longDay,
+  partRuns,
+  RADIUS,
+  RowGroup,
+  Screen,
+  SPACE,
+  SwitchRow,
+  timeRange,
+  TONE_TEXT,
+  Txt,
+  UnofficialMark,
+  useKindColour,
+} from "../../ui";
 import { eventDistance, eventPills, eventTitle, examPath } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -30,12 +52,18 @@ export function EventDetailScreen() {
   const { today } = useNow();
   // Alma's window of a course is no date in the lists, but Anmeldungen and the sheets open it here.
   const event = study.events.find((e) => e.id === id) ?? study.courseWindows?.find((e) => e.id === id);
-  const listed = useMemo(() => event?.category === "exam" && listsExam(examsModel(study, today), event.id), [event, study, today]);
+  const listed = useMemo(
+    () => event?.category === "exam" && listsExam(examsModel(study, today), event.id),
+    [event, study, today],
+  );
 
   if (!event) {
     return (
       <Screen head={{ title: "Termin", back: true }}>
-        <EmptyState text="Diesen Termin gibt es nicht mehr." action={{ label: "Zurück", onPress: () => goBack("/termine") }} />
+        <EmptyState
+          text="Diesen Termin gibt es nicht mehr."
+          action={{ label: "Zurück", onPress: () => goBack("/termine") }}
+        />
       </Screen>
     );
   }
@@ -83,7 +111,10 @@ function EventDetail({ event }: { event: StudyEvent }) {
           <View style={styles.kindLine}>
             <View style={[styles.dot, { backgroundColor: kindColour(kind) }]} />
             <Txt variant="meta" tone="muted" style={styles.flex}>
-              {joinParts(kind === "examPeriod" ? EVENT_KIND_LABEL.examPeriod : CATEGORY_LABEL[event.category], event.moduleCode ? moduleLabel(study.catalog, event.moduleCode) : null)}
+              {joinParts(
+                kind === "examPeriod" ? EVENT_KIND_LABEL.examPeriod : CATEGORY_LABEL[event.category],
+                event.moduleCode ? moduleLabel(study.catalog, event.moduleCode) : null,
+              )}
             </Txt>
           </View>
         ),
@@ -124,7 +155,12 @@ function EventDetail({ event }: { event: StudyEvent }) {
       {doneable ? (
         <RowGroup>
           {/* Ticked, it leaves Heute, the reminders, the widgets and the month; Termine's lists keep it as "erledigt". */}
-          <SwitchRow title="Erledigt" detail={tickDetail(tick, deviceWord())} value={tick.done} onChange={(done) => void setDone(done)} />
+          <SwitchRow
+            title="Erledigt"
+            detail={tickDetail(tick, deviceWord())}
+            value={tick.done}
+            onChange={(done) => void setDone(done)}
+          />
         </RowGroup>
       ) : null}
       <View style={styles.actions}>
@@ -132,12 +168,20 @@ function EventDetail({ event }: { event: StudyEvent }) {
         {event.source === "own" ? (
           <>
             <Button label="Bearbeiten" icon="pencil" onPress={edit} />
-            <Button label="Löschen" icon="trash" variant="quiet" destructive onPress={() => remove(() => goBack("/termine"))} />
+            <Button
+              label="Löschen"
+              icon="trash"
+              variant="quiet"
+              destructive
+              onPress={() => remove(() => goBack("/termine"))}
+            />
           </>
         ) : (
           <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
         )}
-        {link ? <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} /> : null}
+        {link ? (
+          <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} />
+        ) : null}
       </View>
       {/* Where it comes from, as every page closes: the link stands among the actions, as on a session's sheet. */}
       <Footnote>{source}</Footnote>

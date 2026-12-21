@@ -2,7 +2,22 @@ import { type IsoDate, type ProgrammeCatalog, type Registration } from "@studium
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
-import { Button, dayMonth, DenseRow, distance, endsSoon, joinParts, keepParts, RowGroup, type RowState, shortDate, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  dayMonth,
+  DenseRow,
+  distance,
+  endsSoon,
+  joinParts,
+  keepParts,
+  RowGroup,
+  type RowState,
+  shortDate,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
 import type { ChecklistItem, RegistrationChecklist } from "./registrationChecklist";
 import { useAlmaSwitch } from "./useAlmaSwitch";
@@ -54,7 +69,15 @@ export function RegistrationBlock({
       </View>
       <RowGroup bare>
         {items.map((item) => (
-          <ChecklistRow key={item.code} item={item} catalog={catalog} today={today} open={open} soon={soon} onOpenExam={onOpenExam} />
+          <ChecklistRow
+            key={item.code}
+            item={item}
+            catalog={catalog}
+            today={today}
+            open={open}
+            soon={soon}
+            onOpenExam={onOpenExam}
+          />
         ))}
       </RowGroup>
       {/* While the window is open, Alma; else the card ends with its rows. */}
@@ -120,7 +143,10 @@ function ChecklistRow({
           : open
             ? [{ label: "noch anmelden", tone: soon ? "warn" : "neutral" }]
             : [];
-  const meta = joinParts(exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today)) : "Termin folgt", own?.meta);
+  const meta = joinParts(
+    exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today)) : "Termin folgt",
+    own?.meta,
+  );
   return (
     <DenseRow
       title={moduleShort(catalog, code)}
@@ -130,26 +156,51 @@ function ChecklistRow({
       end={
         read
           ? { kind: "check", checked: true, label: `${code} laut Alma angemeldet` }
-          : { kind: "check", checked: item.on, onToggle: () => toggle(code, item.sitting, !item.on, item.mainExamAhead), label: `${code} in Alma angemeldet` }
+          : {
+              kind: "check",
+              checked: item.on,
+              onToggle: () => toggle(code, item.sitting, !item.on, item.mainExamAhead),
+              label: `${code} in Alma angemeldet`,
+            }
       }
-      onPress={() => (exam ? onOpenExam(exam.event.id) : router.push({ pathname: "/studium/[code]", params: { code } }))}
-      accessibilityLabel={joinParts(moduleLabel(catalog, code), item.on ? "angemeldet" : null, ...states.map((s) => s.label), meta)}
+      onPress={() =>
+        exam ? onOpenExam(exam.event.id) : router.push({ pathname: "/studium/[code]", params: { code } })
+      }
+      accessibilityLabel={joinParts(
+        moduleLabel(catalog, code),
+        item.on ? "angemeldet" : null,
+        ...states.map((s) => s.label),
+        meta,
+      )}
     />
   );
 }
 
 /** An exam's own window (a chair's): "Anmeldung bis Mi 09.12.", in amber in its last week; once it closed, "Anmeldung vorbei". */
-function windowState(phase: Registration["phase"], until: IsoDate | undefined, today: IsoDate): { state: RowState[]; meta: string | null } {
+function windowState(
+  phase: Registration["phase"],
+  until: IsoDate | undefined,
+  today: IsoDate,
+): { state: RowState[]; meta: string | null } {
   if (phase === "closed") return { state: [{ label: "Anmeldung vorbei", tone: "warn" }], meta: null };
   const meta = until ? `Anmeldung bis ${shortDate(until, today)}` : null;
   if (phase === "upcoming") return { state: [], meta };
-  return { state: [{ label: "noch anmelden", tone: until !== undefined && endsSoon(until, today) ? "warn" : "neutral" }], meta };
+  return {
+    state: [{ label: "noch anmelden", tone: until !== undefined && endsSoon(until, today) ? "warn" : "neutral" }],
+    meta,
+  };
 }
 
 const styles = StyleSheet.create({
   block: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: SPACE.m, gap: SPACE.s },
   head: { gap: SPACE.xs },
-  titleLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m },
+  titleLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: SPACE.m,
+  },
   shrink: { flexShrink: 1 },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s, marginTop: SPACE.xs },
   buttonsWide: { gap: SPACE.m },

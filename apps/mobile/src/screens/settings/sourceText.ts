@@ -1,4 +1,13 @@
-import { linkHost, type IsoDate, type SourceChannel, type SourceChannelKind, type SourceChannelStatus, type SourceGroup, type SourceGroupKind, type SourceWebsite } from "@studium-autopilot/core";
+import {
+  linkHost,
+  type IsoDate,
+  type SourceChannel,
+  type SourceChannelKind,
+  type SourceChannelStatus,
+  type SourceGroup,
+  type SourceGroupKind,
+  type SourceWebsite,
+} from "@studium-autopilot/core";
 import { distance, joinParts, wholeWords } from "../../ui/text";
 import type { DeviceWord } from "./storageText";
 
@@ -31,7 +40,10 @@ export function groupsByKind(groups: readonly SourceGroup[]): { kind: SourceGrou
  * "Gestört · zuletzt vor 5 Tagen". A planned one is `dim` (nothing comes from it yet: its symbol greyed as what can't be used), a
  * disturbed one in `warn`.
  */
-export function channelState(channel: SourceChannel, today: IsoDate): { text: string; tone: "muted" | "warn"; dim: boolean } {
+export function channelState(
+  channel: SourceChannel,
+  today: IsoDate,
+): { text: string; tone: "muted" | "warn"; dim: boolean } {
   const last = channel.lastRead ? `zuletzt ${distance(channel.lastRead, today)}` : null;
   switch (channel.status) {
     case "checked":
@@ -43,7 +55,11 @@ export function channelState(channel: SourceChannel, today: IsoDate): { text: st
   }
 }
 
-const STATUS_WORD: Readonly<Record<SourceChannelStatus, string>> = { checked: "wird gelesen", soon: "bald", disturbed: "gestört" };
+const STATUS_WORD: Readonly<Record<SourceChannelStatus, string>> = {
+  checked: "wird gelesen",
+  soon: "bald",
+  disturbed: "gestört",
+};
 
 /** A group row's channels for VoiceOver, which can't see their symbols: "Website wird gelesen, Instagram bald". */
 export function channelsSpoken(channels: readonly SourceChannel[]): string {
@@ -73,7 +89,10 @@ export function websiteHostLine(url: string): string {
 export function addressLine(url: string): string {
   const at = url.indexOf("://");
   const head = at < 0 ? "" : url.slice(0, at + 3);
-  return head + wholeWords(url.slice(head.length).replace(/-/g, "-\u2060").replace(/\./g, "\u200b.").replace(/\//g, "\u200b/"));
+  return (
+    head +
+    wholeWords(url.slice(head.length).replace(/-/g, "-\u2060").replace(/\./g, "\u200b.").replace(/\//g, "\u200b/"))
+  );
 }
 
 /** A website row for VoiceOver, which also hears that it leaves the app: "Startseite, ffwtuebingen.de, öffnet im Browser". */

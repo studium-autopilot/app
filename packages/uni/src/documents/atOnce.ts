@@ -5,7 +5,11 @@
  * piece that throws ends the taking too, and its error is thrown once every running piece has settled, so none runs on unseen.
  * `createTurns` lets pieces that ran at once hand in their results in the order they were taken.
  */
-export async function atOnce<T, S>(width: number, take: () => T | null, work: (item: T) => Promise<S | null>): Promise<S | null> {
+export async function atOnce<T, S>(
+  width: number,
+  take: () => T | null,
+  work: (item: T) => Promise<S | null>,
+): Promise<S | null> {
   const running = new Set<Promise<void>>();
   const end: { stop: S | null; failure: { error: unknown } | null } = { stop: null, failure: null };
   for (;;) {

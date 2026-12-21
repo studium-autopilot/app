@@ -3,7 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { bundleDir, checkExport, checkPlatforms, DEBUG_MARKERS, exportEnv, markersIn, PLATFORMS } from "./release-bundle.mjs";
+import {
+  bundleDir,
+  checkExport,
+  checkPlatforms,
+  DEBUG_MARKERS,
+  exportEnv,
+  markersIn,
+  PLATFORMS,
+} from "./release-bundle.mjs";
 
 const checks = readFileSync(fileURLToPath(new URL("../.github/workflows/checks.yml", import.meta.url)), "utf8");
 
@@ -14,13 +22,18 @@ describe("exportEnv", () => {
   });
 
   it("sets the debug switch for --debug", () => {
-    expect(exportEnv({}, { debug: true })).toEqual({ EXPO_NO_DOTENV: "1", EXPO_NO_TELEMETRY: "1", EXPO_PUBLIC_SA_DEBUG: "1" });
+    expect(exportEnv({}, { debug: true })).toEqual({
+      EXPO_NO_DOTENV: "1",
+      EXPO_NO_TELEMETRY: "1",
+      EXPO_PUBLIC_SA_DEBUG: "1",
+    });
   });
 });
 
 describe("markersIn", () => {
   it("finds the debug deep link and the iOS markers between Hermes' other bytes", () => {
-    const text = "studiumautopilot://sa-debug?demo=1\0saRoute\0WidgetPreviewScreen\0MailCheckScreen\0ComponentGalleryScreen";
+    const text =
+      "studiumautopilot://sa-debug?demo=1\0saRoute\0WidgetPreviewScreen\0MailCheckScreen\0ComponentGalleryScreen";
     const bytes = Buffer.concat([Buffer.from([0xc6, 0x1f, 0xbc, 0x03]), Buffer.from(text)]);
     expect(markersIn(bytes)).toEqual(["WidgetPreview", "MailCheck", "ComponentGallery", "saRoute", "sa-debug"]);
   });
@@ -51,7 +64,10 @@ describe("checkExport", () => {
     bundle("android", "entry-2.hbc.map", "sa-debug");
     expect(checkExport(dir)).toEqual({ missing: [], found: [] });
     bundle("android", "entry-3.hbc", "x sa-debug x");
-    expect(checkExport(dir)).toEqual({ missing: [], found: [{ file: join(bundleDir(dir, "android"), "entry-3.hbc"), markers: ["sa-debug"] }] });
+    expect(checkExport(dir)).toEqual({
+      missing: [],
+      found: [{ file: join(bundleDir(dir, "android"), "entry-3.hbc"), markers: ["sa-debug"] }],
+    });
   });
 
   it("checks a web export's JavaScript with the web's markers, and one platform alone when asked", () => {
@@ -59,7 +75,9 @@ describe("checkExport", () => {
     bundle("web", "entry-1.js", "?saDemo=1 data-sa-ready");
     expect(checkExport(dir, ["web"])).toEqual({ missing: [], found: [] });
     bundle("web", "entry-2.js", "MailCheckScreen");
-    expect(checkExport(dir, ["web"]).found).toEqual([{ file: join(bundleDir(dir, "web"), "entry-2.js"), markers: ["MailCheck"] }]);
+    expect(checkExport(dir, ["web"]).found).toEqual([
+      { file: join(bundleDir(dir, "web"), "entry-2.js"), markers: ["MailCheck"] },
+    ]);
     bundle("ios", "entry-3.hbc", "clean");
     expect(checkExport(dir, ["ios"])).toEqual({ missing: [], found: [] });
   });
@@ -82,7 +100,10 @@ describe("checkExport", () => {
 
 describe("DEBUG_MARKERS", () => {
   it("holds the emulators' relay wiring's log prefix, so the wiring can't reach a release bundle unseen", () => {
-    const wiring = readFileSync(fileURLToPath(new URL("../apps/mobile/src/debug/emulatorRelay.ts", import.meta.url)), "utf8");
+    const wiring = readFileSync(
+      fileURLToPath(new URL("../apps/mobile/src/debug/emulatorRelay.ts", import.meta.url)),
+      "utf8",
+    );
     const marker = /const MARKER = "([^"]+)";/.exec(wiring)?.[1];
     expect(marker).toBe("sa-emulator-relay");
     expect(DEBUG_MARKERS.map(([m]) => m)).toContain(marker);

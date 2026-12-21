@@ -16,7 +16,11 @@ export function ZoomRow() {
   const [zoom, setZoom] = useState<Zoom | null>(null);
   useEffect(() => {
     let live = true;
-    const read = () => void windowZoom("get").then((size) => live && setZoom(size), () => undefined);
+    const read = () =>
+      void windowZoom("get").then(
+        (size) => live && setZoom(size),
+        () => undefined,
+      );
     read();
     window.addEventListener("resize", read);
     return () => {

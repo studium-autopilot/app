@@ -22,7 +22,11 @@ const bsc2013 = bsc2013Json as unknown as ProgrammeCatalog;
 const msc = mscJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
 const course = (id: string, block: string, ects: number, grade?: number): OwnCourse => ({
   id,
   title: `Kurs ${id}`,
@@ -31,7 +35,8 @@ const course = (id: string, block: string, ects: number, grade?: number): OwnCou
   block,
   ...(grade !== undefined ? { grade } : {}),
 });
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => b.block);
 const summary = (catalog: ProgrammeCatalog, modules: ModuleState[]) =>
   ectsSummary({ catalog, calendar, profile: profile({ track: "standard" }), modules, courses: [] }, "2027-03-01");
 
@@ -40,7 +45,12 @@ describe("B.Sc. Physik, PO 2022", () => {
   const theory = ["BMTPQM", "BMTPTDS", "BMTPKFT", "BMTPFQT", "PP1", "PP2", "PP3", "PHY-OP", "PHY-FINAL"];
   // Astronomie und Astrophysik with the written exam, Physik der Nanostrukturen without; Vertiefungsfach 3.
   const states = [...fixed, ...theory, "BMEPAAPK", "BMEPPN", "VF3"].map(planned);
-  const courses = [course("e1", "ergaenzungBenotet", 9), course("e2", "ergaenzungBenotet", 6), course("e3", "ergaenzung", 9), course("u", "ueberfachlich", 9)];
+  const courses = [
+    course("e1", "ergaenzungBenotet", 9),
+    course("e2", "ergaenzungBenotet", 6),
+    course("e3", "ergaenzung", 9),
+    course("u", "ueberfachlich", 9),
+  ];
 
   it("is a consistent catalog", () => {
     expect(catalogIssues(bsc2022)).toEqual([]);
@@ -53,7 +63,11 @@ describe("B.Sc. Physik, PO 2022", () => {
   });
 
   it("fails with two Vertiefungsfächer or 9 instead of 15 graded Ergänzungs-ECTS", () => {
-    expect(planCheck(bsc2022, [...states, planned("VF5")], courses, "standard").blocks.find((b) => b.block === "vertiefungsfach")).toMatchObject({
+    expect(
+      planCheck(bsc2022, [...states, planned("VF5")], courses, "standard").blocks.find(
+        (b) => b.block === "vertiefungsfach",
+      ),
+    ).toMatchObject({
       count: { planned: 2, required: 1 },
       state: "over",
     });
@@ -65,7 +79,14 @@ describe("B.Sc. Physik, PO 2022", () => {
   });
 
   it("weights the thesis module double: 93 : 48 of 141", () => {
-    const transcript = [passed("PGK1", 2.0), passed("MP1", 1.0), passed("BMTPQM", 2.3), passed("VF3", 1.7), passed("PHY-FINAL", 1.3), passed("PP1")];
+    const transcript = [
+      passed("PGK1", 2.0),
+      passed("MP1", 1.0),
+      passed("BMTPQM", 2.3),
+      passed("VF3", 1.7),
+      passed("PHY-FINAL", 1.3),
+      passed("PP1"),
+    ];
     // Without the thesis module: (12 · 2,0 + 9 · 1,0 + 12 · 2,3 + 21 · 1,7 + 6 · 3,0) / 60 = 114,3 / 60 = 1,905.
     // Gesamtnote (93 · 1,905 + 48 · 1,3) / 141 = 239,565 / 141 = 1,6990…, cut to 1,69.
     expect(overallGrade(bsc2022, transcript, "standard", [course("e", "ergaenzungBenotet", 6, 3.0)]).grade).toBe(1.69);
@@ -77,16 +98,50 @@ describe("B.Sc. Physik, PO 2022", () => {
   });
 
   it("needs both Grundkurse for the Orientierungsprüfung by the 4th semester", () => {
-    expect(summary(bsc2022, [passed("PGK1", 2.7), passed("MP1", 2.0)]).orientation).toMatchObject({ ects: 12, required: 24, met: false });
-    expect(summary(bsc2022, [passed("PGK1", 2.7), passed("PGK2", 3.0)]).orientation).toMatchObject({ ects: 24, met: true });
+    expect(summary(bsc2022, [passed("PGK1", 2.7), passed("MP1", 2.0)]).orientation).toMatchObject({
+      ects: 12,
+      required: 24,
+      met: false,
+    });
+    expect(summary(bsc2022, [passed("PGK1", 2.7), passed("PGK2", 3.0)]).orientation).toMatchObject({
+      ects: 24,
+      met: true,
+    });
   });
 });
 
 describe("B.Sc. Physik, PO 2013", () => {
-  const modules = ["PGK1", "PGK2", "PHY-PGK3", "MP1", "MP2", "MP3", "MP4", "PP1", "PP2", "PP3", "PHY-OP", "PHY-BA", "VF7"];
-  const basics = ["PHY-BMEPAAP", "PHY-BMEPAML", "PHY-BMEPKM", "PHY-BMEPKTP", "PHY-BMEPPN", "PHY-BMTPQM", "PHY-BMTPTDS", "PHY-BMTPKFT"];
+  const modules = [
+    "PGK1",
+    "PGK2",
+    "PHY-PGK3",
+    "MP1",
+    "MP2",
+    "MP3",
+    "MP4",
+    "PP1",
+    "PP2",
+    "PP3",
+    "PHY-OP",
+    "PHY-BA",
+    "VF7",
+  ];
+  const basics = [
+    "PHY-BMEPAAP",
+    "PHY-BMEPAML",
+    "PHY-BMEPKM",
+    "PHY-BMEPKTP",
+    "PHY-BMEPPN",
+    "PHY-BMTPQM",
+    "PHY-BMTPTDS",
+    "PHY-BMTPKFT",
+  ];
   const states = [...modules, ...basics].map(planned);
-  const courses = [course("e1", "ergaenzungBenotet", 18), course("e2", "ergaenzung", 9), course("u", "ueberfachlich", 6)];
+  const courses = [
+    course("e1", "ergaenzungBenotet", 18),
+    course("e2", "ergaenzung", 9),
+    course("u", "ueberfachlich", 6),
+  ];
 
   it("is a consistent catalog without a last study semester", () => {
     expect(catalogIssues(bsc2013)).toEqual([]);

@@ -4,7 +4,11 @@ import { StyleSheet, View } from "react-native";
 import { channelState, NOT_READ } from "./sourceText";
 import { DISABLED_OPACITY, Icon, ICON, Txt, useTheme } from "../../ui";
 
-const SYMBOL: Readonly<Record<Exclude<SourceChannelKind, "instagram">, SFSymbol>> = { web: "globe", newsletter: "newspaper", circular: "envelope" };
+const SYMBOL: Readonly<Record<Exclude<SourceChannelKind, "instagram">, SFSymbol>> = {
+  web: "globe",
+  newsletter: "newspaper",
+  circular: "envelope",
+};
 
 /**
  * A channel's symbol in the app's line style. SF Symbols has no brand marks, so Instagram's glyph (rounded square, lens, flash
@@ -19,9 +23,26 @@ export function ChannelIcon({ kind, size = 17, color }: { kind: SourceChannelKin
   const dot = Math.max(1.6, side * 0.12);
   return (
     <View style={[styles.centre, { width: size, height: size }]}>
-      <View style={[styles.centre, { width: side, height: side, borderRadius: side * 0.3, borderWidth: line, borderColor: color }]}>
+      <View
+        style={[
+          styles.centre,
+          { width: side, height: side, borderRadius: side * 0.3, borderWidth: line, borderColor: color },
+        ]}
+      >
         <View style={{ width: lens, height: lens, borderRadius: lens / 2, borderWidth: line, borderColor: color }} />
-        <View style={[styles.dot, { width: dot, height: dot, borderRadius: dot / 2, backgroundColor: color, top: side * 0.1, right: side * 0.1 }]} />
+        <View
+          style={[
+            styles.dot,
+            {
+              width: dot,
+              height: dot,
+              borderRadius: dot / 2,
+              backgroundColor: color,
+              top: side * 0.1,
+              right: side * 0.1,
+            },
+          ]}
+        />
       </View>
     </View>
   );

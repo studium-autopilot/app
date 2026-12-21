@@ -3,7 +3,23 @@ import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { CellLegend, type CellLook, COLUMN_GAP, DenseRow, ects, EmptyState, joinParts, ORIENTATION_LABEL, RowGroup, Screen, type SemesterColumn, SemesterColumns, SPACE, Txt, useLayout } from "../../ui";
+import {
+  CellLegend,
+  type CellLook,
+  COLUMN_GAP,
+  DenseRow,
+  ects,
+  EmptyState,
+  joinParts,
+  ORIENTATION_LABEL,
+  RowGroup,
+  Screen,
+  type SemesterColumn,
+  SemesterColumns,
+  SPACE,
+  Txt,
+  useLayout,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { modelPlanView } from "./modelPlanView";
 import { inRows, planLooks, type PlanColumn } from "./semesterPlan";
@@ -61,7 +77,9 @@ export function ModelPlanScreen() {
   const planned = view.kind === "plan" ? view.tracks : [];
   const first = planned[0];
   const all = planned.flatMap((track) => track.columns);
-  const total = first ? first.columns.reduce((sum, column) => sum + column.cells.reduce((cells, cell) => cells + cell.ects, 0), 0) : 0;
+  const total = first
+    ? first.columns.reduce((sum, column) => sum + column.cells.reduce((cells, cell) => cells + cell.ects, 0), 0)
+    : 0;
   // The short forms on the cells, each explained once: "OP: Orientierungsprüfung", "Frist: Fristmodule".
   const legend = Object.values(ORIENTATION_LABEL)
     .filter((label) => all.some((column) => column.cells.some((cell) => cell.value === label.short)))
@@ -74,7 +92,9 @@ export function ModelPlanScreen() {
       now: column.now && mine,
       cells: column.cells.map((cell) => ({
         ...cell,
-        onPress: cell.code ? () => router.push({ pathname: "/studium/[code]", params: { code: cell.code as string } }) : undefined,
+        onPress: cell.code
+          ? () => router.push({ pathname: "/studium/[code]", params: { code: cell.code as string } })
+          : undefined,
       })),
     }));
   const grid = (columns: readonly PlanColumn[], mine = true) => {
@@ -89,7 +109,9 @@ export function ModelPlanScreen() {
   const startColumns = first ? first.columns.filter(inStart) : [];
   const own = (track: (typeof planned)[number]) => track.columns.filter((column) => !inStart(column));
   const heading = (track: (typeof planned)[number]) =>
-    planned.length > 1 ? <Txt variant="section">{joinParts(`Variante ${track.name}`, track.id === chosen && "deine")}</Txt> : null;
+    planned.length > 1 ? (
+      <Txt variant="section">{joinParts(`Variante ${track.name}`, track.id === chosen && "deine")}</Txt>
+    ) : null;
   const startHeading = <Txt variant="section">{joinParts(semesters(start), "in allen Varianten gleich")}</Txt>;
   // Side by side on an iPad: the start's columns and the first Variante's as one grid, equally wide and ending together, each
   // heading over its own columns (a part as wide as its columns, a two-line heading ending with the other); another Variante
@@ -177,7 +199,11 @@ export function ModelPlanScreen() {
           {others ? plans(rest) : null}
           {source ? (
             <RowGroup label="Quelle">
-              <DenseRow title={source.title} end={{ kind: "safari" }} onPress={() => void Linking.openURL(source.url)} />
+              <DenseRow
+                title={source.title}
+                end={{ kind: "safari" }}
+                onPress={() => void Linking.openURL(source.url)}
+              />
             </RowGroup>
           ) : null}
         </View>

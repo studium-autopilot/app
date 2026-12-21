@@ -1,10 +1,32 @@
 import type { IsoDate } from "@studium-autopilot/core";
-import type { ChangeEntry, ChangeInfo, FileRow, FolderContents, FolderRow, ItemEntry, SessionInfo } from "../../state/documents";
-import { count, dateRange, fileSize, itemTypeLabel, itemTypePlural, joinParts, keepParts, pastDate, shortDate, timeRange, type Tone } from "../../ui/text";
+import type {
+  ChangeEntry,
+  ChangeInfo,
+  FileRow,
+  FolderContents,
+  FolderRow,
+  ItemEntry,
+  SessionInfo,
+} from "../../state/documents";
+import {
+  count,
+  dateRange,
+  fileSize,
+  itemTypeLabel,
+  itemTypePlural,
+  joinParts,
+  keepParts,
+  pastDate,
+  shortDate,
+  timeRange,
+  type Tone,
+} from "../../ui/text";
 import { iliasDates } from "./iliasDates";
 
 export function folderTitle(folder: FolderRow): string {
-  return folder.moduleCode && !folder.title.startsWith(folder.moduleCode) ? `${folder.moduleCode} ${folder.title}` : folder.title;
+  return folder.moduleCode && !folder.title.startsWith(folder.moduleCode)
+    ? `${folder.moduleCode} ${folder.title}`
+    : folder.title;
 }
 
 /**
@@ -45,9 +67,15 @@ export function sessionNumber(session: SessionInfo): string | null {
  * "1 leerer Ordner" ("1 Ordner ohne Unterlagen" where one holds a line of text, `emptyFoldersName`) and "1 Datei nicht mehr in
  * ILIAS".
  */
-export function rareSummary(rare: { places: readonly { type: string; items: readonly unknown[] }[]; empty: readonly { empty: boolean }[]; removed: readonly unknown[] }): string {
+export function rareSummary(rare: {
+  places: readonly { type: string; items: readonly unknown[] }[];
+  empty: readonly { empty: boolean }[];
+  removed: readonly unknown[];
+}): string {
   return joinParts(
-    ...rare.places.map((group) => (group.items.length === 1 ? itemTypeLabel(group.type) : `${group.items.length} ${itemTypePlural(group.type)}`)),
+    ...rare.places.map((group) =>
+      group.items.length === 1 ? itemTypeLabel(group.type) : `${group.items.length} ${itemTypePlural(group.type)}`,
+    ),
     rare.empty.length ? count(rare.empty.length, ...emptyFoldersName(rare.empty)) : null,
     rare.removed.length ? count(rare.removed.length, "Datei nicht mehr in ILIAS", "Dateien nicht mehr in ILIAS") : null,
   );
@@ -55,7 +83,9 @@ export function rareSummary(rare: { places: readonly { type: string; items: read
 
 /** What the folders behind "Weiteres" are called, one and several: "leer" only when ILIAS shows nothing at all in each. */
 function emptyFoldersName(folders: readonly { empty: boolean }[]): [string, string] {
-  return folders.every((folder) => folder.empty) ? ["leerer Ordner", "leere Ordner"] : ["Ordner ohne Unterlagen", "Ordner ohne Unterlagen"];
+  return folders.every((folder) => folder.empty)
+    ? ["leerer Ordner", "leere Ordner"]
+    : ["Ordner ohne Unterlagen", "Ordner ohne Unterlagen"];
 }
 
 /** "Sitzung 5" and "Ableitungen und Elastizitäten" from the topic "Sitzung 5: Ableitungen und Elastizitäten"; a topic without a number has no head. */
@@ -67,7 +97,10 @@ function sessionTopic(session: SessionInfo): { head: string | null; topic: strin
 
 /** "Mo 12.10. · 10:15–11:45"; over several days "12.–14.10. · 09:00–17:00". */
 export function sessionWhen(session: SessionInfo, today: IsoDate): string {
-  const days = session.endDate && session.endDate !== session.date ? dateRange(session.date, session.endDate, today) : shortDate(session.date, today);
+  const days =
+    session.endDate && session.endDate !== session.date
+      ? dateRange(session.date, session.endDate, today)
+      : shortDate(session.date, today);
   const hours = session.startMinute !== null ? timeRange(session.startMinute, session.endMinute ?? undefined) : "";
   return joinParts(days, hours);
 }
@@ -75,7 +108,10 @@ export function sessionWhen(session: SessionInfo, today: IsoDate): string {
 /** A folder row's title and meta line: a session folder by its topic over its day and time, as the timetable names it. */
 export function folderLine(folder: FolderRow, today: IsoDate): { title: string; meta: string } {
   if (!folder.session) return { title: folder.title, meta: folderMeta(folder) };
-  return { title: sessionTitle(folder.session, today), meta: joinParts(sessionWhen(folder.session, today), folderMeta(folder)) };
+  return {
+    title: sessionTitle(folder.session, today),
+    meta: joinParts(sessionWhen(folder.session, today), folderMeta(folder)),
+  };
 }
 
 /**
@@ -104,7 +140,8 @@ export function folderPills(folder: FolderRow): { label: string; tone: Tone }[] 
     folder.newVersionCount ? count(folder.newVersionCount, "neue Fassung", "neue Fassungen") : null,
   );
   const pills: { label: string; tone: Tone }[] = label ? [{ label, tone: "info" }] : [];
-  if (folder.textChangeCount || folder.change?.kind === "description") pills.push({ label: "Text geändert", tone: "info" });
+  if (folder.textChangeCount || folder.change?.kind === "description")
+    pills.push({ label: "Text geändert", tone: "info" });
   return pills;
 }
 
@@ -139,7 +176,11 @@ export function newFilesLine(files: readonly Pick<FileRow, "newVersion" | "topFo
   const versions = files.filter((file) => file.newVersion).length;
   const fresh = files.length - versions;
   const places = new Set(files.map((file) => file.topFolderId)).size;
-  return joinParts(fresh ? `${fresh} neu` : null, versions ? count(versions, "neue Fassung", "neue Fassungen") : null, places > 1 ? count(places, "Kurs", "Kurse") : null);
+  return joinParts(
+    fresh ? `${fresh} neu` : null,
+    versions ? count(versions, "neue Fassung", "neue Fassungen") : null,
+    places > 1 ? count(places, "Kurs", "Kurse") : null,
+  );
 }
 
 /**
@@ -147,7 +188,10 @@ export function newFilesLine(files: readonly Pick<FileRow, "newVersion" | "topFo
  * their dates the app's way (`iliasDates`: "Übung · Abgabetermin: Mi 02.12., 12:00"); without its kind under a label that names it.
  */
 export function itemMeta(item: Pick<ItemEntry, "type" | "properties">, today: IsoDate, kind = true): string {
-  return joinParts(kind ? itemTypeLabel(item.type) : null, ...item.properties.map((property) => iliasDates(property, today)));
+  return joinParts(
+    kind ? itemTypeLabel(item.type) : null,
+    ...item.properties.map((property) => iliasDates(property, today)),
+  );
 }
 
 /** ILIAS's size ("2.12 KB"), date ("13. Okt 2026, 09:05", "Gestern, 11:47") and "Neu": the row already says these. */
@@ -171,7 +215,11 @@ function filePages(file: Pick<FileRow, "properties">): string | null {
  * say it (anything but a PDF), "nicht geladen". Its size and page count are `fileDetails`, a long press away (module page
  * declutter, 30.11.: "Mi 07.10. · PDF · 164 Seiten · 10 MB" on eighty rows was what nobody picks a file by, and made rows wrap).
  */
-export function fileMeta(file: Pick<FileRow, "modifiedOn" | "extension" | "state">, today: IsoDate, found: string | null = null): string {
+export function fileMeta(
+  file: Pick<FileRow, "modifiedOn" | "extension" | "state">,
+  today: IsoDate,
+  found: string | null = null,
+): string {
   return joinParts(
     found,
     file.modifiedOn ? pastDate(file.modifiedOn, today) : null,
@@ -182,7 +230,11 @@ export function fileMeta(file: Pick<FileRow, "modifiedOn" | "extension" | "state
 
 /** What a file is, for its long-press sheet: "PDF · 4 Seiten · 3 KB". */
 export function fileDetails(file: Pick<FileRow, "extension" | "sizeBytes" | "properties">): string {
-  return joinParts(file.extension ? file.extension.toUpperCase() : null, filePages(file), file.sizeBytes !== null ? fileSize(file.sizeBytes) : null);
+  return joinParts(
+    file.extension ? file.extension.toUpperCase() : null,
+    filePages(file),
+    file.sizeBytes !== null ? fileSize(file.sizeBytes) : null,
+  );
 }
 
 /** ILIAS's labels the app says its own way (review s1: "Anzahl Seiten: 4 · Version: 2" read as a data dump). */
@@ -199,7 +251,11 @@ function ownWords(property: string): string {
  */
 export function fileNote(file: Pick<FileRow, "description" | "properties" | "extension">): string | null {
   const ext = file.extension.toLowerCase();
-  const own = file.properties.filter((p) => p.toLowerCase() !== ext && !SIZE.test(p) && !DATE.test(p) && !PAGES.test(p) && p.toLowerCase() !== "neu").map(ownWords);
+  const own = file.properties
+    .filter(
+      (p) => p.toLowerCase() !== ext && !SIZE.test(p) && !DATE.test(p) && !PAGES.test(p) && p.toLowerCase() !== "neu",
+    )
+    .map(ownWords);
   return joinParts(file.description, ...own) || null;
 }
 
@@ -211,7 +267,11 @@ export type FolderEntry = { kind: "folder"; id: string } | { kind: "file"; id: s
  */
 export function entriesInOrder(contents: Pick<FolderContents, "order" | "folders" | "files" | "items">): FolderEntry[] {
   const seen = new Set(contents.order.map((entry) => `${entry.kind}:${entry.id}`));
-  const known = new Set([...contents.folders.map((f) => `folder:${f.id}`), ...contents.files.map((f) => `file:${f.id}`), ...contents.items.map((i) => `item:${i.id}`)]);
+  const known = new Set([
+    ...contents.folders.map((f) => `folder:${f.id}`),
+    ...contents.files.map((f) => `file:${f.id}`),
+    ...contents.items.map((i) => `item:${i.id}`),
+  ]);
   const ordered = contents.order.filter((entry) => known.has(`${entry.kind}:${entry.id}`));
   const rest: FolderEntry[] = [
     ...contents.folders.filter((f) => !seen.has(`folder:${f.id}`)).map((f) => ({ kind: "folder" as const, id: f.id })),
@@ -222,7 +282,17 @@ export function entriesInOrder(contents: Pick<FolderContents, "order" | "folders
 }
 
 /** A document's kind as an SF Symbol before its row (review s1: lists of only titles read as a data dump); a plain page else. */
-export function fileSymbol(extension: string): "doc.text" | "rectangle.on.rectangle" | "tablecells" | "doc.richtext" | "play.rectangle" | "photo" | "archivebox" | "doc" {
+export function fileSymbol(
+  extension: string,
+):
+  | "doc.text"
+  | "rectangle.on.rectangle"
+  | "tablecells"
+  | "doc.richtext"
+  | "play.rectangle"
+  | "photo"
+  | "archivebox"
+  | "doc" {
   const ext = extension.toLowerCase();
   if (ext === "pdf") return "doc.text";
   if (["ppt", "pptx", "key", "odp"].includes(ext)) return "rectangle.on.rectangle";
@@ -276,7 +346,9 @@ export function itemSymbol(type: string): ItemSymbol {
  * The lead of a row in "Neu und geändert", so every row there has one (review o3: only a file's had, one row of three): the
  * Kursseite as a page of text, a folder, a file by its type, an ILIAS object by its kind.
  */
-export function changeSymbol(entry: ChangeEntry["entry"]): ItemSymbol | ReturnType<typeof fileSymbol> | "text.alignleft" | "folder" {
+export function changeSymbol(
+  entry: ChangeEntry["entry"],
+): ItemSymbol | ReturnType<typeof fileSymbol> | "text.alignleft" | "folder" {
   if (!entry) return "text.alignleft";
   if (entry.kind === "folder") return "folder";
   if (entry.kind === "file") return fileSymbol(entry.row.extension);
@@ -289,7 +361,8 @@ export function folderContext(
   today: IsoDate,
 ): { moduleCode: string | null; course: string | null; session: string | null; when: string | null } {
   const top = contents.ancestors[0] ?? null;
-  const moduleCode = contents.folder.moduleCode ?? (top?.id.startsWith("module:") ? top.id.slice("module:".length) : null);
+  const moduleCode =
+    contents.folder.moduleCode ?? (top?.id.startsWith("module:") ? top.id.slice("module:".length) : null);
   const session = contents.folder.session;
   return {
     moduleCode,

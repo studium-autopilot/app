@@ -6,10 +6,6 @@
  */
 import {
   createConnector,
-  MAX_REQUEST_BYTES,
-  MAX_SEALED_FILE_BYTES,
-  MAX_SNAPSHOT_BYTES,
-  MAX_TEXT_PACK_BYTES,
   OPEN_LINKS_PER_DAY,
   openAttester,
   webPlatform,
@@ -23,18 +19,25 @@ import {
   type WebGlobals,
 } from "@studium-autopilot/connector";
 import { systemClock } from "@studium-autopilot/core";
-import { SYNC_PREFIX } from "@studium-autopilot/relay/server";
+
 import { runHealthCheck } from "./alertCheck";
 import { d1AlertGate } from "./alertGate";
 import { alertOutbox, recipientOf, type AlertOutbox, type MailDeps, type SendEmail } from "./alertMail";
 import { appLinkFile } from "./appLinks";
-import { ANDROID_KEY, APP_ATTEST, attestersOf, checkedRegistry, type AttestationKind, type Switched } from "./attesters";
+import {
+  ANDROID_KEY,
+  APP_ATTEST,
+  attestersOf,
+  checkedRegistry,
+  type AttestationKind,
+  type Switched,
+} from "./attesters";
 import { runStatusCron } from "./attestStatus";
 import { d1Store, type D1Database } from "./d1Store";
 import type { Finding } from "./healthRules";
 import { httpsGate, withHsts } from "./https";
 import { withTimeout } from "./timeout";
-import { metadataFetcher, readCapped } from "./outbound";
+import { metadataFetcher } from "./outbound";
 import { openSwitchesOf } from "./openSwitches";
 import { filePusher, type PushEnv } from "./push/pusher";
 import { renderPage } from "./pages";
@@ -107,78 +110,15 @@ function pepperOf(env: Env): Uint8Array | null {
 }
 
 /** The invite when it is 32 bytes as base64url, else null: then no link can be made (each refusal logs `invite_unset`). */
-const inviteOf = (env: Env): string | null => (/^[A-Za-z0-9_-]{43}$/.test(env.INVITE ?? "") ? (env.INVITE as string) : null);
+const inviteOf = (env: Env): string | null =>
+  /^[A-Za-z0-9_-]{43}$/.test(env.INVITE ?? "") ? (env.INVITE as string) : null;
 
 /** The attestation kinds the Worker knows, each behind its own switch (`attesters.ts`). */
 export const ATTESTATION_KINDS: readonly AttestationKind<Env>[] = [APP_ATTEST, ANDROID_KEY];
 
 /** The requests that ask a creation gate (a link's or a space's challenge and creation): they see the kinds usable now. */
-const GATE_PATHS = new Set(["/v1/link/challenge", "/v1/link", `${SYNC_PREFIX}challenge`, `${SYNC_PREFIX}space`]);
+import { GATE_PATHS, findingOf, toHttpRequest, toResponse } from "./appHttp";
 
-/** An answer written in parts (one that carries a file, `rpcFileResult`): each part as it is, never joined into one string. */
-function partsBody(parts: readonly (string | Uint8Array)[]): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  let at = 0;
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      const part = parts[at++];
-      if (part === undefined) controller.close();
-      else controller.enqueue(typeof part === "string" ? encoder.encode(part) : part);
-    },
-  });
-}
-
-const toResponse = (answer: HttpResponse) =>
-  new Response(answer.parts ? partsBody(answer.parts) : answer.body === "" ? null : answer.body, { status: answer.status, headers: answer.headers });
-
-/** The uploads whose body is handed on unread: the text pack and a file a device sends, each with its cap. */
-const passedCap = (method: string, path: string): number | null =>
-  method !== "PUT" ? null : path === "/v1/text" ? MAX_TEXT_PACK_BYTES : /^\/v1\/files\/[A-Za-z0-9_-]{22}$/.test(path) ? MAX_SEALED_FILE_BYTES : null;
-
-/**
- * The text pack's or a file's body, never read here: handed on as the stream it is when it declares a length within the cap (the
- * store writes it to R2 as it arrives), else left unread and refused by the connector by its declared length.
- */
-function passedRequest(request: Request, max: number): HttpRequest {
-  const declared = request.headers.get("content-length");
-  const length = declared !== null && /^\d{1,12}$/.test(declared.trim()) ? Number(declared) : null;
-  const address = request.headers.get("cf-connecting-ip");
-  return {
-    method: request.method,
-    url: request.url,
-    header: (name) => request.headers.get(name),
-    body: "",
-    ...(length !== null && length <= max && request.body !== null ? { passed: { length, stream: request.body } } : {}),
-    ...(address ? { address } : {}),
-  };
-}
-
-async function toHttpRequest(request: Request): Promise<HttpRequest | Response> {
-  const path = new URL(request.url).pathname;
-  const passed = passedCap(request.method, path);
-  if (passed !== null) return passedRequest(request, passed);
-  const upload = request.method === "PUT" && path === "/v1/snapshot";
-  const max = upload ? MAX_SNAPSHOT_BYTES : MAX_REQUEST_BYTES;
-  const body = request.method === "GET" || request.method === "HEAD" ? new Uint8Array() : await readCapped(request, max);
-  if (body === null) return Response.json({ error: "too_large" }, { status: 413 });
-  const address = request.headers.get("cf-connecting-ip");
-  return {
-    method: request.method,
-    url: request.url,
-    header: (name) => request.headers.get(name),
-    body: upload ? "" : new TextDecoder().decode(body),
-    ...(upload ? { bytes: body } : {}),
-    ...(address ? { address } : {}),
-  };
-}
-
-/** A connector's alert as the mail names it: its kind and numbers. */
-const findingOf = ({ alert, ...facts }: Alert): Finding => ({ name: alert, ...facts });
-
-/**
- * How long the cron's health check waits for the relay's findings (after the relay's janitor): its D1 and Cloudflare's analytics
- * (10 s of its own, `ANALYTICS_TIMEOUT_MS`), well inside a cron's 15 minutes. Past it the check mails without them.
- */
 export const RELAY_FINDINGS_MS = 30_000;
 
 export function createWorker(
@@ -201,7 +141,12 @@ export function createWorker(
   const mailOf = (env: Env) => {
     let mail = mails.get(env);
     if (!mail) {
-      const deps: MailDeps = { gate: d1AlertGate(env.DB), mailer: env.ALERT_MAIL ?? null, to: recipientOf(env.ALERT_TO), log };
+      const deps: MailDeps = {
+        gate: d1AlertGate(env.DB),
+        mailer: env.ALERT_MAIL ?? null,
+        to: recipientOf(env.ALERT_TO),
+        log,
+      };
       mail = { deps, outbox: alertOutbox(deps) };
       mails.set(env, mail);
     }
@@ -209,8 +154,19 @@ export function createWorker(
   };
   const note = (env: Env, finding: Finding) => mailOf(env).outbox.note(finding, systemClock.now());
   // A brake step an isolate of the relay sets is logged as an alert line and mailed like the connector's.
-  const relayAlert = (env: Env, finding: Finding) => (log({ alert: finding.name, step: finding.step }), note(env, finding));
-  const relay = relayMount<Env>({ platform, pepperOf, inviteOf, attestersOf: (env) => switchesOf(env).attesters, openOf: (env) => openSwitchesOf(env).space, log, alert: relayAlert });
+  const relayAlert = (env: Env, finding: Finding) => (
+    log({ alert: finding.name, step: finding.step }),
+    note(env, finding)
+  );
+  const relay = relayMount<Env>({
+    platform,
+    pepperOf,
+    inviteOf,
+    attestersOf: (env) => switchesOf(env).attesters,
+    openOf: (env) => openSwitchesOf(env).space,
+    log,
+    alert: relayAlert,
+  });
 
   const connectors = new WeakMap<Env, Connector | null>();
   const connectorOf = (env: Env): Connector | null => {
@@ -220,7 +176,9 @@ export function createWorker(
       const alert = (line: Alert) => (log(line), note(env, findingOf(line)));
       const { attesters, invalid } = switchesOf(env);
       const open = openSwitchesOf(env);
-      const openLink = open.link ? { openLink: { attester: openAttester(platform, open.link), perDay: OPEN_LINKS_PER_DAY } } : {};
+      const openLink = open.link
+        ? { openLink: { attester: openAttester(platform, open.link), perDay: OPEN_LINKS_PER_DAY } }
+        : {};
       // Once per isolate, at its first request: the mail's gate keeps it to one a UTC day.
       for (const name of env.DB ? [...invalid, ...open.invalid] : []) {
         log({ alert: name });
@@ -248,7 +206,11 @@ export function createWorker(
               // at the first push that needs them (`push/`).
               files: {
                 sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-                pusher: filePusher(env, { fetch: (input, init) => fetch(input, init), now: () => systemClock.now(), alert }),
+                pusher: filePusher(env, {
+                  fetch: (input, init) => fetch(input, init),
+                  now: () => systemClock.now(),
+                  alert,
+                }),
               },
             })
           : null,
@@ -288,8 +250,13 @@ export function createWorker(
       if (relay.handles(request, env)) {
         // The relay settles its counts under waitUntil, after its answer; a brake step that sets is mailed once that work ends.
         const { outbox } = mailOf(env);
-        const mailAfter = (promise: Promise<unknown>) => promise.catch(() => undefined).then(() => (outbox.pending() ? outbox.flush(systemClock.now()) : undefined));
-        const relayed = relay.fetch(request, env, context && { waitUntil: (promise) => context.waitUntil(mailAfter(promise)) });
+        const mailAfter = (promise: Promise<unknown>) =>
+          promise.catch(() => undefined).then(() => (outbox.pending() ? outbox.flush(systemClock.now()) : undefined));
+        const relayed = relay.fetch(
+          request,
+          env,
+          context && { waitUntil: (promise) => context.waitUntil(mailAfter(promise)) },
+        );
         context?.waitUntil(relayed.catch(() => undefined));
         const answer = await relayed;
         // The request's own alerts (an attestation refused, a switch malformed) are mailed after its answer, as below.
@@ -314,12 +281,19 @@ export function createWorker(
         const { outbox } = mailOf(env);
         const now = systemClock.now();
         const alert = (finding: Finding) => (log({ alert: finding.name }), note(env, finding));
-        context.waitUntil(runStatusCron({ db: env.DB, fetch: (input, init) => fetch(input, init), platform, now, log, alert }).then(() => (outbox.pending() ? outbox.flush(now) : undefined)));
+        context.waitUntil(
+          runStatusCron({ db: env.DB, fetch: (input, init) => fetch(input, init), platform, now, log, alert }).then(
+            () => (outbox.pending() ? outbox.flush(now) : undefined),
+          ),
+        );
         return;
       }
       const connector = connectorOf(env);
       const daily = controller.cron === DAILY_CRON;
-      const swept = connector === null ? Promise.resolve() : (daily ? connector.sweep() : connector.sweepExpired()).then((counts) => log({ janitor: counts }));
+      const swept =
+        connector === null
+          ? Promise.resolve()
+          : (daily ? connector.sweep() : connector.sweepExpired()).then((counts) => log({ janitor: counts }));
       context.waitUntil(swept);
       // The relay's janitor and sweep after the connector's, whether that ran or failed; nothing while its switch is off.
       const after = () => relay.cron(env, daily).catch(() => log({ relay_cron: "failed" }));
@@ -336,9 +310,19 @@ export function createWorker(
       const version = typeof env.CF_VERSION_METADATA?.id === "string" ? env.CF_VERSION_METADATA.id : null;
       const waitMs = options.relayFindingsMs ?? RELAY_FINDINGS_MS;
       const check = async () => {
-        const extra = await withTimeout(relayFound, waitMs).catch((): Finding[] => [{ name: "relay_unanswered", seconds: waitMs / 1000 }]);
+        const extra = await withTimeout(relayFound, waitMs).catch((): Finding[] => [
+          { name: "relay_unanswered", seconds: waitMs / 1000 },
+        ]);
         const attestStatus = switchesOf(env).on.includes(ANDROID_KEY.kind);
-        await runHealthCheck(mailOf(env).deps, { db: env.DB, secrets, version, origin: daily ? "daily" : "hourly", now: systemClock.now(), extra, attestStatus });
+        await runHealthCheck(mailOf(env).deps, {
+          db: env.DB,
+          secrets,
+          version,
+          origin: daily ? "daily" : "hourly",
+          now: systemClock.now(),
+          extra,
+          attestStatus,
+        });
       };
       context.waitUntil(swept.then(check, check));
     },

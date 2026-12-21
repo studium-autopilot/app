@@ -16,7 +16,12 @@ import { createServer } from "node:http";
 import { extname, join, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = { ".json": "application/json", ".hbc": "application/octet-stream", ".png": "image/png", ".js": "application/javascript" };
+const TYPES = {
+  ".json": "application/json",
+  ".hbc": "application/octet-stream",
+  ".png": "image/png",
+  ".js": "application/javascript",
+};
 
 /** `_headers`' rules: path → [name, value][]. */
 export function parseHeaders(text) {
@@ -65,7 +70,9 @@ export function siteServer(root) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [root, option, ...rest] = process.argv.slice(2);
   const usage = () => {
-    console.error("usage: update-serve.mjs <public dir> [--port <n>] | <public dir> --check <ios|android> <runtime> <update id> <app dir>");
+    console.error(
+      "usage: update-serve.mjs <public dir> [--port <n>] | <public dir> --check <ios|android> <runtime> <update id> <app dir>",
+    );
     process.exit(2);
   };
   if (!root || !existsSync(root)) usage();
@@ -76,16 +83,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     server.listen(0, "127.0.0.1", () => {
       const url = `http://127.0.0.1:${server.address().port}/runtime-${runtime}/manifest.json`;
       const check = fileURLToPath(new URL("update-check.mjs", import.meta.url));
-      execFile(process.execPath, [check, "--platform", platform, url, id, appDir], { encoding: "utf8" }, (error, stdout, stderr) => {
-        process.stdout.write(stdout);
-        process.stderr.write(stderr);
-        server.close();
-        process.exitCode = !error ? 0 : typeof error.code === "number" ? error.code : 1;
-      });
+      execFile(
+        process.execPath,
+        [check, "--platform", platform, url, id, appDir],
+        { encoding: "utf8" },
+        (error, stdout, stderr) => {
+          process.stdout.write(stdout);
+          process.stderr.write(stderr);
+          server.close();
+          process.exitCode = !error ? 0 : typeof error.code === "number" ? error.code : 1;
+        },
+      );
     });
   } else {
     if (option !== undefined && (option !== "--port" || !/^[0-9]+$/.test(rest[0] ?? "") || rest.length !== 1)) usage();
     const port = option === "--port" ? Number(rest[0]) : 8787;
-    server.listen(port, "127.0.0.1", () => console.log(`serving ${resolve(root)} at http://127.0.0.1:${port}/ (Ctrl+C stops)`));
+    server.listen(port, "127.0.0.1", () =>
+      console.log(`serving ${resolve(root)} at http://127.0.0.1:${port}/ (Ctrl+C stops)`),
+    );
   }
 }

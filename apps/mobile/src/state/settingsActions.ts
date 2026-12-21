@@ -13,7 +13,14 @@ import type { SyncWork } from "./syncWork";
 
 type SettingsActions = Pick<
   AppActions,
-  "setAppearance" | "setColourSet" | "setDocumentStorage" | "setSync" | "setNotifications" | "setChangeNotifications" | "setMenuModulesOpen" | "setModulePart"
+  | "setAppearance"
+  | "setColourSet"
+  | "setDocumentStorage"
+  | "setSync"
+  | "setNotifications"
+  | "setChangeNotifications"
+  | "setMenuModulesOpen"
+  | "setModulePart"
 >;
 
 export interface SettingsEffects {
@@ -46,7 +53,9 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
       if (on && (await effects.notifier.permission()) === "undetermined") await effects.notifier.request();
       await replanNotifications(r, effects.study(r));
     }),
-    setChangeNotifications: act((r, kind, on) => setDevice(r, "changeNotifications", { ...r.device.changeNotifications, [kind]: on })),
+    setChangeNotifications: act((r, kind, on) =>
+      setDevice(r, "changeNotifications", { ...r.device.changeNotifications, [kind]: on }),
+    ),
     setMenuModulesOpen: act((r, open) => setDevice(r, "menuModulesOpen", open)),
     setModulePart: act((r, part) => setDevice(r, "modulePart", part)),
   };

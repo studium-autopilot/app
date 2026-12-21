@@ -23,7 +23,9 @@ const part = (value: Record<string, unknown>) => base64url(new TextEncoder().enc
 
 /** The DER bytes of a PEM `PRIVATE KEY` block (PKCS#8), or null. */
 function pkcs8Of(pem: string): Uint8Array<ArrayBuffer> | null {
-  const match = /-----BEGIN PRIVATE KEY-----([A-Za-z0-9+/=\s]+)-----END PRIVATE KEY-----/.exec(pem.replace(/\\n/g, "\n"));
+  const match = /-----BEGIN PRIVATE KEY-----([A-Za-z0-9+/=\s]+)-----END PRIVATE KEY-----/.exec(
+    pem.replace(/\\n/g, "\n"),
+  );
   if (!match?.[1]) return null;
   try {
     const binary = atob(match[1].replace(/\s+/g, ""));
@@ -50,7 +52,12 @@ export async function importSigningKey(pem: string, algorithm: JwtAlgorithm): Pr
 }
 
 /** `header.claims.signature`, the header's `alg` set here. */
-export async function signJwt(key: CryptoKey, algorithm: JwtAlgorithm, header: Record<string, unknown>, claims: Record<string, unknown>): Promise<string> {
+export async function signJwt(
+  key: CryptoKey,
+  algorithm: JwtAlgorithm,
+  header: Record<string, unknown>,
+  claims: Record<string, unknown>,
+): Promise<string> {
   const input = `${part({ alg: algorithm, ...header })}.${part(claims)}`;
   const signature = new Uint8Array(await crypto.subtle.sign(SIGN[algorithm], key, new TextEncoder().encode(input)));
   return `${input}.${base64url(signature)}`;

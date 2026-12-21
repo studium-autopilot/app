@@ -27,7 +27,8 @@ export const offeredDecks = (values: Pick<ConnectorValues, "decks" | "decksDone"
   values.decks.filter((deck) => !values.decksDone.includes(deck.id));
 
 const withoutHeld = (rt: Runtime, ids: ReadonlySet<string>) => {
-  if ([...ids].some((id) => rt.sentDecks.has(id))) rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => !ids.has(id)));
+  if ([...ids].some((id) => rt.sentDecks.has(id)))
+    rt.sentDecks = new Map([...rt.sentDecks].filter(([id]) => !ids.has(id)));
 };
 
 /**
@@ -52,7 +53,8 @@ export async function fetchDeck(rt: Runtime, id: string): Promise<void> {
   if (answer.kind === "gone") return forgetLink(rt);
   const unreadable = answer.kind === "refused" && answer.error === "unreadable";
   if (answer.kind !== "ok" && !unreadable) return;
-  if (answer.kind === "ok" && answer.value === null) return setConnector(rt, { decks: rt.device.connector.decks.filter((deck) => deck.id !== id) });
+  if (answer.kind === "ok" && answer.value === null)
+    return setConnector(rt, { decks: rt.device.connector.decks.filter((deck) => deck.id !== id) });
   let held: HeldDeck = { kind: "broken" };
   try {
     const sent = answer.kind === "ok" ? answer.value : null;
@@ -62,7 +64,8 @@ export async function fetchDeck(rt: Runtime, id: string): Promise<void> {
     rt.deps.onError?.(error, "connector");
   }
   // Taken, discarded or ended meanwhile: not held again.
-  if (offeredDecks(rt.device.connector).some((deck) => deck.id === id)) rt.sentDecks = new Map([...rt.sentDecks, [id, held]]);
+  if (offeredDecks(rt.device.connector).some((deck) => deck.id === id))
+    rt.sentDecks = new Map([...rt.sentDecks, [id, held]]);
 }
 
 /**
@@ -82,5 +85,7 @@ export async function finishDeck(rt: Runtime, id: string): Promise<void> {
 /** The `DELETE`s that waited: each deck done that the last listing still names. */
 export async function settleDecks(rt: Runtime): Promise<void> {
   const { decks, decksDone } = rt.device.connector;
-  for (const id of decksDone) if (decks.some((deck) => deck.id === id)) await deleteInboxEntry(rt, id, "decks", (client, link, entryId) => client.deleteDeck(link, entryId));
+  for (const id of decksDone)
+    if (decks.some((deck) => deck.id === id))
+      await deleteInboxEntry(rt, id, "decks", (client, link, entryId) => client.deleteDeck(link, entryId));
 }

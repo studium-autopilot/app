@@ -46,7 +46,12 @@ export interface IcsTimezone {
   observances: IcsObservance[];
 }
 
-export type IcsWarningCode = "unknown-timezone" | "unsupported-rule" | "unsupported-property" | "invalid-value" | "missing-start";
+export type IcsWarningCode =
+  | "unknown-timezone"
+  | "unsupported-rule"
+  | "unsupported-property"
+  | "invalid-value"
+  | "missing-start";
 
 /** `detail` names a property or rule part, never content (titles may hold passwords). */
 export interface IcsWarning {
@@ -106,8 +111,18 @@ export function parseIcs(text: string): IcsParse {
 }
 
 function readEvent(component: Component, warnings: IcsWarning[]): IcsEvent {
-  const event: IcsEvent = { uid: "", summary: "", location: "", url: "", status: "", category: "", description: "", exdates: [] };
-  const warn = (code: IcsWarningCode, detail: string) => warnings.push({ code, ...(event.uid ? { uid: event.uid } : {}), detail });
+  const event: IcsEvent = {
+    uid: "",
+    summary: "",
+    location: "",
+    url: "",
+    status: "",
+    category: "",
+    description: "",
+    exdates: [],
+  };
+  const warn = (code: IcsWarningCode, detail: string) =>
+    warnings.push({ code, ...(event.uid ? { uid: event.uid } : {}), detail });
   const one = (line: ContentLine) => {
     const value = dateTime(line);
     if (!value) warn("invalid-value", line.name);
@@ -117,23 +132,48 @@ function readEvent(component: Component, warnings: IcsWarning[]): IcsEvent {
   event.uid = component.lines.find((line) => line.name === "UID")?.value.trim() ?? "";
   for (const line of component.lines) {
     switch (line.name) {
-      case "SUMMARY": event.summary = unescapeText(line.value).trim(); break;
-      case "LOCATION": event.location = unescapeText(line.value).trim(); break;
-      case "DESCRIPTION": event.description = unescapeText(line.value).trim(); break;
-      case "URL": event.url = line.value.trim(); break;
-      case "STATUS": event.status = line.value.trim().toUpperCase(); break;
-      case "CATEGORIES": if (!event.category) event.category = firstTextItem(line.value).trim(); break;
-      case "DTSTART": { const v = one(line); if (v) event.start = v; break; }
-      case "DTEND": { const v = one(line); if (v) event.end = v; break; }
+      case "SUMMARY":
+        event.summary = unescapeText(line.value).trim();
+        break;
+      case "LOCATION":
+        event.location = unescapeText(line.value).trim();
+        break;
+      case "DESCRIPTION":
+        event.description = unescapeText(line.value).trim();
+        break;
+      case "URL":
+        event.url = line.value.trim();
+        break;
+      case "STATUS":
+        event.status = line.value.trim().toUpperCase();
+        break;
+      case "CATEGORIES":
+        if (!event.category) event.category = firstTextItem(line.value).trim();
+        break;
+      case "DTSTART": {
+        const v = one(line);
+        if (v) event.start = v;
+        break;
+      }
+      case "DTEND": {
+        const v = one(line);
+        if (v) event.end = v;
+        break;
+      }
       case "RECURRENCE-ID": {
         const v = one(line);
         if (v) event.recurrenceId = v;
         if (line.params.RANGE) warn("unsupported-property", "RANGE");
         break;
       }
-      case "RRULE": event.rrule = line.value.trim(); break;
-      case "EXDATE": event.exdates.push(...dateList(line, () => warn("invalid-value", "EXDATE"))); break;
-      default: if (UNSUPPORTED.includes(line.name)) warn("unsupported-property", line.name);
+      case "RRULE":
+        event.rrule = line.value.trim();
+        break;
+      case "EXDATE":
+        event.exdates.push(...dateList(line, () => warn("invalid-value", "EXDATE")));
+        break;
+      default:
+        if (UNSUPPORTED.includes(line.name)) warn("unsupported-property", line.name);
     }
   }
   return event;
@@ -150,7 +190,12 @@ function readTimezone(component: Component): IcsTimezone | null {
     if (!start || start.minute === null || offset === null) return null;
     const rrule = part.lines.find((l) => l.name === "RRULE")?.value.trim();
     const rdates = part.lines.filter((l) => l.name === "RDATE").flatMap((l) => dateList(l, () => undefined));
-    observances.push({ start: { date: start.date, minute: start.minute }, offsetMinutes: offset, ...(rrule ? { rrule } : {}), rdates });
+    observances.push({
+      start: { date: start.date, minute: start.minute },
+      offsetMinutes: offset,
+      ...(rrule ? { rrule } : {}),
+      rdates,
+    });
   }
   return observances.length ? { tzid: normaliseTzid(tzid), observances } : null;
 }
@@ -167,7 +212,11 @@ export function parseDateValue(value: string, tzid: string | undefined, dateOnly
   const hours = Number(match[4]);
   const minutes = Number(match[5]);
   if (hours > 23 || minutes > 59) return null;
-  const zone: IcsZone = match[7] ? { kind: "utc" } : tzid ? { kind: "tzid", tzid: normaliseTzid(tzid) } : { kind: "floating" };
+  const zone: IcsZone = match[7]
+    ? { kind: "utc" }
+    : tzid
+      ? { kind: "tzid", tzid: normaliseTzid(tzid) }
+      : { kind: "floating" };
   return { date, minute: hours * 60 + minutes, zone };
 }
 

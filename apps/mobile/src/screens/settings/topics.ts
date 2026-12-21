@@ -51,9 +51,16 @@ export function topicHref(id: TopicId): `/einstellungen/${TopicId}` {
  * on an iPhone the list, or a topic's page that its route names. A topic's own route goes back through the history; an iPad's
  * choice (`?thema=` on the list's route) that a narrower window now shows alone goes back to the list in place.
  */
-export type SettingsView = { kind: "split"; topic: Topic } | { kind: "list" } | { kind: "topic"; topic: Topic; back: "history" | "list" };
+export type SettingsView =
+  | { kind: "split"; topic: Topic }
+  | { kind: "list" }
+  | { kind: "topic"; topic: Topic; back: "history" | "list" };
 
-export function settingsView(regular: boolean, thema: string | string[] | undefined, topicRoute: boolean): SettingsView {
+export function settingsView(
+  regular: boolean,
+  thema: string | string[] | undefined,
+  topicRoute: boolean,
+): SettingsView {
   const topic = topicOf(thema);
   if (regular) return { kind: "split", topic: topic ?? TOPICS.find((t) => t.id === FIRST_TOPIC) ?? TOPICS[0] };
   return topic ? { kind: "topic", topic, back: topicRoute ? "history" : "list" } : { kind: "list" };
@@ -89,11 +96,16 @@ export function topicState(id: TopicId, input: TopicStateInput): { text: string;
   switch (id) {
     case "uni-login": {
       const problem = input.login === "rejected" || input.login === "interactive" || input.login === "paused";
-      return { text: LOGIN_STATE_WORD[input.login], tone: problem ? "warn" : input.login === "none" ? "accent" : "muted" };
+      return {
+        text: LOGIN_STATE_WORD[input.login],
+        tone: problem ? "warn" : input.login === "none" ? "accent" : "muted",
+      };
     }
     case "mitteilungen":
       // Turned off in iOS's settings is a problem the student can fix there; the Windows app has none to turn on.
-      return input.notifications === "on" ? { text: "An", tone: "muted" } : { text: "Aus", tone: input.notifications === "denied" && !input.desktop ? "warn" : "muted" };
+      return input.notifications === "on"
+        ? { text: "An", tone: "muted" }
+        : { text: "Aus", tone: input.notifications === "denied" && !input.desktop ? "warn" : "muted" };
     case "quellen":
       return { text: input.followedGroups ? count(input.followedGroups, "Gruppe", "Gruppen") : "Keine", tone: "muted" };
     case "ki":

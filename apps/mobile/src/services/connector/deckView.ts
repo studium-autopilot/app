@@ -14,13 +14,25 @@ function contentOf(deck: DeckPayload): SentDeckContent {
   const known = contents.get(deck);
   if (known) return known;
   const notes = deckNotes(deck);
-  const cards = notes.reduce((sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length, 0);
-  const content: SentDeckContent = { title: deck.title, module: deck.module, notes, cards, lines: deck.lines.map(([line, code]) => ({ line, code })) };
+  const cards = notes.reduce(
+    (sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length,
+    0,
+  );
+  const content: SentDeckContent = {
+    title: deck.title,
+    module: deck.module,
+    notes,
+    cards,
+    lines: deck.lines.map(([line, code]) => ({ line, code })),
+  };
   contents.set(deck, content);
   return content;
 }
 
-export function sentDeckRows(values: Pick<ConnectorValues, "decks" | "decksDone" | "connections">, held: ReadonlyMap<string, HeldDeck>): SentDeckRow[] {
+export function sentDeckRows(
+  values: Pick<ConnectorValues, "decks" | "decksDone" | "connections">,
+  held: ReadonlyMap<string, HeldDeck>,
+): SentDeckRow[] {
   return offeredDecks(values).map((entry) => {
     const deck = held.get(entry.id);
     return {

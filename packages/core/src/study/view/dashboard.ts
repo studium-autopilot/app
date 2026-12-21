@@ -30,10 +30,16 @@ export interface DashboardTiles {
 }
 
 /** At first glance, Heute shows the next deadline a student can't skip, never an optional offer (Philip, 09.11.2026). */
-const matters = (deadline: Deadline) => !deadline.event.optional && (deadline.event.topic === undefined || deadline.event.topic === "required");
+const matters = (deadline: Deadline) =>
+  !deadline.event.optional && (deadline.event.topic === undefined || deadline.event.topic === "required");
 
 export function dashboardTiles(data: StudyData, today: IsoDate): DashboardTiles {
-  const timeline = studyTimeline(data.profile, data.calendar, today, trackRules(data.catalog, data.profile.track).regularStudySemesters);
+  const timeline = studyTimeline(
+    data.profile,
+    data.calendar,
+    today,
+    trackRules(data.catalog, data.profile.track).regularStudySemesters,
+  );
   const semester = timeline.current.semester;
   const span = Math.max(1, daysBetween(semester.start, semester.end));
   const progress = Math.max(0, Math.min(100, Math.round((daysBetween(semester.start, today) / span) * 100)));

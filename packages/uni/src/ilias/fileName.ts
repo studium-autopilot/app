@@ -30,9 +30,18 @@ const isReserved = (name: string): boolean => RESERVED.test((name.split(".")[0] 
 const fitted = (text: string, chars: number, bytes: number): string => cut(text, chars, bytes).replace(/[. ]+$/, "");
 
 /** A safe name from `title` plus `.extension` (lower case, not doubled when the title already ends with it). */
-export function safeFileName(title: string, extension: string | null, fallback: string, limits: NameLimits = DEFAULT_LIMITS): string {
+export function safeFileName(
+  title: string,
+  extension: string | null,
+  fallback: string,
+  limits: NameLimits = DEFAULT_LIMITS,
+): string {
   const suffix = (extension ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  let base = collapseWhitespace(nfc(stripInvisible(title)).replace(/:\s+/g, " - ").replace(/[\\/:*?"<>|]/g, "-"));
+  let base = collapseWhitespace(
+    nfc(stripInvisible(title))
+      .replace(/:\s+/g, " - ")
+      .replace(/[\\/:*?"<>|]/g, "-"),
+  );
   if (suffix && base.toLowerCase().endsWith(`.${suffix}`)) base = base.slice(0, base.length - suffix.length - 1);
   base = base.replace(/^[. ]+/, "");
   const tail = suffix ? `.${suffix}` : "";

@@ -99,6 +99,8 @@ export function servingOver(canteen: Canteen, now: BerlinTime): boolean {
 /** The week's hours for the canteen's card: "Mo–Fr 11:30–14:00", "Mo–Do 08:00–17:00 · Fr 08:00–16:00 · Essen 11:00–14:30". */
 export function weeklyOpening(canteen: Canteen): string {
   if (canteen.closed) return "derzeit geschlossen";
-  return joinParts(...groupSlots(canteen.hours).map((group) => weeklyHours(group.weekdays, group.start, group.end)), weeklyMeals(canteen));
+  return joinParts(
+    ...groupSlots(canteen.hours).map((group) => weeklyHours(group.weekdays, group.start, group.end)),
+    weeklyMeals(canteen),
+  );
 }
-

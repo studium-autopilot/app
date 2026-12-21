@@ -12,7 +12,12 @@ const TEXT: Partial<Readonly<Record<DownloadOutcome, string>>> = {
 };
 
 /** Where the folder's page in ILIAS may still help; after `failed`, trying again is the answer. */
-const ILIAS_HELPS: ReadonlySet<DownloadOutcome> = new Set<DownloadOutcome>(["gone", "no-access", "too-large", "not-a-file"]);
+const ILIAS_HELPS: ReadonlySet<DownloadOutcome> = new Set<DownloadOutcome>([
+  "gone",
+  "no-access",
+  "too-large",
+  "not-a-file",
+]);
 
 /**
  * The toast's button: the folder's page in ILIAS, the Uni-Login sheet when the device has no login (after a restore), or
@@ -28,6 +33,13 @@ export type NoticeAction = "ilias" | "login" | "eduvpn" | null;
 export function downloadNotice(outcome: DownloadOutcome): { text: string; action: NoticeAction } | null {
   const text = TEXT[outcome];
   if (!text) return null;
-  const action = outcome === "no-login" ? "login" : outcome === "vpn-required" ? "eduvpn" : ILIAS_HELPS.has(outcome) ? "ilias" : null;
+  const action =
+    outcome === "no-login"
+      ? "login"
+      : outcome === "vpn-required"
+        ? "eduvpn"
+        : ILIAS_HELPS.has(outcome)
+          ? "ilias"
+          : null;
   return { text, action };
 }

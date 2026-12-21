@@ -47,7 +47,9 @@ export function consentView(
     client: session.client,
     formAction: redirectOrigin(session.redirectUri),
     ...elsewhere(session),
-    ...(session.approval ? { approve: { wait: waitAddress(sealed), open: appOpenLink(session.approval, userAgent) } } : {}),
+    ...(session.approval
+      ? { approve: { wait: waitAddress(sealed), open: appOpenLink(session.approval, userAgent) } }
+      : {}),
     ...(wrongCode ? { wrongCode: true as const } : {}),
   };
 }
@@ -64,7 +66,13 @@ export const redirect = (location: string, headers: Readonly<Record<string, stri
   emptyResponse(302, { location, "referrer-policy": "no-referrer", ...headers });
 
 /** The sign-in finished for `linkId`: an authorization code with K wrapped under it, and the redirect that carries it. */
-export async function finishSignIn(deps: ServerDeps, request: HttpRequest, session: AuthorizeSession, linkId: string, linkKey: Uint8Array): Promise<HttpResponse> {
+export async function finishSignIn(
+  deps: ServerDeps,
+  request: HttpRequest,
+  session: AuthorizeSession,
+  linkId: string,
+  linkKey: Uint8Array,
+): Promise<HttpResponse> {
   const now = deps.clock.now();
   const authorization = randomSecret(deps.platform);
   const stored = await deps.store.putAuthorizationCode(await hashSecret(deps.platform, authorization), {
@@ -78,6 +86,10 @@ export async function finishSignIn(deps: ServerDeps, request: HttpRequest, sessi
     expiresAt: now + LIFETIMES.authorizationCode,
   });
   if (!stored) return page(deps, { kind: "error", reason: "unlinked", client: session.client });
-  const location = withQuery(session.redirectUri, { code: authorization, state: session.state, iss: serverOf(request).issuer });
+  const location = withQuery(session.redirectUri, {
+    code: authorization,
+    state: session.state,
+    iss: serverOf(request).issuer,
+  });
   return redirect(location, { "set-cookie": CLEARED_COOKIE });
 }

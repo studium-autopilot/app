@@ -5,7 +5,15 @@
  * each step asks one service, ILIAS or Alma, through that service's session, so the step that answered `vpn-required` names it.
  */
 import type { CentralFetchResult } from "@studium-autopilot/core";
-import { isUniError, noAnswerOf, type DownloadDocumentResult, type FeedRead, type LoginAttempt, type SyncReport, type SyncStop } from "@studium-autopilot/uni";
+import {
+  isUniError,
+  noAnswerOf,
+  type DownloadDocumentResult,
+  type FeedRead,
+  type LoginAttempt,
+  type SyncReport,
+  type SyncStop,
+} from "@studium-autopilot/uni";
 import type { ClosedServices, RefreshProblem } from "../state/connections";
 import type { DownloadOutcome } from "../state/documents";
 
@@ -23,7 +31,8 @@ const PRIORITY: readonly RefreshProblem[] = [
   "alma-changed",
 ];
 
-export const isRefreshProblem = (value: string): value is RefreshProblem => (PRIORITY as readonly string[]).includes(value);
+export const isRefreshProblem = (value: string): value is RefreshProblem =>
+  (PRIORITY as readonly string[]).includes(value);
 
 export function mostUrgent(problems: readonly (RefreshProblem | null)[]): RefreshProblem | null {
   let best: RefreshProblem | null = null;
@@ -47,7 +56,8 @@ export function withClosed(closed: ClosedServices | null, service: Service): Clo
 }
 
 const changed = (service: Service): RefreshProblem => (service === "ilias" ? "ilias-changed" : "alma-changed");
-const byStatus = (status: number | null): RefreshProblem => (status === 429 || status === 403 ? "rate-limited" : "server");
+const byStatus = (status: number | null): RefreshProblem =>
+  status === 429 || status === 403 ? "rate-limited" : "server";
 
 export function problemOfError(error: unknown, service: Service): RefreshProblem {
   if (!isUniError(error)) return "server";

@@ -27,7 +27,18 @@ import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 import { moduleStateOf, ownEventOf } from "./rowShapes";
-import { deleteRow, isRecord, liveRows, liveRowsByKind, putRow, type RowEntry, type RowKind, type RowOrigin, type Write, type Written } from "./userRows";
+import {
+  deleteRow,
+  isRecord,
+  liveRows,
+  liveRowsByKind,
+  putRow,
+  type RowEntry,
+  type RowKind,
+  type RowOrigin,
+  type Write,
+  type Written,
+} from "./userRows";
 
 export { byStudent, weighed, type Written } from "./userRows";
 
@@ -106,7 +117,9 @@ function tickRow(row: RowEntry): TickRow[] {
               moduleCode: String(t.moduleCode),
               number: String(t.number),
               title: t.title,
-              ...(isRecord(t.parent) ? { parent: { number: String(t.parent.number), title: String(t.parent.title) } } : {}),
+              ...(isRecord(t.parent)
+                ? { parent: { number: String(t.parent.number), title: String(t.parent.title) } }
+                : {}),
             },
           }
         : {}),
@@ -125,19 +138,33 @@ export async function storedTicks(db: Db): Promise<TickRow[]> {
 /** The plan settings row as stored now (null without one), with who wrote it and when it counts from; read as `storedTicks` is. */
 export async function storedPlanSettings(db: Db): Promise<{ settings: PlanSettings | null; written: Written | null }> {
   const row = (await liveRows(db, "setting")).find((entry) => entry.key === "studyPlan");
-  return row ? { settings: normalizePlanSettings(row.value), written: { origin: row.origin, at: row.effectiveAt } } : { settings: null, written: null };
+  return row
+    ? { settings: normalizePlanSettings(row.value), written: { origin: row.origin, at: row.effectiveAt } }
+    : { settings: null, written: null };
 }
 
 /** Every kind in one read (`liveRowsByKind`): one state of the table, never kinds from before and after another device's merge. */
 export async function loadUserState(db: Db): Promise<UserState> {
   const rows = await liveRowsByKind(db);
   const of = (kind: RowKind) => rows.get(kind) ?? [];
-  const [profileRows, modules, courses, states, own, hidden, follows, topics, choices, todos, ticks, settings, lists] = (
-    [
-      "profile", "module", "keySkillCourse", "eventState", "ownEvent", "hiddenSeries", "followedGroup", "hiddenTopic", "groupChoice", "todo", "tick",
-      "setting", "chapterList",
-    ] as const
-  ).map(of);
+  const [profileRows, modules, courses, states, own, hidden, follows, topics, choices, todos, ticks, settings, lists] =
+    (
+      [
+        "profile",
+        "module",
+        "keySkillCourse",
+        "eventState",
+        "ownEvent",
+        "hiddenSeries",
+        "followedGroup",
+        "hiddenTopic",
+        "groupChoice",
+        "todo",
+        "tick",
+        "setting",
+        "chapterList",
+      ] as const
+    ).map(of);
   const { profile, onboarded } = decodeProfile(records(profileRows ?? [])[0]);
   const setting = new Map((settings ?? []).map((row) => [row.key, row.value]));
   const oldMinutes = setting.get("dailyMinutes");
@@ -157,13 +184,25 @@ export async function loadUserState(db: Db): Promise<UserState> {
     eventStates: (states ?? []).flatMap((row): EventState[] => {
       if (!isRecord(row.value)) return [];
       const s = row.value;
-      return [{ eventId: row.key, done: s.done === true, hidden: s.hidden === true, ...optional("note", s.note as string | null), updatedAt: row.updatedAt }];
+      return [
+        {
+          eventId: row.key,
+          done: s.done === true,
+          hidden: s.hidden === true,
+          ...optional("note", s.note as string | null),
+          updatedAt: row.updatedAt,
+        },
+      ];
     }),
     ownEvents: (own ?? []).flatMap((row) => ownEventOf(row.value) ?? []),
     hiddenSeries: new Set((hidden ?? []).filter((row) => row.value === true).map((row) => row.key)),
-    follows: new Map((follows ?? []).filter((row) => typeof row.value === "boolean").map((row) => [row.key, row.value === true])),
+    follows: new Map(
+      (follows ?? []).filter((row) => typeof row.value === "boolean").map((row) => [row.key, row.value === true]),
+    ),
     hiddenTopics: new Set((topics ?? []).filter((row) => row.value === true).map((row) => row.key as EventTopic)),
-    groupChoices: new Map((choices ?? []).flatMap((row) => (typeof row.value === "string" ? [[row.key, row.value] as const] : []))),
+    groupChoices: new Map(
+      (choices ?? []).flatMap((row) => (typeof row.value === "string" ? [[row.key, row.value] as const] : [])),
+    ),
     todos: byPosition(
       records(todos ?? []).map((t) => ({
         item: {
@@ -206,7 +245,13 @@ export async function deleteOwnCourse(db: SyncedTx, id: string, at: Stamp): Prom
 
 /** `state.updatedAt` is the row's stamp; the caller sets both from the same `at`. */
 export async function putEventState(db: SyncedTx, state: EventState, at: Stamp): Promise<void> {
-  await putRow(db, "eventState", state.eventId, { done: state.done, hidden: state.hidden, ...optional("note", state.note) }, at);
+  await putRow(
+    db,
+    "eventState",
+    state.eventId,
+    { done: state.done, hidden: state.hidden, ...optional("note", state.note) },
+    at,
+  );
 }
 
 export async function putOwnEvent(db: SyncedTx, event: StudyEvent, at: Stamp): Promise<void> {
@@ -259,11 +304,22 @@ export async function putOwnList(db: SyncedTx, list: OwnList, at: Stamp): Promis
   await putRow(db, "chapterList", ownListKey(list.moduleCode, list.semester), list, at);
 }
 
-export async function deleteOwnList(db: SyncedTx, moduleCode: ModuleCode, semester: SemesterName, at: Stamp): Promise<void> {
+export async function deleteOwnList(
+  db: SyncedTx,
+  moduleCode: ModuleCode,
+  semester: SemesterName,
+  at: Stamp,
+): Promise<void> {
   await deleteRow(db, "chapterList", ownListKey(moduleCode, semester), at);
 }
 
 /** Returns whether it wrote (`putRow`). */
-export function putUserSetting(db: SyncedTx, key: "studyPlan" | "planDay", value: unknown, at: Stamp, write: Write): Promise<boolean> {
+export function putUserSetting(
+  db: SyncedTx,
+  key: "studyPlan" | "planDay",
+  value: unknown,
+  at: Stamp,
+  write: Write,
+): Promise<boolean> {
   return putRow(db, "setting", key, value, at, write);
 }

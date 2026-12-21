@@ -6,7 +6,12 @@
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import type { HttpBytes } from "@studium-autopilot/core";
 import { isUniError } from "@studium-autopilot/uni";
-import type { DesktopAppearance, DesktopZoom, DesktopZoomChange, Wired } from "../../../mobile/src/native/desktopBridge";
+import type {
+  DesktopAppearance,
+  DesktopZoom,
+  DesktopZoomChange,
+  Wired,
+} from "../../../mobile/src/native/desktopBridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";

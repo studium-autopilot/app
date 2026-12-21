@@ -44,25 +44,48 @@ export interface RegistrationChecklist {
   items: readonly ChecklistItem[];
 }
 
-export function registrationChecklist(study: StudyData, overview: ExamOverview, today: IsoDate, enrollments: EnrollmentCheck | null): RegistrationChecklist | null {
+export function registrationChecklist(
+  study: StudyData,
+  overview: ExamOverview,
+  today: IsoDate,
+  enrollments: EnrollmentCheck | null,
+): RegistrationChecklist | null {
   for (const entry of overview.periods) {
     const window = entry.registration;
     if (!window || window.phase === "closed") continue;
-    const items = checklistItems(study, overview, entry, window, today).map((item) => withAlma(item, entry, enrollments, study.catalog));
+    const items = checklistItems(study, overview, entry, window, today).map((item) =>
+      withAlma(item, entry, enrollments, study.catalog),
+    );
     if (items.length) return { entry, window, items };
   }
   return null;
 }
 
 /** An exam inside the period is matched by its day or the period's days, one before it (its window is the period's) by its day. */
-function withAlma(item: ChecklistItem, entry: OverviewPeriod, enrollments: EnrollmentCheck | null, catalog: ProgrammeCatalog): ChecklistItem {
+function withAlma(
+  item: ChecklistItem,
+  entry: OverviewPeriod,
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+): ChecklistItem {
   const inside = item.exam === null || entry.exams.includes(item.exam);
-  const target = { code: item.code, semester: entry.period.semester, date: item.exam?.date ?? null, period: inside ? entry.period : null };
+  const target = {
+    code: item.code,
+    semester: entry.period.semester,
+    date: item.exam?.date ?? null,
+    period: inside ? entry.period : null,
+  };
   const alma = almaExamState(target, enrollments, catalog);
   return { ...item, alma, on: item.on || alma?.kind === "registered" };
 }
 
-function checklistItems(study: StudyData, overview: ExamOverview, entry: OverviewPeriod, window: Registration, today: IsoDate): ChecklistItem[] {
+function checklistItems(
+  study: StudyData,
+  overview: ExamOverview,
+  entry: OverviewPeriod,
+  window: Registration,
+  today: IsoDate,
+): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   const seen = new Set<ModuleCode>();
   const before = overview.outsidePeriods.filter((exam) => overview.registrationOf[exam.event.id] === window);
@@ -71,7 +94,15 @@ function checklistItems(study: StudyData, overview: ExamOverview, entry: Overvie
     if (!registration || seen.has(registration.code)) continue;
     seen.add(registration.code);
     const own = overview.registrationOf[exam.event.id] ?? null;
-    items.push({ code: registration.code, exam, sitting: registration.sitting, on: registration.on, alma: null, mainExamAhead: registration.mainExamAhead, ownWindow: own !== window ? own : null });
+    items.push({
+      code: registration.code,
+      exam,
+      sitting: registration.sitting,
+      on: registration.on,
+      alma: null,
+      mainExamAhead: registration.mainExamAhead,
+      ownWindow: own !== window ? own : null,
+    });
   }
   const { sitting, semester } = entry.period;
   // "Termin folgt" is this semester's modules: its Haupttermin's, never a later semester's.
@@ -80,7 +111,15 @@ function checklistItems(study: StudyData, overview: ExamOverview, entry: Overvie
     if (seen.has(code)) continue;
     seen.add(code);
     const on = isRegisteredFor(stateOf(study.modules, code), sitting);
-    items.push({ code, exam: null, sitting, on, alma: null, mainExamAhead: mainExamAhead(study, code, today), ownWindow: null });
+    items.push({
+      code,
+      exam: null,
+      sitting,
+      on,
+      alma: null,
+      mainExamAhead: mainExamAhead(study, code, today),
+      ownWindow: null,
+    });
   }
   return items;
 }

@@ -73,7 +73,8 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
     void socket.close().catch(() => undefined);
   };
   const write = async (bytes: Uint8Array): Promise<void> => {
-    for (let i = 0; i < bytes.length; i += WRITE_CHUNK) await socket.write(bytes.subarray(i, Math.min(bytes.length, i + WRITE_CHUNK)));
+    for (let i = 0; i < bytes.length; i += WRITE_CHUNK)
+      await socket.write(bytes.subarray(i, Math.min(bytes.length, i + WRITE_CHUNK)));
   };
   const next = async (timeoutMs: number = MAIL_LIMITS.readTimeoutMs): Promise<ImapResponse> => {
     const raw = await readResponse(reader, timeoutMs, MAIL_LIMITS.responseMaxBytes);
@@ -82,14 +83,22 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
   };
 
   /** Reads to the tagged response of `tag`; `onContinuation` answers a "+" (APPEND's literal), at most once. */
-  const untilTagged = async (tag: string, name: string, onContinuation: (() => Promise<void>) | null, timeoutMs?: number) => {
+  const untilTagged = async (
+    tag: string,
+    name: string,
+    onContinuation: (() => Promise<void>) | null,
+    timeoutMs?: number,
+  ) => {
     const data: ImapData[] = [];
     for (;;) {
       const response = await next(timeoutMs);
       if (response.kind === "tagged") {
         if (response.tag !== tag) throw new MailProtocolError(`${name} foreign tag`);
         // The text only for telling a rejected login apart; it never leaves this module.
-        return { reply: { status: response.status, code: response.code, data } satisfies ImapReply, text: response.text };
+        return {
+          reply: { status: response.status, code: response.code, data } satisfies ImapReply,
+          text: response.text,
+        };
       }
       if (response.kind === "continuation") {
         if (!onContinuation) throw new MailProtocolError(`${name} continuation`);
@@ -100,15 +109,22 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
         // The server is closing the connection; whatever comes next, it can't be used again.
         if (response.status === "BYE") closing = true;
       } else {
-        if (response.name === "EXISTS" && state.selected && response.number !== null) state.selected.exists = response.number;
-        if (response.name === "CAPABILITY") state.capabilities = capabilitiesOf(response.values.filter((v): v is string => typeof v === "string"));
+        if (response.name === "EXISTS" && state.selected && response.number !== null)
+          state.selected.exists = response.number;
+        if (response.name === "CAPABILITY")
+          state.capabilities = capabilitiesOf(response.values.filter((v): v is string => typeof v === "string"));
         data.push(response);
       }
     }
   };
 
   /** Writes a tagged command and reads its answer under the throttle; any failure closes the connection. */
-  const run = async (line: (tag: string) => Uint8Array, name: string, onContinuation: (() => Promise<void>) | null, timeoutMs?: number) => {
+  const run = async (
+    line: (tag: string) => Uint8Array,
+    name: string,
+    onContinuation: (() => Promise<void>) | null,
+    timeoutMs?: number,
+  ) => {
     if (closed) throw new MailClosedError();
     const release = await deps.throttle.acquire();
     try {
@@ -154,7 +170,10 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
       return (await run(line, "APPEND", literal, MAIL_LIMITS.submitTimeoutMs)).reply;
     },
     async logout() {
-      if (!closed) await run((tag) => byteStringToBytes(`${tag} LOGOUT\r\n`), "LOGOUT", null, LOGOUT_TIMEOUT_MS).catch(() => undefined);
+      if (!closed)
+        await run((tag) => byteStringToBytes(`${tag} LOGOUT\r\n`), "LOGOUT", null, LOGOUT_TIMEOUT_MS).catch(
+          () => undefined,
+        );
       shut();
     },
   };
@@ -178,7 +197,17 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
   } catch (error) {
     if (!isUniError(error)) throw error;
     trace.add("start", 0, "connect");
-    return { outcome: { kind: "unavailable", passwordSent, step: "start", status: null, error: error.kind, trace: trace.toString() }, connection: null };
+    return {
+      outcome: {
+        kind: "unavailable",
+        passwordSent,
+        step: "start",
+        status: null,
+        error: error.kind,
+        trace: trace.toString(),
+      },
+      connection: null,
+    };
   }
   const { connection, state, next, run, write, shut } = createConnection(socket, deps);
   const failed = (outcome: LoginOutcome): Opened => {
@@ -186,17 +215,33 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
     return { outcome, connection: null };
   };
   const unclear = (detail: string): Opened =>
-    failed({ kind: "unclear", passwordSent, step: passwordSent ? "password" : "start", trace: `${trace.toString()} [${detail}]` });
+    failed({
+      kind: "unclear",
+      passwordSent,
+      step: passwordSent ? "password" : "start",
+      trace: `${trace.toString()} [${detail}]`,
+    });
 
   try {
     const greeting = await next();
     trace.add("start", 0, greeting.kind === "status" ? `greeting-${greeting.status.toLowerCase()}` : "greeting-other");
     if (greeting.kind === "status" && greeting.status === "BYE") {
       shut();
-      return { outcome: { kind: "unavailable", passwordSent, step: "start", status: null, error: null, trace: trace.toString() }, connection: null };
+      return {
+        outcome: {
+          kind: "unavailable",
+          passwordSent,
+          step: "start",
+          status: null,
+          error: null,
+          trace: trace.toString(),
+        },
+        connection: null,
+      };
     }
     if (greeting.kind !== "status" || greeting.status !== "OK") return unclear("greeting");
-    if (codeWord(greeting.code) === "CAPABILITY") state.capabilities = capabilitiesOf((greeting.code ?? "").split(" ").slice(1));
+    if (codeWord(greeting.code) === "CAPABILITY")
+      state.capabilities = capabilitiesOf((greeting.code ?? "").split(" ").slice(1));
     else {
       const reply = (await run((tag) => byteStringToBytes(`${tag} CAPABILITY\r\n`), "CAPABILITY", null)).reply;
       trace.add("start", 0, `capability-${reply.status.toLowerCase()}`);
@@ -207,20 +252,32 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
     if (!password) return failed({ kind: "missing-credentials" });
     passwordSent = true;
     const { reply, text } = await run(
-      (tag) => byteStringToBytes(`${tag} AUTHENTICATE PLAIN ${base64Encode(utf8Encode(`\u0000${username}\u0000${password}`))}\r\n`),
+      (tag) =>
+        byteStringToBytes(
+          `${tag} AUTHENTICATE PLAIN ${base64Encode(utf8Encode(`\u0000${username}\u0000${password}`))}\r\n`,
+        ),
       "AUTHENTICATE",
       // A "+" means the server ignored the initial response: cancel; the tagged answer that follows reads as unclear.
       () => write(byteStringToBytes("*\r\n")),
     );
     trace.add("password", 0, `auth-${reply.status.toLowerCase()}`);
     if (reply.status === "OK") {
-      if (codeWord(reply.code) === "CAPABILITY") state.capabilities = capabilitiesOf((reply.code ?? "").split(" ").slice(1));
+      if (codeWord(reply.code) === "CAPABILITY")
+        state.capabilities = capabilitiesOf((reply.code ?? "").split(" ").slice(1));
       return { outcome: { kind: "ok", passwordSent }, connection };
     }
     const code = codeWord(reply.code);
-    if (reply.status === "NO" && (code === "AUTHENTICATIONFAILED" || /authentication fail/i.test(text))) return failed({ kind: "rejected" });
+    if (reply.status === "NO" && (code === "AUTHENTICATIONFAILED" || /authentication fail/i.test(text)))
+      return failed({ kind: "rejected" });
     if (reply.status === "NO" && code === "UNAVAILABLE") {
-      return failed({ kind: "unavailable", passwordSent, step: "password", status: null, error: null, trace: trace.toString() });
+      return failed({
+        kind: "unavailable",
+        passwordSent,
+        step: "password",
+        status: null,
+        error: null,
+        trace: trace.toString(),
+      });
     }
     return unclear(code ? `auth-${code.toLowerCase()}` : "auth");
   } catch (error) {
@@ -229,9 +286,16 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
     if (isUniError(error) || error instanceof MailClosedError) {
       trace.add(step, 0, isUniError(error) ? error.kind : "closed");
       const kind = isUniError(error) ? error.kind : null;
-      return { outcome: { kind: "unavailable", passwordSent, step, status: null, error: kind, trace: trace.toString() }, connection: null };
+      return {
+        outcome: { kind: "unavailable", passwordSent, step, status: null, error: kind, trace: trace.toString() },
+        connection: null,
+      };
     }
-    if (error instanceof MailProtocolError) return { outcome: { kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${error.signature}]` }, connection: null };
+    if (error instanceof MailProtocolError)
+      return {
+        outcome: { kind: "unclear", passwordSent, step, trace: `${trace.toString()} [${error.signature}]` },
+        connection: null,
+      };
     throw error;
   }
 }

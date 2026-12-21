@@ -52,16 +52,21 @@ export const COOKIELESS_SERVICES: ReadonlySet<SessionService> = new Set<SessionS
  * The two mail servers (measured 11.11.2026): IMAP is TLS from the first byte (143 is closed), SMTP submission starts in plain
  * text and is upgraded with STARTTLS (465 is closed). The native socket module and the Node probe connect only to these.
  */
-export const MAIL_SERVERS: Readonly<Record<MailServer, { host: string; port: number; tls: "implicit" | "starttls" }>> = {
-  imap: { host: MAIL_IMAP_HOST, port: 993, tls: "implicit" },
-  smtp: { host: MAIL_SMTP_HOST, port: 587, tls: "starttls" },
-};
+export const MAIL_SERVERS: Readonly<Record<MailServer, { host: string; port: number; tls: "implicit" | "starttls" }>> =
+  {
+    imap: { host: MAIL_IMAP_HOST, port: 993, tls: "implicit" },
+    smtp: { host: MAIL_SMTP_HOST, port: 587, tls: "starttls" },
+  };
 
 /**
  * Folder names when the server marks none with SPECIAL-USE (\Sent, \Drafts); the university's Cyrus marks none and keeps
  * them under "Mail/" (measured 11.11.2026).
  */
-export const MAIL_FOLDERS: Readonly<Record<MailFolder, string>> = { inbox: "INBOX", sent: "Mail/sent", drafts: "Mail/drafts" };
+export const MAIL_FOLDERS: Readonly<Record<MailFolder, string>> = {
+  inbox: "INBOX",
+  sent: "Mail/sent",
+  drafts: "Mail/drafts",
+};
 
 /** The right-hand side of the Message-IDs the app writes. */
 export const MAIL_MESSAGE_ID_DOMAIN = "uni-tuebingen.de";

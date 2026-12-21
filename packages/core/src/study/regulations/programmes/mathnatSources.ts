@@ -1,9 +1,11 @@
 /** The sources of the Mathematisch-Naturwissenschaftliche Fakultät's programme rules, as students cite them. */
 
 /** The faculty's page of ordinances, one subpage per programme. */
-const SATZUNGEN = "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
+const SATZUNGEN =
+  "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
 /** The Amtliche Bekanntmachungen of a year, where the university publishes every ordinance. */
-const amtlBek = (year: number) => `https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/${year}/`;
+const amtlBek = (year: number) =>
+  `https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/${year}/`;
 
 const ordinance = (doc: string, url: string) => ({ doc, kind: "ordinance" as const, url });
 

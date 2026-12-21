@@ -18,7 +18,10 @@ import { readPlanChange } from "./planChange";
 import { PLAN_WRITES_PER_DAY } from "./planStore";
 import { PLAN_ERRORS } from "./planText";
 
-const invalid = (text: { message: string; hint: string }): ToolOutcome => ({ ok: false, error: toolError("invalid_argument", text) });
+const invalid = (text: { message: string; hint: string }): ToolOutcome => ({
+  ok: false,
+  error: toolError("invalid_argument", text),
+});
 
 /**
  * A deck's name as an answer echoes it: the student's own text has no cap, the answer has (`MAX_RESULT_BYTES`). Cut after cleaning,
@@ -36,20 +39,41 @@ const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(truncate(deck.name, 
 function deckRow(id: string, deck: AgentDeck) {
   const cards = deck.stats ? Object.values(deck.stats.cards).reduce((sum, count) => sum + count, 0) : undefined;
   // A module only as a code: the snapshot's reader takes any text there, the answer stays small.
-  return compact({ id, name: nameOf(deck), module: deck.module !== undefined && isModuleCode(deck.module) ? deck.module : undefined, cards });
+  return compact({
+    id,
+    name: nameOf(deck),
+    module: deck.module !== undefined && isModuleCode(deck.module) ? deck.module : undefined,
+    cards,
+  });
 }
 
-function answer(written: PlanWrite, record: SnapshotRecord, now: number, decks: readonly Record<string, unknown>[]): ToolOutcome {
+function answer(
+  written: PlanWrite,
+  record: SnapshotRecord,
+  now: number,
+  decks: readonly Record<string, unknown>[],
+): ToolOutcome {
   switch (written.kind) {
     case "queued":
     case "unchanged": {
-      const value = { status: written.kind, decks, waiting: written.waiting, expires: instant(written.expiresAt), next: DELETE_NEXT.queued };
+      const value = {
+        status: written.kind,
+        decks,
+        waiting: written.waiting,
+        expires: instant(written.expiresAt),
+        next: DELETE_NEXT.queued,
+      };
       return { ok: true, value: personal(record, now, value) };
     }
     case "full":
       return { ok: false, error: toolError("changes_waiting", PLAN_ERRORS.changesWaiting(written.waiting)) };
     case "limited":
-      return { ok: false, error: toolError("rate_limited", PLAN_ERRORS.plansToday(PLAN_WRITES_PER_DAY, written.retryAfter), { retry_after: written.retryAfter }) };
+      return {
+        ok: false,
+        error: toolError("rate_limited", PLAN_ERRORS.plansToday(PLAN_WRITES_PER_DAY, written.retryAfter), {
+          retry_after: written.retryAfter,
+        }),
+      };
     case "busy":
       return { ok: false, error: toolError("rate_limited", PLAN_ERRORS.planBusy, { retry_after: 1 }) };
     case "tooLarge":
@@ -77,7 +101,11 @@ export const deleteFlashcards: ToolDefinition = {
     if (ids.length > MAX_DECK_IDS) return invalid(DELETE_ERRORS.tooManyDecks(ids.length, MAX_DECK_IDS));
     const all = record.snapshot.cards?.decks ?? [];
     if (!all.length) return { ok: false, error: toolError("not_available", DELETE_ERRORS.noDecks) };
-    const known = new Map(all.flatMap((deck): [string, AgentDeck][] => (deck.id !== undefined && isAgentDeckId(deck.id) ? [[deck.id, deck]] : [])));
+    const known = new Map(
+      all.flatMap((deck): [string, AgentDeck][] =>
+        deck.id !== undefined && isAgentDeckId(deck.id) ? [[deck.id, deck]] : [],
+      ),
+    );
     if (!known.size) return { ok: false, error: toolError("not_available", DELETE_ERRORS.noDeckIds) };
     const unknown = ids.filter((id) => !known.has(id));
     if (unknown.length) {

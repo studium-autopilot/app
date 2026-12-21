@@ -48,5 +48,7 @@ export function readJoinCode(input: string): JoinCodeRead {
     if (!ALPHABET.includes(value)) return { kind: "invalid", reason: "character" };
     code += value;
   }
-  return code.length === JOIN_CODE_LENGTH ? { kind: "ok", code: code as JoinCode } : { kind: "invalid", reason: "length" };
+  return code.length === JOIN_CODE_LENGTH
+    ? { kind: "ok", code: code as JoinCode }
+    : { kind: "invalid", reason: "length" };
 }

@@ -16,7 +16,17 @@
  */
 import { atLuminance, mix } from "./colour";
 import { OBSIDIAN_CHIP_TEXT_SHARE } from "./obsidianPalette";
-import { EVENT_KIND_COLOURS, MARK_COLOURS, PALETTES, colourSetOf, ink, schemeOf, tint, type EventKind, type Look } from "./theme";
+import {
+  EVENT_KIND_COLOURS,
+  MARK_COLOURS,
+  PALETTES,
+  colourSetOf,
+  ink,
+  schemeOf,
+  tint,
+  type EventKind,
+  type Look,
+} from "./theme";
 
 export type ChipKind = EventKind | "deadline";
 
@@ -41,7 +51,12 @@ const DARK_EXAM_FILL = 0.178;
 /** An exam's solid chip in either set: its red under a white label, in dark that red as deep as carries the label. */
 function examChip(look: Look, mark: string): ChipColours {
   const exam = EVENT_KIND_COLOURS[look].exam;
-  return { shape: "solid", fill: schemeOf(look) === "dark" ? atLuminance(exam, DARK_EXAM_FILL) : exam, mark, text: PALETTES[look].onAccent };
+  return {
+    shape: "solid",
+    fill: schemeOf(look) === "dark" ? atLuminance(exam, DARK_EXAM_FILL) : exam,
+    mark,
+    text: PALETTES[look].onAccent,
+  };
 }
 
 export function chipColours(look: Look, kind: ChipKind): ChipColours {
@@ -49,7 +64,12 @@ export function chipColours(look: Look, kind: ChipKind): ChipColours {
   const palette = PALETTES[look];
   const marks = MARK_COLOURS[look];
   const kinds = EVENT_KIND_COLOURS[look];
-  const chip = (shape: ChipShape, fill: string, mark: string, text: string): ChipColours => ({ shape, fill, mark, text });
+  const chip = (shape: ChipShape, fill: string, mark: string, text: string): ChipColours => ({
+    shape,
+    fill,
+    mark,
+    text,
+  });
   if (kind === "exam") return examChip(look, marks.exam);
   if (kind === "deadline") return chip("frame", palette.card, marks.warn, palette.text);
   if (kind === "uni") return chip("edge", tint(look, kinds.uni, "chip", palette.card), marks.teaching, palette.text);
@@ -65,7 +85,8 @@ function obsidianChip(look: Look, kind: ChipKind): ChipColours {
   const label = (colour: string, fill: string) => ink(look, mix(colour, palette.text, OBSIDIAN_CHIP_TEXT_SHARE), fill);
   // The phone's dot is the exam colour itself, as every Obsidian mark is.
   if (kind === "exam") return examChip(look, kinds.exam);
-  if (kind === "deadline") return { shape: "frame", fill: palette.card, mark: marks.warn, text: label(marks.warn, palette.card) };
+  if (kind === "deadline")
+    return { shape: "frame", fill: palette.card, mark: marks.warn, text: label(marks.warn, palette.card) };
   const fill = tint(look, kinds[kind], "chip", palette.card);
   return { shape: OBSIDIAN_SHAPE[kind], fill, mark: kinds[kind], text: label(kinds[kind], fill) };
 }

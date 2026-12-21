@@ -17,10 +17,17 @@ export interface R2ObjectLike {
 /** The part of Cloudflare's `R2Bucket` the store uses. */
 export interface R2BucketLike {
   put(key: string, value: unknown): Promise<{ size: number } | null>;
-  get(key: string, options?: { range?: { offset: number; length: number }; onlyIf?: { etagMatches: string } }): Promise<R2ObjectLike | null>;
+  get(
+    key: string,
+    options?: { range?: { offset: number; length: number }; onlyIf?: { etagMatches: string } },
+  ): Promise<R2ObjectLike | null>;
   delete(keys: string | string[]): Promise<void>;
   /** Keys under `prefix`, a page at a time: the files' hourly sweep looks for copies no row names (`d1Files.ts`). */
-  list(options: { prefix: string; limit: number; cursor?: string }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
+  list(options: {
+    prefix: string;
+    limit: number;
+    cursor?: string;
+  }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
 }
 
 /** workerd's stream that refuses a body longer or shorter than its length. */
@@ -51,7 +58,9 @@ function valueOf(body: PassedBody): { value: unknown; piped: Promise<void> } {
   const Fixed = (globalThis as { FixedLengthStream?: FixedLength }).FixedLengthStream;
   if (body.stream instanceof Uint8Array || !Fixed) return { value: body.stream, piped: Promise.resolve() };
   const { readable, writable } = new Fixed(body.length);
-  const piped = (body.stream as Pipeable).pipeTo(writable, { signal: AbortSignal.timeout(TEXT_BODY_MS) }).catch(() => undefined);
+  const piped = (body.stream as Pipeable)
+    .pipeTo(writable, { signal: AbortSignal.timeout(TEXT_BODY_MS) })
+    .catch(() => undefined);
   return { value: readable, piped };
 }
 
@@ -93,7 +102,9 @@ export function r2TextObjects(bucket: R2BucketLike) {
         head,
         async read(at, length) {
           try {
-            return await bodyOf(await bucket.get(key, { range: { offset: at, length }, onlyIf: { etagMatches: etag } }));
+            return await bodyOf(
+              await bucket.get(key, { range: { offset: at, length }, onlyIf: { etagMatches: etag } }),
+            );
           } catch {
             return null;
           }
@@ -102,7 +113,8 @@ export function r2TextObjects(bucket: R2BucketLike) {
     },
     async remove(linkIds: readonly string[]): Promise<boolean> {
       try {
-        for (let at = 0; at < linkIds.length; at += DELETE_BATCH) await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(textKey));
+        for (let at = 0; at < linkIds.length; at += DELETE_BATCH)
+          await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(textKey));
         return true;
       } catch {
         return false;

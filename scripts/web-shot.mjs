@@ -175,7 +175,11 @@ const settings = pageSettings(options, flags);
 if (settings.error) usage(settings.error);
 const { viewports, textScale } = settings;
 for (const step of steps) {
-  const error = stepError(step, { hasTime: options.time !== null, sizeOf, exists: (path) => existsSync(resolve(path)) });
+  const error = stepError(step, {
+    hasTime: options.time !== null,
+    sizeOf,
+    exists: (path) => existsSync(resolve(path)),
+  });
   if (error) usage(error);
 }
 
@@ -222,7 +226,12 @@ const written = [];
  */
 async function open(viewport, scale, suffix = "") {
   const name = shotName(viewport, shotRoute(settings));
-  const opened = await openPage(browser, settings, { base, viewport, scale, errorsPath: join(out, `${name}${suffix}.errors.txt`) });
+  const opened = await openPage(browser, settings, {
+    base,
+    viewport,
+    scale,
+    errorsPath: join(out, `${name}${suffix}.errors.txt`),
+  });
   if (!opened.ready) {
     failed = true;
     console.error(`  ${viewport}: the screen never signalled ready`);

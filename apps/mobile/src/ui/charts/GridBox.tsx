@@ -42,7 +42,19 @@ export interface GridBoxProps {
  * What it says follows `boxContent`: the module's name first, in every box (Philip, 16.11.: no legend of the modules), then a
  * change or later start, the room, the code (an iPad's), the kind.
  */
-export function GridBox({ item, name, top, left, width, height, named = false, roomStyle, twin = false, usual, onPress }: GridBoxProps) {
+export function GridBox({
+  item,
+  name,
+  top,
+  left,
+  width,
+  height,
+  named = false,
+  roomStyle,
+  twin = false,
+  usual,
+  onPress,
+}: GridBoxProps) {
   const theme = useTheme();
   const { colors } = theme;
   const module = theme.moduleColour(item.colour);
@@ -95,7 +107,16 @@ export function GridBox({ item, name, top, left, width, height, named = false, r
         { paddingHorizontal: frame.padX, paddingVertical: frame.padY, gap: frame.gap },
       ]}
     >
-      {content ? <Lines item={item} content={content} headColour={headColour} lineHeight={frame.line} size={size} roomColour={roomLineColour(item, usual, theme)} /> : null}
+      {content ? (
+        <Lines
+          item={item}
+          content={content}
+          headColour={headColour}
+          lineHeight={frame.line}
+          size={size}
+          roomColour={roomLineColour(item, usual, theme)}
+        />
+      ) : null}
     </Pressable>
   );
 }
@@ -105,16 +126,37 @@ export function GridBox({ item, name, top, left, width, height, named = false, r
  * in `roomColour` (`roomLineColour`: the change's after a moved time where the room changed too). `size`: the share of the drawn
  * size the lines are set at (`BoxContent.size`); `Txt` grows the style's size and line height with the text size.
  */
-function Lines({ item, content, headColour, lineHeight, size, roomColour }: { item: GridItem; content: BoxContent; headColour: string | null; lineHeight: number; size: number; roomColour: string }) {
+function Lines({
+  item,
+  content,
+  headColour,
+  lineHeight,
+  size,
+  roomColour,
+}: {
+  item: GridItem;
+  content: BoxContent;
+  headColour: string | null;
+  lineHeight: number;
+  size: number;
+  roomColour: string;
+}) {
   const theme = useTheme();
   const { colors } = theme;
   const quietCancel = item.cancelReason === "break" || item.cancelReason === "dayOff";
   const struck = item.cancelReason !== null && !quietCancel;
   const tone = item.placeholder || quietCancel ? "muted" : "text";
   // Every line `lineHeight` points high; the text keeps its size, but where the box sets it smaller to name its module.
-  const height = size < 1 ? { lineHeight: lineHeight * size, fontSize: TYPE.small * size } : lineHeight === 16 ? null : { lineHeight };
+  const height =
+    size < 1
+      ? { lineHeight: lineHeight * size, fontSize: TYPE.small * size }
+      : lineHeight === 16
+        ? null
+        : { lineHeight };
   const lead = headColour ? [{ color: headColour }, height] : height;
-  const inline = content.roomInline ? <Text style={[styles.regular, { color: roomColour }]}>{content.roomInline}</Text> : null;
+  const inline = content.roomInline ? (
+    <Text style={[styles.regular, { color: roomColour }]}>{content.roomInline}</Text>
+  ) : null;
   return (
     <>
       {content.code ? (
@@ -149,13 +191,29 @@ function Lines({ item, content, headColour, lineHeight, size, roomColour }: { it
             ))
           : item.unofficial
             ? // The chat's word in the box's own text colour, neutral: its ⓘ marks it, the box keeps its colours.
-              content.note.map((line, i) => <MarkedLine key={`u${i}`} line={line} colour={colors.text} style={[styles.bold, height]} />)
+              content.note.map((line, i) => (
+                <MarkedLine key={`u${i}`} line={line} colour={colors.text} style={[styles.bold, height]} />
+              ))
             : // Each line set here, the rooms whole, what it was struck through: "Hörsaal / 10" tore (review o2).
-            struckRuns(content.note).map((line, i) => (
-              <Txt key={`e${i}`} variant="small" fit={SHRINK} tone="muted" style={[styles.bold, quietCancel ? null : { color: changeColour(theme) }, height]}>
-                {line.map((part, j) => (part.struck ? <Text key={j} style={styles.struck}>{part.text}</Text> : part.text))}
-              </Txt>
-            ))
+              struckRuns(content.note).map((line, i) => (
+                <Txt
+                  key={`e${i}`}
+                  variant="small"
+                  fit={SHRINK}
+                  tone="muted"
+                  style={[styles.bold, quietCancel ? null : { color: changeColour(theme) }, height]}
+                >
+                  {line.map((part, j) =>
+                    part.struck ? (
+                      <Text key={j} style={styles.struck}>
+                        {part.text}
+                      </Text>
+                    ) : (
+                      part.text
+                    ),
+                  )}
+                </Txt>
+              ))
         : null}
       {(content.room ?? []).map((line, i) => (
         <Txt key={`r${i}`} variant="small" fit={SHRINK} tone="muted" style={[{ color: roomColour }, height]}>
@@ -169,7 +227,13 @@ function Lines({ item, content, headColour, lineHeight, size, roomColour }: { it
 function KindLabel({ label, ownLine }: { label: string; ownLine?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.kind, { backgroundColor: colors.card, borderColor: colors.border }, ownLine ? styles.kindOwnLine : null]}>
+    <View
+      style={[
+        styles.kind,
+        { backgroundColor: colors.card, borderColor: colors.border },
+        ownLine ? styles.kindOwnLine : null,
+      ]}
+    >
       <Txt variant="small" tone="muted" numberOfLines={1} style={styles.kindText}>
         {label}
       </Txt>

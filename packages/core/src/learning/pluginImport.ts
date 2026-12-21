@@ -21,9 +21,13 @@ export interface PluginDeck {
 }
 
 export function readDeckFile(fileName: string, text: string): PluginDeck {
-  const title = fileName.replace(/^.*[\\/]/, "").replace(/\.md$/i, "").trim();
+  const title = fileName
+    .replace(/^.*[\\/]/, "")
+    .replace(/\.md$/i, "")
+    .trim();
   const front = /^---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)\s*(?:\r?\n|$)/.exec(text)?.[1] ?? "";
-  const field = (name: string) => new RegExp(`^${name}:\\s*["']?([^"'\\r\\n]*?)["']?\\s*$`, "m").exec(front)?.[1]?.trim() ?? "";
+  const field = (name: string) =>
+    new RegExp(`^${name}:\\s*["']?([^"'\\r\\n]*?)["']?\\s*$`, "m").exec(front)?.[1]?.trim() ?? "";
   const code = field("code");
   return {
     title,
@@ -97,4 +101,5 @@ function deviceId(name: string): string {
   return `obs-${name.replace(/[^A-Za-z0-9_-]/g, "") || "geraet"}`.slice(0, 64);
 }
 
-const durationOf = (d: unknown) => (typeof d === "number" && Number.isFinite(d) ? Math.min(Math.max(0, Math.round(d)), MAX_ANSWER_MS) : 0);
+const durationOf = (d: unknown) =>
+  typeof d === "number" && Number.isFinite(d) ? Math.min(Math.max(0, Math.round(d)), MAX_ANSWER_MS) : 0;

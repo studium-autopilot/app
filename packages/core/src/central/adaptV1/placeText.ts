@@ -67,7 +67,9 @@ export function parsePlace(text: string, eventDate: IsoDate): PlaceParts {
       continue;
     }
     const registration = REGISTRATION_UNTIL.exec(part);
-    const registrationDate = registration ? dayNear(registration[1], registration[2], registration[3], eventDate) : null;
+    const registrationDate = registration
+      ? dayNear(registration[1], registration[2], registration[3], eventDate)
+      : null;
     if (registration && registrationDate && !out.registrationUntil) {
       const minute = registration[4] ? parseClock(registration[4]) : null;
       out.registrationUntil = minute === null ? { date: registrationDate } : { date: registrationDate, minute };

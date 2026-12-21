@@ -24,7 +24,10 @@ import { ToggleChips } from "./ToggleChips";
 describe("ui/primitives component rendering, interactions & accessibility", () => {
   it("Button applies variant colours across themes, honours flush/disabled/busy, and guards presses", () => {
     const onPress = vi.fn();
-    const main = renderUi(<Button label="Speichern" variant="main" onPress={onPress} />, { colourSet: "obsidian", scheme: "light" });
+    const main = renderUi(<Button label="Speichern" variant="main" onPress={onPress} />, {
+      colourSet: "obsidian",
+      scheme: "light",
+    });
     const btn = main.findByRole("button");
     expect(btn.props.accessibilityLabel).toBe("Speichern");
     expect(btn.props.accessibilityState).toEqual({ disabled: false, busy: false });
@@ -33,7 +36,10 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     expect(onPress).toHaveBeenCalledTimes(1);
 
     // Cobalt dark theme changes the fill token without touching component code.
-    const cobaltDark = renderUi(<Button label="Speichern" variant="main" onPress={onPress} />, { colourSet: "app", scheme: "dark" });
+    const cobaltDark = renderUi(<Button label="Speichern" variant="main" onPress={onPress} />, {
+      colourSet: "app",
+      scheme: "dark",
+    });
     expect(cobaltDark.findByRole("button").style.backgroundColor).toBe(PALETTES.dark.accent);
 
     // Disabled and busy buttons block press and report state to screen readers.
@@ -55,7 +61,12 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
   });
 
   it("Txt applies variant sizes on phone vs iPad, honours weight prop, and inserts German soft hyphens", () => {
-    const phone = renderUi(<Txt variant="title" weight="semibold">Prüfungsvorbereitung</Txt>, { width: 393 });
+    const phone = renderUi(
+      <Txt variant="title" weight="semibold">
+        Prüfungsvorbereitung
+      </Txt>,
+      { width: 393 },
+    );
     const phoneNode = phone.findByType("Text");
     expect(phoneNode.style.fontSize).toBe(TYPE_COMPACT.title);
     expect(phoneNode.style.fontWeight).toBe("600");
@@ -66,14 +77,29 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
   });
 
   it("Card supports label, flush, and compact vertical density on phone vs iPad", () => {
-    const compactPhone = renderUi(<Card label="Woche" compact><Txt>Inhalt</Txt></Card>, { width: 393 });
+    const compactPhone = renderUi(
+      <Card label="Woche" compact>
+        <Txt>Inhalt</Txt>
+      </Card>,
+      { width: 393 },
+    );
     expect(compactPhone.roots[0]?.style.paddingVertical).toBe(SPACE.s);
     expect(compactPhone.text()).toContain("Woche");
 
-    const compactIpad = renderUi(<Card compact><Txt>Inhalt</Txt></Card>, { width: 1024 });
+    const compactIpad = renderUi(
+      <Card compact>
+        <Txt>Inhalt</Txt>
+      </Card>,
+      { width: 1024 },
+    );
     expect(compactIpad.roots[0]?.style.paddingVertical).toBe(SPACE.m);
 
-    const flush = renderUi(<Card flush><Txt>Rand</Txt></Card>, { width: 1024 });
+    const flush = renderUi(
+      <Card flush>
+        <Txt>Rand</Txt>
+      </Card>,
+      { width: 1024 },
+    );
     expect(flush.roots[0]?.style.padding).toBeUndefined();
   });
 
@@ -127,7 +153,15 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
   it("ChoiceChips (radio) and ToggleChips (checkbox) report selection state and fire callbacks", () => {
     const onPick = vi.fn();
     const choice = renderUi(
-      <ChoiceChips label="Art" options={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} value="a" onChange={onPick} />,
+      <ChoiceChips
+        label="Art"
+        options={[
+          { key: "a", label: "A" },
+          { key: "b", label: "B" },
+        ]}
+        value="a"
+        onChange={onPick}
+      />,
     );
     expect(choice.findAllByRole("radiogroup")).toHaveLength(1);
     const radios = choice.findAllByRole("radio");
@@ -138,7 +172,14 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
 
     const onToggle = vi.fn();
     const toggle = renderUi(
-      <ToggleChips options={[{ key: "fs", label: "Fachschaft" }, { key: "sport", label: "Sport" }]} chosen={new Set(["fs"])} onToggle={onToggle} />,
+      <ToggleChips
+        options={[
+          { key: "fs", label: "Fachschaft" },
+          { key: "sport", label: "Sport" },
+        ]}
+        chosen={new Set(["fs"])}
+        onToggle={onToggle}
+      />,
     );
     const checks = toggle.findAllByRole("checkbox");
     expect(checks[0]?.props.accessibilityState).toEqual({ checked: true });
@@ -151,7 +192,9 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
 
   it("EmptyState and LockCard render state-specific German copy and CTA actions", () => {
     const onAction = vi.fn();
-    const empty = renderUi(<EmptyState text="Noch keine Karten." action={{ label: "Karte anlegen", onPress: onAction }} />);
+    const empty = renderUi(
+      <EmptyState text="Noch keine Karten." action={{ label: "Karte anlegen", onPress: onAction }} />,
+    );
     expect(empty.text()).toContain("Noch keine Karten.");
     press(empty.findByRole("button"));
     expect(onAction).toHaveBeenCalledTimes(1);
@@ -170,7 +213,12 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
   it("CopyButton delegates to CopyProvider and ToastProvider exposes a callable toast trigger", () => {
     const copied: string[] = [];
     const copyTree = renderUi(
-      <CopyProvider value={async (text) => { copied.push(text); return true; }}>
+      <CopyProvider
+        value={async (text) => {
+          copied.push(text);
+          return true;
+        }}
+      >
         <CopyButton text="SA-CODE-42" />
       </CopyProvider>,
     );

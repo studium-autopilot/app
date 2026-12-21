@@ -38,9 +38,15 @@ export interface CountedEcts {
  * Scaling only lowers values, so a sum kept earlier stays kept.
  */
 export function countedEcts(rules: TrackRules, done: ReadonlyMap<BlockId, number>): CountedEcts {
-  const capped = new Map(rules.blocks.map((block) => [block.id, Math.min(block.ects.max, Math.max(0, done.get(block.id) ?? 0))]));
+  const capped = new Map(
+    rules.blocks.map((block) => [block.id, Math.min(block.ects.max, Math.max(0, done.get(block.id) ?? 0))]),
+  );
   const counted = new Map(capped);
-  const sums = rules.sums.map((sum) => ({ blocks: sum.blocks, done: sum.blocks.reduce((total, id) => total + (capped.get(id) ?? 0), 0), max: sum.max }));
+  const sums = rules.sums.map((sum) => ({
+    blocks: sum.blocks,
+    done: sum.blocks.reduce((total, id) => total + (capped.get(id) ?? 0), 0),
+    max: sum.max,
+  }));
   for (const sum of [...rules.sums].sort((a, b) => a.blocks.length - b.blocks.length)) {
     const total = sum.blocks.reduce((value, id) => value + (counted.get(id) ?? 0), 0);
     if (total <= sum.max) continue;
@@ -50,7 +56,10 @@ export function countedEcts(rules: TrackRules, done: ReadonlyMap<BlockId, number
     rules.blocks.map((block): [BlockId, CountedBlock] => {
       const all = Math.max(0, done.get(block.id) ?? 0);
       const value = counted.get(block.id) ?? 0;
-      return [block.id, { done: all, capped: capped.get(block.id) ?? 0, counted: value, share: all > 0 ? value / all : 1 }];
+      return [
+        block.id,
+        { done: all, capped: capped.get(block.id) ?? 0, counted: value, share: all > 0 ? value / all : 1 },
+      ];
     }),
   );
   return { blocks, sums };

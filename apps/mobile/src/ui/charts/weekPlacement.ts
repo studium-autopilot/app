@@ -72,7 +72,10 @@ export interface HourScale {
 
 /** Every hour of the grid `hourHeight` points tall. */
 export function evenScale(grid: Pick<WeekGrid, "startMinute" | "endMinute">, hourHeight: number): HourScale {
-  return { startMinute: grid.startMinute, hours: Array.from({ length: Math.max(1, Math.ceil((grid.endMinute - grid.startMinute) / 60)) }, () => hourHeight) };
+  return {
+    startMinute: grid.startMinute,
+    hours: Array.from({ length: Math.max(1, Math.ceil((grid.endMinute - grid.startMinute) / 60)) }, () => hourHeight),
+  };
 }
 
 /** Where a time of day lies on the scale, in points from the grid's first hour. */
@@ -148,7 +151,11 @@ export function crowdedScale(
  * `minHour`, and no more for any box: grown for six long titles in one shared box, the week ran 706 pt past its card (review
  * 17.11.). A box that needs more names what fits (`nameHead`; a shared box as many modules as fit and "+n").
  */
-export function filledScale(grid: Pick<WeekGrid, "startMinute" | "endMinute">, room: number, minHour: number): HourScale {
+export function filledScale(
+  grid: Pick<WeekGrid, "startMinute" | "endMinute">,
+  room: number,
+  minHour: number,
+): HourScale {
   const count = Math.max(1, Math.ceil((grid.endMinute - grid.startMinute) / 60));
   return evenScale(grid, Math.max(minHour, Math.floor(room / count)));
 }
@@ -161,7 +168,13 @@ interface Demand {
 }
 
 /** Each drawn box's demand; the widths don't depend on the hours' heights, so it holds for any scale. */
-function demands(grid: WeekGrid, columnWidth: number, axis: number, needed: (items: readonly GridItem[], width: number) => BoxNeed, textScale: number): Demand[] {
+function demands(
+  grid: WeekGrid,
+  columnWidth: number,
+  axis: number,
+  needed: (items: readonly GridItem[], width: number) => BoxNeed,
+  textScale: number,
+): Demand[] {
   return place(grid, columnWidth, evenScale(grid, 40), axis, textScale).map((drawn) => {
     const { items, width } = drawnBox(drawn);
     // The box is drawn 2 pt shorter than its span; each hour it touches carries its share.
@@ -172,7 +185,13 @@ function demands(grid: WeekGrid, columnWidth: number, axis: number, needed: (ite
 }
 
 /** A drawn box's sessions and the rectangle it takes: a shared box spans the strips it merges. */
-export function drawnBox(drawn: Drawn): { items: GridItem[]; top: number; left: number; width: number; height: number } {
+export function drawnBox(drawn: Drawn): {
+  items: GridItem[];
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+} {
   const boxes = drawn.kind === "many" ? drawn.boxes : [drawn.box];
   const top = Math.min(...boxes.map((b) => b.top));
   const left = Math.min(...boxes.map((b) => b.left));
@@ -195,14 +214,24 @@ function overlaps(a: Placed, b: Placed): boolean {
  * or when three or more run at once: strips that show only a code hide kind and room, a merged box lists them line by line.
  * `textScale`: the size the boxes draw their text at over 12 pt, which those widths grow with.
  */
-export function place(grid: WeekGrid, columnWidth: number, hourHeight: number | HourScale, axis: number = AXIS, textScale = 1): Drawn[] {
+export function place(
+  grid: WeekGrid,
+  columnWidth: number,
+  hourHeight: number | HourScale,
+  axis: number = AXIS,
+  textScale = 1,
+): Drawn[] {
   const scale = typeof hourHeight === "number" ? evenScale(grid, hourHeight) : hourHeight;
   const placed: Placed[] = grid.items.map((item) => {
     const laneWidth = (columnWidth - 3) / item.lanes;
     const aside = item.aside ? columnWidth * 0.28 : 0;
     const room = item.leaveRoom ? columnWidth * 0.3 : 0;
     const boxWidth = item.aside ? aside : laneWidth - room / item.lanes - 1;
-    const left = axis + item.column * columnWidth + BOX_INSET + (item.aside ? columnWidth - aside - 3 : item.lane * (laneWidth - room / item.lanes));
+    const left =
+      axis +
+      item.column * columnWidth +
+      BOX_INSET +
+      (item.aside ? columnWidth - aside - 3 : item.lane * (laneWidth - room / item.lanes));
     const top = scaleY(scale, item.blockStart) + 5;
     const height = Math.max(18, scaleY(scale, item.blockEnd) - scaleY(scale, item.blockStart) - 2);
     return { item, top, left, width: Math.max(14, boxWidth), height };
@@ -212,7 +241,9 @@ export function place(grid: WeekGrid, columnWidth: number, hourHeight: number | 
   const crowded = placed.filter(
     (p) =>
       strips.includes(p) ||
-      (!p.item.aside && ((p.item.lanes > 1 && (p.width < CODE_WIDTH * textScale || p.item.lanes >= 3)) || strips.some((strip) => overlaps(strip, p)))),
+      (!p.item.aside &&
+        ((p.item.lanes > 1 && (p.width < CODE_WIDTH * textScale || p.item.lanes >= 3)) ||
+          strips.some((strip) => overlaps(strip, p)))),
   );
   for (const p of placed) if (!crowded.includes(p)) drawn.push({ kind: "one", box: p });
   const sorted = [...crowded].sort((a, b) => a.item.column - b.item.column || a.item.blockStart - b.item.blockStart);
@@ -232,4 +263,3 @@ export function place(grid: WeekGrid, columnWidth: number, hourHeight: number | 
   flush();
   return drawn;
 }
-

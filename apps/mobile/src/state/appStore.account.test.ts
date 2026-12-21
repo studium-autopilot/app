@@ -20,7 +20,10 @@ afterEach(async () => {
 
 /** The fake university, taking any `zx…` account as its one student: a real (not demo) login with documents and dates. */
 function anyAccount(files: AppFileSystem): Transport {
-  const university = createDemoTransport({ clock: MONDAY, writeFile: (destination, bytes) => files.writeBytes(destination, bytes) });
+  const university = createDemoTransport({
+    clock: MONDAY,
+    writeFile: (destination, bytes) => files.writeBytes(destination, bytes),
+  });
   const alias = (body: string | null) => body?.replace(/\b(j_username|asdf)=zx[a-z0-9]+/g, "$1=demo") ?? null;
   return {
     text: (request) => university.text({ ...request, body: alias(request.body) }),
@@ -31,7 +34,9 @@ function anyAccount(files: AppFileSystem): Transport {
 
 function filesUnder(dir: string): string[] {
   try {
-    return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith(".")).map((entry) => entry.name);
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => entry.name);
   } catch {
     return [];
   }

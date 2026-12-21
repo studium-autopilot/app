@@ -48,7 +48,8 @@ describe("a sealed deck", () => {
 
   it("is never a snapshot sealed with the same K: a snapshot blob doesn't open as a deck, whatever id it is asked as", async () => {
     const snapshot = await sealSnapshot(platform, key, LINK, await demoSnapshotAt());
-    for (const id of [DECK, LINK, ""]) expect((await openDeck(platform, key, LINK, id, snapshot)).kind).toBe("undecryptable");
+    for (const id of [DECK, LINK, ""])
+      expect((await openDeck(platform, key, LINK, id, snapshot)).kind).toBe("undecryptable");
   });
 
   it("refuses a payload that isn't one deckPayload makes, though sealed under the right K (a server that isn't the student's)", async () => {
@@ -74,7 +75,9 @@ describe("a sealed deck", () => {
     ];
     for (const payload of bad) {
       const blob = await sealDeck(platform, key, LINK, DECK, payload as DeckPayload);
-      expect((await openDeck(platform, key, LINK, DECK, blob)).kind, JSON.stringify(payload).slice(0, 80)).toBe("invalid");
+      expect((await openDeck(platform, key, LINK, DECK, blob)).kind, JSON.stringify(payload).slice(0, 80)).toBe(
+        "invalid",
+      );
     }
     expect(readDeckPayload(JSON.parse(JSON.stringify(good)))).toEqual(good);
   });
@@ -97,7 +100,9 @@ describe("a sealed deck", () => {
     const text = lines.join("\n");
     const payload = payloadOf(text);
     const sealed = await sealDeck(platform, key, LINK, DECK, payload);
-    console.log(`vocabulary at the caps: ${utf8Length(text)} bytes and ${lines.length} lines of text, ${payload.notes.length} notes, ${sealed.length} bytes sealed`);
+    console.log(
+      `vocabulary at the caps: ${utf8Length(text)} bytes and ${lines.length} lines of text, ${payload.notes.length} notes, ${sealed.length} bytes sealed`,
+    );
     expect(sealed.length).toBeLessThanOrEqual(MAX_SEALED_DECK_BYTES);
     expect((await packDeck(platform, payload)).json).toBe(JSON.stringify(payload));
   });

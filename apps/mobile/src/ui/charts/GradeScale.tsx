@@ -18,7 +18,14 @@ const MARK = 14;
  * dots, the target as an upright line, the mean still needed as a ring. The screen names the marks in a line below; the shapes
  * match it.
  */
-export function GradeScale({ best, worst, ticks, marks, tickLabel, accessibilityLabel }: {
+export function GradeScale({
+  best,
+  worst,
+  ticks,
+  marks,
+  tickLabel,
+  accessibilityLabel,
+}: {
   /** The left end; above `worst` on the points scale. */
   best: number;
   worst: number;
@@ -28,7 +35,8 @@ export function GradeScale({ best, worst, ticks, marks, tickLabel, accessibility
   accessibilityLabel: string;
 }) {
   const { colors } = useTheme();
-  const at = (value: number) => `${(Math.max(0, Math.min(1, (value - best) / (worst - best))) * 100).toFixed(2)}%` as const;
+  const at = (value: number) =>
+    `${(Math.max(0, Math.min(1, (value - best) / (worst - best))) * 100).toFixed(2)}%` as const;
   // The dot of the grade last, so it sits on top where marks meet.
   const order: Readonly<Record<GradeMarkKind, number>> = { part: 0, target: 1, needed: 2, overall: 3 };
   return (
@@ -79,7 +87,15 @@ const styles = StyleSheet.create({
   lane: { height: 22, justifyContent: "center" },
   track: { height: 8, borderRadius: RADIUS.pill, borderWidth: StyleSheet.hairlineWidth },
   tick: { position: "absolute", top: 6, bottom: 6, width: 1, marginLeft: -0.5 },
-  anchor: { position: "absolute", top: 0, bottom: 0, width: 0, alignItems: "center", justifyContent: "center", overflow: "visible" },
+  anchor: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "visible",
+  },
   labels: { height: 16 },
   tickLabel: { width: 40 },
   dot: { width: MARK, height: MARK, borderRadius: MARK / 2, borderWidth: 2 },

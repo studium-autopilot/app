@@ -14,10 +14,21 @@ const status = (kind: OrientationKind): OrientationStatus => ({
 
 // A degree of two parts: the Hauptfach's Orientierungsprüfung, the Nebenfach's module deadlines (invented).
 const progress = {
-  ects: { orientation: status("moduleDeadline"), parts: [{ orientation: status("orientationExam") }, { orientation: status("moduleDeadline") }] },
+  ects: {
+    orientation: status("moduleDeadline"),
+    parts: [{ orientation: status("orientationExam") }, { orientation: status("moduleDeadline") }],
+  },
 } as unknown as StudyProgress;
 
-const met = (part?: number): Milestone => ({ kind: "orientation", date: "2027-09-30", studySemester: 4, done: true, past: false, estimated: false, ...(part === undefined ? {} : { part }) });
+const met = (part?: number): Milestone => ({
+  kind: "orientation",
+  date: "2027-09-30",
+  studySemester: 4,
+  done: true,
+  past: false,
+  estimated: false,
+  ...(part === undefined ? {} : { part }),
+});
 
 describe("milestoneLine", () => {
   it("says a part's met module deadlines are 'erfüllt' and its Orientierungsprüfung 'bestanden', as the path does", () => {

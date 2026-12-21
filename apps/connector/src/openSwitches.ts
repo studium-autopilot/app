@@ -30,6 +30,9 @@ export function openSwitchesOf(env: OpenEnv): OpenSwitches {
   return {
     space: space.kind === "on" ? space.terms : null,
     link: link.kind === "on" ? link.terms : null,
-    invalid: [...(space.kind === "invalid" ? ["sync_open_invalid"] : []), ...(link.kind === "invalid" ? ["link_open_invalid"] : [])],
+    invalid: [
+      ...(space.kind === "invalid" ? ["sync_open_invalid"] : []),
+      ...(link.kind === "invalid" ? ["link_open_invalid"] : []),
+    ],
   };
 }

@@ -43,7 +43,11 @@ export type LinkFailure =
 
 export type LinkFailed = { kind: "failed"; reason: LinkFailure; retryAfter: number | null };
 
-export const linkFailed = (reason: LinkFailure, retryAfter: number | null = null): LinkFailed => ({ kind: "failed", reason, retryAfter });
+export const linkFailed = (reason: LinkFailure, retryAfter: number | null = null): LinkFailed => ({
+  kind: "failed",
+  reason,
+  retryAfter,
+});
 
 /** The errors a refusal names, by their own reason. */
 const REFUSALS: ReadonlyMap<string, LinkFailure> = new Map<string, LinkFailure>([
@@ -65,7 +69,8 @@ export function linkFailureOf(call: Exclude<Call<unknown>, { kind: "ok" }>): Lin
     case "limited":
       return linkFailed("limited", call.retryAfter);
     case "refused": {
-      const named = REFUSALS.get(call.error) ?? (call.status === 403 && call.error.endsWith("_off") ? "gate-off" : null);
+      const named =
+        REFUSALS.get(call.error) ?? (call.status === 403 && call.error.endsWith("_off") ? "gate-off" : null);
       return linkFailed(named ?? (call.status >= 500 ? "offline" : "refused"), call.retryAfter);
     }
   }

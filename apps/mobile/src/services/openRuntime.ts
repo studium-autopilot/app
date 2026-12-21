@@ -26,7 +26,12 @@ import type { AppStoreDeps, Runtime } from "./runtime";
  * `changed` rebuilds the snapshot and tells the screens (`Runtime.changed`); `wrote` hears every synced write (a stamp of the
  * device's clock), after which sync writes this device's files.
  */
-export async function openRuntime(deps: AppStoreDeps, published: SemesterCalendar, changed: () => void, wrote: () => void = () => undefined): Promise<Runtime> {
+export async function openRuntime(
+  deps: AppStoreDeps,
+  published: SemesterCalendar,
+  changed: () => void,
+  wrote: () => void = () => undefined,
+): Promise<Runtime> {
   const db = await deps.openDb();
   await migrate(db);
   let newInstall = false;
@@ -54,7 +59,12 @@ export async function openRuntime(deps: AppStoreDeps, published: SemesterCalenda
   const user = await loadUserState(db);
   const learning = await loadLearning(db, device.deviceId);
   // One clock for rows, acknowledgments and learning events: it starts after the latest of them.
-  const stamper = createStamper(deps.clock, device.deviceId, await lastStamp(db, device.deviceId, deps.clock.now()), wrote);
+  const stamper = createStamper(
+    deps.clock,
+    device.deviceId,
+    await lastStamp(db, device.deviceId, deps.clock.now()),
+    wrote,
+  );
   return {
     deps,
     catalog: catalogOf(user.profile),
@@ -82,7 +92,20 @@ export async function openRuntime(deps: AppStoreDeps, published: SemesterCalenda
     mensaLoading: new Set(),
     mensaLoads: new Map(),
     login: { userName, stored: userName !== null, checking: false },
-    refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: device.lastSuccessAt, problem: device.lastProblem, closed: device.lastClosed },
+    refresh: {
+      running: false,
+      step: null,
+      progress: null,
+      connected: false,
+      downloaded: 0,
+      runs: 0,
+      counted: false,
+      watched: false,
+      outcome: null,
+      lastSuccessAt: device.lastSuccessAt,
+      problem: device.lastProblem,
+      closed: device.lastClosed,
+    },
     notifications: device.notificationsOn ? notificationState(await deps.notifier.permission()) : "off",
     demoTransport: null,
     throttles: null,

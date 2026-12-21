@@ -28,9 +28,15 @@ const hfEth = hfEthJson as unknown as ProgrammeCatalog;
 const nfEth = nfEthJson as unknown as ProgrammeCatalog;
 
 const planned = (code: string): ModuleState => ({ code, status: "planned" });
-const passed = (code: string, grade?: number): ModuleState => ({ code, status: "passed", ...(grade !== undefined ? { grade } : {}) });
-const asAdditional = (states: readonly ModuleState[], code: string) => states.map((s) => (s.code === code ? { ...s, additional: true } : s));
-const failing = (check: ReturnType<typeof planCheck>) => check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
+const passed = (code: string, grade?: number): ModuleState => ({
+  code,
+  status: "passed",
+  ...(grade !== undefined ? { grade } : {}),
+});
+const asAdditional = (states: readonly ModuleState[], code: string) =>
+  states.map((s) => (s.code === code ? { ...s, additional: true } : s));
+const failing = (check: ReturnType<typeof planCheck>) =>
+  check.blocks.filter((b) => b.state !== "ok").map((b) => [b.block, b.state]);
 const summary = (catalog: ProgrammeCatalog, modules: ModuleState[], track = "standard") =>
   ectsSummary({ catalog, calendar, profile: profile({ track }), modules, courses: [] }, "2027-03-01");
 const eth = (...codes: string[]) => codes.map((code) => `ETH-${code}`);
@@ -48,20 +54,32 @@ describe("Nebenfach Erziehungswissenschaft, PO 2026", () => {
   });
 
   it("fails a plan that takes module 7a as a Zusatzleistung", () => {
-    expect(failing(planCheck(ezw, asAdditional(socialWork, "EWNF-7a"), [], "socialWork"))).toEqual([["profil", "under"]]);
+    expect(failing(planCheck(ezw, asAdditional(socialWork, "EWNF-7a"), [], "socialWork"))).toEqual([
+      ["profil", "under"],
+    ]);
   });
 
   it("shares modules 5 and 9 with the B.A. Soziale Arbeit und Weiterbildung as one module each", () => {
     for (const code of ["SAW-4", "SAW-14"]) {
       const [mine, theirs] = [ezw, saw].map((c) => c.modules.find((m) => m.code === code));
-      expect(mine && { title: mine.title, ects: mine.ects, graded: mine.graded }).toEqual(theirs && { title: theirs.title, ects: theirs.ects, graded: theirs.graded });
+      expect(mine && { title: mine.title, ects: mine.ects, graded: mine.graded }).toEqual(
+        theirs && { title: theirs.title, ects: theirs.ects, graded: theirs.graded },
+      );
     }
   });
 
   it("takes the CP-weighted mean of the graded modules of the chosen Profilbereich (BT § 9)", () => {
     const transcript = [
-      passed("EWNF-1", 2.0), passed("EWNF-2", 1.7), passed("EWNF-3", 2.3), passed("EWNF-4"), passed("SAW-4", 1.3), passed("EWNF-6", 3.0),
-      passed("SAW-14"), passed("EWNF-7a", 1.0), passed("EWNF-7b", 2.0), passed("EWNF-8b", 2.7),
+      passed("EWNF-1", 2.0),
+      passed("EWNF-2", 1.7),
+      passed("EWNF-3", 2.3),
+      passed("EWNF-4"),
+      passed("SAW-4", 1.3),
+      passed("EWNF-6", 3.0),
+      passed("SAW-14"),
+      passed("EWNF-7a", 1.0),
+      passed("EWNF-7b", 2.0),
+      passed("EWNF-8b", 2.7),
     ];
     // Common: 6 · 2,0 + 6 · 1,7 + 9 · 2,3 + 6 · 1,3 + 6 · 3,0 = 68,7 over 33 CP; modules 4 and 9 are ungraded.
     // Sozialpädagogik: (68,7 + 12 · 1,0) / 45 = 80,7 / 45 = 1,7933…, cut to 1,79.
@@ -79,12 +97,35 @@ describe("Nebenfach Erziehungswissenschaft, PO 2026", () => {
 /** Grades of an invented Hauptfach student: LES-1 and ANT-Gr (FS 1–2) and the ungraded modules stay out of the Fachnote. */
 const hfEthTranscript = [
   ...eth("EIN", "METH-1", "KLA", "ANT-AKT", "QUALI", "KREA").map((code) => passed(code)),
-  passed("ETH-LES-1", 1.0), passed("ETH-ANT-Gr-1", 1.0), passed("ETH-METH-2", 2.0), passed("ETH-ANT-Ver-2", 1.7), passed("ETH-Kritik", 2.3),
-  passed("ETH-LES-2", 1.3), passed("ETH-VOR", 1.0), passed("ETH-MOBI", 2.0), passed("ETH-BA-A", 1.7),
+  passed("ETH-LES-1", 1.0),
+  passed("ETH-ANT-Gr-1", 1.0),
+  passed("ETH-METH-2", 2.0),
+  passed("ETH-ANT-Ver-2", 1.7),
+  passed("ETH-Kritik", 2.3),
+  passed("ETH-LES-2", 1.3),
+  passed("ETH-VOR", 1.0),
+  passed("ETH-MOBI", 2.0),
+  passed("ETH-BA-A", 1.7),
 ];
 
 describe("B.A. Ethnologie/Social and Cultural Anthropology Hauptfach, PO 2020", () => {
-  const all = eth("EIN", "LES-1", "METH-1", "KLA", "ANT-Gr-1", "METH-2", "ANT-AKT", "LES-2", "Kritik", "VOR", "MOBI", "ANT-Ver-2", "QUALI", "KREA", "BA-A");
+  const all = eth(
+    "EIN",
+    "LES-1",
+    "METH-1",
+    "KLA",
+    "ANT-Gr-1",
+    "METH-2",
+    "ANT-AKT",
+    "LES-2",
+    "Kritik",
+    "VOR",
+    "MOBI",
+    "ANT-Ver-2",
+    "QUALI",
+    "KREA",
+    "BA-A",
+  );
 
   it("passes a complete plan of 120 CP: 99 in the subject with the thesis, 21 in QUALI and KREA", () => {
     expect(failing(planCheck(hfEth, all.map(planned), [], "standard"))).toEqual([]);
@@ -92,7 +133,9 @@ describe("B.A. Ethnologie/Social and Cultural Anthropology Hauptfach, PO 2020", 
   });
 
   it("fails a plan that takes the Mobilitätssemester as a Zusatzleistung", () => {
-    expect(failing(planCheck(hfEth, asAdditional(all.map(planned), "ETH-MOBI"), [], "standard"))).toEqual([["pflicht", "under"]]);
+    expect(failing(planCheck(hfEth, asAdditional(all.map(planned), "ETH-MOBI"), [], "standard"))).toEqual([
+      ["pflicht", "under"],
+    ]);
   });
 
   it("weights the thesis 30 % and the graded modules of FS 3 to 6 70 % by CP, cut to two decimals (BT § 12 Abs. 1, AT § 29)", () => {
@@ -102,9 +145,22 @@ describe("B.A. Ethnologie/Social and Cultural Anthropology Hauptfach, PO 2020", 
   });
 
   it("has an Orientierungsprüfung of EIN, LES-1 and METH-1 by FS 3 and the AOW general part's exam rules", () => {
-    expect(summary(hfEth, [passed("ETH-EIN"), passed("ETH-LES-1", 2.0)]).orientation).toMatchObject({ ects: 12, required: 18, met: false });
-    expect(summary(hfEth, eth("EIN", "LES-1", "METH-1").map((code) => passed(code))).orientation).toMatchObject({ ects: 18, met: true });
-    expect(examProcedureOf("hf-ethnologie-po2020")).toMatchObject({ id: "aow-ba2012", withdrawal: { oralWorkingDays: 3 }, retake: { withinSemesters: [2, 2] } });
+    expect(summary(hfEth, [passed("ETH-EIN"), passed("ETH-LES-1", 2.0)]).orientation).toMatchObject({
+      ects: 12,
+      required: 18,
+      met: false,
+    });
+    expect(
+      summary(
+        hfEth,
+        eth("EIN", "LES-1", "METH-1").map((code) => passed(code)),
+      ).orientation,
+    ).toMatchObject({ ects: 18, met: true });
+    expect(examProcedureOf("hf-ethnologie-po2020")).toMatchObject({
+      id: "aow-ba2012",
+      withdrawal: { oralWorkingDays: 3 },
+      retake: { withinSemesters: [2, 2] },
+    });
   });
 });
 
@@ -116,33 +172,51 @@ describe("Nebenfach Ethnologie/Social and Cultural Anthropology, PO 2020", () =>
   });
 
   it("fails a plan with two Vertiefungen", () => {
-    expect(failing(planCheck(nfEth, [...all, "ETH-ANT-Ver-1"].map(planned), [], "standard"))).toEqual([["antVer", "over"]]);
+    expect(failing(planCheck(nfEth, [...all, "ETH-ANT-Ver-1"].map(planned), [], "standard"))).toEqual([
+      ["antVer", "over"],
+    ]);
   });
 
   it("takes the CP-weighted mean of all graded modules, cut to two decimals (BT § 12 Abs. 2)", () => {
     const transcript = [
       ...eth("EIN", "KLA", "METH-1", "ANT-AKT").map((code) => passed(code)),
-      passed("ETH-LES-1", 2.0), passed("ETH-ANT-Gr-3", 1.7), passed("ETH-METH-2", 2.3), passed("ETH-LES-2a", 1.0), passed("ETH-ANT-Ver-5", 2.7),
+      passed("ETH-LES-1", 2.0),
+      passed("ETH-ANT-Gr-3", 1.7),
+      passed("ETH-METH-2", 2.3),
+      passed("ETH-LES-2a", 1.0),
+      passed("ETH-ANT-Ver-5", 2.7),
     ];
     // 6 · 2,0 + 9 · 1,7 + 9 · 2,3 + 3 · 1,0 + 9 · 2,7 = 75,3; 75,3 / 36 = 2,0916…, cut to 2,09.
     expect(overallGrade(nfEth, transcript, "standard").grade).toBe(2.09);
   });
 
   it("has an Orientierungsprüfung of EIN and LES-1 by FS 3", () => {
-    expect(summary(nfEth, eth("EIN", "LES-1").map((code) => passed(code))).orientation).toMatchObject({ ects: 12, required: 12, met: true });
+    expect(
+      summary(
+        nfEth,
+        eth("EIN", "LES-1").map((code) => passed(code)),
+      ).orientation,
+    ).toMatchObject({ ects: 12, required: 12, met: true });
     expect(examProcedureOf("nf-ethnologie-po2020")?.id).toBe("aow-ba2012");
   });
 });
 
 describe("B.A. with Hauptfach Ethnologie and Nebenfach Erziehungswissenschaft (frame aow2012 with a KRPO Nebenfach)", () => {
   it("composes into 180 CP and weighs the Fachnoten five to three, cut to two decimals (AT § 29 Abs. 2)", () => {
-    const degree = catalogOf({ programme: "hf-ethnologie-po2020", parts: ["hf-ethnologie-po2020", "nf-erziehungswissenschaft-po2026"] });
+    const degree = catalogOf({
+      programme: "hf-ethnologie-po2020",
+      parts: ["hf-ethnologie-po2020", "nf-erziehungswissenschaft-po2026"],
+    });
     expect(degree.id).toBe("aow2012:hf-ethnologie-po2020+nf-erziehungswissenschaft-po2026");
     const rules = degree.rules.socialWork as TrackRules;
     expect(rules.totalEcts).toBe(180);
     expect(rules.grade.parts?.map((p) => p.weight)).toEqual([5, 3]);
     expect(catalogIssues(degree)).toEqual([]);
-    const grade = overallGrade(degree, [...hfEthTranscript, passed("EWNF-1", 2.3), passed("EWNF-3", 1.3)], "socialWork");
+    const grade = overallGrade(
+      degree,
+      [...hfEthTranscript, passed("EWNF-1", 2.3), passed("EWNF-3", 1.3)],
+      "socialWork",
+    );
     // Hauptfach 1,79 as above; Nebenfach (6 · 2,3 + 9 · 1,3) / 15 = 1,70. (5 · 1,79 + 3 · 1,70) / 8 = 14,05 / 8 = 1,75625, cut to
     // 1,75 (one decimal would give 1,7; rounding 1,76).
     expect(grade.parts?.map((p) => p.mean)).toEqual([1.79, 1.7]);
@@ -156,7 +230,13 @@ const krpoHf: ProgrammeCatalog = {
   id: "hf-erfunden-po2021",
   programme: "B.A. Erfunden",
   department: "erfunden",
-  part: { frame: "krpo2021", role: "major", subject: "erfunden", name: "Erfunden", sources: [{ doc: "Erfunden", kind: "ordinance" }] },
+  part: {
+    frame: "krpo2021",
+    role: "major",
+    subject: "erfunden",
+    name: "Erfunden",
+    sources: [{ doc: "Erfunden", kind: "ordinance" }],
+  },
   modules: [
     { ...hfEth.modules[0]!, code: "HF-A", title: "HF-A", titleEn: "HF-A", ects: 87, graded: true },
     { ...hfEth.modules[0]!, code: "HF-BA", title: "HF-BA", titleEn: "HF-BA", ects: 12, graded: true },
@@ -172,13 +252,22 @@ const krpoHf: ProgrammeCatalog = {
       additionalMaxEcts: 0,
       blocks: [
         { id: "core", name: "Pflicht", ects: { min: 87, max: 87 }, pool: { kind: "modules", codes: ["HF-A"] } },
-        { id: "keySkills", name: "Überfachliche berufsfeldorientierte Kompetenzen", ects: { min: 21, max: 21 }, pool: { kind: "own", module: "HF-UK" } },
+        {
+          id: "keySkills",
+          name: "Überfachliche berufsfeldorientierte Kompetenzen",
+          ects: { min: 21, max: 21 },
+          pool: { kind: "own", module: "HF-UK" },
+        },
         { id: "abschluss", name: "Abschluss", ects: { min: 12, max: 12 }, pool: { kind: "modules", codes: ["HF-BA"] } },
       ],
       sums: [],
       grade: { groups: [{ blocks: ["core", "abschluss"], weight: 1 }] },
       thesis: "HF-BA",
-      modelPlan: [{ kind: "module", studySemester: 1, ects: 87, code: "HF-A" }, { kind: "module", studySemester: 6, ects: 12, code: "HF-BA" }, { kind: "block", studySemester: 1, ects: 21, blocks: ["keySkills"] }],
+      modelPlan: [
+        { kind: "module", studySemester: 1, ects: 87, code: "HF-A" },
+        { kind: "module", studySemester: 6, ects: 12, code: "HF-BA" },
+        { kind: "block", studySemester: 1, ects: 21, blocks: ["keySkills"] },
+      ],
     },
   },
   gaps: [],
@@ -208,7 +297,12 @@ describe("English module titles", () => {
   it("are the German titles where the handbook prints none", () => {
     const own = (c: ProgrammeCatalog) => c.modules.filter((m) => !m.code.startsWith("SAW-"));
     for (const catalog of [hfEth, nfEth, ezw]) {
-      expect(own(catalog).filter((m) => m.titleEn !== m.title).map((m) => m.code), catalog.id).toEqual([]);
+      expect(
+        own(catalog)
+          .filter((m) => m.titleEn !== m.title)
+          .map((m) => m.code),
+        catalog.id,
+      ).toEqual([]);
     }
   });
 });

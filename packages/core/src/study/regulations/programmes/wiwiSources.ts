@@ -4,18 +4,27 @@
 export { AT_BED, AT_MED } from "../lehramtSources";
 
 /** The examinations office's downloads, where every ordinance of the department is. */
-export const ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/";
+export const ORDINANCES =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/wirtschafts-und-sozialwissenschaftliche-faecher-und-theologien/fachbereich-wirtschaftswissenschaft/downloads/";
 export const BRPO = { doc: "BRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
 export const MRPO = { doc: "MRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
 export const KRPO = { doc: "KRPO 2021", kind: "ordinance" as const, url: ORDINANCES };
-export const BT_BED_2020 = { doc: "BT B.Ed. Wirtschaftswissenschaft (Änderung 2020)", kind: "ordinance" as const, url: ORDINANCES };
+export const BT_BED_2020 = {
+  doc: "BT B.Ed. Wirtschaftswissenschaft (Änderung 2020)",
+  kind: "ordinance" as const,
+  url: ORDINANCES,
+};
 export const BT_BED = { doc: "BT B.Ed. Wirtschaftswissenschaft", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_MED = { doc: "BT M.Ed. Wirtschaftswissenschaft", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_ECOBA = { doc: "BT EcoBA 2023", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_IBA = { doc: "BT IBA 2023", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_IE = { doc: "BT International Economics 2023", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_AF = { doc: "BT Accounting and Finance 2023", kind: "ordinance" as const, url: ORDINANCES };
-export const BT_DS = { doc: "BT Data Science in Business and Economics 2023", kind: "ordinance" as const, url: ORDINANCES };
+export const BT_DS = {
+  doc: "BT Data Science in Business and Economics 2023",
+  kind: "ordinance" as const,
+  url: ORDINANCES,
+};
 export const BT_EF = { doc: "BT Economics and Finance 2023", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_ECON = { doc: "BT Economics 2023", kind: "ordinance" as const, url: ORDINANCES };
 export const BT_EUECON = { doc: "BT European Economics 2023", kind: "ordinance" as const, url: ORDINANCES };

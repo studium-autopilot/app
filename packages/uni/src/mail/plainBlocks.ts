@@ -47,11 +47,20 @@ function readLines(text: string, flowed: Flowed): Line[] {
     let content = raw.slice(prefix.length);
     if (flowed.flowed && depth === 0 && content.startsWith(" ")) content = content.slice(1); // space-stuffing
     const previous = lines[lines.length - 1];
-    const soft = flowed.flowed && previous && previous.depth === depth && previous.content.endsWith(" ") && previous.content !== SIGNATURE;
-    if (previous && soft) previous.content = (flowed.delSp ? previous.content.slice(0, -1) : previous.content) + content;
+    const soft =
+      flowed.flowed &&
+      previous &&
+      previous.depth === depth &&
+      previous.content.endsWith(" ") &&
+      previous.content !== SIGNATURE;
+    if (previous && soft)
+      previous.content = (flowed.delSp ? previous.content.slice(0, -1) : previous.content) + content;
     else lines.push({ depth, content });
   }
-  return lines.map((line) => ({ depth: line.depth, content: line.content === SIGNATURE ? line.content : line.content.trimEnd() }));
+  return lines.map((line) => ({
+    depth: line.depth,
+    content: line.content === SIGNATURE ? line.content : line.content.trimEnd(),
+  }));
 }
 
 export function plainToBlocks(input: string, flowed: Flowed, limits: BodyLimits): BodyText {

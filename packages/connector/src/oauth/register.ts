@@ -29,7 +29,8 @@ const REGISTRATIONS_PER_DAY = 5_000;
  */
 const MAX_CLIENTS = 10_000;
 const DAY_MS = 86_400_000;
-const METADATA_CLIENTS = "connect from a client that identifies itself with a client metadata document, such as Claude, ChatGPT, Gemini or VS Code.";
+const METADATA_CLIENTS =
+  "connect from a client that identifies itself with a client metadata document, such as Claude, ChatGPT, Gemini or VS Code.";
 
 const refuse = (error: "invalid_redirect_uri" | "invalid_client_metadata", description: string) =>
   jsonResponse(400, { error, error_description: description }, { pragma: "no-cache" });
@@ -43,21 +44,38 @@ export async function register(deps: ServerDeps, request: HttpRequest): Promise<
   } catch {
     return refuse("invalid_client_metadata", "Send the registration as a JSON object.");
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) return refuse("invalid_client_metadata", "Send the registration as a JSON object.");
+  if (typeof body !== "object" || body === null || Array.isArray(body))
+    return refuse("invalid_client_metadata", "Send the registration as a JSON object.");
   const metadata = body as Record<string, unknown>;
   const uris = metadata.redirect_uris;
-  if (!Array.isArray(uris) || uris.length === 0 || uris.length > MAX_REDIRECTS || JSON.stringify(uris).length > MAX_REDIRECT_BYTES) {
-    return refuse("invalid_redirect_uri", `redirect_uris must list 1 to ${MAX_REDIRECTS} URIs of at most ${MAX_REDIRECT_BYTES} bytes together.`);
+  if (
+    !Array.isArray(uris) ||
+    uris.length === 0 ||
+    uris.length > MAX_REDIRECTS ||
+    JSON.stringify(uris).length > MAX_REDIRECT_BYTES
+  ) {
+    return refuse(
+      "invalid_redirect_uri",
+      `redirect_uris must list 1 to ${MAX_REDIRECTS} URIs of at most ${MAX_REDIRECT_BYTES} bytes together.`,
+    );
   }
   if (!uris.every((uri) => typeof uri === "string" && redirectKind(uri) !== null)) {
-    return refuse("invalid_redirect_uri", "Each redirect URI must be https, or http on 127.0.0.1, [::1] or localhost, without a fragment.");
+    return refuse(
+      "invalid_redirect_uri",
+      "Each redirect URI must be https, or http on 127.0.0.1, [::1] or localhost, without a fragment.",
+    );
   }
-  const lists = (field: unknown, needed: string) => field === undefined || (Array.isArray(field) && field.includes(needed));
+  const lists = (field: unknown, needed: string) =>
+    field === undefined || (Array.isArray(field) && field.includes(needed));
   if (!lists(metadata.grant_types, "authorization_code") || !lists(metadata.response_types, "code")) {
     return refuse("invalid_client_metadata", "This server issues authorization codes only.");
   }
   if ((await roomLeft(deps)) === null) {
-    return jsonResponse(503, { error: "temporarily_unavailable", error_description: "No client can register right now." }, { pragma: "no-cache", "retry-after": "86400" });
+    return jsonResponse(
+      503,
+      { error: "temporarily_unavailable", error_description: "No client can register right now." },
+      { pragma: "no-cache", "retry-after": "86400" },
+    );
   }
   const now = deps.clock.now();
   const id = `c_${randomId(deps.platform)}`;
@@ -66,9 +84,19 @@ export async function register(deps: ServerDeps, request: HttpRequest): Promise<
   if (stored !== "registered") {
     const [description, retry] =
       stored === "today"
-        ? [`Too many programs registered with this connector today. Try again tomorrow (after 00:00 UTC), or ${METADATA_CLIENTS}`, Math.ceil((DAY_MS - (now % DAY_MS)) / 1000)]
-        : [`Too many programs are registered with this connector right now. Try again in an hour, or ${METADATA_CLIENTS}`, 3600];
-    return jsonResponse(503, { error: "temporarily_unavailable", error_description: description }, { pragma: "no-cache", "retry-after": `${retry}` });
+        ? [
+            `Too many programs registered with this connector today. Try again tomorrow (after 00:00 UTC), or ${METADATA_CLIENTS}`,
+            Math.ceil((DAY_MS - (now % DAY_MS)) / 1000),
+          ]
+        : [
+            `Too many programs are registered with this connector right now. Try again in an hour, or ${METADATA_CLIENTS}`,
+            3600,
+          ];
+    return jsonResponse(
+      503,
+      { error: "temporarily_unavailable", error_description: description },
+      { pragma: "no-cache", "retry-after": `${retry}` },
+    );
   }
   return jsonResponse(
     201,

@@ -18,7 +18,13 @@ export function devAuthenticator(platform: Platform, clock: Clock, central: Demo
     const day = berlinToday(clock);
     if (sealed?.day !== day) {
       const at = clock.now();
-      sealed = { day, blob: demoAgentSnapshot(clock, central).then(async (snapshot) => ({ blob: await sealSnapshot(platform, key, LINK, snapshot), at })) };
+      sealed = {
+        day,
+        blob: demoAgentSnapshot(clock, central).then(async (snapshot) => ({
+          blob: await sealSnapshot(platform, key, LINK, snapshot),
+          at,
+        })),
+      };
     }
     return sealed.blob;
   };
@@ -31,7 +37,9 @@ export function devAuthenticator(platform: Platform, clock: Clock, central: Demo
         async snapshot() {
           const { blob, at } = await current(linkKey);
           const read = await openSnapshot(platform, linkKey, LINK, blob);
-          return read.kind === "ok" ? { kind: "ok", record: { snapshot: read.snapshot, uploadedAt: at, checkedAt: at } } : { kind: "unreadable" };
+          return read.kind === "ok"
+            ? { kind: "ok", record: { snapshot: read.snapshot, uploadedAt: at, checkedAt: at } }
+            : { kind: "unreadable" };
         },
       };
     },

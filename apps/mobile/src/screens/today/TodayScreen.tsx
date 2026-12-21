@@ -1,11 +1,34 @@
-import { addDays, changeGroups, dashboardTiles, daysBetween, examsInChosenSitting, isOtherProgramme, isoWeek, lectureFreeDays, mondayOf, planWeek, semesterWeeks, weekGrid, type IsoDate } from "@studium-autopilot/core";
-import { router } from "expo-router";
+import { centralLine, MIN_WEEK_CARD, OTHER_TILE_WEIGHTS, TodayLandscape, WIDE_TILE_WEIGHTS } from "./TodayLandscape";
+import {
+  addDays,
+  changeGroups,
+  dashboardTiles,
+  daysBetween,
+  examsInChosenSitting,
+  isOtherProgramme,
+  isoWeek,
+  lectureFreeDays,
+  planWeek,
+  semesterWeeks,
+  weekGrid,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { useMemo, useRef, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { ConnectionsSnapshot } from "../../state/connections";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { dateRange, DenseRow, hourAtSize, NAV_BUTTON, RowGroup, Screen, Section, SPACE, textScale, Txt, useLayout, useScreenRest, useTheme } from "../../ui";
+import {
+  dateRange,
+  hourAtSize,
+  NAV_BUTTON,
+  Screen,
+  Section,
+  SPACE,
+  textScale,
+  Txt,
+  useLayout,
+  useScreenRest,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { AssistantChangesLine } from "../learning/AssistantChangesLine";
@@ -22,35 +45,14 @@ import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
 import { TodayGlance } from "./TodayGlance";
 import { TodayGreeting } from "./TodayGreeting";
+import { TodayNotices } from "./TodayNotices";
 import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
-import { landscapeEnds, listsFoot, sideBySide, WEEK_FLEX, weekGridWidth } from "./todayLayout";
+import { landscapeEnds, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
 
 /** The deadline tile carries a title, the others a number: it gets the larger share of the one tile row (five tiles: the
  * semester strip below says what the semester tile would). */
-const WIDE_TILE_WEIGHTS = [1.6, 1, 1, 1, 1] as const;
-/** The same row for a programme the app doesn't have yet: the deadline and the cards (`TodayTiles`). */
-const OTHER_TILE_WEIGHTS = [1.6, 1] as const;
-/** Below this the week would be too cramped to reach the bottom of the screen; the page scrolls instead. */
-const MIN_WEEK_CARD = 460;
-
-/**
- * Heute: what matters today at one glance, as Obsidian's dashboard. The page draws its head itself right under the status bar
- * (the native bar left an empty band of ~55 pt above a large title), as Obsidian's: the greeting by the time of day with the
- * first name on the left in the display serif, the date on the right, on an iPhone the study semester under it (`TodayGreeting`). iPad landscape (IMG_1634; Philip, 11.11.:
- * "I like the Dashboard design way better with the timetable and Fristen etc next to each other"): the tiles in one row, the
- * semester strip, then the week reaching the bottom of the screen with the lists beside it, one screen in the common case; the
- * lists never scroll on their own but show what fits and name the rest. iPad portrait (13", 1000 pt and wider): the same top,
- * the week across the full width, the lists under it; a smaller iPad six tiles three a row and no strip. iPhone, at the density of Obsidian's dashboard on the same phone (Philip, 11.11., both side by side): the deadline across the width, two tiles a row (exam and Lernen, ECTS and Gesamtnote), the
- * semester strip, the week with names and rooms in columns as wide as Obsidian's, then the lists. The lists everywhere in rows
- * of about 48 pt. The week has ‹ › to the weeks before and after: it is the app's timetable (the Stundenplan page went on 11.11.).
- * In the exam season (feature 25: from the end of lectures, the plan week empty, an exam within six weeks) the exams to write
- * take the week's place, as a strip of days with a countdown and a row each with how ready the student is, and Lernplan › Heute
- * comes under them; ‹ › still reach the weeks. Before lectures end, once an exam is near (`examTime`), the same card stands
- * above the week, whose sessions still take place (P001: the winter's first exams come a week before lectures end); on a narrow
- * layout in its compact form, so the week's morning stays on the first screen.
- */
 export function TodayScreen() {
   const { study, timetable, documents, timetableChanges, central } = useSnapshotSelector(
     (s) => ({
@@ -69,7 +71,10 @@ export function TodayScreen() {
   const boxText = textScale("small", useWindowDimensions().fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
   const wideTiles = isOtherProgramme(study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
-  const semester = useMemo(() => semesterWeeks(study.calendar, tiles.week.semester.name), [study.calendar, tiles.week.semester.name]);
+  const semester = useMemo(
+    () => semesterWeeks(study.calendar, tiles.week.semester.name),
+    [study.calendar, tiles.week.semester.name],
+  );
   const week = planWeek(today);
   // Weeks away from the plan week, so the week shown moves on with the date.
   const [away, setAway] = useState(0);
@@ -82,7 +87,13 @@ export function TodayScreen() {
     [timetable, study.calendar, week.monday, today],
   );
   const season = useMemo(
-    () => examTime(planEmpty, examsInChosenSitting(study, today), today, lectureFreeDays(study.calendar)(today)?.break !== undefined),
+    () =>
+      examTime(
+        planEmpty,
+        examsInChosenSitting(study, today),
+        today,
+        lectureFreeDays(study.calendar)(today)?.break !== undefined,
+      ),
     [planEmpty, study, today],
   );
   // Above a lecture week the card stays while ‹ › page the week under it (gone, it would move the arrows from under the finger);
@@ -100,12 +111,18 @@ export function TodayScreen() {
   const iliasChanges = documents.changes.length;
   const notice = centralLine(central);
   const insets = useSafeAreaInsets();
-  const theme = useTheme();
   const bar = useNavBar();
   const landscape = sideBySide(width);
   const cardHeight = useScreenRest(landscape);
   // The week reaches the bottom margin, as wide as the sides'; the lists' card beside it ends above ≡, never under it.
-  const ends = landscapeEnds({ width, margin, gap: SPACE.m, menuLeft: width - bar.right - NAV_BUTTON, clear: bar.clear, safeBottom: insets.bottom });
+  const ends = landscapeEnds({
+    width,
+    margin,
+    gap: SPACE.m,
+    menuLeft: width - bar.right - NAV_BUTTON,
+    clear: bar.clear,
+    safeBottom: insets.bottom,
+  });
   // While the lists beside the week are closed they keep ≡'s room themselves, and the page is one screen without scrolling;
   // opened, they run down the page and its end keeps the room again.
   const [listOpen, setListOpen] = useState(false);
@@ -129,7 +146,12 @@ export function TodayScreen() {
   const showWeek = (shown: IsoDate) => setAway(Math.round(daysBetween(week.monday, shown) / 7));
   const weekLabel = away !== 0 ? `KW ${isoWeek(monday).week}` : week.shifted ? "Nächste Woche" : "Woche";
   const weekRange = (
-    <WeekSwitch range={regular ? dateRange(monday, addDays(monday, 4), today) : undefined} away={away !== 0} onStep={(by) => setAway(away + by)} onHome={() => setAway(0)} />
+    <WeekSwitch
+      range={regular ? dateRange(monday, addDays(monday, 4), today) : undefined}
+      away={away !== 0}
+      onStep={(by) => setAway(away + by)}
+      onHome={() => setAway(0)}
+    />
   );
   // ‹ › open the week grid before and after: "Woche" names it (bare arrows said nothing, review o2; the week's dates read as the
   // exam period's span).
@@ -139,34 +161,17 @@ export function TodayScreen() {
       today={today}
       stripWidth={gridWidth}
       compact={above && !regular}
-      accessory={above ? null : <WeekSwitch range="Woche" away={false} onStep={(by) => setAway(by)} onHome={() => setAway(0)} />}
+      accessory={
+        above ? null : <WeekSwitch range="Woche" away={false} onStep={(by) => setAway(by)} onHome={() => setAway(0)} />
+      }
     />
   ) : null;
-  // What changed in the timetable and in ILIAS since the student last looked (feature 27), one line opening Änderungen: in `warn`
-  // while a session changed, else a history clock in grey, neither the new documents' teal page (review o3: one glyph for both)
-  // nor the exams' pencil. A cancellation or room change the timetable had from its first read is no news: the week shows it
-  // where it happens. Under the lists a notice stands only while it counts something; beside the week both always do, a zero
-  // one muted, so the lists' card above them keeps one height whatever the data (`noticeRows`).
-  const rows = noticeRows({ groups: changes, ilias: iliasChanges, newDocuments: newCount, today, always: landscape }).map((row) => (
-    <DenseRow
-      key={row.kind}
-      title={row.title}
-      meta={row.meta}
-      dimmed={row.none}
-      block={
-        row.kind === "documents"
-          ? { symbol: "doc.badge.plus", color: row.none ? theme.colors.muted : theme.categories.documents }
-          : row.timetable
-            ? { symbol: "calendar.badge.exclamationmark", color: theme.colors.warn }
-            : { symbol: "clock.arrow.circlepath", color: theme.colors.muted }
-      }
-      end={{ kind: "chevron" }}
-      onPress={() => router.push(row.kind === "changes" ? "/aenderungen" : "/unterlagen/neu")}
-      accessibilityLabel={row.label}
-    />
-  ));
+  const hasNotices =
+    noticeRows({ groups: changes, ilias: iliasChanges, newDocuments: newCount, today, always: landscape }).length > 0;
   // Under the lists; beside the week in a strip of their own at the column's foot.
-  const footer = rows.length ? <RowGroup>{rows}</RowGroup> : null;
+  const footer = hasNotices ? (
+    <TodayNotices groups={changes} ilias={iliasChanges} newDocuments={newCount} today={today} always={landscape} />
+  ) : null;
   const foot = listsFoot({ strip: footer ? stripHeight : 0, clear: ends.inset - ends.week });
 
   return (
@@ -197,51 +202,52 @@ export function TodayScreen() {
           </Txt>
         ) : null}
         {landscape ? (
-          <>
-            <TodayTiles tiles={tiles} today={today} columns={wideTiles.length} weights={wideTiles} semester={false} />
-            <SemesterStripCard weeks={semester} position={tiles.week} studySemester={tiles.studySemester} today={today} />
-            <View style={styles.main} onLayout={cardHeight.measure}>
-              {/* The column holds the row as tall as the week would be, so the lists beside it reach down to ≡. The exams' card (the
-                  exam season) and a week without sessions stay as tall as their content, and Lernplan › Heute follows them
-                  (stretched, Lernplan › Heute stood 200 pt empty, review o3; a lecture-free week left 500 pt of bare page, review
-                  18.11.), with the rest of the week after today's rows as far as the column has room (it ended 170 pt above the
-                  lists, review o5). Under a week other than today's (paged, or next week's on a weekend) it carries its date, so it
-                  doesn't read as that week's (it said "Heute lernen" under "Nächste Woche" on Sa 26.12., re-review 18.11.). */}
-              <View style={[styles.week, examCard || shownEmpty ? styles.season : null, fullWeek !== null ? { minHeight: fullWeek } : null, level ? styles.level : null]}>
-                <View style={[above ? styles.season : null, level ? styles.grow : null]} onLayout={(e) => setLeadHeight(e.nativeEvent.layout.height)}>
-                  {above ? <View onLayout={(e) => setAboveHeight(e.nativeEvent.layout.height)}>{examCard}</View> : null}
-                  {replaced ? (
-                    examCard
-                  ) : (
-                    <WeekCard monday={monday} label={weekLabel} accessory={weekRange} hourHeight={hourAtSize(44, boxText)} cardHeight={weekCardHeight ?? undefined} fill={level} gridWidth={gridWidth} onShowWeek={showWeek} />
-                  )}
-                </View>
-                {replaced || shownEmpty ? (
-                  <LearningToday dated={!replaced && monday !== mondayOf(today)} room={fullWeek !== null && leadHeight !== null ? fullWeek - leadHeight - SPACE.m : undefined} />
-                ) : null}
-              </View>
-              {/* The panel takes the week's height and lies over this column, so it never makes the row taller; the notices stand at
-                  its foot above ≡, as wide as the panel, and follow the lists once those are opened, at the row's foot. */}
-              <View style={styles.side}>
-                <TodayAgenda today={today} panel endInset={foot.cardEnd} onExpanded={setListOpen} />
-                {footer ? (
-                  <View
-                    style={listOpen ? styles.stripAfter : [styles.strip, { bottom: foot.stripEnd }]}
-                    onLayout={(e) => setStripHeight(e.nativeEvent.layout.height)}
-                  >
-                    {footer}
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          </>
+          <TodayLandscape
+            tiles={tiles}
+            wideTiles={wideTiles}
+            semester={semester}
+            today={today}
+            monday={monday}
+            weekLabel={weekLabel}
+            weekRange={weekRange}
+            boxText={boxText}
+            weekCardHeight={weekCardHeight}
+            fullWeek={fullWeek}
+            leadHeight={leadHeight}
+            gridWidth={gridWidth}
+            examCard={examCard}
+            above={above}
+            replaced={replaced}
+            shownEmpty={shownEmpty}
+            level={level}
+            listOpen={listOpen}
+            footer={footer}
+            foot={foot}
+            onMeasureMain={cardHeight.measure}
+            onLeadHeight={setLeadHeight}
+            onAboveHeight={setAboveHeight}
+            onStripHeight={setStripHeight}
+            onExpanded={setListOpen}
+            onShowWeek={showWeek}
+          />
         ) : regular ? (
           <Section sections>
             <Section>
               {wide ? (
                 <>
-                  <TodayTiles tiles={tiles} today={today} columns={wideTiles.length} weights={wideTiles} semester={false} />
-                  <SemesterStripCard weeks={semester} position={tiles.week} studySemester={tiles.studySemester} today={today} />
+                  <TodayTiles
+                    tiles={tiles}
+                    today={today}
+                    columns={wideTiles.length}
+                    weights={wideTiles}
+                    semester={false}
+                  />
+                  <SemesterStripCard
+                    weeks={semester}
+                    position={tiles.week}
+                    studySemester={tiles.studySemester}
+                    today={today}
+                  />
                 </>
               ) : (
                 <TodayTiles tiles={tiles} today={today} columns={3} />
@@ -253,7 +259,14 @@ export function TodayScreen() {
                   <LearningToday />
                 </>
               ) : (
-                <WeekCard monday={monday} label={weekLabel} accessory={weekRange} hourHeight={hourAtSize(44, boxText)} gridWidth={gridWidth} onShowWeek={showWeek} />
+                <WeekCard
+                  monday={monday}
+                  label={weekLabel}
+                  accessory={weekRange}
+                  hourHeight={hourAtSize(44, boxText)}
+                  gridWidth={gridWidth}
+                  onShowWeek={showWeek}
+                />
               )}
             </Section>
             <TodayAgenda today={today} footer={footer} release={release} />
@@ -262,7 +275,13 @@ export function TodayScreen() {
           <Section sections>
             <Section gap={SPACE.s}>
               <TodayGlance tiles={tiles} today={today} />
-              <SemesterStripCard weeks={semester} position={tiles.week} studySemester={tiles.studySemester} today={today} compact />
+              <SemesterStripCard
+                weeks={semester}
+                position={tiles.week}
+                studySemester={tiles.studySemester}
+                today={today}
+                compact
+              />
               {above ? examCard : null}
               {replaced ? (
                 <>
@@ -270,7 +289,15 @@ export function TodayScreen() {
                   <LearningToday />
                 </>
               ) : (
-                <WeekCard monday={monday} label={weekLabel} accessory={weekRange} hourHeight={hourAtSize(38, boxText)} compact gridWidth={gridWidth} onShowWeek={showWeek} />
+                <WeekCard
+                  monday={monday}
+                  label={weekLabel}
+                  accessory={weekRange}
+                  hourHeight={hourAtSize(38, boxText)}
+                  compact
+                  gridWidth={gridWidth}
+                  onShowWeek={showWeek}
+                />
               )}
             </Section>
             <TodayAgenda today={today} footer={footer} release={release} />
@@ -280,22 +307,3 @@ export function TodayScreen() {
     </>
   );
 }
-
-/** The central data's notice (manifest `hinweis`), or that central dates are paused; one quiet line, nothing to dismiss. */
-function centralLine(central: ConnectionsSnapshot["central"]): string | null {
-  if (central.notice) return central.notice;
-  return central.state === "paused" ? "Zentrale Termine sind gerade angehalten. Du siehst den letzten Stand." : null;
-}
-
-const styles = StyleSheet.create({
-  // 12 pt, not the other pages' 24: Heute fits an iPad landscape screen without scrolling (Philip, 13.12.).
-  main: { flexDirection: "row", alignItems: "stretch", gap: SPACE.m },
-  // The week keeps its own height when the opened lists make the row taller, unless its card grows with them (`level`).
-  week: { flex: WEEK_FLEX, minWidth: 0, alignSelf: "flex-start" },
-  level: { alignSelf: "stretch" },
-  grow: { flexGrow: 1 },
-  season: { gap: SPACE.m },
-  side: { flex: 1, minWidth: 0 },
-  strip: { position: "absolute", left: 0, right: 0 },
-  stripAfter: { marginTop: SPACE.m },
-});

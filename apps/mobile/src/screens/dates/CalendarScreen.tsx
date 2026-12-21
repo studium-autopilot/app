@@ -1,14 +1,49 @@
-import { addDays, doneWithTwin, parseIsoDate, semesterDates, semesterOfDate, type IsoDate, type StudyEvent } from "@studium-autopilot/core";
+import {
+  addDays,
+  doneWithTwin,
+  parseIsoDate,
+  semesterDates,
+  semesterOfDate,
+  type IsoDate,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
-import { Card, count, dayMonth, DenseRow, EmptyState, EVENT_KIND_LABEL, Icon, ICON, joinParts, KindLegend, kindsBetween, LockCard, MonthGrid, monthWeeks, monthYear, phaseLegend, phasesBetween, RowGroup, Screen, Section, shortDate, SPACE, TAP, Txt, useHeldHeight, useLayout, useTheme } from "../../ui";
+import {
+  Card,
+  count,
+  dayMonth,
+  DenseRow,
+  EmptyState,
+  EVENT_KIND_LABEL,
+  joinParts,
+  KindLegend,
+  kindsBetween,
+  LockCard,
+  MonthGrid,
+  monthWeeks,
+  monthYear,
+  phaseLegend,
+  phasesBetween,
+  RowGroup,
+  Screen,
+  Section,
+  shortDate,
+  SPACE,
+  TAP,
+  Txt,
+  useHeldHeight,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { EventRow } from "../shared/EventRow";
 import { VpnNotice } from "../shared/VpnNotice";
+import { CALENDAR_BUTTON_INSET, CalendarHeaderIcon } from "./CalendarHeaderIcon";
 import { calendarEvents, dayLabel, eventsAfter, eventsBefore, eventsOn, monthEntries, newDay } from "./calendarModel";
 import { dayPhases, isPhase, lectureFreeWord } from "./dayPhases";
 import { TopicSheet } from "./TopicSheet";
@@ -28,7 +63,10 @@ const DAY_ROOM = 200;
  * groups behind the filter symbol.
  */
 export function CalendarScreen() {
-  const { study, uniLogin, interests } = useSnapshotSelector((s) => ({ study: s.study, uniLogin: s.connections.uniLogin, interests: s.interests }), shallowEqual);
+  const { study, uniLogin, interests } = useSnapshotSelector(
+    (s) => ({ study: s.study, uniLogin: s.connections.uniLogin, interests: s.interests }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const { colors } = useTheme();
   const { regular, wide, gap, pad } = useLayout();
@@ -62,8 +100,14 @@ export function CalendarScreen() {
   // under the month they lay under the band); narrower, the head holds only the month's name and buttons, and the legend stays
   // under the month, in sight there.
   const weeksShown = monthWeeks(month.year, month.month);
-  const monthKinds = kindsBetween(weeksShown[0] ?? today, addDays(weeksShown[weeksShown.length - 1] ?? today, 6), entries);
-  const monthPhases = phaseLegend(phasesBetween(weeksShown[0] ?? today, addDays(weeksShown[weeksShown.length - 1] ?? today, 6), phases.phaseOn));
+  const monthKinds = kindsBetween(
+    weeksShown[0] ?? today,
+    addDays(weeksShown[weeksShown.length - 1] ?? today, 6),
+    entries,
+  );
+  const monthPhases = phaseLegend(
+    phasesBetween(weeksShown[0] ?? today, addDays(weeksShown[weeksShown.length - 1] ?? today, 6), phases.phaseOn),
+  );
   // Obsidian's head had "Heute"; it shows where the month or the day isn't today's.
   const away = month.year !== start.year || month.month !== start.month || selected !== today;
   const toToday = () => {
@@ -89,15 +133,21 @@ export function CalendarScreen() {
             </View>
           ) : null}
           {away ? (
-            <Pressable onPress={toToday} accessibilityRole="button" accessibilityLabel="Zu heute" hitSlop={4} style={styles.todayButton}>
+            <Pressable
+              onPress={toToday}
+              accessibilityRole="button"
+              accessibilityLabel="Zu heute"
+              hitSlop={4}
+              style={styles.todayButton}
+            >
               <Txt variant="meta" tone="accentText" weight="semibold">
                 Heute
               </Txt>
             </Pressable>
           ) : null}
-          <HeaderIcon name="chevron.left" label="Voriger Monat" onPress={() => step(-1)} />
-          <HeaderIcon name="chevron.right" label="Nächster Monat" onPress={() => step(1)} />
-          <HeaderIcon
+          <CalendarHeaderIcon name="chevron.left" label="Voriger Monat" onPress={() => step(-1)} />
+          <CalendarHeaderIcon name="chevron.right" label="Nächster Monat" onPress={() => step(1)} />
+          <CalendarHeaderIcon
             name={filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"}
             label="Filter"
             onPress={() => setFilterOpen(true)}
@@ -123,9 +173,24 @@ export function CalendarScreen() {
 
   const day = (
     // The day as Mensa's and the lists' heads write it ("Heute · Mo 16.11."): the long form stood alone among them.
-    <RowGroup label={joinParts(selected === today && "Heute", shortDate(selected, today), lectureFreeWord(selected, ofDay, phases))}>
+    <RowGroup
+      label={joinParts(
+        selected === today && "Heute",
+        shortDate(selected, today),
+        lectureFreeWord(selected, ofDay, phases),
+      )}
+    >
       {ofDay.length ? (
-        ofDay.map((event) => <EventRow key={event.id} event={event} today={today} done={done(event)} compact={compact} underDay={selected} />)
+        ofDay.map((event) => (
+          <EventRow
+            key={event.id}
+            event={event}
+            today={today}
+            done={done(event)}
+            compact={compact}
+            underDay={selected}
+          />
+        ))
       ) : (
         <View style={{ paddingHorizontal: pad }}>
           <EmptyState text="Keine Termine an diesem Tag." />
@@ -142,11 +207,22 @@ export function CalendarScreen() {
       {after.length ? (
         <RowGroup label={joinParts("Später", count(after.length, "Termin", "Termine"))}>
           {later.map((event, i) => (
-            <EventRow key={event.id} event={event} today={today} done={done(event)} compact={compact} day={newDay(later, i) ? "first" : "same"} />
+            <EventRow
+              key={event.id}
+              event={event}
+              today={today}
+              done={done(event)}
+              compact={compact}
+              day={newDay(later, i) ? "first" : "same"}
+            />
           ))}
           {after.length > LATER ? (
             <DenseRow
-              title={allLater ? "Weniger zeigen" : `${count(after.length - LATER, "weiterer Termin", "weitere Termine")} zeigen`}
+              title={
+                allLater
+                  ? "Weniger zeigen"
+                  : `${count(after.length - LATER, "weiterer Termin", "weitere Termine")} zeigen`
+              }
               end={{ kind: "disclosure", open: allLater }}
               onPress={() => setAllLater(!allLater)}
             />
@@ -162,18 +238,38 @@ export function CalendarScreen() {
           />
           {pastOpen
             ? past.map((event, i) => (
-                <EventRow key={event.id} event={event} today={today} done={done(event)} compact={compact} day={newDay(past, i, true) ? "first" : "same"} ended />
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  today={today}
+                  done={done(event)}
+                  compact={compact}
+                  day={newDay(past, i, true) ? "first" : "same"}
+                  ended
+                />
               ))
             : null}
         </RowGroup>
       ) : null}
-      {lock ? <LockCard lock={lock} title="Abgaben aus ILIAS" text="Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu." /> : null}
+      {lock ? (
+        <LockCard
+          lock={lock}
+          title="Abgaben aus ILIAS"
+          text="Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."
+        />
+      ) : null}
     </Section>
   );
 
   return (
     <>
-      <Screen {...refresh} head={{ title: "Termine", actions: [{ icon: "plus", label: "Neuer Termin", onPress: () => router.push("/termin-neu") }] }}>
+      <Screen
+        {...refresh}
+        head={{
+          title: "Termine",
+          actions: [{ icon: "plus", label: "Neuer Termin", onPress: () => router.push("/termin-neu") }],
+        }}
+      >
         <View style={[{ gap }, hold.style]} onLayout={hold.onLayout}>
           <VpnNotice />
           {calendar}
@@ -185,24 +281,16 @@ export function CalendarScreen() {
   );
 }
 
-function HeaderIcon({ name, label, onPress, color }: { name: "chevron.left" | "chevron.right" | "line.3.horizontal.decrease.circle" | "line.3.horizontal.decrease.circle.fill"; label: string; onPress: () => void; color?: string }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={styles.headerButton}>
-      <Icon name={name} size={ICON.bar} color={color ?? colors.accentText} weight={name.startsWith("chevron") ? "semibold" : "regular"} />
-    </Pressable>
-  );
-}
-
-/** What a header button's 44 pt square reaches past its symbol on each side. */
-const BUTTON_INSET = (TAP - ICON.bar) / 2;
-
 const styles = StyleSheet.create({
   monthHead: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   monthName: { flex: 1, minWidth: 0 },
   // The buttons keep their 44 pt squares without making the head taller; the last glyph ends at the card's padding.
-  headerButtons: { flexDirection: "row", alignItems: "center", marginVertical: -BUTTON_INSET, marginRight: -BUTTON_INSET },
-  headerButton: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
+  headerButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: -CALENDAR_BUTTON_INSET,
+    marginRight: -CALENDAR_BUTTON_INSET,
+  },
   headLegend: { marginRight: SPACE.l },
   todayButton: { height: TAP, paddingHorizontal: SPACE.s, justifyContent: "center" },
 });

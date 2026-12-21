@@ -184,7 +184,9 @@ export function shotStepNumbers(choice: AssistantChoice): readonly number[] {
   if (!entry) return [];
   const menuSteps = Object.keys(entry.menus ?? {}).map(Number);
   const formSteps = entry.form
-    ? [...entry.form.fields.map((field) => field.step), entry.form.check?.step, entry.form.button.step].filter((n): n is number => n !== undefined)
+    ? [...entry.form.fields.map((field) => field.step), entry.form.check?.step, entry.form.button.step].filter(
+        (n): n is number => n !== undefined,
+      )
     : [];
   return [...new Set([...menuSteps, ...formSteps])].sort((a, b) => a - b);
 }

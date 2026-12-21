@@ -23,11 +23,13 @@ const bind = (params: SqlParams): SQLiteBindValue[] => [...params];
 const ANDROID_LOG_LIMIT = "PRAGMA journal_size_limit = 4194304;";
 
 export async function openExpoDb(name: string = DATABASE_NAME, folder = "SQLite"): Promise<Db> {
-  const directory = typeof defaultDatabaseDirectory === "string" ? databaseDirectory(defaultDatabaseDirectory, folder) : undefined;
+  const directory =
+    typeof defaultDatabaseDirectory === "string" ? databaseDirectory(defaultDatabaseDirectory, folder) : undefined;
   const database = await openDatabaseAsync(name, {}, directory);
   // WAL with synchronous=NORMAL: commits don't wait for fsync (a power cut can lose the last commits, never corrupt the file),
   // which the document sync's many small writes need on a phone.
-  const setup = "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+  const setup =
+    "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
   const android = Platform.OS === "android";
   await database.execAsync(android ? `${setup} ${ANDROID_LOG_LIMIT}` : setup);
   const db = serialDb({

@@ -5,7 +5,12 @@ const text = (value: string) => new TextEncoder().encode(value);
 const repeat = (byte: number, count: number) => new Uint8Array(count).fill(byte);
 
 export const RFC4231 = [
-  { name: "4231 case 2", key: text("Jefe"), data: text("what do ya want for nothing?"), mac: "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843" },
+  {
+    name: "4231 case 2",
+    key: text("Jefe"),
+    data: text("what do ya want for nothing?"),
+    mac: "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+  },
   {
     name: "4231 case 6",
     key: repeat(0xaa, 131),
@@ -36,7 +41,10 @@ export const RFC5869 = [
 export const GCM_CASE_16 = {
   key: fromHex("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"),
   iv: fromHex("cafebabefacedbaddecaf888"),
-  plain: fromHex("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"),
+  plain: fromHex(
+    "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39",
+  ),
   aad: fromHex("feedfacedeadbeeffeedfacedeadbeefabaddad2"),
-  sealed: "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b",
+  sealed:
+    "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b",
 };

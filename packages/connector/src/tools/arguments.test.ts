@@ -19,7 +19,9 @@ describe("arguments", () => {
       message: 'Unknown argument "day".',
       hint: "Accepted arguments: days.",
     });
-    expect(errorOf(await call("dates", { modul: "B110", typ: "exam" })).message).toBe('Unknown arguments "modul", "typ".');
+    expect(errorOf(await call("dates", { modul: "B110", typ: "exam" })).message).toBe(
+      'Unknown arguments "modul", "typ".',
+    );
   });
 
   it("clamps a number past its range and says so", async () => {
@@ -40,8 +42,14 @@ describe("arguments", () => {
   });
 
   it("finds a module by any spelling of its code, by part of its name, or several at once", async () => {
-    expect((value(await call("study_progress", { module: "b 110" })).modules as { code: string }[]).map((m) => m.code)).toEqual(["B110"]);
-    expect((value(await call("study_progress", { module: "jahresabschluss" })).modules as { code: string }[]).map((m) => m.code)).toEqual(["B180"]);
+    expect(
+      (value(await call("study_progress", { module: "b 110" })).modules as { code: string }[]).map((m) => m.code),
+    ).toEqual(["B110"]);
+    expect(
+      (value(await call("study_progress", { module: "jahresabschluss" })).modules as { code: string }[]).map(
+        (m) => m.code,
+      ),
+    ).toEqual(["B180"]);
     const lessons = value(await call("timetable", { module: "S100, e230", days: 7 })).lessons as { module: string }[];
     expect(new Set(lessons.map((l) => l.module))).toEqual(new Set(["S100", "E230"]));
   });
@@ -50,7 +58,9 @@ describe("arguments", () => {
     // "Mikro" found only E170 Mikroökonomik I (passed), so the week of E210 Microeconomics II came back empty.
     const lessons = value(await call("timetable", { module: "Mikro", days: 7 })).lessons as { module: string }[];
     expect(new Set(lessons.map((l) => l.module))).toEqual(new Set(["E210"]));
-    const modules = (value(await call("study_progress", { module: "Makro" })).modules as { code: string }[]).map((m) => m.code);
+    const modules = (value(await call("study_progress", { module: "Makro" })).modules as { code: string }[]).map(
+      (m) => m.code,
+    );
     expect(modules).toEqual(expect.arrayContaining(["E130", "E230"]));
   });
 
@@ -68,9 +78,13 @@ describe("arguments", () => {
       message: 'from "17.11.2026" is not a date.',
       hint: "Use YYYY-MM-DD (e.g. 2026-11-17), today or tomorrow.",
     });
-    expect(errorOf(await call("timetable", { changes_only: "maybe" })).message).toBe("changes_only must be true or false.");
+    expect(errorOf(await call("timetable", { changes_only: "maybe" })).message).toBe(
+      "changes_only must be true or false.",
+    );
     expect(errorOf(await call("overview", { days: 2.5 })).message).toBe("days must be a whole number from 1 to 14.");
-    expect(errorOf(await call("dates", { kind: "klausur" })).hint).toBe("Use one of: all, deadline, exam, registration, event.");
+    expect(errorOf(await call("dates", { kind: "klausur" })).hint).toBe(
+      "Use one of: all, deadline, exam, registration, event.",
+    );
     expect(errorOf(await call("overview", "[1]")).message).toBe("Arguments must be an object.");
   });
 

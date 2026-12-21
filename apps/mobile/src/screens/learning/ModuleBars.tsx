@@ -83,7 +83,9 @@ function TargetLine({ target, total, gap, color }: { target: number; total: numb
       {Array.from({ length: total }, (_, i) => (
         <View key={i} style={styles.slot}>
           {at === 0 && i === 0 ? <View style={[styles.line, { left: -LINE / 2, backgroundColor: color }]} /> : null}
-          {at > 0 && i === at - 1 ? <View style={[styles.line, { right: -(gap + LINE) / 2, backgroundColor: color }]} /> : null}
+          {at > 0 && i === at - 1 ? (
+            <View style={[styles.line, { right: -(gap + LINE) / 2, backgroundColor: color }]} />
+          ) : null}
         </View>
       ))}
     </View>

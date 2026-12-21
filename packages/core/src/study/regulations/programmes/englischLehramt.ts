@@ -7,15 +7,21 @@
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 
 const BT_BED = { doc: "BT B.Ed. Englisch 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const BT_BED_2015 = { doc: "BT B.Ed. Englisch 2015", kind: "ordinance" as const, url: `${AMTLBEK}2015/` };
-const BT_BED_2015_2020 = { doc: "BT B.Ed. Englisch 2015 (Änderung 2020)", kind: "ordinance" as const, url: `${AMTLBEK}2020/` };
+const BT_BED_2015_2020 = {
+  doc: "BT B.Ed. Englisch 2015 (Änderung 2020)",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2020/`,
+};
 const BT_MED = { doc: "BT M.Ed. Englisch", kind: "ordinance" as const, url: `${AMTLBEK}2018/` };
 
 const BED_DEADLINE = { studySemester: 12, sources: [atBed("§ 8a S. 1"), atBed("§ 8a S. 2")] };
-const BED_THESIS_WORDING = "Bei einer Arbeit in Englisch: die CP des höchsten Moduls des Bereichs, in dem die Arbeit angesiedelt ist; sie wird auf Englisch geschrieben";
+const BED_THESIS_WORDING =
+  "Bei einer Arbeit in Englisch: die CP des höchsten Moduls des Bereichs, in dem die Arbeit angesiedelt ist; sie wird auf Englisch geschrieben";
 
 export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
   {
@@ -25,7 +31,15 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
     allExamsBy: BED_DEADLINE,
     trackChoice: null,
     thesis: {
-      admission: { wording: BED_THESIS_WORDING, ects: null, sources: [{ ...BT_BED, ref: "§ 6", page: "S. 776" }, { ...BT_BED, ref: "§ 7 S. 2", page: "S. 776" }, atBed("§ 15 Nr. 3")] },
+      admission: {
+        wording: BED_THESIS_WORDING,
+        ects: null,
+        sources: [
+          { ...BT_BED, ref: "§ 6", page: "S. 776" },
+          { ...BT_BED, ref: "§ 7 S. 2", page: "S. 776" },
+          atBed("§ 15 Nr. 3"),
+        ],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -35,7 +49,11 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
       cut: null,
       sources: [{ ...BT_BED, ref: "§ 8", page: "S. 777" }, atBed("§ 21 Abs. 2 S. 3")],
     },
-    additional: { maxEcts: 16, wording: "nur ENG_ME_1 und ENG_ME_2 des M.Ed. vorab, ab 150 CP", sources: [{ ...BT_BED, ref: "§ 3 Abs. 3", page: "S. 775" }] },
+    additional: {
+      maxEcts: 16,
+      wording: "nur ENG_ME_1 und ENG_ME_2 des M.Ed. vorab, ab 150 CP",
+      sources: [{ ...BT_BED, ref: "§ 3 Abs. 3", page: "S. 775" }],
+    },
   },
   {
     catalogId: "bed-englisch-po2015",
@@ -43,13 +61,20 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
       name: "PO 2015",
       from: "WS 2015/16",
       until: "2028-03-31",
-      sources: [{ ...BT_BED_2015, ref: "§ 9 S. 2", page: "S. 511" }, { ...BT_BED, ref: "§ 9 S. 3", page: "S. 777" }],
+      sources: [
+        { ...BT_BED_2015, ref: "§ 9 S. 2", page: "S. 511" },
+        { ...BT_BED, ref: "§ 9 S. 3", page: "S. 777" },
+      ],
     },
     procedure: "bed2015",
     allExamsBy: BED_DEADLINE,
     trackChoice: null,
     thesis: {
-      admission: { wording: BED_THESIS_WORDING, ects: null, sources: [{ ...BT_BED_2015, ref: "§ 6", page: "S. 510" }, atBed("§ 15 Nr. 3")] },
+      admission: {
+        wording: BED_THESIS_WORDING,
+        ects: null,
+        sources: [{ ...BT_BED_2015, ref: "§ 6", page: "S. 510" }, atBed("§ 15 Nr. 3")],
+      },
       allocation: null,
     },
     abroadApplication: null,
@@ -57,9 +82,17 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt von ENG_BE_2, 5, 7, 9 und 10 nach ECTS gewichtet",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_BED_2015, ref: "§ 8 S. 1", page: "S. 511" }, { ...BT_BED_2015, ref: "§ 8 S. 3", page: "S. 511" }, atBed("§ 14 Abs. 3 S. 2")],
+      sources: [
+        { ...BT_BED_2015, ref: "§ 8 S. 1", page: "S. 511" },
+        { ...BT_BED_2015, ref: "§ 8 S. 3", page: "S. 511" },
+        atBed("§ 14 Abs. 3 S. 2"),
+      ],
     },
-    additional: { maxEcts: 16, wording: "nur ENG_ME_1 und ENG_ME_2 des M.Ed. vorab, ab 150 CP", sources: [{ ...BT_BED_2015_2020, ref: "§ 3 Abs. 3", page: "S. 329" }] },
+    additional: {
+      maxEcts: 16,
+      wording: "nur ENG_ME_1 und ENG_ME_2 des M.Ed. vorab, ab 150 CP",
+      sources: [{ ...BT_BED_2015_2020, ref: "§ 3 Abs. 3", page: "S. 329" }],
+    },
   },
   {
     catalogId: "med-englisch-po2018",
@@ -69,9 +102,15 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: {
       admission: {
-        wording: "Bei einer Arbeit in Englisch: die CP von ENG_ME_1, ENG_ME_2 oder ENG_ME_4, je nach Bereich der Arbeit, und das bestandene Schulpraxissemester; sie wird auf Englisch geschrieben",
+        wording:
+          "Bei einer Arbeit in Englisch: die CP von ENG_ME_1, ENG_ME_2 oder ENG_ME_4, je nach Bereich der Arbeit, und das bestandene Schulpraxissemester; sie wird auf Englisch geschrieben",
         ects: null,
-        sources: [{ ...BT_MED, ref: "§ 6", page: "S. 852" }, { ...BT_MED, ref: "§ 7 S. 2", page: "S. 852" }, atMed("§ 15 Nr. 4"), atMed("§ 15 Nr. 5")],
+        sources: [
+          { ...BT_MED, ref: "§ 6", page: "S. 852" },
+          { ...BT_MED, ref: "§ 7 S. 2", page: "S. 852" },
+          atMed("§ 15 Nr. 4"),
+          atMed("§ 15 Nr. 5"),
+        ],
       },
       allocation: null,
     },
@@ -80,8 +119,17 @@ export const ENGLISCH_LEHRAMT_RULES: readonly StudyRules[] = [
       wording: "Fachnote: Schnitt von ENG_ME_1 bis 4 nach ECTS gewichtet, ohne die Masterarbeit",
       decimals: 1,
       cut: true,
-      sources: [{ ...BT_MED, ref: "§ 8 S. 1", page: "S. 853" }, { ...BT_MED, ref: "§ 8 S. 2", page: "S. 853" }, atMed("§ 14 Abs. 3 S. 2"), atMed("§ 21 Abs. 2 S. 1")],
+      sources: [
+        { ...BT_MED, ref: "§ 8 S. 1", page: "S. 853" },
+        { ...BT_MED, ref: "§ 8 S. 2", page: "S. 853" },
+        atMed("§ 14 Abs. 3 S. 2"),
+        atMed("§ 21 Abs. 2 S. 1"),
+      ],
     },
-    additional: { maxEcts: 21, wording: "über beide Fächer und die Bildungswissenschaften zusammen", sources: [atMed("§ 1 Abs. 4 S. 4")] },
+    additional: {
+      maxEcts: 21,
+      wording: "über beide Fächer und die Bildungswissenschaften zusammen",
+      sources: [atMed("§ 1 Abs. 4 S. 4")],
+    },
   },
 ];

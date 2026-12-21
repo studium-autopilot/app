@@ -19,7 +19,9 @@ describe("exam dates", () => {
     // Monday 1 February 2027: Friday 29 January, Saturdays not counted.
     expect(withdrawalDeadline(brpo, "2027-02-01", "written")).toBe("2027-01-29");
     expect(withdrawalDeadline(brpo, "2027-02-01", "oral")).toBe("2027-01-22");
-    expect(withdrawalDeadline({ ...brpo, withdrawal: { ...brpo.withdrawal, oralWorkingDays: null } }, "2027-02-01", "oral")).toBeNull();
+    expect(
+      withdrawalDeadline({ ...brpo, withdrawal: { ...brpo.withdrawal, oralWorkingDays: null } }, "2027-02-01", "oral"),
+    ).toBeNull();
   });
 
   it("dates the M.Sc.'s withdrawal as the B.Sc.'s (MRPO § 22 Abs. 1), Saturdays not counted", () => {
@@ -30,7 +32,9 @@ describe("exam dates", () => {
     // Wednesday 3 February: oral until Tuesday 26 January (six working days back over a weekend, its Saturday not one of them).
     expect(withdrawalDeadline(mrpo, "2027-02-03", "oral")).toBe("2027-01-26");
     expect(mrpo.withdrawal.unconfirmed).toBeUndefined();
-    expect(mrpo.withdrawal.sources).toEqual([expect.objectContaining({ doc: "MRPO 2021", ref: "§ 22 Abs. 1", page: "S. 124", kind: "ordinance" })]);
+    expect(mrpo.withdrawal.sources).toEqual([
+      expect.objectContaining({ doc: "MRPO 2021", ref: "§ 22 Abs. 1", page: "S. 124", kind: "ordinance" }),
+    ]);
   });
 
   it("gives no withdrawal date where the rule isn't confirmed (B.Ed.: twelve working days)", () => {
@@ -52,7 +56,10 @@ describe("exam dates", () => {
       const psychologie = part(id);
       // An exam on a Thursday: the Sunday after, the day itself.
       expect(certificateDeadline(psychologie, "2027-02-04"), id).toBe("2027-02-07");
-      expect(psychologie.illness.certificate?.sources.map((source) => source.kind), id).toEqual(["website"]);
+      expect(
+        psychologie.illness.certificate?.sources.map((source) => source.kind),
+        id,
+      ).toEqual(["website"]);
       // The university's ordinances otherwise, as `-uni` gives them.
       const uni = part(id.replace("-psychologie", "-uni"));
       expect({ ...psychologie, id: uni.id, illness: uni.illness }, id).toEqual(uni);
@@ -65,8 +72,13 @@ describe("exam dates", () => {
       expect(uni.illness.certificate, id).toBeNull();
       expect(certificateDeadline(uni, "2027-02-04"), id).toBeNull();
       // Same rules as WiWi's entry otherwise, cited from the university's publication of 2021.
-      expect(withdrawalDeadline(uni, "2027-02-01", "written"), id).toBe(withdrawalDeadline(part(id.replace("-uni", "")), "2027-02-01", "written"));
-      expect(uni.withdrawal.sources.every((source) => source.url?.endsWith("/amtliche-bekanntmachungen/2021/")), id).toBe(true);
+      expect(withdrawalDeadline(uni, "2027-02-01", "written"), id).toBe(
+        withdrawalDeadline(part(id.replace("-uni", "")), "2027-02-01", "written"),
+      );
+      expect(
+        uni.withdrawal.sources.every((source) => source.url?.endsWith("/amtliche-bekanntmachungen/2021/")),
+        id,
+      ).toBe(true);
     }
   });
 
@@ -82,9 +94,20 @@ describe("exam dates", () => {
     const procedure = examProcedureOf("msc-advanced-biochemistry-po2026");
     expect(procedure && retakeDeadline(procedure, "WS 2026/27")).toBe("SS 2027");
     expect(procedure && retakeDeadline(procedure, "SS 2027")).toBe("WS 2027/28");
-    expect(procedure?.retake).toMatchObject({ maxAttempts: 3, withinSemesters: [1, 1], fromPrevious: true, graceWeeks: 4 });
-    expect(procedure?.retake.sources[0]).toMatchObject({ doc: "BT Advanced Biochemistry M.Sc. 2026", ref: "§ 9", page: "S. 341" });
+    expect(procedure?.retake).toMatchObject({
+      maxAttempts: 3,
+      withinSemesters: [1, 1],
+      fromPrevious: true,
+      graceWeeks: 4,
+    });
+    expect(procedure?.retake.sources[0]).toMatchObject({
+      doc: "BT Advanced Biochemistry M.Sc. 2026",
+      ref: "§ 9",
+      page: "S. 341",
+    });
     // Its other MRPO rules stay those of every other department's Master.
-    expect(procedure && withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe(withdrawalDeadline(part("mrpo2021-uni"), "2027-02-01", "oral"));
+    expect(procedure && withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe(
+      withdrawalDeadline(part("mrpo2021-uni"), "2027-02-01", "oral"),
+    );
   });
 });

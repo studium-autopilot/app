@@ -12,7 +12,11 @@ export const WEEK_TIME: readonly { key: string; factor: number; label: string }[
 ];
 
 /** The week factors with `monday` set to the time `key` names; the full time is the default and leaves no entry. */
-export function weekFactorsWith(factors: Readonly<Record<IsoDate, number>>, monday: IsoDate, key: string): Record<IsoDate, number> {
+export function weekFactorsWith(
+  factors: Readonly<Record<IsoDate, number>>,
+  monday: IsoDate,
+  key: string,
+): Record<IsoDate, number> {
   const factor = WEEK_TIME.find((t) => t.key === key)?.factor ?? 1;
   const { [monday]: _, ...rest } = factors;
   return factor === 1 ? rest : { ...rest, [monday]: factor };
@@ -21,7 +25,15 @@ export function weekFactorsWith(factors: Readonly<Record<IsoDate, number>>, mond
 export type PlanSection =
   /** Past weeks whose chapters are all understood, folded into one row. */
   | { kind: "past"; weeks: number; chapters: number }
-  | { kind: "week"; monday: IsoDate; label: string; past: boolean; current: boolean; factor: number; chapters: readonly number[] };
+  | {
+      kind: "week";
+      monday: IsoDate;
+      label: string;
+      past: boolean;
+      current: boolean;
+      factor: number;
+      chapters: readonly number[];
+    };
 
 /**
  * The module plan's weeks: past weeks with everything understood fold into one row (unless `unfolded`); past weeks with open
@@ -44,8 +56,19 @@ export function planSections(module: PlanModule, today: IsoDate, unfolded: boole
     if (past && !week.chapters.length) return;
     // "Diese Woche" stands for the week number, so the label fits one line beside "nichts fällig" and the week's menu
     // (review 11.11.: "DIESE WOCHE · KW 46 · 09.–15.11." broke into two caps lines).
-    const label = joinParts(current ? "Diese Woche" : `KW ${isoWeek(week.monday).week}`, dateRange(week.monday, addDays(week.monday, 6), today));
-    sections.push({ kind: "week", monday: week.monday, label, past, current, factor: week.factor, chapters: week.chapters });
+    const label = joinParts(
+      current ? "Diese Woche" : `KW ${isoWeek(week.monday).week}`,
+      dateRange(week.monday, addDays(week.monday, 6), today),
+    );
+    sections.push({
+      kind: "week",
+      monday: week.monday,
+      label,
+      past,
+      current,
+      factor: week.factor,
+      chapters: week.chapters,
+    });
   });
   return folded.weeks ? [folded, ...sections] : sections;
 }

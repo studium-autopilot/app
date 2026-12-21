@@ -1,10 +1,39 @@
-import { daysBetween, type Exam, type IsoDate, type OverviewPeriod, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
+import {
+  daysBetween,
+  type Exam,
+  type IsoDate,
+  type OverviewPeriod,
+  type ProgrammeCatalog,
+  type Registration,
+} from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
 import { moduleLabel, useModuleColour } from "../model/modules";
-import { Button, Card, dateRange, distance, endsSoon, ExamDayStrip, guessWord, joinParts, keepParts, partRuns, periodStrip, type PinText, ProgressBar, shortDate, SPACE, type StripPin, type TextTone, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Button,
+  Card,
+  dateRange,
+  distance,
+  endsSoon,
+  ExamDayStrip,
+  guessWord,
+  joinParts,
+  keepParts,
+  partRuns,
+  periodStrip,
+  type PinText,
+  ProgressBar,
+  shortDate,
+  SPACE,
+  type StripPin,
+  type TextTone,
+  TONE_TEXT,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { type StatePill } from "./examState";
 import { windowText } from "./windowText";
 
@@ -69,9 +98,18 @@ export function ExamPeriodCard({
     }
     if (pin.state === "past") return { code, line: day, tone: "muted", label: `${name}, ${day}` };
     const soon = days <= COUNTDOWN_DAYS;
-    return { code, line: soon ? distance(exam.date, today) : day, tone: "text", label: `${exam.interimTest ? exam.event.title : name}, ${day}, ${distance(exam.date, today)}` };
+    return {
+      code,
+      line: soon ? distance(exam.date, today) : day,
+      tone: "text",
+      label: `${exam.interimTest ? exam.event.title : name}, ${day}, ${distance(exam.date, today)}`,
+    };
   };
-  const [periodLine, estimatedRun, sharedRun] = partRuns([keepParts(joinParts(dateRange(period.start, period.end, today), when)), period.estimated && "geschätzt", !entry.registration && shared?.label]);
+  const [periodLine, estimatedRun, sharedRun] = partRuns([
+    keepParts(joinParts(dateRange(period.start, period.end, today), when)),
+    period.estimated && "geschätzt",
+    !entry.registration && shared?.label,
+  ]);
   return (
     <Card flush>
       <View style={{ padding: pad, gap: regular ? SPACE.m : SPACE.s }}>
@@ -90,7 +128,9 @@ export function ExamPeriodCard({
             {shared ? <StateWord run={sharedRun} tone={TONE_TEXT[shared.tone]} /> : null}
           </Txt>
         </View>
-        {entry.registration ? <RegistrationLine window={entry.registration} today={today} shared={shared} offerAlma={unregistered} /> : null}
+        {entry.registration ? (
+          <RegistrationLine window={entry.registration} today={today} shared={shared} offerAlma={unregistered} />
+        ) : null}
         {late ? <LateLine /> : null}
         {rules.length ? (
           // One general part's lines sit together, as one paragraph would.
@@ -101,7 +141,13 @@ export function ExamPeriodCard({
           </View>
         ) : null}
         {strip.pins.length ? (
-          <ExamDayStrip strip={strip} colourOf={colourOf} text={pinText} compact={!regular} onPress={(exam: Exam) => onOpenExam(exam.event.id)} />
+          <ExamDayStrip
+            strip={strip}
+            colourOf={colourOf}
+            text={pinText}
+            compact={!regular}
+            onPress={(exam: Exam) => onOpenExam(exam.event.id)}
+          />
         ) : null}
       </View>
       {children}
@@ -152,19 +198,40 @@ function LateLine() {
  * "Anmeldung 07.12. – 18.01. · läuft · noch 5 Tage · angemeldet", with a bar of the window that is behind while it is open, and
  * "In Alma anmelden" then where an exam still needs it.
  */
-function RegistrationLine({ window, today, shared, offerAlma }: { window: Registration; today: IsoDate; shared: StatePill | null; offerAlma: boolean }) {
+function RegistrationLine({
+  window,
+  today,
+  shared,
+  offerAlma,
+}: {
+  window: Registration;
+  today: IsoDate;
+  shared: StatePill | null;
+  offerAlma: boolean;
+}) {
   const { colors } = useTheme();
   const { regular } = useLayout();
   const { from, until } = window;
   const { span, state } = windowText(window, today);
-  const [line, sharedRun] = partRuns([keepParts(joinParts(`Anmeldung ${span}`, state, guessWord(window.event))), shared?.label]);
+  const [line, sharedRun] = partRuns([
+    keepParts(joinParts(`Anmeldung ${span}`, state, guessWord(window.event))),
+    shared?.label,
+  ]);
   const soon = window.phase === "open" && until !== undefined && endsSoon(until, today);
-  const elapsed = window.phase === "open" && from && until ? Math.max(0, Math.min(1, daysBetween(from, today) / (daysBetween(from, until) + 1))) : null;
+  const elapsed =
+    window.phase === "open" && from && until
+      ? Math.max(0, Math.min(1, daysBetween(from, today) / (daysBetween(from, until) + 1)))
+      : null;
   return (
     <View style={styles.registration}>
       {/* In the text colour while it is ahead or open (Obsidian set its dates in bold): the period's first deadline outranks the
           rule line under it. Muted once it has closed. */}
-      <Txt variant="meta" tone={soon ? "warn" : window.phase === "closed" ? "muted" : "text"} tabular style={styles.registrationText}>
+      <Txt
+        variant="meta"
+        tone={soon ? "warn" : window.phase === "closed" ? "muted" : "text"}
+        tabular
+        style={styles.registrationText}
+      >
         {line}
         {shared ? <StateWord run={sharedRun} tone={TONE_TEXT[shared.tone]} /> : null}
       </Txt>
@@ -188,7 +255,14 @@ function RegistrationLine({ window, today, shared, offerAlma }: { window: Regist
 }
 
 const styles = StyleSheet.create({
-  titleLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m, rowGap: SPACE.xs },
+  titleLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: SPACE.m,
+    rowGap: SPACE.xs,
+  },
   name: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SPACE.s, flexShrink: 1 },
   shrink: { flexShrink: 1 },
   registration: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },

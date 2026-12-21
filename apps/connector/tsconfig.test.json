@@ -9,5 +9,11 @@
     "resolveJsonModule": false
   },
   "include": ["src", "e2e", "scripts", "evals"],
-  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/uni" }, { "path": "../../packages/demo" }, { "path": "../../packages/connector" }, { "path": "../../packages/relay" }]
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/uni" },
+    { "path": "../../packages/demo" },
+    { "path": "../../packages/connector" },
+    { "path": "../../packages/relay" }
+  ]
 }

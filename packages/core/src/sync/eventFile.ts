@@ -41,7 +41,9 @@ export type DecodedEventFile =
   | { kind: "newer"; version: number };
 
 export function encodeEventFile(events: readonly LearningEvent[]): string {
-  return `{"v":${EVENT_FILE_VERSION}}\n${sortEvents(events).map((event) => `${JSON.stringify(event)}\n`).join("")}`;
+  return `{"v":${EVENT_FILE_VERSION}}\n${sortEvents(events)
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join("")}`;
 }
 
 export function decodeEventFile(text: string): DecodedEventFile {
@@ -75,7 +77,10 @@ export function decodeEventFile(text: string): DecodedEventFile {
 function sameFields(event: LearningEvent, line: unknown): boolean {
   const raw = line as Record<string, unknown>;
   const keys = Object.keys(raw);
-  return keys.length === Object.keys(event).length && keys.every((key) => Object.is((event as unknown as Record<string, unknown>)[key], raw[key]));
+  return (
+    keys.length === Object.keys(event).length &&
+    keys.every((key) => Object.is((event as unknown as Record<string, unknown>)[key], raw[key]))
+  );
 }
 
 /** The format of the file's first line, `{"v":1}`; null when it isn't one. */

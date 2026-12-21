@@ -6,9 +6,22 @@ import { atBed as bed, atMed as med } from "../../regulations/lehramtSources";
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";
 
-const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const BT_BIWI_BED: RuleSource = { doc: "BT B.Ed. Bildungswissenschaften", ref: "§ 6", page: "S. 494", kind: "ordinance", url: `${AMTLBEK}2015/` };
-const BT_IV_BED: RuleSource = { doc: "BT IV B.Ed. Vorleistungen Masterstudium", ref: "§ 1 Abs. 2 S. 1", page: "S. 366", kind: "ordinance", url: `${AMTLBEK}2020/` };
+const AMTLBEK =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const BT_BIWI_BED: RuleSource = {
+  doc: "BT B.Ed. Bildungswissenschaften",
+  ref: "§ 6",
+  page: "S. 494",
+  kind: "ordinance",
+  url: `${AMTLBEK}2015/`,
+};
+const BT_IV_BED: RuleSource = {
+  doc: "BT IV B.Ed. Vorleistungen Masterstudium",
+  ref: "§ 1 Abs. 2 S. 1",
+  page: "S. 366",
+  kind: "ordinance",
+  url: `${AMTLBEK}2020/`,
+};
 
 const SUBJECTS = [
   { role: "subject", count: 2 },

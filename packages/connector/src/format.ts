@@ -2,7 +2,17 @@
  * Time as agents read it: dates `YYYY-MM-DD`, clock times `HH:MM`, both Berlin wall time, and instants as Berlin local time with
  * its offset (`2026-11-17T14:02+01:00`). A model given UTC converted it wrongly; local time with the offset it reads right.
  */
-import { addDays, berlinOffsetMinutes, berlinToday, formatClock, isIsoDate, toBerlin, weekday, type Clock, type IsoDate } from "@studium-autopilot/core";
+import {
+  addDays,
+  berlinOffsetMinutes,
+  berlinToday,
+  formatClock,
+  isIsoDate,
+  toBerlin,
+  weekday,
+  type Clock,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { MONTHS, WEEKDAYS } from "./text";
 
 export function instant(ms: number): string {

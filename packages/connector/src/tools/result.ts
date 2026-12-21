@@ -34,7 +34,11 @@ export interface ToolError {
 
 type ErrorExtra = Pick<ToolError, "retry_after" | "lines" | "reason" | "text_available">;
 
-export const toolError = (code: ErrorCode, text: { message: string; hint: string }, extra: ErrorExtra = {}): ToolError => ({
+export const toolError = (
+  code: ErrorCode,
+  text: { message: string; hint: string },
+  extra: ErrorExtra = {},
+): ToolError => ({
   code,
   message: text.message,
   hint: text.hint,
@@ -69,10 +73,13 @@ export interface CallToolResult {
 }
 
 const filePart = ({ mark, uri, mimeType }: FilePart): Content =>
-  mimeType.startsWith("image/") ? { type: "image", data: mark, mimeType } : { type: "resource", resource: { uri, mimeType, blob: mark } };
+  mimeType.startsWith("image/")
+    ? { type: "image", data: mark, mimeType }
+    : { type: "resource", resource: { uri, mimeType, blob: mark } };
 
 export function callResult(outcome: ToolOutcome): CallToolResult {
-  if (!outcome.ok) return { content: [{ type: "text", text: JSON.stringify({ error: cleanJson(outcome.error) }) }], isError: true };
+  if (!outcome.ok)
+    return { content: [{ type: "text", text: JSON.stringify({ error: cleanJson(outcome.error) }) }], isError: true };
   const text: Content = { type: "text", text: JSON.stringify(outcome.value) };
   return { content: outcome.file ? [text, filePart(outcome.file)] : [text], structuredContent: outcome.value };
 }
@@ -101,7 +108,12 @@ export function largest(counts: readonly number[], fits: (count: number) => bool
 export function fitList<T>(value: Json, key: string, next: (firstLeftOut: T) => string, max = MAX_RESULT_BYTES): Json {
   const list = value[key] as readonly T[] | undefined;
   if (!list || size(value) <= max) return value;
-  const cut = (count: number): Json => ({ ...value, [key]: list.slice(0, count), truncated: true, next: next(list[count] as T) });
+  const cut = (count: number): Json => ({
+    ...value,
+    [key]: list.slice(0, count),
+    truncated: true,
+    next: next(list[count] as T),
+  });
   return cut(largest([...list.keys()], (count) => size(cut(count)) <= max));
 }
 
@@ -109,11 +121,23 @@ export function fitList<T>(value: Json, key: string, next: (firstLeftOut: T) => 
  * Like `fitList`, but cut only where `group` changes (a day), so the follow-up call from the first group left out repeats nothing.
  * Only when not even the first group fits is it cut inside it.
  */
-export function fitGroups<T>(value: Json, key: string, group: (entry: T) => string, next: (firstGroupLeftOut: string) => string, max = MAX_RESULT_BYTES): Json {
+export function fitGroups<T>(
+  value: Json,
+  key: string,
+  group: (entry: T) => string,
+  next: (firstGroupLeftOut: string) => string,
+  max = MAX_RESULT_BYTES,
+): Json {
   const list = value[key] as readonly T[] | undefined;
   if (!list || size(value) <= max) return value;
   const starts = [...list.keys()].filter((i) => i > 0 && group(list[i] as T) !== group(list[i - 1] as T));
-  const cut = (count: number): Json => ({ ...value, [key]: list.slice(0, count), truncated: true, next: next(group(list[count] as T)) });
-  if (!starts.length || size(cut(starts[0] as number)) > max) return fitList(value, key, (left: T) => next(group(left)), max);
+  const cut = (count: number): Json => ({
+    ...value,
+    [key]: list.slice(0, count),
+    truncated: true,
+    next: next(group(list[count] as T)),
+  });
+  if (!starts.length || size(cut(starts[0] as number)) > max)
+    return fitList(value, key, (left: T) => next(group(left)), max);
   return cut(largest(starts, (count) => size(cut(count)) <= max));
 }

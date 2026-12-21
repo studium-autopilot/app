@@ -1,4 +1,14 @@
-import { boxLines, compareScores, linesFit, MIN_PIECE, nameForms, nameHead, roomFit, roomSet, type RoomStyle } from "./boxLines";
+import {
+  boxLines,
+  compareScores,
+  linesFit,
+  MIN_PIECE,
+  nameForms,
+  nameHead,
+  roomFit,
+  roomSet,
+  type RoomStyle,
+} from "./boxLines";
 import { SHRINK, textWidth, UNSEEN, type Face } from "../text/textWidth";
 import { partRuns } from "../text/format";
 import { TYPE } from "../tokens/theme";
@@ -99,7 +109,23 @@ const pillWidth = (label: string) => PILL_CHROME + textWidth(label, "regular", T
  * Never half a word.
  */
 export function boxContent(input: BoxInput): BoxContent {
-  const { code, lastCode = null, shortCode = null, brief = false, name, room, style, note, noteFace, roomAfterNote = false, kind, width, lines, twin = false, roomKind = null } = input;
+  const {
+    code,
+    lastCode = null,
+    shortCode = null,
+    brief = false,
+    name,
+    room,
+    style,
+    note,
+    noteFace,
+    roomAfterNote = false,
+    kind,
+    width,
+    lines,
+    twin = false,
+    roomKind = null,
+  } = input;
   const wide = width / SHRINK;
   const forms = nameForms(name);
   // Each form set at the box's width and at the width a line may shrink to; the second often saves a line ("Jahresab-"). A set
@@ -108,11 +134,25 @@ export function boxContent(input: BoxInput): BoxContent {
   const setsOf = (from: readonly string[], minPiece: number) =>
     from.flatMap((form) =>
       [boxLines(form, width, "semibold", true, minPiece), boxLines(form, wide, "semibold", true, minPiece)]
-        .map((set, shrunk) => ({ form, rank: forms.length - forms.indexOf(form), set, shrunk, pieces: minPiece === MIN_PIECE ? 1 : 0 }))
+        .map((set, shrunk) => ({
+          form,
+          rank: forms.length - forms.indexOf(form),
+          set,
+          shrunk,
+          pieces: minPiece === MIN_PIECE ? 1 : 0,
+        }))
         .filter(({ set, shrunk }) => linesFit(set, shrunk ? wide : width, "semibold")),
     );
   const strict = setsOf(forms, MIN_PIECE);
-  const sets = brief ? strict : [...strict, ...setsOf(forms.filter((form) => !strict.some((set) => set.form === form)), 1)];
+  const sets = brief
+    ? strict
+    : [
+        ...strict,
+        ...setsOf(
+          forms.filter((form) => !strict.some((set) => set.form === form)),
+          1,
+        ),
+      ];
   const codeWidth = code ? textWidth(code, "semibold") : 0;
   const roomText = room ? roomFit(room, width, "regular", style) : null;
   // The room set for a number of lines, worked out once per box: the candidates below ask the same few again and again.
@@ -129,23 +169,36 @@ export function boxContent(input: BoxInput): BoxContent {
   };
 
   for (const { form, rank, set, shrunk, pieces } of sets) {
-    const heads: Array<{ code: boolean; head: string | null; name: string[]; codeLine: number | null }> = [{ code: false, head: null, name: set, codeLine: null }];
+    const heads: Array<{ code: boolean; head: string | null; name: string[]; codeLine: number | null }> = [
+      { code: false, head: null, name: set, codeLine: null },
+    ];
     if (code) {
       heads.push({ code: true, head: null, name: set, codeLine: codeWidth });
       const together = `${code} ${form}`;
-      if (set.length === 1 && textWidth(together, "semibold") <= (shrunk ? wide : width)) heads.push({ code: true, head: form, name: [], codeLine: textWidth(together, "semibold") });
+      if (set.length === 1 && textWidth(together, "semibold") <= (shrunk ? wide : width))
+        heads.push({ code: true, head: form, name: [], codeLine: textWidth(together, "semibold") });
     }
     for (const head of heads) {
       const kinds: Array<BoxContent["kind"]> = [null];
       // The pill beside the code, or on a line of its own; without the code only where it tells the box from its twin.
       if (kind && (head.codeLine !== null || twin)) {
-        if (head.codeLine !== null && head.codeLine + pillWidth(kind) <= width) kinds.push({ label: kind, ownLine: false });
+        if (head.codeLine !== null && head.codeLine + pillWidth(kind) <= width)
+          kinds.push({ label: kind, ownLine: false });
         if (pillWidth(kind) <= width) kinds.push({ label: kind, ownLine: true });
       }
       for (const pill of kinds) {
         const top = (head.code ? 1 : 0) + head.name.length + (pill?.ownLine ? 1 : 0);
         const left = lines - top;
-        const base = { code: head.code, head: head.head, name: head.name, kind: pill, note: null, room: null, roomInline: null, used: top };
+        const base = {
+          code: head.code,
+          head: head.head,
+          name: head.name,
+          kind: pill,
+          note: null,
+          room: null,
+          roomInline: null,
+          used: top,
+        };
         const kindRank = pill ? 1 : 0;
         const tail = (noteRank: number, roomRank: number, own: number) => [
           1,
@@ -167,7 +220,12 @@ export function boxContent(input: BoxInput): BoxContent {
           if (noteSet) {
             const noted = { ...base, note: noteSet.lines, used: top + noteSet.lines.length };
             const after = roomAfterNote ? roomIn(lines - noted.used) : null;
-            if (after) offer(tail(note.length - noteSet.rank + 1, after.rank, 1), { ...noted, room: after.lines, used: noted.used + after.lines.length });
+            if (after)
+              offer(tail(note.length - noteSet.rank + 1, after.rank, 1), {
+                ...noted,
+                room: after.lines,
+                used: noted.used + after.lines.length,
+              });
             offer(tail(note.length - noteSet.rank + 1, 0, 1), noted);
           } else offer(tail(0, 0, 1), base);
           continue;
@@ -179,9 +237,12 @@ export function boxContent(input: BoxInput): BoxContent {
         // 74 % (review 17.11.).
         const last = head.head ?? head.name[head.name.length - 1];
         if (roomText && last) {
-          const line = textWidth(head.head ? `${code} ${head.head}` : last, "semibold") + (head.head && pill && !pill.ownLine ? pillWidth(pill.label) : 0);
+          const line =
+            textWidth(head.head ? `${code} ${head.head}` : last, "semibold") +
+            (head.head && pill && !pill.ownLine ? pillWidth(pill.label) : 0);
           const inline = partRuns([last, roomText])[1] ?? "";
-          if (line + textWidth(inline, "regular") <= width / UNSEEN) offer(tail(0, 1, 0), { ...base, roomInline: inline });
+          if (line + textWidth(inline, "regular") <= width / UNSEEN)
+            offer(tail(0, 1, 0), { ...base, roomInline: inline });
         }
         offer(tail(0, 0, 1), base);
       }
@@ -190,7 +251,16 @@ export function boxContent(input: BoxInput): BoxContent {
   if (best) return (best as { content: BoxContent }).content;
   // No form of the name fits whole: its first whole words in the lines the box has (an hour or more: at shorter pieces where
   // need be); where not even its first word fits, the code alone.
-  const words = (cut: string[]) => ({ code: false, head: null, name: cut, kind: null, note: null, room: null, roomInline: null, used: cut.length });
+  const words = (cut: string[]) => ({
+    code: false,
+    head: null,
+    name: cut,
+    kind: null,
+    note: null,
+    room: null,
+    roomInline: null,
+    used: cut.length,
+  });
   const cut = nameHead(name, width, "semibold", lines);
   const loose = cut.length || brief ? cut : nameHead(name, width, "semibold", lines, 1);
   if (loose.length) return words(loose);
@@ -199,7 +269,9 @@ export function boxContent(input: BoxInput): BoxContent {
   if (textWidth(last, "semibold") <= wide) return { ...words([]), code: true, used: 1 };
   // A prefix every module of the programme shares says nothing in the student's week: "QDS-EC1a", "QDS-EC1b" and "QDS-FO10"
   // fit no line of an iPhone SE's 45-minute box, which then named nothing (review 17.11.); "EC1a" does.
-  return shortCode && shortCode !== last && textWidth(shortCode, "semibold") <= wide ? { ...words([]), code: true, shortCode, used: 1 } : words([]);
+  return shortCode && shortCode !== last && textWidth(shortCode, "semibold") <= wide
+    ? { ...words([]), code: true, shortCode, used: 1 }
+    : words([]);
 }
 
 /**
@@ -222,12 +294,18 @@ export function nameLineCount(name: string, width: number): number {
  * The first note form that fits whole into `max` lines, no word broken (a struck room tore as "Hörsaal / 10", review o2), each
  * line within the width: a start kept whole with its date ("ab 13.01.", 52 pt) was set into a 34 pt strip.
  */
-function noteLines(forms: readonly string[], width: number, face: Face, max: number): { lines: string[]; rank: number } | null {
+function noteLines(
+  forms: readonly string[],
+  width: number,
+  face: Face,
+  max: number,
+): { lines: string[]; rank: number } | null {
   if (max <= 0) return null;
   for (let rank = 0; rank < forms.length; rank++) {
     for (const at of [width, width / SHRINK]) {
       const set = boxLines(forms[rank] ?? "", at, face);
-      if (set.length <= max && !set.some((line) => line.endsWith("-")) && linesFit(set, at, face)) return { lines: set, rank };
+      if (set.length <= max && !set.some((line) => line.endsWith("-")) && linesFit(set, at, face))
+        return { lines: set, rank };
     }
   }
   return null;

@@ -39,7 +39,8 @@ export function ChapterListSheet() {
     void actions.chapterSuggestions(code).then((suggestions) => {
       if (!open) return;
       setFound(suggestions);
-      if (!start.choices.length && suggestions[0]) setText((now) => (now.trim() ? now : (withSuggestions(start, suggestions)[0]?.text ?? now)));
+      if (!start.choices.length && suggestions[0])
+        setText((now) => (now.trim() ? now : (withSuggestions(start, suggestions)[0]?.text ?? now)));
     });
     return () => {
       open = false;
@@ -52,7 +53,10 @@ export function ChapterListSheet() {
 
   const commit = async () => {
     const before = await actions.saveChapterList({ ...id, text, source: choice?.source ?? "" });
-    toast({ text: start.editing ? "Kapitel gesichert." : "Lernplan angelegt.", action: { label: "Rückgängig", onPress: () => void actions.restoreChapterList(id, before) } });
+    toast({
+      text: start.editing ? "Kapitel gesichert." : "Lernplan angelegt.",
+      action: { label: "Rückgängig", onPress: () => void actions.restoreChapterList(id, before) },
+    });
     goBack("/karteikarten");
   };
   const save = () => {
@@ -73,7 +77,11 @@ export function ChapterListSheet() {
     <SheetScreen
       title={moduleDetailTitle("Kapitel", code ?? "")}
       closeLabel="Abbrechen"
-      action={{ label: start.editing ? "Sichern" : "Anlegen", onPress: save, disabled: !code || !summary.chapters || summary.problem !== null }}
+      action={{
+        label: start.editing ? "Sichern" : "Anlegen",
+        onPress: save,
+        disabled: !code || !summary.chapters || summary.problem !== null,
+      }}
       keyboard
       gap={SPACE.m}
     >

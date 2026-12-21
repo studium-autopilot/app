@@ -33,7 +33,8 @@ export const MAX_APP_PATH = 4096;
 const TOPS: Readonly<Record<string, keyof Roots>> = { Documents: "documents", Device: "documents", tmp: "tmp" };
 // Reserved characters; controls (also DEL) are checked by code point. Windows' device names with or without an extension.
 const BAD_SEGMENT = /[\\/:*?"<>|]/;
-const hasControl = (text: string) => [...text].some((character) => character.charCodeAt(0) < 0x20 || character.charCodeAt(0) === 0x7f);
+const hasControl = (text: string) =>
+  [...text].some((character) => character.charCodeAt(0) < 0x20 || character.charCodeAt(0) === 0x7f);
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i;
 
 const isSafeSegment = (segment: string): boolean =>
@@ -65,7 +66,8 @@ function placeOf(path: string): { root: keyof Roots; rest: string[] } {
   const [top = "", ...rest] = path.split("/");
   const root = Object.hasOwn(TOPS, top) ? TOPS[top] : undefined;
   if (!root) throw new PathRefused();
-  if (top === ATTACHMENTS_TOP && rest[0]?.toLowerCase() === ATTACHMENTS_NAME) return { root: "attachments", rest: rest.slice(1) };
+  if (top === ATTACHMENTS_TOP && rest[0]?.toLowerCase() === ATTACHMENTS_NAME)
+    return { root: "attachments", rest: rest.slice(1) };
   return { root, rest };
 }
 
@@ -81,7 +83,8 @@ export function confine(roots: Roots, path: string): string {
 }
 
 /** True for a relative path that leads out of its base: `..` itself or `..` as its first segment, never a name like `..notes.pdf`. */
-export const escapes = (inside: string): boolean => inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
+export const escapes = (inside: string): boolean =>
+  inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
 
 /** False for a root's own path (`Documents`, `tmp`, `tmp/postfach`): no call may move, write or delete the folder itself. */
 export function belowRoot(path: string): boolean {
@@ -95,7 +98,8 @@ export function rootOf(path: string): keyof Roots {
   return placeOf(path).root;
 }
 
-const within = (parent: string, child: string) => child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
+const within = (parent: string, child: string) =>
+  child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
 
 /**
  * True when the nearest existing ancestor of `full` (the file itself when it exists), with junctions and links resolved, is

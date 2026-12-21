@@ -17,7 +17,10 @@ export const LINE = 16;
 
 type Piece = { steps: number; f: (u: number) => Point };
 
-const straight = (a: Point, b: Point): Piece => ({ steps: 1, f: (u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }) });
+const straight = (a: Point, b: Point): Piece => ({
+  steps: 1,
+  f: (u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }),
+});
 
 /** Half an ellipse from (x, top) down to (x, top + 2 ry), bulging right (1) or left (-1). */
 const turn = (x: number, top: number, rx: number, ry: number, side: 1 | -1): Piece => ({
@@ -118,7 +121,12 @@ function snake(width: number, n: number, scale: number, labelWidth: number, perR
     sections.push(pieces);
   }
   const rows = Math.ceil(n / perRow);
-  return { mode: "snake", track: track(sections), height: y(rows - 1) + STATION_RADIUS + 4 + labels + 4, below: Array.from({ length: n + 1 }, () => true) };
+  return {
+    mode: "snake",
+    track: track(sections),
+    height: y(rows - 1) + STATION_RADIUS + 4 + labels + 4,
+    below: Array.from({ length: n + 1 }, () => true),
+  };
 }
 
 function wave(width: number, n: number, scale: number, labelWidth: number): Shape {
@@ -150,8 +158,10 @@ export function shape(width: number, n: number, scale: number, labelWidth: numbe
   // A phone: two stations to a row (a study year), three where their names fit side by side and it saves a row (Philip's first
   // screen should reach the modules); from 84 pt a station, so the diamonds between them keep room for their names.
   const snakeInset = Math.max(Math.ceil(labelWidth / 2) + 2, 46, GOAL_RADIUS + 2);
-  const three = n > 4 && Math.ceil(n / 3) < Math.ceil(n / 2) && (width - 2 * snakeInset) / 3 >= Math.max(labelWidth + 4, 84 * scale);
+  const three =
+    n > 4 &&
+    Math.ceil(n / 3) < Math.ceil(n / 2) &&
+    (width - 2 * snakeInset) / 3 >= Math.max(labelWidth + 4, 84 * scale);
   const perRow = width < 520 ? (three ? 3 : 2) : Math.max(2, 2 * Math.floor((width - 2 * inset) / (2 * slot)));
   return snake(width, n, scale, labelWidth, Math.min(perRow, Math.max(2, n)));
 }
-

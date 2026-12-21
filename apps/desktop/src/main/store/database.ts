@@ -51,7 +51,9 @@ function stateOf(file: string): AppDatabaseState | "held" {
   let database: DatabaseSync | null = null;
   try {
     database = new DatabaseSync(file, { readOnly: true });
-    const row = database.prepare("SELECT value FROM device_value WHERE key = 'deviceId'").get() as { value?: unknown } | undefined;
+    const row = database.prepare("SELECT value FROM device_value WHERE key = 'deviceId'").get() as
+      | { value?: unknown }
+      | undefined;
     // The page keeps it as JSON (`saveDeviceValue`) and takes a missing, unreadable or empty one for none (`loadDeviceValues`).
     const id = typeof row?.value === "string" ? (JSON.parse(row.value) as unknown) : null;
     return id ? "has-device-id" : "no-device-id";
@@ -59,7 +61,9 @@ function stateOf(file: string): AppDatabaseState | "held" {
     if (error instanceof SyntaxError) return "no-device-id";
     if (heldNow(error)) return "held";
     const code = (error as { errcode?: unknown } | null)?.errcode;
-    return code === NO_TABLE_CODE && /no such table/i.test(String((error as Error).message)) ? "no-device-id" : "unreadable";
+    return code === NO_TABLE_CODE && /no such table/i.test(String((error as Error).message))
+      ? "no-device-id"
+      : "unreadable";
   } finally {
     database?.close();
   }
@@ -108,7 +112,14 @@ export interface Databases {
 }
 
 /** The PRAGMAs the app's migrations and drivers run (`apps/mobile/src/data`), and FTS5's own read of `data_version`; none names a file. */
-const PRAGMAS = new Set(["busy_timeout", "data_version", "foreign_keys", "journal_mode", "synchronous", "user_version"]);
+const PRAGMAS = new Set([
+  "busy_timeout",
+  "data_version",
+  "foreign_keys",
+  "journal_mode",
+  "synchronous",
+  "user_version",
+]);
 
 /** The virtual table modules the search index makes (`data/searchIndex.ts`); the app's database makes none. */
 const SEARCH_MODULES = new Set(["fts5", "fts5vocab"]);
@@ -121,22 +132,26 @@ export const MAX_STATEMENTS = 500;
  * `VACUUM`, which the app never runs), DETACH, PRAGMAs off the list, `load_extension` and virtual tables but FTS5's in the search
  * index (another module reaches code the app never uses); a denied statement throws "not authorized".
  */
-const authorizer = (name: DesktopDbName) => (action: number, first: string | null, second: string | null): number => {
-  const { SQLITE_OK, SQLITE_DENY } = constants;
-  switch (action) {
-    case constants.SQLITE_ATTACH:
-    case constants.SQLITE_DETACH:
-      return SQLITE_DENY;
-    case constants.SQLITE_CREATE_VTABLE:
-      return name === "search" && second !== null && SEARCH_MODULES.has(second.toLowerCase()) ? SQLITE_OK : SQLITE_DENY;
-    case constants.SQLITE_PRAGMA:
-      return first !== null && PRAGMAS.has(first.toLowerCase()) ? SQLITE_OK : SQLITE_DENY;
-    case constants.SQLITE_FUNCTION:
-      return second?.toLowerCase() === "load_extension" ? SQLITE_DENY : SQLITE_OK;
-    default:
-      return SQLITE_OK;
-  }
-};
+const authorizer =
+  (name: DesktopDbName) =>
+  (action: number, first: string | null, second: string | null): number => {
+    const { SQLITE_OK, SQLITE_DENY } = constants;
+    switch (action) {
+      case constants.SQLITE_ATTACH:
+      case constants.SQLITE_DETACH:
+        return SQLITE_DENY;
+      case constants.SQLITE_CREATE_VTABLE:
+        return name === "search" && second !== null && SEARCH_MODULES.has(second.toLowerCase())
+          ? SQLITE_OK
+          : SQLITE_DENY;
+      case constants.SQLITE_PRAGMA:
+        return first !== null && PRAGMAS.has(first.toLowerCase()) ? SQLITE_OK : SQLITE_DENY;
+      case constants.SQLITE_FUNCTION:
+        return second?.toLowerCase() === "load_extension" ? SQLITE_DENY : SQLITE_OK;
+      default:
+        return SQLITE_OK;
+    }
+  };
 
 // Rows come with a null prototype; a plain object crosses the bridge the same in every Electron version.
 const plain = (row: unknown) => ({ ...(row as object) });
@@ -158,7 +173,8 @@ export function createDatabases(folder: string): Databases {
     if (!statement) {
       statement = entry.database.prepare(sql);
       // The oldest goes first (a Map keeps the order statements came in); the app's own few hundred stay.
-      if (entry.statements.size >= MAX_STATEMENTS) entry.statements.delete(entry.statements.keys().next().value as string);
+      if (entry.statements.size >= MAX_STATEMENTS)
+        entry.statements.delete(entry.statements.keys().next().value as string);
       entry.statements.set(sql, statement);
     }
     return statement;
@@ -183,7 +199,10 @@ export function createDatabases(folder: string): Databases {
     },
     exec: (handle, sql) => opened(handle).database.exec(sql),
     run: (handle, sql, params) => Number(prepared(handle, sql).run(...values(params)).changes),
-    all: (handle, sql, params) => prepared(handle, sql).all(...values(params)).map(plain),
+    all: (handle, sql, params) =>
+      prepared(handle, sql)
+        .all(...values(params))
+        .map(plain),
     get(handle, sql, params) {
       const row = prepared(handle, sql).get(...values(params));
       return row === undefined ? null : plain(row);

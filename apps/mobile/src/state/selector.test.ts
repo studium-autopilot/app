@@ -13,12 +13,18 @@ const hookHarness = vi.hoisted(() => {
   let pendingMemo: MemSlot | null = null;
   let effectSlot: EffectSlot | null = null;
   let pendingEffect: EffectSlot | null = null;
-  let committedSub: { subscribe: (l: () => void) => () => void; getSnapshot: () => unknown; value: unknown; unsub: () => void } | null =
+  let committedSub: {
+    subscribe: (l: () => void) => () => void;
+    getSnapshot: () => unknown;
+    value: unknown;
+    unsub: () => void;
+  } | null = null;
+  let pendingSub: { subscribe: (l: () => void) => () => void; getSnapshot: () => unknown; value: unknown } | null =
     null;
-  let pendingSub: { subscribe: (l: () => void) => () => void; getSnapshot: () => unknown; value: unknown } | null = null;
   let rerenderCount = 0;
 
-  const sameDeps = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+  const sameDeps = (a: readonly unknown[], b: readonly unknown[]) =>
+    a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
 
   return {
     reset() {
@@ -100,7 +106,13 @@ vi.mock("react", () => ({
   useSyncExternalStore: hookHarness.useSyncExternalStore,
 }));
 
-import { createSelectorReader, shallowEqual, useSelectedSnapshot, type CommittedSelection, type SnapshotSource } from "./selector";
+import {
+  createSelectorReader,
+  shallowEqual,
+  useSelectedSnapshot,
+  type CommittedSelection,
+  type SnapshotSource,
+} from "./selector";
 
 const MONDAY: Clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
 

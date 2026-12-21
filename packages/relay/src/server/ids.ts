@@ -9,7 +9,8 @@ import type { Platform } from "@studium-autopilot/connector";
 export const newId = (platform: Platform): string => base64url(platform.crypto.randomBytes(16));
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-export const isToken = (value: unknown): value is string => typeof value === "string" && TOKEN.test(value) && fromBase64url(value)?.length === 32;
+export const isToken = (value: unknown): value is string =>
+  typeof value === "string" && TOKEN.test(value) && fromBase64url(value)?.length === 32;
 
 /** A join's lookup: base64url of 32 bytes (`joinLookup`). */
 export const isLookup = isToken;

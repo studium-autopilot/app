@@ -27,11 +27,41 @@ export function learnProps(plan: PlanTotals, cards: number, colours: WidgetColou
   const base = { colours, count: String(cards) };
   if (open > 0) {
     const line = joinParts(minutes(open), due);
-    return { ...base, value: minutes(open), cards: due, progress: todayProgress(plan).text, line, inline: `Lernen: ${joinParts(clockMinutes(open), due)}` };
+    return {
+      ...base,
+      value: minutes(open),
+      cards: due,
+      progress: todayProgress(plan).text,
+      line,
+      inline: `Lernen: ${joinParts(clockMinutes(open), due)}`,
+    };
   }
-  if (due) return { ...base, value: due, cards: "", progress: plan.spent > 0 ? todayProgress(plan).text : "", line: due, inline: `Lernen: ${due}` };
-  if (plan.spent > 0) return { ...base, value: "geschafft", cards: "", progress: `${minutes(plan.spent)} abgehakt`, line: "Für heute geschafft", inline: "Lernen: geschafft" };
-  return { ...base, value: "nichts eingeplant", cards: "", progress: "", line: "nichts eingeplant", inline: "Lernen: nichts eingeplant" };
+  if (due)
+    return {
+      ...base,
+      value: due,
+      cards: "",
+      progress: plan.spent > 0 ? todayProgress(plan).text : "",
+      line: due,
+      inline: `Lernen: ${due}`,
+    };
+  if (plan.spent > 0)
+    return {
+      ...base,
+      value: "geschafft",
+      cards: "",
+      progress: `${minutes(plan.spent)} abgehakt`,
+      line: "Für heute geschafft",
+      inline: "Lernen: geschafft",
+    };
+  return {
+    ...base,
+    value: "nichts eingeplant",
+    cards: "",
+    progress: "",
+    line: "nichts eingeplant",
+    inline: "Lernen: nichts eingeplant",
+  };
 }
 
 /** The plan of `ms`'s Berlin date and the cards of the learning day it falls in. */

@@ -44,7 +44,9 @@ export function isGroupKind(kind: CourseKind): boolean {
 /** Same module (or, without codes, the same title) and a compatible kind. */
 export function sameCourse(a: CourseSeries, b: CourseSeries): boolean {
   const sameModule =
-    a.moduleCode !== undefined && b.moduleCode !== undefined ? a.moduleCode === b.moduleCode : titleKey(a.title) === titleKey(b.title);
+    a.moduleCode !== undefined && b.moduleCode !== undefined
+      ? a.moduleCode === b.moduleCode
+      : titleKey(a.title) === titleKey(b.title);
   return sameModule && compatibleKinds(a.kind, b.kind);
 }
 

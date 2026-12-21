@@ -28,17 +28,35 @@ export function RelayCode({ code, expiresAt, now, today, joined, renewing, onRen
     <>
       <Card label="Gib diesen Code auf deinem anderen Gerät ein">
         <View style={styles.block}>
-          <Txt variant="metric" tabular strike={validity.expired} tone={validity.expired ? "faint" : "text"} hyphens={false} style={styles.code}>
+          <Txt
+            variant="metric"
+            tabular
+            strike={validity.expired}
+            tone={validity.expired ? "faint" : "text"}
+            hyphens={false}
+            style={styles.code}
+          >
             {code}
           </Txt>
           <Txt variant="meta" tone={validity.expired ? "warn" : "muted"}>
             {validity.expired ? validity.text : joinParts(validity.text, "nur einmal gültig")}
           </Txt>
-          <Button label="Neuer Code" variant={validity.expired ? "recommended" : "normal"} small busy={renewing} onPress={onRenew} style={styles.renew} />
+          <Button
+            label="Neuer Code"
+            variant={validity.expired ? "recommended" : "normal"}
+            small
+            busy={renewing}
+            onPress={onRenew}
+            style={styles.renew}
+          />
         </View>
       </Card>
       <View style={[styles.status, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
-        <Icon name={line.joined ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)} size={ICON.row} color={line.joined ? colors.good : colors.muted} />
+        <Icon
+          name={line.joined ? "checkmark.circle.fill" : waitingSymbol(Platform.OS)}
+          size={ICON.row}
+          color={line.joined ? colors.good : colors.muted}
+        />
         <Txt variant="body" tone={line.joined ? "good" : "muted"} style={styles.statusText}>
           {line.text}
         </Txt>

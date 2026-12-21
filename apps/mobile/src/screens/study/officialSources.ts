@@ -2,7 +2,25 @@
 import type { ProgrammeCatalog } from "@studium-autopilot/core";
 
 /** The ordinances first, then the plans and handbooks, then what explains them (notices, FAQ, the programme's page). */
-const ORDER = ["bt", "bt2023", "bt2020", "bt2018", "at", "brpo", "mrpo", "krpo", "modelPlans", "mhb", "afmhb", "amtlBek", "merkblatt", "zio", "faq", "programme", "programmePage"];
+const ORDER = [
+  "bt",
+  "bt2023",
+  "bt2020",
+  "bt2018",
+  "at",
+  "brpo",
+  "mrpo",
+  "krpo",
+  "modelPlans",
+  "mhb",
+  "afmhb",
+  "amtlBek",
+  "merkblatt",
+  "zio",
+  "faq",
+  "programme",
+  "programmePage",
+];
 
 export interface OfficialSource {
   title: string;

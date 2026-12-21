@@ -48,8 +48,11 @@ function rootOf(top: string, roots: ContainerRoots): string | null | undefined {
  * A segment that would leave its folder or name another file once the URI is read: empty, `.`, `..`, a backslash (a separator
  * to some readers) or a control character. Names from ILIAS reach paths, so this holds whatever a course calls its files.
  */
-// eslint-disable-next-line no-control-regex -- control characters are what this refuses
-const badSegment = (segment: string) => segment === "" || segment === "." || segment === ".." || /[\\\x00-\x1f\x7f]/.test(segment);
+const CONTROL_OR_BACKSLASH =
+  // eslint-disable-next-line no-control-regex -- control characters are what this refuses
+  /[\\\x00-\x1f\x7f]/;
+const badSegment = (segment: string) =>
+  segment === "" || segment === "." || segment === ".." || CONTROL_OR_BACKSLASH.test(segment);
 
 /** Relative container path → file:// URI. Only the roots the sync and the storage switch use are allowed, and only below them. */
 export function containerUri(path: string, roots: ContainerRoots): string {
@@ -77,7 +80,8 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
   });
   const uri = (path: string) => containerUri(path, roots());
   const tmp = createTmpFiles(uri);
-  const onDevice = (path: string) => path.startsWith("Device/") || (path.startsWith("Documents/") && roots().documents === Paths.document.uri);
+  const onDevice = (path: string) =>
+    path.startsWith("Device/") || (path.startsWith("Documents/") && roots().documents === Paths.document.uri);
   /** The item with its bytes on the device; an evicted iCloud file is downloaded first. */
   const localItem = async (path: string) => {
     const item = await folder.info(uri(path));
@@ -120,7 +124,8 @@ export function createExpoFiles(options: ExpoFilesOptions): AppFileSystem {
       else tmp.remove(path);
     },
     size: async (path) => (isStudentPath(path) ? ((await localItem(path))?.size ?? null) : tmp.size(path)),
-    modifiedAt: async (path) => (isStudentPath(path) ? ((await localItem(path))?.modifiedAt ?? null) : tmp.modifiedAt(path)),
+    modifiedAt: async (path) =>
+      isStudentPath(path) ? ((await localItem(path))?.modifiedAt ?? null) : tmp.modifiedAt(path),
     async hashFile(path) {
       if (!isStudentPath(path)) return tmp.hashFile(path);
       await localItem(path);

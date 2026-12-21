@@ -24,6 +24,11 @@ export interface RefreshRowText {
  * refreshes in the background, so there the row names the log it opens and states the last refresh of any kind.
  */
 export function refreshRowText(runs: readonly RefreshRun[], desktop: boolean): RefreshRowText {
-  if (desktop) return { title: "Aktualisierungen", detail: "Wann und wie die App aktualisiert hat", last: runs[0] ?? null };
-  return { title: "Im Hintergrund", detail: "Wann die App von selbst aktualisiert hat", last: runs.find((run) => run.kind === "background") ?? null };
+  if (desktop)
+    return { title: "Aktualisierungen", detail: "Wann und wie die App aktualisiert hat", last: runs[0] ?? null };
+  return {
+    title: "Im Hintergrund",
+    detail: "Wann die App von selbst aktualisiert hat",
+    last: runs.find((run) => run.kind === "background") ?? null,
+  };
 }

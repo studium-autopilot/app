@@ -7,7 +7,13 @@ import { isStoredModuleCode } from "../storedModuleCode";
 import { isSemesterName, type SemesterName } from "../study/semester/semesterName";
 import { isIsoDate, mondayOf, type IsoDate } from "../time/isoDate";
 import { TARGET_SHARES } from "./target";
-import { DEFAULT_DAILY_MINUTES, MAX_DAILY_MINUTES, minutesForDate, normalizeDailyMinutes, type TodayPick } from "./today";
+import {
+  DEFAULT_DAILY_MINUTES,
+  MAX_DAILY_MINUTES,
+  minutesForDate,
+  normalizeDailyMinutes,
+  type TodayPick,
+} from "./today";
 import type { WeekFactors } from "./types";
 
 /** "Zeit in dieser Woche": full, ¾, half, ¼ or no time. */
@@ -37,7 +43,8 @@ export const DEFAULT_PLAN_SETTINGS: PlanSettings = {
   timeByPastExams: [],
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export function normalizePlanSettings(raw: unknown): PlanSettings {
   const value = isRecord(raw) ? raw : {};
@@ -45,7 +52,13 @@ export function normalizePlanSettings(raw: unknown): PlanSettings {
   const weekFactors: Record<IsoDate, number> = {};
   if (isRecord(value.weekFactors)) {
     for (const [monday, factor] of Object.entries(value.weekFactors)) {
-      if (isIsoDate(monday) && mondayOf(monday) === monday && typeof factor === "number" && factor < 1 && WEEK_FACTORS.includes(factor)) {
+      if (
+        isIsoDate(monday) &&
+        mondayOf(monday) === monday &&
+        typeof factor === "number" &&
+        factor < 1 &&
+        WEEK_FACTORS.includes(factor)
+      ) {
         weekFactors[monday] = factor;
       }
     }
@@ -60,9 +73,7 @@ export function normalizePlanSettings(raw: unknown): PlanSettings {
       start && isSemesterName(start.semester) && (start.from === null || isIsoDate(start.from))
         ? { semester: start.semester, from: start.from === null ? null : mondayOf(start.from as IsoDate) }
         : null,
-    timeByPastExams: Array.isArray(value.timeByPastExams)
-      ? value.timeByPastExams.filter(isStoredModuleCode)
-      : [],
+    timeByPastExams: Array.isArray(value.timeByPastExams) ? value.timeByPastExams.filter(isStoredModuleCode) : [],
   };
 }
 
@@ -80,12 +91,23 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 
 /** A stored checked row; null when it doesn't have the shape of one (an older or damaged record drops just that row). */
 function normalizeDone(raw: unknown): TodayPick | null {
-  if (!isRecord(raw) || !isText(raw.id) || typeof raw.rank !== "number" || !isIsoDate(raw.due) || !isMinutes(raw.minutes)) return null;
+  if (
+    !isRecord(raw) ||
+    !isText(raw.id) ||
+    typeof raw.rank !== "number" ||
+    !isIsoDate(raw.due) ||
+    !isMinutes(raw.minutes)
+  )
+    return null;
   const base = { id: raw.id, rank: raw.rank, due: raw.due, minutes: raw.minutes };
   const moduleCode = isStoredModuleCode(raw.moduleCode) ? raw.moduleCode : null;
-  if (raw.kind === "todo") return isText(raw.todoId) ? { ...base, kind: "todo", todoId: raw.todoId, ...(moduleCode ? { moduleCode } : {}) } : null;
+  if (raw.kind === "todo")
+    return isText(raw.todoId)
+      ? { ...base, kind: "todo", todoId: raw.todoId, ...(moduleCode ? { moduleCode } : {}) }
+      : null;
   const parts = Array.isArray(raw.parts) && raw.parts.every(isText) ? (raw.parts as string[]) : null;
-  if (raw.kind !== "chapter" || !moduleCode || !isText(raw.key) || !parts || !isShare(raw.from) || !isShare(raw.to)) return null;
+  if (raw.kind !== "chapter" || !moduleCode || !isText(raw.key) || !parts || !isShare(raw.from) || !isShare(raw.to))
+    return null;
   if (!Number.isInteger(raw.index) || (raw.part !== undefined && !isMinutes(raw.part))) return null;
   return {
     ...base,
@@ -112,7 +134,8 @@ export function normalizePlanDay(raw: unknown): PlanDay | null {
 }
 
 /** The rows checked on a day: the record's when it is for that day, else none. */
-export const doneOn = (day: PlanDay | null, date: IsoDate): readonly TodayPick[] => (day?.on === date ? day.done : NONE);
+export const doneOn = (day: PlanDay | null, date: IsoDate): readonly TodayPick[] =>
+  day?.on === date ? day.done : NONE;
 const NONE: readonly TodayPick[] = [];
 
 /** Study minutes on a day: the day's own minutes when the record is for that day, else the weekday's. */

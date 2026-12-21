@@ -20,7 +20,14 @@ export function webSync(start: WebSyncStart, clock: Clock): SyncBackend {
   const cloud = memoryCloud();
   if (start === "restore") {
     const t = clock.now() - 30 * MINUTE;
-    const row = (kind: string, key: string, value: unknown): SyncRow => ({ kind, key, value: JSON.stringify(value), t, device: "dWebMac", deleted: false });
+    const row = (kind: string, key: string, value: unknown): SyncRow => ({
+      kind,
+      key,
+      value: JSON.stringify(value),
+      t,
+      device: "dWebMac",
+      deleted: false,
+    });
     const rows = [
       row("profile", "profile", { studyStart: "WS 2025/26", track: "economics", leaveSemesters: [], onboarded: true }),
       row("module", "B110", { code: "B110", status: "passed", grade: 2 }),

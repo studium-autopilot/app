@@ -1,5 +1,14 @@
 import type { WeekLook } from "../../ui/charts/pure";
-import { atLuminance, colourSetOf, type Look, MARK_LUMINANCE, mix, OBSIDIAN_STRIP, PALETTES, schemeOf } from "../../ui/tokens";
+import {
+  atLuminance,
+  colourSetOf,
+  type Look,
+  MARK_LUMINANCE,
+  mix,
+  OBSIDIAN_STRIP,
+  PALETTES,
+  schemeOf,
+} from "../../ui/tokens";
 import type { StripKind } from "./semesterStrip";
 
 /**
@@ -33,14 +42,32 @@ export function stripColours(look: Look, colours: { lecture: string; exam: strin
   const lecture = atLuminance(colours.lecture, middle);
   const exam = atLuminance(colours.exam, strong);
   const line = atLuminance(colours.neutral, middle);
-  const ahead = { lecture: { fill: lecture }, exam: { fill: exam }, break: { outline: line, hatch: line }, free: { rule: line } };
-  return { ahead, behind: { ...ahead, lecture: { outline: lecture, heavy: true }, exam: { outline: exam, heavy: true } } };
+  const ahead = {
+    lecture: { fill: lecture },
+    exam: { fill: exam },
+    break: { outline: line, hatch: line },
+    free: { rule: line },
+  };
+  return {
+    ahead,
+    behind: { ...ahead, lecture: { outline: lecture, heavy: true }, exam: { outline: exam, heavy: true } },
+  };
 }
 
 function obsidianStrip(look: Look): StripColours {
   const { card, accentText, bad, info, text } = PALETTES[look];
   const on = (colour: string, share: number) => mix(colour, card, share);
-  const fills = { lecture: on(accentText, OBSIDIAN_STRIP.lecture), break: on(info, OBSIDIAN_STRIP.break), exam: on(bad, OBSIDIAN_STRIP.exam), free: on(text, OBSIDIAN_STRIP.free) };
-  const weeks = (fill: (kind: StripKind) => string) => ({ lecture: { fill: fill("lecture") }, break: { fill: fill("break") }, exam: { fill: fill("exam") }, free: { fill: fill("free") } });
+  const fills = {
+    lecture: on(accentText, OBSIDIAN_STRIP.lecture),
+    break: on(info, OBSIDIAN_STRIP.break),
+    exam: on(bad, OBSIDIAN_STRIP.exam),
+    free: on(text, OBSIDIAN_STRIP.free),
+  };
+  const weeks = (fill: (kind: StripKind) => string) => ({
+    lecture: { fill: fill("lecture") },
+    break: { fill: fill("break") },
+    exam: { fill: fill("exam") },
+    free: { fill: fill("free") },
+  });
   return { ahead: weeks((kind) => fills[kind]), behind: weeks((kind) => on(fills[kind], OBSIDIAN_STRIP.past)) };
 }

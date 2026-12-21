@@ -32,7 +32,10 @@ function parts(look: Look, registered: boolean): WindowColours {
   if (colourSetOf(look) === "obsidian") return { ahead, behind: mix(ahead, palette.card, OBSIDIAN_STRIP.past) };
   const level = luminance(ahead) + 0.05;
   const track = luminance(palette.surface2) + 0.05;
-  const target = luminance(palette.card) > luminance(ahead) ? Math.min(APART * level, track / ON_TRACK) : Math.max(level / APART, ON_TRACK * track);
+  const target =
+    luminance(palette.card) > luminance(ahead)
+      ? Math.min(APART * level, track / ON_TRACK)
+      : Math.max(level / APART, ON_TRACK * track);
   const base = look === "dark" && !registered ? WARN_FILL.dark : ahead;
   return { ahead, behind: atLuminance(base, target - 0.05) };
 }

@@ -5,7 +5,16 @@
  * for the app, and with `module` each named module's chapters with the ids `update_study_plan` takes. The other links' answers
  * stay as they were.
  */
-import { isAgentDeckId, type AgentDeck, type AgentPlan, type AgentPlanChapter, type AgentPlanModule, type AgentPlanPart, type AgentPlanSettings, type ModuleCode } from "@studium-autopilot/core";
+import {
+  isAgentDeckId,
+  type AgentDeck,
+  type AgentPlan,
+  type AgentPlanChapter,
+  type AgentPlanModule,
+  type AgentPlanPart,
+  type AgentPlanSettings,
+  type ModuleCode,
+} from "@studium-autopilot/core";
 import { PLAN_FIELD_TEXT, PLAN_NEXT, PLAN_TOOL_TEXT } from "../plan/planText";
 import { cleanAgentText } from "../sanitize";
 import type { SnapshotRecord } from "../store";
@@ -45,7 +54,12 @@ const moduleOf = (deck: AgentDeck) => deck.module ?? "";
  * them), then module by module in the order they first come, so `next` names exactly the modules left out and the calls it
  * asks for repeat no deck. Only a module whose decks alone don't fit is cut inside.
  */
-function withDecks(body: (decks: readonly Json[]) => Json, record: SnapshotRecord, now: number, decks: readonly AgentDeck[]): Json {
+function withDecks(
+  body: (decks: readonly Json[]) => Json,
+  record: SnapshotRecord,
+  now: number,
+  decks: readonly AgentDeck[],
+): Json {
   const whole = personal(record, now, body(decks.map(deckRow)));
   if (size(whole) <= MAX_RESULT_BYTES || !decks.length) return whole;
   const order = [...new Set(decks.map(moduleOf))].sort((a, b) => Number(a !== "") - Number(b !== ""));
@@ -60,15 +74,28 @@ function withDecks(body: (decks: readonly Json[]) => Json, record: SnapshotRecor
     return { ...value, cards: { ...cards, decks: cards.decks.slice(0, count) }, truncated: true, next };
   };
   const fits = (count: number) => size(cut(count)) <= MAX_RESULT_BYTES;
-  const starts = [...sorted.keys()].filter((i) => i > 0 && moduleOf(sorted[i] as AgentDeck) !== moduleOf(sorted[i - 1] as AgentDeck));
+  const starts = [...sorted.keys()].filter(
+    (i) => i > 0 && moduleOf(sorted[i] as AgentDeck) !== moduleOf(sorted[i - 1] as AgentDeck),
+  );
   return cut(starts.length && fits(starts[0] as number) ? largest(starts, fits) : largest([...sorted.keys()], fits));
 }
 
 const share = (value: number | undefined) => (value === undefined ? undefined : Math.round(value * 100) / 100);
-const partRow = (part: AgentPlanPart) => compact({ id: part.id, number: part.number, title: part.title, understood: part.understood });
+const partRow = (part: AgentPlanPart) =>
+  compact({ id: part.id, number: part.number, title: part.title, understood: part.understood });
 const chapterRow = (chapter: AgentPlanChapter) =>
-  compact({ id: chapter.id, number: chapter.number, title: chapter.title, understood: chapter.understood, parts: chapter.parts?.map(partRow), parts_left_out: chapter.partsLeftOut });
-const settingsRow = (settings: AgentPlanSettings) => ({ share: settings.share === null ? "grade" : `${settings.share}`, share_used: settings.used });
+  compact({
+    id: chapter.id,
+    number: chapter.number,
+    title: chapter.title,
+    understood: chapter.understood,
+    parts: chapter.parts?.map(partRow),
+    parts_left_out: chapter.partsLeftOut,
+  });
+const settingsRow = (settings: AgentPlanSettings) => ({
+  share: settings.share === null ? "grade" : `${settings.share}`,
+  share_used: settings.used,
+});
 
 /** What the plan links' variant adds: the changes waiting, and whether `module` named modules, whose chapters it then lists. */
 interface PlanExtras {
@@ -89,23 +116,53 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
   const { plan, cards } = snapshot;
   if (!plan && !cards) {
     const omitted = snapshot.omitted?.some((part) => part === "plan" || part === "cards");
-    return { ok: false, error: toolError("not_available", omitted ? ERRORS.omitted("study plan and flashcards", "Lernplan, Karteikarten") : ERRORS.noPlan) };
+    return {
+      ok: false,
+      error: toolError(
+        "not_available",
+        omitted ? ERRORS.omitted("study plan and flashcards", "Lernplan, Karteikarten") : ERRORS.noPlan,
+      ),
+    };
   }
   const filter = resolveModules(args.modules("module"), snapshot);
   if (!filter.ok) return filter;
   const names = moduleNames(snapshot);
   const modules = plan?.modules.filter((module) => matches(filter.codes, module.code));
   const moduleRow = (module: AgentPlanModule, lists: ReadonlySet<ModuleCode>) => {
-    const row = { code: module.code, name: names(module.code), chapters: module.chapters, understood: module.understood, this_week: module.thisWeek, status: module.status, next: module.next };
+    const row = {
+      code: module.code,
+      name: names(module.code),
+      chapters: module.chapters,
+      understood: module.understood,
+      this_week: module.thisWeek,
+      status: module.status,
+      next: module.next,
+    };
     if (!extras) return compact(row);
-    const planned = { semester: module.semester, target: module.target, exam: module.exam, exam_estimated: module.examEstimated, progress: share(module.progress), expected: share(module.expected) };
-    const listed = extras.named ? { chapter_list: lists.has(module.code) ? module.chapterList?.map(chapterRow) : undefined, chapters_left_out: module.chaptersLeftOut } : {};
+    const planned = {
+      semester: module.semester,
+      target: module.target,
+      exam: module.exam,
+      exam_estimated: module.examEstimated,
+      progress: share(module.progress),
+      expected: share(module.expected),
+    };
+    const listed = extras.named
+      ? {
+          chapter_list: lists.has(module.code) ? module.chapterList?.map(chapterRow) : undefined,
+          chapters_left_out: module.chaptersLeftOut,
+        }
+      : {};
     return compact({ ...row, ...planned, ...listed });
   };
   const body = (decks: readonly Json[], lists: ReadonlySet<ModuleCode>) =>
     compact({
       today: plan
-        ? { date: plan.today.date, minutes: plan.today.minutes, picks: plan.today.picks.filter((pick) => matches(filter.codes, pick.module)).map(pickRow) }
+        ? {
+            date: plan.today.date,
+            minutes: plan.today.minutes,
+            picks: plan.today.picks.filter((pick) => matches(filter.codes, pick.module)).map(pickRow),
+          }
         : undefined,
       modules: modules?.map((module) => moduleRow(module, lists)),
       settings: extras && plan?.settings ? settingsRow(plan.settings) : undefined,
@@ -116,15 +173,26 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
   const fitted = (lists: readonly ModuleCode[]) => withDecks((rows) => body(rows, new Set(lists)), record, now, decks);
   if (!extras) return { ok: true, value: fitted([]) };
   const withRows = (modules ?? []).filter((module) => module.chapterList !== undefined).map((module) => module.code);
-  if (!extras.named) return { ok: true, value: withNext(fitted([]), [null, withRows.length ? PLAN_NEXT.chapters : null]) };
+  if (!extras.named)
+    return { ok: true, value: withNext(fitted([]), [null, withRows.length ? PLAN_NEXT.chapters : null]) };
   const leftOut = (modules ?? []).filter((module) => module.chaptersLeftOut).map((module) => module.code);
   const leftOutText = leftOut.length ? PLAN_NEXT.chaptersLeftOut(leftOut) : null;
   // Decks are cut first (`withDecks`); chapter lists only when one module's with no deck still doesn't fit, between modules.
   for (let keep = withRows.length; keep > 0; keep--) {
     const value = fitted(withRows.slice(0, keep));
-    if (size(value) <= MAX_RESULT_BYTES) return { ok: true, value: withNext(value, [keep < withRows.length ? PLAN_NEXT.chaptersRest(withRows.slice(keep)) : null, leftOutText]) };
+    if (size(value) <= MAX_RESULT_BYTES)
+      return {
+        ok: true,
+        value: withNext(value, [
+          keep < withRows.length ? PLAN_NEXT.chaptersRest(withRows.slice(keep)) : null,
+          leftOutText,
+        ]),
+      };
   }
-  return { ok: true, value: withNext(fitted([]), [withRows.length ? PLAN_NEXT.chaptersRest(withRows) : null, leftOutText]) };
+  return {
+    ok: true,
+    value: withNext(fitted([]), [withRows.length ? PLAN_NEXT.chaptersRest(withRows) : null, leftOutText]),
+  };
 }
 
 export const studyPlan: ToolDefinition = {
@@ -144,8 +212,14 @@ export const studyPlanWithChapters: ToolDefinition = {
   plans: true,
   hints: READ_ONLY,
   params: { module: { kind: "module", description: PLAN_FIELD_TEXT.studyPlanModule } },
-  outputSchema: output({ as_of: O, today: O, modules: A, settings: O, changes_waiting: I, cards: O, truncated: B, next: S }, ["as_of"]),
+  outputSchema: output(
+    { as_of: O, today: O, modules: A, settings: O, changes_waiting: I, cards: O, truncated: B, next: S },
+    ["as_of"],
+  ),
   async run(args, { record, clock, plan }) {
-    return answer(args, record, clock.now(), { waiting: await plan.waiting(), named: args.modules("module").length > 0 });
+    return answer(args, record, clock.now(), {
+      waiting: await plan.waiting(),
+      named: args.modules("module").length > 0,
+    });
   },
 };

@@ -40,15 +40,21 @@ export type ManifestRejection = "not-object" | "schema-version" | "created" | "f
 
 const header = v.object({
   schema: v.literal(1, "schema-version"),
-  erstellt: v.pipe(v.string("created"), v.check((value) => v.is(checkedDate, value), "created")),
+  erstellt: v.pipe(
+    v.string("created"),
+    v.check((value) => v.is(checkedDate, value), "created"),
+  ),
   pause: flag,
   hinweis: v.fallback(optionalLine(200), undefined),
 });
 
-export function parseManifest(json: unknown): { ok: true; manifest: Manifest } | { ok: false; reason: ManifestRejection } {
+export function parseManifest(
+  json: unknown,
+): { ok: true; manifest: Manifest } | { ok: false; reason: ManifestRejection } {
   if (!isPlainObject(json)) return { ok: false, reason: "not-object" };
   const head = v.safeParse(header, withoutBlanks(json));
-  if (!head.success) return { ok: false, reason: head.issues[0].message === "schema-version" ? "schema-version" : "created" };
+  if (!head.success)
+    return { ok: false, reason: head.issues[0].message === "schema-version" ? "schema-version" : "created" };
   if (!isPlainObject(json.dateien)) return { ok: false, reason: "files" };
 
   const files: Partial<Record<CentralFileName, ManifestFile>> = {};

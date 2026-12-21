@@ -54,7 +54,10 @@ export function phaseOf(event: StudyEvent, today: IsoDate): RegistrationPhase {
  * The phase on `day` of a window opening `from` and closing `closes`: a row of `registrations` by its own days, which may close
  * before the event naming it does (a talk and its "Anmeldefrist" entry, `withEntryEnds`).
  */
-export function phaseOn(window: { from?: IsoDate | undefined; closes?: IsoDate | undefined }, day: IsoDate): RegistrationPhase {
+export function phaseOn(
+  window: { from?: IsoDate | undefined; closes?: IsoDate | undefined },
+  day: IsoDate,
+): RegistrationPhase {
   if (window.from !== undefined && window.from > day) return "upcoming";
   if (window.closes !== undefined && window.closes < day) return "closed";
   return "open";
@@ -79,7 +82,9 @@ export function registrations(data: EventData, today: IsoDate, options: Registra
   const cutoff = options.closedSince ?? addDays(today, -CLOSED_VISIBLE_DAYS);
   // After merging, so a talk's "Anmeldefrist" entry, which names no end of its own, goes with the talk. Both entries of a row
   // open on the same day, so the horizon may come after it too.
-  return windows(data, today).filter((r) => (r.from === undefined || r.from <= options.horizon) && (r.closes === undefined || r.closes >= cutoff));
+  return windows(data, today).filter(
+    (r) => (r.from === undefined || r.from <= options.horizon) && (r.closes === undefined || r.closes >= cutoff),
+  );
 }
 
 /**
@@ -96,12 +101,18 @@ export function registrationRow(data: EventData, today: IsoDate, eventId: string
  * "Anmeldefrist" entry's end, not on its own day).
  */
 export function centralRegistrations(events: readonly StudyEvent[], today: IsoDate): Registration[] {
-  return rowsOf(events.filter((event) => !event.cancelled), [], today);
+  return rowsOf(
+    events.filter((event) => !event.cancelled),
+    [],
+    today,
+  );
 }
 
 /** Every window of the visible events and Alma's windows of the student's courses, one row each, in `registrations`' order. */
 function windows(data: EventData, today: IsoDate): Registration[] {
-  const courseWindows = (data.courseWindows ?? []).filter((event) => !event.cancelled && !eventStateOf(data.eventStates, event.id)?.hidden);
+  const courseWindows = (data.courseWindows ?? []).filter(
+    (event) => !event.cancelled && !eventStateOf(data.eventStates, event.id)?.hidden,
+  );
   return rowsOf([...visibleEvents(data, today), ...courseWindows], data.eventStates, today);
 }
 
@@ -115,12 +126,24 @@ function rowsOf(events: readonly StudyEvent[], states: readonly EventState[], to
     const closing = closingDay(event);
     const place = event.category === "deadline" ? event.place : undefined;
     const registered = window.registered === true || ticked(event);
-    shown.push({ event, ...window, ...(closing !== undefined ? { closes: closing } : {}), ...(place ? { place } : {}), phase: phaseOf(event, today), registered, eventIds: [event.id] });
+    shown.push({
+      event,
+      ...window,
+      ...(closing !== undefined ? { closes: closing } : {}),
+      ...(place ? { place } : {}),
+      phase: phaseOf(event, today),
+      registered,
+      eventIds: [event.id],
+    });
   }
   const sortKey = (r: Registration) => r.from ?? r.until ?? r.event.start;
   shown.sort((a, b) => {
     if ((a.phase === "closed") !== (b.phase === "closed")) return a.phase === "closed" ? 1 : -1;
-    return compareText(sortKey(a), sortKey(b)) || compareText(a.event.title, b.event.title) || compareText(a.event.id, b.event.id);
+    return (
+      compareText(sortKey(a), sortKey(b)) ||
+      compareText(a.event.title, b.event.title) ||
+      compareText(a.event.id, b.event.id)
+    );
   });
   const kept: Registration[] = [];
   for (const registration of shown) {
@@ -139,7 +162,9 @@ function rowsOf(events: readonly StudyEvent[], states: readonly EventState[], to
  * rows of their own, as they were before. After the rows of one end are merged, so the talk's "Anmeldestart" entry is in its row.
  */
 function withEntryEnds(rows: Registration[]): Registration[] {
-  const pairs = rows.flatMap((talk) => rows.filter((entry) => mayEnd(talk, entry)).map((entry) => [talk, entry] as const));
+  const pairs = rows.flatMap((talk) =>
+    rows.filter((entry) => mayEnd(talk, entry)).map((entry) => [talk, entry] as const),
+  );
   const only = pairs.filter(([talk, entry]) => pairs.filter(([t, e]) => t === talk || e === entry).length === 1);
   const ending = only.filter(([talk, entry]) => (entry.until as IsoDate) <= (talk.closes as IsoDate));
   const ended = new Map(ending.map(([talk, entry]) => [talk, merge(talk, entry)]));
@@ -150,7 +175,12 @@ function withEntryEnds(rows: Registration[]): Registration[] {
 /** A talk naming only its opening and a deadline entry with an end of its own, for the same thing from the same day, whatever their ends. */
 function mayEnd(talk: Registration, entry: Registration): boolean {
   if (talk.event.category !== "event" || talk.until !== undefined || talk.closes === undefined) return false;
-  return entry.event.category === "deadline" && entry.until !== undefined && talk.from === entry.from && sameThing(talk, entry);
+  return (
+    entry.event.category === "deadline" &&
+    entry.until !== undefined &&
+    talk.from === entry.from &&
+    sameThing(talk, entry)
+  );
 }
 
 const ALMA = /\balma\b/i;
@@ -168,7 +198,10 @@ const OPTIONAL_IN_TITLE = /\s*\(freiwillig\)/gi;
 function merge(first: Registration, second: Registration): Registration {
   const named = nameGiver(first, second);
   const other = named === first ? second : first;
-  const end = named.until === undefined && other.until !== undefined ? { until: other.until, closes: other.until, phase: other.phase } : {};
+  const end =
+    named.until === undefined && other.until !== undefined
+      ? { until: other.until, closes: other.until, phase: other.phase }
+      : {};
   const fromMinute = first.fromMinute ?? second.fromMinute;
   const untilMinute = first.untilMinute ?? second.untilMinute;
   const place = first.place ?? second.place;
@@ -190,14 +223,38 @@ function nameGiver(first: Registration, second: Registration): Registration {
 }
 
 /** Words too common to tell two titles apart. */
-const FILLER = new Set(["der", "die", "das", "den", "dem", "des", "und", "mit", "für", "fürs", "von", "vom", "zum", "zur", "ein", "eine", "the", "and", "for"]);
+const FILLER = new Set([
+  "der",
+  "die",
+  "das",
+  "den",
+  "dem",
+  "des",
+  "und",
+  "mit",
+  "für",
+  "fürs",
+  "von",
+  "vom",
+  "zum",
+  "zur",
+  "ein",
+  "eine",
+  "the",
+  "and",
+  "for",
+]);
 
 function comparable(title: string): string {
   return title.replace(OPTIONAL_IN_TITLE, "").trim().replace(REGISTRATION_WORD, "").trim().toLowerCase();
 }
 
 function words(title: string): Set<string> {
-  return new Set(comparable(title).split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3 && !FILLER.has(word)));
+  return new Set(
+    comparable(title)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word.length >= 3 && !FILLER.has(word)),
+  );
 }
 
 /**
@@ -222,11 +279,22 @@ function sameWindow(a: Registration, b: Registration): boolean {
 function sameThing(a: Registration, b: Registration): boolean {
   const other = a.event.course ? (b.event.course ? null : b) : b.event.course ? a : null;
   const courses = a.event.registration?.kind !== "exam" && b.event.registration?.kind !== "exam";
-  if (other && courses && ALMA.test(other.place ?? "") && a.event.moduleCode !== undefined && a.event.moduleCode === b.event.moduleCode) return true;
-  if (a.event.groupId !== undefined && b.event.groupId !== undefined && a.event.groupId !== b.event.groupId) return false;
+  if (
+    other &&
+    courses &&
+    ALMA.test(other.place ?? "") &&
+    a.event.moduleCode !== undefined &&
+    a.event.moduleCode === b.event.moduleCode
+  )
+    return true;
+  if (a.event.groupId !== undefined && b.event.groupId !== undefined && a.event.groupId !== b.event.groupId)
+    return false;
   const x = comparable(a.event.title);
   const y = comparable(b.event.title);
   if (x === y || x.startsWith(`${y}:`) || y.startsWith(`${x}:`)) return true;
-  const [shorter, longer] = [words(a.event.title), words(b.event.title)].sort((p, q) => p.size - q.size) as [Set<string>, Set<string>];
+  const [shorter, longer] = [words(a.event.title), words(b.event.title)].sort((p, q) => p.size - q.size) as [
+    Set<string>,
+    Set<string>,
+  ];
   return shorter.size >= 2 && [...shorter].every((word) => longer.has(word));
 }

@@ -56,7 +56,10 @@ export const NO_MIRROR: MirrorValues = {
 };
 
 /** What the server's copy is forgotten as, after "Auf dem Server löschen" or another address: the next push starts empty. */
-export const FRESH_SERVER: Pick<MirrorValues, "foldersAt" | "known" | "manifestSha" | "files" | "completeAt" | "problem" | "takeOver"> = {
+export const FRESH_SERVER: Pick<
+  MirrorValues,
+  "foldersAt" | "known" | "manifestSha" | "files" | "completeAt" | "problem" | "takeOver"
+> = {
   foldersAt: null,
   known: [],
   manifestSha: null,

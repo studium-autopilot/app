@@ -16,7 +16,12 @@ const entryKey = (entry: ModelPlanEntry) =>
 export function sharedStudySemesters(catalog: ProgrammeCatalog): number[] {
   const plans = catalog.tracks.map((track) => catalog.rules[track.id]?.modelPlan ?? []);
   const last = Math.max(0, ...plans.flatMap((plan) => plan.map((entry) => entry.studySemester)));
-  const keys = (plan: readonly ModelPlanEntry[], n: number) => plan.filter((e) => e.studySemester === n).map(entryKey).sort().join("|");
+  const keys = (plan: readonly ModelPlanEntry[], n: number) =>
+    plan
+      .filter((e) => e.studySemester === n)
+      .map(entryKey)
+      .sort()
+      .join("|");
   const shared: number[] = [];
   for (let n = 1; n <= last; n++) {
     const first = plans[0] ? keys(plans[0], n) : "";
@@ -37,8 +42,13 @@ export function planEntries(catalog: ProgrammeCatalog, choice: TrackChoice): rea
 }
 
 /** The study semesters and ECTS of a module the plan spreads over several semesters; empty for a module it has once or never. */
-export function spreadParts(entries: readonly ModelPlanEntry[], code: ModuleCode): { studySemester: number; ects: number }[] {
-  const parts = entries.flatMap((entry) => (entry.kind === "module" && entry.code === code ? [{ studySemester: entry.studySemester, ects: entry.ects }] : []));
+export function spreadParts(
+  entries: readonly ModelPlanEntry[],
+  code: ModuleCode,
+): { studySemester: number; ects: number }[] {
+  const parts = entries.flatMap((entry) =>
+    entry.kind === "module" && entry.code === code ? [{ studySemester: entry.studySemester, ects: entry.ects }] : [],
+  );
   return parts.length > 1 ? parts : [];
 }
 
@@ -61,8 +71,14 @@ export interface PlacedChoices {
  * order. A plan often splits a block in a way no choice of modules does (7 + 8 ECTS where the choices are 15, or 9 + 6), so a
  * block the student has covered shows no open ECTS anywhere, and one they haven't shows what it lacks in its later entries.
  */
-export function openEcts(entries: readonly ModelPlanEntry[], placed: readonly PlacedChoices[]): Map<number, OpenEcts[]> {
-  const pools = placed.map((semester) => ({ studySemester: semester.studySemester, left: semester.chosen.map((module) => ({ ...module })) }));
+export function openEcts(
+  entries: readonly ModelPlanEntry[],
+  placed: readonly PlacedChoices[],
+): Map<number, OpenEcts[]> {
+  const pools = placed.map((semester) => ({
+    studySemester: semester.studySemester,
+    left: semester.chosen.map((module) => ({ ...module })),
+  }));
   const slots = entries.flatMap((entry) => (entry.kind === "block" ? [{ entry, missing: entry.ects }] : []));
   const fill = (slot: (typeof slots)[number], modules: { block: BlockId; ects: number }[]) => {
     for (const module of modules) {
@@ -72,12 +88,23 @@ export function openEcts(entries: readonly ModelPlanEntry[], placed: readonly Pl
       module.ects -= used;
     }
   };
-  for (const slot of slots) fill(slot, pools.filter((pool) => pool.studySemester === slot.entry.studySemester).flatMap((pool) => pool.left));
-  for (const slot of slots) fill(slot, pools.filter((pool) => pool.studySemester !== slot.entry.studySemester).flatMap((pool) => pool.left));
+  for (const slot of slots)
+    fill(
+      slot,
+      pools.filter((pool) => pool.studySemester === slot.entry.studySemester).flatMap((pool) => pool.left),
+    );
+  for (const slot of slots)
+    fill(
+      slot,
+      pools.filter((pool) => pool.studySemester !== slot.entry.studySemester).flatMap((pool) => pool.left),
+    );
   const open = new Map<number, OpenEcts[]>();
   for (const { entry, missing } of slots) {
     if (missing <= 1e-9) continue;
-    open.set(entry.studySemester, [...(open.get(entry.studySemester) ?? []), { blocks: entry.blocks, ects: Math.round(missing * 10) / 10 }]);
+    open.set(entry.studySemester, [
+      ...(open.get(entry.studySemester) ?? []),
+      { blocks: entry.blocks, ects: Math.round(missing * 10) / 10 },
+    ]);
   }
   return open;
 }
@@ -93,7 +120,11 @@ export interface ModelPlanColumn {
 }
 
 /** A track's model plan per study semester, with the student's status on each module and the Orientierungsprüfung's modules marked. */
-export function modelPlanColumns(catalog: ProgrammeCatalog, track: TrackId, states: readonly ModuleState[]): ModelPlanColumn[] {
+export function modelPlanColumns(
+  catalog: ProgrammeCatalog,
+  track: TrackId,
+  states: readonly ModuleState[],
+): ModelPlanColumn[] {
   const rules = catalog.rules[track];
   if (!rules) return [];
   // Each module's own rule: in a degree made of parts its part's, whose kind may differ from the other parts'.
@@ -108,7 +139,13 @@ export function modelPlanColumns(catalog: ProgrammeCatalog, track: TrackId, stat
       .filter((entry) => entry.studySemester === n)
       .map((entry): ModelPlanCell =>
         entry.kind === "module"
-          ? { kind: "module", code: entry.code, ects: entry.ects, status: stateOf(states, entry.code)?.status ?? "open", orientation: orientation(entry.code) }
+          ? {
+              kind: "module",
+              code: entry.code,
+              ects: entry.ects,
+              status: stateOf(states, entry.code)?.status ?? "open",
+              orientation: orientation(entry.code),
+            }
           : { kind: "block", blocks: entry.blocks, ects: entry.ects },
       );
     columns.push({ studySemester: n, cells, ects: cells.reduce((total, cell) => total + cell.ects, 0) });

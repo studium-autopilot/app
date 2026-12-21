@@ -43,7 +43,9 @@ function overTls(request: Request, url: URL): boolean {
 function visitorScheme(header: string): string | null {
   try {
     const parsed: unknown = JSON.parse(header);
-    return typeof parsed === "object" && parsed !== null && "scheme" in parsed && typeof parsed.scheme === "string" ? parsed.scheme.toLowerCase() : null;
+    return typeof parsed === "object" && parsed !== null && "scheme" in parsed && typeof parsed.scheme === "string"
+      ? parsed.scheme.toLowerCase()
+      : null;
   } catch {
     return null;
   }
@@ -68,10 +70,22 @@ export function httpsGate(request: Request): Gate {
   const readOnly = request.method === "GET" || request.method === "HEAD";
   // The canonical https URL that a header calls plain would redirect to itself: refused instead.
   if (readOnly && elsewhere && request.headers.get("authorization") === null) {
-    return { kind: "answered", response: new Response(null, { status: 301, headers: { ...headers, location: `${canonical}${url.pathname}${url.search}` } }) };
+    return {
+      kind: "answered",
+      response: new Response(null, {
+        status: 301,
+        headers: { ...headers, location: `${canonical}${url.pathname}${url.search}` },
+      }),
+    };
   }
   const body = request.method === "HEAD" ? null : JSON.stringify({ error: "https_required", origin: canonical });
-  return { kind: "answered", response: new Response(body, { status: 403, headers: { ...headers, "content-type": "application/json", "cache-control": "no-store" } }) };
+  return {
+    kind: "answered",
+    response: new Response(body, {
+      status: 403,
+      headers: { ...headers, "content-type": "application/json", "cache-control": "no-store" },
+    }),
+  };
 }
 
 /** `response` with HSTS added. */

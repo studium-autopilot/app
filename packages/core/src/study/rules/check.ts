@@ -26,7 +26,10 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
     if (pool.kind === "modules" || pool.kind === "choose") pool.codes.forEach((code) => module(code, block.id));
     if (pool.kind === "own" && pool.module) module(pool.module, block.id);
     if (pool.kind === "modules") {
-      const ects = pool.codes.reduce((total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0), 0);
+      const ects = pool.codes.reduce(
+        (total, code) => total + (catalog.modules.find((m) => m.code === code)?.ects ?? 0),
+        0,
+      );
       if (ects < block.ects.min || ects > block.ects.max) at(`${block.id}: compulsory modules give ${ects} ECTS`);
     }
     if (pool.kind === "areas") {
@@ -44,15 +47,21 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   rules.grade.groups.forEach((group) => group.blocks.forEach((id) => known(id, "grade")));
   // A block in two groups would get its grade in the first and its ECTS in both (`groupTotals`).
   const graded = rules.grade.groups.flatMap((group) => group.blocks);
-  graded.filter((id, index) => graded.indexOf(id) !== index).forEach((id) => at(`grade: block ${id} in more than one group`));
+  graded
+    .filter((id, index) => graded.indexOf(id) !== index)
+    .forEach((id) => at(`grade: block ${id} in more than one group`));
   // A degree made of parts weighs each part's groups within the part (`GradePart`).
-  const sets = rules.grade.parts?.map((part) => ({ groups: part.groups.map((i) => rules.grade.groups[i]), weighting: part.weighting })) ?? [rules.grade];
+  const sets = rules.grade.parts?.map((part) => ({
+    groups: part.groups.map((i) => rules.grade.groups[i]),
+    weighting: part.weighting,
+  })) ?? [rules.grade];
   for (const { groups, weighting } of sets) {
     const weights = groups.reduce((total, group) => total + (group?.weight ?? 0), 0);
     if (weighting === "factor") {
       // Ordinances multiply CP by a half or a double; anything outside (0, 10] is a typo, not a rule.
       if (groups.length === 0) at("grade: no groups");
-      if (groups.some((group) => !group || !(group.weight > 0 && group.weight <= 10))) at("grade factors must lie in (0, 10]");
+      if (groups.some((group) => !group || !(group.weight > 0 && group.weight <= 10)))
+        at("grade factors must lie in (0, 10]");
     } else if (Math.abs(weights - 1) > EPSILON) at(`grade weights add up to ${weights}`);
   }
   rules.orientation?.modules.forEach((code) => module(code, "orientation"));
@@ -68,11 +77,13 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
     if (ects < group.requiredEcts) at(`orientation group: its modules give ${ects} of ${group.requiredEcts} ECTS`);
   }
   const grouped = (rules.orientation?.groups ?? []).reduce((total, group) => total + group.requiredEcts, 0);
-  if (rules.orientation && grouped > rules.orientation.requiredEcts) at(`orientation groups ask for ${grouped} ECTS, more than the total`);
+  if (rules.orientation && grouped > rules.orientation.requiredEcts)
+    at(`orientation groups ask for ${grouped} ECTS, more than the total`);
   if (rules.thesis) module(rules.thesis, "thesis");
   // Without a last study semester in the ordinance, the regular ones bound what the plan dates.
   const last = rules.maxStudySemesters ?? rules.regularStudySemesters;
-  const semester = (n: number, where: string) => (Number.isInteger(n) && n >= 1 && n <= last) || at(`${where}: study semester ${n}`);
+  const semester = (n: number, where: string) =>
+    (Number.isInteger(n) && n >= 1 && n <= last) || at(`${where}: study semester ${n}`);
   if (rules.orientation) semester(rules.orientation.deadlineStudySemester, "orientation");
   (rules.milestones ?? []).forEach((milestone) => semester(milestone.studySemester, milestone.kind));
   if (catalog.trackChoiceStudySemester !== undefined) semester(catalog.trackChoiceStudySemester, "track choice");
@@ -96,13 +107,19 @@ function partIssues(catalog: ProgrammeCatalog): string[] {
   const issues: string[] = [];
   const frame = frameOf(part.frame);
   if (!frame) issues.push(`part: unknown frame ${part.frame}`);
-  else if (!frame.slots.roles.some((slot) => slot.role === part.role)) issues.push(`part: ${part.frame} has no ${part.role}`);
+  else if (!frame.slots.roles.some((slot) => slot.role === part.role))
+    issues.push(`part: ${part.frame} has no ${part.role}`);
   if (part.excludes?.includes(part.subject)) issues.push("part: excludes its own Fachgebiet");
-  const ids = [catalog.id, ...catalog.areas.map((a) => a.id), ...Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((b) => b.id))];
+  const ids = [
+    catalog.id,
+    ...catalog.areas.map((a) => a.id),
+    ...Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((b) => b.id)),
+  ];
   for (const id of ids) if (/[:+]/.test(id)) issues.push(`part: id ${id} holds : or +`);
   const areas = Object.values(catalog.rules).some((rules) => rules.blocks.some((block) => block.pool.kind === "areas"));
   if ((areas || catalog.areas.length > 0) && part.role !== "major") issues.push(`part: areas in a ${part.role}`);
-  if (catalog.areas.some((area) => area.anyModule)) issues.push("part: an area taking any module would take the other parts' too");
+  if (catalog.areas.some((area) => area.anyModule))
+    issues.push("part: an area taking any module would take the other parts' too");
   return issues;
 }
 
@@ -120,15 +137,19 @@ function scaleIssues(catalog: ProgrammeCatalog): string[] {
   const issues: string[] = [];
   const table = scale.toGrade;
   if (!(scale.passedFrom > 0 && scale.passedFrom <= scale.max)) issues.push("points: passedFrom off the scale");
-  if (table.length === 0 || table[table.length - 1]?.from !== 0 || (table[0]?.from ?? 0) > scale.max) issues.push("points: toGrade must run from max down to 0");
+  if (table.length === 0 || table[table.length - 1]?.from !== 0 || (table[0]?.from ?? 0) > scale.max)
+    issues.push("points: toGrade must run from max down to 0");
   table.forEach((entry, index) => {
     // The Lernplan reads the converted Zielnote as a German grade (`targetAsGrade`), so each must be one: 1,0 to 5,0.
-    if (!(entry.grade >= GERMAN_BEST && entry.grade <= GERMAN_FAILED)) issues.push(`points: toGrade entry ${index} is no German grade`);
+    if (!(entry.grade >= GERMAN_BEST && entry.grade <= GERMAN_FAILED))
+      issues.push(`points: toGrade entry ${index} is no German grade`);
     const before = table[index - 1];
-    if (before && !(entry.from < before.from && entry.grade > before.grade)) issues.push(`points: toGrade entry ${index} out of order`);
+    if (before && !(entry.from < before.from && entry.grade > before.grade))
+      issues.push(`points: toGrade entry ${index} out of order`);
   });
   const frame = catalog.part ? frameOf(catalog.part.frame) : undefined;
-  if (frame && frame.slots.roles[0]?.role === catalog.part?.role) issues.push("points: a part on points can't head a degree");
+  if (frame && frame.slots.roles[0]?.role === catalog.part?.role)
+    issues.push("points: a part on points can't head a degree");
   const own = Object.values(catalog.rules).some((rules) => rules.blocks.some((block) => block.pool.kind === "own"));
   if (own) issues.push("points: own courses are graded on German grades only");
   return issues;
@@ -140,15 +161,18 @@ export function catalogIssues(catalog: ProgrammeCatalog): string[] {
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");
   if (trackIds.includes("open")) issues.push("`open` is not a track id");
-  if (!trackIds.includes(catalog.undecidedTrack)) issues.push(`undecidedTrack ${catalog.undecidedTrack} is not a track`);
-  if (Object.keys(catalog.rules).sort().join() !== [...trackIds].sort().join()) issues.push("rules don't match the tracks");
+  if (!trackIds.includes(catalog.undecidedTrack))
+    issues.push(`undecidedTrack ${catalog.undecidedTrack} is not a track`);
+  if (Object.keys(catalog.rules).sort().join() !== [...trackIds].sort().join())
+    issues.push("rules don't match the tracks");
   const codes = catalog.modules.map((m) => m.code);
   if (new Set(codes).size !== codes.length) issues.push("duplicate module code");
   const areas = new Set(catalog.areas.map((a) => a.id));
   for (const module of catalog.modules) {
     for (const area of module.areas) if (!areas.has(area)) issues.push(`${module.code}: unknown area ${area}`);
   }
-  for (const gap of catalog.gaps) for (const code of gap.modules) if (!codes.includes(code)) issues.push(`gap ${gap.id}: unknown module ${code}`);
+  for (const gap of catalog.gaps)
+    for (const code of gap.modules) if (!codes.includes(code)) issues.push(`gap ${gap.id}: unknown module ${code}`);
   // "Zählt in" stores a block or an area id in one field, so the two must not collide.
   const blocks = new Set(Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((block) => block.id)));
   for (const area of areas) if (blocks.has(area)) issues.push(`area ${area} is also a block id`);

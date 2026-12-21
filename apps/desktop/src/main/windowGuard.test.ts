@@ -28,7 +28,13 @@ describe("window and protocol sandbox", () => {
   });
 
   it("enforces sandbox/isolation/no-devTools, blocks webviews/redirects, and allowlists external URLs", () => {
-    expect(windowOptions("preload.cjs").webPreferences).toMatchObject({ contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, devTools: false });
+    expect(windowOptions("preload.cjs").webPreferences).toMatchObject({
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webviewTag: false,
+      devTools: false,
+    });
     expect([isAppUrl("app://studium/"), isAppUrl("app://studium.evil/")]).toEqual([true, false]);
     expect(navigationOf("app://studium/?saDemo=1", false)).toBe("refuse");
     expect(navigationOf("javascript:alert(1)", false)).toBe("refuse");
@@ -45,13 +51,23 @@ describe("window and protocol sandbox", () => {
       listeners.get(name)?.({ preventDefault: () => void (prevented = true) }, url);
       return prevented;
     };
-    expect([fire("will-attach-webview"), fire("will-redirect", "https://evil.example/"), fire("will-navigate", "file:///C:/Windows/win.ini")]).toEqual([true, true, true]);
+    expect([
+      fire("will-attach-webview"),
+      fire("will-redirect", "https://evil.example/"),
+      fire("will-navigate", "file:///C:/Windows/win.ini"),
+    ]).toEqual([true, true, true]);
     expect(fire("will-navigate", "https://ovidius.uni-tuebingen.de/")).toBe(true);
     expect(opened).toEqual(["https://ovidius.uni-tuebingen.de/"]);
 
     const ext: string[] = [];
     const open = openOutside(async (url) => void ext.push(url));
-    for (const bad of ["file:///C:/Windows/System32/calc.exe", "https://example.org/a b", "https://user:pass@example.org/", "mailto:-oProxyCommand=calc@example.org", "mailto:a@b.example?attach=x"]) {
+    for (const bad of [
+      "file:///C:/Windows/System32/calc.exe",
+      "https://example.org/a b",
+      "https://user:pass@example.org/",
+      "mailto:-oProxyCommand=calc@example.org",
+      "mailto:a@b.example?attach=x",
+    ]) {
       expect(open({ url: bad }), bad).toEqual({ action: "deny" });
     }
     expect(ext).toEqual([]);

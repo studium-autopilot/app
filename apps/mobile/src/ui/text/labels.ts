@@ -3,8 +3,21 @@
  * words up here instead of spelling them inline.
  */
 import {
-  chosenTrack, daysBetween, orientationKind, trackRules, type IsoDate, type CourseKind, type EventCategory, type MilestoneKind, type ModuleStatus, type OrientationKind,
-  type OrientationStatus, type PlanStatusKind, type ProgrammeCatalog, type StudyEvent, type TrackChoice,
+  chosenTrack,
+  daysBetween,
+  orientationKind,
+  trackRules,
+  type IsoDate,
+  type CourseKind,
+  type EventCategory,
+  type MilestoneKind,
+  type ModuleStatus,
+  type OrientationKind,
+  type OrientationStatus,
+  type PlanStatusKind,
+  type ProgrammeCatalog,
+  type StudyEvent,
+  type TrackChoice,
 } from "@studium-autopilot/core";
 import type { EventKind } from "../tokens/theme";
 import { TONE_TEXT, type Tone } from "../tokens/tone";
@@ -84,7 +97,9 @@ export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, ki
   if (orientation) return ORIENTATION_LABEL[orientationKind(orientation)].name;
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
   const { blocks, thesis } = trackRules(catalog, track);
-  const name = blocks.find(({ pool }) => pool.kind === "modules" && thesis !== undefined && pool.codes.includes(thesis))?.name ?? "Abschlussarbeit";
+  const name =
+    blocks.find(({ pool }) => pool.kind === "modules" && thesis !== undefined && pool.codes.includes(thesis))?.name ??
+    "Abschlussarbeit";
   return kind === "thesis" ? name : `${name}: Themenwahl`;
 }
 
@@ -123,7 +138,8 @@ export function isPhaseKind(kind: DateKind): kind is PhaseKind {
 /** What an event is in a list or the month: one of the chips' four kinds, or a phase. */
 export type DateKind = EventKind | "deadline" | PhaseKind;
 
-type KindFacts = Pick<StudyEvent, "category" | "interimTest" | "start"> & Partial<Pick<StudyEvent, "end" | "moduleCode">>;
+type KindFacts = Pick<StudyEvent, "category" | "interimTest" | "start"> &
+  Partial<Pick<StudyEvent, "end" | "moduleCode">>;
 
 /**
  * Calendar colour group of an event; deadlines draw in `warn`, interim tests with teaching (design.md), as in Prüfungen. An exam

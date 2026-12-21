@@ -38,10 +38,14 @@ export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind
   const { today } = useNow();
   if (!cards.length) return null;
   const reset = (card: NoteCard) =>
-    Alert.alert("Lernstand zurücksetzen?", "Die Karte kommt wieder als neue Karte. Ihre Bewertungen bleiben in der Statistik.", [
-      { text: "Abbrechen", style: "cancel" },
-      { text: "Zurücksetzen", style: "destructive", onPress: () => void actions.setCard(card.cardId, "reset") },
-    ]);
+    Alert.alert(
+      "Lernstand zurücksetzen?",
+      "Die Karte kommt wieder als neue Karte. Ihre Bewertungen bleiben in der Statistik.",
+      [
+        { text: "Abbrechen", style: "cancel" },
+        { text: "Zurücksetzen", style: "destructive", onPress: () => void actions.setCard(card.cardId, "reset") },
+      ],
+    );
   return (
     <Card label="Lernstand">
       {cards.map((card) => (
@@ -54,18 +58,33 @@ export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind
               {joinParts(card.lapses ? `${card.lapses}× vergessen` : null, card.leech ? "schwierig" : null)}
             </Txt>
           ) : null}
-          {[...card.reviews].reverse().slice(0, RECENT).map((review) => (
-            <Txt key={review.eventId} variant="small" tone="muted" tabular>
-              {joinParts(instant(review.t, today), RATING_LABEL[review.rating - 1])}
-            </Txt>
-          ))}
+          {[...card.reviews]
+            .reverse()
+            .slice(0, RECENT)
+            .map((review) => (
+              <Txt key={review.eventId} variant="small" tone="muted" tabular>
+                {joinParts(instant(review.t, today), RATING_LABEL[review.rating - 1])}
+              </Txt>
+            ))}
           <View style={styles.buttons}>
             {card.status === "suspended" || card.leech ? (
-              <Button label={card.status === "suspended" ? "Fortsetzen" : "Markierung entfernen"} small variant="quiet" onPress={() => void actions.setCard(card.cardId, "unsuspend")} />
+              <Button
+                label={card.status === "suspended" ? "Fortsetzen" : "Markierung entfernen"}
+                small
+                variant="quiet"
+                onPress={() => void actions.setCard(card.cardId, "unsuspend")}
+              />
             ) : (
-              <Button label="Aussetzen" small variant="quiet" onPress={() => void actions.setCard(card.cardId, "suspend")} />
+              <Button
+                label="Aussetzen"
+                small
+                variant="quiet"
+                onPress={() => void actions.setCard(card.cardId, "suspend")}
+              />
             )}
-            {card.reviews.length ? <Button label="Zurücksetzen" small variant="quiet" destructive onPress={() => reset(card)} /> : null}
+            {card.reviews.length ? (
+              <Button label="Zurücksetzen" small variant="quiet" destructive onPress={() => reset(card)} />
+            ) : null}
           </View>
         </View>
       ))}

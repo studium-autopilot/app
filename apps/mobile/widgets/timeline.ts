@@ -67,17 +67,23 @@ export function widgetTimelines(
   const until = berlinToUtc(addDays(from.date, DAYS), from.minute);
   const upcoming = (ms: number) => ms > now && ms <= until;
   const midnights = Array.from({ length: DAYS }, (_, i) => berlinToUtc(addDays(from.date, i + 1), 0));
-  const duePasses = dueChanges(snapshot, from, DAYS).map((t) => berlinToUtc(t.date, t.minute)).filter(upcoming);
+  const duePasses = dueChanges(snapshot, from, DAYS)
+    .map((t) => berlinToUtc(t.date, t.minute))
+    .filter(upcoming);
   const sessionEnds = snapshot.weeks
     .flatMap((week) => week.sessions)
     .filter((session) => !session.placeholder)
     .map((session) => berlinToUtc(session.date, session.endMinute))
     .filter(upcoming);
-  const sessionMoves = sessionChanges(snapshot).map((t) => berlinToUtc(t.date, t.minute)).filter(upcoming);
+  const sessionMoves = sessionChanges(snapshot)
+    .map((t) => berlinToUtc(t.date, t.minute))
+    .filter(upcoming);
   const learningDays = learning.cards.map((entry) => entry.from).filter(upcoming);
   return {
     next: timeline([now, ...midnights, ...duePasses], (at) => nextProps(snapshot, at, colours, sizes)),
-    today: timeline([now, ...midnights, ...duePasses, ...sessionEnds], (at) => todayProps(snapshot, at, colours, sizes)),
+    today: timeline([now, ...midnights, ...duePasses, ...sessionEnds], (at) =>
+      todayProps(snapshot, at, colours, sizes),
+    ),
     week: timeline([now, ...midnights], (at) => weekProps(snapshot, at, colours, sizes.large)),
     nextClass: timeline([now, ...midnights, ...sessionMoves], (at) => classProps(snapshot, at)),
     learn: timeline([now, ...midnights, ...learningDays], (_, ms) => learnAt(learning, ms, colours)),

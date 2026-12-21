@@ -14,7 +14,15 @@ export function setChapter(actions: AppActions, moduleCode: ModuleCode, chapter:
 }
 
 /** One chapter: understood as a whole or by sub-chapter, its days and its textbook link. */
-export function ChapterSheet({ moduleCode, chapter, onClose }: { moduleCode: ModuleCode; chapter: PlanChapter | null; onClose: () => void }) {
+export function ChapterSheet({
+  moduleCode,
+  chapter,
+  onClose,
+}: {
+  moduleCode: ModuleCode;
+  chapter: PlanChapter | null;
+  onClose: () => void;
+}) {
   const actions = useActions();
   const { today } = useNow();
   return (
@@ -24,7 +32,12 @@ export function ChapterSheet({ moduleCode, chapter, onClose }: { moduleCode: Mod
           <RowGroup>
             <Row
               title="Ganzes Kapitel verstanden"
-              end={{ kind: "check", checked: chapter.share >= 1, onToggle: () => setChapter(actions, moduleCode, chapter, chapter.share < 1), label: "Kapitel abhaken" }}
+              end={{
+                kind: "check",
+                checked: chapter.share >= 1,
+                onToggle: () => setChapter(actions, moduleCode, chapter, chapter.share < 1),
+                label: "Kapitel abhaken",
+              }}
             />
           </RowGroup>
           {chapter.parts.length ? (
@@ -33,7 +46,12 @@ export function ChapterSheet({ moduleCode, chapter, onClose }: { moduleCode: Mod
                 <Row
                   key={part.key}
                   title={`${part.number} ${part.title}`}
-                  end={{ kind: "check", checked: part.done, onToggle: () => void actions.setUnderstood(moduleCode, part.key, !part.done), label: "Unterkapitel abhaken" }}
+                  end={{
+                    kind: "check",
+                    checked: part.done,
+                    onToggle: () => void actions.setUnderstood(moduleCode, part.key, !part.done),
+                    label: "Unterkapitel abhaken",
+                  }}
                 />
               ))}
             </RowGroup>
@@ -41,12 +59,21 @@ export function ChapterSheet({ moduleCode, chapter, onClose }: { moduleCode: Mod
           <RowGroup>
             <Row title="Fällig bis" end={{ kind: "value", text: shortDate(chapter.due, today) }} />
             <Row title="Zeit" end={{ kind: "value", text: minutes(chapter.minutes) }} />
-            {chapter.lectureDate ? <Row title="Vorlesung" end={{ kind: "value", text: shortDate(chapter.lectureDate, today) }} /> : null}
-            {chapter.interimTestDate ? <Row title="Zwischentest" end={{ kind: "value", text: shortDate(chapter.interimTestDate, today) }} /> : null}
+            {chapter.lectureDate ? (
+              <Row title="Vorlesung" end={{ kind: "value", text: shortDate(chapter.lectureDate, today) }} />
+            ) : null}
+            {chapter.interimTestDate ? (
+              <Row title="Zwischentest" end={{ kind: "value", text: shortDate(chapter.interimTestDate, today) }} />
+            ) : null}
           </RowGroup>
           {chapter.url ? (
             <RowGroup>
-              <Row title="Im Lehrbuch lesen" symbol={{ name: "book" }} end={{ kind: "node", node: <SafariEnd /> }} onPress={() => void Linking.openURL(chapter.url!)} />
+              <Row
+                title="Im Lehrbuch lesen"
+                symbol={{ name: "book" }}
+                end={{ kind: "node", node: <SafariEnd /> }}
+                onPress={() => void Linking.openURL(chapter.url!)}
+              />
             </RowGroup>
           ) : null}
         </>

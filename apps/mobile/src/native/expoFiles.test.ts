@@ -3,7 +3,9 @@ import type { FolderItem, StudentFolder } from "./documentFiles";
 import { containerUri, createExpoFiles } from "./expoFiles";
 
 // Node has no expo-file-system; the student's folder goes through the document-files module, stubbed below.
-const handles = vi.hoisted(() => ({ opened: [] as { uri: string; mode: string; written: number[][]; closed: boolean }[] }));
+const handles = vi.hoisted(() => ({
+  opened: [] as { uri: string; mode: string; written: number[][]; closed: boolean }[],
+}));
 
 vi.mock("expo-file-system", () => {
   class Stub {
@@ -24,7 +26,16 @@ vi.mock("expo-file-system", () => {
     }
   }
   const FileMode = { WriteOnly: "w" };
-  return { Directory: Stub, File: Stub, FileMode, Paths: { document: { uri: "file:///app/Documents/" }, cache: { uri: "file:///app/Caches/" }, info: () => ({ exists: false }) } };
+  return {
+    Directory: Stub,
+    File: Stub,
+    FileMode,
+    Paths: {
+      document: { uri: "file:///app/Documents/" },
+      cache: { uri: "file:///app/Caches/" },
+      info: () => ({ exists: false }),
+    },
+  };
 });
 
 function stubFolder(present: Set<string>): StudentFolder & { placed: [string, string][] } {
@@ -87,18 +98,36 @@ describe("a download written in chunks", () => {
     await writer.write(new Uint8Array([3]));
     await writer.close();
     await expect(writer.write(new Uint8Array([4]))).rejects.toThrow("closed");
-    expect(handles.opened).toEqual([{ uri: "file:///app/Caches/tmp/document-sync/1.part", mode: "w", written: [[1, 2], [3]], closed: true }]);
+    expect(handles.opened).toEqual([
+      { uri: "file:///app/Caches/tmp/document-sync/1.part", mode: "w", written: [[1, 2], [3]], closed: true },
+    ]);
   });
 });
 
 describe("a path's URI", () => {
-  const roots = { documents: "file:///app/Documents/", device: "file:///app/Documents/", iCloud: null, cache: "file:///app/Caches/" };
+  const roots = {
+    documents: "file:///app/Documents/",
+    device: "file:///app/Documents/",
+    iCloud: null,
+    cache: "file:///app/Caches/",
+  };
 
   it("stays below its root: no empty, dot, backslash or control-character segment, and no root named by an object's prototype", () => {
     expect(containerUri("Documents/S100 Mathe/a.pdf", roots)).toBe("file:///app/Documents/S100%20Mathe/a.pdf");
     expect(containerUri("tmp/document-sync/1.part", roots)).toBe("file:///app/Caches/tmp/document-sync/1.part");
     const unsafe = ["Documents/a\\..\\x", "Documents/a\nb", "Documents/a\u007fb"];
-    for (const path of ["Documents/../Library/x", "Documents/a/../../x", "Documents/./x", "Documents//x", "Documents/a/", "tmp/..", ...unsafe, "constructor/x", "__proto__/x", "toString"]) {
+    for (const path of [
+      "Documents/../Library/x",
+      "Documents/a/../../x",
+      "Documents/./x",
+      "Documents//x",
+      "Documents/a/",
+      "tmp/..",
+      ...unsafe,
+      "constructor/x",
+      "__proto__/x",
+      "toString",
+    ]) {
       expect(() => containerUri(path, roots), path).toThrow();
     }
     expect(() => containerUri("iCloud/x", roots)).toThrow("iCloud Drive is off");
@@ -108,7 +137,10 @@ describe("a path's URI", () => {
 describe("a download the sync keeps in place", () => {
   it("leaves the backup as one moved in from tmp/ does: in the device's folder only", async () => {
     const excluded: string[] = [];
-    const files = createExpoFiles({ folder: stubFolder(new Set()), excludeFromBackup: async (uris) => void excluded.push(...uris) });
+    const files = createExpoFiles({
+      folder: stubFolder(new Set()),
+      excludeFromBackup: async (uris) => void excluded.push(...uris),
+    });
     await files.adopt("Documents/S100 Mathe/S100 Folien.pdf");
     expect(excluded).toEqual(["file:///app/Documents/S100%20Mathe/S100%20Folien.pdf"]);
     files.setDocumentsRoot("icloud", "file:///iCloud/Documents/");

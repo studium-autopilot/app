@@ -39,7 +39,9 @@ export function historySummary(history: readonly HistoryDay[], days: number, lab
   const shown = history.slice(-days);
   const reviews = shown.reduce((n, d) => n + d.reviews, 0);
   const active = shown.filter((d) => d.reviews).length;
-  return reviews ? `${label}: ${count(reviews, "Karte", "Karten")} an ${count(active, "Tag", "Tagen")}` : `${label}: nichts gelernt`;
+  return reviews
+    ? `${label}: ${count(reviews, "Karte", "Karten")} an ${count(active, "Tag", "Tagen")}`
+    : `${label}: nichts gelernt`;
 }
 
 /**
@@ -65,7 +67,9 @@ export function forecastDayText(forecast: readonly number[], index: number, toda
  * the chart).
  */
 export function forecastAxis(length: number, today: IsoDate): { index: number; text: string }[] {
-  return [0, 7, 14, 21, 28].filter((i) => i <= length * 0.8).map((index) => ({ index, text: index === 0 ? "heute" : dayMonth(addDays(today, index)) }));
+  return [0, 7, 14, 21, 28]
+    .filter((i) => i <= length * 0.8)
+    .map((index) => ({ index, text: index === 0 ? "heute" : dayMonth(addDays(today, index)) }));
 }
 
 export interface StatFigure {
@@ -82,8 +86,16 @@ export function statFigures(stats: CollectionStats, desiredRetention: number): S
   const { today, retention, forecast } = stats;
   const week = forecast.slice(1, 8).reduce((n, x) => n + x, 0);
   const figures: (StatFigure | null)[] = [
-    today.reviews ? { label: "heute", value: String(today.reviews), sub: `${percent(today.correct / today.reviews)} gewusst` } : null,
-    retention.total ? { label: "behalten", value: percent(retention.correct / retention.total), sub: `Ziel ${percent(desiredRetention)}` } : null,
+    today.reviews
+      ? { label: "heute", value: String(today.reviews), sub: `${percent(today.correct / today.reviews)} gewusst` }
+      : null,
+    retention.total
+      ? {
+          label: "behalten",
+          value: percent(retention.correct / retention.total),
+          sub: `Ziel ${percent(desiredRetention)}`,
+        }
+      : null,
     week ? { label: "morgen fällig", value: String(forecast[1] ?? 0), sub: `7 Tage: ${week}` } : null,
     stats.streak ? { label: "Tage in Folge", value: String(stats.streak) } : null,
   ];
@@ -111,12 +123,15 @@ export function sessionMinutes(due: DueCounts, history: readonly HistoryDay[], l
   return answers ? Math.ceil((secondsPerCard(history) * answers) / 60) : 0;
 }
 
-
 /**
  * Karteikarten's head line under "Lernen": today's counts and how long they take ("6 fällig · 10 neu · etwa 9 Min."); with
  * nothing left, when the next cards come ("morgen 2 Karten", "in 7 Tagen 5 Karten", "nichts in den nächsten 7 Tagen").
  */
-export function todayLine(due: DueCounts, forecast: readonly number[], minutes: number): { done: boolean; text: string } {
+export function todayLine(
+  due: DueCounts,
+  forecast: readonly number[],
+  minutes: number,
+): { done: boolean; text: string } {
   if (due.new + due.learning + due.review) {
     return { done: false, text: joinParts(cardKinds(due), minutes ? `etwa ${count(minutes, "Min.", "Min.")}` : null) };
   }
@@ -124,7 +139,11 @@ export function todayLine(due: DueCounts, forecast: readonly number[], minutes: 
   const week = forecast.slice(1, 8).reduce((n, x) => n + x, 0);
   return {
     done: true,
-    text: tomorrow ? `morgen ${count(tomorrow, "Karte", "Karten")}` : week ? `in 7 Tagen ${count(week, "Karte", "Karten")}` : "nichts in den nächsten 7 Tagen",
+    text: tomorrow
+      ? `morgen ${count(tomorrow, "Karte", "Karten")}`
+      : week
+        ? `in 7 Tagen ${count(week, "Karte", "Karten")}`
+        : "nichts in den nächsten 7 Tagen",
   };
 }
 
@@ -143,5 +162,8 @@ export function maturity(stats: CollectionStats): { kind: MaturityKind; label: s
 
 /** The cards outside the maturity bar: "2 ausgesetzt · 5 pausiert" ("schwierig" is the deck card's, next to Üben). */
 export function asideText(stats: CollectionStats): string {
-  return joinParts(stats.inventory.suspended ? `${stats.inventory.suspended} ausgesetzt` : null, stats.inventory.paused ? `${stats.inventory.paused} pausiert` : null);
+  return joinParts(
+    stats.inventory.suspended ? `${stats.inventory.suspended} ausgesetzt` : null,
+    stats.inventory.paused ? `${stats.inventory.paused} pausiert` : null,
+  );
 }

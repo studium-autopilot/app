@@ -41,7 +41,12 @@ async function check(log: (line: string) => void): Promise<void> {
   log(`SMTP: ${(await until(smtp, (l) => l.startsWith("220 "))).join(" | ")}`);
   await smtp.write(encode("EHLO studium-autopilot.invalid\r\n"));
   const plain = await until(smtp, (l) => l.startsWith("250 "));
-  log(joinParts(`SMTP plain: STARTTLS ${plain.some((l) => l.includes("STARTTLS"))}`, `AUTH ${plain.some((l) => l.includes("AUTH"))}`));
+  log(
+    joinParts(
+      `SMTP plain: STARTTLS ${plain.some((l) => l.includes("STARTTLS"))}`,
+      `AUTH ${plain.some((l) => l.includes("AUTH"))}`,
+    ),
+  );
   await smtp.write(encode("STARTTLS\r\n"));
   log(`SMTP: ${(await until(smtp, (l) => /^\d{3} /.test(l))).join(" | ")}`);
   await smtp.startTls();

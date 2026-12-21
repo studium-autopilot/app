@@ -11,6 +11,11 @@
     "canary:bundle": "esbuild tools/canary.ts --bundle --platform=node --format=esm --outfile=dist/canary.mjs",
     "mail-probe:bundle": "esbuild tools/mailProbe.ts --bundle --platform=node --format=esm --outfile=dist/mail-probe.mjs"
   },
-  "dependencies": { "@studium-autopilot/core": "workspace:*" },
-  "devDependencies": { "esbuild": "0.28.2", "vitest": "^5.1.0" }
+  "dependencies": {
+    "@studium-autopilot/core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "vitest": "^5.1.0"
+  }
 }

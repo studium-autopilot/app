@@ -14,11 +14,7 @@ export function PlanHeadline({ state }: { state: Standing }) {
   return (
     <View style={styles.headline} accessibilityRole="header" onLayout={line.onLayout}>
       <Txt variant="metric">{state.headline}</Txt>
-      {state.lead ? (
-        <Txt tone="muted">
-          {keepParts(state.lead, undefined, line.room())}
-        </Txt>
-      ) : null}
+      {state.lead ? <Txt tone="muted">{keepParts(state.lead, undefined, line.room())}</Txt> : null}
     </View>
   );
 }

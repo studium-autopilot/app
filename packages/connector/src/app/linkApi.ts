@@ -18,7 +18,15 @@ import { OPEN_KIND } from "../attest/work";
 import { readKey } from "../bytes";
 import { DECK_DELETES_HEADER, DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
 import type { ServerDeps } from "../deps";
-import { emptyResponse, failResponse as fail, jsonResponse, readJsonBody as readJson, retryResponse, type HttpRequest, type HttpResponse } from "../http";
+import {
+  emptyResponse,
+  failResponse as fail,
+  jsonResponse,
+  readJsonBody as readJson,
+  retryResponse,
+  type HttpRequest,
+  type HttpResponse,
+} from "../http";
 import { hashSecret, isId, KEY_BYTES, randomId, tokenOwner, wrapKey } from "../keys";
 import { LIFETIMES } from "../oauth/grantTokens";
 import { serverOf } from "../oauth/params";
@@ -49,14 +57,18 @@ const DAY_MS = 86_400_000;
 const rateLimited = (seconds: number) => retryResponse(429, "rate_limited", seconds);
 
 /** The link whose credential the request carries: 401 for a wrong secret, 404 for a link that is gone (deleted or expired). */
-async function linkOf(deps: ServerDeps, request: HttpRequest): Promise<{ ok: true; link: LinkRecord } | { ok: false; response: HttpResponse }> {
+async function linkOf(
+  deps: ServerDeps,
+  request: HttpRequest,
+): Promise<{ ok: true; link: LinkRecord } | { ok: false; response: HttpResponse }> {
   const match = /^Bearer\s+(\S+)\s*$/i.exec(request.header("authorization") ?? "");
   const credential = match?.[1] ?? "";
   const id = tokenOwner(credential);
   if (id === null) return { ok: false, response: fail(401, "unauthorized") };
   const link = await deps.store.link(id);
   if (link === null) return { ok: false, response: fail(404, "not_found") };
-  if ((await hashSecret(deps.platform, credential)) !== link.credentialHash) return { ok: false, response: fail(401, "unauthorized") };
+  if ((await hashSecret(deps.platform, credential)) !== link.credentialHash)
+    return { ok: false, response: fail(401, "unauthorized") };
   return { ok: true, link };
 }
 
@@ -95,19 +107,22 @@ const announcesDecks = (request: HttpRequest) => request.header(DECKS_HEADER) ==
  * Only a store that keeps the plan inbox takes the announcement, and only for a link whose app shows decks (the plan tier lists
  * `send_flashcards` too, `tools/registry.ts`): elsewhere the link stays as it was.
  */
-const announcesPlan = (deps: ServerDeps, request: HttpRequest, decks: boolean) => decks && deps.store.plans !== undefined && request.header(PLAN_HEADER) === "1";
+const announcesPlan = (deps: ServerDeps, request: HttpRequest, decks: boolean) =>
+  decks && deps.store.plans !== undefined && request.header(PLAN_HEADER) === "1";
 /** Beside the plan, the app announced that it also deletes the decks a change names (`delete_flashcards`). */
 const announcesDeletes = (plan: boolean, request: HttpRequest) => plan && request.header(DECK_DELETES_HEADER) === "1";
 
 /** A 429 while the link may not have another code yet, else null. */
 function codeLimit(link: LinkRecord, now: number, day: string): HttpResponse | null {
-  if (link.codeDay !== null && now - link.pairedAt < CODE_EVERY_MS) return rateLimited(Math.ceil((link.pairedAt + CODE_EVERY_MS - now) / 1000));
+  if (link.codeDay !== null && now - link.pairedAt < CODE_EVERY_MS)
+    return rateLimited(Math.ceil((link.pairedAt + CODE_EVERY_MS - now) / 1000));
   return link.codeDay === day && link.codesToday >= CODES_PER_DAY ? rateLimited(3600) : null;
 }
 
 /** A 429 while the link may not upload yet, else null. */
 function uploadLimit(link: LinkRecord, now: number, day: string): HttpResponse | null {
-  if (link.lastUploadAt !== null && now - link.lastUploadAt < UPLOAD_EVERY_MS) return rateLimited(Math.ceil((link.lastUploadAt + UPLOAD_EVERY_MS - now) / 1000));
+  if (link.lastUploadAt !== null && now - link.lastUploadAt < UPLOAD_EVERY_MS)
+    return rateLimited(Math.ceil((link.lastUploadAt + UPLOAD_EVERY_MS - now) / 1000));
   return link.uploadDay === day && link.uploadsToday >= UPLOADS_PER_DAY ? rateLimited(3600) : null;
 }
 
@@ -121,7 +136,15 @@ async function issueCode(deps: ServerDeps, linkId: string, key: Uint8Array) {
   const wrapped = await wrapKey(deps.platform, pairingSecret(deps.platform, deps.pepper, code), "pairing", linkId, key);
   const expiresAt = now + LIFETIMES.pairing;
   const limits = { day: berlinToday(deps.clock), every: CODE_EVERY_MS, perDay: CODES_PER_DAY };
-  if (!(await deps.store.putPairing(await pairingLookup(deps.platform, deps.pepper, code), { linkId, key: wrapped, expiresAt }, now, limits))) return null;
+  if (
+    !(await deps.store.putPairing(
+      await pairingLookup(deps.platform, deps.pepper, code),
+      { linkId, key: wrapped, expiresAt },
+      now,
+      limits,
+    ))
+  )
+    return null;
   return { code: formatPairingCode(code), code_expires_at: expiresAt };
 }
 
@@ -133,7 +156,11 @@ async function challenge(deps: ServerDeps, request: HttpRequest): Promise<HttpRe
   const found = attesterFor(deps, readJson(request)?.kind);
   if (!found.ok) return fail(found.status, found.error);
   const issued = await issueChallenge(deps);
-  return jsonResponse(200, { challenge: issued.challenge, expires_at: issued.expiresAt, ...found.attester.terms }, { "cache-control": "no-store" });
+  return jsonResponse(
+    200,
+    { challenge: issued.challenge, expires_at: issued.expiresAt, ...found.attester.terms },
+    { "cache-control": "no-store" },
+  );
 }
 
 async function createLink(deps: ServerDeps, request: HttpRequest): Promise<HttpResponse> {
@@ -157,7 +184,15 @@ async function createLink(deps: ServerDeps, request: HttpRequest): Promise<HttpR
   const caps = { max: MAX_LINKS, day: Math.floor(now / DAY_MS), perDay: LINKS_PER_DAY, ...open };
   const challengeUntil = gate.id === null ? {} : { challengeUntil: now + CHALLENGE_MS };
   const plan = announcesPlan(deps, request, announcesDecks(request));
-  const link = { id, credentialHash, now, decks: announcesDecks(request), plan, deletes: announcesDeletes(plan, request), ...challengeUntil };
+  const link = {
+    id,
+    credentialHash,
+    now,
+    decks: announcesDecks(request),
+    plan,
+    deletes: announcesDeletes(plan, request),
+    ...challengeUntil,
+  };
   const created = await deps.store.createLink(link, caps);
   if (created === "used") return fail(409, "challenge_used");
   if (created === "full") {
@@ -172,7 +207,12 @@ async function createLink(deps: ServerDeps, request: HttpRequest): Promise<HttpR
   }
   const issued = await issueCode(deps, id, key);
   if (issued === null) return fail(404, "not_found");
-  return jsonResponse(201, { link_id: id, ...issued, connector_url: serverOf(request).resource, max_connections: MAX_GRANTS });
+  return jsonResponse(201, {
+    link_id: id,
+    ...issued,
+    connector_url: serverOf(request).resource,
+    max_connections: MAX_GRANTS,
+  });
 }
 
 async function newCode(deps: ServerDeps, request: HttpRequest, link: LinkRecord): Promise<HttpResponse> {
@@ -186,13 +226,17 @@ async function newCode(deps: ServerDeps, request: HttpRequest, link: LinkRecord)
   if (issued !== null) return jsonResponse(200, issued);
   // Refused as it was written: the link is gone, or another request got the code a moment before.
   const current = await deps.store.link(link.id);
-  return current === null ? fail(404, "not_found") : (codeLimit(current, now, day) ?? rateLimited(CODE_EVERY_MS / 1000));
+  return current === null
+    ? fail(404, "not_found")
+    : (codeLimit(current, now, day) ?? rateLimited(CODE_EVERY_MS / 1000));
 }
 
 async function upload(deps: ServerDeps, request: HttpRequest, link: LinkRecord): Promise<HttpResponse> {
   const blob = request.bytes;
-  if (blob === undefined || blob.length > MAX_SNAPSHOT_BYTES) return fail(blob === undefined ? 400 : 413, blob === undefined ? "invalid_request" : "too_large");
-  if (blob.length < MIN_SNAPSHOT_BYTES || !SNAPSHOT_VERSIONS.includes(blob[0] as number)) return fail(400, "invalid_request");
+  if (blob === undefined || blob.length > MAX_SNAPSHOT_BYTES)
+    return fail(blob === undefined ? 400 : 413, blob === undefined ? "invalid_request" : "too_large");
+  if (blob.length < MIN_SNAPSHOT_BYTES || !SNAPSHOT_VERSIONS.includes(blob[0] as number))
+    return fail(400, "invalid_request");
   const now = deps.clock.now();
   const day = berlinToday(deps.clock);
   const limited = uploadLimit(link, now, day);
@@ -200,7 +244,9 @@ async function upload(deps: ServerDeps, request: HttpRequest, link: LinkRecord):
   if (!(await deps.store.saveSnapshot(link.id, blob, now, { day, every: UPLOAD_EVERY_MS, perDay: UPLOADS_PER_DAY }))) {
     // Refused as it was written: the link is gone, or another upload went in a moment before.
     const current = await deps.store.link(link.id);
-    return current === null ? fail(404, "not_found") : (uploadLimit(current, now, day) ?? rateLimited(UPLOAD_EVERY_MS / 1000));
+    return current === null
+      ? fail(404, "not_found")
+      : (uploadLimit(current, now, day) ?? rateLimited(UPLOAD_EVERY_MS / 1000));
   }
   return jsonResponse(200, { uploaded: now, ...(await listing(deps, link)) });
 }
@@ -208,7 +254,8 @@ async function upload(deps: ServerDeps, request: HttpRequest, link: LinkRecord):
 async function checked(deps: ServerDeps, link: LinkRecord): Promise<HttpResponse> {
   const now = deps.clock.now();
   // A heartbeat within a minute of the last says nothing new; the store doesn't write it, so a looping app costs no writes.
-  if (link.checkedAt === null || now - link.checkedAt >= UPLOAD_EVERY_MS) await deps.store.checked(link.id, now, UPLOAD_EVERY_MS);
+  if (link.checkedAt === null || now - link.checkedAt >= UPLOAD_EVERY_MS)
+    await deps.store.checked(link.id, now, UPLOAD_EVERY_MS);
   return jsonResponse(200, { checked: now, ...(await listing(deps, link)) });
 }
 
@@ -260,7 +307,8 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
     const plan = announcesPlan(deps, request, decks);
     const deletes = announcesDeletes(plan, request);
     if (link.decks !== decks) await deps.store.announceDecks(link.id, decks);
-    if (deps.store.announcePlan && ((link.plan ?? false) !== plan || (link.deletes ?? false) !== deletes)) await deps.store.announcePlan(link.id, plan, deletes);
+    if (deps.store.announcePlan && ((link.plan ?? false) !== plan || (link.deletes ?? false) !== deletes))
+      await deps.store.announcePlan(link.id, plan, deletes);
     link = await followFiles(deps, request, { ...link, decks, plan, deletes });
   }
   if (deckPath) return deckRoute(deps, request.method, deckPath[1] ?? "", link.id);
@@ -268,7 +316,11 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
   if (fileMethod) return fileRoute(deps, request, path, link);
   if (grantPath) {
     const id = grantPath[1] ?? "";
-    const done = isId(id) && (grantPath[2] ? await deps.store.acknowledge(id, link.id, deps.clock.now()) : await deps.store.deleteGrant(id, link.id));
+    const done =
+      isId(id) &&
+      (grantPath[2]
+        ? await deps.store.acknowledge(id, link.id, deps.clock.now())
+        : await deps.store.deleteGrant(id, link.id));
     return done ? emptyResponse(204) : fail(404, "not_found");
   }
   switch (route) {
@@ -288,7 +340,8 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
       return textRoute(deps, request, link);
     default:
       // The files' copies and the text pack first: an object that couldn't be deleted keeps its link, and the app asks again.
-      if (!(await removeFilesOf(deps, link.id)) || !(await removeTextOf(deps, link.id))) return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
+      if (!(await removeFilesOf(deps, link.id)) || !(await removeTextOf(deps, link.id)))
+        return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
       await deps.store.deleteLink(link.id);
       return emptyResponse(204);
   }

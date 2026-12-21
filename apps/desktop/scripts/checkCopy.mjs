@@ -52,7 +52,8 @@ const BUILD_LINE = (kind) => new RegExp(`^var \\w+ = "${kind}";$`, "gm");
  * The builds a `main.cjs` names (`SA_BUILD`, which esbuild writes as one top-level line, `src/main/launch.ts`): a release has
  * exactly `["release"]`, so it takes no launch switch whatever its exe is called.
  */
-export const buildKinds = (main) => [...main.matchAll(/^var \w+ = "(source|release|check)";$/gm)].map((match) => match[1]);
+export const buildKinds = (main) =>
+  [...main.matchAll(/^var \w+ = "(source|release|check)";$/gm)].map((match) => match[1]);
 
 /**
  * What keeps the check's copy from being the release but for `SA_BUILD`, as sentences; none when it is. `release` and `check` are
@@ -64,10 +65,12 @@ export function copyProblems(release, check) {
   for (const path of [...paths].sort()) {
     if (!release.files.has(path)) problems.push(`only in the check's copy: ${path}`);
     else if (!check.files.has(path)) problems.push(`only in the release: ${path}`);
-    else if (path !== "dist/main.cjs" && release.files.get(path) !== check.files.get(path)) problems.push(`differs: ${path}`);
+    else if (path !== "dist/main.cjs" && release.files.get(path) !== check.files.get(path))
+      problems.push(`differs: ${path}`);
   }
   const releaseLines = release.main.match(BUILD_LINE("release")) ?? [];
-  if (releaseLines.length !== 1) problems.push(`the release's main.cjs has ${releaseLines.length} SA_BUILD lines, not 1`);
+  if (releaseLines.length !== 1)
+    problems.push(`the release's main.cjs has ${releaseLines.length} SA_BUILD lines, not 1`);
   else if (release.main.replace(releaseLines[0], releaseLines[0].replace('"release"', '"check"')) !== check.main) {
     problems.push("main.cjs differs in more than SA_BUILD");
   }

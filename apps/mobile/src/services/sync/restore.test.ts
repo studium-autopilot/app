@@ -102,7 +102,8 @@ describe("a device restored from a backup", () => {
     await addDeck(later.rt, { title: "Mikro", moduleCode: null });
     await runSync(later.rt, cloud.backend());
     await closeRuntime(later.rt);
-    const files = () => [...cloud.files].filter(([path]) => path.startsWith(`${me}/`)).map(([path, file]) => [path, file.text]);
+    const files = () =>
+      [...cloud.files].filter(([path]) => path.startsWith(`${me}/`)).map(([path, file]) => [path, file.text]);
     const before = files();
     // Restored onto a new phone, whose first listings (the folder's, iCloud's own took too long) leave out its own files.
     const newEnv = createTestEnvironment();
@@ -126,8 +127,14 @@ describe("a device restored from a backup", () => {
     await runSync(ipad, cloud.backend());
     const minutes = async (rt: Runtime) => (await rated(rt)).map((t) => Math.round((t - T0) / MIN));
     const titles = (rt: Runtime) => rt.learning.decks.map((one) => one.title).sort();
-    expect([await minutes(restored), titles(restored)]).toEqual([[0, 1, 60], ["Makro", "Mikro", "Statistik"]]);
-    expect([await minutes(ipad), titles(ipad)]).toEqual([[0, 1, 60], ["Makro", "Mikro", "Statistik"]]);
+    expect([await minutes(restored), titles(restored)]).toEqual([
+      [0, 1, 60],
+      ["Makro", "Mikro", "Statistik"],
+    ]);
+    expect([await minutes(ipad), titles(ipad)]).toEqual([
+      [0, 1, 60],
+      ["Makro", "Mikro", "Statistik"],
+    ]);
   });
 
   it("takes the events of its own month file back as its own, so the file keeps them when it is written again", async () => {

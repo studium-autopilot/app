@@ -40,16 +40,25 @@ export type GroupMatch =
   | { kind: "no-code" }
   | { kind: "no-time" };
 
-const LONG_DAYS: Readonly<Record<string, number>> = { montag: 1, dienstag: 2, mittwoch: 3, donnerstag: 4, freitag: 5, samstag: 6 };
+const LONG_DAYS: Readonly<Record<string, number>> = {
+  montag: 1,
+  dienstag: 2,
+  mittwoch: 3,
+  donnerstag: 4,
+  freitag: 5,
+  samstag: 6,
+};
 const SHORT_DAYS: Readonly<Record<string, number>> = { mo: 1, di: 2, mi: 3, do: 4, fr: 5, sa: 6 };
 const LONG_DAY = /(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag)s?/gi;
 /** Short names only right before a time ("Mi. 8:00"), so "Do" in other words doesn't count. */
 const SHORT_DAY = /\b(Mo|Di|Mi|Do|Fr|Sa)\b\.?(?=\s*,?\s*\d)/gi;
-const SPAN = /(\d{1,2})(?:\s?([:.])\s?(\d{2}))?\s*(?:Uhr\s*)?(?:-|–|—|bis)\s*(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d|\.\d)/g;
+const SPAN =
+  /(\d{1,2})(?:\s?([:.])\s?(\d{2}))?\s*(?:Uhr\s*)?(?:-|–|—|bis)\s*(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d|\.\d)/g;
 const QUARTERS = ["00", "15", "30", "45"];
 const ROOM_WORD = /(?:Hörsaal|Hoersaal|Seminarraum|Übungsraum|Raum|HS|SR)(?![A-Za-zÄÖÜäöüß])/i;
 const ROOM_NUMBER = /[A-Z]?\s?\d+(?:[.,]\d+)?[A-Z]?/i;
-const NAME = /^\s*(Übungsgruppe|Tutoriengruppe|Tutorengruppe|Gruppe|Tutorium|Übung|Group|Tutorial)\s*(?:Nr\.?\s*)?(\d{1,3}[a-zA-Z]?)(?![\dA-Za-z])/i;
+const NAME =
+  /^\s*(Übungsgruppe|Tutoriengruppe|Tutorengruppe|Gruppe|Tutorium|Übung|Group|Tutorial)\s*(?:Nr\.?\s*)?(\d{1,3}[a-zA-Z]?)(?![\dA-Za-z])/i;
 
 /**
  * Weekday, time and room from an ILIAS group's title and description. Brackets are dropped first (they hold tutors' names, and
@@ -60,7 +69,10 @@ export function parseGroupSlot(text: string): GroupSlot | null {
   const plain = text.replace(/\([^()]*\)|\[[^\]]*\]/g, " ").replace(/\s+/g, " ");
   const days = new Set<number>();
   let firstDayEnd = -1;
-  for (const [pattern, names] of [[LONG_DAY, LONG_DAYS], [SHORT_DAY, SHORT_DAYS]] as const) {
+  for (const [pattern, names] of [
+    [LONG_DAY, LONG_DAYS],
+    [SHORT_DAY, SHORT_DAYS],
+  ] as const) {
     for (const match of plain.matchAll(pattern)) {
       const day = names[(match[1] ?? "").toLowerCase()];
       if (day === undefined) continue;
@@ -74,7 +86,8 @@ export function parseGroupSlot(text: string): GroupSlot | null {
   const spans = new Map<string, { start: number; end: number; after: number }>();
   for (const match of plain.slice(firstDayEnd).matchAll(SPAN)) {
     const span = spanOf(match);
-    if (span) spans.set(`${span.start}-${span.end}`, { ...span, after: firstDayEnd + (match.index ?? 0) + match[0].length });
+    if (span)
+      spans.set(`${span.start}-${span.end}`, { ...span, after: firstDayEnd + (match.index ?? 0) + match[0].length });
   }
   if (spans.size !== 1) return null;
   const [span] = [...spans.values()];
@@ -108,7 +121,12 @@ export function roomKey(room: string): string {
  * even beside a running group at its time. Only where they leave several does a running group win over cancelled ones; where
  * only cancelled ones fit, they are the candidates.
  */
-export function matchMyGroup(slot: GroupSlot | null, moduleCode: ModuleCode | null, semester: string, offers: readonly GroupOffer[]): GroupMatch {
+export function matchMyGroup(
+  slot: GroupSlot | null,
+  moduleCode: ModuleCode | null,
+  semester: string,
+  offers: readonly GroupOffer[],
+): GroupMatch {
   const match = matchAmong(slot, moduleCode, semester, offers);
   if (match.kind !== "ambiguous") return match;
   const running = offers.filter((offer) => !offer.cancelled && match.candidates.includes(offer.seriesId));
@@ -119,7 +137,12 @@ export function matchMyGroup(slot: GroupSlot | null, moduleCode: ModuleCode | nu
  * The offers hold real times; a text on the full hour ("10 - 12") may mean them c.t., so it also matches a quarter past to a
  * quarter to.
  */
-function matchAmong(slot: GroupSlot | null, moduleCode: ModuleCode | null, semester: string, offers: readonly GroupOffer[]): GroupMatch {
+function matchAmong(
+  slot: GroupSlot | null,
+  moduleCode: ModuleCode | null,
+  semester: string,
+  offers: readonly GroupOffer[],
+): GroupMatch {
   if (!moduleCode) return { kind: "no-code" };
   if (!slot) return { kind: "no-time" };
   const nominal = { ...slot, ct: slot.startMinute % 60 === 0 };

@@ -6,12 +6,25 @@ import { noteAfter, noteTells, refreshFiles, refreshShare, syncNoteOf, type Sync
 type Refresh = ConnectionsSnapshot["refresh"];
 
 const IDLE: Refresh = {
-  running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: null,
-  problem: null, closed: null,
+  running: false,
+  step: null,
+  progress: null,
+  connected: false,
+  downloaded: 0,
+  runs: 0,
+  counted: false,
+  watched: false,
+  outcome: null,
+  lastSuccessAt: null,
+  problem: null,
+  closed: null,
 };
 const running = (over: Partial<Refresh> = {}): Refresh => ({ ...IDLE, running: true, watched: true, ...over });
-const documents = (listed: number, toList: number, downloaded: number, queued: number): Partial<Refresh> =>
-  ({ connected: true, step: "documents", progress: { listed, toList, downloaded, queued } });
+const documents = (listed: number, toList: number, downloaded: number, queued: number): Partial<Refresh> => ({
+  connected: true,
+  step: "documents",
+  progress: { listed, toList, downloaded, queued },
+});
 
 /** Feeds the snapshots through `noteAfter` one after another, as the note's hook does, and returns every note shown. */
 function shownFor(refreshes: readonly Refresh[]): (SyncNote | null)[] {
@@ -29,7 +42,12 @@ function shownFor(refreshes: readonly Refresh[]): (SyncNote | null)[] {
 describe("sync note", () => {
   it("is up from the start of a refresh the student asked for, waiting until ILIAS or Alma answered", () => {
     expect(syncNoteOf(running())).toEqual({ kind: "loading", share: null, files: null, count: null });
-    expect(syncNoteOf(running({ step: "central" }))).toEqual({ kind: "loading", share: null, files: null, count: null });
+    expect(syncNoteOf(running({ step: "central" }))).toEqual({
+      kind: "loading",
+      share: null,
+      files: null,
+      count: null,
+    });
     expect(syncNoteOf(running({ watched: false, step: "central" }))).toBeNull();
     expect(refreshRunningText(null)).toBe("Suche nach Neuem …");
   });
@@ -71,9 +89,16 @@ describe("sync note", () => {
   });
 
   it("keeps a count once shown in step with the downloads while a folder that came due is read", () => {
-    const notes = shownFor([running(), running(documents(10, 0, 5, 3)), running(documents(11, 1, 6, 2)), running(documents(12, 0, 7, 3))]);
+    const notes = shownFor([
+      running(),
+      running(documents(10, 0, 5, 3)),
+      running(documents(11, 1, 6, 2)),
+      running(documents(12, 0, 7, 3)),
+    ]);
     expect(notes.slice(1).map((note) => (note?.kind === "loading" ? note.files : undefined))).toEqual([
-      { done: 5, total: 8 }, { done: 6, total: 8 }, { done: 7, total: 10 },
+      { done: 5, total: 8 },
+      { done: 6, total: 8 },
+      { done: 7, total: 10 },
     ]);
   });
 
@@ -98,7 +123,11 @@ describe("sync note", () => {
   });
 
   it("starts afresh with the next refresh", () => {
-    const notes = shownFor([running(documents(5, 0, 5, 0)), { ...IDLE, watched: true, outcome: "done", downloaded: 5 }, running()]);
+    const notes = shownFor([
+      running(documents(5, 0, 5, 0)),
+      { ...IDLE, watched: true, outcome: "done", downloaded: 5 },
+      running(),
+    ]);
     expect(notes[1]).toEqual({ kind: "done", downloaded: 5 });
     expect(notes[2]).toEqual({ kind: "loading", share: null, files: null, count: null });
   });

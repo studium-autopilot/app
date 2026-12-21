@@ -21,7 +21,8 @@ export function partKey(moduleCode: string, semester: string, chapterNumber: str
  */
 const ID_SEGMENT = /^[0-9A-Za-z.]{1,12}$/;
 
-export const isChapterIdSegment = (value: unknown): value is string => typeof value === "string" && ID_SEGMENT.test(value);
+export const isChapterIdSegment = (value: unknown): value is string =>
+  typeof value === "string" && ID_SEGMENT.test(value);
 
 /** A chapter's (`3`) or sub-chapter's (`3/3.2`) id: its key without the module and semester; null for a key of another list. */
 export function chapterIdOf(moduleCode: string, semester: string, key: ChapterKey): string | null {

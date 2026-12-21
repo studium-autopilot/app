@@ -22,7 +22,9 @@ describe("pull phases", () => {
     expect(pullHolds("spinning", true, false)).toBe(false);
     expect(pullHolds("spinning", true, true)).toBe(true);
     // The refresh ended first: the phase is idle, the hold's timer goes with it.
-    expect(pullHolds(run([{ kind: "pulled" }, { kind: "ended", outcome: "done", noted: true }]), true, true)).toBe(false);
+    expect(pullHolds(run([{ kind: "pulled" }, { kind: "ended", outcome: "done", noted: true }]), true, true)).toBe(
+      false,
+    );
     // A page with a refresh of its own never holds.
     expect(pullHolds("spinning", false, true)).toBe(false);
   });
@@ -32,6 +34,13 @@ describe("pull phases", () => {
     const failed = run([{ kind: "pulled" }, { kind: "ended", outcome: "failed", noted: false }]);
     expect(failed).toBe("failed");
     expect(pullControl(failed)).toEqual({ refreshing: true, spinnerClear: true, cross: true });
-    expect(run([{ kind: "pulled" }, { kind: "ended", outcome: "failed", noted: false }, { kind: "elapsed" }, { kind: "elapsed" }])).toBe("idle");
+    expect(
+      run([
+        { kind: "pulled" },
+        { kind: "ended", outcome: "failed", noted: false },
+        { kind: "elapsed" },
+        { kind: "elapsed" },
+      ]),
+    ).toBe("idle");
   });
 });

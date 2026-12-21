@@ -42,7 +42,8 @@ export async function reloadAll(rt: Runtime): Promise<void> {
  * devices, and a later sign-in takes them over without a second copy.
  */
 export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Promise<void> {
-  if (!keepInICloud || rt.device.documentStorage.active !== "icloud") await removeDownloads(rt.documentStore, rt.deps.files);
+  if (!keepInICloud || rt.device.documentStorage.active !== "icloud")
+    await removeDownloads(rt.documentStore, rt.deps.files);
   await rt.indexing;
   await rt.search.clear();
   await rt.documentStore.clear();
@@ -71,7 +72,20 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   rt.downloading = new Set();
   rt.mensaLoading = new Set();
   rt.mensaLoads = new Map();
-  rt.refresh = { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null };
+  rt.refresh = {
+    running: false,
+    step: null,
+    progress: null,
+    connected: false,
+    downloaded: 0,
+    runs: 0,
+    counted: false,
+    watched: false,
+    outcome: null,
+    lastSuccessAt: null,
+    problem: null,
+    closed: null,
+  };
   await reloadAll(rt);
   rt.device = { ...rt.device, loginState: INITIAL_LOGIN_STATE };
 }

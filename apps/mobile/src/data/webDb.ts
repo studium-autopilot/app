@@ -10,8 +10,14 @@ let engine: ReturnType<typeof initSqlJs> | null = null;
 
 const withoutFts = (sql: string) =>
   sql
-    .replace(/CREATE VIRTUAL TABLE IF NOT EXISTS page USING fts5\([^)]*\)/, "CREATE TABLE IF NOT EXISTS page (text TEXT)")
-    .replace(/CREATE VIRTUAL TABLE IF NOT EXISTS word USING fts5vocab\([^)]*\)/, "CREATE TABLE IF NOT EXISTS word (term TEXT, doc INTEGER, cnt INTEGER)");
+    .replace(
+      /CREATE VIRTUAL TABLE IF NOT EXISTS page USING fts5\([^)]*\)/,
+      "CREATE TABLE IF NOT EXISTS page (text TEXT)",
+    )
+    .replace(
+      /CREATE VIRTUAL TABLE IF NOT EXISTS word USING fts5vocab\([^)]*\)/,
+      "CREATE TABLE IF NOT EXISTS word (term TEXT, doc INTEGER, cnt INTEGER)",
+    );
 
 export async function openWebDb(): Promise<Db> {
   engine ??= initSqlJs();

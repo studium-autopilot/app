@@ -15,7 +15,11 @@ export function useRefresh(scope: "all" | "documents" = "all", needsLogin = fals
   const read = useSnapshotReader();
   const told = useRef(true);
   const { running, watched, stored } = useSnapshotSelector(
-    (s) => ({ running: s.connections.refresh.running, watched: s.connections.refresh.watched, stored: s.connections.uniLogin.stored }),
+    (s) => ({
+      running: s.connections.refresh.running,
+      watched: s.connections.refresh.watched,
+      stored: s.connections.uniLogin.stored,
+    }),
     shallowEqual,
   );
   if (needsLogin && !stored) return { onRefresh: undefined, noted: false, noteUp: false };

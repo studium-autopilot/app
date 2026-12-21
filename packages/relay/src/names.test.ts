@@ -14,8 +14,16 @@ const SEALED_NAME =
 describe("pathIds and sealed names", () => {
   it("golden: produces fixed-length 296-char sealed names and deterministic pathId", async () => {
     expect(await pathIdOf(web, keys, FILE.device, FILE.name)).toEqual({ kind: "ok", pathId: PATH_ID });
-    expect(await sealName(golden(web, IV.name), keys, FILE)).toEqual({ kind: "sealed", pathId: PATH_ID, sealedName: SEALED_NAME });
-    expect(await openName(web, keys, FILE.space, PATH_ID, SEALED_NAME)).toEqual({ kind: "ok", device: FILE.device, name: FILE.name });
+    expect(await sealName(golden(web, IV.name), keys, FILE)).toEqual({
+      kind: "sealed",
+      pathId: PATH_ID,
+      sealedName: SEALED_NAME,
+    });
+    expect(await openName(web, keys, FILE.space, PATH_ID, SEALED_NAME)).toEqual({
+      kind: "ok",
+      device: FILE.device,
+      name: FILE.name,
+    });
     const month = await sealName(web, keys, MONTH);
     expect(month.kind === "sealed" && month.sealedName.length).toBe(296);
   });
@@ -30,7 +38,11 @@ describe("pathIds and sealed names", () => {
     const other = await keysOf(web, counting(0x11, 32));
     expect(await openName(web, keys, "space-2", PATH_ID, SEALED_NAME)).toEqual({ kind: "failed", reason: "auth" });
     expect(await openName(web, other, FILE.space, PATH_ID, SEALED_NAME)).toEqual({ kind: "failed", reason: "auth" });
-    expect([isPathId(PATH_ID), isPathId("Lz0-DocbA2IfI-Wmt5_02B"), isPathId("not-a-path")]).toEqual([true, false, false]);
+    expect([isPathId(PATH_ID), isPathId("Lz0-DocbA2IfI-Wmt5_02B"), isPathId("not-a-path")]).toEqual([
+      true,
+      false,
+      false,
+    ]);
     expect(await openName(web, keys, FILE.space, PATH_ID, "not base64!")).toEqual({ kind: "failed", reason: "format" });
     expect(await pathIdOf(web, keys, "d/1", FILE.name)).toEqual({ kind: "invalid", part: "device" });
   });

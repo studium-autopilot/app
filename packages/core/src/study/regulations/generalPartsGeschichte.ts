@@ -7,14 +7,26 @@
 import type { ExamProcedure, RuleSource } from "./types";
 
 /** Where the examinations office publishes the Philosophische Fakultät's ordinances, the programmes' own general parts included. */
-const PHIL_ORDINANCES = "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
-const geschichteBa = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Geschichtswissenschaft 2012", ref, page, kind: "ordinance", url: PHIL_ORDINANCES });
+const PHIL_ORDINANCES =
+  "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/";
+const geschichteBa = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Geschichtswissenschaft 2012",
+  ref,
+  page,
+  kind: "ordinance",
+  url: PHIL_ORDINANCES,
+});
 
 export const GESCHICHTE_GENERAL_PARTS: readonly ExamProcedure[] = [
   {
     id: "geschichte-ba2012",
     name: "AT B.A. Geschichtswissenschaft 2012",
-    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [geschichteBa("§ 33 Abs. 1 S. 3 und 4", "S. 558")] },
+    withdrawal: {
+      writtenWorkingDays: 1,
+      oralWorkingDays: 3,
+      saturdayCounts: false,
+      sources: [geschichteBa("§ 33 Abs. 1 S. 3 und 4", "S. 558")],
+    },
     illness: { sources: [geschichteBa("§ 33 Abs. 2", "S. 558")], certificate: null },
     noShow: { sources: [geschichteBa("§ 33 Abs. 1 und 3", "S. 558")] },
     retake: {
@@ -28,7 +40,12 @@ export const GESCHICHTE_GENERAL_PARTS: readonly ExamProcedure[] = [
       passedRepeatable: false,
       sources: [geschichteBa("§ 27 Abs. 1, 2 und 6", "S. 555 f.")],
     },
-    passing: { passedUpTo: 4, averageDecimals: 2, averageCut: true, sources: [geschichteBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 552, 555, 556 f.")] },
+    passing: {
+      passedUpTo: 4,
+      averageDecimals: 2,
+      averageCut: true,
+      sources: [geschichteBa("§ 22 Abs. 3 S. 2, § 26 Abs. 1, § 29 Abs. 2", "S. 552, 555, 556 f.")],
+    },
     inspection: { withinWeeks: 4, sources: [geschichteBa("§ 36 Abs. 2", "S. 560")] },
     reconsideration: null,
     disadvantage: { weeksBefore: null, sources: [geschichteBa("§ 18 Abs. 4", "S. 550")] },

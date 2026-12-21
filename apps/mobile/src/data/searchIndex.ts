@@ -31,8 +31,10 @@ export interface AppSearchIndex extends SearchIndex {
 
 export async function openSearchIndex(db: Db): Promise<AppSearchIndex> {
   await db.exec(SCHEMA);
-  const numberOf = async (tx: Db, id: string) => (await tx.get<{ number: number }>("SELECT number FROM document WHERE id = ?", [id]))?.number ?? null;
-  const dropPages = (tx: Db, number: number) => tx.run("DELETE FROM page WHERE rowid BETWEEN ? AND ?", [number * PAGES, number * PAGES + PAGES - 1]);
+  const numberOf = async (tx: Db, id: string) =>
+    (await tx.get<{ number: number }>("SELECT number FROM document WHERE id = ?", [id]))?.number ?? null;
+  const dropPages = (tx: Db, number: number) =>
+    tx.run("DELETE FROM page WHERE rowid BETWEEN ? AND ?", [number * PAGES, number * PAGES + PAGES - 1]);
 
   return {
     async versions() {
@@ -70,27 +72,42 @@ export async function openSearchIndex(db: Db): Promise<AppSearchIndex> {
       const number = await numberOf(db, id);
       if (number === null) return [];
       const last = Math.min(Math.max(0, Math.floor(count)), PAGES - 1);
-      const rows = await db.all<{ text: string }>("SELECT text FROM page WHERE rowid BETWEEN ? AND ? ORDER BY rowid", [number * PAGES + 1, number * PAGES + last]);
+      const rows = await db.all<{ text: string }>("SELECT text FROM page WHERE rowid BETWEEN ? AND ? ORDER BY rowid", [
+        number * PAGES + 1,
+        number * PAGES + last,
+      ]);
       return rows.map((row) => row.text);
     },
     allPages: async (id) => {
       const number = await numberOf(db, id);
       if (number === null) return [];
-      const rows = await db.all<{ text: string }>("SELECT text FROM page WHERE rowid BETWEEN ? AND ? ORDER BY rowid", [number * PAGES + 1, number * PAGES + PAGES - 1]);
+      const rows = await db.all<{ text: string }>("SELECT text FROM page WHERE rowid BETWEEN ? AND ? ORDER BY rowid", [
+        number * PAGES + 1,
+        number * PAGES + PAGES - 1,
+      ]);
       return rows.map((row) => row.text);
     },
     async pageCount(id) {
       const number = await numberOf(db, id);
       if (number === null) return null;
-      const row = await db.get<{ last: number | null }>("SELECT max(rowid) AS last FROM page WHERE rowid BETWEEN ? AND ?", [number * PAGES, number * PAGES + PAGES - 1]);
+      const row = await db.get<{ last: number | null }>(
+        "SELECT max(rowid) AS last FROM page WHERE rowid BETWEEN ? AND ?",
+        [number * PAGES, number * PAGES + PAGES - 1],
+      );
       return row?.last ? row.last - number * PAGES : null;
     },
     async wordsContaining(part, limit) {
-      const rows = await db.all<{ term: string }>("SELECT term FROM word WHERE instr(term, ?) > 0 ORDER BY doc DESC LIMIT ?", [part, limit]);
+      const rows = await db.all<{ term: string }>(
+        "SELECT term FROM word WHERE instr(term, ?) > 0 ORDER BY doc DESC LIMIT ?",
+        [part, limit],
+      );
       return rows.map((row) => row.term);
     },
     async wordsOfLength(min, max, limit) {
-      const rows = await db.all<{ term: string }>("SELECT term FROM word WHERE length(term) BETWEEN ? AND ? ORDER BY doc DESC LIMIT ?", [min, max, limit]);
+      const rows = await db.all<{ term: string }>(
+        "SELECT term FROM word WHERE length(term) BETWEEN ? AND ? ORDER BY doc DESC LIMIT ?",
+        [min, max, limit],
+      );
       return rows.map((row) => row.term);
     },
     async pages(groups, limit) {
@@ -101,7 +118,12 @@ export async function openSearchIndex(db: Db): Promise<AppSearchIndex> {
         "SELECT rowid, snippet(page, 0, ?, ?, '…', ?) AS snippet FROM page WHERE page MATCH ? ORDER BY rank LIMIT ?",
         [MARK_START, MARK_END, SNIPPET_WORDS, match, limit],
       );
-      const ids = new Map((await db.all<{ number: number; id: string }>("SELECT number, id FROM document")).map((row) => [row.number, row.id]));
+      const ids = new Map(
+        (await db.all<{ number: number; id: string }>("SELECT number, id FROM document")).map((row) => [
+          row.number,
+          row.id,
+        ]),
+      );
       return rows.flatMap((row): IndexedPage[] => {
         const documentId = ids.get(Math.floor(row.rowid / PAGES));
         return documentId === undefined ? [] : [{ documentId, page: row.rowid % PAGES, snippet: row.snippet }];

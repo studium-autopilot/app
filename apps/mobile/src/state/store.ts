@@ -50,7 +50,15 @@ import type { ConnectorActions, ConnectorSnapshot } from "./connector";
 import type { MirrorActions, MirrorSnapshot } from "./mirror";
 import type { RelayActions, RelayStatus } from "./relay";
 import { useSelectedSnapshot, type Equality } from "./selector";
-import type { AddedFiles, DocumentSearch, DocumentsSnapshot, DownloadOutcome, OwnFileRow, PickedUpload, PreparedFile } from "./documents";
+import type {
+  AddedFiles,
+  DocumentSearch,
+  DocumentsSnapshot,
+  DownloadOutcome,
+  OwnFileRow,
+  PickedUpload,
+  PreparedFile,
+} from "./documents";
 import type {
   DeckPatch,
   ImportPreview,
@@ -180,7 +188,15 @@ export interface DeviceSettings {
  * no room for this device's files (the student's iCloud storage, the relay's space), so its changes wait on it; "newer-app":
  * another device has a newer app version whose data this one can't read.
  */
-export type SyncProblem = "unavailable" | "offline" | "removed" | "no-key" | "paused" | "writes-paused" | "full" | "newer-app";
+export type SyncProblem =
+  | "unavailable"
+  | "offline"
+  | "removed"
+  | "no-key"
+  | "paused"
+  | "writes-paused"
+  | "full"
+  | "newer-app";
 
 export interface SyncStatus {
   /** This build can sync through this backend (iCloud: the app binary has the module); false: no sync and no switch. */
@@ -227,7 +243,8 @@ export interface AnsweredTrack {
   of: ProgrammeId;
 }
 
-export interface AppActions extends ConnectorActions, AssistantChangeActions, DeckArrivalActions, MirrorActions, RelayActions {
+export interface AppActions
+  extends ConnectorActions, AssistantChangeActions, DeckArrivalActions, MirrorActions, RelayActions {
   /**
    * The first start's last answers. The write checks the PO held then against this study start (`poForStart`) and keeps the
    * Variante only under the PO it was answered for.
@@ -393,7 +410,10 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
   /** "Eigene Liste löschen"; the list before. */
   deleteChapterList(id: { moduleCode: ModuleCode; semester: SemesterName }): Promise<OwnList | null>;
   /** Switch between the own and the central list, keep the own one, or move its plan start; how many ticks found no chapter. */
-  updateChapterList(id: { moduleCode: ModuleCode; semester: SemesterName }, patch: { active?: boolean; kept?: boolean; since?: IsoDate | null }): Promise<number>;
+  updateChapterList(
+    id: { moduleCode: ModuleCode; semester: SemesterName },
+    patch: { active?: boolean; kept?: boolean; since?: IsoDate | null },
+  ): Promise<number>;
   /** What the device has that reads as the module's chapters, best first (`services/chapterSuggestions.ts`); changes nothing. */
   chapterSuggestions(moduleCode: ModuleCode): Promise<ListSuggestion[]>;
 }

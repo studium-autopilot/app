@@ -13,19 +13,37 @@ import type { MailAttachment } from "./types";
 export type BodySource = "plain" | "html" | "none";
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
-  "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
-  "image/heic": "heic", "image/svg+xml": "svg", "text/plain": "txt", "text/html": "html", "text/calendar": "ics",
-  "text/csv": "csv", "application/zip": "zip", "application/msword": "doc", "application/vnd.ms-excel": "xls",
-  "application/vnd.ms-powerpoint": "ppt", "message/rfc822": "eml", "message/global": "eml",
+  "application/pdf": "pdf",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/gif": "gif",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/svg+xml": "svg",
+  "text/plain": "txt",
+  "text/html": "html",
+  "text/calendar": "ics",
+  "text/csv": "csv",
+  "application/zip": "zip",
+  "application/msword": "doc",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.ms-powerpoint": "ppt",
+  "message/rfc822": "eml",
+  "message/global": "eml",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
 };
 
-const declaredName = (part: BodyPart): string | null => part.dispositionParams.get("filename") || part.params.get("name") || null;
+const declaredName = (part: BodyPart): string | null =>
+  part.dispositionParams.get("filename") || part.params.get("name") || null;
 
 function isTextBody(part: BodyPart): boolean {
-  return (part.type === "text/plain" || part.type === "text/html") && part.disposition !== "attachment" && declaredName(part) === null;
+  return (
+    (part.type === "text/plain" || part.type === "text/html") &&
+    part.disposition !== "attachment" &&
+    declaredName(part) === null
+  );
 }
 
 /** The body part and what it is; `part` null when the mail has no readable text. */
@@ -33,8 +51,11 @@ export function chooseBody(root: BodyPart): { part: BodyPart | null; source: Bod
   const pick = (node: BodyPart, depth: number): BodyPart | null => {
     if (!node.type.startsWith("multipart/")) return isTextBody(node) ? node : null;
     if (depth > 32) return null;
-    const candidates = node.children.map((child) => pick(child, depth + 1)).filter((found): found is BodyPart => found !== null);
-    if (node.type === "multipart/alternative") return candidates.find((found) => found.type === "text/plain") ?? candidates[0] ?? null;
+    const candidates = node.children
+      .map((child) => pick(child, depth + 1))
+      .filter((found): found is BodyPart => found !== null);
+    if (node.type === "multipart/alternative")
+      return candidates.find((found) => found.type === "text/plain") ?? candidates[0] ?? null;
     return candidates[0] ?? null;
   };
   const part = pick(root, 0);

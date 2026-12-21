@@ -80,7 +80,11 @@ export function nextPullPhase(phase: PullPhase, event: PullEvent): PullPhase {
  * A partial refresh ends as a full one does: the spinner goes, the page's line names what stayed old.
  */
 export function pullControl(phase: PullPhase): { refreshing: boolean; spinnerClear: boolean; cross: boolean } {
-  return { refreshing: phase === "spinning" || phase === "failed", spinnerClear: phase === "failed" || phase === "closing", cross: phase === "failed" };
+  return {
+    refreshing: phase === "spinning" || phase === "failed",
+    spinnerClear: phase === "failed" || phase === "closing",
+    cross: phase === "failed",
+  };
 }
 
 /**

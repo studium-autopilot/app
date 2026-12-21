@@ -23,7 +23,10 @@ async function bundleOf(entry: string) {
     logLevel: "silent",
   });
   const output = Object.values(result.metafile.outputs).find((out) => out.entryPoint !== undefined);
-  return { inputs: Object.keys(result.metafile.inputs).map((path) => path.replace(/\\/g, "/")), exports: output?.exports ?? [] };
+  return {
+    inputs: Object.keys(result.metafile.inputs).map((path) => path.replace(/\\/g, "/")),
+    exports: output?.exports ?? [],
+  };
 }
 
 const DEMO = /packages\/demo\/|packages\/connector\/src\/demo\/|apps\/connector\/src\/(dev|devStore)\.ts/;
@@ -40,7 +43,11 @@ describe("the production bundle", () => {
     expect(inputs.filter((path) => DEMO.test(path)).length).toBeGreaterThan(3);
   }, 60_000);
 
-  it.each(["./worker.ts", "./dev.ts"])("%s exports default and nothing else, or workerd won't start it", async (entry) => {
-    expect((await bundleOf(entry)).exports).toEqual(["default"]);
-  }, 60_000);
+  it.each(["./worker.ts", "./dev.ts"])(
+    "%s exports default and nothing else, or workerd won't start it",
+    async (entry) => {
+      expect((await bundleOf(entry)).exports).toEqual(["default"]);
+    },
+    60_000,
+  );
 });

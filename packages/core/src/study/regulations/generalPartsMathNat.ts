@@ -8,7 +8,8 @@
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
-const SATZUNGEN = "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
+const SATZUNGEN =
+  "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
 
 interface Paragraphs {
   withdrawal: [string, string];
@@ -32,12 +33,26 @@ interface OwnPart {
   paragraphs: Paragraphs;
 }
 
-function ownPart({ id, name, url, writtenWorkingDays, oralWorkingDays, retakes, fromPrevious, paragraphs }: OwnPart): ExamProcedure {
+function ownPart({
+  id,
+  name,
+  url,
+  writtenWorkingDays,
+  oralWorkingDays,
+  retakes,
+  fromPrevious,
+  paragraphs,
+}: OwnPart): ExamProcedure {
   const source = ([ref, page]: [string, string]): RuleSource => ({ doc: name, ref, page, kind: "ordinance", url });
   return {
     id,
     name,
-    withdrawal: { writtenWorkingDays, oralWorkingDays, saturdayCounts: false, sources: [source(paragraphs.withdrawal)] },
+    withdrawal: {
+      writtenWorkingDays,
+      oralWorkingDays,
+      saturdayCounts: false,
+      sources: [source(paragraphs.withdrawal)],
+    },
     illness: { sources: [source(paragraphs.illness)], certificate: null },
     noShow: { sources: [source(paragraphs.noShow)] },
     retake: {

@@ -4,7 +4,24 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { Card, dayMonth, DenseRow, joinParts, keepParts, minutes, ProgressBar, RowGroup, SPACE, StepButton, TAP, Txt, useLayout, useTheme, useToast, weekdayShort } from "../../ui";
+import {
+  Card,
+  dayMonth,
+  DenseRow,
+  joinParts,
+  keepParts,
+  minutes,
+  ProgressBar,
+  RowGroup,
+  SPACE,
+  StepButton,
+  TAP,
+  Txt,
+  useLayout,
+  useTheme,
+  useToast,
+  weekdayShort,
+} from "../../ui";
 import { useCodeBlock } from "./useCodeBlock";
 import { todayProgress, todayRows, type TodayRow } from "./todayModel";
 import { TodayRest } from "./TodayRest";
@@ -43,7 +60,8 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
   const { pad } = useLayout();
   // Where the rest of the week begins in the card: what of `room` is left for it below.
   const [restTop, setRestTop] = useState<number | null>(null);
-  const restHeight = room !== undefined && restTop !== null ? Math.floor(room - restTop - StyleSheet.hairlineWidth) : null;
+  const restHeight =
+    room !== undefined && restTop !== null ? Math.floor(room - restTop - StyleSheet.hairlineWidth) : null;
   const rows = todayRows(plan, todos, today);
   const progress = todayProgress(plan);
   const check = ({ pick, done }: TodayRow) => {
@@ -52,19 +70,35 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     toast({ text: "Abgehakt.", action: { label: "Rückgängig", onPress: () => void actions.checkToday(pick, false) } });
   };
-  const step = (delta: number) => void actions.setDailyMinutes(Math.max(0, Math.min(MAX_DAILY_MINUTES, plan.minutes + delta)));
+  const step = (delta: number) =>
+    void actions.setDailyMinutes(Math.max(0, Math.min(MAX_DAILY_MINUTES, plan.minutes + delta)));
   const stepper = (
     <View style={styles.stepper}>
       <StepButton icon="minus" label="15 Minuten weniger" disabled={plan.minutes <= 0} onPress={() => step(-15)} />
       <Txt variant="rowTitle" tabular>
         {plan.minutes ? minutes(plan.minutes) : "keine"}
       </Txt>
-      <StepButton icon="plus" label="15 Minuten mehr" disabled={plan.minutes >= MAX_DAILY_MINUTES} onPress={() => step(15)} />
+      <StepButton
+        icon="plus"
+        label="15 Minuten mehr"
+        disabled={plan.minutes >= MAX_DAILY_MINUTES}
+        onPress={() => step(15)}
+      />
     </View>
   );
 
   return (
-    <Card label={heading ? undefined : dated ? joinParts("Heute lernen", `${weekdayShort(today)} ${dayMonth(today)}`) : "Heute lernen"} accessory={heading ? undefined : stepper} flush>
+    <Card
+      label={
+        heading
+          ? undefined
+          : dated
+            ? joinParts("Heute lernen", `${weekdayShort(today)} ${dayMonth(today)}`)
+            : "Heute lernen"
+      }
+      accessory={heading ? undefined : stepper}
+      flush
+    >
       {heading ? (
         <View style={[styles.head, { paddingHorizontal: pad }]}>
           <View style={styles.title} accessibilityRole="header">
@@ -90,11 +124,18 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
               key={row.pick.id}
               title={row.title}
               strike={row.done}
-              block={row.pick.moduleCode ? codeBlock(row.pick.moduleCode) : { symbol: "checklist", color: colors.muted }}
+              block={
+                row.pick.moduleCode ? codeBlock(row.pick.moduleCode) : { symbol: "checklist", color: colors.muted }
+              }
               // Ticked for today, a chapter still not understood stays overdue: the word stays, quiet, as the headline counts it.
               states={row.overdue ? [{ label: "überfällig", tone: row.done ? "neutral" : "warn" }] : undefined}
               meta={row.meta ? keepParts(row.meta) : undefined}
-              end={{ kind: "check", checked: row.done, onToggle: () => check(row), label: row.done ? "Nicht mehr abgehakt" : "Abhaken" }}
+              end={{
+                kind: "check",
+                checked: row.done,
+                onToggle: () => check(row),
+                label: row.done ? "Nicht mehr abgehakt" : "Abhaken",
+              }}
               roomy={heading}
               inline={heading}
             />
@@ -106,7 +147,9 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
         </Txt>
       )}
       {room !== undefined ? (
-        <View onLayout={(e) => setRestTop(e.nativeEvent.layout.y)}>{restHeight !== null && restHeight >= TAP ? <TodayRest height={restHeight} dated={dated} /> : null}</View>
+        <View onLayout={(e) => setRestTop(e.nativeEvent.layout.y)}>
+          {restHeight !== null && restHeight >= TAP ? <TodayRest height={restHeight} dated={dated} /> : null}
+        </View>
       ) : null}
     </Card>
   );

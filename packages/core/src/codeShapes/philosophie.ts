@@ -8,7 +8,16 @@ export const PHILOSOPHIE_SHAPES: readonly CodeShape[] = [
     department: "philosophie",
     pattern: "PHIL-(?:BE 0[1-9]|BA (?:0[1-9]|10)|BA_HF 1[12]|ME_0(?:1|2[ab]?|3))",
     inText: true,
-    examples: ["PHIL-BE 01", "PHIL-BE 09", "PHIL-BA 10", "PHIL-BA_HF 11", "PHIL-BA_HF 12", "PHIL-ME_01", "PHIL-ME_02b", "PHIL-ME_03"],
+    examples: [
+      "PHIL-BE 01",
+      "PHIL-BE 09",
+      "PHIL-BA 10",
+      "PHIL-BA_HF 11",
+      "PHIL-BA_HF 12",
+      "PHIL-ME_01",
+      "PHIL-ME_02b",
+      "PHIL-ME_03",
+    ],
   },
   {
     // The M.Ed. Masterarbeit PHIL-ME_04: 15 CP in the PO 2018, 18 CP with an oral exam in the PO 2026, whose catalog writes it

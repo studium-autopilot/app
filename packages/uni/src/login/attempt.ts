@@ -3,7 +3,14 @@ import type { Clock } from "@studium-autopilot/core";
 import type { ServiceId } from "../config";
 import type { AbortSignalLike } from "../http/transport";
 import type { Session } from "../http/session";
-import { INITIAL_LOGIN_STATE, decideAttempt, recordOutcome, type LoginState, type RefusalReason, type Trigger } from "./policy";
+import {
+  INITIAL_LOGIN_STATE,
+  decideAttempt,
+  recordOutcome,
+  type LoginState,
+  type RefusalReason,
+  type Trigger,
+} from "./policy";
 import type { Login, LoginOutcome } from "./types";
 
 /** Device-local storage of the login state (the app keeps it next to the credentials; never synced). */
@@ -31,8 +38,11 @@ export interface AttemptDeps {
 }
 
 export async function attemptLogin(deps: AttemptDeps): Promise<LoginAttempt> {
-  if (deps.login.service !== deps.session.service) throw new Error("attemptLogin: login and session belong to different services");
-  return attemptWithPolicy({ ...deps, service: deps.login.service }, () => deps.login.logIn(deps.session, deps.signal ?? null));
+  if (deps.login.service !== deps.session.service)
+    throw new Error("attemptLogin: login and session belong to different services");
+  return attemptWithPolicy({ ...deps, service: deps.login.service }, () =>
+    deps.login.logIn(deps.session, deps.signal ?? null),
+  );
 }
 
 export interface PolicyDeps {
