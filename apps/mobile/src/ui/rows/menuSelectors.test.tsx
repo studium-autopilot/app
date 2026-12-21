@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { press, renderUi } from "../testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
@@ -7,10 +7,16 @@ vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
 
-const sheetSpy = vi.hoisted(() => ({
+const mocks = vi.hoisted(() => ({
   showActionSheet: vi.fn(),
+  escapeRegistrations: [] as Array<{ onEscape: () => void; enabled: boolean }>,
 }));
-vi.mock("../chrome/actionSheet", () => ({ showActionSheet: sheetSpy.showActionSheet }));
+vi.mock("../chrome/actionSheet", () => ({ showActionSheet: mocks.showActionSheet }));
+vi.mock("../chrome/useEscape", () => ({
+  useEscape: (onEscape: () => void, enabled = true) => {
+    mocks.escapeRegistrations.push({ onEscape, enabled });
+  },
+}));
 
 import { MenuButton } from "./MenuButton";
 import { chooseInSheet, MenuPopover } from "./MenuPopover";
@@ -21,9 +27,18 @@ const OPTIONS = [
   { key: "resit", label: "Nachholtermin" },
 ] as const;
 
+const WEEK_OPTIONS = [
+  { key: "full", label: "Volle Zeit" },
+  { key: "half", label: "Halbe Zeit" },
+] as const;
+
+afterEach(() => {
+  mocks.showActionSheet.mockReset();
+  mocks.escapeRegistrations.length = 0;
+});
+
 describe("MenuRow, MenuButton, and MenuPopover", () => {
-  it("MenuRow renders trigger accessibility attributes and opens action sheet on compact Android", () => {
-    sheetSpy.showActionSheet.mockReset();
+  it("MenuRow renders trigger attributes, opens action sheet on compact Android, and suppresses duplicate/cancel selection", () => {
     const onChange = vi.fn();
     const tree = renderUi(<MenuRow title="Prüfung" value="main" options={OPTIONS} onChange={onChange} detail="Ersttermin" />, {
       os: "android",
@@ -35,13 +50,12 @@ describe("MenuRow, MenuButton, and MenuPopover", () => {
     expect(trigger.props["aria-expanded"]).toBe(false);
 
     press(trigger);
-    expect(sheetSpy.showActionSheet).toHaveBeenCalledTimes(1);
-    const [config, callback] = sheetSpy.showActionSheet.mock.calls[0] as [
+    expect(mocks.showActionSheet).toHaveBeenCalledTimes(1);
+    const [config, callback] = mocks.showActionSheet.mock.calls[0] as [
       { title: string; options: string[]; cancelButtonIndex: number },
       (i: number) => void,
     ];
     expect(config).toEqual({ title: "Prüfung", options: ["✓ Haupttermin", "Nachholtermin", "Abbrechen"], cancelButtonIndex: 2 });
-    // Picking the current value or cancel suppresses onChange; picking a different option invokes it.
     callback(0);
     callback(2);
     expect(onChange).not.toHaveBeenCalled();
@@ -49,70 +63,88 @@ describe("MenuRow, MenuButton, and MenuPopover", () => {
     expect(onChange).toHaveBeenCalledWith("resit");
   });
 
-  it("MenuButton renders hushed clock icon for quiet value and label text otherwise", () => {
+  it("MenuButton renders hushed/active labels and opens action sheet on compact Android with selection & cancellation", () => {
     const onChange = vi.fn();
-    const quietTree = renderUi(<MenuButton label="Wochenzeit" value="full" quiet="full" options={[{ key: "full", label: "Volle Zeit" }, { key: "half", label: "Halbe Zeit" }]} onChange={onChange} />, {
-      os: "web",
-    });
-    expect(quietTree.findByRole("button").props.accessibilityLabel).toBe("Wochenzeit Volle Zeit");
+    const quietTree = renderUi(
+      <MenuButton label="Wochenzeit" value="full" quiet="full" options={WEEK_OPTIONS} onChange={onChange} />,
+      { os: "android", width: 393 },
+    );
+    const trigger = quietTree.findByRole("button");
+    expect(trigger.props.accessibilityLabel).toBe("Wochenzeit Volle Zeit");
     expect(quietTree.text()).not.toContain("Volle Zeit");
 
-    const activeTree = renderUi(<MenuButton label="Wochenzeit" value="half" quiet="full" options={[{ key: "full", label: "Volle Zeit" }, { key: "half", label: "Halbe Zeit" }]} onChange={onChange} />, {
-      os: "web",
-    });
+    press(trigger);
+    expect(mocks.showActionSheet).toHaveBeenCalledTimes(1);
+    const [, cb] = mocks.showActionSheet.mock.calls[0] as [unknown, (i: number) => void];
+    cb(0); // current value suppressed
+    cb(2); // cancel suppressed
+    expect(onChange).not.toHaveBeenCalled();
+    cb(1);
+    expect(onChange).toHaveBeenCalledWith("half");
+
+    const activeTree = renderUi(
+      <MenuButton label="Wochenzeit" value="half" quiet="full" options={WEEK_OPTIONS} onChange={onChange} />,
+      { os: "web" },
+    );
     expect(activeTree.text()).toContain("Halbe Zeit");
   });
 
-  it("MenuPopover renders a named modal dialog, excludes the scrim from Tab order, and suppresses duplicate selection", () => {
-    const onSelect = vi.fn();
-    const onClose = vi.fn();
-    const closed = renderUi(
-      <MenuPopover open={false} label="Prüfung" anchor={null} options={OPTIONS} value="main" onSelect={onSelect} onClose={onClose} />,
+  it("MenuPopover names the outer Modal, avoids nested dialog roles, excludes scrim from Tab order, and handles multiple mounted popovers", () => {
+    const onSelect1 = vi.fn();
+    const onClose1 = vi.fn();
+    const onSelect2 = vi.fn();
+    const onClose2 = vi.fn();
+
+    const tree = renderUi(
+      <>
+        <MenuPopover open={false} label="Erster" anchor={null} options={OPTIONS} value="main" onSelect={onSelect1} onClose={onClose1} />
+        <MenuPopover
+          open
+          label="Prüfung"
+          anchor={{ top: 100, bottom: 144, left: 20, right: 320 }}
+          options={OPTIONS}
+          value="main"
+          onSelect={onSelect2}
+          onClose={onClose2}
+        />
+      </>,
       { os: "web" },
     );
-    expect(closed.findAllByType("Modal")).toHaveLength(0);
 
-    const openTree = renderUi(
-      <MenuPopover
-        open
-        label="Prüfung"
-        anchor={{ top: 100, bottom: 144, left: 20, right: 320 }}
-        options={OPTIONS}
-        value="main"
-        onSelect={onSelect}
-        onClose={onClose}
-      />,
-      { os: "web" },
-    );
-    const dialogs = openTree.all().filter((n) => n.props.role === "dialog");
-    expect(dialogs).toHaveLength(1);
-    expect(dialogs[0]?.props["aria-label"]).toBe("Prüfung");
+    // Closed sibling registered useEscape with enabled=false; only the open popover enabled Escape.
+    expect(mocks.escapeRegistrations).toHaveLength(2);
+    expect(mocks.escapeRegistrations[0]?.enabled).toBe(false);
+    expect(mocks.escapeRegistrations[1]?.enabled).toBe(true);
+    mocks.escapeRegistrations[1]?.onEscape();
+    expect(onClose1).not.toHaveBeenCalled();
+    expect(onClose2).toHaveBeenCalledTimes(1);
 
-    const pressables = openTree.findAllByType("Pressable");
-    const scrim = pressables[0];
+    // Outer Modal carries accessibilityLabel; no nested role="dialog" inside it.
+    const modals = tree.findAllByType("Modal");
+    expect(modals).toHaveLength(1);
+    expect(modals[0]?.props.accessibilityLabel).toBe("Prüfung");
+    expect(tree.all().filter((n) => n.props.role === "dialog")).toHaveLength(0);
+
+    const scrim = tree.findAllByType("Pressable")[0];
     expect(scrim?.props.tabIndex).toBe(-1);
     press(scrim!);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose2).toHaveBeenCalledTimes(2);
 
-    const optionButtons = openTree.findAllByRole("button");
+    const optionButtons = tree.findAllByRole("button");
     expect(optionButtons).toHaveLength(2);
     expect(optionButtons[0]?.props["aria-pressed"]).toBe(true);
     expect(optionButtons[1]?.props["aria-pressed"]).toBe(false);
 
-    // Selecting already-selected value closes without firing onSelect.
     press(optionButtons[0]!);
-    expect(onSelect).not.toHaveBeenCalled();
-
-    // Selecting a new value closes and fires onSelect once.
+    expect(onSelect2).not.toHaveBeenCalled();
     press(optionButtons[1]!);
-    expect(onSelect).toHaveBeenCalledWith("resit");
+    expect(onSelect2).toHaveBeenCalledWith("resit");
   });
 
   it("chooseInSheet suppresses current-value and cancel choices", () => {
-    sheetSpy.showActionSheet.mockReset();
     const onChange = vi.fn();
     chooseInSheet("Termin", "main", OPTIONS, onChange);
-    const [, cb] = sheetSpy.showActionSheet.mock.calls[0] as [unknown, (i: number) => void];
+    const [, cb] = mocks.showActionSheet.mock.calls[0] as [unknown, (i: number) => void];
     cb(0);
     cb(2);
     expect(onChange).not.toHaveBeenCalled();

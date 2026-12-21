@@ -93,7 +93,7 @@ export function MenuPopover<K extends string>({
   if (!shown) return null;
   const place = menuPlace(anchor, screen);
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <Modal transparent visible animationType="none" statusBarTranslucent accessibilityLabel={label} onRequestClose={onClose}>
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -104,9 +104,6 @@ export function MenuPopover<K extends string>({
         />
         <View
           ref={dialogRef}
-          role="dialog"
-          aria-modal
-          aria-label={label}
           accessibilityViewIsModal
           style={[
             styles.card,

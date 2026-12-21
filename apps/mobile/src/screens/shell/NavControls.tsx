@@ -1,6 +1,6 @@
 import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
-import { BackHandler, Keyboard, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
+import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
@@ -107,6 +107,7 @@ export function NavControls() {
           animationType="slide"
           statusBarTranslucent
           navigationBarTranslucent
+          accessibilityLabel="Seiten"
           onRequestClose={close}
         >
           <View style={styles.sheetWrap}>
@@ -117,9 +118,6 @@ export function NavControls() {
               onPress={close}
             />
             <View
-              role="dialog"
-              aria-modal
-              aria-label="Seiten"
               accessibilityViewIsModal
               style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + SPACE.s }]}
             >
@@ -156,16 +154,6 @@ function FloatingPanel({
   const [drawn, setDrawn] = useState<DrawnMenuMetrics | null>(null);
   useDialogFocus(panelRef, { open: true, returnFocusRef: triggerRef });
 
-  // Regular-width Android tablets render outside Modal, so consume hardware Back while the panel is open.
-  useEffect(() => {
-    if (Platform.OS !== "android") return undefined;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      onClose();
-      return true;
-    });
-    return () => sub.remove();
-  }, [onClose]);
-
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const pages = menuPages(isOtherProgramme(study.profile));
   const names = modules.map((code) => moduleShort(study.catalog, code));
@@ -181,38 +169,47 @@ function FloatingPanel({
     size: NAV_FOOTPRINT,
   });
 
+  // Render inside a transparent Modal so Android tablets get native OS focus containment, focus restoration, and hardware Back
+  // (`onRequestClose`), while Web/Windows combines Modal with `useDialogFocus` and `useEscape`.
   return (
-    <>
-      <Pressable
-        style={StyleSheet.absoluteFill}
-        accessible={false}
-        importantForAccessibility="no"
-        tabIndex={-1}
-        onPress={onClose}
-      />
-      <View
-        ref={panelRef}
-        role="dialog"
-        aria-modal
-        aria-label="Seiten"
-        accessibilityViewIsModal
-        onAccessibilityEscape={onClose}
-        style={[
-          styles.panel,
-          {
-            right: placed.right,
-            bottom: placed.bottom,
-            width: placed.width,
-            maxHeight: placed.height,
-            backgroundColor: floatSurface(theme),
-            borderColor: colors.border,
-            boxShadow: floatShadow(theme, "panel"),
-          },
-        ]}
-      >
-        <PageMenuList container={RADIUS.menu} onOpen={onOpen} onMeasure={setDrawn} />
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      accessibilityLabel="Seiten"
+      onRequestClose={onClose}
+    >
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+          importantForAccessibility="no"
+          tabIndex={-1}
+          onPress={onClose}
+        />
+        <View
+          ref={panelRef}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+          style={[
+            styles.panel,
+            {
+              right: placed.right,
+              bottom: placed.bottom,
+              width: placed.width,
+              maxHeight: placed.height,
+              backgroundColor: floatSurface(theme),
+              borderColor: colors.border,
+              boxShadow: floatShadow(theme, "panel"),
+            },
+          ]}
+        >
+          <PageMenuList container={RADIUS.menu} onOpen={onOpen} onMeasure={setDrawn} />
+        </View>
       </View>
-    </>
+    </Modal>
   );
 }
 
