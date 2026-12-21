@@ -51,20 +51,30 @@ export function ProfileSettings() {
   const trackSymbol = useMenuSymbol("arrow.triangle.branch", track !== undefined && track !== "open");
   const poSymbol = useMenuSymbol("doc.text", true);
   const programmeId = programmeOf(profile);
-  const family = other ? undefined : familyOf(programmeId);
   // The POs the study start allows, and the student's own also where it no longer fits, so the row still shows it.
-  const pos = family && family.pos.length > 1 ? poChoices(family, profile.studyStart, today) : [];
-  const own = family?.pos.find((p) => p.id === programmeId);
-  const poOptions = family
-    ? (own && !pos.includes(own) ? [own, ...pos] : pos).map((p) => ({ key: p.id, label: poLabel(family, p) }))
-    : [];
+  const poOptionsFor = (id: ProgrammeId | undefined) => {
+    const fam = id ? familyOf(id) : undefined;
+    if (!fam || fam.pos.length < 2) return [];
+    const choices = poChoices(fam, profile.studyStart, today);
+    const own = fam.pos.find((p) => p.id === id);
+    return (own && !choices.includes(own) ? [own, ...choices] : choices).map((p) => ({
+      key: p.id,
+      label: poLabel(fam, p),
+    }));
+  };
+  const poOptions = other ? [] : poOptionsFor(programmeId);
   const degree = other ? null : headedDegree(profile);
   const slot = degree && partSlot(degree.frame);
   const composed = degreeOf(profile);
   const partner = composed ? partInSlot(composed) : undefined;
+  const partnerIndex = composed && partner ? composed.parts.indexOf(partner) : -1;
+  const partnerPoOptions = partner ? poOptionsFor(partner) : [];
+  const headPartName = PROGRAMMES.find((p) => p.id === programmeId)?.part?.name;
   const partName =
     partner === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partner)?.part?.name ?? partner);
   const thesis = composed !== null && choosesThesisPart(composed.frame);
+  const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
+  const bothPos = poOptions.length > 1 && partnerPoOptions.length > 1;
   return (
     <>
       <RowGroup>
@@ -98,12 +108,23 @@ export function ProfileSettings() {
         {poOptions.length > 1 ? (
           <MenuRow<ProgrammeId>
             symbol={poSymbol}
-            title="Prüfungsordnung"
+            title={bothPos && headPartName ? `Prüfungsordnung (${headPartName})` : "Prüfungsordnung"}
             value={programmeId}
             options={poOptions}
             // Written only while the profile still is this family and its start allows the PO (`choosePo`).
             onChange={(po) => void actions.study.choosePo(po)}
             detail="Nach ihr zählen Module, ECTS und Note"
+          />
+        ) : null}
+        {partner && partnerIndex >= 0 && partnerPoOptions.length > 1 ? (
+          <MenuRow<ProgrammeId>
+            symbol={poSymbol}
+            title={bothPos ? `Prüfungsordnung (${partName})` : "Prüfungsordnung"}
+            value={partner}
+            options={partnerPoOptions}
+            // Written only while the partner slot still holds this family and the start allows the PO (`choosePartPo`).
+            onChange={(po) => void actions.study.choosePartPo(partnerIndex, po)}
+            detail={bothPos ? "Nach ihr zählen Module, ECTS und Note" : partName}
           />
         ) : null}
         {other ? null : tracks.length ? (
@@ -144,8 +165,8 @@ export function ProfileSettings() {
           active={profile.leaveSemesters.length > 0}
           onPress={() => router.push("/urlaubssemester")}
         />
-        {/* A programme the app doesn't have yet has no Gesamtnote to aim at. */}
-        {other ? null : (
+        {/* A programme the app doesn't have yet, or a degree with a Fachnote in Punkten, has no Gesamtnote to aim at. */}
+        {other || mixedScales ? null : (
           <SettingRow
             symbol="target"
             title="Zielnote"

@@ -130,6 +130,12 @@ export function furthestOf(a: OnboardingStep, b: OnboardingStep): OnboardingStep
   return ORDER.indexOf(b) > ORDER.indexOf(a) ? b : a;
 }
 
+/** Whether moving from `from` to `to` leaves or jumps past the programme step. */
+export function crossesProgramme(from: OnboardingStep, to: OnboardingStep): boolean {
+  const programme = ORDER.indexOf("programme");
+  return ORDER.indexOf(from) <= programme && ORDER.indexOf(to) > programme;
+}
+
 /** The steps whose answer "Deine Angaben" lists; the welcome asks nothing, and the login is the step it leads to. */
 const ANSWERS: readonly OnboardingStep[] = [
   "programme",

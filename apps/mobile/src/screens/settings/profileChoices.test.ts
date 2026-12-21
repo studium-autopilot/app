@@ -126,8 +126,8 @@ describe("the part step", () => {
   });
 
   // Invented Nebenfächer: two POs of one subject, one without a part's short name, two faculties.
-  const part = (id: string, name: string, faculty: Faculty, short?: string): Programme => ({
-    ...programme(id, name, "minor", faculty),
+  const part = (id: string, name: string, faculty: Faculty, short?: string, family?: string): Programme => ({
+    ...programme(id, name, "minor", faculty, null, family),
     ...(short
       ? { part: { frame: "krpo2021", role: "minor", subject: id.split("-")[1] ?? id, name: short, sources: [] } }
       : {}),
@@ -150,5 +150,13 @@ describe("the part step", () => {
     ]);
     expect(sections.map(([, names]) => names)).toEqual([["Geschichte"], ["Betriebswirtschaftslehre"]]);
     expect(sections.every(([label]) => label !== null)).toBe(true);
+  });
+
+  it("expands a renamed part programme under both of its short names like programmeGroups", () => {
+    const renamed = [
+      part("nf-paedagogik-po2018", "Nebenfach Pädagogik (Bachelor)", "wiso", "Pädagogik", "nf-bildung"),
+      part("nf-bildung-po2026", "Nebenfach Bildung (Bachelor)", "wiso", "Bildung", "nf-bildung"),
+    ];
+    expect(rows(renamed)).toEqual([[null, ["Bildung", "Pädagogik"]]]);
   });
 });

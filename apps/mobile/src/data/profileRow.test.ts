@@ -80,4 +80,13 @@ describe("a new device's first start before its first sync, and an older app's e
   it("keeps a first start's parts while every answer of it is provisional", () => {
     expect(profileOf(firstStart).profile.parts).toEqual([BED]);
   });
+
+  it("ignores malformed field stamps in ~ via fieldVersions validation", () => {
+    const malformed = {
+      programme: BED,
+      parts: [BED],
+      "~": { programme: [real, "dOld"], parts: [provisional] },
+    };
+    expect(decodeProfile(malformed).profile.parts).toEqual([BED]);
+  });
 });

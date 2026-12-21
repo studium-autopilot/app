@@ -151,8 +151,8 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       meta: columnMeta(semester),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
-      markers: milestones.map((m) => ({
-        key: `${m.kind}${m.part ?? ""}`,
+      markers: milestones.map((m, index) => ({
+        key: `${m.kind}-${m.part ?? ""}-${m.date}-${index}`,
         label: milestoneName(m.kind, m.part),
         state: markerState(m),
       })),

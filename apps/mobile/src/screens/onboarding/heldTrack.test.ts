@@ -36,4 +36,14 @@ describe("the first start's Variante", () => {
     expect(obsidianFor(NEW, { programme: OLD })).toEqual({ programme: OLD });
     expect(obsidianFor(NEW, null)).toBeNull();
   });
+
+  it("invalidates a picked track when Part 2 or Part 2's PO changes in a composed catalog id", () => {
+    const comboOld = "krpo2021:hf-politikwissenschaft-po2019+nf-allgemeine-rhetorik-po2019";
+    const comboNewPo = "krpo2021:hf-politikwissenschaft-po2019+nf-allgemeine-rhetorik-po2023";
+    const comboOtherPart = "krpo2021:hf-politikwissenschaft-po2019+nf-philosophie-po2021";
+    const picked = { id: "civil", of: comboOld };
+    expect(heldTrack(comboOld, picked, null)).toBe("civil");
+    expect(heldTrack(comboNewPo, picked, null)).toBeNull();
+    expect(heldTrack(comboOtherPart, picked, null)).toBeNull();
+  });
 });

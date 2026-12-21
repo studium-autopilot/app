@@ -110,5 +110,25 @@ describe("field merge", () => {
         deleted: true,
       }),
     ).toEqual({ "~": { "*": [200, "dB"] } });
+
+    // An older bundle's unfinished whole-row profile (`onboarded: false`, no `~`) at a real timestamp never beats provisional
+    // field-form first-start answers (`t > 1`), regardless of merge order.
+    const olderUnfinished: SyncRow = {
+      kind: "profile",
+      key: "profile",
+      value: JSON.stringify({
+        programme: "ecoba-po2023",
+        studyStart: null,
+        track: "open",
+        leaveSemesters: [],
+        onboarded: false,
+      }),
+      t: 1_765_000_000_000,
+      device: "dOld",
+      deleted: false,
+    };
+    const localProvisional = write(null, { programme: "msc-economics-po2023" }, 500_000_000, "dOld");
+    expect(merged(localProvisional, olderUnfinished).programme).toBe("msc-economics-po2023");
+    expect(merged(olderUnfinished, localProvisional).programme).toBe("msc-economics-po2023");
   });
 });

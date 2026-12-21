@@ -112,6 +112,7 @@ export function examPills(
   registration: ExamRegistration,
   result: ExamResult | undefined,
   attempt: number | undefined,
+  maxAttempts = 3,
 ): StatePill[] {
   const pills: StatePill[] = [];
   if (result) pills.push(RESULT_PILL[result]);
@@ -119,8 +120,9 @@ export function examPills(
   else if (registration.registered && !exam.interimTest) pills.push({ label: "angemeldet", tone: "good" });
   else if (registration.alma?.kind === "status") pills.push({ label: registration.alma.text, tone: "warn" });
   else if (registration.missing) pills.push({ label: "nicht angemeldet", tone: "warn" });
-  if (attempt !== undefined && attempt >= 2 && exam.open && !exam.interimTest)
-    pills.push({ label: `${attempt}. Versuch`, tone: attempt >= 3 ? "warn" : "neutral" });
+  if (attempt !== undefined && attempt >= 2 && exam.open && !exam.interimTest) {
+    pills.push({ label: `${attempt}. Versuch`, tone: attempt >= maxAttempts ? "warn" : "neutral" });
+  }
   if (exam.interimTest && !/zwischentest/i.test(title)) pills.push({ label: "Zwischentest", tone: "info" });
   return pills;
 }

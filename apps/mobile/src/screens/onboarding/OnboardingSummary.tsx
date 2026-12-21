@@ -1,4 +1,5 @@
 import {
+  familyOf,
   headedDegree,
   isOtherProgramme,
   partSlot,
@@ -12,7 +13,7 @@ import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector, type useSnapshot } from "../../state/store";
 import { deviceWord } from "../settings/deviceWord";
-import { count, RowGroup, SettingRow, trackLabel, typedGrade, useLayout, useTheme } from "../../ui";
+import { count, joinParts, RowGroup, SettingRow, trackLabel, typedGrade, useLayout, useTheme } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL, partInSlot } from "../settings/profileChoices";
 import { OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
@@ -23,7 +24,7 @@ export interface OnboardingDraft {
   studyStart: SemesterName;
   track: TrackChoice;
   firstName: string;
-  /** The Zielnote once the field holds a grade from 1,0 to 4,0, else null. */
+  /** The Zielnote once the field holds a valid target on the degree's scale, else null. */
   targetGrade: number | null;
   storage: StorageRoot;
   /** Android: the picked folder as the Files app names it (`folderPath`), "" before a pick; undefined elsewhere. */
@@ -139,7 +140,19 @@ function entriesOf(
     case "start":
       return [{ key: step, step, symbol: "calendar", title: "Studienbeginn", state: draft.studyStart }];
     case "po": {
-      const po = PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.po.name;
+      const degree = isOtherProgramme(study.profile) ? null : headedDegree(study.profile);
+      const headId = programmeOf(study.profile);
+      const partnerId = degree ? partInSlot(degree) : undefined;
+      const headPo = PROGRAMMES.find((p) => p.id === headId)?.po.name;
+      const partnerPo = partnerId ? PROGRAMMES.find((p) => p.id === partnerId)?.po.name : undefined;
+      const headChoices = (familyOf(headId)?.pos.length ?? 0) > 1;
+      const partnerChoices = partnerId !== undefined && (familyOf(partnerId)?.pos.length ?? 0) > 1;
+      const po =
+        headChoices && partnerChoices
+          ? joinParts(headPo, partnerPo)
+          : partnerChoices && !headChoices
+            ? partnerPo
+            : headPo;
       return [{ key: step, step, symbol: "doc.text", title: "Prüfungsordnung", ...(po ? { state: po } : {}) }];
     }
     case "track":
@@ -155,12 +168,14 @@ function entriesOf(
     case "about": {
       // Both optional: a row for what was given; on screen beside the step, both, filling in as the student types.
       const name = draft.firstName.trim();
+      const noGrade =
+        isOtherProgramme(study.profile) || Boolean(study.catalog.composition?.parts.some((part) => part.scale));
       return [
         ...(name || here
           ? [{ key: "firstName", step, symbol: "person" as const, title: "Vorname", ...(name ? { state: name } : {}) }]
           : []),
-        // A programme the app doesn't have yet has no Gesamtnote to aim at.
-        ...(!isOtherProgramme(study.profile) && (draft.targetGrade !== null || here)
+        // A programme the app doesn't have yet, or a degree with a Fachnote in Punkten, has no Gesamtnote to aim at.
+        ...(!noGrade && (draft.targetGrade !== null || here)
           ? [
               {
                 key: "targetGrade",

@@ -57,18 +57,32 @@ function isFieldRow(row: SyncRow): boolean {
   return isRecord(value) && isRecord(value[FIELD_STAMPS]);
 }
 
+/** Whether a row is an older bundle's unfinished first-start profile in whole-row form (`onboarded: false`, no `~`). */
+function isUnfinishedWholeProfile(row: SyncRow, value: unknown = row.deleted ? undefined : parse(row.value)): boolean {
+  return (
+    !row.deleted &&
+    row.kind === "profile" &&
+    isRecord(value) &&
+    !isRecord(value[FIELD_STAMPS]) &&
+    value.onboarded === false
+  );
+}
+
 function fieldsOf(row: SyncRow): Fields {
   const own: Version = { t: row.t, device: row.device };
   const value = row.deleted ? undefined : parse(row.value);
   const named = new Map<string, Version>();
   const stamps = isRecord(value) ? value[FIELD_STAMPS] : undefined;
   if (!isRecord(value) || !isRecord(stamps)) {
-    // The whole-row form; a tombstone or a damaged value holds no field.
+    // The whole-row form; a tombstone or a damaged value holds no field. An unfinished first-start profile from an older bundle
+    // (`onboarded: false`, no `~`) takes a settled provisional stamp (`<= 1`) so syncing its older `state.json` cannot overwrite
+    // local provisional first-start answers.
+    const effective = isUnfinishedWholeProfile(row, value) ? { t: Math.min(row.t, 1), device: row.device } : own;
     if (isRecord(value)) {
       for (const [field, v] of Object.entries(value))
-        if (field !== FIELD_STAMPS) named.set(field, { ...own, value: JSON.stringify(v) });
+        if (field !== FIELD_STAMPS) named.set(field, { ...effective, value: JSON.stringify(v) });
     }
-    return { rest: own, named };
+    return { rest: effective, named };
   }
   for (const [field, stamp] of Object.entries(stamps)) {
     const version = stampOf(stamp);
@@ -101,11 +115,23 @@ const later = (field: string, a: Version | null, b: Version | null): Version | n
   !a ? b : !b ? a : compare(field, a, b) >= 0 ? a : b;
 
 /**
- * Whether two versions of a row merge field by field: where either is in the field form, and where only one of them says a
- * one-way field is `true` (two whole rows an older app wrote, its first start done in one), so that field stays.
+ * Whether two versions of a row merge field by field: where either is in the field form, where only one of them says a one-way
+ * field is `true`, or where two distinct rows include an older bundle's unfinished whole-row profile (`isUnfinishedWholeProfile`),
+ * so field-form and whole-row merges remain associative and settled unfinished profiles stay below provisional answers.
  */
 export function mergesByField(a: SyncRow, b: SyncRow): boolean {
-  return isFieldRow(a) || isFieldRow(b) || ONE_WAY.some((field) => saysDone(a, field) !== saysDone(b, field));
+  if (isFieldRow(a) || isFieldRow(b) || ONE_WAY.some((field) => saysDone(a, field) !== saysDone(b, field))) return true;
+  if (
+    a.value === b.value &&
+    a.t === b.t &&
+    a.device === b.device &&
+    a.deleted === b.deleted &&
+    (a.origin ?? "student") === (b.origin ?? "student") &&
+    (a.effectiveAt ?? a.t) === (b.effectiveAt ?? b.t)
+  ) {
+    return false;
+  }
+  return isUnfinishedWholeProfile(a) || isUnfinishedWholeProfile(b);
 }
 
 function saysDone(row: SyncRow, field: string): boolean {

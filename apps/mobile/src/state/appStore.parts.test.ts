@@ -78,4 +78,96 @@ describe("a degree made of parts in the store", () => {
     await app.actions.study.chooseFamily(family);
     expect(app.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
   });
+
+  it("changes Part 2's Prüfungsordnung via choosePartPo only when the stored family and studyStart allow it", async () => {
+    const app = store();
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2020/21", track: "open" });
+    await app.actions.study.updateProfile({
+      programme: BED,
+      parts: [BED, "bed-englisch-po2015", "bed-bildungswissenschaften-po2015"],
+    });
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe("bed-englisch-po2015");
+
+    // WS 2020/21 allows switching B.Ed. Englisch from PO 2015 to PO 2022.
+    await app.actions.study.choosePartPo(1, "bed-englisch-po2022");
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe("bed-englisch-po2022");
+    expect(app.getSnapshot().study.catalog.composition?.parts[1]?.id).toBe("bed-englisch-po2022");
+
+    // Wrong family at index 1 is dropped.
+    await app.actions.study.choosePartPo(1, "bed-mathematik-po2026");
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe("bed-englisch-po2022");
+
+    // Later studyStart (WS 2024/25) disallows older PO 2015.
+    await app.actions.study.updateProfile({ studyStart: "WS 2024/25" });
+    await app.actions.study.choosePartPo(1, "bed-englisch-po2015");
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe("bed-englisch-po2022");
+
+    // Out-of-range index is dropped.
+    await app.actions.study.choosePartPo(9, "bed-englisch-po2022");
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe("bed-englisch-po2022");
+  });
+
+  it("preserves Lehramt thesis-part intent in chooseParts when adding, swapping or removing Part 2", async () => {
+    const app = store();
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+
+    // Single B.Ed. with thesis in Subject 1 -> adding Part 2 remaps to withThesis+withoutThesis.
+    await app.actions.study.updateProfile({ programme: BED, track: "withThesis" });
+    await app.actions.study.chooseParts(BED, [BED, "bed-englisch-po2022", "bed-bildungswissenschaften-po2015"]);
+    expect(app.getSnapshot().study.profile.track).toBe("withThesis+withoutThesis");
+
+    // Single B.Ed. with thesis in the other subject -> adding Part 2 remaps to withoutThesis+withThesis.
+    await app.actions.study.updateProfile({
+      programme: BED,
+      parts: [BED, "bed-bildungswissenschaften-po2015"],
+      track: "withoutThesis",
+    });
+    await app.actions.study.chooseParts(BED, [BED, "bed-englisch-po2022", "bed-bildungswissenschaften-po2015"]);
+    expect(app.getSnapshot().study.profile.track).toBe("withoutThesis+withThesis");
+
+    // Removing Part 2 ("Mein Fach fehlt") remaps withoutThesis+withThesis back to withoutThesis.
+    await app.actions.study.chooseParts(BED, [BED, "bed-bildungswissenschaften-po2015"]);
+    expect(app.getSnapshot().study.profile.track).toBe("withoutThesis");
+
+    // M.Ed. with thesis in Bildungswissenschaften keeps it in Bildungswissenschaften when Subject 2 is added.
+    const MED = "med-wirtschaftswissenschaft-po2018";
+    const MED_BIWI = "med-bildungswissenschaften-po2018";
+    await app.actions.study.updateProfile({
+      programme: MED,
+      parts: [MED, MED_BIWI],
+      track: "withoutThesis+withThesis",
+    });
+    await app.actions.study.chooseParts(MED, [MED, "med-englisch-po2018", MED_BIWI]);
+    expect(app.getSnapshot().study.profile.track).toBe("withoutThesis+withoutThesis+withThesis");
+  });
+
+  it("clears parts explicitly when chooseFamily switches from a composed degree to a single programme", async () => {
+    const app = store();
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    await app.actions.study.updateProfile({
+      programme: BED,
+      parts: [BED, "bed-englisch-po2022", "bed-bildungswissenschaften-po2015"],
+    });
+    const ecoba = familyOf("ecoba-po2023");
+    if (!ecoba) throw new Error("EcoBA is pickable");
+    await app.actions.study.chooseFamily(ecoba);
+    expect(app.getSnapshot().study.profile.programme).toBe("ecoba-po2023");
+    expect(app.getSnapshot().study.profile.parts).toBeUndefined();
+  });
+
+  it("checks completeOnboarding's AnsweredTrack.of against the final composed catalog id when Part 2's PO moves", async () => {
+    const app = store();
+    const hf = "hf-politikwissenschaft-po2019";
+    const nfOld = "nf-allgemeine-rhetorik-po2019";
+    const nfNew = "nf-allgemeine-rhetorik-po2026";
+    await app.actions.study.answerFirstStart({ programme: hf, parts: [hf, nfOld] });
+    const oldCatalogId = app.getSnapshot().study.catalog.id;
+    // Completing with WS 2026/27 moves nfOld -> nfNew; a track answered for oldCatalogId must reset to open.
+    await app.actions.study.completeOnboarding({
+      studyStart: "WS 2026/27",
+      track: { id: "standard", of: oldCatalogId },
+    });
+    expect(app.getSnapshot().study.profile.parts?.[1]).toBe(nfNew);
+    expect(app.getSnapshot().study.profile.track).toBe("open");
+  });
 });

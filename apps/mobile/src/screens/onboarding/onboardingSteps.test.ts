@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onboardingSteps, shownStep, summarySteps } from "./onboardingSteps";
+import { crossesProgramme, onboardingSteps, shownStep, summarySteps } from "./onboardingSteps";
 
 describe("onboardingSteps", () => {
   it("asks for the interests only where the central data brought groups and the programme is the department's", () => {
@@ -56,5 +56,18 @@ describe("onboardingSteps: the Prüfungsordnung", () => {
     const one = onboardingSteps({ pos: 1, tracks: 1, groups: 2 });
     expect(shownStep(one, "po")).toBe("start");
     expect(summarySteps(two, "about", "about", false)).toEqual(["programme", "start", "po"]);
+  });
+});
+
+describe("crossesProgramme", () => {
+  it("detects both leaving the programme step forward and jumping past it from welcome", () => {
+    expect(crossesProgramme("welcome", "start")).toBe(true);
+    expect(crossesProgramme("welcome", "about")).toBe(true);
+    expect(crossesProgramme("programme", "part")).toBe(true);
+    expect(crossesProgramme("programme", "start")).toBe(true);
+    expect(crossesProgramme("welcome", "programme")).toBe(false);
+    expect(crossesProgramme("programme", "welcome")).toBe(false);
+    expect(crossesProgramme("start", "about")).toBe(false);
+    expect(crossesProgramme("about", "programme")).toBe(false);
   });
 });

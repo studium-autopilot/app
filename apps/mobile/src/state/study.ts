@@ -29,7 +29,7 @@ export interface OwnEventInput {
   note?: string;
 }
 
-/** A Variante the student answered, with the PO it was answered for: it belongs to that PO alone, and another one asks its own. */
+/** A Variante the student answered, with the catalog id (PO or composed degree) it was answered for: another one asks its own. */
 export interface AnsweredTrack {
   id: TrackId;
   of: ProgrammeId;
@@ -42,6 +42,11 @@ export interface StudyActions {
   updateProfile(patch: Partial<StudyProfile>): Promise<void>;
   /** The Prüfungsordnung row's choice: dropped when the stored programme or start no longer allows it. */
   choosePo(po: ProgrammeId): Promise<void>;
+  /**
+   * The Prüfungsordnung row's choice for a part of a composed degree (`partIndex`): dropped when that part is no longer of the
+   * PO's family or the stored start no longer allows it.
+   */
+  choosePartPo(partIndex: number, po: ProgrammeId): Promise<void>;
   /** Einstellungen › Studiengang: a programme family picked. */
   chooseFamily(family: ProgrammeFamily): Promise<void>;
   /** The picker's part step (Einstellungen): the degree's parts, dropped when the stored programme is no longer `head`. */

@@ -18,6 +18,9 @@ const FACTOR_WORDS: ReadonlyMap<number, string> = new Map([
   [3, "dreifach"],
 ]);
 
+/** Clean quarter/half/integer factors that ordinances actually state as weights; non-quarter ones encode percentage shares. */
+const isCleanFactor = (weight: number) => Math.abs(weight * 4 - Math.round(weight * 4)) < 1e-6;
+
 /**
  * What a group's weight does to the Gesamtnote: with `share` weighting its share ("66 % der Gesamtnote"); with `factor`
  * weighting how much its ECTS count ("zählt doppelt in der Gesamtnote"), and nothing at factor 1, where a module counts as
@@ -32,8 +35,9 @@ export function gradeWeightPart(weight: number, weighting: "share" | "factor" | 
 /**
  * Where the module stands in the regulations: "Orientierungsprüfung" (or "Fristmodule", `ORIENTATION_LABEL`), the block it counts in (as if planned; left to the
  * "Zählt in" row where the student chooses) and, with more than one weighted group, what that group's weight does to the
- * Gesamtnote. Not in a degree made of parts: a group's weight there is its share of one part's Fachnote, and the parts' shares
- * of the Gesamtnote stand in the grade card.
+ * Gesamtnote (or Fachnote, for catalogs whose synthetic factors encode percentage shares such as Nebenfach Rechtswissenschaft).
+ * Not in a degree made of parts: a group's weight there is its share of one part's Fachnote, and the parts' shares of the
+ * Gesamtnote stand in the grade card.
  */
 export function regulationLine(
   catalog: ProgrammeCatalog,
@@ -58,7 +62,14 @@ export function regulationLine(
       block && module.graded && !rules.grade.parts && rules.grade.groups.length > 1
         ? rules.grade.groups.find((g) => g.blocks.includes(block.id))
         : undefined;
-    if (group) parts.push(gradeWeightPart(group.weight, rules.grade.weighting));
+    if (group) {
+      if (rules.grade.weighting === "factor" && !rules.grade.groups.every((g) => isCleanFactor(g.weight))) {
+        const share = (module.ects * group.weight) / 100;
+        if (share > 0 && share <= 1) parts.push(`${percent(share)} der ${catalog.part ? "Fachnote" : "Gesamtnote"}`);
+      } else {
+        parts.push(gradeWeightPart(group.weight, rules.grade.weighting));
+      }
+    }
   }
   return joinParts(...parts) || null;
 }

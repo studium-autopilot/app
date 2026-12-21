@@ -215,9 +215,9 @@ export function StudyTimeline({
       {/* The semester's milestones under their own label, not as a row among its modules (review s1, 19). */}
       {milestones.length ? (
         <RowGroup label="Meilensteine">
-          {milestones.map((milestone) => (
+          {milestones.map((milestone, index) => (
             <DenseRow
-              key={`${milestone.kind}${milestone.part ?? ""}`}
+              key={`${milestone.kind}-${milestone.part ?? ""}-${milestone.date}-${index}`}
               title={milestoneName(milestone.kind, milestone.part)}
               meta={milestoneLine(progress, milestone)}
               // In the swatch's place, so the titles line up with the modules'.

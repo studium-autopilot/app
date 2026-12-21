@@ -50,4 +50,15 @@ describe("regulationLine: the Gesamtnote's weight", () => {
     expect(lineOf(bed, "L100", "withThesis")).not.toMatch(/Gesamtnote|%/);
     expect(lineOf(bed, "L302", "withThesis")).not.toMatch(/Gesamtnote|%/);
   });
+
+  it("shows the actual Fachnote share percentages on nf-rechtswissenschaft-po2020 instead of synthetic factors", () => {
+    const jura = bundledCatalog("nf-rechtswissenschaft-po2020");
+    expect(lineOf(jura, "JURNF-A", "civil")).toBe("Einführungsmodul · 10 % der Fachnote");
+    expect(lineOf(jura, "JURNF-Z1", "civil")).toBe("Basismodul · 16 % der Fachnote");
+    expect(lineOf(jura, "JURNF-Z2", "civil")).toBe("Aufbaumodul · 20 % der Fachnote");
+    expect(lineOf(jura, "JURNF-Z3.1", "civil")).toBe("Wahlpflicht: großes Modul · 24 % der Fachnote");
+    expect(lineOf(jura, "JURNF-Z4", "civil")).toBe("Vertiefungsmodul · 30 % der Fachnote");
+    expect(lineOf(jura, "JURNF-St3.2", "criminal")).toBe("Wahlpflicht: kleines Modul · 14 % der Fachnote");
+    expect(lineOf(jura, "JURNF-G", "public")).toBe("Ergänzungsmodul Grundlagen des Rechts · 8 % der Fachnote");
+  });
 });

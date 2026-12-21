@@ -30,7 +30,7 @@ import {
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts, type GradePart } from "./studyModel";
 import { NO_GESAMTNOTE, noGesamtnoteBasis } from "./gradeScalesNote";
-import { NO_OUTLOOK, outlookText } from "./targetText";
+import { outlookText } from "./targetText";
 
 /**
  * The scale bar's ticks: the whole German grades; on the points scale where the Notenstufen of a single exam begin (sehr gut
@@ -124,21 +124,41 @@ export function GradeCard({ study }: { study: StudyData }) {
   const target = targetOn(scale, profile.targetGrade);
   const parts = gradeParts(study);
   const apart = overall.mixedScales === true;
-  if (overall.grade === null && target === undefined && !(apart && parts.some((part) => part.mean !== null)))
-    return null;
+  if (apart ? !parts.some((part) => part.mean !== null) : overall.grade === null && target === undefined) return null;
+  const missing = catalog.composition?.missing ?? [];
+  // Each Fachnote at its part's own decimals, on its own scale where it has one (`GradePart.scale`): as its ordinance writes it.
+  const partValue = (part: GradePart) =>
+    part.mean === null ? null : averageOn(part.mean, part.scale ?? scale, part.decimals);
+  if (apart) {
+    const basis = noGesamtnoteBasis(catalog);
+    return (
+      <Card label="Gesamtnote">
+        <View style={styles.note} accessible accessibilityLabel={basis ? `${NO_GESAMTNOTE} ${basis}` : NO_GESAMTNOTE}>
+          <Txt variant="body" tone="text">
+            {NO_GESAMTNOTE}
+          </Txt>
+          {basis ? (
+            <Txt variant="small" tone="muted">
+              {basis}
+            </Txt>
+          ) : null}
+        </View>
+        <View style={styles.parts}>
+          <PartRows parts={parts} shares={false} value={partValue} />
+          <MissingParts missing={missing} />
+        </View>
+      </Card>
+    );
+  }
   const outlook = targetOutlook(catalog, modules, profile.track, target, courses);
   // Every average here cut after the scale's decimals, never rounded (BRPO 2021 § 19 Abs. 3 Satz 3): the parts' means stay
   // uncut in the sum (BT § 13), so `grade` would show 1,77 beside a Gesamtnote of 1,76.
   const decimals = scale.decimals;
   const average = (value: number) => averageOn(value, scale, decimals);
   const needed = outlook.kind === "needs" ? outlook.average : null;
-  const missing = catalog.composition?.missing ?? [];
-  const said = apart ? NO_OUTLOOK : outlookText(outlook, scale, missing);
+  const said = outlookText(outlook, scale, missing);
   const weighted = parts.length > 1;
   const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
-  // Each Fachnote at its part's own decimals, on its own scale where it has one (`GradePart.scale`): as its ordinance writes it.
-  const partValue = (part: GradePart) =>
-    part.mean === null ? null : averageOn(part.mean, part.scale ?? scale, part.decimals);
   const zielnote = (
     <RowGroup>
       {target !== undefined ? (
@@ -157,30 +177,6 @@ export function GradeCard({ study }: { study: StudyData }) {
       )}
     </RowGroup>
   );
-  if (apart) {
-    const basis = noGesamtnoteBasis(catalog);
-    return (
-      <View style={styles.stack}>
-        <Card label="Gesamtnote">
-          <View style={styles.note} accessible accessibilityLabel={basis ? `${NO_GESAMTNOTE} ${basis}` : NO_GESAMTNOTE}>
-            <Txt variant="body" tone="text">
-              {NO_GESAMTNOTE}
-            </Txt>
-            {basis ? (
-              <Txt variant="small" tone="muted">
-                {basis}
-              </Txt>
-            ) : null}
-          </View>
-          <View style={styles.parts}>
-            <PartRows parts={parts} shares={false} value={partValue} />
-            <MissingParts missing={missing} />
-          </View>
-        </Card>
-        {zielnote}
-      </View>
-    );
-  }
   const marks: GradeMark[] = [
     ...(weighted
       ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }]))
@@ -227,7 +223,7 @@ export function GradeCard({ study }: { study: StudyData }) {
         <Legend items={legend} />
         <View style={styles.parts}>
           <PartRows
-            parts={weighted ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))}
+            parts={weighted || catalog.composition ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))}
             shares={weighted}
             value={partValue}
           />

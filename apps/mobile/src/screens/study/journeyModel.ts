@@ -18,7 +18,7 @@ import {
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
-import { onePerDay } from "./milestoneDays";
+import { onePerDay, type DayMilestone } from "./milestoneDays";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {
@@ -96,7 +96,7 @@ export function degreeShort(programme: string): string {
 }
 
 /** What a milestone is waiting for, or that it's done ("bis 30.09.2028", "gewählt"), and where the regulations set it. */
-export function milestoneMeta(milestone: Milestone, orientation: OrientationKind = "orientationExam"): string {
+export function milestoneMeta(milestone: DayMilestone, orientation: OrientationKind = "orientationExam"): string {
   const date = `${milestone.estimated ? "voraussichtlich " : ""}${fullDate(milestone.date)}`;
   const when = (() => {
     switch (milestone.kind) {
@@ -117,20 +117,43 @@ export function milestoneMeta(milestone: Milestone, orientation: OrientationKind
         return milestone.done ? "alle ECTS erreicht" : `bis ${date}`;
     }
   })();
-  const basis = milestone.rule ? ruleBasis(milestone.rule) : null;
-  return joinParts(when, basis);
+  const rules = milestone.rules ?? (milestone.rule ? [milestone.rule] : []);
+  const bases = [...new Set(rules.map(ruleBasis).filter((basis): basis is string => Boolean(basis)))];
+  return joinParts(when, ...bases);
 }
 
-/** The Orientierungsprüfung a milestone stands for: its own part's in a degree made of parts, else the track's. */
+/**
+ * The Orientierungsprüfung a milestone stands for: its own part's in a degree made of parts, or only the merged parts' combined
+ * status when `onePerDay` merged same-day milestones (never lumping in an unrelated third part), else the track's.
+ */
 export function milestoneOrientation(
   progress: StudyProgress,
-  milestone: Milestone,
+  milestone: DayMilestone,
 ): OrientationStatus | null | undefined {
+  if (milestone.parts && milestone.parts.length > 0) {
+    const own = milestone.parts
+      .map((index) => progress.ects.parts?.[index]?.orientation)
+      .filter((one): one is OrientationStatus => one !== null && one !== undefined);
+    if (own.length === 0) return null;
+    if (own.length === 1) return own[0];
+    const kind: OrientationKind = own.every((one) => one.kind === "orientationExam")
+      ? "orientationExam"
+      : "moduleDeadline";
+    return {
+      kind,
+      ects: own.reduce((sum, one) => sum + one.ects, 0),
+      required: own.reduce((sum, one) => sum + one.required, 0),
+      passed: [...new Set(own.flatMap((one) => one.passed))],
+      met: own.every((one) => one.met),
+      deadline: own[0]!.deadline,
+      resitGraceUntil: own[0]!.resitGraceUntil,
+    };
+  }
   return milestone.part === undefined ? progress.ects.orientation : progress.ects.parts?.[milestone.part]?.orientation;
 }
 
 /** `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". */
-export function milestoneLine(progress: StudyProgress, milestone: Milestone): string {
+export function milestoneLine(progress: StudyProgress, milestone: DayMilestone): string {
   return milestoneMeta(milestone, milestoneOrientation(progress, milestone)?.kind);
 }
 
