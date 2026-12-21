@@ -1,8 +1,10 @@
 # Studium Autopilot
 
-**The study app for economics and business students at the University of Tübingen.** One university login brings course
-files from ILIAS, deadlines, exams and the timetable, grades and ECTS, flashcards and university mail into one place, on
-iPhone, iPad, Mac and Windows, for every Wirtschaftswissenschaft programme (Bachelor, Master, Lehramt, Nebenfach).
+**The study app for the University of Tübingen.** One university login brings course files from ILIAS, deadlines, exams
+and the timetable, grades and ECTS, flashcards, Mensa menus and university mail into one place — on iPhone, iPad, Mac
+and Windows, with Android built from the same codebase. It bundles **56 examination-regulation catalogs across 50
+programmes in 16 departments** (Bachelor, Master, Lehramt, Nebenfach) and works for every other programme at the
+university too.
 
 [![App Store: iPhone, iPad, Mac](https://img.shields.io/badge/App_Store-iPhone_·_iPad_·_Mac-2763bd?logo=apple&logoColor=white)](https://apps.apple.com/de/app/studium-autopilot/id6833452900)
 [![Microsoft Store: Windows](https://img.shields.io/badge/Microsoft_Store-Windows-2763bd?logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9N57V0SJNNWD)
@@ -17,9 +19,11 @@ iPhone, iPad, Mac and Windows, for every Wirtschaftswissenschaft programme (Bach
   app, GoodNotes or Explorer open them in place. New files and new versions are marked, down to the pages that changed.
 - **Dates:** deadlines, exams, events and the timetable from Alma, the ILIAS calendar and the central data, with
   cancellations, room changes, notifications and widgets.
-- **Study:** one catalogue per programme with modules, grades, ECTS and the areas of the examination regulations.
+- **Study:** module catalogs with examination-regulation areas, grades, ECTS and target-grade calculation for 50+
+  programmes, plus generic support for every other programme in Tübingen.
 - **Learning:** flashcards scheduled with FSRS-6 and a study plan per module that says what is due today.
-- **Mail:** the university mailbox: read, write, reply, forward and open attachments.
+- **Mail & campus:** the university mailbox (read, write, reply, forward and open attachments directly over IMAP/SMTP),
+  Studierendenwerk Mensa menus, and campus offices and links.
 - **Optional, only after the student's consent:** link their own AI assistant (Claude, ChatGPT and others) to their
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
@@ -53,9 +57,10 @@ Three promises shape the code:
 
 ## Code
 
-One TypeScript codebase for every platform: React Native (Expo) on iPhone, iPad and Android, and Electron around the web
-build on Windows, with native modules in Swift and Kotlin where the platform needs them. The MCP server and the sync relay run on Cloudflare
-Workers (D1, R2). [AGENTS.md](AGENTS.md) describes the layout.
+One TypeScript monorepo for every platform: React Native (Expo) on iPhone, iPad and Android, and sandboxed Electron
+around the web build on Windows, with native Swift and Kotlin modules where the platform needs them (TLS mail sockets,
+in-place document files, App/Key Attest, widgets). The MCP server and the end-to-end encrypted sync relay run on
+Cloudflare Workers (D1, R2). [AGENTS.md](AGENTS.md) describes the layout.
 
 ```sh
 npm ci
@@ -73,8 +78,9 @@ commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.m
 
 ## Background
 
-Studium Autopilot started as an [Obsidian template](https://github.com/studium-autopilot/ecoba) for one programme. The app
-replaces it and serves every Wirtschaftswissenschaft programme in Tübingen.
+Studium Autopilot started as an [Obsidian template](https://github.com/studium-autopilot/ecoba) for one programme
+(B.Sc. Economics and Business Administration). The app replaces it and now serves students across the University of
+Tübingen.
 
 Not an official offer of the University of Tübingen. Alma, ILIAS and the examination office remain authoritative.
 [Help](https://studium-autopilot.github.io/hilfe/) · [Privacy policy](https://studium-autopilot.github.io/datenschutz/) ·
