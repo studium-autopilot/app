@@ -1,7 +1,7 @@
 import { entriesBetween, sameSlot, type Session } from "@studium-autopilot/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, count, dayMonth, distance, EmptyState, joinParts, longDay, officialWords, partRuns, Row, RowGroup, sessionSlotParts, sessionStyle, SheetScreen, shortDate, SPACE, StyleSample, time, timeRange, Txt, unofficialLabel, UnofficialMark, useToast } from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -36,7 +36,7 @@ export function SessionSheet() {
  * with its start, is listed with it and opens its first session (`parallelRows`).
  */
 function ParallelSessions({ seriesIds, date, start }: { seriesIds: readonly string[]; date: string; start: number | undefined }) {
-  const { timetable, study } = useSnapshot();
+  const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);
   const { today } = useNow();
   const colourOf = useModuleColour();
   const rows = parallelRows(timetable, seriesIds, date, start);
@@ -67,7 +67,7 @@ function ParallelSessions({ seriesIds, date, start }: { seriesIds: readonly stri
 }
 
 function OneSession({ seriesId, date, start }: { seriesId: string; date: string; start: number | undefined }) {
-  const { timetable, study, courseGroups, enrollments } = useSnapshot();
+  const { timetable, study, courseGroups, enrollments } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups, enrollments: s.enrollments }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

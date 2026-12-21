@@ -1,6 +1,6 @@
 import { catalogModule, semesterModules, stateOf, type ModuleCode } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { EmptyState, Screen } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -15,7 +15,7 @@ import { ModuleReference } from "./ModuleReference";
  */
 export function ModuleInfoScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const { today } = useNow();
   const moduleCode: ModuleCode = code ?? "";
   const module = catalogModule(study.catalog, moduleCode);

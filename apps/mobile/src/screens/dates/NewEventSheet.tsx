@@ -1,7 +1,7 @@
 import { eventStateOf, semesterModules, type IsoDate } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { useActions, useSnapshot, type OwnEventInput } from "../../state/store";
+import { type OwnEventInput, shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { DateRow, MenuRow, RowGroup, Segmented, SheetScreen, SPACE, SwitchRow, TextField, TimeRow, Txt, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { goBack } from "../../runtime/navigation";
@@ -20,7 +20,7 @@ const DEFAULT_LENGTH = 90;
  */
 export function NewEventSheet() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

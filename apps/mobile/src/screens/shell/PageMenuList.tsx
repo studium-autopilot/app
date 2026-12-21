@@ -4,7 +4,7 @@ import type { SFSymbol } from "expo-symbols";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -34,7 +34,7 @@ export function PageMenuList({
   onMeasure?: (metrics: DrawnMenuMetrics) => void;
 }) {
   const { colors } = useTheme();
-  const { study, timetable, settings } = useSnapshot();
+  const { study, timetable, settings } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const active = openInMenu(usePathname());

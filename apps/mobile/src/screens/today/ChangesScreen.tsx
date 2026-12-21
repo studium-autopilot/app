@@ -2,7 +2,7 @@ import { changeGroups, type SessionChange } from "@studium-autopilot/core";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
 import type { ChangeEntry } from "../../state/documents";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { DenseRow, EmptyState, RowGroup, Screen, useTheme } from "../../ui";
 import { ChangeList } from "../documents/ChangeList";
 import { openFolder } from "../documents/openFolder";
@@ -18,7 +18,7 @@ import { changeMeta, changeState } from "./changeText";
  * is read or while a session is open on top. ILIAS's are seen as there: an edit when expanded, something new when opened.
  */
 export function ChangesScreen() {
-  const { timetableChanges, timetable, documents, study } = useSnapshot();
+  const { timetableChanges, timetable, documents, study } = useSnapshotSelector((s) => ({ timetableChanges: s.timetableChanges, timetable: s.timetable, documents: s.documents, study: s.study }), shallowEqual);
   const { markTimetableChangesSeen } = useActions();
   const { today } = useNow();
   const { colors } = useTheme();

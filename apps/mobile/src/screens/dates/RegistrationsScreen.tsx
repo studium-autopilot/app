@@ -2,7 +2,7 @@ import { semesterOfDate, type Registration } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { axisBar, DenseRow, EmptyState, joinParts, keepParts, RowGroup, Screen, Section, SPACE, timeAxis, type TimeAxis, TimelineHead, useLayout, WindowBar, WindowLegend, type WindowState } from "../../ui";
 import { eventHref, eventTitle } from "../model/events";
 import { useNow } from "../model/useNow";
@@ -41,7 +41,7 @@ const PHASE_WORD: Readonly<Record<Registration["phase"], string>> = { open: "off
  * wide list or thin under the row's text on a phone; the axis heads each group.
  */
 export function RegistrationsScreen() {
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const { today } = useNow();
   const refresh = useRefresh();
   const list = useMemo(() => semesterRegistrations(study, today), [study, today]);

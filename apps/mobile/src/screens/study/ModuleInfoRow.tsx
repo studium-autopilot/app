@@ -1,6 +1,6 @@
 import { catalogModule, literatureOf, type ModuleCode } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { DenseRow, ects, joinParts, RowGroup } from "../../ui";
 import { moduleFolderId } from "../documents/ModuleIlias";
 
@@ -11,11 +11,14 @@ import { moduleFolderId } from "../documents/ModuleIlias";
  * Modul" these took a third of an iPad screen and two thirds of a phone's.
  */
 export function ModuleInfoRow({ code }: { code: ModuleCode }) {
-  const snapshot = useSnapshot();
-  const module = catalogModule(snapshot.study.catalog, code);
+  const { study, documents, literature } = useSnapshotSelector(
+    (s) => ({ study: s.study, documents: s.documents, literature: s.literature }),
+    shallowEqual,
+  );
+  const module = catalogModule(study.catalog, code);
   if (!module) return null;
-  const page = snapshot.documents.coursePages.some((one) => one.folderId === moduleFolderId(code));
-  const works = literatureOf(snapshot.literature, code)?.works.length ?? 0;
+  const page = documents.coursePages.some((one) => one.folderId === moduleFolderId(code));
+  const works = literatureOf(literature, code)?.works.length ?? 0;
   return (
     <RowGroup>
       <DenseRow

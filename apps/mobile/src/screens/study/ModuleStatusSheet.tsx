@@ -1,7 +1,7 @@
 import { catalogModule, nextSemester, stateOf } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { EmptyState, SheetScreen } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -15,7 +15,7 @@ import { timelineOf } from "./studyModel";
  */
 export function ModuleStatusSheet() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const timeline = useMemo(() => timelineOf(study, today), [study, today]);
   const module = code ? catalogModule(study.catalog, code) : undefined;

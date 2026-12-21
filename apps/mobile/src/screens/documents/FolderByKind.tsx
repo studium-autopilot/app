@@ -1,7 +1,7 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import { Linking, StyleSheet, View } from "react-native";
 import type { FolderContents } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { Button, EmptyState, SPACE, Txt } from "../../ui";
 import { PageText } from "./CoursePage";
 import { folderKinds, hasRare } from "./folderKinds";
@@ -28,7 +28,7 @@ export interface FileSelection {
  * empty, says that instead of its parts. `roomy`: 17 pt titles on an iPad.
  */
 export function FolderByKind({ contents, today, selection }: { contents: FolderContents; today: IsoDate; selection: FileSelection }) {
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const innerOf = (id: string) => documents.folder(id);
   const layout = folderLayout(contents, today, innerOf);
   const kinds = folderKinds(contents, layout, innerOf);

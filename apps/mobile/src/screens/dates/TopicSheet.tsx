@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, CompactRow, Footnote, RowGroup, Sheet, SwitchRow } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { GroupRows } from "../settings/GroupRows";
@@ -25,7 +25,7 @@ const TOPICS = Object.keys(TOPIC_LABEL) as (keyof typeof TOPIC_LABEL)[];
 
 /** The optional topics, a switch each, on while the topic shows: this sheet and Einstellungen › Quellen und Interessen. */
 export function TopicSwitches() {
-  const { interests } = useSnapshot();
+  const interests = useSnapshotSelector((s) => s.interests);
   const actions = useActions();
   return (
     <RowGroup label="Themen">
@@ -41,7 +41,7 @@ export function TopicSwitches() {
  * dates show (Termine, Heute, reminders, widgets), so it says so.
  */
 export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { interests } = useSnapshot();
+  const interests = useSnapshotSelector((s) => s.interests);
   const actions = useActions();
   // A route opened from here waits until the sheet has gone.
   const [next, setNext] = useState<Href | null>(null);

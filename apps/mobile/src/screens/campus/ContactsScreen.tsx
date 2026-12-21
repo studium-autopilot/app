@@ -2,7 +2,7 @@ import { campusDirectory, groupSlots, programmeOf, type Place, type Portal } fro
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { Linking, Platform } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { Columns, DenseRow, Footnote, fullDate, joinParts, keepParts, RowGroup, Screen, Section, useLayout, weeklyHours } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ContactCard, ContactRow, openCampusLink } from "./ContactCard";
@@ -46,7 +46,7 @@ const POSTFACH: LinkTile = {
  * day it was checked on the university's pages.
  */
 export function ContactsScreen() {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { now } = useNow();
   const { regular, wide } = useLayout();
   const directory = useMemo(() => campusDirectory(programmeOf(study.profile)), [study.profile]);

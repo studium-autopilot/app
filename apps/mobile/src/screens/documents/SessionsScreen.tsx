@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { count, EmptyState, joinParts, Screen } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -15,7 +15,7 @@ import { SessionTiles } from "./SessionTiles";
  */
 export function SessionsScreen() {
   const { ordner } = useLocalSearchParams<{ ordner?: string }>();
-  const { documents, study } = useSnapshot();
+  const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const { today } = useNow();
   const contents = ordner ? documents.folder(ordner) : null;
   const sessions = contents?.folders.filter((folder) => folder.session) ?? [];

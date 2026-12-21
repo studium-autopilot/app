@@ -1,7 +1,7 @@
 import { moduleProcedureOf, stateOf, type IsoDate } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Card, ExamDayStrip, RowGroup, SPACE, type StripPin, TONE_TEXT, Txt, useLayout } from "../../ui";
 import { ExamRow, examTitle } from "../dates/ExamRow";
 import { examPills, examReadiness, examRegistration } from "../dates/examState";
@@ -22,7 +22,7 @@ import { cardShared, examPin, soonExams, type ExamTime } from "./examTime";
  * to tap (R2-3), and each opens its exam.
  */
 export function ExamTimeCard({ time, today, accessory, stripWidth, compact = false }: { time: ExamTime; today: IsoDate; accessory: ReactNode; stripWidth?: number; compact?: boolean }) {
-  const { study, plan, learning } = useSnapshot();
+  const { study, plan, learning } = useSnapshotSelector((s) => ({ study: s.study, plan: s.plan, learning: s.learning }), shallowEqual);
   const openExam = useOpenExam();
   const { regular, pad } = useLayout();
   const colourOf = useModuleColour();

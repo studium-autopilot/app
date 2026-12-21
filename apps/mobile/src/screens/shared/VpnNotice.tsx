@@ -1,5 +1,5 @@
 import { Alert, Linking, Platform } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { eduVpnLink, VPN_SHORT_TEXT, VPN_TEXT } from "../../runtime/eduVpn";
 import { Button, NoticeLine } from "../../ui";
@@ -17,9 +17,8 @@ import { vpnClosed } from "./vpnClosed";
  * opens the full sentence as an alert with the App Store page as its button.
  */
 export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "documents"; short?: boolean }) {
-  const { connections } = useSnapshot();
+  const closed = useSnapshotSelector((s) => vpnClosed(s.connections));
   const actions = useActions();
-  const closed = vpnClosed(connections);
   if (!closed) return null;
   const eduVpn = eduVpnLink(desktopScreens(), Platform.OS);
   const refresh = <Button label="Aktualisieren" icon="arrow.clockwise" variant="quiet" small onPress={() => void actions.refresh(scope)} />;

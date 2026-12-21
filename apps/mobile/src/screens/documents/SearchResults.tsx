@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 import type { DocumentSearch } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { FileRowView } from "./FileRowView";
@@ -17,7 +17,7 @@ type Snippet = Extract<DocumentSearch, { kind: "ok" }>["hits"][number]["pages"][
  * the documents, not the page's empty state.
  */
 export function SearchResults({ search, withModules = false }: { search: SearchState | null; withModules?: boolean }) {
-  const { documents, study } = useSnapshot();
+  const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const { today } = useNow();
   const files = useFileActions();
   // The first result is still on its way.

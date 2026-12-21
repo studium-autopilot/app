@@ -4,7 +4,7 @@ import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   Icon,
   ICON,
@@ -147,7 +147,7 @@ function FloatingPanel({
 }) {
   const theme = useTheme();
   const { colors } = theme;
-  const { study, timetable, settings } = useSnapshot();
+  const { study, timetable, settings } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }), shallowEqual);
   const { today } = useNow();
   const screen = useWindowDimensions();
   const panelRef = useRef<ComponentRef<typeof View>>(null);

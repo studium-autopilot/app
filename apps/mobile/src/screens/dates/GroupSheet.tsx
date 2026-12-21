@@ -1,7 +1,7 @@
 import { addDays, NO_GROUP, planWeek, roomName } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, COURSE_KIND_LABEL, EmptyState, joinParts, Row, RowGroup, SheetScreen, SPACE, timeRange, Txt, useLayout, weekdayShort } from "../../ui";
 import { weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -18,7 +18,7 @@ import { goBack } from "../../runtime/navigation";
  */
 export function GroupSheet() {
   const { kurs } = useLocalSearchParams<{ kurs: string }>();
-  const { courseGroups, study } = useSnapshot();
+  const { courseGroups, study } = useSnapshotSelector((s) => ({ courseGroups: s.courseGroups, study: s.study }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const { regular } = useLayout();

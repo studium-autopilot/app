@@ -3,7 +3,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
 import type { FolderContents } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";
@@ -23,7 +23,7 @@ import { EmptyState, joinParts, Screen } from "../../ui";
  */
 export function FolderScreen() {
   const { folderId } = useLocalSearchParams<{ folderId: string }>();
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const { today } = useNow();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -92,7 +92,7 @@ export function FolderScreen() {
  * between its parts ("Kupferbau, Hörsaal / 21" on a phone, review o2).
  */
 function FolderContext({ contents, today }: { contents: FolderContents; today: IsoDate }) {
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const context = folderContext(contents, today);
   const code = context.moduleCode;
   const session = contents.folder.session;

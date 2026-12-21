@@ -1,6 +1,6 @@
 import { moduleColours, semesterOfDate, type IsoDate, type ModuleCode, type Timetable } from "@studium-autopilot/core";
 import { useMemo } from "react";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { useTheme } from "../../ui";
 import { useNow } from "./useNow";
 
@@ -13,7 +13,7 @@ export function colourIndices(timetable: Timetable, today: IsoDate): ReadonlyMap
 
 /** The module colour of a code this semester; neutral when the module has no sessions. */
 export function useModuleColour(): (code: ModuleCode | null | undefined) => string {
-  const { timetable } = useSnapshot();
+  const timetable = useSnapshotSelector((s) => s.timetable);
   const { today } = useNow();
   const theme = useTheme();
   const map = useMemo(() => colourIndices(timetable, today), [timetable, today]);

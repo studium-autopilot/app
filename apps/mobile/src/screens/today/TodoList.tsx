@@ -2,7 +2,7 @@ import type { IsoDate, Todo } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, count, dateWithDistance, DenseRow, FitRows, joinParts, keepParts, RowGroup, SPACE, TextField, useLayout, useToast } from "../../ui";
 import { weekModuleName } from "../model/modules";
 
@@ -13,7 +13,7 @@ import { weekModuleName } from "../model/modules";
 export function TodoList({ todos, today, fit }: { todos: readonly Todo[]; today: IsoDate; fit?: { expanded: boolean; onExpand: (expanded: boolean) => void; height?: number } }) {
   const actions = useActions();
   const toast = useToast();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { regular, pad } = useLayout();
   const [text, setText] = useState("");
   const [fieldHeight, setFieldHeight] = useState(0);

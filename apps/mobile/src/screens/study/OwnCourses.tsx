@@ -1,7 +1,7 @@
 import { ectsSummary, parseDecimalGrade, trackRules, type Block, type OwnCourse } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { Button, decimal, ects, freeGrade, joinParts, Row, RowGroup, SafariEnd, showActionSheet, SPACE, TextField, useLayout } from "../../ui";
 
@@ -19,7 +19,7 @@ function parseEcts(text: string): number | null {
  * courses count. A grade field only where the block counts in the Gesamtnote. Long press edits or deletes a course.
  */
 export function OwnCourses({ block }: { block: Block }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const { pad } = useLayout();
   const { today } = useNow();

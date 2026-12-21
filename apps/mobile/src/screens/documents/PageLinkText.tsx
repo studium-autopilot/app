@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Fragment } from "react";
 import { Linking, StyleSheet, Text } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { useTheme } from "../../ui";
 import { openFolder } from "./openFolder";
 import { linkDestination, linkName, type PageLinkTarget } from "./pageLink";
@@ -48,7 +48,7 @@ function PlaceLink({ text, place }: { text: string; place: NamedPlace }) {
 
 function PageLink({ text, target }: { text: string; target: PageLinkTarget }) {
   const { colors } = useTheme();
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const open = () => {
     const destination = linkDestination(target, (id) => documents.folder(id));
     if (destination.kind === "folder") openFolder(destination.row);

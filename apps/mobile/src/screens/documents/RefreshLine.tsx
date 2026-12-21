@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import { refreshFact } from "./refreshFact";
@@ -9,7 +9,7 @@ import { refreshFact } from "./refreshFact";
  * button: it belongs to the Unterlagen, the page's last level (review 13.11.: framed, it was the first screen's most framed control).
  */
 export function RefreshLine() {
-  const { connections } = useSnapshot();
+  const connections = useSnapshotSelector((s) => s.connections);
   const actions = useActions();
   const { today } = useNow();
   const refresh = connections.refresh;

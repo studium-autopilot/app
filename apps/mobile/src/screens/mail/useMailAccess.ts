@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import type { MailAccess } from "../../services/mail";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { followMailbox } from "./mailSession";
 
 /**
@@ -12,8 +12,7 @@ import { followMailbox } from "./mailSession";
 export function useMailAccess(): MailAccess | null {
   const actions = useActions();
   // A new login, a refused one or the demo's end changes the snapshot; the access follows it, and every return to the page.
-  const { connections, demo } = useSnapshot();
-  const login = connections.uniLogin;
+  const { login, demo } = useSnapshotSelector((s) => ({ login: s.connections.uniLogin, demo: s.demo }), shallowEqual);
   const loginKey = `${demo}:${login.stored}:${login.userName ?? ""}:${login.state}`;
   const [focus, setFocus] = useState(0);
   useFocusEffect(useCallback(() => setFocus((n) => n + 1), []));

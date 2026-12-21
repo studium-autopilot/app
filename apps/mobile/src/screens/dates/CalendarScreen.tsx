@@ -2,7 +2,7 @@ import { addDays, doneWithTwin, parseIsoDate, semesterDates, semesterOfDate, typ
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { Card, count, dayMonth, DenseRow, EmptyState, EVENT_KIND_LABEL, Icon, ICON, joinParts, KindLegend, kindsBetween, LockCard, MonthGrid, monthWeeks, monthYear, phaseLegend, phasesBetween, RowGroup, Screen, Section, shortDate, SPACE, TAP, Txt, useHeldHeight, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -28,7 +28,7 @@ const DAY_ROOM = 200;
  * groups behind the filter symbol.
  */
 export function CalendarScreen() {
-  const { study, connections, interests } = useSnapshot();
+  const { study, uniLogin, interests } = useSnapshotSelector((s) => ({ study: s.study, uniLogin: s.connections.uniLogin, interests: s.interests }), shallowEqual);
   const { today } = useNow();
   const { colors } = useTheme();
   const { regular, wide, gap, pad } = useLayout();
@@ -72,7 +72,7 @@ export function CalendarScreen() {
   };
   // A day with fewer dates, or a month of five weeks, must not shorten the page: the month would move under the finger.
   const hold = useHeldHeight();
-  const lock = loginLock(connections.uniLogin);
+  const lock = loginLock(uniLogin);
 
   // The month is the page's main object: its name in the serif of a card's head (`section`, as Lernplan's "Heute"), not a caps
   // label (review o4: "NOVEMBER 2026" at 11 pt was the weakest head on the page); it wraps rather than shrinks at larger text.

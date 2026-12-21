@@ -1,5 +1,5 @@
 import { moduleScale, orientationKind, orientationRuleOf, trackRules, type Exam, type IsoDate } from "@studium-autopilot/core";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { DenseRow, Swatch, useLayout } from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { moduleRowParts } from "./moduleRowParts";
@@ -24,7 +24,7 @@ export function ModuleRow({
   exam?: { exam: Exam; today: IsoDate } | null;
 }) {
   const colourOf = useModuleColour();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { largeText } = useLayout();
   const rule = orientationRuleOf(trackRules(study.catalog, study.profile.track), item.module.code);
   const orientation = rule ? orientationKind(rule) : null;
