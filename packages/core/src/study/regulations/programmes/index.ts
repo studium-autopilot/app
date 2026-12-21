@@ -9,6 +9,7 @@ import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
+import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
@@ -41,6 +42,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
 ];

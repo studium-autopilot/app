@@ -4,6 +4,7 @@
  * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 export interface CodeShape {
@@ -88,6 +89,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
   },
+  ...EVTHEOL_SHAPES,
   ...GESCHICHTE_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed

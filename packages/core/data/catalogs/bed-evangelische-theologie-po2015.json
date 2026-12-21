@@ -1,0 +1,920 @@
+{
+  "id": "bed-evangelische-theologie-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Evangelische Theologie",
+  "university": "Universität Tübingen",
+  "department": "evtheol",
+  "faculty": "evtheol",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "evangelische-theologie",
+    "name": "Evangelische Theologie",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 6",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "BT B.Ed. Evangelische Theologie 2015, Änderung 2018",
+        "ref": "Art. 1 Nr. 1 (§ 3 Abs. 2)",
+        "page": "S. 1051",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+      }
+    ]
+  },
+  "codePrefix": "EVTH-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 6 Evangelische Theologie (AmtlBek 14/2015, S. 512–515)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "bt2018",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 6 Evangelische Theologie, neue Modultabelle ab WS 2018/19 (AmtlBek 27/2018, S. 1051–1053)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "bt2020",
+      "title": "Zweite Satzung zur Änderung des Besonderen Teils II 6 Evangelische Theologie, Vorleistungen Masterstudium (AmtlBek 19/2020, S. 330–331)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/de/232760"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Evangelische Theologie mit Vorleistungen M.Ed. (ab WS 2020/21, Stand 09.11.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EVTH-B1a",
+      "title": "Altes Testament (mit Proseminararbeit)",
+      "titleEn": "Altes Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B1b",
+      "title": "Altes Testament (mit Vorlesungsprüfung)",
+      "titleEn": "Altes Testament (mit Vorlesungsprüfung)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B2a",
+      "title": "Neues Testament (mit Proseminararbeit)",
+      "titleEn": "Neues Testament (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B2b",
+      "title": "Neues Testament (mit Vorlesungsprüfung)",
+      "titleEn": "Neues Testament (mit Vorlesungsprüfung)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B3a",
+      "title": "Kirchengeschichte (mit Proseminararbeit)",
+      "titleEn": "Kirchengeschichte (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B3b",
+      "title": "Kirchengeschichte (mit Vorlesungsprüfung)",
+      "titleEn": "Kirchengeschichte (mit Vorlesungsprüfung)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B4a",
+      "title": "Systematische Theologie (mit Proseminararbeit)",
+      "titleEn": "Systematische Theologie (mit Proseminararbeit)",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B4b",
+      "title": "Systematische Theologie (mit Vorlesungsprüfung)",
+      "titleEn": "Systematische Theologie (mit Vorlesungsprüfung)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B5",
+      "title": "Praktische Theologie",
+      "titleEn": "Praktische Theologie",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Ausarbeitung im Seminar oder Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B6a",
+      "title": "Vertiefungsmodul Altes Testament und Religionswissenschaft",
+      "titleEn": "Vertiefungsmodul Altes Testament und Religionswissenschaft",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit Altes Testament",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B6b",
+      "title": "Vertiefungsmodul Neues Testament und Religionswissenschaft",
+      "titleEn": "Vertiefungsmodul Neues Testament und Religionswissenschaft",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit Neues Testament",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B6c",
+      "title": "Vertiefungsmodul Kirchengeschichte und Religionswissenschaft",
+      "titleEn": "Vertiefungsmodul Kirchengeschichte und Religionswissenschaft",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit Kirchengeschichte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B6d",
+      "title": "Vertiefungsmodul Systematische Theologie und Religionswissenschaft",
+      "titleEn": "Vertiefungsmodul Systematische Theologie und Religionswissenschaft",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hauptseminararbeit Systematische Theologie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B7",
+      "title": "Religionspädagogik / Fachdidaktik Evangelische Theologie",
+      "titleEn": "Religionspädagogik / Fachdidaktik Evangelische Theologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Unterrichtsentwurf",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-B8",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (in deutscher Sprache)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-M1",
+      "title": "Altes und Neues Testament",
+      "titleEn": "Altes und Neues Testament",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "EVTH-M2",
+      "title": "Kirchengeschichte und Systematische Theologie",
+      "titleEn": "Kirchengeschichte und Systematische Theologie",
+      "ects": 10,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.)",
+      "countsTowardDegree": false
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Evangelische Theologie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 20,
+      "sums": [
+        {
+          "blocks": [
+            "oldTestament",
+            "newTestament",
+            "churchHistory",
+            "systematicTheology"
+          ],
+          "min": 51,
+          "max": 51
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "oldTestament",
+              "newTestament",
+              "churchHistory",
+              "systematicTheology",
+              "practicalTheology",
+              "advanced",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "oldTestament",
+          "name": "B1a oder B1b: Altes Testament",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B1a",
+              "EVTH-B1b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "newTestament",
+          "name": "B2a oder B2b: Neues Testament",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B2a",
+              "EVTH-B2b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "churchHistory",
+          "name": "B3a oder B3b: Kirchengeschichte",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B3a",
+              "EVTH-B3b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "systematicTheology",
+          "name": "B4a oder B4b: Systematische Theologie",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B4a",
+              "EVTH-B4b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practicalTheology",
+          "name": "B5: Praktische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 8
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-B5"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "B6: Vertiefungsmodul",
+          "ects": {
+            "min": 13,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B6a",
+              "EVTH-B6b",
+              "EVTH-B6c",
+              "EVTH-B6d"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "B7: Religionspädagogik / Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-B7"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 13,
+          "blocks": [
+            "oldTestament"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "EVTH-B5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-B5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "EVTH-B7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 13,
+          "blocks": [
+            "newTestament"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "EVTH-B7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "churchHistory"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 8,
+          "blocks": [
+            "systematicTheology"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "churchHistory"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "systematicTheology"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 13,
+          "blocks": [
+            "advanced"
+          ]
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 20,
+      "sums": [
+        {
+          "blocks": [
+            "oldTestament",
+            "newTestament",
+            "churchHistory",
+            "systematicTheology"
+          ],
+          "min": 51,
+          "max": 51
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "oldTestament",
+              "newTestament",
+              "churchHistory",
+              "systematicTheology",
+              "practicalTheology",
+              "advanced",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "oldTestament",
+          "name": "B1a oder B1b: Altes Testament",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B1a",
+              "EVTH-B1b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "newTestament",
+          "name": "B2a oder B2b: Neues Testament",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B2a",
+              "EVTH-B2b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "churchHistory",
+          "name": "B3a oder B3b: Kirchengeschichte",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B3a",
+              "EVTH-B3b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "systematicTheology",
+          "name": "B4a oder B4b: Systematische Theologie",
+          "ects": {
+            "min": 12,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B4a",
+              "EVTH-B4b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practicalTheology",
+          "name": "B5: Praktische Theologie",
+          "ects": {
+            "min": 8,
+            "max": 8
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-B5"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "B6: Vertiefungsmodul",
+          "ects": {
+            "min": 13,
+            "max": 13
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "EVTH-B6a",
+              "EVTH-B6b",
+              "EVTH-B6c",
+              "EVTH-B6d"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "B7: Religionspädagogik / Fachdidaktik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-B7"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "B8: Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-B8"
+            ]
+          }
+        }
+      ],
+      "thesis": "EVTH-B8",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 13,
+          "blocks": [
+            "oldTestament"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "EVTH-B5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-B5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "EVTH-B7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 13,
+          "blocks": [
+            "newTestament"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "EVTH-B7"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 4,
+          "blocks": [
+            "churchHistory"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 8,
+          "blocks": [
+            "systematicTheology"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "churchHistory"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 4,
+          "blocks": [
+            "systematicTheology"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 13,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-B8"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry the prefix EVTH-: the ordinances and handbooks print the bare B1a … B8 and M1 … M4, too short to stand for one module (the B.Ed.'s Vorleistungen M1 and M2 are the M.Ed.'s modules of those names)."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [],
+      "note": "The handbook's plan gives each discipline 12/13 CP; the catalog's plan takes Kirchengeschichte with the Proseminararbeit (13) and Systematische Theologie with the Vorlesungsprüfung (12), 15/13/15/12/13/13 CP."
+    },
+    {
+      "id": "languageDeadline",
+      "modules": [],
+      "note": "AT B.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 472): where the Latinum or Graecum the subject requires (BT § 2 Abs. 4 S. 1, S. 513: both) is not shown by the Abitur certificate, up to two semesters per language are not counted, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application): with both languages up to four semesters. The app shows the end of the 12th semester and names the extension next to it; it doesn't add the semesters, which the committee decides."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Three of B1a, B2a, B3a and B4a and the other discipline's b-module (the sum of 51 CP checks it); the Vertiefungsmodul follows the b-module: B1b → B6a, B2b → B6b, B3b → B6c, B4b → B6d.",
+      "source": "BT § 3 Abs. 2 S. 3 und 4 as amended 2018 (S. 1051)"
+    },
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote: the CP-weighted mean of all graded modules, the thesis outside it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 9 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 9 (S. 514); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
+    },
+    {
+      "note": "Latinum and Graecum are required; learnt during the study, two semesters per language don't count toward the Regelstudienzeit.",
+      "source": "BT § 2 (S. 512 f.); MHB S. 4"
+    },
+    {
+      "note": "Thesis in Evangelische Theologie: B1a or B1b, B2a or B2b, B3a or B3b, B4a or B4b, and B5 passed; written in German unless the Prüfungsausschuss allows another language.",
+      "source": "BT § 7 as amended 2018 (S. 1052), § 8 (S. 514)"
+    },
+    {
+      "note": "Compulsory Studienberatung in the 1st and the 4th semester (without language courses).",
+      "source": "BT § 6a (S. 514); MHB S. 4"
+    },
+    {
+      "note": "Up to 20 additional CP as Vorleistungen Masterstudium: M1 and M2 of the M.Ed. (10 CP each, Latinum and Graecum required), once 150 CP of the B.Ed. are earned; they count toward the M.Ed., not this subject, and their exams may be retaken once only, where the app counts the general part's attempts.",
+      "source": "BT § 3 Abs. 3, § 6 (AmtlBek 19/2020, S. 330); AT § 3c; MHB 5.1 and 5.2 (S. 27)"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
