@@ -2,7 +2,7 @@
 import {
   addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
   visibleEvents, type CourseSeries, type EventData, type IsoDate, type Milestone, type ModuleCode, type ModuleFacts, type ModuleState, type ModuleStatus,
-  type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
+  type GradeScale, type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
   type StudyProgress, type StudyTimeline, type Timetable,
 } from "@studium-autopilot/core";
 import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
@@ -37,7 +37,10 @@ export interface GradePart {
   /** The blocks of the group as the regulations name them: "Schwerpunktbereiche und Bachelorarbeit". */
   name: string;
   weight: number;
+  /** On the part's own scale where it has one (`scale`), else the degree's. */
   mean: number | null;
+  /** A part on its own scale (a Nebenfach in Punkten); its degree has no Gesamtnote. */
+  scale?: GradeScale;
   /** The decimals `mean` is shown with: a part's Fachnote keeps its own (a KRPO Nebenfach's two), a group the Gesamtnote's. */
   decimals: number;
   /** ECTS graded so far, and the ECTS the group ends with. */
@@ -59,14 +62,18 @@ export function gradeParts(study: StudyData): GradePart[] {
   if (parts) {
     const groups = gradeGroups(study.catalog, study.modules, study.profile.track, study.courses);
     const grades = overallGrade(study.catalog, study.modules, study.profile.track, study.courses).parts ?? [];
-    return grades.map((grade, index) => ({
-      name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
-      weight: grade.weight,
-      mean: grade.mean,
-      decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
-      graded: grade.ects,
-      total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
-    }));
+    return grades.map((grade, index) => {
+      const scale = grade.part === "thesis" ? undefined : study.catalog.composition?.parts[grade.part]?.scale?.grades;
+      return {
+        name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
+        weight: grade.weight,
+        mean: grade.mean,
+        decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
+        ...(scale ? { scale } : {}),
+        graded: grade.ects,
+        total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
+      };
+    });
   }
   const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
   const names = (ids: readonly string[]) => {

@@ -163,6 +163,7 @@ export function ChromeChartsSection() {
         <GradeScale
           best={1}
           worst={4}
+          ticks={[1, 2, 3, 4]}
           marks={[
             { value: 1.7, kind: "overall" },
             { value: 1.3, kind: "part" },

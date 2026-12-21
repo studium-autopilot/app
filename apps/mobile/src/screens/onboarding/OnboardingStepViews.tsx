@@ -206,9 +206,12 @@ export function AboutStep({
   onName,
   grade,
   onGrade,
+  hint,
   gradeProblem,
   withGrade = true,
 }: {
+  /** The Zielnote's example and problem on the degree's scale (`targetHint`). */
+  hint: { example: string; problem: string };
   name: string;
   onName: (name: string) => void;
   grade: string;
@@ -234,7 +237,7 @@ export function AboutStep({
       </View>
       {withGrade ? (
         <View style={regular ? styles.half : null}>
-        <TextField label="Zielnote" value={grade} onChangeText={onGrade} accessibilityLabel="Zielnote" placeholder="z. B. 2,0" keyboardType="decimal-pad" problem={gradeProblem ? "Eine Note von 1,0 bis 4,0." : null} />
+        <TextField label="Zielnote" value={grade} onChangeText={onGrade} accessibilityLabel="Zielnote" placeholder={hint.example} keyboardType="decimal-pad" problem={gradeProblem ? hint.problem : null} />
         </View>
       ) : (
         // The name keeps its half: across the column it was a bar of 800 pt for a few letters.

@@ -54,6 +54,7 @@ export {
   wholeWords,
   type Part,
 } from "./format";
+export { averageOn, gradeDraft, markLabel, markValue, targetHint, typedGrade } from "./gradeText";
 export type { LineRoom } from "./keep";
 export {
   CATEGORY_LABEL,

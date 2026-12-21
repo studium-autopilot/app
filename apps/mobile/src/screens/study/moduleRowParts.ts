@@ -1,6 +1,6 @@
-import { isDone, type Exam, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
+import { isDone, type Exam, type GradeScale, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
 import type { RowState } from "../../ui";
-import { ects, grade, guessState, joinParts, keepParts, ORIENTATION_LABEL, shortDate, typeset } from "../../ui/text";
+import { ects, guessState, joinParts, keepParts, markLabel, ORIENTATION_LABEL, shortDate, typeset } from "../../ui/text";
 import { rowPills, type ModuleItem } from "./studyModel";
 
 /** What a module row of Studium draws (`ModuleRow`), in `DenseRow`'s slots. */
@@ -12,6 +12,9 @@ export interface ModuleRowParts {
   value: string | undefined;
   accessibilityLabel: string;
 }
+
+/** The German grades, where a caller names no scale. */
+const GRADES: GradeScale = { steps: [], passedUpTo: 4, decimals: 1 };
 
 /**
  * A module row of Studium, a page for planning the study (Philip, 05.12.: "Dieser Bildschirm ist nur für Studium planen … Module
@@ -32,11 +35,19 @@ export function moduleRowParts(
     exam = null,
     orientation = null,
     largeText = false,
-  }: { choosable?: boolean; exam?: { exam: Exam; today: IsoDate } | null; orientation?: OrientationKind | null; largeText?: boolean },
+    scale = GRADES,
+  }: {
+    choosable?: boolean;
+    exam?: { exam: Exam; today: IsoDate } | null;
+    orientation?: OrientationKind | null;
+    largeText?: boolean;
+    /** The module's grade scale (`moduleScale`): its grade reads "Note 2,3" or "11 Punkte". */
+    scale?: GradeScale;
+  },
 ): ModuleRowParts {
   const { code, short, title } = item.module;
   const status = item.state?.status ?? "open";
-  const graded: RowState[] = !choosable && item.state?.grade !== undefined && isDone(status) ? [{ label: `Note ${grade(item.state.grade)}`, tone: "ink" }] : [];
+  const graded: RowState[] = !choosable && item.state?.grade !== undefined && isDone(status) ? [{ label: markLabel(item.state.grade, scale), tone: "ink" }] : [];
   const coming = exam && exam.exam.date >= exam.today ? exam : null;
   const examStates: RowState[] = coming
     ? [

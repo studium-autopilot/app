@@ -9,15 +9,17 @@ import {
   poChoices,
   programmeOf,
   PROGRAMMES,
+  targetOn,
   type ProgrammeId,
   type TrackChoice,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
+import { targetRowDetail } from "../study/targetText";
 import { useNow } from "../model/useNow";
 import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
-import { freeGrade, MenuRow, RowGroup, SettingRow, trackLabel, useMenuSymbol } from "../../ui";
+import { MenuRow, RowGroup, SettingRow, trackLabel, typedGrade, useMenuSymbol } from "../../ui";
 
 /** The Urlaubssemester row's state: none, the one semester, or how many. */
 function leaveWord(leave: readonly string[]): string {
@@ -40,6 +42,7 @@ export function ProfileSettings() {
   const actions = useActions();
   const { today } = useNow();
   const profile = study.profile;
+  const target = targetOn(study.catalog.grades, profile.targetGrade);
   const programme = programmeName(profile, settings.programmeRequest);
   const other = isOtherProgramme(profile);
   const tracks = trackChoices(study.catalog);
@@ -131,10 +134,10 @@ export function ProfileSettings() {
           <SettingRow
             symbol="target"
             title="Zielnote"
-            state={profile.targetGrade !== undefined ? freeGrade(profile.targetGrade) : "Eintragen"}
-            detail="Studium zeigt, welcher Schnitt dafür nötig ist"
-            tone={profile.targetGrade !== undefined ? "muted" : "accent"}
-            active={profile.targetGrade !== undefined}
+            state={target !== undefined ? typedGrade(target, study.catalog.grades) : "Eintragen"}
+            detail={targetRowDetail(study.catalog)}
+            tone={target !== undefined ? "muted" : "accent"}
+            active={target !== undefined}
             onPress={() => router.push("/zielnote")}
           />
         )}

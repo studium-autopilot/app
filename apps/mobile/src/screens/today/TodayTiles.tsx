@@ -43,7 +43,7 @@ export function TodayTiles({ tiles, today, columns, weights, semester = true }: 
   const studySemester = tiles.studySemester;
   const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
   const orientation = tiles.ects.orientation;
-  const overall = gradeTile(tiles.grade, tiles.targetGrade);
+  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const grid = columns ?? (regular ? 3 : 2);
   const deadlineTile = (
     <Tile

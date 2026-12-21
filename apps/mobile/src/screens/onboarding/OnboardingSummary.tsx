@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { deviceWord } from "../settings/deviceWord";
-import { count, freeGrade, RowGroup, SettingRow, trackLabel, useLayout, useTheme } from "../../ui";
+import { count, RowGroup, SettingRow, trackLabel, typedGrade, useLayout, useTheme } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL, partInSlot } from "../settings/profileChoices";
 import { OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
@@ -123,7 +123,7 @@ function entriesOf(
         ...(name || here ? [{ key: "firstName", step, symbol: "person" as const, title: "Vorname", ...(name ? { state: name } : {}) }] : []),
         // A programme the app doesn't have yet has no Gesamtnote to aim at.
         ...(!isOtherProgramme(study.profile) && (draft.targetGrade !== null || here)
-          ? [{ key: "targetGrade", step, symbol: "target" as const, title: "Zielnote", ...(draft.targetGrade !== null ? { state: freeGrade(draft.targetGrade) } : {}) }]
+          ? [{ key: "targetGrade", step, symbol: "target" as const, title: "Zielnote", ...(draft.targetGrade !== null ? { state: typedGrade(draft.targetGrade, study.catalog.grades) } : {}) }]
           : []),
       ];
     }

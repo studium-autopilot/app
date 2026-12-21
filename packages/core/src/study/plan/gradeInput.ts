@@ -1,8 +1,9 @@
 /**
- * Grade input: the valid grade steps of the catalog's scale (BRPO § 19 (1)), grades with decimals (Zielnote, recognised grades),
- * which input a module's status asks for, and cutting decimals as the grade rules do.
+ * Grade input: the valid grades of a scale (BRPO § 19 (1) steps; juristische Punkte 0–18 with up to two decimals), grades with
+ * decimals (Zielnote, recognised grades), which input a module's status asks for, and cutting decimals as the grade rules do.
  */
-import type { ModuleFacts, ProgrammeCatalog } from "../rules/types";
+import { bestGrade, isPoints, passLimit, withinScale } from "../rules/gradeScale";
+import type { GradeScale, ModuleFacts } from "../rules/types";
 import type { ModuleStatus } from "./status";
 
 export type GradeInput = { kind: "empty" } | { kind: "grade"; value: number } | { kind: "invalid" };
@@ -10,34 +11,42 @@ export type GradeInput = { kind: "empty" } | { kind: "grade"; value: number } | 
 /** Floating-point slack for comparisons and for cutting decimals (1.58 · 100 is 157.99999999999997). */
 const EPSILON = 1e-9;
 
-export function isValidGrade(value: number, steps: readonly number[]): boolean {
-  return steps.some((step) => Math.abs(step - value) < EPSILON);
-}
-
-/** "1,7", "1.7" or "2" → a grade on the scale; "1,1", "4,3" or "0,7" are not grades (BRPO § 19 (1)). */
-export function parseGrade(text: string, steps: readonly number[]): GradeInput {
-  const value = text.trim().replace(",", ".");
-  if (value === "") return { kind: "empty" };
-  if (!/^\d(\.\d)?$/.test(value)) return { kind: "invalid" };
-  const grade = Number(value);
-  return isValidGrade(grade, steps) ? { kind: "grade", value: grade } : { kind: "invalid" };
-}
+const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 
 /**
- * A grade with up to two decimals from the best grade to the pass limit ("2" → 2.0, "2,4"): the Zielnote, and a grade recognised
- * from another university, which is taken over as it is (BRPO § 38 (4)).
+ * A grade one exam or module can have: a step of the German scale; on the points scale 0 to 18 with up to two decimals, since a
+ * module of several exams has their CP-weighted mean, two decimals, the rest cut (AT Nebenfach Rechtswissenschaft § 18 (3)).
  */
-export function parseDecimalGrade(text: string, scale: ProgrammeCatalog["grades"]): GradeInput {
+export function isValidGrade(value: number, scale: GradeScale): boolean {
+  if (isPoints(scale)) return withinScale(scale, value) && twoDecimals(value);
+  return scale.steps.some((step) => Math.abs(step - value) < EPSILON);
+}
+
+/** "1,7", "1.7" or "2" → a grade on the scale; "1,1", "4,3" or "0,7" are not grades (BRPO § 19 (1)). Points: "11", "9,25". */
+export function parseGrade(text: string, scale: GradeScale): GradeInput {
   const value = text.trim().replace(",", ".");
   if (value === "") return { kind: "empty" };
-  if (!/^\d(\.\d{1,2})?$/.test(value)) return { kind: "invalid" };
+  if (!(isPoints(scale) ? /^\d{1,2}(\.\d{1,2})?$/ : /^\d(\.\d)?$/).test(value)) return { kind: "invalid" };
   const grade = Number(value);
-  return grade >= Math.min(...scale.steps) - EPSILON && grade <= scale.passedUpTo + EPSILON ? { kind: "grade", value: grade } : { kind: "invalid" };
+  return isValidGrade(grade, scale) ? { kind: "grade", value: grade } : { kind: "invalid" };
 }
 
 /**
- * The grade a module takes in a status: a grade step after its own exam (every module ends in one exam), any decimal grade when
- * recognised, where an empty field means "bestanden" without a grade; none for ungraded modules and other statuses.
+ * A grade with up to two decimals from the best grade to the pass limit ("2" → 2.0, "2,4"; points "9,5"): the Zielnote, and a grade
+ * recognised from another university, which is taken over as it is (BRPO § 38 (4)).
+ */
+export function parseDecimalGrade(text: string, scale: GradeScale): GradeInput {
+  const value = text.trim().replace(",", ".");
+  if (value === "") return { kind: "empty" };
+  if (!(isPoints(scale) ? /^\d{1,2}(\.\d{1,2})?$/ : /^\d(\.\d{1,2})?$/).test(value)) return { kind: "invalid" };
+  const grade = Number(value);
+  const [low, high] = [bestGrade(scale), passLimit(scale)].sort((a, b) => a - b) as [number, number];
+  return grade >= low - EPSILON && grade <= high + EPSILON ? { kind: "grade", value: grade } : { kind: "invalid" };
+}
+
+/**
+ * The grade a module takes in a status: a grade of its scale after its own exam, any decimal grade when recognised, where an
+ * empty field means "bestanden" without a grade; none for ungraded modules and other statuses.
  */
 export function gradeInput(module: ModuleFacts, status: ModuleStatus): "steps" | "decimal" | "none" {
   if (!module.graded) return "none";
@@ -49,4 +58,10 @@ export function gradeInput(module: ModuleFacts, status: ModuleStatus): "steps" |
 export function truncateDecimals(value: number, decimals: number): number {
   const factor = 10 ** decimals;
   return Math.floor(value * factor + EPSILON) / factor;
+}
+
+/** Keeps `decimals` decimals and raises the rest to the next one: a points mean still needed, never one that falls short. */
+export function ceilDecimals(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.ceil(value * factor - EPSILON) / factor;
 }
