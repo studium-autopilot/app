@@ -18,6 +18,7 @@ import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
+import { SOZ_BA_2018 } from "./generalPartsSoziologie";
 import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
 import { AT_BED, AT_MED, atBed, atMed, type LehramtRef } from "./lehramtSources";
 import { BT_ADVANCED_BIOCHEMISTRY_2026, BT_PHYSIK_MSC_2025 } from "./programmes/mathnatSources";
@@ -206,6 +207,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   EW_BA_2012,
   AOW_BA_2012,
   JURA_NF_2020,
+  SOZ_BA_2018,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,

@@ -26,6 +26,7 @@ import nfPhil2026 from "../../../../data/catalogs/nf-philosophie-po2026.json";
 import nfPolitik2019 from "../../../../data/catalogs/nf-politikwissenschaft-po2019.json";
 import nfPolitik from "../../../../data/catalogs/nf-politikwissenschaft-po2024.json";
 import nfRechtswissenschaft from "../../../../data/catalogs/nf-rechtswissenschaft-po2020.json";
+import nfSoziologie2018 from "../../../../data/catalogs/nf-soziologie-po2018.json";
 import nfSoziologie from "../../../../data/catalogs/nf-soziologie-po2023.json";
 import nfUfg2021 from "../../../../data/catalogs/nf-ufg-po2021.json";
 import nfVwl from "../../../../data/catalogs/nf-vwl-po2023.json";
@@ -58,6 +59,7 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfPolitik2019),
   programme("minor", nfRechtswissenschaft),
   programme("minor", nfSoziologie),
+  programme("minor", nfSoziologie2018),
   programme("minor", nfUfg2021),
   programme("minor", nfVwl),
 ];
