@@ -2,7 +2,7 @@ import type { Mailbox, MailFolder, MailSummary } from "@studium-autopilot/uni";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { Button, DenseRow, EmptyState, LockCard, RowGroup, type RowState, Screen, Segmented, SPACE, Txt, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { loadFolder, useFolder } from "./mailSession";
@@ -26,7 +26,7 @@ export function MailboxScreen() {
   const access = useMailAccess();
   const [folder, setFolder] = useState<MailFolder>("inbox");
   const mailbox = access?.kind === "ready" ? access.mailbox : null;
-  const { clock } = useSnapshot();
+  const clock = useSnapshotSelector((s) => s.clock);
   const inbox = useFolder("inbox");
 
   // Every time the page comes into view or the folder changes; a list loaded under a minute ago stays as it is.
@@ -74,7 +74,7 @@ export function MailboxScreen() {
 function FolderList({ mailbox, folder }: { mailbox: Mailbox; folder: MailFolder }) {
   const view = useFolder(folder);
   const { today } = useNow();
-  const { clock } = useSnapshot();
+  const clock = useSnapshotSelector((s) => s.clock);
   const problem = view.failure ? failureText(view.failure) : null;
   const refused = view.failure?.kind === "login-failed" && problem === null;
   return (

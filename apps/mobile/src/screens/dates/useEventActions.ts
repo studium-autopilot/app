@@ -1,7 +1,7 @@
 import { courseToPick, eventStateOf, isAllowedLink, SOURCE_LINK_DOMAINS, type StudyEvent } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useToast } from "../../ui";
 import { fullDate, joinParts } from "../../ui/text";
 import { useNow } from "../model/useNow";
@@ -16,7 +16,7 @@ const SOURCE_LABEL = { central: "Zentrale Daten", ilias: "ILIAS-Kalender", own: 
  * where it comes from.
  */
 export function useEventActions(event: StudyEvent) {
-  const { study, interests, courseGroups } = useSnapshot();
+  const { study, interests, courseGroups } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, courseGroups: s.courseGroups }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

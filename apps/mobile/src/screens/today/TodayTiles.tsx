@@ -1,6 +1,6 @@
 import { daysBetween, isOtherProgramme, type DashboardTiles, type IsoDate, type WeekPosition } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import { count, dateRange, dateWithDistance, distance, endsSoon, joinParts, orientationLine, shortDate, Tile, TileGrid, time, useLayout } from "../../ui";
 import { cardsTile, learningTile } from "../learning/todayModel";
@@ -34,7 +34,7 @@ export function semesterValue(position: WeekPosition, today: IsoDate): { value: 
  * tiles stay away (only its regulations fill them), and Karteikarten counts the cards due in place of Lernen.
  */
 export function TodayTiles({ tiles, today, columns, weights, semester = true }: { tiles: DashboardTiles; today: IsoDate; columns?: number; weights?: readonly number[]; semester?: boolean }) {
-  const { learning, plan, study } = useSnapshot();
+  const { learning, plan, study } = useSnapshotSelector((s) => ({ learning: s.learning, plan: s.plan, study: s.study }), shallowEqual);
   const openExam = useOpenExam();
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;

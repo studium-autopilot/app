@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useMemo, type ReactElement } from "react";
 import { View } from "react-native";
 import type { FileRow, FolderContents, FolderRow } from "../../state/documents";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { count, EmptyState, RowGroup, SearchField, SPACE } from "../../ui";
 import { PageText, CoursePages } from "./CoursePage";
 import { FolderEntryRow, ItemRow } from "./EntryRows";
@@ -44,7 +44,7 @@ export function ModuleTree({
   own: ReactElement | null;
   memory?: TreeMemory;
 }) {
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const { markChangesSeen } = useActions();
   const actions = useFileActions();
   const see = useSeenOnLeave();

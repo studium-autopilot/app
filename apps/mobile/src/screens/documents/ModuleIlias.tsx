@@ -5,7 +5,7 @@
  */
 import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { EmptyState, LockCard, RowGroup, Section, SPACE, Txt } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
@@ -26,7 +26,7 @@ const NO_SELECTION: FileSelection = { selecting: false, selected: new Set(), onS
 
 /** "Diese Woche": this week's rows of the module's course pages, as rows among the module's next dates (`ThisWeek`), named when several. */
 export function ModuleWeekPlan({ code }: { code: ModuleCode }) {
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const pages = documents.coursePages.filter((page) => page.folderId === moduleFolderId(code));
   return (
     <>
@@ -67,18 +67,27 @@ export function ModuleFiles({
   ownRound?: number;
   tree?: TreeMemory;
 }) {
-  const { documents, connections, settings } = useSnapshot();
-  const lock = loginLock(connections.uniLogin);
+  const { documents, uniLogin, settings, refreshRunning, refreshProblem, lastSuccessAt } = useSnapshotSelector(
+    (s) => ({
+      documents: s.documents,
+      uniLogin: s.connections.uniLogin,
+      settings: s.settings,
+      refreshRunning: s.connections.refresh.running,
+      refreshProblem: s.connections.refresh.problem,
+      lastSuccessAt: s.connections.refresh.lastSuccessAt,
+    }),
+    shallowEqual,
+  );
+  const lock = loginLock(uniLogin);
   const contents = documents.folder(moduleFolderId(code));
   const tally = contents ? [contents.folder.fileCount, contents.folder.newCount, contents.folder.newVersionCount] : [];
   const own = useOwnFiles(code, [...tally, settings.documentStorage.active, settings.documentStorage.moving, ownRound].join());
   const ilias = contents !== null || running;
   const note = storageProblem(settings.documentStorage, deviceWord());
   const add = useAddOwnFiles(code, own.reload);
-  const { refresh } = connections;
   // Outside the university without eduVPN the line says why; a running refresh shows its progress there again.
-  const vpn = refresh.problem === "vpn-required" && !refresh.running;
-  const line = vpn ? <VpnNotice scope="documents" short /> : refresh.running || refresh.problem || !refresh.lastSuccessAt ? <RefreshLine /> : null;
+  const vpn = refreshProblem === "vpn-required" && !refreshRunning;
+  const line = vpn ? <VpnNotice scope="documents" short /> : refreshRunning || refreshProblem || !lastSuccessAt ? <RefreshLine /> : null;
   const ownRow = selection.selecting || !own.files.length ? null : <OwnFilesRow key="own" code={code} files={own.files.length} roomy={false} />;
   const folder = ilias && lock !== "none";
   return (

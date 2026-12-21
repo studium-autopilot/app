@@ -2,7 +2,7 @@ import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-au
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileTime } from "./examTile";
@@ -23,7 +23,7 @@ const GAP = SPACE.s;
  * where it must: "2 Std. / 35 Min."), words in the dense rows' title at most two lines (each tile opens the whole).
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const openExam = useOpenExam();
   const other = isOtherProgramme(study.profile);
   const deadline = tiles.nextDeadline;
@@ -96,14 +96,14 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
 
 /** The cards due across the width (`cardsTile`), opening Karteikarten: Lernen's place where the Lernplan stays away. */
 function CardsTile() {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const cards = cardsTile(learning.due.new + learning.due.review + learning.due.learning);
   return <MiniTile label="Karteikarten" category="learning" title={cards.value} sub={cards.sub} onPress={() => openPage("/karteikarten")} />;
 }
 
 /** What the Lernplan says for today (chunk 20's `learningTile`), opening the Lernplan: a value or a title (`learnTileText`). */
 function LearnTile() {
-  const { learning, plan } = useSnapshot();
+  const { learning, plan } = useSnapshotSelector((s) => ({ learning: s.learning, plan: s.plan }), shallowEqual);
   const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
   return <MiniTile label="Lernen" category="learning" half {...learnTileText(learn.value)} sub={learn.sub} onPress={() => openPage("/lernplan")} />;
 }

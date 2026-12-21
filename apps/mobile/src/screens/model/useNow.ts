@@ -1,7 +1,7 @@
 import { toBerlin, type BerlinTime, type IsoDate } from "@studium-autopilot/core";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { minuteTicker } from "./minuteTicker";
 
 export interface Now {
@@ -30,7 +30,7 @@ const ticker = minuteTicker({
  * the one clock.
  */
 export function useNow(): Now {
-  const { clock } = useSnapshot();
+  const clock = useSnapshotSelector((s) => s.clock);
   useSyncExternalStore(ticker.subscribe, ticker.tick);
   const ms = clock.now();
   const now = toBerlin(ms);

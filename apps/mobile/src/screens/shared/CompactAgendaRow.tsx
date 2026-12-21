@@ -1,6 +1,6 @@
 import type { AgendaRow, IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { DenseRow, useKindColour, useLayout } from "../../ui";
 import { agendaEvent, agendaKind, agendaMeta, agendaTitle, eventHref, eventPills } from "../model/events";
 import { weekModuleName } from "../model/modules";
@@ -12,7 +12,7 @@ import { weekModuleName } from "../model/modules";
  */
 export function CompactAgendaRow({ row, today }: { row: AgendaRow; today: IsoDate }) {
   const kindColour = useKindColour();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { regular } = useLayout();
   const event = agendaEvent(row);
   return (

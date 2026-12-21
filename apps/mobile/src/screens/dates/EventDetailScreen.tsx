@@ -2,7 +2,7 @@ import { lastDay, registrationRow, type StudyEvent } from "@studium-autopilot/co
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { goBack } from "../../runtime/navigation";
 import { Button, Card, CATEGORY_LABEL, dateRange, EmptyState, EVENT_KIND_LABEL, eventKindOf, Footnote, joinParts, longDay, partRuns, RADIUS, RowGroup, Screen, SPACE, SwitchRow, timeRange, TONE_TEXT, Txt, UnofficialMark, useKindColour } from "../../ui";
 import { eventDistance, eventPills, eventTitle, examPath } from "../model/events";
@@ -26,7 +26,7 @@ import { useEventActions } from "./useEventActions";
  */
 export function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   // Alma's window of a course is no date in the lists, but Anmeldungen and the sheets open it here.
   const event = study.events.find((e) => e.id === id) ?? study.courseWindows?.find((e) => e.id === id);
@@ -45,7 +45,7 @@ export function EventDetailScreen() {
 }
 
 function EventDetail({ event }: { event: StudyEvent }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const kindColour = useKindColour();
   const { tick, setDone, hide: hideEvent, edit, remove, link, pickGroup, source, note } = useEventActions(event);

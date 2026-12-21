@@ -1,7 +1,7 @@
 import { catalogModule, examOf, moduleScale, semesterModules, stateOf, trackRules, type ModuleCode } from "@studium-autopilot/core";
 import { useMemo, type MutableRefObject } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { weekDigest } from "../documents/courseWeek";
 import type { FileSelection } from "../documents/FolderByKind";
@@ -43,8 +43,7 @@ export function ModuleDetail({
   /** The page calls it as it scrolls: the parts let go of the length they hold across a switch (`ModuleParts`). */
   release?: MutableRefObject<((below: number) => void) | null>;
 }) {
-  const snapshot = useSnapshot();
-  const { study, timetable, documents } = snapshot;
+  const { study, timetable, documents } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, documents: s.documents }), shallowEqual);
   const { today, now } = useNow();
   const { colors } = useTheme();
   const { gap, stack, regular } = useLayout();

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 import type { LineRun } from "@studium-autopilot/uni";
 import type { CoursePage } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { dateRange, DenseRow, joinParts, RowGroup, textScale, Txt, TYPE, typeset, useLayout, useLineRoom, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { joinRuns, keptDetails, topicLines, weekDigest } from "./courseWeek";
@@ -43,7 +43,7 @@ function WeekDetails({ details, places }: { details: readonly LineRun[][]; place
  */
 export function ThisWeek({ page, course, among = false }: { page: CoursePage; course?: string; among?: boolean }) {
   const { today } = useNow();
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const { categories } = useTheme();
   const { largeText } = useLayout();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());

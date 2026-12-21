@@ -1,7 +1,7 @@
 import type { ModuleCode } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Linking } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotReader } from "../../state/store";
 import { showActionSheet } from "../../ui";
 import { count, joinParts } from "../../ui/text";
 import { useAddOwnFiles } from "../documents/OwnFiles";
@@ -34,11 +34,12 @@ export function useModuleMenu({
   onSelect: () => void;
   onAdded: () => void;
 }): () => void {
-  const { connections, timetable } = useSnapshot();
+  const read = useSnapshotReader();
   const actions = useActions();
   const { today } = useNow();
   const add = useAddOwnFiles(code, onAdded);
   return () => {
+    const { connections, timetable } = read();
     const alma = almaPage(timetable, code);
     const choices = moduleMenu({ files: selectable, ilias: iliasUrl !== null, alma: alma !== null });
     const run: Readonly<Record<ModuleMenuChoice, () => void>> = {

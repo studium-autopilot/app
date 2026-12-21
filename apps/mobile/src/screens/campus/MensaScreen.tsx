@@ -2,7 +2,7 @@ import { CANTEENS, canteenOf, type Canteen, type MealDay } from "@studium-autopi
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot, type MensaPlanState } from "../../state/store";
+import { type MensaPlanState, useActions, useSnapshotSelector } from "../../state/store";
 import { count, DenseRow, EmptyState, euro, Footnote, fullDate, joinParts, keepParts, MenuButton, RowGroup, Screen, SPACE, TAP, tileColumns, TileGrid, Txt, useLayout, wholeWords } from "../../ui";
 import { useNow } from "../model/useNow";
 import { openDays, openingToday, servingOver, weeklyOpening } from "./canteenHours";
@@ -28,7 +28,7 @@ const META_LINE = 18;
  * opens (every 30 minutes, each new day, on a pull); a failed fetch keeps the last plan and the line beside the canteen says why.
  */
 export function MensaScreen() {
-  const { mensa } = useSnapshot();
+  const mensa = useSnapshotSelector((s) => s.mensa);
   const actions = useActions();
   const { today, now } = useNow();
   const { regular, wide, largeText } = useLayout();

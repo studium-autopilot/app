@@ -2,7 +2,7 @@ import { semesterOfDate, weekGrid, withShortCodes, type GridItem, type IsoDate }
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, Card, count, COURSE_KIND_LABEL, Icon, ICON, SPACE, styleLegend, StyleLegend, Txt, useTheme, WeekGridView } from "../../ui";
 import { missingGroups } from "../dates/groups";
 import { moduleShort, weekModuleName } from "../model/modules";
@@ -44,7 +44,7 @@ export interface WeekCardProps {
  * (`StyleLegend`) stands in the card's head on an iPad and in the line under it on a phone, in sight with the week.
  */
 export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fill, compact, gridWidth, onShowWeek }: WeekCardProps) {
-  const { timetable, study, courseGroups } = useSnapshot();
+  const { timetable, study, courseGroups } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study, courseGroups: s.courseGroups }), shallowEqual);
   const { today, now } = useNow();
   const grid = useMemo(
     () => withShortCodes(weekGrid(timetable, study.calendar, monday, now), study.catalog),

@@ -1,6 +1,6 @@
 import { stateOf, type ExamSitting, type ModuleCode, type ModuleState } from "@studium-autopilot/core";
 import { useRef } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { registerPatch, withdrawPatch } from "./almaRegistration";
 
 /**
@@ -8,7 +8,7 @@ import { registerPatch, withdrawPatch } from "./almaRegistration";
  * off `withdrawPatch`. What each module was before it went on is kept for the visit, so switching off again puts back exactly that.
  */
 export function useAlmaSwitch(): (code: ModuleCode, sitting: ExamSitting, on: boolean, mainExamAhead: boolean) => void {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const before = useRef(new Map<ModuleCode, ModuleState>());
   return (code, sitting, on, mainExamAhead) => {

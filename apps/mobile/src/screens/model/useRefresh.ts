@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useActions, useSnapshot, useSnapshotReader } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotReader, useSnapshotSelector } from "../../state/store";
 import { noteTells } from "../../runtime/syncNote";
 
 /**
@@ -14,9 +14,11 @@ export function useRefresh(scope: "all" | "documents" = "all", needsLogin = fals
   const actions = useActions();
   const read = useSnapshotReader();
   const told = useRef(true);
-  const { connections } = useSnapshot();
-  const { running, watched } = connections.refresh;
-  if (needsLogin && !connections.uniLogin.stored) return { onRefresh: undefined, noted: false, noteUp: false };
+  const { running, watched, stored } = useSnapshotSelector(
+    (s) => ({ running: s.connections.refresh.running, watched: s.connections.refresh.watched, stored: s.connections.uniLogin.stored }),
+    shallowEqual,
+  );
+  if (needsLogin && !stored) return { onRefresh: undefined, noted: false, noteUp: false };
   const onRefresh = async () => {
     const at = read().connections.refresh;
     try {

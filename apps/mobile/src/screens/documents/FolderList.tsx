@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import type { ReactElement } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { FileRow, FolderContents, FolderRow, ItemEntry } from "../../state/documents";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { count, DenseRow, Icon, ICON, RowGroup, SPACE, useLayout, useTheme } from "../../ui";
 import { SelectionBar } from "./SelectionBar";
 import { FileRowView, plainFileTitle } from "./FileRowView";
@@ -67,7 +67,7 @@ export function FolderList({ contents, sessions, shelf, items: material, rare, t
   const actions = useFileActions();
   const { colors } = useTheme();
   const { markChangesSeen } = useActions();
-  const { documents } = useSnapshot();
+  const documents = useSnapshotSelector((s) => s.documents);
   const { width } = useLayout();
   const { fontScale } = useWindowDimensions();
   const twoColumns = useTwoColumns();

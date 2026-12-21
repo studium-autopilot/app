@@ -2,7 +2,7 @@ import { chosenTrack, sharedStudySemesters } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { CellLegend, type CellLook, COLUMN_GAP, DenseRow, ects, EmptyState, joinParts, ORIENTATION_LABEL, RowGroup, Screen, type SemesterColumn, SemesterColumns, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { modelPlanView } from "./modelPlanView";
@@ -48,7 +48,7 @@ const UNIT = { phone: 5, iPad: 10 } as const;
  * At the end the plan's official source. Pushed from the Studienverlauf.
  */
 export function ModelPlanScreen() {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const { stack, gap, regular, wide, largeText } = useLayout();
   const { catalog } = study;

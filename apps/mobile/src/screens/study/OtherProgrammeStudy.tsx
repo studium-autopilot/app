@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { Button, EmptyState, LockCard, NoticeLine, RowGroup, Screen, Section } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
@@ -20,11 +20,11 @@ import { VpnNotice } from "../shared/VpnNotice";
  * an update brings the programme. The search stays (the documents' text).
  */
 export function OtherProgrammeStudy() {
-  const { documents, connections, settings } = useSnapshot();
+  const { documents, uniLogin, settings } = useSnapshotSelector((s) => ({ documents: s.documents, uniLogin: s.connections.uniLogin, settings: s.settings }), shallowEqual);
   const pull = useRefresh("documents", true);
   const { today } = useNow();
   const courses = useMemo(() => otherIliasCourses(documents.modules, new Set()), [documents.modules]);
-  const lock = loginLock(connections.uniLogin);
+  const lock = loginLock(uniLogin);
   return (
     <Screen
       keyboard

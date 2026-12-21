@@ -2,7 +2,7 @@ import type { SFSymbol } from "expo-symbols";
 import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { reminderDue } from "../../state/assistantReminder";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, Icon, ICON, SPACE, textScale, Txt, useTheme, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 
@@ -27,7 +27,7 @@ const SIDE_BY_SIDE = 1000;
  * other; the two buttons stay on one line in both.
  */
 export function AssistantReminder() {
-  const { connector } = useSnapshot();
+  const connector = useSnapshotSelector((s) => s.connector);
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();

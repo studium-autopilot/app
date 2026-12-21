@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import type { PAGES } from "../../runtime/pages";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
@@ -163,7 +163,7 @@ function PageMenu({ onOpen, measured, onClose, window, reduceMotion = false }: {
   reduceMotion?: boolean;
 }) {
   const { colors } = useTheme();
-  const { study, timetable, settings } = useSnapshot();
+  const { study, timetable, settings } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }), shallowEqual);
   const actions = useActions();
   const unfolded = settings.menuModulesOpen;
   const { today } = useNow();

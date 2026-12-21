@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { folderChoice } from "../../native/folderChoice";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { refreshDoneText, refreshProblemText, refreshRunningText } from "../../runtime/refreshLabels";
 import { noteAfter, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../runtime/syncNote";
 import { Icon, ICON, NAV_FOOTPRINT, RADIUS, SPACE, type TextTone, Txt, useLayout, useReduceMotion, useTheme } from "../../ui";
@@ -87,8 +87,11 @@ const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; t
  * There F5 works in a sheet too, which covers the pages: the sheet then shows the note in the same place (`SheetSyncNote`).
  */
 export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
-  const { connections } = useSnapshot();
-  const note = useSyncNote(connections.refresh, !sheet);
+  const { refresh, interactive } = useSnapshotSelector(
+    (s) => ({ refresh: s.connections.refresh, interactive: s.connections.uniLogin.interactive }),
+    shallowEqual,
+  );
+  const note = useSyncNote(refresh, !sheet);
   const theme = useTheme();
   const { colors } = theme;
   const { edge } = useLayout();
@@ -110,7 +113,7 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   }, [note, shown]);
   // Right beside ≡, reaching left at most to the floating controls' edge.
   const right = bar.right + NAV_FOOTPRINT + SPACE.s;
-  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, running: connections.refresh.running });
+  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, running: refresh.running });
   if (shows === "button") return <RefreshButton right={right} bottom={bar.bottom} />;
   if (shows === null || !drawn) return null;
   const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);
@@ -131,7 +134,7 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
       {mark ? <Icon name={mark.symbol} size={ICON.symbol} color={colors[mark.tone]} weight="semibold" /> : null}
       <View style={styles.body}>
         <Txt variant="meta" tone={mark?.tone === "good" || !mark ? "text" : mark.tone} tabular>
-          {noteText(drawn, connections.uniLogin.interactive)}
+          {noteText(drawn, interactive)}
         </Txt>
         {drawn.kind === "loading" ? <NoteBar share={share} reduceMotion={reduceMotion} /> : null}
       </View>

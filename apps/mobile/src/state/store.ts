@@ -49,6 +49,7 @@ import type { DeckArrival, DeckArrivalActions } from "./deckArrivals";
 import type { ConnectorActions, ConnectorSnapshot } from "./connector";
 import type { MirrorActions, MirrorSnapshot } from "./mirror";
 import type { RelayActions, RelayStatus } from "./relay";
+import { useSelectedSnapshot, type Equality } from "./selector";
 import type { AddedFiles, DocumentSearch, DocumentsSnapshot, DownloadOutcome, OwnFileRow, PickedUpload, PreparedFile } from "./documents";
 import type {
   DeckPatch,
@@ -415,9 +416,19 @@ function useStore(): AppStore {
   return store;
 }
 
+export { shallowEqual, type Equality } from "./selector";
+
 export function useSnapshot(): AppSnapshot {
   const store = useStore();
   return useSyncExternalStore(store.subscribe, store.getSnapshot);
+}
+
+/**
+ * Subscribes only to the selected slice of `AppSnapshot`. Pass `shallowEqual` when selecting multiple slices into an object or
+ * tuple so updates to unrelated slices (e.g. download progress ticks) do not re-render the caller.
+ */
+export function useSnapshotSelector<T>(selector: (snapshot: AppSnapshot) => T, isEqual: Equality<T> = Object.is): T {
+  return useSelectedSnapshot(useStore(), selector, isEqual);
 }
 
 export function useActions(): AppActions {

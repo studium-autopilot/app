@@ -12,7 +12,7 @@ import { CrashScreen, RenderGuard } from "../src/screens/shared/CrashScreen";
 import { StartFailure } from "../src/screens/shared/StartFailure";
 import { registerBackgroundRefresh } from "../src/services/backgroundTask";
 import { store } from "../src/state/current";
-import { StoreProvider, useActions, useSnapshot } from "../src/state/store";
+import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
 import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { deepLinkStack } from "../src/runtime/pages";
@@ -76,11 +76,21 @@ export default function RootLayout() {
 
 /** The colour set chosen in Einstellungen, for every screen and the toasts; the default (`DEFAULT_COLOUR_SET`) until the store has loaded. */
 function ColourSetScope({ children }: { children: ReactNode }) {
-  return <ColourSetProvider value={useSnapshot().settings.colourSet}>{children}</ColourSetProvider>;
+  const colourSet = useSnapshotSelector((s) => s.settings.colourSet);
+  return <ColourSetProvider value={colourSet}>{children}</ColourSetProvider>;
 }
 
 function AppStack() {
-  const snapshot = useSnapshot();
+  const { ready, failed, onboarded, appearance, refreshRunning } = useSnapshotSelector(
+    (s) => ({
+      ready: s.ready,
+      failed: s.failed,
+      onboarded: s.onboarded,
+      appearance: s.settings.appearance,
+      refreshRunning: s.connections.refresh.running,
+    }),
+    shallowEqual,
+  );
   const actions = useActions();
   const theme = useTheme();
   const { colors } = theme;
@@ -98,13 +108,13 @@ function AppStack() {
   // The demo flag holds the cover only until its sign-in answered: a refused one, and "Demo beenden" after it, show the first
   // start instead of a cover that never ends.
   const [demoAnswered, setDemoAnswered] = useState(false);
-  const waiting = !fontsReady || (snapshot.failed === null && (!snapshot.ready || (args.demo && !snapshot.onboarded && !demoAnswered)));
+  const waiting = !fontsReady || (failed === null && (!ready || (args.demo && !onboarded && !demoAnswered)));
 
   useEffect(() => {
     // react-native-web has no setColorScheme; the Windows app's window takes Darstellung instead.
-    Appearance.setColorScheme?.(windowColorScheme(snapshot.settings.appearance));
-    setWindowAppearance(snapshot.settings.appearance);
-  }, [snapshot.settings.appearance]);
+    Appearance.setColorScheme?.(windowColorScheme(appearance));
+    setWindowAppearance(appearance);
+  }, [appearance]);
 
   useEffect(() => {
     if (!waiting) {
@@ -119,16 +129,16 @@ function AppStack() {
   // Decided once, at the first ready snapshot: an install already set up (the demo of an earlier launch) keeps what it has, so
   // "Demo beenden" later shows the first start instead of signing in to the demo again.
   useEffect(() => {
-    if (!snapshot.ready || !args.demo || demoStarted.current) return;
+    if (!ready || !args.demo || demoStarted.current) return;
     demoStarted.current = true;
-    if (snapshot.onboarded) setDemoAnswered(true);
+    if (onboarded) setDemoAnswered(true);
     // The store publishes the signed-in snapshot before the promise resolves, so a successful sign-in never shows the first start.
     else void actions.saveUniLogin("demo", "demo").finally(() => setDemoAnswered(true));
-  }, [snapshot.ready, snapshot.onboarded, args.demo, actions]);
+  }, [ready, onboarded, args.demo, actions]);
 
   useEffect(() => {
     const route = args.route;
-    if (!fontsReady || !snapshot.ready || !snapshot.onboarded || !route || route === "/" || routed.current) return;
+    if (!fontsReady || !ready || !onboarded || !route || route === "/" || routed.current) return;
     routed.current = true;
     // A detail screen opens the way taps do: its page first, then the detail. Pushed straight from launch, a screen's bar was
     // not laid out yet and the large title sat a bar height too low.
@@ -137,18 +147,18 @@ function AppStack() {
     // The last push has animated in by the time the next one would start.
     ids.push(setTimeout(() => setRouteOpened(true), 50 + stack.length * 650));
     return () => ids.forEach(clearTimeout);
-  }, [fontsReady, snapshot.ready, snapshot.onboarded, args.route]);
+  }, [fontsReady, ready, onboarded, args.route]);
 
   // The launched screen is ready for its screenshot once the splash has faded, a route's screens are pushed and a refresh has
   // finished (the demo's first one brings the documents and the timetable's changes; a screenshot run that ended it early would
   // never see them). The demo sign-in answers only after its refresh is running: a snapshot from during the sign-in (a foreground
   // event) shows the demo student but no refresh yet.
   useEffect(() => {
-    const routing = args.route && args.route !== "/" && snapshot.onboarded;
-    if (waiting || (args.demo && !demoAnswered) || (routing && !routeOpened) || snapshot.connections.refresh.running) return;
+    const routing = args.route && args.route !== "/" && onboarded;
+    if (waiting || (args.demo && !demoAnswered) || (routing && !routeOpened) || refreshRunning) return;
     const id = setTimeout(signalScreenshotReady, 400);
     return () => clearTimeout(id);
-  }, [waiting, args.demo, demoAnswered, snapshot.onboarded, snapshot.connections.refresh.running, args.route, routeOpened]);
+  }, [waiting, args.demo, demoAnswered, onboarded, refreshRunning, args.route, routeOpened]);
 
   const navTheme = useMemo(() => {
     const base = theme.scheme === "dark" ? DarkTheme : DefaultTheme;
@@ -172,7 +182,7 @@ function AppStack() {
       <Stack screenOptions={rootStackOptions(theme, regular)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
-        <Stack.Protected guard={snapshot.onboarded} redirectTo="/einrichtung">
+        <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
           <Stack.Screen name="(seiten)" />
           <Stack.Screen name="termin-neu" options={{ ...sheet, title: "Neuer Termin" }} />
           <Stack.Screen name="mail-neu" options={{ ...sheet, title: "Neue Mail" }} />
@@ -198,7 +208,7 @@ function AppStack() {
           <Stack.Screen name="eigener-server" options={{ ...sheet, title: "Eigener Server" }} />
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
         </Stack.Protected>
-        <Stack.Protected guard={!snapshot.onboarded} redirectTo="/">
+        <Stack.Protected guard={!onboarded} redirectTo="/">
           {/* Its own bar: progress dots and the way back, one step per screen. */}
           <Stack.Screen name="einrichtung" options={{ headerShown: false, title: "Willkommen" }} />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
@@ -210,8 +220,8 @@ function AppStack() {
         {/* Outside both groups, so a sheet of either may open it. */}
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
-      <StartLinkOpener storeReady={snapshot.ready} onboarded={snapshot.onboarded} />
-      {snapshot.failed ? <StartFailure kind={snapshot.failed} /> : null}
+      <StartLinkOpener storeReady={ready} onboarded={onboarded} />
+      {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>
   );

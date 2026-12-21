@@ -2,7 +2,7 @@ import type { ModuleCode } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import type { OwnFileRow } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Columns, DenseRow, EmptyState, Icon, ICON, RowGroup, Screen, showActionSheet, useLayout, useTheme } from "../../ui";
 import { ModuleLine } from "../shared/ModuleLine";
 import { useTwoColumns } from "./FolderList";
@@ -21,7 +21,7 @@ import { useOwnFileActions } from "./useOwnFileActions";
  */
 export function OwnFilesScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { study, settings } = useSnapshot();
+  const { study, settings } = useSnapshotSelector((s) => ({ study: s.study, settings: s.settings }), shallowEqual);
   const { stack } = useLayout();
   const twoColumns = useTwoColumns();
   const module = ownFilesModule(study.catalog, code);

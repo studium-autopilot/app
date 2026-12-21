@@ -1,7 +1,7 @@
 import { addDays, isoWeek, quietWeek, weekAgenda, type EmptyWeek, type IsoDate } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, count, dateRange, FitRows, joinParts, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { CompactAgendaRow } from "./CompactAgendaRow";
 import { quietWeekText, repeatsHeading } from "./quietWeekText";
@@ -28,7 +28,7 @@ export interface QuietWeekProps {
  * that; what the timetable doesn't have (the next semester before Alma has it) it doesn't promise.
  */
 export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: QuietWeekProps) {
-  const { timetable, study } = useSnapshot();
+  const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);
   const { colors } = useTheme();
   const { pad } = useLayout();
   // Whether a week has sessions doesn't depend on the hour: worked out once a day.

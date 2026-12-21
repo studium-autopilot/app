@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Linking, View } from "react-native";
 import type { CoursePage } from "../../state/documents";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { count, DenseRow, joinParts, MODULE_STATUS_LABEL, RowGroup, useLayout } from "../../ui";
 import { CoursePages } from "../documents/CoursePage";
 import { moduleFolderId } from "../documents/ModuleIlias";
@@ -35,8 +35,10 @@ function courseMeta(pages: readonly CoursePage[]): string | undefined {
  * here doesn't repeat it. The semester's weeks are Heute's (Philip, 17.11.: not here as well).
  */
 export function ModuleReference({ code, facts }: { code: ModuleCode; facts: ReactNode }) {
-  const snapshot = useSnapshot();
-  const { study, timetable, documents } = snapshot;
+  const { study, timetable, documents, literature: allLiterature } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents, literature: s.literature }),
+    shallowEqual,
+  );
   const { stack } = useLayout();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const flip = (key: string) => {
@@ -46,7 +48,7 @@ export function ModuleReference({ code, facts }: { code: ModuleCode; facts: Reac
     setOpen(next);
   };
   const pages = documents.coursePages.filter((page) => page.folderId === moduleFolderId(code));
-  const literature = literatureOf(snapshot.literature, code);
+  const literature = literatureOf(allLiterature, code);
   const status = stateOf(study.modules, code)?.status ?? "open";
   const alma = almaPage(timetable, code);
   const reading = useReading(literature && literature.reading.length ? literature : null);

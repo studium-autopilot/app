@@ -2,7 +2,7 @@ import { catalogModule } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Screen, SPACE, Swatch, Txt, useLayout } from "../../ui";
 import { moduleFolderId } from "../documents/ModuleIlias";
 import { moduleLabel, useModuleColour } from "../model/modules";
@@ -38,7 +38,7 @@ function ModuleName({ code, title }: { code: string; title: string }) {
  */
 export function ModuleScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { study, documents } = useSnapshot();
+  const { study, documents } = useSnapshotSelector((s) => ({ study: s.study, documents: s.documents }), shallowEqual);
   const pull = useRefresh("documents", true);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());

@@ -1,7 +1,7 @@
 import { dueSoon, upcomingEvents, type IsoDate } from "@studium-autopilot/core";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Card, count, EmptyState, FitRows, heldHeight, releasedHeight, RowGroup, Segmented, SPACE, useHeldHeight, useLayout } from "../../ui";
 import { agendaEvent } from "../model/events";
 import { CompactAgendaRow } from "../shared/CompactAgendaRow";
@@ -44,7 +44,7 @@ export interface TodayAgendaProps {
  * can't shorten the page and make it scroll, and an opened panel stays open for the next tab.
  */
 export function TodayAgenda({ today, panel = false, footer, endInset = 0, release, onExpanded }: TodayAgendaProps) {
-  const { study, todos } = useSnapshot();
+  const { study, todos } = useSnapshotSelector((s) => ({ study: s.study, todos: s.todos }), shallowEqual);
   const { pad } = useLayout();
   const [tab, setTab] = useState<Tab>("deadlines");
   const [expanded, setExpanded] = useState(false);

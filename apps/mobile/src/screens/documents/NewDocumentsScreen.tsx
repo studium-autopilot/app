@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { FileRow, FolderRow } from "../../state/documents";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, EmptyState, joinParts, keepParts, RowGroup, Screen, SPACE, Swatch, Txt } from "../../ui";
 import { moduleLabel, useModuleColour } from "../model/modules";
 import { ModuleLine } from "../shared/ModuleLine";
@@ -24,7 +24,7 @@ import { useFileActions } from "./useFileActions";
  */
 export function NewDocumentsScreen() {
   const { ordner } = useLocalSearchParams<{ ordner?: string }>();
-  const { documents, study } = useSnapshot();
+  const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const course = ordner ? documents.modules.find((m) => m.id === ordner) : undefined;
@@ -62,7 +62,7 @@ export function NewDocumentsScreen() {
  * as a label, a long folder name stood in two lines of capitals (round 3).
  */
 export function NewFiles({ selecting, selected, onSelected, folderId }: { selecting: boolean; selected: ReadonlySet<string>; onSelected: (ids: ReadonlySet<string>) => void; folderId?: string | undefined }) {
-  const { documents, study } = useSnapshot();
+  const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const actions = useActions();
   const fileActions = useFileActions();
   const { today } = useNow();

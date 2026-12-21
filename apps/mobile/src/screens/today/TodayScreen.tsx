@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { dateRange, DenseRow, hourAtSize, NAV_BUTTON, RowGroup, Screen, Section, SPACE, textScale, Txt, useLayout, useScreenRest, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
@@ -52,15 +52,24 @@ const MIN_WEEK_CARD = 460;
  * layout in its compact form, so the week's morning stays on the first screen.
  */
 export function TodayScreen() {
-  const snapshot = useSnapshot();
+  const { study, timetable, documents, timetableChanges, central } = useSnapshotSelector(
+    (s) => ({
+      study: s.study,
+      timetable: s.timetable,
+      documents: s.documents,
+      timetableChanges: s.timetableChanges,
+      central: s.connections.central,
+    }),
+    shallowEqual,
+  );
   const pull = useRefresh();
   const { today, now } = useNow();
   const { width, wide, regular, margin, pad } = useLayout();
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", useWindowDimensions().fontScale);
-  const tiles = useMemo(() => dashboardTiles(snapshot.study, today), [snapshot.study, today]);
-  const wideTiles = isOtherProgramme(snapshot.study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
-  const semester = useMemo(() => semesterWeeks(snapshot.study.calendar, tiles.week.semester.name), [snapshot.study.calendar, tiles.week.semester.name]);
+  const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
+  const wideTiles = isOtherProgramme(study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
+  const semester = useMemo(() => semesterWeeks(study.calendar, tiles.week.semester.name), [study.calendar, tiles.week.semester.name]);
   const week = planWeek(today);
   // Weeks away from the plan week, so the week shown moves on with the date.
   const [away, setAway] = useState(0);
@@ -69,12 +78,12 @@ export function TodayScreen() {
   const monday = addDays(week.monday, away * 7);
   // The exam season, from the plan week's emptiness: a day's "now" is enough, so it is worked out once a day.
   const planEmpty = useMemo(
-    () => weekGrid(snapshot.timetable, snapshot.study.calendar, week.monday, { date: today, minute: 0 }).empty,
-    [snapshot.timetable, snapshot.study.calendar, week.monday, today],
+    () => weekGrid(timetable, study.calendar, week.monday, { date: today, minute: 0 }).empty,
+    [timetable, study.calendar, week.monday, today],
   );
   const season = useMemo(
-    () => examTime(planEmpty, examsInChosenSitting(snapshot.study, today), today, lectureFreeDays(snapshot.study.calendar)(today)?.break !== undefined),
-    [planEmpty, snapshot.study, today],
+    () => examTime(planEmpty, examsInChosenSitting(study, today), today, lectureFreeDays(study.calendar)(today)?.break !== undefined),
+    [planEmpty, study, today],
   );
   // Above a lecture week the card stays while ‹ › page the week under it (gone, it would move the arrows from under the finger);
   // in the week's place it belongs to the plan week.
@@ -83,13 +92,13 @@ export function TodayScreen() {
   const replaced = exams !== null && !above;
   // The week shown has no sessions (`QuietWeek`): beside the lists, Lernplan › Heute fills its column under it.
   const shownEmpty = useMemo(
-    () => weekGrid(snapshot.timetable, snapshot.study.calendar, monday, { date: today, minute: 0 }).empty !== null,
-    [snapshot.timetable, snapshot.study.calendar, monday, today],
+    () => weekGrid(timetable, study.calendar, monday, { date: today, minute: 0 }).empty !== null,
+    [timetable, study.calendar, monday, today],
   );
-  const newCount = snapshot.documents.newFiles.length;
-  const changes = useMemo(() => changeGroups(snapshot.timetableChanges), [snapshot.timetableChanges]);
-  const iliasChanges = snapshot.documents.changes.length;
-  const notice = centralLine(snapshot.connections.central);
+  const newCount = documents.newFiles.length;
+  const changes = useMemo(() => changeGroups(timetableChanges), [timetableChanges]);
+  const iliasChanges = documents.changes.length;
+  const notice = centralLine(central);
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const bar = useNavBar();
@@ -175,7 +184,7 @@ export function TodayScreen() {
         <TodayGreeting
           today={today}
           minute={now.minute}
-          name={snapshot.study.profile.firstName}
+          name={study.profile.firstName}
           second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
         />
         <StoreUpdateCard />

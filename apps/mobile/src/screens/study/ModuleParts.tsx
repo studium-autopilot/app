@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState, type MutableRefObject, type ReactNode } from "react";
 import { View } from "react-native";
-import { useActions, useSnapshot, type ModulePart } from "../../state/store";
+import { type ModulePart, useActions, useSnapshotSelector } from "../../state/store";
 import { partHold, Segmented, useLayout } from "../../ui";
 
 /**
@@ -25,7 +25,7 @@ export function ModuleParts({
   selecting: boolean;
   release?: MutableRefObject<((below: number) => void) | null>;
 }) {
-  const { settings } = useSnapshot();
+  const settings = useSnapshotSelector((s) => s.settings);
   const actions = useActions();
   const { stack } = useLayout();
   const [part, setPart] = useState<ModulePart>(settings.modulePart);

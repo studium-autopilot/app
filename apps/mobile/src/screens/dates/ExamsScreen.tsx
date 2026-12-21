@@ -2,7 +2,7 @@ import { moduleProcedureOf, moduleScale, stateOf, type Exam, type ExamPeriod, ty
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPageLink } from "../../runtime/navigation";
 import { Card, DenseRow, EmptyState, ExamSeasonTimeline, joinParts, markValue, partRuns, RowGroup, Screen, seasonAction, SPACE, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
 import { eventHref } from "../model/events";
@@ -38,7 +38,7 @@ import { withdrawDay } from "./withdrawal";
  * exam row opens its details in place (`ExamDetails`); a link to an exam from elsewhere opens it here (`useExamFocus`).
  */
 export function ExamsScreen() {
-  const { study, plan, learning, enrollments } = useSnapshot();
+  const { study, plan, learning, enrollments } = useSnapshotSelector((s) => ({ study: s.study, plan: s.plan, learning: s.learning, enrollments: s.enrollments }), shallowEqual);
   const { today } = useNow();
   const { pad } = useLayout();
   const { colors, categories } = useTheme();

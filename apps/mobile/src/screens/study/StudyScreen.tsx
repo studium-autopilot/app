@@ -2,7 +2,7 @@ import { areasRelevant, isOtherProgramme, orientationKind, planCheck, studyProgr
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
 import { DenseRow, milestoneLabel, ORIENTATION_LABEL, RowGroup, Screen, Section } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
@@ -34,19 +34,19 @@ import { moduleItems } from "./studyModel";
  * programme the app doesn't have yet, only the ILIAS courses (`OtherProgrammeStudy`).
  */
 export function StudyScreen() {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   return isOtherProgramme(study.profile) ? <OtherProgrammeStudy /> : <ProgrammeStudy />;
 }
 
 /** Studium of a programme the app has, as above. */
 function ProgrammeStudy() {
-  const { study, documents, connections } = useSnapshot();
+  const { study, documents, uniLogin } = useSnapshotSelector((s) => ({ study: s.study, documents: s.documents, uniLogin: s.connections.uniLogin }), shallowEqual);
   const pull = useRefresh("documents", true);
   const { today } = useNow();
   const progress = useMemo(() => studyProgress(study, today), [study, today]);
   const timeline = progress.timeline;
   const items = useMemo(() => moduleItems(study, timeline), [study, timeline]);
-  const withDocuments = loginLock(connections.uniLogin) !== "none";
+  const withDocuments = loginLock(uniLogin) !== "none";
   // Courses and groups in ILIAS whose module isn't in the list (none matched, or one the student's track doesn't plan): only here.
   const otherCourses = useMemo(() => otherIliasCourses(documents.modules, new Set(items.map((item) => item.module.code))), [documents.modules, items]);
   const plan = useMemo(() => planCheck(study.catalog, study.modules, study.courses, study.profile.track), [study]);

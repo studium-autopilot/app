@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { EmptyState, itemTypeLabel, itemTypePlural, joinParts, RowGroup, Screen, useLayout } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -24,7 +24,7 @@ import { useSeenOnLeave } from "./useSeenOnLeave";
  */
 export function RareScreen() {
   const { ordner } = useLocalSearchParams<{ ordner?: string }>();
-  const { documents, study } = useSnapshot();
+  const { documents, study } = useSnapshotSelector((s) => ({ documents: s.documents, study: s.study }), shallowEqual);
   const { today } = useNow();
   const { stack } = useLayout();
   const files = useFileActions();

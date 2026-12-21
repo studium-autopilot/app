@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Icon, ICON, NAV_FOOTPRINT, PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { floatShadow, floatSurface } from "./floatLook";
 import { isRefreshKey } from "./refreshKeys";
@@ -15,13 +15,12 @@ const SCOPE = "all";
  * Tab reaches it, Enter and Space press it; F5 and Ctrl+R do the same anywhere (`useRefreshKeys`).
  */
 export function RefreshButton({ right, bottom }: { right: number; bottom: number }) {
-  const { connections } = useSnapshot();
+  const running = useSnapshotSelector((s) => s.connections.refresh.running);
   const actions = useActions();
   const theme = useTheme();
   const { colors } = theme;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const running = connections.refresh.running;
   return (
     <Pressable
       onPress={() => void actions.refresh(SCOPE)}

@@ -4,9 +4,6 @@
  */
 import {
   berlinToday,
-  collectionStats,
-  DEFAULT_FOLLOWED_GROUPS,
-  DEFAULT_LEARNING_OPTIONS,
   followedGroups,
   inCentralDepartment,
   type Clock,
@@ -18,23 +15,21 @@ import {
   type SourceGroup,
   type StudyData,
 } from "@studium-autopilot/core";
-import { DEFAULT_CANTEEN, type CanteenId, type LoginState } from "@studium-autopilot/uni";
+import type { CanteenId, LoginState } from "@studium-autopilot/uni";
 import type { ChangeNotifications, CentralStatus, DocumentStorage, MensaValues, ProgrammeRequest, SyncValues } from "../data/deviceRepo";
-import { EMPTY_TIMETABLE } from "../data/referenceRepo";
-import { EMPTY_PROFILE } from "../data/userRepo";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { ConnectorSnapshot } from "../state/connector";
 import type { LearningSnapshot } from "../state/learning";
 import type { RelayStatus } from "../state/relay";
 import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot, ModulePart, SyncStatus } from "../state/store";
 import { openTimetableChanges } from "./changes";
-import { EMPTY_DOCUMENTS } from "./documents";
+import { emptySnapshot } from "./emptySnapshot";
 import { createLearningView } from "./learningView";
 import { memo } from "./memo";
-import { mirrorView, NO_MIRROR_VIEW } from "./mirror/view";
-import { buildPlans, EMPTY_PLAN, type PlanSnapshot } from "./planView";
+import { mirrorView } from "./mirror/view";
+import { buildPlans, type PlanSnapshot } from "./planView";
 import { canLink, CONNECTOR_ORIGIN } from "./connector/deps";
-import { connectorView, NO_LINK } from "./connector/view";
+import { connectorView } from "./connector/view";
 import type { LoginStatus, RefreshStatus, Runtime } from "./runtime";
 import { createStudyView } from "./studyView";
 
@@ -65,16 +60,6 @@ function uniLoginOf(login: LoginStatus, state: LoginState, paused: boolean): Con
 /** Another department's student: no Prüfungsphasen (one list, so the calendar's memo holds). */
 const NO_EXAM_PERIODS: readonly ExamPeriod[] = [];
 
-const EMPTY_LEARNING: LearningSnapshot = {
-  decks: [],
-  due: { new: 0, review: 0, learning: 0, heldBack: 0 },
-  notes: () => [],
-  noteCards: () => [],
-  stats: () => collectionStats([], new Map(), [], 0, DEFAULT_LEARNING_OPTIONS.dayStartHour),
-  check: () => ({ learnt: 0, open: 0, shaky: 0 }),
-  options: DEFAULT_LEARNING_OPTIONS,
-};
-
 export interface SnapshotBuilder {
   snapshot(rt: Runtime | null): AppSnapshot;
   study(rt: Runtime): StudyData;
@@ -84,48 +69,7 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
   const studyView = createStudyView();
   const learningView = createLearningView(clock);
   const planView = memo(buildPlans);
-
-  const notReady: AppSnapshot = {
-    ready: false,
-    failed: null,
-    onboarded: false,
-    demo: false,
-    clock,
-    study: { catalog, calendar: published, profile: EMPTY_PROFILE, modules: [], events: [], eventStates: [], courses: [] },
-    timetable: EMPTY_TIMETABLE,
-    timetableChanges: [],
-    courseGroups: [],
-    enrollments: null,
-    todos: [],
-    documents: EMPTY_DOCUMENTS,
-    learning: EMPTY_LEARNING,
-    plan: EMPTY_PLAN,
-    connections: {
-      uniLogin: { state: "none", stored: false, userName: null, pausedUntil: null, interactive: null },
-      refresh: { running: false, step: null, progress: null, connected: false, downloaded: 0, runs: 0, counted: false, watched: false, outcome: null, lastSuccessAt: null, problem: null, closed: null },
-      central: { state: "stale", checkedAt: null, notice: null },
-      notifications: "on",
-      refreshRuns: [],
-    },
-    settings: {
-      appearance: "system",
-      colourSet: "obsidian",
-      documentStorage: { chosen: null, active: "device", moving: false, problem: null },
-      changeNotifications: { timetable: true, ilias: true, documents: true },
-      menuModulesOpen: false,
-      modulePart: "files",
-      programmeRequest: null,
-      sync: { supported: false, on: false, running: false, lastSyncAt: null, problem: null },
-      relay: { supported: false, on: false, running: false, lastSyncAt: null, problem: null, devices: null, open: null, canCreate: false },
-    },
-    interests: { groups: [], followedGroups: new Set(DEFAULT_FOLLOWED_GROUPS), hiddenTopics: new Set(), inDepartment: true },
-    literature: [],
-    mensa: { canteen: DEFAULT_CANTEEN, plans: {}, loading: new Set() },
-    connector: NO_LINK,
-    mirror: NO_MIRROR_VIEW,
-    assistantChanges: [],
-    deckArrivals: [],
-  };
+  const notReady = emptySnapshot(clock, catalog, published);
 
   const followed = memo((follows: ReadonlyMap<string, boolean>, inDepartment: boolean) => followedGroups(follows, inDepartment));
   const interests = memo(
@@ -163,19 +107,23 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
       today: berlinToday(clock),
     });
 
+  const uniLogin = memo(uniLoginOf);
+  const central = memo((status: CentralStatus): ConnectionsSnapshot["central"] => ({
+    state: status.state,
+    checkedAt: status.checkedAt,
+    notice: status.notice,
+  }));
   const connections = memo(
     (
-      login: LoginStatus,
-      loginState: LoginState,
+      login: ConnectionsSnapshot["uniLogin"],
       refresh: RefreshStatus,
-      central: CentralStatus,
+      centralStatus: ConnectionsSnapshot["central"],
       notifications: ConnectionsSnapshot["notifications"],
       refreshRuns: ConnectionsSnapshot["refreshRuns"],
-      paused: boolean,
     ): ConnectionsSnapshot => ({
-      uniLogin: uniLoginOf(login, loginState, paused),
+      uniLogin: login,
       refresh,
-      central: { state: central.state, checkedAt: central.checkedAt, notice: central.notice },
+      central: centralStatus,
       notifications,
       refreshRuns,
     }),
@@ -280,7 +228,13 @@ export function createSnapshotBuilder(clock: Clock, catalog: ProgrammeCatalog, p
         rt.documents,
         learning,
         plan,
-        connections(rt.login, rt.device.loginState, rt.refresh, rt.device.central, rt.notifications, rt.device.refreshRuns, pausedUntilOf(rt.device.loginState) > clock.now()),
+        connections(
+          uniLogin(rt.login, rt.device.loginState, pausedUntilOf(rt.device.loginState) > clock.now()),
+          rt.refresh,
+          central(rt.device.central),
+          rt.notifications,
+          rt.device.refreshRuns,
+        ),
         settings(
           rt.device.appearance,
           rt.device.colourSet,
