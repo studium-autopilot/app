@@ -78,7 +78,11 @@ done
 # Rollback is its own script, with the two options it reads; it never read the others.
 [ "$mode" != rollback ] || exec bash "$connector/scripts/rollback-phase3.sh" ${dry:+--dry-run} ${yes:+--yes}
 
-vitest() { node "$repo/node_modules/vitest/vitest.mjs" "$@" 8>&- 9>&-; }
+vitest() {
+  local bin
+  bin=$(node -p "require.resolve('vitest/vitest.mjs', { paths: [process.argv[1]] })" "$repo")
+  node "$bin" "$@" 8>&- 9>&-
+}
 would() { say "  dry run, would run: $*"; }
 random32() { node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))'; }
 # Only this Windows user may read or change $1 (as ~/.studium-autopilot/code-signing).

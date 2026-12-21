@@ -131,7 +131,9 @@ echo "exported $short to $work"
   echo "$short has no apps/mobile/fingerprint.config.js: using this checkout's"
 }
 if [ -f "$work/pnpm-lock.yaml" ]; then
-  (cd "$work" && if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile; else corepack pnpm install --frozen-lockfile; fi)
+  # shellcheck source=scripts/pnpm.sh
+  . "$repo/scripts/pnpm.sh"
+  (cd "$work" && pnpm_cmd install --frozen-lockfile)
 else
   # Historical commits before the pnpm migration keep package-lock.json.
   (cd "$work" && npm ci --no-audit --no-fund --loglevel=error)

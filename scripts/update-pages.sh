@@ -34,7 +34,21 @@ scripts=$(cd "$(dirname "$0")" && pwd)
 local_wrangler=${SA_WRANGLER_BIN-$scripts/../node_modules/.bin/wrangler}
 
 env_file=$HOME/.studium-autopilot/cloudflare.env
-value() { sed -n "s/^\(export \)\{0,1\}$1=//p" "$env_file" | tail -n 1 | tr -d '\r' | sed "s/^[\"']//; s/[\"']\$//"; }
+value() {
+  node -e 'const fs = require("node:fs");
+  const key = process.argv[2];
+  let out = "";
+  for (const raw of fs.readFileSync(process.argv[1], "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const body = line.startsWith("export ") ? line.slice(7).trimStart() : line;
+    if (!body.startsWith(key + "=")) continue;
+    let v = body.slice(key.length + 1).trim();
+    if (v.length >= 2 && ((v.startsWith("\"") && v.endsWith("\"")) || (v.startsWith("\x27") && v.endsWith("\x27")))) v = v.slice(1, -1);
+    out = v;
+  }
+  process.stdout.write(out);' "$env_file" "$1"
+}
 token= account=
 if [ -f "$env_file" ]; then
   token=$(value CLOUDFLARE_API_TOKEN)

@@ -17,6 +17,7 @@
 // finding one in a release bundle means the fold failed. Hermes keeps strings and names as plain bytes, which a byte search finds.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -61,7 +62,8 @@ export function exportEnv(env, { debug = false } = {}) {
 export function exportBundles(dir, { debug = false } = {}) {
   const platforms = PLATFORMS.flatMap((platform) => ["--platform", platform]);
   const args = ["export", ...platforms, "--source-maps", "--output-dir", resolve(dir)];
-  execFileSync(process.execPath, [join(root, "node_modules/expo/bin/cli"), ...args], {
+  const expoCli = createRequire(join(root, "apps/mobile/package.json")).resolve("expo/bin/cli");
+  execFileSync(process.execPath, [expoCli, ...args], {
     cwd: join(root, "apps/mobile"),
     env: exportEnv(process.env, { debug }),
     stdio: "inherit",

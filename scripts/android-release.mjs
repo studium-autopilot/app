@@ -32,6 +32,15 @@ const PAGE = 16384;
 const ABIS_64 = ["arm64-v8a", "x86_64"];
 const MARK = "// @generated studium-autopilot release (scripts/android-release.mjs)";
 
+const JVM_ARGS = "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g";
+
+/** `gradle.properties` with the release JVM heap/metaspace sizing applied cleanly (replaces existing line or appends). */
+export function releaseGradleProperties(contents) {
+  return /^org\.gradle\.jvmargs=.*$/m.test(contents)
+    ? contents.replace(/^org\.gradle\.jvmargs=.*$/m, JVM_ARGS)
+    : `${contents.trimEnd()}\n${JVM_ARGS}\n`;
+}
+
 /** `build.gradle` with the release's versionCode and upload-key signing appended, after the generated `android {}` block. */
 export function releaseGradle(contents, versionCode) {
   if (!Number.isInteger(versionCode) || versionCode < 1)
@@ -342,8 +351,11 @@ export function checkRelease({ apk, aab, versionCode, url, libraries, work }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [mode, ...args] = process.argv.slice(2);
   try {
-    if (mode === "gradle" && args.length === 2 && existsSync(args[0])) {
+    if (mode === "gradle" && (args.length === 2 || args.length === 3) && existsSync(args[0])) {
       writeFileSync(args[0], releaseGradle(readFileSync(args[0], "utf8"), Number(args[1])));
+      if (args[2] && existsSync(args[2])) {
+        writeFileSync(args[2], releaseGradleProperties(readFileSync(args[2], "utf8")));
+      }
     } else if (mode === "check" && args.length === 6) {
       const [apk, aab, versionCode, url, libraries, work] = args;
       const { lines, passed } = checkRelease({ apk, aab, versionCode: Number(versionCode), url, libraries, work });

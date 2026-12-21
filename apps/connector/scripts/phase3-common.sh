@@ -26,7 +26,11 @@ exec 9>&2 || exec 9> /dev/null
 # wrangler (and deploy-phase3.sh's vitest) get neither: a `wrangler tail` that outlives a killed run would keep a `| tee` open.
 # That covers the node they start. A call in the background (`wrangler tail … &`) runs in a subshell of its own, which keeps
 # every fd of the run, so such a call closes them too: `wrangler … 8>&- 9>&- &`.
-wrangler() { node "$repo/node_modules/wrangler/bin/wrangler.js" "$@" 8>&- 9>&-; }
+wrangler() {
+  local bin
+  bin=$(node -p "require.resolve('wrangler/bin/wrangler.js', { paths: [process.argv[1]] })" "$connector")
+  node "$bin" "$@" 8>&- 9>&-
+}
 cf_read() { node scripts/cf-read.mjs "$@"; }
 say() { printf '%s\n' "$*"; }
 # A script's `stop_note` follows every stop once it is set: deploy-phase3.sh's way back (way-back.sh). `die` prints it; an exit

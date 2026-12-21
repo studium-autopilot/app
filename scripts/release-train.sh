@@ -90,7 +90,9 @@ else
   git clone -q --shared --no-checkout "$(git rev-parse --path-format=absolute --git-common-dir)" "$store"
   git -C "$store" checkout -q --detach "$commit"
   if [ -f "$store/pnpm-lock.yaml" ]; then
-    (cd "$store" && if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile && pnpm run dist:store; else corepack pnpm install --frozen-lockfile && corepack pnpm run dist:store; fi)
+    # shellcheck source=scripts/pnpm.sh
+    . scripts/pnpm.sh
+    (cd "$store" && pnpm_cmd install --frozen-lockfile && pnpm_cmd run dist:store)
   else
     (cd "$store" && npm ci --no-audit --no-fund --loglevel=error && npm run dist:store)
   fi
@@ -118,9 +120,10 @@ else
     say "Android binary already built for $short (versionCode $android_built)"
   else
     say "Android binary (public APK + AAB)"
-    if { [ -z "${ANDROID_HOME:-}" ] || [ -z "${JAVA_HOME:-}" ]; } && [ -f /d/android/env.sh ]; then
-      # shellcheck disable=SC1091
-      . /d/android/env.sh
+    android_env=${SA_ANDROID_ENV:-/d/android/env.sh}
+    if { [ -z "${ANDROID_HOME:-}" ] || [ -z "${JAVA_HOME:-}" ]; } && [ -f "$android_env" ]; then
+      # shellcheck disable=SC1090
+      . "$android_env"
     fi
     bash scripts/release.sh build --platform android "$commit"
   fi

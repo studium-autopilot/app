@@ -9,6 +9,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
 /** Seconds an export may take before it counts as hung: 3 to 6 times what it takes on this PC (74–127 s on 30.11.). */
@@ -197,7 +198,7 @@ export async function exportWeb({ root, site, limit, log = console.log, logError
   try {
     const next = `${site}.next`;
     rmSync(next, { recursive: true, force: true });
-    const expo = join(root, "node_modules/expo/bin/cli");
+    const expo = createRequire(join(root, "apps/mobile/package.json")).resolve("expo/bin/cli");
     const run = await runLimited([process.execPath, expo, "export", "--platform", "web", "--output-dir", next], {
       cwd: join(root, "apps/mobile"),
       // CI=1: plain lines instead of a progress bar redrawn in place, and never a question.

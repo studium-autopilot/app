@@ -4,9 +4,10 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import { createWebMirror, WEB_MIRROR_LOGIN, type WebMirrorServer, type WebMirrorStart } from "../../native/webMirror";
-import { createTestEnvironment, type TestEnvironment } from "../../services/testing/nodeDeps";
+import type { TestEnvironment } from "../../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "../appStore";
 import type { AppStore } from "../store";
+import { cloneSeededDemoEnv } from "./connectorStore";
 
 /** Wednesday 11 November 2026, 12:00 in Berlin. */
 export const NOON = Date.UTC(2026, 10, 11, 11, 0);
@@ -47,7 +48,7 @@ export async function demoWithServer(
 ): Promise<MirrorWorld> {
   let now = NOON;
   const clock: Clock = { now: () => now };
-  const env = options.env ?? createTestEnvironment();
+  const env = options.env ?? (await cloneSeededDemoEnv());
   const server = options.server ?? createWebMirror(start);
   const store = createAppStore({ ...env.deps(clock), mirror: { fetch: server.fetch, standIn: true } });
   stores.push(store);

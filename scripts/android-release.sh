@@ -19,7 +19,8 @@ set -euo pipefail
 work=$1 code=$2 url=$3 out=$4 name=$5
 scripts=$(cd "$(dirname "$0")" && pwd)
 key=${SA_ANDROID_KEY_DIR:-$(cygpath -u "$USERPROFILE")/.studium-autopilot/android}
-[ -n "${ANDROID_HOME:-}" ] && [ -n "${JAVA_HOME:-}" ] || { echo "ANDROID_HOME or JAVA_HOME is unset: source /d/android/env.sh first" >&2; exit 1; }
+android_env=${SA_ANDROID_ENV:-/d/android/env.sh}
+[ -n "${ANDROID_HOME:-}" ] && [ -n "${JAVA_HOME:-}" ] || { echo "ANDROID_HOME or JAVA_HOME is unset: source $android_env first" >&2; exit 1; }
 cmake="$ANDROID_HOME/cmake/3.31.6"
 [ -d "$cmake" ] || { echo "no CMake 3.31.6 in $ANDROID_HOME/cmake: its ninja takes the long paths the native build reaches" >&2; exit 1; }
 for file in upload-key.p12 upload-key.password; do
@@ -31,9 +32,8 @@ unset EXPO_PUBLIC_SA_DEBUG
 export EXPO_NO_DOTENV=1 EXPO_NO_TELEMETRY=1
 npx expo prebuild --platform android --clean --no-install
 cd android
-sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g/' gradle.properties
 printf 'sdk.dir=%s\ncmake.dir=%s\n' "$(cygpath -m "$ANDROID_HOME")" "$(cygpath -m "$cmake")" > local.properties
-node "$scripts/android-release.mjs" gradle app/build.gradle "$code"
+node "$scripts/android-release.mjs" gradle app/build.gradle "$code" gradle.properties
 # The same run reports the Maven modules it resolved for the release (scripts/android-libraries.gradle, read by this run only).
 libraries=$(cygpath -w "$work/android-libraries.json")
 SA_ANDROID_KEY_DIR=$(cygpath -w "$key") ./gradlew --no-daemon --max-workers=2 --init-script "$(cygpath -w "$scripts/android-libraries.gradle")" \

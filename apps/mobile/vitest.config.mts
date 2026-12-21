@@ -36,6 +36,7 @@ export default defineConfig({
   test: {
     name: "mobile",
     environment: "node",
+    globalSetup: [fileURLToPath(new URL("./src/state/testing/demoSeedCleanup.ts", import.meta.url))],
     include: ["*.test.ts", "src/**/*.test.{ts,tsx}", "widgets/**/*.test.ts", "web-shims/**/*.test.mjs"],
     // A guard against a stuck test, not a slow one. The files that wait for the demo's first refresh (over 100 s on this PC with
     // two `pnpm test` at once) set their own, `state/testing/connectorStore.ts#DEMO_REFRESH_TEST_MS`, so a hang elsewhere fails here.
